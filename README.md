@@ -129,3 +129,8 @@ In short:
 9. Seven measured rounds of bead elaboration and polishing, the last a cross-model review (Codex and Gemini).
 
 [`CHANGELOG.md`](CHANGELOG.md) has the numbers for each step.
+
+## License
+
+FrankenOilRefining is licensed under the MIT License with the repository's Anthropic/OpenAI rider, the same terms as
+FrankenSim. See [LICENSE](LICENSE) for the exact terms.
