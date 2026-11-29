@@ -1,0 +1,12 @@
+# P1 owner questions · slice S2
+
+Each row applies the plan's default in the beads. The behaviour under that default is stated in the bead as
+"P1 ruling S2 <item> (binding)". People appear by role only.
+
+| # | Item | Default applied (bead behaviour) | What the owner must decide |
+|---|---|---|---|
+| 1 | stage2_G03 I26 (§44.7 act delegation) | HA-GHGRP-CERT, HA-RFS-COMPLIANCE ("designee [U]"), HA-LCFS-CFR-REPORT, HA-GRANT-SIGN, HA-RATIFY and HA-STOP-WORK are encoded `delegation = None` (non-delegable, the most restrictive), with [U] kept. No grant may delegate them (BD-079 forl-dcreg-j6e). | For each of the six acts: whether it may be delegated, and to which role, within which ceiling and jurisdiction. |
+| 2 | stage2_G04 I1 and Q1 (census `Analyze` grants) | `ST-03` (C/FR {at,tu}), `CA-46` (C/FR {cp}) and `CA-21` (C/IM {nc,tu}) stay quarantine-only {Fetch, Retain}. The census uses Subpart Y, TRI `EPA-15`, CER `CA-19` and the ECCC GHGRP-Canada/NPRI join only; the record and the G-M0-CROSSWALK report name the census used and the excluded inputs; an analysis read refuses 508 (BD-071 forl-census-0vj, BD-070 forl-xwalk-frv). | Whether to record a `UseGrant` with `Analyze` (and on what terms) for each of `ST-03`, `CA-46` and `CA-21`, or to confirm the granted-input census as final for M0. |
+| 3 | stage2_G04 Q2, AER/Petrinex part (`CA-32`/`CA-35`, C/IM {nc}; AER `ABOS…` ids) | Not ingested. Canadian matches use GHGRP-Canada/NPRI or Québec `NUM_SAGO` (`CA-40`, BD-070.1); the §50.5 AER join is inactive (BD-070). | Whether FORL may use Petrinex/AER data under a non-commercial `UseGrant`, or must obtain commercial consent, before an ingest bead is created. |
+| 4 | stage2_G04 Q6 (EIP FOIA RY2024 GHGRP package) | The package is quarantine-only {Fetch, Retain}, kept as its own vintage, and excluded from analysis, scoring and publication; an analysis read refuses 508 (BD-065.2 forl-i-epa-2-9lie). | The package's rights and provenance: whether it may be analysed, and whether derived values may be published. |
+| 5 | stage2_G05 Q12 (G-VV-RGR-10 auditor role) | Any principal that is independent may audit. Independent means `verified_by = IndependentAuditor`, not an author in the audited window, not the producer of the mutant set or any consumed evidence, and no write access to the candidate. Otherwise the record refuses 601 `auditor_not_independent` and the arm stays `Pending` (BD-326.6 forl-wp-m1-13-b5v.9). | The role (not a person) that performs the quarterly independent mutation audit. |

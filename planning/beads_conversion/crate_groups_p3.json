@@ -1,0 +1,18 @@
+{
+ "C01_xtask": ["xtask"],
+ "C02_s0_core": ["forl-types","forl-store","forl-runtime","forl-registry","forl-src","forl-clock","forl-wire","forl-conformance","forl-qty","forl-events","forl-stream","forl-ledger","forl-basis"],
+ "C03_vv_verify": ["forl-vv","forl-verify"],
+ "C04_unitops_flowsheet": ["forl-unitops","forl-flowsheet","forl-balance"],
+ "C05_materials_integrity": ["forl-matdb","forl-assay","forl-lab","forl-thermo-bridge","forl-integrity","forl-emissions","forl-compile","forl-synth","forl-tankage"],
+ "C06_world_truth": ["forl-world","forl-truth","forl-scenario","forl-observe","forl-plannermodel"],
+ "C07_gym": ["forl-gym","forl-gymnasium","forl-gym-contract","forl-policy"],
+ "C08_arena_baselines": ["forl-arena","forl-baselines","forl-voi","forl-marks"],
+ "C09_ingest_public": ["forl-ingest","forl-crosswalk","forl-public","forl-geo-sa"],
+ "C10_market_recon": ["forl-recon","forl-market","forl-calib-market"],
+ "C11_archetype_claims": ["forl-archetype","forl-claim","forl-calib"],
+ "C12_plan_opt_rules": ["forl-plan","forl-opt","forl-fa-bridge","forl-rulebook","forl-contract"],
+ "C13_treasury_capital_workforce": ["forl-treasury","forl-capital","forl-workforce"],
+ "C14_surfaces": ["forl-surface","forl-cli","forl-tui","forl-mcp","forl-render","forl-whatif"],
+ "C15_authority_workers": ["forl-warrantd","forl-warrant","forl-signer","forl-dispatch-null","forl-fsim-worker","forl-search-worker"],
+ "C16_graph_hygiene_epics": ["-"]
+}

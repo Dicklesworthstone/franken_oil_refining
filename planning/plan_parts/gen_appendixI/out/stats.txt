@@ -1,0 +1,5 @@
+tiers all {'A': 142, 'B': 75, 'C': 19, 'REF': 1, '-': 5}; P0 {'A': 26, 'B': 7, 'C': 3}; rights {'RA': 147, 'FR': 69, 'IM': 19, 'RO': 1, '-': 5, 'SA': 1}; tu 73
+ver {'API': 78, 'PAGE': 112, 'SNIP': 24, 'MEM·U': 13, 'SNIP·U': 15}; priority {'P0': 36, 'P1': 139, 'P2': 67}; extra ids in map []
+P0 rights: EIA-01 A/RA {at,k}; EIA-02 A/RA {at,k}; EIA-03 A/RA {at,k}; EIA-04 A/RA {at,k}; EIA-06 A/RA {at,k}; EIA-08 A/RA {at,k}; EIA-10 A/RA {at,k}; EIA-15 B/FR {3p,at}; FED-26 A/RA; FED-42 A/RA {k}; EPA-01 A/RA; EPA-03 A/RA; EPA-04 A/RA; EPA-11 A/RA; EPA-13 A/RA; EPA-17 A/RA; EPA-21 A/RA; EPA-24 A/RA; ST-01 B/FR {at,tu}; ST-02 B/FR {at,tu}; ST-11 B/FR {at,tu}; ST-25 B/FR {at,tu}; CA-01 A/RA {at}; CA-02 A/RA {at}; CA-11 A/RA {at}; CA-13 A/RA {at}; CA-23 A/RA {at}; CA-24 A/RA {at}; CA-28 B/FR {cp}; CA-45 C/IM {nc}; ASY-01 C/IM {cp}; ASY-03 C/IM {cp}; ASY-12 A/RA {tu}; ASY-13 A/RA {at}; GEO-07 B/FR {at,k}; GEO-09 A/RA {at,k}
+consumers {'AC': 31, 'HC': 56, 'FL': 13, 'CT': 47, 'PP': 15, 'XW': 45, 'CVC': 7, 'NB': 24, 'EM': 23, 'CX': 22, 'RL': 30, 'GZ': 43, 'WF': 4, 'AS': 2, 'AS(B)': 5, 'AS(ref)': 1, '—': 5, 'AS(A)': 5, 'GS': 11}
+max row len 282

@@ -1,0 +1,549 @@
+# WP-WK0-01 | WK0 | Archive, owner packet, forecasts and outreach | Fenceline, Retain | xtask (archive runbook), docs/owner, docs/delivery | G-DATA-SNAP-00; registered arms in §70.17 | §49.7, §69
+
+@ own | 0 | - | human gate | ex=outreach id=1
+T Owner-ruling packet OPEN-OWN-01..21 delivered before Commit 1 (P-02)
+A `registries/owner_rulings.toml` exists with all 21 OPEN-OWN rows plus the owner-routed OPEN-DATA-03, OPEN-DEL-02/03 and OPEN-SEC-01 and OPEN-DEL-01; resolved OPEN-SEC-02 is an evidence-linked Superseded record; `docs/owner/packet.md` is generated from it and opens with the ruling queue (§69.2), dated asks first (OPEN-DATA-03 by 2026-12-15). Each row has question, options, fail-closed default (meta §6 as amended by FE-17 and FE-24), R1 alias where one exists, decide-by, recommendation, cost of the default, reversibility and the beads it blocks. Durable-output blockers 02, 04, 15, 17, 18, 19 are flagged. Delivery is recorded by role and UTC; every default is bound to a digest and marked in force until ADR. Test: a standalone Day-1 checker validates the TOML schema and rejects a planted `Ruled` row without an ADR; ⟦registry⟧ verifies the compiled parser later.
+
+@ arcstore | 0 | - | archive | ex=archive id=2
+T Durable archive stores: OPEN-DATA-03 ruling or its default (two operator-owned non-scratch copies on different media, one off-site); WK0 archive runbook (OPEN-DEL-02)
+A `docs/delivery/wk0_archive.md`: fetch; record URL, UTC, HTTP status, bytes, BLAKE3; capture (00a) writes content-addressed files and a checksum manifest to the archive directory listed in `registries/archive_snapshots.toml`; the durable copies (00b) go to two independent devices on different media, operator-owned, one off-site, neither on scratch (§49.7; scratch storage such as `$BIG_SCRATCH` never counts); the repository keeps locator rows only. The capture beads never wait on this bead (lead ruling, FU-20). Dry run on one small file: both durable copies re-hash equal. The designated archive intake and the two counted durable stores each stay on named non-scratch paths.
+
+@ a_ep724 | 0 | - | archive | ex=archive id=3
+T Archive STB EP 724 (FED-25) before 2026-12-31
+A ARCHIVE pattern (§72.2 rule 9). Calendar-bound: archive before 2026-12-31 (absolute; the day count is derived when read); DESIGN capture target 2026-12-20 (§49.7). Waits on no decision. If any filing is unfetched by 2026-12-24 the bead escalates to the owner with the gap list; the deadline is never met by a partial manifest labelled complete.
+
+@ a_icr | 0 | - | archive | ex=archive id=4
+T Archive the 2011 EPA refinery ICR (EPA-21, EPA-22)
+A ARCHIVE pattern; manifest counts match the source index for every ICR component file. A pinned extractor emits canonical UTF-8 CSV per table. A second extractor agrees cell for cell; disagreements are listed for re-extraction. Hash the raw `.accdb` and every CSV in `archive_snapshots.toml`. Failed extraction leaves the capture Captured and unavailable to the parser.
+
+@ a_ghgrp | 0 | - | archive | ex=archive id=5
+T Archive GHGRP Subparts Y, C, P, MM 2010–2023 and the EIP FOIA RY2024 set
+A ARCHIVE pattern, one manifest per reporting year and subpart; the FOIA set is a quarantine-only sub-manifest of WK0-02 (`local:EIP-FOIA-RY2024`) with its own vintage and rights record until its Appendix I row exists.
+
+@ a_tri | 1 | - | archive | ex=archive id=6
+T Archive TRI through RY2024 (EPA-15)
+A ARCHIVE pattern over the Basic Data Files and the Basic Plus files (App. I EPA-15); a missing Basic Plus file leaves the row `Partial`; refinery NAICS filter recorded as a query, not applied to the archived bytes.
+
+@ a_nei | 1 | - | archive | ex=archive id=7
+T Archive the 2023 NEI (EPA-17)
+A ARCHIVE pattern; point-source files and documentation archived together: from the `EPA-17` routes in the RR5 CSV, the facility-process by-region zip (`2023nei_facility_process_byregion_21jul2026.zip`, 421 MB at catalogue time) and the SMOKE point flat file (`SmokeFlatFile_POINT_20260720.zip`, FF10) named in §49.7, plus the supporting-data page and any technical support document posted on gaftp [U: TSD status at capture]. Reconcile the manifest to the scoped file list from the 2023 NEI supporting-data page, including any documented missing object.
+
+@ a_hifld | 0 | - | archive | ex=archive id=8
+T Archive HIFLD Aug-2025 (DataLumos, GEO-02) and EIA Atlas mirrors (EIA-25)
+A Apply ARCHIVE to the GEO-02 refinery, POL-terminal and pipeline families. Preserve the complete 415-layer DataLumos inventory and its schema files, with scope, byte budget and provenance per layer. Capture the three petroleum families first. Capture optional layers only within the declared budget. Record Brown Globus and HIFLD Next as mirrors with vintage and lineage. For EIA-25, probe the official FeatureServer and record the observed response (499 Token Required at catalogue time). Log the ArcGIS Online search scope, queries and UTC cutoff before selecting copies. Freeze owner, item and layer ids, as-of date, schema, attribution, terms and EIA lineage for each eligible mirror. Require a match to one of the three petroleum families, inspectable terms, traceable EIA lineage, and schema and units consistent with the matched edition. Record excluded candidates and reasons. Mark missing coverage SOURCE_GONE and name the mirror tried. Mirror membership is [U] until discovery.
+
+@ a_csb | 0 | - | archive | ex=archive id=9
+T Archive the CSB investigation corpus (FED-14)
+A ARCHIVE pattern; reports, recommendations and videos' metadata (not video bytes unless under the byte budget) with one row per investigation.
+
+@ a_doe | 1 | - | archive | ex=archive id=10
+T Archive DOE CESER hurricane situation reports
+A ARCHIVE pattern; each SitRep keeps its issue timestamp as `published` in its capture record, mapped to the stamp's `AvailabilityInterval` (§49.6; a date-only issue spans the day and is admitted at its end).
+
+@ a_cec | 1 | - | archive | ex=archive id=11
+T Archive CEC Fuels Watch historical series (ST-01)
+A ARCHIVE pattern on §49.7 Order 3 (`WK0-08`): the historical weekly workbook that keeps the north/south `Region` split. The capture check confirms Region values other than statewide in historical weeks; if the link resolves only to the current statewide file, record `SOURCE_GONE` with the mirror tried (rule 9).
+
+@ a_ca | 1 | - | archive | ex=archive id=12
+T Archive StatCan legacy (CA-03), ECCC 2021 oil DB (CA-26), DOE SPR (ASY-12) and COA (ASY-15)
+A ARCHIVE pattern per source; ASY-12 and ASY-15 carry their assay licence rows (FE-23 classes) at capture.
+
+@ arcdur | 0 | arcstore a_ep724 a_icr a_ghgrp a_tri a_nei a_hifld a_csb a_doe a_cec a_ca | archive | ex=archive id=289
+T Ingest the ten WK0 captures into the named durable stores (G-DATA-SNAP-00 arm 00b)
+A Copies every captured snapshot from the archive directory into ⟦arcstore⟧'s stores (OPEN-DATA-03's ruled stores, or its default of two operator-owned non-scratch copies on different media, one off-site) and re-hashes each copy against the committed manifest; `archive_snapshots.toml` gains the store locators. Liveness: a copy whose manifest differs is refused and named; a scratch path offered as a counted copy is refused. Capture is never redone or edited here; a `SOURCE_GONE` row is carried as captured.
+
+@ snap00 | 0 | arcdur | archive gate | ex=archive xv=scoped id=13 gate=G-DATA-SNAP-00:00a
+T G-DATA-SNAP-00 gate record (alias GATE-DATA-SNAP-00)
+A Records arm 00a and the 00b copy evidence (⟦arcdur⟧), and links ⟦arcverify⟧'s `G-DATA-SNAP-00:00b` receipt, which is appended, never rewritten. Arm 00a: 10/10 corpora accounted for, reported as two counts (archived outside git, and `SOURCE_GONE` naming the mirror tried; a durable metadata record of an unavailable corpus does not archive its bytes, and affected parser and claim exclusions are listed) with manifests, URLs and terms snapshots committed. The 00b copy evidence: ⟦arcdur⟧'s copies in ≥ 2 independent durable stores. Liveness: the record is refused when any corpus has a single copy or a manifest whose count differs from the index. The arm 00a record includes the earlier internal capture deadline and links the separately re-hashed arm 00b receipt. Each corpus requires a terms snapshot with BLAKE3 and a source-rights row; omit either in the planted control and the capture refuses.
+I Pass or registered scoped disposition
+
+@ counselterms | 1 | - | human | ex=outreach id=342
+T OPEN-DATA-02 state and district counsel packet
+A List all 45 Tier-C `tu` rows in `docs/counsel/open_data_02.md`, with source IDs, dated terms digests, public products and fail-closed defaults; TCEQ, SCAQMD, BAAQMD and CEC first. Record delivery by role and UTC, with decide-by before public activation. Apply each ruling to its rights row and PP tag together. Uncleared rows stay internal.
+
+@ fcst0 | 0 | - | forecast | ex=forecast id=14
+T Forecast-ledger skeleton with external timestamps (IW-18; OPEN-DEL-01)
+A Registration format: target series, resolution source and date, quantity, predictive distribution, author role, UTC. Each counted registration carries two independent RFC 3161 receipts (§52.4) and a public commit hash (OPEN-DEL-01 default); a one-TSA-plus-git record is stored as `SingleTsaPlusGit`, labelled, and never counted. The imprint hash algorithm is declared in the registration format before the first registration and recorded per registration (§52.7). A receipt whose CMS signature cannot be verified does not count; the verifying crate stays [U] until admitted, with the pinned `openssl ts` reference as the differential oracle. Test: a sample token verifies against the TSA certificate and the file digest.
+
+@ fcst_reg | 0 | fcst0 | forecast | ex=forecast id=15
+T First ≥ 10 public forecast registrations, labelled `uncalibrated`
+A Register ≥ 10 uncalibrated forecasts across ≥ 3 public families using §52.4 eligibility and §49.8 named inputs (WPSR `SRC:EIA-03`, CER `SRC:CA-13`, TCEQ `SRC:ST-25`, FIRMS `SRC:GEO-09`, EMTS `SRC:EPA-23` where eligible). FIRMS uses VIIRS NOAA-20/21 because Terra MODIS and S-NPP end by 2026-12-01 (§48.17). `SRC:EIA-15` and F7r (`SRC:EIA-17`) are Internal and outside the public count. Require §10.2 pinned cutoff, two independent receipts, companion baseline and proper-score rule. Edits create new records. F8 is registered only once ⟦p0rights⟧ records an `Analyze` basis for ST-25 (a run-time input; Pending until then).
+
+@ pilot | 1 | - | human | ex=outreach id=16
+T Pilot outreach packet; OT/cyber review opened (OPEN-OWN-03 default `p_pilot = 0`)
+A Packet: read-only exports wanted (planning-model case, historian and LIMS extracts, reconciliation pack), an air-gapped no-egress posture, G-DATA-01..03 headings, and the BET-14b write lane stated as "not offered before M5". Outreach log records roles and UTC only.
+
+@ revrec | 1 | - | human | ex=outreach id=17
+T Two independent external reviewers for KILL-M0-1's no-lift arm (OPEN-DEL-03)
+A Two reviewers with refining-data background who did not build the site table, recorded by role; written protocol (blind release; "lift over EIA/EDGAR" question). With fewer than two, the reviewer arm stays Pending. G-M0-FIDELITY remains independently evaluable from reader parity and blind fidelity (§66.3, OPEN-DEL-03), and absence never fires KILL-M0-1.
+
+@ hbudget | 1 | - | human | id=18
+T Human-throughput budget (P-21, PM-9)
+A `registries/human_budget.toml`: approver minutes (20 cards/day × 6 min = 120 min per approver-day, PM-9), reviewer hours, key-ceremony hours, sponsor hours. G-WAR-04's salt volume and G-SG-01's audit load are sized against it; a schema check accepts the declared rates and rejects negative, missing or undeclared ([U]) values before any gate sizes against them; ⟦cli⟧ owns the end-to-end doctor check.
+
+@ watch | 2 | - | human | ex=outreach xv=readout id=19
+T "Already answered" watch list (P-24)
+A `docs/delivery/watch_list.md`: P04 §5's closest systems (AspenTech AVA, Honeywell Forge Plant Cognition, BCG's optimizer, physics-free agent benchmarks) and App. K.5's academic merger item (five watch items), each with what it claims and the date checked. Every milestone-exit bead re-checks it (C119, C126).
+
+@ lockadr | 0 | own | human gate | id=20
+T Registry-lock ADR drafts (P-01)
+A Drafts for: prefix (OPEN-OWN-02 default `forl-`), the refusal registry, the §25.1 `TimeTriad` (`sim: SimTimeNs`, `civil`, `stamp`) and the `SimTimeNs`, `SimDurationNs` and `UtcInstant` types (ADR-024), `ComponentRef`, `StreamState` per ADR-026, `WorldIndex` on `DesignId` (FE-05), foil ids (ADR-025). Each names its ratifier and the beads it unblocks. The NONGOAL rows, ADR-022 and the data-lane schema carry `attribution = lead_default` while OPEN-OWN-15 is open: a planted owner attribution fails validation, the lead default passes, and the policy behaviour applies unchanged; ADR numbers are assigned by the lead.
+
+# WP-WK0-02 | WK0 | Workspace skeleton and Piperack foundations | Piperack, Crosscheck | forl-types, forl-registry, forl-runtime, forl-store, forl-src, xtask | G-WS-01, FS leaf-closure receipt (⟦fsleaf⟧); registered arms in §70.17 | §59.2–§59.3, §60.5–§60.7
+
+@ ws | 0 | own | e2e receipt | id=21
+T Workspace skeleton, toolchain pin and week-1 compile receipt
+A `Cargo.toml` workspace with `asupersync = "=0.7.0"`; `rust-toolchain.toml` = `nightly-2026-08-31` (provisional until G-SUB-RESOLVE); `CARGO_TARGET_DIR` derived from `$BUILD_SSD`. Test: `cargo metadata` shows one asupersync package id; receipt (`rustc -Vv`, host triple, lockfile BLAKE3) for aarch64 and x86-64 in `evidence/<bead>/`. L-11: every crate declares `#![forbid(unsafe_code)]`. Commit 1 requires ⟦own⟧'s delivery receipt (P-02), so the bead follows the packet's delivery.
+
+@ beadpol | 0 | ws | gate | id=22
+T Close-reason policy and `xtask lint close-reasons`
+A Rejects generic reasons ("done", "fixed", "works", "implemented") and any close without an `evidence/<bead>/` path, test name and output digest; refuses a close while a blocker is open (mining Part VI; P-11). Liveness: a planted generic close fails CI; an honest close passes. Resolve the cited test or registered evidence check at the close commit. Reject a missing default `bd_nnn` target or a digest from a different command. For archive, human and receipt closes verify the evidence route in rule 3.
+
+@ cratesreg | 0 | ws | gate | id=23
+T `registries/crates.toml` and `xtask lint deps` (layer direction, L-1; L-4 confinement, INV-OWN-01 and INV-RT-02: only forl-runtime names asupersync, only forl-qty names fs-qty)
+A One row per crate: layer, codename, first-slice phase, features with their phase (§60.3–§60.4). Liveness: a planted K→E edge, a same-layer cycle and an M0→M1 edge without a named feature each fail with the lint id, and so does a planted `asupersync` import outside forl-runtime or `fs-qty` import outside forl-qty (L-4); the current graph passes.
+
+@ milest | 0 | cratesreg | gate | id=24 gate=G-WS-01
+T Milestone manifests and `xtask lint milestone` (FE-02 closure)
+A `registries/milestones.toml` lists WK0, M0, M1, M2-PILOT, M2-PUBLIC, M3–M6 with crate and feature sets. The WK0 closure builds alone on actual code; later-phase edge rules run on fixture manifests, and each later milestone's isolated-build receipt is attached at its own exit once its slices exist. Liveness: a planted `forl-matdb → forl-assay` edge without `assay`, and a warrantd → M5 adapter edge without its feature, both fail.
+
+@ deny | 0 | cratesreg | gate | id=25
+T Bans and one-id checks (`xtask check-deps`; L-5, L-10)
+A Bans per §60.5 L-5, including asupersync's `sqlite` feature, C solvers, Clarabel `sdp*` and OT write clients (INV-WAR-5); one package id per asupersync, `fnx-classes` and `fs-*` crate. Liveness: each banned crate in a fixture manifest fails with its rule id; a production manifest naming an unadmitted non-suite crate fails (FE-17); tested with an OPEN-OWN-17 allowlisted-pin fixture (passes) and a different unadmitted crate (fails).
+
+@ ci | 0 | ws | perf gate | id=26 kill=KILL-VV-COST
+T CI lanes on native aarch64 and x86-64 with declared job budgets
+A RG0 and RGR run on every PR; the nightly lane is capped at 32 core-hours (OPEN-OWN-16 default); KILL-VV-COST reads NotFired or Pending at WK0 and binds from M1 (§67.2); the orchestrator is named in `AGENTS.md` before close (§59.6). Every job declares cores, memory and wall time. Test: both lanes green on the skeleton; a budget-less job fixture exits 2 with 919. Record per-night elapsed time, used cores, memory and artifacts. Sum core-hours across the batch and, from M1, fire above 32, recording the registered cadence fallback. Keep the per-PR minimum in both control arms. Every run emits the runner-neutral evidence receipt of §62.6 (source commit, job manifest, dependency and toolchain digests, host scope, result, artifact digests; EDR C12) through the orchestrator named in `AGENTS.md`; the same job under two runners yields the same claim semantics, and build or test execution never grants permission to publish a release.
+
+@ loc | 1 | cratesreg | gate | id=27
+T `xtask loc` and `registries/loc_budget.toml` (§60.8); bead-size lint
+A Rows `{planned, by_phase, ceiling = 1.15 × planned, charter}`; warn at 80%; `BUDGET-AMEND` record required at 100%; merges blocked at the ceiling except net-negative changes, or through a numbered `BUDGET-AMEND-nnn` record (§60.8 item 4; EDR C13); vv + xtask ≤ 15% of workspace LOC (G-VV-RGR-09). **Bead size:** for each crate and phase, `by_phase` kLOC ÷ the non-epic beads that own the crate in that phase ≤ 3 (DESIGN default); BD-036 refuses to import a WP that breaks it until the bead is split (first candidates: BD-188, BD-133). Liveness: a planted overrun at each threshold behaves as specified; a planted 12 kLOC single-bead crate fails the size lint. Each by_phase allocation reconciles to the crate total; every counted non-epic bead names its owned crate and has one independently verifiable slice. Use measured or justified planned allocations; BD-188 and BD-133 are candidates [U].
+
+@ fsleaf | 0 | ws | receipt e2e | id=28
+T FS leaf-closure receipt: FrankenSim leaf build and test closure on `nightly-2026-08-31`
+A Builds and tests `fs-blake3`, `fs-math`, `fs-qty`, `fs-evidence`, `fs-ivl`, `fs-matdb`, `fs-thermochem`, the runtime pin `fs-eproc` (FD-22) and the FD-17 dev pins (`fs-casebook`, `fs-detaudit`, `fs-mms`, `fs-vvreg`, `fs-voi`) at the candidate FS revision (full 40-hex commit resolved from the checkout) on native arm64 and x86-64 [U until run] (FE-08), as `cargo +nightly-2026-08-31 test -p <crate>` per crate from a separate FrankenSim checkout at that revision with read-only sources and scratch build products. The receipt binds the FS revision as 40 hex (f2cc89fb85 or an explicitly chosen later one; because f2cc89fb85 predates the `fs-thermochem` fixes 17e9a9d6f8 and b21249bd88 (§53.1), also run the then-current FS HEAD when it differs as a separately pinned candidate), lists the direct deps `fs-blake3`, `fs-math`, `fs-ivl` and the runtime and dev pins separately, and records each crate's test count and exit code. Closes on a reproducible Pass or Fail receipt; a failure in any listed arm, including the runtime or dev pins, is a Fail of the closure with the arm named; Fail triggers ⟦ftool⟧, never a patch to FS (ADR-022). The receipt carries the §62.6 field set, including `job_budget`, under the `forl.receipt.v1` tag; ⟦wire⟧ later decodes it as a regression fixture (§62.6). The receipt records separately whether the pinned hash leaf (`fs-blake3`) builds and passes its vectors in the core, because §59.2 names no hash fallback.
+
+@ types_id | 0 | fsleaf | e2e refusal | id=29
+T `forl-types`: ID newtypes, canonical codec, `Digest32`, strict-string IDs
+A `Digest32` over pinned `fs-blake3`; official BLAKE3 test vectors pass; golden codec vectors are identical on both ISAs; an ID parsed from a float-coerced cell refuses 511 (exit 5). No IO in the crate (L-2). A failed core hash-leaf arm of ⟦fsleaf⟧ keeps this slice open until an admissible pin passes the same two-ISA vectors. Own the WK0 S0 identity and classifier descriptors from §60.3, including `SeatScope`, `WoCriticality`, `SceFlags`, `MocTriggerId` and `ValuationPolicyRef`. Own the plain data struct `NoAuthorityFlags` (five hard-false fields, no bool constructor), which `forl-warrant::check()` enforces (lead ruling R4-9). Also `RightsLabel` (§28.10, with `union`) and the S0 `WorkMeter`/`Stop`/`WorkUnits` (§58.3).
+
+@ types_time | 0 | types_id | e2e refusal | id=30
+T `SimTimeNs(i64)`, `TimeAxis`, `QuadTemporalStamp`, `ClockDecl` (ADR-024)
+A Property tests: ±292.27-year range; overflow and a non-integral fixed period each refuse 109; the four stamp axes keep their ordering laws on 10⁴ generated stamps; `Tick` appears only as a retired alias. Check that `UtcInstant` and `SimTimeNs` cannot be substituted and that UTC stamps preserve their axis. Keep clock roles in the clock registry. Compile-fail comparison and substitution checks use `QuadTemporalStamp<SimTimeNs>` and `QuadTemporalStamp<UtcInstant>`. Construction and decode reject a mismatched tag. Sim stamps from distinct worlds retain §9.1's run-time axis check. `AxisStamp` round-trips both variants through the canonical codec, and an as-of filter given an `AxisStamp` of the other axis refuses at run time.
+
+@ types_ref | 0 | types_id lockadr | refusal gate | id=31
+T `RefusalCode` and `registries/refusals.toml` with generated catalogue (§60.9)
+A Rows carry code, key, class, exit, owner, typed `fix`, status. Lint (INV-OWN-07) fails on: an unregistered code in source; reissue of retired 507 or of alias 604, 708, 811; a `fix` that clamps; an exit outside the family rule without a listed exception. Round-trip 702 subcase overrides and preserve the base exit 2; registries enforce listed family exceptions. Prove 214/215/719/927 names resolve, with a typed fix and owner each. Round-trip the 201, 211, 212, 302, 403, 405 (`simulate_skipped_with_effect`, `loss_matrix_unsimulated`) and 106 (`credit_price_outside_domain`) subcases and their typed remedies; each entrant remedy resolves to the installed verb for its phase.
+
+@ registry | 1 | types_ref own | e2e | id=32
+T `forl-registry`: bytes-in, typed-out registry parsers and compiled owner-ruling lint (FE-02)
+A Parsers for every `registries/*.toml` take `&[u8]`; file loading lives in S1/V. Test: L-2 finds no `std::fs` in the crate; 10⁴ fuzzed inputs per registry give typed errors and no panic. WK0 authors the bytes-in schemas and the compiled owner-ruling lint (replay the Day-1 fixture from ⟦own⟧). Initial schema owners are ⟦types_ref⟧/032 (aliases and typed schemas), ⟦clock⟧ (calendars and priority), ⟦qty⟧ (units), ⟦claimslint⟧ (gate tolerances), ⟦cli⟧/196 (verbs and coverage), ⟦surface⟧ (questions), ⟦surface⟧ and ⟦seatverbs⟧ (fix routes; §60.7), ⟦dcreg⟧ (decision classes and human acts) and ⟦conductfirst⟧ (tenant fixture rows); hydrate only the phase-installed registries. The tenant parser emits `TenantId`/`RegionId` without a market edge.
+
+@ runtime | 0 | types_ref | e2e refusal perf | id=33
+T `forl-runtime`: the one `Cx`, regions, `JobBudget`, cancellation, seed tree, lab harness
+A Budgets enforced with retries charged cumulatively: exhaustion refuses 903 (exit 4); an undeclared budget refuses 919 (exit 2). Cancellation drains a region with no orphan task under LabRuntime; the seed tree reproduces from its root on both ISAs. Bind the live vault entropy provider to the receipt, with RANDOM confined to ScenarioVaultRegion. Lab source injection is reproducible; a mismatched production-profile source refuses 719.
+
+@ store | 0 | runtime registry | e2e refusal receipt | id=34
+T `forl-store`: hash-chained append log, BLAKE3 CAS, vintages, migration lock, fsqlite projection
+A Flipped byte → 505 (exit 8); missing blob → 506 (exit 5); an anchor moved after read → 502 (exit 6). The projection rebuilt from the log has the live projection's digest (fsqlite@9433883bb3).
+
+@ src | 0 | store | e2e refusal | id=35
+T `forl-src`: `SourceCatalogRow`, vintages, rights sets, licence classes (FE-09, FE-23)
+A Rights are tenant/wall sets plus independent licence obligations. `TierCInternalCalibrationOnly` into a pack → 508; derived redistribution → 509; a fit on `ReferenceOnlyNoDerivedFit` (ASY-04) refuses. Property test (10⁴): a derived row never carries fewer obligations than its inputs. `RightsOps::publishable_public(lane, guard)` (§49.3) returns the §52.5 guard verdict; a refused public artifact fails 513 (§60.9). BD-073 supplies the guard rules and the publish call site.
+@ p0rights | 0 | own src counselterms a_ca | human refusal | id=375
+T P0 rights determination (OPEN-DATA-02): `ST-01`, `ST-02`, `ST-11`, `ST-25` and `ASY-12` (FE-37; lead ruling at EDR close)
+A For each of the five P0 rows with unknown terms, record in `registries/sources.toml` either an affirmative `UseGrant` per action (Analyze, Fit, RedistributeRaw, RedistributeDerived) or a statutory basis with its evidence, such as US federal public domain under [17 U.S.C. §105](https://www.law.cornell.edu/uscode/text/17/105) for the DOE SPR federal-work assays (`ASY-12`), whose basis cites the terms page captured by ⟦a_ca⟧ (WK0-09); the California and Texas state rows (`ST-01`, `ST-02`, `ST-11`, `ST-25`) take counsel's determination from ⟦counselterms⟧'s OPEN-DATA-02 packet, and are undetermined until it arrives [U]. An undetermined row stays quarantine-only (Fetch and Retain; FE-37), so WK0 archival is unaffected, and every M0 consumer (⟦forecastfeeds⟧, ⟦i_assay⟧, ⟦pubviews⟧, ⟦rightsrec⟧) uses its declared fallback for that row. Liveness: a planted Analyze or Fit on an undetermined `ST-25` row refuses 508 `use_grant_missing` for a tenant other than the quarantine grantee, and 508 `use_action_not_granted` for the grantee (§49.3 rule 1); the honest row with a recorded basis proceeds.
+
+
+@ beadimp | 1 | beadpol loc | e2e | id=36
+T `xtask beads import`: §72 tables to `br` issues, idempotent by external ref
+A Parses the §72.7 rows and WP headers into records that keep empty dependency lists, acceptance, logging profile, owners, labels (phase, wp, crate, exempt, conditional) and the trigger metadata of §72.2 rule 6. Validates BD ids, zero unknown edges and the default roots before writing; creates or updates exactly one issue per BD id by `--external-ref BD-nnn` (an ambiguous match aborts), then reconciles every hard edge through that map. Held conditional beads are not offered as ready. Tests: an interrupted and resumed import converges to the same issue ids and edge set with no duplicates; the default trigger-aware ready set equals §72.6; scenario replays (direct and F-TOOL toolchains, owner defaults, a signed pilot and no pilot) reach every §70.17 exit with permitted verdicts only; a lint flags any acceptance prerequisite that is neither a graph ancestor, a trigger producer nor a declared external receipt (an owner ADR or a signed agreement). Validate phase coverage (L-GATE), canonical predicate/digest binding (L-PRED) and the BD-027 phase LOC lint before import; reject a missing early producer, modified predicate or oversized slice. Build import in WK0 and exercise gate evidence with the M0 verification slice. Before the M0 registry is available, use the pinned §64.5 and §66 table snapshot for coverage and predicate comparison. Delivery semantics (FE-41; EDR DL-01, DL-04, DL-08): WP edges are imported as descriptive projections only; readiness and exits evaluate `ReceiptPredicate`s (`AllOf`, `AnyOf`, `Observe`, `When`) over immutable `GateRunRef`s, never an issue's closed status; one issue per BD id carries append-only execution instances per scope. The bead DSL compiles to a small typed transition system, and seven replay scenarios each assert their expected ready set, permitted exit verdicts, active claims and withheld claims: (1) a gate bead closed with a scoped failure is not read as Pass; (2) a new adapter cannot reuse the null-dispatch qualification; (3) a fixture-only producer does not satisfy a production-integration gate; (4) a later pilot signature opens a new scope without rewriting the NotTriggered record; (5) an M5 obligation cannot reuse the M4 run; (6) an optional WP member left open does not block a valid exit; (7) a changed canonical predicate invalidates cached gate evidence without rewriting history. Liveness: removing a genuinely required producer still blocks its exit, and the generator emits a minimal counterexample when a claim can activate without its current qualification.
+
+@ wip | 0 | milest beadpol | wip gate | id=37
+T WIP guard `xtask lint wip` (amended G-VV-RGR-08; FE-04; BET-18 per FE-29)
+A Computes §70.2's active-allocation share from an allocation log whose source is declared before the run (an undeclared source refuses, exit 2), with phases from crate ownership: agent-hours and compute charged over a rolling 7-day window to beads ≥ 2 phases ahead, reported per kind, with a combined share only under a conversion declared before the run, with declared research allocations and aged blockers beside it; close counts are a diagnostic column only (EDR C13; FE-41). Liveness on a synthetic allocation log: a week at 16% warns and names the allocation (no refusal); a week above 25% writes the BET-18 signal, recording whether an M0 gate is open; splitting one long frontier task into many beads, or closing exempt beads, leaves the share unchanged; a 15-day M0/M1 deadlock fixture writes the BET-18 kill record; exempt allocations are excluded from the numerator.
+
+@ arcverify | 0 | src snap00 | archive gate | id=38 gate=G-DATA-SNAP-00:00b
+T `xtask archive verify`: independent re-hash of both durable copies from a second machine
+A Reads `registries/archive_snapshots.toml` and, from a second machine, re-hashes both durable stores, including the off-site copy, against the committed locator manifest; reports the accounted-for and successfully archived counts separately (10 statuses; archived corpora with byte counts). A digest mismatch refuses 505; a missing file 506; a scratch or insufficient store set 506 (`scratch_store_designated`, `store_designation_insufficient`); a same-machine run 601 `same_machine_rehash`. Liveness: a flipped byte in copy B is found and named; `SOURCE_GONE` rows are kept, never replaced by a substitute file.
+
+# WP-WK0-03 | WK0 | WK0 exit | Crosscheck | — | WK0 exit record | §70.3, §70.17
+
+@ wk0exit | 0 | snap00 arcverify own lockadr fcst_reg pilot watch ws ci milest wip p0rights | gate human wip archive | exit=WK0 id=280
+T WK0 exit review
+A Records G-DATA-SNAP-00 (⟦snap00⟧) with ⟦arcverify⟧'s independent durable-copy check, the delivery receipts of the owner packet, registry-lock drafts, registered forecasts and pilot packet, the workspace, CI, milestone and WIP receipts, ⟦p0rights⟧'s P0 rights determinations (a `UseGrant` or statutory basis per row, or the named M0 fallback of each undetermined row; OPEN-DATA-02), and the watch-list readout (§70.17 inventory). ⟦ci⟧'s KILL-VV-COST record reads NotFired or Pending here; the kill binds from M1 (§67.2). A lost corpus (`SourceGone` with no mirror bytes) keeps G-DATA-SNAP-00 red, while `SourceGone` with held mirror bytes passes 00a and is reported only in the `SOURCE_GONE` count: the exit records the gap and any scope decision separately and never counts a partial manifest as complete; ten accounted-for statuses and the number of successfully archived corpora stay two visible denominators. Missing records keep WK0 open.
+
+# WP-M0-01 | M0 | Substrate admission | Piperack, Flange | forl-runtime, xtask, forl-store (G-STORE-01, BD-294); forl-fsim-worker (conditional: BD-040) | G-SUB-RESOLVE (alias G-RESOLVE), INT-AS-001, G-RT-01; registered arms in §70.17 | §58.7–§58.8, §59, §66.2
+
+@ storerec | 0 | store ci | gate | id=294 gate=G-STORE-01 kill=KILL-STORE-01
+T G-STORE-01 gate record (§62.7)
+A WAL and torn-tail recovery, read-after-commit, backup/restore, as-of by replay, cross-target open, 10⁶-record chain verify. Liveness: a truncated tail and a flipped mid-chain byte are each found and named (the tail truncated and recorded, the mid-log corruption refused, never truncated); an honest store passes. Crash matrix over §62.3's durability order (EDR C09): interrupt at each of the six steps and recover; an acknowledged record is always fully recoverable; a log record citing a non-durable blob is never acknowledged; a split-ledger anchor that includes an effect but omits its reservation refuses; restore from backup on another machine. For the exact fsqlite candidate, record recovery and parity failures under the milestone ID. A second failure in the same milestone fires. Assert SQL is absent and replay serves the same reads from the log and in-memory index. Without a candidate keep SQL absent and record Pending.
+
+@ resolve | 0 | fsleaf deny ci types_ref cratesreg | receipt gate | id=39
+T G-SUB-RESOLVE direct candidate and INT-AS-001: the toolchain, the FS revision and one asupersync id
+A Use ⟦fsleaf⟧’s FS leaf manifest and the §59.3 pins (FD-03..06, FD-17..20, FD-22) in an M0 resolution probe. Run `cargo tree -i fs-qty` for the declared production and dev feature sets separately on native arm64 and x86-64. Record toolchain `nightly-2026-08-31`, full FS revision, asupersync tag and checksum (FD-01), and each then-pinned sibling and island revision in candidate `franken-stack.lock` (§60.7). A second asupersync identity fails INT-AS-001. A lock diff adding an `fs-qty` path reopens the gate. Admission identity (§59.6; EDR C11): (repository commit or registry checksum, source identity, features, target, toolchain, build profile); a same-version dependency from another source, such as published fsqlite 0.5.1 on asupersync 0.6.2, or with an altered feature closure reopens admission, and an unchanged permitted closure stays green. `xtask check-deps` records the unsafe and FFI inventory per FD row. Exercise §62.7 preflight on a locked M0 receipt fixture. The matching digest proceeds. A changed `stack_lock` refuses 901 (`stack_lock_mismatch`, exit 8) before allocation or replay. ⟦fsimw⟧ reuses the same vector through its framed runtime boundary. Publish reproducible Pass or Fail on both ISAs. ⟦coresel⟧ commits the selected lock after ⟦ftool⟧ is dispositioned.
+P fsleaf deny ci types_ref cratesreg
+
+@ ftool | 1 | fsleaf | receipt | cond=leaf-closure-failed id=40
+T F-TOOL fallback: FS leaves behind `forl-fsim-worker` on FrankenSim's own nightly (FE-08)
+A Opened only if ⟦fsleaf⟧ records Fail; otherwise closed NotTriggered citing its receipt. The worker bootstraps on a byte-level contract fixture per §59.2; ⟦fsimw⟧ later binds its production `forl-wire` framing. Each slice is tested on both ISAs: (a) FORL dimension algebra parity-tested against `fs-qty` in the worker, (b) verified pack bytes over `forl-wire`, (c) whole PT/PH/flash requests, (d) FORL i128 closure with worker reaction certificates (§59.2). A slice that fails stays unsupported and is named in ⟦coresel⟧'s record.
+C fsleaf | the ⟦fsleaf⟧ receipt (WK0): Fail triggers, Pass resolves NotTriggered
+
+@ coresel | 0 | resolve ftool | receipt gate | xv=scoped id=281 gate=G-SUB-RESOLVE,INT-AS-001 kill=KILL-FLG-01
+T G-SUB-RESOLVE verdict: the selected core closure, direct or F-TOOL (FE-08)
+A Records Pass on the direct path, or Fail with the F-TOOL fallback (§66.2 Fail column; FE-08) and the slices ⟦ftool⟧ admitted, each tested on both ISAs; the failed direct receipt stays attached on the fallback exit. Finalize and commit the selected `franken-stack.lock` from ⟦resolve⟧ after ⟦ftool⟧ is dispositioned. Re-run ⟦resolve⟧’s matching and mismatched receipt controls against the committed lock. The receipt binds the selected toolchain, FS revision, lockfile digest and host scope (under F-TOOL, C1 classes also carry the worker's host scope; §61.6). Downstream beads consume this receipt, not ⟦resolve⟧'s. The child task BD-281.1 first runs §66.2's runtime clauses on ⟦resolve⟧'s candidate lock: lost response, drain with finalizers, cancellation (all `CancelKind`s) and no stale publication (904), under `LabRuntime` and DPOR over pinned and rotating seeds with the 12 runtime-fed oracles on both ISAs, each with planted defects caught. This bead re-runs that suite on the committed lock; a clause without a passing run reads Pending. Liveness: a fixture claiming F-TOOL with a slice that failed its parity vectors is refused. From ⟦fsleaf⟧’s pinned nightly result record KILL-FLG-01 on a failed FS leaf closure. Admit only W-2 worker slices with passing parity and require whole-request remoting remeasurement at G-SP-03a/b.
+P resolve ftool
+I Pass or registered scoped disposition
+
+@ rtm0 | 0 | runtime store coresel storerec | gate refusal | id=295 gate=G-RT-01:M0 kill=KILL-RT-01
+T G-RT-01 M0 arm: store and bridge boundaries under the lab
+A §58.8 M0 arm over the 12 runtime-fed oracles: a crash at every reserve, commit or publish boundary of `StoreRegion` recovers with no orphan task or obligation; drain with finalizers; 904 lost-response and stale-generation tests; `is_quiescent()` teardown. The M0 bridges under test come from ⟦fsimw⟧; that blocking edge is held in `br` only, because ⟦fsimw⟧'s WP is listed after this one (§72.1 order). A bridge the manifest or the selected closure excludes reads NotApplicable; a manifest bridge not yet installed reads Pending. Liveness: a planted unpublished cancel batch at drain (the `asupersync-wcc1f5` shape) is caught. Log each drain or cancel-commit failure’s filing time and seed. Rerun that seed at the earlier of 14 days or the next phase exit. A persisting failure fires and serializes the affected path. Reopening needs terminal task and lease counts and matching effect receipts (§58.8).
+
+@ gcemon | 2 | coresel | receipt | id=41
+T Monitor for upstream `generic_const_exprs` changes
+A Weekly job compares the admitted toolchain against upstream notes [U: source]; while the source is unconfigured each weekly result is Pending, never 'no breaking change'; a breaking change files a stack-lock event (901) and re-opens G-SUB-RESOLVE. Liveness: a fixture note marked breaking produces the 901 record.
+
+@ rt01 | 1 | coresel runtime | gate | id=42 gate=INV-RT-03
+T INV-RT-03: K kernels are Cx-free; `scoped_cpu` semantics proven
+A `check-caps` (L-3) finds no asupersync in any K closure (stricter than mining, FE-02); a K kernel called from E through `scoped_cpu` cancels at a step boundary under LabRuntime. Liveness: a planted K crate importing `Cx` fails.
+
+# WP-M0-02 | M0 | Quantities and wire | Piperack, Flange | forl-qty, forl-wire, xtask (the §56.1 confinement lint; the `JobBudgetDecl` parity check) | G-SUB-RESOLVE:qty (BD-043; L-4 and the §56.1 `fs_qty::` lint on the direct path, BD-040 slice (a) parity on F-TOOL; joined with BD-281's record at BD-104) | §57, §62.6
+
+@ qty | 0 | coresel types_time | e2e refusal gate | xv=scoped id=43 gate=G-SUB-RESOLVE:qty
+T `forl-qty`: `Quantity<Dim,Basis>`, legal `VolumeStage` states with ideality, `MeasurementMethod`, `CapacityBasis`, `Amount<U>`, `ElementVec`, money (§57)
+A Direct path (⟦coresel⟧): sole importer of `fs-qty` (L-4). F-TOOL path: the FORL dimension algebra passes ⟦ftool⟧'s worker parity vectors. In both, volume axes never defaulted; money in integer minor units with rational prices. Tests: the API-gravity non-additivity example (§57.6) passes; mixing bases without a card refuses; turbine and Coriolis NSV reconcile through uncertainty composition with no unit conversion, a permitted b/sd capacity encodes one way in every field, NSV and gross volume are not interchangeable without a declared transformation, and a contradictory temperature/stage state fails at construction (EDR C07); `registries/units.toml` and the §57.4 type examples are generated from one definition (EDR C14); lint L-6 finds no bare f64 money in K/E signatures (INV-QTY-05). Ships `fs_boundary` (direct), `FailureFrequency` ≠ `Probability` (§60.3; FX-EDR-10), and `HeatingValueBasis` and `RinGal` (the single §57.4 definition). Records `G-SUB-RESOLVE:qty`: one scoped `GateRunRef` per ISA, scoped to ⟦coresel⟧'s selected-closure digest and path. On the direct path it needs L-4 and the §56.1 `fs_qty::` confinement lint clean and the `fs_boundary` round trips; on F-TOOL, ⟦ftool⟧'s slice (a) parity. Missing evidence on an ISA reads Pending, and ⟦m0exit⟧ joins this arm with ⟦coresel⟧'s record. Liveness: a planted `fs-qty` import outside `forl-qty` fails the §56.1 lint; the honest manifest passes.
+I Pass or registered scoped disposition
+
+@ vcf | 1 | qty | e2e refusal | id=44
+T `IdealVol60` as a non-conserved account; `VcfRuleCard` and `ShrinkageCard` (FE-01)
+A Summing `IdealVol60` as if conserved fails a typed test; standard volume comes only from a VCF plus shrinkage card; a missing licensed table (API MPMS 11.1, OPEN-OWN-04) yields a `NonCustody` result, and a custody-grade request refuses 209 (§60.9); a default table is never substituted.
+
+@ wire | 0 | types_ref runtime | e2e refusal | id=45
+T `forl-wire`: `WorkRequest`, `CheckedReceipt`, `QualifiedOutcome`, `forl.receipt.v1`
+A Golden round trip on both ISAs; an unknown schema version refuses 902 (exit 5); a receipt without its job budget and inputs' digests fails validation. The receipt's `job_budget` is a `JobBudgetDecl` (§62.6), kept in field parity with ⟦runtime⟧'s `JobBudget` by an xtask check, with no `forl-runtime` dependency; WK0 receipts written before this crate exists (⟦fsleaf⟧) decode as regression fixtures (§62.6).
+
+# WP-M0-03 | M0 | Retain M0: claims and M0-FORECAST | Retain | forl-claim (forecast registrations live in claim + store) | G-M0-FORECAST; registered arms in §70.17 | §7.6, §8.7, §9–§11, §52.4
+
+@ claim | 0 | qty | e2e | id=46
+T `forl-claim`: `Claim<T>`, evidence classes, stamps, `gate_eligible`
+A `EvidenceLane` (`PublicObserved`, `ArchetypeSimulated`, `SyntheticTruth`, `PilotObserved`) and `EventObservationClass` (`ObservedRegulatorOrSatellite`, `ReportedDisclosure`, `InferredFromAggregates`) are distinct enums, never merged (FE-23 as corrected in the spine; §7.5); non-promotable lanes default `gate_eligible = false`. Test: a gate refuses a claim from a non-promotable lane. Own `ClaimState` and the epistemic `KnowledgeState` beside the stamps (lead ruling R4-9; §9.6), and test §11.1's projection from every `ClaimState` variant.
+
+@ nl | 0 | claim | e2e refusal gate | id=47
+T No-laundering rules NL-1..8 as typed checks (§8)
+A One planted laundering fixture per rule (e.g. `ArchetypeSimulated` value relabelled as a `PublicObserved` `Observation`) is refused; the honest version passes. Two-directional liveness recorded per rule.
+
+@ rights | 1 | claim src | e2e | id=48
+T Rights propagation on claims: monotone derivation, count and absence tests (FE-09)
+A Property test (10⁴) on `RightsLabel` derivation (§7.6): a derived claim's obligations ⊇ the union of its inputs'; tenant/wall sets never shrink (INV-DATA-07); an incompatible combination (share-alike with internal-only) refuses 508 on publish or pack. Count and absence tests (PO-RET-02; C091 (i)): a count or absence over walled claims carries their rights, so a mixed-tenant count read by either tenant alone refuses 301 and an `Auditor` holding both reads it. An EIA-derived factor is marked internal (DR-08) and refuses public promotion. These are the PO-RET-02 property tests BD-292 records for G-RET-01.
+
+@ freg | 0 | claim store fcst_reg | forecast | ex=forecast id=49
+T M0-FORECAST registrations as durable records in claim + store (FE-03)
+A WK0 registrations migrate with their original RFC 3161 tokens; each stays `uncalibrated`; re-registration with changed content gets a new id and never overwrites. Test: tokens re-verify from the store copy.
+
+@ g_fcst | 0 | freg | forecast gate | ex=forecast id=50 gate=G-M0-FORECAST
+T G-M0-FORECAST gate record (alias GATE-M0-FORECAST)
+A Run G-M0-FORECAST (§66.3) on the union and verify the append-only chain. Single-receipt, at-cutoff/late, known-early-release and nowcast examples fail the count, including a pre-start registration with one post-start receipt, which is a `Nowcast` by its proven commit time (INV-RET-06); an admissible nowcast still enters its own lane.
+
+@ imported | 1 | nl | e2e refusal | id=51
+T Imported claims: incumbent outputs, vendor figures, announcements (§12, MOR D001)
+A Imported values enter as `Assertion{origin}` with source and are never `gate_eligible`; adjudication creates a separate claim; an unreviewed `Assertion` supplied as a decisive evidence input refuses 208 (§60.9). Test: an unadjudicated imported text used as an authority input refuses with the `unadjudicated_imported_text` row of 301–313.
+
+# WP-M0-04 | M0 | Cutpoint and Tieout core | Cutpoint, Tieout, Shadow Refinery | forl-basis, forl-stream, forl-balance, forl-clock | ADR-026 property test (§0.8); registered arms in §70.17 | §14, §25.9, §57
+
+@ basis | 0 | qty claim | e2e refusal | id=52
+T `forl-basis`: `tbp5c-v1` and other bases, conservative maps, attribute monoid
+A A non-conservative map refuses 104; inconsistent attributes refuse 105; map composition is associative on 10⁴ generated basis pairs.
+
+@ isomer | 1 | basis | e2e refusal | id=53
+T FORL-qualified non-formula IDs for C4+ isomers with a byte-equality collision guard (FE-07)
+A Scheme and guard tested on fixtures only: FS `C4H10` reads as n-butane, isobutane gets a FORL-qualified id; a colliding id refuses 911; minting a FORL id into a shared store under an unratified prefix refuses 914 until OPEN-OWN-02, while isolated fixture ids stay allowed (FE-07).
+
+@ stream | 0 | basis lockadr | e2e | id=54
+T `StreamState` conserved element and balanced species columns per ADR-026 as amended by FE-35 (FE-27, FE-31, FE-35)
+A Conserved columns: element amounts in µmol (nmol for traces; other/ash in µg), width 8; balanced columns (changing only through admitted Δn = Nξ with A·N = 0, §13.3; EDR F-03): defined species in µmol; cumulative ledgers `i128`; no `mass_mg`; mass derived with pinned weights. Salts are whole-stream trace accounts; TAN is carried. Test: a 200 kb/d hydrogen ledger runs 30 simulated years without overflow (an `i64` overflows at ≈ 7.24 years, FE-31).
+
+@ origin | 1 | stream | e2e | id=55
+T `OriginVec`: inline 8, spill at or above τ_ret, single truncation after n-ary aggregation (FE-01)
+A Property tests (10⁴): merge result is permutation-invariant; every origin with share ≥ τ_ret is retained or the state is refused (an origin at exactly τ_ret is retained); truncation happens once, after canonical aggregation.
+
+@ balance | 0 | stream | e2e refusal gate | id=56
+T `forl-balance`: i128 C0 closure audits and the RG0 guard
+A Mass, element and energy residuals refuse 101–103. Liveness: a planted 1 µmol element leak fails 102; the honest kernel passes.
+
+@ stoich | 0 | basis stream balance | e2e refusal | id=376
+T FE-35 kernel: `ComponentLayout`, `StoichMatrix` with A·N = 0, `ReactionExtent`, `RealizabilityCheck` and exact apportionment (§13.10, §14.13; EDR PH-01–PH-03)
+A `forl-basis` owns `ComponentKind` and `ComponentLayout` (FAME and renewable diesel are two lump slots: FAME carries ester oxygen and RD does not); `forl-balance` owns `StoichMatrix`, `ReactionExtent` ξ, `RealizabilityCheck` and the integer apportioner with its `ApportionmentReceipt`. Species change only by Nξ, and A·N = 0 is checked exactly at card load. Tests: FX-EDR-20's combustion and SMR cards close (C, H, O: 1, 4, 4 and 1, 6, 1 on both sides); FX-EDR-02 allocates X = 2⁵⁴ − 1 exactly, with the residual unit to the lower `ComponentIx`. Liveness: the card CH₄ + H₂O → CO + 2 H₂ (A·N = (0, −2, 0)) refuses 102 `reaction_matrix_not_conserving`, an f64-quota apportioner fails FX-EDR-02, and a lump bound as a molecule refuses 917; the honest cards and integer apportioner pass. G-SP-01's FE-35 arm consumes this slice.
+
+@ rxn | 0 | balance | e2e refusal | id=57
+T Reaction atom closure across every reaction's inputs and products (FE-01)
+A An unbalanced reaction card refuses at load; every reaction card present at the M0 close (and from M1 every `registries/unit_cards.toml` row) closes per element in integer µmol; on F-TOOL the worker certificate and FORL's recomputation must agree.
+
+@ c0prop | 0 | rxn origin stoich wire | e2e perf receipt | id=58 gate=G-SP-01:M0
+T Rust 10⁵-step HT/SRU/FCC C0 property test (ADR-026 freeze test under the ADR-017 lock, §0.8)
+A 10⁵ steps through HT, SRU and FCC fixtures: zero element-column residual; run on both ISAs; the receipt digest is what ⟦ssfreeze⟧ cites. This is G-SP-01's M0 property-and-ISA arm; natural-frequency world-years enter at M1. Liveness is defined in §14.5 (planted mg-mass kernel and the honest integer ledger).
+
+@ qtyrec | 0 | qty vcf c0prop ci | gate | id=290 gate=G-QTY-01
+T G-QTY-01 gate record (§57.9)
+A Property tests over every axis pair; W-QTY-1..5 as goldens; 10⁵-step overflow tests for a 200 kb/d world; byte-identical golden digests on arm64 and x86-64. Liveness: a planted bbl + MT sum without a density card and a planted `i64` cumulative column each fail; the honest crate passes.
+
+@ ssfreeze | 0 | c0prop own store | human gate | id=59
+T OPEN-OWN-18 ratification request and the C0 freeze boundary
+A The request cites ⟦c0prop⟧'s receipt; DR-01 is RESOLVED-pending-owner-ratification (FE-31). Closes on the delivery receipt plus guard tests: before the ruling, a schema freeze, a production conserved-column table and an admitted receipt carrying a C0 ledger are each refused 304 `freeze_without_ruling` (§60.9), while the fixture lane runs. The freeze itself is ⟦c0freeze⟧, after the owner ADR.
+
+@ clock | 0 | types_time runtime registry | e2e refusal | id=60
+T `forl-clock`: integer DES, decision-clock registry, canonical same-tick order
+A Order key `(SimTimeNs, PriorityClass, StableId)`; same-tick precedence fixtures (FE-05) pass; an undeclared tie refuses 944; a non-integral fixed period refuses 109.
+
+@ timerec | 0 | types_time clock | gate refusal | id=291 gate=G-TIME-01
+T G-TIME-01 gate record (§57.9)
+A Calendar round trips `PeriodCode → [start, end) → PeriodCode` over the declared span (world epoch ±150 years); a non-integral `ClockDecl` and a `SimTimeNs` overflow each refuse 109. Same-tick precedence is G-CLK-ORDER's (BD-305). Liveness: a planted off-by-one period boundary fails.
+
+# WP-M0-05 | M0 | Fenceline ingest | Fenceline | forl-ingest | G-M0-INTEGRITY (ingest arms); registered arms in §70.17 | §48–§50
+
+@ ingest | 0 | src store claim wire | ingest refusal | id=62
+T Ingest framework: fetchers, parsers, vintages, refuse-on-missing
+A Missing input → 506; digest mismatch → 505; unsupported schema → 902; float-coerced id → 511; every sourced observation carries a vintage (FE-05 test). Tier B is fetched at run time and never cached into the repository. Pin each reconstructed availability bound to the identified release containing those exact bytes (§49.6). Exercise the April release visible at May 11 and a planted June revision presented as April (510). A June-only fetch cannot resolve the April vintage.
+
+@ cadence | 0 | ingest src | gate ingest | id=316 gate=G-DATA-CADENCE-01
+T G-DATA-CADENCE-01: IngestSchedule and release watchdog
+A Register ordinary and archive-only source calendars, expected release and deadline, grace interval and consumers. Execute §66.9's holiday, delayed, transient 5xx and Gone controls. A delay marks dependants Stale within one tick with degradation path and recovery receipts.
+
+@ forecastfeeds | 0 | ingest rights cadence p0rights | ingest refusal | ex=forecast id=312
+T M0-extended forecast-ledger and market-tape ingest (§49.8): WPSR `EIA-03` and PSM `EIA-04` with revision vintages, daily spot `EIA-15` (internal, DR-08), crude imports by origin × destination `EIA-09`, CER runs and apportionment `CA-12`/`CA-13`, TCEQ events `ST-25`, FIRMS `GEO-09` (VIIRS NOAA-20/21), EMTS `EPA-23`
+A Through the EIA API v2 (`EIA-01`) where available. Bind `available` to the exact identified release (§49.6), using the calendar-adjusted WPSR timestamp only with matching payload evidence, or the first verified fetch when release identity is unknown. A WPSR week later revised by PSM keeps both vintages, and `as_known_at` returns the one visible at t_dec (an early read refuses 510). `EIA-15` and the Tier-C state rows stay LANE-CAL-C and refuse public promotion (508). Every series is registered in the G-DATA-CADENCE-01 `IngestSchedule`. Liveness: a planted read of the PSM revision before its release refuses 510; the honest WPSR read passes. Record the Internal F7r feed under SRC:EIA-17 for EIA-878/888, separated from EIA-15 and from the public denominator until OPEN-OWN-04 rules.
+
+@ retm0 | 0 | nl rights imported ingest | gate refusal | id=292 gate=G-RET-01,G-RET-02,G-RET-03
+T G-RET-01..03 gate records (§12, §9.9, §12.8)
+A G-RET-01: NL-1..8 (BD-047), LN-1..5 and PO-RET-01/02 as property tests on `forl-claim`. G-RET-02: lookahead fixtures (lab lag, WPSR revision vintage, EIA-814 read before release, late rule edition, late assay) refuse 510 while their honest twins pass; a result recorded before a close but withheld pending QA stays out of that close and enters the first eligible anchored view after release (§9.3); as-of replay is bit-identical. G-RET-03: D001's PIMS-style import is never a colour leaf and stays `Assertion` until review (INV-RET-11); an announcement cannot change crosswalk ownership or capacity.
+
+@ i_eia820 | 0 | ingest | ingest | id=63
+T EIA-820 refinery capacity ingest
+A On the archived vintage: 130 sites, 124 with a CDU, 18.16 MMb/cd operable atmospheric capacity [as recorded at capture]; row totals equal the published totals to the barrel per calendar day.
+
+@ i_eia814 | 1 | ingest | ingest | id=64
+T EIA-814 company-level imports ingest
+A Monthly rows by importer, port, country and grade label; grade labels stay strings (112 if used as an assay key); totals reconcile to the company file's own published total; the gap to the aggregate monthly table is reported as a coverage residual and never allocated.
+
+@ seal3b | 0 | snap00 rights ingest fcst0 | seal gate | ex=blind-vintage id=345
+T Seal G-M0-FIDELITY’s 3b holdout before parser authoring
+A Pin §49.8’s archived-byte partitions: ICR and open assays 20% by sealed hash, NEI 20% of states, GHGRP RY2022–2023. Timestamp the BLAKE3 commitments, keep sealed bytes inaccessible to parser authors, and publish only the authoring view. A planted authoring read of sealed bytes fails. Preserve ASY-15 attribution and rights.
+
+@ i_epa | 0 | ingest snap00 seal3b | ingest | id=65
+T FRS, GHGRP (Y/C/P/MM), NEI and ICR ingest from the WK0 snapshots
+A Reads only archived bytes by locator; each table keeps its vintage and licence row; facility ids stay strict strings. Parser authoring may read only ⟦seal3b⟧’s authoring view; BD-004 must qualify the ICR extraction before ingestion.
+
+@ i_sec | 1 | ingest seal3b | ingest | id=66
+T EDGAR ingest of refiner filings (10-K refinery tables, XBRL facts)
+A Facts keep filing accession, period and `published` stamp; no value is read as-of before its filing date (as-of query test).
+
+@ i_ca | 1 | ingest snap00 seal3b | ingest | id=67
+T CER, ECCC GHGRP-Canada, NPRI and StatCan ingest
+A Canadian facility ids stay strict strings; French/English labels both kept; vintages per release.
+
+@ i_assay | 1 | ingest rights seal3b p0rights | ingest refusal | id=68
+T Tier-A public assay ingest with licence classes (RR5; FE-23)
+A ASY-04 rows are `ReferenceOnlyNoDerivedFit` and refuse any fit; Tier-A rows may enter the public lane; Tier-C rows are `TierCInternalCalibrationOnly`. Author on ⟦seal3b⟧’s assay view. Keep ASY-15 B-at with attribution; holdout custody does not change rights.
+
+@ nrc | 0 | ingest cadence | ingest refusal | id=348
+T NRC event ingest (FED-26, P0) for the unit-event monitor and the IW-23 exposure priors
+A Pin the NRC FOIA yearly workbooks or decade ZIPs declared in §48.5 and Appendix I. Record the covered years, capture and release vintages, source-row lineage and tier rights before serving normalized event receipts. Cover the workbook and ZIP paths in fixtures, reconcile overlapping years by SEQNOS, keeping the material rows and any later revisions with lineage and register the feed with G-DATA-CADENCE-01. Probe the declared route. Unavailable input refuses 506 and changed schema refuses 902.
+P ingest cadence
+
+@ i_ext | 2 | ingest snap00 nrc | ingest | id=69
+T Tier-A public-safety ingestors (P1/P2): PHMSA FED-08/09/10, OSHA FED-12/13 and the CSB index FED-14
+A Follow §48.5 and the Appendix I CSV. Use PHMSA ZIPs for FED-08/09 (use the listed PUDL Zenodo mirror for FED-08 if the site refuses automated fetches), static enforcement JSON for FED-10, the DOL v4 API with an operator-supplied key for FED-12, the SIR CSV for FED-13, and ⟦a_csb⟧'s confirmed WK0 capture (⟦snap00⟧) for FED-14. Each fixture proves vintage, rights and lineage. Run a live-dependency probe for each live source. A schema change refuses 902 and a missing archive or key refuses 506.
+
+# WP-M0-06 | M0 | Crosswalk, site table and fidelity | Fenceline | forl-crosswalk, forl-public (site table, §52.6 product views) | G-M0-CROSSWALK, G-M0-FIDELITY; registered arms in §70.17 | §49.8, §50, §52.5–§52.6
+
+@ xwalk | 0 | i_eia820 i_epa i_ca i_sec i_eia814 i_ext | ingest e2e | id=70
+T `forl-crosswalk`: `PhysicalSite` and `ExternalIdLink` across EIA, FRS, GHGRP, EDGAR, CER and NPRI
+A Every link records method and evidence; many-to-one links are explicit; no id passes through a float.
+
+@ census | 0 | i_eia820 i_epa i_ca | gate | id=71
+T Independent census for the crosswalk check
+A A site list built from a disjoint source family by a different agent, never from crosswalk output; the build log proves no read of `forl-crosswalk` tables.
+
+@ g_xwalk | 0 | xwalk census | gate | id=72 gate=G-M0-CROSSWALK
+T G-M0-CROSSWALK (alias GATE-M0-CROSSWALK)
+A ≥ 98% of the 124 US CDU sites matched, i.e. ≥ 122 (⌈0.98 × 124⌉ = 122, derived), 100% of Canadian sites, 0 float-ID corruption. Liveness: a planted float-coerced FRS id is caught.
+
+@ pubtab | 0 | xwalk rights nrc forecastfeeds | e2e refusal | id=73
+T `forl-public` site table with labels and the publication guard (C081, C109; FE-24)
+A `RefineryAtlasRow` (§50.9): each field labelled `Observed`, `Reported` or `Inferred` with banner; an unobservable public field refuses 202. Every public artifact passes `PublicationGuard` (§52.5: GRD-PUB-01..06) through BD-035's `RightsOps::publishable_public` before publish; a refused artifact fails 513, including pooled or disseminated outputs that create exposure the gym does not. `ObservedEventCluster` groups observed records with no status field; a cluster carrying an inferred status refuses 513, and a pure relay passes. Ship §52.6's observed unit-event monitor with NRC FED-26 (⟦nrc⟧) and FIRMS GEO-09 (⟦forecastfeeds⟧), under GRD-PUB-02, source-labelled, rights-checked and without inferred status. State layers remain internal until OPEN-DATA-02 rules on each row, and VNF remains internal. Report any feed gap.
+
+@ livedep | 0 | pubtab | gate refusal | id=74
+T Live-dependency proofs for every public value
+A Each value cites a live upstream digest; a planted stale or removed upstream fails 603; an honest refresh passes.
+
+@ pubrec | 0 | pubtab livedep | gate refusal | id=297 gate=G-DATA-GUARD-01,GRD-PUB-01,GRD-PUB-02,GRD-PUB-03,GRD-PUB-04,GRD-PUB-05,GRD-PUB-06
+T G-DATA-GUARD-01 with GRD-PUB-01..06 (§52.5)
+A The §66.3 corpus: ≥ 50 seeded candidate public artifacts, half violating a rule; every violation refuses 513; no false refusal of pure-relay artifacts; ≥ 95% of compliant FORL-computed artifacts pass. Include ≥ 5 differencing pairs, ≥ 3 multi-way sets and the 10-case corroboration arm from §66.3. Run §52.5’s bounded exact-rational GRD-PUB-03 extrema audit: honest pass and multi-way, uncertified, and exhausted-budget refusals (513). Record the M0 cargo tree with no `forl-opt` edge.
+
+@ pubviews | 1 | pubtab pubrec i_eia814 forecastfeeds i_ca p0rights | e2e refusal | id=352
+T §52.6 M0 public product views: crude-quality tracker, PADD and Canadian tightness dashboards, compliance-credit tracker (ruling 27)
+A The crude-quality tracker relays EIA-814 values via ⟦i_eia814⟧; the PADD and Canadian-region tightness dashboards relay ⟦forecastfeeds⟧ and ⟦i_ca⟧ series; the compliance-credit cost tracker relays BD-312.4's credit tapes (`EPA-24`, `CA-25`, `CA-41`; BD-312.4 is a child task of ⟦forecastfeeds⟧), and CA-41 only with its notice. Each view renders relayed values only, carries its rights tier and notice, and passes ⟦pubrec⟧'s GRD-PUB-01..06 corpus through ⟦pubtab⟧'s publication guard. Liveness: a planted Tier-C value is refused (513); the honest relayed Tier-A view publishes. §52.6 names this bead.
+
+@ reader | 1 | pubtab i_eia814 i_assay | gate | id=75
+T Reader parity against an independent reference reader
+A 100% parity on the frozen vintage against a reader written outside the workspace by a different agent; every difference is fixed in *P* or *R* and the run repeated, never explained away. Per §49.8 steps 1–2: freeze the M0-core parsers *P* (every §49.8 M0-core family: EIA-820 and EIA-814, FRS, GHGRP Y/P/MM, NEI 2023, ICR 2011, EDGAR, CER/ECCC/NPRI and the open assays) at a recorded commit, which ⟦blind⟧'s stratum 3a cites as the parser freeze. *R* is written without access to *P*'s code (a different agent family preferred, [U] on availability), is not a workspace member and records its source digest. Parity is cell by cell on every family's frozen fixtures. Liveness: a planted one-cell difference in one family's output fails parity; an honest run passes.
+P pubtab i_eia814 i_assay
+
+@ blind | 0 | pubtab seal3b reader i_eia814 i_assay | gate | ex=blind-vintage id=76
+T Blind-vintage fidelity protocol and run
+A 3a measures fidelity on the release dated after the parser freeze. 3b opens ⟦seal3b⟧’s partitions only after that freeze. Report both strata and equal family weights under §49.8 step 4; a missing family prevents Pass. Target ≥ 90%. Timestamp the protocol like a forecast registration. The stratum 3a run cites ⟦reader⟧’s frozen parser commit and records fixture lineage per M0-core family. Use adjudicated expected cells plus extras, counting duplicate copies and missing cells per §49.8 step 4.
+P reader i_eia814 i_assay
+
+@ extrev | 1 | pubtab revrec | human gate | ex=outreach id=77
+T External review: lift over EIA/EDGAR, and KILL-M0-1's reviewer arm
+A Two reviewers rate lift on a fixed question set; ratings and reasons stored verbatim by role. Both finding no lift is a positive KILL-M0-1 arm. Fewer than two reviewers leaves this arm Pending. Send the evidence and arm verdict to ⟦m0exit⟧.
+
+@ g_fid | 0 | blind reader | gate | xv=scoped id=78 gate=G-M0-FIDELITY
+T G-M0-FIDELITY (alias GATE-M0-FIDELITY) and KILL-M0-1's fidelity arm
+A Pass: ≥ 90% blind plus reader parity. Blind < 80% fires KILL-M0-1 (public delivery narrows to fixtures). 80–< 90% → repair and retest, or a scoped transition recorded as such (FE-04). In 3b, score every M0-core family using pinned partitions (§49.8); a missing family prevents Pass. Liveness (§49.8 step 5): one seeded schema drift per family (a renamed and a reordered column) must refuse 902 while the honest file passes. A 902 or 511 on a real publisher schema change is a correct refusal and leaves the denominator; a refusal on an unchanged schema is a miss; a family whose correct refusals exceed 50% of its cells is reported `Drifted` and repaired, not scored. Send the fidelity-arm evidence to ⟦m0exit⟧ for the §67.2 decision beside the gate verdict. Score and report expected (after exclusions), matched, missing, mismatched, excluded and extra counts per family, keyed by frozen release, record and column. A planted 20 extra outputs amid 100 otherwise correct cells scores 100/120 = 83.33%. The honest fixture scores 100%.
+P blind reader i_eia814 i_assay
+I Pass or registered scoped disposition
+
+# WP-M0-07 | M0 | Warrant M0: invariants and key custody | Warrant | forl-warrant (`invariants`), forl-signer (`custody-proof`), forl-registry (class and act schemas) | G-WAR-01, G-WAR-02; registered arms in §70.17 | §44.6–§44.8, §60.9, §63.3
+
+@ dcreg | 0 | registry | authority refusal | id=79
+T Jurisdiction-aware `decision_classes.toml` and `human_acts.toml` (FE-14)
+A Every class row of §44.6 (decision and clock, REV, SEV, band, ADR ceiling, test lane, human acts and controls, `on_demotion`, with per-jurisdiction rows for US-federal, US-CA, CA-federal and provinces) and every act row of §44.7 (rule, jurisdiction, role, `delegation` = `none`, `designee{conditions}` or `site_policy`, classes). Rows include: California MOC/PSSR as a legal floor (8 CCR 5189.1(n)) with MOOC (t) and MOC (n) packages; no-delegation acts (SEC Rule 13a-14; NI 52-109); designee chains (40 CFR 70.2; 8 CCR 5189.1(t)(5)); DC-NOM vs DC-NOM-AFFIDAVIT (C108); Tag 50 and aggregation fields (C098); the M&A ordinary-course guard (C106). ⟦dcreg⟧ owns both typed schemas in `forl-registry` under ⟦registry⟧'s bytes-in contract. Tests: a `delegation` other than `none` on HA-SEC-CERT, HA-NI52109-CERT or HA-BOARD-RESOLUTION refuses at load; a Canadian class above A2 + P refuses (OPEN-OWN-21); an act naming a class absent from `decision_classes.toml` refuses at load.
+
+@ war | 0 | dcreg claim deny | authority refusal gate | id=80
+T `forl-warrant` invariants slice: `DecisionClass`, `check()` enforcing S0 `NoAuthorityFlags`, INV-WAR-12
+A INV-WAR-1, -5, -7 tested; `NoAuthorityFlags` (incl. `mechanical_integrity_signoff = false`) on every output. Liveness: B4's unamended ceiling table fails INV-WAR-12 at load, and so does a registry row that gives DC-SIS a gym verb (§44.6, §46.2); the OPEN-OWN-11 default (one level lower for every SEV2 class) loads.
+
+@ a2tok | 0 | war | authority refusal | id=81
+T A2 tokens single-use and bound atomically to one effect digest; gym approvals a distinct type (FE-03)
+A Double-spend and digest-swap fixtures refuse (301–313 rows); a `compile_fail` test proves no gym approval converts to `AuthorityProof` (re-run at M1 by ⟦warfull⟧).
+
+@ otb | 0 | war deny | authority refusal | id=82
+T OT boundary: no L0–L2 or SIS write path
+A A planted effect on an L2 tag refuses 401; a promotion without MOC refuses 402; a planted OT write-client crate fails `check-deps`.
+
+@ signer | 0 | wire types_id | authority | id=83
+T `forl-signer` custody slice: test keys only, Ed25519 candidate (OPEN-OWN-19 default)
+A Separate binary; `cargo tree -i forl-signer` over every agent-facing binary is empty; a mint without the presence-ceremony stub fails. Production root keys stay blocked by OPEN-OWN-19: `create_production_key`, `run_production_ceremony` and `activate_signature_slot` refuse 304 `custody_adr_missing`; forl-store's append hook (⟦ssfreeze⟧) refuses a durable dev-key record with 304 `key_class_not_durable` (§60.9, §63.9).
+
+@ g_war01 | 0 | war a2tok otb signer | authority gate | id=84 gate=G-WAR-01:M0
+T G-WAR-01 (alias GATE-WAR-01)
+A INV-WAR-1, -5 and -7 green (§66.3) over the M0 workspace; registries load; ceilings set by ADR. The INV-WAR-3 arm (no gym type converts into `AuthorityProof`) runs at M1, when `forl-gym-contract` exists (⟦warfull⟧).
+
+@ g_war02 | 0 | signer | authority gate | xv=scoped id=85 gate=G-WAR-02
+T G-WAR-02 key-custody proof (alias GATE-WAR-02)
+A No agent-facing binary reaches signer code; mint requires presence. Failure fallback: offline-only signer, A2 only (B4).
+I Pass or registered scoped disposition
+
+# WP-M0-08 | M0 | Crosscheck M0 | Crosscheck | forl-vv (`vv-m0`; `registries/fixtures.toml`), forl-registry (BD-086's typed rows and load lints for `gates.toml`, `gate_runs.toml` and the `forl-claims.json` claim rows), xtask (determinism lint) | G-VV-RG0-*, RGR lints, C0 cross-ISA replay; registered arms in §70.17 | §14.5, §61.6, §64–§65
+
+@ vv | 0 | cratesreg types_ref registry | gate | id=86
+T `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.json` skeleton (§65); `registries/gates.toml` and `registries/gate_runs.toml`
+A Every gate whose phase is ≤ M0 has a claim row with owner, planted defect and honest control; later rows enter with their milestone crate (§65.4 lint 6), each added by that phase's `vv-mN` bead. `registries/gates.toml` lists every §66 id with phase and kind, for L-GATE (R2-cc_3-01). The crate builds only the M0 feature set. Liveness: a planted M3 claim row at M0 fails lint 6. Canonical keys index phases and arms, kinds, predicate text and digests, owners, permitted scoped dispositions and aliases. L-GATE rejects any due arm with no timely producer or scoped rule; cited-only rows hold their output. L-PRED rejects a missing binding or copied conflicting threshold. Test both lints with a planted omission and drift. Build claim rows only with admitted slices. Each gate result is an immutable `GateRunRef` row in `registries/gate_runs.toml` (gate, predicate digest, arm, scope and configuration digest, input receipts, window, revision; FE-41, §66.1), and every statistical gate row declares p_good, p_bad and P(pass) at both (EDR GA-14).
+
+@ live2 | 0 | vv | gate refusal | id=87 kill=KILL-VV-FOOLED
+T Two-directional liveness harness (INV-VV-01)
+A A gate that passes its planted defect reports 601 and is INC0 (§0.1; ADR-008); a gate whose honest control fails is reported as broken, not green. Self-test on two toy gates. Apply the §65.6 revocation procedure and §64.11’s incident rule to an actual acceptance escape: a registered gate passes its defect or the verifier accepts a tampered or incomplete bundle. Exercise revocation and board freeze on a planted escape. Reproduce and fail the escaped case on the repaired path before restoring the bound rows.
+
+@ claimslint | 1 | live2 | gate refusal | id=88
+T Claims lint and tolerance ratchet
+A A loosened tolerance without an ADR refuses 602; a gate row without both liveness arms fails CI. EDR-12: claim rows, gate scopes and doc tables are generated from the canonical registry records. Liveness: a planted row whose only `GateRunRef` predates a changed predicate digest does not activate (601 subcase `gate_run_scope_mismatch`); the honest row re-run under the new digest activates; an unrelated row keeps its state and no historical record is rewritten.
+
+@ fxcorpus | 1 | vv live2 claimslint | gate refusal | id=353
+T `registries/fixtures.toml`: the permanent counterexample fixtures FX-EDR-01..20 (App. F.14)
+A One row per fixture with inputs, the recomputed known answer, a wrong-law mutant and an honest control, its home section and its consuming gates; the registry parser refuses a row without both arms. Values are exact rationals or integers where the fixture is exact (FX-EDR-02's 2⁵⁴ − 1 is stored as an integer, never an f64). Liveness through ⟦live2⟧: each mutant fails its consuming check and each honest control passes; a planted row that regenerates its answer from the candidate fails G-VV-RGO-02's lineage check. Rows for gates of later phases are data only until their slice exists (INV-VV-06).
+
+@ pdm0 | 1 | live2 claimslint | gate | xv=scoped id=317 gate=PD-08:M0,PD-01:M0
+T PD-08 in the M0 matrix; PD-01 if the K-factor slice is present
+A Always plant PD-08 and its honest twin. Record whether a K-factor slice is admitted and add PD-01 only if it exists; report N/N over the admitted denominator and preserve the matrix axis.
+I Pass or registered scoped disposition
+
+@ rg0 | 0 | live2 balance ci beadpol | gate | id=89
+T RG0 wiring on every PR
+A Balance guards, refusal lint, deps lint and close-reason lint run per PR within the declared budget.
+
+@ detcls | 0 | vv qty | gate refusal | id=90
+T Determinism classes C0–C4 and `check-libm` (L-8)
+A Modules tagged C0/C1 contain no platform transcendentals; an output with an unqualified class, or a host scope wider than its weakest dependency, refuses 605.
+
+@ c0isa | 0 | c0prop ci detcls | e2e receipt gate | id=61 gate=G-SP-08:C0
+T C0 cross-ISA replay (the C0 arm of G-SP-08)
+A Same world, seed and pins give identical C0 ledger digests on aarch64 and x86-64; host scope recorded separately from worker invariance (FE-08). Verification is not regeneration (§61.5; EDR C08): the frozen canonical ledger verifies on both ISAs, and regeneration is claimed only at the producing computation's scope unless the quantizer proof holds. Tests: counts above 2⁵³, near `i64` bounds, near-tied quotas, sub-quantum flows, re-partitioned timesteps and one-ulp perturbations; FX-EDR-02 allocates exactly. Liveness: a planted platform-libm call in a C0 module fails `check-libm`, and a planted f64 largest-remainder quantizer fails FX-EDR-02.
+
+@ numrec | 0 | detcls c0isa | gate | id=293 gate=G-NUM-01
+T G-NUM-01 gate record (§61.6)
+A `check-libm` clean; `det` goldens byte-identical on both ISAs; NaN and −0.0 canonicalized. Liveness: a planted platform `exp` in a C0 module and a planted −0.0 in a digest input each fail.
+
+@ intlint | 1 | vv coresel | gate | id=91
+T INT-* records cite the tracked lockfile (firewall)
+A Every `INT-*` record names the lockfile digest it was proven on; a stale digest fails.
+
+@ liclint | 1 | src vv | gate refusal | id=92
+T Licence lint in CI
+A A Tier-C value reaching a pack or a public output fails with 508/509 in CI, before runtime.
+
+@ rightsrec | 0 | src rights liclint p0rights | gate refusal | xv=scoped id=296 gate=G-DATA-RIGHTS-01
+T G-DATA-RIGHTS-01 gate record and `xtask gen-appendix-i` (§49.8 (a)–(i))
+A Arms (a)–(i) of §49.8 as written. Arm (a) regenerates Appendix I and the §48 cells byte-identically from `registries/sources.toml`, once the CSV carries D10-v2; until then (a) is a registered scoped Pending and (b)–(i) still gate M0. Liveness: one seeded failure per arm. Verify the PP consumer tags in arm (h) against §52.6.
+I Pass or registered scoped disposition
+
+@ oracreg | 1 | vv | gate | id=93
+T Oracle registry `registries/oracles.toml`, phased (FE-11)
+A Each oracle has phase, source, status and exactly one admission scope per arm; the BD-093, BD-110 and BD-326 descriptions of O-18 follow this record (EDR DL-07). O-18 is `SourceVerified` through M1, including G-SUB-THERMO's M1 arm, and `Executable` only at G-SUB-THERMO's M2 arm (T-8); the importer rejects a row that requests both SourceOnly and Executable for one oracle instance (FE-11; EDR DL-07; §54.7; lead ruling). Liveness: a planted row requesting both scopes is refused, and a source-only receipt offered for an executable comparison refuses (`gate_run_scope_mismatch`); the honest single-scope row loads.
+
+# WP-M0-09 | M0 | The two M0 spikes (outside the workspace) | Crosscheck, Slate | spikes/ (scratch; no production manifest) | G-SP-03a/G-SP-03b spike, BET-02, BET-06 | §26.5, §26.11, §61.2, §70.4
+
+@ sp03 | 0 | coresel | perf receipt | id=94
+T Spike A: end-to-end L1 half-day spike for G-SP-03a (rate) and G-SP-03b (forks)
+A Real flash, tears, allocation, observation and logs; reports refinery-years per core-hour (rate predicate) and 64 × 30-day forks on 8 cores (fork predicate, on the Day clock by default; §25.8) separately. ≥ 300 holds the claim; 30–300 plans on the interim 100; < 30 after one optimization cycle opens ⟦spfspd⟧.
+
+@ spfspd | 1 | sp03 | perf | cond=SP-03-below-30 id=95
+T F-SPD scoped fallback predicate: 60-bin basis, 4-hourly step (FE-03)
+A Opened only if ⟦sp03⟧ < 30; every claim needing the original threshold is marked unclaimed in `forl-claims.json`. At ≥ 30 close NotTriggered with ⟦sp03⟧’s receipt.
+C sp03 | ⟦sp03⟧ after one optimization cycle (M0): < 30 triggers; ≥ 30 closes NotTriggered citing the measured receipt
+
+@ spclar | 0 | coresel deny | perf receipt | id=96
+T Spike B: 365 solves of a 500 × 1,500 LP on each candidate cold backend (`fsci-opt`, `fmine-lp`; Clarabel 0.11.1 in scratch only) (FE-17, FE-18)
+A Use ⟦coresel⟧’s selected closure and §61.2’s frozen Spike B catalogue. Run 365 cold single-threaded solves of the same 500 × 1,500 LP family per candidate. Record the seed, generator digest, nonzeros, coefficient range, reference certificates and exact backend pins (FD-07/16 and explicit QDLDL for scratch Clarabel). Time model hand-off through returned status. Count a valid solve only when the independent spike-local checks certify feasibility and objective. Report every invalid or uncertified case as a miss in the 365-case denominator. BET-06 pulls dual simplex forward if the best admitted complete matrix has median or mean > 100 ms (the mean threshold is equivalent to total > 36.5 s). An incomplete matrix cannot discharge BET-06. `xtask check-deps` proves the production closure excludes Clarabel while OPEN-OWN-17 is open. ⟦spadr⟧ records the verdict and frozen fixture digest.
+
+@ spadr | 0 | sp03 spclar | gate human | xv=readout id=97
+T Spike verdict ADR with BET-02 and BET-06 records
+A States measured numbers, the planning budget adopted and the solver backend for M1 (`fsci-opt`/`fmine-lp` unless OPEN-OWN-17 is ruled). A BET-06 miss triggers ⟦simplex⟧'s first repair slice once ⟦checker⟧ closes (FE-18), recorded by ADR, with WIP accounting following the re-registered feature phase (§70.2 rule 2). KILL-SP-TRACT is evaluated from M1 on, when its §67.2 predicate is observable (deciding bead ⟦m1exit⟧ and later reruns).
+
+# WP-M0-10 | M0 | Flange M0, CLI and integrity gate | Flange, Sightglass | forl-matdb (manifest), forl-fsim-worker (parity), forl-cli | G-SUB-PACK (fixtures), G-M0-INTEGRITY; registered arms in §70.17 | §52, §54–§56, §60.4
+
+@ mdbman | 0 | store coresel | e2e refusal | id=98
+T `forl-matdb` catalogue manifest, no assay in the M0 slice (FE-02)
+A Wrong catalogue → 915 (exit 6); right catalogue with wrong bytes → 505; missing → 506 (§60.9; FE-06). Production pack emission refuses 914 until OPEN-OWN-02; existing FS packs and isolated fixture packs stay usable (FE-07).
+
+@ fsimw | 0 | wire coresel | receipt | id=99
+T `forl-fsim-worker` parity island (FS nightly; sibling asupersync patch)
+A Worker receipt records the sibling asupersync commit at build time; talks to the core only by `forl-wire` frames. Exercise the real `WorkRequest` preflight against ⟦coresel⟧’s committed lock and ⟦resolve⟧’s digest vectors. The matching digest can allocate. A mismatch refuses 901 (exit 8) before allocation.
+P resolve coresel wire
+
+@ subpack | 1 | mdbman fsimw vv | gate | xv=scoped id=100 gate=G-SUB-PACK:M0
+T G-SUB-PACK on existing or isolated fixture packs (FE-07)
+A Reads existing FS ids without a prefix ruling; duplicate ids within one bundle detected; namespace, rights, format and first-consumer acceptance are re-run at production after OPEN-OWN-02 and OPEN-OWN-04 (⟦packs⟧). PK-7 parity compares the (pack id, kind, content hash) inventories and pinned query answers, and records the FS seal and the catalogue digest separately (§54.8).
+I Pass or registered scoped disposition
+
+@ cli | 0 | registry store types_ref hbudget loc wire ingest signer a2tok | e2e refusal authority | id=101
+T `forl-cli` M0: robot mode, §60.9 exit codes, `forl doctor`, `forl assure public`, `forl ingest run` (Admin verbs with M0 phase and cli_path, INV-SG-1)
+A Every refusal prints code, key, typed fix and exit; JSON envelopes stable; doctor warns at 80% LOC and refuses a planned card rate above the applicable role budget (at-budget and over-budget plans both tested). CLI exercises Admin CLI paths from M0 and `doctor --rulings` resolves live defaults and blockers. The authority-only `forl warrant release` CLI verifies public dev keys in process, with no Cargo edge to `forl-signer`. A fixture bound to one effect digest releases once; reused proof refuses 303, and a crash between spending the token and writing the null outbox effect persists neither. Test top-level doctor paths and reachable robot-mode fixes.
+
+@ vvm0 | 0 | vv rg0 claimslint oracreg intlint liclint cli rightsrec rtm0 timerec retm0 beadpol wip | gate refusal | id=325 gate=G-VV-RG0-01:M0,G-VV-RG0-03:M0,G-VV-RG0-07:M0,G-VV-RG2-01:M0,G-VV-RG3-01:M0,G-VV-RG5-01:M0,G-VV-RG5-02:M0,G-VV-RGV-03:M0,G-VV-RGR-01:M0,G-VV-RGR-02,G-VV-RGR-03,G-VV-RGR-04,G-VV-RGR-05,G-VV-RGR-06,G-VV-RGR-07,G-VV-RGR-08,G-VV-RGR-09,G-VV-RGO-01,G-VV-RGO-02,G-VV-RGO-03,G-VV-RGO-04
+T M0 Crosscheck gate records and phase registry
+A Execute the admitted §64.5 M0 predicates and honest controls: integer closure, domains and authority, source-only where required, ingress unit mapping and cross-ISA replay, training eligibility, all nine RGR and four offline-oracle controls. Prove malformed evidence, absent files, fixture stand-ins, tolerances, phase and licence breaches go red. Record each gate and scope separately; exercises the newly installed CLI vocabulary before any M1 surface is counted. §64.12 sets the M0 subset. A phase arm stays locked if its slice is absent or its advertised evidence fails.
+
+@ teach | 1 | cli vv | refusal | id=102
+T Refusals that teach (meta P-17; §41.8)
+A Each refusal code with an installed raiser at the phase has a doc test showing the typed fix applied and the call succeeding (M0 includes 401–408 and 411 and the 715 M0 subcase); other codes are recorded as deferred with phase and reason.
+
+@ g_integ | 0 | livedep ingest mdbman liclint coresel clock | gate refusal | id=103 gate=G-M0-INTEGRITY
+T G-M0-INTEGRITY (alias GATE-M0-INTEGRITY)
+A Tamper → 505, missing → 506, Tier-C misuse → 508, wrong catalogue → 915 (exit 6; ⟦mdbman⟧), kept distinct from 505 and 506 (FE-06); 100% leaf-perturbation pass; one asupersync id in `Cargo.lock`. Each arm two-directional. Verify ⟦ingest⟧'s April preliminary versus June revision fixture for §49.6: May 11 admits the archived April release and refuses the later payload under the April label (510).
+
+# WP-M0-11 | M0 | M0 exit | Crosscheck | — | M0 exit record | §70.4, §70.17
+
+@ m0exit | 0 | g_xwalk g_integ g_fid g_war01 g_war02 c0isa g_fcst spadr ssfreeze rt01 subpack teach rg0 claimslint snap00 watch wk0exit coresel qty beadimp qtyrec timerec retm0 numrec storerec rtm0 rightsrec pubrec cadence pdm0 vvm0 c0prop live2 | gate human wip | exit=M0 id=104 kill=KILL-M0-1
+T M0 exit review
+A Gate records for G-SUB-RESOLVE (⟦coresel⟧'s record joined with ⟦qty⟧'s `G-SUB-RESOLVE:qty` arm), G-M0-CROSSWALK, G-M0-INTEGRITY, G-M0-FIDELITY (or the KILL-M0-1 record), G-WAR-01/02, C0 cross-ISA replay and G-M0-FORECAST; spike verdicts; watch list re-checked; WIP report; owner-packet status. Missing records keep M0 open. ⟦beadimp⟧'s evaluator reads the exit's `ReceiptPredicate`s over scoped `GateRunRef`s (§70.15). Record the KILL-M0-1 reviewer arm if available or Pending without blocking G-M0-FIDELITY. Decide the registered disjunction from ⟦g_fid⟧ and the observed ⟦extrev⟧ receipt. Either positive arm fires; two negative arms yield NotFired. When fidelity is at least 80% and fewer than two reviews are available, record Pending on the review arm without delaying the otherwise eligible fidelity scope.
+O extrev

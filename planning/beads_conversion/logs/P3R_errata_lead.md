@@ -1,0 +1,6 @@
+# P3R errata, lead (proposed; the integrators apply them)
+
+| # | File or § | Old text (verbatim from the assembled plan) | New text | Reason |
+|---|---|---|---|---|
+| L-E1 | §49.3 rule 2 | The bytes go only to the quarantine store (WK0 preservation and rights review), and only the rights-review role reads them. | The bytes go only to the quarantine store (WK0 preservation and rights review), and only the rights-review role reads them: the grant's `grantee` is the quarantine store's rights-review principal, never an analysis tenant. Any other tenant's `Analyze` or `Fit` on the row therefore refuses `use_grant_missing` (rule 1; §49.8), and the rights-review principal's own `Analyze` or `Fit` refuses `use_action_not_granted`. | Lead decision P3-L4 (P3R R2-20): reconciles P1 ruling G02-23 with the P1 lead decision and §49.8 |
+| L-E2 | §24.2, `PlantWorld` struct | pub events: EventQueue,               // forl-events (§25.6) | pub events: EventQueue,               // forl-clock queue (§60.3; 944) of forl-events' physical events (§25.6) | Lead decision P3-L5 (P3R I2 note on R1 E14): §60.3 is canonical for crate ownership; the DES queue and its canonical order are forl-clock's, and the event processes are forl-events' (INV-OWN-04) |

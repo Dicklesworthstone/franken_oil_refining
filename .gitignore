@@ -1,0 +1,58 @@
+# ── OS and editor noise ─────────────────────────────────────────────
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# ── Python helper scripts (planning tooling) ────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Rust (for when the crates land) ─────────────────────────────────
+/target/
+**/target/
+*.rs.bk
+
+# ── Local agent and orchestration state (machine-specific) ──────────
+# bv (beads viewer) local config and caches
+.bv/
+# NTM session state, hook state, Brenner workspace markers
+.ntm/
+**/.ntm/
+.ee/
+**/.ee/
+.brenner_workspace/
+# The Brenner session workspace keeps its own nested git repo; it is not part of this tree
+/planning/brenner/
+
+# ── Beads tracker ───────────────────────────────────────────────────
+# .beads/.gitignore keeps the SQLite database, WAL files and locks out;
+# issues.jsonl, config.yaml and metadata.json are the tracked state.
+
+# ── Regenerable or intermediate planning artifacts ──────────────────
+# Full-graph JSON snapshots made by snap.py (~14 MB each; rebuild with `snap.py take`)
+/planning/beads_conversion/snapshots/
+# Per-round description drafts fed to `br update --description-file`; the final text lives in .beads/issues.jsonl
+/planning/beads_conversion/desc_*/
+/planning/beads_conversion/tmp_import/
+# Pre-edit backups of the plan parts
+/planning/plan_parts/.bak_pre_dref/
+# Normalizer temp output (the canonical ledger is MOR_CLAIMS.jsonl)
+*.next.jsonl
+
+# ── Never commit secrets ────────────────────────────────────────────
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json

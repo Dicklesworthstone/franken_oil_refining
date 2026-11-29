@@ -1,0 +1,550 @@
+# WP-M2-01 | M2 | Confirmation lane and commercial fixtures | Shakedown, Netback, Treasury, Fenceline | forl-arena `confirmation`, forl-geo-sa; forl-public `geo-sa`; forl-unitops `oracle-only` (test-only) | G-GYM-04, G-GYM-05, G-SUB-FA prequal close, G-MKT-05, G-VV-RG2-06, G-SUB-THERMO (M2 arm); registered arms in §70.17 | §40, §48.15, §56
+
+@ f10readout | 2 | anchor scorem0 retm1 | forecast study | xv=readout ex=forecast id=338 gate=G-M1-ANCHOR-LIFT:M2 kill=KILL-RET-LEDGER
+T F10 public-aggregate response readout for BET-08
+A Run §66.4's non-blocking F10 CRPS skill against the frozen calibration baseline by lead class. Publish sample counts and flag adverse evidence at skill ≤ 0 after four resolved quarters. Register the next readout if fewer quarters exist. Separately from the BET-08 skill readout, after four resolved quarters compare archetype-ensemble and preregistered primary-baseline mean matched losses in every recurring family and lead-class segment under §10.10 (exclude F9). A complete set in which every ensemble loss is at least the baseline loss fires. An incomplete set remains Pending and holds the aggregate prediction claim.
+I Record the measurement
+
+@ confirm | 0 | arena studydecl | study seal | id=214
+T `forl-arena` `confirmation`: extend ⟦arena⟧'s sealed M1 slice to the adaptive promotion lane with α-spending
+A Confirmation seeds never appear in scenario metadata; a reused block is refused; `DesignId` and `BatteryId` recorded per block (FE-05).
+
+@ g_gym05 | 1 | confirm | gate study | xv=scoped id=215 gate=G-GYM-05
+T G-GYM-05 campaign audit
+A Runs §38.6 on the null-score stub (scores drawn from the declared null; no world simulation): R = 400 independent no-signal campaigns of 500 adaptive submissions each. The null arm passes iff the one-sided 95% Clopper–Pearson upper bound on the per-campaign false-promotion rate is ≤ 2α, i.e. at most 29 of 400 at α = .05 (G-VV-RGX-03: counted per campaign, never across retries inside one campaign). A finite-simulation acceptance criterion: OC 0.981 at α, 0.036 at 2α (§38.9); not a proof of ≤ α (EDR GA-14). Power ≥ .80 on a planted +MDE agent, measured on the same stub, with its denominator and interval. Liveness: the honest lane uses α_i = α/[i(i+1)] (§38.6). Disable spending in the planted lane and require the audit to fail; a planted seed reuse is refused; one end-to-end campaign on a real no-signal battery checks the wiring. Keep α as the campaign error-control target. Size any audit at a different α for its own operating characteristic before measuring: at α = .01 the design is R = 1,200 campaigns, passing iff ≤ 15 show a false promotion (CP upper bound 0.01918 at 15, 0.02018 at 16), P(pass) 0.846 at .01 and 0.033 at .02 (lead ruling at EDR close; EDR F-12).
+I Pass or registered scoped disposition
+
+@ g_gym04 | 1 | confirm marks | gate study | xv=scoped id=216 gate=G-GYM-04 kill=KILL-GYM-MARK
+T G-GYM-04 mark equivalence audit (TOST)
+A Predeclares the margin m and the adverse-state strata; uses paired mark errors with independent run-outs. Passes only when each required equivalence interval lies inside [−m, +m] (§66.5; DR-X3-7). Records the independent denominators; a planted mark error fails. Record both G-GYM-04 results per agent-trained policy and battery scope. Two failures fire KILL-GYM-MARK, with long raw seasons and marks only on market-observable state. One failure keeps the marked scope unqualified while the rerun is pending.
+I Pass or registered scoped disposition
+
+@ credfix | 2 | contract market | e2e | id=217 gate=G-VV-RG2-06
+T Credit, hedge and S&O formula and exposure fixtures only; G-VV-RG2-06 (FE-10)
+A G-VV-RG2-06 (§64.5): exposure arithmetic exact on the credit, hedge and S&O formula fixtures; no accounting or title claim before M3.
+
+@ g_mkt05 | 1 | credfix market rgx | gate study | xv=scoped id=284 gate=G-MKT-05:M2
+T G-MKT-05 no-free-lunch probes on the declared M2 kernel
+A Carry, hedge-basis and counterparty-quote searches find no positive-mean riskless strategy above tolerance (§66.5), with the search cost recorded. Liveness: a planted mispriced carry is found. Failure → no leaderboard on that rung; re-run at M5 (⟦mx3l⟧). Test RIN timing at the 20% carry-over cap, vintage expiry and the once-only deficit carry. A planted predictable drift must fail; the honest no-arbitrage control stays within tolerance. Run the OPEN-MKT-09 flat discounted RIN default arm and confirm zero expected carry timing value net of financing (§30.4). Qualify any dynamic credit kernel on its declared nonnegative zero boundary for both innovations and jumps (§28.5), then rerun the existing carry tests. Use the flat discounted default until qualification.
+I Pass or registered scoped disposition
+
+@ g_thermo2 | 1 | g_thermo | gate | xv=scoped id=285 gate=G-SUB-THERMO:M2
+T G-SUB-THERMO M2 arm: the complete §66.2 receipt on the configurations M2 admits
+A IF97 and PR reference cases, PH bracket and saturation checks, independent H₂, heavy and free-water domain tests, and the rank comparison by source family, on each configuration M2 admits (what-if worlds and the specialty archetypes). If it narrows: supported dry PR plus validated low-order tables for named cases (§66.2 fallback); heavy, H₂ and aqueous regimes stay `uncertified` (DR-X2-9). Record T-2/T-3/T-9/T-10 on the exact stack-lock revision with missing-pair refusal and its honest twin, and T-11 only after readmission at a pin that contains it. O-18 runs `Executable` here (T-8), the only arm where it does (⟦oracreg⟧'s one schedule; EDR DL-07; lead ruling). Refresh ⟦g_thermo⟧’s two-pin dry-reference kill evidence on each newly bound FS revision.
+I Pass or registered scoped disposition
+
+@ seedpk | 2 | packm1 g_thermo2 own | gate receipt | xv=scoped id=329 gate=PK-10
+T PK-10 upstream pack contribution evidence
+A Per accepted UA-FORL-29 family verify independent FS compilation, store and physical-consumer acceptance at one pin, with W-1/PK-6 rerun for FsRead. Report counts and hold the upstream lane Pending when acceptance is missing. Retain older replay digests and the owner-ruled FORL-tree path.
+I Pass or registered scoped disposition
+
+@ oracledev | 1 | g_sp07 g_thermo2 g_opt | gate study | xv=readout id=328 gate=G-SP-07:M2,G-VV-RG2-05:M2
+T M2 test-only oracle slice and G-SP-07 readout
+A Compose the admitted FD-06/FD-07 adapters behind `forl-unitops`'s M2 test-only `oracle-only` feature (§56; §60.3); the slice emits no packs, gym truth or scored lanes. Capture differential, pristine controls, versioned fixtures and pin evidence on reformer, FCC and HDS: on ⟦g_sp07⟧'s frozen cases, the share of crude-pair or mode rankings that flip against the admitted oracle with a margin > $0.25/bbl of crude charge (BET-01 falsifier: > 10%, §3). If no case is admitted, report Untested (oracle_unavailable), named prerequisite and next readout. No backwards runtime dependency. An undefined sampling or power design leaves the BET-01 readout Untested pending preregistration in ⟦g_sp07⟧.
+I Record the measurement
+
+@ iw26 | 2 | h000 confirm | study | xv=readout id=218
+T IW-26 org-design ablation (BET-13 ablation arm)
+A Same agents, Planner+Scheduler merged vs split (§39.5; the centralized vs per-site crude-desk arm needs W2 and waits for M5). Run paired TOST on the top-tier pools (crude, reliability, blending; C065) at the frozen §3 MDE: integrated and siloed casts meeting equivalence falsify BET-13's org-design arm. Record power, denominator and verdict. Missing power records Untested.
+
+@ bet04 | 2 | iw07 recon confirm | study | xv=readout id=219
+T BET-04: seeded planner–plant gaps are learnable
+A A reconciling agent halves giveaway or yield-gap loss within the certified detection time on identifiable worlds (GB-B1-2 at $52.5k/d); the readout follows §24.6's three states on the seed-clustered one-sided upper bound U of the loss ratio: Holds iff U ≤ 0.5 for some agent or baseline; Inconclusive iff no U ≤ 0.5 but some R̂ ≤ 0.5 < U (claim withheld, re-run on the next pre-registered window); Falsified iff R̂ > 0.5 for every candidate on identifiable worlds at the declared power; Untested if the declared power is not met.
+
+@ geosa | 2 | ingest pubtab forecastfeeds nrc | ingest | id=220
+T `forl-geo-sa` flaring, storage and plume products; `forl-public` `geo-sa`
+A Each product carries sensor, pass time and licence row; inferred quantities bannered. Per §48.15: a per-site activity index from VNF detections and radiant heat inside the FRS footprint (`GEO-07`), FIRMS NRT detections (`GEO-09`, VIIRS NOAA-20/21) and the TCEQ, SCAQMD and NRC event streams; plumes from EMIT (`GEO-14`) and Carbon Mapper (`GEO-15`, internal only); storage from OSM tank footprints (`GEO-04`), held only in the `ShareAlikeIsolatedStore`. Each product states its detection limit and is an observation of activity. The public index (`forl-public` `geo-sa`) is computed from the publishable components only (FIRMS `GEO-09`, NRC `FED-26`, EMIT `GEO-14`) and lists them; an index with any internal component (VNF `GEO-07`, the state rows) is internal, and the full index stays internal until OPEN-DATA-02 rules (§48.15). A throughput request in observed mode refuses 202. Tests: calibration on the §48.15 hindcast outages (Harvey, Uri, Benicia idling, the Phillips 66 LA closure) with a declared input/target split; an OSM-derived row offered to the public atlas refuses 508 (§49.3 rule 3). NRC inputs must resolve to ⟦nrc⟧'s FED-26 receipt.
+P ingest pubtab forecastfeeds
+
+@ gfa | 2 | faprep | gate | xv=readout id=221 gate=G-SUB-FA:M2,G-SUB-FA-RECON:M2,G-SUB-FA-PERF:M2
+T G-FA prequalification closes (non-blocking)
+A Workload measured against the 3,000-entry budget [U]; blocker list recorded for M3. Publish both §66.2 arm readouts even when independent FA admission remains pending. Refresh ⟦faprep⟧’s KILL-FA-01 admission check on the exact M2 candidate.
+I Record the measurement
+
+# WP-M2-02 | M2 | Warrant M2 and what-if | Warrant, Shadow Refinery, Sightglass | forl-signer `ceremony`, forl-warrantd (dormant), forl-dispatch-null, forl-whatif, forl-policy; forl-mcp `full` | G-SG-05 re-run, BET-10; registered arms in §70.17 | §25, §44–§46, §63.3
+
+@ ceremony | 1 | signer hbudget | authority human | id=222
+T `forl-signer` `ceremony`: air-gapped ceremony rehearsal and the OPEN-OWN-19 boundary
+A Test keys mint only with presence, timed against ⟦hbudget⟧'s ceremony hours. Without the custody ADR, production key creation, the production ceremony and signature-slot activation are each refused (tested). The production ceremony is ⟦ceremprod⟧.
+
+@ ceremprod | 1 | ceremony | authority human receipt | cond=owner-ruling id=286
+T Production signer ceremony and signature-slot activation after the OPEN-OWN-19 ADR
+A Records the custody and algorithm ADR, mints production human-root keys with presence in the ruled custody, and activates the production signature slots of `forl-verify` and the Warrant verifier; its receipt is separate from the rehearsal's. Liveness: an `AuthorityProof` signed with a test key is refused by the production verifier (303 `human_token_invalid` for a token or session cert, 304 `no_grant` for a grant, 607 `bundle_mismatch` for a verifier bundle or manifest; the payload names `key_class = NonDurableDev`), and a gym approval cannot convert to a real authority proof (FE-03).
+C ceremony | the OPEN-OWN-19 custody and algorithm ADR; no deadline: until ruled, test keys only and A2 + P
+
+@ wd | 1 | war store wire | authority | id=223 kill=KILL-WAR-E
+T `forl-warrantd` dormant with `forl-dispatch-null`; late adapters as M5 features (FE-02)
+A Every effect resolves to `null`; the four file adapters exist only as M5 features in `milestones.toml`. Verify production incident evidence from the Warrant and dispatch receipts on every enabled configuration (§45.9). Any INV-WAR-2 or INV-WAR-3 violation, or any physical-infeasibility dispatch, suspends all grants, selects A2 only and requires independent review before re-enable. A staged violation checks that path without counting as a production firing. A null-only configuration records KILL-WAR-E Pending with reason `production_delegation_not_enabled`, never NotFired; NotFired needs production delegation enabled and complete verifier coverage.
+
+@ whatif | 1 | g_sp03 pmodel mcp fork | seal refusal | id=224
+T `forl-whatif`: `WhatIfWorld` over Actor channels and an actor-safe planner document (FE-02)
+A `compile_fail` import test plus the M2 twin-history evidence for G-SR-TWIN:M2 (recorded by ⟦m2records⟧) across the full what-if RPC projection, on ⟦fork⟧'s engine (its version read from ⟦fork⟧'s receipt and equal to the version ⟦g_sp03⟧ measured) within ⟦g_sp03⟧'s measured fork budget; outside validity → 407.
+
+@ policy | 1 | war gymc | authority | id=225
+T `forl-policy`: `PolicyArtifact` and exports; California promotions emit MOOC (t) and MOC (n) packages (FE-14)
+A Exports are advisory files; a California fixture emits both packages, with HF and DMR/HCA where a hazard is introduced or worsened. Qualified P-channel claims use the separate §45.9 readout from ⟦warp⟧. Pending keeps the claim withheld. Fired retires the P channel and leaves advisory cards.
+
+@ warp | 1 | policy warfull base confirm forecastfeeds | authority study | xv=observed id=350 kill=KILL-WAR-P
+T P-channel comparison against incumbent rules (§45.9)
+A Preregister the margin by class. On sealed natural and stressed sets and at least 24 months of as-known-at replay, compare agent-authored policies with incumbent LP plus scripted heuristics for DC-TANK, DC-BLEND, DC-WO CmmsTrigger and DC-NOM. Publish per-class denominators, admissible evidence and improvement against the margin. When none beats the baseline by the margin on a complete panel, fire and leave advisory cards only. Missing replay or a missing class leaves the policy-channel claim Pending.
+P policy warfull base confirm forecastfeeds
+
+@ mcpfull | 2 | whatif mcp g_sg05 | gate | id=226 gate=G-SG-05:M2
+T `forl-mcp` `full` with what-if; G-SG-05 re-run
+A Parity holds with what-if verbs on both installed surfaces.
+
+@ m2records | 1 | whatif policy credfix g_thermo2 faprep mcpfull entrant dr02 claimslint | gate refusal study | xv=scoped id=330 gate=G-VV-RG1-01:M2,G-VV-RG1-03:M2,G-VV-RG2-02:M2,G-VV-RG2-04:M2,G-VV-RG5-03:M2,G-VV-RGX-03:M2,G-VV-RGX-06:M2,G-TANK-03,G-HSE-04,G-CON-01,G-CON-02,G-SR-TWIN:M2,G-SG-01:M2,G-GYM-11,G-SG-10:M2 kill=KILL-MKT-02
+T M2 protected fixtures and Crosscheck tier records
+A Add vv-m2 rows and run §64.5 admitted refinements plus G-TANK-03, G-HSE-04 and counterparty premise and refusal controls before publishing. Cold-start replays use policy_draft --test-replay. Hidden-state twin histories include the what-if projection. Maintain independent honesty (G-VV-RGR anti-E031), risk (G-VV-RG2-06 exposure, ⟦credfix⟧) and capacity (INV-CON-02, G-CON-02) fixtures, each with a planted defect, an honest control, a digest pin and an independently computed answer (a missing class leaves its rows NotApplicable), and all admitted scope stamps. G-GYM-11 compares native uncertainty-proportional purchase choice against dev-only fs_voi::heuristic_choice and tests equal budget, information timing and a constant-purchase zero-VOI foil. A miss withholds the VOI claim. Re-run G-SG-10 for the live entrant confirmation action: unopened blocks only; missing precommit 705, invalid roles 703, reused block 717. Confirm stage-specific Actor-only projections and receipt parity. An independent role fixture with a permitted policy catalog exercises the M2 cold-start and refuses an inadmissible trigger before a wake is consumed. The G-GYM-11 receipt compares the directed and baseline casts at the declared MDE under the same paired information, cost, delay and budget. Measure scripted counterparties versus formula-only contracts on paired histories under G-CON-01 (§29.5). Record baseline ranks and each seat’s P&L against the frozen noise band. No rank change and no P&L change beyond noise fires KILL-MKT-02. Missing comparison records Pending and keeps formula-only. A non-firing kill still requires G-CON-01 before admission.
+I Per-arm verdict; scoped only where registered
+
+@ bet10 | 2 | stord arena | study | xv=readout id=227 kill=KILL-GYM-ORDERS
+T BET-10: standing orders with exception wakes vs daily acting (FE-19)
+A Falsified under §35.9 and §3 if the one-sided loss lower bound exceeds the preregistered margin at the MDE, or measured token ratio exceeds 15% after counting wake cascades, bursts and tool payloads. An incomplete paired comparison leaves the decision Pending. On falsification, record the daily-wake fallback, its token-budget column and the reduced battery scope.
+
+# WP-M2-03 | M2-PILOT | M2-PILOT: site shadow overlay (conditional on a signed pilot) | Tieout, Fenceline, Warrant | forl-recon `rcn0-parity`; deployment tooling | G-DATA-01..03, G-M2P-PARITY, G-M2P-FINDING, G-M2P-PROG, G-WAR-04, G-WAR-05; registered arms in §70.17 | §44–§46, §51, §66.5
+
+@ p_agree | 1 | pilot | human gate | ex=outreach cond=pilot-signed id=228 gate=G-DATA-01
+T G-DATA-01: signed NDA, named site sponsor and data steward
+A Verifies a signed, tenant-held agreement and the named roles by digest (contents stay with the tenant); its no-egress conditions are handed to ⟦p_deploy⟧ as deployment tests. Capture the tenant's specific permission or its absence for a salted shadow copy in G-M2P-FINDING.
+C pilot | the pilot-sponsor decision (OPEN-OWN-03); unsigned at ⟦m2exit⟧ resolves NotTriggered for M2, and a later signature opens a new pilot scope
+I Pass or NotTriggered
+
+@ p_deploy | 1 | p_agree recon verify | e2e authority gate | cond=pilot-signed id=229 gate=G-DATA-02,G-SEC-02
+T G-DATA-02 and G-SEC-02: air-gapped deployment admission on read-only exports
+A Verifies the signed no-egress cyber review (G-DATA-02): every socket attempt refused and logged on a read-only fixture deployment; the binary digest matches the approved release; no OT client in the closure (INV-WAR-5). Production data intake additionally needs the independent G-SEC-02 penetration-test report for this build and deployment scope (§63.9); synthetic rehearsals run without it.
+C p_agree | as ⟦p_agree⟧
+I Pass or NotTriggered
+
+@ conductfirst | 1 | p_deploy rights warfull market | gate refusal authority | cond=pilot-signed id=331 gate=GRD-CONDUCT-01
+T GRD-CONDUCT-01 before first real competing tenant
+A Reject the second competing tenant's policy, grant envelope or trained model under the integrity gate; an isolated honest tenant passes. Pilot evidence and alternatives are recorded under the competition default. The S0 tenant registry is joined with the shared RegionId and the only K inputs are typed tenant/region rows. CI compares region mappings at the boundary; Cargo proves no dependency from forl-warrant to forl-market. Competing same-region tenant refuses and a separate region passes.
+C p_agree | as ⟦p_agree⟧
+I Pass or NotTriggered
+
+@ p_import | 1 | p_deploy rights conductfirst | ingest gate | cond=pilot-signed id=230 gate=G-DATA-03
+T G-DATA-03: snapshot acceptance with tenant walls (`PilotObserved`)
+A An authorized 6–12-month read-only snapshot (planning-model case, historian/LIMS extracts, reconciliation pack) imports with tenant and wall sets, coverage stated and every rejection explained; nothing leaves the tenancy. Missing or stale deployment clearance from ⟦p_deploy⟧ refuses the ingestion.
+C p_agree | as ⟦p_agree⟧
+I Pass or NotTriggered
+
+@ p_rcn0 | 1 | p_import pubarch | gate | cond=pilot-signed xv=scoped id=231 gate=G-M2P-PARITY
+T `rcn0-parity` and G-M2P-PARITY
+A Parity with the site's reconciliation; every delta explained in writing. The incumbent case is a pinned parity comparator and stays quarantined (§8.3, §12.8). Inequality-constrained parity needs a QP: under the OPEN-OWN-17 default only equality-constrained WLS runs, and the inequality arm waits (§70.2 rule 7).
+C p_agree | as ⟦p_agree⟧
+I Pass or registered scoped disposition
+
+@ p_fwd | 1 | p_rcn0 calib | forecast gate | cond=pilot-signed xv=scoped id=232 gate=G-M2P-FINDING,G-M2P-PROG kill=KILL-M2-OVERLAY
+T Two forward quarters pre-registered in tenancy; G-M2P-FINDING; G-M2P-PROG; KILL-M2-OVERLAY
+A Run the canonical G-M2P-FINDING and G-M2P-PROG predicates in §66.5. Blind the reviewers to a known effect in an agreement-authorized sealed shadow copy that shares the scoring pipeline. Record Finding, HonestNull or Unattested and the power receipt separately. Only powered, attested honest nulls count for KILL-M2-OVERLAY. A missed or unavailable power arm withholds the claim and records the repair scope. File meeting-minute evidence without exporting tenant data. Count the two distinct preregistered attested HonestNull results only with both power receipts. Fire at two; record Pending on missing evidence and keep pilot value claims withheld.
+C p_agree | as ⟦p_agree⟧
+I Pass or registered scoped disposition
+
+@ p_war04 | 1 | p_deploy hbudget a2tok | authority gate | cond=pilot-signed xv=scoped id=233 gate=G-WAR-04
+T G-WAR-04 live-salt approver operating characteristic
+A Run the canonical G-WAR-04 predicate (§66.5) by reference. Pin its registry digest in the evidence, draw live salts from BD-018's volume budget and attach the recomputed binomial OC and miss bound. Report shadow replay as its own diagnostic stream. A planted count or stream mismatch fails L-PRED; on an OC miss apply §66.5's fallback. Freeze eligibility and inclusion order before outcomes for a terminal panel of exactly 300 live salts per class. At ≤ 21 misses it passes and at ≥ 22 it fails. Incomplete panels stay Pending and excess observations are diagnostic only. The 200/12 and shadow-replay streams are diagnostics.
+C p_agree | as ⟦p_agree⟧
+I Pass or registered scoped disposition
+
+@ p_war05 | 2 | p_war04 p_fwd wd ceremprod | authority gate study | cond=pilot-signed id=234 gate=G-WAR-05
+T G-WAR-05 (conditional) and BET-14a: one FORL-ledger information class through six steps (FE-13, FE-15)
+A DC-FCST or DC-DQ only: (1) a pre-registered terminal block of n_T (80 SEV1 / 408 SEV2 at K_max = 3; 59 / 299 only at K_max = 1) under the declared `SamplingModel`, with its `AttemptLedger`, or an anytime-valid `ConfidenceSequence`, and zero severe errors; a selected clean streak (FX-EDR-03) or a correlated sample (FX-EDR-04) is the planted defect that must fail, and a reset needs a `ChangePointEvent` (FE-36; EDR GA-01, GA-02); (2) the one-sided 90% upper bound of paired regret ≤ δ_class (α₂ = 0.10; §45.2 step 2); (3) a positive `CalibrationQualification` (§45.10; default ±8 points around nominal-80 coverage by a 90% Clopper–Pearson TOST); (4) gym precondition; (5) G-WAR-04's canonical live-salt OC at budgeted volume; exclude the separately diagnosed shadow-replay stream; (6) DoA signature with SoD on production keys from ⟦ceremprod⟧; test-key evidence cannot mint the grant, and without that receipt the grant is recorded Pending with the pilot at A2 + P (§66.5). 80 and 408 equal ⌈ln(0.05/3) / ln(1 − p)⌉ at p = 5% and 1%; 59 and 299 are the K_max = 1 values (derived check). The six steps are an intersection–union test; no stronger joint assurance is claimed. Record the gate verdict independently of BET-14a. Under §3, falsification requires ≥ 6 months of passing A2 shadow under option (b) or (c) without a role-holder signature. OPEN-OWN-01 (a) or (d) keeps the bet Untested.
+C p_agree | as ⟦p_agree⟧
+I Pilot exit observes; Pending keeps A2 + P
+
+@ p_exit | 1 | m1exit p_rcn0 p_fwd p_war04 p_agree p_deploy conductfirst p_import pdm1 | gate human | cond=pilot-signed exit=M2-PILOT id=235
+T M2-PILOT exit review
+A Records every base M2-PILOT gate and kill. G-WAR-05 (⟦p_war05⟧) is observed: linked if available, otherwise recorded Pending or NotApplicable with the pilot staying A2 + P (§66.5). The pilot exit never opens the post-M2 write lane and never holds M3 (FE-04). Record independent penetration-test admission and each branch-gate arm; only power-qualified nulls count. Re-run the admitted PD matrix.
+C p_agree | as ⟦p_agree⟧
+O p_war05
+
+# WP-M2-04 | M2-PUBLIC | M2-PUBLIC (M2′): specialty depth, hindcasts, board | Fenceline, Shadow Refinery, Shakedown | forl-archetype (specialty), forl-public; forl-unitops `specialty-l1` (lubes and asphalt cards) | G-M2PUB-HINDCAST, G-M2PUB-SPEC, G-M2PUB-LEADER, G-M2PUB-USE; registered arms in §70.17 | §19.10, §51–§52, §64.5
+
+
+
+@ speccards | 1 | unitops u_l0 oracreg g_thermo2 | e2e gate | id=374
+T M2′ L1 lubes and asphalt unit cards (§17.12–§17.13), the producer for the specialty claims (ruling 24)
+A L1 base-oil and air-blown asphalt cards on ⟦unitops⟧ with ⟦u_l0⟧'s disclosed L0 vectors as the fallback rung; O-12 (pen 100 dmm, R&B 45 °C → PI = −0.791) reproduces from ⟦oracreg⟧; VI enters only through the user-supplied ASTM D2270 hook (O-36; OPEN-OWN-04). Cards close C0. Liveness: a planted PI with the wrong sign convention fails O-12, a VI computed without the user's tables refuses, and the honest cards pass. Case #8, the solvent/anode-coke oracles and the IW-30 type owner stay OPEN-SPEC-01; the specialty claims stay Pending.
+
+@ spec | 1 | arch spectag g_thermo2 speccards | e2e gate | id=236 gate=G-M2PUB-SPEC
+T Three specialty archetypes with IW-30 franchise state; G-M2PUB-SPEC
+A Base oils, asphalt, solvent/anode coke archetypes compiled from ⟦spectag⟧'s tagged public records, on the M2′ L1 lubes and asphalt cards (§17.12–§17.13). Oracles: API 1509 groups and VI per ASTM D2270 as a user-supplied hook (O-36 runs only with the user's copy; OPEN-OWN-04); the Pfeiffer–Van Doormaal PI with O-12 (pen 100 dmm, R&B 45 °C → PI = −0.791). Lot variability gives an off-spec probability per customer spec that drives the IW-30 state machine (unqualified → trial → qualified → preferred; §20.7), with `Elicited` parameters on `SyntheticTruth` seasons only. The L1 card producer is ⟦speccards⟧ in this WP (ruling 24); case #8, the solvent/anode-coke oracles and the IW-30 type owner are OPEN-SPEC-01 (§69.6), never invented. Liveness: a planted PI off O-12 fails and the honest O-12 known answer passes. Keep the gate Pending and the specialty output ModelledUncalibrated while required evidence is missing.
+I M2 exit observes; predicate governs claim
+
+@ rd | 1 | arch rulebook | e2e | id=237
+T Renewable-diesel conversion and reversion stress module
+A Conversion and reversion scenarios run with program editions as bitemporal data; no credit value without its edition. The M2′ stress archetype uses a disclosed Elicited L0 HEFA yield vector, the §28.4 Lipid feedstocks (US/MX/CA/other origin for 45Z) and Renewable diesel product factors, with RFS, LCFS, 45Z and BTC editions (BTC: expansion [U], defined by the lead at first use), and the three gallon fixtures (+$0.90, −$0.65, +$1.60/gal). Keep 45Z PendingEdition before M3; print the cases with and without it. Model reversion as RecourseOption with lead time and cost [U]. BL-LP runs the ConvertedRd site at the same rung. BD-258 supplies the M3 HEFA cards.
+
+@ fleet | 2 | arch g_xwalk pubrec | e2e | id=238
+T Fleet-wide crosswalk as a public data product (DR-10 default)
+A PADD 1–5 and Canadian sites published as labelled data, not as qualified worlds; the export carries rights-cleared fields only. Test: without an OPEN-OWN-04 permission, raw Tier-B payload bytes and parameters derived from them are refused at export by the publication guard (513), while TIER-B-attribution field values ship with their notices, and B-share-alike rows only under the same licence (§49.3, DR-X1-17); internal preparation and fixtures still run.
+
+@ hcw2 | 1 | fleet hcw1 | study gate | id=239 gate=G-M2PUB-HINDCAST
+T Wave-2 hindcasts; G-M2PUB-HINDCAST
+A ≥ 14/18 in band; input/target split and a negative control kept. An unscorable event is never dropped or imputed (§52.3 interval rule), and each archetype's failing rule is declared in the `StudyDecl` before any scored read (§52.3).
+I M2 exit observes; predicate governs claim
+
+@ publicm2records | 2 | hcw2 fleet geosa emsrec | gate study | xv=scoped id=332 gate=G-EMS-03,G-VV-RGV-01:M2-PUBLIC,G-VV-RGV-02:M2-PUBLIC
+T M2′ exhaust and public plausibility records
+A Run G-EMS-03 using §66.9’s comparable-facility protocol and RY2023 Subpart Y source-class envelope (SRC:EPA-11). Freeze the comparison population, matching rule, bands and held-out facility ids in the pre-run `StudyDecl`. A missing stratum or unpinned rule holds acceptance Pending. Compare by class on the locked holdout and require a biased emissions control to fail. Run RGV-01/02 under §64.5 on the versioned fleet and HCW2 split, including a lookahead negative control. Keep lane labels and withhold each failed or Pending claim.
+I M2 exit observes; predicate governs claim
+
+@ leader | 1 | confirm g_gym05 q001 g_mkt05 pubrec g_gym04 | study seal gate | id=240 gate=G-M2PUB-LEADER
+T Private leaderboard v1 with a server-side seal root; G-M2PUB-LEADER
+A OPEN-OWN-12 default: private board, public dev lane only; foil plus `dt/2`, `tol/10` and EOS exploitation audits clean.
+I M2 exit observes; predicate governs claim
+
+@ adopt | 2 | leader cvc | human gate | ex=outreach id=241 gate=G-M2PUB-USE kill=KILL-GYM-RLREF
+T G-M2PUB-USE adoption readout and the separate KILL-GYM-RLREF evaluation
+A At the declared adoption readout, records distinct qualifying adopters (external analysts, acquirers or small refiners) by role and evidence digest; G-M2PUB-USE passes at ≥ 2 and feeds §66.8. Separately evaluates KILL-GYM-RLREF per §67.2: an RL policy against BL-LP at its declared margin, at equal compute, on an Ops season; if that comparison is unavailable the RL claim stays pending. Low adoption never fires KILL-GYM-RLREF and is never read as program admission.
+I M2 exit observes; predicate governs claim
+
+# WP-M2-06 | M2 | Tracks A09 (certificate arm) and A10 (ADR-029; observed) | Retain, Warrant | forl-claim `data-fitness`; forl-calib; forl-policy `assurance`; forl-warrant | G-XT-09 (certificate arm), G-XT-10 | §8.8, §45.11
+
+@ xt09 | 2 | cvc claim calib i_eia814 | gate e2e | id=366 gate=G-XT-09:M2
+T Track A09 first deliverable: a CVC `DataFitnessCertificate` (G-XT-09, certificate arm)
+A A CVC request explains why EIA-814 imports from ⟦i_eia814⟧ support a procurement-response question but not same-month crude charge, and names the smallest additional inventory, assay or quote evidence. Liveness (§66.10): adding future, unauthorized (no `UseGrant`) or wrong-grain data never improves the admissible historical claim, and a synthetic-trained model never yields a qualified real-site prediction without a new `TransferValidation`; the honest record yields it while every synthetic observation keeps its identity. Observed at the M2 exit, never blocking.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt10 | 2 | policy warfull ceremony wd calib verify | gate authority | id=367 gate=G-XT-10
+T Track A10 first deliverable: a ratified policy with an assurance and retirement contract (G-XT-10)
+A A human-ratified scheduling or information policy from ⟦policy⟧ with a target-bound package, local envelope checks, a monotonic deployment epoch and tested retirement and fallback through ⟦wd⟧ in its dormant state. Liveness (§66.10): stale, wrong-target, expired and revoked packages refuse on load (`epoch_stale`, `policy_not_deployed`); every deliberately defective review probe stays inert even if approved (FX-EDR-19); the honest policy keeps operating in its envelope and the stated revocation latency matches the measured courier interval. Observed at the M2 exit, never blocking; no real effect is dispatched.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+# WP-M2-05 | M2 | M2 exit | Crosscheck | — | M2 exit record | §70.6–§70.7, §70.17
+
+@ m2exit | 0 | m1exit g_gym04 g_gym05 credfix g_mkt05 g_thermo2 bet04 iw26 geosa gfa wd policy ceremony mcpfull bet10 m2records oracledev seedpk f10readout pdm1 | gate human wip | exit=M2 id=242
+T M2 exit review (the M2-PUBLIC exit) and the §66.8 M3 spending decision
+A Records the verdict of every required producer in the generated §70.17 inventory, plus the watch list, WIP and owner-packet status. Observed beads (the M2′ public-depth gates G-M2PUB-HINDCAST, -SPEC, -LEADER and -USE, and the pilot exit ⟦p_exit⟧) are recorded as they stand and never block: a pending or failed M2′ gate keeps its claims withheld under its §66.5 fallback and keeps running (FE-04). The §66.8 spending decision is recorded separately: M3 spending is released on a qualifying G-M2PUB-USE (⟦adopt⟧) or G-M2P-PROG (produced by ⟦p_fwd⟧; recorded through the ⟦p_exit⟧ pilot exit) pass available at review, otherwise on the §66.8 re-scope ADR, which narrows M3 to the gym and diligence products without deleting owner scope; a later qualifying pass re-widens it by ADR. M3 epics are split against the admitted scope, in place (re-scope, add a child at the next free k, or hold a child; never delete or recreate one), the last child keeping the epic's acceptance (§72.2 rule 7). Re-run the admitted PD matrix and record its denominator.
+O hcw2 spec speccards rd fleet leader adopt p_exit publicm2records warp xt09 xt10
+
+# WP-M3-01 | M3 | Treasury: books, title, FA production (epic beads) | Treasury | forl-treasury; forl-world `books`; forl-fa-bridge `production` | G-ACC-01/02, G-M3-FA, KILL-FA-01; registered arms in §70.17 | §31, §66.6
+
+@ treas | 1 | credfix ledger rulebook m2exit | e2e | id=243
+T EPIC `forl-treasury`: LIFO/LCM, RIN subledger, hedges (ASC 815), financing; CFO/Controller seat (FE-26)
+A The seat sees books, and skill uses truth cash and marks (§31.1, §35.2); refusals 831, 832 and 841 owned here. Current KPIs are cost of capital and cash conversion (§35.2). FIFO/LIFO replay on identical physical events leaves pre-tax skill unchanged (§31.11); actual tax cash follows the qualified book method. Exercise HA-FA-PERIOD-LOCK through its seeded environment principal; the Controller drafts and the principal alone locks the simulated period, without a real signer or truth read.
+
+@ title | 1 | treas tank | e2e | id=244
+T EPIC title reconciliation: distinct owners in one tank; RIN eligibility and lifecycle fields (FE-10)
+A Title and custody reconcile on fixtures with two owners in one tank.
+
+@ faprod | 1 | gfa treas title | gate | xv=scoped id=245 gate=G-M3-FA
+T EPIC production FA bridge; G-M3-FA and the KILL-FA-01 disposition (decider of record ⟦faprep⟧; BD-245.2 writes the M3-scoped refresh record)
+A Applies §66.6 with `fad` and `fa-verify`: a sampled company-year to the cent, random plus boundary strata, and replay of every eligible confirmation-lane accounting promotion. If KILL-FA-01 fires (§67.2), G-M3-FA stays failed or unavailable and the bead produces the local C0 fallback evidence, labelled "no FA certification", and the blocker list. Refresh ⟦faprep⟧’s KILL-FA-01 check on the exact production candidate before any accounting certification. Manifest arm (EDR CD-20): a missing, duplicated or stale slice, side-netting, a duplicate root and an omitted dimension are each detected (planted); an FA-valid batch from incomplete source is labelled incomplete, never a certified full month; a complete month passes and canonical row reordering preserves meaning while unsorted wire data refuses.
+I Pass or registered scoped disposition
+
+@ gacc | 1 | faprod title | gate | xv=scoped id=246 gate=G-ACC-01,G-ACC-02
+T G-ACC-01, G-ACC-02 and the declared local-ledger disposition
+A With FA admitted, sampled episodes agree with FA to the cent. Both paths replay against independent seeded C0 known answers and G-ACC-02’s independent dollar-value LIFO, LCM, and OCI fixtures. Reject oldest-first peel, wrong increment index, LCNRV applied directly to a LIFO pool ($26.6M instead of $38.0M), replacement cost without the floor or the ceiling, the rounded index 1.2143 in exact arithmetic, and premature OCI reclassification (EDR CD-07). Under KILL-FA-01, label the output "no FA certification". Both paths exercise two owners in one tank, RIN eligibility and lifecycle fields, and INV-ACC-01..03; unaudited financial scores stay out of qualified outputs. The independent reference replays §31.3’s fixture to the cent in exact rationals (I = 17/14): $60.0M reserve, $12.0M liquidation charge and $12.6M tax deferral, and FX-EDR-12's LCM cases with supplied NRV and normal profit: $38.0M inside bounds, $0 floor-binding, $57.0M ceiling-binding; the tax book stays separate ($38.0M temporary difference). An LCM call without NRV and normal profit refuses (821 `lcm_bounds_missing`). FX-EDR-06 ($4M to outside holders) and FX-EDR-15 (default at 09:00, `intraday_liquidity_breach`) run in G-ACC-01. A parity miss withholds financial scores and DC-FIN-CLOSE pending a qualified method-correct result (§46.2).
+I Pass or registered scoped disposition
+
+@ w2fix | 3 | treas world | e2e | id=247
+T Two-site W2 test fixture behind a feature (unscored; FE-10)
+A Runs end to end; no scored multi-site claim before M5. Stage the M5 co-player swap fixture and preserve cast values, swap inputs and unscored rank-band evidence (§39.5).
+
+# WP-M3-02 | M3 | Packs, solver on measured miss, MX2 (epic beads) | Flange, Slate, Contango | forl-matdb `packs`; forl-opt `dual-simplex`; forl-market MX2 | G-M3-MATDB, G-SUB-OPT re-run, G-MKT-04; registered arms in §70.17 | §26, §28, §54, §61
+
+@ packs | 2 | subpack own m2exit | gate | xv=scoped id=248 gate=G-M3-MATDB
+T EPIC production `refining-v1` packs and G-M3-MATDB after OPEN-OWN-02 and OPEN-OWN-04
+A The emission child needs both owner ADR receipts (§69.2; lead ruling on D11). With either missing, isolated fixtures run and production is recorded Pending under the gate's fallback (no `refining-v1` pack ships). With both: G-M3-MATDB and the G-SUB-PACK production re-run on the pinned `xtask matdb-pack`: 100% of a frozen, nonempty eligible (redistribution-permitted) manifest set compiles, 2/2 byte-identical, with namespace, rights and first-consumer acceptance (FE-07, FE-23); internal fitted packs stay in FORL's own catalogue. Use §66's G-M3-MATDB denominator and production reruns. List E-3 exclusions by family. Print planned, eligible, compiled and consumer-qualified counts per family; an empty eligible set is scoped Pending, never a pass; an omitted eligible manifest fails; a family claim needs PK-9 (§54.8). With either ruling missing record scoped Pending.
+I Pass or registered scoped disposition
+
+@ simplex | 3 | spadr checker g_opt | gate perf | cond=measured-miss id=249 gate=G-M3-SIMPLEX-P,G-M3-SIMPLEX kill=KILL-M3-SOLVER
+T EPIC dual simplex repair on a measured miss; G-M3-SIMPLEX; KILL-M3-SOLVER
+A Split on the ⟦spadr⟧ miss once ⟦checker⟧ closes, or on the ⟦g_opt⟧ latency miss, or on an observed M2 warm-start and SLP benchmark miss against an M3 budget frozen before its run (§26.5). If ⟦spadr⟧ passes, hold pending ⟦g_opt⟧; both no-miss receipts, and no such observed miss, are required for NotTriggered. FE-18 allows execution while M2 is open. G-M3-SIMPLEX: 1e−7 against the offline HiGHS oracle, ≥ 5× warm-start speedup over the admitted cold backend (§66.6; cold Clarabel only if OPEN-OWN-17 admits it), and the exact-rational rank check through ⟦checker⟧; a comparison against unadmitted Clarabel may run in scratch and is recorded separately, never as the gate. A measured G-M3-SIMPLEX failure fires KILL-M3-SOLVER and keeps the admitted M1 backend (Clarabel only if OPEN-OWN-17 admitted it). With both no-miss trigger receipts, record the conditional slice NotTriggered and retain the admitted backend as already qualified.
+C spadr g_opt | ⟦spadr⟧ (BET-06 miss) or ⟦g_opt⟧ (latency miss) triggers, and so does an observed M2 warm-start and SLP benchmark miss against an M3 budget frozen before its run (§26.5; an observed input, not a producer); if ⟦spadr⟧ passes, the ready selector waits for ⟦g_opt⟧; NotTriggered only when both receipts show no miss and no such observed miss is recorded
+I Pass or NotTriggered
+
+@ gopt3 | 2 | g_opt m2exit simplex | gate | xv=scoped id=250 gate=G-SUB-OPT:M3
+T G-SUB-OPT re-run at M3 with every admitted backend
+A Consumes ⟦simplex⟧'s repair or NotTriggered disposition. For every backend proposed for production (`fsci-opt`, `fmine-lp`, `dual-simplex` if ⟦simplex⟧ built it, Clarabel only after OPEN-OWN-17 admits it): ⟦g_opt⟧'s frozen 100-case matrix (25 small, 25 degenerate/ill-scaled/infeasible, 50 synthetic) with 100/100 admissibility, no falsely certified hard constraint and the 10⁶x, x = 0 fixture reporting an open gap (§66.2; R3-cod_1-20); the latency target (p95 < 1 s on the medium monthly LP) recorded beside it as a readout, not as a G-SUB-OPT input (§64.2: one kind per gate); and backend-specific admission under §69.2 (OPEN-OWN-17 for Clarabel). A backend that fails gets a scoped refusal and stays out of production.
+P g_opt m2exit simplex
+I Pass or registered scoped disposition
+
+@ mx2 | 2 | market g_mkt01 m2exit | gate | id=251 gate=G-MKT-04
+T EPIC continuous MX2 and MX3s; G-MKT-04
+A MX3s per §28.9: a regional clearing LP whose scripted competitors are archetypes run to margin at declared capacity, with outages from `forl-events` draws on the shared index, CRN-paired, ≈ 0.1 s per simulated year at monthly clearing. `MX2Band.interior_slope` is required, continuous and strictly monotone in own volume and fitted from MX3s runs of the same region (§28.8, eq. 28.10); an absent, flat or non-monotone slope is a load error. X2 ↔ X3 band prices agree within $0.10/bbl on the battery's decision-relevant prices with scripted competitors at fixed volumes; Liveness: inject an MX2 slope that moves a decision-relevant price outside the $0.10/bbl band on a held-out volume. The independently MX3s-fitted honest band passes. Test load rejection separately for a missing, flat or non-monotone slope. Record BET-MKT-02 (§28.9): MX2 values isolated-market debottlenecks within 20% of MX3s; falsified at > 20% on ≥ 2 of 5 seeded regions.
+
+# WP-M3-03 | M3 | Gym M3, surfaces, renewables (epic beads; BD-255/256/258 are optional public continuations and do not block BD-259; BD-254 is a required deliverable that is not an exit prerequisite, and no surface claims corpus search before it closes) | Shakedown, Sightglass, Flange, Warrant, Pipestill | forl-tui, forl-search-worker, forl-gymnasium; forl-unitops (renewables cards, §17) | G-GYM-08, G-SG-05 (three surfaces), G-WAR-06, BET-17; registered arms in §70.17 | §17, §36, §41, §44, §56
+
+@ mcgate | 2 | confirm m2exit | gate | id=252 gate=G-GYM-08
+T EPIC `ModelConditional` gating; G-GYM-08
+A Planted model-form exploits flagged `model-conditional`; genuine winners stay robust; cost ≤ 10% of the campaign.
+
+@ tui | 3 | surface g_sg05 | gate | id=253 gate=G-SG-05:M3
+T EPIC `forl-tui`; G-SG-05 across CLI, MCP and TUI
+A Schemas and refusals diff-identical across three surfaces. A human can occupy a gym seat through the TUI (`Occupant::Human`, §41.6).
+
+@ m3records | 1 | gacc faprod mx2 packs gopt3 mcgate tui oracledev | gate study | xv=scoped id=333 gate=G-VV-RG0-06:M3,G-VV-RG1-03:M3,G-VV-RG2-03:M3,G-VV-RG2-04:M3,G-VV-RG2-05:M3,G-VV-RG3-06:M3,G-VV-RG4-03:M3,G-VV-RG5-03:M3,G-VV-RGX-05:M3,G-SP-07:M3,G-SP-ADMIT:M3
+T M3 Crosscheck and admitted-oracle readout
+A Add vv-m3 rows. Re-run M3 §64.5 title/FA, nonlinear convergence, market, allocation and worker/receipt controls and the model-form final audit. Per promoted unit run §13.5. At M3 exit record the §56 admitted oracle result or Untested (oracle_unavailable), missing input and M4 test. Re-run the phase PD matrix.
+I Per-arm verdict; scoped only where registered
+
+@ search | 3 | wire | e2e | id=254
+T EPIC `forl-search-worker` island (frankensearch 0.8.0)
+A Corpus search for `ask`, `explain` and Gazette texts over `forl-wire` only.
+
+@ gymn | 3 | adopt | e2e | id=255
+T EPIC `forl-gymnasium` annex (OPEN-GYM-03), behind KILL-GYM-RLREF
+A Annex workspace; no reverse edge into the core.
+
+@ bet17 | 3 | hcw2 confirm | study | id=256
+T BET-17: contamination probe on disguised hindcasts
+A Recognition > 50% for an agent class falsifies; affected batteries re-curated.
+
+@ war06 | 3 | policy m2exit warp | gate authority | xv=scoped id=257 gate=G-WAR-06
+T G-WAR-06 replay carry-over (BET-WAR-03)
+A Carry-over is tested on managed fixture grants replayed across versions; a real grant's carry-over comes into scope only once ⟦ceremprod⟧'s production trust-root receipt exists. Failed carry-over → full re-earn per version, with E limited to sub-weekly classes. Carry the P-channel ruling from ⟦warp⟧ separately from G-WAR-06’s version carry-over verdict.
+I Pass or registered scoped disposition
+
+@ hefa | 3 | flow rd | e2e | id=258
+T EPIC inside-fence BTX/propylene and HEFA co-processing cards (P-20)
+A Cards close C0; renewables staged after specialty.
+
+# WP-M3-05 | M3 | Tracks A01, A02, A04, A06 and the A03 full set (ADR-029; observed) | Sightglass, Retain, Slate, Crosscheck, Shakedown, Gantry | forl-compile; forl-voi; forl-plan `rights-graph`; forl-vv and forl-baselines `challenge`; forl-lab full | G-XT-01, G-XT-02, G-XT-03 (M3 arm), G-XT-04, G-XT-06 | §43.9, §11.9, §29.9, §36.9, §20.13
+
+@ compilescaf | 2 | plan opt contract tank ledger warfull treas labscaf | e2e | id=355
+T `forl-compile` scaffold (E; ADR-029): one problem digest feeding formulation, schedule, cash, authority and card generators
+A Builds on its declared deps only; the problem digest is canonical (§62.3) and each generator is a pure function of it. Liveness: an unchanged problem recompiles bitwise identically, and a planted generator that reads an input outside the digest fails the digest-coverage test.
+
+@ voiscaf | 2 | calib scen gymc plan opt labscaf | e2e | id=356
+T `forl-voi` scaffold (E; ADR-029): experiment and fidelity decision records with true costs
+A Experiment proposals carry their cost, delay and selection rule; `fs-voi` stays a dev parity oracle in `forl-vv`. Liveness: a planted proposal without a preregistered selection rule refuses; the honest proposal records one. A proposed real trial keeps its normal authorization path.
+
+@ xt01 | 2 | compilescaf treas | gate e2e | id=358 gate=G-XT-01
+T Track A01 first deliverable: the crude-receipt-and-blend workflow compiled from one digest (G-XT-01)
+A DC-CRUDE with DC-TANK and DC-BLEND compile through ⟦compilescaf⟧ to the four outputs. Liveness (§66.10): a compiler that re-mints unaltered outputs or misses one affected output fails; an LP-profitable cargo with no ullage, or one breaching the cash (⟦treas⟧) or authority check, compiles to a refused plan with the binding passport; the honest feasible cargo compiles to all four outputs and passes a dry-run `AuthorizeAndReserve` in the gym lane. Observed at the M3 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt02 | 2 | voiscaf gym lab | gate study | id=359 gate=G-XT-02
+T Track A02 first deliverable: a two-stage assay-and-operating trial between two similar fouling/yield models (G-XT-02)
+A ⟦voiscaf⟧ designs the trial on an exact small problem against passive learning, a fixed test menu and an oracle, charging ⟦lab⟧'s delays and costs. Liveness (§66.10): a designer ignoring lost production or the measurement delay, or reporting an unadjusted post-selection interval, fails; the oracle design passes and passive learning is not falsely beaten where optimal. Observed at the M3 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt04 | 2 | plan contract treas mx2 tank | gate e2e | id=361 gate=G-XT-04
+T Track A04 first deliverable: an option-value card for storage plus a flexible purchase contract (G-XT-04)
+A The card shows the exercise policy, cash requirement and value lost when each right is removed, valued consistently in the contract pricer, scheduler, treasury cash analysis and tank-capital comparison. Liveness (§66.10): FX-EDR-11 with storage saturated valued at 10 by a capacity-blind consumer, and a scheduler exercising before the filtration reveals the price, are both caught; the honest held private tank earns the 10 rent identically in all four. Observed at the M3 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt06 | 2 | rgx foils g_gym03 g_gym06 vv base pdm1 fxcorpus | gate study | id=363 gate=G-XT-06
+T Track A06 first deliverable: the blinded challenge league rediscovers and shrinks planted defects (G-XT-06)
+A Blinded search over ⟦fxcorpus⟧'s worlds rediscovers an element or enthalpy leak, the FX-EDR-07 exposure-score defect and the FX-EDR-08 reservation race, each shrunk to a fixture within the declared budget. Liveness (§66.10): each planted defect is found; the honest worlds, scorer and authority path yield zero INC0 flags; recall, false flags, cost and transfer are reported. Observed at the M3 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ labfull | 2 | labscaf xt03 contract | gate e2e | id=370 gate=G-XT-03:M3
+T Track A03 full protocol set (G-XT-03, M3 arm): CCR/MCR model cards and the remaining protocols
+A Extends ⟦xt03⟧'s slice to the full §20.13 protocol set, with nonadditive CCR fixtures and repeatability and reproducibility per method. Liveness (§66.10): a CCR forced to the mass-weighted value and a biodiesel blend given an in-domain D4737 claim are both caught; the honest models keep every key distinct. Observed at the M3 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+# WP-M3-04 | M3 | M3 exit | Crosscheck | — | M3 exit record (its beads depend on WP-M3-01, WP-M3-02 and WP-M3-03 directly; the reduced prerequisite column shows M3-03, which depends on the other two; WP-M3-05's track producers are observed) | §70.8, §70.17
+
+@ m3exit | 1 | m2exit gacc faprod packs gopt3 mx2 mcgate tui war06 m3records pdm1 simplex | gate human wip | exit=M3 id=259
+T M3 exit review
+A Records the verdict of every required producer in the generated §70.17 M3 inventory (§70.2 rule 1). Amends the stage-2 M4 split in place against the recorded verdicts (re-scope, add a child at the next free k, or hold a child; never delete or recreate one) into beads of one week or less (§71.2 rule 5), the last child keeping the epic's acceptance (§72.2 rule 7). The children of record (BD-260.1–.4, BD-263.1–.3, BD-264.1–.4, BD-267.1–.4, BD-347.1–.2, BD-334.1–.3) keep their refs, so ⟦beadimp⟧'s re-import creates no duplicates. Publish G-SP-07's admitted-oracle or Untested readout and re-run the phase PD matrix.
+O xt01 xt02 xt04 xt06 labfull
+
+# WP-M4-01 | M4 | Integrity, reliability and marked seasons (epic beads) | Pipestill, Shakedown | forl-integrity | FE-21 four checks, KILL-GYM-MARK; registered arms in §70.17 | §21, §25, §37.5
+
+@ integ | 2 | truth unitops m3exit | e2e | id=260
+T EPIC `forl-integrity`: damage mechanisms, three-valued IOW, RBI with user-supplied API 581 tables (OPEN-OWN-04)
+A IW-01 mechanism cards; life estimates qualified at their own validity box.
+
+@ integ_pstar | 3 | integ cvc | gate study | xv=observed id=351 kill=KILL-INTEG-PSTAR
+T Integrity term ablation on CVC rankings (§21.13)
+A Freeze the seeded sulfur/TAN slates, the common CVC comparator and the minimum required fraction of ranking changes before viewing the replay. Compare the same slates with and without the qualified integrity term. Report the rank-change numerator and eligible denominator. Below the declared fraction fires. The same receipt proves the P* column is removed and the ledger remains available for Reliability. Unavailable qualified inputs keep the use Pending.
+P integ cvc
+
+@ foil1 | 3 | integ foils | e2e | id=261
+T FOIL-1 (turnaround deferral) joins batteries with reliability mechanics (FE-16)
+A G-GYM-02/03 re-run with FOIL-1 on batteries whose levers include turnarounds.
+
+@ iw23 | 1 | nrc forecastfeeds events | ingest study | xv=readout id=314
+T IW-23 public reliability priors (§21): unit-class upset and outage base rates from ST-25, ST-21, ST-17/-18, FED-26 and GEO-09, with reviewed failure-mode classification
+A Each rate is `Reported`/`Transferred` with source, vintage and licence row (Tier C internal). "An emission event is not a failure": classification into failure modes is a reviewed step with two reviewers' agreement recorded. Liveness: a planted duplicate event (the same FIN/EPN and window reported twice) is deduplicated. Record source exposure denominators and censoring for each unit class; freeze held-out site/time partitions before scoring. Resolve NRC FED-26 through ⟦nrc⟧ before using the exposure priors.
+
+@ upsetplaus | 1 | iw23 integ | gate study | xv=scoped id=315 gate=G-INTEG-06
+T G-INTEG-06 upset and outage plausibility (M4)
+A Freeze §66.9's unit-class evidence bands, exposure denominators and input/target split before running held-out simulated outages. Require the ×10 rate negative control to fail and the independently generated in-band control to pass. Report Internal; a miss keeps Reliability/turnaround claims ModelConditional and marked promotion closed.
+I Pass or registered scoped disposition
+
+@ marks4 | 2 | integ g_gym04 iw27 upsetplaus | gate study | xv=scoped id=262 gate=MARKED-SEASON-CHECKS
+T Marked Reliability and Capital season qualification: the four checks (FE-21)
+A Full-state marks; alternative-continuation test; G-GYM-04 TOST with CI ⊂ [−m, +m] on adverse-state strata with independent run-outs; IW-27 agreement. Rerun ⟦g_gym04⟧’s KILL-GYM-MARK decision for the newly admitted scopes. The kill fires after two failures of G-GYM-04 on agent-trained policies. Any missing FE-21 check separately keeps the marked claim withheld. G-INTEG-06 must pass before marked Reliability/turnaround claims; marked Capital depending on that truth requires the same receipt. Keep independent full-state, alternate-continuation, TOST and IW-27 checks.
+I Pass or registered scoped disposition
+
+# WP-M4-02 | M4 | Scheduling (epic beads) | Slate, Gantry | forl-plan `scheduling` | G-M4-SCHED, KILL-M4-MILP; registered arms in §70.17 | §26, §66.6
+
+@ sched | 3 | plan opt tank m3exit | gate perf | xv=scoped id=263 gate=G-M4-SCHED kill=KILL-M4-MILP
+T EPIC MILP crude, tank and blend scheduling; G-M4-SCHED
+A Lee et al. Examples 1–4 optima reproduced, mass closure < 1e-9; a timeout on the 15-interval case fires KILL-M4-MILP (rolling heuristic with a certified LP gap; SCIP/HiGHS offline oracles only).
+I Pass or registered scoped disposition
+
+# WP-M4-03 | M4 | Revamp: capital and calibration (epic beads) | Revamp, Retain | forl-capital, forl-calib; forl-claim (registries); forl-render and forl-surface (forecast-consuming surfaces) | G-CAP-01, G-M4-CAP, G-M4-CALIB-MECH, G-M4-CALIB-CLAIM, BET-19; registered arms in §70.17 | §32, §38, §56, §66.6
+
+@ reconvreview | 2 | m3exit g_thermo2 | receipt human gate | xv=scoped id=323 gate=W-4
+T UA-FORL-28 RECONV review and W-4 receipt
+A Owner records exact FS and FORL revisions, worker build/features, dependency closure, fixture and receipt digests, resource bounds, conformance/control results, and the ADR disposition per §56. Pending or failed qualification retains the L1/L2 path, which is still runnable.
+I Pass or registered scoped disposition
+
+@ capital | 2 | treas market integ marks4 | gate | xv=scoped id=264 gate=G-CAP-01,G-M4-CAP kill=KILL-CAP-01
+T EPIC `forl-capital`; M4 A1 workflow and dev-lane CapitalAllocator scores; M5 confirmation-battery scoring (FE-26); G-CAP-01; G-M4-CAP
+A E065 decomposition closes on 20 seeded candidates; ≥ 5 historical capex/M&A hindcasts with temporal-cone certificates; the §32.3 $0/$20 non-anticipativity witness and an independent fresh-set policy replay (R3-cod_1-02); M&A verbs carry the C106 guard. Marked Capital scoring is promoted only on a pass of ⟦marks4⟧'s four checks for the applicable battery; otherwise the registered raw-season path applies and the marked claim stays withheld. Freeze the G-M4-CAP historical set before the first run and use its 510 negative control. Route the M4 Capital workflow at A1 under FE-26 and keep ranked claims gated until the M5 qualification. Name Rodeo and Martinez (Come By Chance where admissible), Wynnewood reversion E077, an HC-27 idling or closure, and at least one M&A case under the frozen G-M4-CAP set. When G-M4-CAP passes, record M4 pilot `ScoreRow`s with `gate_eligible=false`. On failure keep the workflow unscored and withhold qualification. Only the M5 confirmation battery can qualify ranked claims. Record the Shapley shortlist job budget and measured usage for each attempt (§32.7). A second budget overrun fires KILL-CAP-01. Recompute the candidate with the declared ordered chain and nine-rotation order band and verify decomposition closure.
+I Pass or registered scoped disposition
+
+@ capitalpilot | 2 | capital iw27 iw06 g_sp05 | gate study | xv=scoped id=346
+T Sealed regime-stratified Capital estimator and paired σ pilot
+A By §37.8, on ≥20 paired seeded decision states use 100 sealed decision continuations per state at declared stratum weights. Measure between-seed SD and MC SE separately. An independent known-expectation case must pass its preregistered MC tolerance; realized minus integrated reconciles exactly to the realized regime residual, which is the windfall attribution column and never enters the ranked expected-`OwnerValue` contrast S (§37.8; FE-34). A planted regime-path leak fails G-SP-05. Register δ, α, N and power at activation; before a pass of power and FE-21 keep Capital unranked and unclaimed. At K=100, the TOY within-state SD of $1,583.1M would give $158.3M MC SE for independent continuations; the actual stratified SE uses the predeclared weights and within-stratum variances. Report the TOY 15 core-hours per epoch (100 continuations × 15 branch-years at 100 branch-years/core-hour). Compare measured σ_b to §32.8’s ten-state sizing sensitivities ($497.1M dev, $344.3M flagship), then use the preregistered power calculation and measured σ_b for activation. On G-M4-CAP Pass, record M4 dev `ScoreRow`s with `gate_eligible=false` for pilot evidence and M5 sizing.
+
+@ calib4 | 3 | scorem0 surface render clisurf mcp | forecast gate | id=265 gate=G-M4-CALIB-MECH
+T G-M4-CALIB-MECH (mechanics arm): registration, resolution, proper scoring and the uncalibrated fallback (ADR-028)
+A An M4 exit item. Tests: registrations carry their timestamp token before resolution (OPEN-DEL-01 rule); resolution sources are pinned; the proper-score rules fixed at registration score every resolved forecast, and baseline-filled slots never enter author calibration (§10.4); distinct resolved prospective calendar quarters are counted (several forecasts on one quarter count once; hindcast quarters never count); every forecast-consuming surface (cards, CLI, MCP, reports) shows §66.6's named `uncalibrated` fallback while the claim arm (⟦calib4c⟧) is open. The surface arm runs on the installed producers ⟦surface⟧, ⟦render⟧, ⟦clisurf⟧ and ⟦mcp⟧ (EDR DL-03); removing an installed forecast-rendering surface leaves the arm incomplete, never passed against a stand-in. Liveness: a hindcast quarter offered as prospective is refused, and a surface fixture that omits the label fails.
+
+@ calib4c | 3 | calib4 | forecast gate | ex=forecast id=287 gate=G-M4-CALIB-CLAIM
+T G-M4-CALIB-CLAIM (calibration-claim arm): quarterly re-test (ADR-028)
+A Re-tested every quarter on the unit fixed by lead ruling R4-13 (§10.6): the resolved forecast interval per (family, version, lead class), clustered by calendar quarter. The cluster-robust sequential interval under a declared `SamplingModel` (either a cluster bootstrap over quarters or a cluster-level confidence sequence; FE-36, §10.6; EDR F-01) is chosen and frozen before any coverage is observed; the design effect n_eff = n / (1 + (m̄ − 1) ρ̂) with ρ̂ at its dev-lane upper 90% bound is a planning sizing diagnostic only and never enters the interval. A scope passes only with ≥ 24 distinct resolved prospective quarters and that interval for 80% coverage wholly inside [0.72, 0.88]; otherwise it stays open. Each readout records the hits, n, the planning n_eff and the quarter count per scope, and the next review date, as a scoped `GateRunRef` per quarter; an earlier quarter's run never discharges a later one (EDR DL-04). Baseline-filled slots never enter author calibration (§10.4). Until it passes, forecasts keep `uncalibrated` and every forecast-consuming surface says so; on a pass it promotes automatically through a recorded `forl-claims.json` update (§65). Calibration is never asserted from fewer quarters. No phase exit depends on this bead: about eight quarters resolve by M4 (ADR-018, ADR-028).
+I Observed quarterly; named uncalibrated fallback
+
+@ bet19 | 3 | g_sp07 m3exit | study | xv=readout id=266
+T BET-19 offline L3 or MTHS test with M4 and M5 readouts
+A Before the M4 readout freeze the unit and case list, the reference direction and the precision rule; a sub-margin or wrong-direction flip earns no credit (§3). At M4 run an admitted §56 oracle on a frozen pair and record ranking, margin and pin evidence. At M5 use §3 for the disposition. Each readout is a separate scoped `GateRunRef` (M4 and M5); the M4 digest never discharges the M5 readout (EDR DL-04). With no test record `Untested (oracle_unavailable)`, missing evidence and next readout in the owner packet.
+
+# WP-M4-04 | M4 | People and the turnaround studio (epic beads) | Shadow Refinery | forl-workforce; forl-world `workforce`; forl-plan `scheduling`; forl-integrity; forl-archetype (read as data for G-TA-02) | ADR-023 first slice; G-TA-01, G-TA-02 | §21.11, §23
+
+@ wf | 3 | clock registry claim m3exit gymc | e2e | id=267 kill=KILL-WF-01
+T EPIC `forl-workforce`: crews, shift patterns, fatigue rules after API RP 755 [U clause], contractors, turnaround surge, approver capacity (ADR-023)
+A Fatigue rules are cards with sources; approver capacity feeds the human budget. The last child carries §23: the §23.4 RP 755 checks are hard constraints on every `psm_sensitive` position (shift ≤ 14 h; work-set ≤ 92 h Normal, 105 h straight days, ≤ 182 h Outage; ≥ 34 h off in Outage and Normal, increased to ≥ 46 h for a Normal work-set with at least four night shifts; call-outs count toward the limits); a breach without `HA-HOURS-EXCEPTION` refuses 409 and missing or expired competence refuses 410 (§23.8); persons are pseudonymous tokens and fatigue estimates never leave the restricted lane (INV-WF-02/03). These are the inputs BD-334 runs as G-WF-01..03. Decide KILL-WF-01 (§23.11): rank the M4 dev-battery turnaround and maintenance candidates with and without workforce coupling; the last child decides the maintenance half on its frozen `StudyDecl` (which also declares the turnaround candidate manifest) and records only NotFired or Pending; the turnaround half and any Fired are in ⟦studio⟧'s M4-scoped completion record (§23.11, §70.17), and on Fired `forl-workforce` stays a capacity-and-compliance checker [U: seed-noise band]. Freeze the seed-noise band before replay and separate the workforce checks from the coupling decision. If the band or paired rankings are missing, keep the coupling decision Pending and withhold coupling claims.
+
+@ studio | 3 | integ sched wf events upsetplaus | gate refusal | xv=scoped id=347 gate=G-TA-01,G-TA-02
+T IW-08 turnaround studio known answers and planned-outage realism
+A Run G-TA-01’s RCPSP, independent duration, market window, Δ_max and RP 755 cases with their oracle and refusal receipts. Check both shift directions and the first disqualifying step using the absolute change in expected PV of failure cost on the StudyDecl barrel basis. Re-express the same hazard in another time unit and require the same result. Test G-TA-02 on held-out PADD troughs and a uniform-timing negative control. Apply §66’s fallback: studio stays ModelledUncalibrated, with no scored DC-CAT-TA-TIME activation or timing claim on the applicable miss. For the timing lever, require both known-answer and realism arms before activation. Re-run §44.3’s class-content fixture with live maintenance schemas, simulated principals and the exact work-order due date.
+I Pass or registered scoped disposition
+
+# WP-M4-06 | M4 | Tracks A07, A08, A11 and the A09 atlas (ADR-029; observed) | Retain, Shakedown, Netback, Gantry | forl-voi `fidelity`; forl-gym and forl-arena `coordination`; forl-contract and forl-lab `qualification`; forl-calib `transfer-atlas` | G-XT-07, G-XT-08, G-XT-09 (atlas arm), G-XT-11 | §25, §35.13, §29.10, §8.8
+
+@ xt07 | 3 | voiscaf rungadmit marks | gate perf study | id=364 gate=G-XT-07
+T Track A07 first deliverable: a decision-sensitive fidelity selector and an exact-policy continuation benchmark (G-XT-07)
+A The selector sometimes escalates rungs admitted by ⟦rungadmit⟧ and keeps hard feasibility and decision ranking within registered bounds against always-cheap and always-expensive at equal resources, with evidence capture on. Liveness (§66.10): a faster selector with an uncounted bias, or one that changes a ranking outside the bound, fails; the exact continuation on the small benchmark is matched. Observed at the M4 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt08 | 3 | w2fix passports arena studydecl g_gym06 iw26 wf | gate study | id=365 gate=G-XT-08
+T Track A08 first deliverable: centralized versus local procurement and planner/scheduler handoff protocols at matched resources (G-XT-08)
+A Paired, seed-clustered seasons under a frozen `StudyDecl` with identical seats, budgets, `ComputeEntitlement`, schemas and authority (715 on mismatch), on ≥ 2 independent world families. Liveness (§66.10): a silently larger wake budget is refused at the manifest check and a sealed-future-derate passport is caught by G-GYM-06; the identical-protocol placebo gives exactly zero and BET-13's tank-heel delay is detected with the correct sign. Observed at the M4 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt11 | 3 | spec labfull contract tank | gate e2e | id=368 gate=G-XT-11
+T Track A11 first deliverable: a specialty product with two customer specs, a delayed trial and a backup source (G-XT-11)
+A Built on ⟦spec⟧'s specialty archetypes with `Claim<MethodObservable>` data from ⟦labfull⟧ read by ⟦contract⟧ (no contract → lab edge); the customer response law runs in `forl-world` as a consumer. Liveness (§66.10): an unqualified refinery selling everything at the top premium refuses (`customer_qualification_missing`) and a name-only premium earns nothing; after the trial and approval the qualified premium is reachable. Observed at the M4 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ atlas | 3 | xt09 calib4 claim | gate e2e | id=371 gate=G-XT-09:M4
+T Track A09 transfer atlas (G-XT-09, atlas arm)
+A Extends ⟦xt09⟧'s certificate to the atlas of `TransferValidation` records by subject world, validation scope and claim kind, scored with ⟦calib4⟧'s mechanics. Liveness (§66.10): an expired validation used for a qualified claim refuses (`transfer_validation_expired`); the honest current record admits it. Observed at the M4 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+# WP-M4-05 | M4 | M4 exit | Crosscheck | — | M4 exit record; registered arms in §70.17 | §70.9, §70.17
+
+@ m4records | 2 | integ wf foil1 marks4 sched bet19 pdm1 | gate study | id=334 gate=G-INTEG-01,G-INTEG-02:M4,G-INTEG-03,G-INTEG-05,G-HSE-05,G-WF-01,G-WF-02,G-WF-03,G-WF-04:M4,G-PS-08:M4,G-VV-RGX-01:M4,G-VV-RG2-02:M4,G-VV-RG2-05:M4,G-VV-RGV-02:M4,G-SP-ADMIT:M4,PD-07
+T M4 integrity/workforce, FOIL-1 and the 8/8 planted-defect matrix
+A Add vv-m4 rows. Run §66.9's mechanism, threshold, posterior, FOIL-1, mark and crew/fatigue controls, checking the ported capacity boundary against GB-B4-2. Run all eight §64.6 PDs with honest twins and admit ORC-15 and HCW3 only by their predicates. Missing or surviving PDs fail the matrix; scoped claim failures keep their own named dispositions. The RGV-02 HCW3 arm uses the declared inputs and targets, a temporal cone and a negative control. A fit-only result remains staged. Apply G-INTEG-05 to every published or ranked marked Reliability policy and every score attached as gym_evidence, with a negative case for disagreement. Authority promotion is adjudicated under §45.
+
+@ m4exit | 1 | m3exit marks4 sched capital calib4 wf foil1 bet19 m4records upsetplaus reconvreview pdm1 studio capitalpilot | gate human wip | exit=M4 id=268
+T M4 exit review
+A Records every required M4 producer in the §70.17 inventory, including G-M4-CALIB-MECH (⟦calib4⟧) and BET-19's M4 readout (⟦bet19⟧); G-M4-CALIB-CLAIM (⟦calib4c⟧) is observed and recorded with its quarter count, never blocking (ADR-028). M5 epics are split into beads against the recorded verdicts, in place (re-scope, add a child at the next free k, or hold a child; never delete or recreate one), the last child keeping the epic's acceptance (§72.2 rule 7). The PD matrix expands to 8/8; publish G-INTEG-06's disposition.
+O calib4c integ_pstar xt07 xt08 xt11 atlas
+
+# WP-M5-01 | M5 | Whole company and regional market (epic beads) | Shakedown, Revamp, Contango | forl-world `multi-site`, `regional-market`; forl-capital `scored`; forl-market (regional-market kernel) | G-M5-W2 (BET-20), KILL-GYM-SEAT, G-M5-MARKET, KILL-GYM-W3, G-M5-ADOPT and KILL-M5-SCALE (BD-335); registered arms in §70.17 | §33, §39, §47
+
+@ adopt5 | 2 | own m4exit | gate human | xv=scoped id=335 gate=G-M5-ADOPT kill=KILL-M5-SCALE
+T G-M5-ADOPT and KILL-M5-SCALE shared adoption denominator
+A Deduplicate distinct signed deployment sites with a recorded G-M2P gate run and separately count eligible institutional/research teams. Run the §66.6 pass and scoped bands and §67.2 trigger. Verify cases (3,0) and (0,5) pass, (2,4) takes the scoped band without firing, and (1,2) fires and takes the registered fallback.
+I Pass or registered scoped disposition
+
+@ w2 | 3 | capital w2fix sched wf m4exit capitalpilot | gate study | xv=scoped id=269 gate=G-M5-W2 kill=KILL-GYM-SEAT
+T EPIC W2 company board: `multi-site`; capital `scored` in batteries (FE-26); BET-20; KILL-GYM-SEAT
+A Apply G-M5-W2: on a registered fresh block compare the qualified W2 whole-company cast to integrated BL-LP at the MDE and §37.7 acceptance. The disjoint W2 dev pilot fixes δ, σ_paired, effective α, paired cluster count N, token budget and ≥.90 power (§39.5); 715 withholds the claim if infeasible. The unscored all-agent arm records survival and verdicts. If the full cast fails within two versions, agent seats stay advisory; a narrowed claim uses a registered mixed cast against integrated BL-LP as a whole-company cast on a fresh block. Use ⟦w2fix⟧ to compare the same seat across two reference casts of equal BL-LP-relative value. Record both rank bands and the matching cast values. Any rank-band move fires KILL-GYM-SEAT and permits only whole-company scoring. Keep a missing swap Pending, with the seat claim held. The score binds the activation mask (agent or reference policy per seat and lever); the all-agent arm is its own record; an all-lever claim needs a powered confirmation under the all-agent mask (§6.2).
+I Pass or registered scoped disposition
+
+@ mx3l | 2 | mx2 rights m4exit | gate | xv=scoped id=270 gate=G-M5-MARKET kill=KILL-GYM-W3,KILL-MKT-03
+T EPIC MX3L behind KILL-GYM-W3: conduct diagnostics, tenant taint walls, `deployable = false` (P-22); G-M5-MARKET
+A Before any MX3L result enters a ranking, decide KILL-GYM-W3 (§39.3; §28.9): Kendall τ in exact rationals between the agent rankings against two disjoint frozen opponent pools, with top-set stability; τ ≥ 0.8 records NotFired; τ < 0.8 records Fired, W3 results become `pool-conditional` and exploratory and leave the leaderboard, and KILL-MKT-03 fires with it (MX3 exploratory. Capital uses MX2 under §67.2). Liveness: a planted cast whose order reverses between the pools fires the kill and identical order in the honest control does not fire. Trading verbs carry CME Tag 50 and firm-wide aggregation (C098); closure-spike hindcasts reproduce with 0 arbitrage leaks; G-MKT-05 no-free-lunch probes and G-MKT-07 conduct diagnostics pass, with §47.6's planted collusive and honest controls on every MX3L battery version.
+I Pass or registered scoped disposition
+
+@ m5records | 2 | mx3l m4records g_mkt05 | gate study | id=336 gate=G-MKT-05:M5,G-MKT-07,G-WAR-07
+T M5 market admissibility and planted-defect rerun
+A Run G-MKT-05 on the M5 kernel and G-MKT-07 with its G-WAR-07 planted collusive foil and honest competitive control on every MX3L battery version. Rerun the admitted PDs, adding vv-m5 rows only for installed slices. Re-run the RIN-timing search along with the other G-MKT-05 controls. Include the OPEN-MKT-09 flat discounted default when that regime is still in force.
+
+# WP-M5-02 | M5 | Dispatch by ruling and authority at scale (epic beads) | Warrant | forl-dispatch-{etrm-file, nomination-file, lims-req, cmms-req}; forl-warrantd features | G-M5-AUTH, BET-14b; registered arms in §70.17 | §44.3, §46, §58.7
+
+@ disp | 3 | wd own m4exit ceremprod | authority | cond=owner-ruling id=271
+T EPIC file adapters as `forl-warrantd` features, only by owner ruling (OPEN-OWN-01, OPEN-OWN-13)
+A The package capability stays dormant. Activation also requires ⟦ceremprod⟧'s production ceremony receipt, and a passing G-M5-AUTH routed-configuration matrix in ⟦auth5⟧ before any route is enabled; G-WAR-07 is G-MKT-07's liveness arm (§47.6), not an adapter gate. Tests: allowed effects on approved fixtures carry their token and digest; a wrong token or digest is refused.
+C own | the OPEN-OWN-01 and OPEN-OWN-13 ADRs; no deadline: under default (a) the adapters are never wired
+
+@ bet14b | 3 | disp p_war05 | authority study | cond=pilot-write-lane id=272
+T BET-14b on the post-M2 pilot write lane: DC-LAB via LIMS, DC-SCHED as schedule-of-record, DC-WO and DC-DQ CMMS requests (FE-13)
+A Activates only on a recorded, affirmative signed pilot write-lane clearance under OPEN-OWN-01 option (c) and an OT/cyber review (DR-X5-14); absent clearance is recorded as a scoped inactive lane. Test DC-LAB via LIMS, DC-SCHED as schedule-of-record, and each of DC-WO and DC-DQ via `cmms-req` separately against the admitted authority and applicability evidence; no A3/A4 outside FORL's ledger before M5.
+C p_war05 disp | an affirmative signed pilot write-lane clearance under OPEN-OWN-01 (c); none by ⟦m5exit⟧ resolves NotTriggered (scoped inactive lane; FE-13)
+
+@ auth5 | 2 | wd mx3l | gate authority | id=273 gate=G-M5-AUTH
+T G-M5-AUTH on null dispatch and on each routed configuration
+A Runs the default null-dispatch matrix: 0 unauthorized effects and 0 wall breaches across 1,000 LabRuntime DPOR seeds (seeds 0..999, §58.7), with positive controls and planted violations recorded. Liveness (§66.6): effects are prepared through `check()` and dispatched to the null adapter; for each `check()` step of §44.3 (309 → 406) a mutant with that step removed must fail that step's local proof obligation or check-evidence contract; an integrated unauthorized-effect witness is required only for a mutant adjudicated non-redundant under a controlled harness, and equivalent or redundant mutants are adjudicated independently and kept in the denominator report (EDR DL-05). Planted: two independent checks on one restricted effect, where removing either is caught locally while the survivor still blocks the effect, and removing both fails the integrated gate. Each run is a scoped `GateRunRef` per routed configuration; the closed null-dispatch run never qualifies a later adapter (EDR DL-04). Any optional ⟦disp⟧ build gets its own matrix, mutants included, before that build's routes are enabled. Every routed configuration passes ⟦wd⟧’s KILL-WAR-E incident-to-suspension control before routes are enabled.
+
+# WP-M5-04 | M5 | Tracks A05 and A12 (ADR-029; observed) | Revamp, Treasury, Pipestill | forl-synth; forl-treasury, forl-capital and forl-flowsheet `frontier` | G-XT-05, G-XT-12 | §32.9, §33.7
+
+@ synthscaf | 3 | flow unitops capital integ voiscaf labscaf | e2e | id=357
+T `forl-synth` scaffold (E; ADR-029): a constrained superstructure with construction stages and outage windows
+A Candidates carry a material and energy model, an executable implementation and outage schedule, domain-qualified evidence and an `OwnerValue` calculation with uncertainty. Liveness: a planted candidate using a unit outside its qualified domain refuses; the honest in-domain candidate is scored.
+
+@ xt05 | 3 | synthscaf capital | gate e2e | id=362 gate=G-XT-05
+T Track A05 first deliverable: two-stage heat/H₂/tankage revamp synthesis against manual candidates (G-XT-05)
+A On an enumerable superstructure ⟦synthscaf⟧ recovers the known optimum or a checked gap, scored by ⟦capital⟧'s (32.1). Liveness (§66.10): an unqualified identity, free steam or cooling water, and non-overlapping tie-in windows each earn no value; the honest manual candidate is recovered with the same `OwnerValue`. Observed at the M5 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+@ xt12 | 3 | w2 treas capital flow | gate study | id=369 gate=G-XT-12
+T Track A12 first deliverable: a two-site utility and liquidity disruption study with a parent-value card (G-XT-12)
+A A common power or cooling-water shock on ⟦w2⟧'s two sites with equal-resource policy comparisons. Liveness (§66.10): steam or H₂ without its conditions, independent draws of a shared outage, trapped $30M counted toward the parent's obligation, and a failing parent-value card are each caught; the honest frontier points stay feasible when executed. Observed at the M5 exit.
+I observed (ADR-029; Pass needed only for the track's own claim)
+
+# WP-M5-03 | M5 | M5 exit | Crosscheck | — | M5 exit record, recording KILL-M5-SCALE (decided by BD-335) | §70.10, §70.17
+
+@ m5exit | 1 | m4exit w2 mx3l auth5 bet19 adopt5 m5records pdm1 m4records | gate human wip | exit=M5 id=274
+T M5 exit review recording the KILL-M5-SCALE decision (decided by ⟦adopt5⟧)
+A Records BET-19's M5 readout (⟦bet19⟧) and carries its disposition into M6. G-M5-ADOPT uses the §66.6 Pass and scoped bands; ⟦adopt5⟧ decides KILL-M5-SCALE on the §67.2 below-band trigger (single site plus regional benchmark), and this exit records that decision. Owner-ruled dispatch (⟦disp⟧, ⟦bet14b⟧) is observed, never blocking. G-M5-ADOPT and KILL-M5-SCALE use the deployment-site/team register and the scoped band in §66.6/§67.2. Amends the stage-2 M6 split in place against the recorded verdicts (re-scope, add a child at the next free k, or hold a child; never delete or recreate one) into beads of one week or less (§71.2 rule 5), the last child keeping the epic's acceptance (§72.2 rule 7); the children of record (BD-275.1–.4, BD-276.1–.4, BD-277.1–.3) keep their refs. Re-run the 8/8 PD matrix.
+O disp bet14b calib4c xt05 xt12
+
+# WP-M6-01 | M6 | Calibrate-down and the twin of record (epic beads) | Flange, Pipestill, Crosscheck | forl-fsim-worker `l3-physics`; forl-unitops L2/L3 rungs | G-M6-CALDOWN, G-M6-REPLAY, G-M6-EXT, KILL-M6-L3; registered arms in §70.17 | §13, §56, §62.7, §66.6
+
+@ l3 | 3 | fsimw bet19 m5exit reconvreview | e2e gate | xv=scoped id=275
+T EPIC per-unit L2/L3 admission and the optional `l3-physics` worker
+A Binds the FD-14 worker receipt to a pinned FS revision and the owner's record that RECONV is met against a UA-FORL ask stating the condition (Part VIII, fail-closed; [U]). Until both exist, qualifying offline oracles stay calibration-only and the calibrated L1/L2 path runs. Each admitted unit (inside-out columns, 5–10-lump FCC and the other §16.2.8 L2/L3 models) passes its ADR-019 oracle and closure cases. W-4 requires the owner's UA-FORL-28 RECONV receipt at the exact pins (§56). Preserve M6 qualification and per-unit closure.
+
+@ caldown | 3 | l3 | gate | xv=scoped id=276 gate=G-M6-CALDOWN kill=KILL-M6-L3
+T EPIC calibrate-down with decision-oriented surrogate gating (C127); G-M6-CALDOWN; KILL-M6-L3
+A Run §13.7 steps 1–6: DOE over the §15.3 library inside each card's validity box; L2/L3 targets with receipts; constrained WLS fit with structural element closure; decision-oriented acceptance (step 4): on the frozen benchmark the calibrated L1 recovers the L3 optimum over operating modes and crude-pair orderings with no phantom optima, and fit RMSE never admits. Liveness: a planted surrogate with low fit RMSE and a phantom optimum is refused; an honest calibrated card passes. L3 → L1 error < 1.5% at the B1 speed target [U: neither §13.7, §16.2.9 nor §66.6 defines the quantity, its norm or the speed target; seek a ruling at the M5-exit split (⟦m5exit⟧). Until ruled, this arm stays Pending under its registered disposition]. A failed model stays outside scored paths. KILL-M6-L3 needs a passing calibrated L1/L2 fallback receipt. Use ⟦l3⟧’s measured latency, supported validity domain and closure/replay receipts against the preregistered L3 admission limits for this unit. Leave the decision Pending while evidence or limits are missing and withhold L3 authority. If too slow or fragile under the admitted limits, fire and prove the calibrated L1/L2 fallback. Retain L3 for offline oracles.
+I Pass or registered scoped disposition
+
+@ dae | 4 | flow m5exit | e2e refusal | xv=scoped id=277
+T EPIC index-1 DAE lane
+A Refusals 941–943 on unsupported index, inconsistent initial conditions and singular algebra (§60.9).
+
+@ replay6 | 3 | verify c1mat m5exit caldown dae | gate | xv=scoped id=278 gate=G-M6-REPLAY,G-SUB-REPLAY:M6
+T G-M6-REPLAY
+A Freeze the §66.6 replay matrix before execution. Identify each distinct qualified configuration by stack lock, catalogue, calendars, execution profile, scope and exact target. Name the accepted L3 or L1/L2 scope and the DAE disposition. Resolve each historical receipt against its own pins under §62.7 (mismatch refuses 901 or 915). Compare C0 money and mass byte for byte across eligible targets, and C1 trajectories byte for byte at equal `HostScope`. Record C3 tolerances as separate evidence. An altered C0 money byte fails, C1 scope widening refuses 605 and the honest cross-version matrix passes. If the eligible matrix has fewer than two distinct versions or a check fails, keep the earlier qualified version frozen and withhold the cross-version claim.
+I Pass or registered scoped disposition
+
+@ m6records | 3 | dae caldown replay6 m4records | gate study | xv=scoped id=337 gate=G-VV-RG1-04,G-VV-RG2-05:M6,G-PS-06:M6,G-PLAN-SURR:M6,G-SP-ADMIT:M6
+T M6 DAE, oracle and benchmark readout
+A Run §64.5's DAE consistent-init, topology and singular cases; execute admitted L2/L3 ORC subcases including G-PS-06 and plan-surrogate optima plus an honest comparison. Append vv-m6 claim rows per installed slice. Rerun the eight PDs and withhold higher-rung claims on refused or scoped configurations.
+I Pass or registered scoped disposition
+
+@ ext6 | 3 | verify g_gym05 replay6 | gate | xv=scoped id=279 gate=G-M6-EXT
+T G-M6-EXT
+A ≥ 1 external agent certified offline by `forl-verify` against the admitted M6 arena configuration (confirmation lane independent of the M2-PUBLIC leaderboard) (§66.6); the verifier and bundle evidence are recorded, and a tampered control bundle is rejected (607).
+I Pass or registered scoped disposition
+
+# WP-M6-02 | M6 | M6 exit | Crosscheck | — | M6 exit record | §70.11, §70.17
+
+@ m6exit | 1 | m5exit l3 caldown dae replay6 ext6 m6records pdm1 m4records | gate human wip | exit=M6 id=288
+T M6 exit review
+A Records G-M6-CALDOWN, G-M6-REPLAY, G-M6-EXT and the admitted DAE lane with their evidence (§70.17 inventory), the qualified configurations, and the watch-list, WIP and owner-packet readouts. Where KILL-M6-L3 fired, its calibrated L1/L2 fallback receipt is attached. Re-run the 8/8 PD matrix.
+O calib4c

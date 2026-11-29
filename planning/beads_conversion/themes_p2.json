@@ -1,0 +1,68 @@
+{
+ "T1_substrate_vv_exits": [
+  "WP-WK0-02",
+  "WP-M0-01",
+  "WP-M0-02",
+  "WP-M0-08",
+  "WP-M0-10",
+  "WP-M1-13",
+  "WP-WK0-03",
+  "WP-M0-11",
+  "WP-M1-14",
+  "WP-M2-05",
+  "WP-M3-04",
+  "WP-M4-05",
+  "WP-M5-03",
+  "WP-M6-02"
+ ],
+ "T2_data_public": [
+  "WP-WK0-01",
+  "WP-M0-05",
+  "WP-M0-06",
+  "WP-M0-09",
+  "WP-M1-11",
+  "WP-M2-04"
+ ],
+ "T3_claims_calib_tracks": [
+  "WP-M0-03",
+  "WP-M1-05",
+  "WP-M2-06",
+  "WP-M3-05",
+  "WP-M4-06",
+  "WP-M5-04",
+  "WP-M1-15"
+ ],
+ "T4_physics": [
+  "WP-M0-04",
+  "WP-M1-01",
+  "WP-M1-02",
+  "WP-M1-03",
+  "WP-M6-01",
+  "WP-M4-01"
+ ],
+ "T5_worlds_gym": [
+  "WP-M1-07",
+  "WP-M1-08",
+  "WP-M1-10",
+  "WP-M3-03",
+  "WP-M5-01"
+ ],
+ "T6_market_plan_commercial": [
+  "WP-M1-04",
+  "WP-M1-06",
+  "WP-M1-09",
+  "WP-M2-01",
+  "WP-M3-01",
+  "WP-M3-02",
+  "WP-M4-02",
+  "WP-M4-03",
+  "WP-M4-04"
+ ],
+ "T7_surfaces_authority": [
+  "WP-M0-07",
+  "WP-M1-12",
+  "WP-M2-02",
+  "WP-M2-03",
+  "WP-M5-02"
+ ]
+}

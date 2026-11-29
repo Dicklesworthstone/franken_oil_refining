@@ -1,0 +1,131 @@
+# FrankenOilRefining (FORL)
+
+FrankenOilRefining is a planned bottom-up simulation system and gym for every management decision in oil refining:
+crude choice to capital allocation, unit targets to turnarounds, contracts to compliance, one refinery to a whole
+refining company. It is designed to be written in pure, memory-safe Rust on asupersync, the franken suite, FrankenSim
+and franken_accounting, so that AI agents can run whole refining companies end to end and be measured honestly while
+they do it.
+
+Four rules shape the whole design:
+
+- **Exact physical accounting.** Every reported flow, inventory and transfer decomposes into exact integer
+  element-amount ledger entries.
+- **Sealed truth.** The simulated world's ground truth is sealed from the agents it scores.
+- **Evidence on every number.** Every number carries its evidence lane and provenance.
+- **Frozen forecasts.** Every forecast is frozen before the outcome is known and scored afterwards.
+
+FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChemistry. It consumes them and never
+forks them.
+
+> **Status: planning stage. There is no code yet.** This repository holds the comprehensive design plan, the
+> generators and checkers that keep it consistent, and the plan converted into a dependency graph of 633
+> implementation tasks ("beads"). Every capability in the plan is a design or target, not a shipped feature.
+
+## What is in this repository
+
+| Path | What it is |
+|---|---|
+| [`COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md`](COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md) | The assembled plan: about 26,300 lines, 72 sections in Parts 0–XI, and appendices A–L. It is generated; edit the parts, not this file. |
+| [`planning/PLAN_SPINE.md`](planning/PLAN_SPINE.md) | The spine: thesis, ADRs and fixed decisions that every part must agree with. |
+| [`planning/plan_parts/`](planning/plan_parts/) | The plan sources (`01_…` to `15_…`), the §72 bead-table generator (`gen_partXI/`), `assemble.py`, `check_beads.py` and `check_gates.py`. `LEAD_INTEGRATION_LOG.md` records every integration ruling. |
+| [`.beads/issues.jsonl`](.beads/issues.jsonl) | The task graph, in [beads_rust](https://github.com/Dicklesworthstone/beads_rust) (`br`) format. Each bead is a self-contained work order. |
+| [`planning/beads_conversion/`](planning/beads_conversion/) | The plan-to-beads tooling (`check_br.py`, `export_beads.py`, `snap.py`, `plan_tool.py`), the agent briefs for each polishing round, `OWNER_QUESTIONS.md`, and the round logs in `logs/`. |
+| [`planning/reviews/`](planning/reviews/) | The multi-model plan reviews (rounds R1–R5) and the external deep review (EDR) with its dispositions. |
+| [`planning/research/`](planning/research/) | Research reports R1–R6: sibling-project surveys, accounting fit, the runtime suite, a US/Canada public-data catalog, and state-of-the-art refining methods. |
+| [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
+| [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
+| [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
+| [`CHANGELOG.md`](CHANGELOG.md) | How the plan and the beads were built, round by round, with the measured results of each round. |
+
+The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
+git repository and is not included here.
+
+## Delivery phases
+
+Phases are gates, not dates: each one ends only when its exit record passes. The calendar is a staffing guide only.
+
+| Phase | Indicative timing | Main deliverables |
+|---|---|---|
+| WK0 | weeks 0–2 | Archive ten vulnerable public corpora; owner packet; registry-lock drafts; forecast-ledger skeleton; workspace skeleton |
+| M0 | ≈ months 0–2 | Public-data substrate, claims ledger, element ledger C0, first fidelity and forecast gates |
+| M1 | ≈ 2–6 | Sealed L1 refinery world, gym lanes, first agent batteries and competence gates |
+| M2 | ≈ 6–12 | Market kernel, decision service, shared M2 branch |
+| M2-PILOT | ≈ 6–12 | Read-only real-lane overlay; runs only if a pilot is signed |
+| M2-PUBLIC | ≈ 6–12 | Public delivery arm: specialty archetypes, private board, confirmation lane |
+| M3 | ≈ 12–18 | Production packs, treasury and title, the accounting bridge, scale-out |
+| M4 | ≈ 18–24 | MILP scheduling, capital allocation, integrity (RBI), calibration claims |
+| M5 | ≈ 24–30 | Company board, MX3L market tier, multi-site worlds |
+| M6 | ≈ 30–36 | L2/L3 fidelity admission, calibrate-down, the DAE lane, external-agent certification |
+
+## Working with the beads
+
+The beads are self-contained work orders: each one carries its background, scope, contracts, acceptance criteria,
+unit and property tests, end-to-end scripts with logging fields, failure modes and refusal codes. An implementer should
+not need to open the plan. Install [`br`](https://github.com/Dicklesworthstone/beads_rust) and
+[`bv`](https://github.com/Dicklesworthstone/beads_viewer), then from the repository root:
+
+```bash
+br ready --json                      # beads with no open blockers (19 today: the plan's roots)
+br show <id> --json                  # one bead in full
+br list -l phase:M1 --json           # filter by label
+bv --robot-triage                    # graph-aware triage (always use --robot-* flags)
+bv --robot-plan                      # parallel execution tracks
+```
+
+Labels: `phase:<id>`, `wp:<work package>`, `crate:<forl-crate>`, `gate:<key>`, `kill:<id>`, `exit:<phase>`,
+`conditional:<trigger>`.
+
+Graph facts at the last polish: 633 issues (the program epic, 10 phase epics, 52 work-package epics, 377 plan beads
+BD-001 to BD-377, and 193 split children), 2,568 blocking edges, 24 conditional beads held until their trigger fires,
+and 0 cycles.
+
+## Rebuilding and checking the plan
+
+The plan is generated from its parts, and the bead tables in §72 are generated too. After editing a part:
+
+```bash
+cd planning/plan_parts
+python3 gen_partXI/gen.py 14_partXI.md       # regenerate the §70–§72 bead tables
+python3 check_beads.py                       # DAG checks: unknown deps, cycles, later-phase deps
+python3 check_gates.py                       # every gate has an on-time producer
+python3 assemble.py                          # rebuild COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md
+
+cd ../beads_conversion
+python3 -I export_beads.py ../plan_parts/gen_partXI beads_export.json
+python3 check_br.py --quiet                  # br graph versus plan: G1–G7 graph checks, D1–D5 description checks
+```
+
+`check_br.py` must report 0 errors. Its warnings list blocking edges that exist in `br` but not in the plan: test
+placements, last-child edges for split beads, and the like.
+
+## Open owner decisions
+
+Some choices belong to the owner, not to the plan. Until each is ruled, the affected beads carry fail-closed defaults.
+The full list is in [`planning/beads_conversion/OWNER_QUESTIONS.md`](planning/beads_conversion/OWNER_QUESTIONS.md).
+The main ones:
+
+| Item | Question |
+|---|---|
+| OPEN-OWN-02 | Crate and pack namespace |
+| OPEN-OWN-04 | Licences for API 581, MPMS 11.1 and the D4737 tables |
+| OPEN-OWN-15 | Ratifying the four premises |
+| OPEN-OWN-17 | Admitting the Clarabel solver |
+| OPEN-OWN-18 | Ratifying the C0 basis |
+| OPEN-OWN-19 | Signer custody and algorithm |
+| OPEN-DATA-02 | See `OWNER_QUESTIONS.md` |
+
+## How this plan was made
+
+In short:
+
+1. Deep research.
+2. Six research reports.
+3. A modes-of-reasoning architecture analysis.
+4. A Brenner hypothesis session.
+5. Fifteen parallel part drafts, assembled against the spine.
+6. Five multi-model review rounds (Claude, Codex, Gemini) until the review loop reached steady state.
+7. An external deep review that added the A01–A12 expansion tracks.
+8. Conversion into `br` beads.
+9. Seven measured rounds of bead elaboration and polishing, the last a cross-model review (Codex and Gemini).
+
+[`CHANGELOG.md`](CHANGELOG.md) has the numbers for each step.
