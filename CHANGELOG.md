@@ -1,0 +1,287 @@
+# Changelog
+
+This is an agent-facing history of the FrankenOilRefining (FORL) plan and its task graph, from the first research brief
+to the first public commit. The project is at the planning stage: no crate or code exists yet. Each entry below is a
+planning milestone with its measured result.
+
+Scope window: project inception on 2026-11-27 (the deep-research brief) through the first public commit
+[`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0)
+on 2026-11-29.
+
+**Evidence.** The repository had no git history before that commit, and it has no version tags or GitHub Releases.
+This changelog was rebuilt from:
+
+- [`planning/plan_parts/LEAD_INTEGRATION_LOG.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/plan_parts/LEAD_INTEGRATION_LOG.md),
+  which records every integration ruling with measured line, bead, edge and gate counts;
+- the round logs in [`planning/beads_conversion/logs/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/beads_conversion/logs);
+- the review files in [`planning/reviews/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/reviews);
+- the [`.beads/issues.jsonl`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/.beads/issues.jsonl)
+  tracker;
+- file modification times, which give the dates (all in 2026).
+
+"Churn" is the share of bead description lines that changed in a round, measured by `snap.py diff` between graph
+snapshots.
+
+## Unreleased
+
+- **X2 cross-model review (running).** Codex is reviewing the 524 beads that X1 did not cover, writing findings as it
+  goes to `planning/beads_conversion/logs/X2_codex.md`. Gemini's quota ran out, so Codex is doing both halves. One
+  Claude agent will verify and apply the findings.
+- **Owner rulings pending:** OPEN-OWN-02, 04, 15, 17, 18 and 19, and OPEN-DATA-02. See
+  [`OWNER_QUESTIONS.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/beads_conversion/OWNER_QUESTIONS.md).
+- **External deadline:** the STB EP 724 consolidated rail-service workbook (`SRC:FED-25`) ends on 2026-12-31. It is
+  part of the WK0 archive set (`G-DATA-SNAP-00`) and must be captured before then.
+
+---
+
+## Version Timeline
+
+There are no tags or releases. Every row is a planning milestone.
+
+| Milestone | Kind | Date | Summary |
+|---|---|---|---|
+| Research and framing | Milestone (untagged) | 2026-11-27 | Deep research, reports R1–R6, a modes-of-reasoning analysis with 137 audited claims, a Brenner session and an idea pass |
+| Plan v0.1 | Milestone (untagged) | 2026-11-27 | 15 part drafts (D1–D15) assembled against the spine. Validation found 279 beads, 630 edges and 0 cycles |
+| Review R1 | Milestone (untagged) | 2026-11-28 | Claude, Codex and Gemini reviews; ≈ 2,680 changed lines, structural |
+| Review R2 | Milestone (untagged) | 2026-11-28 | 3,156 changed lines; plan at 19,535 lines with 338 beads and 957 edges |
+| Review R3 | Milestone (untagged) | 2026-11-28 | 2,507 changed lines; 20,278 lines, 347 beads, 1,024 edges and 228 gates |
+| Review R4 | Milestone (untagged) | 2026-11-28 | 1,568 changed lines; 20,760 lines and 1,051 edges |
+| Review R5 | Milestone (untagged) | 2026-11-28 | 1,019 changed lines; no new crate, phase, gate or code was proposed, so the internal review loop reached steady state |
+| External deep review (EDR) | Milestone (untagged) | 2026-11-28 | 93 findings and tracks A01–A12; 7,252 changed lines; 25,869 lines, 377 beads, 1,206 edges and 240 gates |
+| Beads stage 1 | Milestone (untagged) | 2026-11-28 | The §72 tables imported into `br`: program, phase and WP epics plus 377 plan beads |
+| Beads stage 2 | Milestone (untagged) | 2026-11-28 | Every bead elaborated into a self-contained work order; large beads split into children; churn 87.97% |
+| Polish P1 | Milestone (untagged) | 2026-11-29 | Polish plus rulings S1–S5; churn ~2%; about 310 plan errata applied |
+| Polish P2 | Milestone (untagged) | 2026-11-29 | 15 thematic slices over 605 beads; churn 15.69% |
+| Rulings P2R | Milestone (untagged) | 2026-11-29 | Rulings on P2's questions and requests; churn 1.81%; 110 plan errata applied |
+| Polish P3 | Milestone (untagged) | 2026-11-29 | 16 crate slices; 102 cross-slice requests, all applied; churn 7.75%; 626 issues |
+| Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
+| Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
+| First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
+
+---
+
+## 1) Research and framing (2026-11-27)
+
+The project started from a deep-research brief, then built a wide evidence base before any design was written. Six
+research reports surveyed the sibling projects FORL reuses, the refining methods and the public data. An evidence-first
+modes-of-reasoning analysis audited the architecture's load-bearing claims. A Brenner-style hypothesis session tested
+competing framings.
+
+### Delivered capability
+
+- **Deep research:** the brief and its result (DRP, DR).
+- **Research reports:**
+  - R1: FrankenSim and the materials database;
+  - R2: the FrankenMining digest, the worked example for depth and claim discipline;
+  - R3: the fit with franken_accounting;
+  - R4: the runtime suite and sibling projects;
+  - R5: a US/Canada public-data catalog, as CSV and markdown;
+  - R6: state-of-the-art refining methods.
+- **Modes-of-reasoning analysis** (run `20261127-forl-arch`): an evidence case with E### ids, 137 independently
+  audited claims (C001–C137) and a decision report. The plan cites these claims by id and audit status.
+- **Idea pass:** 30 ideas, narrowed to the best 5, then expanded to 15.
+
+### Closed workstreams
+
+- [`deep_research_prompt.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/deep_research_prompt.md),
+  [`deep-research-result-chatgpt.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/deep-research-result-chatgpt.md)
+- [`planning/research/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/research)
+- [`MOR_CLAIMS.jsonl`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/MOR_CLAIMS.jsonl),
+  [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md)
+
+The Brenner session workspace (`planning/brenner/`) has its own nested git repository and is not in this repository.
+
+## 2) Plan drafting and assembly (2026-11-27)
+
+The plan was written as 15 part drafts, D1–D15, all against one spine, so that parallel drafters could not drift on
+thesis, ADRs or fixed decisions. A generator renders §70–§72 (phase exits, gate index and bead tables) from bead lines,
+and an assembler joins the parts. Checkers then verify the bead DAG and the gate producers.
+
+### Delivered capability
+
+- **The spine** (`PLAN_SPINE.md`): thesis, ADRs and fixed decisions (FE-*).
+- **Part sources** `01_part0_partI.md` to `15_appendices.md`, assembled by `assemble.py` into
+  `COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md`.
+- **The bead-table generator** `gen_partXI/gen.py`, which renders §70–§72 from `beads_{a,b,c}.txt` and the template.
+- **Checkers:**
+  - `check_beads.py`: unknown deps, cycles, later-phase dependencies;
+  - `check_gates.py`: missing, late or ghost gate producers.
+- **First validation:** 279 beads, 630 edges, 0 cycles and 0 missing acceptance tests. One deliberate cross-branch
+  edge set makes the M2 exit wait on the M2′ beads.
+
+### Closed workstreams
+
+- [`planning/plan_parts/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/plan_parts)
+  (see `DRAFTER_BRIEF.md` and the "lead pass" and "validation" rows of `LEAD_INTEGRATION_LOG.md`)
+
+## 3) Multi-model review rounds R1–R5 (2026-11-27 to 2026-11-28)
+
+Five review rounds used Claude, Codex and Gemini reviewers, with scopes rotated between rounds. After each round, lead
+integrators applied the accepted proposals and measured the change. The rounds stopped once reviewers no longer
+proposed new crates, phases, gates or refusal codes.
+
+### Delivered capability
+
+| Round | Changed lines |
+|---|---|
+| R1 | ≈ 2,680 |
+| R2 | 3,156 |
+| R3 | 2,507 |
+| R4 | 1,568 |
+| R5 | 1,019 |
+
+- **Changed-line counts:** in R5, only 506 of the 1,019 changed lines were prose; the rest was generated §72 text.
+- **Structural additions in R1–R4:**
+  - a confirmation lane and a fork engine for M1;
+  - netback valuation;
+  - an internal-movement journal;
+  - capital scoring;
+  - an entrant surface;
+  - 13 new gates in R3;
+  - the §0.8 register in R4.
+- **R4 and R5 self-containment and justification audits:** the share of sampled beads judged READY rose from 17% to
+  42%.
+
+### Closed workstreams
+
+- [`planning/reviews/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/reviews):
+  `REVIEW_BRIEF.md`, `R1_*` to `R5_*`, `SWEEP_BRIEF_R*`, `INTEGRATOR_BRIEF_*` and the dispositions.
+
+## 4) External deep review (2026-11-28)
+
+An external deep review of the R4-closed plan produced 93 findings, twelve expansion tracks (A01–A12), twelve numeric
+fixtures and a preserve list. The lead recomputed every fixture number before integrating. This was a deliberate
+foundational revision, not churn.
+
+### Delivered capability
+
+- **Spine rulings:**
+  - ADR-026: species balance via Δn = Nξ;
+  - ADR-029: expansion tracks A01–A12, with four new crates (`forl-lab`, `forl-compile`, `forl-voi`, `forl-synth`)
+    and gates G-XT-01..12, none blocking an existing phase exit;
+  - FE-34: the owner-value objective.
+- **The plan grew** from 20,982 to 25,869 lines. Beads went from 351 to 377, edges from 1,082 to 1,206, and gates
+  from 228 to 240.
+- **Confirmation review:** a second-model confirmation pass (`EDR_CONFIRM_agy.md`) and a residual fix closed the round.
+  Every EDR proposal was agreed or partly agreed; none was rejected.
+
+### Closed workstreams
+
+- [`planning/reviews/DR_GPT_DEEP_REVIEW.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/reviews/DR_GPT_DEEP_REVIEW.md)
+  and `EDR_A_DISPOSITION.md` to `EDR_F_DISPOSITION.md`
+
+## 5) Conversion to beads (2026-11-28)
+
+The §72 bead tables were converted into a `br` workspace (prefix `forl`). Every bead was then elaborated into a
+self-contained work order, so that an implementer never needs the plan.
+
+### Delivered capability
+
+- **Stage 1:** the program epic, 10 phase epics and 52 work-package epics, with the 377 plan beads as children. All
+  plan edges became blocking edges. Conditional beads are held with `conditional:<trigger>` labels.
+- **Stage 2:** each bead got 16 required sections:
+  - purpose;
+  - background;
+  - scope;
+  - design and contracts;
+  - inputs and outputs;
+  - acceptance criteria;
+  - gates, statistics and kills;
+  - unit and property tests;
+  - end-to-end scripts;
+  - logging and evidence;
+  - failure modes and refusals;
+  - open questions;
+  - definition of done;
+  - provenance.
+
+  Large beads were split into ordered children. Churn was 87.97%.
+- **Validator** `check_br.py`, with checks G1–G7 and D1–D5:
+  - G1–G7 are graph checks: one issue per plan bead, no lost plan edge, parentage, no cycles, held conditionals,
+    labels, and last-child edges for split epics;
+  - D1–D5 are description checks: required sections, no stage-1 cards, named gates and kills, a test plan, and a
+    length floor.
+
+### Closed workstreams
+
+- [`planning/beads_conversion/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/planning/beads_conversion):
+  `import_to_br.py`, `export_beads.py`, `BRIEF_STAGE2_ELABORATE.md` and `logs/stage2_*`.
+
+## 6) Bead polishing and rulings P1–P3R (2026-11-28 to 2026-11-29)
+
+The polishing rounds alternated two kinds of pass. Polish passes revised beads in slices and logged questions, plan
+errors and cross-slice requests. Ruling passes resolved those items under eight ordered ruling principles: for
+example, the spine and canonical homes win, refusal subcases go under existing codes, and [U] thresholds fail closed.
+Confirmed plan errors went back into the plan sources as errata, so the plan and the beads stayed in agreement.
+
+### Delivered capability
+
+| Round | Work | Churn |
+|---|---|---|
+| P1 | Polish plus rulings S1–S5; about 310 errata applied; §60.9 gained 46 merged subcase keys and no new codes | ~2% |
+| P2 | 15 thematic slices over 605 beads | 15.69% |
+| P2R | Rulings; 110 errata applied (89 as written, 21 adapted) | 1.81% |
+| P3 | 16 crate slices; 102 cross-slice requests, all applied; 626 issues | 7.75% |
+| P3R | About 224 rulings and about 95 errata; 633 issues | 1.88% |
+
+- **Lead decisions P3-L1 to P3-L5:**
+  - phase-epic priority equals the highest work-package priority;
+  - one test-dependency policy;
+  - epic counts are refreshed by the lead;
+  - the `QuarantineCapture` grantee;
+  - `forl-clock` owns `EventQueue`.
+- **A planned P4 round was stopped early** because its token cost was out of proportion to falling churn. Later
+  review went to other model families instead.
+
+### Closed workstreams
+
+- `planning/beads_conversion/logs/`: `P1_*`, `P2_*`, `P2R_*`, `P3_*`, `P3R_*` and `P1_lead_decisions.md`
+- The P1, P2R and P3R rows of `LEAD_INTEGRATION_LOG.md`
+
+## 7) Cross-model review X1 (2026-11-29)
+
+Claude's own polishing had flattened out, so two other model families reviewed the most consequential beads read-only:
+the full critical chain and every phase exit, WK0 to M6. Codex took WK0–M1 and Gemini 4 Neon took M2–M6. Each finding
+was independently verified before it was applied, and statistical claims were recomputed with scipy.
+
+### Delivered capability
+
+- **84 findings:** 70 confirmed, 14 partly confirmed, 0 rejected. 82 beads changed and 9 blocking edges were added.
+- **Notable fixes:**
+  - the hourly-fork throughput threshold is 34,560/73 ≈ 473.42, so a rate must reach at least 474, and the claim now
+    also needs a latency receipt;
+  - the §14.13 realizability certificate is now bound-aware (a Farkas pair over sub-account bounds) and carries an
+    integrality witness;
+  - two accounting property tests asserted false invariants and were replaced;
+  - test placements that broke the dev-dependency policy were moved;
+  - stale exit inventories were corrected.
+- **Nine plan errata** were applied, with lead decisions X1-L1 (`forl-gym-contract` → `forl-rulebook` for
+  `LimitSpec`) and X1-L2 (`forl-capital` → `opt` and `runtime`). No refusal code was minted.
+- **Graph at the end of X1:**
+  - the plan has 26,298 lines, 377 beads and 1,265 edges;
+  - `br` holds 633 issues and 2,568 blocking edges, with 0 errors, 0 cycles and 570 of 570 descriptions passing;
+  - 19 beads are ready.
+
+### Closed workstreams
+
+- `planning/beads_conversion/logs/X1_codex.md`, `X1_gemini.md`, `X1_applied_*.md` and `X1_errata_*.md`
+
+---
+
+## Representative commits
+
+- [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
+  the first public commit. It imports the assembled plan, the plan sources and generators, the 633-bead `br` graph,
+  the conversion tooling, the round logs, the reviews and the research. Everything above happened before this commit
+  and is recorded in the files it adds.
+
+## Notes for agents
+
+- **Start with the beads, not the plan:** `br ready --json`, then `br show <id> --json`. Each bead is meant to be
+  complete on its own.
+- **To change the plan, edit `planning/plan_parts/*`, never the assembled file.** Then regenerate and check, in this
+  order: `gen.py`, `check_beads.py`, `check_gates.py`, `assemble.py`, `export_beads.py` and `check_br.py`.
+- **Change beads only with `br`,** using optimistic writes (`--if-unchanged <updated_at>`).
+- **Split epics:** a bead that blocks on a split epic must also block on its last child (check G7).
+- **Binding rulings** live in `planning/beads_conversion/logs/*_rulings_*.md` and `P1_lead_decisions.md`. Later rounds
+  never contradict earlier rulings.
