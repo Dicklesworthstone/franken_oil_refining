@@ -222,6 +222,32 @@ class Inputs(unittest.TestCase):
         self.assertNotEqual(w.terms_text_digest(a), w.terms_text_digest(b"<p>Terms of reuse</p>"))
 
 
+class SourceTerms(unittest.TestCase):
+
+    def test_changed_canadian_terms_block_build_and_registration(self):
+        d = os.path.join(t14.WORK, "changed-cer-terms")
+        os.makedirs(os.path.join(d, "preregistration"))
+        fl.append_line(os.path.join(d, "preregistration", "proof.jsonl"),
+                       {"blake3": "test", "proven_commit_time": "2020-01-01T00:00:00Z"})
+        src = "SRC:CA-13"
+        path = os.path.join(d, w.TERMS_FILE)
+        for kind, digest in [("classification", "before"), ("check", "after")]:
+            fl.append_line(path, {"source_id": src, "kind": kind, "text_blake3": digest, "utc": iso(now())})
+        q = question(family="F3", source_id=src, region_kind="province_ge3")
+        questions = os.path.join(d, "questions.json")
+        with open(questions, "w") as fh:
+            json.dump({"questions": [q]}, fh)
+        for cmd, key in [("build", "skipped"), ("register", "results")]:
+            _, result = wcli(cmd, "--ledger", d, "--questions", questions)
+            self.assertEqual(result[key][0]["code"], 514)
+        self.assertFalse(os.path.exists(os.path.join(d, "drafts")))
+        with self.assertRaises(fl.Refused) as cm:
+            w.require_analyze(src, [], fl.read_jsonl(path))
+        self.assertEqual(cm.exception.code, 514)
+        fl.append_line(path, {"source_id": src, "kind": "classification", "text_blake3": "after", "utc": iso(now())})
+        self.assertEqual(w.eligibility(q, [], fl.read_jsonl(path))["lane"], "public")
+
+
 class Models(unittest.TestCase):
 
     def series(self, weeks=400, seed=7):
@@ -277,6 +303,20 @@ class Models(unittest.TestCase):
 
 class Registrations(unittest.TestCase):
     """Ledger-level planted cases, counted exactly as the real ledger is."""
+
+    def test_companions_must_match_question_method_and_primary(self):
+        c = Case()
+        q = question()
+        _, ids = c.question_set(q)
+        cases = [(question(), ids), (q, {"SeasonalNaive": ids["Persistence"], "Persistence": ids["SeasonalNaive"]}),
+                 (q, {"SeasonalNaive": ids["SeasonalNaive"]})]
+        for other, companions in cases:
+            rid = c.register(other, "forecast", registrations=companions)
+            c.full(rid)
+            result = c.count()[1]
+            self.assertFalse(c.row(result, rid)["counted"])
+            self.assertTrue(any("scoring_contract_missing" in r for r in c.row(result, rid)["why"]))
+            self.assertEqual(result["counted_total"], 1)
 
     def test_happy_path_counts_the_forecast_not_the_baselines(self):
         c = Case()

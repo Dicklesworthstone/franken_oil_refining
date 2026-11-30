@@ -105,6 +105,15 @@ CONTRACT = {
 # ---------------------------------------------------------------------------------------------------------------
 # Eligibility (pure; the tests plant every refusal here)
 
+def changed_terms(source_id, terms):
+    """Return the classification whose digest differs from the latest snapshot of this source."""
+    rows = [row for row in terms if row.get("source_id") == source_id]
+    classification = next((row for row in reversed(rows) if row.get("kind") == "classification"), None)
+    if classification and rows[-1]["text_blake3"] != classification["text_blake3"]:
+        return classification
+    return None
+
+
 def eligibility(q, grants=(), terms=()):
     """{status: eligible | pending | refused, lane: public | internal | none, code, name, subcase, exit, reasons}.
 
@@ -140,10 +149,9 @@ def eligibility(q, grants=(), terms=()):
     if q.get("family") != "F9" and src not in RIGHTS and not granted:
         reasons.append(f"{src}: no `Analyze` basis for the baseline inputs (FE-37)")
         return out("refused", "none", 508, "licence_taint", "use_grant_missing", 7)
-    rows = [t for t in terms if t.get("source_id") == src]
-    cls = [t for t in rows if t.get("kind") == "classification"]
-    if cls and rows[-1]["text_blake3"] != cls[-1]["text_blake3"]:
-        reasons.append(f"{src}: the terms page changed since it was classified ({cls[-1]['utc']}); use is refused "
+    cls = changed_terms(src, terms)
+    if cls:
+        reasons.append(f"{src}: the terms page changed since it was classified ({cls['utc']}); use is refused "
                        "until it is re-classified")
         return out("refused", "none", 514, "source_terms_changed", None, 7)
     if q.get("family") == "F5":
@@ -510,17 +518,17 @@ def cmd_terms(a):
         ff.append_line(os.path.join(a.ledger, TERMS_FILE), row)
         rows.append(row)
         time.sleep(1)
-    grants, terms = run_inputs(a.ledger)
-    changed = [r["source_id"] for r in rows
-               if eligibility({"family": "F1", "source_id": r["source_id"], "visibility": "Public",
-                               "region_kind": "PADD"}, grants, terms)["code"] == 514]
+    _, terms = run_inputs(a.ledger)
+    changed = [r["source_id"] for r in rows if changed_terms(r["source_id"], terms)]
     if changed:
         raise ff.Refused(514, "source_terms_changed", 7, sources=changed, rows=rows)
     return {"terms": rows}
 
 
-def require_analyze(src, grants):
+def require_analyze(src, grants, terms=()):
     """FE-37: an input is analyzed only under a rights basis that admits `Analyze` (508 before any byte is read)."""
+    if changed_terms(src, terms):
+        raise ff.Refused(514, "source_terms_changed", 7, source_id=src)
     if src in RIGHTS or any(g.get("source_id") == src and "Analyze" in g.get("uses", []) for g in grants):
         return
     raise ff.Refused(508, "licence_taint", 7, subcase="use_grant_missing", source_id=src,
@@ -549,13 +557,13 @@ def cmd_build(a):
     built, skipped = [], []
     cache = {}
     for q in qs["questions"]:
-        e = eligibility(q, grants)
+        e = eligibility(q, grants, terms)
         if e["status"] != "eligible":
             skipped.append(e)
             continue
         q = resolve_inputs(q, a.ledger)
         for i in q["inputs"]:
-            require_analyze(i["source_id"], grants)
+            require_analyze(i["source_id"], grants, terms)
         key = (q["inputs"][0]["blake3"], q.get("cer_region"))
         if key not in cache:
             data = load_input(q["inputs"][0]["blake3"], a.store)
@@ -600,7 +608,7 @@ def cmd_register(a):
     for q in qs["questions"]:
         if a.only and q["qid"] not in a.only:
             continue
-        e = eligibility(q, grants)
+        e = eligibility(q, grants, terms)
         if e["status"] != "eligible":
             results.append(e)
             continue
@@ -641,6 +649,37 @@ def register_one(ledger, draft_path, existing, results):
     return rid
 
 
+def companion_exclusion(body, regs, envelopes, first_seen):
+    """Require the frozen question's own admitted companion for each required comparison."""
+    comp = body["baseline"].get("registrations") or {}
+    if not comp or any(rid not in regs for rid in comp.values()):
+        return "213 scoring_contract_missing: no registered companion baseline"
+    family = FAMILIES.get(body["segment"].get("family"), {})
+    primary = body["baseline"].get("primary", body["baseline"]["kind"])
+    if not set(family.get("baselines", ())).issubset(comp) or primary not in comp or primary != body["baseline"]["kind"]:
+        return "213 scoring_contract_missing: required companion or primary baseline missing"
+    for method, rid in comp.items():
+        companion = regs[rid]
+        baseline = companion["baseline"]
+        seg = companion["segment"]
+        if (seg.get("role") != "baseline" or baseline.get("kind") != method
+                or baseline.get("role") != "companion" or baseline.get("primary") != (method == primary)
+                or any(seg.get(k) != body["segment"].get(k) for k in
+                       ("question", "family", "questions", "preregistration", "cutoff_source", "cutoff_pinned_utc"))
+                or any(companion[k] != body[k] for k in
+                       ("target_series", "resolution", "quantity", "contract", "rule", "condition",
+                        "release_due", "visibility"))):
+            return "213 scoring_contract_missing: companion does not match the registered question and method"
+        env = envelopes[rid]
+        if not env or not env["counted"]:
+            return "a companion baseline is not counted (receipts or commit hash missing)"
+        if env["lead"] != "Forecast":
+            return "a companion baseline is not Forecast-class"
+        if first_seen and ff.epoch(env["proven_commit_time"]) >= ff.epoch(first_seen["first_availability_utc"]):
+            return "510 lookahead_violation (registration): companion at or after the observed first availability"
+    return None
+
+
 def cmd_count(a):
     """Counted `Forecast`-class public entries by family and lead class, from the admission envelopes."""
     L = ff.Ledger(a.ledger)
@@ -650,21 +689,29 @@ def cmd_count(a):
         if q0 is None or ff.epoch(r["first_availability_utc"]) < ff.epoch(q0["first_availability_utc"]):
             fa[r["question"]] = r
     rows, by = [], {}
-    regs = {}
+    regs, envelopes = {}, {}
+    grants, terms = run_inputs(a.ledger)
     for e in L.entries():
-        body = json.loads(ff.read_bytes(L.body_path(e["id"])))
-        regs[e["id"]] = body
+        rid = e["id"]
+        data = ff.read_bytes(L.body_path(rid))
+        if ff.commitment_id(data) != rid:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="registered body differs from its commitment")
+        regs[rid] = json.loads(data)
+        path = L.envelope_path(rid)
+        env = json.loads(ff.read_bytes(path)) if os.path.exists(path) else None
+        if env is not None and env.get("commitment_id") != rid:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="admission envelope names another commitment")
+        envelopes[rid] = env
     for rid, body in regs.items():
         seg = body.get("segment", {})
-        env_path = L.envelope_path(rid)
-        env = json.loads(ff.read_bytes(env_path)) if os.path.exists(env_path) else None
+        env = envelopes[rid]
         fam = seg.get("family")
         q = {"qid": seg.get("question"), "family": fam, "visibility": body["visibility"],
              "source_id": body["resolution"]["source_id"], "region_kind": seg.get("region_kind"),
              "baselines": list((body["baseline"].get("registrations") or {}).keys()) or [body["baseline"]["kind"]],
              "release_due": body["release_due"], "cutoff_source": seg.get("cutoff_source"),
              "cutoff_pinned_utc": seg.get("cutoff_pinned_utc"), "satellites": seg.get("satellites", [])}
-        e = eligibility(q, *run_inputs(a.ledger))
+        e = eligibility(q, grants, terms)
         why = []
         counted = bool(env and env.get("counted"))
         if not env:
@@ -679,14 +726,9 @@ def cmd_count(a):
         if e["lane"] != "public":
             why.append(f"eligibility lane {e['lane']} ({e['status']})")
         if seg.get("role") == "forecast":
-            comp = body["baseline"].get("registrations") or {}
-            missing = [k for k, v in comp.items() if v not in regs]
-            if not comp or missing:
-                why.append("213 scoring_contract_missing: no registered companion baseline")
-            else:
-                benv = [L.envelope_path(v) for v in comp.values()]
-                if not all(os.path.exists(p) and json.loads(ff.read_bytes(p))["counted"] for p in benv):
-                    why.append("a companion baseline is not counted (receipts or commit hash missing)")
+            reason = companion_exclusion(body, regs, envelopes, fa.get(seg.get("question")))
+            if reason:
+                why.append(reason)
         if env and seg.get("question") in fa and ff.epoch(env["proven_commit_time"]) >= \
                 ff.epoch(fa[seg["question"]]["first_availability_utc"]):
             why.append("510 lookahead_violation (registration): at or after the observed first availability")
