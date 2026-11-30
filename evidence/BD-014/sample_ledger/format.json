@@ -1,0 +1,67 @@
+{
+  "body_schema": "forl.forecast.v1",
+  "canonical_encoding": "JSON with sorted keys, UTF-8, separators ',' and ':', no insignificant whitespace; decimals are strings and a float is refused",
+  "counting_rule": "counted iff two verified receipts from independent TSAs (different id, operator and anchor) cover the commitment, its public commit hash is indexed, it was admitted before its cutoff, and its imprint algorithm is the one in force; one verified receipt plus a commit hash is SingleTsaPlusGit, reported as weaker and never counted",
+  "declared_utc": "2026-11-30T08:48:39.019529Z",
+  "envelope_id": {
+    "domain": "forl.forecast.admission.v1",
+    "hash": "BLAKE3"
+  },
+  "genesis": "blake3:e197a2cf6af8bbc947e01d18950977a783e618a9122164bdd7db54545d40b8b8",
+  "genesis_rule": "blake3('forl.forecast.genesis.v1' || ledger name)",
+  "id": {
+    "domain": "forl.forecast.commitment.v1",
+    "form": "blake3(domain || canonical body)",
+    "hash": "BLAKE3"
+  },
+  "imprint_alg": "sha256",
+  "imprint_rule": "RFC 3161 TSAs do not take BLAKE3, so each token's imprint is the SHA-256 of the exact committed body bytes; the BLAKE3 id is recorded beside it. A change is appended to imprint_alg_changes.jsonl before the first registration that uses it.",
+  "ledger": "evidence/BD-014/sample_ledger",
+  "oracle": {
+    "tool": "openssl ts -verify",
+    "version": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)"
+  },
+  "schema": "forl.forecast.format.v1",
+  "timestamp_policy_labels": [
+    "TwoIndependentTsa",
+    "SingleTsaPlusGit",
+    "Insufficient"
+  ],
+  "tsa_rule": "OPEN-RET-04 default (DESIGN): two authorities with different operators and different trust roots, as mining's forecasts/fy2026/ used",
+  "tsas": [
+    {
+      "accuracy_fallback_s": "60",
+      "accuracy_source": "DESIGN conservative bound: DigiCert tokens carry no accuracy field and its TSA policy text is not archived here; a larger bound only makes the proven commit time later",
+      "anchor": "tsa/digicert/anchor.pem",
+      "anchor_blake3": "blake3:ec00d3febeb473a4bd88d883cdb4ad9a4913988e4a821be1d65bd05ad18948b8",
+      "anchor_cert_sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+      "anchor_cross_check": {
+        "equal": true,
+        "source": "macOS SystemRootCertificates"
+      },
+      "anchor_retrieved_utc": "2026-11-30T08:48:38.783371Z",
+      "anchor_source": "https://cacerts.digicert.com/DigiCertTrustedRootG4.crt",
+      "anchor_spki_sha256": "59df317bfa9f4f0ab7ca514d7772296aa2c765b87664d08b96e57399e364729c",
+      "id": "digicert",
+      "operator": "DigiCert, Inc.",
+      "url": "http://timestamp.digicert.com"
+    },
+    {
+      "accuracy_fallback_s": "60",
+      "accuracy_source": "DESIGN conservative bound: FreeTSA tokens carry no accuracy field and its policy text is not archived here; a larger bound only makes the proven commit time later",
+      "anchor": "tsa/freetsa/anchor.pem",
+      "anchor_blake3": "blake3:a3d4afc38524a46b263a942a8b7c976d123ee54359b09ae4932793ced21ef997",
+      "anchor_cert_sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+      "anchor_cross_check": {
+        "equal": null,
+        "source": "macOS SystemRootCertificates"
+      },
+      "anchor_retrieved_utc": "2026-11-30T08:48:39.012340Z",
+      "anchor_source": "https://freetsa.org/files/cacert.pem",
+      "anchor_spki_sha256": "52c54ba340885605314daa1857c8763b94087d05c636092938d4e2d1818e99b5",
+      "id": "freetsa",
+      "operator": "freetsa.org",
+      "url": "https://freetsa.org/tsr"
+    }
+  ]
+}
