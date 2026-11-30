@@ -1,0 +1,15 @@
+{
+ "arm_00a": "pass",
+ "arm_00b_gap": true,
+ "bytes": 393761853,
+ "check": "archive manifest evidence check",
+ "exit": 0,
+ "files": 568,
+ "index_count": 568,
+ "index_count_rederived": 568,
+ "manifest": "blake3:592997b36ac6028ffa95a9f60dcadb67034604bfc2fd19206290d3659d02ec74",
+ "objects_rehashed": 523,
+ "problems": [],
+ "row_status": "Captured",
+ "snapshot_id": "WK0-02"
+}

@@ -4,6 +4,1365 @@
 # `stores` (the >= 2 durable copies of arm 00b) is filled by BD-289, never by the capture.
 
 [[snapshot]]
+snapshot_id = "WK0-02"
+source_ids = ["EPA-11", "EPA-12", "EPA-13", "EPA-14", "local:EIP-FOIA-RY2024"]
+url = "https://www.epa.gov/ghgreporting/data-sets"
+retrieved_utc = "2026-11-30T05:16:43Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:244f25804c64f0a527957bf92a68cf20ea62d113a96b4cb8aaf41cb02bb540ea"
+index_count = 568
+file_count = 568
+byte_total = 393761853
+manifest = "blake3:592997b36ac6028ffa95a9f60dcadb67034604bfc2fd19206290d3659d02ec74"
+terms_url = "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+rights_link = "Appendix I SRC:EPA-11 (P0 API A/RA), SRC:EPA-12 (P1 API A/RA), SRC:EPA-13 (P0 API A/RA), SRC:EPA-14 (P1 PAGE A/RA); D10-v2 Rights A/RA; sources.toml rows pending BD-035"
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = []
+budget = { cores = 3, mem_gb = 2.0, wall_min = 240.0 }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "e1e92b3cab87df8ee4f46c17b49995fe7cdabc77f82aaa14903aec98045a9d56", capturer = "scripts/archive/ghgrp_capture.py", capturer_blake3 = "b47f2c82a9a4096b81881663326628b974c187e526ef0cf0c1b53b53266cff0e" }
+flight_used = false
+index_kind = "explicit"
+reporting_years = [2010, 2023]
+table_inventory = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables_by_subpart = { Y = ["pub_dim_facility", "y_asphaltblowing_info", "y_cems_details", "y_cokecalciner_info", "y_crackingcokingreforming_info", "y_delayedcoking_drumsetdetails", "y_delayedcoking_info", "y_delayedcoking_unit", "y_emissions_by_source", "y_equipmentleak_info", "y_flare_information", "y_loadingoperations_info", "y_processvent_info", "y_sourgas_info", "y_storagetank_info", "y_subpart_level_information", "y_sulfurrecovery_info", "y_uncontrolledblowdown_info"], C = ["c_biogenic_co2_details", "c_cems_quarterly_co2", "c_configuration_level_info", "c_fuel_level_information", "c_subpart_level_information", "c_t2eqc2amonthlyinputs", "c_t2eqc2cmonthlyinputs", "c_t3eqc3c8monthlyinputs", "c_t3eqc4c8monthlyinputs", "c_t3eqc5c8monthlyinputs", "c_tier1equationinput", "c_tier2_monthly_hhv"], P = ["p_cems_details", "p_subpart_level_info", "p_unit_info", "p_unit_info_cems"], MM = ["mm_blendedproducts", "mm_crudeoil_ngl", "mm_crudeoilreceived", "mm_petroleum_products", "mm_prodbymeasmthd", "mm_subpart_level_information"] }
+files = [
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2010/CSV", byte_len = 45909, blake3 = "befd6656586f3b6aeaace09cbfc1924915e3962b59400f4c780bf9c923ee2ebc", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2011/CSV", byte_len = 45528, blake3 = "b48ed03686a4eeeca4f759a696a76d9e3624ec22df999d68bdf07cec672c5312", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2012/CSV", byte_len = 54296, blake3 = "770e54fda40d2a6dd0a6e334c285fa85fa27e1453f8656c0526029170d382f43", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2013/CSV", byte_len = 73985, blake3 = "bc072e6a6cb0441bc47403cdb507d35772edeca67318ae7ea843c33bf8df7bc9", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2014/CSV", byte_len = 100789, blake3 = "39bd822cdbd7c19bc244f0827669ef05ebb388898c9b990ba86e988b09bac385", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2015/CSV", byte_len = 69771, blake3 = "03d0c9ae4173449d1311b3bb26854d4a497e907abb9359c68a9cea9672417ed9", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2016/CSV", byte_len = 80519, blake3 = "0ddf200c451c789b9e4001eeea667144e8e66ab1225747cd12167b7f83adab28", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2017/CSV", byte_len = 92464, blake3 = "f6cb827828ea582990a03d39223e5b26a4cbb05ebb3b844bf5f76438a8f58da9", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2018/CSV", byte_len = 93836, blake3 = "956084bf99b3bd71d5c0e16d42579b89fa22c99a9141926941836c965621b667", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2019/CSV", byte_len = 80860, blake3 = "ccb37a6a9f3be4987339259256473e4ce20899d967f838615eaf0e9050f60d12", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2020/CSV", byte_len = 85466, blake3 = "fd01e9a9c50cf8b4f4771bb40002c048e8f1356779500f51d1d79fb24a5d2253", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2021/CSV", byte_len = 77306, blake3 = "5ca8813744a0c100fc1e8859e4ce54f23242cf98336676d26cd88691a71050fb", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2022/CSV", byte_len = 102153, blake3 = "29a2c84c8e30b9aff9f98c3b5b39eb6b9e89d28f6cf9ec4545fdceddbb16fdd5", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_biogenic_co2_details/reporting_year/equals/2023/CSV", byte_len = 83676, blake3 = "0a217b7aba40d53db4d1ba7c5740b9b0389b8b108622f25f59e36101b4ef606f", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2010/CSV", byte_len = 15788, blake3 = "1496055ab5f4dcb1dcef59de270324dd399344e9055cb257d848698c60517014", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2011/CSV", byte_len = 32997, blake3 = "23c822f237c3406947870e882119d145ac1350fb8a2e0ce0fbfafb4fe1a5aa2b", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2012/CSV", byte_len = 32326, blake3 = "f4115af6ed48af6989057418cbb9e946210837e1c8b2a94e8964f5c7c3628643", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2013/CSV", byte_len = 31960, blake3 = "c363d51563eab804f74b63e1ce45f2841ec054eecdc5295f7ff41acdb0196ad0", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2014/CSV", byte_len = 33199, blake3 = "fabdbb76980ece3a897dabcf673da4a71c7a70b5a6c6ccffe5ffe5590bc580ff", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2015/CSV", byte_len = 32731, blake3 = "6175f17450997579bcacdcc39622b588fe54fed03af68e683069696d78037c60", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2016/CSV", byte_len = 31534, blake3 = "f854cbb34eb668932a9e4521b43a66f647d1b9d54baeba85ff5a6b8240f9dc7d", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2017/CSV", byte_len = 28797, blake3 = "50dd1af4e95fafb6a4c60d07723b159a901f58967c19fc380a8c39fcf726d8f2", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2018/CSV", byte_len = 28495, blake3 = "29884303be4329d3f95007a86c75923f3c6187fa1bc7c02ca67c7c4f9ed560f3", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2019/CSV", byte_len = 28482, blake3 = "fdf45cb57c4acdbfaf2ece91ba55f9b73b04805cbd1eec280d5972b0f57bebb3", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2020/CSV", byte_len = 27193, blake3 = "ce40ad370d4f16b089502c5ab92a8540d5c20a5ec15a1c48af7782c65da1ddc4", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2021/CSV", byte_len = 26979, blake3 = "7261d47e7e1d1a1df7d0868370382268407a6b82e2a07b4824122a4e56d0116d", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2022/CSV", byte_len = 25858, blake3 = "f2eb332e6f9b3b76e73444f5e9c1df25c2c321cb18c8150de4ef7e9a5a9c538f", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_cems_quarterly_co2/reporting_year/equals/2023/CSV", byte_len = 24017, blake3 = "1c950cbf194f77a61d1309f0827b7622964f0286a51aa68ca3b2dbba08a4c7e3", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2010/CSV", byte_len = 2346313, blake3 = "c19d5d8df2e43498c005d24e7ba602cd43e236262c156c89013a394ebec9ee62", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2011/CSV", byte_len = 2848331, blake3 = "7c516a968fa0271f36228871c280df76b9b7017058429a2aaee3506d9a7c63c0", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2012/CSV", byte_len = 2919164, blake3 = "42ff028601b03ca228bcdc595efa959caea0b1ed580de34fdb77a0aee52d9285", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2013/CSV", byte_len = 2943735, blake3 = "63873dd50bbe2f775b52cdd924ad7256a1ceb887ab743486434917fbb390e1f0", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2014/CSV", byte_len = 2839955, blake3 = "c85eed06d713d4102e85e40a95c6853219ba61582eab164d5326220c45629b7d", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2015/CSV", byte_len = 2778635, blake3 = "aa7311edc832f5c60579f73e007ba474e9dfa9ae89a2f9f784eaa95016e88c31", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2016/CSV", byte_len = 2584232, blake3 = "181c98d997f3cf2dd823119d6184bc5a398458818601b053dcd8436e7ffe4f5d", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2017/CSV", byte_len = 2557163, blake3 = "9aedfff5dc4dcf3fb5f98d81a939210e54ab147f6eaa098561f4c8879188efff", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2018/CSV", byte_len = 2526345, blake3 = "a46b439022c0cf48fc1ec740af0eee4529971c2f24c63e1a71eb82d0ed17b72c", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2019/CSV", byte_len = 2499809, blake3 = "3f30ca7699e42d8e09d24bc1779e82b1355f629143983a360a55c5f063a08143", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2020/CSV", byte_len = 2493074, blake3 = "4d4c4ce05760a4d54d8b17b77bebb6e3130e36ffd9aa4bb0ede4f632d0049522", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2021/CSV", byte_len = 2483047, blake3 = "b7bf689fe23ed98f302e8aff6adf7704e2081de660e93d5987cf8a465b890069", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2022/CSV", byte_len = 2474834, blake3 = "9c5f4affb080c118573d8aa8c47626f0c0d04d4aa329d6cf9c0fdb2d2ce19cc7", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_configuration_level_info/reporting_year/equals/2023/CSV", byte_len = 2293498, blake3 = "d2d7b55e00079c2765b5ce05901a48cc0add26f614746baf8e1e6d0615c1d74b", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2010/CSV", byte_len = 4898244, blake3 = "d3b9756bad5f48954ce034b97a37d20c5c1e87d623d76704c7468e95834e3cd3", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2011/CSV", byte_len = 5828424, blake3 = "66c55e78235ccec64e60dbad9dd5736d667b27b7b9c9bcdd7c1d661efee96ff0", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2012/CSV", byte_len = 5946301, blake3 = "785e69c0b287c7aaec8c08c9cca9725b7ba7756c91774d0f5657553a49351d4a", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2013/CSV", byte_len = 5899802, blake3 = "8c7f60262d9953d67de4a27730d506241325d65a47df455d0a32d489359e036a", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2014/CSV", byte_len = 5918230, blake3 = "6db70985bda0e777ea6f9bce052dafc7d37c891725beddb74b5ed86f90840f22", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2015/CSV", byte_len = 5807714, blake3 = "70e54c6b1ecf50cd7841e271d8e3aa785d27943ac42e87273ddb441c0dd71b2b", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2016/CSV", byte_len = 5419161, blake3 = "1394489ed403c099084e86b35ca867dfa5a98616620a48eab4b84b64aad69dd7", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2017/CSV", byte_len = 5311644, blake3 = "44acca8287e22405f6ff0e29b5487012496098390c18c7b67d128d9becca623a", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2018/CSV", byte_len = 5273578, blake3 = "4e25b6444712b4b73e52c09e38caa12a16c1c467951df758bfc13b0ad8f66f9b", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2019/CSV", byte_len = 5212336, blake3 = "b438ddbc93d73755f2a142cba33db611e987475dc421936157a29bf0c9603e46", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2020/CSV", byte_len = 5169112, blake3 = "4ef13ba5a8e2106541b0ba6f50de7a0af796845cd4cfd4d25e8ec1f51d8e862c", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2021/CSV", byte_len = 5184675, blake3 = "8afdf62e7a8d9b2234dba3652d115ff6ca2c04d35e81a61ce0559c9f6a3b1b24", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2022/CSV", byte_len = 5173859, blake3 = "651b6b683667282e41fa6602b2766e334af8ab5f51f345e23ee27a6d2c80d6a1", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_fuel_level_information/reporting_year/equals/2023/CSV", byte_len = 4937894, blake3 = "3e15f3ac51fe9a3f44e44d641716e94b73b44148a3469701ab56424cfc2d25d5", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2010/CSV", byte_len = 1013880, blake3 = "1cf825270d69e0e4286607c0ca0cfa130540d831de98d8c1320359c0fc72d625", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2011/CSV", byte_len = 1113019, blake3 = "07ddfe031eae6115aba9f17832e4b085093e5f426039d23077d0abf15b61e555", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2012/CSV", byte_len = 1146131, blake3 = "02f01435a904a67681bc88720270a2d6d4c30ac6ab32221dd2199e64258da896", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2013/CSV", byte_len = 1166831, blake3 = "55d7e6280db3491a41f079af0ffa82c273a41d219cdc2dbe853e2ed155ece548", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2014/CSV", byte_len = 1203733, blake3 = "621b709ba4731a575c37d7d657375ac6b25bd8f07aad47d2871233dff175641c", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2015/CSV", byte_len = 1204397, blake3 = "d4acf1d703673113ff36850e5b9ec5225ac402186eac2c028213140d6759e8d4", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2016/CSV", byte_len = 1082508, blake3 = "24c00eba5fbbbd71607f34e9deaa6db45c428d65464b42882badf9ee80d433cc", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2017/CSV", byte_len = 1068394, blake3 = "b150c7a6cc8fa1f986a69552eba2697c98e58d95cb810b38781c95421574827a", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2018/CSV", byte_len = 1091697, blake3 = "a4f4a6bc72f29ed054f52742150c99f3c49e1ec030ed317211e6e8098d5ab1ee", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2019/CSV", byte_len = 1092100, blake3 = "b219cb4a30eaaf4203eb58a27226ae4cb5d0585662562a8db3ed2b9477bb56f2", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2020/CSV", byte_len = 1083802, blake3 = "ad2e8240b9ed529de501b021e24511d1cc5daeeb3d9640b1087d5db49c271cb8", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2021/CSV", byte_len = 1077483, blake3 = "f7aa5e7b256c36dc64a85c34f09bd2e766850401d3cbf17b3847aeca59d66864", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2022/CSV", byte_len = 1077013, blake3 = "0352234289f8f2348279a2bf51d6c663ad33332562721c5a7fae5940852f317a", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_subpart_level_information/reporting_year/equals/2023/CSV", byte_len = 1065083, blake3 = "763f59286cd4947f693cdb5c484dd80f2236763d8058290a6ca777430ae2a19c", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2010/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2011/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2012/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2014/CSV", byte_len = 479766, blake3 = "f56f5e375c02dfb1c67f6b58162c3ef96f4e2ae456f4843bb920dcddcb4ae421", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2015/CSV", byte_len = 1374751, blake3 = "f37f87f119a9281ce7925bea1552c49cff103fb9ba72bbb4a758f10abeb6ae72", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2016/CSV", byte_len = 1534701, blake3 = "313ed01e6df16be479765c5c2f24c094ae724f9f024739a75783e52a5478e768", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2017/CSV", byte_len = 1438793, blake3 = "deb78065c6d52af806de783ae49b2d458900e487dd52f6a5d7ee2d5dd99e523c", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2018/CSV", byte_len = 1556810, blake3 = "0934881a6e80f997b0e91a501187d650be84106afd8f0df1a57c8732416e681b", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2019/CSV", byte_len = 1608311, blake3 = "555e7b2f1fb3f90357eb3458e1dba21b2d4fea153f7f1b35525989cd4c2faa37", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2020/CSV", byte_len = 1619469, blake3 = "7c5fc8b38fd5632ae99bff1e5abc6996113db409893da88c4322d1efcda171f4", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2021/CSV", byte_len = 1561584, blake3 = "47a6ae1edc812677b321e0bbedcde1367d798e96bd31c7a3c9dfb6d276add622", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2022/CSV", byte_len = 1672049, blake3 = "235a2207d9ebea63e98fc817be1a8dd514233e155dcbc161b799ae59d645a0a2", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2amonthlyinputs/reporting_year/equals/2023/CSV", byte_len = 1665778, blake3 = "519e568c34540084093cb1cc991a05ad8104f50aaca0edf797f989c702e9f55a", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2010/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2011/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2012/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2014/CSV", byte_len = 36562, blake3 = "f1f6bbf584838888ec232997b372d9e0ef39ffd3506385edfbc2720ff33a4dcf", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2015/CSV", byte_len = 79956, blake3 = "d161850a6d828c84ec8600ae5ec50e3ddb60e8c7d87e9e50f65fb18c29ffc85d", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2016/CSV", byte_len = 43024, blake3 = "f56477363101c0feef80f0ab226093393d13ebca18105a2d9f2077c0c8ccdee3", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2017/CSV", byte_len = 67086, blake3 = "1bda2f3f11c7ee67a95dcc5f3e604b32e3a09c273f3b592e4c81eeb49a69d715", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2018/CSV", byte_len = 69443, blake3 = "9d7bcfe3283f1fc0e8acdf051794986c5004f68ef70ed518e531a83331562293", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2019/CSV", byte_len = 76460, blake3 = "d94148977c5e076bb8150e3f7aedf2608015bf4f9e41ac33baf68a64824cc004", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2020/CSV", byte_len = 69265, blake3 = "399e1d01dab80449b4ce83e776c8730bc451da2c44153cdeffb2a5047ea5809d", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2021/CSV", byte_len = 65739, blake3 = "8c4a3ea8d6f23a4c5241afa7312f9030c69a4c0a57e9714b44fe3a469d4d1784", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2022/CSV", byte_len = 65455, blake3 = "71ecf9fb8a955d58c78bb64b271b7df8b8d00b2cfc78f7d746358f62365c625d", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_t2eqc2cmonthlyinputs/reporting_year/equals/2023/CSV", byte_len = 65131, blake3 = "40d6f6786cf45ab3a8ae670912080c51166f1cfa0f2e164c195527299a9f8e0b", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2010/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2011/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2012/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2014/CSV", byte_len = 7343, blake3 = "8683bcb7465d5cb0a82c8a923132b5ba9a44a982bb08043f42dd3916b77fddac", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2015/CSV", byte_len = 41162, blake3 = "b9aad2d7146cc9e7f06c8d603dd9a83618e5bf75ebd35579315f19ac00fa78e9", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2016/CSV", byte_len = 50706, blake3 = "6976451238566c15c131694cbb4b34e006fc093ed9a38b2cb360b98857ec6adb", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2017/CSV", byte_len = 74784, blake3 = "a81fe44042351da60a292b908ef91e50135314e0f7b763412e0d98c9d6e43edc", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2018/CSV", byte_len = 87082, blake3 = "e186cc80ee2d0ad9959d82dbc50aa14ed82cd74e0660a0e16bb27a922fc506b9", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2019/CSV", byte_len = 79951, blake3 = "d31bda210db850c36bcda678e7e7f626081aa8c20c49a071a6962539fe62e032", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2020/CSV", byte_len = 58143, blake3 = "607c8d59bce5bacbf4526bfb851d7d3a98b53bca007cdfb20ee77b3f28728738", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2021/CSV", byte_len = 48719, blake3 = "dab459b364e102e73ec75d12b9ee83919d8e428f4cfcd8e02cb3117d88a98325", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2022/CSV", byte_len = 65498, blake3 = "c0f53e702994c73c324026d58633e92362f1eecd0c85e4c8b6f733a8680a1fe0", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc3c8monthlyinputs/reporting_year/equals/2023/CSV", byte_len = 62738, blake3 = "75c62401eaffdfe350bc504ae9a53c72d10129de09bcb05377df0b3e54a6d9b9", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2010/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2011/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2012/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2014/CSV", byte_len = 2879, blake3 = "d76fceaf863d27b1fa6de373b307f0bf8dfd3155a6d33e7c616146db44f9ac4c", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2015/CSV", byte_len = 50144, blake3 = "7319ad6acc1110ec7f0fdf795f0f7aa7828d9edd3c02055529a2cd3c166ea636", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2016/CSV", byte_len = 47577, blake3 = "56844b1a756ae436b5a68237f1b626844e7b26a934191b8304ba684e84c20033", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2017/CSV", byte_len = 28748, blake3 = "cbcf107a411f722e1ae5d5dc68396d59f73e445987347ef932d63f530fd1ab40", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2018/CSV", byte_len = 27213, blake3 = "aedb26d2be18df80735ddcc7ccd2bccee99b863e212a903424b75ac5269da0fa", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2019/CSV", byte_len = 30553, blake3 = "e02602057b95375f50c6f880114ccaf639e3fefff5873cf8aa9b99d8fa317bef", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2020/CSV", byte_len = 32363, blake3 = "93ce2fd4761870dbc528cf0dab41c4e771cf99d68bf0e60fc2272be5b306f1fa", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2021/CSV", byte_len = 43107, blake3 = "41e025007cbafd8a28bb3c95fa11581e149c00875ac2b448fdc6d2deb6016729", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2022/CSV", byte_len = 44754, blake3 = "1768f977d110941db54c8679c6079a699627a5373fc232d536a838632996ca0e", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc4c8monthlyinputs/reporting_year/equals/2023/CSV", byte_len = 43911, blake3 = "50c49d39d8965069bc45cd7344368649b6cace7db97a25f878068540a3cc73be", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2010/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2011/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2012/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2014/CSV", byte_len = 7071, blake3 = "6e8c9ca11f6c1e7409edb8482834d57da482d6be8b5627a42b703eea047b534d", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2015/CSV", byte_len = 187979, blake3 = "2824ee0ad7f886f14d8f0bd475525c902950b97303e8ec515f15a58ab6ed72c6", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2016/CSV", byte_len = 289167, blake3 = "7bd680410405649a20c1ed4afe4596fb2f03b488a99b7d79f7617afaa45db61b", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2017/CSV", byte_len = 326429, blake3 = "8c9a6060c77f727bf0d8a63d9276f7eddc7b13cbc737570c5ce023c927a2076e", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2018/CSV", byte_len = 345662, blake3 = "2e8d50e6eecca565cd0e3fec9046de784c83fec128a50f2323e8120c57199522", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2019/CSV", byte_len = 472151, blake3 = "0fdfb4d8b9685fc512cf6f02a0071e28ac5101cabc88df14b745093bed81c4c1", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2020/CSV", byte_len = 526501, blake3 = "795fdfe29ace15276a3d9dcb3d8c98c9cf833552dadff8bcee2daf887bc5f945", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2021/CSV", byte_len = 603302, blake3 = "50322eb9cdb580721d23a52eda194721a5a85f4ab0b974500fa922d3ad0e9ee5", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2022/CSV", byte_len = 589216, blake3 = "5332ae5b1d1de599ab34c6a5decff23786047fa886eda6739c32646cbb02ab67", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_t3eqc5c8monthlyinputs/reporting_year/equals/2023/CSV", byte_len = 534940, blake3 = "b09b85148d9bcdef478c9305a4539a0243775ae06180fb0291ec16c79d0dc567", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2010/CSV", byte_len = 427, blake3 = "b73a546b499d28147f1324373191f840a5bc022647d66f6edb0e72ccfc155de8", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2011/CSV", byte_len = 685, blake3 = "8d1180224f1a48f0357fa0d39f9ea815403898dc5dd8c52395c9ec5b4bcdbbd8", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2012/CSV", byte_len = 620, blake3 = "ebf1251eddd73d21c46e345b810ef46312f9925ecda0ef18f97a57f7d8baacfe", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2013/CSV", byte_len = 846, blake3 = "18d4a5ed2696a4b620e85e06646c6ec153db32996c1bbee6d3584c9ce3b1503f", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2014/CSV", byte_len = 145780, blake3 = "4c2ccbc5c7c32f9b068d9e14de50937e25e714a2d3f0fc21120b81573b9c3546", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2015/CSV", byte_len = 178942, blake3 = "274765a690593903d63537e9a07191e717e4e024345d021a172f82283decce8a", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2016/CSV", byte_len = 186637, blake3 = "55db6446f6c2b504438518e5afbf16e1504a7d1f31d5ac0f836f080066d66baa", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2017/CSV", byte_len = 195279, blake3 = "513cad6414b5f6fb89243645ffbf0888ae4f4ca8a84b2f7157daf0c487106a50", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2018/CSV", byte_len = 198258, blake3 = "3896aa3a4465f4af35bca4a26bc8f526065e885e5437e842ab8e4f6798f098dd", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2019/CSV", byte_len = 200148, blake3 = "8fc81d9f561515ef652ee145861add754c2176a32cdde8d77027f456d1731c6a", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2020/CSV", byte_len = 202056, blake3 = "185e8bfb251461e660b0946f327c9cdb8197991699be4f66c86c50073183e83a", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2021/CSV", byte_len = 199483, blake3 = "998cbe11e5d660c5ee655d7318e4b36947eb1f13e02264e9552c57d90f542243", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2022/CSV", byte_len = 202713, blake3 = "1e3fb67de1e25225308e5eb195e51a64a7c4d517348dcfb2d603ab2f2850066f", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_tier1equationinput/reporting_year/equals/2023/CSV", byte_len = 207050, blake3 = "9e362c98cf99a2f0d74b7e8c0ad12bb384d3adfbbcacc097a0798ed3c1bda4e9", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2010/CSV", byte_len = 9311051, blake3 = "b5337f942657d44266de0e61782716e97d11a0347426e65f4c2001172cecf87f", part = "EPA-12:C:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2011/CSV", byte_len = 10926199, blake3 = "e612f0a772782f37f2c4ba1deac42c8575f2a45ba487c68a3f084e5dc414169b", part = "EPA-12:C:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2012/CSV", byte_len = 11088391, blake3 = "d4d790738dcb1f47407e0dd9148df7167a254312d5a54ef023e019518a5c9ee5", part = "EPA-12:C:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2013/CSV", byte_len = 11482980, blake3 = "8bcaa8083adbac816089e478428e79669bbcbc235f3b1822acfd09f88c08071f", part = "EPA-12:C:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2014/CSV", byte_len = 11219395, blake3 = "c325ef6e691d9fbf1a3f9eabbd237e04747d204047abe8b831b6c9ddaa89a9b9", part = "EPA-12:C:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2015/CSV", byte_len = 10861053, blake3 = "209c9c274a028198e4d5fb11f35ea014f26add95d4e8374ed6be6b38a7a41e27", part = "EPA-12:C:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2016/CSV", byte_len = 9589663, blake3 = "30156929b563b2cb1595df431a834f2cb3eb8e9bf2e69947ae53b755d84c326f", part = "EPA-12:C:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2017/CSV", byte_len = 9380962, blake3 = "f0ec730fec76ab1f1d42523d8a71a3605da0169b4265e9a3d735b63095d4d3aa", part = "EPA-12:C:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2018/CSV", byte_len = 9544205, blake3 = "9e1062aa5acd2bd5fd6370d87c0173b56bb921c7662174383ba24f1186e27a02", part = "EPA-12:C:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2019/CSV", byte_len = 9265302, blake3 = "c79be985bbda6f6ac64adc182a5e933623e95e7a590010375bdea5af41df3567", part = "EPA-12:C:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2020/CSV", byte_len = 9146668, blake3 = "a7c56a45bcdcf2034d44acfffd400d8b5a8ae347e58e9ecf26ab30ec3f744563", part = "EPA-12:C:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2021/CSV", byte_len = 9287513, blake3 = "b48303685cb33027a934cf837aeac82a995c9bbdef297fd98257d947c75efb7a", part = "EPA-12:C:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2022/CSV", byte_len = 9427891, blake3 = "4a61d03d67eaa7234f7b1c38f720fbccaac24990531535545f47167bd16d8a97", part = "EPA-12:C:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.c_tier2_monthly_hhv/reporting_year/equals/2023/CSV", byte_len = 9185624, blake3 = "f65ee17be04562b36a715880e458d39e7bbd801ee9e95d1bc6fa76c0d49c0a63", part = "EPA-12:C:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2010/CSV", byte_len = 428, blake3 = "58d64dbd35d59c0c1e66c56ef862721c271cdb60923b3753b96a54c7b115958f", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2011/CSV", byte_len = 251, blake3 = "e91f719b405960ec5b9b86c5fdb2ea66ad56dc097ab72fce56819e10e965c5e7", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2012/CSV", byte_len = 1403, blake3 = "c7c8f21719bbfbfbddabfdc1bba198f579a31963cfe48a8b289d0660bf27aa5e", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2013/CSV", byte_len = 1307, blake3 = "667f1a1a6125a03ce0a0a5cea5f7597f7a9afdcb6985b32b16f90def0ba68f74", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2014/CSV", byte_len = 1159, blake3 = "27ea7ccbacd75ab0d12694d262e72b4cf6532f540e16d3982834fc6b039f0318", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2015/CSV", byte_len = 934, blake3 = "1247627a1f094de8bd4de669e64ed6a1306bc95d50013158c8afedeba9ad03c1", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2016/CSV", byte_len = 683, blake3 = "1c90fb90c2124fa956cf09fb8d72e8b31fe1dcb6ab96412ba839eecfaf0075fd", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2017/CSV", byte_len = 683, blake3 = "661ad76207643c3fafc4429d138aba37c74a073dc6555fe640ce5ccebff00b92", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2018/CSV", byte_len = 455, blake3 = "36f263c87797e2d9e06befccdc6a9103af0fa4ff5127330ccb04dab768984d20", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2019/CSV", byte_len = 402, blake3 = "2d62d4337c1b6dda5419fc0834b91275d2b5d34743d6a644c2e9f79b10098978", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2020/CSV", byte_len = 402, blake3 = "3a41e509fc23c0003c239eeb51c1821512d001865e626fcad01f36cd269dc166", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2021/CSV", byte_len = 400, blake3 = "d60812dd81c082130adac3bc0e21fa7abf90d983621baab0f52f68163166bd89", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2022/CSV", byte_len = 400, blake3 = "a24ab07c98b39629cbe4cad8dff7bf589dbdd6de763407a7190888fe120ca873", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_blendedproducts/reporting_year/equals/2023/CSV", byte_len = 400, blake3 = "e99974c075d051efe97941a87a1ad5cce3ab3591dce60a19ccee71b73c8cca0b", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2010/CSV", byte_len = 8219, blake3 = "f3430770f7dcc96a079586ede365b15e2299ff16f9ba8ff48045be3d1b128b59", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2011/CSV", byte_len = 13116, blake3 = "9d25ca0ac6c2bd9d224870b554d384d99583308c88877a9ad1dfe21021e0d2a2", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2012/CSV", byte_len = 38937, blake3 = "4dbf4650ad3e5da3a9f41cd416a8f8b506e54199d2220a3782635007b5c3aac3", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2013/CSV", byte_len = 37856, blake3 = "67bab7a5da2e17dd80b9b66062bd132fc3ff0848dc6a9578b98f3f190206d2c0", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2014/CSV", byte_len = 38396, blake3 = "5e958befbf744ae08e77f08ec38b897dce1595a8734ac0ef6be3e9dfbd792486", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2015/CSV", byte_len = 39816, blake3 = "a0b7139f07341b189ee0c4217e6123358e4ed534236090c4447d7bb30f2e29ce", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2016/CSV", byte_len = 37119, blake3 = "4267b116a105f014214f5cb720b7a650dc1db07d1411ca9b45f89c6d0e544df1", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2017/CSV", byte_len = 36332, blake3 = "627bb141eb0b9785b1dde6a9e5843d9951fb472450509388c8a577c56aefe35a", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2018/CSV", byte_len = 18895, blake3 = "086beec5e6a5618b981eac8ecae50cc482220d43286a16579df9b465832a5ab9", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2019/CSV", byte_len = 19043, blake3 = "e09f0f5fcd9fe326d59bce1b8608543ccb3c43a711e1c4c5f5846f8e7e0b7a86", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2020/CSV", byte_len = 19250, blake3 = "cf05128672a77c6bd5a02f25bbdf7f3ed4cc3d8f994049981dd4f2aab4308e44", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2021/CSV", byte_len = 18991, blake3 = "7f4270ce69e01193be5f9715f07a43275fdee2f1937dcb0b49606afdda642fb8", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2022/CSV", byte_len = 19292, blake3 = "b9b57666d1a5d70b531fe55435ac7f0c179f540258c79f6f5d7483dfcf0bd45d", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoil_ngl/reporting_year/equals/2023/CSV", byte_len = 19325, blake3 = "093b55987b7d7c24ea47d1d6b0308867cb877a18cda605933d0f9e6adb07ebfb", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2010/CSV", byte_len = 5908, blake3 = "549052a9a8adbf84fcce4177c2ea9eca61c7d29740c50397d336ce05326db606", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2011/CSV", byte_len = 23838, blake3 = "cbd1a415f7d2fb3936396c6ed1bd2737244e3032f99e556f19410aafb276c510", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2012/CSV", byte_len = 49409, blake3 = "fc634df704e42c5044b054624554ca67df7554cf0fa1b74785c35f9318a5bac6", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2014/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2015/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2016/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2017/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2018/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2019/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2020/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2021/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2022/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_crudeoilreceived/reporting_year/equals/2023/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2010/CSV", byte_len = 8649, blake3 = "2fbbcae7f3466dfc73dfbee766e7318d188cb47f7628e4c1ec39f9f13466cc92", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2011/CSV", byte_len = 14262, blake3 = "d3216203a2a5e06792390f2e110cc6c3a78ec8432d9821ab72910dc4156e52cc", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2012/CSV", byte_len = 41287, blake3 = "cdc8b4ecc356c581b3e8a045484436bb00d035af36237c7c994655e6f79a828c", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2013/CSV", byte_len = 40996, blake3 = "7c2339fa481ea7740c279af44ed135070433ec03d1e8cd440475c7b5fb544243", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2014/CSV", byte_len = 41110, blake3 = "628e2e0cd830050ca0a64e2c7c710b2a08424b45a5fd3be9a3c34a2198202754", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2015/CSV", byte_len = 42067, blake3 = "2d95f470c66198c4d9b4e88e55bc8f77889163117a466b47af26dfa6a0c2f73b", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2016/CSV", byte_len = 39812, blake3 = "0d7515dccb40aa127d309c92aa5afb5aed68e09e3c78918aaa94ecec70df3168", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2017/CSV", byte_len = 39378, blake3 = "c63b734d634ead0ab7e01ce8d78e419eced88e70384e6251175ec64a20866990", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2018/CSV", byte_len = 19679, blake3 = "bc614f985f0472e79385b3c8d5515d5ade50b482d90c4a075e7098a6d01d86df", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2019/CSV", byte_len = 19741, blake3 = "830165564a75c5ecb17c6dd74a73e2bd0785cc22cd619edd5a106790c223a1a4", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2020/CSV", byte_len = 20381, blake3 = "78f33bb31579229c6b6e91472ff2e22230f5be9f3bde1c4a9ad702500850121d", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2021/CSV", byte_len = 19831, blake3 = "a267d9f7e124c51cdea1b6d2dc3e457a97df911bc8ec6132a5939d8949882709", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2022/CSV", byte_len = 20261, blake3 = "8171e177440a4f44dbb224973686677bcc99021b471cf5c93035754eab2128b0", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_petroleum_products/reporting_year/equals/2023/CSV", byte_len = 19580, blake3 = "7f9e4b6b3f17311ef85880ddc0e1071b41f5815d97c876f7dcf73664075c7b35", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2010/CSV", byte_len = 36793, blake3 = "976ccac6f4fc3e6fdb73f7cc15049a204a4fa980b1b10275f173cacc16549460", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2011/CSV", byte_len = 54424, blake3 = "40639c3d0765c7a153d0e0efd252b1db866385dd3141779113f08fa680c1729d", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2012/CSV", byte_len = 175351, blake3 = "61b4cca9700f28e4a86b434e3befc04a8c4ea48b64a6f0f4f5af80a9150422cf", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2013/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2014/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2015/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2016/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2017/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2018/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2019/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2020/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2021/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2022/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_prodbymeasmthd/reporting_year/equals/2023/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2010/CSV", byte_len = 4087, blake3 = "e2c00d608dcc70cfa135acf159d3c09486776b1388badca8bc74014bef10d3d1", part = "EPA-13:MM:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2011/CSV", byte_len = 6107, blake3 = "8a29fa6dff293a9d377983db01bf5b0cad9ae527422072ba97ba6c04ecc89557", part = "EPA-13:MM:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2012/CSV", byte_len = 18025, blake3 = "11f1f851f94c9218b15a5046f1baf1bad204584cecdf5a5031c351a3332eeeb6", part = "EPA-13:MM:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2013/CSV", byte_len = 18137, blake3 = "55c7ab0d355f2ea264c4a62d662d790a43c488579ad4ecac870ebe7f039c3bd3", part = "EPA-13:MM:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2014/CSV", byte_len = 18555, blake3 = "4518c5b8ecb6b347c2e4586f6773278229d4d0e8e8d277d70905379df7a71162", part = "EPA-13:MM:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2015/CSV", byte_len = 18791, blake3 = "6f902fe0168a56f2c121eb1749422e695ecdf4fc6b1e0be78ca5704debad816f", part = "EPA-13:MM:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2016/CSV", byte_len = 18837, blake3 = "ca97c99c420b018b310849164d9f2018a5d28074bea45b9d284df4ecba292fdf", part = "EPA-13:MM:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2017/CSV", byte_len = 19225, blake3 = "0545307f8bdfaa8e1dd720c23f7de8d465f2f1b22c22876fb0b89446de683ec7", part = "EPA-13:MM:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2018/CSV", byte_len = 18377, blake3 = "7d750b518e7d2e3ddd13c92ec1acf8a3130b8f853df8211e27fb0d616a6cedbc", part = "EPA-13:MM:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2019/CSV", byte_len = 18076, blake3 = "4efe7982551f45e32d6b7c81c9fa0ee1537cedafe05bc54cc89e2c059f57e324", part = "EPA-13:MM:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2020/CSV", byte_len = 18424, blake3 = "047367c85d595160bd595e3bc72a4034fb86a68b6657c5f6f35e972aa83b8e10", part = "EPA-13:MM:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2021/CSV", byte_len = 18106, blake3 = "a99a5c33c0e01e5aea524efb91d82f6f0a315b85e9eeed30bfcc5f2556819a5a", part = "EPA-13:MM:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2022/CSV", byte_len = 18579, blake3 = "b3b9f94888e303a37e246c8079113485bdc2658da11f289cc04e1a0faf9ac987", part = "EPA-13:MM:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.mm_subpart_level_information/reporting_year/equals/2023/CSV", byte_len = 18045, blake3 = "e3506e6a63e6f05eb90f03dbac38cc45b9a437c6d52ff147676e74395b7caa76", part = "EPA-13:MM:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2010/CSV", byte_len = 4352, blake3 = "9928231f048b5cfaf28f9bc05539134484135a1571ca9d43b7698b700e6ec8ba", part = "EPA-12:P:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2011/CSV", byte_len = 4171, blake3 = "550d26c0d158e475f3b755c49dc42ca69a7743076719a4036dffc5afb21a1a7a", part = "EPA-12:P:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2012/CSV", byte_len = 4006, blake3 = "9938426335fa8a36b51ee6f73365414baa2a3488175b9e6aac02e347d87ecdff", part = "EPA-12:P:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2013/CSV", byte_len = 4483, blake3 = "606048d83a19974e703eeb2ce031278792d330153967bf48d5b485ad82d57aa5", part = "EPA-12:P:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2014/CSV", byte_len = 4598, blake3 = "e6d2880e1cdd70354c32b373b0f9273c44ea326e5795d4dc701acfcbb0b7429d", part = "EPA-12:P:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2015/CSV", byte_len = 4493, blake3 = "520a6dc080b6114d1b7b660c55b74a81ece6a9780bafb022c81b9335e04378ac", part = "EPA-12:P:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2016/CSV", byte_len = 4590, blake3 = "11163607f1c97c43946fbd54c9ccc9ed610086a41533670aa2c99e52ffc5cca1", part = "EPA-12:P:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2017/CSV", byte_len = 4474, blake3 = "12d8f653aea79c387fc31531c535219988b1022cdc5616a6f35e1242ca4c1ef6", part = "EPA-12:P:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2018/CSV", byte_len = 4510, blake3 = "e6a7e0e41d5acb485cc298f4a12d8e6ee98ef938ff622176c1d862ee34458a94", part = "EPA-12:P:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2019/CSV", byte_len = 4486, blake3 = "809dbb2bd4cb616759201f466e396a8c71d99fbc10b8da09d1d866549567f3b0", part = "EPA-12:P:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2020/CSV", byte_len = 4444, blake3 = "31114687162d400f7976a3f4dba0baa1baa9cfad01659d29fca7c0ae7bac71ba", part = "EPA-12:P:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2021/CSV", byte_len = 4181, blake3 = "5cfc6cd01ad05f7271ce542b08f7d64f6842e66d5f5d268153d53c423b995cb6", part = "EPA-12:P:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2022/CSV", byte_len = 4182, blake3 = "4d370a381da0b5cb6dcb520e76d7697ad9afe43474dda8807472f5adaada7ddd", part = "EPA-12:P:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.p_cems_details/reporting_year/equals/2023/CSV", byte_len = 4427, blake3 = "c38ab472eaae1f84dee5ec494e82049f4867f36f2c3b1226663e3117d88f5931", part = "EPA-12:P:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2010/CSV", byte_len = 14438, blake3 = "3bd3e5c01eeb5a41c1cfc58ce7c2c76cd534213eeab0ba8fe2635c2f07b0ef9b", part = "EPA-12:P:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2011/CSV", byte_len = 15117, blake3 = "92537351a34acbcc9d86b2197ad743a79fe86cd21f16ddfc79e971ffbce6980f", part = "EPA-12:P:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2012/CSV", byte_len = 15511, blake3 = "4917d535af6118b1a11298446fa9375de3dc170e5dbab2f3d6293bc2f26d7996", part = "EPA-12:P:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2013/CSV", byte_len = 15549, blake3 = "7572ee7dfe8aa1ce37cf885e8ced6e864fd1df7f8546731b1fe31ffdd3d4c978", part = "EPA-12:P:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2014/CSV", byte_len = 15978, blake3 = "0f63a127b38a05e1c4fdb8a3320cab5744513b839d6e6cb3636f2c8a860f220d", part = "EPA-12:P:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2015/CSV", byte_len = 16882, blake3 = "31d455ab1329fe58e4d0c28682d5e2f98fc03572659d86c836ae318552b72f62", part = "EPA-12:P:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2016/CSV", byte_len = 17336, blake3 = "b987ef29f8170c1b3571b6edbc787a164c2c7239ff6f664932b3a606a403882d", part = "EPA-12:P:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2017/CSV", byte_len = 17493, blake3 = "b098556b84ac5680a9738e25e2c4d7926ec5b78cfc5487693ff5df7f91267c08", part = "EPA-12:P:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2018/CSV", byte_len = 17615, blake3 = "ec8b860085f2238b2f654fa54c73c5087c4a09162b73f44b640834c841d3f09d", part = "EPA-12:P:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2019/CSV", byte_len = 17173, blake3 = "4cc0f44fe355ceb95cf19bd489c2c03a16da86ae12bec6aeb2d6ab7cbcbefede", part = "EPA-12:P:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2020/CSV", byte_len = 17445, blake3 = "d6dfa7885c7a3a3a3e7c69597a658ed32447a7378f8c698784294445805373d5", part = "EPA-12:P:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2021/CSV", byte_len = 17374, blake3 = "8025baa6d27d4b171f064a46364d72dc6faf976fa3a27beefdc7cc81519b1668", part = "EPA-12:P:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2022/CSV", byte_len = 17280, blake3 = "bda3d5b4be6b8a84911c3dbfdb210a1703bbdad5b0cf86329254c2678411cfd8", part = "EPA-12:P:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.p_subpart_level_info/reporting_year/equals/2023/CSV", byte_len = 17446, blake3 = "d1f314be4e570257dba63b6d980b82b7a5b15c4d349e5e183ad86388c404bef3", part = "EPA-12:P:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2010/CSV", byte_len = 10186, blake3 = "b5d151df86dfd1e0f6bfbc3d1f0c5d1911d393d2b1b0a62db75101ab06cd1378", part = "EPA-12:P:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2011/CSV", byte_len = 10477, blake3 = "867738207443265324368faf3c2f2a2c49e8764d95a7d969a3fb1008a65a6e76", part = "EPA-12:P:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2012/CSV", byte_len = 10877, blake3 = "796a5259785456e8917a6823824771220302caf66279994feed37ef598a077a8", part = "EPA-12:P:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2013/CSV", byte_len = 10776, blake3 = "76547840b6136d3250bfade750e540020bbf9eb9a69919111d56f3f74ee64ed8", part = "EPA-12:P:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2014/CSV", byte_len = 10886, blake3 = "f8a9c425c896a8c40949328e3cc719d37e4051c1af9af01548fdd9e007a00552", part = "EPA-12:P:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2015/CSV", byte_len = 11393, blake3 = "92601fd57639a0905369a0010bc36849e45623fc2ebcb69e69ed9f9ef99fdfdd", part = "EPA-12:P:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2016/CSV", byte_len = 11853, blake3 = "6545a6fa4e9e83248ddb94bd8bacdbaa65e13d14680aa823fcff29b4b53456aa", part = "EPA-12:P:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2017/CSV", byte_len = 12031, blake3 = "70ab134618117340831032d8e4b7c7093bbc26b333091d294b1bbb8b8262cf80", part = "EPA-12:P:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2018/CSV", byte_len = 12295, blake3 = "e251c1160e9adc3e1c86e3b34b2e6d86aa472913813cbb2ca9bae2391f3ae6a3", part = "EPA-12:P:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2019/CSV", byte_len = 11988, blake3 = "d2a5af7813daa2051f30afa54e0ceeb312e1ca01fff806d33271e8e889490ad9", part = "EPA-12:P:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2020/CSV", byte_len = 11954, blake3 = "92dd00ec1159000165000987cbe705b3a3154c3b39ed753b8cd240121f708df3", part = "EPA-12:P:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2021/CSV", byte_len = 11511, blake3 = "495ecfa5a6aeb644a13ebe41fcff92b2e909348aaa862992bba1b9eafcbfbbb8", part = "EPA-12:P:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2022/CSV", byte_len = 11700, blake3 = "aa333100c421d0c338932317dd440725e34a92a6a82203c73a8a38c83ddd8086", part = "EPA-12:P:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info/reporting_year/equals/2023/CSV", byte_len = 11833, blake3 = "9468e52be8677d3bbb6f1c9818547cbce819bb88a0fe561827196ffce09912ab", part = "EPA-12:P:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2010/CSV", byte_len = 254, blake3 = "8c60d7324788cde41d5f2e2675773174d539f848eeba1001abcfe569189b9982", part = "EPA-12:P:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2011/CSV", byte_len = 254, blake3 = "3d1cff7eaa4c02230eff8b50d1a39a564c3f46284ef34c0f67a8a1141278dc13", part = "EPA-12:P:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2012/CSV", byte_len = 244, blake3 = "1a1278ca3c241d4a641ac09609d4606887276ad4547c8d39c28c9ee15e378cb9", part = "EPA-12:P:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2013/CSV", byte_len = 253, blake3 = "e3c8132460dbc97e184b33527c8b90727493c6c3601b6ed8f6a2280673aa754d", part = "EPA-12:P:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2014/CSV", byte_len = 253, blake3 = "aeb67e976dedacf00733014737963876664c10ca9076407db513d26192de331a", part = "EPA-12:P:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2015/CSV", byte_len = 253, blake3 = "94bb781b6ecad7e356fa3bc4fd78eac81ccbe62578be897424355aa078b0342c", part = "EPA-12:P:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2016/CSV", byte_len = 253, blake3 = "a051b18558681a7ee3762639d7ba17dd2572d704836c673cd31c8042668213c5", part = "EPA-12:P:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2017/CSV", byte_len = 253, blake3 = "9cd89c655b08704a943cd2840247f5c49d6f0e7446ccc6413032c2c4223d3fa6", part = "EPA-12:P:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2018/CSV", byte_len = 253, blake3 = "7d9012604ceb8086ffb5bc15345d191174cf46b2727cd516420d6ebf3d4d9953", part = "EPA-12:P:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2019/CSV", byte_len = 253, blake3 = "2aed5b94fa5b52c8ce40f16052e20a3eb685c13747be671f77cf6a54f87abf29", part = "EPA-12:P:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2020/CSV", byte_len = 253, blake3 = "f1aa632f14012476d18e58be31013ffb619def1ac6e4366e67ddec73a54db62b", part = "EPA-12:P:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2021/CSV", byte_len = 253, blake3 = "1c7bf99f52797409872e99d959398651f6c030fe18c50e93d62f2a3786ce5afa", part = "EPA-12:P:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2022/CSV", byte_len = 253, blake3 = "007658beef3bde7bb9cc382a91414282f722bb483888e77c4be07b15b542bb78", part = "EPA-12:P:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.p_unit_info_cems/reporting_year/equals/2023/CSV", byte_len = 253, blake3 = "944e7a28d5b9a9c32391da5d73cd8e7acc01ca9bbce849c2dedc780969413636", part = "EPA-12:P:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2010/CSV", byte_len = 2107167, blake3 = "64e1724a8da60513c338932aa2e26b76c7ab9e71f79348cccce1bcc494bdc70c", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2011/CSV", byte_len = 2503299, blake3 = "ecf37fbe669dbdc5e6cbbf5ca59adcdec7d9f435f4d30e44ac0a92144fda83b5", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2012/CSV", byte_len = 2625429, blake3 = "d35eb22d1fdd7de37a4032d69e31782543001610a21268762dd69f3a6d75448c", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2013/CSV", byte_len = 2785756, blake3 = "9c94a0946eab778caf05c4d14f76a25bbd66439069373f7421adc3593ee49e91", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2014/CSV", byte_len = 2908413, blake3 = "0134437acfb723f848d6927ab4f95459caac96d1bf4b5b1d03ca6bee792bad48", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2015/CSV", byte_len = 2913333, blake3 = "b8f8bc3656fc5ac6c62116793500af4c7d7d9c2e7d79c0e772f02ecdaf8a1214", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2016/CSV", byte_len = 3073838, blake3 = "269d485429128c99f9f5800da3107ebce0524b61362c571354613e94af01f602", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2017/CSV", byte_len = 3137128, blake3 = "9c532eb2a1a6664caebc822d86f6bb8ecb2d2cadaff91f81521efb075c3e5400", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2018/CSV", byte_len = 3217558, blake3 = "509861f5ce2dd7d0acfacb56d3a1018f421fa45862fd9b4554ec62cdcb8de927", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2019/CSV", byte_len = 3283863, blake3 = "ff78b3d8e7f76bef7f372d3c50f63bf6231b5887c7c6a4fb0ba1a27c846ee4b5", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2020/CSV", byte_len = 3333335, blake3 = "6a75f5f2c617c0993a443c2ac8083631b7b4e628d10a2183aa14153e71b48830", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2021/CSV", byte_len = 3388398, blake3 = "554bcba3cd529342667d29a53f95eab3081e60337463924b1d680873587dd51e", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2022/CSV", byte_len = 3449956, blake3 = "513c331ceeb3e8fcea57960aa6e5279a5c8fb1e537273b6b2aa3a1a40a9c6f44", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.pub_dim_facility/year/equals/2023/CSV", byte_len = 3487044, blake3 = "5fab9f31615edeb4394ac1d0c1604c3d3807a536e9d9a52ff9ccf42b3248f347", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2010/CSV", byte_len = 3624, blake3 = "4ac65271b5f21552b9e54a06c15408f386dd098b17302f5097b440874ad6134b", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2011/CSV", byte_len = 3372, blake3 = "e535ccb5e32260dd226b4108e47fd3b41c1d564645bee3cbe5b78bdb10decb85", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2012/CSV", byte_len = 3417, blake3 = "f309193c91240360045ccca91f619a4fd5e5f98bfd0646364fbbb9150f0ea005", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2013/CSV", byte_len = 3417, blake3 = "7746892022eaf4ae61e2fe4a19038835f4825ad20f24973ee223bb341f4ce820", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2014/CSV", byte_len = 3415, blake3 = "28b9b43342d9e4244c943b2121171fab0367d1dae17a60ebb8489d585cc9de41", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2015/CSV", byte_len = 3408, blake3 = "27a9757ba38478306124267f02a5e936d727b333af0f82c25cd7acc7d9bfa20f", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2016/CSV", byte_len = 2947, blake3 = "434eec9f94331ab81ca41ef0a56d539a7a559f0cf9f32fbb8cfeaf9118d98883", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2017/CSV", byte_len = 2937, blake3 = "434c48a20c5a6023aaf48453c7e6e7812738a35e3b4397d2b84defc6bf2e4e31", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2018/CSV", byte_len = 2706, blake3 = "281fde37f942b256f63358c7895da46ec3991cc0989ba729bf20a9888b02aa6e", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2019/CSV", byte_len = 2493, blake3 = "db87a1f6bb0b2d29816ceb472d10fe5ba10442049808625d6ceef319faec9d7b", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2020/CSV", byte_len = 2455, blake3 = "1c9e9d95ba2e939b9f627c1ed6f72252073d9915a01b5f74e08fbcad218f9744", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2021/CSV", byte_len = 2470, blake3 = "690fcf1874a3cdf1ccac35e170c0cf82fa85e36324d49a194bf7bbe66a1de094", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2022/CSV", byte_len = 2471, blake3 = "7bae0de8ec7cc27fc824ddb40046e50831f3112a6a54a39babd746cc086d9340", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_asphaltblowing_info/reporting_year/equals/2023/CSV", byte_len = 2465, blake3 = "d4ccf816b5cd0becf1733261be8834656eab34846251105b0b37dcee8ef13acc", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2010/CSV", byte_len = 26089, blake3 = "af4c6805388ff7b11dc3bb722d08db0c00086e3e865e38934455ec6888e99cfb", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2011/CSV", byte_len = 31094, blake3 = "b9ba1ff587e857e357b26638fc3330ab74361ae952f93a10747589b8c92d377d", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2012/CSV", byte_len = 29238, blake3 = "a0440bbfe215130910831047a0fbc6edd8047d1e16961ba142b43c8743663f68", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2013/CSV", byte_len = 29503, blake3 = "0ac2c9132efa47f44ec15869913eb39f007ab2cc554c77ebdf0deaaaca07aa35", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2014/CSV", byte_len = 31875, blake3 = "63655ce309e9b547a6ac987395eb6aabc35c495c7bcde5b64394731da62cdf55", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2015/CSV", byte_len = 31216, blake3 = "f5e4cb424dcc4e1a80de747a963464aa0a7fd739573ec62d776737a043e1337e", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2016/CSV", byte_len = 32465, blake3 = "e38c99a5392fc4a7dec28a8c624614767bd0afd4038fd241b73f4deff1407d06", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2017/CSV", byte_len = 36031, blake3 = "acf9b4913bcf9824974f637b8318b110a224b24fb1bc6c07d547e9d9e27022b2", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2018/CSV", byte_len = 36437, blake3 = "674336262fea0f8a15fbfe894171bb939d0f8526c9b6db024c2754e8507889d3", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2019/CSV", byte_len = 35542, blake3 = "ddedd2f2654c495e0b019c9c1ceca89855d98ddbddbdd78292060041fcd9281c", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2020/CSV", byte_len = 33903, blake3 = "8de06f8fbc45d47b3a578ae93a48a8b581e6b484235a2d4a4722491e558192ed", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2021/CSV", byte_len = 30886, blake3 = "7ceb7fc0b9afea1d310134c6c8ddc560a90cd0b5145f23ce963e5143f326669c", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2022/CSV", byte_len = 31632, blake3 = "2f1319afd30c21661fb5f4a501a1c7579954c7b703c2d2d43d7508d7cc2e73ef", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_cems_details/reporting_year/equals/2023/CSV", byte_len = 29521, blake3 = "1960548502e1b09359df342643895687ad13b9edf2a417569cd0155d957afd91", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2010/CSV", byte_len = 1522, blake3 = "7e227e8352ef9d1235401087d21aef2b46147980c1dab62c022fd96439beb523", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2011/CSV", byte_len = 1523, blake3 = "ae467dd7b46a2ea26b09011c239b1b1ff2a19345da8888571dcb8d9a8ac90aaf", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2012/CSV", byte_len = 1522, blake3 = "ddd94e93e30ed4c95e0897a233b6d9e6c22b3fb5903aca7ede35c16f7cfaeb07", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2013/CSV", byte_len = 1521, blake3 = "1f279b32c749a932c89cbb76ae08cd2da85efe9993ef886c65e2bbcc3a408bda", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2014/CSV", byte_len = 1519, blake3 = "f64169e943fb7c1108409af353ef0adb0d35c4c7f224546544501592d93256b6", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2015/CSV", byte_len = 1517, blake3 = "95602a2a729f7d16b40ffc7bf3f79344aa4166819518d4e09908ea1a4cf57fbd", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2016/CSV", byte_len = 1501, blake3 = "ff620e2e182fe794ade65bf69f098ffa708e51117f0afb5499e3591ebb41d4f2", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2017/CSV", byte_len = 1629, blake3 = "a1aa901a4d191993326c5b741c520e6601b336dff50d666fe054028815e42c58", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2018/CSV", byte_len = 1366, blake3 = "426765c37085ad3e4727aeadef4590063dd97e38595d1d3d44af3edbdb728a90", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2019/CSV", byte_len = 1365, blake3 = "50423731b037d22e33a6f7eeb08421a2643b279df94342db45a761a87d809c0e", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2020/CSV", byte_len = 1365, blake3 = "3447a5e38165c53d337db994089e49257266af1f7cfc4bfe8f023dda4ea81f17", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2021/CSV", byte_len = 1364, blake3 = "ffda03de18616716145a3d70b86012eb1e276b1c47a5890e35cf395d74149133", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2022/CSV", byte_len = 1365, blake3 = "8058dae5254ac27ecd8e6878703fc0fbfbdd70e1bdae362ff6f4cbebb661a280", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_cokecalciner_info/reporting_year/equals/2023/CSV", byte_len = 1363, blake3 = "2abe249b99089d8c9544448f2532d409b7f35e9aa6ab1f187e3ae27cc62ab63f", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2010/CSV", byte_len = 76840, blake3 = "14d97ca857008556b95971871d899dad77e5e1d4b9a9c36027838c3636ecb113", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2011/CSV", byte_len = 79285, blake3 = "1327cc8e91119789f640c9ba040f21e61b58dbdf1948423176e3a543e9d47875", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2012/CSV", byte_len = 79994, blake3 = "5280d6734d099cd4f982d26c008a75d81c4dc5b93d76e0860c87b61d38f5831b", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2013/CSV", byte_len = 78606, blake3 = "cb80e36ae1e47a5f1573ac6500dbb10644f746cc5c60229b1e72cc39df01958a", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2014/CSV", byte_len = 76360, blake3 = "5fe9d863969cd15d603a8ac50a0f29b2e81531cda3dc60ed479a4986c5d592d4", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2015/CSV", byte_len = 74968, blake3 = "3393d6b6dd73cc2b1dc0d66ec51d16427121f77b260519cbe06082d445adfb52", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2016/CSV", byte_len = 74846, blake3 = "15a62175591aa6704d1304dbf40d7f8b44558603c6c1ed8138964f04f7de0532", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2017/CSV", byte_len = 74282, blake3 = "0a38e9c2ae15f1aad1315bf866ae2b58036b0803773afb3c86d39220a8a3ac7e", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2018/CSV", byte_len = 74215, blake3 = "9c68bdd0b6f7a634b8232a94730f83ba8dd3527d1540c4937d271ae84f491ea2", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2019/CSV", byte_len = 72788, blake3 = "1f0edededeec7f3066ff5110ab3a58ca80d5aff2ef24e02eec852c37c422ba38", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2020/CSV", byte_len = 70849, blake3 = "419c3f55175816d596f0a312c80d47806d85598bc25f0e550f921c02fc6a03b3", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2021/CSV", byte_len = 69444, blake3 = "75ce2bbb167173a129dabe6223ecb01d7de76599c1a02b1c437f332bf19f60dd", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2022/CSV", byte_len = 68410, blake3 = "bf977ac77c32c5a42f1b29603d11d3fa6fdfadcd22ae5513c47eb9a2ad40e074", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_crackingcokingreforming_info/reporting_year/equals/2023/CSV", byte_len = 68087, blake3 = "84d90b7e1aa00a3a2542e11b6f052b7448495d1bd7e848652daada68dc07ffd5", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2010/CSV", byte_len = 8972, blake3 = "2af4bc7787cf0e7e7f1c265c7a0ed771a203626d0386e08ab09b69a45a93a5b5", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2011/CSV", byte_len = 11002, blake3 = "50c874d7c62854c63ae299b295336b4a887b53512ca4fbf8bb7b7c782ae974f8", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2012/CSV", byte_len = 10671, blake3 = "932db572b86f0c94e7e6d39bf05e22a48668ea8eca43b9da433fa4ff0797ecba", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2013/CSV", byte_len = 9649, blake3 = "f094b3ed82288e16d487d02f5b241416ea1ba398ce55217cd79ddb2248ed2ee4", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2014/CSV", byte_len = 12100, blake3 = "d11d70126e9e4b79aaeb6ed22b78fc59aa666e7d173d0975b9a0d111ebf185a9", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2015/CSV", byte_len = 11955, blake3 = "d9738cbad99669c1bfda76e515a99f887b4c8661d6718725057aebb05bb03dd0", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2016/CSV", byte_len = 11930, blake3 = "efb8a6e86e0895c000ba035829a0f57b743445b89bcf9707569eba1ecc0d796c", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2017/CSV", byte_len = 11191, blake3 = "4cce3e4ddcdc3613013f9d02ffc41eacf36055cb82053a634075336d6a9eb8a2", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2018/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2019/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2020/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2021/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2022/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_drumsetdetails/reporting_year/equals/2023/CSV", byte_len = 0, blake3 = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2010/CSV", byte_len = 7144, blake3 = "a9985ec68f4924ed7ae19cb10b7b70ffbb0aa8c587301a2fd3f262d536578867", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2011/CSV", byte_len = 6715, blake3 = "020daca51e97f713e4f2033fdf5ccad6bc10a8e35d060a98bc0f6b7285bc442c", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2012/CSV", byte_len = 6917, blake3 = "39284db5735435f1ff51e2d5bf3bf90776f3d0328c6e930fb39f419649c4d146", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2013/CSV", byte_len = 6968, blake3 = "c61b3e432bf20c810c024abd67a06f92d06ff70b6e71ad2521ee8009067d01c4", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2014/CSV", byte_len = 6575, blake3 = "602f880ddee43b13641f90298b6cc72fffae410e3d4d2cc72ed95585d8842c8e", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2015/CSV", byte_len = 7106, blake3 = "1cbed9ce1ed2e6f31037d176cebe7d12e1a3481f6a28bb2c104f3b2cbe1651ac", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2016/CSV", byte_len = 7118, blake3 = "3ae0acaf587ecf7ac6a81078661c08ff3fffb9d35eae57738352261b555286b6", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2017/CSV", byte_len = 7125, blake3 = "0263e5ca44aeba7643569e1f45065c59a23c311bdefc99a5ffe5a79389a450b9", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2018/CSV", byte_len = 2664, blake3 = "26dfcdfb4cac1eb5fdf4ea17895eb521400b3b4d15fffccb49256d9fc72bc230", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2019/CSV", byte_len = 2746, blake3 = "5c2aa10a6e575e0490e27d8fd4abad7fff5d2f4c1e8f396a8e10c5ca57fa2de6", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2020/CSV", byte_len = 2746, blake3 = "a9a3d8fe2782dc42f32574518fd7400283b0ff1783110912247289985804af05", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2021/CSV", byte_len = 2697, blake3 = "7ef06841f43e3a00376a514d2abb8154c18a938ee3abc8565bcf63d0de57991b", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2022/CSV", byte_len = 2663, blake3 = "94cd2bb563e3da4e5b6a38ea2a2548c08dbaf329444d9ea8a757f8a3a383684b", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_info/reporting_year/equals/2023/CSV", byte_len = 2663, blake3 = "4f067d79956f7907ada155a86e26c3e6a3cdb53095a136188049392987f24a0b", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2010/CSV", byte_len = 8849, blake3 = "58d3682a6ef0109cc1c0975145a6d4b5acaafd2e414651e31615c2f496a274b8", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2011/CSV", byte_len = 9439, blake3 = "17a264e7145c9665461c51e141bedda2a3457dbcc31272c15cea60c0ded206a2", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2012/CSV", byte_len = 9373, blake3 = "b553a635338c3e7cc893f1c20390514b7134e77bd8b2a81f98de072c9f9ec174", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2013/CSV", byte_len = 9350, blake3 = "36abc2b8430fde69b45c19a044659e9a6ef8b2db1febfb5a6a21c6bdb5a2a6f6", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2014/CSV", byte_len = 8777, blake3 = "bacd982bffce12abd6144e79921a62c2bf7e79623af4638d5964cb55b4e4d35a", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2015/CSV", byte_len = 9291, blake3 = "d9d583e6d2c6ede848dc5f8d763ebebf8582f6516948db20ca492056968d7cb4", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2016/CSV", byte_len = 8726, blake3 = "cf29836eecde0c137e4a4ff10e7fe53cafb3ba36ad5947c46f4cd2d8beb8f9d1", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2017/CSV", byte_len = 8745, blake3 = "10b318c8d54c1ab98e31748fc84d0fc8668cf9616935c02311691be054af7018", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2018/CSV", byte_len = 14583, blake3 = "0e040ce798d49eef4a6a3aff9f50b61803cba01c514e80ca839e9a8f448d2244", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2019/CSV", byte_len = 14040, blake3 = "10ad82b85179f2f61a26c2c28560672c8eccac4b22ed505db718e018c5e23d41", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2020/CSV", byte_len = 14372, blake3 = "893cd512a71ae46de0991f5db410e33a30c80185b56e92120a7792048f632a3e", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2021/CSV", byte_len = 13962, blake3 = "8e6c76db561178aa4627b34e8f6e3b891859f083e78e60ba7ec34336455ee92d", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2022/CSV", byte_len = 13775, blake3 = "d820da4b895a6c4013f0d4f9060072151c05965c5a33bdb6edf3768bc943429f", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_delayedcoking_unit/reporting_year/equals/2023/CSV", byte_len = 13972, blake3 = "2bcece8f2650565ef5e74320b95044ff8d472a328b6ddcc07487217ea1ec046c", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2010/CSV", byte_len = 10795, blake3 = "78b46851334adbc62aac33dcf5fd74398be042563839dce971e613e4ac7ce5bc", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2011/CSV", byte_len = 10782, blake3 = "071abe4f1b461a0e78ea9c69d8209f7cc77a4ef7a82e659e2e9e3f9cf0bd0338", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2012/CSV", byte_len = 10621, blake3 = "178253b2922352907ca2c8640ce9aeb6d6df3aed93575567ca00d526b4f6a2a7", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2013/CSV", byte_len = 10520, blake3 = "da9880e795687c8bbd652bdfea7bef14ec7952aa3f0959e5ca71f562592080d8", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2014/CSV", byte_len = 9323, blake3 = "e95c9e61cccd66e70b55f453e3ce6e51b80b8fda82d5058f3e11bad3e73694c2", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2015/CSV", byte_len = 9376, blake3 = "d4a1f9ac63bd64a215c6124e943fcbce3645eaf0f2e52603b3a9c2e7065d9aff", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2016/CSV", byte_len = 9378, blake3 = "5b0bed9c1bf8de488c71242dce225a54285aa930de2f01c848329ee7b0da3f2a", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2017/CSV", byte_len = 9351, blake3 = "acf0200e3c50160d81134f52de9f91999435eba7e32229bc483bfa9d6647a761", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2018/CSV", byte_len = 8896, blake3 = "337aef4822d93652c58b8b07f2347c2f8131cc47c84377ddda187c29918004f2", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2019/CSV", byte_len = 8819, blake3 = "ff76d0d1bd88e1f202828495e452af3635d4f906c5d1901e1f020f8ef95381da", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2020/CSV", byte_len = 8879, blake3 = "d2b56ce4ef02767af069ec3823bbab40e8ea63a6818b63fb9a5e9592c4d98aa7", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2021/CSV", byte_len = 8760, blake3 = "82877f60532b8fee6fae1a0c3df779f2e38c4cdb1957d3475e9bcb49570814e0", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2022/CSV", byte_len = 8635, blake3 = "1cae720166ee3ff76cd80609259f0fd6981e2d9f7797d1963de2a0effe33fdee", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_emissions_by_source/reporting_year/equals/2023/CSV", byte_len = 8505, blake3 = "811cfce02d8f843eca4537fb6d57ec93beeb93ed68a77e7573aa90fbe2332f30", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2010/CSV", byte_len = 10817, blake3 = "2a3cfcc13ad12ddd2650fb39256ade7ce98958ad30f242420cab7fed3aae2ba6", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2011/CSV", byte_len = 10887, blake3 = "cf6821e6466681672fb6dbc0c2f6085598958084691956533f572a05f02d6fda", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2012/CSV", byte_len = 10657, blake3 = "31aa11e3329b12cf7ec92d4ebcf59e0418ab1f270db968d44498408e4b34a397", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2013/CSV", byte_len = 10536, blake3 = "36d5beb852b3fbe40b320fbeedd40e84b6ce0e11423ac6f5cea0d7e844556dcf", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2014/CSV", byte_len = 10128, blake3 = "5da2b4840cc98b0f9cf108d040ef5b466ed3700b33ec1646edb61a0d7aa225cc", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2015/CSV", byte_len = 10275, blake3 = "6657c4e6cf66913c2da29bb41bb9fe0373969eea0bdba8dda343556a3064c4f8", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2016/CSV", byte_len = 10286, blake3 = "3eea2500705268b76d4f66867e0998040c94a14695706346ae2dd2c09c3e7290", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2017/CSV", byte_len = 10293, blake3 = "46f3a0381f00e2b892ccc71050d2042ffa94fb8a97449a2d3a3c1c99fd5abd60", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2018/CSV", byte_len = 10032, blake3 = "a90799ba89058c74b73cbdc200913580848c2a7b8671e181f2abdef6e18f8dc9", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2019/CSV", byte_len = 9949, blake3 = "e5122ba941f5d1efad923857a1ce6e315acd589e840e56d5272aac891ea77f4e", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2020/CSV", byte_len = 10011, blake3 = "7c80ba2aaef1191f1de41c13e5cf1e0724322bc1464b969320782d324d7430e8", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2021/CSV", byte_len = 9881, blake3 = "1d3fb419df1129505f178f36868abfc69bac1a31848d9a22a2f41d6e56849b69", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2022/CSV", byte_len = 9758, blake3 = "a14de4d6c3a2125a40d095a1acd6ebbc59dcdd013db852e4c79abc16b2c9b785", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_equipmentleak_info/reporting_year/equals/2023/CSV", byte_len = 9607, blake3 = "abf32f95a76523532e1fac870d61da7c0bbdd884a6dc58ee902d2e28b5e8ae3d", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2010/CSV", byte_len = 160658, blake3 = "738bc97a3dd7d7e51ebdd78dd386e42e4ff2b35f2fceb9aeec3676d873c4e5b5", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2011/CSV", byte_len = 161674, blake3 = "dbb2e2b383f7ea75d35fb17500ead2254a183e90feae6c302703c6632057521b", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2012/CSV", byte_len = 165382, blake3 = "8457a2e771e31df6a55a71198415c3b1a4e297539fd6421434b37be541f9f795", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2013/CSV", byte_len = 169846, blake3 = "9534f9777808b65fc1249db9039de1754efb5029f23429012ef20b16d382a2ad", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2014/CSV", byte_len = 169868, blake3 = "2aa49c77438d51155837e08cad0596dd8ab04459fa4d3f94882ee2a113a13519", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2015/CSV", byte_len = 177996, blake3 = "14e79c59facb7201e21a01b071a1521c6a101367226facfd4a6abcb772ba8882", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2016/CSV", byte_len = 176789, blake3 = "5636e8fbb565a4e4ac69e62d4836b79abf0d505534dea75109f108ff30746a07", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2017/CSV", byte_len = 177363, blake3 = "7b5b16e1cc0df9fcd6e94512058f6c5ba1742ca923b32a3540e020ebee43094a", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2018/CSV", byte_len = 187763, blake3 = "15d73a354ed761a086530e88601d9fd24f25f07018a5f0def8a31a1c26dbb4c6", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2019/CSV", byte_len = 186425, blake3 = "f249eb0b6e5600af0c7dab79ce2a9d3f6e228de0c58950e91ac96c803cea4c33", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2020/CSV", byte_len = 188745, blake3 = "a5200b0c75b94d70baab21ffef83a0e1c91a21b97de43263bdc7693555ffe127", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2021/CSV", byte_len = 189115, blake3 = "47694db5f3d1a0fe7fa198eccabc2ea5b4f173597f4718d919135bf36a5ca3f1", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2022/CSV", byte_len = 188428, blake3 = "b36d782a069a5fb4ea69eb92edca1b08e41746862f0a5fe1211a8a468c678b23", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_flare_information/reporting_year/equals/2023/CSV", byte_len = 189575, blake3 = "74d83066722b29e78009b7e04c27e956f9fb710a82d75beecc739e22ca3081df", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2010/CSV", byte_len = 54493, blake3 = "47ee16389fbd548c04cd1debf3c76d80963aea95c0eb7694dcfcc6d5cc53963c", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2011/CSV", byte_len = 41759, blake3 = "bca7d565bc4c4401ea2bc8dde10ebca4c2c22443a0f95f4666b49bce92f6dbf1", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2012/CSV", byte_len = 40654, blake3 = "d97999bad2567340aac0bde0f2551e3f885511dd076f2238b78e6a47d281f38c", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2013/CSV", byte_len = 40514, blake3 = "118ecd88f04e6d7244a6e31842b7dbc1d90ac125613c939fbeec35c3980c2455", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2014/CSV", byte_len = 29166, blake3 = "fbc8770f74aac3cafe94c83b5725c9c55e463763e3edef9fa8c4287d56bb6de7", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2015/CSV", byte_len = 38021, blake3 = "6eaebb9b37175efd9eaeec2d699430bb2900067ab000ec60b3c33376c8f68db8", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2016/CSV", byte_len = 28158, blake3 = "beb17333e840f5652ebcfa31ef5d17601e9e0293a19d8cb1e71acbc2502d8b31", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2017/CSV", byte_len = 27699, blake3 = "7fb932ed0555b9353bde1dc12bb4f5347ff4d603f607d256a6b2e5e606203453", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2018/CSV", byte_len = 22570, blake3 = "b7b55c4f90e4dd5c171a46fe48e31453fce174845270c3e1485c1d32f0f87ec0", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2019/CSV", byte_len = 23875, blake3 = "9e4eeb39e93ce453377598a8fe739c3069f114333054231a0ac74031d0a88382", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2020/CSV", byte_len = 22648, blake3 = "c0d80f71578373351e5fec553a4ad61129a14639ede6751737909a53d716be16", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2021/CSV", byte_len = 26708, blake3 = "660e835a8fbc4b1c81c8cb047a3b50855d814fce7fcf860dc752a48f4095ec7e", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2022/CSV", byte_len = 25789, blake3 = "47d97c25f6deb41d0dbb3eb4c0c8753133159de38cfe4a081c77d0d12a291e68", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_loadingoperations_info/reporting_year/equals/2023/CSV", byte_len = 27254, blake3 = "bd05338ef63e2b6badb4999d57b351c50bb10b0f5b690c6d153f53a7e30adda8", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2010/CSV", byte_len = 49519, blake3 = "0e5f5c063ff0ef660e3f96f4fd86b383316cbb1584f497f5191f6a00bf4add01", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2011/CSV", byte_len = 70852, blake3 = "ea2b7794a5868022330a157a40710467e8c596a166a06684b61ce78036e5b01c", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2012/CSV", byte_len = 69782, blake3 = "3898f12b3132b1e8aaf4ac0db529b8baa5e427876a003dd023423bd891e22bf9", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2013/CSV", byte_len = 70028, blake3 = "1e69919b8633ed0877a90eceecc94cb2a7dbd16796a49aef9751eea34fb4c282", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2014/CSV", byte_len = 66670, blake3 = "52bc6a126140b2a2d0b4d89a09e19fa7a334d88bb43b139c3002efa4fe52b12d", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2015/CSV", byte_len = 63971, blake3 = "4be165baac7d01597b1ebb706bcf2103198a0ffb4758dab1b343003f66d5e1e1", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2016/CSV", byte_len = 58099, blake3 = "e23f7bbb76dadf0507adef0314ea74c09ba1d2cb3016b4ec29e965673e631a1a", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2017/CSV", byte_len = 62150, blake3 = "14cc6edb8b8d906e0510c47cc3776c9dbc5fd69a78980b358cacc6fe600216b8", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2018/CSV", byte_len = 53168, blake3 = "37fcad0e4569157e22e80bf2ed7b5c9e0c083472cdc10787b0a5cede5e02875f", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2019/CSV", byte_len = 80211, blake3 = "f637917ed20e0d9a00c1312290b4eaa6e22a3bc26b11809fc9adfa1ee9338ef2", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2020/CSV", byte_len = 91008, blake3 = "7a4a4891e9342decee27d5d006eefd884ca0d9f963e874de6381ad79a22cfede", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2021/CSV", byte_len = 88869, blake3 = "7d0e8da1ee895fb6fce62ff14bf9eea9c6e5f3b31c93f45039302cb87a408894", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2022/CSV", byte_len = 91687, blake3 = "394c37ee370068b869338e84c54497b33b228bb69ca543652e8d4cb8094fa0be", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_processvent_info/reporting_year/equals/2023/CSV", byte_len = 90755, blake3 = "b5acae14a8e41ec93d6f4b78149d5967f9aa8e911b0e480b489bfccde7cbc121", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2010/CSV", byte_len = 9192, blake3 = "191b4a8173197ddcf93549348e0eab6a720e97f0b484a08dc377c8016eb371b2", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2011/CSV", byte_len = 9409, blake3 = "4df46ea3e314b61ef2be63bdc7d4adcbc5ccf528fd05ad28f3f0becc8a0c178a", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2012/CSV", byte_len = 9275, blake3 = "381cf9bd04a9d94678d7e57002c59dec4af103affaeeb3659f7dfb58153c4943", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2013/CSV", byte_len = 9287, blake3 = "e5c2001e603310b9e1e2933af6c79d6364d237b0d0fa3eecfa5e8e68b9e3bffd", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2014/CSV", byte_len = 8762, blake3 = "07a8e81c2f17e8e7fe85cdc5518bc32dc86a4f0a2b993e4841f5311baa5072f6", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2015/CSV", byte_len = 8732, blake3 = "d9b0be47391eaa48e9c8eec22a741acf2150b08aeffd067c0c0a295bbc09cf85", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2016/CSV", byte_len = 8601, blake3 = "12f649cf4a2810ad5e422be476bf026f58727e235c8ebeb6c265ed10dc6163a0", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2017/CSV", byte_len = 8602, blake3 = "7244a1ee14f629af5027408b1babf87e1fcbf4ba447d1e9ce749ef81b1d6ee90", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2018/CSV", byte_len = 8271, blake3 = "7aa00cb1ff1ac9be93ba26edae8aec567baeae77956ac5e8b0ee5921bc0c779c", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2019/CSV", byte_len = 8269, blake3 = "c53104b72b029efd500a3a5051c80cb52a870fd4b6a53ff24ed9a662f3952267", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2020/CSV", byte_len = 8485, blake3 = "e2a5b9caa465ec270b20e77f80fe7d7bfc58865ff30a404dc2fdc3be68099ef2", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2021/CSV", byte_len = 8330, blake3 = "fc7c506acf804977bec343fa20bfb9541bd58cd384a30b7096c28be231c41e83", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2022/CSV", byte_len = 8447, blake3 = "e2bc0f1a1512b9c810ae76bc3d6e4b0d1ddb58b3647a5b33b3cc1ce51eb80d21", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_sourgas_info/reporting_year/equals/2023/CSV", byte_len = 8351, blake3 = "7d565a6510ee7e3133890e0d79803c65cc195e70ec1e10601191c9cffd800dd8", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2010/CSV", byte_len = 11486, blake3 = "adabf9c09150031728d37f7240c6eb9ddfae690319935d4fe6737d500c40bd68", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2011/CSV", byte_len = 11525, blake3 = "29a1bc07495daba6099c0efd0c97c8872ec3bea2eb2e76f68fe95a32d38eed15", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2012/CSV", byte_len = 11405, blake3 = "4ce3377d8f577deb4444c5cba5646122685fc1970c9685967b970687e4862549", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2013/CSV", byte_len = 11248, blake3 = "77459d03f46258107bd2107e22d2710adcd59d4db117abe27f70de1e7c71f904", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2014/CSV", byte_len = 10881, blake3 = "bafe0e66d71b44ac17b222c2e61151b5713c6c10746c9b81bf03ae5e5f4632c4", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2015/CSV", byte_len = 11021, blake3 = "07745b16e4e10680bc3bbaa7861f112da13f7638ce6c08761858dbdb58313bbe", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2016/CSV", byte_len = 11051, blake3 = "cf90526168b3512c3257167e43294b3a9581f90ba3a5692fc5424080eb41282c", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2017/CSV", byte_len = 11018, blake3 = "debba6bd01040e471399fa5df1e254968106da573a4318912a528351d634e729", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2018/CSV", byte_len = 10737, blake3 = "b6a67e71e0a38f8918b4c7ed470e48da85b551bcefc1600840b3a24d8678672e", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2019/CSV", byte_len = 10662, blake3 = "5a4c74d5ddeb49e65085a5297ae175c1c92a078c2591fb832e618e88545b20a6", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2020/CSV", byte_len = 10780, blake3 = "8621c499447ef830a5ca795620ad440588e47b7e4b87ba883e2ef6924907a147", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2021/CSV", byte_len = 10578, blake3 = "e4216e0ab0a2143af9935649fceb4dce1e163a4717b2d907c0061de31a648cb7", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2022/CSV", byte_len = 10437, blake3 = "21cab453a89e2dba1090ceef40850e302651d5106b51060290a9b25eb62fde58", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_storagetank_info/reporting_year/equals/2023/CSV", byte_len = 10250, blake3 = "1f964e639ac73b56cb6656e2a4a9e66a2d65870a51f302882e3290bd2cf5df30", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2010/CSV", byte_len = 42720, blake3 = "21736a64479aa2852f3aa93feb194448b9dad6c055bb7e5d2ed48e5833767410", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2011/CSV", byte_len = 43040, blake3 = "3fb1c37eee42704527cfdf91c14420fa4320cc1f321aaddf1c4b6f53f778d634", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2012/CSV", byte_len = 42027, blake3 = "9f98509f2010b404f970ad2e41a7c8f8e2003dc14e44f01c107a52e064e6148f", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2013/CSV", byte_len = 41654, blake3 = "91a5aa44b4809d525a25d16d1b4e91e1aa028e841e84160965723a40b8e1557a", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2014/CSV", byte_len = 40987, blake3 = "f54aa1099e384f796ecc083d028d67f13b407046076d38486ddbbae7afa451a9", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2015/CSV", byte_len = 42651, blake3 = "f8f85259f073b3ed965bc52739711db41e109a8e4e38dabcb8cee7726ad8fa6e", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2016/CSV", byte_len = 42700, blake3 = "8f281f5b78134028725eb79d50a392a01204e2b9321adf905c4a4237615b78ee", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2017/CSV", byte_len = 42741, blake3 = "fb1c076cbc07543d4c0c1b189b1720db0d3833f2c8922a138f530c31c8ecfa91", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2018/CSV", byte_len = 41658, blake3 = "6869ed9682848f68031ab4a2c66569df706ca00f8d5f0eeb6803fcd98a4531c5", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2019/CSV", byte_len = 41290, blake3 = "84ff0471717ba69ec5239f512e45e2ff08c5d4d35d2b55184966cd18aeb6b73c", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2020/CSV", byte_len = 41534, blake3 = "39f7f04514241eb528b7146d8d4d8d94b0133bbabd3a68ef5031efda8c12a01e", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2021/CSV", byte_len = 40949, blake3 = "80ca2845b40014dc13d0fb616e86821f04da5c14737bd14ed492ecbbce60bba8", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2022/CSV", byte_len = 40413, blake3 = "dd7701cbad0f113ee3e1f0db112b6635db22a93eb7d632890c1c048e05a3f3aa", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_subpart_level_information/reporting_year/equals/2023/CSV", byte_len = 39765, blake3 = "4a1291c612608aa55be15e2ccc51c52427b21d1e7052f9c678b6cc0de5380f78", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2010/CSV", byte_len = 51779, blake3 = "1ff25d2314198ffa310bd75ec9bb601a33f4a109a518575a82719c0ca40b2c42", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2011/CSV", byte_len = 57910, blake3 = "cdaf7da9dd0dc324234fcbb535676bed1bcf800460f48b58bd014197085a2bbb", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2012/CSV", byte_len = 57624, blake3 = "e2044cbf9818fe9448c6c55386cc04580cfc1eaa9f51f07db038efa6153bcb34", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2013/CSV", byte_len = 56076, blake3 = "d7997316b0897af0fb20823e6e1bf6c36105aed15f6e3b1eb3fa8d06482a4e3b", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2014/CSV", byte_len = 54974, blake3 = "0a352453bd2c80ba418d5f1d2f2ae5486832b9f27972cfcd1e40633b54ecdb42", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2015/CSV", byte_len = 54078, blake3 = "fb342d2c2d7621dcb5355b4970ccb0b4820a9ebfbc60e4771937325987c9fe3c", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2016/CSV", byte_len = 54363, blake3 = "347e5b0a77bd6b3d237028ee594591cdc7a0e7f8a0ad8846985cc61b3a895814", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2017/CSV", byte_len = 54495, blake3 = "2bec671607ba2461cbabbd87e9672c5774c3acb2bb95f832b2ff2945169ab1cf", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2018/CSV", byte_len = 54743, blake3 = "3c0f25a7551403e5de0d973b24adf7ef859263f30ae0fa7c4ead7f942323c2bb", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2019/CSV", byte_len = 55919, blake3 = "14f942059a67885ed885131dd7978496794d8c89e9195fb614653a9cabc25444", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2020/CSV", byte_len = 53744, blake3 = "12460b1db8006a94d561d8e0b927bb4b753ec408d1330a005265d8c02ee4997f", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2021/CSV", byte_len = 51709, blake3 = "f5041a48c673695d53906c3942e5b291f87df6eaa396260a3bc986e8e744539b", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2022/CSV", byte_len = 51072, blake3 = "3f8a5088370d5095bd32b6fd7e3eab4b737e8084cc2c504713cf3a1d085c9946", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_sulfurrecovery_info/reporting_year/equals/2023/CSV", byte_len = 50911, blake3 = "684642131f6156bd4d5282085e5597abfeb4a96559e03fcff4286a693235bd31", part = "EPA-11:Y:RY2023" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2010/CSV", byte_len = 16373, blake3 = "9efd2ac7d73d1ef838781fac87260d2348a3ae058c1de733104476959bc0f297", part = "EPA-11:Y:RY2010" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2011/CSV", byte_len = 16473, blake3 = "2ba359b91ce9f1eac60934ee1f60be5b90ce439e89a49d62f2457a9842305caf", part = "EPA-11:Y:RY2011" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2012/CSV", byte_len = 16136, blake3 = "d4571518d9e9d67b149eff9efd185970d0c4239fbb8e23bbed39799f545f4b81", part = "EPA-11:Y:RY2012" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2013/CSV", byte_len = 16164, blake3 = "a07bc2249f5d73b7e37501ff40a556b998f4f5e930af000293c81c7dbba015fc", part = "EPA-11:Y:RY2013" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2014/CSV", byte_len = 16247, blake3 = "c9f98d7206dffa643957a5fceadc49d47724c952a82686c7e00b02e1ecf4f6dc", part = "EPA-11:Y:RY2014" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2015/CSV", byte_len = 16126, blake3 = "fd90bc1ca939d789eae8c59e0d3354681157b5008daa48053bf0977dd0733e3d", part = "EPA-11:Y:RY2015" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2016/CSV", byte_len = 16039, blake3 = "826933469983263d9e148fb0d4dfdae373b49ead19398be87b486630e9201de9", part = "EPA-11:Y:RY2016" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2017/CSV", byte_len = 16022, blake3 = "7dc89aaa22ea998f3ceb4020189c45b61f75405f2f3c79c97b2a6d142453558d", part = "EPA-11:Y:RY2017" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2018/CSV", byte_len = 15639, blake3 = "fc7f9a331dbf7bd6ce08d7d96a15316792242dacd66ba1d25797465ceee106bc", part = "EPA-11:Y:RY2018" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2019/CSV", byte_len = 15546, blake3 = "3a88c798da25681633636bca00dc4efd53058446de2447966dfc569e93ed61c0", part = "EPA-11:Y:RY2019" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2020/CSV", byte_len = 15647, blake3 = "eae45332a40b5cb1d6e4f5466527d2d7e806e281fad35002e3c6ac67455c1836", part = "EPA-11:Y:RY2020" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2021/CSV", byte_len = 15465, blake3 = "6a1f7334e887bc7920e86a5d9f5e9375a36fd27d4403563a0285471416236ab2", part = "EPA-11:Y:RY2021" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2022/CSV", byte_len = 15163, blake3 = "2b1990cc81e37d59b18a412f4600514ee5ceab3e693d06ed22be726089bf5af4", part = "EPA-11:Y:RY2022" },
+  { path = "data.epa.gov/efservice/ghg.y_uncontrolledblowdown_info/reporting_year/equals/2023/CSV", byte_len = 14855, blake3 = "1149508e7d673f504d71d2579bd637a5e790ca8ac0982a53a6d29ab8bb3af34f", part = "EPA-11:Y:RY2023" },
+  { path = "drive.google.com/drive/folders/1ACGjP7VoyEfteeVS-kgPBz3etfBQXY-u?usp=sharing", byte_len = 341912, blake3 = "7532ac7a973fcce892fd21de9be1ff0d261b46bd837e99bee4d4e1856ec0d146", part = "local:EIP-FOIA-RY2024" },
+  { path = "drive.usercontent.google.com/download?id=12fJLtZ8vTwKU5Abw5HIxJz9wFe_Rc8dr&export=download", byte_len = 1050097, blake3 = "55eaff2da0d0a76739231ffd81e033d2833dd8c8d70150a2e7c576ad96fcfb32", part = "local:EIP-FOIA-RY2024" },
+  { path = "drive.usercontent.google.com/download?id=1mxxTjqoLaerk7WSfCUrowsIEKRZ7sEXJ&export=download", byte_len = 1309156, blake3 = "bfc01d793b210fbfeaedf34e9b08810de11f2161a0056d112e008631d4302227", part = "local:EIP-FOIA-RY2024" },
+  { path = "environmentalintegrity.org/2024-greenhouse-gas-reporting-program-data/", byte_len = 233703, blake3 = "2663521692014b476ccc831dd0e72d75391aa59460d87c6f67802db0b0867ef0", part = "local:EIP-FOIA-RY2024" },
+  { path = "www.epa.gov/ghgreporting/data-sets", byte_len = 76346, blake3 = "f29e7d064304d195ae60b83dadb969df3928f423988e1ef717484812c866235f", part = "EPA-14" },
+  { path = "www.epa.gov/system/files/other-files/2024-10/2023_data_summary_spreadsheets.zip", byte_len = 28389973, blake3 = "e44dee52810874cdcc6c222dda29cd500848d9b7d8aae4c68771eef0dce60cdd", part = "EPA-14" },
+  { path = "www.epa.gov/system/files/other-files/2024-10/emissions_by_unit_and_fuel_type_c_d_aa.zip", byte_len = 11303638, blake3 = "a4f4a6d8d0f7f4b634a29908853093bbc8b1d27efdfe005291a024e98f5c5cfc", part = "EPA-12:C:unit-fuel-zip" },
+  { path = "www.epa.gov/system/files/other-files/2024-10/ghgp_data_parent_company.xlsb", byte_len = 7984329, blake3 = "e53300c253414d1f8beb9144e01e2300c4d30dfbc54c657faa070ca08e1b2b1f", part = "EPA-14" },
+]
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2010"
+manifest = "blake3:8f45643891c93e058d21238f7b1eb488dde322c3ec7b0973f44d5a5adf7881d5"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 2658039
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 10423
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2010"
+manifest = "blake3:4791596ef7a038424e23eb4e630250008c6d381e0f104c0d5513f2a49903cda0"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 17631612
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 126723
+tables_with_rows = 7
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2010"
+manifest = "blake3:73248ef5baa69e42869695b35e555afd211f0dd1ac193f47c187a1add22a29d9"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 29230
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 517
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2010"
+manifest = "blake3:4b5a3930427a9e521e1dd62bffd0a307c9f4d11744a85748538df903f828b664"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 64084
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 779
+tables_with_rows = 6
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2011"
+manifest = "blake3:98269b12625c53c1fe9827b7323da094df884288b9d7f6cf9ec4ac3317ea8b2b"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3080040
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 11573
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2011"
+manifest = "blake3:ca327fca11ee6e9d68eb27e74a359ce64476224ba79b4bcea018cf8e3c05d84b"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20795183
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 147449
+tables_with_rows = 7
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2011"
+manifest = "blake3:951cbf584f9dd92701f59d15f7ab2f4bcf9893d1a600bcf0e4cc24460c147a5e"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 30019
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 540
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2011"
+manifest = "blake3:5847ab41a20d66672fa06a565c4e3442e8695293625250578e77871d92d59a56"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 111998
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1432
+tables_with_rows = 6
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2012"
+manifest = "blake3:99da61e75d3c4f82dc569a7cb4a8bd3c8f440cacba6551b9f7dc1863da39eb22"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3200124
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 11876
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2012"
+manifest = "blake3:783891773432b4bb39486a13975c8fe30931ec369465de47e69e25f490ec9d01"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 21187229
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 150014
+tables_with_rows = 7
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2012"
+manifest = "blake3:a3c23b8b727928fbf3a0de542bbda495bfa35bdaa60c5f6a4ececb79f497874c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 30638
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 555
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2012"
+manifest = "blake3:3e11248ae63382f7ffcd2b7ae85a99c4660ceb404c90b7e1841128b655d3a28a"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 324412
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 4064
+tables_with_rows = 6
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2013"
+manifest = "blake3:317cf178fc1962a81a66feb7e3c906283ef8248dcf5bfaa2f9ee1fec7f8d329c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3360643
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 12321
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2013"
+manifest = "blake3:f8d2b16f7dbc0d79a12ce21724ee6750ca3442ccf23b8bdb8d6a419462d2313e"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 21600139
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 153447
+tables_with_rows = 7
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2013"
+manifest = "blake3:4e6fb783c7178aff2d1090d9547d7ac5a6e44dbdaa690c27bd67b5613798bda6"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 31061
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 554
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2013"
+manifest = "blake3:f3dabc4f604e0d28518a84ca8f0834f2d4aa73969c939042c16801d038f3ab59"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 98296
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1680
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2014"
+manifest = "blake3:9f6df1359c878f7d0a0f182c7a249b876b4757c191af8423d4752764824f76b3"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3466040
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 12471
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2014"
+manifest = "blake3:c9e842dceb9e09a96b9b885e5579d7f00ee99a732050b4896fd36ff0936ec95f"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 21994702
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 157541
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2014"
+manifest = "blake3:eba46c4f63df34f6115dc61aa70964f4ba087e78f1f13e55acc9375882277c04"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 31715
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 567
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2014"
+manifest = "blake3:8ae21634ae548460645c1851a18f774d7ed145b088fc83a9fac3f375c8811ec3"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 99220
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1693
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2015"
+manifest = "blake3:9cff44bbad3fa251ce545dfe7d15ed69af861b69047497896a2ba2139b607673"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3485041
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 12687
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2015"
+manifest = "blake3:808cd9a62dd05590bc74673ac55c2d560096f6647188f56c36eb6fba3e29d869"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 22667235
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 162880
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2015"
+manifest = "blake3:474c42824aaf51631621393ea8fdb448958da53ceff105d9da98a5aaf41bd979"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 33021
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 598
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2015"
+manifest = "blake3:caaea015e98c8068e4bdca9e44aa6473e04fe8d9294d5ce37c20cafe46502e4c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 101608
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1729
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2016"
+manifest = "blake3:cf3ef65899bb247f501db4103a40e965d8446acc83e320d5dd7e40f46eb576a8"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3628835
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 13069
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2016"
+manifest = "blake3:76d222f10480e2e58023122fb5107258c514d13ab3bc1d1328053de88a944ea0"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20939429
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 149748
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2016"
+manifest = "blake3:994f74e98c41d01f0b1c037d7b11ad08eb9f8d03f208a3793681cf4feaf2adb4"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 34032
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 616
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2016"
+manifest = "blake3:60c8f2af4616918b16487e1684238f35cf33ca3e4bf61df886a314a32b05f3dc"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 96451
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1632
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2017"
+manifest = "blake3:8ee9d17a143c7673f215b9e9b546c3573d720c5de41e711891e4745b2691b9d1"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3698802
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 13306
+tables_with_rows = 18
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2017"
+manifest = "blake3:34659558e6d0a3a92b5571eab440abb082adff86e4b68afb402d595adb7c4171"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20570543
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 147138
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2017"
+manifest = "blake3:95b73044835496795a9f2cc4bdbcbcacf6644d7bea322586fb98031a25ed6914"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 34251
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 622
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2017"
+manifest = "blake3:1f7fb6554a8a75246a85f7f5ac5a82e403f30b5319966cdf2c075739733e5b48"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 95618
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 1619
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2018"
+manifest = "blake3:e8b5776a7dfaf16fccff5fde4db4e6960a05f91d8f6f811b1b5b5855b7dd9d27"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3763006
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 13321
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2018"
+manifest = "blake3:6c7db617b2e308a70c30672f9b6d7d446765b55af1fb09970801e722e60324e6"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20842624
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 149655
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2018"
+manifest = "blake3:be111ca983f11a14293782bd151a93b5a52d01548f6e6bbe901707d2242d91fb"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 34673
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 629
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2018"
+manifest = "blake3:49c897fc4130c8153146468d9e0f8c6cb8c56047fbc9dc7a9546fbdf663c9072"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 57406
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 971
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2019"
+manifest = "blake3:0249843f9e4a742b7080c3ccb061d6d5768fd2d00bd8b7a418788bde2bbdc7f6"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3853802
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 13667
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2019"
+manifest = "blake3:9157935e6372591af33d0deaf6a062b449705f310a79804df082ef5024ae8696"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20646463
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 148430
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2019"
+manifest = "blake3:41279f299885ce3b2fe97c6b40cecf29fab12b46f003771cc3c8154ad4c96929"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 33900
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 613
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2019"
+manifest = "blake3:791b013958bd61b00af5ef45af342d7d8dd26e353a318b4f2bb92800cf180c1e"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 57262
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 968
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2020"
+manifest = "blake3:bb4602774068b34cb330fbda44dee52e4658166b55615ef6006d9c8f2d6a3146"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3910506
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 13825
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2020"
+manifest = "blake3:cc3c8923a001a2871865f3bdb1ab5389fa4e83569fe412810be20d92e344da9c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20513112
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 147464
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2020"
+manifest = "blake3:6c132ec66f454cf958f44c295b010490fd96c1b21f203dff718cae0beaf849c3"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 34096
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 621
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2020"
+manifest = "blake3:7edbf43584d5fd98776aa0c58bed5f9d6723b1a4208c83a88ac709fa21a0a931"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 58457
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 988
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2021"
+manifest = "blake3:e195f4eb2f30eeeec3ffef36fbffff26c54f59df7419a392ffda31b2e5a4e369"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 3959585
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 14014
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2021"
+manifest = "blake3:47bb83c86666e68998ad6b5fde0e670e2654e93131b8152999f58ae126bd0611"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20658937
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 148631
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2021"
+manifest = "blake3:5f007ed3b7ec61405452c5996299f02ea511ec0c7f6d24793e13f0129d710be7"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 33319
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 615
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2021"
+manifest = "blake3:2716086ad411b9f1f18c0f66b72fd2622fccf48b23fb762ca9b7eb3da11ed4eb"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 57328
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 972
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2022"
+manifest = "blake3:c10d0ae15794f43e7017d9ac6736ed9a34d32146e2b3902666d3dd51cc79601c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 4020101
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 14190
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2022"
+manifest = "blake3:6c8da516f2f82b69a0afc7df7c537fb13610b08caedf7b75a317150a85017e91"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20921293
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 150998
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2022"
+manifest = "blake3:5887bf1b21f186210cdc2949b0f646bd7601342643898627372bb2052f885ed0"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 33415
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 613
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2022"
+manifest = "blake3:be31ead683f7f2e85e5a9c63dea58eec286d6d577893e8c718f60cdd81ade617"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 58532
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 999
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-11:Y:RY2023"
+manifest = "blake3:9677a6bcb9351306c6249e7db2994a8a7a8143252bfdb177411a2d52a8f3465f"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 18
+byte_total = 4054943
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 18
+rows = 14276
+tables_with_rows = 17
+
+[[snapshot.parts]]
+part = "EPA-12:C:RY2023"
+manifest = "blake3:9545a4ace1c554147b399859e5d19a4d7a797fe5851b4f28b6aa835dd4adfb92"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 12
+byte_total = 20169340
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 12
+rows = 147630
+tables_with_rows = 12
+
+[[snapshot.parts]]
+part = "EPA-12:P:RY2023"
+manifest = "blake3:24f9b3f903ee8883511dbc7201305ac93064300553cd176e10e425b6988eb191"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 33959
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 4
+rows = 618
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-13:MM:RY2023"
+manifest = "blake3:3e70ed753628554a6c539b608a1bd489b2200a319d8b0adc10384e6bcd54aac2"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 6
+byte_total = 57350
+enumerated_from = "blake3:7eaeb99bae9b46adf52e55adc1fecfc3ed13bbc1890e3ae47c22a5d4425b5838"
+tables = 6
+rows = 980
+tables_with_rows = 4
+
+[[snapshot.parts]]
+part = "EPA-12:C:unit-fuel-zip"
+manifest = "blake3:73bda12c757905d0cef30b78f70da6bce3e16384ecca0cda0e4afe071c1a2529"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 1
+byte_total = 11303638
+
+[[snapshot.parts]]
+part = "EPA-14"
+manifest = "blake3:abdffa0f98ce65679a98a6ac0ababa7a16a17ebc72c905043cb0548ddcbf101a"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+file_count = 3
+byte_total = 36450648
+
+[[snapshot.parts]]
+part = "local:EIP-FOIA-RY2024"
+manifest = "blake3:44647d33971a973690dabc834dea370a3da05e005885d795e75f4a2cf6937bef"
+terms_snapshot = "blake3:2663521692014b476ccc831dd0e72d75391aa59460d87c6f67802db0b0867ef0"
+status = "Captured"
+missing = []
+file_count = 4
+byte_total = 2934868
+intake = "file:///Users/Shared/forl-archive/quarantine"
+quarantine = true
+grant = "QuarantineCapture {Fetch, Retain}"
+vintage = "RY2024"
+source = "EIP FOIA"
+foia_request = "2025-EPA-07958"
+rights_record = "No catalogue row yet (next free id SRC:EPA-36, \u00a749.2). Underlying records released by EPA under FOIA; EIP's page footer reads 'All Rights Reserved' and EIP publishes no terms page. Quarantine capture only {Fetch, Retain} (FE-37): an analysis read refuses 508 use_grant_missing until a UseGrant is recorded"
+catalogue_id_pending = "SRC:EPA-36"
+terms_url = "https://environmentalintegrity.org/2024-greenhouse-gas-reporting-program-data/"
+
+[[snapshot]]
 snapshot_id = "WK0-06"
 source_ids = ["FED-14"]
 url = "https://www.csb.gov/investigations/completed-investigations/"

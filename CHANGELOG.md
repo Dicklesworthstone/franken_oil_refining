@@ -59,7 +59,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
-| WK0 captures: EP 724, CSB and CEC Fuels Watch | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split (`Captured`, closed) |
+| WK0 captures: EP 724, CSB, CEC Fuels Watch and GHGRP | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed) |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -316,7 +316,7 @@ and a proposed fix. One Claude Sonnet verifier at a time then checked and applie
 
 ---
 
-## 9) WK0 archive captures: EP 724, CSB and CEC Fuels Watch (2026-11-30)
+## 9) WK0 archive captures: EP 724, CSB, CEC Fuels Watch and GHGRP (2026-11-30)
 
 The first implementation work. Two WK0 corpora can disappear at any time, and the plan says to capture them on day one
 without waiting on any decision (§49.7):
@@ -355,12 +355,26 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
   - CEC's Conditions of Use forbid commercial use. That clause is now part of the OPEN-DATA-02 counsel question.
   - Tooling: `scripts/archive/cec_capture.py`, with 14 more test cases; the evidence check gained an explicit-index
     branch.
+- **WK0-02, GHGRP Subparts Y, C, P and MM, RY2010–RY2023, plus the EIP FOIA RY2024 set (BD-005): `Captured`.**
+  - All 59 parts are `Captured`: 568 files, 394 MB, nothing missing.
+    - 56 are (RY, subpart) parts, each with one Envirofacts CSV extract per table. The table list comes from the
+      Envirofacts metadata service and is archived.
+    - The other three are the multi-year Subpart C zip, the EPA-14 files, and the FOIA set.
+  - Envirofacts gives no row counts, so every extract's count is proved by paging. All 560 extracts reconciled on
+    the first fetch.
+  - The plan did not know where the FOIA set was. EIP publishes it as a public Drive folder holding the RY2024
+    workbook and EPA's close-out letter for request `2025-EPA-07958`. Its bytes sit in the quarantine store only.
+  - EPA's Disclaimers page limits documents to non-commercial use, which is narrower than RR5's "public domain" note.
+    This is recorded for BD-035 and counsel.
+  - Tooling: `scripts/archive/ghgrp_capture.py`, with 10 more test cases. The evidence check gained per-part stores,
+    part terms re-hashing and refusal of a duplicate snapshot row.
 - **An owner decision calendar** at the top of `planning/beads_conversion/OWNER_QUESTIONS.md`. It sorts the open owner
   items into those to decide now, those that must wait for evidence, and those that are cheap to decide later.
 
 ### Closed workstreams
 
-- BD-011 (CEC Fuels Watch) closed on its acceptance; evidence `evidence/BD-011/`.
+- BD-011 (CEC Fuels Watch) and BD-005 (GHGRP) closed on their acceptance; evidence in `evidence/BD-011/` and
+  `evidence/BD-005/`.
 - BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
   December sweep. Evidence: `evidence/BD-003/` and `evidence/BD-009/`, each with a `NOTES.md`.
 
@@ -375,6 +389,8 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
 - [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 cross-model review. It applies 660 verified findings to 456 issues, adds 92 blocking
   edges, applies 22 plan errata and regenerates the plan.
 - [`5b777fd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5b777fd9c509083a95aaff1d468e10c828104327): the WK0 archive tooling and the EP 724 capture (BD-003).
+- [`8c731d3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8c731d3) and
+  [`1c8d45d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1c8d45d): the GHGRP and CEC capture tools.
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents
