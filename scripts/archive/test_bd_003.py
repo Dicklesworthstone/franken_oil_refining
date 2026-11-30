@@ -223,6 +223,43 @@ class BD003(unittest.TestCase):
         self.assertIn("part FX-01 manifest", problems)
         self.assertIn("byte_total", problems)
 
+    def test_resume_repairs_only_frozen_missing_paths(self):
+        self.c.variant(replace={"c.csv": b"<html>Temporarily unavailable</html>"})
+        self.assertEqual(self.c.capture()[0], 5)
+        partial = self.c.row()
+        before = readb(self.c.registry)
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 5, out + err)
+        self.assertFalse(json.loads(out)["row_rewritten"])
+        self.assertEqual(readb(self.c.registry), before)
+        # Only the missing file can be downloaded on repair; the original index, terms and all retained files are gone.
+        self.c.variant(exclude=("a.xlsx", "b.pdf", "index.html", "terms.html"))
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 0, out + err)
+        repaired = self.c.row()
+        self.assertEqual(repaired["status"], "Captured")
+        self.assertEqual(repaired["prior_manifest"], partial["manifest"])
+        for key in ("index_snapshot", "terms_snapshot", "retrieved_utc", "index_count"):
+            self.assertEqual(repaired[key], partial[key])
+        for entry in partial["files"]:
+            self.assertIn(entry, repaired["files"])
+        recovered = [f for f in repaired["files"] if "retrieved_utc" in f]
+        self.assertEqual([f["path"] for f in recovered], [fa.path_of(partial["missing"][0])])
+        self.assertEqual(self.c.check()[0], 0)
+        self.assertEqual(self.c.capture("--resume")[0], 2)  # sealed Captured row
+
+    def test_resume_refuses_corrupted_retained_evidence(self):
+        self.c.variant(replace={"c.csv": b"<html>Not available</html>"})
+        self.assertEqual(self.c.capture()[0], 5)
+        row = self.c.row()
+        row["parts"][0]["manifest"] = "blake3:" + "0" * 64
+        registry = self.c.planted(row)
+        before = readb(registry)
+        rc, out, err = self.c.capture("--resume", "--registry", registry)
+        self.assertEqual(rc, 8, out + err)
+        self.assertEqual(json.loads(out)["code"], 505)
+        self.assertEqual(readb(registry), before)
+
     def test_partial_and_planted_captured_short_count(self):
         self.c.variant(exclude=("b.pdf",))
         rc, _, _ = self.c.capture()
