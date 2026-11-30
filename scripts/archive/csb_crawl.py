@@ -88,7 +88,7 @@ class Crawl:
             self.missing[url] = {"error": "wall_budget_exhausted", "http_status": None}
             self.log.write(event="object_unfetched", **self.common, url=url, kind=kind, error="wall_budget_exhausted")
             return None
-        meta, data = fa.fetch(url)
+        meta, data = fa.fetch(url, attempts=self.a.attempts)
         if data is None:
             self.missing[url] = meta
             self.log.write(event="object_unfetched", **self.common, url=url, kind=kind, **meta)
@@ -164,6 +164,7 @@ def main(argv=None):
     p.add_argument("--video-byte-budget", help="bytes of video kept; declared before capture (0 keeps metadata only)")
     p.add_argument("--delay", type=float, default=0.2)
     p.add_argument("--max-pages", type=int, default=400)
+    p.add_argument("--attempts", type=int, default=5, help="fetch attempts per object (the CSB site returns transient HTTP 500s)")
     a = p.parse_args(argv)
     BASE, SEEDS = a.base.rstrip("/"), seeds(a.base.rstrip("/"))
     a.terms_url = a.terms_url or BASE + "/disclaimers/"
