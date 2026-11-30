@@ -1,8 +1,7 @@
-# `forl-runtime` contract (stub)
+# `forl-runtime`
 
-Layer S1, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+Layer S1, codename Piperack. The first BD-033 implementation provides validated
+job declarations and deterministic cumulative budget accounting (§58.3, §58.5).
 
 ## Charter
 
@@ -10,7 +9,36 @@ The one `Cx`; regions; `JobBudget` (919 `job_budget_undeclared`); cancellation; 
 
 ## API
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+`JobBudget::new` validates a `JobBudgetDecl` with positive core, memory and wall
+envelopes. Work, cancellation-probe and per-root scratch quotas may explicitly be
+zero. `RetryPolicy` declares a maximum attempt count including the initial attempt.
+`BudgetLedger::new` requires a declared budget; absence produces registered refusal
+919 with exit 2. Its cancellation-probe cadence must be positive.
+
+One non-Clone `BudgetLedger` retains work, charge counts, probes, elapsed time,
+attempts and scratch-write accounting across every retry. `begin_attempt` lends an
+exclusive `BudgetAttempt` implementing the S0 `WorkMeter` trait. Work and scratch
+must be charged before consumption; repeated writes consume quota again. Checked
+arithmetic prevents overflow from restoring allowance. Exhaustion is sticky and
+produces registered refusal 903 with exit 4 and the exhausted resource's details.
+
+Cancellation probes run at deterministic cumulative charge counts, including
+across retries. Explicit cancellation, a failed probe or an abandoned attempt stops
+the ledger. An active-attempt marker also detects a forgotten guard whose destructor
+never runs. A caught probe panic cannot lead to a successful finish.
+
+The caller reports monotonic elapsed nanoseconds from the same job start, including
+retry delays. Regressing or overflowing reports stop the job. Reaching the declared
+wall deadline produces `Cancelled(Deadline)`, separately from work exhaustion.
+`finish` records elapsed time and cannot turn an ignored terminal error into success.
+
+## Implementation boundaries
+
+The ledger performs no IO, samples no clock and starts no tasks. The caller must
+provide faithful elapsed-time reports and a trusted cancellation probe. Core and
+memory declarations are not OS reservations; scratch accounting does not intercept
+filesystem writes. Integration with the pinned asupersync Cx, runtime regions,
+cancellation drain, seed tree, entropy receipts and lab admission remains open.
 
 ## Invariants
 

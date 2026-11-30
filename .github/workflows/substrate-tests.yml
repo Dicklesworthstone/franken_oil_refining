@@ -5,6 +5,7 @@ on:
     paths:
       - 'crates/forl-types/**'
       - 'crates/forl-store/**'
+      - 'crates/forl-runtime/**'
       - 'registries/refusals.toml'
       - 'registries/aliases.toml'
       - 'scripts/registry/generate_refusals.py'
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Exercise types and durable storage on the pinned toolchain
+      - name: Exercise types, job budgets and durable storage on the pinned toolchain
         env:
           BUILD_SSD: ${{ runner.temp }}
           FORL_JOB_CORES: '2'
@@ -38,3 +39,4 @@ jobs:
           cargo test --locked -j2 -p forl-types
           cargo test --locked -j2 -p forl-types --no-default-features --features verify-core
           cargo test --locked -j2 -p forl-store
+          cargo test --locked -j2 -p forl-runtime
