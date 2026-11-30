@@ -3,15 +3,15 @@
 # No mocks: the real ledger, the real RFC 3161 tokens from DigiCert and FreeTSA, and the public commit hashes.
 #
 # Steps (bead BD-015, "End-to-end scripts"):
-#   1  eligibility over forecasts/wk0/questions.json: every question is eligible or Pending with a named reason;
-#      at least 10 public-lane questions across at least 3 families
+#   1  the resolvers' terms pages are re-checked against their classification (514 if changed); then eligibility
+#      over forecasts/wk0/questions.json: no refusal, every Pending named, >= 10 public questions in >= 3 families
 #   2  the KILL-RET-LEDGER pre-registration: both receipts verify with both verifiers over the committed file, and
 #      its proven commit time precedes the first registration's recorded time
 #   3  the "forecast registration receipt verifier": forl_forecast.py check re-verifies the chain from genesis,
 #      every receipt (independent verifier and pinned oracle, which must agree) and every admission envelope
 #   4  the count: counted Forecast-class public registrations by family and lead class (>= 10 across >= 3 families)
-#   5  evidence: check_output.json, count.json and the `forecast` profile forecast.jsonl in evidence/BD-015/, with
-#      BLAKE3 digests
+#   5  evidence: check_output.json, count.json, report.jsonl (BD-014's report), the `forecast` profile
+#      forecast.jsonl and summary.json in evidence/BD-015/, with BLAKE3 digests and no absolute path
 #
 # Budget (§72.2 rule 8): 1 core, 1 GB, 20 min per call (each runs under `timeout`).
 # Exit: 0 all pass | the step number (1-5) of the first failed assertion.
@@ -37,7 +37,9 @@ log() {
 }
 fail() { log "$1" "$2" false "$(python3 -c 'import json,sys; print(json.dumps({"why": sys.argv[1]}))' "$3")"; exit "$1"; }
 
-# 1 — eligibility
+# 1 — terms, then eligibility
+"${WR[@]}" terms "${B[@]}" > "$WORK/terms.json" 2> "$WORK/terms.err" \
+  || fail 1 eligibility "a resolver's terms page changed since classification, or the fetch failed: $(head -c 400 "$WORK/terms.json")"
 "${WR[@]}" eligibility "${B[@]}" > "$WORK/eligibility.json" 2> "$WORK/eligibility.err" \
   || fail 1 eligibility "the eligibility pass exited non-zero: $(head -c 400 "$WORK/eligibility.err")"
 detail=$(python3 - "$WORK/eligibility.json" <<'PY'
@@ -71,15 +73,25 @@ code=$?
 [ "$code" -eq 0 ] || fail 4 count "the count does not meet >= 10 across >= 3 families (exit $code): $(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("counted_total"), d.get("families"))' "$EV/count.json" 2>/dev/null)"
 detail=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({"counted_total": d["counted_total"], "families": d["families"], "by_family_and_lead": d["by_family_and_lead"], "abstentions": d["abstentions"]}))' "$EV/count.json")
 log 4 count true "$detail"
-python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))
-print(f"counted total: {d[\"counted_total\"]} across {len(d[\"families\"])} families")
-for r in d["by_family_and_lead"]: print(f"  {r[\"family\"]}  {r[\"lead\"]:9} {r[\"n\"]}")' "$EV/count.json" >&2
+python3 - "$EV/count.json" >&2 <<'PY' || fail 4 count "could not print the counted-total table"
+import json, sys
+d = json.load(open(sys.argv[1]))
+print(f"counted total: {d['counted_total']} across {len(d['families'])} families ({', '.join(d['families'])})")
+print("  family  lead       n")
+for r in d["by_family_and_lead"]:
+    print(f"  {r['family']:6}  {r['lead']:9}  {r['n']}")
+ex = [r for r in d["registrations"] if not r["counted"]]
+print(f"excluded: {len(ex)}")
+for why in sorted({"; ".join(r["why"]) for r in ex}):
+    print(f"  {sum(1 for r in ex if '; '.join(r['why']) == why):3}  {why}")
+PY
 
 # 5 — evidence
-"${FF[@]}" report --output "$EV/forecast.jsonl" > "$WORK/report.out" 2> "$WORK/report.err" \
-  || fail 5 evidence "forl_forecast.py report failed"
-grep -qE '/(Users|Volumes|home)/' "$EV/check_output.json" "$EV/count.json" "$EV/forecast.jsonl" \
-  && fail 5 evidence "an absolute path in the evidence"
-log 5 evidence true "$(python3 -c 'import json,sys; print(json.dumps({p: sys.argv[i+1] for i, p in enumerate(["check_output.json", "count.json", "forecast.jsonl"])}))' \
-  "$(b3sum --no-names "$EV/check_output.json")" "$(b3sum --no-names "$EV/count.json")" "$(b3sum --no-names "$EV/forecast.jsonl")")"
+"${WR[@]}" evidence "${B[@]}" > "$WORK/evidence.json" 2> "$WORK/evidence.err" \
+  || fail 5 evidence "the evidence join failed: $(head -c 400 "$WORK/evidence.json")"
+grep -qE '/(Users|Volumes|home)/' "$EV/check_output.json" "$EV/count.json" "$EV/report.jsonl" "$EV/forecast.jsonl" \
+  "$EV/summary.json" && fail 5 evidence "an absolute path in the evidence"
+log 5 evidence true "$(python3 -c 'import json,sys; n=["check_output.json","count.json","report.jsonl","forecast.jsonl","summary.json"]; print(json.dumps({"blake3": dict(zip(n, sys.argv[1:]))}))' \
+  "$(b3sum --no-names "$EV/check_output.json")" "$(b3sum --no-names "$EV/count.json")" "$(b3sum --no-names "$EV/report.jsonl")" \
+  "$(b3sum --no-names "$EV/forecast.jsonl")" "$(b3sum --no-names "$EV/summary.json")")"
 exit 0

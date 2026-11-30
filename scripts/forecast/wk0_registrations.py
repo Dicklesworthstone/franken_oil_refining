@@ -21,7 +21,6 @@ Exit codes: 0 pass | 2 refused before any work | 3 an eligibility or count refus
 """
 import argparse
 import datetime as dt
-import hashlib
 import html
 import json
 import os
@@ -45,6 +44,13 @@ LEVELS = [f"{Decimal(i) / 100:.2f}" for i in range(5, 100, 5)]  # q05 .. q95, 19
 HISTORY_YEARS = 5
 TSAS = ("digicert", "freetsa")
 GRANT_FILE = "use_grants.jsonl"  # BD-375 writes the ST-25 `Analyze` basis here; absent means F8 is Pending
+TERMS_FILE = "source_terms.jsonl"  # resolver terms-page snapshots: a `classification` row, then `check` rows
+# The terms page each registered resolver is classified under (§49.4, §49.9). A family's resolver is added here before
+# its first registration.
+TERMS = {
+    "SRC:EIA-03": "https://www.eia.gov/about/copyrights_reuse.php",
+    "SRC:CA-13": "https://open.canada.ca/en/open-government-licence-canada",
+}
 
 # §52.4 families. `named` marks the §49.8 named inputs; only those families enter BD-015's public count.
 FAMILIES = {
@@ -71,6 +77,7 @@ PUBLIC_COUNT_FAMILIES = ("F1", "F2", "F3", "F5", "F6")
 # Rights that admit `Analyze` for baseline inputs (FE-37). A `tu` source admits only Fetch and Retain.
 RIGHTS = {
     "SRC:EIA-03": "US federal public domain (EIA); history pages need no key",
+    "SRC:EIA-08": "US federal public domain (EIA)",
     "SRC:CA-13": "Open Government Licence - Canada; attribution: Canada Energy Regulator",
     "SRC:GEO-09": "NASA open data; cite NASA LANCE FIRMS; free map key",
     "SRC:EPA-23": "public domain, 17 U.S.C. 105",
@@ -98,65 +105,75 @@ CONTRACT = {
 # ---------------------------------------------------------------------------------------------------------------
 # Eligibility (pure; the tests plant every refusal here)
 
-def eligibility(q, grants=()):
-    """{status: eligible | pending | refused, lane: public | internal | none, code, name, reasons}."""
+def eligibility(q, grants=(), terms=()):
+    """{status: eligible | pending | refused, lane: public | internal | none, code, name, subcase, exit, reasons}.
+
+    `grants` are BD-375's recorded use grants (use_grants.jsonl); `terms` are the resolver terms-page snapshots
+    (source_terms.jsonl), the first row per source being the classification."""
     fam = FAMILIES.get(q.get("family"))
     reasons = []
 
-    def out(status, lane, code=None, name=None):
+    def out(status, lane, code=None, name=None, subcase=None, exit_code=0):
         return {"qid": q.get("qid"), "family": q.get("family"), "status": status, "lane": lane, "code": code,
-                "name": name, "reasons": reasons}
+                "name": name, "subcase": subcase, "exit": exit_code, "reasons": reasons}
 
     if fam is None:
         reasons.append(f"family {q.get('family')!r} is not a §52.4 family")
-        return out("refused", "none", 902, "input_schema_unsupported")
-    if q.get("family") == "F8":
-        if not any(g.get("source_id") == "SRC:ST-25" and "Analyze" in g.get("uses", []) for g in grants):
-            reasons.append("F8 waits for BD-375's ST-25 `Analyze` basis: no entry, no climatology baseline")
-            return out("pending", "none", None, "st25_analyze_basis_missing")
-        if q.get("visibility") != "Internal":
-            reasons.append("F8 is Internal until OPEN-DATA-02")
-            return out("refused", "none", 902, "visibility_too_open")
-    if q.get("source_id") != fam["source"] and fam["source"] is not None:
+        return out("refused", "none", 902, "input_schema_unsupported", "unknown_family", 5)
+    if q.get("family") == "F8" and not any(g.get("source_id") == "SRC:ST-25" and "Analyze" in g.get("uses", [])
+                                           for g in grants):
+        reasons.append("F8 waits for BD-375's ST-25 `Analyze` basis: no entry and no climatology baseline is computed")
+        return out("pending", "none", None, "st25_analyze_basis_missing")
+    if fam["source"] is not None and q.get("source_id") != fam["source"]:
         reasons.append(f"{q.get('family')} resolves on {fam['source']}, not {q.get('source_id')}")
-        return out("refused", "none", 902, "resolver_not_family_source")
+        return out("refused", "none", 902, "input_schema_unsupported", "resolver_not_family_source", 5)
     vis = q.get("visibility")
     if fam["visibility"] == "Internal" and vis != "Internal":
-        reasons.append(f"{q.get('family')} is Internal (strictest source visibility, §52.4)")
-        return out("refused", "none", 902, "visibility_too_open")
+        reasons.append(f"{q.get('family')} is Internal: the strictest source visibility applies (§52.4)")
+        return out("refused", "none", 513, "publication_guard_refused", "internal_family", 7)
     if vis == "Public" and q.get("region_kind") not in AGGREGATE_KINDS:
         reasons.append("publication guard (OPEN-RET-01): only national, PADD, state or >= 3-refiner province "
                        "aggregates are public; a site-named question is Internal")
-        return out("refused", "none", 902, "publication_guard")
+        return out("refused", "none", 513, "publication_guard_refused", "not_an_aggregate", 7)
     src = q.get("source_id")
-    if q.get("family") != "F9" and src not in RIGHTS and not (src == "SRC:ST-25" and grants):
+    granted = any(g.get("source_id") == src and "Analyze" in g.get("uses", []) for g in grants)
+    if q.get("family") != "F9" and src not in RIGHTS and not granted:
         reasons.append(f"{src}: no `Analyze` basis for the baseline inputs (FE-37)")
-        return out("refused", "none", 508, "use_grant_missing")
+        return out("refused", "none", 508, "licence_taint", "use_grant_missing", 7)
+    rows = [t for t in terms if t.get("source_id") == src]
+    cls = [t for t in rows if t.get("kind") == "classification"]
+    if cls and rows[-1]["text_blake3"] != cls[-1]["text_blake3"]:
+        reasons.append(f"{src}: the terms page changed since it was classified ({cls[-1]['utc']}); use is refused "
+                       "until it is re-classified")
+        return out("refused", "none", 514, "source_terms_changed", None, 7)
     if q.get("family") == "F5":
         sats = set(q.get("satellites", []))
         if not sats or not sats <= set(FIRMS_ALLOWED):
-            reasons.append(f"F5 uses VIIRS NOAA-20/21 only; got {sorted(sats)} (S-NPP and Terra MODIS are excluded, "
-                           "§48.17)")
-            return out("refused", "none", 902, "satellite_excluded")
+            reasons.append(f"F5 uses VIIRS NOAA-20/21 only; got {sorted(sats)} (S-NPP ended 2026-11-02 and Terra "
+                           "MODIS ends 2026-12-01, §48.17)")
+            return out("refused", "none", 902, "input_schema_unsupported", "satellite_excluded", 5)
     if not q.get("baselines"):
         reasons.append("no companion baseline (§10.3)")
-        return out("refused", "none", 213, "scoring_contract_missing")
+        return out("refused", "none", 213, "calibration_required", "scoring_contract_missing", 3)
     if not q.get("contract", True):
         reasons.append("no ScoringContract")
-        return out("refused", "none", 213, "scoring_contract_missing")
+        return out("refused", "none", 213, "calibration_required", "scoring_contract_missing", 3)
     cs = q.get("cutoff_source")
     if cs == "observed_update":
-        reasons.append("release_due was written after admission from the observed update: the question is not frozen")
-        return out("refused", "none", 510, "cutoff_not_frozen")
+        reasons.append("release_due was taken from an update observed after admission: the question is not frozen")
+        return out("refused", "none", 510, "lookahead_violation", "registration", 3)
     if not q.get("release_due") or cs not in CUTOFF_SOURCES or not q.get("cutoff_pinned_utc"):
         reasons.append("no pinned cutoff (X2 #16): the question is not frozen and no entry is registered")
         return out("pending", "none", None, "no_pinned_cutoff")
     if ff.epoch(q["cutoff_pinned_utc"]) >= ff.epoch(q["release_due"]):
         reasons.append("the cutoff was pinned at or after release_due")
-        return out("refused", "none", 510, "cutoff_not_frozen")
-    if vis == "Internal" or not fam["named"] or q.get("family") not in PUBLIC_COUNT_FAMILIES:
-        reasons.append("stored, outside the public count")
-        return out("eligible", "internal" if vis == "Internal" else "none")
+        return out("refused", "none", 510, "lookahead_violation", "registration", 3)
+    if vis == "Internal":
+        reasons.append("Internal: stored, outside the public count")
+        return out("eligible", "internal")
+    if not fam["named"] or q.get("family") not in PUBLIC_COUNT_FAMILIES:
+        reasons.append(f"{q.get('family')} is not a §49.8 named input: it may be registered but does not count")
+        return out("eligible", "none")
     return out("eligible", "public")
 
 
@@ -318,14 +335,15 @@ def draft(q, role, model, author, baseline, prereg, questions_digest):
                      "region": q["region"], "horizon": q["horizon"]},
         "dist": {"kind": "quantiles", "levels": LEVELS, "values": model["values"]},
         "author": author,
-        "rule": {"name": fam["rule"]},
+        "rule": {"name": q.get("rule", fam.get("rule", "CRPS"))},
         "contract": CONTRACT,
         "baseline": baseline,
         "release_due": q["release_due"],
         "visibility": q["visibility"],
         "segment": {"family": q["family"], "question": q["qid"], "role": role, "lead_class_intended": "Forecast",
                     "region": q["region"], "region_kind": q["region_kind"], "cutoff_source": q["cutoff_source"],
-                    "cutoff_pinned_utc": q["cutoff_pinned_utc"], "rights": RIGHTS[q["source_id"]],
+                    "cutoff_pinned_utc": q["cutoff_pinned_utc"],
+                    "rights": RIGHTS.get(q["source_id"], "a recorded `Analyze` use grant (use_grants.jsonl, BD-375)"),
                     "preregistration": prereg, "questions": questions_digest,
                     "model": {k: model[k] for k in ("method", "point", "n", "anchor_week", "target_week",
                                                      "horizon_weeks", "history")},
@@ -397,12 +415,13 @@ def cmd_prereg(a):
     ff.write_once(path, data)
     rid = "blake3:" + ff.b3(data).split(":", 1)[1]
     out = {"preregistration": os.path.relpath(path, REPO), "blake3": ff.b3(data), "receipts": []}
-    for tsa in TSAS:
+    tsas = a.tsas or list(TSAS)
+    for tsa in tsas:
         ns = argparse.Namespace(id=rid, tsa=tsa, url=None)
         rec = ff.cmd_timestamp(ns, L)
         out["receipts"].append({k: rec.get(k) for k in ("tsa", "gen_time", "tsr_blake3")})
         time.sleep(1)
-    ver = [ff.verify_receipt(L, rid, t, data, "sha256") for t in TSAS]
+    ver = [ff.verify_receipt(L, rid, t, data, "sha256") for t in tsas]
     out["verified"] = [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")} for v in ver]
     if not all(v["verified"] for v in ver):
         raise ff.Refused(505, "digest_mismatch", 8, detail="a pre-registration receipt does not verify", **out)
@@ -424,7 +443,10 @@ def cmd_verify_prereg(a):
     if ff.b3(data) != pr["blake3"]:
         raise ff.Refused(505, "digest_mismatch", 8, expected=pr["blake3"], observed=ff.b3(data))
     rid = "blake3:" + ff.b3(data).split(":", 1)[1]
-    ver = [ff.verify_receipt(L, rid, t, data, json.loads(data)["imprint_alg"]) for t in TSAS]
+    tsas = [r["tsa"] for r in pr["receipts"]]
+    if len(tsas) < 2:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="the pre-registration needs two receipts")
+    ver = [ff.verify_receipt(L, rid, t, data, json.loads(data)["imprint_alg"]) for t in tsas]
     out = {"blake3": pr["blake3"], "verified": [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")}
                                                 for v in ver]}
     if not all(v["verified"] and v["agree"] for v in ver):
@@ -463,12 +485,66 @@ def resolve_inputs(q, ledger):
     return dict(q, inputs=out)
 
 
+def run_inputs(ledger):
+    """The run-time inputs eligibility reads: BD-375's use grants and the resolver terms snapshots."""
+    return ff.read_jsonl(os.path.join(ledger, GRANT_FILE)), ff.read_jsonl(os.path.join(ledger, TERMS_FILE))
+
+
+def terms_text_digest(data):
+    """The BLAKE3 of a terms page's visible text: scripts, styles and markup dropped, whitespace collapsed."""
+    t = data.decode("utf-8", errors="replace")
+    t = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", t)
+    t = re.sub(r"(?s)<!--.*?-->", " ", t)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    return ff.b3(re.sub(r"\s+", " ", t).strip().encode())
+
+
+def cmd_terms(a):
+    """Snapshot each resolver's terms page: `--classify` records the classification, otherwise a check row."""
+    rows = []
+    for src, url in sorted(TERMS.items()):
+        loc = fetch_input(url, src, a.store, os.path.join(a.ledger, "inputs.jsonl"))
+        row = {"source_id": src, "url": url, "utc": loc["utc"], "kind": "classification" if a.classify else "check",
+               "blake3": loc["blake3"], "text_blake3": terms_text_digest(load_input(loc["blake3"], a.store)),
+               "rights": RIGHTS.get(src)}
+        ff.append_line(os.path.join(a.ledger, TERMS_FILE), row)
+        rows.append(row)
+        time.sleep(1)
+    grants, terms = run_inputs(a.ledger)
+    changed = [r["source_id"] for r in rows
+               if eligibility({"family": "F1", "source_id": r["source_id"], "visibility": "Public",
+                               "region_kind": "PADD"}, grants, terms)["code"] == 514]
+    if changed:
+        raise ff.Refused(514, "source_terms_changed", 7, sources=changed, rows=rows)
+    return {"terms": rows}
+
+
+def require_analyze(src, grants):
+    """FE-37: an input is analyzed only under a rights basis that admits `Analyze` (508 before any byte is read)."""
+    if src in RIGHTS or any(g.get("source_id") == src and "Analyze" in g.get("uses", []) for g in grants):
+        return
+    raise ff.Refused(508, "licence_taint", 7, subcase="use_grant_missing", source_id=src,
+                     detail="no `Analyze` basis recorded for this source")
+
+
+def cmd_first_availability(a):
+    """Record a discovered first availability of a question's outcome (e.g. an early CER update). The count then
+    excludes every registration of that question whose proven commit time is at or after it (510, §10.2)."""
+    if not (a.question and a.utc and a.source_url):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="need --question, --utc and --source-url")
+    ff.epoch(a.utc)
+    row = {"question": a.question, "first_availability_utc": a.utc, "source_url": a.source_url,
+           "recorded_utc": ff.iso(ff.now())}
+    ff.append_line(os.path.join(a.ledger, "first_availability.jsonl"), row)
+    return row
+
+
 def cmd_build(a):
     with open(a.questions, "rb") as fh:
         qraw = fh.read()
     qs = json.loads(qraw)
     pr = prereg_proven(a.ledger)
-    grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
+    grants, terms = run_inputs(a.ledger)
     out_dir = os.path.join(a.ledger, "drafts")
     built, skipped = [], []
     cache = {}
@@ -478,6 +554,8 @@ def cmd_build(a):
             skipped.append(e)
             continue
         q = resolve_inputs(q, a.ledger)
+        for i in q["inputs"]:
+            require_analyze(i["source_id"], grants)
         key = (q["inputs"][0]["blake3"], q.get("cer_region"))
         if key not in cache:
             data = load_input(q["inputs"][0]["blake3"], a.store)
@@ -506,11 +584,11 @@ def cmd_register(a):
         qraw = fh.read()
     qs = json.loads(qraw)
     pr = prereg_proven(a.ledger)
+    grants, terms = run_inputs(a.ledger)
     if ff.epoch(pr["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
         raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
                          detail="the pre-registration's latest possible issuance is not yet in the past",
                          wait_until=pr["proven_commit_time"])
-    grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
     L = ff.Ledger(a.ledger)
     done = {}  # resume map: "<qid>/forecast" or "<qid>/baseline:<kind>" -> registration id
     for e in L.entries():
@@ -566,7 +644,11 @@ def register_one(ledger, draft_path, existing, results):
 def cmd_count(a):
     """Counted `Forecast`-class public entries by family and lead class, from the admission envelopes."""
     L = ff.Ledger(a.ledger)
-    fa = {r["question"]: r for r in ff.read_jsonl(L.p("first_availability.jsonl"))}
+    fa = {}  # the earliest recorded first availability per question binds (§52.4, INV-RET-06)
+    for r in ff.read_jsonl(L.p("first_availability.jsonl")):
+        q0 = fa.get(r["question"])
+        if q0 is None or ff.epoch(r["first_availability_utc"]) < ff.epoch(q0["first_availability_utc"]):
+            fa[r["question"]] = r
     rows, by = [], {}
     regs = {}
     for e in L.entries():
@@ -582,7 +664,7 @@ def cmd_count(a):
              "baselines": list((body["baseline"].get("registrations") or {}).keys()) or [body["baseline"]["kind"]],
              "release_due": body["release_due"], "cutoff_source": seg.get("cutoff_source"),
              "cutoff_pinned_utc": seg.get("cutoff_pinned_utc"), "satellites": seg.get("satellites", [])}
-        e = eligibility(q, ff.read_jsonl(L.p(GRANT_FILE)))
+        e = eligibility(q, *run_inputs(a.ledger))
         why = []
         counted = bool(env and env.get("counted"))
         if not env:
@@ -629,6 +711,54 @@ def cmd_count(a):
     return report
 
 
+def cmd_evidence(a):
+    """evidence/BD-015/forecast.jsonl (the `forecast` profile, one line per registration) and summary.json.
+
+    Each line joins BD-014's report line (tokens, commit hash, resolution, envelope, file digests) with BD-015's
+    family, visibility, role, lead, counted-with-reason, baseline ids, contract digest and frozen question."""
+    L = ff.Ledger(a.ledger)
+    count = cmd_count(a)
+    rows = {r["id"]: r for r in count["registrations"]}
+    os.makedirs(a.evidence_dir, exist_ok=True)
+    report_path = os.path.join(a.evidence_dir, "report.jsonl")
+    ff.cmd_report(argparse.Namespace(output=report_path), L)
+    with open(report_path, encoding="utf-8") as fh:
+        report = [json.loads(x) for x in fh if x.strip()]
+    lines = []
+    for r in report:
+        rid = r["registration_id"]
+        body = json.loads(ff.read_bytes(L.body_path(rid)))
+        c = rows[rid]
+        seg = body["segment"]
+        lines.append(dict(r, **{
+            "log_profile": "forecast", "bead": "BD-015",
+            "family": c["family"], "visibility": c["visibility"], "role": c["role"], "question": c["question"],
+            "author": body["author"], "calibration": body["calibration"],
+            "counted_bd015": c["counted"], "exclusion_reasons": c["why"],
+            "baseline": {"kind": body["baseline"]["kind"], "registrations": body["baseline"].get("registrations")},
+            "contract_blake3": ff.b3(ff.canonical(body["contract"])), "rule": body["rule"]["name"],
+            "resolution": {"source_id": body["resolution"]["source_id"], "release": body["resolution"]["release"],
+                           "vintage_rule": body["resolution"]["vintage_rule"]["kind"]},
+            "release_due": body["release_due"], "horizon": body["quantity"]["horizon"],
+            "cutoff_source": seg.get("cutoff_source"), "preregistration": seg.get("preregistration"),
+            "questions": seg.get("questions"), "score": None}))
+    text = "".join(json.dumps(x, sort_keys=True, ensure_ascii=False) + "\n" for x in lines)
+    with open(os.path.join(a.evidence_dir, "forecast.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+    summary = {k: count[k] for k in ("counted_total", "distinct_public_families", "families", "by_family_and_lead",
+                                     "abstentions", "target", "meets_target")}
+    summary.update(registrations=len(lines), baselines=sum(1 for x in lines if x["role"] == "baseline"),
+                   forecasts=sum(1 for x in lines if x["role"] == "forecast"),
+                   excluded=[{"id": x["registration_id"], "question": x["question"], "role": x["role"],
+                              "reasons": x["exclusion_reasons"]} for x in lines if not x["counted_bd015"]],
+                   scores_published=0, qualification_asserted=False,
+                   forecast_jsonl_blake3=ff.b3(text.encode()))
+    stext = json.dumps(summary, sort_keys=True, indent=1, ensure_ascii=False) + "\n"
+    with open(os.path.join(a.evidence_dir, "summary.json"), "w", encoding="utf-8") as fh:
+        fh.write(stext)
+    return dict(summary, summary_blake3=ff.b3(stext.encode()), excluded=len(summary["excluded"]))
+
+
 def cmd_fetch(a):
     with open(a.questions, encoding="utf-8") as fh:
         qs = json.load(fh)
@@ -641,11 +771,18 @@ def cmd_fetch(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="BD-015 WK0 forecast registrations")
-    ap.add_argument("cmd", choices=["eligibility", "fetch", "prereg", "verify-prereg", "build", "register", "count"])
+    ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
+                                    "count", "evidence", "first-availability"])
+    ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
+    ap.add_argument("--question", help="first-availability: the question id")
+    ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
+    ap.add_argument("--source-url", help="first-availability: where the early release was observed")
+    ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
     ap.add_argument("--ledger", default=LEDGER)
     ap.add_argument("--questions", default=os.path.join(LEDGER, "questions.json"))
     ap.add_argument("--store", default=INPUT_STORE)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--tsas", nargs="*", help="prereg: the TSAs to stamp with (default: DigiCert and FreeTSA)")
     ap.add_argument("--output")
     for f in ("--cores", "--mem-gb", "--wall-min"):
         ap.add_argument(f)
@@ -656,15 +793,18 @@ def main(argv=None):
         if a.cmd == "eligibility":
             with open(a.questions, encoding="utf-8") as fh:
                 qs = json.load(fh)
-            grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
-            out = {"questions": [eligibility(q, grants) for q in qs["questions"]]}
-            code = 0
+            out = {"questions": [eligibility(q, *run_inputs(a.ledger)) for q in qs["questions"]]}
+            code = max((q["exit"] for q in out["questions"]), default=0)
         elif a.cmd == "count":
             out = cmd_count(a)
             code = 0 if out["meets_target"] else 3
+        elif a.cmd == "evidence":
+            out = cmd_evidence(a)
+            code = 0 if out["meets_target"] else 3
         else:
-            out = {"fetch": cmd_fetch, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg, "build": cmd_build,
-                   "register": cmd_register}[a.cmd](a)
+            out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
+                   "build": cmd_build, "register": cmd_register,
+                   "first-availability": cmd_first_availability}[a.cmd](a)
             code = 0
     except ff.Refused as r:
         out, code = r.record(), r.exit_code

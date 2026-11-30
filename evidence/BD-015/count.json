@@ -1,0 +1,551 @@
+{
+ "abstentions": {
+  "forl-wk0-seasonal-rw:v1": 0
+ },
+ "by_family_and_lead": [
+  {
+   "family": "F1",
+   "lead": "Forecast",
+   "n": 5
+  },
+  {
+   "family": "F2",
+   "lead": "Forecast",
+   "n": 6
+  },
+  {
+   "family": "F3",
+   "lead": "Forecast",
+   "n": 3
+  }
+ ],
+ "counted_total": 14,
+ "distinct_public_families": 3,
+ "families": [
+  "F1",
+  "F2",
+  "F3"
+ ],
+ "meets_target": true,
+ "registrations": [
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f",
+   "lead": "Forecast",
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921",
+   "lead": "Forecast",
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F1",
+   "id": "blake3:be8d53e53f16373b4ca18a4fd650c5faf836d5b8db533062f9de7acf6098f4f5",
+   "lead": "Forecast",
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150",
+   "lead": "Forecast",
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592",
+   "lead": "Forecast",
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F1",
+   "id": "blake3:bde56487bfe0e89783d0570a06401c1a6a2dc0a11c6ba12761fd3d738dd2383e",
+   "lead": "Forecast",
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d",
+   "lead": "Forecast",
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae",
+   "lead": "Forecast",
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F1",
+   "id": "blake3:61cecd04bf21403261e0b85dd422ff0e80616f23a34d371009a843ebdc02824d",
+   "lead": "Forecast",
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e",
+   "lead": "Forecast",
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305",
+   "lead": "Forecast",
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F1",
+   "id": "blake3:f02fc1926c93658d07e6f3c15598b9eaef2a124b68947eca61be986f80f4421e",
+   "lead": "Forecast",
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523",
+   "lead": "Forecast",
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F1",
+   "id": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39",
+   "lead": "Forecast",
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F1",
+   "id": "blake3:7f490b855a9222a48734477275cae933256de39ef2995bc1a9fd7d39356b06b5",
+   "lead": "Forecast",
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873",
+   "lead": "Forecast",
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b",
+   "lead": "Forecast",
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:87145287cf2ac32bbc6a4ed1764661e099db22a785d0bcc49565cf359c94c6da",
+   "lead": "Forecast",
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3",
+   "lead": "Forecast",
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8",
+   "lead": "Forecast",
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:02eb491b78a7843b46e7fdc149dbdf33cd69c9a9bf9b31af455e44d467719005",
+   "lead": "Forecast",
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c",
+   "lead": "Forecast",
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5",
+   "lead": "Forecast",
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:c0962b6be2163e53d3621ddf0eb32b078ac9b469ac952a443c847bd4d8ae2937",
+   "lead": "Forecast",
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3",
+   "lead": "Forecast",
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab",
+   "lead": "Forecast",
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:b7ec146d0e740b01ba872c384cc5477e9468f57996c255de4454ff84a649c79a",
+   "lead": "Forecast",
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce",
+   "lead": "Forecast",
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c",
+   "lead": "Forecast",
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:66133b9eb7d650d89a838bd83cae03023559c645b9d82e6850bd9a8f668b8771",
+   "lead": "Forecast",
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-seasonal-naive:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7",
+   "lead": "Forecast",
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F2",
+   "id": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584",
+   "lead": "Forecast",
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F2",
+   "id": "blake3:7912fceb7f41ed85b4e670c6907666687ea16308db8d7508365c1860ee8c4afd",
+   "lead": "Forecast",
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F3",
+   "id": "blake3:40a8cada48ac8de276f0c1430772fb691e699913f828abc9666c910258ecf0c6",
+   "lead": "Forecast",
+   "question": "F3-ontario-utilization-2026-12-15",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F3",
+   "id": "blake3:431da61c778fdb0736ab18dd44cc3e1baf6b45ff231a547bec7b0e4887f82b80",
+   "lead": "Forecast",
+   "question": "F3-ontario-utilization-2026-12-15",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F3",
+   "id": "blake3:5c547df83b0bb27d06f5ad1e4d4ee57489c42dbe0155db759fb1996a6b4ff9de",
+   "lead": "Forecast",
+   "question": "F3-quebec-eastern-utilization-2026-12-15",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F3",
+   "id": "blake3:4b799fde8502c7b0ba842f9378a93a3c5d6d2b73afd0ef1eabc2d65e72ed6959",
+   "lead": "Forecast",
+   "question": "F3-quebec-eastern-utilization-2026-12-15",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  },
+  {
+   "abstain": false,
+   "author": "forl-baseline-persistence:v1",
+   "counted": false,
+   "family": "F3",
+   "id": "blake3:bf6a1ec5de1f957a1768461967b32ef9e2a67fa99669b3ceb501d0b418c918aa",
+   "lead": "Forecast",
+   "question": "F3-western-utilization-2026-12-15",
+   "role": "baseline",
+   "visibility": "Public",
+   "why": [
+    "a companion baseline, not an entrant forecast"
+   ]
+  },
+  {
+   "abstain": false,
+   "author": "forl-wk0-seasonal-rw:v1",
+   "counted": true,
+   "family": "F3",
+   "id": "blake3:972bd856f3082d3c75bcec0d62e2ac8f6d5fc66955c89fd3d5eb3c9f2e35dfd1",
+   "lead": "Forecast",
+   "question": "F3-western-utilization-2026-12-15",
+   "role": "forecast",
+   "visibility": "Public",
+   "why": []
+  }
+ ],
+ "target": ">= 10 counted Forecast-class public registrations across >= 3 families"
+}

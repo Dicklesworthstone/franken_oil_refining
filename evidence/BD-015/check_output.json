@@ -1,0 +1,1063 @@
+{
+  "check": "forecast skeleton receipt verifier",
+  "exit": 0,
+  "ledger": "forecasts/wk0",
+  "oracle": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+  "problems": [],
+  "registrations": [
+    {
+      "counted": true,
+      "envelope": "blake3:8c75450b01afd969d97911b3fc1516f1b3e0d4cfa07a4641dc5ff37fd81ba15e",
+      "id": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:02Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:00Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:02Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 1,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:edf0761cb2c477b4ffb42560bb0c5cccd31bd3d1e7f7ce3f9ff102b0851e7d41",
+      "id": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:04Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:03Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:04Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 2,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:21cca575ad9b1979322f6b39de5d735eea18c15a29455611bf7746b2314fb56f",
+      "id": "blake3:be8d53e53f16373b4ca18a4fd650c5faf836d5b8db533062f9de7acf6098f4f5",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:07Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:06Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:07Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 3,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:482115e217ed3fc482a2444f16ecba8dd0123d394432f42c41fce4469e530f84",
+      "id": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:10Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:09Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:10Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 4,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:814a14fc38bddcf875309beee4f39d7d00895f547f92738555908fc620145f00",
+      "id": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:13Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:11Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:13Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 5,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:6cb86bfb4e2740e540a3db7c9ea9bc35d9e41df4bee565e09f3ef79028454e40",
+      "id": "blake3:bde56487bfe0e89783d0570a06401c1a6a2dc0a11c6ba12761fd3d738dd2383e",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:16Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:14Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:16Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 6,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:dddd533f5b6ffcc3ef5c10c1d17b4a3c80a24b7cc12c43f624a582bb183af0fb",
+      "id": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:18Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:17Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:18Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 7,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:e371237ababddb8f4129c4c004c98b0e17c6b4f84714a760e075b3fbdf8a04fa",
+      "id": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:21Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:20Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:21Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 8,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:0ee844e8efb0ffedaabd749f0e3c1264bbdb6f8057acf9815626400d635d8b73",
+      "id": "blake3:61cecd04bf21403261e0b85dd422ff0e80616f23a34d371009a843ebdc02824d",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:24Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:22Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:24Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 9,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:d96c23a960b77c5e74cb33ee396c2163df4192a8ff16e1acf3560511c1dcc556",
+      "id": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:27Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:25Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:27Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 10,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:da493dcd452ee537a662f5d75be4b863a4e7110faf561994e82a3c18d3660ebd",
+      "id": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:29Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:28Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:29Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 11,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:e1b3e0d559375f15fc5ded95507ee8ed8a275d6ae6bb1a85fb521a0158ab3b46",
+      "id": "blake3:f02fc1926c93658d07e6f3c15598b9eaef2a124b68947eca61be986f80f4421e",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:32Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:31Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:32Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 12,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:c466f7091ea5404ff99f4b7ae4bc406bbea06d4564412de8b7adb11b318ca1f5",
+      "id": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:35Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:33Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:35Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 13,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:331a54e1bbc805ff657aa5e68e04eef7f37130f3b2f3e59bd271a6df2a812c12",
+      "id": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:38Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:36Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:38Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 14,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:cd5644ff3692dc0182ba88aaf2736637c0e0ab39816b4c5b37b9e231f948fa39",
+      "id": "blake3:7f490b855a9222a48734477275cae933256de39ef2995bc1a9fd7d39356b06b5",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:40Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:39Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:40Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 15,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:65634c3e25480e9b247de98e75b69eb5e7d96726367ccf35672d46b66c37343f",
+      "id": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:43Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:42Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:43Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 16,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:6bc747ee2bf6e382d266561461b09902f5b270ac1d3869aa0d79ea36407a9708",
+      "id": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:46Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:45Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:46Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 17,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:8295e5f8426b6d014fb1d904e20ba4991d8a4502ca6a20423c9882324b0b10a4",
+      "id": "blake3:87145287cf2ac32bbc6a4ed1764661e099db22a785d0bcc49565cf359c94c6da",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:49Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:48Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:49Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 18,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:a8583eda18bedb4a2ad12e7cc2ff89e2aa48383c39c06aafc6191fce04678393",
+      "id": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:52Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:50Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:52Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 19,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:2101da00bd179696a677ffdb8f6c35ab3bc0ddc336c48b108dcff00f00729037",
+      "id": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:55Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:53Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:55Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 20,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:e10e769717ed09fe7d0ae982e11b385d1fb5a76ac6d9ae1001672187cef81666",
+      "id": "blake3:02eb491b78a7843b46e7fdc149dbdf33cd69c9a9bf9b31af455e44d467719005",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:25:57Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:56Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:24:57Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 21,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:3087b068f31d692ac70765979f4621df44e3587fcf0130f4af58b727ca59da94",
+      "id": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:00Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:24:59Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:00Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 22,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:66fd85268544e59bb4d8b64cd634a16cc2a9c223e6b3271cf7eacc6e6803b127",
+      "id": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:03Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:02Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:03Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 23,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:9051467dd994fc194b3b96ba4ec0adc979d553c536dbc104ca0278cae51edb89",
+      "id": "blake3:c0962b6be2163e53d3621ddf0eb32b078ac9b469ac952a443c847bd4d8ae2937",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:06Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:04Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:06Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 24,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:25d57e949b643e075c72888027d373a8a05557bd4b8a64813c1a633bb1bb18f9",
+      "id": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:09Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:07Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:09Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 25,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:de24b624c2adde6883dbac9fde1854ebb702c20fd29dc4b7474543ea5cf26c02",
+      "id": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:11Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:10Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:11Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 26,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:616e2ae3763a1b20ac33d8beaac16e82203b2f11d588e68bdfe504e69e0d2f9f",
+      "id": "blake3:b7ec146d0e740b01ba872c384cc5477e9468f57996c255de4454ff84a649c79a",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:14Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:13Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:14Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 27,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:1a68e8d54ef757a1878eec061ba3f302de5f99cf7cc47b63d3ececaab475aff1",
+      "id": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:17Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:16Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:17Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 28,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:2e3fb41d8c8fc39df415f9c926ae5f5c4dfbd88db11ceabd0cd0756d6485385d",
+      "id": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:20Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:18Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:20Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 29,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:ef4e92b50eeeb2284235ebb6a0dd139255f2f14cd09d49bc9fadf4643721843b",
+      "id": "blake3:66133b9eb7d650d89a838bd83cae03023559c645b9d82e6850bd9a8f668b8771",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:22Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:21Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:22Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 30,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:b0ea6131aa5aba36e6f155f5d73886d21ad550411caac9b21e64dbd23ef7afca",
+      "id": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:25Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:24Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:25Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 31,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:05d7ff54e10af599bebbabc66189a9c0f608d2a5e8c22113d5103fe7985b597b",
+      "id": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:28Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:27Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:28Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 32,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:c16b52352edc6eea556a57706d1ee92c20f079119988d2e951eb8d6fe6dc1198",
+      "id": "blake3:7912fceb7f41ed85b4e670c6907666687ea16308db8d7508365c1860ee8c4afd",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:31Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:29Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:31Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 33,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:c81fa78059b2ec7b8cc937989bc91a626f22f20fd4de96f8dab68a96aac20e3a",
+      "id": "blake3:40a8cada48ac8de276f0c1430772fb691e699913f828abc9666c910258ecf0c6",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:34Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:32Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:34Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 34,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:a13d10a188902daa1830d26a14004b0f4b8512f159e36f93df502501ed3654d2",
+      "id": "blake3:431da61c778fdb0736ab18dd44cc3e1baf6b45ff231a547bec7b0e4887f82b80",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:36Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:35Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:36Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 35,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:44c8030ee29332a7f9516a8e31d0e83a4a597f36851e1955ee874463aaaff54a",
+      "id": "blake3:5c547df83b0bb27d06f5ad1e4d4ee57489c42dbe0155db759fb1996a6b4ff9de",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:39Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:38Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:39Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 36,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:d3c7f4baf68bd9f4eab8034a6f4f7bb059cef207a776244e6388dad460a9ac4c",
+      "id": "blake3:4b799fde8502c7b0ba842f9378a93a3c5d6d2b73afd0ef1eabc2d65e72ed6959",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:42Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:41Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:42Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 37,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:480e50649f529031161ba9fe15693723fbf3c5d23f8385272266eca9a14fdd02",
+      "id": "blake3:bf6a1ec5de1f957a1768461967b32ef9e2a67fa99669b3ceb501d0b418c918aa",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:45Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:43Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:45Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 38,
+      "timestamp_policy": "TwoIndependentTsa"
+    },
+    {
+      "counted": true,
+      "envelope": "blake3:caf0f9c38ae414eb96da564c596931814c8338f66865ce51bff97de9ab4a01f9",
+      "id": "blake3:972bd856f3082d3c75bcec0d62e2ac8f6d5fc66955c89fd3d5eb3c9f2e35dfd1",
+      "lead": "Forecast",
+      "proven_commit_time": "2026-11-30T10:26:47Z",
+      "receipts": [
+        {
+          "gen_time": "2026-11-30T10:25:46Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "digicert",
+          "verified": true,
+          "verifier": true
+        },
+        {
+          "gen_time": "2026-11-30T10:25:47Z",
+          "oracle": true,
+          "reason": "",
+          "tsa": "freetsa",
+          "verified": true,
+          "verifier": true
+        }
+      ],
+      "seq": 39,
+      "timestamp_policy": "TwoIndependentTsa"
+    }
+  ],
+  "verifier": "scripts/forecast/tsp_verify.py"
+}

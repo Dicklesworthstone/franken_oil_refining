@@ -22,7 +22,9 @@ forks them.
 > - the comprehensive design plan, and the generators and checkers that keep it consistent;
 > - the plan converted into a dependency graph of 633 implementation tasks ("beads");
 > - the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
->   the Cargo workspace skeleton (Commit 1, BD-021) and the registry-lock ADR drafts (BD-020).
+>   the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
+>   forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
+>   receipts. None has resolved yet, and no score is published.
 >
 > The six workspace crates are empty skeletons: they compile, but nothing is implemented yet. Every capability in
 > the plan is a design or target, not a shipped feature.
@@ -42,7 +44,8 @@ forks them.
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
 | [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (skeletons, each with a `CONTRACT.md`) and `xtask` (workspace lints such as `xtask lint unsafe`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
-| [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), and the end-to-end scripts (`e2e/`). |
+| [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
+| [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/owner/`](docs/owner/) | The archive-snapshot, owner-ruling and premise-attribution registries (locators and digests only, never archived bytes), the per-bead evidence logs, and the owner packet. |
 | [`docs/adr/drafts/`](docs/adr/drafts/) | The seven registry-lock ADR drafts (BD-020): unnumbered and unfrozen proposals, each naming its ratifier and the beads it unblocks. |
 | [`CHANGELOG.md`](CHANGELOG.md) | How the plan, the beads and the WK0 work were built, with the measured results of each step. |

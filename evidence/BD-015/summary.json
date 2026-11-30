@@ -1,0 +1,239 @@
+{
+ "abstentions": {
+  "forl-wk0-seasonal-rw:v1": 0
+ },
+ "baselines": 25,
+ "by_family_and_lead": [
+  {
+   "family": "F1",
+   "lead": "Forecast",
+   "n": 5
+  },
+  {
+   "family": "F2",
+   "lead": "Forecast",
+   "n": 6
+  },
+  {
+   "family": "F3",
+   "lead": "Forecast",
+   "n": 3
+  }
+ ],
+ "counted_total": 14,
+ "distinct_public_families": 3,
+ "excluded": [
+  {
+   "id": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f",
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921",
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150",
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592",
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d",
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae",
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e",
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305",
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523",
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39",
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873",
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b",
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3",
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8",
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c",
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5",
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3",
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab",
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce",
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c",
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7",
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584",
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:40a8cada48ac8de276f0c1430772fb691e699913f828abc9666c910258ecf0c6",
+   "question": "F3-ontario-utilization-2026-12-15",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:5c547df83b0bb27d06f5ad1e4d4ee57489c42dbe0155db759fb1996a6b4ff9de",
+   "question": "F3-quebec-eastern-utilization-2026-12-15",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  },
+  {
+   "id": "blake3:bf6a1ec5de1f957a1768461967b32ef9e2a67fa99669b3ceb501d0b418c918aa",
+   "question": "F3-western-utilization-2026-12-15",
+   "reasons": [
+    "a companion baseline, not an entrant forecast"
+   ],
+   "role": "baseline"
+  }
+ ],
+ "families": [
+  "F1",
+  "F2",
+  "F3"
+ ],
+ "forecast_jsonl_blake3": "blake3:32fd24682d088f0ace9473dc6ab4b030063a867e4a27cd69508169a414fae640",
+ "forecasts": 14,
+ "meets_target": true,
+ "qualification_asserted": false,
+ "registrations": 39,
+ "scores_published": 0,
+ "target": ">= 10 counted Forecast-class public registrations across >= 3 families"
+}

@@ -41,6 +41,15 @@ snapshots.
   native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 worker refuses admission: it
   reports 22 GiB free against a 30 GiB floor. BD-021 stays open until about 8 GiB is freed there, or the owner names
   another aarch64 host.
+- **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
+  source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
+  a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
+  extension for protocol-resolved questions. C126 also needs its qualifying-release rule and one point probability
+  frozen; the plan's bound is p ≥ 0.70. BD-015.1 blocks the WK0 exit review.
+- **The first forecasts resolve soon** (section 16). F1 and F2 resolve on the WPSR of 2026-12-16. F3 resolves on
+  the first CER update containing the week ending 2026-12-15. If CER updates before the declared cutoff, record it
+  with `wk0_registrations.py first-availability`. Each new weekly round must be registered and stamped before its
+  valid-time start. F5 (FIRMS) needs an operator-owned map key, which is tied to an e-mail address.
 
 ---
 
@@ -74,6 +83,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The 2023 NEI archive | Milestone (untagged) | 2026-11-30 | BD-007 archives the 2023 NEI point files and their documentation as WK0-04: 276 objects, identical bytes on three runs, and `SOURCE_GONE` plus the Wayback mirror tried for four TSD objects that EPA serves as 404 (`Partial`) |
 | Commit 1: the Rust workspace | Milestone (untagged) | 2026-11-30 | BD-021 adds the six-crate Cargo workspace with one asupersync pin, the provisional nightly toolchain, the `$BUILD_SSD` target directory, the `xtask` L-11 unsafe lint and the `forl.receipt.v1` week-1 receipt tooling |
 | Registry-lock ADR drafts | Milestone (untagged) | 2026-11-30 | BD-020 drafts the seven registry-lock ADRs from the plan text, unnumbered and unfrozen, and records premise attribution as `lead_default` while OPEN-OWN-15 is open, with a check whose planted owner attribution fails |
+| First public forecast registrations | Milestone (untagged) | 2026-11-30 | BD-015 stamps the KILL-RET-LEDGER pre-registration with two TSAs, then registers 14 frozen questions with 25 companion baselines. That makes 14 counted, uncalibrated `Forecast`-class entries across F1, F2 and F3, each with two verified receipts and the public commit [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7) |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -690,6 +700,66 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
 
 ---
 
+## 16) The first public forecast registrations (BD-015, 2026-11-30)
+
+The forecast ledger is worth something only for weeks recorded before their outcomes exist: "a week not recorded
+cannot be bought back" (§10.1). BD-015 puts the first real weeks into the BD-014 ledger, ahead of the WPSR week ending
+2026-12-11 and the CER week ending 2026-12-15. They give M1's first calibration report resolved outcomes, and give
+G-M0-FORECAST (BD-050) its first counted entries.
+
+**Delivered capability**
+
+- **The KILL-RET-LEDGER pre-registration** (`forecasts/wk0/preregistration/`) comes before any forecast. It lists
+  families F1–F6, the `Forecast` and `Nowcast` lead classes, and one primary baseline per family and lead class from
+  §10.3. DigiCert and FreeTSA stamp it, and both verifiers agree. `register` refuses with 510 until the
+  pre-registration's latest possible issuance has passed.
+- **14 frozen questions** (`forecasts/wk0/questions.json`):
+  - F1: PADD 1–5 utilization;
+  - F2: PADD 2 and 3 crude, gasoline and distillate stocks;
+  - F3: CER utilization in its three regions.
+
+  Each question has a pinned cutoff. F1 and F2 use EIA's published WPSR schedule; F3 uses a declared cutoff, because
+  CER publishes no schedule. Each also names its vintage rule and lead window.
+- **39 registrations:**
+  - 25 companion baselines, persistence and seasonal-naive;
+  - 14 entrant forecasts from `forl-wk0-seasonal-rw:v1`.
+
+  Each has 19 quantiles under one CRPS contract and is computed only from archived inputs. The bytes are kept outside
+  git, with locators in `inputs.jsonl`. A test proves that later weeks never change a model.
+- **Results:** all 39 are indexed to [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7)
+  and admitted as `TwoIndependentTsa`. The count gives 14 counted `Forecast`-class public entries: F1 5, F2 6, F3 3.
+  The baselines are excluded by role. The ledger check verifies the chain and all 78 tokens with 0 problems.
+- **`scripts/forecast/wk0_registrations.py`** has subcommands `eligibility`, `fetch`, `terms`, `prereg`,
+  `verify-prereg`, `build`, `register`, `count`, `evidence` and `first-availability`. Eligibility follows §52.4 and
+  §49.8 and refuses with the registry's codes:
+  - 510 for a late, at-cutoff or observed-update cutoff;
+  - 213 for a missing baseline or contract;
+  - 508 for an `Analyze` with no basis;
+  - 513 for an Internal family or site marked Public;
+  - 514 for changed resolver terms;
+  - 902 for an S-NPP or Terra source in F5.
+
+  F8 stays Pending until BD-375 records an ST-25 basis.
+- **Tests:** `scripts/forecast/test_bd_015.py`, 30 cases. They include 31 planted questions
+  (`tests/fixtures/bd_015/`) and ledger cases on BD-014's local TSAs:
+  - a nowcast, a single receipt and same-root TSAs: each not counted;
+  - an Internal family;
+  - a missing or uncounted baseline;
+  - an early CER release: the earlier instant binds;
+  - an edit as a new id;
+  - a chain deletion: 505.
+
+  `scripts/e2e/bd_015_first_registrations.sh` passes all five steps and prints the counted table.
+- **Details:**
+  [`evidence/BD-015/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-015/NOTES.md).
+
+**Closed workstreams**
+
+- BD-015 closed. The F9 entries C125 and C126 are split to BD-015.1, which waits on a resolver decision and blocks
+  BD-280.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -714,6 +784,9 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
 - [`ff38fba`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ff38fbadc3b9cafb2f8afefc7694dac38e96f869): the no-git volume scan fix that the x86-64
   week-1 receipt was built from (BD-021).
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
+- [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7) and
+  [`3f96a5c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3f96a5c): the first public forecast registrations, then their
+  index and admission envelopes (BD-015).
 
 ## Notes for agents
 
@@ -727,5 +800,11 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
   check the receipt's source digest against the commit locally.
 - **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see
   `evidence/BD-020/NOTES.md`).
+- **Forecast registrations are write-once.**
+  - Correct one with a new registration that names it in `replaces`; never edit a body or a token.
+  - Freeze a question, with its pinned cutoff, before building its drafts.
+  - Stamp every registration with both TSAs, push it, then `index` and `admit` it.
+  - Run `wk0_registrations.py terms` before each round: a changed resolver terms page refuses with 514 until the source
+    is re-classified.
 - **Binding rulings** live in `planning/beads_conversion/logs/*_rulings_*.md` and `P1_lead_decisions.md`. Later rounds
   never contradict earlier rulings.

@@ -1,0 +1,474 @@
+#!/usr/bin/env python3
+"""BD-015 tests: eligibility, the baseline models, the pre-registration and the counting of the first registrations.
+
+No mocks of the cryptography or of git. The ledger cases reuse BD-014's harness: real `openssl ts -reply` responders
+behind a real HTTP server, and a real git repository with a bare `origin`. Work files go to a fresh
+tests/.work/bd014-<utc>-<pid>/ directory (BD-014's harness root); nothing is deleted, and a planted variant is made in a
+copy.
+
+Every planted case states the exact refusal (code, name, subcase, exit) or the exact exclusion reason. A refusal that is
+the specified outcome passes (§72.2 rule 4). Counting a nowcast, an internal family or a single-receipt entry fails.
+"""
+import contextlib
+import datetime as dt
+import io
+import json
+import os
+import random
+import sys
+import unittest
+from decimal import Decimal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import forl_forecast as fl  # noqa: E402
+import test_bd_014 as t14  # noqa: E402
+import wk0_registrations as w  # noqa: E402
+
+FIX = os.path.join(ROOT, "tests", "fixtures", "bd_015")
+BUDGET = ["--cores", "1", "--mem-gb", "1", "--wall-min", "10"]
+
+
+def setUpModule():
+    t14.setUpModule()
+
+
+def tearDownModule():
+    t14.tearDownModule()
+
+
+def wcli(*args):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = w.main([*args, *BUDGET])
+    return code, json.loads(buf.getvalue())
+
+
+def iso(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def question(**changes):
+    """A frozen F1 public question whose valid time starts in three days."""
+    n = now()
+    q = {"qid": f"F1-PADD3-test-{random.randrange(1 << 30)}", "family": "F1", "visibility": "Public",
+         "source_id": "SRC:EIA-03", "region": "PADD 3", "region_kind": "PADD",
+         "series": "PET.W_NA_YUP_R30_PER.W", "observable": "Weekly PADD 3 utilization", "propkey": "util_pct",
+         "support": "PADD 3, one report week", "instance": "a test week", "release": "WPSR, first release",
+         "release_due": iso(n + dt.timedelta(days=10)), "vintage_rule": "FirstRelease",
+         "cutoff_source": "published_schedule", "cutoff_pinned_utc": iso(n - dt.timedelta(hours=1)),
+         "horizon": {"start": iso(n + dt.timedelta(days=3)), "end": iso(n + dt.timedelta(days=5))},
+         "quantity": "refinery utilization", "unit": "percent", "aggregation": "weekly",
+         "baselines": ["SeasonalNaive", "Persistence"], "primary_baseline": "SeasonalNaive",
+         "inputs": [{"url": "https://www.eia.gov/test", "utc": iso(n), "blake3": "blake3:" + "0" * 64, "bytes": 1,
+                     "source_id": "SRC:EIA-03"}]}
+    q.update(changes)
+    return q
+
+
+def model(point=90):
+    vals = [str(Decimal(point - 9 + i)) for i in range(19)]
+    return {"values": vals, "method": "test", "point": str(point), "n": 100, "anchor_week": "2026-11-20",
+            "target_week": "2026-12-11", "horizon_weeks": 3, "history": "test"}
+
+
+class Case:
+    """A BD-014 ledger in a git repository with a bare origin, signed by two independent local TSAs (roots A, B)."""
+
+    def __init__(self):
+        self.e = t14.Env(tsas=("local-a", "local-b", "local-a2"))
+        self.ledger = self.e.ledger
+        self.prereg = "blake3:" + "1" * 64
+
+    def register(self, q, role, kind=None, registrations=None, **extra):
+        if role == "baseline":
+            b = {"kind": kind, "role": "companion", "primary": kind == q["primary_baseline"]}
+            author = w.BASELINE_AUTHOR[kind]
+        else:
+            b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": registrations}
+            author = w.ENTRANT
+        d = w.draft(q, role, model(), author, b, self.prereg, "blake3:" + "2" * 64)
+        d.update(extra)
+        t14._n[0] += 1
+        p = os.path.join(self.e.d, f"draft-{t14._n[0]}.json")
+        with open(p, "w") as fh:
+            json.dump(d, fh)
+        code, out = t14.cli(self.ledger, "register", p)
+        assert code == 0, out
+        return out["id"]
+
+    def full(self, rid, tsas=("local-a", "local-b"), publish=True):
+        self.e.stamp(rid, *tsas)
+        if publish:
+            self.e.publish(rid)
+        code, out = t14.cli(self.ledger, "admit", rid)
+        assert code == 0, out
+        return self.e.env(rid)
+
+    def question_set(self, q, tsas=("local-a", "local-b"), baseline_tsas=("local-a", "local-b")):
+        ids = {k: self.register(q, "baseline", kind=k) for k in q["baselines"]}
+        for rid in ids.values():
+            self.full(rid, baseline_tsas)
+        fid = self.register(q, "forecast", registrations=ids)
+        self.full(fid, tsas)
+        return fid, ids
+
+    def count(self):
+        code, out = wcli("count", "--ledger", self.ledger)
+        return code, out
+
+    def row(self, out, rid):
+        return next(r for r in out["registrations"] if r["id"] == rid)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+class Eligibility(unittest.TestCase):
+
+    def test_planted_questions(self):
+        with open(os.path.join(FIX, "planted_questions.json"), encoding="utf-8") as fh:
+            fx = json.load(fh)
+        self.assertGreaterEqual(len(fx["cases"]), 25)
+        for c in fx["cases"]:
+            with self.subTest(c["name"]):
+                q = dict(fx["base"], **c["changes"])
+                got = w.eligibility(q, c.get("grants", []), c.get("terms", []))
+                for k, v in c["expect"].items():
+                    self.assertEqual(got[k], v, f"{c['name']}: {k} = {got[k]!r}, expected {v!r}; {got['reasons']}")
+                if got["status"] != "eligible":
+                    self.assertTrue(got["reasons"], "every refusal or Pending names its reason")
+                self.assertTrue(got["status"] != "eligible" or got["code"] is None)
+
+    def test_the_registered_question_set(self):
+        """The frozen WK0 set: every question eligible for the public count, >= 10 across >= 3 families."""
+        with open(os.path.join(w.LEDGER, "questions.json"), encoding="utf-8") as fh:
+            qs = json.load(fh)["questions"]
+        res = [w.eligibility(q, *w.run_inputs(w.LEDGER)) for q in qs]
+        self.assertTrue(all(r["status"] == "eligible" and r["lane"] == "public" for r in res), res)
+        self.assertGreaterEqual(len(res), 10)
+        self.assertGreaterEqual(len({r["family"] for r in res}), 3)
+        for q in qs:
+            self.assertLess(fl.epoch(q["cutoff_pinned_utc"]), fl.epoch(q["horizon"]["start"]))
+            self.assertLess(fl.epoch(q["horizon"]["end"]), fl.epoch(q["release_due"]))
+
+    def test_cli_exit_is_the_worst_refusal(self):
+        d = os.path.join(t14.WORK, "bd015-cli")
+        os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, "questions.json")
+        with open(p, "w") as fh:
+            json.dump({"questions": [question(), question(family="F7", source_id="SRC:EIA-15")]}, fh)
+        code, out = wcli("eligibility", "--ledger", d, "--questions", p)
+        self.assertEqual(code, 7)
+        self.assertEqual([q["code"] for q in out["questions"]], [None, 513])
+
+    def test_undeclared_budget_is_919_exit_2(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = w.main(["count", "--ledger", w.LEDGER])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(buf.getvalue())["code"], 919)
+
+
+class Inputs(unittest.TestCase):
+
+    def test_eia_leaf_parse(self):
+        with open(os.path.join(FIX, "eia_leaf_sample.html"), "rb") as fh:
+            s = w.parse_eia_leaf(fh.read())
+        self.assertEqual([d.isoformat() for d, _ in s[:1]], ["2025-12-05"])
+        self.assertIn((dt.date(2026, 11, 20), Decimal("99.0")), s)
+        self.assertEqual(s, sorted(s))
+        self.assertTrue(all(d.weekday() == 4 for d, _ in s), "WPSR weeks end on Friday")
+
+    def test_cer_runs_parse(self):
+        with open(os.path.join(FIX, "cer_runs_sample.csv"), "rb") as fh:
+            data = fh.read()
+        s = w.parse_cer_runs(data, "Ontario")
+        self.assertEqual(s, [(dt.date(2026, 10, 13), Decimal("86.650")), (dt.date(2026, 10, 20), Decimal("90.420"))])
+        self.assertTrue(all(d.weekday() == 1 for d, _ in s), "CER weeks end on Tuesday")
+        self.assertEqual(w.parse_cer_runs(data, "Nowhere"), [])
+
+    def test_archived_input_digest_is_checked(self):
+        d = os.path.join(t14.WORK, "bd015-store")
+        os.makedirs(d, exist_ok=True)
+        good = b"some bytes"
+        dig = fl.b3(good)
+        with open(os.path.join(d, dig.split(":", 1)[1]), "wb") as fh:
+            fh.write(b"other bytes")
+        with self.assertRaises(fl.Refused) as cm:
+            w.load_input(dig, d)
+        self.assertEqual((cm.exception.code, cm.exception.exit_code), (505, 8))
+
+    def test_unfetched_input_is_506(self):
+        with self.assertRaises(fl.Refused) as cm:
+            w.resolve_inputs({"input_urls": ["https://example.invalid/x"]}, os.path.join(t14.WORK, "nowhere"))
+        self.assertEqual(cm.exception.code, 506)
+
+    def test_analyze_needs_a_rights_basis(self):
+        w.require_analyze("SRC:EIA-03", [])
+        w.require_analyze("SRC:ST-25", [{"source_id": "SRC:ST-25", "uses": ["Analyze"]}])
+        with self.assertRaises(fl.Refused) as cm:
+            w.require_analyze("SRC:ST-25", [{"source_id": "SRC:ST-25", "uses": ["Fetch", "Retain"]}])
+        self.assertEqual((cm.exception.code, cm.exception.name, cm.exception.exit_code), (508, "licence_taint", 7))
+
+    def test_terms_text_digest_ignores_markup_and_scripts(self):
+        a = b"<html><script>var t=1</script><p>Terms  of\n use</p></html>"
+        b = b"<html><script>var t=2</script><div>Terms of use</div><!-- c --></html>"
+        self.assertEqual(w.terms_text_digest(a), w.terms_text_digest(b))
+        self.assertNotEqual(w.terms_text_digest(a), w.terms_text_digest(b"<p>Terms of reuse</p>"))
+
+
+class Models(unittest.TestCase):
+
+    def series(self, weeks=400, seed=7):
+        rnd = random.Random(seed)
+        start = dt.date(2019, 1, 4)
+        out = []
+        for i in range(weeks):
+            out.append((start + dt.timedelta(days=7 * i), Decimal(90 + 5 * ((i % 52) / 52) + rnd.randint(-3, 3))))
+        return out
+
+    def test_points_and_quantiles(self):
+        s = self.series()
+        anchor = s[-1][0]
+        target = anchor + dt.timedelta(days=21)
+        m = w.models(s, anchor, target, 7, 1)
+        val = dict(s)
+        self.assertEqual(Decimal(m["Persistence"]["point"]), val[anchor])
+        self.assertEqual(Decimal(m["SeasonalNaive"]["point"]), val[target - dt.timedelta(days=364)])
+        for k in ("Persistence", "SeasonalNaive", "Entrant"):
+            v = [Decimal(x) for x in m[k]["values"]]
+            self.assertEqual(len(v), 19)
+            self.assertEqual(v, sorted(v), f"{k} quantiles cross")
+            self.assertEqual(m[k]["horizon_weeks"], 3)
+
+    def test_no_lookahead(self):
+        """Weeks after the anchor never change the models: they are computed from data available at the anchor."""
+        s = self.series()
+        anchor = s[-10][0]
+        target = anchor + dt.timedelta(days=21)
+        cut = [x for x in s if x[0] <= anchor]
+        spiked = cut + [(d, v + 500) for d, v in s if d > anchor]
+        self.assertEqual(w.models(cut, anchor, target, 7, 1), w.models(spiked, anchor, target, 7, 1))
+
+    def test_short_history_and_off_grid_targets_refuse(self):
+        s = self.series(weeks=60)
+        with self.assertRaises(fl.Refused) as cm:
+            w.models(s, s[-1][0], s[-1][0] + dt.timedelta(days=21), 7, 1)
+        self.assertEqual(cm.exception.code, 506)
+        s = self.series()
+        with self.assertRaises(fl.Refused) as cm:
+            w.models(s, s[-1][0], s[-1][0] + dt.timedelta(days=20), 7, 1)
+        self.assertEqual(cm.exception.code, 902)
+
+    def test_draft_is_a_valid_body_once_the_ledger_assigns_its_fields(self):
+        q = question()
+        d = w.draft(q, "forecast", model(), w.ENTRANT, {"kind": "SeasonalNaive", "registrations": {}},
+                    "blake3:" + "1" * 64, "blake3:" + "2" * 64)
+        self.assertEqual(d["dist"]["levels"], w.LEVELS)
+        self.assertEqual(d["contract"]["grid"], w.LEVELS)
+        self.assertEqual(d["author"], {"kind": "ModelVersion", "id": "forl-wk0-seasonal-rw:v1"})
+        self.assertEqual(d["segment"]["preregistration"], "blake3:" + "1" * 64)
+
+
+class Registrations(unittest.TestCase):
+    """Ledger-level planted cases, counted exactly as the real ledger is."""
+
+    def test_happy_path_counts_the_forecast_not_the_baselines(self):
+        c = Case()
+        fid, ids = c.question_set(question())
+        code, out = c.count()
+        self.assertEqual(out["counted_total"], 1, out)
+        self.assertEqual(out["by_family_and_lead"], [{"family": "F1", "lead": "Forecast", "n": 1}])
+        self.assertEqual(c.row(out, fid)["why"], [])
+        for b in ids.values():
+            self.assertEqual(c.row(out, b)["why"], ["a companion baseline, not an entrant forecast"])
+        self.assertEqual(code, 3, "one entry does not meet >= 10 across >= 3 families")
+
+    def test_ten_across_three_families_meets_the_target(self):
+        c = Case()
+        qs = [question(qid=f"F1-{i}") for i in range(4)] + [question(qid=f"F2-{i}", family="F2") for i in range(3)] + \
+             [question(qid=f"F3-{i}", family="F3", source_id="SRC:CA-13", region_kind="province_ge3",
+                       cutoff_source="declared", baselines=["Persistence"], primary_baseline="Persistence")
+              for i in range(3)]
+        for q in qs:
+            ids = {k: c.register(q, "baseline", kind=k) for k in q["baselines"]}
+            fid = c.register(q, "forecast", registrations=ids)
+            for rid in [*ids.values(), fid]:
+                c.e.stamp(rid, "local-a", "local-b")
+        h = c.e.commit_push([c.ledger], "all")
+        for e in fl.Ledger(c.ledger).entries():
+            self.assertEqual(t14.cli(c.ledger, "index", e["id"], h)[0], 0)
+            self.assertEqual(t14.cli(c.ledger, "admit", e["id"])[0], 0)
+        code, out = c.count()
+        self.assertEqual((code, out["counted_total"], out["families"], out["meets_target"]),
+                         (0, 10, ["F1", "F2", "F3"], True))
+
+    def test_nowcast_is_stored_and_not_counted(self):
+        c = Case()
+        n = now()
+        q = question(horizon={"start": iso(n - dt.timedelta(days=1)), "end": iso(n + dt.timedelta(days=1))})
+        fid, _ = c.question_set(q)
+        self.assertEqual(c.e.env(fid)["lead"], "Nowcast")
+        code, out = c.count()
+        self.assertEqual(out["counted_total"], 0)
+        self.assertIn("lead class Nowcast", c.row(out, fid)["why"])
+
+    def test_single_receipt_is_weaker_and_not_counted(self):
+        c = Case()
+        fid, _ = c.question_set(question(), tsas=("local-a",))
+        env = c.e.env(fid)
+        self.assertEqual((env["timestamp_policy"], env["counted"]), ("SingleTsaPlusGit", False))
+        code, out = c.count()
+        self.assertEqual(out["counted_total"], 0)
+        self.assertTrue(any(r.startswith("not counted") for r in c.row(out, fid)["why"]))
+
+    def test_same_root_tsas_are_not_two_independent_receipts(self):
+        c = Case()
+        fid, _ = c.question_set(question(), tsas=("local-a", "local-a2"))
+        self.assertFalse(c.e.env(fid)["counted"])
+        self.assertEqual(c.count()[1]["counted_total"], 0)
+
+    def test_internal_family_is_outside_the_public_count(self):
+        c = Case()
+        with open(os.path.join(c.ledger, w.GRANT_FILE), "w") as fh:
+            fh.write(json.dumps({"source_id": "SRC:EIA-15", "uses": ["Fetch", "Retain", "Analyze"]}) + "\n")
+        fid, _ = c.question_set(question(family="F7", source_id="SRC:EIA-15", visibility="Internal"))
+        self.assertTrue(c.e.env(fid)["counted"], "BD-014 counts the receipts; BD-015's lane excludes it")
+        code, out = c.count()
+        self.assertEqual(out["counted_total"], 0)
+        self.assertIn("eligibility lane internal (eligible)", c.row(out, fid)["why"])
+
+    def test_missing_companion_baseline_is_213(self):
+        c = Case()
+        q = question()
+        fid = c.register(q, "forecast", registrations={"SeasonalNaive": "blake3:" + "9" * 64})
+        c.full(fid)
+        out = c.count()[1]
+        self.assertIn("213 scoring_contract_missing: no registered companion baseline", c.row(out, fid)["why"])
+        fid2 = c.register(question(), "forecast", registrations={})
+        c.full(fid2)
+        self.assertIn("213 scoring_contract_missing: no registered companion baseline",
+                      c.row(c.count()[1], fid2)["why"])
+
+    def test_uncounted_companion_baseline_excludes_the_forecast(self):
+        c = Case()
+        fid, _ = c.question_set(question(), baseline_tsas=("local-a",))
+        out = c.count()[1]
+        self.assertIn("a companion baseline is not counted (receipts or commit hash missing)", c.row(out, fid)["why"])
+
+    def test_registration_at_or_after_release_due_refuses_510(self):
+        c = Case()
+        n = now()
+        q = question(release_due=iso(n - dt.timedelta(seconds=1)))
+        d = w.draft(q, "forecast", model(), w.ENTRANT, {"kind": "SeasonalNaive", "registrations": {}}, c.prereg,
+                    "blake3:" + "2" * 64)
+        p = os.path.join(c.e.d, "late.json")
+        with open(p, "w") as fh:
+            json.dump(d, fh)
+        code, out = t14.cli(c.ledger, "register", p)
+        self.assertEqual((code, out["code"], out.get("subcase")), (3, 510, "registration"))
+
+    def test_discovered_early_release_excludes_later_entries(self):
+        c = Case()
+        q = question(family="F3", source_id="SRC:CA-13", region_kind="province_ge3", cutoff_source="declared",
+                     baselines=["Persistence"], primary_baseline="Persistence")
+        fid, _ = c.question_set(q)
+        self.assertEqual(c.count()[1]["counted_total"], 1)
+        early = iso(now() - dt.timedelta(minutes=5))
+        code, out = wcli("first-availability", "--ledger", c.ledger, "--question", q["qid"], "--utc", early,
+                         "--source-url", "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv")
+        self.assertEqual(code, 0, out)
+        late = iso(now() + dt.timedelta(days=1))
+        wcli("first-availability", "--ledger", c.ledger, "--question", q["qid"], "--utc", late, "--source-url", "x")
+        out = c.count()[1]
+        self.assertEqual(out["counted_total"], 0, "the earlier instant binds")
+        self.assertIn("510 lookahead_violation (registration): at or after the observed first availability",
+                      c.row(out, fid)["why"])
+
+    def test_edit_is_a_new_record_and_the_original_stays(self):
+        c = Case()
+        fid, ids = c.question_set(question())
+        L = fl.Ledger(c.ledger)
+        before = fl.read_bytes(L.body_path(fid))
+        tokens = {f: fl.read_bytes(os.path.join(L.receipt_dir(fid), f)) for f in os.listdir(L.receipt_dir(fid))}
+        q = json.loads(before)["segment"]
+        fix = c.register(question(qid=q["question"]), "forecast", registrations=ids, replaces=fid)
+        self.assertNotEqual(fix, fid)
+        self.assertEqual(fl.read_bytes(L.body_path(fid)), before)
+        self.assertEqual({f: fl.read_bytes(os.path.join(L.receipt_dir(fid), f)) for f in os.listdir(L.receipt_dir(fid))},
+                         tokens)
+        self.assertEqual(json.loads(fl.read_bytes(L.body_path(fix)))["replaces"], fid)
+        c.full(fix)
+        self.assertEqual(t14.cli(c.ledger, "check")[0], 0)
+
+    def test_chain_deletion_is_detected(self):
+        c = Case()
+        c.question_set(question())
+        self.assertEqual(t14.cli(c.ledger, "check")[0], 0)
+        cp = c.e.copy()
+        p = os.path.join(cp.ledger, "ledger.jsonl")
+        with open(p, encoding="utf-8") as fh:
+            lines = fh.readlines()
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.writelines(lines[:1] + lines[2:])
+        code, out = t14.cli(cp.ledger, "check")
+        self.assertEqual(code, 8)
+        self.assertTrue(any(x.get("link") == "chain_prev" for x in out["problems"]), out["problems"])
+
+
+class Preregistration(unittest.TestCase):
+
+    def test_prereg_first_then_forecasts(self):
+        c = Case()
+        code, out = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")
+        self.assertEqual(code, 0, out)
+        doc = json.loads(fl.read_bytes(os.path.join(c.ledger, "preregistration", "preregistration.json")))
+        self.assertEqual([f["family"] for f in doc["families"]], ["F1", "F2", "F3", "F4", "F5", "F6"])
+        prim = {f["family"]: f["primary_baseline"]["Forecast"] for f in doc["families"]}
+        self.assertEqual(prim, {"F1": "SeasonalNaive", "F2": "SeasonalNaive", "F3": "Persistence",
+                                "F4": "Persistence", "F5": "Climatology", "F6": "SeasonalNaive"})
+        self.assertEqual(doc["lead_classes"], ["Forecast", "Nowcast"])
+        code, out = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")
+        self.assertEqual((code, out["code"]), (2, 902), "the pre-registration is write-once")
+        later = fl.now() + dt.timedelta(seconds=5)
+        with t14.Clock(later):
+            c.question_set(question())
+        code, out = wcli("verify-prereg", "--ledger", c.ledger)
+        self.assertEqual(code, 0, out)
+        self.assertLess(fl.epoch(out["proven_commit_time"]), fl.epoch(out["first_recorded"]))
+
+    def test_forecast_before_the_preregistration_refuses(self):
+        c = Case()
+        c.register(question(), "baseline", kind="SeasonalNaive")
+        code, out = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")
+        self.assertEqual((code, out["code"], out["subcase"]), (3, 510, "registration"))
+
+    def test_forecast_recorded_inside_the_receipt_window_fails_verification(self):
+        c = Case()
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")[0], 0)
+        pr = w.prereg_proven(c.ledger)
+        inside = dt.datetime.fromtimestamp(float(fl.epoch(pr["proven_commit_time"])) - 1, dt.timezone.utc)
+        with t14.Clock(inside):  # recorded one second before the pre-registration's latest possible issuance
+            c.register(question(), "baseline", kind="SeasonalNaive")
+        code, out = wcli("verify-prereg", "--ledger", c.ledger)
+        self.assertEqual((code, out["code"]), (3, 510))
+
+    def test_altered_preregistration_is_505(self):
+        c = Case()
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")[0], 0)
+        cp = c.e.copy()
+        p = os.path.join(cp.ledger, "preregistration", "preregistration.json")
+        data = fl.read_bytes(p).replace(b"Nowcast", b"NowCast")
+        with open(p, "wb") as fh:
+            fh.write(data)
+        code, out = wcli("verify-prereg", "--ledger", cp.ledger)
+        self.assertEqual((code, out["code"]), (8, 505))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
