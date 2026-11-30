@@ -1,6 +1,9 @@
 //! Material-basis interface used by stream splits, physical draws and assay cuts.
 #![forbid(unsafe_code)]
 
+mod layout;
+pub use layout::{ComponentKind, ComponentLayout, FormulaColumn, LayoutError};
+
 mod structural;
 pub use structural::{StructuralInventory, StructuralMapError, StructuralProjection};
 

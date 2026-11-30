@@ -2,18 +2,9 @@
 //! Formula columns are supplied from a fixed-formula layout. Attributed
 //! lumps and boiling-range bins do not furnish a defined-species formula.
 
-use forl_basis::ComponentIx;
-use forl_types::{SpeciesToken, UnitCardRef};
-use std::collections::BTreeMap;
-
-/// Fixed formula in strictly increasing atomic-number order. Each tuple is
-/// (atomic number, positive count of atoms per molecule).
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct FormulaColumn {
-    pub component: ComponentIx,
-    pub species: SpeciesToken,
-    pub atoms: Box<[(u8, u16)]>,
-}
+pub use forl_basis::FormulaColumn;
+use forl_basis::{ComponentIx, ComponentLayout, LayoutError};
+use forl_types::{Digest32, UnitCardRef};
 
 /// Signed integer coefficients in the same order as the formula columns.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -33,6 +24,9 @@ pub enum ReactionError {
     InvalidReaction(u32),
     /// Refusal 102, reaction_matrix_not_conserving.
     NonConserving { reaction: u32, atomic_number: u8, residual: i128 },
+    LayoutBinding(LayoutError),
+    LayoutRequired,
+    LayoutMismatch,
     InventoryMismatch,
     ExtentMismatch,
     NegativeInventory(ComponentIx),
@@ -40,9 +34,18 @@ pub enum ReactionError {
 }
 
 impl ReactionError {
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::NonConserving { .. } => Some(102),
+            Self::LayoutBinding(error) => error.refusal_code(),
+            _ => None,
+        }
+    }
+
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
             Self::NonConserving { .. } => Some("reaction_matrix_not_conserving"),
+            Self::LayoutBinding(error) => error.subcase(),
             _ => None,
         }
     }
@@ -53,35 +56,49 @@ impl ReactionError {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct StoichMatrix {
     card: UnitCardRef,
+    layout: Option<Digest32>,
     species: Box<[FormulaColumn]>,
     reactions: Box<[ReactionColumn]>,
 }
 
-fn check_formulas(species: &[FormulaColumn]) -> Result<(), ReactionError> {
-    let mut known_formulas = BTreeMap::new();
-    for formula in species {
-        if formula.atoms.is_empty()
-            || formula.atoms.iter().any(|&(z, count)| !(1..=118).contains(&z) || count == 0)
-            || formula.atoms.windows(2).any(|p| p[0].0 >= p[1].0)
-        {
-            return Err(ReactionError::InvalidFormula(formula.component));
-        }
-        // Multiple layout slots can carry the same species, for example
-        // in different phases. Its molecular formula must agree everywhere.
-        let (first, atoms) = known_formulas.entry(&formula.species)
-            .or_insert((formula.component, formula.atoms.as_ref()));
-        if *atoms != formula.atoms.as_ref() {
-            return Err(ReactionError::ConflictingFormula {
-                first: *first, conflicting: formula.component,
-            });
+impl From<LayoutError> for ReactionError {
+    fn from(error: LayoutError) -> Self {
+        match error {
+            LayoutError::InvalidFormula(ix) => Self::InvalidFormula(ix),
+            LayoutError::ConflictingFormula { first, conflicting } => Self::ConflictingFormula { first, conflicting },
+            other => Self::LayoutBinding(other),
         }
     }
-    Ok(())
 }
 
 impl StoichMatrix {
+    /// Admit a standalone fixed-formula card. This path asserts no identity
+    /// or molecular binding for a named material layout.
     pub fn admit(
         card: UnitCardRef,
+        species: Vec<FormulaColumn>,
+        reactions: Vec<ReactionColumn>,
+    ) -> Result<Self, ReactionError> {
+        FormulaColumn::validate_all(&species)?;
+        Self::admit_selected(card, None, species, reactions)
+    }
+
+    /// A layout-bound card receives only component indices. Its molecular
+    /// identities and atom counts come exclusively from the admitted layout.
+    pub fn admit_in_layout(
+        card: UnitCardRef,
+        layout: &ComponentLayout,
+        components: &[ComponentIx],
+        reactions: Vec<ReactionColumn>,
+    ) -> Result<Self, ReactionError> {
+        let species = components.iter().map(|&ix| layout.bind_species(ix))
+            .collect::<Result<Vec<_>, _>>()?;
+        Self::admit_selected(card, Some(layout.digest()), species, reactions)
+    }
+
+    fn admit_selected(
+        card: UnitCardRef,
+        layout: Option<Digest32>,
         species: Vec<FormulaColumn>,
         reactions: Vec<ReactionColumn>,
     ) -> Result<Self, ReactionError> {
@@ -91,7 +108,6 @@ impl StoichMatrix {
         {
             return Err(ReactionError::InvalidLayout);
         }
-        check_formulas(&species)?;
         for reaction in &reactions {
             if reaction.coefficients.len() != species.len()
                 || reaction.coefficients.iter().all(|&c| c == 0)
@@ -112,8 +128,10 @@ impl StoichMatrix {
                 });
             }
         }
-        Ok(Self { card, species: species.into(), reactions: reactions.into() })
+        Ok(Self { card, layout, species: species.into(), reactions: reactions.into() })
     }
+
+    pub fn layout_digest(&self) -> Option<Digest32> { self.layout }
 
     pub fn card(&self) -> &UnitCardRef {
         &self.card
@@ -131,6 +149,30 @@ impl StoichMatrix {
     /// Inputs and outputs are µmol. Extents have already been quantized by
     /// the unit model, which is responsible for its direction and kinetic bounds.
     pub fn apply(
+        &self,
+        feed: &[(ComponentIx, i64)],
+        extents: &[(u32, ReactionExtent)],
+    ) -> Result<Vec<(ComponentIx, i64)>, ReactionError> {
+        if self.layout.is_some() {
+            return Err(ReactionError::LayoutRequired);
+        }
+        self.apply_extents(feed, extents)
+    }
+
+    /// The supplied inventory layout must be the one the card admitted.
+    pub fn apply_in_layout(
+        &self,
+        layout: &ComponentLayout,
+        feed: &[(ComponentIx, i64)],
+        extents: &[(u32, ReactionExtent)],
+    ) -> Result<Vec<(ComponentIx, i64)>, ReactionError> {
+        if self.layout != Some(layout.digest()) {
+            return Err(ReactionError::LayoutMismatch);
+        }
+        self.apply_extents(feed, extents)
+    }
+
+    fn apply_extents(
         &self,
         feed: &[(ComponentIx, i64)],
         extents: &[(u32, ReactionExtent)],
