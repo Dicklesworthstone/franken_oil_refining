@@ -1,6 +1,9 @@
 //! Checked physical-accounting arithmetic (plan §14.13).
 #![forbid(unsafe_code)]
 
+mod reaction;
+pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
+
 use forl_basis::{ColumnSplit, ExactApportioner, RecipientWeight};
 use forl_types::{Digest32, Encoder};
 use std::cmp::Reverse;
