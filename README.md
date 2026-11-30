@@ -72,7 +72,9 @@ a digest or model mismatch returns 505. The command works offline and leaves the
 The `build` command also accepts `--inputs-as-of <UTC instant>`. For each input URL it selects the latest
 capture whose response had finished by that instant, including a capture completed exactly at the cutoff.
 The chosen digest, completion time and cutoff travel together through the drafts, registrations and replay.
-Use a ledger with fresh drafts for a new build. Older WK0 fetches recorded request start and can still be
+Repeating the same build reuses its drafts. A conflicting build for the same question is refused. Pass the same
+`--store` to registration so it can recompute the bounded models before issuing any companion. Replay also
+checks the cited completion times and digests against the archive index. Older WK0 fetches recorded request start and can still be
 replayed by commitment. A bounded build needs completion-timed captures for every input and returns 510
 when the archive cannot establish availability. The input cutoff does not backdate forecast admission.
 

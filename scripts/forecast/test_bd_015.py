@@ -316,7 +316,10 @@ class Models(unittest.TestCase):
         c.preregister()
         url = "https://example.invalid/cer-runs"
         src = "SRC:CA-13"
-        series = self.series()
+        original = self.series()
+        # Keep the synthetic observation weeks in the past on every runner's clock.
+        shift = now().date() - dt.timedelta(days=28) - original[-1][0]
+        series = [(day + shift, value) for day, value in original]
         csv = "Region,Week End,Percent Of Capacity\n" + "".join(
             f"Ontario,{day:%m/%d/%Y},{value}\n" for day, value in series)
         raw = csv.encode()
@@ -335,15 +338,43 @@ class Models(unittest.TestCase):
         args = ["--ledger", c.ledger, "--questions", qs, "--store", store]
         # Only the original capture was visible at the requested instant. Never read the later revision.
         fl.append_line(locpath, dict(loc, utc=iso(now() + dt.timedelta(days=1)), blake3="blake3:" + "8" * 64))
-        self.assertEqual(wcli("build", *args, "--inputs-as-of", loc["utc"])[0], 0)
-        # Simulate a refetch between build and registration. No archive bytes exist for that newer locator.
-        fl.append_line(locpath, dict(loc, blake3="blake3:" + "9" * 64))
+        build = ["build", *args, "--inputs-as-of", loc["utc"]]
+        self.assertEqual(wcli(*build)[0], 0)
+        self.assertEqual(wcli(*build)[0], 0)
+        qdir = os.path.join(c.ledger, "drafts", q["qid"])
+        basepath = os.path.join(qdir, "baseline-Persistence.json")
+        entrantpath = os.path.join(qdir, "entrant.json")
+        original_draft = fl.read_bytes(entrantpath)
+        # A conflicting cutoff must leave the completed bundle intact.
+        other_cutoff = iso(now() + dt.timedelta(hours=1))
+        status, result = wcli("build", *args, "--inputs-as-of", other_cutoff)
+        self.assertEqual((status, result["code"]), (8, 505))
+        self.assertEqual(fl.read_bytes(entrantpath), original_draft)
+        self.assertTrue(os.path.isfile(basepath))
+        # An edited entrant must fail before any companion is issued.
+        altered = dict(json.loads(original_draft), point="0")
+        with open(entrantpath, "wb") as fh:
+            fh.write(fl.canonical(altered))
+        status, result = wcli("register", *args)
+        self.assertEqual((status, result["code"]), (8, 505))
+        self.assertEqual(fl.Ledger(c.ledger).entries(), [])
+        with open(entrantpath, "wb") as fh:
+            fh.write(original_draft)
+        # Simulate a refetch between build and registration. No archive bytes exist for that later locator.
+        fl.append_line(locpath, dict(loc, utc=iso(now() + dt.timedelta(days=2)), blake3="blake3:" + "9" * 64))
         with mock.patch.object(w, "TSAS", ("local-a", "local-b")):
             code, out = wcli("register", *args)
             self.assertEqual(code, 0, out)
             self.assertEqual(wcli("register", *args)[0], 0)
         code, out = wcli("replay", *args, "--only", q["qid"])
         self.assertEqual((code, out["replayed"], out["questions"]), (0, 2, 1))
+        archive_index = fl.read_bytes(locpath)
+        with open(locpath, "w") as fh:
+            fh.write(json.dumps(dict(loc, blake3="blake3:" + "7" * 64)) + "\n")
+        code, out = wcli("replay", *args)
+        self.assertEqual((code, out["code"]), (8, 505))
+        with open(locpath, "wb") as fh:
+            fh.write(archive_index)
         with open(blob, "ab") as fh:
             fh.write(b"changed")
         code, out = wcli("replay", *args)

@@ -665,6 +665,53 @@ def archived_models(q, store, grants, terms, cache):
     return models(series, series[-1][0], dt.date.fromisoformat(q["target_week"]), 7, q["decimals"])
 
 
+def verify_input_vintage(q, ledger):
+    """Re-select a bounded build from independent fetch records before registration or replay."""
+    inputs = q["inputs"]
+    if not any("inputs_as_of" in row or "time_basis" in row for row in inputs):
+        return
+    cutoff = inputs[0].get("inputs_as_of")
+    if cutoff is None or resolve_inputs(q, ledger, cutoff)["inputs"] != inputs:
+        raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                         detail="frozen vintage differs from the completed fetches in the archive index")
+
+
+def model_drafts(q, models, prereg, questions_digest):
+    files = {}
+    for kind in q["baselines"]:
+        baseline = {"kind": kind, "role": "companion", "primary": kind == q["primary_baseline"]}
+        files[f"baseline-{kind}.json"] = draft(q, "baseline", models[kind], BASELINE_AUTHOR[kind],
+                                              baseline, prereg, questions_digest)
+    files["entrant.json"] = dict(models["Entrant"], inputs=q["inputs"], questions=questions_digest,
+                                 preregistration=prereg)
+    return files
+
+
+def publish_drafts(ledger, directory, files):
+    """Expose a complete new question together and allow exact retries of an existing build."""
+    import tempfile
+    parent = os.path.dirname(directory)
+    os.makedirs(parent, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as staging:
+        bundle = os.path.join(staging, "drafts")
+        for name, body in files.items():
+            ff.write_once(os.path.join(bundle, name), (json.dumps(body, indent=1, sort_keys=True) + "\n").encode())
+        with ff.registration_lock(ff.Ledger(ledger), exclusive=True):
+            if not os.path.exists(directory):
+                os.rename(bundle, directory)
+                return
+            # Check every existing draft before filling gaps from an interrupted older build.
+            missing = []
+            for name, body in files.items():
+                path = os.path.join(directory, name)
+                if not os.path.exists(path):
+                    missing.append(name)
+                elif json.loads(ff.read_bytes(path)) != body:
+                    raise ff.Refused(505, "digest_mismatch", 8, path=path, detail="existing draft is from another build")
+            for name in missing:
+                os.link(os.path.join(bundle, name), os.path.join(directory, name))
+
+
 def cmd_build(a):
     with open(a.questions, "rb") as fh:
         qraw = fh.read()
@@ -684,18 +731,10 @@ def cmd_build(a):
         q = resolve_inputs(q, a.ledger, a.inputs_as_of)
         m = archived_models(q, a.store, grants, terms, cache)
         qd = os.path.join(out_dir, q["qid"])
-        os.makedirs(qd, exist_ok=True)
-        for kind in q["baselines"]:
-            b = {"kind": kind, "role": "companion", "primary": kind == q["primary_baseline"]}
-            d = draft(q, "baseline", m[kind], BASELINE_AUTHOR[kind], b, pr["blake3"], ff.b3(qraw))
-            ff.write_once(os.path.join(qd, f"baseline-{kind}.json"),
-                          (json.dumps(d, indent=1, sort_keys=True) + "\n").encode())
+        publish_drafts(a.ledger, qd, model_drafts(q, m, pr["blake3"], ff.b3(qraw)))
         built.append({"qid": q["qid"], "anchor": m["Entrant"]["anchor_week"], "target": m["Entrant"]["target_week"],
                       **{k: {"point": v["point"], "q05": v["values"][0], "q50": v["values"][9], "q95": v["values"][-1],
                              "n": v["n"]} for k, v in m.items()}})
-        entrant = dict(m["Entrant"], inputs=q["inputs"], questions=ff.b3(qraw), preregistration=pr["blake3"])
-        ff.write_once(os.path.join(qd, "entrant.json"), (json.dumps(entrant, indent=1, sort_keys=True) + "\n")
-                      .encode())
     return {"built": built, "skipped": skipped}
 
 
@@ -706,6 +745,7 @@ def cmd_register(a):
     pr = None
     grants, terms = run_inputs(a.ledger)
     L = ff.Ledger(a.ledger)
+    archive_cache = {}
     done = {}  # resume map: "<qid>/forecast" or "<qid>/baseline:<kind>" -> registration id
     for e in L.entries():
         body = json.loads(ff.read_bytes(L.body_path(e["id"])))
@@ -740,6 +780,15 @@ def cmd_register(a):
                        for kind, d in drafts.items())):
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="drafts disagree with frozen build")
         q = dict(q, inputs=binding["inputs"])
+        verify_input_vintage(q, a.ledger)
+        if q["inputs"] and "inputs_as_of" in q["inputs"][0]:
+            # Rebuild all unsigned drafts before committing even the first companion.
+            models = archived_models(q, a.store, grants, terms, archive_cache)
+            expected = model_drafts(q, models, pr["blake3"], ff.b3(qraw))
+            if (m != expected["entrant.json"] or
+                    any(body != expected[f"baseline-{kind}.json"] for kind, body in drafts.items())):
+                raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                                 detail="bounded drafts differ from the selected archive model outputs")
         for loc in q["inputs"]:
             require_analyze(loc["source_id"], grants, terms)
         ids = {}
@@ -808,6 +857,7 @@ def cmd_replay(a):
         q = dict(questions[qid], inputs=segment["inputs"])
         key = (qid, ff.canonical(q["inputs"]))
         if key not in rebuilt:
+            verify_input_vintage(q, a.ledger)
             rebuilt[key] = archived_models(q, a.store, grants, terms, cache)
         role = segment["role"]
         method = body["baseline"]["kind"] if role == "baseline" else "Entrant"
