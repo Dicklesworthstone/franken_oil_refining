@@ -42,3 +42,5 @@ pub trait ExactApportioner {
         recipients: &[RecipientWeight],
     ) -> Result<ColumnSplit<Self::Receipt>, Self::Error>;
 }
+
+pub mod realizability;
