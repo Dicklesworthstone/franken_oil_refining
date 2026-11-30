@@ -390,10 +390,27 @@ def cmd_check(a):
         committed = open(a.committed, encoding="utf-8").read().split()[0]
         if committed != r.get("manifest"):
             problems.append((8, f"505 digest_mismatch: evidence digest {committed} != row {r.get('manifest')}"))
-    # count reconciliation against the archived index page itself
+    # count reconciliation against the archived index (the page itself, or a crawl's frozen denominator)
     idx = r.get("index_snapshot", "")[7:]
     index_count = None
-    if idx:
+    gen = int(r.get("generated_count", 0))
+    if idx and r.get("index_kind") == "crawl":
+        ip = blob_path(intake, idx)
+        if not os.path.isfile(ip):
+            problems.append((5, "506: archived denominator missing from the intake"))
+        elif b3_files([ip]).get(ip) != idx:
+            problems.append((8, "505 digest_mismatch: archived denominator"))
+        else:
+            with open(ip, encoding="utf-8") as fh:
+                den = json.load(fh)["investigations"]
+            index_count = len(den)
+            have = {f["path"] for f in files}
+            lost = [d["url"] for d in den if path_of(d["url"]) not in have and d["url"] not in r.get("missing", [])]
+            if lost:
+                problems.append((5, f"denominator shrank: {len(lost)} frozen investigation(s) neither captured nor named missing, first {lost[0]}"))
+            if index_count != r.get("investigations"):
+                problems.append((5, f"denominator {index_count} != recorded investigations {r.get('investigations')}"))
+    elif idx:
         ip = blob_path(intake, idx)
         if not os.path.isfile(ip):
             problems.append((5, "506: archived index page missing from the intake"))
@@ -408,9 +425,9 @@ def cmd_check(a):
     if len(files) != r.get("file_count"):
         problems.append((5, f"file_count {r.get('file_count')} != files listed {len(files)}"))
     expected = r.get("index_count", 0) + (1 if r.get("terms_url") in r.get("missing", []) else 0)
-    if r.get("status") != "SourceGone" and len(files) + len(r.get("missing", [])) != expected:
+    if r.get("status") != "SourceGone" and len(files) - gen + len(r.get("missing", [])) != expected:
         problems.append((5, f"accounting: {len(files)} files + {len(r.get('missing', []))} missing != index {r.get('index_count')}"))
-    if r.get("status") == "Captured" and (r.get("missing") or len(files) != r.get("index_count")):
+    if r.get("status") == "Captured" and (r.get("missing") or len(files) - gen != r.get("index_count")):
         problems.append((5, "row says Captured with a short count; never labelled complete"))
     if r.get("status") in ("Partial", "SourceGone"):
         problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
