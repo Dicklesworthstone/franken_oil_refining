@@ -1,0 +1,113 @@
+{
+ "attribution": {
+  "adr": null,
+  "confirms": [],
+  "owner_records": [],
+  "owner_registry_blake3": "173572203e410009cf30b3f37359ca5c68f9da77e08530ef7420102d88c66f7b",
+  "row_digest": "blake3:840144f85f1ba891eaf273d2cceb1688853a0900bbbc98446eba41de4263d40d",
+  "ruling": "OPEN-OWN-15",
+  "status": "Default"
+ },
+ "budget": {
+  "cores": 1,
+  "mem_mib": 256,
+  "wall_s": 60
+ },
+ "check": "registry-lock draft and attribution check",
+ "drafts": [
+  {
+   "digest": "4b75076bba2d5ac2e513550a8e151b0df8eb57e153666909b442022d09ef516d",
+   "draft": "DRAFT-component-ref.md",
+   "ratifier": {
+    "role": "owner",
+    "ruling_id": "OPEN-OWN-18"
+   },
+   "topic": "component_ref",
+   "unblocks": [
+    "BD-029",
+    "BD-054"
+   ]
+  },
+  {
+   "digest": "3aab1bbcb6fc50f3187f8e722e988fccb7a8ecfef3cc4e03245f5dc8f49d1b94",
+   "draft": "DRAFT-foil-ids.md",
+   "ratifier": {
+    "role": "lead",
+    "ruling_id": "ADR-025"
+   },
+   "topic": "foil_ids",
+   "unblocks": [
+    "BD-167"
+   ]
+  },
+  {
+   "digest": "da8242b6574a9e169965acbd53436c17a304cb7433e38e785fa687936c18f1d4",
+   "draft": "DRAFT-prefix.md",
+   "ratifier": {
+    "role": "owner",
+    "ruling_id": "OPEN-OWN-02"
+   },
+   "topic": "prefix",
+   "unblocks": [
+    "BD-248",
+    "BD-053"
+   ]
+  },
+  {
+   "digest": "a7600baccba5555bae946c5ee008fd601280b24db51c621456f11c2a837959ce",
+   "draft": "DRAFT-refusal-registry.md",
+   "ratifier": {
+    "role": "lead",
+    "ruling_id": "OPEN-R1-04"
+   },
+   "topic": "refusal_registry",
+   "unblocks": [
+    "BD-031",
+    "BD-059"
+   ]
+  },
+  {
+   "digest": "051981555044dce0546a72628eea833bcca857059808bc96d846e86a05abd746",
+   "draft": "DRAFT-stream-state.md",
+   "ratifier": {
+    "role": "owner",
+    "ruling_id": "OPEN-OWN-18"
+   },
+   "topic": "stream_state",
+   "unblocks": [
+    "BD-054",
+    "BD-282"
+   ]
+  },
+  {
+   "digest": "b9ccb5d846db92afcdf46cd5650b48592aaa1accbd632650d736f9933fd131e0",
+   "draft": "DRAFT-time-triad.md",
+   "ratifier": {
+    "role": "lead",
+    "ruling_id": "ADR-024"
+   },
+   "topic": "time_triad",
+   "unblocks": [
+    "BD-030",
+    "BD-060",
+    "BD-291"
+   ]
+  },
+  {
+   "digest": "9bc4148e03ebac6503fd592fb8d74663912b35374865940f3cb27789e5cd2e09",
+   "draft": "DRAFT-world-index.md",
+   "ratifier": {
+    "role": "lead",
+    "ruling_id": "FE-05"
+   },
+   "topic": "world_index",
+   "unblocks": [
+    "BD-140",
+    "BD-141"
+   ]
+  }
+ ],
+ "exit": 0,
+ "rejections": [],
+ "ts_utc": "2026-11-30T10:04:13Z"
+}

@@ -17,9 +17,15 @@ Four rules shape the whole design:
 FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChemistry. It consumes them and never
 forks them.
 
-> **Status: planning stage. There is no code yet.** This repository holds the comprehensive design plan, the
-> generators and checkers that keep it consistent, and the plan converted into a dependency graph of 633
-> implementation tasks ("beads"). Every capability in the plan is a design or target, not a shipped feature.
+> **Status: phase WK0 (week 0).** This repository holds:
+>
+> - the comprehensive design plan, and the generators and checkers that keep it consistent;
+> - the plan converted into a dependency graph of 633 implementation tasks ("beads");
+> - the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
+>   the Cargo workspace skeleton (Commit 1, BD-021) and the registry-lock ADR drafts (BD-020).
+>
+> The six workspace crates are empty skeletons: they compile, but nothing is implemented yet. Every capability in
+> the plan is a design or target, not a shipped feature.
 
 ## What is in this repository
 
@@ -35,7 +41,11 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`CHANGELOG.md`](CHANGELOG.md) | How the plan and the beads were built, round by round, with the measured results of each round. |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (skeletons, each with a `CONTRACT.md`) and `xtask` (workspace lints such as `xtask lint unsafe`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), and the end-to-end scripts (`e2e/`). |
+| [`registries/`](registries/), [`evidence/`](evidence/), [`docs/owner/`](docs/owner/) | The archive-snapshot, owner-ruling and premise-attribution registries (locators and digests only, never archived bytes), the per-bead evidence logs, and the owner packet. |
+| [`docs/adr/drafts/`](docs/adr/drafts/) | The seven registry-lock ADR drafts (BD-020): unnumbered and unfrozen proposals, each naming its ratifier and the beads it unblocks. |
+| [`CHANGELOG.md`](CHANGELOG.md) | How the plan, the beads and the WK0 work were built, with the measured results of each step. |
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.

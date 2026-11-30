@@ -37,6 +37,10 @@ snapshots.
   has 6 objects its own server blocks, and the 2023 NEI has 4 TSD objects that return 404 with no Wayback copy (see
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
+- **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
+  native host. The x86-64 Linux receipt runs on an rch worker. The only native aarch64 worker refuses admission: it
+  reports 22 GiB free against a 30 GiB floor. BD-021 stays open until about 8 GiB is freed there, or the owner names
+  another aarch64 host.
 
 ---
 
@@ -67,6 +71,9 @@ There are no tags or releases. Every row is a planning milestone.
 | WK0 captures, second wave: TRI, the Canada/assay corpora, CESER SitReps and the EIA Atlas mirrors | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); BD-010 archives 222 DOE CESER hurricane SitReps with printed issue stamps (`Captured`, closed); BD-008.2 judges 252 ArcGIS Online copies of the withdrawn EIA Atlas layers and freezes 18; the shared base check learns to refuse bytes that are not what their name says |
 | WK0 forecast-ledger skeleton | Milestone (untagged) | 2026-11-30 | BD-014 declares the WK0 forecast ledger's format and builds the ledger tool: canonical bodies with domain-separated BLAKE3 ids, a hash chain, RFC 3161 receipts from DigiCert and FreeTSA, an independent stdlib verifier checked against the pinned OpenSSL, the counting rule and write-once admission envelopes. A live sample registration counts with two independent receipts, and one with a token withheld does not |
 | Owner-ruling registry and packet | Milestone (untagged) | 2026-11-30 | BD-001 makes `registries/owner_rulings.toml` the single home of owner-ruling state: 27 rows, each default bound to a digest and in force until an ADR. It generates the owner packet and the WK0 blocker rendering from it, and records the packet's delivery to the owner before Commit 1 (P-02) |
+| The 2023 NEI archive | Milestone (untagged) | 2026-11-30 | BD-007 archives the 2023 NEI point files and their documentation as WK0-04: 276 objects, identical bytes on three runs, and `SOURCE_GONE` plus the Wayback mirror tried for four TSD objects that EPA serves as 404 (`Partial`) |
+| Commit 1: the Rust workspace | Milestone (untagged) | 2026-11-30 | BD-021 adds the six-crate Cargo workspace with one asupersync pin, the provisional nightly toolchain, the `$BUILD_SSD` target directory, the `xtask` L-11 unsafe lint and the `forl.receipt.v1` week-1 receipt tooling |
+| Registry-lock ADR drafts | Milestone (untagged) | 2026-11-30 | BD-020 drafts the seven registry-lock ADRs from the plan text, unnumbered and unfrozen, and records premise attribution as `lead_default` while OPEN-OWN-15 is open, with a check whose planted owner attribution fails |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -608,6 +615,68 @@ models calibrate against. Snapshot WK0-04 archives the point files and their doc
 
 - None. BD-007 stays open until the owner's gap ruling or a replay after EPA restores the objects.
 
+## 14) Commit 1: the Rust workspace skeleton (BD-021, 2026-11-30)
+
+Commit 1 is the first code on the plan's critical chain. It follows BD-001's packet delivery (P-02). It holds the
+workspace that every later crate joins, the lints that hold from the first line, and the receipt that proves a build.
+
+**Delivered capability**
+
+- The Cargo workspace:
+  - six members: `forl-types`, `forl-registry`, `forl-runtime`, `forl-store`, `forl-src` and `xtask`;
+  - edition 2024, resolver 3;
+  - every crate has `#![forbid(unsafe_code)]` and a `CONTRACT.md` with charter, API, invariants and budget from
+    §60.3.
+- One asupersync, `=0.7.0` with `default-features = false`, named only by `forl-runtime` (L-4, INV-RT-01). The
+  `sqlite` feature is banned (L-5).
+- `rust-toolchain.toml` pins `nightly-2026-08-31`, provisional until G-SUB-RESOLVE (BD-281).
+- `CARGO_TARGET_DIR` is derived from `$BUILD_SSD`. The derivation refuses when the variable is unset, empty,
+  relative, missing, not a directory or read-only. The library, the binary and `scripts/env/forl_cargo_env.sh` agree.
+- `xtask` subcommands:
+  - `lint unsafe`: a hand-written lexer over every crate root and file, covering `allow`/`expect`/`warn`, `cfg_attr`,
+    `deny`, the `unsafe` keyword, and unparseable or unreadable files;
+  - `check one-asupersync`;
+  - `target-dir`;
+  - `digest` and `source-digest`;
+  - `scan volume-paths`;
+  - `receipt write` and `receipt validate`, for the `forl.receipt.v1` record with the §62.6 field set and recomputed
+    digests.
+- `scripts/e2e/bd_021_week1_receipt.sh` builds, lints and tests with `--locked`, then writes one receipt per host.
+- On x86-64 Linux (rch worker): `fmt` clean, `clippy -D warnings` clean, 27 tests passing.
+
+**Closed workstreams**
+
+- None yet. BD-021 closes with a week-1 receipt per declared native host. The x86-64 receipt is running; the
+  aarch64 receipt waits on worker disk (see Unreleased).
+
+## 15) Registry-lock ADR drafts and premise attribution (BD-020, 2026-11-30)
+
+No durable schema freezes before the registry lock's rulings (ADR-017, §62.1). BD-020 writes the drafts those
+rulings will be made on, and keeps unratified premises marked as the lead's until the owner rules OPEN-OWN-15.
+
+**Delivered capability**
+
+- Seven drafts in [`docs/adr/drafts/`](https://github.com/Dicklesworthstone/franken_oil_refining/tree/main/docs/adr/drafts):
+  - prefix;
+  - the refusal registry;
+  - the time types and the §25.1 `TimeTriad`;
+  - `ComponentRef`;
+  - `StreamState`;
+  - `WorldIndex` on `DesignId`;
+  - foil ids.
+
+  Each draft is unnumbered and unfrozen, and names one ratifier route and the beads it unblocks.
+  `scripts/owner/build_lock_drafts.py` builds them verbatim from the assembled plan. A test rebuilds them byte for
+  byte, so a draft cannot drift from the plan.
+- `registries/premise_attribution.toml` holds the seven NONGOAL rows, ADR-022 and the §49 data-lane schema. Every
+  record is `lead_default` while OPEN-OWN-15 is `Default`, and each carries a policy that never reads attribution.
+- `scripts/owner/lock_drafts.py` is the named "registry-lock draft and attribution check" (exit 0, 3, 5 or 8). It reads
+  OPEN-OWN-15 from BD-001's registry. A `Ruled` row must carry the ADR's BLAKE3, and `owner` attribution is valid only
+  inside the ADR's `Confirms:` scope (record ids or premise keys).
+- Tests: `scripts/owner/test_bd_020.py`, 29 cases. `scripts/e2e/bd_020_lock_drafts.sh` passes steps 1–5. The `gate`
+  liveness record shows the planted NONGOAL-03 owner attribution rejected and its twin accepted.
+- Details: [`evidence/BD-020/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-020/NOTES.md).
+
 ---
 
 ## Representative commits
@@ -625,6 +694,10 @@ models calibrate against. Snapshot WK0-04 archives the point files and their doc
   the owner-ruling registry, the generated owner packet and the Day-1 checker (BD-001).
 - [`7c884c1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7c884c1): the BD-014 forecast-ledger
   evidence, the OpenSSL signature-algorithm finding and the local-path fix.
+- [`dc888c4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/dc888c4d3850a11d4989b4be234246e4b770f6b9): the 2023 NEI archive
+  (BD-007).
+- [`9feabb5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9feabb5f47f9188e94cfa1a6650f7ac5630f8122): Commit 1, the Rust
+  workspace skeleton, the `xtask` lints and the week-1 receipt tooling (BD-021).
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents
@@ -635,5 +708,9 @@ models calibrate against. Snapshot WK0-04 archives the point files and their doc
   order: `gen.py`, `check_beads.py`, `check_gates.py`, `assemble.py`, `export_beads.py` and `check_br.py`.
 - **Change beads only with `br`,** using optimistic writes (`--if-unchanged <updated_at>`).
 - **Split epics:** a bead that blocks on a split epic must also block on its last child (check G7).
+- **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
+  check the receipt's source digest against the commit locally.
+- **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see
+  `evidence/BD-020/NOTES.md`).
 - **Binding rulings** live in `planning/beads_conversion/logs/*_rulings_*.md` and `P1_lead_decisions.md`. Later rounds
   never contradict earlier rulings.

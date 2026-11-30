@@ -1,0 +1,98 @@
+# Premise-attribution records (plan §5.2, §0.8 ADR-022, §7.5/§49; BD-020).
+# While OPEN-OWN-15 is `Default` in registries/owner_rulings.toml, every record here carries
+# attribution = "lead_default". `owner` becomes valid only for a record that an OPEN-OWN-15 ruling's ADR confirms
+# (its `Confirms:` line). The policy behaviour of a record never depends on its attribution.
+# Built by scripts/owner/build_lock_drafts.py; checked by scripts/owner/lock_drafts.py attribution.
+schema = "forl.premise_attribution.v1"
+owner_ruling = "OPEN-OWN-15"
+
+[[record]]
+id = "NONGOAL-01"
+kind = "nongoal"
+premise = "no_real_time_control"
+text = "No write to ISA-L0..L2 or any SIS; APC and RTO targets are advisory exports"
+why = "Independent safety layers must not depend on model output; no conduit exists into Z-OT (`FORL-REF-401`)"
+source = "§5.2; R1 §3.1; E080; E025; B4"
+attribution = "lead_default"
+policy = { action = "ot_write", decision = "refuse", refusal = "FORL-REF-401" }
+
+[[record]]
+id = "NONGOAL-02"
+kind = "nongoal"
+premise = "none"
+text = "No whole-site rip-and-replace of PIMS, Petro-SIM or incumbent supply-chain suites, and no native engine as the system of record for a decision domain before it graduates there (§1.6). Amended by EDR C15: the earlier categorical \"no planning, scheduling or simulation product\" is withdrawn"
+why = "Interoperate and parity-test from the first pilot; a native decision engine may become the system of record for an explicitly qualified domain when reconciliation, economics, workflow reliability and customer acceptance support it; the sealed evaluation substrate stays the defensible core"
+source = "§5.2; C114 PART; OPEN-OWN-07; EDR C15"
+attribution = "lead_default"
+policy = { action = "rip_and_replace_incumbent", decision = "out_of_scope", refusal = "" }
+
+[[record]]
+id = "NONGOAL-03"
+kind = "nongoal"
+premise = "no_real_time_control"
+text = "No real-world plant-operations autonomy milestone (whole-unit or site autonomy above the APC layer) in any OPEN-OWN-01 option"
+why = "The reference class does not support one; a level-5 US or Canadian site by 2030 is ≤ 10% (registered forecast)"
+source = "§5.2; C118 PART; E025; C125 HYP"
+attribution = "lead_default"
+policy = { action = "plant_autonomy_milestone", decision = "out_of_scope", refusal = "" }
+
+[[record]]
+id = "NONGOAL-04"
+kind = "nongoal"
+premise = "none"
+text = "\"An LLM that explains the plan\" is not the wedge"
+why = "Incumbents already ship it (AVA)"
+source = "§5.2; P04 §8; C113"
+attribution = "lead_default"
+policy = { action = "llm_plan_explainer_as_wedge", decision = "out_of_scope", refusal = "" }
+
+[[record]]
+id = "NONGOAL-05"
+kind = "nongoal"
+premise = "none"
+text = "Value-at-stake never justifies scope and never appears as a result"
+why = "The band is a HYPOTHESIS prior"
+source = "§5.2; ADR-021; C064"
+attribution = "lead_default"
+policy = { action = "value_at_stake_as_justification", decision = "refuse", refusal = "" }
+
+[[record]]
+id = "NONGOAL-06"
+kind = "nongoal"
+premise = "no_fork"
+text = "No fork of FrankenSim, franken_accounting, franken_mining or any sibling"
+why = "Every change is an upstream ask; lifted code carries a commit and provenance"
+source = "§5.2; ADR-022"
+attribution = "lead_default"
+policy = { action = "fork_sibling", decision = "refuse_route_upstream_ask", refusal = "" }
+
+[[record]]
+id = "NONGOAL-07"
+kind = "nongoal"
+premise = "mor_case_boundaries"
+text = "Sibling-owned scope stays with its owner: molecule and polymer design and finished lubes (FrankenChemistry); carrier-side pipeline and rail operations; upstream production"
+why = "Boundaries of MOR_CASE §0, confirmed or amended by the owner, not dropped scope"
+source = "§5.2; E053; E054; OPEN-OWN-15"
+attribution = "lead_default"
+policy = { action = "sibling_owned_scope", decision = "route_to_sibling_owner", refusal = "" }
+
+[[record]]
+id = "ADR-022"
+kind = "adr"
+premise = "no_fork"
+text = "FrankenSim, franken_accounting, franken_mining and every sibling are read-only to this program; every change there is a `UA-FORL-nn` ask routed through the owner; lifted code carries a recorded commit and provenance."
+why = "the owner asked to expand FrankenSim's own materials database (E001–E012; spine §3), which only FS's pack path and upstream asks reach (UA-FORL-29; PK-10); \"without forking\" is the siblings' norm (C023 VER); and siblings move under FORL (five FS commits after R1's pin and two more by the R2 re-check, §53.1), so FORL binds one admitted revision per sibling (INT-cc3-14; App. G)."
+source = "§0.8 ADR-022"
+attribution = "lead_default"
+policy = { action = "fork_sibling", decision = "refuse_route_upstream_ask", refusal = "" }
+
+[[record]]
+id = "DATA-LANES"
+kind = "data_lane_schema"
+premise = "no_private_data_at_start"
+text = "Data lanes LANE-PUB-A, LANE-PUB-B, LANE-CAL-C, LANE-SYNTH, LANE-PILOT: where bytes live and under which licence (§49); not EvidenceLanes and not access classes (§7.5)."
+why = "LANE-PILOT (TIER-D, M2+) is the only lane for private site data, air-gapped on premises: air-gapped on-premises only"
+source = "§7.5; §49 lanes table (R1 §4.6; B5 §4.1 amended)"
+attribution = "lead_default"
+policy = { action = "private_data_outside_pilot_lane", decision = "refuse", refusal = "" }
+lanes = ["LANE-PUB-A", "LANE-PUB-B", "LANE-CAL-C", "LANE-SYNTH", "LANE-PILOT"]

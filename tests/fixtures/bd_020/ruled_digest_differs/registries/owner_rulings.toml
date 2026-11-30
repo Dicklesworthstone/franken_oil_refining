@@ -1,0 +1,50 @@
+# BD-020 fixture: OPEN-OWN-15 as if ruled. Not the real registry.
+[registry]
+schema = "forl.owner_rulings.v1"
+
+[[ruling]]
+id = "OPEN-OWN-15"
+alias = []
+claims = ["C023", "C024"]
+owner_role = "owner"
+decider = "owner"
+status = "Ruled"
+adr = "docs/adr/ADR-030-premises.md"
+adr_blake3 = "0000000000000000000000000000000000000000000000000000000000000000"
+in_force = "ruled"
+durable_output_blocker = true
+queue_rank = 2
+packet_section = "queue"
+question = "Unattributed premises: no real-time control, no private data at start, no FrankenSim fork (ADR-022, §0.8), the loss ordering"
+options = ["confirm", "amend"]
+default = "confirm all four as written in MOR_CASE §0"
+default_digest = "blake3:b5eb9acf894ec33077a1294966baa55318cf43f039aab36f028fe776eb223697"
+deciding_evidence = "an owner statement"
+recommendation = "Ratify the four premises after reviewing attribution"
+cost_of_default = "Registries carry lead-default attribution"
+reversible = "Yes, by ADR"
+read_by = ["BD-020"]
+row_digest = "blake3:840144f85f1ba891eaf273d2cceb1688853a0900bbbc98446eba41de4263d40d"
+[ruling.decide_by]
+bead = ["BD-020"]
+text = "before BD-020"
+[ruling.blocks]
+beads = ["BD-020"]
+artifact_classes = [
+  "recording the NONGOAL rows, ADR-022 and the data-lane schema as owner-attributed",
+  "until ruled, durable registries mark them `attribution = lead_default`. A reversal reopens PQ-4 or PQ-5 (C023)",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
