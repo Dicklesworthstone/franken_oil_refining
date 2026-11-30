@@ -5,8 +5,6 @@ on:
     paths:
       - 'scripts/forecast/**'
       - 'scripts/archive/forl_archive.py'
-      - 'scripts/archive/test_bd_003.py'
-      - 'tests/fixtures/bd_003/**'
       - 'forecasts/wk0/**'
       - 'tests/fixtures/bd_01[45]/**'
       - '.github/workflows/forecast-tests.yml'
@@ -25,8 +23,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Exercise archive capture, repair and verification
-        run: python3 scripts/archive/test_bd_003.py
       - name: Exercise forecast admission and count
         run: |
           python3 -m unittest discover -s scripts/forecast -p 'test_bd_01*.py'

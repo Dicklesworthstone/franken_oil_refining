@@ -1,0 +1,40 @@
+name: Archive regression tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/archive/**'
+      - 'tests/fixtures/bd_00[3-9]*/**'
+      - 'tests/fixtures/bd_01[0-2]/**'
+      - '.github/workflows/archive-tests.yml'
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install archive fixture dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends b3sum mdbtools poppler-utils
+          npm ci --prefix scripts/archive/mdbreader_extract --ignore-scripts --no-audit --no-fund
+          jar="$RUNNER_TEMP/jackcess-5.0.4.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://repo.maven.apache.org/maven2/com/healthmarketscience/jackcess/jackcess/5.0.4/jackcess-5.0.4.jar \
+            --output "$jar"
+          echo "19a7494a56f439a57fda85c059b019b665802085cec5ae8186d1e028cc1bdfbc  $jar" | sha256sum --check
+          echo "FORL_JACKCESS_JAR=$jar" >> "$GITHUB_ENV"
+          echo "FORL_MDBREADER_DIR=$GITHUB_WORKSPACE/scripts/archive/mdbreader_extract" >> "$GITHUB_ENV"
+      - name: Exercise all archive publishers and offline checks
+        run: python3 -m unittest discover -v -s scripts/archive -p 'test_bd_*.py'
