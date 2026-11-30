@@ -17,6 +17,7 @@ import os
 import random
 import sys
 import unittest
+from unittest import mock
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -271,6 +272,46 @@ class Models(unittest.TestCase):
             self.assertEqual(len(v), 19)
             self.assertEqual(v, sorted(v), f"{k} quantiles cross")
             self.assertEqual(m[k]["horizon_weeks"], 3)
+
+    def test_replay_uses_original_archive_after_a_refetch(self):
+        c = Case()
+        store = os.path.join(c.e.d, "archive")
+        os.makedirs(store)
+        prdir = os.path.join(c.ledger, "preregistration")
+        os.makedirs(prdir, exist_ok=True)
+        fl.append_line(os.path.join(prdir, "proof.jsonl"),
+                       {"blake3": c.prereg, "proven_commit_time": "2020-01-01T00:00:00Z"})
+        url = "https://example.invalid/cer-runs"
+        src = "SRC:CA-13"
+        series = self.series()
+        csv = "Region,Week End,Percent Of Capacity\n" + "".join(
+            f"Ontario,{day:%m/%d/%Y},{value}\n" for day, value in series)
+        raw = csv.encode()
+        digest = fl.b3(raw)
+        blob = os.path.join(store, digest.split(":")[1])
+        fl.write_once(blob, raw)
+        loc = {"source_id": src, "url": url, "blake3": digest, "bytes": len(raw), "utc": iso(now())}
+        locpath = os.path.join(c.ledger, "inputs.jsonl")
+        fl.append_line(locpath, loc)
+        q = question(family="F3", source_id=src, input_urls=[url], cer_region="Ontario", region_kind="province_ge3",
+                     baselines=["Persistence"], primary_baseline="Persistence", decimals=2,
+                     target_week=(series[-1][0] + dt.timedelta(days=21)).isoformat())
+        qs = os.path.join(c.ledger, "questions.json")
+        fl.write_once(qs, fl.canonical({"questions": [q]}))
+        args = ["--ledger", c.ledger, "--questions", qs, "--store", store]
+        self.assertEqual(wcli("build", *args)[0], 0)
+        # Simulate a refetch between build and registration. No archive bytes exist for that newer locator.
+        fl.append_line(locpath, dict(loc, blake3="blake3:" + "9" * 64))
+        with mock.patch.object(w, "TSAS", ("local-a", "local-b")):
+            code, out = wcli("register", *args)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(wcli("register", *args)[0], 0)
+        code, out = wcli("replay", *args, "--only", q["qid"])
+        self.assertEqual((code, out["replayed"], out["questions"]), (0, 2, 1))
+        with open(blob, "ab") as fh:
+            fh.write(b"changed")
+        code, out = wcli("replay", *args)
+        self.assertEqual((code, out["code"]), (8, 505))
 
     def test_no_lookahead(self):
         """Weeks after the anchor never change the models: they are computed from data available at the anchor."""

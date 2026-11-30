@@ -13,6 +13,7 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   build         from the archived inputs only: each companion baseline and the entrant forecast as quantile drafts
   register      per question, the baselines first, then the forecast naming their registration ids; each one is
                 registered in the ledger and stamped by both TSAs
+  replay        recompute registered distributions from the frozen questions and the cited local archive bytes
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
                 early-release exclusion applied (first_availability.jsonl)
 
@@ -205,10 +206,12 @@ def fetch_input(url, source_id, store, log_path):
 
 
 def load_input(digest, store):
-    with open(os.path.join(store, digest.split(":", 1)[1]), "rb") as fh:
-        data = fh.read()
-    if ff.b3(data) != digest:
-        raise ff.Refused(505, "digest_mismatch", 8, expected=digest, observed=ff.b3(data))
+    if not isinstance(digest, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", digest):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="invalid input digest", digest=digest)
+    data = ff.read_bytes(os.path.join(store, digest.split(":", 1)[1]))
+    observed = ff.b3(data)
+    if observed != digest:
+        raise ff.Refused(505, "digest_mismatch", 8, expected=digest, observed=observed)
     return data
 
 
@@ -547,6 +550,25 @@ def cmd_first_availability(a):
     return row
 
 
+def archived_models(q, store, grants, terms, cache):
+    """Reproduce the three WK0 models from their declared archive bytes and report missing inputs by digest."""
+    inputs = q["inputs"]
+    if not inputs or [r["url"] for r in inputs] != q["input_urls"] or inputs[0]["source_id"] != q["source_id"]:
+        raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs differ from the frozen question")
+    for loc in inputs:
+        require_analyze(loc["source_id"], grants, terms)
+        digest = loc["blake3"]
+        if digest not in cache:
+            cache[digest] = load_input(digest, store)
+        if len(cache[digest]) != loc["bytes"]:
+            raise ff.Refused(505, "digest_mismatch", 8, digest=digest, detail="archive length differs from locator")
+    data = cache[inputs[0]["blake3"]]
+    series = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+    if not series:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no observations in series")
+    return models(series, series[-1][0], dt.date.fromisoformat(q["target_week"]), 7, q["decimals"])
+
+
 def cmd_build(a):
     with open(a.questions, "rb") as fh:
         qraw = fh.read()
@@ -562,16 +584,7 @@ def cmd_build(a):
             skipped.append(e)
             continue
         q = resolve_inputs(q, a.ledger)
-        for i in q["inputs"]:
-            require_analyze(i["source_id"], grants, terms)
-        key = (q["inputs"][0]["blake3"], q.get("cer_region"))
-        if key not in cache:
-            data = load_input(q["inputs"][0]["blake3"], a.store)
-            cache[key] = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
-        series = cache[key]
-        anchor = max(d for d, _ in series)  # the last week in the archived bytes: data available at the anchor
-        target = dt.date.fromisoformat(q["target_week"])
-        m = models(series, anchor, target, 7, q["decimals"])
+        m = archived_models(q, a.store, grants, terms, cache)
         qd = os.path.join(out_dir, q["qid"])
         os.makedirs(qd, exist_ok=True)
         for kind in q["baselines"]:
@@ -579,10 +592,11 @@ def cmd_build(a):
             d = draft(q, "baseline", m[kind], BASELINE_AUTHOR[kind], b, pr["blake3"], ff.b3(qraw))
             ff.write_once(os.path.join(qd, f"baseline-{kind}.json"),
                           (json.dumps(d, indent=1, sort_keys=True) + "\n").encode())
-        built.append({"qid": q["qid"], "anchor": anchor.isoformat(), "target": target.isoformat(),
+        built.append({"qid": q["qid"], "anchor": m["Entrant"]["anchor_week"], "target": m["Entrant"]["target_week"],
                       **{k: {"point": v["point"], "q05": v["values"][0], "q50": v["values"][9], "q95": v["values"][-1],
                              "n": v["n"]} for k, v in m.items()}})
-        ff.write_once(os.path.join(qd, "entrant.json"), (json.dumps(m["Entrant"], indent=1, sort_keys=True) + "\n")
+        entrant = dict(m["Entrant"], inputs=q["inputs"], questions=ff.b3(qraw), preregistration=pr["blake3"])
+        ff.write_once(os.path.join(qd, "entrant.json"), (json.dumps(entrant, indent=1, sort_keys=True) + "\n")
                       .encode())
     return {"built": built, "skipped": skipped}
 
@@ -612,19 +626,33 @@ def cmd_register(a):
         if e["status"] != "eligible":
             results.append(e)
             continue
-        q = resolve_inputs(q, a.ledger)
         qd = os.path.join(a.ledger, "drafts", q["qid"])
+        m = json.loads(ff.read_bytes(os.path.join(qd, "entrant.json")))
+        drafts = {kind: json.loads(ff.read_bytes(os.path.join(qd, f"baseline-{kind}.json")))
+                  for kind in q["baselines"]}
+        # Legacy entrant files carry only model values. Their sibling baseline drafts pin the same build.
+        seg = drafts[q["primary_baseline"]]["segment"]
+        binding = {"inputs": seg["inputs"], "questions": ff.b3(qraw), "preregistration": pr["blake3"]}
+        if ([r["url"] for r in binding["inputs"]] != q["input_urls"]
+                or any(key in m and m[key] != val for key, val in binding.items())
+                or any(d["segment"].get("question") != q["qid"] or d["baseline"]["kind"] != kind
+                       or any(d["segment"].get(key) != val for key, val in binding.items())
+                       for kind, d in drafts.items())):
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="drafts disagree with frozen build")
+        q = dict(q, inputs=binding["inputs"])
+        for loc in q["inputs"]:
+            require_analyze(loc["source_id"], grants, terms)
         ids = {}
         for kind in q["baselines"]:
             ids[kind] = register_one(a.ledger, os.path.join(qd, f"baseline-{kind}.json"),
                                      done.get(f"{q['qid']}/baseline:{kind}"), results)
-        with open(os.path.join(qd, "entrant.json"), encoding="utf-8") as fh:
-            m = json.load(fh)
         b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": ids}
         fd = draft(q, "forecast", m, ENTRANT, b, pr["blake3"], ff.b3(qraw))
         fpath = os.path.join(qd, "forecast.json")
         if not os.path.exists(fpath):
             ff.write_once(fpath, (json.dumps(fd, indent=1, sort_keys=True) + "\n").encode())
+        elif json.loads(ff.read_bytes(fpath)) != fd:
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="existing forecast draft differs")
         register_one(a.ledger, fpath, done.get(f"{q['qid']}/forecast"), results)
     return {"results": results}
 
@@ -632,6 +660,12 @@ def cmd_register(a):
 def register_one(ledger, draft_path, existing, results):
     """Register a draft once and stamp it with both TSAs; resumable (an existing id or token is not redone)."""
     rid = existing
+    if existing is not None:
+        body_bytes = ff.read_bytes(ff.Ledger(ledger).body_path(existing))
+        body = json.loads(body_bytes)
+        if (ff.commitment_id(body_bytes) != existing or
+                {k: v for k, v in body.items() if k not in ff.LEDGER_ASSIGNED} != json.loads(ff.read_bytes(draft_path))):
+            raise ff.Refused(505, "digest_mismatch", 8, id=existing, detail="registered body differs from draft")
     if rid is None:
         code, out, err = ff_cli(ledger, "register", draft_path)
         if code != 0:
@@ -647,6 +681,51 @@ def register_one(ledger, draft_path, existing, results):
         time.sleep(1)
     results.append({"id": rid, "draft": os.path.relpath(draft_path, REPO)})
     return rid
+
+
+def cmd_replay(a):
+    """Recompute a registered WK0 model, including rounding and its full quantile grid, without fetching new data."""
+    qraw = ff.read_bytes(a.questions)
+    questions = {q["qid"]: q for q in json.loads(qraw)["questions"]}
+    question_digest = ff.b3(qraw)
+    prereg = prereg_proven(a.ledger)["blake3"]
+    grants, terms = run_inputs(a.ledger)
+    ledger = ff.Ledger(a.ledger)
+    rows, seen, cache, rebuilt = [], set(), {}, {}
+    for entry in ledger.entries():
+        rid = entry["id"]
+        data = ff.read_bytes(ledger.body_path(rid))
+        if ff.commitment_id(data) != rid:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="registration body differs from commitment")
+        body = json.loads(data)
+        segment = body["segment"]
+        qid = segment["question"]
+        if a.only and qid not in a.only:
+            continue
+        if qid not in questions or segment["questions"] != question_digest or segment["preregistration"] != prereg:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="frozen questions or preregistration differ")
+        q = dict(questions[qid], inputs=segment["inputs"])
+        key = (qid, ff.canonical(q["inputs"]))
+        if key not in rebuilt:
+            rebuilt[key] = archived_models(q, a.store, grants, terms, cache)
+        role = segment["role"]
+        method = body["baseline"]["kind"] if role == "baseline" else "Entrant"
+        if (role not in ("baseline", "forecast") or method not in rebuilt[key]
+                or (role == "baseline" and (method not in q["baselines"] or method not in BASELINE_AUTHOR))):
+            raise ff.Refused(902, "input_schema_unsupported", 5, id=rid, detail="unsupported WK0 model")
+        author = BASELINE_AUTHOR[method] if role == "baseline" else ENTRANT
+        expected = draft(q, role, rebuilt[key][method], author, body["baseline"], prereg, question_digest)
+        different = sorted(k for k, v in expected.items() if body.get(k) != v)
+        if different:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid, question=qid, fields=different,
+                             detail="registered forecast differs from archive replay")
+        rows.append({"id": rid, "question": qid, "model": method,
+                     "distribution_blake3": ff.b3(ff.canonical(body["dist"]))})
+        seen.add(qid)
+    if not rows or set(a.only or ()) - seen:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no matching registration",
+                         missing=sorted(set(a.only or ()) - seen))
+    return {"replayed": len(rows), "questions": len(seen), "registrations": rows}
 
 
 def companion_exclusion(body, regs, envelopes, first_seen):
@@ -814,7 +893,7 @@ def cmd_fetch(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="BD-015 WK0 forecast registrations")
     ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
-                                    "count", "evidence", "first-availability"])
+                                    "count", "evidence", "first-availability", "replay"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
@@ -845,7 +924,7 @@ def main(argv=None):
             code = 0 if out["meets_target"] else 3
         else:
             out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
-                   "build": cmd_build, "register": cmd_register,
+                   "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
                    "first-availability": cmd_first_availability}[a.cmd](a)
             code = 0
     except ff.Refused as r:
