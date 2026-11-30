@@ -34,3 +34,8 @@ pub use refusal::*;
 
 #[cfg(feature = "domain-types")]
 mod refusal_catalogue_generated;
+
+#[cfg(feature = "domain-types")]
+mod refusal_adapters;
+#[cfg(feature = "domain-types")]
+pub use refusal_adapters::*;

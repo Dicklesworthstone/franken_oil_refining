@@ -6,6 +6,7 @@ mod error;
 mod frame;
 mod journal;
 mod record;
+mod refusal;
 mod repair;
 
 pub use cas::{BlobStore, CasError, CasRef};

@@ -8,4 +8,13 @@ The provisional §62.3 journal accepts a typed schema identifier, time stamp, ri
 
 Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
 
+`StoreError::to_refusal` and `CasError::to_refusal` expose catalogue-backed outcomes
+with the registered code, subcase, exit, remedy and original diagnostics. Relayed
+type errors retain `forl-types` as their raise site. Store-local corruption keeps
+`mid_log_corruption` and its no-truncation remedy; missing inputs, mismatched bodies
+and stale anchors remain distinct. An unclassified operating-system write failure,
+invalid local argument or indeterminate append returns `Ok(None)`, leaving the
+original error for the caller to handle. This is never a success or retry decision.
+Inconsistent carried type-error metadata returns an adapter error.
+
 This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, consistent multi-log cuts, orphan collection, verified backup and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.

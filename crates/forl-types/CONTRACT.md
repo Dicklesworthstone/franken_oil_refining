@@ -101,6 +101,14 @@ for `ReplanAfter` must be supplied by future action routing. This implements cor
 outcome metadata. The complete catalogue, phase-aware executable fixes, source-raise
 lint and full section 41.8 surface payload remain separate work.
 
+Fallible `TryFrom` adapters convert ID, canonical decode, derived identity and
+time errors into these registered outcomes. Nested descriptor, rights, time and
+content-envelope errors retain the original subcase and raise site. Diagnostics
+retain the offending identifier text, schema and field/offset, or asserted and
+computed digests. Public legacy `IdError` metadata is checked against the catalogue;
+inconsistent codes, subcases or exits are refused rather than silently rewritten.
+Errors without a registered mapping return an explicit adapter error.
+
 ## Qualification
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
