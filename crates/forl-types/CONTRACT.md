@@ -76,6 +76,31 @@ Fixed clock periods must be positive and representable as an integral number of 
 Stamps and clock declarations implement `CanonicalRecord` without changing their existing bytes,
 so `Verified<T>` validates their domain constraints before accepting an asserted identity.
 
+## Registered refusal outcomes
+
+`RefusalCode`, `ExitCode` and `RegistryRef` have strict parsers. A validated
+`RefusalCatalogue` resolves a row and optional subcase into an immutable `Refusal`,
+including its class, owner, registered raise site, effective exit and typed remedy.
+The catalogue checks unique keys, owner/raiser consistency, family rules and
+explicit exit exceptions. Subcase overrides leave the base row intact. Compatibility
+aliases resolve to canonical identities but cannot be emitted as new failures;
+reserved, unassigned and retired codes cannot be reallocated.
+
+The authoring sources are `registries/refusals.toml` and `registries/aliases.toml`.
+`python3 scripts/registry/generate_refusals.py` produces the compiled S0 catalogue;
+`--check` detects drift without writing. The implementation slice contains 18 rows,
+39 subcases, 12 exact aliases and 3 tombstones. New implementation choices for
+previously unspecified remedies are marked provisional beside the plan-derived
+rows. S0 performs no file IO and adds no parser or serde dependency.
+
+The canonical refusal record carries the resolved metadata as well as its registry
+citation. Decoding resolves it again and rejects any disagreement, including a
+forged exit, remedy or raise site even when the enclosing content hash is correct.
+`FixKind` is a remedy template; required dynamic arguments such as the winning move
+for `ReplanAfter` must be supplied by future action routing. This implements core
+outcome metadata. The complete catalogue, phase-aware executable fixes, source-raise
+lint and full section 41.8 surface payload remain separate work.
+
 ## Qualification
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional

@@ -26,3 +26,11 @@ pub use rights::*;
 pub mod time;
 #[cfg(feature = "domain-types")]
 pub use time::*;
+
+#[cfg(feature = "domain-types")]
+mod refusal;
+#[cfg(feature = "domain-types")]
+pub use refusal::*;
+
+#[cfg(feature = "domain-types")]
+mod refusal_catalogue_generated;
