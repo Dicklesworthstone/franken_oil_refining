@@ -1418,6 +1418,50 @@ status = "Partial"
 missing = ["https://www.csb.gov/assets/1/20/2009_American_Communities\u2019_Right_to_Public_Information_Act.pdf?13914", "https://www.csb.gov/assets/recommendation/Status_Change_Summary_Gov_&_Legis_WA_(Tesoro_R7)_O-ARAR1.pdf", "https://www.csb.gov/assets/recommendation/Status_Change_Summary_OSHA_(Hoeganaes_R1&R2)_C-RS_superseded.pdf", "https://www.csb.gov/assets/recommendation/Status_Change_Summary_OSHA_(Hoeganaes_R1&R2)_C-RS_superseded1.pdf", "https://www.csb.gov/assets/recommendation/Status_Change_Summary_WA_L&I_-_DOSH_(Tesoro_R9)_O-ARAR1.pdf", "https://www.csb.gov/recommendations/?F_InvestigationId=36"]
 
 [[snapshot]]
+snapshot_id = "WK0-08"
+source_ids = ["ST-01"]
+url = "https://www.energy.ca.gov/data-reports/reports/weekly-fuels-watch"
+retrieved_utc = "2026-11-30T04:59:02Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:44e4babca4711d9debaaf19c0b6ff1eee562a38dbf4dbf48ecef7403eb19badd"
+index_count = 5
+file_count = 5
+byte_total = 2291315
+manifest = "blake3:a1480dc8394e5b0dcba818860d6fe7b33c9f1560855a7dae7e2ce4ecab3c56ef"
+terms_url = "https://www.energy.ca.gov/conditions-of-use"
+terms_snapshot = "blake3:f3ab2d2d7853e242504f67ea94e530eca85af55b2abeb4c756bef6d139af55d7"
+rights_link = "Appendix I SRC:ST-01, D10-v2 Rights C/FR {at,tu}; quarantine capture only {Fetch, Retain} (FE-37); rights pending BD-375 with counsel (BD-342)"
+intake = "file:///Users/Shared/forl-archive/quarantine"
+stores = []
+budget = { cores = 1, mem_gb = 1.0, wall_min = 20.0 }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "fbf5c3d166f6365d454df218640abea2cda6a4bf64c1e6df49c632a2688e8c73", capturer = "scripts/archive/cec_capture.py", capturer_blake3 = "9b782c436555de887abc92b63cbd092b7a139ebba8781ff449484bb246d1f622" }
+candidate_originals = [{ url = "https://www.energy.ca.gov/sites/default/files/2026-09/WFW_Data_Web_ADA.xlsx", blake3 = "1bd217826da980cceba01b6d9b7aff58f6315fe1297bf92f423886c7d9c647b3", byte_len = 730378, last_modified = "Wed, 30 Sep 2026 21:32:13 GMT" }, { url = "https://www.energy.ca.gov/sites/default/files/2026-08/WFW_Data_Web_ADA.xlsx", blake3 = "1eda8016a074fd0cb72fdbae389bc7f4cfd5afbf0644cc8f41937ccd5fffd13c", byte_len = 726487, last_modified = "Wed, 19 Aug 2026 21:16:12 GMT" }]
+citation_last_updated = "November 25, 2026"
+grant = "QuarantineCapture {Fetch, Retain}"
+index_kind = "explicit"
+quarantine = true
+region_check = "{\"https://www.energy.ca.gov/sites/default/files/2026-08/WFW_Data_Web_ADA.xlsx\": {\"first_statewide_only_week\": \"2026-02-13\", \"last_split_week\": \"2026-02-06\", \"north\": [\"Northern California\"], \"passes\": true, \"role\": \"earlier_path\", \"south\": [\"Southern California\"], \"unrecognized_non_statewide\": []}, \"https://www.energy.ca.gov/sites/default/files/2026-09/WFW_Data_Web_ADA.xlsx\": {\"first_statewide_only_week\": \"2026-02-13\", \"last_split_week\": \"2026-02-06\", \"north\": [\"Northern California\"], \"passes\": true, \"role\": \"earlier_path\", \"south\": [\"Southern California\"], \"unrecognized_non_statewide\": []}, \"https://www.energy.ca.gov/sites/default/files/2026-10/WFW_Data_Web_ADA.xlsx\": {\"first_statewide_only_week\": \"2026-02-13\", \"last_split_week\": \"2026-02-06\", \"north\": [\"Northern California\"], \"passes\": true, \"role\": \"resolved\", \"south\": [\"Southern California\"], \"unrecognized_non_statewide\": []}}"
+resolution = { media_url = "https://www.energy.ca.gov/media/6522", resolved_workbook = "https://www.energy.ca.gov/sites/default/files/2026-10/WFW_Data_Web_ADA.xlsx", hops = 1 }
+retrieval_date = "2026-11-30"
+terms_last_updated = ""
+workbook_date_range = "January 07, 2005 through the week ending November 20, 2026"
+files = [
+  { path = "www.energy.ca.gov/data-reports/reports/weekly-fuels-watch", byte_len = 58599, blake3 = "edba1ec3eb0544d5fe6e3992f1a7c49fa4bac24defe85b96b430e9067e5e2853", part = "ST-01" },
+  { path = "www.energy.ca.gov/media/6522", byte_len = 42943, blake3 = "5032b370e36c581d74d83c81283689eb8e9fc7cb91245d92951f55f7aedfd61c", part = "ST-01" },
+  { path = "www.energy.ca.gov/sites/default/files/2026-08/WFW_Data_Web_ADA.xlsx", byte_len = 726487, blake3 = "1eda8016a074fd0cb72fdbae389bc7f4cfd5afbf0644cc8f41937ccd5fffd13c", part = "ST-01" },
+  { path = "www.energy.ca.gov/sites/default/files/2026-09/WFW_Data_Web_ADA.xlsx", byte_len = 730378, blake3 = "1bd217826da980cceba01b6d9b7aff58f6315fe1297bf92f423886c7d9c647b3", part = "ST-01" },
+  { path = "www.energy.ca.gov/sites/default/files/2026-10/WFW_Data_Web_ADA.xlsx", byte_len = 732908, blake3 = "a20e0269e3b4486b4981b17ec7c91a20f5a35e78efb3b637cd8c9e544e9ebe91", part = "ST-01" },
+]
+
+[[snapshot.parts]]
+part = "ST-01"
+manifest = "blake3:a1480dc8394e5b0dcba818860d6fe7b33c9f1560855a7dae7e2ce4ecab3c56ef"
+terms_snapshot = "blake3:f3ab2d2d7853e242504f67ea94e530eca85af55b2abeb4c756bef6d139af55d7"
+status = "Captured"
+missing = []
+
+[[snapshot]]
 snapshot_id = "WK0-10"
 source_ids = ["FED-25"]
 url = "https://www.stb.gov/reports-data/rail-service-data/"

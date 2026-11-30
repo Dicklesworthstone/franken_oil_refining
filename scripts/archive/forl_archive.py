@@ -37,6 +37,7 @@ import urllib.parse
 import urllib.request
 
 UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
+NAMED_GAPS = ("region-category:", "resolution:")  # `missing` entries that name a gap, not an object
 FILE_RE = re.compile(r"\.(xlsx|xlsm|xls|csv|pdf|zip|docx?|txt)$", re.I)
 HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 REGISTRY_HEADER = (
@@ -410,6 +411,23 @@ def cmd_check(a):
                 problems.append((5, f"denominator shrank: {len(lost)} frozen investigation(s) neither captured nor named missing, first {lost[0]}"))
             if index_count != r.get("investigations"):
                 problems.append((5, f"denominator {index_count} != recorded investigations {r.get('investigations')}"))
+    elif idx and r.get("index_kind") == "explicit":
+        # an explicit object list written at capture (WK0-08): every listed object is captured or named missing
+        ip = blob_path(intake, idx)
+        if not os.path.isfile(ip):
+            problems.append((5, "506: archived object index missing from the intake"))
+        elif b3_files([ip]).get(ip) != idx:
+            problems.append((8, "505 digest_mismatch: archived object index"))
+        else:
+            with open(ip, encoding="utf-8") as fh:
+                listed = json.load(fh)["objects"]
+            index_count = len(listed)
+            have = {f["path"] for f in files}
+            lost = [o["url"] for o in listed if path_of(o["url"]) not in have and o["url"] not in r.get("missing", [])]
+            if lost:
+                problems.append((5, f"index shrank: {len(lost)} listed object(s) neither captured nor named missing, first {lost[0]}"))
+            if index_count != r.get("index_count"):
+                problems.append((5, f"index count {index_count} re-derived != recorded {r.get('index_count')}"))
     elif idx:
         ip = blob_path(intake, idx)
         if not os.path.isfile(ip):
@@ -424,7 +442,9 @@ def cmd_check(a):
         problems.append((5, "index_snapshot missing"))
     if len(files) != r.get("file_count"):
         problems.append((5, f"file_count {r.get('file_count')} != files listed {len(files)}"))
-    expected = r.get("index_count", 0) + (1 if r.get("terms_url") in r.get("missing", []) else 0)
+    # a named gap (WK0-08's missing Region category or failed resolution) is in `missing` but is not an object
+    expected = (r.get("index_count", 0) + (1 if r.get("terms_url") in r.get("missing", []) else 0)
+                + sum(1 for m in r.get("missing", []) if m.startswith(NAMED_GAPS)))
     if r.get("status") != "SourceGone" and len(files) - gen + len(r.get("missing", [])) != expected:
         problems.append((5, f"accounting: {len(files)} files + {len(r.get('missing', []))} missing != index {r.get('index_count')}"))
     if r.get("status") == "Captured" and (r.get("missing") or len(files) - gen != r.get("index_count")):

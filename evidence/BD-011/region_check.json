@@ -1,0 +1,137 @@
+{
+ "https://www.energy.ca.gov/sites/default/files/2026-08/WFW_Data_Web_ADA.xlsx": {
+  "first_statewide_only_week": "2026-02-13",
+  "header": {
+   "A": "Date",
+   "B": "Product Category",
+   "C": "Product Type",
+   "D": "Throughput Type",
+   "E": "Region",
+   "F": "Throughput",
+   "G": "Stocks"
+  },
+  "info": {
+   "date_range": "January 07, 2005 through the week ending August 14, 2026",
+   "last_upload": "August 19, 2026"
+  },
+  "last_split_week": "2026-02-06",
+  "north": [
+   "Northern California"
+  ],
+  "passes": true,
+  "readable": true,
+  "regions": {
+   "(All)": {
+    "first": "2026-02-13",
+    "last": "2026-08-14",
+    "rows": 216
+   },
+   "Northern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   },
+   "Southern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   }
+  },
+  "role": "earlier_path",
+  "sheet": "xl/worksheets/sheet2.xml",
+  "south": [
+   "Southern California"
+  ],
+  "unrecognized_non_statewide": []
+ },
+ "https://www.energy.ca.gov/sites/default/files/2026-09/WFW_Data_Web_ADA.xlsx": {
+  "first_statewide_only_week": "2026-02-13",
+  "header": {
+   "A": "Date",
+   "B": "Product Category",
+   "C": "Product Type",
+   "D": "Throughput Type",
+   "E": "Region",
+   "F": "Throughput",
+   "G": "Stocks"
+  },
+  "info": {
+   "date_range": "January 07, 2005 through the week ending September 25, 2026",
+   "last_upload": "September 30, 2026"
+  },
+  "last_split_week": "2026-02-06",
+  "north": [
+   "Northern California"
+  ],
+  "passes": true,
+  "readable": true,
+  "regions": {
+   "(All)": {
+    "first": "2026-02-13",
+    "last": "2026-09-25",
+    "rows": 264
+   },
+   "Northern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   },
+   "Southern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   }
+  },
+  "role": "earlier_path",
+  "sheet": "xl/worksheets/sheet2.xml",
+  "south": [
+   "Southern California"
+  ],
+  "unrecognized_non_statewide": []
+ },
+ "https://www.energy.ca.gov/sites/default/files/2026-10/WFW_Data_Web_ADA.xlsx": {
+  "first_statewide_only_week": "2026-02-13",
+  "header": {
+   "A": "Date",
+   "B": "Product Category",
+   "C": "Product Type",
+   "D": "Throughput Type",
+   "E": "Region",
+   "F": "Throughput",
+   "G": "Stocks"
+  },
+  "info": {
+   "date_range": "January 07, 2005 through the week ending November 20, 2026",
+   "last_upload": "November 25, 2026"
+  },
+  "last_split_week": "2026-02-06",
+  "north": [
+   "Northern California"
+  ],
+  "passes": true,
+  "readable": true,
+  "regions": {
+   "(All)": {
+    "first": "2026-02-13",
+    "last": "2026-11-20",
+    "rows": 328
+   },
+   "Northern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   },
+   "Southern California": {
+    "first": "2005-01-07",
+    "last": "2026-02-06",
+    "rows": 8808
+   }
+  },
+  "role": "resolved",
+  "sheet": "xl/worksheets/sheet2.xml",
+  "south": [
+   "Southern California"
+  ],
+  "unrecognized_non_statewide": []
+ }
+}

@@ -59,7 +59,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
-| WK0 captures: EP 724 and CSB | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB); both `Partial` on publisher-side gaps |
+| WK0 captures: EP 724, CSB and CEC Fuels Watch | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split (`Captured`, closed) |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -316,7 +316,7 @@ and a proposed fix. One Claude Sonnet verifier at a time then checked and applie
 
 ---
 
-## 9) WK0 archive captures: EP 724 and CSB (2026-11-30)
+## 9) WK0 archive captures: EP 724, CSB and CEC Fuels Watch (2026-11-30)
 
 The first implementation work. Two WK0 corpora can disappear at any time, and the plan says to capture them on day one
 without waiting on any decision (§49.7):
@@ -345,12 +345,23 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
   - 134 investigations frozen and all 134 pages captured, with 1,032 documents (1,377 files, 1.15 GB).
   - 6 objects are unreachable at CSB: one recommendations table returns HTTP 500, and its own URLScan filter rejects
     5 PDFs with `&` or `’` in their names. Mirror copies are kept for 2.
+- **WK0-08, CEC Weekly Fuels Watch (BD-011): `Captured`, the first WK0 row to pass arm 00a.**
+  - The current workbook keeps the north/south Region split from 2005-01-07 through 2026-02-06; every week since is
+    statewide only.
+  - Two earlier dated paths CEC still serves are kept as candidate originals. Both pass the same Region check.
+  - The row records the citation dates CEC asks for: last upload 2026-11-25 and retrieval 2026-11-30.
+  - `ST-01` has unknown terms, so the bytes sit in a separate 0700 quarantine store, captured for {Fetch, Retain}
+    only.
+  - CEC's Conditions of Use forbid commercial use. That clause is now part of the OPEN-DATA-02 counsel question.
+  - Tooling: `scripts/archive/cec_capture.py`, with 14 more test cases; the evidence check gained an explicit-index
+    branch.
 - **An owner decision calendar** at the top of `planning/beads_conversion/OWNER_QUESTIONS.md`. It sorts the open owner
   items into those to decide now, those that must wait for evidence, and those that are cheap to decide later.
 
 ### Closed workstreams
 
-- None closed. BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
+- BD-011 (CEC Fuels Watch) closed on its acceptance; evidence `evidence/BD-011/`.
+- BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
   December sweep. Evidence: `evidence/BD-003/` and `evidence/BD-009/`, each with a `NOTES.md`.
 
 ---
