@@ -1,11 +1,13 @@
 # forl-types
 
+## Charter
+
 Piperack is the S0 owner of FORL identities and durable formats (§60.3).
 It performs no I/O and has no execution-context dependency. The default
 build includes domain identifiers and rights labels. A verifier may select
 `--no-default-features --features verify-core` for the framing and hash API.
 
-## Canonical bytes and content addressing
+## API and canonical bytes
 
 An encoder writes a minimal unsigned LEB128 byte length before each field,
 in schema order. A decoder borrows slices from its input, refuses invalid
@@ -109,8 +111,12 @@ computed digests. Public legacy `IdError` metadata is checked against the catalo
 inconsistent codes, subcases or exits are refused rather than silently rewritten.
 Errors without a registered mapping return an explicit adapter error.
 
-## Qualification
+## Invariants and qualification
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
 under ADR-017. Native two-ISA qualification, substrate admission and the
-registry/schema ratification are outstanding. Budget: 8–12 kLOC (§60.3).
+registry/schema ratification are outstanding.
+
+## Budget
+
+8–12 kLOC (§60.3).

@@ -91,3 +91,22 @@ fn rejects_a_negative_or_unrepresentable_output_without_touching_feed() {
     mismatched.swap(1, 2);
     assert_eq!(matrix.apply(&mismatched, &[(1, ReactionExtent(1))]), Err(ReactionError::InventoryMismatch));
 }
+
+#[test]
+fn a_species_token_has_one_formula_across_layout_slots() {
+    // The declared atoms balance even with the conflicting identity:
+    //   CH4(slot 0) -> CH4(slot 1, falsely CH2) + H2.
+    let mut columns = vec![
+        formula(0, "CH4", &[(1, 4), (6, 1)]),
+        formula(1, "CH4", &[(1, 2), (6, 1)]),
+        formula(2, "H2", &[(1, 2)]),
+    ];
+    assert_eq!(
+        StoichMatrix::admit(card(), columns.clone(), vec![reaction(1, &[-1, 1, 1])]),
+        Err(ReactionError::ConflictingFormula { first: ComponentIx(0), conflicting: ComponentIx(1) }),
+    );
+    // Transfer between phase slots carrying an identical formula is valid.
+    columns[1].atoms = columns[0].atoms.clone();
+    let matrix = StoichMatrix::admit(card(), columns, vec![reaction(1, &[-1, 1, 0])]).unwrap();
+    assert_eq!(matrix.apply(&feed(&[1, 0, 0]), &[(1, ReactionExtent(1))]).unwrap(), feed(&[0, 1, 0]));
+}

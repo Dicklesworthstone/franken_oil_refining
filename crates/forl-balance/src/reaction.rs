@@ -4,6 +4,7 @@
 
 use forl_basis::ComponentIx;
 use forl_types::{SpeciesToken, UnitCardRef};
+use std::collections::BTreeMap;
 
 /// Fixed formula in strictly increasing atomic-number order. Each tuple is
 /// (atomic number, positive count of atoms per molecule).
@@ -28,6 +29,7 @@ pub struct ReactionExtent(pub i64);
 pub enum ReactionError {
     InvalidLayout,
     InvalidFormula(ComponentIx),
+    ConflictingFormula { first: ComponentIx, conflicting: ComponentIx },
     InvalidReaction(u32),
     /// Refusal 102, reaction_matrix_not_conserving.
     NonConserving { reaction: u32, atomic_number: u8, residual: i128 },
@@ -55,6 +57,28 @@ pub struct StoichMatrix {
     reactions: Box<[ReactionColumn]>,
 }
 
+fn check_formulas(species: &[FormulaColumn]) -> Result<(), ReactionError> {
+    let mut known_formulas = BTreeMap::new();
+    for formula in species {
+        if formula.atoms.is_empty()
+            || formula.atoms.iter().any(|&(z, count)| !(1..=118).contains(&z) || count == 0)
+            || formula.atoms.windows(2).any(|p| p[0].0 >= p[1].0)
+        {
+            return Err(ReactionError::InvalidFormula(formula.component));
+        }
+        // Multiple layout slots can carry the same species, for example
+        // in different phases. Its molecular formula must agree everywhere.
+        let (first, atoms) = known_formulas.entry(&formula.species)
+            .or_insert((formula.component, formula.atoms.as_ref()));
+        if *atoms != formula.atoms.as_ref() {
+            return Err(ReactionError::ConflictingFormula {
+                first: *first, conflicting: formula.component,
+            });
+        }
+    }
+    Ok(())
+}
+
 impl StoichMatrix {
     pub fn admit(
         card: UnitCardRef,
@@ -67,14 +91,7 @@ impl StoichMatrix {
         {
             return Err(ReactionError::InvalidLayout);
         }
-        for formula in &species {
-            if formula.atoms.is_empty()
-                || formula.atoms.iter().any(|&(z, count)| !(1..=118).contains(&z) || count == 0)
-                || formula.atoms.windows(2).any(|p| p[0].0 >= p[1].0)
-            {
-                return Err(ReactionError::InvalidFormula(formula.component));
-            }
-        }
+        check_formulas(&species)?;
         for reaction in &reactions {
             if reaction.coefficients.len() != species.len()
                 || reaction.coefficients.iter().all(|&c| c == 0)

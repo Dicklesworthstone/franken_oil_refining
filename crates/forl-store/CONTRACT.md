@@ -1,10 +1,16 @@
 # `forl-store`
 
+## Charter
+
 The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the segment until the handle is dropped.
+
+## API
 
 `Journal::create` creates a new journal. `Journal::open` requires an existing segment and verifies the chain from genesis. `append` checks the expected head and returns the next sequence and digest after log fsync. It stores up to 4 KiB inline. Larger bodies go to a domain-separated BLAKE3 CAS. Publication uses a synced temporary file, an atomic no-replace hard link to the digest name and a directory fsync. A failed log write or fsync requires reopening to resolve its outcome. Corrections append new records citing an earlier sequence.
 
 `read` checks frame integrity against the indexed digest and verifies any referenced blob. CAS byte and length mismatches return 505. Absent or unreadable blobs return 506 with the expected digest. A stale head returns 502. Recovery refuses complete corrupt frames with 505 and preserves the observed bytes. It truncates a partial final frame and appends a hash-chained recovery record with the discarded length. A synced repair intent makes the event recoverable even if the process stops during truncation. An interrupted CAS put can leave an unreferenced temporary file or blob.
+
+## Invariants
 
 Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
 
@@ -20,5 +26,7 @@ Inconsistent carried type-error metadata returns an adapter error.
 `Journal::verify_snapshot` opens an offline segment read-only under a shared lock, checks the full sequence and hash chain against a caller-retained anchor and verifies the bytes of every referenced CAS body. Verification preserves partial tails for inspection. A valid chain with a different head returns 502.
 
 `Journal::backup_to` copies the locked live segment and its reachable CAS bodies into an existing durable directory and returns the verified head. Retain that anchor independently. `Journal::restore_verified` opens an offline backup read-only and publishes a writable copy in a separate directory. Both operations verify the copied chain and destination CAS bytes before publishing the segment. They refuse to replace an existing segment. An interruption before publication can leave staging bytes and durable CAS objects, and a retry can reuse the directory. After a publication error, verify any visible segment against the expected anchor before treating it as a completed copy.
+
+## Budget and remaining scope
 
 This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, consistent multi-log cuts, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
