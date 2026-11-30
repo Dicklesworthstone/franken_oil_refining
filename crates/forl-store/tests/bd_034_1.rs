@@ -216,3 +216,28 @@ fn decoder_rejects_noncanonical_small_cas_body() {
     assert_eq!(error.refusal_code(), Some(902));
     assert_eq!(fs::read(s.path()).unwrap(), frame);
 }
+
+#[test]
+fn offline_verification_binds_the_head_and_reachable_bodies_without_repair() {
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    let empty = j.head();
+    let bytes = vec![9; INLINE_LIMIT + 1];
+    let blob = j.blobs().put(&bytes).unwrap();
+    let head = j.append(empty, meta(None), &bytes).unwrap();
+    assert!(Journal::verify_snapshot(&s.0, head).is_err());
+    drop(j);
+    Journal::verify_snapshot(&s.0, head).unwrap();
+    assert_eq!(Journal::verify_snapshot(&s.0, empty).unwrap_err().refusal_code(), Some(502));
+    let mut damaged = fs::read(s.path()).unwrap();
+    damaged.push(b'F');
+    fs::write(s.path(), &damaged).unwrap();
+    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(505));
+    assert_eq!(fs::read(s.path()).unwrap(), damaged);
+    fs::write(s.path(), &damaged[..damaged.len() - 1]).unwrap();
+    let path = s.0.join("cas").join(blob.digest.to_string());
+    fs::write(&path, vec![8; bytes.len()]).unwrap();
+    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(505));
+    fs::remove_file(&path).unwrap();
+    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(506));
+}

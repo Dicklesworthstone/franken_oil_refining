@@ -8,6 +8,7 @@ mod journal;
 mod record;
 mod refusal;
 mod repair;
+mod snapshot;
 
 pub use cas::{BlobStore, CasError, CasRef};
 pub use error::StoreError;

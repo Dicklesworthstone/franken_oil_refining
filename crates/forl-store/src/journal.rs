@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const SEGMENT: &str = "journal.provisional";
+pub(crate) const SEGMENT: &str = "journal.provisional";
 
 #[derive(Clone, Copy)]
 struct Position {

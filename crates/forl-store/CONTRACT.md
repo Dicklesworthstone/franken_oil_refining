@@ -17,4 +17,6 @@ invalid local argument or indeterminate append returns `Ok(None)`, leaving the
 original error for the caller to handle. This is never a success or retry decision.
 Inconsistent carried type-error metadata returns an adapter error.
 
+`Journal::verify_snapshot` opens an offline segment read-only under a shared lock, checks the full sequence and hash chain against a caller-retained anchor and verifies the bytes of every referenced CAS body. Verification preserves partial tails for inspection. A valid chain with a different head returns 502.
+
 This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, consistent multi-log cuts, orphan collection, verified backup and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
