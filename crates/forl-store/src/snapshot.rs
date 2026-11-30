@@ -16,7 +16,7 @@ impl Journal {
     /// This also verifies every reachable CAS body. A partial tail is an error.
     pub fn verify_snapshot(root: &Path, expected: Anchor) -> Result<(), StoreError> {
         let path = root.join(SEGMENT);
-        let mut file = open_snapshot(&path)?;
+        let mut file = open_snapshot(root, &path)?;
         let blobs = BlobStore::reader(root);
         verify_chain(&mut file, &path, expected, |reference| {
             blobs.read(reference)?;
@@ -30,7 +30,7 @@ impl Journal {
     /// retained separately from the backup. Never replaces a journal.
     pub fn restore_verified(source: &Path, expected: Anchor, dest: &Path) -> Result<(), StoreError> {
         let path = source.join(SEGMENT);
-        let mut file = open_snapshot(&path)?;
+        let mut file = open_snapshot(source, &path)?;
         copy_snapshot(&mut file, source, expected, dest)
     }
 }
@@ -91,13 +91,16 @@ fn temporary_segment(dir: &Path) -> Result<(PathBuf, File), StoreError> {
     }
 }
 
-fn open_snapshot(path: &Path) -> Result<File, StoreError> {
+fn open_snapshot(root: &Path, path: &Path) -> Result<File, StoreError> {
     let file = File::open(path).map_err(|source| StoreError::SegmentUnreadable {
         path: path.to_owned(),
         source,
     })?;
     file.try_lock_shared()
         .map_err(|error| StoreError::io(path, error.into()))?;
+    if crate::repair::Repair::load(root)?.is_some() {
+        return Err(StoreError::ReopenRequired);
+    }
     Ok(file)
 }
 

@@ -183,6 +183,18 @@ fn repair_intent_recovers_interruptions_before_during_and_after_event_write() {
     ] {
         fs::write(s.path(), prefix).unwrap();
         fs::write(s.0.join("tail-repair"), &marker).unwrap();
+        // The segment may still match the old anchor after truncation, but the
+        // repair intent requires the writer to finish publishing its audit event.
+        let dest = Scratch::new();
+        assert!(matches!(
+            Journal::verify_snapshot(&s.0, first),
+            Err(StoreError::ReopenRequired)
+        ));
+        assert!(matches!(
+            Journal::restore_verified(&s.0, first, &dest.0),
+            Err(StoreError::ReopenRequired)
+        ));
+        assert!(!dest.path().exists());
         let j = Journal::open(&s.0).unwrap();
         assert_eq!(j.head(), event);
         assert_eq!(fs::read(s.path()).unwrap(), repaired);
