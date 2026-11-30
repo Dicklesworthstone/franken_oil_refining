@@ -16,6 +16,7 @@ import json
 import os
 import random
 import sys
+import time
 import unittest
 from unittest import mock
 from decimal import Decimal
@@ -81,10 +82,18 @@ def model(point=90):
 class Case:
     """A BD-014 ledger in a git repository with a bare origin, signed by two independent local TSAs (roots A, B)."""
 
-    def __init__(self):
-        self.e = t14.Env(tsas=("local-a", "local-b", "local-a2"))
+    def __init__(self, tsas=("local-a", "local-b", "local-a2")):
+        self.e = t14.Env(tsas=tsas)
         self.ledger = self.e.ledger
         self.prereg = "blake3:" + "1" * 64
+
+    def preregister(self):
+        code, out = wcli("prereg", "--ledger", self.ledger, "--tsas", "local-a", "local-b")
+        assert code == 0, out
+        delay = float(fl.epoch(out["proven_commit_time"]) - fl.epoch(fl.iso(fl.now())))
+        if delay >= 0:
+            time.sleep(delay + 0.01)
+        return out
 
     def register(self, q, role, kind=None, registrations=None, **extra):
         if role == "baseline":
@@ -277,10 +286,7 @@ class Models(unittest.TestCase):
         c = Case()
         store = os.path.join(c.e.d, "archive")
         os.makedirs(store)
-        prdir = os.path.join(c.ledger, "preregistration")
-        os.makedirs(prdir, exist_ok=True)
-        fl.append_line(os.path.join(prdir, "proof.jsonl"),
-                       {"blake3": c.prereg, "proven_commit_time": "2020-01-01T00:00:00Z"})
+        c.preregister()
         url = "https://example.invalid/cer-runs"
         src = "SRC:CA-13"
         series = self.series()
@@ -522,6 +528,48 @@ class Preregistration(unittest.TestCase):
         code, out = wcli("verify-prereg", "--ledger", c.ledger)
         self.assertEqual(code, 0, out)
         self.assertLess(fl.epoch(out["proven_commit_time"]), fl.epoch(out["first_recorded"]))
+
+    def test_weak_or_shared_root_cannot_freeze_a_preregistration(self):
+        c = Case()
+        for tsas in [[], ["local-a"], ["local-a", "local-a"], ["local-a", "local-a2"]]:
+            code, out = wcli("prereg", "--ledger", c.ledger, "--tsas", *tsas)
+            self.assertEqual((code, out["code"]), (5, 506))
+            self.assertFalse(os.path.exists(w.PreregLedger(c.ledger).body_path("x")))
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")[0], 0)
+
+    def test_verified_legacy_proof_and_interrupted_freeze(self):
+        c = Case()
+        code, proof = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")
+        self.assertEqual(code, 0, proof)
+        L = w.PreregLedger(c.ledger)
+        path = L.p("preregistration", "proof.jsonl")
+        os.unlink(path)  # interrupted after both immutable token responses, before the proof write
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b"), (0, proof))
+        legacy = {k: v for k, v in proof.items() if k != "schema"}
+        legacy["receipts"] = [{k: r[k] for k in ("tsa", "gen_time", "tsr_blake3")} for r in proof["receipts"]]
+        with open(path, "wb") as fh:
+            fh.write(fl.canonical(legacy) + b"\n")
+        self.assertEqual(w.prereg_proven(c.ledger), proof)
+
+    def test_signed_accuracy_and_proof_fields_are_bound_before_registration(self):
+        c = Case(tsas=("local-a", "local-c"))
+        code, proof = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-c")
+        self.assertEqual(code, 0, proof)
+        token = proof["receipts"][1]
+        self.assertEqual((token["accuracy_source"], token["accuracy_used_s"]), ("token", "60"))
+        self.assertEqual(fl.epoch(proof["proven_commit_time"]), fl.epoch(token["gen_time"]) + 60)
+        ledger = w.PreregLedger(c.ledger)
+        fl.write_once(ledger.p("questions.json"), fl.canonical({"questions": [question()]}))
+        path = ledger.p("preregistration", "proof.jsonl")
+        for field, value in [("proven_commit_time", "2020-01-01T00:00:00Z"),
+                             ("tsr_blake3", "blake3:" + "0" * 64), ("operator", "other")]:
+            changed = json.loads(fl.canonical(proof))
+            (changed if field == "proven_commit_time" else changed["receipts"][1])[field] = value
+            with open(path, "wb") as fh:
+                fh.write(fl.canonical(changed) + b"\n")
+            code, out = wcli("register", "--ledger", c.ledger, "--questions", ledger.p("questions.json"))
+            self.assertEqual((code, out["code"]), (8, 505))
+            self.assertFalse(ledger.entries())
 
     def test_forecast_before_the_preregistration_refuses(self):
         c = Case()

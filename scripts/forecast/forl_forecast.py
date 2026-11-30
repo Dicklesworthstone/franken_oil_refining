@@ -634,6 +634,25 @@ def cmd_index(a, L):
     return rec
 
 
+def latest_issuance(receipt, tsa):
+    """Use the signed accuracy whenever the token declares one (§52.4)."""
+    if receipt["accuracy_s"] is None:
+        accuracy, source = tsa["accuracy_fallback_s"], tsa["accuracy_source"]
+    else:
+        accuracy, source = receipt["accuracy_s"], "token"
+    seconds = Decimal(accuracy)
+    if not seconds.is_finite() or seconds < 0:
+        raise Refused(902, "input_schema_unsupported", 5, detail="a TSA accuracy bound must be finite and nonnegative")
+    return {"accuracy_used_s": accuracy, "accuracy_source": source,
+            "latest_issuance": tv.epoch_to_iso(epoch(receipt["gen_time"]) + seconds)}
+
+
+def independent_pair(authorities):
+    """At least two authorities must differ in TSA id, operator and root key."""
+    return any(a[0] != b[0] and a[1] != b[1] and a[2] != b[2]
+               for i, a in enumerate(authorities) for b in authorities[i + 1:])
+
+
 def compute_admission(L, rid, remote, branch):
     """The envelope as a pure function of the archived files (the check recomputes it)."""
     fmt = L.format()
@@ -657,20 +676,11 @@ def compute_admission(L, rid, remote, branch):
         r = verify_receipt(L, rid, tid, data, body["imprint_alg"])
         t = L.tsa(tid)
         if r["verified"]:
-            if r["accuracy_s"] is not None:
-                r["accuracy_used_s"], r["accuracy_source"] = r["accuracy_s"], "token"
-            else:
-                r["accuracy_used_s"], r["accuracy_source"] = t["accuracy_fallback_s"], t["accuracy_source"]
-            r["latest_issuance"] = tv.epoch_to_iso(epoch(r["gen_time"]) + Decimal(r["accuracy_used_s"]))
+            r.update(latest_issuance(r, t))
         receipts.append(r)
     verified = [r for r in receipts if r["verified"]]
-    groups = []  # independent authorities: distinct id, operator and anchor
-    for r in verified:
-        t = L.tsa(r["tsa"])
-        key = (r["tsa"], t["operator"], r["anchor_spki_sha256"])
-        if not any(key[0] == g[0] or key[1] == g[1] or key[2] == g[2] for g in groups):
-            groups.append(key)
-    if len(verified) > len(groups):
+    authorities = [(r["tsa"], L.tsa(r["tsa"])["operator"], r["anchor_spki_sha256"]) for r in verified]
+    if any(len(set(column)) < len(authorities) for column in zip(*authorities)):
         reasons.append("receipts from one TSA, operator or trust root count once")
     for r in receipts:
         if not r["verified"]:
@@ -684,9 +694,9 @@ def compute_admission(L, rid, remote, branch):
             reasons.append(f"commit hash {commit[:12]} does not count: {why}")
     else:
         reasons.append("no public commit hash is indexed")
-    if len(groups) >= 2:
+    if independent_pair(authorities):
         policy = "TwoIndependentTsa"
-    elif len(groups) == 1 and public:
+    elif authorities and public:
         policy = "SingleTsaPlusGit"
     else:
         policy = "Insufficient"

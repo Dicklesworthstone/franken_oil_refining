@@ -414,72 +414,126 @@ def prereg_doc(written_utc):
     }
 
 
+def require_prereg_pair(authorities):
+    if len({row[0] for row in authorities}) != len(authorities) or not ff.independent_pair(authorities):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="pre-registration requires two independent TSAs with distinct ids, operators and roots")
+
+
+def signed_prereg(L, data, tsas):
+    """Derive every timing and identity field from the archived requests, responses, roots and body."""
+    ff.require_pinned_oracle(L.format())
+    digest = ff.b3(data)
+    receipts, verified, authorities, bounds = [], [], [], []
+    for tid in tsas:
+        tsa = L.tsa(tid)
+        request = ff.read_bytes(os.path.join(L.receipt_dir(digest), tid + ".tsq"))
+        v = ff.verify_receipt(L, digest, tid, data, json.loads(data)["imprint_alg"])
+        if not (v["verified"] and v["agree"]) or v["anchor_spki_sha256"] != tsa["anchor_spki_sha256"]:
+            raise ff.Refused(505, "digest_mismatch", 8, tsa=tid, detail="pre-registration timestamp or root failed")
+        authorities.append((tid, tsa["operator"], v["anchor_spki_sha256"]))
+        bound = ff.latest_issuance(v, tsa)
+        bounds.append(ff.epoch(bound["latest_issuance"]))
+        receipts.append({"tsa": tid, "gen_time": v["gen_time"], "tsr_blake3": v["token_blake3"],
+                         "tsq_blake3": ff.b3(request), "operator": tsa["operator"],
+                         "anchor_spki_sha256": v["anchor_spki_sha256"], **bound})
+        verified.append({k: v[k] for k in ("tsa", "verified", "agree", "gen_time")})
+    require_prereg_pair(authorities)
+    return {"schema": "forl.forecast.preregistration-proof.v2", "preregistration": "preregistration/preregistration.json",
+            "blake3": digest, "receipts": receipts, "verified": verified,
+            "proven_commit_time": ff.tv.epoch_to_iso(max(bounds))}
+
+
 def cmd_prereg(a):
     L = PreregLedger(a.ledger)
     path = L.body_path("x")
-    if os.path.exists(path):
-        raise ff.Refused(902, "write_once_exists", 2, path=os.path.relpath(path, REPO))
-    if ff.read_jsonl(L.p("ledger.jsonl")):
+    proof_path = L.p("preregistration", "proof.jsonl")
+    if os.path.exists(proof_path):
+        raise ff.Refused(902, "write_once_exists", 2, path=os.path.relpath(proof_path, REPO))
+    if L.entries():
         raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
                          detail="a forecast is already registered: the precondition must come first")
-    data = (json.dumps(prereg_doc(ff.iso(ff.now())), indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode()
-    ff.write_once(path, data)
-    rid = "blake3:" + ff.b3(data).split(":", 1)[1]
-    out = {"preregistration": os.path.relpath(path, REPO), "blake3": ff.b3(data), "receipts": []}
-    tsas = a.tsas or list(TSAS)
+    tsas = list(TSAS) if a.tsas is None else a.tsas
+    declared = [L.tsa(t) for t in tsas]
+    require_prereg_pair([(t["id"], t["operator"], t["anchor_spki_sha256"]) for t in declared])
+    if os.path.exists(path):
+        data = ff.read_bytes(path)
+        original = json.loads(data)
+        if original != prereg_doc(original.get("written_utc")):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="unfinished pre-registration differs from declared protocol")
+    else:
+        data = (json.dumps(prereg_doc(ff.iso(ff.now())), indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode()
+        ff.write_once(path, data)
+    rid = ff.b3(data)
+    directory = L.receipt_dir(rid)
+    if os.path.isdir(directory) and any(f[:-4] not in tsas for f in os.listdir(directory) if f.endswith(".tsr")):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="requested TSA set omits an archived receipt")
     for tsa in tsas:
-        ns = argparse.Namespace(id=rid, tsa=tsa, url=None)
-        rec = ff.cmd_timestamp(ns, L)
-        out["receipts"].append({k: rec.get(k) for k in ("tsa", "gen_time", "tsr_blake3")})
-        time.sleep(1)
-    ver = [ff.verify_receipt(L, rid, t, data, "sha256") for t in tsas]
-    out["verified"] = [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")} for v in ver]
-    if not all(v["verified"] for v in ver):
-        raise ff.Refused(505, "digest_mismatch", 8, detail="a pre-registration receipt does not verify", **out)
-    latest = max(ff.epoch(v["gen_time"]) + Decimal(L.tsa(v["tsa"])["accuracy_fallback_s"]) for v in ver)
-    out["proven_commit_time"] = ff.tv.epoch_to_iso(latest)
-    ff.append_line(L.p("preregistration", "proof.jsonl"), out)
+        if not os.path.exists(os.path.join(directory, tsa + ".tsr")):
+            ff.cmd_timestamp(argparse.Namespace(id=rid, tsa=tsa, url=None), L)
+            time.sleep(1)
+    out = signed_prereg(L, data, tsas)
+    ff.write_once(proof_path, ff.canonical(out) + b"\n")
     return out
 
 
-def cmd_verify_prereg(a):
-    """Re-verify the pre-registration from its committed bytes: the BLAKE3 in the proof row, both receipts under both
-    verifiers, and its latest possible issuance strictly before the first registration's recorded time."""
-    L = PreregLedger(a.ledger)
-    path = L.body_path("x")
-    if not os.path.exists(path):
-        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no pre-registration")
-    data = ff.read_bytes(path)
-    pr = prereg_proven(a.ledger)
-    if ff.b3(data) != pr["blake3"]:
-        raise ff.Refused(505, "digest_mismatch", 8, expected=pr["blake3"], observed=ff.b3(data))
-    rid = "blake3:" + ff.b3(data).split(":", 1)[1]
-    tsas = [r["tsa"] for r in pr["receipts"]]
-    if len(tsas) < 2:
-        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="the pre-registration needs two receipts")
-    ver = [ff.verify_receipt(L, rid, t, data, json.loads(data)["imprint_alg"]) for t in tsas]
-    out = {"blake3": pr["blake3"], "verified": [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")}
-                                                for v in ver]}
-    if not all(v["verified"] and v["agree"] for v in ver):
-        raise ff.Refused(505, "digest_mismatch", 8, detail="a pre-registration receipt does not verify", **out)
-    latest = max(ff.epoch(v["gen_time"]) + Decimal(L.tsa(v["tsa"])["accuracy_fallback_s"]) for v in ver)
-    out["proven_commit_time"] = ff.tv.epoch_to_iso(latest)
-    entries = ff.Ledger(a.ledger).entries()
-    first = min((json.loads(ff.read_bytes(ff.Ledger(a.ledger).body_path(e["id"])))["recorded"] for e in entries),
-                default=None, key=ff.epoch)
-    out["first_recorded"] = first
-    if first is not None and ff.epoch(first) <= latest:
-        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
-                         detail="a forecast was recorded before the pre-registration's latest possible issuance", **out)
-    return out
+def prereg_binding(L):
+    """The numerical replay uses only the frozen body and its recorded BLAKE3."""
+    rows = ff.read_jsonl(L.p("preregistration", "proof.jsonl"))
+    if not rows:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no pre-registration proof")
+    if len(rows) != 1 or not isinstance(rows[0], dict):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="expected one frozen pre-registration proof")
+    row = rows[0]
+    data = ff.read_bytes(L.body_path("x"))
+    if row.get("blake3") != ff.b3(data):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="pre-registration bytes differ from proof")
+    return row, data
 
 
 def prereg_proven(ledger):
-    rows = ff.read_jsonl(os.path.join(ledger, "preregistration", "proof.jsonl"))
-    if not rows:
-        raise ff.Refused(506, "input_missing_or_unreadable", 5,
-                         detail="no pre-registration proof: run `prereg` before registering any forecast")
-    return rows[-1]
+    L = PreregLedger(ledger)
+    row, data = prereg_binding(L)
+    receipts = row.get("receipts")
+    if not isinstance(receipts, list) or any(not isinstance(r, dict) or not isinstance(r.get("tsa"), str)
+                                             for r in receipts):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="invalid pre-registration receipt list")
+    tsas = [r["tsa"] for r in receipts]
+    directory = L.receipt_dir("x")
+    archived = {f[:-4] for f in os.listdir(directory) if f.endswith(".tsr")} if os.path.isdir(directory) else set()
+    if set(tsas) != archived:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="pre-registration receipt inventory differs from proof")
+    proven = signed_prereg(L, data, tsas)
+    if "schema" in row:
+        equal = ff.canonical(proven) == ff.canonical(row)
+    else:
+        # The original proof recorded the two token digests and unconditional fallback bounds.
+        # Verify that historical statement exactly, then return the timing derived from the tokens.
+        legacy_receipts = [{k: r[k] for k in ("tsa", "gen_time", "tsr_blake3")} for r in proven["receipts"]]
+        old_bound = max(ff.epoch(r["gen_time"]) + Decimal(L.tsa(r["tsa"])["accuracy_fallback_s"])
+                        for r in legacy_receipts)
+        legacy = {"preregistration": row.get("preregistration"), "blake3": proven["blake3"],
+                  "receipts": legacy_receipts, "verified": proven["verified"],
+                  "proven_commit_time": ff.tv.epoch_to_iso(old_bound)}
+        location = legacy["preregistration"]
+        equal = (isinstance(location, str)
+                 and location.split("/")[-2:] == ["preregistration", "preregistration.json"]
+                 and ff.canonical(legacy) == ff.canonical(row))
+    if not equal:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="pre-registration proof differs from verified evidence")
+    return proven
+
+
+def cmd_verify_prereg(a):
+    out = prereg_proven(a.ledger)
+    L = ff.Ledger(a.ledger)
+    first = min((json.loads(ff.read_bytes(L.body_path(e["id"])))["recorded"] for e in L.entries()),
+                default=None, key=ff.epoch)
+    out["first_recorded"] = first
+    if first is not None and ff.epoch(first) <= ff.epoch(out["proven_commit_time"]):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                         detail="a forecast was recorded before the pre-registration's latest possible issuance", **out)
+    return out
 
 
 def resolve_inputs(q, ledger):
@@ -573,7 +627,7 @@ def cmd_build(a):
     with open(a.questions, "rb") as fh:
         qraw = fh.read()
     qs = json.loads(qraw)
-    pr = prereg_proven(a.ledger)
+    pr = None
     grants, terms = run_inputs(a.ledger)
     out_dir = os.path.join(a.ledger, "drafts")
     built, skipped = [], []
@@ -583,6 +637,8 @@ def cmd_build(a):
         if e["status"] != "eligible":
             skipped.append(e)
             continue
+        if pr is None:
+            pr, _ = prereg_binding(PreregLedger(a.ledger))
         q = resolve_inputs(q, a.ledger)
         m = archived_models(q, a.store, grants, terms, cache)
         qd = os.path.join(out_dir, q["qid"])
@@ -605,12 +661,8 @@ def cmd_register(a):
     with open(a.questions, "rb") as fh:
         qraw = fh.read()
     qs = json.loads(qraw)
-    pr = prereg_proven(a.ledger)
+    pr = None
     grants, terms = run_inputs(a.ledger)
-    if ff.epoch(pr["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
-        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
-                         detail="the pre-registration's latest possible issuance is not yet in the past",
-                         wait_until=pr["proven_commit_time"])
     L = ff.Ledger(a.ledger)
     done = {}  # resume map: "<qid>/forecast" or "<qid>/baseline:<kind>" -> registration id
     for e in L.entries():
@@ -626,6 +678,12 @@ def cmd_register(a):
         if e["status"] != "eligible":
             results.append(e)
             continue
+        if pr is None:
+            pr = cmd_verify_prereg(a)
+            if ff.epoch(pr["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
+                raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                                 detail="the pre-registration's latest possible issuance is not yet in the past",
+                                 wait_until=pr["proven_commit_time"])
         qd = os.path.join(a.ledger, "drafts", q["qid"])
         m = json.loads(ff.read_bytes(os.path.join(qd, "entrant.json")))
         drafts = {kind: json.loads(ff.read_bytes(os.path.join(qd, f"baseline-{kind}.json")))
@@ -688,7 +746,8 @@ def cmd_replay(a):
     qraw = ff.read_bytes(a.questions)
     questions = {q["qid"]: q for q in json.loads(qraw)["questions"]}
     question_digest = ff.b3(qraw)
-    prereg = prereg_proven(a.ledger)["blake3"]
+    proof, _ = prereg_binding(PreregLedger(a.ledger))
+    prereg = proof["blake3"]
     grants, terms = run_inputs(a.ledger)
     ledger = ff.Ledger(a.ledger)
     rows, seen, cache, rebuilt = [], set(), {}, {}
