@@ -1,0 +1,218 @@
+use forl_store::{Body, Entry, INLINE_LIMIT, Journal, Metadata, StoreError};
+use forl_types::{
+    AxisStamp, Digest32, QuadTemporalStamp, RightsLabel, SchemaId, TimeAxis, UtcInstant,
+};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicUsize, Ordering},
+};
+
+struct Scratch(PathBuf);
+impl Scratch {
+    fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        loop {
+            let p = std::env::temp_dir().join(format!(
+                "forl-store-test-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            match fs::create_dir(&p) {
+                Ok(()) => return Self(p),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => panic!("scratch directory: {e}"),
+            }
+        }
+    }
+    fn path(&self) -> PathBuf {
+        self.0.join("journal.provisional")
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+fn meta(corrects: Option<u64>) -> Metadata {
+    let t = UtcInstant(42);
+    Metadata {
+        schema: SchemaId::parse("ledger.test").unwrap(),
+        rights: RightsLabel::default(),
+        corrects,
+        stamp: AxisStamp::Utc(
+            QuadTemporalStamp::new(TimeAxis::Utc, (t, UtcInstant(43)), Some(t), t, t, None)
+                .unwrap(),
+        ),
+    }
+}
+
+#[test]
+fn corrections_anchors_and_cas_survive_reopen() {
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    assert!(Journal::open(&s.0).is_err());
+    let a = j.head();
+    let b = j.append(a, meta(None), &vec![0; INLINE_LIMIT]).unwrap();
+    assert!(matches!(
+        j.append(a, meta(None), b"stale"),
+        Err(StoreError::StaleAnchor { .. })
+    ));
+    assert!(j.append(b, meta(Some(2)), b"future").is_err());
+    let payload = vec![7; INLINE_LIMIT + 1];
+    let c = j.append(b, meta(Some(1)), &payload).unwrap();
+    drop(j);
+    let mut j = Journal::open(&s.0).unwrap();
+    assert_eq!(j.head(), c);
+    assert!(
+        matches!(j.read(1).unwrap().unwrap().entry, Entry::Data{body:Body::Inline(b),..} if b.len()==INLINE_LIMIT)
+    );
+    let r = j.read(2).unwrap().unwrap();
+    assert_eq!(r.prev, b.head);
+    let Entry::Data {
+        meta,
+        body: Body::Cas(blob),
+    } = r.entry
+    else {
+        panic!("expected cas")
+    };
+    assert_eq!(meta.corrects, Some(1));
+    assert_eq!(j.blobs().read(blob).unwrap(), payload);
+    let path = s.0.join("cas").join(blob.digest.to_string());
+    fs::write(&path, vec![0; payload.len()]).unwrap();
+    assert_eq!(j.read(2).unwrap_err().refusal_code(), Some(505));
+    fs::remove_file(path).unwrap();
+    assert_eq!(j.read(2).unwrap_err().refusal_code(), Some(506));
+}
+
+fn pair(root: &Path) -> (Vec<u8>, usize) {
+    let p = root.join("journal.provisional");
+    let mut j = Journal::create(root).unwrap();
+    let a = j.append(j.head(), meta(None), b"one").unwrap();
+    let end = fs::metadata(&p).unwrap().len() as usize;
+    j.append(a, meta(None), b"two").unwrap();
+    (fs::read(p).unwrap(), end)
+}
+
+#[test]
+fn every_partial_final_frame_becomes_one_linked_recovery_event() {
+    let s = Scratch::new();
+    let (bytes, start) = pair(&s.0);
+    for end in start + 1..bytes.len() {
+        fs::write(s.path(), &bytes[..end]).unwrap();
+        let mut j = Journal::open(&s.0).unwrap();
+        let first = j.read(1).unwrap().unwrap();
+        let recovery = j.read(2).unwrap().unwrap();
+        assert!(
+            matches!(recovery.entry,Entry::RecoveredTail{discarded_bytes} if discarded_bytes==(end-start) as u64)
+        );
+        assert_eq!(recovery.prev, first.anchor.head);
+        assert_eq!(j.head(), recovery.anchor);
+        drop(j);
+        let mut j = Journal::open(&s.0).unwrap();
+        assert_eq!(j.head(), recovery.anchor);
+        j.append(recovery.anchor, meta(None), b"next").unwrap();
+        assert_eq!(j.read(3).unwrap().unwrap().prev, recovery.anchor.head);
+    }
+}
+
+#[test]
+fn corrupt_complete_records_are_never_truncated() {
+    let s = Scratch::new();
+    let (bytes, start) = pair(&s.0);
+    for i in [0, 4, 8, 15, start - 1, bytes.len() - 1] {
+        fs::write(s.path(), &bytes).unwrap();
+        let mut j = Journal::open(&s.0).unwrap();
+        let mut damaged = bytes.clone();
+        damaged[i] ^= 4;
+        fs::write(s.path(), &damaged).unwrap();
+        let seq = if i < start { 1 } else { 2 };
+        assert!(matches!(
+            j.read(seq),
+            Err(StoreError::RecordMismatch { .. })
+        ));
+        drop(j);
+        assert!(matches!(
+            Journal::open(&s.0),
+            Err(StoreError::Corrupt { .. })
+        ));
+        assert_eq!(fs::read(s.path()).unwrap(), damaged);
+    }
+}
+
+#[test]
+fn intact_successor_after_damaged_frame_length_refuses_recovery() {
+    let s = Scratch::new();
+    let (mut data, _) = pair(&s.0);
+    let len = data.len() as u32 + 100;
+    data[4..8].copy_from_slice(&len.to_le_bytes());
+    data[8..12].copy_from_slice(&(!len).to_le_bytes());
+    data[12..44].copy_from_slice(Digest32::of("forl.frame-length.v1", &len.to_le_bytes()).as_bytes());
+    fs::write(s.path(), &data).unwrap();
+    assert!(matches!(
+        Journal::open(&s.0),
+        Err(StoreError::Corrupt { .. })
+    ));
+    assert_eq!(fs::read(s.path()).unwrap(), data);
+}
+
+#[test]
+fn repair_intent_recovers_interruptions_before_during_and_after_event_write() {
+    let s = Scratch::new();
+    let (data, start) = pair(&s.0);
+    let mut j = Journal::open(&s.0).unwrap();
+    let first = j.read(1).unwrap().unwrap().anchor;
+    drop(j);
+    let lost = data.len() - start - 1;
+    fs::write(s.path(), &data[..start + lost]).unwrap();
+    let event = Journal::open(&s.0).unwrap().head();
+    let repaired = fs::read(s.path()).unwrap();
+    let mut marker = Vec::new();
+    marker.extend((start as u64).to_le_bytes());
+    marker.extend(first.seq.to_le_bytes());
+    marker.extend(first.head.as_bytes());
+    marker.extend((lost as u64).to_le_bytes());
+    let digest = Digest32::of("forl.tail-repair.v1", &marker);
+    marker.extend(digest.as_bytes());
+    for prefix in [
+        &data[..start + lost],
+        &data[..start],
+        &repaired[..start + 5],
+        repaired.as_slice(),
+    ] {
+        fs::write(s.path(), prefix).unwrap();
+        fs::write(s.0.join("tail-repair"), &marker).unwrap();
+        let j = Journal::open(&s.0).unwrap();
+        assert_eq!(j.head(), event);
+        assert_eq!(fs::read(s.path()).unwrap(), repaired);
+        assert!(!s.0.join("tail-repair").exists());
+    }
+}
+
+#[test]
+fn missing_authority_is_a_506_and_never_recreated_by_open() {
+    let s = Scratch::new();
+    let Err(error) = Journal::open(&s.0) else { panic!("unexpected empty log") };
+    assert_eq!(error.refusal_code(), Some(506));
+    assert!(!s.path().exists());
+}
+
+#[test]
+fn decoder_rejects_noncanonical_small_cas_body() {
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    j.append(j.head(), meta(None), &vec![3; INLINE_LIMIT + 1]).unwrap();
+    drop(j);
+    let mut frame = fs::read(s.path()).unwrap();
+    let hash_offset = frame.len() - 32;
+    // A CAS reference ends in a fixed-width length. Rehash the modified payload
+    // so the probe exercises record validation independently of frame integrity.
+    frame[hash_offset - 8..hash_offset].copy_from_slice(&1u64.to_le_bytes());
+    let valid_frame_hash = Digest32::of("forl.log.v1", &frame[44..hash_offset]);
+    frame[hash_offset..].copy_from_slice(valid_frame_hash.as_bytes());
+    fs::write(s.path(), &frame).unwrap();
+    let Err(error) = Journal::open(&s.0) else { panic!("noncanonical reference accepted") };
+    assert_eq!(error.refusal_code(), Some(902));
+    assert_eq!(fs::read(s.path()).unwrap(), frame);
+}

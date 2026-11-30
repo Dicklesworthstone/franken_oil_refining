@@ -1,13 +1,11 @@
 # `forl-store`
 
-## Provisional content-addressed storage
+The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the segment until the handle is dropped.
 
-`BlobStore::open` receives an existing durable parent directory. It creates the CAS directory when needed and syncs its parent. The filesystem must support hard links, atomic link creation and directory fsync. Each successful `put(bytes)` returns a `CasRef` containing the domain-separated BLAKE3 digest and byte length. `read(reference)` returns the verified body. Reads and writes currently operate on in-memory bodies.
+`Journal::create` creates a new journal. `Journal::open` requires an existing segment and verifies the chain from genesis. `append` checks the expected head and returns the next sequence and digest after log fsync. It stores up to 4 KiB inline. Larger bodies go to a domain-separated BLAKE3 CAS. Publication uses a synced temporary file, an atomic no-replace hard link to the digest name and a directory fsync. A failed log write or fsync requires reopening to resolve its outcome. Corrections append new records citing an earlier sequence.
 
-A writer creates a private temporary file, writes and fsyncs the bytes, publishes the complete inode under the digest name, removes the temporary name and syncs the directory before returning. Atomic no-replace publication supports concurrent writers. An existing digest name is verified against the input bytes and synced before reuse. A failed or interrupted publication can leave an unreferenced file. A retry verifies existing content before acknowledgement.
+`read` checks frame integrity against the indexed digest and verifies any referenced blob. CAS byte and length mismatches return 505. Absent or unreadable blobs return 506 with the expected digest. A stale head returns 502. Recovery refuses complete corrupt frames with 505 and preserves the observed bytes. It truncates a partial final frame and appends a hash-chained recovery record with the discarded length. A synced repair intent makes the event recoverable even if the process stops during truncation. An interrupted CAS put can leave an unreferenced temporary file or blob.
 
-A content or length mismatch raises 505. An unreadable or missing referenced blob raises 506 and names its digest. Other I/O failures retain the path and underlying error. Host identity, process ID and temporary names do not enter the C0 digest.
+Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
 
-## Remaining storage work
-
-This is the CAS publication and verification slice of BD-034.1. The hash-chained writer, recovery records, reachability scan, checkpoints, migration lock, verified backups and fsqlite projection remain open. The §60.3 layer is S1 with an 8–12 kLOC budget. Durable schema qualification follows ADR-017.
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, consistent multi-log cuts, orphan collection, verified backup and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.

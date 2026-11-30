@@ -1,6 +1,14 @@
-//! Durable content-addressed storage for the §62.3 append path.
+//! Provisional single-writer journal and durable content-addressed bodies (§62.3).
 #![forbid(unsafe_code)]
 
 mod cas;
+mod error;
+mod frame;
+mod journal;
+mod record;
+mod repair;
 
 pub use cas::{BlobStore, CasError, CasRef};
+pub use error::StoreError;
+pub use journal::Journal;
+pub use record::{Anchor, Body, Entry, INLINE_LIMIT, LogRecord, Metadata};
