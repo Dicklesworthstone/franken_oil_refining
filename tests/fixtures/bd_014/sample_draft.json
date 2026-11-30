@@ -1,0 +1,47 @@
+{
+  "target_series": {
+    "observable": "U.S. percent utilization of refinery operable capacity, weekly",
+    "series": "PET.WPULEUS3.W",
+    "propkey": "refinery_utilization_pct",
+    "support": "United States, one report week",
+    "family": "wpsr-refinery-utilization",
+    "instance": "week ending 2027-01-08"
+  },
+  "resolution": {
+    "source_id": "SRC:EIA-03",
+    "release": "WPSR for the week ending 2027-01-08, first release",
+    "release_date": "2027-01-13",
+    "vintage_rule": {"kind": "FirstRelease"}
+  },
+  "quantity": {
+    "quantity": "refinery utilization of operable capacity",
+    "unit": "percent",
+    "aggregation": "weekly average",
+    "region": "US",
+    "horizon": {"start": "2027-01-02T05:00:00Z", "end": "2027-01-09T05:00:00Z"}
+  },
+  "dist": {
+    "kind": "quantiles",
+    "levels": ["0.05", "0.25", "0.5", "0.75", "0.95"],
+    "values": ["84.0", "87.5", "89.0", "90.5", "92.5"]
+  },
+  "author": {"kind": "Agent", "id": "bd-014-e2e"},
+  "rule": {"name": "WeightedQuantileScore"},
+  "contract": {
+    "representation": "quantiles",
+    "grid": ["0.05", "0.25", "0.5", "0.75", "0.95"],
+    "ordering": "ascending",
+    "weights": "uniform",
+    "tails": "none",
+    "interpolation": "none",
+    "support": "[0, 100]",
+    "atoms": [],
+    "score_name": "weighted quantile score",
+    "score_version": "1"
+  },
+  "baseline": {"kind": "Persistence"},
+  "release_due": "2027-01-13T15:30:00Z",
+  "visibility": "Internal",
+  "segment": {"kind": "bd-014-sample", "note": "a skeleton sample; not a BD-015 registration and never in forecasts/wk0"},
+  "condition": {"kind": "Unconditional"}
+}

@@ -236,6 +236,10 @@ def cmd_capture(a):
         missing.append({"url": url, "class": cls, "required": required, "kind": kind, "reason": last["reason"]})
         log.write(event="object_unfetched", **common, url=url, **{"class": cls}, required=required, kind=kind,
                   **{k: v for k, v in last.items() if k != "reason"}, reason=last["reason"])
+        if last["reason"] != "zip_integrity_failed":  # a dead URL, not bytes that failed their check
+            log.write(event="SOURCE_GONE", **common, url=url, **{"class": cls}, error=last.get("error"),
+                      http_status=last.get("http_status"), substituted=False,
+                      mirror=try_mirror(a.mirror_api, url, a.mirror_timestamp))
         return None
 
     for s in scoped:

@@ -74,7 +74,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith(tsd) and not c.get("no_tsd"):
             rel = path[len(tsd):] or "index.html"
             p = os.path.join(FIX, "honest", "tsd", *rel.split("/"))
-            if os.path.isfile(p):
+            if os.path.isfile(p) and not (c.get("dead_tsd_figure") and rel == "figures/bg.png"):
                 body = fixture("honest", "tsd", *rel.split("/"))
                 if rel == "point-sources.html" and c.get("tsd_revised"):
                     body = body.replace(b"3.2 Point source approach", b"3.2 Point source approach (revised)")
@@ -297,6 +297,23 @@ class TestBD007(unittest.TestCase):
         self.assertTrue(any(e["event"] == "SOURCE_GONE" for e in c.log()))
         code, chk = c.check()
         self.assertEqual((code, chk["arm_00a"]), (5, "pass"))
+
+    def test_dead_object_logs_source_gone_with_mirror(self):
+        c = Case("dead_object", dead_tsd_figure=True)
+        code, out, err = c.capture()
+        self.assertEqual(code, 5, out + err)
+        url = c.base + "/gaftp/air/nei/2023/doc/TSD/figures/bg.png"
+        r = c.row()
+        self.assertEqual((r["status"], r["missing"]), ("Partial", [url]))
+        log = c.log()
+        gone = [e for e in log if e["event"] == "SOURCE_GONE"]
+        self.assertEqual([e["url"] for e in gone], [url])
+        self.assertEqual((gone[0]["http_status"], gone[0]["substituted"]), (404, False))
+        self.assertEqual(gone[0]["mirror"]["queried_url"], url)
+        self.assertTrue(gone[0]["mirror"]["closest"]["available"])
+        unf = [i for i, e in enumerate(log) if e["event"] == "object_unfetched" and e["url"] == url]
+        self.assertEqual(log.index(gone[0]), unf[0] + 1)  # the receipt follows the unfetched record
+        self.assertFalse(any(e["event"] == "fetched" and e["url"] == url for e in log))  # nothing substituted
 
     def test_missing_terms_or_rights_fails(self):
         c = Case("no_terms", no_terms=True)
