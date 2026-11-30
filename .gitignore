@@ -53,6 +53,14 @@ venv/
 .env
 .env.*
 *.pem
+# Except public TSA certificates (trust anchors and receipt chains): they are evidence, and without them a clone cannot
+# verify the forecast receipts. Certificates only: test_bd_015 CleanCheckout fails on any tracked PEM holding a key.
+!forecasts/**/tsa/*/anchor.pem
+!forecasts/**/receipts/**/*.chain.pem
+!evidence/**/tsa/*/anchor.pem
+!evidence/**/receipts/**/*.chain.pem
+!tests/fixtures/bd_014/real/*.anchor.pem
+!tests/fixtures/bd_014/real/*.chain.pem
 *.key
 credentials*.json
 .claude/settings.local.json

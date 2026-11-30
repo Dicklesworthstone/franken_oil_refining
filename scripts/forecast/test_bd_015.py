@@ -15,6 +15,7 @@ import io
 import json
 import os
 import random
+import subprocess
 import sys
 import unittest
 from decimal import Decimal
@@ -468,6 +469,46 @@ class Preregistration(unittest.TestCase):
             fh.write(data)
         code, out = wcli("verify-prereg", "--ledger", cp.ledger)
         self.assertEqual((code, out["code"]), (8, 505))
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True)
+
+
+class CleanCheckout(unittest.TestCase):
+    """The public ledger verifies from what is committed, not from files only this machine holds.
+
+    Regression: a blanket `*.pem` ignore rule kept the TSA trust anchors and receipt chains out of git, so the receipts
+    verified here and nowhere else (found by BD-022's pre-lint re-verification, which runs each check in a `git archive`
+    tree)."""
+
+    def setUp(self):
+        if git("rev-parse", "--git-dir").returncode:
+            self.skipTest("not a git checkout: nothing committed to check")
+
+    def test_tracked_pem_files_hold_only_certificates(self):
+        pems = [p for p in git("ls-files", "-z", "*.pem").stdout.decode().split("\0") if p]
+        self.assertIn("forecasts/wk0/tsa/digicert/anchor.pem", pems)
+        self.assertIn("forecasts/wk0/tsa/freetsa/anchor.pem", pems)
+        for p in pems:
+            kinds = {ln for ln in fl.read_bytes(os.path.join(ROOT, p)).decode().splitlines() if ln.startswith("-----BEGIN")}
+            self.assertEqual(kinds, {"-----BEGIN CERTIFICATE-----"}, p)
+
+    def test_public_ledger_verifies_from_a_clean_checkout(self):
+        tree = os.path.join(t14.WORK, "clean-checkout")
+        os.makedirs(tree)
+        archive = git("archive", "HEAD")
+        self.assertEqual(archive.returncode, 0, archive.stderr)
+        subprocess.run(["tar", "-x", "-C", tree], input=archive.stdout, check=True)
+        env = dict(os.environ, GIT_DIR=os.path.join(ROOT, ".git"), GIT_WORK_TREE=tree)
+        report = os.path.join(tree, "check.json")
+        run = subprocess.run([sys.executable, "scripts/forecast/forl_forecast.py", "--ledger", "forecasts/wk0", *BUDGET,
+                              "check", "--output", report], cwd=tree, env=env, capture_output=True)
+        self.assertTrue(os.path.exists(report), run.stderr.decode()[-2000:])
+        with open(report, encoding="utf-8") as fh:
+            out = json.load(fh)
+        self.assertEqual((run.returncode, out["problems"][:3]), (0, []), run.stderr.decode()[-2000:])
+        self.assertGreaterEqual(len(out["registrations"]), 39)
 
 
 if __name__ == "__main__":
