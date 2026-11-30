@@ -65,6 +65,7 @@ There are no tags or releases. Every row is a planning milestone.
 | WK0 captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the ICR | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed); BD-004 archives the 2011 Refinery ICR and verifies all 211 Access tables with two independent extractors (`Partial` on 11 docket documents awaiting API quota) |
 | WK0 captures, second wave: TRI, the Canada/assay corpora, CESER SitReps and the EIA Atlas mirrors | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); BD-010 archives 222 DOE CESER hurricane SitReps with printed issue stamps (`Captured`, closed); BD-008.2 judges 252 ArcGIS Online copies of the withdrawn EIA Atlas layers and freezes 18; the shared base check learns to refuse bytes that are not what their name says |
 | WK0 forecast-ledger skeleton | Milestone (untagged) | 2026-11-30 | BD-014 declares the WK0 forecast ledger's format and builds the ledger tool: canonical bodies with domain-separated BLAKE3 ids, a hash chain, RFC 3161 receipts from DigiCert and FreeTSA, an independent stdlib verifier checked against the pinned OpenSSL, the counting rule and write-once admission envelopes. A live sample registration counts with two independent receipts, and one with a token withheld does not |
+| Owner-ruling registry and packet | Milestone (untagged) | 2026-11-30 | BD-001 makes `registries/owner_rulings.toml` the single home of owner-ruling state: 27 rows, each default bound to a digest and in force until an ADR. It generates the owner packet and the WK0 blocker rendering from it, and records the packet's delivery to the owner before Commit 1 (P-02) |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -550,6 +551,41 @@ format. BD-015 makes the registrations.
 
 ---
 
+## 12) Owner-ruling registry and packet (BD-001, 2026-11-30)
+
+Every OPEN item routed to the owner carries a fail-closed default that governs until an ADR records a ruling (§69.1).
+BD-001 gives those defaults one home, with digests and an in-force status, and sends the owner the packet. It is
+the first bead on the plan's longest chain: BD-021's Commit 1 needs its delivery receipt.
+
+**Delivered capability**
+
+- `registries/owner_rulings.toml` has 27 rows:
+  - the 21 OPEN-OWN rulings;
+  - the owner-routed OPEN-DATA-03 (alias OPEN-DEL-02), OPEN-DEL-01, OPEN-DEL-03 and OPEN-SEC-01;
+  - the lead-ratified OPEN-R1-04;
+  - OPEN-SEC-02 as an evidence-linked `Superseded` record.
+
+  Text is verbatim from §69.2, §69.4, §70.16, §63.9 and Part VII. Wording the plan does not give is labelled "lead
+  wording". Each default carries a BLAKE3 digest and is in force until an ADR, each row carries a row digest, and
+  the six durable-output blockers (OPEN-OWN-02, -04, -15, -17, -18, -19) are flagged.
+- [`docs/owner/packet.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/docs/owner/packet.md)
+  is generated from the registry and regenerates byte for byte. It opens with the ruling queue, OPEN-DATA-03 first
+  (by 2026-12-15), and every default shows its digest. `docs/owner/rulings_rendering.md` is the WK0 blocker rendering
+  that BD-280 reads.
+- `scripts/owner/owner_rulings.py` is the standalone `owner-rulings Day-1 checker`, the renderer and the delivery
+  receipt. It checks the schema, the §60.9 id grammar, the R1 aliases read live from §69.2, the blockers, both digests,
+  ADR files, evidence links and OPEN-R1-04's lead role.
+- The delivery receipt (`evidence/BD-001/delivery.jsonl`) records the delivery lead delivering to the owner at
+  09:06 UTC, through commit `d0ab11c` on the public repository. It binds the 26 defaults in force by digest.
+- Tests: `scripts/owner/test_bd_001.py`, 37 cases. `scripts/e2e/bd_001_owner_packet.sh` passes steps 1–5, and its
+  liveness record shows the planted defect rejected and the honest control accepted.
+
+**Closed workstreams**
+
+- BD-001 closed: e2e output `blake3:a4e9d47f…6678`, delivery receipt `blake3:23703165…13f0`.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -561,6 +597,10 @@ format. BD-015 makes the registrations.
 - [`5b777fd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5b777fd9c509083a95aaff1d468e10c828104327): the WK0 archive tooling and the EP 724 capture (BD-003).
 - [`8c731d3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8c731d3) and
   [`1c8d45d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1c8d45d): the GHGRP and CEC capture tools.
+- [`d0ab11c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d0ab11c52f811d43c0b8b1795228da9d2af004b0):
+  the owner-ruling registry, the generated owner packet and the Day-1 checker (BD-001).
+- [`7c884c1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7c884c1): the BD-014 forecast-ledger
+  evidence, the OpenSSL signature-algorithm finding and the local-path fix.
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents
