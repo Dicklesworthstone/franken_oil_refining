@@ -1,6 +1,9 @@
 //! Material-basis interface used by stream splits, physical draws and assay cuts.
 #![forbid(unsafe_code)]
 
+mod structural;
+pub use structural::{StructuralInventory, StructuralMapError, StructuralProjection};
+
 use forl_types::Digest32;
 
 /// Stable index in the caller's versioned component layout.
