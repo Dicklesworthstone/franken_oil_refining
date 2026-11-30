@@ -318,7 +318,8 @@ def cmd_capture(a):
         return 5
 
     index_hex = store(intake, page)
-    links = index_links(page, meta.get("final_url") or a.index_url)
+    index_base = meta.get("final_url") or a.index_url
+    links = index_links(page, index_base)
     log.write(event="index", **common, url=a.index_url, **meta, byte_len=len(page), blake3=index_hex, index_count=len(links))
     tmeta, terms = fetch(a.terms_url)
     terms_hex = store(intake, terms) if terms is not None else ""
@@ -331,6 +332,9 @@ def cmd_capture(a):
         m, data = fetch(u)
         if data is None:
             return u, m, None
+        why = served_type(u, data[:1024])
+        if why:
+            return u, dict(m, error=f"served_type_mismatch: {why}"), None
         time.sleep(a.delay)
         return u, m, (store(intake, data), len(data))
 
@@ -362,11 +366,11 @@ def cmd_capture(a):
         old = {(f["path"], f["blake3"]) for f in prior["files"]}
         new = {(f["path"], f["blake3"]) for f in files}
         added, gone = sorted(new - old), sorted(old - new)
-        terms_changed = bool(terms_hex) and ("blake3:" + terms_hex) != prior.get("terms_snapshot")
+        terms_changed = ("blake3:" + terms_hex if terms_hex else "") != prior.get("terms_snapshot")
         sup = os.path.dirname(log_path)
         write_text_atomic(os.path.join(sup, "manifest.txt"), canonical_manifest(files))
         write_text_atomic(os.path.join(sup, "manifest.blake3"), f"{md}  {a.snapshot_id}-supplementary  files={len(files)}\n")
-        same = not added and not gone and not terms_changed and md == prior["manifest"]
+        same = status == "Captured" and not added and not gone and not terms_changed and md == prior["manifest"]
         log.write(event="replay_compare", **common, same=same, manifest=md, committed=prior["manifest"],
                   added_or_changed=[p for p, _ in added], no_longer_offered=[p for p, _ in gone], terms_changed=terms_changed)
         print(json.dumps({"replay": True, "same": same, "manifest": md, "committed": prior["manifest"],
@@ -375,7 +379,7 @@ def cmd_capture(a):
         return 0 if same else 8
 
     row = {"snapshot_id": a.snapshot_id, "source_ids": [a.source_id], "url": a.index_url, "retrieved_utc": started,
-           "status": status, "missing": sorted(missing), "index_snapshot": "blake3:" + index_hex,
+           "status": status, "missing": sorted(missing), "index_snapshot": "blake3:" + index_hex, "index_base": index_base,
            "index_count": len(links), "file_count": len(files), "byte_total": sum(f["byte_len"] for f in files),
            "manifest": md, "terms_url": a.terms_url, "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
            "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [], "budget": bud, "tools": tools,
@@ -426,11 +430,30 @@ def cmd_check(a):
         if f.get("part") not in parts:
             problems.append((5, f"902 registry_load_rejected: file part {f.get('part')!r} not in parts: {f['path']}"))
             break
+    if len(parts) != len(r.get("parts", [])):
+        problems.append((5, "902 registry_load_rejected: duplicate part"))
+    if r.get("status") not in ("Captured", "Partial", "SourceGone"):
+        problems.append((5, f"902 registry_load_rejected: unknown status {r.get('status')!r}"))
     if r.get("status") == "Captured" and any(p.get("status") != "Captured" for p in parts.values()):
         problems.append((5, "902 registry_load_rejected: row status Captured disagrees with its parts"))
     md = manifest_digest(files)
     if md != r.get("manifest"):
         problems.append((8, f"505 digest_mismatch: canonical manifest {md} != committed {r.get('manifest')}"))
+    grouped = {name: [] for name in parts}
+    for f in files:
+        if f["part"] in grouped:
+            grouped[f["part"]].append(f)
+    for name, p in parts.items():
+        pf = grouped[name]
+        part_digest = md if len(pf) == len(files) else manifest_digest(pf)
+        if p.get("manifest") != part_digest:
+            problems.append((8, f"505 digest_mismatch: part {name} manifest"))
+        if "file_count" in p and p["file_count"] != len(pf):
+            problems.append((5, f"part {name} file_count differs from its manifest"))
+        if "byte_total" in p and p["byte_total"] != sum(f["byte_len"] for f in pf):
+            problems.append((5, f"part {name} byte_total differs from its manifest"))
+    if r.get("byte_total") != sum(f["byte_len"] for f in files):
+        problems.append((5, "byte_total differs from the manifest"))
     if a.committed and os.path.exists(a.committed):
         committed = open(a.committed, encoding="utf-8").read().split()[0]
         if committed != r.get("manifest"):
@@ -479,7 +502,14 @@ def cmd_check(a):
         elif b3_files([ip]).get(ip) != idx:
             problems.append((8, "505 digest_mismatch: archived index page"))
         else:
-            index_count = len(index_links(open(ip, "rb").read(), r["url"]))
+            with open(ip, "rb") as fh:
+                links = index_links(fh.read(), r.get("index_base", r["url"]))
+            index_count = len(links)
+            have = {f["path"] for f in files}
+            missing = set(r.get("missing", []))
+            lost = [u for u in links if path_of(u) not in have and u not in missing]
+            if lost:
+                problems.append((5, f"index: {len(lost)} listed object(s) neither captured nor named missing, first {lost[0]}"))
             if index_count != r.get("index_count"):
                 problems.append((5, f"index count {index_count} re-derived != recorded {r.get('index_count')}"))
     elif r.get("status") != "SourceGone":
@@ -517,6 +547,9 @@ def cmd_check(a):
         bp = blob_path(intake_of(f["part"]), f["blake3"])
         if os.path.isfile(bp):
             with open(bp, "rb") as fh:
+                actual_len = os.fstat(fh.fileno()).st_size
+                if actual_len != f["byte_len"]:
+                    problems.append((8, f"505 digest_mismatch: {f['path']} byte_len {f['byte_len']} != archived {actual_len}"))
                 why = served_type(f["path"], fh.read(1024))
             typed += 1
             if why:

@@ -177,6 +177,52 @@ class BD003(unittest.TestCase):
         rc, out, _ = self.c.check()
         self.assertEqual((rc, json.loads(out)["arm_00a"]), (5, "pass"))
 
+    def test_html_substitution_can_be_repaired_by_recapture(self):
+        self.c.variant(replace={"c.csv": b"<html>Download unavailable</html>"})
+        rc, out, err = self.c.capture()
+        self.assertEqual(rc, 5, out + err)
+        row = self.c.row()
+        self.assertEqual(row["status"], "Partial")
+        self.assertEqual(row["missing"], [self.c.site.url + "/c.csv?x=1"])
+        self.assertTrue(any("served_type_mismatch" in e.get("error", "") for e in self.c.log()))
+        self.c.site.directory = self.c.site_dir
+        self.assertEqual(self.c.capture()[0], 0)
+        self.assertEqual(self.c.check()[0], 0)
+
+    def test_replay_requires_successful_terms_fetch(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        before = readb(self.c.registry)
+        self.c.variant(exclude=("terms.html",))
+        rc, out, _ = self.c.capture()
+        self.assertEqual(rc, 8, out)
+        self.assertFalse(json.loads(out)["same"])
+        self.assertEqual(readb(self.c.registry), before)
+
+    def test_check_binds_index_paths_and_actual_byte_lengths(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        for field, value, code, problem in (("path", "new.example/substitute.csv", 5, "neither captured"),
+                                            ("byte_len", 123456, 8, "!= archived")):
+            with self.subTest(field=field):
+                row = self.c.row()
+                row["files"][0][field] = value
+                row["manifest"] = row["parts"][0]["manifest"] = fa.manifest_digest(row["files"])
+                row["byte_total"] = sum(f["byte_len"] for f in row["files"])
+                rc, out, err = run("check", "--snapshot-id", "WK0-T", "--intake", self.c.intake,
+                                   "--registry", self.c.planted(row))
+                self.assertEqual(rc, code, out + err)
+                self.assertIn(problem, " ".join(json.loads(out)["problems"]))
+
+    def test_part_manifest_and_row_totals_are_checked(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        row = self.c.row()
+        row["byte_total"] += 1
+        row["parts"][0]["manifest"] = "blake3:" + "0" * 64
+        rc, out, err = self.c.check(registry=self.c.planted(row))
+        self.assertEqual(rc, 8, out + err)
+        problems = " ".join(json.loads(out)["problems"])
+        self.assertIn("part FX-01 manifest", problems)
+        self.assertIn("byte_total", problems)
+
     def test_partial_and_planted_captured_short_count(self):
         self.c.variant(exclude=("b.pdf",))
         rc, _, _ = self.c.capture()
