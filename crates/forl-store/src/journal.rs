@@ -204,6 +204,28 @@ impl Journal {
         mut state: T,
         mut apply: impl FnMut(&mut T, Anchor, Metadata, Vec<u8>) -> Result<(), StoreError>,
     ) -> Result<T, StoreError> {
+        self.visit_prefix(through, |blobs, record| {
+            if let Entry::Data { meta, body } = record.entry {
+                let visible = meta.stamp.visible_as_of(query)
+                    .map_err(|e| StoreError::Stamp(forl_types::TimeDecodeError::Refusal(e)))?;
+                if visible {
+                    let bytes = match body {
+                        Body::Inline(bytes) => bytes,
+                        Body::Cas(blob) => blobs.read(blob)?,
+                    };
+                    apply(&mut state, record.anchor, meta, bytes)?;
+                }
+            }
+            Ok(())
+        })?;
+        Ok(state)
+    }
+
+    pub(crate) fn visit_prefix(
+        &mut self,
+        through: Anchor,
+        mut visit: impl FnMut(&BlobStore, LogRecord) -> Result<(), StoreError>,
+    ) -> Result<(), StoreError> {
         if self.poisoned {
             return Err(StoreError::ReopenRequired);
         }
@@ -220,19 +242,9 @@ impl Journal {
         for i in 0..count {
             let pos = self.records[i];
             let record = self.read_position(i as u64 + 1, pos, size)?;
-            if let Entry::Data { meta, body } = record.entry {
-                let visible = meta.stamp.visible_as_of(query)
-                    .map_err(|e| StoreError::Stamp(forl_types::TimeDecodeError::Refusal(e)))?;
-                if visible {
-                    let bytes = match body {
-                        Body::Inline(bytes) => bytes,
-                        Body::Cas(blob) => self.blobs.read(blob)?,
-                    };
-                    apply(&mut state, record.anchor, meta, bytes)?;
-                }
-            }
+            visit(&self.blobs, record)?;
         }
-        Ok(state)
+        Ok(())
     }
 
     fn replay(&mut self) -> Result<(), StoreError> {

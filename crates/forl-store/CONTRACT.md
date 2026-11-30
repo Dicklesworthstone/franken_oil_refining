@@ -29,6 +29,14 @@ Inconsistent carried type-error metadata returns an adapter error.
 
 `Journal::backup_to` copies the locked live segment and its reachable CAS bodies into an existing durable directory and returns the verified head. Retain that anchor independently. `Journal::restore_verified` opens an offline backup read-only and publishes a writable copy in a separate directory. Both operations verify the copied chain and destination CAS bytes before publishing the segment. They refuse to replace an existing segment. An interruption before publication can leave staging bytes and durable CAS objects, and a retry can reuse the directory. After a publication error, verify any visible segment against the expected anchor before treating it as a completed copy.
 
+## Consistent cuts of coupled journals
+
+`Journal::append_coupled` stores a logical log ID, an operation digest, an event role, and the original payload schema and bytes under a versioned envelope. Each effect names three exact records, one each for authorization, reservation and token spend. The ordinary append path supplies the hash chain, CAS publication and durable acknowledgement.
+
+`ConsistentCutWitness::capture` accepts the caller's named journal handles and retained heads. It verifies each prefix and its reachable bodies, checks the log identity in every data record, and matches each dependency by log, sequence, digest, operation and role. Unknown data schemas refuse because the verifier cannot classify their effects. Tail recovery records are recognized. Missing, misbound or out-of-prefix evidence returns 502. The sorted heads commit to the validated dependency edges through the journal chains. `encode` emits a transportable witness, and `verify` compares it with an independently specified set of named prefixes after recomputing closure. Subsequent appends leave a retained prefix verifiable.
+
+The caller owns the intended set of participating logs, the shared operation identity, and the meaning of the payload. This proves recorded causal closure. Authorization policy evaluation, token uniqueness, dispatch and external acknowledgements belong to their producers (§44.11). This provisional event schema covers effects that require token spend.
+
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, consistent multi-log cuts, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.

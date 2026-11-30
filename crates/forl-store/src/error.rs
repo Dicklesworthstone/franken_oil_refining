@@ -18,6 +18,8 @@ pub enum StoreError {
     RecordMismatch { seq: u64 },
     Corrupt { offset: u64 },
     StaleAnchor { expected: Anchor, actual: Anchor },
+    InconsistentCut(String),
+    CutClosureMismatch { asserted: forl_types::Digest32, computed: forl_types::Digest32 },
     ReopenRequired,
 }
 
@@ -31,8 +33,8 @@ impl StoreError {
 
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::RecordMismatch { .. } | Self::Corrupt { .. } => Some(505),
-            Self::StaleAnchor { .. } => Some(502),
+            Self::RecordMismatch { .. } | Self::Corrupt { .. } | Self::CutClosureMismatch { .. } => Some(505),
+            Self::StaleAnchor { .. } | Self::InconsistentCut(_) => Some(502),
             Self::SegmentUnreadable { .. } => Some(506),
             Self::Blob(e) => e.refusal_code(),
             Self::Codec(_)
@@ -63,6 +65,10 @@ impl fmt::Display for StoreError {
             Self::Corrupt { offset } => write!(f, "505 mid_log_corruption at offset {offset}"),
             Self::StaleAnchor { expected, actual } => {
                 write!(f, "502 stale anchor {expected:?}, current {actual:?}")
+            }
+            Self::InconsistentCut(reason) => write!(f, "502 inconsistent journal cut: {reason}"),
+            Self::CutClosureMismatch { asserted, computed } => {
+                write!(f, "505 cut closure {asserted} does not match {computed}")
             }
             Self::ReopenRequired => {
                 write!(f, "indeterminate append, reopen and verify the journal")

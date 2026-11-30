@@ -336,3 +336,115 @@ fn as_of_projection_requires_anchor_membership_availability_and_recording() {
     let error = j.project_as_of(wrong, &query(10, 10), (), |_, _, _, _| panic!("stale anchor")).unwrap_err();
     assert_eq!(error.refusal_code(), Some(502));
 }
+
+
+#[test]
+fn coupled_cut_verifies_each_dependency_within_the_named_prefix_and_replays() {
+    use forl_store::{ConsistentCutWitness, CoupledEvent, LogId};
+    let source = Scratch::new();
+    let sink = Scratch::new();
+    let mut authority = Journal::create(&source.0).unwrap();
+    let mut outbox = Journal::create(&sink.0).unwrap();
+    let warrant = LogId::parse("warrant").unwrap();
+    let out = LogId::parse("outbox").unwrap();
+    let op = Digest32::of("test.operation", b"first");
+    let authorization = authority.append_coupled(authority.head(), &warrant, op,
+        &CoupledEvent::Authorization, meta(None), b"allowed").unwrap();
+    let spend = authority.append_coupled(authorization.anchor, &warrant, op,
+        &CoupledEvent::TokenSpend, meta(None), b"spent").unwrap();
+    let before_reservation = spend.anchor;
+    let payload = vec![7; INLINE_LIMIT + 1];
+    let reservation = authority.append_coupled(before_reservation, &warrant, op,
+        &CoupledEvent::Reservation, meta(None), &payload).unwrap();
+    let authorised = reservation.anchor;
+    let effect = CoupledEvent::Effect { authorization, reservation, token_spend: spend };
+    let dispatched = outbox.append_coupled(outbox.head(), &out, op,
+        &effect, meta(None), b"effect").unwrap().anchor;
+    let err = ConsistentCutWitness::capture([
+        (warrant.clone(), before_reservation, &mut authority), (out.clone(), dispatched, &mut outbox)
+    ]).unwrap_err();
+    assert_eq!(err.refusal_code(), Some(502));
+    assert_eq!(err.to_refusal().unwrap().unwrap().exit().value(), 6);
+    assert!(err.to_string().contains("reservation"));
+    let missing_log = ConsistentCutWitness::capture([(out.clone(), dispatched, &mut outbox)]);
+    assert_eq!(missing_log.unwrap_err().refusal_code(), Some(502));
+    let cut = ConsistentCutWitness::capture([
+        (warrant.clone(), authorised, &mut authority), (out.clone(), dispatched, &mut outbox)
+    ]).unwrap();
+    let wire = cut.encode();
+    drop(authority);
+    let mut authority = Journal::open(&source.0).unwrap();
+    let later = authority.append_coupled(authorised, &warrant, op,
+        &CoupledEvent::Authorization, meta(None), b"later").unwrap().anchor;
+    assert_eq!(ConsistentCutWitness::verify(&wire, [
+        (out.clone(), dispatched, &mut outbox), (warrant.clone(), authorised, &mut authority)
+    ]).unwrap(), cut);
+    let moved = ConsistentCutWitness::verify(&wire, [
+        (out.clone(), dispatched, &mut outbox), (warrant.clone(), later, &mut authority)
+    ]);
+    assert_eq!(moved.unwrap_err().refusal_code(), Some(502));
+    let mut forged = wire;
+    *forged.last_mut().unwrap() ^= 1;
+    let mismatch = ConsistentCutWitness::verify(&forged, [
+        (warrant.clone(), authorised, &mut authority), (out.clone(), dispatched, &mut outbox)
+    ]);
+    assert_eq!(mismatch.unwrap_err().refusal_code(), Some(505));
+    let rec = authority.read(authorised.seq).unwrap().unwrap();
+    let Entry::Data { body: Body::Cas(blob), .. } = rec.entry else { panic!("expected CAS envelope") };
+    let bytes = authority.blobs().read(blob).unwrap();
+    let (log, id, event, schema, original) = CoupledEvent::decode(&bytes).unwrap();
+    assert_eq!((log, id, event), (warrant.clone(), op, CoupledEvent::Reservation));
+    assert_eq!(schema.as_str(), "ledger.test");
+    assert_eq!(original, payload.as_slice());
+    fs::remove_file(source.0.join("cas").join(blob.digest.to_string())).unwrap();
+    let missing = ConsistentCutWitness::capture([(warrant, authorised, &mut authority), (out, dispatched, &mut outbox)]);
+    assert_eq!(missing.unwrap_err().refusal_code(), Some(506));
+}
+
+#[test]
+fn coupled_cut_rejects_wrong_role_operation_digest_and_unclassified_data() {
+    use forl_store::{ConsistentCutWitness, CoupledEvent, LogId};
+    let source = Scratch::new();
+    let sink = Scratch::new();
+    let mut authority = Journal::create(&source.0).unwrap();
+    let mut outbox = Journal::create(&sink.0).unwrap();
+    let src = LogId::parse("warrant").unwrap();
+    let out = LogId::parse("outbox").unwrap();
+    let op = Digest32::of("test.operation", b"one");
+    let other = Digest32::of("test.operation", b"two");
+    let auth = authority.append_coupled(authority.head(), &src, op,
+        &CoupledEvent::Authorization, meta(None), b"a").unwrap();
+    let spend = authority.append_coupled(authority.head(), &src, op,
+        &CoupledEvent::TokenSpend, meta(None), b"s").unwrap();
+    let wrong_op = authority.append_coupled(authority.head(), &src, other,
+        &CoupledEvent::Reservation, meta(None), b"r2").unwrap();
+    let mut wrong_digest = authority.append_coupled(authority.head(), &src, op,
+        &CoupledEvent::Reservation, meta(None), b"r").unwrap();
+    let head = authority.head();
+    wrong_digest.anchor.head = op;
+    for bad in [auth.clone(), wrong_op, wrong_digest] {
+        // Isolate each effect so a previous defect cannot mask the next.
+        let dir = Scratch::new();
+        let mut journal = Journal::create(&dir.0).unwrap();
+        let effect = CoupledEvent::Effect {
+            authorization: auth.clone(), reservation: bad, token_spend: spend.clone()
+        };
+        journal.append_coupled(journal.head(), &out, op, &effect, meta(None), b"attempt").unwrap();
+        let rejected = ConsistentCutWitness::capture([
+            (src.clone(), head, &mut authority), (out.clone(), journal.head(), &mut journal)
+        ]);
+        assert_eq!(rejected.unwrap_err().refusal_code(), Some(502));
+    }
+    let bad_anchor = forl_store::Anchor { seq: head.seq, head: other };
+    let forged = ConsistentCutWitness::capture([(src.clone(), bad_anchor, &mut authority)]);
+    assert_eq!(forged.unwrap_err().refusal_code(), Some(502));
+    let renamed = ConsistentCutWitness::capture([(out.clone(), head, &mut authority)]);
+    assert_eq!(renamed.unwrap_err().refusal_code(), Some(502));
+    let duplicate = ConsistentCutWitness::capture([
+        (src.clone(), head, &mut authority), (src, outbox.head(), &mut outbox)
+    ]);
+    assert_eq!(duplicate.unwrap_err().refusal_code(), Some(502));
+    outbox.append(outbox.head(), meta(None), b"opaque").unwrap();
+    let unclassified = ConsistentCutWitness::capture([(out, outbox.head(), &mut outbox)]);
+    assert_eq!(unclassified.unwrap_err().refusal_code(), Some(502));
+}
