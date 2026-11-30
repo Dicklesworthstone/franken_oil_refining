@@ -263,6 +263,56 @@ fn no_hardcoded_volume_paths() {
     let (hits, _, _) = xtask::tree::scan_volume_paths(&dir);
     assert_eq!(hits.len(), 1, "{hits:?}");
     assert_eq!(hits[0].file, "planted.sh");
+
+    // Without git, a tagged cache directory (cargo's CACHEDIR.TAG, e.g. an rch target pool inside the checkout) is
+    // build output and is skipped; a tag without the signature is not a cache tag, so its directory is still read.
+    let sig = [
+        "Signature: 8a477f597d28d172789f06886806bc55",
+        "\n# cargo target\n",
+    ]
+    .concat();
+    for (sub, tag) in [
+        ("tagged_pool", sig.as_str()),
+        ("untagged_pool", "not a cache tag\n"),
+    ] {
+        let d = dir.join(sub).join("tmp");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(dir.join(sub).join("CACHEDIR.TAG"), tag).unwrap();
+        std::fs::write(d.join("left_over.sh"), format!("export {planted}\n")).unwrap();
+    }
+    // rch's own work directories and the root .gitignore's plain directory patterns are skipped as git would skip
+    // them; an anchored pattern skips only its root path, and a wildcard pattern is left to git.
+    std::fs::write(
+        dir.join(".gitignore"),
+        "**/node_modules/\n/build_out/\ncache_x/\nwild_*/\n",
+    )
+    .unwrap();
+    for sub in [
+        ".rch-target-w1-pool-abc/tmp",
+        "node_modules/pkg",
+        "build_out",
+        "sub/build_out",
+        "sub/cache_x",
+        "wild_1",
+    ] {
+        let d = dir.join(sub);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("left_over.sh"), format!("export {planted}\n")).unwrap();
+    }
+    let (hits, _, how) = xtask::tree::scan_volume_paths(&dir);
+    assert_eq!(how, "tree walk");
+    let mut files: Vec<_> = hits.iter().map(|h| h.file.clone()).collect();
+    files.sort();
+    assert_eq!(
+        files,
+        [
+            "planted.sh",
+            "sub/build_out/left_over.sh",
+            "untagged_pool/tmp/left_over.sh",
+            "wild_1/left_over.sh"
+        ],
+        "{hits:?}"
+    );
 }
 
 #[test]

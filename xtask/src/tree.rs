@@ -64,8 +64,51 @@ pub struct Hit {
     pub pattern: String,
 }
 
-/// The files to scan: `git ls-files` when `root` is a git work tree; otherwise every file under `root` except
-/// `.git`, `target` and the test scratch directory `tests/.work`.
+/// The Cache Directory Tagging signature (<https://bford.info/cachedir/>). Cargo writes a `CACHEDIR.TAG` that starts
+/// with it in every target directory, including the per-worker pools rch places inside a checkout.
+const CACHEDIR_SIGNATURE: &[u8] = b"Signature: 8a477f597d28d172789f06886806bc55";
+
+/// A directory tagged as a cache: build output, never source. A tag without the signature does not count.
+fn is_cache_dir(dir: &Path) -> bool {
+    std::fs::read(dir.join("CACHEDIR.TAG")).is_ok_and(|b| b.starts_with(CACHEDIR_SIGNATURE))
+}
+
+/// Directory patterns of the root `.gitignore` that a walk can honour without a gitignore engine: `name/` and
+/// `**/name/` (any depth) and `/path/` (anchored at the root). Wildcard and negated patterns are left to git.
+fn gitignored_dirs(root: &Path) -> (Vec<String>, Vec<String>) {
+    let (mut anywhere, mut anchored) = (Vec::new(), Vec::new());
+    let Ok(text) = std::fs::read_to_string(root.join(".gitignore")) else {
+        return (anywhere, anchored);
+    };
+    let wild = |s: &str| s.contains(['*', '?', '[', '\\']);
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('#') || line.starts_with('!') || !line.ends_with('/') {
+            continue;
+        }
+        let body = line.trim_end_matches('/');
+        if let Some(rest) = body.strip_prefix("**/") {
+            if !wild(rest) && !rest.contains('/') && !rest.is_empty() {
+                anywhere.push(rest.to_string());
+            }
+        } else if let Some(rest) = body.strip_prefix('/') {
+            if !wild(rest) && !rest.is_empty() {
+                anchored.push(rest.to_string());
+            }
+        } else if !wild(body) && !body.is_empty() {
+            if body.contains('/') {
+                anchored.push(body.to_string());
+            } else {
+                anywhere.push(body.to_string());
+            }
+        }
+    }
+    (anywhere, anchored)
+}
+
+/// The files to scan: `git ls-files` in a git work tree. Without git (rch workers get no `.git`), a tree walk that
+/// approximates it: it skips `.git`, `target`, `tests/.work`, rch's own `.rch-*` work directories, every tagged cache
+/// directory, and the root `.gitignore`'s plain directory patterns, so build output and test scratch are never read
+/// as source.
 pub fn listed_files(root: &Path) -> (Vec<PathBuf>, &'static str) {
     let out = Command::new("git")
         .arg("-C")
@@ -84,6 +127,7 @@ pub fn listed_files(root: &Path) -> (Vec<PathBuf>, &'static str) {
         v.sort();
         return (v, "git ls-files");
     }
+    let (anywhere, anchored) = gitignored_dirs(root);
     let mut v = Vec::new();
     let mut todo = vec![root.to_path_buf()];
     while let Some(d) = todo.pop() {
@@ -99,7 +143,14 @@ pub fn listed_files(root: &Path) -> (Vec<PathBuf>, &'static str) {
                     .unwrap_or(&p)
                     .to_string_lossy()
                     .to_string();
-                if name == ".git" || name == "target" || rel == "tests/.work" {
+                if name == ".git"
+                    || name == "target"
+                    || rel == "tests/.work"
+                    || name.starts_with(".rch-")
+                    || anywhere.contains(&name)
+                    || anchored.contains(&rel)
+                    || is_cache_dir(&p)
+                {
                     continue;
                 }
                 todo.push(p);

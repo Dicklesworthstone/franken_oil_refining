@@ -63,7 +63,21 @@ fail() { # fail STEP NAME START DETAIL [EXIT]
   local code=${5:-$1}
   logstep "$1" "$2" "$code" "$3" "-" null "$4"
   echo "bd_021_week1_receipt: step $1 ($2) failed: $4" >&2
+  keep_failure_logs "$1"
   exit "$code"
+}
+
+# On failure, keep the tail of every step log in $OUT, so a remote run can be diagnosed from the synced evidence
+# alone. The checkout path (rch mirrors the dispatcher's path on a worker) and the $BUILD_SSD value are redacted.
+keep_failure_logs() {
+  [ -n "$W" ] && [ -d "$W" ] || return 0
+  local dest="$OUT/fail-$HOST_TRIPLE-step$1.txt" f
+  mkdir -p "$OUT" || return 0
+  for f in "$W"/*.log "$W"/*.err; do
+    [ -f "$f" ] || continue
+    printf '==== %s (last 200 lines)\n' "$(basename "$f")"
+    tail -n 200 "$f"
+  done | sed -e "s|$(pwd)|.|g" -e "s|${BUILD_SSD:-/nonexistent-build-ssd}|\$BUILD_SSD|g" >> "$dest"
 }
 
 # Wall-time bound from the declared budget, checked after every step.
