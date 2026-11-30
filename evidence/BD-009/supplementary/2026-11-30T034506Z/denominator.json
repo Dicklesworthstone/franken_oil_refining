@@ -1,0 +1,1082 @@
+{
+ "derived_from": {
+  "completed": "https://www.csb.gov/investigations/completed-investigations/",
+  "recommendations": "https://www.csb.gov/recommendations/"
+ },
+ "frozen_utc": "2026-11-30T03:45:43Z",
+ "investigations": [
+  {
+   "name": "AB Specialty Silicones, LLC",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3605",
+   "url": "https://www.csb.gov/ab-specialty-silicones-llc/"
+  },
+  {
+   "name": "Acetylene Service Company Gas Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3641",
+   "url": "https://www.csb.gov/acetylene-service-company-gas-explosion/"
+  },
+  {
+   "name": "After Katrina: Special Precautions Needed During Oil and Chemical Facility Startup",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3565",
+   "url": "https://www.csb.gov/after-katrina-special-precautions-needed-during-oil-and-chemical-facility-startup/"
+  },
+  {
+   "name": "Aghorn Operating Inc. Waterflood Station Hydrogen Sulfide Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3606",
+   "url": "https://www.csb.gov/aghorn-operating-inc-waterflood-station-hydrogen-sulfide-release-/"
+  },
+  {
+   "name": "AirGas Facility Fatal Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3587",
+   "url": "https://www.csb.gov/airgas-facility-fatal-explosion-/"
+  },
+  {
+   "name": "AL Solutions Fatal Dust Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3498",
+   "url": "https://www.csb.gov/al-solutions-fatal-dust-explosion/"
+  },
+  {
+   "name": "Allied Terminals Fertilizer Tank Collapse",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3492",
+   "url": "https://www.csb.gov/allied-terminals-fertilizer-tank-collapse/"
+  },
+  {
+   "name": "Arkema Inc. Chemical Plant Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3594",
+   "url": "https://www.csb.gov/arkema-inc-chemical-plant-fire-/"
+  },
+  {
+   "name": "Barton Solvents Explosions and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3552",
+   "url": "https://www.csb.gov/barton-solvents-explosions-and-fire/"
+  },
+  {
+   "name": "Barton Solvents Flammable Liquid Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3508",
+   "url": "https://www.csb.gov/barton-solvents-flammable-liquid-explosion-and-fire/"
+  },
+  {
+   "name": "Bayer CropScience Pesticide Waste Tank Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3501",
+   "url": "https://www.csb.gov/bayer-cropscience-pesticide-waste-tank-explosion/"
+  },
+  {
+   "name": "Bethlehem Steel Corporation Gas Condensate Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3545",
+   "url": "https://www.csb.gov/bethlehem-steel-corporation-gas-condensate-fire/"
+  },
+  {
+   "name": "Bethune Point Wastewater Plant Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3516",
+   "url": "https://www.csb.gov/bethune-point-wastewater-plant-explosion/"
+  },
+  {
+   "name": "Bio Lab Conyers Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3612",
+   "url": "https://www.csb.gov/bio-lab-conyers-chemical-release-/"
+  },
+  {
+   "name": "Bio-Lab Inc. Conyers Fire and Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3631",
+   "url": "https://www.csb.gov/bio-lab-inc-conyers-fire-and-chemical-release-/"
+  },
+  {
+   "name": "Bio-Lab Lake Charles Chemical Fire and Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3613",
+   "url": "https://www.csb.gov/bio-lab-lake-charles-chemical-fire-and-release-/"
+  },
+  {
+   "name": "BLSR Operating Ltd. Vapor Cloud Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3540",
+   "url": "https://www.csb.gov/blsr-operating-ltd-vapor-cloud-fire/"
+  },
+  {
+   "name": "BP - Husky Oregon Chemical Release and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3620",
+   "url": "https://www.csb.gov/bp---husky-oregon-chemical-release-and-fire-/"
+  },
+  {
+   "name": "BP America (Texas City) Refinery Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3515",
+   "url": "https://www.csb.gov/bp-america-texas-city-refinery-explosion/"
+  },
+  {
+   "name": "BP Amoco Thermal Decomposition Incident",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3543",
+   "url": "https://www.csb.gov/bp-amoco-thermal-decomposition-incident/"
+  },
+  {
+   "name": "CAI / Arnel Chemical Plant Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3510",
+   "url": "https://www.csb.gov/cai-/-arnel-chemical-plant-explosion/"
+  },
+  {
+   "name": "Carbide Industries Fire and Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3497",
+   "url": "https://www.csb.gov/carbide-industries-fire-explosion/"
+  },
+  {
+   "name": "Caribbean Petroleum Corporation (CAPECO) Refinery Tank Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3567",
+   "url": "https://www.csb.gov/caribbean-petroleum-corporation-capeco-refinery-tank-explosion-and-fire/"
+  },
+  {
+   "name": "Catalyst Systems Inc. Reactive Chemical Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3536",
+   "url": "https://www.csb.gov/catalyst-systems-inc-reactive-chemical-explosion/"
+  },
+  {
+   "name": "Chevron Richmond Refinery Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3494",
+   "url": "https://www.csb.gov/chevron-richmond-refinery-fire/"
+  },
+  {
+   "name": "CITGO Refinery Hydrofluoric Acid Release and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3566",
+   "url": "https://www.csb.gov/citgo-refinery-hydrofluoric-acid-release-and-fire/"
+  },
+  {
+   "name": "Combustible Dust Hazard Investigation",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3519",
+   "url": "https://www.csb.gov/combustible-dust-hazard-investigation/"
+  },
+  {
+   "name": "ConAgra Natural Gas Explosion and Ammonia Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3557",
+   "url": "https://www.csb.gov/conagra-natural-gas-explosion-and-ammonia-release/"
+  },
+  {
+   "name": "Concept Sciences Hydroxylamine Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3544",
+   "url": "https://www.csb.gov/concept-sciences-hydroxylamine-explosion/"
+  },
+  {
+   "name": "CSB Safety Study: Remote Isolation of Process Equipment",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3628",
+   "url": "https://www.csb.gov/csb-safety-study-remote-isolation-of-process-equipment/"
+  },
+  {
+   "name": "CTA Acoustics Dust Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3530",
+   "url": "https://www.csb.gov/cta-acoustics-dust-explosion-and-fire/"
+  },
+  {
+   "name": "Cuisine Solutions Ammonia Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3630",
+   "url": "https://www.csb.gov/cuisine-solutions-ammonia-release-/"
+  },
+  {
+   "name": "D.D. Williamson & Co. Catastrophic Vessel Failure",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3534",
+   "url": "https://www.csb.gov/d-d-williamson-and-co-catastrophic-vessel-failure/"
+  },
+  {
+   "name": "Delaware City Refining Company",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3584",
+   "url": "https://www.csb.gov/delaware-city-refining-company/"
+  },
+  {
+   "name": "Didion Milling Company Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3592",
+   "url": "https://www.csb.gov/didion-milling-company-explosion-and-fire-/"
+  },
+  {
+   "name": "Donaldson Enterprises, Inc. Fatal Fireworks Disassembly Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3496",
+   "url": "https://www.csb.gov/donaldson-enterprises-inc-fatal-fireworks-disassembly-explosion-and-fire/"
+  },
+  {
+   "name": "Dow Louisiana Operations Explosions",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3627",
+   "url": "https://www.csb.gov/dow-louisiana-operations-explosions/"
+  },
+  {
+   "name": "DPC Enterprises Festus Chlorine Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3551",
+   "url": "https://www.csb.gov/dpc-enterprises-festus-chlorine-release/"
+  },
+  {
+   "name": "DPC Enterprises Glendale Chlorine Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3518",
+   "url": "https://www.csb.gov/dpc-enterprises-glendale-chlorine-release/"
+  },
+  {
+   "name": "DuPont Belle Toxic Chemical Releases",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3570",
+   "url": "https://www.csb.gov/dupont-belle-toxic-chemical-releases-/"
+  },
+  {
+   "name": "DuPont La Porte Facility Toxic Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3581",
+   "url": "https://www.csb.gov/dupont-la-porte-facility-toxic-chemical-release-/"
+  },
+  {
+   "name": "E. I. DuPont De Nemours Co. Fatal Hotwork Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3493",
+   "url": "https://www.csb.gov/e-i-dupont-de-nemours-co-fatal-hotwork-explosion/"
+  },
+  {
+   "name": "Emergency Shutdown Systems for Chlorine Transfer",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3558",
+   "url": "https://www.csb.gov/emergency-shutdown-systems-for-chlorine-transfer/"
+  },
+  {
+   "name": "Enterprise Pascagoula Gas Plant Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3585",
+   "url": "https://www.csb.gov/enterprise-pascagoula-gas-plant-explosion-and-fire-/"
+  },
+  {
+   "name": "Environmental Enterprises Hydrogen Sulfide Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3539",
+   "url": "https://www.csb.gov/environmental-enterprises-hydrogen-sulfide-release/"
+  },
+  {
+   "name": "EQ Hazardous Waste Plant Explosions and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3511",
+   "url": "https://www.csb.gov/eq-hazardous-waste-plant-explosions-and-fire/"
+  },
+  {
+   "name": "Evergreen Packaging Paper Mill - Fire During Hot Work",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3611",
+   "url": "https://www.csb.gov/evergreen-packaging-paper-mill---fire-during-hot-work/"
+  },
+  {
+   "name": "ExxonMobil Baton Rouge Refinery Chemical Release and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3590",
+   "url": "https://www.csb.gov/exxonmobil-baton-rouge-refinery-chemical-release-and-fire/"
+  },
+  {
+   "name": "ExxonMobil Torrance Refinery Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3582",
+   "url": "https://www.csb.gov/exxonmobil-torrance-refinery-explosion-/"
+  },
+  {
+   "name": "First Chemical Corp. Reactive Chemical Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3537",
+   "url": "https://www.csb.gov/first-chemical-corp-reactive-chemical-explosion/"
+  },
+  {
+   "name": "Formosa Plastics Propylene Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3521",
+   "url": "https://www.csb.gov/formosa-plastics-propylene-explosion/"
+  },
+  {
+   "name": "Formosa Plastics Vinyl Chloride Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3517",
+   "url": "https://www.csb.gov/formosa-plastics-vinyl-chloride-explosion/"
+  },
+  {
+   "name": "Foundation Food Group Fatal Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3616",
+   "url": "https://www.csb.gov/foundation-food-group-fatal-chemical-release-/"
+  },
+  {
+   "name": "Freedom Industries Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3579",
+   "url": "https://www.csb.gov/freedom-industries-chemical-release-/"
+  },
+  {
+   "name": "Georgia-Pacific Corp. Hydrogen Sulfide Poisoning",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3541",
+   "url": "https://www.csb.gov/georgia-pacific-corp-hydrogen-sulfide-poisoning/"
+  },
+  {
+   "name": "Giant Industries Refinery Explosions and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3527",
+   "url": "https://www.csb.gov/giant-industries-refinery-explosions-and-fire/"
+  },
+  {
+   "name": "Givaudan Sense Colour Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3633",
+   "url": "https://www.csb.gov/givaudan-sense-colour-explosion-/"
+  },
+  {
+   "name": "Goodyear Heat Exchanger Rupture",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3503",
+   "url": "https://www.csb.gov/goodyear-heat-exchanger-rupture/"
+  },
+  {
+   "name": "Hayes Lemmerz Dust Explosions and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3528",
+   "url": "https://www.csb.gov/hayes-lemmerz-dust-explosions-and-fire/"
+  },
+  {
+   "name": "Hazards of Nitrogen Asphyxiation",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3560",
+   "url": "https://www.csb.gov/hazards-of-nitrogen-asphyxiation/"
+  },
+  {
+   "name": "Herrig Brothers Farm Propane Tank Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3548",
+   "url": "https://www.csb.gov/herrig-brothers-farm-propane-tank-explosion/"
+  },
+  {
+   "name": "Hoeganaes Corporation Fatal Flash Fires",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3499",
+   "url": "https://www.csb.gov/hoeganaes-corporation-fatal-flash-fires/"
+  },
+  {
+   "name": "Honeywell Chemical Incidents",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3529",
+   "url": "https://www.csb.gov/honeywell-chemical-incidents/"
+  },
+  {
+   "name": "Honeywell Geismar Chlorine and Hydrogen Fluoride Releases",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3626",
+   "url": "https://www.csb.gov/honeywell-geismar-chlorine-and-hydrogen-fluoride-releases/"
+  },
+  {
+   "name": "Horsehead Holding Company Fatal Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3574",
+   "url": "https://www.csb.gov/horsehead-holding-company-fatal-explosion-and-fire/"
+  },
+  {
+   "name": "Husky Energy Superior Refinery Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3597",
+   "url": "https://www.csb.gov/husky-energy-superior-refinery-explosion-and-fire/"
+  },
+  {
+   "name": "Imperial Sugar Company Dust Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3504",
+   "url": "https://www.csb.gov/imperial-sugar-company-dust-explosion-and-fire/"
+  },
+  {
+   "name": "Improving Reactive Hazard Management",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3553",
+   "url": "https://www.csb.gov/improving-reactive-hazard-management/"
+  },
+  {
+   "name": "INDSPEC Chemical Corporation Oleum Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3555",
+   "url": "https://www.csb.gov/indspec-chemical-corporation-oleum-release/"
+  },
+  {
+   "name": "Intercontinental Terminals Company (ITC) Tank Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3602",
+   "url": "https://www.csb.gov/intercontinental-terminals-company-itc-tank-fire/"
+  },
+  {
+   "name": "Isotec/Sigma Aldrich Nitric Oxide Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3532",
+   "url": "https://www.csb.gov/isotec/sigma-aldrich-nitric-oxide-explosion/"
+  },
+  {
+   "name": "Kaltech Industries Waste Mixing Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3538",
+   "url": "https://www.csb.gov/kaltech-industries-waste-mixing-explosion/"
+  },
+  {
+   "name": "Key Lessons for Preventing Incidents from Flammable Chemicals in Educational Demonstrations",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3580",
+   "url": "https://www.csb.gov/key-lessons-for-preventing-incidents-from-flammable-chemicals-in-educational-demonstrations/"
+  },
+  {
+   "name": "Kleen Energy Natural Gas Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3569",
+   "url": "https://www.csb.gov/kleen-energy-natural-gas-explosion/"
+  },
+  {
+   "name": "KMCO LLC Fatal Fire and Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3603",
+   "url": "https://www.csb.gov/kmco-llc-fatal-fire-and-explosion-/"
+  },
+  {
+   "name": "Kuraray Pasadena Release and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3598",
+   "url": "https://www.csb.gov/kuraray-pasadena-release-and-fire/"
+  },
+  {
+   "name": "Little General Store Propane Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3507",
+   "url": "https://www.csb.gov/little-general-store-propane-explosion/"
+  },
+  {
+   "name": "Loy Lange Box Company Pressure Vessel Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3591",
+   "url": "https://www.csb.gov/loy-lange-box-company-pressure-vessel-explosion-/"
+  },
+  {
+   "name": "LyondellBasell La Porte Fatal Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3618",
+   "url": "https://www.csb.gov/lyondellbasell-la-porte-fatal-chemical-release-/"
+  },
+  {
+   "name": "Macondo Blowout and Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3573",
+   "url": "https://www.csb.gov/macondo-blowout-and-explosion/"
+  },
+  {
+   "name": "Management of Change",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3562",
+   "url": "https://www.csb.gov/management-of-change/"
+  },
+  {
+   "name": "Marathon Martinez Renewable Fuels Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3625",
+   "url": "https://www.csb.gov/marathon-martinez-renewable-fuels-fire-/"
+  },
+  {
+   "name": "Marcus Oil and Chemical Tank Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3523",
+   "url": "https://www.csb.gov/marcus-oil-and-chemical-tank-explosion/"
+  },
+  {
+   "name": "MFG Chemical Inc. Toxic Gas Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3524",
+   "url": "https://www.csb.gov/mfg-chemical-inc-toxic-gas-release/"
+  },
+  {
+   "name": "MGPI Processing, Inc. Toxic Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3588",
+   "url": "https://www.csb.gov/mgpi-processing-inc-toxic-chemical-release-/"
+  },
+  {
+   "name": "Midland Resource Recovery Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3593",
+   "url": "https://www.csb.gov/midland-resource-recovery-explosion-/"
+  },
+  {
+   "name": "Millard Refrigerated Services Ammonia Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3575",
+   "url": "https://www.csb.gov/millard-refrigerated-services-ammonia-release/"
+  },
+  {
+   "name": "Morton International Inc. Runaway Chemical Reaction",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3547",
+   "url": "https://www.csb.gov/morton-international-inc-runaway-chemical-reaction/"
+  },
+  {
+   "name": "Motiva Enterprises Sulfuric Acid Tank Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3542",
+   "url": "https://www.csb.gov/motiva-enterprises-sulfuric-acid-tank-explosion/"
+  },
+  {
+   "name": "NDK Crystal Inc. Explosion with Offsite Fatality",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3568",
+   "url": "https://www.csb.gov/ndk-crystal-inc-explosion-with-offsite-fatality-/"
+  },
+  {
+   "name": "Oil Tank Safety Study",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3495",
+   "url": "https://www.csb.gov/oil-tank-safety-study/"
+  },
+  {
+   "name": "Optima Belle Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3615",
+   "url": "https://www.csb.gov/optima-belle-explosion-and-fire/"
+  },
+  {
+   "name": "Packaging Corporation of America Hot Work Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3589",
+   "url": "https://www.csb.gov/packaging-corporation-of-america-hot-work-explosion-/"
+  },
+  {
+   "name": "Packaging Corporation Storage Tank Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3502",
+   "url": "https://www.csb.gov/packaging-corporation-storage-tank-explosion/"
+  },
+  {
+   "name": "Partridge Raleigh Oilfield Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3513",
+   "url": "https://www.csb.gov/partridge-raleigh-oilfield-explosion-and-fire/"
+  },
+  {
+   "name": "PEMEX Deer Park Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3632",
+   "url": "https://www.csb.gov/pemex-deer-park-chemical-release-/"
+  },
+  {
+   "name": "Philadelphia Energy Solutions (PES) Refinery Fire and Explosions",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3604",
+   "url": "https://www.csb.gov/philadelphia-energy-solutions-pes-refinery-fire-and-explosions-/"
+  },
+  {
+   "name": "Positive Material Verification: Prevent Errors",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3564",
+   "url": "https://www.csb.gov/positive-material-verification-prevent-errors/"
+  },
+  {
+   "name": "Praxair Flammable Gas Cylinder Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3522",
+   "url": "https://www.csb.gov/praxair-flammable-gas-cylinder-fire/"
+  },
+  {
+   "name": "Pryor Trust Fatal Gas Well Blowout and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3595",
+   "url": "https://www.csb.gov/pryor-trust-fatal-gas-well-blowout-and-fire/"
+  },
+  {
+   "name": "Removal of Hazardous Material from Piping Systems",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3559",
+   "url": "https://www.csb.gov/removal-of-hazardous-material-from-piping-systems/"
+  },
+  {
+   "name": "Seven Key Lessons to Prevent Worker Deaths During Hot Work In and Around Tanks",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3571",
+   "url": "https://www.csb.gov/seven-key-lessons-to-prevent-worker-deaths-during-hot-work-in-and-around-tanks/"
+  },
+  {
+   "name": "Shell Polymers Furnace Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3634",
+   "url": "https://www.csb.gov/shell-polymers-furnace-explosion-and-fire/"
+  },
+  {
+   "name": "Sierra Chemical Co. High Explosives Accident",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3550",
+   "url": "https://www.csb.gov/sierra-chemical-co-high-explosives-accident/"
+  },
+  {
+   "name": "Silver Eagle Refinery Flash Fire and Explosion and Catastrophic Pipe Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3554",
+   "url": "https://www.csb.gov/silver-eagle-refinery-flash-fire-and-explosion-and-catastrophic-pipe-explosion/"
+  },
+  {
+   "name": "Sodium Hydrosulfide: Preventing Harm",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3561",
+   "url": "https://www.csb.gov/sodium-hydrosulfide-preventing-harm/"
+  },
+  {
+   "name": "Sonat Exploration Co. Catastrophic Vessel Overpressurization",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3556",
+   "url": "https://www.csb.gov/sonat-exploration-co-catastrophic-vessel-overpressurization/"
+  },
+  {
+   "name": "Sterigenics Ethylene Oxide Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3525",
+   "url": "https://www.csb.gov/sterigenics-ethylene-oxide-explosion/"
+  },
+  {
+   "name": "Sunoco Logistics Partners Flash Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3586",
+   "url": "https://www.csb.gov/sunoco-logistics-partners-flash-fire/"
+  },
+  {
+   "name": "Synthron Chemical Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3512",
+   "url": "https://www.csb.gov/synthron-chemical-explosion/"
+  },
+  {
+   "name": "T2 Laboratories Inc. Reactive Chemical Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3505",
+   "url": "https://www.csb.gov/t2-laboratories-inc-reactive-chemical-explosion/"
+  },
+  {
+   "name": "Technic Inc. Ventilation System Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3533",
+   "url": "https://www.csb.gov/technic-inc-ventilation-system-explosion/"
+  },
+  {
+   "name": "Tesoro Anacortes Refinery Fatal Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3572",
+   "url": "https://www.csb.gov/tesoro-anacortes-refinery-fatal-explosion-and-fire-/"
+  },
+  {
+   "name": "Tesoro Martinez Sulfuric Acid Spill",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3583",
+   "url": "https://www.csb.gov/tesoro-martinez-sulfuric-acid-spill/"
+  },
+  {
+   "name": "Texas Tech University Chemistry Lab Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3500",
+   "url": "https://www.csb.gov/texas-tech-university-chemistry-lab-explosion/"
+  },
+  {
+   "name": "Third Coast Industries Petroleum Products Facility Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3535",
+   "url": "https://www.csb.gov/third-coast-industries-petroleum-products-facility-fire/"
+  },
+  {
+   "name": "Tosco Avon Refinery Petroleum Naphtha Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3546",
+   "url": "https://www.csb.gov/tosco-avon-refinery-petroleum-naphtha-fire/"
+  },
+  {
+   "name": "TPC Port Neches Explosions and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3607",
+   "url": "https://www.csb.gov/tpc-port-neches-explosions-and-fire/"
+  },
+  {
+   "name": "TS USA Molten Salt Eruption",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3629",
+   "url": "https://www.csb.gov/ts-usa-molten-salt-eruption/"
+  },
+  {
+   "name": "Union Carbide Corp. Nitrogen Asphyxiation Incident",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3549",
+   "url": "https://www.csb.gov/union-carbide-corp-nitrogen-asphyxiation-incident/"
+  },
+  {
+   "name": "United States Steel Corporation Clairton Plant Coke Oven Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3637",
+   "url": "https://www.csb.gov/united-states-steel-corporation-clairton-plant-coke-oven-explosion-/"
+  },
+  {
+   "name": "Universal Form Clamp Co. Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3514",
+   "url": "https://www.csb.gov/universal-form-clamp-co-explosion-and-fire/"
+  },
+  {
+   "name": "US Ink Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3576",
+   "url": "https://www.csb.gov/us-ink-fire/"
+  },
+  {
+   "name": "Valero Delaware City Refinery Asphyxiation Incident",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3520",
+   "url": "https://www.csb.gov/valero-delaware-city-refinery-asphyxiation-incident/"
+  },
+  {
+   "name": "Valero McKee Refinery Propane Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3509",
+   "url": "https://www.csb.gov/valero-mckee-refinery-propane-fire/"
+  },
+  {
+   "name": "Veolia Environmental Services Flammable Vapor Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3563",
+   "url": "https://www.csb.gov/veolia-environmental-services-flammable-vapor-explosion-and-fire/"
+  },
+  {
+   "name": "Wacker Polysilicon Chemical Release",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3614",
+   "url": "https://www.csb.gov/wacker-polysilicon-chemical-release/"
+  },
+  {
+   "name": "Watson Grinding Fatal Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3609",
+   "url": "https://www.csb.gov/watson-grinding-fatal-explosion-and-fire-/"
+  },
+  {
+   "name": "Wendland 1H Well Fatal Explosion",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3608",
+   "url": "https://www.csb.gov/wendland-1h-well-fatal-explosion-/"
+  },
+  {
+   "name": "West Fertilizer Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3577",
+   "url": "https://www.csb.gov/west-fertilizer-explosion-and-fire-/"
+  },
+  {
+   "name": "West Pharmaceutical Services Dust Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3531",
+   "url": "https://www.csb.gov/west-pharmaceutical-services-dust-explosion-and-fire/"
+  },
+  {
+   "name": "Williams Olefins Plant Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3578",
+   "url": "https://www.csb.gov/williams-olefins-plant-explosion-and-fire-/"
+  },
+  {
+   "name": "Xcel Energy Company Hydroelectric Tunnel Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3506",
+   "url": "https://www.csb.gov/xcel-energy-company-hydroelectric-tunnel-fire/"
+  },
+  {
+   "name": "Yenkin-Majestic Resin Plant Vapor Cloud Explosion and Fire",
+   "seen_on": [
+    "completed"
+   ],
+   "tid": "3617",
+   "url": "https://www.csb.gov/yenkin-majestic-resin-plant-vapor-cloud-explosion-and-fire/"
+  }
+ ],
+ "snapshot_id": "WK0-06"
+}

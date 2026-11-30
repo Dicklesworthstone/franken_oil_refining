@@ -1,0 +1,17 @@
+{
+ "arm_00a": "fail",
+ "arm_00b_gap": true,
+ "bytes": 1152190660,
+ "check": "archive manifest evidence check",
+ "exit": 5,
+ "files": 1377,
+ "index_count": 1382,
+ "index_count_rederived": 134,
+ "manifest": "blake3:c8955edac653c1be21434e622c3f6ff954368e70fa8c26d61bf1daa0ab9ef628",
+ "objects_rehashed": 1296,
+ "problems": [
+  "status Partial: missing 6 object(s)"
+ ],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-06"
+}

@@ -26,8 +26,13 @@ snapshots.
 
 - **Owner rulings pending:** OPEN-OWN-02, 04, 15, 17, 18 and 19, and OPEN-DATA-02. See
   [`OWNER_QUESTIONS.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/beads_conversion/OWNER_QUESTIONS.md).
-- **External deadline:** the STB EP 724 consolidated rail-service workbook (`SRC:FED-25`) ends on 2026-12-31. It is
-  part of the WK0 archive set (`G-DATA-SNAP-00`) and must be captured before then.
+- **EP 724 final sweep, due in the last days of December 2026.** The first capture (see section 9) has the
+  consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
+  `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never
+  rewrites the WK0-10 row.
+- **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page and CSB
+  has 6 objects its own server blocks. Until you rule, both rows stay `Partial`. See the decision calendar in
+  `OWNER_QUESTIONS.md`.
 
 ---
 
@@ -54,6 +59,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
+| WK0 captures: EP 724 and CSB | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB); both `Partial` on publisher-side gaps |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -310,6 +316,45 @@ and a proposed fix. One Claude Sonnet verifier at a time then checked and applie
 
 ---
 
+## 9) WK0 archive captures: EP 724 and CSB (2026-11-30)
+
+The first implementation work. Two WK0 corpora can disappear at any time, and the plan says to capture them on day one
+without waiting on any decision (§49.7):
+
+- the STB EP 724 consolidated workbook, discontinued after 2026-12-31;
+- the CSB investigation record, whose FY2027 elimination is proposed.
+
+Both were captured into a content-addressed intake at `/Users/Shared/forl-archive/intake`. That is operator-owned
+storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: URL, UTC and BLAKE3.
+
+### Delivered capability
+
+- **WK0 archive tooling** in `scripts/archive/`, Python stdlib plus `b3sum`:
+  - `forl_archive.py`: capture, the "archive manifest evidence check" and the owner escalation record;
+  - `csb_crawl.py`: the CSB crawler with a frozen investigation denominator;
+  - `wayback_mirror.py`: labelled Internet Archive mirror copies of publisher-gone objects, never substituted and
+    never counted.
+  - The tools refuse an undeclared job budget (919) and a scratch or temporary intake. There are 19 test cases
+    against real local HTTP servers (13 for BD-003, 6 for BD-009); they never delete or overwrite a file.
+- **WK0-10, STB EP 724 (BD-003): `Partial`.**
+  - 6,516 of 6,536 files captured (1.43 GB), including the consolidated "All Class I" workbook through 2026-11-18.
+  - 20 files are HTTP 404 at STB itself; a second client confirmed each one. Internet Archive copies are kept for
+    all 20, but 13 of them are empty.
+  - The owner escalation record was written early.
+- **WK0-06, CSB (BD-009): `Partial`.**
+  - 134 investigations frozen and all 134 pages captured, with 1,032 documents (1,377 files, 1.15 GB).
+  - 6 objects are unreachable at CSB: one recommendations table returns HTTP 500, and its own URLScan filter rejects
+    5 PDFs with `&` or `’` in their names. Mirror copies are kept for 2.
+- **An owner decision calendar** at the top of `planning/beads_conversion/OWNER_QUESTIONS.md`. It sorts the open owner
+  items into those to decide now, those that must wait for evidence, and those that are cheap to decide later.
+
+### Closed workstreams
+
+- None closed. BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
+  December sweep. Evidence: `evidence/BD-003/` and `evidence/BD-009/`, each with a `NOTES.md`.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -318,6 +363,8 @@ and a proposed fix. One Claude Sonnet verifier at a time then checked and applie
   and is recorded in the files it adds.
 - [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 cross-model review. It applies 660 verified findings to 456 issues, adds 92 blocking
   edges, applies 22 plan errata and regenerates the plan.
+- [`5b777fd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5b777fd9c509083a95aaff1d468e10c828104327): the WK0 archive tooling and the EP 724 capture (BD-003).
+- [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents
 
