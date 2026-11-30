@@ -1,24 +1,13 @@
-# `forl-store` contract (stub)
+# `forl-store`
 
-Layer S1, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+## Provisional content-addressed storage
 
-## Charter
+`BlobStore::open` receives an existing durable parent directory. It creates the CAS directory when needed and syncs its parent. The filesystem must support hard links, atomic link creation and directory fsync. Each successful `put(bytes)` returns a `CasRef` containing the domain-separated BLAKE3 digest and byte length. `read(reference)` returns the verified body. Reads and writes currently operate on in-memory bodies.
 
-The append log, CAS, receipts (`forl.receipt.v1`), vintages, the migration lock (304 `freeze_without_ruling`), and the fsqlite projection. (plan §60.3)
+A writer creates a private temporary file, writes and fsyncs the bytes, publishes the complete inode under the digest name, removes the temporary name and syncs the directory before returning. Atomic no-replace publication supports concurrent writers. An existing digest name is verified against the input bytes and synced before reuse. A failed or interrupted publication can leave an unreferenced file. A retry verifies existing content before acknowledgement.
 
-## API
+A content or length mismatch raises 505. An unreadable or missing referenced blob raises 506 and names its digest. Other I/O failures retain the path and underlying error. Host identity, process ID and temporary names do not enter the C0 digest.
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+## Remaining storage work
 
-## Invariants
-
-- The only crate that names fsqlite (L-4). No durable schema freezes before the registry lock is ruled (ADR-017, §62.1).
-- `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: forl-types, forl-registry, forl-runtime (the §60.3 "FORL deps" cell). Upstream: fsqlite@9433883bb3, later.
-
-## Budget
-
-8–12 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
-(§72.2 rule 8).
+This is the CAS publication and verification slice of BD-034.1. The hash-chained writer, recovery records, reachability scan, checkpoints, migration lock, verified backups and fsqlite projection remain open. The §60.3 layer is S1 with an 8–12 kLOC budget. Durable schema qualification follows ADR-017.
