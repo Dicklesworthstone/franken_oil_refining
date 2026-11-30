@@ -1,0 +1,83 @@
+# registries/human_budget.toml: the human-throughput budget (BD-018; P-21, PM-9; §70.2 rule 8, §23.9, §45.4).
+#
+# Human acts run on calendar time and agent swarms cannot parallelise them. Every consumer sizes against these numbers.
+# Checked by scripts/budget/human_budget.py (schema check, then sizing). BD-032 later parses the same bytes.
+#
+# Labels: FACT / DERIVED come from the plan (GB-B4-2). The plan gives NO reviewer, key-ceremony or sponsor number, so
+# those rows are declared values labelled [U] (declared, unmeasured) until the budget owner confirms or replaces them
+# (HA-APPROVER-BUDGET raises a budget as a new registry version). A row with no value, or the string "[U]" in place of
+# a number, is UNDECLARED and fails the schema check before any gate sizes against it (P1 ruling S1 G01-Q12).
+#
+# pending: needs the owner (budget owner): the reviewer, key_ceremony and sponsor values below are implementer
+# placeholders entered so the schema and sizing can run; they are NOT owner declarations and carry owner_confirmed =
+# false. Likewise the G-SG-01 audit minutes per task are pending the gate owner. Nothing here decides a gate.
+
+[meta]
+bead = "BD-018"
+version = 1
+roles_only = true
+
+# The approver line (GB-B4-2, FACT/DERIVED): N_max = floor(B / t_min) = floor(120 / 6) = 20 cards a day.
+[approver]
+minutes_per_day = 120      # B: 2 hours per approver-day (§70.2 rule 8)
+minutes_per_card = 6       # t_min
+cards_per_day_cap = 20     # must equal floor(minutes_per_day / minutes_per_card); minutes_per_card > 0
+
+[[role]]
+role = "approver"
+unit = "min/approver-day"
+quota = 120
+source = "GB-B4-2; PM-9; §23.9; §70.2 rule 8"
+label = "DERIVED"
+owner_confirmed = true
+
+[[role]]
+role = "reviewer"
+unit = "h/week"
+quota = 20
+source = "no plan value; declared by the budget owner (P1 ruling S1 G01-Q12)"
+label = "[U]"
+owner_confirmed = false
+
+[[role]]
+role = "key_ceremony"
+unit = "h/ceremony"
+quota = 4
+source = "no plan value; declared by the budget owner (P1 ruling S1 G01-Q12); BD-222 times ceremonies against it"
+label = "[U]"
+owner_confirmed = false
+
+# ── consumers sized against the budget (the audit-load sizing receipt, X2 #19) ────────────────────────────────────
+# G-WAR-04 (§66.5): 300 terminal live salts per approver class; the salt calendar (§45.4). lambda_class is the class's
+# measured cards per day; BD-233 reads k and lambda per class.
+[[demand]]
+consumer = "G-WAR-04"
+role = "approver"
+salts = 300
+salt_fraction = 0.10
+approvers = 1
+lambda_class = 20
+label = "DERIVED"
+
+# G-SG-01 (§66.4): two arms of 40 tasks each. audit_minutes_per_task is declared by the gate owner ([U] until
+# declared; an undeclared rate refuses the sizing, never defaults). window_weeks is the run window in which one arm's
+# audit happens, needed to convert minutes into the reviewer quota's h/week.
+[[demand]]
+consumer = "G-SG-01"
+arm = "gym"
+role = "reviewer"
+tasks = 40
+audit_minutes_per_task = 15
+window_weeks = 1
+label = "[U]"
+owner_confirmed = false
+
+[[demand]]
+consumer = "G-SG-01"
+arm = "surface"
+role = "reviewer"
+tasks = 40
+audit_minutes_per_task = 15
+window_weeks = 1
+label = "[U]"
+owner_confirmed = false

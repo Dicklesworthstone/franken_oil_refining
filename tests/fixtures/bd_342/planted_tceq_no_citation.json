@@ -1,0 +1,20 @@
+{
+  "ST-25": {
+    "cleared": {
+      "change_record": {
+        "pp_change_id": "fixture-change-9",
+        "rights_change_id": "fixture-change-9"
+      },
+      "counsel_opinion_digest": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "granted_actions": [
+        "Fetch",
+        "Retain",
+        "Analyze"
+      ],
+      "notice": {}
+    },
+    "pp": true,
+    "rights_current": "B/FR {at}",
+    "ruling": "Cleared"
+  }
+}

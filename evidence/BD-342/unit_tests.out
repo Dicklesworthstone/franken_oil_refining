@@ -1,0 +1,32 @@
+test_check_exit_codes (__main__.Cli.test_check_exit_codes) ... ok
+test_catalogue_has_exactly_45_st_rows_with_matching_wording (__main__.Honest.test_catalogue_has_exactly_45_st_rows_with_matching_wording) ... ok
+test_committed_source_and_packet_pass (__main__.Honest.test_committed_source_and_packet_pass) ... ok
+test_ids_order_and_every_row_internal (__main__.Honest.test_ids_order_and_every_row_internal) ... ok
+test_no_personal_or_absolute_paths_in_committed_files (__main__.Honest.test_no_personal_or_absolute_paths_in_committed_files) ... ok
+test_priority_publishers_first (__main__.Honest.test_priority_publishers_first) ... ok
+test_products_follow_52_6 (__main__.Honest.test_products_follow_52_6) ... ok
+test_property_every_row_has_hex_digest_utc_and_stored_bytes (__main__.Honest.test_property_every_row_has_hex_digest_utc_and_stored_bytes) ... ok
+test_render_is_deterministic (__main__.Honest.test_render_is_deterministic) ... ok
+test_cleared_cec_with_both_dates (__main__.HonestCleared.test_cleared_cec_with_both_dates) ... ok
+test_cleared_tceq_with_citation (__main__.HonestCleared.test_cleared_tceq_with_citation) ... ok
+test_cec_notice_missing_last_updated (__main__.Planted.test_cec_notice_missing_last_updated) ... ok
+test_cec_notice_missing_retrieval_date (__main__.Planted.test_cec_notice_missing_retrieval_date) ... ok
+test_citation_only_cleared_without_counsel_opinion (__main__.Planted.test_citation_only_cleared_without_counsel_opinion) ... ok
+test_cleared_rights_and_pp_not_in_same_change (__main__.Planted.test_cleared_rights_and_pp_not_in_same_change) ... ok
+test_default_not_internal (__main__.Planted.test_default_not_internal) ... ok
+test_digest_not_hex (__main__.Planted.test_digest_not_hex) ... ok
+test_digest_not_matching_stored_bytes (__main__.Planted.test_digest_not_matching_stored_bytes) ... ok
+test_digest_with_no_stored_snapshot (__main__.Planted.test_digest_with_no_stored_snapshot) ... ok
+test_missing_decide_by (__main__.Planted.test_missing_decide_by) ... ok
+test_non_cec_monitor_row_without_citation (__main__.Planted.test_non_cec_monitor_row_without_citation) ... ok
+test_order_cec_before_tceq (__main__.Planted.test_order_cec_before_tceq) ... ok
+test_order_non_priority_before_last_priority (__main__.Planted.test_order_non_priority_before_last_priority) ... ok
+test_packet_drift_from_source (__main__.Planted.test_packet_drift_from_source) ... ok
+test_pp_while_tu (__main__.Planted.test_pp_while_tu) ... ok
+test_row_duplicated_names_the_id (__main__.Planted.test_row_duplicated_names_the_id) ... ok
+test_row_missing_names_the_id (__main__.Planted.test_row_missing_names_the_id) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.616s
+
+OK

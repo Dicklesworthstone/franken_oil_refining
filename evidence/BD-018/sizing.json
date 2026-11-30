@@ -1,0 +1,70 @@
+{
+  "approver_line": {
+    "minutes_per_card": 6,
+    "minutes_per_day": 120,
+    "n_max": 20
+  },
+  "bead": "BD-018",
+  "consumers": [
+    {
+      "approvers": 1,
+      "arm": null,
+      "consumer": "G-WAR-04",
+      "demand": 120,
+      "demand_label": "DERIVED",
+      "fits": true,
+      "lambda_class": 20,
+      "owner_confirmed": true,
+      "quota": 120,
+      "quota_label": "DERIVED",
+      "role": "approver",
+      "salt_calendar_approver_days": 150,
+      "salt_fraction": 0.1,
+      "salts": 300,
+      "served_cards_per_day": 20,
+      "unit": "min/approver-day"
+    },
+    {
+      "arm": "gym",
+      "audit_minutes_per_task": 15,
+      "consumer": "G-SG-01",
+      "demand": 10.0,
+      "demand_label": "[U]",
+      "fits": true,
+      "owner_confirmed": false,
+      "quota": 20,
+      "quota_label": "[U]",
+      "role": "reviewer",
+      "tasks": 40,
+      "total_hours": 10.0,
+      "unit": "h/week",
+      "window_weeks": 1
+    },
+    {
+      "arm": "surface",
+      "audit_minutes_per_task": 15,
+      "consumer": "G-SG-01",
+      "demand": 10.0,
+      "demand_label": "[U]",
+      "fits": true,
+      "owner_confirmed": false,
+      "quota": 20,
+      "quota_label": "[U]",
+      "role": "reviewer",
+      "tasks": 40,
+      "total_hours": 10.0,
+      "unit": "h/week",
+      "window_weeks": 1
+    }
+  ],
+  "generated_utc": "2026-11-30T18:03:05Z",
+  "low_volume_flag": "a class with lambda_class below the cap stretches the calendar (750 days at lambda = 4); the class is flagged when its queue opens (\u00a745.4); no shortcut is taken",
+  "note": "sizes the declared demands against the quotas; decides no gate. Rows with owner_confirmed=false rest on [U] values pending the budget owner or gate owner",
+  "registry_blake3": "ba43cd14bd4fac1b7775807543e05f078a7ae2de3406cc67a9284771cb83e36d",
+  "rejections": [],
+  "salt_calendar_approver_days": {
+    "S=300,f=0.05,k=1,lambda=20": 300,
+    "S=300,f=0.10,k=1,lambda=20": 150,
+    "S=300,f=0.10,k=1,lambda=4": 750
+  }
+}

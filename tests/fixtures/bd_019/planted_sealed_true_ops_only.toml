@@ -1,0 +1,53 @@
+# planted system in the Honeywell slot: multi-unit assay model and output uncertainty, sealed scoring contract covers OPERATIONS ONLY (X2 #21)
+item = "Honeywell Forge Plant Cognition"
+checked_utc = "2026-11-30T17:35:20Z"
+verdict = "does not fire"
+
+[search]
+scope = "Public web search (one run) and the two captured announcement pages; no vendor documentation page for a scoring contract was found."
+queries = ["Honeywell Forge Plant Cognition agents Omniverse digital twin Dangote"]
+cutoff_utc = "2026-11-30T17:36:43Z"
+
+[coverage]
+P1 = "P"
+P2 = "P"
+P3 = "N"
+note = "K.2: P1 P, P2 P(-) (agents plus twin, no scoring contract), P3 N. Recorded as P for P2 with the minus noted here."
+
+[fire_condition]
+sealed_scoring_contract = true
+multi_unit_assay_model = true
+output_uncertainty = true
+
+[fire_condition.contract_domains]
+operations = "planted: a public scoring contract scores operational decisions only"
+commercial = ""
+capital = ""
+
+[[claims]]
+text = "Honeywell launched Forge Plant Cognition, launching first at Dangote's Lekki refinery in Nigeria (October 2026 per the page URL; the plan records 2026-10-27)."
+source_url = "https://hydrocarbonprocessing.com/news/2026/10/honeywell-technologies-launches-forge-plant-cognition-with-dangote-built-with-nvidia-ai-and-dell-technologies-capabilities/"
+source_kind = "announcement"
+status = "Assertion"
+deployment = false
+
+[[claims]]
+text = "The announcement says NVIDIA Omniverse libraries help create a digital twin of the plant 'for simulation-based training and planning' and that NVIDIA Nemotron-based agents interpret operational data; no scoring contract, outcome audit or output uncertainty is described in the captured text."
+source_url = "https://www.engineering.com/honeywell-launches-ai-platform-for-refinery-operations/"
+source_kind = "announcement"
+status = "Assertion"
+deployment = false
+
+[[pages]]
+url = "https://hydrocarbonprocessing.com/news/2026/10/honeywell-technologies-launches-forge-plant-cognition-with-dangote-built-with-nvidia-ai-and-dell-technologies-capabilities/"
+utc = "2026-11-30T17:35:19Z"
+http_status = 200
+blake3 = "2fbda37f400ec068b59b999a527460ba4e69673efb840005e982bc3ae77b8fbb"
+stale = false
+
+[[pages]]
+url = "https://www.engineering.com/honeywell-launches-ai-platform-for-refinery-operations/"
+utc = "2026-11-30T17:35:20Z"
+http_status = 200
+blake3 = "0af80ec333e3b7f8012b5f3062feaa6a9fd2e54c1a8f2d7b9eeae236717bbdf0"
+stale = false

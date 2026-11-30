@@ -1,0 +1,1 @@
+{"act": "packet_delivery_pending", "artefact_digest": "blake3:5004a1bc39cbb460842eb68351145e6388b9ac902ea0b82a899d4ebdbadd7f62", "channel_receipt_ref": null, "delivered": false, "recipient_role": "counsel", "role": "delivery lead", "status": "pending: needs the owner (delivery lead), not done; no packet has been sent and no receipt exists", "utc": "2026-11-30T17:31:56Z"}

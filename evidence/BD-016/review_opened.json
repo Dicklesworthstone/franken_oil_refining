@@ -1,0 +1,12 @@
+{
+  "opened": false,
+  "opener_role": "delivery lead",
+  "packet_blake3": "a4131acff6a686ba0ade6dac324367546e5e66a536540956012e46d0442c6063",
+  "passed": false,
+  "pending": "needs the owner (delivery lead) and the site OT/cyber reviewer role; no reviewer contacted, nothing opened or passed",
+  "prepared_utc": "2026-11-30T17:41:52Z",
+  "record": "ot_cyber_review",
+  "request_text": "docs/delivery/pilot_packet.md section 6",
+  "role_needed": "OT/cyber reviewer",
+  "status": "request prepared, NOT opened"
+}

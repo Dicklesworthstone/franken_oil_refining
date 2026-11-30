@@ -1,0 +1,25 @@
+test_exit_codes (__main__.Cli.test_exit_codes) ... ok
+test_all_three_domains_evidenced_fires_consistently (__main__.Honest.test_all_three_domains_evidenced_fires_consistently) ... ok
+test_committed_list_passes (__main__.Honest.test_committed_list_passes) ... ok
+test_five_named_items_each_with_claims_coverage_checked_utc_search_and_verdict (__main__.Honest.test_five_named_items_each_with_claims_coverage_checked_utc_search_and_verdict) ... ok
+test_no_personal_or_absolute_paths (__main__.Honest.test_no_personal_or_absolute_paths) ... ok
+test_ops_only_system_does_not_fire (__main__.Honest.test_ops_only_system_does_not_fire) ... ok
+test_verify_pages_recomputes_stored_bytes (__main__.Honest.test_verify_pages_recomputes_stored_bytes) ... ok
+test_announcement_marked_as_deployment (__main__.Planted.test_announcement_marked_as_deployment) ... ok
+test_claim_not_an_assertion (__main__.Planted.test_claim_not_an_assertion) ... ok
+test_entry_missing_checked_utc (__main__.Planted.test_entry_missing_checked_utc) ... ok
+test_entry_missing_claims (__main__.Planted.test_entry_missing_claims) ... ok
+test_missing_search_cutoff_and_queries (__main__.Planted.test_missing_search_cutoff_and_queries) ... ok
+test_named_system_missing_bcg (__main__.Planted.test_named_system_missing_bcg) ... ok
+test_operations_only_marked_fires (__main__.Planted.test_operations_only_marked_fires) ... ok
+test_page_digest_tamper_detected_by_verify_pages (__main__.Planted.test_page_digest_tamper_detected_by_verify_pages) ... ok
+test_readout_digest_tamper (__main__.Planted.test_readout_digest_tamper) ... ok
+test_recheck_procedure_removed (__main__.Planted.test_recheck_procedure_removed) ... ok
+test_sealed_true_without_evidence_for_each_domain (__main__.Planted.test_sealed_true_without_evidence_for_each_domain) ... ok
+test_verdict_does_not_fire_with_all_three_true (__main__.Planted.test_verdict_does_not_fire_with_all_three_true) ... ok
+test_verdict_fires_with_a_flag_false (__main__.Planted.test_verdict_fires_with_a_flag_false) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.059s
+
+OK

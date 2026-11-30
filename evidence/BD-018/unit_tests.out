@@ -1,0 +1,30 @@
+test_exit_codes_and_log_line (__main__.Cli.test_exit_codes_and_log_line) ... ok
+test_all_four_roles_declared_with_unit_source_label (__main__.Honest.test_all_four_roles_declared_with_unit_source_label) ... ok
+test_boundary_quota_zero_accepted_and_plans_zero_load (__main__.Honest.test_boundary_quota_zero_accepted_and_plans_zero_load) ... ok
+test_committed_default_is_exactly_120_6_20 (__main__.Honest.test_committed_default_is_exactly_120_6_20) ... ok
+test_committed_registry_accepted (__main__.Honest.test_committed_registry_accepted) ... ok
+test_positive_remainder_accepted (__main__.Honest.test_positive_remainder_accepted) ... ok
+test_property_cap_is_floor_and_check_accepts_exactly_the_consistent_triples (__main__.Honest.test_property_cap_is_floor_and_check_accepts_exactly_the_consistent_triples) ... ok
+test_salt_calendar_matches_section_45_4 (__main__.Honest.test_salt_calendar_matches_section_45_4) ... ok
+test_sizing_fits_and_records_both_arms (__main__.Honest.test_sizing_fits_and_records_both_arms) ... ok
+test_approver_negative_names_role (__main__.PlantedSchema.test_approver_negative_names_role) ... ok
+test_label_missing (__main__.PlantedSchema.test_label_missing) ... ok
+test_non_approver_cannot_claim_a_plan_value (__main__.PlantedSchema.test_non_approver_cannot_claim_a_plan_value) ... ok
+test_positive_remainder_wrong_cap_rejected (__main__.PlantedSchema.test_positive_remainder_wrong_cap_rejected) ... ok
+test_quota_missing_entirely (__main__.PlantedSchema.test_quota_missing_entirely) ... ok
+test_role_missing (__main__.PlantedSchema.test_role_missing) ... ok
+test_source_missing (__main__.PlantedSchema.test_source_missing) ... ok
+test_triple_inconsistent_120_5_20 (__main__.PlantedSchema.test_triple_inconsistent_120_5_20) ... ok
+test_undeclared_hour_value_fails_before_sizing (__main__.PlantedSchema.test_undeclared_hour_value_fails_before_sizing) ... ok
+test_unit_missing (__main__.PlantedSchema.test_unit_missing) ... ok
+test_zero_minutes_per_card_names_approver_line (__main__.PlantedSchema.test_zero_minutes_per_card_names_approver_line) ... ok
+test_reviewer_quota_below_one_arm_names_consumer_arm_and_figures (__main__.PlantedSizing.test_reviewer_quota_below_one_arm_names_consumer_arm_and_figures) ... ok
+test_undeclared_audit_rate_rejected_never_defaulted (__main__.PlantedSizing.test_undeclared_audit_rate_rejected_never_defaulted) ... ok
+test_unit_with_no_declared_conversion_rejected (__main__.PlantedSizing.test_unit_with_no_declared_conversion_rejected) ... ok
+test_war04_planned_volume_beyond_cap_rejected (__main__.PlantedSizing.test_war04_planned_volume_beyond_cap_rejected) ... ok
+test_zero_quota_role_plans_zero_load (__main__.PlantedSizing.test_zero_quota_role_plans_zero_load) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.304s
+
+OK

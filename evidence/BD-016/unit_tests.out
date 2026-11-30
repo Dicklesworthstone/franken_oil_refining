@@ -1,0 +1,33 @@
+test_exit_codes (__main__.Cli.test_exit_codes) ... ok
+test_closed_role_list (__main__.Honest.test_closed_role_list) ... ok
+test_committed_packet_and_log_pass (__main__.Honest.test_committed_packet_and_log_pass) ... ok
+test_honest_line_with_data_steward_passes (__main__.Honest.test_honest_line_with_data_steward_passes) ... ok
+test_negated_offer_is_not_flagged (__main__.Honest.test_negated_offer_is_not_flagged) ... ok
+test_no_review_passed_and_no_sent_line_is_fabricated (__main__.Honest.test_no_review_passed_and_no_sent_line_is_fabricated) ... ok
+test_packet_has_required_items (__main__.Honest.test_packet_has_required_items) ... ok
+test_bad_digest (__main__.PlantedLog.test_bad_digest) ... ok
+test_extra_key_email (__main__.PlantedLog.test_extra_key_email) ... ok
+test_extra_key_name (__main__.PlantedLog.test_extra_key_name) ... ok
+test_non_utc_timestamp (__main__.PlantedLog.test_non_utc_timestamp) ... ok
+test_review_passed_line_refused (__main__.PlantedLog.test_review_passed_line_refused) ... ok
+test_role_holds_email (__main__.PlantedLog.test_role_holds_email) ... ok
+test_role_holds_personal_name_names_the_line (__main__.PlantedLog.test_role_holds_personal_name_names_the_line) ... ok
+test_autonomy_milestone (__main__.PlantedPacket.test_autonomy_milestone) ... ok
+test_missing_air_gapped (__main__.PlantedPacket.test_missing_air_gapped) ... ok
+test_missing_exact_phrase (__main__.PlantedPacket.test_missing_exact_phrase) ... ok
+test_missing_gdata_heading (__main__.PlantedPacket.test_missing_gdata_heading) ... ok
+test_missing_historian_export (__main__.PlantedPacket.test_missing_historian_export) ... ok
+test_missing_lims_export (__main__.PlantedPacket.test_missing_lims_export) ... ok
+test_missing_no_egress_posture (__main__.PlantedPacket.test_missing_no_egress_posture) ... ok
+test_missing_planning_model_case (__main__.PlantedPacket.test_missing_planning_model_case) ... ok
+test_missing_reconciliation_pack (__main__.PlantedPacket.test_missing_reconciliation_pack) ... ok
+test_offers_data_egress (__main__.PlantedPacket.test_offers_data_egress) ... ok
+test_offers_external_write_class (__main__.PlantedPacket.test_offers_external_write_class) ... ok
+test_privacy_absolute_path_and_email (__main__.PlantedPacket.test_privacy_absolute_path_and_email) ... ok
+test_prose_offers_write_access (__main__.PlantedPacket.test_prose_offers_write_access) ... ok
+test_states_p_pilot_as_probability (__main__.PlantedPacket.test_states_p_pilot_as_probability) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.170s
+
+OK

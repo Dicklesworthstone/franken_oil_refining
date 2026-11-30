@@ -1,0 +1,1092 @@
+# registries/open_data_02_rows.toml: the BD-342 / OPEN-DATA-02 counsel packet source (45 Tier-C `tu` rows).
+# Locators only: URL, UTC and BLAKE3; the snapshot bytes live in the archive intake outside git (§49.7).
+# Written once by scripts/counsel/open_data_02.py capture; a ruling is applied by editing a row's `ruling`,
+# `rights_current` and `pp` together in ONE change record (see docs/counsel/open_data_02.md).
+# Roles only: no personal names.
+
+[packet]
+bead = "BD-342"
+open_item = "OPEN-DATA-02"
+phase = "WK0"
+rows = 45
+captured_utc = "2026-11-30T17:30:33Z"
+
+[[row]]
+src_id = "SRC:ST-25"
+publisher = "Texas Commission on Environmental Quality (TCEQ)"
+dataset = "Air Emission Event Report Database (emissions events and scheduled MSS)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = ["unit-event monitor"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html"
+kind = "terms_page"
+http_status = 200
+bytes = 50219
+
+[row.decide_by]
+before = "public activation of the unit-event monitor row for SRC:ST-25 (producer BD-352)"
+
+[[row]]
+src_id = "SRC:ST-26"
+publisher = "TCEQ"
+dataset = "Point Source Emissions Inventory (STARS) annual data"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html"
+kind = "terms_page"
+http_status = 200
+bytes = 50219
+
+[row.decide_by]
+before = "any public activation of SRC:ST-26: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-27"
+publisher = "TCEQ"
+dataset = "Central Registry (Regulated Entity RN / Customer CN)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html"
+kind = "terms_page"
+http_status = 200
+bytes = 50219
+
+[row.decide_by]
+before = "any public activation of SRC:ST-27: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-28"
+publisher = "TCEQ"
+dataset = "Automated Gas Chromatograph (AutoGC) hourly VOC monitoring"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html"
+kind = "terms_page"
+http_status = 200
+bytes = 50219
+
+[row.decide_by]
+before = "any public activation of SRC:ST-28: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-21"
+publisher = "South Coast AQMD (SCAQMD)"
+dataset = "Rule 1118 Flare Event Notification System (FENS) public portal and flare map"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = ["unit-event monitor"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.aqmd.gov/nav/about/policies"
+kind = "terms_page"
+http_status = 200
+bytes = 129902
+
+[row.decide_by]
+before = "public activation of the unit-event monitor row for SRC:ST-21 (producer BD-352)"
+
+[[row]]
+src_id = "SRC:ST-22"
+publisher = "SCAQMD"
+dataset = "Rule 1118 quarterly flare emission reports and annual flare summary reports"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.aqmd.gov/nav/about/policies"
+kind = "terms_page"
+http_status = 200
+bytes = 129902
+
+[row.decide_by]
+before = "any public activation of SRC:ST-22: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-23"
+publisher = "SCAQMD"
+dataset = "Rule 1180 / 1180.1 refinery fenceline and community air monitoring"
+rr5_licence_terms = "District/operator data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.aqmd.gov/nav/about/policies"
+kind = "terms_page"
+http_status = 200
+bytes = 129902
+
+[row.decide_by]
+before = "any public activation of SRC:ST-23: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-24"
+publisher = "SCAQMD"
+dataset = "FIND facility information and Annual Emission Reporting (AER) public inquiry"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.aqmd.gov/nav/about/policies"
+kind = "terms_page"
+http_status = 200
+bytes = 129902
+
+[row.decide_by]
+before = "any public activation of SRC:ST-24: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-17"
+publisher = "Bay Area AQMD (BAAQMD)"
+dataset = "Refinery Flare Monitoring data (Reg 12 Rule 11 monthly reports)"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = ["unit-event monitor"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.baaqmd.gov/terms-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 136409
+
+[row.decide_by]
+before = "public activation of the unit-event monitor row for SRC:ST-17 (producer BD-352)"
+
+[[row]]
+src_id = "SRC:ST-18"
+publisher = "BAAQMD"
+dataset = "Flare Causal Analysis Reports (Reg 12 Rule 12)"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = ["unit-event monitor"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.baaqmd.gov/terms-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 136409
+
+[row.decide_by]
+before = "public activation of the unit-event monitor row for SRC:ST-18 (producer BD-352)"
+
+[[row]]
+src_id = "SRC:ST-19"
+publisher = "BAAQMD"
+dataset = "Rule 12-15 refinery fenceline monitoring plans and public data websites"
+rr5_licence_terms = "Operator websites; terms vary"
+rights_d10v2 = "C/IM {tu}"
+rights_current = "C/IM {tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.baaqmd.gov/terms-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 136409
+
+[row.decide_by]
+before = "any public activation of SRC:ST-19: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-20"
+publisher = "BAAQMD"
+dataset = "Emission inventory tools and facility toxics (plant-number keyed)"
+rr5_licence_terms = "District public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.baaqmd.gov/terms-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 136409
+
+[row.decide_by]
+before = "any public activation of SRC:ST-20: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-01"
+publisher = "California Energy Commission (CEC)"
+dataset = "Weekly Fuels Watch (refinery inputs, production, stocks)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-01: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-02"
+publisher = "CEC (Petroleum data; DPMO uses)"
+dataset = "SB 1322 / SB X1-2 refiner cost disclosure data tables (gross and net gasoline refining margin)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-02: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-03"
+publisher = "CEC Energy Almanac"
+dataset = "California's Oil Refineries (capacity list)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-03: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-04"
+publisher = "CEC Energy Almanac"
+dataset = "Annual (and monthly) Oil Supply Sources to California Refineries"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-04: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-05"
+publisher = "CEC Energy Almanac"
+dataset = "Foreign Sources of Crude Oil Imports to California (by country)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-05: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-06"
+publisher = "CEC"
+dataset = "Estimated Gasoline Price Breakdown and Margins"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-06: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-07"
+publisher = "CEC Division of Petroleum Market Oversight (DPMO)"
+dataset = "DPMO annual report, market updates and consumer advisories"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-07: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-08"
+publisher = "CEC"
+dataset = "SB X1-2 maximum gross gasoline refining margin and penalty (policy status)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-08: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-09"
+publisher = "CEC"
+dataset = "AB X2-1 resupply planning, minimum inventory and maintenance/turnaround reporting (rulemaking status)"
+rr5_licence_terms = "CA public record; free; CEC asks citation incl. last-updated and retrieval date"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 1
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://www.energy.ca.gov/conditions-of-use"
+kind = "terms_page"
+http_status = 200
+bytes = 53404
+
+[row.decide_by]
+before = "any public activation of SRC:ST-09: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-10"
+publisher = "California Air Resources Board (CARB)"
+dataset = "LCFS Data Dashboard (incl. quarterly credit/deficit summaries)"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "46d55a15f8e8ba83e425507b35f69618106cd2891057b68121bb828bf5101f48"
+captured_utc = "2026-11-30T17:30:25Z"
+url = "https://ww2.arb.ca.gov/resources/documents/lcfs-data-dashboard"
+kind = "dataset_page"
+http_status = 200
+bytes = 58173
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-10 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-11"
+publisher = "CARB"
+dataset = "Monthly LCFS Credit Transfer Activity Reports"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "510b451986a5847dfdf13f1cd78670deffc2fa2a6d3f1528fcd2d35d66b3b86c"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/resources/documents/monthly-lcfs-credit-transfer-activity-reports"
+kind = "dataset_page"
+http_status = 200
+bytes = 74200
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-11 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-12"
+publisher = "CARB"
+dataset = "LCFS current certified fuel pathways / carbon intensities"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "536d319e83c529e34ee27dcdedf429568bb3364933c31c4e42f2646512886816"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/resources/documents/lcfs-pathway-certified-carbon-intensities"
+kind = "dataset_page"
+http_status = 200
+bytes = 53602
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-12 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-13"
+publisher = "CARB"
+dataset = "Cap-and-Invest (formerly Cap-and-Trade) joint auction notices and results (CA-Quebec)"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "bb12f36edcf6b4095b94938d5ce730fa74baf7dcaeb82046edb01850494af766"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/auction-information/auction-notices-and-reports"
+kind = "dataset_page"
+http_status = 200
+bytes = 94972
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-13 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-14"
+publisher = "CARB"
+dataset = "Cap-and-Invest program data (compliance instrument report, allowance allocation, compliance reports, market transfers)"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "6388aed45a1c694859f197630b52c37619cf23395262f4932b7c11760695d2bd"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/our-work/programs/cap-and-invest-program"
+kind = "dataset_page"
+http_status = 200
+bytes = 66249
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-14 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-15"
+publisher = "CARB"
+dataset = "Mandatory GHG Reporting (MRR) annual facility and entity emissions"
+rr5_licence_terms = "CARB public data; free"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "4154094142aa0db9a79588c77e2255b66f28d95520b4d53cad12a807a3118c77"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/mrr-data"
+kind = "dataset_page"
+http_status = 200
+bytes = 61352
+
+[row.decide_by]
+before = "any public activation of SRC:ST-15: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-16"
+publisher = "CARB (with air districts)"
+dataset = "Refinery Real-Time Community and Fenceline Monitoring directory (all CA refineries)"
+rr5_licence_terms = "Operator-run websites; terms vary; no bulk API in most"
+rights_d10v2 = "C/IM {tu}"
+rights_current = "C/IM {tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "49c3297a544e8895a1143d6e1679a9f6d3fb84e2440af429d5d9e4434263d35f"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ww2.arb.ca.gov/our-work/programs/incident-air-monitoring/refinery-air-monitoring/refinery-real-time-community-and"
+kind = "dataset_page"
+http_status = 200
+bytes = 56466
+
+[row.decide_by]
+before = "any public activation of SRC:ST-16: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-29"
+publisher = "Railroad Commission of Texas (RRC)"
+dataset = "RRC datasets: Production Data Query, bulk downloads, T-4 pipeline permits and GIS"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "735f6194f0c1c56250a33da4a19e36374cd78152d5dc455bf2605e5bcacdafee"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.rrc.texas.gov/site-policies/"
+kind = "terms_page"
+http_status = 200
+bytes = 69836
+
+[row.decide_by]
+before = "any public activation of SRC:ST-29: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-30"
+publisher = "Louisiana DEQ (LDEQ)"
+dataset = "ERIC Annual Certified Emissions public data sets"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d59681c5ea814392d40d60a8cca3cbd9b276faeab071ba2bea3f2ca1f61cbefb"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.deq.louisiana.gov/about-ldeq/privacy-page"
+kind = "terms_page"
+http_status = 200
+bytes = 77347
+
+[row.decide_by]
+before = "any public activation of SRC:ST-30: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-31"
+publisher = "LDEQ"
+dataset = "EDMS document search (permits, incident follow-up reports, enforcement) incl. SPOC unauthorized discharge notifications"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "d59681c5ea814392d40d60a8cca3cbd9b276faeab071ba2bea3f2ca1f61cbefb"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.deq.louisiana.gov/about-ldeq/privacy-page"
+kind = "terms_page"
+http_status = 200
+bytes = 77347
+
+[row.decide_by]
+before = "any public activation of SRC:ST-31: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-32"
+publisher = "Washington Dept. of Ecology"
+dataset = "Clean Fuel Standard data and reports (monthly credit transactions, quarterly summaries)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "38ce03aeeffc5e7e013c14e4547662908da9ff0b4ff99f5998f6e82d21a44245"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ecology.wa.gov/About-us/Accountability-transparency/Website-information/Copyright-information"
+kind = "terms_page"
+http_status = 200
+bytes = 39448
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-32 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-33"
+publisher = "Washington Dept. of Ecology"
+dataset = "Climate Commitment Act cap-and-invest auction results"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "38ce03aeeffc5e7e013c14e4547662908da9ff0b4ff99f5998f6e82d21a44245"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://ecology.wa.gov/About-us/Accountability-transparency/Website-information/Copyright-information"
+kind = "terms_page"
+http_status = 200
+bytes = 39448
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-33 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-34"
+publisher = "Washington Legislature / UTC (proposed)"
+dataset = "Refinery and fuel price transparency reporting (status check)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "1c1f6e825b0384e88584efe6406f1b232c12731ba72b81f9dff6e1bb76c8b425"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/House/2215-S2.SL.pdf"
+kind = "dataset_page"
+http_status = 200
+bytes = 189338
+
+[row.decide_by]
+before = "any public activation of SRC:ST-34: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-35"
+publisher = "Oregon DEQ"
+dataset = "Clean Fuels Program monthly credit transfer report and quarterly data summaries"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = ["compliance-credit cost tracker"]
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "edf57974959f8ef47a65ed8e383978a1d4c2ed425a79743c5969a2ba339a7efe"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.oregon.gov/deq/ghgp/cfp/pages/monthly-data.aspx"
+kind = "dataset_page"
+http_status = 200
+bytes = 88871
+
+[row.decide_by]
+before = "public activation of the compliance-credit cost tracker row for SRC:ST-35 (producer BD-352 / BD-312.4)"
+
+[[row]]
+src_id = "SRC:ST-36"
+publisher = "Colorado CDPHE APCD / Suncor (operator)"
+dataset = "HB21-1189 fenceline monitoring - Suncor Commerce City refinery"
+rr5_licence_terms = "Operator website; CDPHE says it cannot validate accuracy"
+rights_d10v2 = "C/IM {tu}"
+rights_current = "C/IM {tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "981cfa3faf6cb8a6030e7b8ef323e1119f1401bbba38ad23dffdcb39d44518fb"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://cdphe.colorado.gov/contact-us/privacy-notice"
+kind = "terms_page"
+http_status = 200
+bytes = 84593
+
+[row.decide_by]
+before = "any public activation of SRC:ST-36: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-37"
+publisher = "Delaware DNREC"
+dataset = "Delaware Environmental Release Notification System (DERNS)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "da5e10f94b969fb6b3259b7471db06fd7e51c649434cc756034433b328e84fd9"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "http://delaware.gov/help/privacy"
+kind = "terms_page"
+http_status = 200
+bytes = 55139
+
+[row.decide_by]
+before = "any public activation of SRC:ST-37: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-38"
+publisher = "Michigan EGLE"
+dataset = "MiEnviro Portal (permits, inspections, violation notices) and MAERS emissions"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "c8696b5493eebcb8fe4d198aca4f9f09b0526607c900d0f50e777bc49a0ee323"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.michigan.gov/policies"
+kind = "terms_page"
+http_status = 200
+bytes = 196020
+
+[row.decide_by]
+before = "any public activation of SRC:ST-38: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-39"
+publisher = "Indiana IDEM"
+dataset = "Virtual File Cabinet (VFC) and air permits for BP Whiting"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "53ce26a6a96a0d5ed2664626ac380ec8fd657fd123476dec693854474562db59"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.in.gov/core/policies.html"
+kind = "terms_page"
+http_status = 200
+bytes = 48741
+
+[row.decide_by]
+before = "any public activation of SRC:ST-39: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-40"
+publisher = "Illinois EPA"
+dataset = "Document Explorer and Annual Emission Reports (ICEMAN)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "a1bcb8d76c14b43d89282bed9f5be76f8995c7d2b04351eb1b0bb724a458ef7f"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://epa.illinois.gov/policies-and-disclaimers.html"
+kind = "terms_page"
+http_status = 200
+bytes = 80863
+
+[row.decide_by]
+before = "any public activation of SRC:ST-40: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-41"
+publisher = "Pennsylvania DEP"
+dataset = "Air Emission Reports (AES) and Air Emissions Program Facilities; eFACTS"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "34a24da354434a63779d4b62178739a33f815d50a78f18c36d67a53464040e5e"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.pa.gov/privacy-policy"
+kind = "terms_page"
+http_status = 200
+bytes = 101372
+
+[row.decide_by]
+before = "any public activation of SRC:ST-41: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-42"
+publisher = "New Jersey DEP"
+dataset = "NJDEP DataMiner (multi-media reports incl. air emission statements, permits, enforcement)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "095e4316f593435cb6dfa64c2f7d643924927581ec53de2f3518b6ad59bf8850"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.nj.gov/nj/legal.html"
+kind = "capture_failure_record"
+http_status = 200
+bytes = 307
+
+[row.decide_by]
+before = "any public activation of SRC:ST-42: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-43"
+publisher = "Minnesota PCA"
+dataset = "Permitted facility air emissions data (annual point-source inventory)"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "81d02ec385583ca412af183c8976866057e4abe7bc47826602dc514ebe19fbf1"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "https://www.pca.state.mn.us/about-mpca/disclaimer"
+kind = "capture_failure_record"
+http_status = 200
+bytes = 338
+
+[row.decide_by]
+before = "any public activation of SRC:ST-43: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-44"
+publisher = "Other refinery-state agencies (OK DEQ, KS KDHE, MT DEQ, UT DAQ, WY DEQ, NM NMED, HI DOH, AK DEC, WI DNR, OH EPA, KY, MS, AL, AR, TN, ND)"
+dataset = "Combined: state permit/document repositories and annual emissions inventories"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "dd21dab9f656559356ecea17b8e3feca692e7bd60bbd9bbb60c21ebfca00bb54"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "none: the catalogue gives no single URL for this combined row"
+kind = "capture_failure_record"
+http_status = 0
+bytes = 156
+
+[row.decide_by]
+before = "any public activation of SRC:ST-44: none is named in \u00a752.6, so it stays internal"
+
+[[row]]
+src_id = "SRC:ST-45"
+publisher = "State revenue/tax departments and weights & measures programs"
+dataset = "Combined: state motor fuel tax gallon reports and fuel quality surveys"
+rr5_licence_terms = "US state public record; free; no explicit licence stated"
+rights_d10v2 = "C/FR {at,tu}"
+rights_current = "C/FR {at,tu}"
+pp = false
+priority = 2
+public_products = []
+fail_closed_default = "internal; QuarantineCapture {Fetch, Retain} only"
+ruling = "Pending"
+
+[row.terms_snapshot]
+blake3 = "09173cbb1869361ba5d9f4bdb5596b190f911e02fe186c2e1569573ddd03ab1c"
+captured_utc = "2026-11-30T17:30:33Z"
+url = "none: the catalogue gives no single URL for this combined row"
+kind = "capture_failure_record"
+http_status = 0
+bytes = 156
+
+[row.decide_by]
+before = "any public activation of SRC:ST-45: none is named in \u00a752.6, so it stays internal"

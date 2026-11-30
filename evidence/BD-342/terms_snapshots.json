@@ -1,0 +1,365 @@
+{
+ "count": 45,
+ "snapshots": [
+  {
+   "src_id": "SRC:ST-25",
+   "blake3": "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-26",
+   "blake3": "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-27",
+   "blake3": "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-28",
+   "blake3": "d7e25e2ab3829b443d34411db53b06a2fa569212a46832b7c3442c6b1ff7103a",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.tceq.texas.gov/help/policies/disclaimer_policy.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-21",
+   "blake3": "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.aqmd.gov/nav/about/policies",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-22",
+   "blake3": "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.aqmd.gov/nav/about/policies",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-23",
+   "blake3": "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.aqmd.gov/nav/about/policies",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-24",
+   "blake3": "a249af438f48cd0fa20fd2f6e535d300d8a2b0ea3de3ddbbda734bb3a28e1da6",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.aqmd.gov/nav/about/policies",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-17",
+   "blake3": "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.baaqmd.gov/terms-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-18",
+   "blake3": "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.baaqmd.gov/terms-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-19",
+   "blake3": "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.baaqmd.gov/terms-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-20",
+   "blake3": "d176d74afe9f29dda9c0175d9cbd5961657eb480b49217a7b0a62ed35c2b8bd2",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.baaqmd.gov/terms-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-01",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-02",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-03",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-04",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-05",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-06",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-07",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-08",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-09",
+   "blake3": "952adf45b2f594e8c757a260955cf50d8bde0fbbd623acbdf1e4032675a11da5",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "terms_page",
+   "url": "https://www.energy.ca.gov/conditions-of-use",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-10",
+   "blake3": "46d55a15f8e8ba83e425507b35f69618106cd2891057b68121bb828bf5101f48",
+   "captured_utc": "2026-11-30T17:30:25Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/resources/documents/lcfs-data-dashboard",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-11",
+   "blake3": "510b451986a5847dfdf13f1cd78670deffc2fa2a6d3f1528fcd2d35d66b3b86c",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/resources/documents/monthly-lcfs-credit-transfer-activity-reports",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-12",
+   "blake3": "536d319e83c529e34ee27dcdedf429568bb3364933c31c4e42f2646512886816",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/resources/documents/lcfs-pathway-certified-carbon-intensities",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-13",
+   "blake3": "bb12f36edcf6b4095b94938d5ce730fa74baf7dcaeb82046edb01850494af766",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/auction-information/auction-notices-and-reports",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-14",
+   "blake3": "6388aed45a1c694859f197630b52c37619cf23395262f4932b7c11760695d2bd",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/our-work/programs/cap-and-invest-program",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-15",
+   "blake3": "4154094142aa0db9a79588c77e2255b66f28d95520b4d53cad12a807a3118c77",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/mrr-data",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-16",
+   "blake3": "49c3297a544e8895a1143d6e1679a9f6d3fb84e2440af429d5d9e4434263d35f",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://ww2.arb.ca.gov/our-work/programs/incident-air-monitoring/refinery-air-monitoring/refinery-real-time-community-and",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-29",
+   "blake3": "735f6194f0c1c56250a33da4a19e36374cd78152d5dc455bf2605e5bcacdafee",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.rrc.texas.gov/site-policies/",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-30",
+   "blake3": "d59681c5ea814392d40d60a8cca3cbd9b276faeab071ba2bea3f2ca1f61cbefb",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.deq.louisiana.gov/about-ldeq/privacy-page",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-31",
+   "blake3": "d59681c5ea814392d40d60a8cca3cbd9b276faeab071ba2bea3f2ca1f61cbefb",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.deq.louisiana.gov/about-ldeq/privacy-page",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-32",
+   "blake3": "38ce03aeeffc5e7e013c14e4547662908da9ff0b4ff99f5998f6e82d21a44245",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://ecology.wa.gov/About-us/Accountability-transparency/Website-information/Copyright-information",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-33",
+   "blake3": "38ce03aeeffc5e7e013c14e4547662908da9ff0b4ff99f5998f6e82d21a44245",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://ecology.wa.gov/About-us/Accountability-transparency/Website-information/Copyright-information",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-34",
+   "blake3": "1c1f6e825b0384e88584efe6406f1b232c12731ba72b81f9dff6e1bb76c8b425",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/House/2215-S2.SL.pdf",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-35",
+   "blake3": "edf57974959f8ef47a65ed8e383978a1d4c2ed425a79743c5969a2ba339a7efe",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "dataset_page",
+   "url": "https://www.oregon.gov/deq/ghgp/cfp/pages/monthly-data.aspx",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-36",
+   "blake3": "981cfa3faf6cb8a6030e7b8ef323e1119f1401bbba38ad23dffdcb39d44518fb",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://cdphe.colorado.gov/contact-us/privacy-notice",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-37",
+   "blake3": "da5e10f94b969fb6b3259b7471db06fd7e51c649434cc756034433b328e84fd9",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "http://delaware.gov/help/privacy",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-38",
+   "blake3": "c8696b5493eebcb8fe4d198aca4f9f09b0526607c900d0f50e777bc49a0ee323",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.michigan.gov/policies",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-39",
+   "blake3": "53ce26a6a96a0d5ed2664626ac380ec8fd657fd123476dec693854474562db59",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.in.gov/core/policies.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-40",
+   "blake3": "a1bcb8d76c14b43d89282bed9f5be76f8995c7d2b04351eb1b0bb724a458ef7f",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://epa.illinois.gov/policies-and-disclaimers.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-41",
+   "blake3": "34a24da354434a63779d4b62178739a33f815d50a78f18c36d67a53464040e5e",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "terms_page",
+   "url": "https://www.pa.gov/privacy-policy",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-42",
+   "blake3": "095e4316f593435cb6dfa64c2f7d643924927581ec53de2f3518b6ad59bf8850",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "capture_failure_record",
+   "url": "https://www.nj.gov/nj/legal.html",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-43",
+   "blake3": "81d02ec385583ca412af183c8976866057e4abe7bc47826602dc514ebe19fbf1",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "capture_failure_record",
+   "url": "https://www.pca.state.mn.us/about-mpca/disclaimer",
+   "http_status": 200
+  },
+  {
+   "src_id": "SRC:ST-44",
+   "blake3": "dd21dab9f656559356ecea17b8e3feca692e7bd60bbd9bbb60c21ebfca00bb54",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "capture_failure_record",
+   "url": "none: the catalogue gives no single URL for this combined row",
+   "http_status": 0
+  },
+  {
+   "src_id": "SRC:ST-45",
+   "blake3": "09173cbb1869361ba5d9f4bdb5596b190f911e02fe186c2e1569573ddd03ab1c",
+   "captured_utc": "2026-11-30T17:30:33Z",
+   "kind": "capture_failure_record",
+   "url": "none: the catalogue gives no single URL for this combined row",
+   "http_status": 0
+  }
+ ]
+}
