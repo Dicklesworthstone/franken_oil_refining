@@ -1,0 +1,154 @@
+{
+ "fetch_log": "capture.jsonl",
+ "files": [
+  {
+   "blake3": "e48f9cd569170f1c03db5ab1bf9b0237979879bb4ff612a0a28ed8023a5902fd",
+   "byte_len": 59506688,
+   "part": "EPA-21",
+   "path": "www.epa.gov/sites/default/files/2016-06/petroleumrefineryicr_component1_non-cbi_master_copy_to_post.accdb"
+  },
+  {
+   "blake3": "db0d1bed2b578fde9c9dca6a07e58d1f766753b4bdc63647ee5241c8b5434018",
+   "byte_len": 33427290,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-07/petrefactualemissionshapcapotherthru20140131.zip"
+  },
+  {
+   "blake3": "0824347f102ca12c8c143c17cad997c41dbef12b2eb92267fc41871ba48aa9f7",
+   "byte_len": 597458944,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-07/petrefactualemissionshapcapotherthru20140131.accdb"
+  },
+  {
+   "blake3": "bb128f3bf35dd9a463714ee792ffa7d2b69df42b316b248f6fe5669d567c454b",
+   "byte_len": 230760448,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/petref_modeling_file_actual_emissions_thru20140131addedhemid.accdb"
+  },
+  {
+   "blake3": "6b67a59c252abe6e88ac70f804acfac608b70e1f5a1aaeb4575599856406424a",
+   "byte_len": 22115284,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/petref_currentheminputs_actualpcallow_thru20140131.zip"
+  },
+  {
+   "blake3": "c1e0e101dfcef3cb2d9cb116db585b25d1624b71f026f1e2918a93ea68c79098",
+   "byte_len": 5064971,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/kmz_files_for_website.zip"
+  },
+  {
+   "blake3": "9156e05a67930fdb3d3bd51f0b26cb0a20780fd7013f7385af0db4563f9473e7",
+   "byte_len": 56018,
+   "part": "EPA-22",
+   "path": "www.epa.gov/stationary-sources-air-pollution/source-test-report-coker-steam-vent-hovensa-llc"
+  },
+  {
+   "blake3": "916e0f2920000960bb5370951c4828445a01fc815e8c5da891ff7bac224eb51e",
+   "byte_len": 56331,
+   "part": "EPA-22",
+   "path": "www.epa.gov/stationary-sources-air-pollution/test-report-dcu-d603-vent-exxonmobil-baytown-refinery-performed"
+  },
+  {
+   "blake3": "1e297bf01e26e0187698eb47108f5ae473c6d7e130a8338ad853cc9a4e3e76e0",
+   "byte_len": 56719,
+   "part": "EPA-22",
+   "path": "www.epa.gov/stationary-sources-air-pollution/test-report-emission-test-program-epa-information-collection"
+  },
+  {
+   "blake3": "22884050d84e894bd2256d742131334412754b2d438ad6a38fcb7277fddf59b9",
+   "byte_len": 56915,
+   "part": "EPA-22",
+   "path": "www.epa.gov/stationary-sources-air-pollution/source-test-report-205-delayed-coking-unit-drum-205-1201-and-drum"
+  },
+  {
+   "blake3": "e499d94f45ec3d1bbfab8fda050397503285d5eff5c1100b26a45ce95c998021",
+   "byte_len": 56921,
+   "part": "EPA-22",
+   "path": "www.epa.gov/stationary-sources-air-pollution/petroleum-refinery-information-collection-request-icr-emissions"
+  },
+  {
+   "blake3": "4de88de7018d02412761fa5daada8df38211bdefb12a8bf06a6e513a08aa5e05",
+   "byte_len": 1248954,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/documents/source_test_report_coker_steam_vent.pdf"
+  },
+  {
+   "blake3": "395ed4275d417601756ec432be716d3d945eace83275fe5a01971724d41e50d0",
+   "byte_len": 67507566,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/documents/exxonmobildcu.pdf"
+  },
+  {
+   "blake3": "d4306a29758c3bf98d8c40726e66c4c56a3db990b40cc53233b22374b4c1b9c6",
+   "byte_len": 10386891,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/documents/houstonrefiningcoker.pdf"
+  },
+  {
+   "blake3": "083019c7e0215adf7f5fa6c7804bf6e25f27b0f5ec478f450f67ee6d3fcbcfc7",
+   "byte_len": 2019500,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/documents/la3c0610_829_unit205_marathon_garyville.pdf"
+  },
+  {
+   "blake3": "ee4078f45290434ede206834b8d3dd5838a37ff874807eabdb3e2e30c2ebb360",
+   "byte_len": 62228524,
+   "part": "EPA-22",
+   "path": "www.epa.gov/sites/default/files/2016-06/documents/bphuskycoker.pdf"
+  }
+ ],
+ "index_page": "blake3:9485611905e053766e64f326d4af5b71f9737eee68f9ab0986e258b2b28bc1ce",
+ "index_snapshot": "blake3:a928c18376830f9aa4808ceaa2ba48da87bfe461e1975399f8dd88961db8710e",
+ "intake": "file:///Users/Shared/forl-archive/intake",
+ "missing": [
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0078?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0085?include=attachments",
+  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments"
+ ],
+ "parts": [
+  {
+   "file_count": 1,
+   "index_count": 1,
+   "missing": [],
+   "part": "EPA-21",
+   "raw_manifest": "blake3:881c0870e8ac3c01dca0af31fbb8d9a866f9853345965dd5f00693e9cfee7df9",
+   "status": "Captured"
+  },
+  {
+   "file_count": 15,
+   "index_count": 26,
+   "missing": [
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0078?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0085?include=attachments",
+    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments"
+   ],
+   "part": "EPA-22",
+   "raw_manifest": "blake3:99763946e79cb2a1abe4f6a0ff30029c56c22be2b43e1149de0603aca2559b6e",
+   "status": "Partial"
+  }
+ ],
+ "raw_manifest": "blake3:bc91a9a868c24dbe6a6c26f4ddef70df9ebbee30d15f8bdff794c39d9731aa56",
+ "receipt": "BD-004 raw capture receipt (e2e step 4); durable whatever extraction does",
+ "retrieved_utc": "2026-11-30T06:35:03Z",
+ "rights_link": "Appendix I SRC:EPA-21 (P0 API A/RA), SRC:EPA-22 (P1 PAGE A/RA); D10-v2 Rights A/RA; sources.toml rows pending BD-035",
+ "snapshot_id": "WK0-01",
+ "status": "Partial",
+ "terms_snapshot": "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+}

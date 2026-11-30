@@ -1,0 +1,28 @@
+{
+ "arm_00a": "fail",
+ "arm_00b_gap": true,
+ "bytes": 1520045601,
+ "check": "archive manifest and extraction evidence check",
+ "exit": 5,
+ "extraction": {
+  "agreement_digest": "blake3:7ed22c564ebdd4666200ff189393862ba6a99d080cee74220c184278d86c613c",
+  "extractors": {
+   "A": "mdb-reader 3.2.1",
+   "B": "jackcess 5.0.4",
+   "C_crosscheck": "mdbtools mdbtools v1.0.1"
+  },
+  "tables_extracted": 211,
+  "tables_listed": 0,
+  "tables_qualified": 211
+ },
+ "files": 227,
+ "index_count": 27,
+ "index_count_rederived": 27,
+ "manifest": "blake3:249a1e45fed125cade14d170e906aa25431b886c00b71f3c8a8c06f9f37cc59e",
+ "objects_rehashed": 221,
+ "problems": [
+  "status Partial: missing 11 object(s)"
+ ],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-01"
+}

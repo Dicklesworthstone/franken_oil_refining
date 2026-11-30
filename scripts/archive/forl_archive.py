@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 
 UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
-NAMED_GAPS = ("region-category:", "resolution:")  # `missing` entries that name a gap, not an object
+NAMED_GAPS = ("region-category:", "resolution:", "index:")  # `missing` entries that name a gap, not an object
 FILE_RE = re.compile(r"\.(xlsx|xlsm|xls|csv|pdf|zip|docx?|txt)$", re.I)
 HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 REGISTRY_HEADER = (

@@ -17,6 +17,13 @@ these blocks work today; the dates are when a missing ruling starts to cost some
 | WK0 gap rule (new; raised by BD-003 and BD-009): files the publisher itself cannot serve | 2026-12-24 (the EP 724 escalation date) | EP 724 has 20 dead links on STB's own page; CSB has 6 objects its own server blocks or errors on. Under the row rules both corpora stay `Partial`, so arm 00a of G-DATA-SNAP-00 cannot pass for either. The gap lists are in `evidence/BD-003/escalation.json` and `evidence/BD-009/NOTES.md` | Rows stay `Partial`, never relabelled | Accept a publisher-gone object as `SourceGone` plus its mirror when a second client confirms the failure and the mirror is recorded (Internet Archive copies are kept for 9 of the 26). Otherwise arm 00a stays failed for reasons no capture can fix |
 | OPEN-OWN-03: pilot target and sponsor | Outreach starts in WK0 | M2-PILOT opens only on a signed NDA and sponsor | `p_pilot = 0`; M2′ resourced | Start outreach; rule "none" explicitly if no pilot is wanted |
 
+**Owner actions (no ruling needed; added 2026-11-30):**
+
+| Item | Needed for | Default without it | What to do |
+|---|---|---|---|
+| A free api.data.gov key for regulations.gov | BD-004 (WK0-01): 11 docket documents of EPA-HQ-OAR-2010-0682 (-0074, -0076, -0078 through -0086) | The public `DEMO_KEY` allows 10 calls a day, so two reruns on consecutive days after 00:00 UTC. WK0-01 stays `Partial` until then | Sign up at api.data.gov (it asks for an e-mail address, so only you can do this), then run `FORL_REGULATIONS_API_KEY=<key> FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh`. The key is redacted from every log and never written to the tree |
+| DataLumos sign-in for the HIFLD Aug-2025 archive (GEO-02) | BD-008.1 (the 415-layer inventory and the three petroleum families) | Not captured. DataLumos (ICPSR) answers automated clients with a Cloudflare challenge, and its downloads need an ICPSR or Globus login. No attempt was made to get around either | Download the project's files while signed in (DataLumos, or its Globus endpoint) and put them in the intake, or name another public copy. BD-008.1 then records them with their DataLumos project ids, plus the HIFLD Next mirror record the bead asks for |
+
 **Wait for the evidence first (do not rule early):**
 
 | Item | Rule after | Before |

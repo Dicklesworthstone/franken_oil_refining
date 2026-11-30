@@ -59,3 +59,5 @@ credentials*.json
 
 # Test work directories (scripts/archive/test_*.py)
 /tests/.work/
+# npm installs for the pinned extractor A live in the tools store, never in the tree
+node_modules/

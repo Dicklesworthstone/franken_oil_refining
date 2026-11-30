@@ -1,0 +1,8 @@
+{
+  "name": "forl-wk0-01-extractor-a",
+  "private": true,
+  "description": "Pinned extractor A for BD-004 (WK0-01): mdb-reader, installed with --ignore-scripts --before=2026-11-15",
+  "dependencies": {
+    "mdb-reader": "3.2.1"
+  }
+}

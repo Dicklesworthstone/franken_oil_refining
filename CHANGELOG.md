@@ -30,6 +30,9 @@ snapshots.
   consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
   `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never
   rewrites the WK0-10 row.
+- **ICR docket documents (BD-004).** WK0-01 waits on 11 regulations.gov docket documents. The public `DEMO_KEY`
+  allows 10 API calls a day. Rerun `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` with a free api.data.gov key in
+  `FORL_REGULATIONS_API_KEY`, or with `DEMO_KEY` on two consecutive days.
 - **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page and CSB
   has 6 objects its own server blocks. Until you rule, both rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
@@ -59,7 +62,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
-| WK0 captures: EP 724, CSB, CEC Fuels Watch and GHGRP | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed) |
+| WK0 captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the ICR | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed); BD-004 archives the 2011 Refinery ICR and verifies all 211 Access tables with two independent extractors (`Partial` on 11 docket documents awaiting API quota) |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -316,7 +319,7 @@ and a proposed fix. One Claude Sonnet verifier at a time then checked and applie
 
 ---
 
-## 9) WK0 archive captures: EP 724, CSB, CEC Fuels Watch and GHGRP (2026-11-30)
+## 9) WK0 archive captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the 2011 Refinery ICR (2026-11-30)
 
 The first implementation work. Two WK0 corpora can disappear at any time, and the plan says to capture them on day one
 without waiting on any decision (§49.7):
@@ -368,6 +371,27 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
     This is recorded for BD-035 and counsel.
   - Tooling: `scripts/archive/ghgrp_capture.py`, with 10 more test cases. The evidence check gained per-part stores,
     part terms re-hashing and refusal of a duplicate snapshot row.
+- **WK0-01, the 2011 Petroleum Refinery ICR, Components 1–4 (BD-004): `Partial`, with every Access table verified.**
+  - The 16 EPA objects are captured (1.09 GB):
+    - the Component 1 database (59.5 MB, 209 tables);
+    - the Components 2–4 database and its zip (the zip's member is byte-identical to the database);
+    - the modeling-file database, the HEM inputs zip and the KMZ zip;
+    - five test-report pages and their reports.
+  - Part EPA-21 is `Captured`. Part EPA-22 is `Partial`: 11 regulations.gov docket documents await API quota, since
+    `DEMO_KEY` allows 10 calls a day.
+  - The row and the raw capture receipt are written before any extractor runs. An e2e crash path, with extractor B
+    stopped by its budget guard, leaves both byte-identical.
+  - All 211 tables (833,626 rows) were extracted by two independent readers, mdb-reader 3.2.1 (JavaScript) and
+    Jackcess 5.0.4 (Java). They agree cell for cell on every table, so all 211 canonical CSVs are qualified and
+    appended under their parts.
+  - mdbtools, which RR5 names, is kept as a recorded cross-check only. It differs on 35 tables: it rounds doubles to
+    16 digits, breaks pre-1900 dates, and reads a zero-length string as NULL. access-parser cannot read the file.
+  - Tooling:
+    - `scripts/archive/icr_capture.py`, with `capture`, `extract`, `check` and `compare`;
+    - the two extractor runners, with the extractor A npm lock committed;
+    - a Jackcess fixture generator;
+    - `tests/fixtures/bd_004/`;
+    - 17 more test cases, which drive both real extractors on real `.accdb` files.
 - **An owner decision calendar** at the top of `planning/beads_conversion/OWNER_QUESTIONS.md`. It sorts the open owner
   items into those to decide now, those that must wait for evidence, and those that are cheap to decide later.
 
@@ -376,7 +400,7 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
 - BD-011 (CEC Fuels Watch) and BD-005 (GHGRP) closed on their acceptance; evidence in `evidence/BD-011/` and
   `evidence/BD-005/`.
 - BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
-  December sweep. Evidence: `evidence/BD-003/` and `evidence/BD-009/`, each with a `NOTES.md`.
+  December sweep. BD-004 stays open until its 11 docket documents are captured. Evidence: `evidence/BD-003/`, `evidence/BD-009/` and `evidence/BD-004/`, each with a `NOTES.md`.
 
 ---
 
