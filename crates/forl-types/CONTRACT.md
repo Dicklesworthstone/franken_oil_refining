@@ -19,6 +19,20 @@ is the tag as one canonical field followed by the canonical body. The text
 parser accepts 64 lowercase hex characters. `Digest32::verify` recomputes
 an asserted identity and returns both digests on mismatch (505).
 
+`CanonicalRecord` binds a validated record codec to its fixed schema tag.
+`Verified<T>` snapshots canonical bytes and their derived identity. It encodes
+the supplied body once and never retains a mutable alias; `body()` decodes a
+fresh value. `from_wire` validates the body, requires byte-identical re-encoding,
+then checks the asserted digest. Normalizing a malformed input into another
+record is refused (902), and domain-specific decode refusals remain typed.
+The existing rights-label codec implements this contract without a wire change.
+
+`bd_029_envelopes` covers forged identity, malformed frames, decoder normalization,
+interior-mutable bodies and 10,000 generated records. `bd_029_hash_vectors` checks
+all 35 official BLAKE3 vectors, streaming chunk boundaries and ambiguous-tag
+regressions. The vector fixture pins its source commit and blob. Passing these
+tests on one host does not establish two-ISA substrate qualification.
+
 ## Domain identities and rights
 
 Validated ID types keep the original string. External-system parsers take

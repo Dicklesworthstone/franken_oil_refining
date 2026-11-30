@@ -4,8 +4,10 @@
 
 mod codec;
 mod digest;
+mod envelope;
 pub use codec::*;
 pub use digest::*;
+pub use envelope::*;
 
 #[cfg(feature = "domain-types")]
 mod ids;
