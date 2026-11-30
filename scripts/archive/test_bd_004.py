@@ -49,6 +49,14 @@ DOC = "EPA-HQ-OAR-2010-0682-0078"
 TERMS = "/web-policies-and-procedures/epa-disclaimers"
 sys.path.insert(0, os.path.dirname(CAP))
 import forl_archive as fa  # noqa: E402
+
+
+def zip_bytes(name, text):
+    """A real zip container (one member, fixed timestamp): bytes that carry the signature their name claims."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(zipfile.ZipInfo(name, date_time=(2026, 11, 29, 0, 0, 0)), text)
+    return buf.getvalue()
 import icr_capture as ic  # noqa: E402
 
 HAVE_TOOLS = all(shutil.which(x) for x in ("node", "java", "mdb-json")) and os.path.isfile(JAR) and \
@@ -131,7 +139,7 @@ class Case(unittest.TestCase):
                 f"/v4/documents/{DOC}": (lambda h: json.dumps(doc if no_include or "include=attachments" not in h.path
                                                                else dict(doc, included=[dict(att["data"][0], type="attachments")])).encode()),
                 f"/v4/documents/{DOC}/attachments": json.dumps(att).encode(),
-                f"/dl/{DOC}/content.pdf": b"%PDF memo", f"/dl/{DOC}/attachment_1.xlsx": b"PK xlsx bytes",
+                f"/dl/{DOC}/content.pdf": b"%PDF memo", f"/dl/{DOC}/attachment_1.xlsx": zip_bytes("xl/workbook.xml", b"xlsx bytes"),
                 "/wayback/available": json.dumps({"archived_snapshots": {"closest": {
                     "available": True, "url": "http://web.archive.org/web/20260101/x", "timestamp": "20260101"}}}).encode()}
         if rate_limit:

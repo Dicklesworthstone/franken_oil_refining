@@ -1,0 +1,53 @@
+{
+ "licence_rows": [
+  {
+   "basis_evidence": "RR5: US federal work - public domain (17 USC 105, from memory); no restrictions or disclaimer on the assay page. Stays tu until BD-375 records a statutory basis or a grant",
+   "licence_tier": "TierA",
+   "obligations": [
+    "TermsUnverified"
+   ],
+   "provisional": "until the id is in registries/sources.toml (BD-035, BD-375)",
+   "redistribution_right": "Unverified",
+   "source": "ASY-12",
+   "store": "quarantine",
+   "terms_snapshot_digest": "blake3:9f19dba2ca1e05ad535866781cc6e58a2e34fa65cb55a5f95f9d2c8f26775e8a"
+  },
+  {
+   "basis_evidence": "CKAN package licence ca-ogl-lgo (Open Government Licence - Canada); also catalogued as SRC:ASY-14",
+   "licence_tier": "TierA",
+   "obligations": [
+    "Attribution"
+   ],
+   "provisional": "until the id is in registries/sources.toml (BD-035, BD-375)",
+   "redistribution_right": "RedistributableWithAttribution",
+   "source": "CA-26",
+   "store": "intake",
+   "terms_snapshot_digest": "blake3:964307c7198807e57a3d076459b0142a5e6b54e7e2a697565a881a0bc8ca64dd"
+  },
+  {
+   "basis_evidence": "OpenEI submission 178 page: Creative Commons Attribution 4.0; packs bundling COA rows wait for OPEN-OWN-04",
+   "licence_tier": "TierBAttribution",
+   "obligations": [
+    "Attribution(CC BY 4.0 notice)"
+   ],
+   "provisional": "until the id is in registries/sources.toml (BD-035, BD-375)",
+   "redistribution_right": "RedistributableWithAttribution",
+   "source": "ASY-15",
+   "store": "intake",
+   "terms_snapshot_digest": "blake3:ba27f982bcbba656a1011370a148ae4367c781cd885d0ff94c1f591aaa5d22ed"
+  },
+  {
+   "basis_evidence": "Statistics Canada Open Licence",
+   "licence_tier": "TierA",
+   "obligations": [
+    "Attribution"
+   ],
+   "provisional": "until the id is in registries/sources.toml (BD-035, BD-375)",
+   "redistribution_right": "RedistributableWithAttribution",
+   "source": "CA-03",
+   "store": "intake",
+   "terms_snapshot_digest": "blake3:1a81f4b5479db1b7630a80934d4516825e445895e39576567cb7ec7885ff1023"
+  }
+ ],
+ "snapshot_id": "WK0-09"
+}

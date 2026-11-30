@@ -1,0 +1,8 @@
+{
+ "applied_to_archive": false,
+ "applies_to": "EPA-15:BasicData",
+ "field": "30. PRIMARY NAICS",
+ "field_suffix": "PRIMARY NAICS",
+ "query": "refinery subset of the TRI Basic Data Files",
+ "value": "324110"
+}

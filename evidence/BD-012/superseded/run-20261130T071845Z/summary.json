@@ -1,0 +1,42 @@
+{
+ "bytes": 38572396,
+ "files": 51,
+ "licence_rows": "blake3:d83c55d3ac89fd8bff09e95bdd094a0413cb368ef4469d95f763b6a90be8af14",
+ "manifest": "blake3:e0464935498251fe1c5641d8b1da820c1a08865d1bf3c07f738ef5b16a4155f4",
+ "parts": {
+  "ASY-12": {
+   "bytes": 1875236,
+   "files": 21,
+   "manifest": "blake3:a6d1ad6ade819c0ae170203170bfc952bfdd7813fc9cf3fcaa4bb9cec9d65edc",
+   "missing": [],
+   "status": "Captured"
+  },
+  "ASY-15": {
+   "bytes": 6729788,
+   "files": 2,
+   "manifest": "blake3:e9a96e00a310ccbb0abde2cc4ab2dfd196a18c75e6a0f6a3461e2a8f21fd54ff",
+   "missing": [],
+   "status": "Captured"
+  },
+  "CA-03": {
+   "bytes": 29925272,
+   "files": 18,
+   "manifest": "blake3:fed0fb947716b5634518eb40954e3848a1c0264c9b8ba00da82ef9d51d3f4e4e",
+   "missing": [
+    "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510004401"
+   ],
+   "status": "Partial"
+  },
+  "CA-26": {
+   "bytes": 42100,
+   "files": 10,
+   "manifest": "blake3:fc0bcf81e1b4acb2d8982f55e975f30d063d81fe4a0235d6d533e6a33ac20707",
+   "missing": [
+    "https://data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Individual_Report_ECCC_Petroleum_Products_Database-2021-01-22.EN.PDF.zip",
+    "https://data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Rapport_Individuel_ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.PDF.zip"
+   ],
+   "status": "Partial"
+  }
+ },
+ "status": "Partial"
+}

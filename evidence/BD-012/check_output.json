@@ -1,0 +1,25 @@
+{
+ "arm_00a": "fail",
+ "arm_00b_gap": true,
+ "bytes": 55258746,
+ "check": "WK0-09 per-source manifest and licence-row evidence check",
+ "exit": 5,
+ "files": 56,
+ "index_count": 57,
+ "index_count_rederived": 57,
+ "manifest": "blake3:b48869dbee102af8ab9f13f93d6cf5617758d65219e8ecf323c294cd8ee39e52",
+ "objects_rehashed": 59,
+ "objects_type_verified": 56,
+ "part_status": {
+  "ASY-12": "Captured",
+  "ASY-15": "Captured",
+  "CA-03": "Partial",
+  "CA-26": "Captured"
+ },
+ "problems": [
+  "status Partial: missing 1 object(s)"
+ ],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-09",
+ "zips_verified": 9
+}

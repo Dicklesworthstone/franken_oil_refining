@@ -30,7 +30,8 @@ cd "$(dirname "$0")/../.." || exit 2
 : "${FORL_ARCHIVE_INTAKE:?set FORL_ARCHIVE_INTAKE to the operator-owned intake}"
 : "${FORL_MDBREADER_DIR:?set FORL_MDBREADER_DIR to the extractor A tools dir}"
 : "${FORL_JACKCESS_JAR:?set FORL_JACKCESS_JAR to jackcess-5.0.4.jar}"
-REG=registries/archive_snapshots.toml
+# FORL_REGISTRY: a side registry, for a run beside another capture (merge after: forl_archive.py merge)
+REG=${FORL_REGISTRY:-registries/archive_snapshots.toml}
 EV=evidence/BD-004
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 CRASH="tests/.work/bd_004/e2e-crash-$STAMP"

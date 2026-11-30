@@ -9,6 +9,7 @@ file: site variants are built by copying, and planted registry rows are written 
 """
 import functools
 import http.server
+import io
 import json
 import os
 import shutil
@@ -17,6 +18,7 @@ import sys
 import threading
 import time
 import unittest
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOL = os.path.join(ROOT, "scripts", "archive", "forl_archive.py")
@@ -62,6 +64,22 @@ def run(*args, **envx):
     return p.returncode, p.stdout, p.stderr
 
 
+def copy_site(src, dst):
+    """Copy the fixture site into a fresh directory. site/a.xlsx is a 2026-11-29 placeholder without a zip signature;
+    an .xlsx or .zip whose bytes lack one is served inside a real zip container (one member holding the placeholder
+    bytes, fixed timestamp), so the served bytes are what the name says. The committed fixture is never rewritten."""
+    os.makedirs(dst)
+    for name in sorted(os.listdir(src)):
+        data = readb(os.path.join(src, name))
+        if name.lower().endswith((".xlsx", ".zip")) and not data.startswith(b"PK\x03\x04"):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr(zipfile.ZipInfo(name + ".placeholder", date_time=(2026, 11, 29, 0, 0, 0)), data)
+            data = buf.getvalue()
+        with open(os.path.join(dst, name), "xb") as fh:
+            fh.write(data)
+
+
 class Case:
     """One isolated work directory: a copy of the fixture site, an intake, a registry and an evidence dir."""
 
@@ -69,7 +87,7 @@ class Case:
         self.dir = os.path.join(WORK, name)
         os.makedirs(self.dir)  # fresh per run; never reused
         self.site_dir = os.path.join(self.dir, "site")
-        shutil.copytree(site_src, self.site_dir)
+        copy_site(site_src, self.site_dir)
         self.n = 0
         self.intake = os.path.join(self.dir, "intake")
         self.registry = os.path.join(self.dir, "archive_snapshots.toml")
@@ -248,12 +266,21 @@ class BD003(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     """The committed fixtures: the honest three-file manifest passes; each planted manifest fails."""
 
-    def check(self, name):
-        reg = os.path.join(FIX, name if name.endswith(".toml") else "honest/archive_snapshots.toml")
-        return run("check", "--snapshot-id", "WK0-T", "--intake", os.path.join(FIX, "honest", "intake"), "--registry", reg)
+    def check(self, name, base="honest"):
+        reg = os.path.join(FIX, name if name.endswith(".toml") else f"{base}/archive_snapshots.toml")
+        return run("check", "--snapshot-id", "WK0-T", "--intake", os.path.join(FIX, base, "intake"), "--registry", reg)
 
     def test_honest_passes(self):
-        self.assertEqual(self.check("honest")[0], 0)
+        self.assertEqual(self.check("honest", base="honest_typed")[0], 0)
+
+    def test_pre_signature_set_fails_on_its_placeholder(self):
+        # honest/ (written 2026-11-29) archived site/a.xlsx as placeholder text; the base check now refuses bytes that
+        # are not what their name says, so that set fails on exactly that file and nothing else
+        code, out, _ = self.check("honest")
+        problems = json.loads(out)["problems"]
+        self.assertEqual(code, 5)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("served_type_mismatch: ") and "a.xlsx: not a xlsx" in problems[0], problems)
 
     def test_planted_fail(self):
         for name, code in (("planted_flipped_blake3.toml", 8), ("planted_captured_short_count.toml", 5),
@@ -264,9 +291,8 @@ class Fixtures(unittest.TestCase):
 def write_fixtures():
     c = Case("fixtures")
     try:
-        out = os.path.join(FIX, "honest")
-        targets = [out] + [os.path.join(FIX, n) for n in ("planted_flipped_blake3.toml", "planted_captured_short_count.toml",
-                                                          "planted_no_terms_snapshot.toml")]
+        out = os.path.join(FIX, "honest_typed")  # honest/ and the planted rows stay as committed on 2026-11-29
+        targets = [out]
         present = [x for x in targets if os.path.exists(x)]
         if present:  # never overwrite or delete committed fixtures; the operator moves them aside first
             sys.exit("refusing to overwrite existing fixtures; move these aside first: " + ", ".join(present))
@@ -276,19 +302,7 @@ def write_fixtures():
                  os.path.join(out, "intake"), "--registry", reg, "--evidence", os.path.join(out, "evidence"),
                  "--delay", "0", "--utc", "2026-11-29T00:00:00Z", *BUDGET)[0]
         assert rc == 0, rc
-        honest = fa.load_registry(reg)[0]
-        r = json.loads(json.dumps(honest))
-        r["files"][0]["blake3"] = "0" * 64
-        fa.write_text_atomic(os.path.join(FIX, "planted_flipped_blake3.toml"), fa.dump_registry([r]))
-        r = json.loads(json.dumps(honest))
-        r["files"] = r["files"][:-1]
-        r["file_count"] = len(r["files"])
-        r["manifest"] = r["parts"][0]["manifest"] = fa.manifest_digest(r["files"])
-        fa.write_text_atomic(os.path.join(FIX, "planted_captured_short_count.toml"), fa.dump_registry([r]))
-        r = json.loads(json.dumps(honest))
-        r["terms_snapshot"] = r["parts"][0]["terms_snapshot"] = ""
-        fa.write_text_atomic(os.path.join(FIX, "planted_no_terms_snapshot.toml"), fa.dump_registry([r]))
-        for dirpath, _, names in os.walk(FIX):  # no absolute local paths in committed fixtures
+        for dirpath, _, names in os.walk(out):  # no absolute local paths in committed fixtures
             for name in names:
                 if name.endswith((".toml", ".jsonl", ".txt", ".blake3")):
                     fp = os.path.join(dirpath, name)

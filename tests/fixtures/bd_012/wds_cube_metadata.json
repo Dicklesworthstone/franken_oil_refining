@@ -1,0 +1,50 @@
+{
+ "25100014": {
+  "archiveStatusCode": "2",
+  "archiveStatusEn": "CURRENT - a cube available to the public and that is current",
+  "cubeEndDate": "2016-02-01",
+  "cubeStartDate": "1985-01-01",
+  "cubeTitleEn": "Crude oil and equivalent, monthly supply and disposition",
+  "releaseTime": "2017-05-09T08:30"
+ },
+ "25100041": {
+  "archiveStatusCode": "2",
+  "archiveStatusEn": "CURRENT - a cube available to the public and that is current",
+  "cubeEndDate": "2018-12-01",
+  "cubeStartDate": "1956-01-01",
+  "cubeTitleEn": "Refinery supply of crude oil and equivalent, monthly",
+  "releaseTime": "2021-07-19T09:50"
+ },
+ "25100042": {
+  "archiveStatusCode": "2",
+  "archiveStatusEn": "CURRENT - a cube available to the public and that is current",
+  "cubeEndDate": "2018-12-01",
+  "cubeStartDate": "1982-01-01",
+  "cubeTitleEn": "Refinery use of other materials, monthly",
+  "releaseTime": "2020-09-04T08:30"
+ },
+ "25100043": {
+  "archiveStatusCode": "2",
+  "archiveStatusEn": "CURRENT - a cube available to the public and that is current",
+  "cubeEndDate": "2018-12-01",
+  "cubeStartDate": "1956-01-01",
+  "cubeTitleEn": "Refined petroleum products statistics, monthly (fixture value)",
+  "releaseTime": "2020-09-04T08:30"
+ },
+ "25100044": {
+  "archiveStatusCode": "2",
+  "archiveStatusEn": "CURRENT - a cube available to the public and that is current",
+  "cubeEndDate": "2018-12-01",
+  "cubeStartDate": "1956-01-01",
+  "cubeTitleEn": "Supply and disposition of refined petroleum products, monthly",
+  "releaseTime": "2020-09-04T08:30"
+ },
+ "25100076": {
+  "archiveStatusCode": "1",
+  "archiveStatusEn": "ARCHIVED -  a cube publicly available but no longer being updated",
+  "cubeEndDate": "2020-11-01",
+  "cubeStartDate": "2019-01-01",
+  "cubeTitleEn": "Petroleum products supply and disposition, monthly, inactive",
+  "releaseTime": "2021-03-09T08:35"
+ }
+}

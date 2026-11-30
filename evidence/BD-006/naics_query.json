@@ -1,0 +1,201 @@
+{
+ "applied_to_archive": false,
+ "applies_to": "EPA-15:BasicData",
+ "field": "30. PRIMARY NAICS",
+ "field_suffix": "PRIMARY NAICS",
+ "note": "the archived files stay national and unfiltered; consumers apply this query (BD-006)",
+ "query": "refinery subset of the TRI Basic Data Files",
+ "value": "324110",
+ "yields": [
+  {
+   "rows": 3197,
+   "ry": 1987,
+   "subset_blake3": "6755d14f9fe69081bb278cdf3f660d518d6023f7fa2ce3b5cb9ce0edd2b3d7b2"
+  },
+  {
+   "rows": 3323,
+   "ry": 1988,
+   "subset_blake3": "363b887acff035e8f6c046ce3988c7955a0747a6b45f39f711e6614d9e5db86a"
+  },
+  {
+   "rows": 3147,
+   "ry": 1989,
+   "subset_blake3": "209e1a1000f1925385f58aaef4508b9a7366279583d58fe84b2c93354930f54c"
+  },
+  {
+   "rows": 3106,
+   "ry": 1990,
+   "subset_blake3": "459e89563e62eecf63646d5603ad3f5b860c64f655b239ae6797eb1090324e3a"
+  },
+  {
+   "rows": 3136,
+   "ry": 1991,
+   "subset_blake3": "6d0a752fca52d1cbf61afd5f42b3bcb98d435028c01dbb159294bfa3912cd310"
+  },
+  {
+   "rows": 3105,
+   "ry": 1992,
+   "subset_blake3": "8a16e7e0e16a1370b7c8138c25bac5db80e11726aa010f82afc6cc24a43842c3"
+  },
+  {
+   "rows": 3045,
+   "ry": 1993,
+   "subset_blake3": "047b05a45569e87646e523ee2c4b8f21b8c8e829b869ef649bd5f3fadf10d1be"
+  },
+  {
+   "rows": 2957,
+   "ry": 1994,
+   "subset_blake3": "50470e66580e2f827e4cf00118832fc0ff680088483ee89523bdb94929c876c9"
+  },
+  {
+   "rows": 3089,
+   "ry": 1995,
+   "subset_blake3": "4cdf0baeb274ab890249b45649328b91af905d19f28b7da20923acac54091fee"
+  },
+  {
+   "rows": 3057,
+   "ry": 1996,
+   "subset_blake3": "9db842b8f2448896641241af544990ec732cdb083719c9e44e30df2c023ad686"
+  },
+  {
+   "rows": 3062,
+   "ry": 1997,
+   "subset_blake3": "5f118a3fc4451d6d6047ec364802932da725ec02c7deee6e5552827595d17126"
+  },
+  {
+   "rows": 3247,
+   "ry": 1998,
+   "subset_blake3": "4949961a59a1a2f0d28470bd076ad00c6b05c021ab85fbdc5014b7c17d7c015a"
+  },
+  {
+   "rows": 3241,
+   "ry": 1999,
+   "subset_blake3": "8a4bb2c16dbc57692b9a07cc49dda327811179cf320ae89265d96622141b49a2"
+  },
+  {
+   "rows": 3663,
+   "ry": 2000,
+   "subset_blake3": "bb48333da87cf31c0afe4fabd1e85fd81f1f29cd4045d612e20b805149ac1357"
+  },
+  {
+   "rows": 3743,
+   "ry": 2001,
+   "subset_blake3": "0379e623186c59faf48a891cbe2491c1adef88fc27303363ad285d40cc94ff71"
+  },
+  {
+   "rows": 3797,
+   "ry": 2002,
+   "subset_blake3": "fb99fe715620cb774012e161fa46d52ba7807675c42b9141137ad0e780a8d40e"
+  },
+  {
+   "rows": 3826,
+   "ry": 2003,
+   "subset_blake3": "314458d995217d18b4a3b270ec058be0e401c92920b2ccbf136aa6cc875c867c"
+  },
+  {
+   "rows": 3805,
+   "ry": 2004,
+   "subset_blake3": "35f41f48cca0073054df2fea8b606c53e8c7d4d290a09d4b127fe0fc00a348d8"
+  },
+  {
+   "rows": 3861,
+   "ry": 2005,
+   "subset_blake3": "6051bd1e35fa5bc2bfa6623c76c2779cbd86cebe235c64a0f38c6da2a50f490b"
+  },
+  {
+   "rows": 3894,
+   "ry": 2006,
+   "subset_blake3": "6045b355190ad021c6f50ea2b6c15e819fe7edf315e2bb25e3daaf681f559ed8"
+  },
+  {
+   "rows": 3905,
+   "ry": 2007,
+   "subset_blake3": "487f48d51dc18fd1ab5066f01270c20edeb034f385078d08dc499ce306d86f82"
+  },
+  {
+   "rows": 3884,
+   "ry": 2008,
+   "subset_blake3": "f2ba0a5d2a4873ac296a16662a628e4d8ea3d703405e5db2c0fd9468624dcaf3"
+  },
+  {
+   "rows": 3897,
+   "ry": 2009,
+   "subset_blake3": "feeec449c73f5c6e7d49ddd904d8a66acadef1c811910f4e3d2a65a37eaae741"
+  },
+  {
+   "rows": 3818,
+   "ry": 2010,
+   "subset_blake3": "6719af9ea53a808f1ea44469b2a5bed0e862922ad690789657eee82affb1abae"
+  },
+  {
+   "rows": 3835,
+   "ry": 2011,
+   "subset_blake3": "826929d161e13244ea6ac0a136e5f25df6ccbe6e99b0547f31819bef8653134b"
+  },
+  {
+   "rows": 3902,
+   "ry": 2012,
+   "subset_blake3": "679757a35f56d7262ec9ec33e66babb30faa4370817311da85f3f53422d2c7fb"
+  },
+  {
+   "rows": 3890,
+   "ry": 2013,
+   "subset_blake3": "ea7312ab248bb5edd6b5709a6af3facaf5a937d2c5a04011f95543aa9556d2b5"
+  },
+  {
+   "rows": 3928,
+   "ry": 2014,
+   "subset_blake3": "68adf87b737de26e749248f476c720571c333781a9ae74066e77a6248fa9bddd"
+  },
+  {
+   "rows": 3920,
+   "ry": 2015,
+   "subset_blake3": "84ccfb7d571c3d2903fecc11602ff9a66a8f935a35c9bc48e4fa91acd9aca9cf"
+  },
+  {
+   "rows": 3975,
+   "ry": 2016,
+   "subset_blake3": "d32718c19f0b63facec2840eec7fe4af2e7202d1fa959b6a1ddd99888d502901"
+  },
+  {
+   "rows": 3996,
+   "ry": 2017,
+   "subset_blake3": "1dac00ddc580e7633cc6f662cd44b460a344b1f297aafc8d662e4e54c00bf193"
+  },
+  {
+   "rows": 3950,
+   "ry": 2018,
+   "subset_blake3": "0d23a54483d3e80b886411a89a3eb5fe954240a0d6b22b10eac74316e40f6620"
+  },
+  {
+   "rows": 3906,
+   "ry": 2019,
+   "subset_blake3": "1fad2c204027772e3e5e51730119b599091f0b5ea9d66c7519b1811affc8e425"
+  },
+  {
+   "rows": 3824,
+   "ry": 2020,
+   "subset_blake3": "135b752ced25142e4e2da0a81a4af2e0804bbe7ff34725a1a5adb31167f3bc34"
+  },
+  {
+   "rows": 3671,
+   "ry": 2021,
+   "subset_blake3": "b3318a069d3d0b57b762c1684cc99283194c29fbba8cd040fc2a7b1d17058de6"
+  },
+  {
+   "rows": 3640,
+   "ry": 2022,
+   "subset_blake3": "d35bd6aa1bbe62d38d47ab90c8f95e26772efd3d7e10f2caa1949a8a15981569"
+  },
+  {
+   "rows": 3608,
+   "ry": 2023,
+   "subset_blake3": "fb9345c79dc1b763882d322ccd35bad38e2f4c50710cf4a6e44c3a8614015f3d"
+  },
+  {
+   "rows": 3463,
+   "ry": 2024,
+   "subset_blake3": "f5dd3940e206e988a6361718a98150ece257f6751cb86cf4e6e2bd6fc4aa06ab"
+  }
+ ]
+}

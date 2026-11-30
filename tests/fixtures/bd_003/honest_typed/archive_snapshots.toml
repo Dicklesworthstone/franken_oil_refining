@@ -1,0 +1,36 @@
+# registries/archive_snapshots.toml: the WK0 archive rows (plan §49.7; row rules P1 S1 G01-8, G01-9).
+# Locators only: URL, UTC and BLAKE3. No archived bytes are ever committed to git.
+# Written by scripts/archive/forl_archive.py capture; checked by its `check` subcommand.
+# `stores` (the >= 2 durable copies of arm 00b) is filled by BD-289, never by the capture.
+
+[[snapshot]]
+snapshot_id = "WK0-T"
+source_ids = ["FX-01"]
+url = "http://127.0.0.1:57790/index.html"
+retrieved_utc = "2026-11-29T00:00:00Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:f8ec71ed3bb8ee345bcf124456392bc0d465e6337c6681f309752dabb1794c84"
+index_count = 3
+file_count = 3
+byte_total = 231
+manifest = "blake3:0ee2d52f8bc81a0e303554b60cbcc993362f3cb9bebe978ca149536c01583c5c"
+terms_url = "http://127.0.0.1:57790/terms.html"
+terms_snapshot = "blake3:30b67031144becc0320ab8c95549df0704e82850d7ba9006e8c8146a904dc70f"
+rights_link = "fixture rights row FX-01"
+intake = "file://<repo>/tests/fixtures/bd_003/honest_typed/intake"
+stores = []
+budget = { cores = 2, mem_gb = 0.5, wall_min = 5.0 }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "ad4296f117d82ded7b6731531d310b7ca41d037b923efc7e49e8c59173725e07" }
+files = [
+  { path = "127.0.0.1:57790/a.xlsx", byte_len = 173, blake3 = "d1dd531346c777ad019fa519a1b7e7f3b924b82acd2a25d81d1e7b8bbac5ea24", part = "FX-01" },
+  { path = "127.0.0.1:57790/b.pdf", byte_len = 31, blake3 = "962fffd8b5237290ce2a888096d832f48a5ddec850bcf370b45be1936484bb0d", part = "FX-01" },
+  { path = "127.0.0.1:57790/c.csv?x=1", byte_len = 27, blake3 = "d7398f10b6cd174c298793fb634bdbe93ff00f9875b3a2ee4e9e657a5d24e16f", part = "FX-01" },
+]
+
+[[snapshot.parts]]
+part = "FX-01"
+manifest = "blake3:0ee2d52f8bc81a0e303554b60cbcc993362f3cb9bebe978ca149536c01583c5c"
+terms_snapshot = "blake3:30b67031144becc0320ab8c95549df0704e82850d7ba9006e8c8146a904dc70f"
+status = "Captured"
+missing = []

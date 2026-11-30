@@ -63,6 +63,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
 | WK0 captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the ICR | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed); BD-004 archives the 2011 Refinery ICR and verifies all 211 Access tables with two independent extractors (`Partial` on 11 docket documents awaiting API quota) |
+| WK0 captures, second wave: TRI and the Canada/assay corpora | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); the shared base check learns to refuse bytes that are not what their name says |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -401,6 +402,73 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
   `evidence/BD-005/`.
 - BD-003 and BD-009 stay open until the owner rules on publisher-gone files, and BD-003 also waits on its
   December sweep. BD-004 stays open until its 11 docket documents are captured. Evidence: `evidence/BD-003/`, `evidence/BD-009/` and `evidence/BD-004/`, each with a `NOTES.md`.
+
+---
+
+## 10) WK0 archive captures, second wave: TRI, the Canada and assay corpora, and substitution checks (2026-11-30)
+
+The second wave of §49.7 captures. It also hardened the shared tooling, after a publisher was found answering data
+URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES.md`.
+
+### Delivered capability
+
+- **WK0-03, TRI Basic Data and Basic Plus files, RY1987–RY2024 (BD-006): `Captured`.**
+  - 88 files, 4.77 GB:
+    - 38 national Basic Data files (122 columns every year);
+    - 38 national Basic Plus zips;
+    - the Basic Data documentation and the Basic Plus guides page with its ten file-type PDFs.
+  - The year list and the download template are parsed from the archived page. A probe for RY2025 answers 404, so the
+    panel ends at RY2024.
+  - The refinery subset (`30. PRIMARY NAICS` = 324110) is a query object, not a filter: the archived files stay
+    national. Its per-year yields (136,313 rows in all) carry subset digests that the check reproduces from the
+    archived bytes.
+  - TRIFD values are kept as served. From RY2003 on, a growing number are 15 characters with four leading digits,
+    not five (17,577 in RY2024).
+  - Tooling: `scripts/archive/tri_capture.py`, with 16 test cases. They include a pre-filtered file, coerced
+    facility ids and a short count.
+- **WK0-09, four terminated or frozen sources in one row (BD-012): `Partial`.** One part per source:
+  - ASY-12, the DOE SPR assays: `Captured`, in the quarantine store, since its terms are unverified. That is the page,
+    its 16 Excel files, the Crude Oil Assay Manual and three SDS PDFs. The older-year directories were probed and
+    logged; none lists files.
+  - CA-26, the ECCC Crude Oil and Petroleum Product Database: `Captured`. That is the CKAN record, its 11 resources,
+    the publisher's directory listing and two files only that listing holds. Every size agrees with the listing.
+  - ASY-15, COA: `Captured`. Both zip routes served identical bytes, which makes one content-addressed file with two
+    source URLs.
+  - CA-03, StatCan: `Partial`. It has all six full-table CSV zips and the WDS cube metadata, with status flags kept
+    as returned: `CURRENT` on series that ended in 2016 or 2018.
+    - The table viewer page sits behind a Cloudflare security check (403). Its mirror snapshot is recorded, not
+      substituted.
+  - FE-23 licence rows are written at capture, provisional until the ids reach `registries/sources.toml`:
+    - ASY-12: `TierA` with `TermsUnverified`;
+    - ASY-15: `TierBAttribution` with its CC BY notice;
+    - CA-26 and CA-03: `TierA` with attribution.
+  - Tooling: `scripts/archive/ca_assay_capture.py`, with 16 test cases. They cover the X2 #13 all-four-gone row, the
+    COA route rules, the SPR count rule and each licence-row class error.
+- **Substitution is now refused everywhere.**
+  - The package's ECCC URLs now answer every file with the catalogue app's HTML shell: status 200, 2,200 bytes. The
+    first BD-012 run stored that shell as the CSV, XLSX and PDFs. Its row was never merged, and its evidence is kept
+    in `evidence/BD-012/superseded/`.
+  - Every capturer's base check (`forl_archive.py check`) now verifies each archived object's signature against its
+    name. It re-verified the five earlier rows (8,693 files) and found no substituted page.
+  - The BD-012 capturer resolves a mismatched file through the publisher's own catalogue API, recording both URLs.
+- **Signed URLs never reach the evidence.** `forl_archive.fetch` and the CESER hop log replace a signed-storage query
+  (Azure SAS `sig=`, S3 or GCS signatures) with `?<signed-query-redacted>`. Eleven BD-012 log lines were redacted
+  before commit.
+- **Parallel captures without a registry race.** Each e2e script takes `FORL_REGISTRY`, a side registry. A new
+  `forl_archive.py merge` moves its rows into the main registry: it refuses to rewrite a `Captured` row, supersedes a
+  `Partial` one, and parses every merged row back.
+- **Honest fixtures.**
+  - The BD-003 site's `a.xlsx` placeholder is served inside a real zip, and a new `honest_typed/` set is the passing
+    fixture.
+  - The 2026-11-29 `honest/` set is kept, and it now fails on exactly that placeholder.
+  - The BD-004 and BD-005 in-test zips are real zips.
+
+### Closed workstreams
+
+- BD-006 (TRI) closed on its acceptance. Check "archive manifest evidence check": exit 0; output
+  `blake3:9b151aaf…e0b7`.
+- BD-012 stays open: its one gap needs a fetch that passes StatCan's bot check, which the capturer never attempts.
+  Check output `blake3:f396b2c1…0dc3`.
 
 ---
 

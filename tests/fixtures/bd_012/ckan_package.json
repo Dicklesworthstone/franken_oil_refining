@@ -1,0 +1,102 @@
+{
+ "result": {
+  "id": "53c38f91-35c8-49a6-a437-b311703db8c5",
+  "license_id": "ca-ogl-lgo",
+  "license_title": "Open Government Licence - Canada",
+  "metadata_modified": "2021-07-30T17:42:36.918777",
+  "name": "53c38f91-35c8-49a6-a437-b311703db8c5",
+  "resources": [
+   {
+    "format": "HTML",
+    "language": [
+     "en"
+    ],
+    "name": "View EC Data Mart (English)",
+    "url": "{base}/data/eccc-db/?lang=en"
+   },
+   {
+    "format": "HTML",
+    "language": [
+     "fr"
+    ],
+    "name": "View EC Data Mart (French)",
+    "url": "{base}/data/eccc-db/?lang=fr"
+   },
+   {
+    "format": "PDF",
+    "language": [
+     "en"
+    ],
+    "name": "Analytical Methods ECCC Petroleum Products Database 2021-01-13",
+    "url": "{base}/data/eccc-db/Analytical_Methods_ECCC_Petroleum_Products_Database_2021-01-13.EN.pdf"
+   },
+   {
+    "format": "CSV",
+    "language": [
+     "fr"
+    ],
+    "name": "ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.csv"
+   },
+   {
+    "format": "XLSX",
+    "language": [
+     "fr"
+    ],
+    "name": "ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.xlsx"
+   },
+   {
+    "format": "CSV",
+    "language": [
+     "en"
+    ],
+    "name": "ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/ECCC_Petroleum_Products_Database-2021-01-22.EN.csv"
+   },
+   {
+    "format": "XLSX",
+    "language": [
+     "en"
+    ],
+    "name": "ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/ECCC_Petroleum_Products_Database-2021-01-22.EN.xlsx"
+   },
+   {
+    "format": "PDF",
+    "language": [
+     "fr"
+    ],
+    "name": "Analytical Methods ECCC Petroleum Products Database 2021-01-13",
+    "url": "{base}/data/eccc-db/Methodes_analytiques-ECCC_Base_de_Donnees_Petroliere-2021-01-13.FR.pdf"
+   },
+   {
+    "format": "ZIP",
+    "language": [
+     "en"
+    ],
+    "name": "Individual Report ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/Individual_Report_ECCC_Petroleum_Products_Database-2021-01-22.EN.PDF.zip"
+   },
+   {
+    "format": "ZIP",
+    "language": [
+     "fr"
+    ],
+    "name": "Individual Report ECCC Petroleum Products Database 2021-01-22",
+    "url": "{base}/data/eccc-db/Rapport_Individuel_ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.PDF.zip"
+   },
+   {
+    "format": "PDF",
+    "language": [
+     "en",
+     "fr"
+    ],
+    "name": "References ECCC Petroleum Products Database 2021-01-13",
+    "url": "{base}/data/eccc-db/References-ECCC_PetroleumProducts_Database-_Base_de_Donnees_Petroliere-2021-01-13.pdf"
+   }
+  ],
+  "title": "Environment Canada Crude Oil and Petroleum Product Database"
+ },
+ "success": true
+}

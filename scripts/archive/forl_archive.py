@@ -37,7 +37,8 @@ import urllib.parse
 import urllib.request
 
 UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
-NAMED_GAPS = ("region-category:", "resolution:", "index:")  # `missing` entries that name a gap, not an object
+NAMED_GAPS = ("region-category:", "resolution:", "index:", "required:", "bound:", "range:", "count:", "terms:",
+              "part:")  # `missing` entries that name a gap, not an object
 FILE_RE = re.compile(r"\.(xlsx|xlsm|xls|csv|pdf|zip|docx?|txt)$", re.I)
 HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 REGISTRY_HEADER = (
@@ -120,8 +121,39 @@ def valid_intake(path, create):
 
 
 # ── fetch and store ─────────────────────────────────────────────────────────────────────────────────────────────
+def served_type(name, head):
+    """'' when the first bytes are what the name says; else why not. The name's extension comes from its path, or
+    from a `path=` query (the publisher API's file route). Pages and API answers pass as served."""
+    s = urllib.parse.urlsplit(name if "://" in name else "x://" + name)
+    q = urllib.parse.parse_qs(s.query).get("path")
+    ext = os.path.splitext((q[0] if q else s.path).lower())[1]
+    html_shell = head.lstrip()[:15].lower().startswith((b"<!doctype html", b"<html"))
+    if ext in (".xlsx", ".zip", ".docx"):
+        return "" if head[:4] == b"PK\x03\x04" else f"not a {ext[1:]}: no zip signature"
+    if ext == ".xls":
+        ole = head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+        return "" if ole or head[:4] == b"PK\x03\x04" else "not an xls: no OLE or zip signature"
+    if ext == ".pdf":
+        return "" if b"%PDF" in head[:1024] else "not a pdf: no %PDF header"
+    if ext in (".csv", ".txt", ".json", ".xml", ".mdb", ".accdb"):
+        return f"an HTML page served for a {ext[1:]}" if html_shell else ""
+    return ""
+
+
+
 def safe_url(url):
     return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
+
+
+SIGNED_QUERY_RE = re.compile(r"(?i)[?&](?:sig|signature|x-amz-signature|x-goog-signature)=")
+
+
+def redact_signed(url):
+    """A redirect to signed storage (an Azure SAS, an S3 or GCS presigned URL) carries a signature and the signer's
+    ids in its query. Logs keep the path and drop that query: evidence never holds a credential."""
+    if not url or not SIGNED_QUERY_RE.search(url):
+        return url
+    return url.split("?", 1)[0] + "?<signed-query-redacted>"
 
 
 def fetch(url, timeout=120, attempts=3):
@@ -131,7 +163,7 @@ def fetch(url, timeout=120, attempts=3):
             req = urllib.request.Request(safe_url(url), headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = r.read()
-                info = {"http_status": r.status, "final_url": r.geturl(), "last_modified": r.headers.get("Last-Modified"),
+                info = {"http_status": r.status, "final_url": redact_signed(r.geturl()), "last_modified": r.headers.get("Last-Modified"),
                         "etag": r.headers.get("ETag"), "content_type": r.headers.get("Content-Type"), "attempts": i}
                 cl = r.headers.get("Content-Length")
                 if cl is not None and cl.isdigit() and int(cl) != len(data):
@@ -479,6 +511,16 @@ def cmd_check(a):
         problems.append((8, f"505 digest_mismatch: {len(mism)} object(s), first {mism[0]}"))
     if gone:
         problems.append((5, f"506: {len(gone)} object(s) missing from the intake, first {gone[0]}"))
+    # substitution: the archived bytes are what each name says (an HTML app shell served 200 for a .csv is not the csv)
+    typed = 0
+    for f in files:
+        bp = blob_path(intake_of(f["part"]), f["blake3"])
+        if os.path.isfile(bp):
+            with open(bp, "rb") as fh:
+                why = served_type(f["path"], fh.read(1024))
+            typed += 1
+            if why:
+                problems.append((5, f"served_type_mismatch: {f['path']}: {why}"))
     # calendar contract
     today = a.today or dt.date.today().isoformat()
     esc = os.path.join(os.path.dirname(a.committed) if a.committed else ".", "escalation.json")
@@ -487,6 +529,7 @@ def cmd_check(a):
     code = max([c for c, _ in problems], default=0)
     out = {"check": "archive manifest evidence check", "snapshot_id": a.snapshot_id, "row_status": r.get("status"),
            "files": len(files), "bytes": sum(f["byte_len"] for f in files), "index_count": r.get("index_count"),
+           "objects_type_verified": typed,
            "index_count_rederived": index_count, "manifest": md, "objects_rehashed": len(got),
            # §66.3 arm 00a: Captured, or SourceGone plus the mirror tried, with no integrity problem
            "arm_00a": "pass" if code == 0 or (r.get("status") == "SourceGone" and r.get("mirror")
@@ -519,6 +562,29 @@ def cmd_escalate(a):
     return 0
 
 
+def cmd_merge(a):
+    """Move the rows a capture wrote to a side registry (a run beside another capture, which would otherwise race on
+    the main registry) into the main registry. A Captured row there is never rewritten; Partial or SourceGone is
+    superseded. Every other row is carried over unchanged, and each merged row is parsed back."""
+    incoming = load_registry(a.source)
+    ids = [r["snapshot_id"] for r in incoming]
+    if not incoming or len(set(ids)) != len(ids):
+        refuse(902, "registry_load_rejected", 2, source=a.source, reason="no rows, or a snapshot id twice")
+    target = load_registry(a.registry)
+    prior = {r["snapshot_id"]: r for r in target}
+    for r in incoming:
+        old = prior.get(r["snapshot_id"])
+        if old is not None and old.get("status") == "Captured":
+            refuse(902, "captured_row_never_rewritten", 2, snapshot_id=r["snapshot_id"])
+    write_text_atomic(a.registry, dump_registry([r for r in target if r["snapshot_id"] not in ids] + incoming))
+    back = {r["snapshot_id"]: r for r in load_registry(a.registry)}
+    bad = [i for i, r in zip(ids, incoming) if back.get(i, {}).get("manifest") != r.get("manifest")]
+    kept = [r["snapshot_id"] for r in target if r["snapshot_id"] not in ids]
+    print(json.dumps({"merged": ids, "superseded": [i for i in ids if i in prior], "carried_over": kept,
+                      "parse_back_mismatch": bad}, sort_keys=True))
+    return 8 if bad else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -541,9 +607,12 @@ def main(argv=None):
     e = sub.add_parser("escalate")
     for x in ("--snapshot-id", "--registry", "--evidence", "--deadline"):
         e.add_argument(x, required=True)
+    m = sub.add_parser("merge", help="move rows from a side registry into the main one")
+    m.add_argument("--source", required=True, help="the side registry a capture wrote")
+    m.add_argument("--registry", required=True, help="the main registry")
     a = p.parse_args(argv)
     try:
-        return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate}[a.cmd](a)
+        return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate, "merge": cmd_merge}[a.cmd](a)
     except Refusal as r:
         return r.code
 

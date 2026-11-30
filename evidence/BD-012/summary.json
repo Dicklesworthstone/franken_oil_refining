@@ -1,0 +1,39 @@
+{
+ "bytes": 55258746,
+ "files": 56,
+ "licence_rows": "blake3:a2fa6bc06c63ee9b7aa04213cd50f8be1bb5e68ffddc5080f1cbf9dbf299f8aa",
+ "manifest": "blake3:b48869dbee102af8ab9f13f93d6cf5617758d65219e8ecf323c294cd8ee39e52",
+ "parts": {
+  "ASY-12": {
+   "bytes": 1875236,
+   "files": 21,
+   "manifest": "blake3:a6d1ad6ade819c0ae170203170bfc952bfdd7813fc9cf3fcaa4bb9cec9d65edc",
+   "missing": [],
+   "status": "Captured"
+  },
+  "ASY-15": {
+   "bytes": 6729788,
+   "files": 2,
+   "manifest": "blake3:4edeade65667b7e39cb4f1cb3e8609a25ad2fdfe6da44d637dbda825e716186b",
+   "missing": [],
+   "status": "Captured"
+  },
+  "CA-03": {
+   "bytes": 29925272,
+   "files": 18,
+   "manifest": "blake3:fed0fb947716b5634518eb40954e3848a1c0264c9b8ba00da82ef9d51d3f4e4e",
+   "missing": [
+    "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510004401"
+   ],
+   "status": "Partial"
+  },
+  "CA-26": {
+   "bytes": 16728450,
+   "files": 15,
+   "manifest": "blake3:465b0f755dd08e2cfe5ccf9460ad828311784580faf94ad2a9b48fcff61ac7f1",
+   "missing": [],
+   "status": "Captured"
+  }
+ },
+ "status": "Partial"
+}

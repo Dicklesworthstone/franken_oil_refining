@@ -1651,6 +1651,144 @@ catalogue_id_pending = "SRC:EPA-36"
 terms_url = "https://environmentalintegrity.org/2024-greenhouse-gas-reporting-program-data/"
 
 [[snapshot]]
+snapshot_id = "WK0-03"
+source_ids = ["EPA-15"]
+url = "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present"
+retrieved_utc = "2026-11-30T06:51:57Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:675cc8f2577e6e0e58617c2953b7c512029218455fb504adf14cdefa7489937e"
+index_count = 88
+file_count = 88
+byte_total = 4766841405
+manifest = "blake3:d605f5fa7b82e59b4a98eb828ba70256ee76a543ffb7cd1f6c1e54dcb54c9da1"
+terms_url = "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+rights_link = "Appendix I SRC:EPA-15 (P1 API A/RA); D10-v2 Rights A/RA; sources.toml row pending BD-035"
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = []
+budget = { cores = 2, mem_gb = 16.0, wall_min = 240.0 }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "7145e5116a6f4e85e7ef0c0b606d5be73c0d24089fd74be790539c3c19b494fd", capturer = "scripts/archive/tri_capture.py", capturer_blake3 = "80e863d6470055e18938ce1677bb36701b39728845b777cfec9421cc42551e7a" }
+index_kind = "explicit"
+last_year = 2024
+naics_query = "blake3:8c8aca63f2ef82bc942489262b1c188b766131db662d299020f4a82e98e0610a"
+named_gaps = []
+files = [
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1987_US/csv", byte_len = 61417224, blake3 = "298f9f09239615d75d838371fac7df71329fca128f7ad0b9dba7d17be7a43b40", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1988_US/csv", byte_len = 67018284, blake3 = "9b06a06e41545092bc9357806b1d33f87cdc3a7e315eff1bb5b85bce96755159", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1989_US/csv", byte_len = 67070633, blake3 = "d2e142127471ad16b6552543c4303a4907fc52b9ea3eb556cf8b8a7f83f844ad", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1990_US/csv", byte_len = 66988200, blake3 = "830e862439e58c6b3a929f7797ae20527c42658fdba5bff95823a8c1c84b33fd", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1991_US/csv", byte_len = 67938060, blake3 = "7cd75d982dc8bbdf7750802a5421005f319b69bdf0e982b7ba50ce3dd8d0e9c9", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1992_US/csv", byte_len = 65691943, blake3 = "5b80e0feb01af091662b97f87830f29d3bcca22aaefaca6b1d66e37e4e7e4ec1", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1993_US/csv", byte_len = 64570188, blake3 = "ee9d30a8fab1b4714d69fec89f2854f5092a17150bc6f19e97b163c1c93be09e", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1994_US/csv", byte_len = 60519934, blake3 = "2c39e85cd255fbec8ed61d89482ef2bdbeeb388bb90697fb1f6eb60188630d5f", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1995_US/csv", byte_len = 60095366, blake3 = "5469b5dd00b45fdf14b36f40c536d638509d57d7d6897566200e04b2752a7a5b", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1996_US/csv", byte_len = 58358572, blake3 = "99609c010ec4869cbc44c76e8f4278ea843dc711160c1ae44095b39596129e6b", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1997_US/csv", byte_len = 58349408, blake3 = "3662afc3773d487b7e8cf626fda573ef10a7b3006a9a826a91b9aa2ba726eab8", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1998_US/csv", byte_len = 70268037, blake3 = "993ccc45375017f9413a09889a63acbdc53eda69c77d2ad9f7d1e483bb786b98", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1999_US/csv", byte_len = 67385024, blake3 = "f5f33a378be71ddb5f84c45c653d398515082c6e2fa2160977868424bea44bc6", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2000_US/csv", byte_len = 72844009, blake3 = "a783b33be6187b1742b01fc35d5f4e9d620f685b72d305885f71c69645f6d869", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2001_US/csv", byte_len = 76158420, blake3 = "49983776a31d9172cf8d482c10a26b07e42b757d0f77d2ee26da95ab7f17200d", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2002_US/csv", byte_len = 74205896, blake3 = "e920429ccd714ce5eb2aa314034f0d400f41af0e2e6d6a33a473cba87c6c498c", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2003_US/csv", byte_len = 72831540, blake3 = "7342c53576ae7a9cef6d80283c7f816e882d548ed6eeda0fa60d836d93e1d6f0", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2004_US/csv", byte_len = 71277952, blake3 = "1f966945a4464f10f111e445a324cabe7b183660ec620a67d3103e2da8a33241", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2005_US/csv", byte_len = 71121166, blake3 = "16cb63bcc69e855d8e181ba4774c54725cd0253fcf7f3c2d4c59d420c6f6de21", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2006_US/csv", byte_len = 70004780, blake3 = "e817d6f7085d706641479f0013064419041fd449e29e12c68ae6e02b99594151", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2007_US/csv", byte_len = 68603532, blake3 = "f1522804a4b01348547295b65c4679ee3d84738c05709ffd7505c58e76bd5160", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2008_US/csv", byte_len = 67082410, blake3 = "ea8395056398c92b2f9ee200cc0d86cd582e83186e248b16a646d2c578018ab7", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2009_US/csv", byte_len = 63132440, blake3 = "db73361540948654e5aafbd167b8a3c4298ff26c12106ed6ed575cb3704a9245", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2010_US/csv", byte_len = 63496576, blake3 = "d657528102654bc8a4a54ba1583236fb173e43f11530fcdbb45a76d5d14d4850", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2011_US/csv", byte_len = 63703071, blake3 = "bc2b0110d5ee5e250c7f196bfcf14012dbbf38c927685a2f8e5294fc656e7558", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2012_US/csv", byte_len = 64040587, blake3 = "474125ff0157b7017e0eebeeb7ab75c210929458e663c37988e6440a83be6dda", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2013_US/csv", byte_len = 64449430, blake3 = "6d771dd27715f3cb47a0b4241b0c76d2e75713d949a97204a54b5df650ad0629", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2014_US/csv", byte_len = 65317146, blake3 = "7b0b2027bea6ba817817ad36a26a5fda8c8f3f31434cd5f64188898ba5883ce3", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2015_US/csv", byte_len = 64742430, blake3 = "7c9e43a460b807d73345d1207aeb34e7b41b16b71c3ca079561bf223a27266f4", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2016_US/csv", byte_len = 63737389, blake3 = "fe116bb353b8462e20510e89d2fbf7e0caccef62a70e42a8666f1bfbbafd6c30", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2017_US/csv", byte_len = 63867504, blake3 = "451a7b0568a954aa684a41fef894bb26560231e7d6c69be8eebfa689ede34fde", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2018_US/csv", byte_len = 63921116, blake3 = "fad8524728a901dbf68758931bb0e26b4503a3dc3fad1ce03f3df0575cd40fbe", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2019_US/csv", byte_len = 63193153, blake3 = "21dfb14b534f744a8597cbde23f873f9415892e48cd02e58745c0db46ad62b82", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2020_US/csv", byte_len = 61547118, blake3 = "24ba61ba512f697890450ed29ea571a4b46d96cd19703c89b022c03aed7a99b5", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2021_US/csv", byte_len = 61239948, blake3 = "3e74d83632e3440e02ff65b36397be8ebdc256b77ed2377bf78fb050a0d1abca", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2022_US/csv", byte_len = 62646049, blake3 = "62eaee5d0204fac245085bb229a226857c79ea1eaf384e91369bd512dd7d0be6", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2023_US/csv", byte_len = 61601087, blake3 = "f580ce68d2cbb31497339f29ac45af0b14120e4ea2db62fa8302585b4da962e1", part = "EPA-15:BasicData" },
+  { path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv", byte_len = 60550684, blake3 = "3fad92bb24dd20e79300cc3a3d1afba33b14ad2c9aa2660cb1ab0ad421fed137", part = "EPA-15:BasicData" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_1a_1.pdf", byte_len = 1273554, blake3 = "d5e18284a6fcfc69e010983f53d4d3cb8d8ac103c7e173d8170ff0026fa06f7f", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_1b_1.pdf", byte_len = 730643, blake3 = "68ac43b2605b63c6f363c6c9f72e2e327a73d0440390671b0df7bc40fd8cacdb", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_2a_1.pdf", byte_len = 720435, blake3 = "277a92185b3353e6eb97aa5c3cb633cc799e38f039fee548a0e533f7fe62546a", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_2b_1.pdf", byte_len = 684378, blake3 = "d619f0556c0dda62ab3474f5cd83d65ecd344c854f2a96ed71cbb986d598eec6", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_3a_1.pdf", byte_len = 666498, blake3 = "15377dd092cb8c99a9b9522c1b5aa4b9ec15e7cf2bc4205efe0c90ab4ec14018", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_3b_1.pdf", byte_len = 591168, blake3 = "4453e17905daccbfd4f8ae5b0c44b7d4c033cfdd3e2ca4db4d99ba22ac088d71", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_3c_1.pdf", byte_len = 1004230, blake3 = "8056599362a9b8147f5adf0eb5a5354732f236e14a2b7937ba71e0fcf032d8ec", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_4_1.pdf", byte_len = 502211, blake3 = "089b3d06c7ac9780f0ec7ff401250baad3881b8527611cd5f5eda9106e2caff0", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_5_1.pdf", byte_len = 497374, blake3 = "3d9f4b483033ed3325621d0b1c7aa776af209779742a8eba6c2426ce12268718", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2024-09/file_type_6_1.pdf", byte_len = 483402, blake3 = "0b77b218004599e8fa5f149191cd25b9c1da8ec3bbf922c00b0e20650fe6ec4a", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/documents/2025-09/basic_data_files_documentation_august_2024.pdf", byte_len = 915012, blake3 = "8f9fed2209398dd7caa3957c1f25c8ee113c6ea9e3c2bb9dca64e97bce97019e", part = "EPA-15:BasicData" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1987.zip", byte_len = 57443797, blake3 = "b182ca7e7f417d007dd4a71dc224f993264957df3d689b536e7e3f67a6c6b180", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1988.zip", byte_len = 58814928, blake3 = "7a0cb23fb6de0249c8488c81deefffbce8e0eb0d9172e15abfb5b3a9d7203ee2", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1989.zip", byte_len = 63967778, blake3 = "8d1f70fac7947ac6b4e118dd317a77cc39ddcfd07a9b2b2dfbbe4e14c0791b39", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1990.zip", byte_len = 60374005, blake3 = "78d65c9ec6082e612f107f510681270d87519a1b104d96bde5e413c4abadf9b8", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1991.zip", byte_len = 61626277, blake3 = "645628c43d686a0ed347fba2b15bb582b3eaad041405ef9920c493a2eb62c4af", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1992.zip", byte_len = 60318765, blake3 = "3d04e8f1d82ecf0ef33bef8cb00e3de601f59760f329dc0c6ae9cffdcb5d6fd8", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1993.zip", byte_len = 64864427, blake3 = "53461571f0c96a842671a214602ba54056f8fd86e87ff766f0efd11ace44225c", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1994.zip", byte_len = 61289308, blake3 = "bde1d3cc687dfb969c1fb2bf280a6300327eccadae8338d958672c222c7461fd", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1995.zip", byte_len = 58313739, blake3 = "568485b25291795c342dc406903eb5d62ae82f159969e5f4756eb1ccb2b85854", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1996.zip", byte_len = 59350648, blake3 = "b1aa0502950ef5220fc2cc6be001ad57a291b05471f9fb62c738ce1da0e7ed3b", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1997.zip", byte_len = 55434084, blake3 = "9c740f129433e11bacff1c1d0f29e13071c40a8d188ef6b2084624231fbd3a88", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1998.zip", byte_len = 65564278, blake3 = "cd49e948b64a06ffe3961c418f98a86ae16dcab75da3ea0aed7ddb1443a21098", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_1999.zip", byte_len = 62618745, blake3 = "0bc48a5799d4200143a8e2fc6609f3c8eb0bffa7f35cfac5c5d8427d508f4ff0", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2000.zip", byte_len = 65537971, blake3 = "6cdc31c7100a5b19b0252361cce10dcd50f7f1a6349c6b0480d0f20b0509c231", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2001.zip", byte_len = 69245633, blake3 = "c8dd7b289c7ec7cda29fa5da33bab801f149b4963702ba2467b8f026b53fff13", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2002.zip", byte_len = 67973333, blake3 = "79473bc98a30e9c8f4d6dea7165bc8092140df4a9f240800500e88acecfd4730", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2003.zip", byte_len = 72409723, blake3 = "50a6bf01831021b65a6db27e411d84446c1558092ae3cc5d2fc5404eb0948a02", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2004.zip", byte_len = 65105247, blake3 = "3e3877e4960a4a919d4e310bf478379fae3f0559a6e870f4be697aba46416fe8", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2005.zip", byte_len = 53283248, blake3 = "8ca3088288b3d8540e0777e75b308c64b672840b58a0ba00cbd5fcc4d222716f", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2006.zip", byte_len = 54693494, blake3 = "5bb29164f934675a8d00217d9484c2f721ada22c3d9574251b309123b201a294", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2007.zip", byte_len = 38938560, blake3 = "5c242537f3f5fe738fbebdf6142eec900162217f9429b477799532f65e236953", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2008.zip", byte_len = 35989577, blake3 = "5c1b4b2b68dad543c730312247792add58151fbdfba8340e9c48737cd4893ae4", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2009.zip", byte_len = 61120021, blake3 = "25b2c7bb0c14759899c7f8be57dc9fc47dc15283b3cc3d7c265065d597dd5b84", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2010_0.zip", byte_len = 63502157, blake3 = "a888e0f16752df7d432ceeb209288242094c4ae49a37397f58482c21a422b175", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2012.zip", byte_len = 69032000, blake3 = "18a3a158451d81d61632aad100210e7b8ae788365edd11a5be6dc8d5497a34e5", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2013.zip", byte_len = 67705480, blake3 = "37782bff419dbca8664ba14c56a38cff9e16f0fd6c4bd4f9d24bc5dbc6ee4740", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2014.zip", byte_len = 41947630, blake3 = "73ada095b81bb08fac1de007ac9f7f248334473a4ab1d3f26b18fcf635adac6d", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2015.zip", byte_len = 67410009, blake3 = "2ff4c5b7d8e8205e5d390bc4e120b771cd5f6210515b054ee8943e8f6a6cff03", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2016.zip", byte_len = 66508555, blake3 = "5bb748364bb7442f1dd51ea9e4bdbadb92e4924a133a278e142fe93ebddb996e", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2017.zip", byte_len = 58169566, blake3 = "092ce69a9b649b0a75ef1c9a0e0d791ccb56ec50f8032917c6f9bdf46150fec6", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2018.zip", byte_len = 46103538, blake3 = "8a91f2b8bed365686aa14d541ccc971e4366d6635af99c3f253369c63aa6e555", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2019.zip", byte_len = 63826975, blake3 = "86cdaa91f771ac9f99211917fa758ca4ea4478f91a8cebaaebdc1b5aa0eef72b", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2020.zip", byte_len = 62568354, blake3 = "9eac6b9caacc57fa04230c4dd51ed0910bd7f2ac24bd716c223be1b98abf346f", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2021.zip", byte_len = 43471652, blake3 = "a263d1ee0cdfed5a5635e5bdf8646441bfd12177c04c4404e4efe25947efa33b", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2022.zip", byte_len = 63164996, blake3 = "238b2da0f953097c7673e337885d2efcf165f35a87a98eb82527851ab776771c", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2023.zip", byte_len = 65156803, blake3 = "3d91816eafea65c26368ae755c8ac5f69dd126276e3e1fc8af0d4ed7352ff654", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2025-11/us_2024.zip", byte_len = 49921636, blake3 = "88e49cc1ca682a025619c8604b4af937451b76547dd065fb43e7c753a1fdb932", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/system/files/other-files/2026-01/us_2011.zip", byte_len = 64955252, blake3 = "cda8a572b9351817d1bd487064a38f7054342e158157f8587e34b52f6245ff06", part = "EPA-15:BasicPlus" },
+  { path = "www.epa.gov/toxics-release-inventory-tri-program/tri-basic-plus-data-files-guides", byte_len = 64005, blake3 = "9f93342ba6c137d1e7935b1b4c805695c803f1f11862b27282c7de566d7cb298", part = "EPA-15:BasicPlus" },
+]
+
+[[snapshot.parts]]
+part = "EPA-15:BasicData"
+manifest = "blake3:26ffa578fac797499732d39ba088dd25dfc19d120de05d3c6861b5303e90f24c"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+index_count = 39
+listed_files = 38
+file_count = 39
+byte_total = 2491901318
+index_page = "blake3:2b18773cfd7217bc0c8202c83ea565969ee1da8ac14dd5f7bb9fa74bcc0349e7"
+
+[[snapshot.parts]]
+part = "EPA-15:BasicPlus"
+manifest = "blake3:21f0eae8a923fb15ed67e16f138e3514bda0a762f245b70e14c71cff506b898d"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+status = "Captured"
+missing = []
+index_count = 49
+listed_files = 38
+file_count = 49
+byte_total = 2274940087
+index_page = "blake3:eacbcb10d5514abcb72c91e2787da1b5f5e202f74e2b19925845585b59a88be6"
+
+[[snapshot]]
 snapshot_id = "WK0-06"
 source_ids = ["FED-14"]
 url = "https://www.csb.gov/investigations/completed-investigations/"
@@ -3107,6 +3245,151 @@ manifest = "blake3:a1480dc8394e5b0dcba818860d6fe7b33c9f1560855a7dae7e2ce4ecab3c5
 terms_snapshot = "blake3:f3ab2d2d7853e242504f67ea94e530eca85af55b2abeb4c756bef6d139af55d7"
 status = "Captured"
 missing = []
+
+[[snapshot]]
+snapshot_id = "WK0-09"
+source_ids = ["ASY-12", "CA-26", "ASY-15", "CA-03"]
+url = "https://www.spr.doe.gov/reports/Crude_Oil_Assays.html"
+retrieved_utc = "2026-11-30T07:32:38Z"
+status = "Partial"
+missing = ["https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510004401"]
+index_snapshot = "blake3:3e5e029aedc4438049ff7a3ab993c9f717a04984af4943d9ca13caba668f3d65"
+index_count = 57
+file_count = 56
+byte_total = 55258746
+manifest = "blake3:b48869dbee102af8ab9f13f93d6cf5617758d65219e8ecf323c294cd8ee39e52"
+terms_url = "per part"
+terms_snapshot = "blake3:d30aa7232fdcf6337cfb51088f6b77db211686859082d664cad83244869ed021"
+rights_link = "Appendix I SRC:ASY-12 (PAGE A/RA {tu}); D10-v2 Rights A/RA; \u00a748.13 TIER-A from memory; sources.toml row pending BD-035/BD-375; Appendix I SRC:CA-26 = SRC:ASY-14 (API A/RA {at}); D10-v2 Rights A/RA; OGL-Canada; sources.toml row pending BD-035; Appendix I SRC:ASY-15 (PAGE B-at/RA {at}); D10-v2 Rights B-at/RA; CC BY 4.0; sources.toml row pending BD-035; Appendix I SRC:CA-03 (API A/RA {at}); D10-v2 Rights A/RA; Statistics Canada Open Licence; sources.toml row pending BD-035"
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = []
+budget = { cores = 1, mem_gb = 8.0, wall_min = 90.0 }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "ad4296f117d82ded7b6731531d310b7ca41d037b923efc7e49e8c59173725e07", capturer = "scripts/archive/ca_assay_capture.py", capturer_blake3 = "2c06826c044bd37db3922d7445b1f1f2239afa61c65bbc31abf471848c8a603f" }
+index_kind = "explicit"
+licence_rows = "blake3:a2fa6bc06c63ee9b7aa04213cd50f8be1bb5e68ffddc5080f1cbf9dbf299f8aa"
+files = [
+  { path = "data-donnees.az.ec.gc.ca/api/file?path=%2Fsubstances%2Fscientificknowledge%2Fspills-technology-databases%2Fenvironment-canada-crude-oil-and-petroleum-product-database%2F.dir_metadata.json", byte_len = 186, blake3 = "3987f4b31a36b894ce63549a96ae2822c56c9a1801abb8844a464cbf8e748981", part = "CA-26" },
+  { path = "data-donnees.az.ec.gc.ca/api/file?path=%2Fsubstances%2Fscientificknowledge%2Fspills-technology-databases%2Fenvironment-canada-crude-oil-and-petroleum-product-database%2Fbbe47635-805a-4580-a98d-9674e5b0c3de.xml", byte_len = 85406, blake3 = "6db215ad8bcf0d64cf4a352bebacf634e2652eeb015bc6eecbb1a4375e77cf11", part = "CA-26" },
+  { path = "data-donnees.az.ec.gc.ca/api/path_contents?path=%2Fsubstances%2Fscientificknowledge%2Fspills-technology-databases%2Fenvironment-canada-crude-oil-and-petroleum-product-database", byte_len = 4368, blake3 = "1b05c0deb43980cdb1c817a4b76da8781923237a9866cbbaec76a72c51b68518", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/?lang=en", byte_len = 2200, blake3 = "f0538cf83f4132ab192b86cf40482125ce6481a6c4aa67f935dcc544f7952def", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/?lang=fr", byte_len = 2200, blake3 = "f0538cf83f4132ab192b86cf40482125ce6481a6c4aa67f935dcc544f7952def", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Analytical_Methods_ECCC_Petroleum_Products_Database_2021-01-13.EN.pdf", byte_len = 513326, blake3 = "f55016868c589a606a823897cda927790bb01deaa168383f951a9af2f4ff43c4", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.csv", byte_len = 463110, blake3 = "d513b20a6aaeaccd87a30db2850576127a157703a173b2385a5f1c6acb5268ce", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.xlsx", byte_len = 1088634, blake3 = "0fdd453abf46366c0b96dca7f8e986fc4ac9483d922e0bec16a04baf40ce5d28", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/ECCC_Petroleum_Products_Database-2021-01-22.EN.csv", byte_len = 458794, blake3 = "4ecd83ef003a385cd67e2a64ec9fab3dc65b3e1beb245b02e47487823aadebb2", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/ECCC_Petroleum_Products_Database-2021-01-22.EN.xlsx", byte_len = 1343891, blake3 = "e4034492ace6526927a8457eb36a56d27997b4a253214bcb9a66008c28292cf6", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Individual_Report_ECCC_Petroleum_Products_Database-2021-01-22.EN.PDF.zip", byte_len = 6003321, blake3 = "d874e954f51a864c4625a2fe19eb652199a2541779da667a3ef668d99a585a26", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Methodes_analytiques-ECCC_Base_de_Donnees_Petroliere-2021-01-13.FR.pdf", byte_len = 553312, blake3 = "42a9c98ec744d2cf20da165f701cfc52446de1ea59ecdccc0fc2a807e86bc879", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/Rapport_Individuel_ECCC_Base_de_Donnees_Petroliere-2021-01-22.FR.PDF.zip", byte_len = 6094319, blake3 = "6a855fd12b1b319a67c2c43000ff293d6c55eb5dfadb226685aa4d253feb5a51", part = "CA-26" },
+  { path = "data-donnees.ec.gc.ca/data/substances/scientificknowledge/spills-technology-databases/environment-canada-crude-oil-and-petroleum-product-database/References-ECCC_PetroleumProducts_Database-_Base_de_Donnees_Petroliere-2021-01-13.pdf", byte_len = 93083, blake3 = "b6ce30073118f56818c7cefd63d126e1b6c19a9bdd16bed8825de4d210e56879", part = "CA-26" },
+  { path = "data.openei.org/files/178/coa.zip", byte_len = 6659786, blake3 = "f3f7f4174fbbf6d51c72edeb3420ed48c1e071dcb8463a002101ad2cea0a65ef", part = "ASY-15" },
+  { path = "data.openei.org/submissions/178", byte_len = 70002, blake3 = "ba27f982bcbba656a1011370a148ae4367c781cd885d0ff94c1f591aaa5d22ed", part = "ASY-15" },
+  { path = "open.canada.ca/data/api/action/package_show?id=53c38f91-35c8-49a6-a437-b311703db8c5", byte_len = 22300, blake3 = "c159eec04162b03cb934c2f97e8be8b6086d6a0167124ee9d215e089c6faca37", part = "CA-26" },
+  { path = "www.spr.doe.gov/reports/Assays/2021/BigHillSwPIANO.xlsx", byte_len = 29789, blake3 = "76d8608054b959f35ad0b4d28675142265aedc5f4719b640e316101dd12ecedd", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2021/BryanMoundSrPIANO.xlsx", byte_len = 29787, blake3 = "f500f2bb9cab1a674177c15d9b55917e24a9d81c575b22dbd678c33878f39af5", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2021/BryanMoundSwPIANO.xlsx", byte_len = 29814, blake3 = "3a5ca21f200c192471cdabdf555a973846c57caf61d6b80847b81e7de182ccc7", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2021/WestHackberrySrPIANO.xlsx", byte_len = 29930, blake3 = "09b22fc3187e3ffd32fce46b48fa6c84c1696bda455170d325db66042037a10e", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2021/WestHackberrySwPIANO.xlsx", byte_len = 29796, blake3 = "6bec3b2b8202f6326173727a8be995d8b7a0c491569e4e85cf04d63dd785595a", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2024/BigHillSwAssay.xlsx", byte_len = 33983, blake3 = "1987bdabccfb0d478ca3ccf1a5b12ffefc2470d091ad76a2f9544e76c34898d3", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2024/BryanMoundSwAssay.xlsx", byte_len = 33410, blake3 = "87ef06cdc1881561b490b831061c3f13630df807a167038b4a9a3a9e2dd9e4e4", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2024/WestHackberrySrAssay.xlsx", byte_len = 33562, blake3 = "6fadf150e2d9d318b0c3dd6452ea3fd507f379f035988fc27a09e0a90a806e1f", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2024/WestHackberrySwAssay.xlsx", byte_len = 33262, blake3 = "fd54d2562a5cce5c52a3ffdf62248849a3878007168e7fbcf3aee363c892b22b", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/BM_SourCalAssay.xlsx", byte_len = 34235, blake3 = "313732a77e329a0c320d825999f3d8e63fd772ff76e7be8d03b99ec6775ea691", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/BayouChoctawSrAssay.xls", byte_len = 78848, blake3 = "abab175a9f8c2ab19dd0a4284470acba8927c761cded66056d3e006c121ae2de", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/BayouChoctawSrPIANO.xls", byte_len = 48640, blake3 = "6b6da6a080417ee30b2594ee3e6e6b4519813f4ec1914e0e603ad2b4fea14755", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/BigHillSrAssay.xlsx", byte_len = 38643, blake3 = "a5b1bd21244c70b5621fce3ebd5ec72c2896bb73ea0d2e027234d4d0a9255039", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/BigHillSrPIANO.xls", byte_len = 48640, blake3 = "a9e261cb1e1577dc43b2fe8162fada682248a09e20660bc4d3443b1205d0b07e", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/DOE_(80399)_BayouChoctawSweetComprehensiveAssay.xls", byte_len = 50688, blake3 = "8017deeb8b9a2b1a959294052aa8401a0953477b9b88832e66ee1b7439accbff", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Assays/2026/DOE_(80399)_BayouChoctawSweet_PIAN_Assay.xls", byte_len = 45056, blake3 = "8b0cdb84c6600565472e2b973cc55fb840f3bdf55e5c30c6039ce6a0902c6a3f", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/Crude_Oil_Assays.html", byte_len = 13432, blake3 = "f92d87c97b99d4f381f1623676ed09dfe1421517d4c88238e49d1390dae03f50", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/docs/CrudeOilAssayManual.pdf", byte_len = 712969, blake3 = "935d3a2b0e99a2a2e6ca3665b82cb9ddb10c1ddfb3df52f62ef4be5c3323e93b", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/docs/HSCV19085A_SDS.PDF", byte_len = 159938, blake3 = "94985e0e7e6ec0ee11b67fff3d73399c371743e3ce9450ebb32519cfcd519b47", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/docs/SDS-Petroleum_Crude_Oil_Sour_2017.pdf", byte_len = 181042, blake3 = "b64a8fe58aee7af6fadcbefd3e113bb97f76f8247fc1da196b38558558dc5fa4", part = "ASY-12" },
+  { path = "www.spr.doe.gov/reports/docs/SDS-Petroleum_Crude_Oil_Sweet_2017.pdf", byte_len = 179772, blake3 = "8fff2b022361dc3e42a2bb55ac688d24fe19c5567f8ff839ad7f4a03db61bc55", part = "ASY-12" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100014-eng.zip", byte_len = 462442, blake3 = "0634f5d3b8a1a4065d67fece62aa4dc58b021ba4ff39c498a28a8bef3fdfb23b", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100041-eng.zip", byte_len = 1564762, blake3 = "bb068faa656615c8d96d5b7a16266c151f9576cb56102a4d85c5c362250a4d9e", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100042-eng.zip", byte_len = 227145, blake3 = "61a8c73604a5a1825b8f97606bdf06ac1f43d376915f722b51680c252dc53501", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100043-eng.zip", byte_len = 98850, blake3 = "50a90fca647f0891257252ac15949a1edbe90c08daf5b980a1ac5265355c21ab", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100044-eng.zip", byte_len = 27443797, blake3 = "6b874ab66f408bb5e5e92de822912a783c8d8300ccec997ac3a514d3b3d50fe9", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/n1/tbl/csv/25100076-eng.zip", byte_len = 25039, blake3 = "c6ad44fda3fc44dedffc3cd6ef7a52e8cb39702e214714ac05e40368db8c6b4b", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100014", byte_len = 13632, blake3 = "274f93d72b58cbe241992b96aa2c6f6ea4b35e6793493082cba928f00cd83994", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100041", byte_len = 20889, blake3 = "75f04281dc30c9f45c771e43bf284b8f2d98e6f1ab0f6e753efed062fe4af1f8", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100042", byte_len = 12220, blake3 = "3f8ac5c9b99fb20ccc2c6a85fa0535d4fd486b58a3c5779b9abec638dfccea6a", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100043", byte_len = 7323, blake3 = "a13be252dd61a056bc9c3d0cdaae117dc35151e206c02aa018283bc48ecad792", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100044", byte_len = 36102, blake3 = "a18c534924ebb6ff86d6ccbcc71fea792f1f11c14817d1690c51de49a9c18fb8", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata?productId=25100076", byte_len = 12543, blake3 = "a492d9f714adcd62545e9642c05c7c1b2ee52acd13bb3c01a6cedd6a034f9da2", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100014/en", byte_len = 88, blake3 = "703882343c8a903ffc4a83fc9f714c0eda7e1f86bf67fe458fbb6a475fe9d5b9", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100041/en", byte_len = 88, blake3 = "9bd636f34e1eb2d61a5be0a6d3121a99e772b1795ac760d1f18e09faf67c93c8", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100042/en", byte_len = 88, blake3 = "b5ed340a46c8388b8e396412f827f815c709faff26629058a3dd0cb09633e0a7", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100043/en", byte_len = 88, blake3 = "91a4cd1bdb8e34cdc6ff7f454be7bbdb0a3e66e0dbcb9d25aad689303f9851da", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100044/en", byte_len = 88, blake3 = "3c19e15aee45628cc378969c1bb985c4f26f16fda97a3cbbe07d0f35dfdd0e12", part = "CA-03" },
+  { path = "www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/25100076/en", byte_len = 88, blake3 = "d76f7cef2a5971263513b4849752670f6d253d9c7ee13bed9a13037e17d63872", part = "CA-03" },
+]
+
+[[snapshot.parts]]
+part = "ASY-12"
+manifest = "blake3:a6d1ad6ade819c0ae170203170bfc952bfdd7813fc9cf3fcaa4bb9cec9d65edc"
+terms_snapshot = "blake3:9f19dba2ca1e05ad535866781cc6e58a2e34fa65cb55a5f95f9d2c8f26775e8a"
+terms_url = "https://www.spr.doe.gov/disclaimer.html"
+status = "Captured"
+missing = []
+file_count = 21
+byte_total = 1875236
+rights_link = "Appendix I SRC:ASY-12 (PAGE A/RA {tu}); D10-v2 Rights A/RA; \u00a748.13 TIER-A from memory; sources.toml row pending BD-035/BD-375"
+index_count = 21
+intake = "file:///Users/Shared/forl-archive/quarantine"
+quarantine = true
+excel_listed = 16
+excel_expected = 16
+pdfs_listed = 4
+older_year_probes = "[{\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2015/\"}, {\"http_status\": 403, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2016/\"}, {\"http_status\": 403, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2017/\"}, {\"http_status\": 403, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2018/\"}, {\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2019/\"}, {\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2020/\"}, {\"http_status\": 403, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2021/\"}, {\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2022/\"}, {\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2023/\"}, {\"http_status\": 403, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2024/\"}, {\"http_status\": 200, \"listing_files\": 0, \"url\": \"https://www.spr.doe.gov/reports/Assays/2025/\"}]"
+
+[[snapshot.parts]]
+part = "CA-26"
+manifest = "blake3:465b0f755dd08e2cfe5ccf9460ad828311784580faf94ad2a9b48fcff61ac7f1"
+terms_snapshot = "blake3:964307c7198807e57a3d076459b0142a5e6b54e7e2a697565a881a0bc8ca64dd"
+terms_url = "https://open.canada.ca/en/open-government-licence-canada"
+status = "Captured"
+missing = []
+file_count = 15
+byte_total = 16728450
+rights_link = "Appendix I SRC:CA-26 = SRC:ASY-14 (API A/RA {at}); D10-v2 Rights A/RA; OGL-Canada; sources.toml row pending BD-035"
+index_count = 15
+resources_listed = 11
+licence_id = "ca-ogl-lgo"
+metadata_modified = "2021-07-30T17:42:36.918777"
+directory_files_listed = 11
+directory_files_not_in_record = 2
+listed_size_disagreements = 0
+
+[[snapshot.parts]]
+part = "ASY-15"
+manifest = "blake3:4edeade65667b7e39cb4f1cb3e8609a25ad2fdfe6da44d637dbda825e716186b"
+terms_snapshot = "blake3:ba27f982bcbba656a1011370a148ae4367c781cd885d0ff94c1f591aaa5d22ed"
+terms_url = "https://data.openei.org/submissions/178"
+status = "Captured"
+missing = []
+file_count = 2
+byte_total = 6729788
+rights_link = "Appendix I SRC:ASY-15 (PAGE B-at/RA {at}); D10-v2 Rights B-at/RA; CC BY 4.0; sources.toml row pending BD-035"
+index_count = 2
+coa_routes = "[{\"resolved\": true, \"url\": \"https://data.openei.org/files/178/coa.zip\"}, {\"resolved\": true, \"url\": \"https://www.netl.doe.gov/sites/default/files/netl-file/coa.zip\"}]"
+routes_equal = true
+original = "https://data.openei.org/files/178/coa.zip"
+
+[[snapshot.parts]]
+part = "CA-03"
+manifest = "blake3:fed0fb947716b5634518eb40954e3848a1c0264c9b8ba00da82ef9d51d3f4e4e"
+terms_snapshot = "blake3:1a81f4b5479db1b7630a80934d4516825e445895e39576567cb7ec7885ff1023"
+terms_url = "https://www.statcan.gc.ca/en/reference/licence"
+status = "Partial"
+missing = ["https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510004401"]
+file_count = 18
+byte_total = 29925272
+rights_link = "Appendix I SRC:CA-03 (API A/RA {at}); D10-v2 Rights A/RA; Statistics Canada Open Licence; sources.toml row pending BD-035"
+index_count = 19
+tables = 6
+wds_status = "{\"25100014\": {\"archiveStatusCode\": \"2\", \"archiveStatusEn\": \"CURRENT - a cube available to the public and that is current\", \"cubeEndDate\": \"2016-02-01\", \"cubeStartDate\": \"1985-01-01\", \"cubeTitleEn\": \"Crude oil and equivalent, monthly supply and disposition\", \"releaseTime\": \"2017-05-09T08:30\"}, \"25100041\": {\"archiveStatusCode\": \"2\", \"archiveStatusEn\": \"CURRENT - a cube available to the public and that is current\", \"cubeEndDate\": \"2018-12-01\", \"cubeStartDate\": \"1956-01-01\", \"cubeTitleEn\": \"Refinery supply of crude oil and equivalent, monthly\", \"releaseTime\": \"2021-07-19T09:50\"}, \"25100042\": {\"archiveStatusCode\": \"2\", \"archiveStatusEn\": \"CURRENT - a cube available to the public and that is current\", \"cubeEndDate\": \"2018-12-01\", \"cubeStartDate\": \"1982-01-01\", \"cubeTitleEn\": \"Refinery use of other materials, monthly\", \"releaseTime\": \"2020-09-04T08:30\"}, \"25100043\": {\"archiveStatusCode\": \"2\", \"archiveStatusEn\": \"CURRENT - a cube available to the public and that is current\", \"cubeEndDate\": \"2018-12-01\", \"cubeStartDate\": \"1956-01-01\", \"cubeTitleEn\": \"Refined petroleum products statistics, monthly\", \"releaseTime\": \"2020-09-04T08:30\"}, \"25100044\": {\"archiveStatusCode\": \"2\", \"archiveStatusEn\": \"CURRENT - a cube available to the public and that is current\", \"cubeEndDate\": \"2018-12-01\", \"cubeStartDate\": \"1956-01-01\", \"cubeTitleEn\": \"Supply and disposition of refined petroleum products, monthly\", \"releaseTime\": \"2020-09-04T08:30\"}, \"25100076\": {\"archiveStatusCode\": \"1\", \"archiveStatusEn\": \"ARCHIVED -  a cube publicly available but no longer being updated\", \"cubeEndDate\": \"2020-11-01\", \"cubeStartDate\": \"2019-01-01\", \"cubeTitleEn\": \"Petroleum products supply and disposition, monthly, inactive\", \"releaseTime\": \"2021-03-09T08:35\"}}"
 
 [[snapshot]]
 snapshot_id = "WK0-10"

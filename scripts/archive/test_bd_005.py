@@ -12,7 +12,9 @@ case writes into a fresh tests/.work/bd_005/<run>/<case>/ directory.
 Run: python3 scripts/archive/test_bd_005.py
 """
 import http.server
+import io
 import json
+import zipfile
 import os
 import re
 import stat
@@ -31,14 +33,22 @@ BUDGET = ["--cores", "2", "--mem-gb", "0.5", "--wall-min", "5"]
 sys.path.insert(0, os.path.dirname(TOOL))
 import forl_archive as fa  # noqa: E402
 
+
+def zip_bytes(name, text):
+    """A real zip container (one member, fixed timestamp): bytes that carry the signature their name claims."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(zipfile.ZipInfo(name, date_time=(2026, 11, 29, 0, 0, 0)), text)
+    return buf.getvalue()
+
 INVENTORY = [{"table_name": n, "table_schema": "ghg", "active": act} for n, act in (
     ("y_subpart_level_information", True), ("y_flare_information", True), ("y_retired_table", False),
     ("c_subpart_level_information", True), ("p_subpart_level_info", True), ("mm_subpart_level_information", True),
     ("w_unrelated_subpart", True))]
 ROWS = {"y_subpart_level_information": 3, "y_flare_information": 2, "c_subpart_level_information": 5,
         "p_subpart_level_info": 1, "mm_subpart_level_information": 2, "pub_dim_facility": 4}
-FILES = {"2023_data_summary_spreadsheets.zip": b"PK summary", "ghgp_data_parent_company.xlsb": b"xlsb parent",
-         "emissions_by_unit_and_fuel_type_c_d_aa.zip": b"PK unit fuel"}
+FILES = {"2023_data_summary_spreadsheets.zip": zip_bytes("summary.xlsx", b"summary"), "ghgp_data_parent_company.xlsb": b"xlsb parent",
+         "emissions_by_unit_and_fuel_type_c_d_aa.zip": zip_bytes("unit_fuel.xlsx", b"unit fuel")}
 FOIA = {"1mxxFoiaWorkbookId0000000000": ("2024_GHGRP_Direct_Emitter_Summary_Data_EIP.xlsx", b"PK foia workbook"),
         "12fJCloseOutLetterId00000000": ("2025-EPA-07958 Close Out Letter (SL).pdf", b"%PDF-1.6 close out")}
 
