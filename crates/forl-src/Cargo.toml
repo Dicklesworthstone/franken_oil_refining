@@ -1,0 +1,15 @@
+[package]
+name = "forl-src"
+description = "FORL forl-src (S1, Fenceline): WK0 skeleton (BD-021); scaffolded, not implemented"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-types = { workspace = true }
+forl-store = { workspace = true }
+
+[lints]
+workspace = true

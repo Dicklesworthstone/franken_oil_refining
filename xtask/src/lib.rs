@@ -1,0 +1,19 @@
+//! `xtask` (T, Crosscheck): FORL workspace lints and tools (plan §60.3, §60.5). Dev-only; never shipped.
+//!
+//! WK0 (BD-021) adds:
+//! - the L-11 unsafe-clause lint;
+//! - the one-asupersync-id check;
+//! - the `$BUILD_SSD` target-dir derivation;
+//! - the volume-path scan and the source-tree digest;
+//! - the `forl.receipt.v1` writer and validator.
+//!
+//! The binary's subcommands are in [`cli`].
+#![forbid(unsafe_code)]
+
+pub mod cli;
+pub mod lexer;
+pub mod one_id;
+pub mod receipt;
+pub mod target_dir;
+pub mod tree;
+pub mod unsafe_lint;

@@ -1,0 +1,15 @@
+# BD-021 fixture: a standalone workspace, never a member of the main workspace (it is listed in `exclude`).
+[package]
+name = "forl-binroot"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "forl-binroot-tool"
+path = "src/bin/tool.rs"
+
+[workspace]

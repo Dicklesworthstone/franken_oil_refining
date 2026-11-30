@@ -1,0 +1,4 @@
+# BD-021 fixture: a workspace that adds an M0 crate after Commit 1.
+[workspace]
+resolver = "3"
+members = ["crates/forl-types", "crates/forl-qty"]

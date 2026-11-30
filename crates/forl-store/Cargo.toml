@@ -1,0 +1,16 @@
+[package]
+name = "forl-store"
+description = "FORL forl-store (S1, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-types = { workspace = true }
+forl-registry = { workspace = true }
+forl-runtime = { workspace = true }
+
+[lints]
+workspace = true

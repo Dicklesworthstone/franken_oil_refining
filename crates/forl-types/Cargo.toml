@@ -1,0 +1,13 @@
+[package]
+name = "forl-types"
+description = "FORL forl-types (S0, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

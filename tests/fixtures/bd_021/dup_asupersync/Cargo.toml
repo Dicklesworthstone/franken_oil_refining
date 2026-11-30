@@ -1,0 +1,12 @@
+# BD-021 fixture: a second asupersync identity (path source, same version string as the registry pin).
+[package]
+name = "forl-runtime"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+asupersync = { version = "=0.7.0", default-features = false }
+asupersync_shadow = { package = "asupersync", path = "vendor/asupersync" }
+
+[workspace]

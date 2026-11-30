@@ -1,0 +1,42 @@
+# FORL main workspace (plan §60.7; BD-021).
+#
+# - The six WK0 crates of §60.4 are empty skeletons: "scaffolded", not implemented (§0.2). Content arrives with BD-029
+#   onward.
+# - There is one asupersync identity: registry `=0.7.0`, checksum dd9be531…7bf2 (§58.1, INV-RT-01). Only
+#   `forl-runtime` names it (§60.2 L-4).
+# - Island crates (`surfaces/mcp`, `workers/*`, `annex/gymnasium`) are separate workspaces and are never members here
+#   (ADR-013, §60.6).
+# - `[patch]` is absent. If added, it may point only at an audited git rev (§60.7; ADR-022, consume, never fork).
+# - CARGO_TARGET_DIR is derived from $BUILD_SSD (scripts/env/forl_cargo_env.sh, `xtask target-dir`) and never
+#   hardcoded.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-types",
+    "crates/forl-registry",
+    "crates/forl-runtime",
+    "crates/forl-store",
+    "crates/forl-src",
+    "xtask",
+]
+exclude = ["tests/fixtures"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license-file = "LICENSE"
+publish = false
+repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
+
+[workspace.dependencies]
+asupersync = { version = "=0.7.0", default-features = false }
+forl-types = { path = "crates/forl-types" }
+forl-registry = { path = "crates/forl-registry" }
+forl-runtime = { path = "crates/forl-runtime" }
+forl-store = { path = "crates/forl-store" }
+forl-src = { path = "crates/forl-src" }
+blake3 = { version = "=1.8.8", default-features = false, features = ["std", "pure"] }
+serde_json = { version = "=1.0.154" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

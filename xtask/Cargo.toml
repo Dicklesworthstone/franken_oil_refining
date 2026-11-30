@@ -1,0 +1,22 @@
+[package]
+name = "xtask"
+description = "FORL xtask (T, Crosscheck): workspace lints and tools. WK0: the L-11 unsafe-clause lint, the one-asupersync check, the target-dir derivation and the receipt validator (BD-021)"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[dependencies]
+blake3 = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
