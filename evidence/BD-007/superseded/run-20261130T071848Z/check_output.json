@@ -1,0 +1,28 @@
+{
+ "arm_00a": "fail",
+ "arm_00b_gap": true,
+ "bytes": 483781986,
+ "check": "archive manifest evidence check",
+ "exit": 5,
+ "files": 276,
+ "index_count": 281,
+ "index_count_rederived": 281,
+ "manifest": "blake3:ef06542301cb5c85dfbcfa31896b28ca1594374965e82b3822b002b50a3ec304",
+ "objects_rehashed": 276,
+ "objects_type_verified": 276,
+ "problems": [
+  "status Partial: missing 5 object(s)"
+ ],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-04",
+ "zips_verified": {
+  "facility_process_zip": {
+   "members": 11,
+   "zip_ok": true
+  },
+  "smoke_point_flat_file": {
+   "members": 1,
+   "zip_ok": true
+  }
+ }
+}

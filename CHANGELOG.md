@@ -33,8 +33,9 @@ snapshots.
 - **ICR docket documents (BD-004).** WK0-01 waits on 11 regulations.gov docket documents. The public `DEMO_KEY`
   allows 10 API calls a day. Rerun `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` with a free api.data.gov key in
   `FORL_REGULATIONS_API_KEY`, or with `DEMO_KEY` on two consecutive days.
-- **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page and CSB
-  has 6 objects its own server blocks. Until you rule, both rows stay `Partial`. See the decision calendar in
+- **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page, CSB
+  has 6 objects its own server blocks, and the 2023 NEI has 4 TSD objects that return 404 with no Wayback copy (see
+  section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
 
 ---
@@ -583,6 +584,29 @@ the first bead on the plan's longest chain: BD-021's Commit 1 needs its delivery
 **Closed workstreams**
 
 - BD-001 closed: e2e output `blake3:a4e9d47f…6678`, delivery receipt `blake3:23703165…13f0`.
+
+## 13) The 2023 NEI point-source archive (BD-007, 2026-11-30)
+
+The 2023 National Emissions Inventory (SRC:EPA-17) is the facility-process emissions corpus the refinery-level
+models calibrate against. Snapshot WK0-04 archives the point files and their documentation together.
+
+**Delivered capability**
+
+- Row `WK0-04` (`Partial`) in `registries/archive_snapshots.toml`:
+  - 276 content-addressed objects, 483,781,986 bytes, manifest `blake3:ef065423…c304`;
+  - the facility-process by-region zip (11 members) and the SMOKE FF10 point flat file, with their zip CRCs verified;
+  - the supporting-data page, the EPA terms snapshot and the TSD book on gaftp.
+- Three runs archived identical bytes, with 0 mismatches when every object was re-hashed. The third run's capturer
+  adds a `SOURCE_GONE` record plus the Wayback mirror it tried for each dead object. The four TSD objects that EPA
+  serves as 404 have no Wayback copy, and nothing was substituted.
+- The row was captured into a side registry beside the parallel captures and merged with `forl_archive.py merge`.
+  The named check, "archive manifest evidence check", gives byte-identical output on both registries
+  (`blake3:6c42d8fb…0795`).
+- Details: [`evidence/BD-007/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-007/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-007 stays open until the owner's gap ruling or a replay after EPA restores the objects.
 
 ---
 
