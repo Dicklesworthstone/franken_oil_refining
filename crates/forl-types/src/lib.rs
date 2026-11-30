@@ -14,6 +14,10 @@ mod ids;
 #[cfg(feature = "domain-types")]
 pub use ids::*;
 #[cfg(feature = "domain-types")]
+mod descriptors;
+#[cfg(feature = "domain-types")]
+pub use descriptors::*;
+#[cfg(feature = "domain-types")]
 mod rights;
 #[cfg(feature = "domain-types")]
 pub use rights::*;

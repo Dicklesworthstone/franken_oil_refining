@@ -44,6 +44,22 @@ Each set contains framed UTF-8 IDs in strictly increasing string order.
 A duplicate or reordered input is malformed (902). Derivation policy and
 catalogue lookups belong to `forl-src`.
 
+Each typed ID has a canonical record that binds its kind to its exact validated
+text. Unit-card references carry a complete semantic version; content references
+bind their typed name to a digest. Decode errors preserve the distinction between
+malformed framing (902), invalid identifiers (511), and grade-token errors (112).
+
+## Evidence and authority descriptors
+
+Determinism class, host scope, worker invariance, computation determinism,
+encoding determinism and replay input scope are distinct typed records. Worker
+counts and safety flags have one canonical sorted representation; decoders reject
+duplicates and reordered fields. These descriptors record a claim and its scope;
+classification rules and the evidence admitting a claim belong to later layers.
+`NoAuthorityFlags` keeps all five authority flags private and permanently false,
+and rejects any wire representation that asserts authority. Access classes, lane
+tags and object-safe guard checks are available without adding IO to S0.
+
 ## Time and clock declarations
 
 `SimTimeNs` identifies an instant relative to a world epoch. `UtcInstant` identifies an instant on the UTC axis.
@@ -56,4 +72,4 @@ Fixed clock periods must be positive and representable as an integral number of 
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
 under ADR-017. Native two-ISA qualification, substrate admission and the
-remaining BD-029 descriptors are outstanding. Budget: 8–12 kLOC (§60.3).
+registry/schema ratification are outstanding. Budget: 8–12 kLOC (§60.3).
