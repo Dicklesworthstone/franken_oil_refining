@@ -1,0 +1,349 @@
+{
+ "deadline": "2026-12-31",
+ "gap_list": [
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/BNSF/bnsf_data_2016-04-13.pdf"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/BNSF/bnsf_data_2016-12-14.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CP/cp_data_2014-12-10.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CP/cp_data_2015-03-11.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CP/cp_data_2016-10-12.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CSX/csx_data_2015-03-25.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CSX/csx_data_2016-07-13.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CSX/csx_data_2017-01-11.pdf"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CSX/csx_data_2019-08-21.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CTCO/ctco_data_2015-12-02.pdf"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CTCO/ctco_data_2016-08-31.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/CTCO/ctco_data_2020-04-29.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/KCS/kcs_data_2015-03-18.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/KCS/kcs_data_2019-02-20.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/NS/ns_data_2016-07-27.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/NS/ns_data_2019-05-15.xlsx"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/NS/ns_data_2019-07-31.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/UP/up_data_2016-10-12.pdf"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/UP/up_data_2017-02-22.xls"
+  },
+  {
+   "attempts": [
+    {
+     "error": "HTTP 404",
+     "http_status": 404,
+     "mirror": null,
+     "mirror_http_status": null
+    },
+    {
+     "error": null,
+     "http_status": null,
+     "mirror": "https://opendata.stb.gov/",
+     "mirror_http_status": 200
+    }
+   ],
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/UP/up_data_2017-03-01.xls"
+  }
+ ],
+ "snapshot_id": "WK0-10",
+ "status": "Partial",
+ "to_role": "owner",
+ "written_utc": "2026-11-30T03:24:17Z"
+}

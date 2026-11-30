@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""FORL WK0 archive tool (plan §49.7, §66.3 G-DATA-SNAP-00 arm 00a, §72.2 rule 9; first used by bead BD-003).
+
+Subcommands:
+  capture   fetch a corpus index page, its terms page and every file the index offers into a content-addressed
+            intake, write receipts to evidence JSONL, and write the corpus's row in registries/archive_snapshots.toml;
+  check     the "archive manifest evidence check": re-derive the index count from the archived index page, recompute
+            the canonical manifest digest, re-hash every intake object, and check the row's status rules;
+  escalate  write the owner escalation record (role only) with the gap list for a row that is not Captured.
+
+Standalone on purpose: the workspace and `xtask` do not exist on day one. It needs Python 3.11+ (stdlib only) and
+the `b3sum` CLI for BLAKE3; both versions are recorded in every capture.
+
+Exit codes: 0 pass | 2 refused before any work (919 job_budget_undeclared, or a scratch or temporary intake) |
+5 incomplete (SourceGone, Partial, a missing blob, a count mismatch, a missing terms snapshot or rights link, or a
+missing escalation record) | 8 integrity (505 digest_mismatch, or a replay whose objects differ from the committed row).
+
+Rules kept from the plan: no bytes in git (the repository keeps URL, UTC and BLAKE3 locators only); a scratch path is
+never the intake (DR-X1-18); a dead URL is logged SOURCE_GONE with the mirror tried and nothing is substituted; the row
+is Captured only when every indexed object is present and re-hashes equal; a Captured row is never rewritten.
+"""
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import tomllib
+import urllib.error
+import urllib.parse
+import urllib.request
+
+UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
+FILE_RE = re.compile(r"\.(xlsx|xlsm|xls|csv|pdf|zip|docx?|txt)$", re.I)
+HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
+REGISTRY_HEADER = (
+    "# registries/archive_snapshots.toml: the WK0 archive rows (plan §49.7; row rules P1 S1 G01-8, G01-9).\n"
+    "# Locators only: URL, UTC and BLAKE3. No archived bytes are ever committed to git.\n"
+    "# Written by scripts/archive/forl_archive.py capture; checked by its `check` subcommand.\n"
+    "# `stores` (the >= 2 durable copies of arm 00b) is filled by BD-289, never by the capture.\n"
+)
+ROW_KEYS = ["snapshot_id", "source_ids", "url", "retrieved_utc", "status", "missing", "last_seen", "mirror",
+            "index_snapshot", "index_count", "file_count", "byte_total", "manifest", "terms_url", "terms_snapshot",
+            "rights_link", "intake", "stores", "budget", "tools"]
+
+
+class Refusal(SystemExit):
+    pass
+
+
+def refuse(code, name, exit_code, **kw):
+    print(json.dumps({"refused": True, "code": code, "name": name, **kw}, sort_keys=True))
+    raise Refusal(exit_code)
+
+
+def utcnow():
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ── BLAKE3 via b3sum ─────────────────────────────────────────────────────────────────────────────────────────────
+def b3_bytes(data):
+    return subprocess.run(["b3sum", "--no-names", "-"], input=data, capture_output=True, check=True).stdout.decode().strip()
+
+
+def b3_files(paths):
+    """BLAKE3 of many files, batched; returns {path: hex} (missing files are absent)."""
+    out, existing = {}, [p for p in paths if os.path.isfile(p)]
+    for i in range(0, len(existing), 400):
+        chunk = existing[i:i + 400]
+        res = subprocess.run(["b3sum", "--"] + chunk, capture_output=True, check=True, text=True).stdout
+        for line, p in zip(res.splitlines(), chunk):
+            out[p] = line.split()[0].lstrip("\\")
+    return out
+
+
+def tool_versions():
+    return {"python": sys.version.split()[0],
+            "b3sum": subprocess.run(["b3sum", "--version"], capture_output=True, text=True).stdout.strip(),
+            "tool": "scripts/archive/forl_archive.py",
+            "tool_blake3": b3_files([os.path.abspath(__file__)])[os.path.abspath(__file__)]}
+
+
+# ── budget and intake guards ─────────────────────────────────────────────────────────────────────────────────────
+def declared_budget(a):
+    vals = {"cores": a.cores or os.environ.get("FORL_JOB_CORES"),
+            "mem_gb": a.mem_gb or os.environ.get("FORL_JOB_MEM_GB"),
+            "wall_min": a.wall_min or os.environ.get("FORL_JOB_WALL_MIN")}
+    missing = [k for k, v in vals.items() if not v]
+    if missing:
+        refuse(919, "job_budget_undeclared", 2, missing=missing,
+               hint="declare --cores, --mem-gb and --wall-min (or FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN)")
+    return {"cores": int(vals["cores"]), "mem_gb": float(vals["mem_gb"]), "wall_min": float(vals["wall_min"])}
+
+
+def _under(path, root):
+    root = os.path.realpath(root)
+    return path == root or path.startswith(root.rstrip("/") + "/")
+
+
+def valid_intake(path, create):
+    real = os.path.realpath(path)
+    hits = [v for v in ("BIG_SCRATCH", "BUILD_SSD") if os.environ.get(v) and _under(real, os.environ[v])]
+    hits += [t for t in sorted({tempfile.gettempdir(), "/tmp", "/private/tmp", "/var/folders", "/private/var/folders"})
+             if _under(real, t)]
+    if hits:
+        refuse("DR-X1-18", "scratch_intake_refused", 2, intake_under=hits,
+               hint="the intake must be operator-owned, non-scratch storage outside $BIG_SCRATCH and $BUILD_SSD")
+    if create:
+        os.makedirs(real, exist_ok=True)
+    elif not os.path.isdir(real):
+        refuse(506, "intake_missing", 5, intake=real)
+    return real
+
+
+# ── fetch and store ─────────────────────────────────────────────────────────────────────────────────────────────
+def safe_url(url):
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
+
+
+def fetch(url, timeout=120, attempts=3):
+    info = {}
+    for i in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(safe_url(url), headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+                info = {"http_status": r.status, "final_url": r.geturl(), "last_modified": r.headers.get("Last-Modified"),
+                        "etag": r.headers.get("ETag"), "content_type": r.headers.get("Content-Type"), "attempts": i}
+                cl = r.headers.get("Content-Length")
+                if cl is not None and cl.isdigit() and int(cl) != len(data):
+                    info.update(error=f"truncated: Content-Length {cl}, read {len(data)}")
+                elif r.status == 200:
+                    return info, data
+        except urllib.error.HTTPError as e:
+            info = {"http_status": e.code, "error": f"HTTP {e.code}", "attempts": i}
+        except Exception as e:  # network errors are recorded, never hidden
+            info = {"http_status": None, "error": f"{type(e).__name__}: {e}", "attempts": i}
+        if i < attempts:
+            time.sleep(2 * i * i)
+    return info, None
+
+
+def blob_path(intake, hexd):
+    return os.path.join(intake, "blake3", hexd[:2], hexd)
+
+
+def store(intake, data):
+    """Write bytes content-addressed and read-only; an existing object must re-hash to its name."""
+    h = b3_bytes(data)
+    dst = blob_path(intake, h)
+    if os.path.exists(dst):
+        if b3_files([dst]).get(dst) != h:
+            refuse(505, "digest_mismatch", 8, object=dst)
+        return h
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    part_dir = os.path.join(intake, ".partial")
+    os.makedirs(part_dir, exist_ok=True)
+    tmp = os.path.join(part_dir, f"{h}.{os.getpid()}.{threading.get_ident()}")
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, dst)
+    os.chmod(dst, 0o444)
+    return h
+
+
+# ── index, manifest and registry ────────────────────────────────────────────────────────────────────────────────
+def index_links(page, base_url):
+    """Every file the index page offers: href targets whose path ends in a document or data extension."""
+    out = set()
+    for h in HREF_RE.findall(page.decode("utf-8", "replace")):
+        u = urllib.parse.urldefrag(urllib.parse.urljoin(base_url, html.unescape(h).strip()))[0]
+        if FILE_RE.search(urllib.parse.urlsplit(u).path):
+            out.add(u)
+    return sorted(out)
+
+
+def path_of(url):
+    s = urllib.parse.urlsplit(url)
+    return s.netloc + s.path + ("?" + s.query if s.query else "")
+
+
+def canonical_manifest(files):
+    """One line per object, sorted by (path, blake3): '<blake3>  <byte_len>  <part>  <path>'. Order-independent."""
+    return "".join(f"{f['blake3']}  {f['byte_len']}  {f['part']}  {f['path']}\n"
+                   for f in sorted(files, key=lambda f: (f["path"], f["blake3"])))
+
+
+def manifest_digest(files):
+    return "blake3:" + b3_bytes(canonical_manifest(files).encode())
+
+
+def tstr(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=True)
+    if isinstance(v, list):
+        return "[" + ", ".join(tstr(x) for x in v) + "]"
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{k} = {tstr(x)}" for k, x in v.items()) + " }"
+    raise TypeError(type(v))
+
+
+def dump_registry(rows):
+    out = [REGISTRY_HEADER]
+    for r in sorted(rows, key=lambda r: r["snapshot_id"]):
+        out.append("[[snapshot]]")
+        keys = ROW_KEYS + sorted(k for k in r if k not in ROW_KEYS and k not in ("files", "parts"))
+        out += [f"{k} = {tstr(r[k])}" for k in keys if r.get(k) is not None]
+        out.append("files = [")
+        out += [f"  {tstr(f)}," for f in sorted(r.get("files", []), key=lambda f: (f["path"], f["blake3"]))]
+        out.append("]")
+        for p in r.get("parts", []):
+            out += ["", "[[snapshot.parts]]"] + [f"{k} = {tstr(p[k])}" for k in p]
+        out.append("")
+    return "\n".join(out)
+
+
+def load_registry(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, "rb") as fh:
+        return tomllib.load(fh).get("snapshot", [])
+
+
+def write_text_atomic(path, text):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
+class Log:
+    def __init__(self, path):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        self.fh, self.lock = open(path, "a", encoding="utf-8"), threading.Lock()
+
+    def write(self, **kw):
+        with self.lock:
+            self.fh.write(json.dumps({"utc": utcnow(), **kw}, sort_keys=True) + "\n")
+            self.fh.flush()
+
+
+# ── capture ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def cmd_capture(a):
+    bud = declared_budget(a)
+    intake = valid_intake(a.intake, create=True)
+    tools = tool_versions()
+    stop_at = time.monotonic() + bud["wall_min"] * 60
+    rows = load_registry(a.registry)
+    prior = next((r for r in rows if r["snapshot_id"] == a.snapshot_id), None)
+    replay = prior is not None and prior.get("status") == "Captured"
+    stamp = (a.utc or utcnow()).replace(":", "")
+    log_path = (os.path.join(a.evidence, "supplementary", stamp, "capture.jsonl") if prior
+                else os.path.join(a.evidence, "capture.jsonl"))
+    log = Log(log_path)
+    started = a.utc or utcnow()
+    common = {"snapshot_id": a.snapshot_id, "source_id": a.source_id}
+    log.write(event="capture_start", **common, index_url=a.index_url, terms_url=a.terms_url, mirror_url=a.mirror_url,
+              intake="file://" + intake, budget=bud, tools=tools, replay_of_captured_row=replay, prior_status=prior and prior.get("status"))
+
+    meta, page = fetch(a.index_url)
+    if page is None:
+        mmeta = fetch(a.mirror_url)[0] if a.mirror_url else {}
+        log.write(event="source_gone", **common, url=a.index_url, **meta, mirror=a.mirror_url,
+                  mirror_http_status=mmeta.get("http_status"), note="the mirror is a successor portal; nothing is substituted")
+        if prior is None:
+            row = {"snapshot_id": a.snapshot_id, "source_ids": [a.source_id], "url": a.index_url, "retrieved_utc": started,
+                   "status": "SourceGone", "missing": [a.index_url], "mirror": a.mirror_url or "", "index_count": 0,
+                   "file_count": 0, "byte_total": 0, "manifest": manifest_digest([]), "terms_url": a.terms_url,
+                   "terms_snapshot": "", "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [],
+                   "budget": bud, "tools": tools, "files": [],
+                   "parts": [{"part": a.source_id, "manifest": manifest_digest([]), "terms_snapshot": "", "status": "SourceGone"}]}
+            write_text_atomic(a.registry, dump_registry(rows + [row]))
+        print(json.dumps({"status": "SourceGone", "url": a.index_url, **meta, "log": log_path}, sort_keys=True))
+        return 5
+
+    index_hex = store(intake, page)
+    links = index_links(page, meta.get("final_url") or a.index_url)
+    log.write(event="index", **common, url=a.index_url, **meta, byte_len=len(page), blake3=index_hex, index_count=len(links))
+    tmeta, terms = fetch(a.terms_url)
+    terms_hex = store(intake, terms) if terms is not None else ""
+    log.write(event="terms" if terms is not None else "source_gone", **common, url=a.terms_url, **tmeta,
+              byte_len=len(terms) if terms is not None else None, blake3=terms_hex or None, rights_link=a.rights_link)
+
+    def one(u):
+        if time.monotonic() > stop_at:
+            return u, {"http_status": None, "error": "wall_budget_exhausted", "attempts": 0}, None
+        m, data = fetch(u)
+        if data is None:
+            return u, m, None
+        time.sleep(a.delay)
+        return u, m, (store(intake, data), len(data))
+
+    files, missing = [], []
+    with cf.ThreadPoolExecutor(max_workers=max(1, bud["cores"])) as ex:
+        for n, (u, m, got) in enumerate(ex.map(one, links), 1):
+            if got:
+                files.append({"path": path_of(u), "byte_len": got[1], "blake3": got[0], "part": a.source_id})
+                log.write(event="fetched", **common, url=u, **m, byte_len=got[1], blake3=got[0],
+                          intake_locator=f"blake3/{got[0][:2]}/{got[0]}")
+            else:
+                missing.append(u)
+                log.write(event="object_unfetched", **common, url=u, **m)
+            if n % 500 == 0:
+                print(f"progress {n}/{len(links)} fetched={len(files)} missing={len(missing)}", file=sys.stderr, flush=True)
+    if missing and a.mirror_url:
+        mmeta = fetch(a.mirror_url)[0]
+        for u in missing:
+            log.write(event="source_gone", **common, url=u, mirror=a.mirror_url, mirror_http_status=mmeta.get("http_status"),
+                      note="the successor portal does not host the published files; nothing is substituted")
+    if not terms_hex:
+        missing.append(a.terms_url)
+    status = "Captured" if not missing else "Partial"
+    md = manifest_digest(files)
+    write_text_atomic(os.path.join(intake, "manifests", f"{a.snapshot_id}.{md[7:]}.txt"), canonical_manifest(files))
+    log.write(event="count", **common, index_count=len(links), captured=len(files), missing=len(missing))
+
+    if replay:
+        old = {(f["path"], f["blake3"]) for f in prior["files"]}
+        new = {(f["path"], f["blake3"]) for f in files}
+        added, gone = sorted(new - old), sorted(old - new)
+        terms_changed = bool(terms_hex) and ("blake3:" + terms_hex) != prior.get("terms_snapshot")
+        sup = os.path.dirname(log_path)
+        write_text_atomic(os.path.join(sup, "manifest.txt"), canonical_manifest(files))
+        write_text_atomic(os.path.join(sup, "manifest.blake3"), f"{md}  {a.snapshot_id}-supplementary  files={len(files)}\n")
+        same = not added and not gone and not terms_changed and md == prior["manifest"]
+        log.write(event="replay_compare", **common, same=same, manifest=md, committed=prior["manifest"],
+                  added_or_changed=[p for p, _ in added], no_longer_offered=[p for p, _ in gone], terms_changed=terms_changed)
+        print(json.dumps({"replay": True, "same": same, "manifest": md, "committed": prior["manifest"],
+                          "added_or_changed": len(added), "no_longer_offered": len(gone), "terms_changed": terms_changed,
+                          "row_rewritten": False, "log": log_path}, sort_keys=True))
+        return 0 if same else 8
+
+    row = {"snapshot_id": a.snapshot_id, "source_ids": [a.source_id], "url": a.index_url, "retrieved_utc": started,
+           "status": status, "missing": sorted(missing), "index_snapshot": "blake3:" + index_hex,
+           "index_count": len(links), "file_count": len(files), "byte_total": sum(f["byte_len"] for f in files),
+           "manifest": md, "terms_url": a.terms_url, "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
+           "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [], "budget": bud, "tools": tools,
+           "files": files, "parts": [{"part": a.source_id, "manifest": md,
+                                      "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
+                                      "status": status, "missing": sorted(missing)}]}
+    if prior is not None:  # a Partial or SourceGone row may be completed; a Captured row never reaches here
+        log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
+    write_text_atomic(a.registry, dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
+                      f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n")
+    log.write(event="capture_end", **common, status=status, manifest=md, files=len(files), bytes=row["byte_total"],
+              missing=sorted(missing))
+    print(json.dumps({"status": status, "manifest": md, "index_count": len(links), "files": len(files),
+                      "bytes": row["byte_total"], "missing": len(missing), "log": log_path}, sort_keys=True))
+    return 0 if status == "Captured" else 5
+
+
+# ── check: the archive manifest evidence check ──────────────────────────────────────────────────────────────────
+def cmd_check(a):
+    intake = valid_intake(a.intake, create=False)
+    rows = load_registry(a.registry)
+    r = next((x for x in rows if x["snapshot_id"] == a.snapshot_id), None)
+    if r is None:
+        refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
+    problems = []  # (exit_code, text)
+    files = r.get("files", [])
+    parts = {p["part"]: p for p in r.get("parts", [])}
+    if not r.get("terms_snapshot"):
+        problems.append((5, "terms_snapshot missing"))
+    if not r.get("rights_link"):
+        problems.append((5, "rights link missing"))
+    if not parts:
+        problems.append((5, "902 registry_load_rejected: no parts"))
+    for f in files:
+        if f.get("part") not in parts:
+            problems.append((5, f"902 registry_load_rejected: file part {f.get('part')!r} not in parts: {f['path']}"))
+            break
+    if r.get("status") == "Captured" and any(p.get("status") != "Captured" for p in parts.values()):
+        problems.append((5, "902 registry_load_rejected: row status Captured disagrees with its parts"))
+    md = manifest_digest(files)
+    if md != r.get("manifest"):
+        problems.append((8, f"505 digest_mismatch: canonical manifest {md} != committed {r.get('manifest')}"))
+    if a.committed and os.path.exists(a.committed):
+        committed = open(a.committed, encoding="utf-8").read().split()[0]
+        if committed != r.get("manifest"):
+            problems.append((8, f"505 digest_mismatch: evidence digest {committed} != row {r.get('manifest')}"))
+    # count reconciliation against the archived index page itself
+    idx = r.get("index_snapshot", "")[7:]
+    index_count = None
+    if idx:
+        ip = blob_path(intake, idx)
+        if not os.path.isfile(ip):
+            problems.append((5, "506: archived index page missing from the intake"))
+        elif b3_files([ip]).get(ip) != idx:
+            problems.append((8, "505 digest_mismatch: archived index page"))
+        else:
+            index_count = len(index_links(open(ip, "rb").read(), r["url"]))
+            if index_count != r.get("index_count"):
+                problems.append((5, f"index count {index_count} re-derived != recorded {r.get('index_count')}"))
+    elif r.get("status") != "SourceGone":
+        problems.append((5, "index_snapshot missing"))
+    if len(files) != r.get("file_count"):
+        problems.append((5, f"file_count {r.get('file_count')} != files listed {len(files)}"))
+    expected = r.get("index_count", 0) + (1 if r.get("terms_url") in r.get("missing", []) else 0)
+    if r.get("status") != "SourceGone" and len(files) + len(r.get("missing", [])) != expected:
+        problems.append((5, f"accounting: {len(files)} files + {len(r.get('missing', []))} missing != index {r.get('index_count')}"))
+    if r.get("status") == "Captured" and (r.get("missing") or len(files) != r.get("index_count")):
+        problems.append((5, "row says Captured with a short count; never labelled complete"))
+    if r.get("status") in ("Partial", "SourceGone"):
+        problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
+    # re-hash every object, the terms page included
+    want = {blob_path(intake, f["blake3"]): f["path"] for f in files}
+    if r.get("terms_snapshot"):
+        want[blob_path(intake, r["terms_snapshot"][7:])] = "terms_snapshot"
+    got = b3_files(list(want))
+    mism = [want[p] for p in want if p in got and got[p] != os.path.basename(p)]
+    gone = [want[p] for p in want if p not in got]
+    if mism:
+        problems.append((8, f"505 digest_mismatch: {len(mism)} object(s), first {mism[0]}"))
+    if gone:
+        problems.append((5, f"506: {len(gone)} object(s) missing from the intake, first {gone[0]}"))
+    # calendar contract
+    today = a.today or dt.date.today().isoformat()
+    esc = os.path.join(os.path.dirname(a.committed) if a.committed else ".", "escalation.json")
+    if a.escalate_on and today >= a.escalate_on and r.get("status") != "Captured" and not os.path.exists(esc):
+        problems.append((5, f"calendar: {today} >= {a.escalate_on} with gaps and no escalation record"))
+    code = max([c for c, _ in problems], default=0)
+    out = {"check": "archive manifest evidence check", "snapshot_id": a.snapshot_id, "row_status": r.get("status"),
+           "files": len(files), "bytes": sum(f["byte_len"] for f in files), "index_count": r.get("index_count"),
+           "index_count_rederived": index_count, "manifest": md, "objects_rehashed": len(got),
+           # §66.3 arm 00a: Captured, or SourceGone plus the mirror tried, with no integrity problem
+           "arm_00a": "pass" if code == 0 or (r.get("status") == "SourceGone" and r.get("mirror")
+                                              and code < 8) else "fail",
+           "arm_00b_gap": len(r.get("stores", [])) < 2,
+           "problems": [t for _, t in problems], "exit": code}
+    text = json.dumps(out, sort_keys=True, indent=1) + "\n"
+    if a.output:
+        write_text_atomic(a.output, text)
+    print(text, end="")
+    print(f"output blake3:{b3_bytes(text.encode())}", file=sys.stderr)
+    return code
+
+
+def cmd_escalate(a):
+    r = next((x for x in load_registry(a.registry) if x["snapshot_id"] == a.snapshot_id), None)
+    if r is None:
+        refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
+    tried = {}
+    log = os.path.join(a.evidence, "capture.jsonl")
+    if os.path.exists(log):
+        for line in open(log, encoding="utf-8"):
+            e = json.loads(line)
+            if e.get("event") in ("object_unfetched", "source_gone"):
+                tried.setdefault(e["url"], []).append({k: e.get(k) for k in ("http_status", "error", "mirror", "mirror_http_status")})
+    rec = {"to_role": "owner", "snapshot_id": a.snapshot_id, "status": r.get("status"), "deadline": a.deadline,
+           "gap_list": [{"url": u, "attempts": tried.get(u, [])} for u in r.get("missing", [])], "written_utc": utcnow()}
+    write_text_atomic(os.path.join(a.evidence, "escalation.json"), json.dumps(rec, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({"escalation": os.path.join(a.evidence, "escalation.json"), "gaps": len(rec["gap_list"])}))
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("capture")
+    for k in ("--snapshot-id", "--source-id", "--index-url", "--terms-url", "--rights-link", "--intake", "--registry", "--evidence"):
+        c.add_argument(k, required=True)
+    c.add_argument("--mirror-url", default="")
+    c.add_argument("--cores")
+    c.add_argument("--mem-gb")
+    c.add_argument("--wall-min")
+    c.add_argument("--delay", type=float, default=0.05, help="pause per object per worker, to be polite to the publisher")
+    c.add_argument("--utc", help=argparse.SUPPRESS)  # fixed timestamp for test fixtures only
+    k = sub.add_parser("check")
+    for x in ("--snapshot-id", "--intake", "--registry"):
+        k.add_argument(x, required=True)
+    k.add_argument("--committed", help="evidence manifest.blake3 holding the committed digest")
+    k.add_argument("--escalate-on", default="", help="ISO date after which a gap needs an escalation record")
+    k.add_argument("--today", default="")
+    k.add_argument("--output")
+    e = sub.add_parser("escalate")
+    for x in ("--snapshot-id", "--registry", "--evidence", "--deadline"):
+        e.add_argument(x, required=True)
+    a = p.parse_args(argv)
+    try:
+        return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate}[a.cmd](a)
+    except Refusal as r:
+        return r.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

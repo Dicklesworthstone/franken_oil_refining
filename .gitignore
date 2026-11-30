@@ -56,3 +56,6 @@ venv/
 *.key
 credentials*.json
 .claude/settings.local.json
+
+# Test work directories (scripts/archive/test_*.py)
+/tests/.work/

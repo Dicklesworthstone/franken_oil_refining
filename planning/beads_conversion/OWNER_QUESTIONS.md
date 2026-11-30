@@ -2,6 +2,36 @@
 
 Each row is a decision that belongs to the owner. The beads apply the plan's stated default meanwhile, and say what changes once the owner rules. Source: `logs/P1_owner_S*.md`.
 
+## Decision calendar (lead summary, 2026-11-29)
+
+Not every open item can be decided yet. This puts them in order. The beads already apply each default, so none of
+these blocks work today; the dates are when a missing ruling starts to cost something.
+
+**Decide now (calendar-bound):**
+
+| Item | Decide by | Why now | Default while unruled | Lead recommendation |
+|---|---|---|---|---|
+| OPEN-DATA-03 / OPEN-DEL-02: which durable stores hold the WK0 archive | 2026-12-15 | EP 724 (WK0-10) is captured into one operator-owned intake. Arm 00b of G-DATA-SNAP-00 needs two independent durable copies, one off-site, re-hashed on a second machine (BD-289, BD-038) | Two operator-owned, non-scratch copies on different media, one off-site | Accept the default and name the two stores. EP 724 alone is 1.43 GB per copy (6,516 files); the ten corpora together are larger (the 2023 NEI zip alone is 421 MB) |
+| OPEN-OWN-15: ratify the four premises | Before BD-020 (WK0) | The registries carry `attribution = lead_default` until you rule | Lead default | Ratify as written unless you disagree with one: no real-time control, no private data at start, no FrankenSim fork, and the loss ordering |
+| OPEN-DATA-02: rights for the five unknown-terms rows (`ST-01`, `ST-02`, `ST-11`, `ST-25`, `ASY-12`) | WK0 (BD-375) | Layer A, the CVC and the named-synthetic crudes rest on ASY-12; F8 and the compliance tracker rest on the state rows | Quarantine capture only {Fetch, Retain}; each M0 consumer's fallback applies | Put the five rows to counsel now. If counsel is slow, record them as undetermined: the fallbacks keep M0 moving |
+| OPEN-OWN-03: pilot target and sponsor | Outreach starts in WK0 | M2-PILOT opens only on a signed NDA and sponsor | `p_pilot = 0`; M2′ resourced | Start outreach; rule "none" explicitly if no pilot is wanted |
+
+**Wait for the evidence first (do not rule early):**
+
+| Item | Rule after | Before |
+|---|---|---|
+| OPEN-OWN-17: admit the Clarabel solver | BD-096's independent-checker and pinned QP evidence | The inequality arm of G-M2P-PARITY |
+| OPEN-OWN-18: ratify the C0 basis (ADR-026) | BD-058's receipt and BD-059's property test | BD-282, the C0 freeze |
+| OPEN-OWN-19: signer custody and algorithm | The air-gapped rehearsal and the Ed25519 evaluation | BD-286, the production key ceremony |
+
+**Cheap to decide later:**
+
+| Item | Needed before | Default |
+|---|---|---|
+| OPEN-OWN-02: crate and pack namespace | Any crate or pack publication (BD-248) | Provisional `forl-` prefix; nothing published |
+| OPEN-OWN-04: API 581, MPMS 11.1 and D4737 licensed tables | The beads that need custody-grade tables; counsel decides | Open equations plus user-table hooks; derived parameters stay internal |
+| OPEN-OWN-16: nightly verification compute | M1, when KILL-VV-COST binds | 32 core-hours nightly |
+
 | Slice | Item | Default applied | Owner must decide | Beads |
 |---|---|---|---|---|
 | S1 | G01-12 (OPEN-OWN-03, pilot target and sponsor) | `p_pilot = 0` and M2′ resourced. Outreach starts in week 0, the spine and §5.4 reading; errata E35 align §68.1 F7, §69.2 and §L.2 | The pilot target and sponsor (20–80 kb/d regional or specialty, mid-size complex independent, Canadian, or none), and whether a signed NDA and sponsor open the M2-PILOT branch | BD-016 forl-pilot-uvj; BD-280 forl-wk0exit-iek |
