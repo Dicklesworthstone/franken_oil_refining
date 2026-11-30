@@ -8,6 +8,7 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+forl-stream.workspace = true
 forl-basis.workspace = true
 forl-types.workspace = true
 

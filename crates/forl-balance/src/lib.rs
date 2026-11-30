@@ -1,6 +1,7 @@
 //! Checked physical-accounting arithmetic (plan §14.13).
 #![forbid(unsafe_code)]
 
+pub mod closure;
 pub mod realizability;
 mod reaction;
 pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};

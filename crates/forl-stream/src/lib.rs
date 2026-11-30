@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
-use forl_types::Digest32;
+use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
 
 /// Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in that order.
@@ -85,6 +85,16 @@ impl AtomicWeights {
         Ok(Self { revision, weights })
     }
 
+    /// Bind the edition and its actual weights, including omitted entries.
+    pub fn digest(&self) -> Digest32 {
+        let mut record = Encoder::new();
+        record.field(self.revision.as_bytes());
+        for weight in self.weights {
+            record.field(&weight.to_le_bytes());
+        }
+        Digest32::of("forl.atomic-weights.provisional.v1", &record.into_bytes())
+    }
+
     pub fn mass_fg(&self, elements: &ElementInventory) -> Result<i128, InventoryError> {
         let mut mass = elements.ash_ug.checked_mul(1_000_000_000).ok_or(InventoryError::Overflow)?;
         for (z, (&amount, &weight)) in elements.atoms_nmol.iter().zip(&self.weights).enumerate() {
@@ -146,7 +156,50 @@ impl StreamInventory {
                 return Err(InventoryError::InvalidTrace(account));
             }
         }
+        result.traces.retain(|_, v| *v != 0);
+        result.rows.retain(|_, row| match row {
+            MaterialAmount::Species { umol, carry_nmol } => *umol != 0 || *carry_nmol != 0,
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0),
+        });
         Ok(result)
+    }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut e = Encoder::new();
+        e.field(self.layout.as_bytes());
+        e.field(&(self.rows.len() as u64).to_le_bytes());
+        for (&ix, row) in &self.rows {
+            e.field(&ix.0.to_le_bytes());
+            match row {
+                MaterialAmount::Species { umol, carry_nmol } => {
+                    e.field(&[0]);
+                    e.field(&umol.to_le_bytes());
+                    e.field(&carry_nmol.to_le_bytes());
+                }
+                MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                    e.field(&[1]);
+                    for n in bulk_umol { e.field(&n.to_le_bytes()); }
+                    e.field(&ash_ug.to_le_bytes());
+                }
+            }
+        }
+        for (&account, &nmol) in &self.traces {
+            let mut trace = Encoder::new();
+            // Each v1 whole-stream account has a distinct declared formula.
+            // Organic chlorine is additionally attributed to its cut.
+            if let TraceAccount::OrganicChlorine(ix) = account {
+                trace.field(&ix.0.to_le_bytes());
+            } else {
+                trace.field(&[]);
+            }
+            for &(z, n) in account.formula() {
+                trace.field(&[z]);
+                trace.field(&n.to_le_bytes());
+            }
+            trace.field(&nmol.to_le_bytes());
+            e.field(&trace.into_bytes());
+        }
+        Digest32::of("forl.stream-inventory.provisional.v1", &e.into_bytes())
     }
 
     pub fn layout_digest(&self) -> Digest32 { self.layout }

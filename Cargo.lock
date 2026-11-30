@@ -525,6 +525,7 @@ name = "forl-balance"
 version = "0.0.0"
 dependencies = [
  "forl-basis",
+ "forl-stream",
  "forl-types",
 ]
 
