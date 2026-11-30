@@ -20,6 +20,7 @@ import time
 import unittest
 from unittest import mock
 from decimal import Decimal
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -86,6 +87,7 @@ class Case:
         self.e = t14.Env(tsas=tsas)
         self.ledger = self.e.ledger
         self.prereg = "blake3:" + "1" * 64
+        self.questions_digest = "blake3:" + "2" * 64
 
     def preregister(self):
         code, out = wcli("prereg", "--ledger", self.ledger, "--tsas", "local-a", "local-b")
@@ -102,7 +104,9 @@ class Case:
         else:
             b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": registrations}
             author = w.ENTRANT
-        d = w.draft(q, role, model(), author, b, self.prereg, "blake3:" + "2" * 64)
+        m = model()
+        m["target_week"] = q.get("target_week", m["target_week"])
+        d = w.draft(q, role, m, author, b, self.prereg, self.questions_digest)
         d.update(extra)
         t14._n[0] += 1
         p = os.path.join(self.e.d, f"draft-{t14._n[0]}.json")
@@ -407,6 +411,72 @@ class Models(unittest.TestCase):
         self.assertEqual(d["contract"]["grid"], w.LEVELS)
         self.assertEqual(d["author"], {"kind": "ModelVersion", "id": "forl-wk0-seasonal-rw:v1"})
         self.assertEqual(d["segment"]["preregistration"], "blake3:" + "1" * 64)
+
+
+class ObservedScores(unittest.TestCase):
+    def test_completed_crps_known_answers(self):
+        def body(values):
+            return {"contract": w.CONTRACT, "rule": {"name": "CRPS"},
+                    "dist": {"kind": "quantiles", "levels": w.LEVELS, "values": values}}
+
+        # Five percent at zero, five percent uniform over [0,1], ninety percent at one.
+        mixture = body(["0"] + ["1"] * 18)
+        self.assertEqual(w.completed_grid_crps(mixture, 1), Fraction(7, 1200))
+        self.assertEqual(w.completed_grid_crps(mixture, Fraction(1, 2)), Fraction(251, 600))
+        for outcome in (0, 3, 4, 7):
+            self.assertEqual(w.completed_grid_crps(body(["4"] * 19), outcome), abs(outcome - 4))
+        with self.assertRaises(fl.Refused):
+            w.completed_grid_crps(dict(mixture, contract=dict(w.CONTRACT, tails="extrapolate")), 1)
+
+    def test_offline_descriptive_score_binds_admissions_and_earliest_observation(self):
+        c = Case()
+        url = "https://www.cer-rec.gc.ca/example.csv"
+        target = (now() + dt.timedelta(days=4)).date()
+        q = question(family="F3", source_id="SRC:CA-13", region="Ontario", region_kind="province_ge3",
+                     input_urls=[url], cer_region="Ontario", baselines=["Persistence"], primary_baseline="Persistence",
+                     target_week=target.isoformat())
+        q["inputs"][0].update(url=url, source_id=q["source_id"])
+        qpath = os.path.join(c.ledger, "questions.json")
+        raw = fl.canonical({"questions": [q]})
+        fl.write_once(qpath, raw)
+        c.questions_digest = fl.b3(raw)
+        rid, companions = c.question_set(q)
+        archive = os.path.join(c.e.d, "archive")
+        args = ["score-observed", "--registration", rid, "--questions", qpath, "--ledger", c.ledger, "--store", archive]
+        pending = wcli(*args)
+        self.assertEqual((pending[0], pending[1]["status"]), (0, "PendingObservation"))
+        observed_at = now() + dt.timedelta(days=10)
+        corrected_at = observed_at + dt.timedelta(days=2)
+
+        def archive_row(value, stamp):
+            payload = f"Region,Week End,Percent Of Capacity\nOntario,{target:%m/%d/%Y},{value}\n".encode()
+            digest = fl.b3(payload)
+            fl.write_once(os.path.join(archive, digest[7:]), payload)
+            loc = {"source_id": q["source_id"], "url": url, "bytes": len(payload), "blake3": digest,
+                   "utc": iso(stamp), "time_basis": "response_complete", "http_status": 200}
+            fl.append_line(os.path.join(c.ledger, "inputs.jsonl"), loc)
+            return loc
+
+        archive_row(100, corrected_at)
+        original = archive_row(91, observed_at)
+        with mock.patch.object(fl, "now", return_value=corrected_at + dt.timedelta(days=1)):
+            # The log lists the later correction first. Its value must never replace the earlier observation.
+            code, out = wcli(*args)
+            self.assertEqual(code, 0, out)
+            self.assertEqual((out["status"], out["observed"], out["archive"]["blake3"]),
+                             ("DescriptiveFirstObserved", "91", original["blake3"]))
+            self.assertEqual(out["official_resolution"], "PendingFirstReleaseEvidence")
+            self.assertFalse(out["qualification_asserted"])
+            self.assertEqual(Decimal(out["companions"][0]["entrant_minus_baseline"]), 0)
+            self.assertEqual(out["companions"][0]["registration"], companions["Persistence"])
+            self.assertEqual(wcli(*args, "--as-of", iso(observed_at - dt.timedelta(seconds=1)))[1]["status"],
+                             "PendingObservation")
+            # Discovered earlier availability invalidates the committed pair even with two valid receipts.
+            fl.append_line(os.path.join(c.ledger, "first_availability.jsonl"),
+                           {"question": q["qid"], "first_availability_utc": q["cutoff_pinned_utc"]})
+            self.assertEqual(wcli(*args)[1]["code"], 510)
+            archive_row(80, observed_at)
+            self.assertEqual(wcli(*args)[1]["code"], 505)
 
 
 class Registrations(unittest.TestCase):

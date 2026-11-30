@@ -14,6 +14,8 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   register      per question, the baselines first, then the forecast naming their registration ids; each one is
                 registered in the ledger and stamped by both TSAs
   replay        recompute registered distributions from the frozen questions and the cited local archive bytes
+  score-observed  compute paired CRPS for --registration from the earliest numeric observation in completed local
+                archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
                 early-release exclusion applied (first_availability.jsonl)
 
@@ -31,6 +33,7 @@ import sys
 import time
 import urllib.request
 from decimal import ROUND_HALF_EVEN, Decimal
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -983,6 +986,159 @@ def cmd_count(a):
     return report
 
 
+def completed_grid_crps(body, outcome):
+    """Integrate the WK0 completed CDF, including the atoms at its two endpoints."""
+    dist = body["dist"]
+    if (body["rule"] != {"name": "CRPS"} or body["contract"] != CONTRACT
+            or dist.get("kind") != "quantiles" or dist.get("levels") != LEVELS):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="expected the registered WK0 CRPS completion")
+    ff.check_dist(dist)
+    values = [Fraction(v) for v in dist["values"]]
+    if values[0] < 0:
+        raise ff.Refused(213, "predictive_representation_malformed", 3, detail="quantile below registered support")
+    levels = [Fraction(p) for p in LEVELS]
+    y = Fraction(outcome)
+    total = max(values[0] - y, y - values[-1], Fraction(0))
+    for lo, hi, p, q in zip(values, values[1:], levels, levels[1:]):
+        if lo == hi:
+            continue
+        # The CDF is linear from p to q. Integrate F² below y and (1-F)² above y.
+        split = min(hi, max(lo, y))
+        mid = p + (q - p) * (split - lo) / (hi - lo)
+        total += (split - lo) * (p * p + p * mid + mid * mid) / 3
+        a, b = 1 - mid, 1 - q
+        total += (hi - split) * (a * a + a * b + b * b) / 3
+    return total
+
+
+def first_observed(q, ledger, store, as_of):
+    """Earliest completed archive fetch containing the numeric target by the replay instant."""
+    target = dt.date.fromisoformat(q["target_week"])
+    url = q["input_urls"][0]
+    candidates = {}
+    for loc in ff.read_jsonl(ledger.p("inputs.jsonl")):
+        if loc.get("url") == url and loc.get("time_basis") == "response_complete":
+            instant = input_instant(loc.get("utc"), "utc")
+            if instant <= as_of:
+                candidates.setdefault(instant, []).append(loc)
+    for instant, group in sorted(candidates.items()):
+        loc = group[0]
+        if any(row.get("source_id") != q["source_id"] or row.get("http_status") != 200 for row in group):
+            raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="unverified resolver fetch")
+        if any((row.get("blake3"), row.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for row in group):
+            raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=loc["utc"], detail="conflicting fetch records")
+        data = load_input(loc.get("blake3"), store)
+        if len(data) != loc.get("bytes"):
+            raise ff.Refused(505, "digest_mismatch", 8, digest=loc["blake3"], detail="resolver archive length differs")
+        try:
+            series = parse_cer_runs(data, q["cer_region"]) if q["family"] == "F3" else parse_eia_leaf(data)
+        except (ValueError, ArithmeticError, KeyError) as exc:
+            raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="malformed resolver series") from exc
+        if not series:
+            raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="empty or unrecognized resolver series")
+        hits = [value for date, value in series if date == target]
+        if not hits:
+            continue
+        if len(hits) != 1 or not hits[0].is_finite() or hits[0] < 0:
+            raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="ambiguous or invalid target observation")
+        if instant < input_instant(q["horizon"]["end"], "horizon.end"):
+            raise ff.Refused(510, "lookahead_violation", 3, url=url, detail="target appears before the observed period ends")
+        return hits[0], {k: loc[k] for k in ("source_id", "url", "blake3", "bytes", "utc", "time_basis")}
+    return None
+
+
+def scoring_admission(ledger, rid, first_available):
+    stored = json.loads(ff.read_bytes(ledger.envelope_path(rid)))
+    env, _ = ff.compute_admission(ledger, rid, "origin", "main")
+    fields = ("commitment_id", "lead", "proven_commit_time", "counted", "timestamp_policy", "commit_hash", "cutoff")
+    if any(stored.get(k) != env[k] for k in fields) or any(not r["agree"] for r in env["receipts"]):
+        raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="admission differs from archived evidence")
+    if ff.epoch(env["proven_commit_time"]) >= first_available:
+        raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration")
+    if not env["counted"] or env["lead"] != "Forecast":
+        raise ff.Refused(213, "scoring_contract_missing", 3, id=rid, detail="requires a counted Forecast-class pair")
+    return env
+
+
+def cmd_score_observed(a):
+    """Read-only paired scores. A completed fetch evidences observation, independently of first-release status."""
+    now = ff.iso(ff.now())
+    as_of = a.as_of or now
+    instant = input_instant(as_of, "as_of")
+    if instant > ff.epoch(now):
+        raise ff.Refused(510, "lookahead_violation", 3, detail="observation replay instant is in the future")
+    ledger = ff.Ledger(a.ledger)
+    listing = {entry["id"] for entry in ledger.entries()}
+
+    def read_body(rid):
+        if not isinstance(rid, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", rid):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="expected a BLAKE3 registration id")
+        if rid not in listing:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, id=rid, detail="unknown registration")
+        raw = ff.read_bytes(ledger.body_path(rid))
+        if ff.commitment_id(raw) != rid:
+            raise ff.Refused(505, "digest_mismatch", 8, id=rid)
+        return json.loads(raw)
+
+    body = read_body(a.registration)
+    seg = body["segment"]
+    if seg.get("role") != "forecast" or seg.get("family") not in ("F1", "F2", "F3"):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2 or F3 entrant registration")
+    raw = ff.read_bytes(a.questions)
+    if ff.b3(raw) != seg.get("questions"):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="question set differs from registration")
+    matches = [q for q in json.loads(raw)["questions"] if q["qid"] == seg["question"]]
+    if len(matches) != 1:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="question must occur exactly once")
+    q = matches[0]
+    if (body["visibility"] != "Public" or q["visibility"] != "Public"
+            or q["family"] != seg["family"] or q["series"] != body["target_series"]["series"]
+            or q["source_id"] != body["resolution"]["source_id"] or q["region"] != body["quantity"]["region"]
+            or q["unit"] != body["quantity"]["unit"] or q["target_week"] != seg["model"]["target_week"]
+            or q["horizon"] != body["quantity"]["horizon"] or q["release_due"] != body["release_due"]
+            or q["vintage_rule"] != "FirstRelease" or body["resolution"]["vintage_rule"] != {"kind": "FirstRelease"}
+            or body["resolution"]["release"] != q["release"]
+            or not seg["inputs"] or q["input_urls"][0] != seg["inputs"][0]["url"]):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="registered target differs from frozen question")
+    grants, terms = run_inputs(a.ledger)
+    lane = eligibility(q, grants, terms)
+    if lane["lane"] != "public":
+        raise ff.Refused(lane["code"] or 513, lane["name"] or "publication_guard_refused", lane["exit"] or 7,
+                         detail=lane["reasons"])
+    require_analyze(q["source_id"], grants, terms)
+    observed = first_observed(q, ledger, a.store, instant)
+    report = {"registration": a.registration, "question": q["qid"], "series": q["series"], "as_of": as_of,
+              "unit": q["unit"], "target_week": q["target_week"], "official_resolution": "PendingFirstReleaseEvidence",
+              "qualification_asserted": False}
+    if observed is None:
+        return dict(report, status="PendingObservation")
+
+    value, locator = observed
+    cutoff = input_instant(locator["utc"], "utc")
+    for row in ff.read_jsonl(ledger.p("first_availability.jsonl")):
+        if row["question"] == q["qid"]:
+            cutoff = min(cutoff, input_instant(row["first_availability_utc"], "first_availability_utc"))
+    companions = body["baseline"].get("registrations") or {}
+    regs = {a.registration: body, **{rid: read_body(rid) for rid in companions.values()}}
+    ff.require_pinned_oracle(ledger.format())
+    envs = {rid: scoring_admission(ledger, rid, cutoff) for rid in regs}
+    why = companion_exclusion(body, regs, envs, None)
+    if why:
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail=why)
+    loss = completed_grid_crps(body, value)
+
+    def decimal_text(fraction):
+        return str(Decimal(fraction.numerator) / Decimal(fraction.denominator))
+
+    paired = []
+    for method, rid in sorted(companions.items()):
+        base = completed_grid_crps(regs[rid], value)
+        paired.append({"method": method, "registration": rid, "primary": method == body["baseline"]["primary"],
+                       "crps": decimal_text(base), "entrant_minus_baseline": decimal_text(loss - base)})
+    return dict(report, status="DescriptiveFirstObserved", observed=str(value), archive=locator, lead="Forecast",
+                matched_questions=1, crps=decimal_text(loss), companions=paired)
+
+
 def cmd_evidence(a):
     """evidence/BD-015/forecast.jsonl (the `forecast` profile, one line per registration) and summary.json.
 
@@ -1042,12 +1198,14 @@ def cmd_fetch(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="BD-015 WK0 forecast registrations")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
-                                    "count", "evidence", "first-availability", "replay"])
+                                    "count", "evidence", "first-availability", "replay", "score-observed"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
+    ap.add_argument("--registration", help="score-observed: the entrant commitment id")
+    ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
     ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
     ap.add_argument("--ledger", default=LEDGER)
@@ -1063,6 +1221,8 @@ def main(argv=None):
     try:
         if not (a.cores and a.mem_gb and a.wall_min):
             raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
+        if (a.registration or a.as_of) and a.cmd != "score-observed":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--registration and --as-of apply to score-observed")
         if a.inputs_as_of is not None:
             if a.cmd != "build":
                 raise ff.Refused(902, "input_schema_unsupported", 5, detail="--inputs-as-of applies to build")
@@ -1081,7 +1241,7 @@ def main(argv=None):
         else:
             out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
                    "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
-                   "first-availability": cmd_first_availability}[a.cmd](a)
+                   "first-availability": cmd_first_availability, "score-observed": cmd_score_observed}[a.cmd](a)
             code = 0
     except ff.Refused as r:
         out, code = r.record(), r.exit_code
