@@ -370,8 +370,20 @@ def cmd_check(a):
     if r is None:
         refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
     problems = []  # (exit_code, text)
+    if sum(1 for x in rows if x["snapshot_id"] == a.snapshot_id) > 1:
+        problems.append((5, f"902 registry_load_rejected: a second {a.snapshot_id} row"))
     files = r.get("files", [])
     parts = {p["part"]: p for p in r.get("parts", [])}
+    part_intakes = {}
+
+    def intake_of(part):
+        """A part may hold its bytes in its own store (WK0-02's quarantine-only FOIA part); else the row's intake."""
+        loc = (parts.get(part) or {}).get("intake")
+        if not loc:
+            return intake
+        if loc not in part_intakes:
+            part_intakes[loc] = valid_intake(loc[len("file://"):] if loc.startswith("file://") else loc, create=False)
+        return part_intakes[loc]
     if not r.get("terms_snapshot"):
         problems.append((5, "terms_snapshot missing"))
     if not r.get("rights_link"):
@@ -452,9 +464,14 @@ def cmd_check(a):
     if r.get("status") in ("Partial", "SourceGone"):
         problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
     # re-hash every object, the terms page included
-    want = {blob_path(intake, f["blake3"]): f["path"] for f in files}
+    want = {blob_path(intake_of(f["part"]), f["blake3"]): f["path"] for f in files}
     if r.get("terms_snapshot"):
         want[blob_path(intake, r["terms_snapshot"][7:])] = "terms_snapshot"
+    if r.get("table_inventory"):
+        want[blob_path(intake, r["table_inventory"][7:])] = "table_inventory"
+    for name, p in parts.items():
+        if p.get("terms_snapshot") and p["terms_snapshot"] != r.get("terms_snapshot"):
+            want[blob_path(intake_of(name), p["terms_snapshot"][7:])] = f"terms_snapshot of part {name}"
     got = b3_files(list(want))
     mism = [want[p] for p in want if p in got and got[p] != os.path.basename(p)]
     gone = [want[p] for p in want if p not in got]
