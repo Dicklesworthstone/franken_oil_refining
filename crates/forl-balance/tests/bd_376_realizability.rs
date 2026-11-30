@@ -62,3 +62,86 @@ fn subaccount_bound_can_rule_out_an_atom_balanced_composition() {
     assert!(verify(Separation { elements: &[(1, -1), (6, 3)], bounds: &[-1] }).is_err());
     assert!(verify(Separation { elements: &[(1, -1), (6, 3)], bounds: &[0] }).is_err());
 }
+
+#[test]
+fn solver_reconstructs_large_hydrocarbons_and_generates_checkable_exclusions() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let layout = layout();
+    for h in 0..=50 {
+        let target = MolecularTarget { candidates: CANDIDATES, atoms: &[(1, h), (6, 10)], bounds: &[] };
+        let outcome = RealizabilityCheck.solve(&layout, &target, 0).unwrap();
+        if (30..=40).contains(&h) && h % 2 == 0 {
+            let ethane = (40 - h) / 2;
+            assert_eq!(outcome, Composition(vec![10 - 2*ethane, ethane]));
+        } else {
+            let Impossible(certificate) = outcome else { panic!("missing exclusion for H={h}"); };
+            assert_eq!(RealizabilityCheck.verify(&layout, &target, certificate.witness()).unwrap(), Realizability::NotRealizable);
+        }
+    }
+    let n = i64::MAX / 10;
+    let target = MolecularTarget { candidates: CANDIDATES, atoms: &[(1, 10*n), (6, 3*n)], bounds: &[] };
+    assert_eq!(RealizabilityCheck.solve(&layout, &target, 0).unwrap(), Composition(vec![n, n]));
+    let bounds = [SubaccountBound { coefficients: &[0, 1], maximum: n - 1 }];
+    let limited = MolecularTarget { bounds: &bounds, ..target };
+    assert!(matches!(RealizabilityCheck.solve(&layout, &limited, 0).unwrap(), Impossible(_)));
+}
+
+fn layout_hydrogen(counts: &[u16]) -> ComponentLayout {
+    let slots = counts.iter().enumerate().map(|(i, &count)| {
+        let token = SpeciesToken::parse(&format!("H{count}")).unwrap();
+        (ComponentIx(i as u32), ComponentKind::DefinedSpecies {
+            species: token, atoms: vec![(1, count)].into(), standard_state: ReferenceKind::parse("gas").unwrap(),
+        })
+    }).collect();
+    ComponentLayout::new(DependencyRef { kind: ReferenceKind::parse("test").unwrap(),
+        digest: Digest32::of("test.formulas", b"hydrogen") }, slots).unwrap()
+}
+
+#[test]
+fn dependent_formulas_find_a_large_bounded_lattice_solution_without_box_search() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let layout = layout_hydrogen(&[2, 3]);
+    let candidates = [ComponentIx(0), ComponentIx(1)];
+    // 2x+3y=8e18. Require x>=1e18 and x<=1e18+3; smallest feasible x=1e18.
+    let n = 1_000_000_000_000_000_000i64;
+    let bounds = [SubaccountBound { coefficients: &[-1, 0], maximum: -n },
+                  SubaccountBound { coefficients: &[1, 0], maximum: n + 3 }];
+    let target = MolecularTarget { candidates: &candidates, atoms: &[(1, 8*n)], bounds: &bounds };
+    assert_eq!(RealizabilityCheck.solve(&layout, &target, 0).unwrap(), Composition(vec![n, 2*n]));
+}
+
+#[test]
+fn bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_records() {
+    use forl_balance::realizability::{MolecularCertificate, MolecularSolution::*};
+    use forl_basis::realizability::FailedConstraint;
+    let layout = layout_hydrogen(&[2, 3, 5]);
+    let candidates = [ComponentIx(0), ComponentIx(1), ComponentIx(2)];
+    for h in 0..=13 {
+        for limit in -1..=3 {
+            let bounds = [SubaccountBound { coefficients: &[1, 1, -1], maximum: limit }];
+            let target = MolecularTarget { candidates: &candidates, atoms: &[(1, h)], bounds: &bounds };
+            let feasible = (0..=h/2).any(|x| (0..=h/3).any(|y| (0..=h/5).any(|z|
+                2*x+3*y+5*z == h && x+y-z <= limit)));
+            match RealizabilityCheck.solve(&layout, &target, 1000).unwrap() {
+                Composition(v) => {
+                    assert!(feasible);
+                    assert_eq!(RealizabilityCheck.verify(&layout, &target,
+                        RealizabilityWitness::Composition(&v)).unwrap(), Realizability::Realizable);
+                }
+                Impossible(MolecularCertificate::Enumeration(rows)) => {
+                    assert!(!feasible);
+                    let verify = |r: &[FailedConstraint]| RealizabilityCheck.verify(&layout, &target,
+                        RealizabilityWitness::Enumeration(r));
+                    assert_eq!(verify(&rows).unwrap(), Realizability::NotRealizable);
+                    assert!(verify(&rows[..rows.len()-1]).is_err());
+                    let mut forged = rows;
+                    forged[0] = FailedConstraint::Element(118); // unchanging zero == zero
+                    assert!(verify(&forged).is_err());
+                }
+                other => panic!("unexpected bounded outcome {other:?}"),
+            }
+        }
+    }
+    let target = MolecularTarget { candidates: &candidates, atoms: &[(1, 11)], bounds: &[] };
+    assert_eq!(RealizabilityCheck.solve(&layout, &target, 1).unwrap(), SearchLimit { points_tested: 1 });
+}

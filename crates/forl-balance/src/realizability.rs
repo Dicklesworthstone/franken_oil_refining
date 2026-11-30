@@ -1,7 +1,7 @@
 //! Independent integer checks for molecular feasibility witnesses (§14.13).
 use forl_basis::{
     ComponentLayout, FormulaColumn, LayoutError,
-    realizability::{MolecularTarget, Realizability, RealizabilityOracle, RealizabilityWitness},
+    realizability::{FailedConstraint, MolecularTarget, Realizability, RealizabilityOracle, RealizabilityWitness},
 };
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -16,6 +16,9 @@ pub enum WitnessError {
 }
 
 const ELEMENTS: usize = 119;
+
+mod solve;
+pub use solve::{MolecularSolution, MolecularCertificate};
 
 fn element_vector(sparse: &[(u8, i64)]) -> Option<[i64; ELEMENTS]> {
     let mut vector = [0; ELEMENTS];
@@ -44,6 +47,22 @@ fn formula_weight(formula: &FormulaColumn, weights: &[i64; ELEMENTS]) -> i128 {
     }).sum()
 }
 
+fn checked_target(layout: &ComponentLayout, target: &MolecularTarget<'_>)
+    -> Result<([i64; ELEMENTS], Vec<FormulaColumn>), WitnessError>
+{
+    use WitnessError::*;
+    let atoms = element_vector(target.atoms).ok_or(InvalidTarget)?;
+    if atoms.iter().any(|&x| x < 0)
+        || target.candidates.windows(2).any(|p| p[0] >= p[1])
+        || target.bounds.iter().any(|b| b.coefficients.len() != target.candidates.len())
+    {
+        return Err(InvalidTarget);
+    }
+    let formulas = target.candidates.iter().map(|&ix| layout.bind_species(ix))
+        .collect::<Result<Vec<_>, _>>().map_err(Layout)?;
+    Ok((atoms, formulas))
+}
+
 impl RealizabilityOracle for RealizabilityCheck {
     type Error = WitnessError;
 
@@ -54,16 +73,36 @@ impl RealizabilityOracle for RealizabilityCheck {
         witness: RealizabilityWitness<'_>,
     ) -> Result<Realizability, Self::Error> {
         use WitnessError::*;
-        let atoms = element_vector(target.atoms).ok_or(InvalidTarget)?;
-        if atoms.iter().any(|&x| x < 0)
-            || target.candidates.windows(2).any(|p| p[0] >= p[1])
-            || target.bounds.iter().any(|b| b.coefficients.len() != target.candidates.len())
-        {
-            return Err(InvalidTarget);
-        }
-        let formulas = target.candidates.iter().map(|&ix| layout.bind_species(ix))
-            .collect::<Result<Vec<_>, _>>().map_err(Layout)?;
+        let (atoms, formulas) = checked_target(layout, target)?;
         match witness {
+            RealizabilityWitness::Enumeration(failures) => {
+                let limits = amount_limits(&formulas, &atoms);
+                let mut amounts = vec![0; formulas.len()];
+                for (i, &failure) in failures.iter().enumerate() {
+                    let contradicted = match failure {
+                        FailedConstraint::Element(z) if (1..119).contains(&z) => {
+                            let actual: i128 = formulas.iter().zip(&amounts).map(|(f, &n)| {
+                                i128::from(atom_count(f, z)) * i128::from(n)
+                            }).sum();
+                            actual != i128::from(atoms[usize::from(z)])
+                        }
+                        FailedConstraint::Bound(j) => {
+                            let bound = target.bounds.get(j).ok_or(InvalidWitness)?;
+                            dot(bound.coefficients.iter().zip(&amounts))? > i128::from(bound.maximum)
+                        }
+                        _ => false,
+                    };
+                    if !contradicted { return Err(InvalidWitness); }
+                    if !advance(&mut amounts, &limits) {
+                        return if i + 1 == failures.len() {
+                            Ok(Realizability::NotRealizable)
+                        } else {
+                            Err(InvalidWitness)
+                        };
+                    }
+                }
+                Err(InvalidWitness)
+            }
             RealizabilityWitness::Composition(amounts) => {
                 if amounts.len() != formulas.len() || amounts.iter().any(|&x| x < 0) {
                     return Err(InvalidWitness);
@@ -118,4 +157,28 @@ impl RealizabilityOracle for RealizabilityCheck {
             }
         }
     }
+}
+
+fn atom_count(formula: &FormulaColumn, z: u8) -> u16 {
+    formula.atoms.binary_search_by_key(&z, |row| row.0)
+        .map(|i| formula.atoms[i].1).unwrap_or(0)
+}
+
+// Each species has at least one atom. These inclusive limits rule out every
+// nonnegative integer point outside the box by an original atom constraint.
+fn amount_limits(formulas: &[FormulaColumn], atoms: &[i64; ELEMENTS]) -> Vec<i64> {
+    formulas.iter().map(|formula| formula.atoms.iter().map(|&(z, count)| {
+        atoms[usize::from(z)] / i64::from(count)
+    }).min().expect("admitted species has at least one atom")).collect()
+}
+
+fn advance(amounts: &mut [i64], limits: &[i64]) -> bool {
+    for (n, &max) in amounts.iter_mut().zip(limits) {
+        if *n < max {
+            *n += 1;
+            return true;
+        }
+        *n = 0;
+    }
+    false
 }

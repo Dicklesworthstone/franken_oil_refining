@@ -15,9 +15,19 @@ pub struct MolecularTarget<'a> {
     pub bounds: &'a [SubaccountBound<'a>],
 }
 
+/// A failed constraint at a point in the finite candidate-amount box.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FailedConstraint {
+    Element(u8),
+    Bound(usize),
+}
+
 pub enum RealizabilityWitness<'a> {
     /// Nonnegative integer species amounts in µmol, in candidate order.
     Composition(&'a [i64]),
+    /// One failed constraint per integer point, candidate zero varying fastest.
+    /// Each dimension runs from zero to the tightest individual atom bound.
+    Enumeration(&'a [FailedConstraint]),
     /// Farkas separator. Signed element multipliers and nonnegative bound
     /// multipliers have a common denominator already cleared by the generator.
     Separation {
