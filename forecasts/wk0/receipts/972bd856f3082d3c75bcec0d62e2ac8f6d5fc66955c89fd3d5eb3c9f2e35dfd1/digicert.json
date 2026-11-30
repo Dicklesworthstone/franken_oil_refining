@@ -1,0 +1,11 @@
+{
+  "certs": 3,
+  "chain_blake3": "blake3:eb5a2d6fec9342bac848a90d2fd6e8791657239d0b0a8e4af6f7639e85516c7c",
+  "gen_time": "2026-11-30T10:25:46Z",
+  "received_utc": "2026-11-30T10:25:46.586189Z",
+  "requested_utc": "2026-11-30T10:25:46.456601Z",
+  "tsa": "digicert",
+  "tsq_blake3": "blake3:e17117777a3c131462ea6aefc915fa125307a08173e61fbd6ab77fc4f5a45789",
+  "tsr_blake3": "blake3:bc5ef826783cc5a57cf3e2e5aa21faf27cb7f2c80981fbcddab4f4e9558c46bd",
+  "url": "http://timestamp.digicert.com"
+}

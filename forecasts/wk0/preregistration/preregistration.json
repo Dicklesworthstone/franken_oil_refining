@@ -1,0 +1,108 @@
+{
+ "author": {
+  "id": "forl-lead",
+  "kind": "Agent"
+ },
+ "families": [
+  {
+   "baselines_listed": [
+    "Persistence",
+    "SeasonalNaive"
+   ],
+   "cadence": "weekly",
+   "family": "F1",
+   "name": "PADD utilization",
+   "primary_baseline": {
+    "Forecast": "SeasonalNaive",
+    "Nowcast": "SeasonalNaive"
+   },
+   "resolver": "SRC:EIA-03",
+   "rule": "CRPS"
+  },
+  {
+   "baselines_listed": [
+    "Persistence",
+    "SeasonalNaive"
+   ],
+   "cadence": "weekly",
+   "family": "F2",
+   "name": "PADD stocks (crude, gasoline, distillate)",
+   "primary_baseline": {
+    "Forecast": "SeasonalNaive",
+    "Nowcast": "SeasonalNaive"
+   },
+   "resolver": "SRC:EIA-03",
+   "rule": "CRPS"
+  },
+  {
+   "baselines_listed": [
+    "Persistence"
+   ],
+   "cadence": "weekly, monthly file",
+   "family": "F3",
+   "name": "CER weekly crude-run utilization by region",
+   "primary_baseline": {
+    "Forecast": "Persistence",
+    "Nowcast": "Persistence"
+   },
+   "resolver": "SRC:CA-13",
+   "rule": "CRPS"
+  },
+  {
+   "baselines_listed": [
+    "Persistence"
+   ],
+   "cadence": "monthly",
+   "family": "F4",
+   "name": "EIA-814 heavy and sour import share by PADD",
+   "primary_baseline": {
+    "Forecast": "Persistence",
+    "Nowcast": "Persistence"
+   },
+   "resolver": "SRC:EIA-08",
+   "rule": "CRPS"
+  },
+  {
+   "baselines_listed": [
+    "Climatology"
+   ],
+   "cadence": "daily, aggregated",
+   "family": "F5",
+   "name": "FIRMS flaring-night counts by PADD or state",
+   "primary_baseline": {
+    "Forecast": "Climatology",
+    "Nowcast": "Climatology"
+   },
+   "resolver": "SRC:GEO-09",
+   "rule": "LogPmf"
+  },
+  {
+   "baselines_listed": [
+    "SeasonalNaive"
+   ],
+   "cadence": "monthly [U]",
+   "family": "F6",
+   "name": "EMTS RIN generation by D-code",
+   "primary_baseline": {
+    "Forecast": "SeasonalNaive",
+    "Nowcast": "SeasonalNaive"
+   },
+   "resolver": "SRC:EPA-23",
+   "rule": "CRPS"
+  }
+ ],
+ "imprint_alg": "sha256",
+ "lead_classes": [
+  "Forecast",
+  "Nowcast"
+ ],
+ "ledger": "forecasts/wk0",
+ "not_in_this_test": {
+  "F10, F11": "public only on source admission; a later pre-registration adds them before their first forecast",
+  "F7, F7r, F8": "Internal families; not public aggregates",
+  "F9": "one-off event questions do not enter the KILL-RET-LEDGER test (R4-cod_1-18)"
+ },
+ "rule": "KILL-RET-LEDGER (§10.10): before forecast registration, the recurring public-aggregate families, lead classes and one primary baseline per family and lead class are registered from §10.3 (seasonal-naive where §10.3 lists it; otherwise that family's listed baseline)",
+ "schema": "forl.forecast.preregistration.v1",
+ "written_utc": "2026-11-30T10:22:53.548611Z"
+}

@@ -1,0 +1,31 @@
+{
+ "anchor_week": "2026-11-20",
+ "errors": 258,
+ "history": "2021-11-26 to 2026-11-20",
+ "horizon_weeks": 3,
+ "method": "seasonal random walk: last value plus last year's 3-week change over the same weeks; empirical quantiles of its own historical errors; uncalibrated",
+ "n": 258,
+ "point": "50231",
+ "target_week": "2026-12-11",
+ "values": [
+  "46470",
+  "47369",
+  "47771",
+  "48210",
+  "48622",
+  "49042",
+  "49410",
+  "49669",
+  "49930",
+  "50288",
+  "50523",
+  "50881",
+  "51078",
+  "51396",
+  "51707",
+  "52259",
+  "52682",
+  "53377",
+  "53990"
+ ]
+}

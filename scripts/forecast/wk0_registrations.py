@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""BD-015: the first public forecast registrations in the WK0 ledger (IW-18; plan §10.2, §10.3, §52.4, §49.8).
+
+BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 client, both verifiers, admission
+(INV-RET-06, 510, the frozen lead class) and the counting rule. This module adds what BD-015 owns:
+
+  eligibility   the §52.4 / §49.8 eligibility of a frozen question and its count lane (public, internal or none);
+                Pending when no cutoff can be pinned before admission (X2 #16) or F8 has no ST-25 `Analyze` basis
+  fetch         archive each baseline input once: the bytes go content-addressed outside git (FORL_FORECAST_INPUTS),
+                and a locator row (URL, UTC, HTTP status, bytes, BLAKE3, source, rights) goes to inputs.jsonl
+  prereg        the KILL-RET-LEDGER precondition (§10.10): the recurring public-aggregate families, the lead classes
+                and one primary baseline per family and lead class, written and stamped by both TSAs before any forecast
+  build         from the archived inputs only: each companion baseline and the entrant forecast as quantile drafts
+  register      per question, the baselines first, then the forecast naming their registration ids; each one is
+                registered in the ledger and stamped by both TSAs
+  count         the counted total by family, visibility and lead class, from the admission envelopes, with the
+                early-release exclusion applied (first_availability.jsonl)
+
+Every job declares cores, memory and wall time, or refuses with 919 (exit 2). Authors are roles or model ids only.
+Exit codes: 0 pass | 2 refused before any work | 3 an eligibility or count refusal | 5 input | 8 integrity.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from decimal import ROUND_HALF_EVEN, Decimal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import forl_forecast as ff  # noqa: E402
+
+LEDGER = os.path.join(REPO, "forecasts", "wk0")
+FF = os.path.join(HERE, "forl_forecast.py")
+INPUT_STORE = os.environ.get("FORL_FORECAST_INPUTS", "/Users/Shared/forl-archive/forecast-inputs")
+UA = ff.UA
+LEVELS = [f"{Decimal(i) / 100:.2f}" for i in range(5, 100, 5)]  # q05 .. q95, 19 levels
+HISTORY_YEARS = 5
+TSAS = ("digicert", "freetsa")
+GRANT_FILE = "use_grants.jsonl"  # BD-375 writes the ST-25 `Analyze` basis here; absent means F8 is Pending
+
+# §52.4 families. `named` marks the §49.8 named inputs; only those families enter BD-015's public count.
+FAMILIES = {
+    "F1": {"name": "PADD utilization", "source": "SRC:EIA-03", "visibility": "Public", "named": True,
+           "cadence": "weekly", "rule": "CRPS", "baselines": ["Persistence", "SeasonalNaive"]},
+    "F2": {"name": "PADD stocks (crude, gasoline, distillate)", "source": "SRC:EIA-03", "visibility": "Public",
+           "named": True, "cadence": "weekly", "rule": "CRPS", "baselines": ["Persistence", "SeasonalNaive"]},
+    "F3": {"name": "CER weekly crude-run utilization by region", "source": "SRC:CA-13", "visibility": "Public",
+           "named": True, "cadence": "weekly, monthly file", "rule": "CRPS", "baselines": ["Persistence"]},
+    "F4": {"name": "EIA-814 heavy and sour import share by PADD", "source": "SRC:EIA-08", "visibility": "Public",
+           "named": False, "cadence": "monthly", "rule": "CRPS", "baselines": ["Persistence"]},
+    "F5": {"name": "FIRMS flaring-night counts by PADD or state", "source": "SRC:GEO-09", "visibility": "Public",
+           "named": True, "cadence": "daily, aggregated", "rule": "LogPmf", "baselines": ["Climatology"]},
+    "F6": {"name": "EMTS RIN generation by D-code", "source": "SRC:EPA-23", "visibility": "Public", "named": True,
+           "cadence": "monthly [U]", "rule": "CRPS", "baselines": ["SeasonalNaive"]},
+    "F4s": {"name": "F4 for named sites", "source": "SRC:EIA-08", "visibility": "Internal", "named": False},
+    "F7": {"name": "1-4 week crack quantiles", "source": "SRC:EIA-15", "visibility": "Internal", "named": False},
+    "F7r": {"name": "PADD retail gasoline and diesel", "source": "SRC:EIA-17", "visibility": "Internal",
+            "named": False},
+    "F8": {"name": "30-day TCEQ event counts", "source": "SRC:ST-25", "visibility": "Internal", "named": True},
+    "F9": {"name": "long-horizon judgmental (C125, C126)", "source": None, "visibility": "Internal", "named": False},
+}
+PUBLIC_COUNT_FAMILIES = ("F1", "F2", "F3", "F5", "F6")
+# Rights that admit `Analyze` for baseline inputs (FE-37). A `tu` source admits only Fetch and Retain.
+RIGHTS = {
+    "SRC:EIA-03": "US federal public domain (EIA); history pages need no key",
+    "SRC:CA-13": "Open Government Licence - Canada; attribution: Canada Energy Regulator",
+    "SRC:GEO-09": "NASA open data; cite NASA LANCE FIRMS; free map key",
+    "SRC:EPA-23": "public domain, 17 U.S.C. 105",
+}
+AGGREGATE_KINDS = ("national", "PADD", "state", "province_ge3")
+FIRMS_ALLOWED = ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")  # §48.17: S-NPP ceased 2026-11-02; Terra MODIS ends 12-01
+CUTOFF_SOURCES = ("published_schedule", "declared")
+BUDGET_FLAGS = ["--cores", "1", "--mem-gb", "1", "--wall-min", "20"]
+
+CONTRACT = {
+    "representation": "quantiles",
+    "grid": LEVELS,
+    "ordering": "ascending; non-crossing",
+    "weights": "uniform",
+    "tails": "no extrapolation: probability 0.05 at or below q05 and 0.05 at or above q95, as point masses at q05 "
+             "and q95",
+    "interpolation": "piecewise linear between adjacent registered quantiles",
+    "support": "[0, inf)",
+    "atoms": [],
+    "score_name": "CRPS of the registered quantile completion (tails and interpolation as above)",
+    "score_version": "1",
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Eligibility (pure; the tests plant every refusal here)
+
+def eligibility(q, grants=()):
+    """{status: eligible | pending | refused, lane: public | internal | none, code, name, reasons}."""
+    fam = FAMILIES.get(q.get("family"))
+    reasons = []
+
+    def out(status, lane, code=None, name=None):
+        return {"qid": q.get("qid"), "family": q.get("family"), "status": status, "lane": lane, "code": code,
+                "name": name, "reasons": reasons}
+
+    if fam is None:
+        reasons.append(f"family {q.get('family')!r} is not a §52.4 family")
+        return out("refused", "none", 902, "input_schema_unsupported")
+    if q.get("family") == "F8":
+        if not any(g.get("source_id") == "SRC:ST-25" and "Analyze" in g.get("uses", []) for g in grants):
+            reasons.append("F8 waits for BD-375's ST-25 `Analyze` basis: no entry, no climatology baseline")
+            return out("pending", "none", None, "st25_analyze_basis_missing")
+        if q.get("visibility") != "Internal":
+            reasons.append("F8 is Internal until OPEN-DATA-02")
+            return out("refused", "none", 902, "visibility_too_open")
+    if q.get("source_id") != fam["source"] and fam["source"] is not None:
+        reasons.append(f"{q.get('family')} resolves on {fam['source']}, not {q.get('source_id')}")
+        return out("refused", "none", 902, "resolver_not_family_source")
+    vis = q.get("visibility")
+    if fam["visibility"] == "Internal" and vis != "Internal":
+        reasons.append(f"{q.get('family')} is Internal (strictest source visibility, §52.4)")
+        return out("refused", "none", 902, "visibility_too_open")
+    if vis == "Public" and q.get("region_kind") not in AGGREGATE_KINDS:
+        reasons.append("publication guard (OPEN-RET-01): only national, PADD, state or >= 3-refiner province "
+                       "aggregates are public; a site-named question is Internal")
+        return out("refused", "none", 902, "publication_guard")
+    src = q.get("source_id")
+    if q.get("family") != "F9" and src not in RIGHTS and not (src == "SRC:ST-25" and grants):
+        reasons.append(f"{src}: no `Analyze` basis for the baseline inputs (FE-37)")
+        return out("refused", "none", 508, "use_grant_missing")
+    if q.get("family") == "F5":
+        sats = set(q.get("satellites", []))
+        if not sats or not sats <= set(FIRMS_ALLOWED):
+            reasons.append(f"F5 uses VIIRS NOAA-20/21 only; got {sorted(sats)} (S-NPP and Terra MODIS are excluded, "
+                           "§48.17)")
+            return out("refused", "none", 902, "satellite_excluded")
+    if not q.get("baselines"):
+        reasons.append("no companion baseline (§10.3)")
+        return out("refused", "none", 213, "scoring_contract_missing")
+    if not q.get("contract", True):
+        reasons.append("no ScoringContract")
+        return out("refused", "none", 213, "scoring_contract_missing")
+    cs = q.get("cutoff_source")
+    if cs == "observed_update":
+        reasons.append("release_due was written after admission from the observed update: the question is not frozen")
+        return out("refused", "none", 510, "cutoff_not_frozen")
+    if not q.get("release_due") or cs not in CUTOFF_SOURCES or not q.get("cutoff_pinned_utc"):
+        reasons.append("no pinned cutoff (X2 #16): the question is not frozen and no entry is registered")
+        return out("pending", "none", None, "no_pinned_cutoff")
+    if ff.epoch(q["cutoff_pinned_utc"]) >= ff.epoch(q["release_due"]):
+        reasons.append("the cutoff was pinned at or after release_due")
+        return out("refused", "none", 510, "cutoff_not_frozen")
+    if vis == "Internal" or not fam["named"] or q.get("family") not in PUBLIC_COUNT_FAMILIES:
+        reasons.append("stored, outside the public count")
+        return out("eligible", "internal" if vis == "Internal" else "none")
+    return out("eligible", "public")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Inputs: fetch once, archive outside git, record the locator
+
+def fetch_input(url, source_id, store, log_path):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    utc = ff.iso(ff.now())
+    with urllib.request.urlopen(req, timeout=120) as r:
+        status, data = r.status, r.read()
+    digest = ff.b3(data)
+    os.makedirs(store, exist_ok=True)
+    path = os.path.join(store, digest.split(":", 1)[1])
+    if not os.path.exists(path):
+        ff.write_once(path, data)
+    row = {"url": url, "utc": utc, "http_status": status, "bytes": len(data), "blake3": digest,
+           "source_id": source_id, "rights": RIGHTS.get(source_id), "store": "FORL_FORECAST_INPUTS (outside git)"}
+    ff.append_line(log_path, row)
+    return row
+
+
+def load_input(digest, store):
+    with open(os.path.join(store, digest.split(":", 1)[1]), "rb") as fh:
+        data = fh.read()
+    if ff.b3(data) != digest:
+        raise ff.Refused(505, "digest_mismatch", 8, expected=digest, observed=ff.b3(data))
+    return data
+
+
+MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+                                      "Dec"], 1)}
+
+
+def parse_eia_leaf(data):
+    """The weekly table of an EIA dnav history page: [(week-ending date, Decimal)]."""
+    text = data.decode("utf-8", errors="replace")
+    out, year, month = [], None, None
+    for row in re.findall(r"<tr>(.*?)</tr>", text, re.S):
+        m = re.search(r"<td class='B6'>(?:&nbsp;)*\s*(\d{4})-([A-Z][a-z]{2})</td>", row)
+        if not m:
+            continue
+        year, month = int(m.group(1)), MONTHS[m.group(2)]
+        for md, val in re.findall(r"<td class='B5'>(\d{2}/\d{2})&nbsp;</td>\s*<td class='B3'>([^<]*)</td>", row):
+            v = html.unescape(val).replace("\xa0", "").replace(",", "").strip()
+            if not v or not re.match(r"^-?\d+(\.\d+)?$", v):
+                continue
+            mm, dd = int(md[:2]), int(md[3:])
+            y = year + (1 if mm < month and month == 12 else 0) - (1 if mm > month and month == 1 else 0)
+            out.append((dt.date(y, mm, dd), Decimal(v)))
+    out.sort()
+    if len({d for d, _ in out}) != len(out):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="duplicate week in an EIA history page")
+    return out
+
+
+def parse_cer_runs(data, region):
+    """CER crude-runs-weekly.csv: [(week-ending date, percent of capacity)] for one region."""
+    import csv
+    import io
+    rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    out = []
+    for r in rows:
+        if r.get("Region") != region or not r.get("Percent Of Capacity"):
+            continue
+        mm, dd, yy = (int(x) for x in r["Week End"].split("/"))
+        out.append((dt.date(yy, mm, dd), Decimal(r["Percent Of Capacity"])))
+    out.sort()
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Models (computed only from data available at the anchor)
+
+def qtile(xs, p):
+    """Hyndman-Fan type 7 quantile of a sorted list."""
+    n = len(xs)
+    h = (n - 1) * p
+    lo = int(h)
+    hi = min(lo + 1, n - 1)
+    return xs[lo] + (xs[hi] - xs[lo]) * (h - lo)
+
+
+def quantiles(point, errors, decimals):
+    es = sorted(errors)
+    q = Decimal(1).scaleb(-decimals)
+    vals = []
+    for lv in LEVELS:
+        v = point + qtile(es, Decimal(lv))
+        v = max(v, Decimal(0)).quantize(q, rounding=ROUND_HALF_EVEN)
+        vals.append(v)
+    for i in range(1, len(vals)):  # rounding never crosses, but keep the grid non-decreasing by construction
+        vals[i] = max(vals[i], vals[i - 1])
+    return [str(v) for v in vals]
+
+
+def models(series, anchor, target, step_days, decimals):
+    """Persistence, seasonal-naive and the entrant (a seasonal random walk) with empirical error quantiles.
+
+    `series` is [(date, value)] on a fixed weekly grid; `anchor` is the last available week, `target` the forecast
+    week. Errors come from the last HISTORY_YEARS of history before the anchor, using only weeks <= anchor."""
+    val = dict(series)
+    h = (target - anchor).days // step_days
+    if (target - anchor).days % step_days or h < 1:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="target is not on the anchor's weekly grid")
+    year = dt.timedelta(days=364)
+    wk = dt.timedelta(days=step_days)
+    start = anchor - dt.timedelta(days=365 * HISTORY_YEARS)
+    weeks = [d for d, _ in series if start <= d <= anchor]
+    pers, seas, ent = [], [], []
+    for t in weeks:
+        th = t + h * wk
+        if th > anchor or th not in val:
+            continue
+        pers.append(val[th] - val[t])
+        if th - year in val:
+            seas.append(val[th] - val[th - year])
+        if t - year in val and th - year in val:
+            ent.append((val[th] - val[t]) - (val[th - year] - val[t - year]))
+    if min(len(pers), len(seas), len(ent)) < 100:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="fewer than 100 historical errors")
+    if anchor not in val or target - year not in val or anchor - year not in val:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="anchor or last-year weeks missing")
+    p_pers = val[anchor]
+    p_seas = val[target - year]
+    p_ent = val[anchor] + (val[target - year] - val[anchor - year])
+    meta = {"anchor_week": anchor.isoformat(), "target_week": target.isoformat(), "horizon_weeks": h,
+            "history": f"{weeks[0].isoformat()} to {anchor.isoformat()}", "errors": len(pers)}
+    return {
+        "Persistence": {"point": str(p_pers), "values": quantiles(p_pers, pers, decimals), "n": len(pers),
+                        "method": f"last value at the anchor plus empirical quantiles of {h}-week changes", **meta},
+        "SeasonalNaive": {"point": str(p_seas), "values": quantiles(p_seas, seas, decimals), "n": len(seas),
+                          "method": "the value 52 weeks before the target plus empirical quantiles of 52-week "
+                                    "differences", **meta},
+        "Entrant": {"point": str(p_ent), "values": quantiles(p_ent, ent, decimals), "n": len(ent),
+                    "method": f"seasonal random walk: last value plus last year's {h}-week change over the same "
+                              f"weeks; empirical quantiles of its own historical errors; uncalibrated", **meta},
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Drafts
+
+ENTRANT = {"kind": "ModelVersion", "id": "forl-wk0-seasonal-rw:v1"}
+BASELINE_AUTHOR = {"Persistence": {"kind": "ModelVersion", "id": "forl-baseline-persistence:v1"},
+                   "SeasonalNaive": {"kind": "ModelVersion", "id": "forl-baseline-seasonal-naive:v1"},
+                   "Climatology": {"kind": "ModelVersion", "id": "forl-baseline-climatology:v1"}}
+
+
+def draft(q, role, model, author, baseline, prereg, questions_digest):
+    fam = FAMILIES[q["family"]]
+    return {
+        "target_series": {"observable": q["observable"], "series": q["series"], "propkey": q["propkey"],
+                          "support": q["support"], "family": f"{q['family']} {fam['name']}",
+                          "instance": q["instance"]},
+        "resolution": {"source_id": q["source_id"], "release": q["release"], "release_date": q["release_due"][:10],
+                       "vintage_rule": {"kind": q.get("vintage_rule", "FirstRelease")}},
+        "quantity": {"quantity": q["quantity"], "unit": q["unit"], "aggregation": q["aggregation"],
+                     "region": q["region"], "horizon": q["horizon"]},
+        "dist": {"kind": "quantiles", "levels": LEVELS, "values": model["values"]},
+        "author": author,
+        "rule": {"name": fam["rule"]},
+        "contract": CONTRACT,
+        "baseline": baseline,
+        "release_due": q["release_due"],
+        "visibility": q["visibility"],
+        "segment": {"family": q["family"], "question": q["qid"], "role": role, "lead_class_intended": "Forecast",
+                    "region": q["region"], "region_kind": q["region_kind"], "cutoff_source": q["cutoff_source"],
+                    "cutoff_pinned_utc": q["cutoff_pinned_utc"], "rights": RIGHTS[q["source_id"]],
+                    "preregistration": prereg, "questions": questions_digest,
+                    "model": {k: model[k] for k in ("method", "point", "n", "anchor_week", "target_week",
+                                                     "horizon_weeks", "history")},
+                    "inputs": q["inputs"]},
+        "condition": {"kind": "Unconditional"},
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The ledger tool, driven through its CLI so every call is the same code path the e2e and the check use
+
+def ff_cli(ledger, *args):
+    r = subprocess.run([sys.executable, FF, "--ledger", ledger, *BUDGET_FLAGS, *args], capture_output=True, text=True,
+                       cwd=REPO)
+    try:
+        out = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
+    except json.JSONDecodeError:
+        out = {"raw": r.stdout[-400:]}
+    return r.returncode, out, r.stderr[-400:]
+
+
+class PreregLedger(ff.Ledger):
+    """The pre-registration reuses the ledger's TSAs, anchors, request code and both verifiers."""
+
+    def body_path(self, rid):
+        return self.p("preregistration", "preregistration.json")
+
+    def receipt_dir(self, rid):
+        return self.p("preregistration", "receipts")
+
+
+def prereg_doc(written_utc):
+    fams = []
+    for fid in ("F1", "F2", "F3", "F4", "F5", "F6"):
+        f = FAMILIES[fid]
+        primary = "SeasonalNaive" if "SeasonalNaive" in f["baselines"] else f["baselines"][0]
+        fams.append({"family": fid, "name": f["name"], "resolver": f["source"], "cadence": f["cadence"],
+                     "rule": f["rule"], "baselines_listed": f["baselines"],
+                     "primary_baseline": {"Forecast": primary, "Nowcast": primary}})
+    return {
+        "schema": "forl.forecast.preregistration.v1",
+        "imprint_alg": "sha256",
+        "ledger": "forecasts/wk0",
+        "rule": "KILL-RET-LEDGER (§10.10): before forecast registration, the recurring public-aggregate families, "
+                "lead classes and one primary baseline per family and lead class are registered from §10.3 "
+                "(seasonal-naive where §10.3 lists it; otherwise that family's listed baseline)",
+        "lead_classes": ["Forecast", "Nowcast"],
+        "families": fams,
+        "not_in_this_test": {
+            "F7, F7r, F8": "Internal families; not public aggregates",
+            "F9": "one-off event questions do not enter the KILL-RET-LEDGER test (R4-cod_1-18)",
+            "F10, F11": "public only on source admission; a later pre-registration adds them before their first "
+                        "forecast",
+        },
+        "author": {"kind": "Agent", "id": "forl-lead"},
+        "written_utc": written_utc,
+    }
+
+
+def cmd_prereg(a):
+    L = PreregLedger(a.ledger)
+    path = L.body_path("x")
+    if os.path.exists(path):
+        raise ff.Refused(902, "write_once_exists", 2, path=os.path.relpath(path, REPO))
+    if ff.read_jsonl(L.p("ledger.jsonl")):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                         detail="a forecast is already registered: the precondition must come first")
+    data = (json.dumps(prereg_doc(ff.iso(ff.now())), indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode()
+    ff.write_once(path, data)
+    rid = "blake3:" + ff.b3(data).split(":", 1)[1]
+    out = {"preregistration": os.path.relpath(path, REPO), "blake3": ff.b3(data), "receipts": []}
+    for tsa in TSAS:
+        ns = argparse.Namespace(id=rid, tsa=tsa, url=None)
+        rec = ff.cmd_timestamp(ns, L)
+        out["receipts"].append({k: rec.get(k) for k in ("tsa", "gen_time", "tsr_blake3")})
+        time.sleep(1)
+    ver = [ff.verify_receipt(L, rid, t, data, "sha256") for t in TSAS]
+    out["verified"] = [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")} for v in ver]
+    if not all(v["verified"] for v in ver):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="a pre-registration receipt does not verify", **out)
+    latest = max(ff.epoch(v["gen_time"]) + Decimal(L.tsa(v["tsa"])["accuracy_fallback_s"]) for v in ver)
+    out["proven_commit_time"] = ff.tv.epoch_to_iso(latest)
+    ff.append_line(L.p("preregistration", "proof.jsonl"), out)
+    return out
+
+
+def cmd_verify_prereg(a):
+    """Re-verify the pre-registration from its committed bytes: the BLAKE3 in the proof row, both receipts under both
+    verifiers, and its latest possible issuance strictly before the first registration's recorded time."""
+    L = PreregLedger(a.ledger)
+    path = L.body_path("x")
+    if not os.path.exists(path):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no pre-registration")
+    data = ff.read_bytes(path)
+    pr = prereg_proven(a.ledger)
+    if ff.b3(data) != pr["blake3"]:
+        raise ff.Refused(505, "digest_mismatch", 8, expected=pr["blake3"], observed=ff.b3(data))
+    rid = "blake3:" + ff.b3(data).split(":", 1)[1]
+    ver = [ff.verify_receipt(L, rid, t, data, json.loads(data)["imprint_alg"]) for t in TSAS]
+    out = {"blake3": pr["blake3"], "verified": [{k: v[k] for k in ("tsa", "verified", "agree", "gen_time")}
+                                                for v in ver]}
+    if not all(v["verified"] and v["agree"] for v in ver):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="a pre-registration receipt does not verify", **out)
+    latest = max(ff.epoch(v["gen_time"]) + Decimal(L.tsa(v["tsa"])["accuracy_fallback_s"]) for v in ver)
+    out["proven_commit_time"] = ff.tv.epoch_to_iso(latest)
+    entries = ff.Ledger(a.ledger).entries()
+    first = min((json.loads(ff.read_bytes(ff.Ledger(a.ledger).body_path(e["id"])))["recorded"] for e in entries),
+                default=None, key=ff.epoch)
+    out["first_recorded"] = first
+    if first is not None and ff.epoch(first) <= latest:
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                         detail="a forecast was recorded before the pre-registration's latest possible issuance", **out)
+    return out
+
+
+def prereg_proven(ledger):
+    rows = ff.read_jsonl(os.path.join(ledger, "preregistration", "proof.jsonl"))
+    if not rows:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="no pre-registration proof: run `prereg` before registering any forecast")
+    return rows[-1]
+
+
+def resolve_inputs(q, ledger):
+    """The question's input URLs resolved to their archived locator rows (the latest fetch of each URL)."""
+    rows = {}
+    for r in ff.read_jsonl(os.path.join(ledger, "inputs.jsonl")):
+        rows[r["url"]] = r
+    out = []
+    for url in q["input_urls"]:
+        if url not in rows:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, url=url, detail="not fetched: run `fetch` first")
+        r = rows[url]
+        out.append({k: r[k] for k in ("url", "utc", "blake3", "bytes", "source_id")})
+    return dict(q, inputs=out)
+
+
+def cmd_build(a):
+    with open(a.questions, "rb") as fh:
+        qraw = fh.read()
+    qs = json.loads(qraw)
+    pr = prereg_proven(a.ledger)
+    grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
+    out_dir = os.path.join(a.ledger, "drafts")
+    built, skipped = [], []
+    cache = {}
+    for q in qs["questions"]:
+        e = eligibility(q, grants)
+        if e["status"] != "eligible":
+            skipped.append(e)
+            continue
+        q = resolve_inputs(q, a.ledger)
+        key = (q["inputs"][0]["blake3"], q.get("cer_region"))
+        if key not in cache:
+            data = load_input(q["inputs"][0]["blake3"], a.store)
+            cache[key] = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+        series = cache[key]
+        anchor = max(d for d, _ in series)  # the last week in the archived bytes: data available at the anchor
+        target = dt.date.fromisoformat(q["target_week"])
+        m = models(series, anchor, target, 7, q["decimals"])
+        qd = os.path.join(out_dir, q["qid"])
+        os.makedirs(qd, exist_ok=True)
+        for kind in q["baselines"]:
+            b = {"kind": kind, "role": "companion", "primary": kind == q["primary_baseline"]}
+            d = draft(q, "baseline", m[kind], BASELINE_AUTHOR[kind], b, pr["blake3"], ff.b3(qraw))
+            ff.write_once(os.path.join(qd, f"baseline-{kind}.json"),
+                          (json.dumps(d, indent=1, sort_keys=True) + "\n").encode())
+        built.append({"qid": q["qid"], "anchor": anchor.isoformat(), "target": target.isoformat(),
+                      **{k: {"point": v["point"], "q05": v["values"][0], "q50": v["values"][9], "q95": v["values"][-1],
+                             "n": v["n"]} for k, v in m.items()}})
+        ff.write_once(os.path.join(qd, "entrant.json"), (json.dumps(m["Entrant"], indent=1, sort_keys=True) + "\n")
+                      .encode())
+    return {"built": built, "skipped": skipped}
+
+
+def cmd_register(a):
+    with open(a.questions, "rb") as fh:
+        qraw = fh.read()
+    qs = json.loads(qraw)
+    pr = prereg_proven(a.ledger)
+    if ff.epoch(pr["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                         detail="the pre-registration's latest possible issuance is not yet in the past",
+                         wait_until=pr["proven_commit_time"])
+    grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
+    L = ff.Ledger(a.ledger)
+    done = {}  # resume map: "<qid>/forecast" or "<qid>/baseline:<kind>" -> registration id
+    for e in L.entries():
+        body = json.loads(ff.read_bytes(L.body_path(e["id"])))
+        seg = body["segment"]
+        role = "forecast" if seg["role"] == "forecast" else f"baseline:{body['baseline']['kind']}"
+        done[f"{seg['question']}/{role}"] = e["id"]
+    results = []
+    for q in qs["questions"]:
+        if a.only and q["qid"] not in a.only:
+            continue
+        e = eligibility(q, grants)
+        if e["status"] != "eligible":
+            results.append(e)
+            continue
+        q = resolve_inputs(q, a.ledger)
+        qd = os.path.join(a.ledger, "drafts", q["qid"])
+        ids = {}
+        for kind in q["baselines"]:
+            ids[kind] = register_one(a.ledger, os.path.join(qd, f"baseline-{kind}.json"),
+                                     done.get(f"{q['qid']}/baseline:{kind}"), results)
+        with open(os.path.join(qd, "entrant.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": ids}
+        fd = draft(q, "forecast", m, ENTRANT, b, pr["blake3"], ff.b3(qraw))
+        fpath = os.path.join(qd, "forecast.json")
+        if not os.path.exists(fpath):
+            ff.write_once(fpath, (json.dumps(fd, indent=1, sort_keys=True) + "\n").encode())
+        register_one(a.ledger, fpath, done.get(f"{q['qid']}/forecast"), results)
+    return {"results": results}
+
+
+def register_one(ledger, draft_path, existing, results):
+    """Register a draft once and stamp it with both TSAs; resumable (an existing id or token is not redone)."""
+    rid = existing
+    if rid is None:
+        code, out, err = ff_cli(ledger, "register", draft_path)
+        if code != 0:
+            raise ff.Refused(out.get("code", 902), out.get("name", "register_failed"), code, draft=draft_path,
+                             detail=out or err)
+        rid = out["id"]
+    for tsa in TSAS:
+        if os.path.exists(os.path.join(ledger, "receipts", rid.split(":", 1)[1], f"{tsa}.tsr")):
+            continue
+        code, out, err = ff_cli(ledger, "timestamp", rid, "--tsa", tsa)
+        results.append({"id": rid, "tsa": tsa, "exit": code, "gen_time": out.get("gen_time"),
+                        "detail": None if code == 0 else (out or err)})
+        time.sleep(1)
+    results.append({"id": rid, "draft": os.path.relpath(draft_path, REPO)})
+    return rid
+
+
+def cmd_count(a):
+    """Counted `Forecast`-class public entries by family and lead class, from the admission envelopes."""
+    L = ff.Ledger(a.ledger)
+    fa = {r["question"]: r for r in ff.read_jsonl(L.p("first_availability.jsonl"))}
+    rows, by = [], {}
+    regs = {}
+    for e in L.entries():
+        body = json.loads(ff.read_bytes(L.body_path(e["id"])))
+        regs[e["id"]] = body
+    for rid, body in regs.items():
+        seg = body.get("segment", {})
+        env_path = L.envelope_path(rid)
+        env = json.loads(ff.read_bytes(env_path)) if os.path.exists(env_path) else None
+        fam = seg.get("family")
+        q = {"qid": seg.get("question"), "family": fam, "visibility": body["visibility"],
+             "source_id": body["resolution"]["source_id"], "region_kind": seg.get("region_kind"),
+             "baselines": list((body["baseline"].get("registrations") or {}).keys()) or [body["baseline"]["kind"]],
+             "release_due": body["release_due"], "cutoff_source": seg.get("cutoff_source"),
+             "cutoff_pinned_utc": seg.get("cutoff_pinned_utc"), "satellites": seg.get("satellites", [])}
+        e = eligibility(q, ff.read_jsonl(L.p(GRANT_FILE)))
+        why = []
+        counted = bool(env and env.get("counted"))
+        if not env:
+            why.append("not admitted")
+        elif not env["counted"]:
+            why.append(f"not counted: {env['verdict']}")
+        lead = env["lead"] if env else None
+        if lead != "Forecast":
+            why.append(f"lead class {lead}")
+        if seg.get("role") != "forecast":
+            why.append("a companion baseline, not an entrant forecast")
+        if e["lane"] != "public":
+            why.append(f"eligibility lane {e['lane']} ({e['status']})")
+        if seg.get("role") == "forecast":
+            comp = body["baseline"].get("registrations") or {}
+            missing = [k for k, v in comp.items() if v not in regs]
+            if not comp or missing:
+                why.append("213 scoring_contract_missing: no registered companion baseline")
+            else:
+                benv = [L.envelope_path(v) for v in comp.values()]
+                if not all(os.path.exists(p) and json.loads(ff.read_bytes(p))["counted"] for p in benv):
+                    why.append("a companion baseline is not counted (receipts or commit hash missing)")
+        if env and seg.get("question") in fa and ff.epoch(env["proven_commit_time"]) >= \
+                ff.epoch(fa[seg["question"]]["first_availability_utc"]):
+            why.append("510 lookahead_violation (registration): at or after the observed first availability")
+        ok = counted and not why
+        rows.append({"id": rid, "question": seg.get("question"), "family": fam, "role": seg.get("role"),
+                     "visibility": body["visibility"], "lead": lead, "counted": ok,
+                     "author": body["author"]["id"], "abstain": body["dist"]["kind"] == "abstain", "why": why})
+        if ok:
+            k = (fam, lead)
+            by[k] = by.get(k, 0) + 1
+    total = sum(by.values())
+    fams = sorted({f for f, _ in by})
+    report = {"counted_total": total, "distinct_public_families": len(fams), "families": fams,
+              "by_family_and_lead": [{"family": f, "lead": lc, "n": n} for (f, lc), n in sorted(by.items())],
+              "abstentions": {}, "registrations": rows,
+              "target": ">= 10 counted Forecast-class public registrations across >= 3 families",
+              "meets_target": total >= 10 and len(fams) >= 3}
+    for r in rows:
+        if r["role"] == "forecast":
+            report["abstentions"].setdefault(r["author"], 0)
+            report["abstentions"][r["author"]] += int(r["abstain"])
+    return report
+
+
+def cmd_fetch(a):
+    with open(a.questions, encoding="utf-8") as fh:
+        qs = json.load(fh)
+    rows = []
+    for src in qs["inputs"]:
+        rows.append(fetch_input(src["url"], src["source_id"], a.store, os.path.join(a.ledger, "inputs.jsonl")))
+        time.sleep(1)
+    return {"fetched": rows}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="BD-015 WK0 forecast registrations")
+    ap.add_argument("cmd", choices=["eligibility", "fetch", "prereg", "verify-prereg", "build", "register", "count"])
+    ap.add_argument("--ledger", default=LEDGER)
+    ap.add_argument("--questions", default=os.path.join(LEDGER, "questions.json"))
+    ap.add_argument("--store", default=INPUT_STORE)
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--output")
+    for f in ("--cores", "--mem-gb", "--wall-min"):
+        ap.add_argument(f)
+    a = ap.parse_args(argv)
+    try:
+        if not (a.cores and a.mem_gb and a.wall_min):
+            raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
+        if a.cmd == "eligibility":
+            with open(a.questions, encoding="utf-8") as fh:
+                qs = json.load(fh)
+            grants = ff.read_jsonl(os.path.join(a.ledger, GRANT_FILE))
+            out = {"questions": [eligibility(q, grants) for q in qs["questions"]]}
+            code = 0
+        elif a.cmd == "count":
+            out = cmd_count(a)
+            code = 0 if out["meets_target"] else 3
+        else:
+            out = {"fetch": cmd_fetch, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg, "build": cmd_build,
+                   "register": cmd_register}[a.cmd](a)
+            code = 0
+    except ff.Refused as r:
+        out, code = r.record(), r.exit_code
+    text = json.dumps(out, sort_keys=True, ensure_ascii=False, indent=1)
+    if a.output:
+        with open(a.output, "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    print(text)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
