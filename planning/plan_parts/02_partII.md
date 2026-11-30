@@ -856,6 +856,16 @@ pub struct ForecastRegistration<T: AxisInstant> { // T = UtcInstant (public ledg
 }
 ```
 
+**Commitment boundary (DESIGN; X2 #15).** The RFC 3161 receipts sign a domain-separated commitment body made of every
+field except `receipts`, `lead` and the derived `timestamp_policy`. Those three, the proven commit time and `counted`
+are written once, after verification, in an append-only admission envelope that references the commitment id and never
+edits the body. A post-start receipt therefore cannot change the imprint it was issued over.
+
+**Commitment boundary (DESIGN; X2 #15).** The RFC 3161 receipts sign a domain-separated commitment body made of every
+field except `receipts`, `lead` and the derived `timestamp_policy`. Those three, the proven commit time and `counted`
+are written once, after verification, in an append-only admission envelope that references the commitment id and never
+edits the body. A post-start receipt therefore cannot change the imprint it was issued over.
+
 **TSA receipt verification (DESIGN; P1 lead decision).** The RFC 3161 CMS-signature verifying crate is **[U]** until
 the §60.3 dependency-admission step admits it by an admission record, before any production manifest links it.
 Until then re-verification runs through the pinned `openssl ts` reference on the T layer, the differential oracle,

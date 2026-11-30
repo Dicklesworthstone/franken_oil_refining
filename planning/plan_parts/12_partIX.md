@@ -169,6 +169,10 @@ pub enum AxisStamp { Sim(QuadTemporalStamp<SimTimeNs>), Utc(QuadTemporalStamp<Ut
 // an as-of filter on the other axis, or on two worlds' Sim axes, refuses at run time
 pub struct ClockDecl { name: ClockName, period: ClockPeriod, phase: SimDurationNs }
 pub enum ClockPeriod { FixedNs(NonZeroI64), Civil(CalendarRuleId) }    // months, quarters, compliance years
+// A `FixedNs` period is strictly positive (> 0 ns) on construction and decode; the phase offset stays signed.
+// A period <= 0 refuses 109 subcase `non_positive_period` (§60.9), so no wake precedes the current one (§25.4).
+// A `FixedNs` period is strictly positive (> 0 ns) on construction and decode; the phase offset stays signed.
+// A period <= 0 refuses 109 subcase `non_positive_period` (§60.9), so no wake precedes the current one (§25.4).
 pub struct CivilDate { y: i16, m: u8, d: u8 }
 pub struct PeriodCode(AsciiToken);  // "M:2027-03", "Q:2027Q1", "RFS-CY:2027", "GHGRP-RY:2027", "FA:<entity>/<period>"
 pub struct EventKey { t: SimTimeNs, class: PriorityClass, id: StableId }   // total order (§25.4)
@@ -273,8 +277,8 @@ and the CLI load the files.
 - **G-TIME-01 (M0).**
   - Calendar round trips `PeriodCode → [start, end) → PeriodCode` over a 300-year span centred on the world epoch
     (±150 years; `SimTimeNs` covers ±292.27).
-  - Refusal tests for a non-integral `ClockDecl` (109 `non_integral_period`) and for `SimTimeNs` overflow
-    (109 `sim_time_overflow`).
+  - Refusal tests for a non-integral `ClockDecl` (109 `non_integral_period`), for a non-positive `FixedNs` period
+    (109 `non_positive_period`) and for `SimTimeNs` overflow (109 `sim_time_overflow`).
   - Same-tick precedence is G-CLK-ORDER's (§25.9), not restated (FE-05).
 - **Ships.**
   - WK0: `forl-types` time and `Digest32`.
@@ -774,7 +778,7 @@ the M6 budget. Codenames are from spine §5.
 | forl-fa-bridge | V | Treasury | outbox, lease, verb matrix, `SlotPhase`, sampler | ledger, store, wire, runtime | FA (oop) | M1 prequal; M3 | 6–10 |
 | forl-warrantd | V bin | Warrant | dispatch checker daemon (Z-WARRANT) | warrant, store, runtime, wire, dispatch-null; **dispatch-{etrm-file, nomination-file, lims-req, cmms-req} as M5 features** | signature verifier | M2 (dormant) | ≤ 6 |
 | forl-dispatch-{null, etrm-file, nomination-file, lims-req, cmms-req} | V | Warrant | effect adapters | warrant, wire | — | M2 null / M5 files | 1–3 each |
-| forl-arena | V | Shakedown | battery server, sealed key, confirmation seeds, leaderboards; **`ControlVariateSpec`/`ControlMean` and `AttributionColumns`** (FE-34; EDR GA-16): E crates compute E-local records against the declaration-only `AttributionDecl` in `forl-gym-contract`, and `forl-arena` assembles and byte-checks them (`ControlVariateSpec` and `ControlMean` follow the same split); the `forecast_ledger` scoring module for BD-132 (M1), composing the registrations admitted by `forl-ingest`'s `forecast_ledger` (§10.2; never re-decoded here), BD-312 vintages and `forl-calib` scoring | gym, world, marks, baselines, calib, store, runtime, wire; ingest (M1 `forecast_ledger`) | — | M1 dev lane plus the sealed G-Q001 confirmation slice (BD-183); M2 confirmation lane (`confirmation`) | 8–12 |
+| forl-arena | V | Shakedown | battery server, sealed key, confirmation seeds, leaderboards; **`ControlVariateSpec`/`ControlMean` and `AttributionColumns`** (FE-34; EDR GA-16): E crates compute E-local records against the declaration-only `AttributionDecl` in `forl-gym-contract`, and `forl-arena` assembles and byte-checks them (`ControlVariateSpec` and `ControlMean` follow the same split; `StudyDecl` holds only the K-level `SamplingLawReceiptRef` and `ControlMeanRef`, which `forl-arena` resolves and validates); the `forecast_ledger` scoring module for BD-132 (M1), composing the registrations admitted by `forl-ingest`'s `forecast_ledger` (§10.2; never re-decoded here), BD-312 vintages and `forl-calib` scoring | gym, world, marks, baselines, calib, store, runtime, wire; ingest (M1 `forecast_ledger`) | — | M1 dev lane plus the sealed G-Q001 confirmation slice (BD-183); M2 confirmation lane (`confirmation`) | 8–12 |
 | forl-surface | U | Sightglass | verb and question registry, envelopes, flags; `SurfaceBackend` (`WireBackend` and `ActorPortBackend` over `gym-contract::ActorPort`, preserving L-1 and INV-OWN-03) | warrant, gym-contract, claim, registry, wire; compile (M3 feature `compile`, A01: `card_draft --compile`) | — | M1 | 6–10 |
 | forl-render | U | Sightglass | reports and receipts as files | surface | — | M1 | 3–6 |
 | forl-cli | U | Sightglass | robot-mode CLI, §60.9 exit codes, `warrant release` in-process A2 verifier (INV-WAR-14, public keys only, zero edge to `forl-signer`) | registry, store, types, wire, warrant, ingest, public (M0 verbs `ingest_run`, `assure_public`, `state_query --domain atlas`, `forecast_register`); surface (M1) | — | M0 | 4–8 |
@@ -963,7 +967,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | 105 | attribute_inconsistency | Law | 3 | forl-basis | B1 (DR-I-C2) |
 | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |
 | 107, 108 | nonconvergence_within_budget, unit_infeasible | Law | 3 | unitops, flowsheet | B1 |
-| 109 | clock_finer_than_physics (§13.11: a decision `ClockDecl` whose period is shorter than the physics clock it binds; fix `Fix::None { why: "declare a finer physics clock" }`); subcases `non_integral_period` (a non-integral `ClockDecl`), `sim_time_overflow`, `as_of_axis_mismatch` and `as_of_cross_world` (EDR keys table below) | Law | 3 | forl-clock; forl-types for the four subcases (WK0) | B1 `FORL-CLK-401` |
+| 109 | clock_finer_than_physics (§13.11: a decision `ClockDecl` whose period is shorter than the physics clock it binds; fix `Fix::None { why: "declare a finer physics clock" }`); subcases `non_integral_period` (a non-integral `ClockDecl`), `non_positive_period` (a `FixedNs` period <= 0 ns), `sim_time_overflow`, `as_of_axis_mismatch` and `as_of_cross_world` (EDR keys table below) | Law | 3 | forl-clock; forl-types for the five subcases (WK0) | B1 `FORL-CLK-401` |
 | 110, 111 | mv_outside_envelope_or_iow, offsite_capacity_exceeded | Law | 3 | unitops, flowsheet | B1 `FORL-ACT-201/-202` |
 | 112 | bare_grade_name | Law | 3 | forl-assay | B4:900 |
 | **113** | **support_or_additivity_mismatch** | Law | 3 | forl-claim, forl-qty | §8.5 GRD-RET-SUPPORT |
@@ -1015,7 +1019,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | 717 | confirmation_block_reused | StudyLaw | **6** | forl-arena | §40; lead-accepted |
 | 718 | mark_free_check_missing_or_disagrees | Verification | **8** | forl-arena | §40; lead-accepted |
 | **719** | **confirmation_entropy_not_os**; fix `UseAttestedOsEntropy` (attest the effective source at mint time) | StudyLaw | 3 | forl-arena | §58.4, §63.9 |
-| 801–804 | price_taker_inadmissible, replay_on_leaderboard (**7**), factor_unregistered, path_outside_kernel_box | Commercial | 3 | forl-market (family owner); 802 emitted by forl-arena (§40.4) | `REF-MKT-001..004` |
+| 801–804 | price_taker_inadmissible, replay_on_leaderboard (**7**), factor_unregistered, path_outside_kernel_box | Commercial | 3 | forl-market (family owner); 802 emitted by forl-arena (§40.4); Market classifies MX0 as replay (typed replay/source identity) and never raises 802; the exit-7 payload is checked in `forl-arena` or its vv-m1 composition | `REF-MKT-001..004` |
 | 811 | *alias of 510* (subcase `rule_edition`); never reissued | — | (3) | — | `REF-REG-001` |
 | 812 | rule_parameter_missing | Commercial | 3 | forl-rulebook; also raised by forl-emissions (INV-EMS-04) | `REF-REG-002` |
 | **813** | **sanctions_screen_failed** | Commercial | **7** | forl-rulebook | §30.7 |
@@ -1110,6 +1114,7 @@ its row's exit unless one is shown in **bold**. Each subcase has a planted fixtu
 | `gate_run_scope_mismatch` | 601 green_without_live_evidence | Verification | 8 | forl-vv; forl-public (`release`, M0: a public release without a current covering G-DATA-GUARD-01 Pass, or with none) | §65.3, §66.1 (FE-41): a `GateRunRef` whose predicate digest, arm, scope, configuration, revision or window does not cover the claim | `RerunOnAdmittedCatalogue` (re-run the gate) |
 | `extent_drives_species_negative` | 105 attribute_inconsistency | Law | 3 | forl-balance | §14.13: a `ReactionExtent` with n + Nξ < 0 for some species (P1 G03 Q7) | `NarrowDomain` |
 | `non_integral_period` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0, before forl-clock exists) | §57.5 INV-TIME-02, §13.11: a `FixedNs` `ClockDecl` whose period is not integral (P1 G02-7) | `DeclareIntegralPeriod` |
+| `non_positive_period` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0, before forl-clock exists) | §57.4, §25.4: a `FixedNs` `ClockDecl` whose period is <= 0 ns (X2 #32) | `DeclareIntegralPeriod` |
 | `sim_time_overflow` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0) | §57.5 INV-TIME-01: checked `SimTimeNs` arithmetic past ±2⁶³ ns (G-TIME-01; P1 G02-7) | `NarrowDomain` |
 | `as_of_axis_mismatch`, `as_of_cross_world` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0) | §57.4: an as-of filter on the other `TimeAxis`, or across two worlds' Sim axes, refused at run time; 510 is not used (P1 G02-8) | `SupplyInput { field: as_of }` |
 | `grade_token_bare_name` | 112 bare_grade_name | Law | 3 | forl-types (WK0) | §15.3: a `GradeToken` constructed or decoded from a bare grade name or a malformed slug (not `grade:<slug>`); forl-claim, forl-basis, forl-tankage and forl-assay relay it, and forl-assay keeps its own 112 raise (P1 G02-42; P3R-R1 ruling 36) | `Fix::None { why: "name the grade as grade:<slug>" }` |
@@ -1131,6 +1136,7 @@ its row's exit unless one is shown in **bold**. Each subcase has a planted fixtu
 | `planner_fitted_at_truth_theta` | 314 sealed_truth_access | Authority | 7 | the battery evaluator (INV-SP-12 receipt check) | §24.12: a planner receipt fitted at θ*; the battery is refused (P1 G07-I9) | `Fix::None { why: "the battery is refused; refit the planner from the Actor projection" }` |
 | `gym_sis_move` | 401 isa_l0_l2_or_sis_write | Safety | 7 | forl-warrant (`check()`); the forl-gym precheck mirrors it and logs its refusals in `check()`'s gym-lane log (`raised_by = forl-gym precheck`; §41.11 G-SG-04) | §34.7, §44.3: a gym move of class DC-SIS; no agent path exists in either universe, and a bypass review is a DC-MOC A1 draft (P1 F1-I10) | `Fix::None { why }`: never retried |
 | `schema_change_without_migration` | 502 stale_anchor | Integrity | 6 | forl-store | §62.1, BD-282: a schema change after the freeze without a migration record (P1 G06-I25) | `SupplyInput { field: migration_record }` |
+| `render_anchor_mismatch` | 502 stale_anchor | Integrity | 6 | forl-render | §52, §62.1 (X2 #340): a single-anchor template whose contributing envelopes do not all carry the render's exact typed anchor | `NarrowDomain` or `SupplyInput { field: anchor }` |
 | `mid_log_corruption` | 505 digest_mismatch | Integrity | 8 | forl-store | §62.3: a bad digest followed by valid records; the store refuses to open (P1 G02-34) | `Fix::None { why: "restore from a verified backup; never truncate" }` |
 | `derived_id_mismatch` | 505 digest_mismatch | Integrity | 8 | forl-types (WK0) | §62.3: an asserted derived id that differs from the id recomputed from the canonical body (P3R-R1 ruling 9) | `Fix::None { why: "recompute the id from the canonical body; a carried id is never trusted" }` |
 | `scratch_store_designated`, `store_designation_insufficient` | 506 input_missing_or_unreadable | Inputs | 5 | xtask (`archive` verifier, BD-038; WK0) | §49.7: a durable store located on scratch, or fewer than two independent, operator-owned stores on different media with one off-site (P1 G02-Q6) | `SupplyInput { field: store_locator }` |
@@ -1150,6 +1156,7 @@ its row's exit unless one is shown in **bold**. Each subcase has a planted fixtu
 | `critic_only_in_confirmation` | 703 read_outside_access_class | StudyLaw | 7 | forl-gymnasium (at grant); forl-arena (at lane admission) | §40.7, §24.4: a `CriticOnly` channel requested or present on a confirmation lane ("never available in confirmation") (P2R R2-47) | `NarrowDomain` (request it on a dev or discovery lane) |
 | `credit_vintage_ineligible`, `deficit_carry_prohibited` | 704 hard_requirement_breach | StudyLaw | 7 | forl-rulebook (INV-REG-03) | §30.8: a credit lot outside its vintage window; a deficit carry that the edition or the account history forbids; the account state is recorded (P1 G10-I8) | `SupplyInput { field: credits }` |
 | `position_limit_exceeded` | 704 hard_requirement_breach | StudyLaw | 7 | forl-contract | §29.6 INV-CON-03: an aggregation group's position after the effect above the limit loaded from Gazette (P1 G14-I7) | `NarrowDomain` |
+| `admin_verb_not_in_projection` | 703 read_outside_access_class | StudyLaw | 7 | forl-surface (dispatch core) | §41.4, §41.6 (X2 #343): a verb dispatched through a projection that does not carry it, e.g. an Admin verb through MCP `verb_invoke` or a cluster tool, refused before any operation | `Fix::None { why: "run the verb through the CLI projection" }` |
 | `studydecl_not_frozen` | 705 confirmation_without_precommit | StudyLaw | 3 | forl-arena | §40.3: `confirm_commit` against a `StudyDecl` that is not frozen (P1 G08-I30) | `RegisterStudy` |
 | `lineage_mismatch` | 705 confirmation_without_precommit | StudyLaw | 3 | forl-arena (`confirm_commit`, M1) | §40.3: a `confirm_commit` whose declared `CandidateLineage` (or `None`) omits or contradicts the lineage the ledger derives (P2R R2-38) | `SupplyInput { field: lineage }` |
 | `lever_rung_unqualified` | 714 model_conditional_promotion | StudyLaw | 3 | forl-world, forl-arena | §34.7: a G-SP-LEVER freeze with a lever rung that is not admitted (P1 G07-I11) | `SupplyInput { field: decision_only }` (declare the lever decision_only) |
@@ -1213,7 +1220,7 @@ with `forl-policy` (M2); `intraday_liquidity_breach` and `lcm_bounds_missing` wi
   refuses an unparsable ID in a registry id field.
 
 **Phases.**
-- WK0: the subcases raised before their codes' owners exist: 511 `strict_string_parse`, the four 109 subcases, 902
+- WK0: the subcases raised before their codes' owners exist: 511 `strict_string_parse`, the five 109 subcases, 902
   `canonical_decode_rejected`, 505 `derived_id_mismatch` and 112 `grade_token_bare_name` (forl-types); 719
   `runtime_entropy_mismatch` (forl-runtime); 505 `mid_log_corruption` and 304 `freeze_without_ruling` (forl-store);
   506 `scratch_store_designated` and `store_designation_insufficient`, and 601 `same_machine_rehash` (xtask).
@@ -1221,7 +1228,7 @@ with `forl-policy` (M2); `intraday_liquidity_breach` and `lcm_bounds_missing` wi
   (`lump_bound_as_molecule`, `isomer_class_kind_mismatch`) raised by forl-basis; the 715 subcase
   `operating_characteristic_undeclared` raised by forl-vv; the 508, 509 and 512 subcases `check_licence_taint`,
   `check_licence_no_fit` and `check_licence_pack_refused` raised by xtask (`check-licence`, BD-092).
-- M1: 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
+- M1: the 502 subcase `render_anchor_mismatch` (forl-render); 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
   801–813, 821 (formula contracts, §29.8), 851 (`decomposition_residual`, raised for a `blame_gap` residual, §27.7)
   and 915–957.
 - M2: 822 on exposure fixtures (FE-10; §29.5).
@@ -1603,7 +1610,7 @@ pub enum SlotPhase { Planned, Prepared, Imported, Reviewed, PlannedAtFa, Committ
 1. Resolve the receipt's `stack_lock`, `catalogue` and `calendars` before replay. The stack digest binds the committed
    `Cargo.lock`, `franken-stack.lock` and island locks (§62.6). A mismatch refuses 901 (`stack_lock_mismatch`, exit 8)
    before allocation or replay. A catalogue mismatch refuses 915. Apply the same lock preflight to `WorkRequest`
-   admission (BD-039 and BD-099).
+   admission (BD-039 and BD-099); the pure `stack_lock_preflight` digest comparison lives in the S0 `forl-wire` boundary, is re-exported by `forl-runtime`, and is called by `forl-fsim-worker` through Wire only (§60.3 worker row lists only `wire`).
 2. Rebuild the world from `BatteryId` and `SeasonId`. Seeds come from the seed tree. For confirmation, they come
    from the vault, under audit (§63.6).
 3. Re-run the frozen transcript. An LLM is never called again: scoring a transcript is C1, and C0 for money (B7 §6.5).
@@ -1743,7 +1750,7 @@ pub struct TrustedScope {                      // supplied out of band; the bund
   reuses mining's type privacy and compile-fail tests (`fmine-gen/src/seal.rs:9-20, 79-131`) and gives seed-bearing types
   no `Debug` impl at all (§24.2, §40.2; a `compile_fail` test checks it; RR4 §6's redacting `Debug` is not used) while
   replacing key derivation with §40.2's server-secret `block_key` inside `forl-arena`'s
-  `ScenarioVaultRegion` (§58.4). No API returns a `seed_root`; `DesignId` hashes the manifest without seed commitments,
+  `ScenarioVaultRegion` (§58.4). No API returns a `seed_root`; `DesignId` hashes the manifest without seed commitments (the newtype lives in S0 `forl-types`, BD-029, because §25.7 `WorldIndex` carries it; BD-140 imports it and owns the hash),
   and fresh disjoint confirmation block commitments enter `BatteryId` (FE-05).
   - `forl-truth` reverse dependencies are only observe, world, arena and T (INV-OWN-03). Compile-fail tests cover
     whatif, surface and plannermodel.

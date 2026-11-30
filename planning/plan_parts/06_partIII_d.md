@@ -393,7 +393,7 @@ pub struct ComputeEntitlement { purchases: InfoPurchaseBudget, whatif_forks: u32
 ```
 - **DESIGN (derived).** The fork-latency gate G-SP-03b (64 × 30-day forks in ≤ 5 s on 8 cores; split from G-SP-03a by
   lead ruling, §66.4) can be met at hourly
-  resolution only above about 473.4 (≥ 474 integral) refinery-years per core-hour. That is 64 × 720 steps over 40 core-seconds,
+  resolution only above about 473.4 (≥ 474 integral) refinery-years per core-hour, with a same-scope hourly latency receipt (§66.4). That is 64 × 720 steps over 40 core-seconds,
   1,152 steps per core-second, × 3,600/8,760. At 300 the same forks take 7.9 s; at the interim 100 they take 23.7 s.
   What-if forks therefore default to the Day clock with event zoom (§25.5): 64 × 30 day-steps take about 1.0 s at 100.
 
@@ -1427,8 +1427,8 @@ pub struct GapAttribution { pub kpi: KpiId, pub season: SeasonId, pub period: Pe
 **Algorithm (DESIGN; IW-12; DR-X6-14).**
 
 1. **Five-way split: post-season and `EvaluationOnly` (forl-arena).** After a season or audit period closes,
-   forl-arena runs the counterfactual CRN branches that switch each cause on or off. All 2⁵ = 32 branches give an
-   order-free Shapley split, and a declared-order chain is reported beside it; forl-arena hands the 32 branch KPIs to
+   forl-arena runs the counterfactual CRN branches that switch each cause on or off. All 2^k coalitions of the declared causes (2⁵ = 32 for the five-way entry point; the worked toy has k = 2) give an
+   order-free Shapley split, and a declared-order chain is reported beside it; forl-arena hands the 2^k branch KPIs to
    forl-recon's combiner. Separating `ModelError` from `Exogenous` reads sealed truth, so a five-way request from a
    seat whose season is live is refused with 314 `sealed_truth_access`. Live seats and real sites get only
    actor-visible attributions: the passport audit (stale or unshared passports) and the three-way `PlanCertificate`

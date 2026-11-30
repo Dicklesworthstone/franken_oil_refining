@@ -2,7 +2,7 @@
 
 @ gymc | 0 | claim qty | e2e | id=140
 T `forl-gym-contract`: `WorldRunner`, `ActorPort`, `StandingOrder(PolicyIr)`, `BatteryManifest` (FE-05)
-A IW-06 pool columns and IW-27 `HorizonLaw` fields reserved; `DesignId` hashes the manifest without seed commitments and `BatteryId = H(DesignId‖commitments)`. Test: changing seeds changes `BatteryId` only. Own the actor-visible `ChannelValue` (§24.4); its `KnowledgeState` is K0 `forl-claim`'s (lead ruling R4-9). The public `ActorPort` signature compiles using only K/S0 types.
+A IW-06 pool columns and IW-27 `HorizonLaw` fields reserved; `DesignId` hashes the manifest without seed commitments (the newtype lives in S0 `forl-types`, BD-029, because §25.7 `WorldIndex` carries it; BD-140 imports it and owns the hash) and `BatteryId = H(DesignId‖commitments)`. Test: changing seeds changes `BatteryId` only. Own the actor-visible `ChannelValue` (§24.4); its `KnowledgeState` is K0 `forl-claim`'s (lead ruling R4-9). The public `ActorPort` signature compiles using only K/S0 types.
 
 @ assay | 0 | basis claim stoich | e2e refusal | id=105
 T `forl-assay`: `AssayRevision`, `CrudeGradeCard`, cutting, `PseudoBinding` (§15)

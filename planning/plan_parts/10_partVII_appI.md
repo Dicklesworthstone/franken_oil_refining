@@ -1428,7 +1428,7 @@ pub struct RefineryAtlasRow {
 
 **Canadian capacities in the public atlas.** Public tuples come from NACEI 2017 (`SRC:CA-20`, OGL, labelled with its
 2017 as-of date) and from CER (`SRC:CA-19`, TIER-B-attribution, carrying the CER notice) where CER states a facility
-capacity. The CSV says CER gives "occasional facility capacities". The CFA roster (copyright, no open licence) and
+capacity. The CA-20 capacity tuples are ingested by BD-067 (CER, ECCC GHGRP-Canada, NPRI and StatCan ingest, scope covering this OGL source) as a frozen 2017 as-of archive, and BD-073.1 consumes that dated, rights-labelled receipt and blocks on BD-067. The CSV says CER gives "occasional facility capacities". The CFA roster (copyright, no open licence) and
 NRCan's Fact Book (`SRC:CA-21`: Crown copyright, non-commercial reproduction typical, `tu`) are TIER-C. Their tuples
 stay internal (OPEN-DATA-02), and until an `Analyze` grant they are quarantine-only and not read at all (§50.4).
 Québec's register IDs (`SRC:CA-40`, CC BY) appear with the Québec notice.
@@ -1445,7 +1445,7 @@ Québec's register IDs (`SRC:CA-40`, CC BY) appear with the Québec notice.
 
 | Phase | Ships |
 |---|---|
-| WK0 | refcap archives and FRS snapshot captured (WK0+) |
+| WK0 | refcap archives and FRS snapshot captured (WK0+) by BD-065.1 as its first step, before it parses, with a capture receipt (source, release evidence, terms snapshot digest, BLAKE3 locators) for EPA-01 and EPA-03; BD-345's FRS seal reads that receipt, and a failed capture (`SOURCE_GONE`) leaves the run-time input Pending |
 | M0 | US and Canadian crosswalk; review queue; atlas v0 (publishable fields: Tier A and B-attribution); G-M0-CROSSWALK |
 | M1 | the matched sites feed `forl-archetype`; ownership and lifecycle feed the CVC baselines (§52.2) |
 | M2′ | fleet-wide atlas as a public data product (DR-10); `forl-geo-sa` footprints in the isolated store |
@@ -2004,7 +2004,8 @@ pub struct Resolution { question_id: QuestionId, vintage: VintageId /* snapshott
   counts. If §70.16 OPEN-DEL-01's fallback is used (one TSA plus a public git hash), the registration carries
   `timestamp_policy = SingleTsaPlusGit`. It is reported as that weaker guarantee and does not count toward the
   two-receipt requirement. `timestamp_policy` is derived from the verified `receipts` of the §10.2 registration and
-  stored beside the record; it is never a caller-set field. A git commit timestamp alone is never independent evidence
+  stored beside the record in the append-only admission envelope, which references the commitment id and never edits the
+  signed commitment body (§10.2); it is never a caller-set field. A git commit timestamp alone is never independent evidence
   of when content existed. Homes: §10.2 and §70.16.
 - `release_due_utc` supplies the pinned UTC cutoff in INV-RET-06. At registration and scoring, test the proven commit
   time (INV-RET-06: the latest of ledger `recorded` and each verified receipt's latest possible issuance time) against

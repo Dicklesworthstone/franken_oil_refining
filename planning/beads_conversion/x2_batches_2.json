@@ -1,0 +1,51 @@
+[
+{
+"batch": 7,
+"first": 303,
+"last": 352,
+"n": 50,
+"nrefs": 28
+},
+{
+"batch": 8,
+"first": 353,
+"last": 402,
+"n": 50,
+"nrefs": 26
+},
+{
+"batch": 9,
+"first": 403,
+"last": 452,
+"n": 50,
+"nrefs": 32
+},
+{
+"batch": 10,
+"first": 453,
+"last": 502,
+"n": 50,
+"nrefs": 30
+},
+{
+"batch": 11,
+"first": 503,
+"last": 552,
+"n": 50,
+"nrefs": 28
+},
+{
+"batch": 12,
+"first": 553,
+"last": 602,
+"n": 50,
+"nrefs": 36
+},
+{
+"batch": 13,
+"first": 603,
+"last": 660,
+"n": 58,
+"nrefs": 47
+}
+]

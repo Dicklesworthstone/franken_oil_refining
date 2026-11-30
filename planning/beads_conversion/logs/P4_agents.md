@@ -25,3 +25,10 @@ Cross-model (read-only, NTM panes in franken_oil_refining--brenner): Codex pane 
 
 | X1 apply (Codex findings) | aea1619ad43dd4971 |
 | X1 apply (Gemini findings) | a57df1302069a0f1e |
+| X2 apply batch 1 (#1–#51) | a2baac327f3467b8a |
+| X2 apply batch 2 (#52–#101, sonnet) | ac180e6e9b20bf2a0 |
+| X2 apply batch 3 (#102–#151, sonnet) | a171796828d844722 |
+| X2 apply batch 4 (#152–#201, sonnet) | a78fbee940bcf0194 |
+| X2 apply batch 5 (#202–#252, sonnet) | a9e697f7a6e6f22b2 |
+| X2 apply batch 6 (#253–#302, sonnet) | a5b4a66f10a5bf789 |
+| X2 apply batch 7 (#303–#352, sonnet) | (see task list) |

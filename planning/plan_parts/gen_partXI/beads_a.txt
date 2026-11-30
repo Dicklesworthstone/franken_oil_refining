@@ -42,7 +42,7 @@ A ARCHIVE pattern; each SitRep keeps its issue timestamp as `published` in its c
 
 @ a_cec | 1 | - | archive | ex=archive id=11
 T Archive CEC Fuels Watch historical series (ST-01)
-A ARCHIVE pattern on §49.7 Order 3 (`WK0-08`): the historical weekly workbook that keeps the north/south `Region` split. The capture check confirms Region values other than statewide in historical weeks; if the link resolves only to the current statewide file, record `SOURCE_GONE` with the mirror tried (rule 9).
+A ARCHIVE pattern on §49.7 Order 3 (`WK0-08`): the historical weekly workbook that keeps the north/south `Region` split. The capture check confirms that historical weeks carry both the published north and the published south Region categories, recording the weeks each covers; one category alone or only an unrecognized code is `Partial{missing}`, never `Captured`; if the link resolves only to the current statewide file, record `SOURCE_GONE` with the mirror tried (rule 9).
 
 @ a_ca | 1 | - | archive | ex=archive id=12
 T Archive StatCan legacy (CA-03), ECCC 2021 oil DB (CA-26), DOE SPR (ASY-12) and COA (ASY-15)
@@ -129,7 +129,7 @@ A `Digest32` over pinned `fs-blake3`; official BLAKE3 test vectors pass; golden 
 
 @ types_time | 0 | types_id | e2e refusal | id=30
 T `SimTimeNs(i64)`, `TimeAxis`, `QuadTemporalStamp`, `ClockDecl` (ADR-024)
-A Property tests: ±292.27-year range; overflow and a non-integral fixed period each refuse 109; the four stamp axes keep their ordering laws on 10⁴ generated stamps; `Tick` appears only as a retired alias. Check that `UtcInstant` and `SimTimeNs` cannot be substituted and that UTC stamps preserve their axis. Keep clock roles in the clock registry. Compile-fail comparison and substitution checks use `QuadTemporalStamp<SimTimeNs>` and `QuadTemporalStamp<UtcInstant>`. Construction and decode reject a mismatched tag. Sim stamps from distinct worlds retain §9.1's run-time axis check. `AxisStamp` round-trips both variants through the canonical codec, and an as-of filter given an `AxisStamp` of the other axis refuses at run time.
+A Property tests: ±292.27-year range; overflow, a non-integral fixed period and a non-positive fixed period each refuse 109; the four stamp axes keep their ordering laws on 10⁴ generated stamps; `Tick` appears only as a retired alias. Check that `UtcInstant` and `SimTimeNs` cannot be substituted and that UTC stamps preserve their axis. Keep clock roles in the clock registry. Compile-fail comparison and substitution checks use `QuadTemporalStamp<SimTimeNs>` and `QuadTemporalStamp<UtcInstant>`. Construction and decode reject a mismatched tag. Sim stamps from distinct worlds retain §9.1's run-time axis check. `AxisStamp` round-trips both variants through the canonical codec, and an as-of filter given an `AxisStamp` of the other axis refuses at run time.
 
 @ types_ref | 0 | types_id lockadr | refusal gate | id=31
 T `RefusalCode` and `registries/refusals.toml` with generated catalogue (§60.9)
@@ -330,7 +330,7 @@ A Pin §49.8’s archived-byte partitions: ICR and open assays 20% by sealed has
 
 @ i_epa | 0 | ingest snap00 seal3b | ingest | id=65
 T FRS, GHGRP (Y/C/P/MM), NEI and ICR ingest from the WK0 snapshots
-A Reads only archived bytes by locator; each table keeps its vintage and licence row; facility ids stay strict strings. Parser authoring may read only ⟦seal3b⟧’s authoring view; BD-004 must qualify the ICR extraction before ingestion.
+A Reads only archived bytes by locator; each table keeps its vintage and licence row; facility ids stay strict strings. BD-065.1 first captures the FRS snapshot (EPA-01, EPA-03) with a receipt of source, release evidence, terms snapshot digest and BLAKE3 locators (§50.10 WK0+), then parses. Parser authoring may read only ⟦seal3b⟧’s authoring view; BD-004 must qualify the ICR extraction before ingestion.
 
 @ i_sec | 1 | ingest seal3b | ingest | id=66
 T EDGAR ingest of refiner filings (10-K refinery tables, XBRL facts)
@@ -338,7 +338,7 @@ A Facts keep filing accession, period and `published` stamp; no value is read as
 
 @ i_ca | 1 | ingest snap00 seal3b | ingest | id=67
 T CER, ECCC GHGRP-Canada, NPRI and StatCan ingest
-A Canadian facility ids stay strict strings; French/English labels both kept; vintages per release.
+A Canadian facility ids stay strict strings; French/English labels both kept; vintages per release. Also ingests NACEI 2017 capacity tuples (`SRC:CA-20`, OGL) as a frozen, dated, rights-labelled archive receipt for BD-073.1 (§50.9).
 
 @ i_assay | 1 | ingest rights seal3b p0rights | ingest refusal | id=68
 T Tier-A public assay ingest with licence classes (RR5; FE-23)

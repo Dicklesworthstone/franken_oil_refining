@@ -150,7 +150,7 @@ pub struct UnitCard {
     pub energy_ref: EnthalpyReferenceId,       // the §55.3 reference its energy ports state (EDR PH-04)
     pub emission_hooks: Vec<EmissionHookId>,   // §19.6
     pub determinism: DeterminismClass,         // C0 ledger ops; C1 float kernels
-    pub host_scope: HostScope,                 // CrossHost for forl-only math; OneHost if fs_thermochem is called
+    pub host_scope: HostScope,                 // OneHost until a measured cross-ISA comparison supports CrossIsa (forl-only math); OneHost if fs_thermochem is called
     pub licence: LicenceClass,                 // licensed standards are user-supplied hooks (OPEN-OWN-04)
 }
 ```
@@ -916,7 +916,7 @@ Tube-wall creep, not kinetics, is the real constraint (RR6 §4.10). **Decisions:
 temperature, feed choice, PSA cycle, steam export.
 
 **L1 kernel (M1 truth).** Two-reaction equilibrium at T_out − ΔT_app (approach 5–15 °C; RR6 §4.10), K_p(T) from a
-fitted card (no Gibbs call in the loop; `CrossHost`), solved for the two extents by bracketed 2-D Newton; shift
+fitted card (no Gibbs call in the loop; `HostScope::OneHost` until a measured cross-ISA comparison supports `CrossIsa`), solved for the two extents by bracketed 2-D Newton; shift
 reactors at outlet temperature plus approach; PSA recovery R(purity, feed pressure) card; firing balance
 Q_tubes = Σ ΔH_rxn·ξ + sensible duty, fuel = (Q_tubes + losses)/η with tail gas burned first and fuel gas or natural
 gas as make-up; waste-heat steam to §19.3. **Extents (DESIGN; FE-35; EDR PH-03).** The two solved extents are
@@ -1398,7 +1398,7 @@ New IDs minted (area PS = Pipestill units, EMS = emissions)
 
 Cross-references assumed
 - §13 (D3) ladder, calibrate-down, C127 placement; §14 (D3) StreamState layout, ELEM_W = 8 with other/ash (FE-31),
-  trace accounts (assumed to include Ni and V); §15 (D3) compatibility margin m_c = S_BN,mix / max I_N.
+  trace accounts (assumed to include Ni and V); §15 (D3) compatibility margin m_c = S_BN,mix / max I_N (an explicit no-positive-threshold variant when max I_N = 0, §15.6).
 - §20 (D5) product specs and blending properties; §21 (D5) mechanism cards, fouling and catalyst scoring, IOW,
   turnarounds; §22 (D5) permits, fenceline data, flare event records.
 - §24–§27 (D6) forl-truth sealing, observation model, forl-events hazards, clocks and event zoom, reconciliation.

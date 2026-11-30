@@ -479,7 +479,7 @@ fn place(p: &EmittedPack, d: Destination) -> Result<PlacedPack, Refusal>;  // Fo
     content; otherwise the request never reaches the compiler (509 or 508).
   - **E-4.** One profile per pack; caps checked before the call (§53.4); never overwrite (`output_exists`); a change
     bumps `-p<rev>`; material cards supersede via `cards.rs:631`.
-  - **E-5.** `place(ForlTree)` refuses 914 until OPEN-OWN-02 and 509 until OPEN-OWN-04. Fixtures are `Scratch`: an
+  - **E-5.** `place(ForlTree)` refuses 914 until OPEN-OWN-02 and relays the owned 509 `derived_redistribution_prohibited` payload from the Source rights boundary (`forl-src::RightsOps`) until OPEN-OWN-04; MatDB raises no local 509. Fixtures are `Scratch`: an
     isolated store, never committed, never ingested next to production entries.
 - **Digest rules (DESIGN).** The FS content hash binds bytes; the FORL source digest (BLAKE3 over the `forl-types`
   canonical encoding, temperature unit included) binds meaning. The catalogue digest is BLAKE3 over all FORL entries

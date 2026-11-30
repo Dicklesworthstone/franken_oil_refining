@@ -1377,9 +1377,14 @@ pub struct CompatAccount {                  // crude- and resid-bearing streams 
 }
 // S_BN,mix = sbn_v / ΣIdealVol60.  I_N,max = max over origins with share ≥ τ_c of card.I_N  (or in_override;
 // or the worst residual card). It is never averaged and never stored as a join.
-pub enum CompatVerdict { Compatible { margin: Ratio }, Marginal { margin: Ratio }, Incompatible, Unresolved }
+pub enum CompatVerdict { Compatible { margin: CompatMargin }, Marginal { margin: CompatMargin }, Incompatible, Unresolved }
+pub enum CompatMargin { Ratio(Ratio), NoPositiveInsolubilityThreshold }  // the second when S_BN,mix > 0 and max I_N = 0 (no division)
 ```
 
+> **Zero insolubility threshold (DESIGN; X2 #168).** When a nonzero-volume stream has S_BN,mix > 0 and max I_N = 0
+> (all-non-asphaltenic origins), m_c = S_BN,mix / max I_N would divide by zero, which `Ratio` cannot carry. The verdict then
+> carries `CompatMargin::NoPositiveInsolubilityThreshold`, handled explicitly by the fouling and desalter consumers.
+>
 > **Worked example (TOY inputs; DER).** Heavy sour H has S_BN = 60 and I_N = 40. Check: heptane onset at
 > V_H/V_O = 0.5 gives S_BN = 40 × 1.5 = 60. Paraffinic light P has S_BN = 20 and I_N = 0. With P's volume fraction v:
 > S_BN,mix = 60 − 40v and I_N,max = 40.

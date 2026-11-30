@@ -227,7 +227,8 @@ pub struct MoveBatch(Vec<AgentMove>);           // 1..=max_moves_per_wake (WakeP
 // 702 subcase `move_batch_over_cap` (registered in §60.9, exit 2; no new code). A batch whose last
 // move is `Abstain { wake_on: Some(t) }` hands the clock back and registers `t` as a wake trigger.
 pub struct PeriodClose { period: PeriodId, t: SimTimeNs, cash_pv: Money, mark_pv: Money, telescoped: Money,
-                         marks: ClosingMarks, balances_ok: bool, witness: CloseWitness, receipt: Digest32 }
+                         marks: MarkReceiptRef /* K-level immutable reference (schema id, payload digest); payload is the E-layer ClosingMarks of forl-marks (§33.7) */,
+                         witness: CloseWitness, receipt: Digest32 }
 ```
 
 - **Split (DR-I-A1).** B2's single trait is split. The runner is trusted and links truth. The actor side sees only
@@ -1081,6 +1082,9 @@ pub struct MarkLine { value: Money, method: MarkMethod, dim_admission: Admission
                       bridge_mismatch: Option<Money> }      // against §26.2's planning terminal value (`TerminalBridge`, §26.3), reported on the row
 ```
 
+`PeriodClose` (§34.7) carries `ClosingMarks` only as a K-level immutable mark receipt reference (schema id, payload digest);
+`forl-gym-contract` never imports `forl-marks`, because §60.3 gives `forl-marks` a `gym-contract` dependency and a concrete field would close a K to E to K cycle (X2 #263).
+
 | Dimension | Method | Admitted | Prerequisites |
 |---|---|---|---|
 | Crude, intermediate and product inventory (incl. linefill and heels) | `MarketObservable`: replacement cost from the pinned curve, plus a shortage term below declared working minimums (C083), on a concave value curve with a reachable disposition (below) | M1 | Curve pinned in `EmulatorPin`; IMP-1-admitted rung; tank intermediates valued by their feasible disposition, by component only where that disposition is reachable |
@@ -1693,9 +1697,9 @@ pub struct StudyDecl {
     secondary: Option<SecondaryTask>, // MarketNeutralSkill only when named (§37.8)
     estimand: Estimand,          // e.g. mean paired Δ_OV per refinery-year vs BL-LP on NF, seed-clustered
     contrast: ContrastClass,     // KILL-GYM-PAIR and BET-03 name it (DR-X3-1)
-    estimator: EstimatorChoice,  // Paired | StratifiedPaired | Independent | ControlVariate{ covariate, mean: ControlMean, beta }
+    estimator: EstimatorChoice,  // Paired | StratifiedPaired | Independent | ControlVariate{ covariate, mean: ControlMeanRef, beta }
     entitlement: Digest32,       // EDR C10: digest of §24.9's `ComputeEntitlement` (forl-gym-contract, K); a host never changes it
-    sampling_law: Option<SamplingLawReceipt>, // every weighted (importance-sampled) estimate (§38.6; EDR GA-11)
+    sampling_law: Option<SamplingLawReceiptRef>, // K-level typed reference (schema id, payload digest) to the forl-scenario receipt; likewise EstimatorChoice::ControlVariate holds a ControlMeanRef; forl-arena resolves and validates them (§38.6; EDR GA-11)
     alpha: Ratio, power: Ratio, mde: UsdPerBbl, barrel: BarrelBasis /* CrudeCharge unless stated */,
     sigma_pilot: SigmaReceipt,   // measured on the dev lane; required before any power claim (DR-X3-10)
     capital_regimes: Option<CapitalRegimeDesign>, // sealed nested draws, weights, money/per-share δ and σ (§37.8)
@@ -1857,7 +1861,7 @@ inflation against an unadjusted two-sided α = .05 at .80 power is:
 | α_i | 0.025 | 0.00167 | 0.00045 | 1.96·10⁻⁵ | 2.0·10⁻⁷ |
 | N inflation | 1.21× | 2.02× | 2.41× | 3.33× | 4.65× |
 
-- An exhausted budget is refused with 706, and the campaign closes. Family-level claims use `forl-calib`'s e-BH
+- An exhausted budget (the lineage's frozen maximum number of confirmation submissions, declared in the StudyDecl and frozen at its first confirm_commit; the α schedule is unchanged) is refused with 706, and the campaign closes. Family-level claims use `forl-calib`'s e-BH
   wrapper over the pinned `fs-eproc` implementation (§10.5, §59.3).
 - G-GYM-05 tests the lane on **replicated** campaigns (as §66 states it). One campaign is one Bernoulli outcome, so
   it cannot estimate a rate: a lane whose true family-wise rate is 0.30 still passes one campaign 70% of the time.

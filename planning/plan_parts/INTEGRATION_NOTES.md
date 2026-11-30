@@ -235,7 +235,7 @@ New IDs minted (area PS = Pipestill units, EMS = emissions)
 
 Cross-references assumed
 - §13 (D3) ladder, calibrate-down, C127 placement; §14 (D3) StreamState layout, ELEM_W = 8 with other/ash (FE-31),
-  trace accounts (assumed to include Ni and V); §15 (D3) compatibility margin m_c = S_BN,mix / max I_N.
+  trace accounts (assumed to include Ni and V); §15 (D3) compatibility margin m_c = S_BN,mix / max I_N (an explicit no-positive-threshold variant when max I_N = 0, §15.6).
 - §20 (D5) product specs and blending properties; §21 (D5) mechanism cards, fouling and catalyst scoring, IOW,
   turnarounds; §22 (D5) permits, fenceline data, flare event records.
 - §24–§27 (D6) forl-truth sealing, observation model, forl-events hazards, clocks and event zoom, reconciliation.

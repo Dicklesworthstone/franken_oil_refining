@@ -435,7 +435,7 @@ follows the §72.1 order, and §72.5 counts that subset. Beyond the stage-2 edge
 source is a child bead (BD-nnn.k, created by a split) is held in `br` only and is listed nowhere, because §72.7 has
 rows for parent beads only; examples are BD-253.2 → BD-226, BD-339, BD-085; BD-254.2 → BD-051, BD-196; BD-258.1 →
 BD-376; BD-258.2 → BD-376, BD-282; BD-341.2 → BD-151; BD-183.1 → BD-164.1; and, from P3R, BD-344.1 → BD-344, BD-170,
-BD-159, BD-140; BD-264.1 → BD-237; each of BD-333.1–BD-333.4 → BD-333's prerequisites. The P3R edges into the WP-M2-02
+BD-159, BD-140; BD-264.1 → BD-237; and, from X2 (X2-L2), BD-073.1 → BD-067; each of BD-333.1–BD-333.4 → BD-333's prerequisites. The P3R edges into the WP-M2-02
 child BD-344.1 (BD-227 → BD-344.1, BD-242 → BD-344.1) are held the same way, because children have no §72.7 row.
 
 ### 72.3 Logging profiles
