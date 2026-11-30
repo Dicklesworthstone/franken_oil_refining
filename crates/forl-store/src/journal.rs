@@ -82,6 +82,17 @@ impl Journal {
         &self.blobs
     }
 
+    /// Write an independent, reachable-only copy under the current writer lock.
+    /// Keep the returned anchor separately for offline verification or restore.
+    pub fn backup_to(&mut self, dest: &Path) -> Result<Anchor, StoreError> {
+        if self.poisoned {
+            return Err(StoreError::ReopenRequired);
+        }
+        let expected = self.head();
+        crate::snapshot::copy_snapshot(&mut self.file, &self.root, expected, dest)?;
+        Ok(expected)
+    }
+
     pub fn append(
         &mut self,
         expected: Anchor,

@@ -3,7 +3,13 @@ use crate::{
     frame::{self, Frame},
     journal::SEGMENT,
 };
-use std::{collections::HashSet, fs::File, path::Path};
+use std::{
+    collections::HashSet,
+    fs::{self, File, OpenOptions},
+    io::{self, Seek, SeekFrom},
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
+};
 
 impl Journal {
     /// Verify an offline snapshot against an independently retained head.
@@ -16,6 +22,72 @@ impl Journal {
             blobs.read(reference)?;
             Ok(())
         })
+    }
+}
+
+impl Journal {
+    /// Restore an offline copy to an existing durable directory, using a head
+    /// retained separately from the backup. Never replaces a journal.
+    pub fn restore_verified(source: &Path, expected: Anchor, dest: &Path) -> Result<(), StoreError> {
+        let path = source.join(SEGMENT);
+        let mut file = open_snapshot(&path)?;
+        copy_snapshot(&mut file, source, expected, dest)
+    }
+}
+
+pub(crate) fn copy_snapshot(
+    file: &mut File,
+    source: &Path,
+    expected: Anchor,
+    dest: &Path,
+) -> Result<(), StoreError> {
+    let target = dest.join(SEGMENT);
+    // Reusable output directories may contain staged CAS objects from an
+    // interrupted attempt, but never replace an authority or its repair intent.
+    match fs::symlink_metadata(&target) {
+        Ok(_) => return Err(StoreError::io(&target, io::ErrorKind::AlreadyExists.into())),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => return Err(StoreError::io(&target, e)),
+    }
+    if crate::repair::Repair::load(dest)?.is_some() {
+        return Err(StoreError::Invalid("destination contains a pending journal repair"));
+    }
+    let source_blobs = BlobStore::reader(source);
+    let dest_blobs = BlobStore::open(dest)?;
+    let (staged, mut out) = temporary_segment(dest)?;
+    let result = (|| {
+        file.seek(SeekFrom::Start(0))
+            .map_err(|e| StoreError::io(&source.join(SEGMENT), e))?;
+        io::copy(file, &mut out)
+            .and_then(|_| out.sync_all())
+            .map_err(|e| StoreError::io(&staged, e))?;
+        verify_chain(&mut out, &staged, expected, |reference| {
+            dest_blobs.put(&source_blobs.read(reference)?)?;
+            dest_blobs.read(reference)?;
+            Ok(())
+        })?;
+        // The verified segment becomes openable only after its reachable
+        // bodies are durable. A competing publisher can never be overwritten.
+        fs::hard_link(&staged, &target).map_err(|e| StoreError::io(&target, e))?;
+        crate::repair::sync_dir(dest)
+    })();
+    drop(out);
+    let cleanup = fs::remove_file(&staged);
+    result?;
+    cleanup.map_err(|e| StoreError::io(&staged, e))?;
+    Ok(())
+}
+
+fn temporary_segment(dir: &Path) -> Result<(PathBuf, File), StoreError> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    loop {
+        let nonce = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = dir.join(format!(".snapshot-{}-{nonce}", std::process::id()));
+        match OpenOptions::new().create_new(true).read(true).write(true).open(&path) {
+            Ok(file) => return Ok((path, file)),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(StoreError::io(&path, e)),
+        }
     }
 }
 

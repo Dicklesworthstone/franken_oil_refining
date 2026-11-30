@@ -241,3 +241,44 @@ fn offline_verification_binds_the_head_and_reachable_bodies_without_repair() {
     fs::remove_file(&path).unwrap();
     assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(506));
 }
+
+#[test]
+fn independent_backup_restores_a_writable_chain_and_only_reachable_bodies() {
+    let live = Scratch::new();
+    let backup = Scratch::new();
+    let restored = Scratch::new();
+    let mut j = Journal::create(&live.0).unwrap();
+    let orphan = j.blobs().put(b"unused").unwrap();
+    let old = j.append(j.head(), meta(None), b"first version").unwrap();
+    let payload = vec![4; INLINE_LIMIT + 12];
+    let head = j.append(old, meta(Some(1)), &payload).unwrap();
+    assert_eq!(j.backup_to(&backup.0).unwrap(), head);
+    assert!(!backup.0.join("cas").join(orphan.digest.to_string()).exists());
+    j.append(head, meta(None), b"later").unwrap();
+    drop(j);
+    drop(live);
+
+    Journal::verify_snapshot(&backup.0, head).unwrap();
+    assert!(Journal::restore_verified(&backup.0, old, &restored.0).is_err());
+    assert!(!restored.path().exists());
+    Journal::restore_verified(&backup.0, head, &restored.0).unwrap();
+    assert_eq!(fs::read(backup.path()).unwrap(), fs::read(restored.path()).unwrap());
+    let mut j = Journal::open(&restored.0).unwrap();
+    let Entry::Data { meta: info, body: Body::Cas(blob) } = j.read(2).unwrap().unwrap().entry else {
+        panic!("expected restored CAS body");
+    };
+    assert_eq!(info.corrects, Some(1));
+    assert_eq!(j.blobs().read(blob).unwrap(), payload);
+    let advanced = j.append(head, meta(None), b"continued after restore").unwrap();
+    assert!(Journal::restore_verified(&backup.0, head, &restored.0).is_err());
+    drop(j);
+    Journal::verify_snapshot(&restored.0, advanced).unwrap();
+    Journal::verify_snapshot(&backup.0, head).unwrap();
+
+    fs::remove_file(backup.0.join("cas").join(blob.digest.to_string())).unwrap();
+    let incomplete = Scratch::new();
+    let error = Journal::restore_verified(&backup.0, head, &incomplete.0).unwrap_err();
+    assert_eq!(error.refusal_code(), Some(506));
+    assert!(!incomplete.path().exists());
+    Journal::verify_snapshot(&restored.0, advanced).unwrap();
+}
