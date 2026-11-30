@@ -1,0 +1,21 @@
+{
+ "bead": "BD-008.2",
+ "candidates": 252,
+ "check": "mirror eligibility evidence check",
+ "child_status": "Partial",
+ "eligible": 18,
+ "exit": 0,
+ "frozen": 18,
+ "kinds": {
+  "crude_oil_pipeline": "held",
+  "petroleum_product_pipeline": "SOURCE_GONE",
+  "petroleum_product_terminal": "held",
+  "refinery": "held"
+ },
+ "manifest": "blake3:ed999968338a154e1000a568eba3a7c3862d7339e6d5d5c41c81d9e9d0d36be8",
+ "objects_type_verified": 491,
+ "objects_verified": 491,
+ "problems": [],
+ "run_id": "run-20261130T082443Z-95864",
+ "snapshot_id": "WK0-05"
+}

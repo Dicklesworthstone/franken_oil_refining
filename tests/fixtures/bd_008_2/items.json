@@ -1,0 +1,2263 @@
+{
+ "items": [
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Operable petroleum refineries in the United States as of January 1, 2021 (EIA-820).</p>",
+   "fixture_name": "honest_ref_2021",
+   "id": "b5a837b180416c7624f95dd525b04bee",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_univ_a",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum_Refineries_US_EIA",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref2021/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Petroleum refineries as of January 1, 2020.</p>",
+   "fixture_name": "honest_ref_2020",
+   "id": "3c0fc31268764bb1339ba525c85b182e",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "student@example.edu_fixture",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum_Refineries_US_EIA",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref2020/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Refineries as of January 1, 2021.</p>",
+   "fixture_name": "no_terms",
+   "id": "517a1c700cebe5555da9f949d2c38fdd",
+   "licenseInfo": "",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum Refineries (copy)",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref2021/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "",
+   "created": 1699913600000,
+   "description": "<p>Refinery locations compiled for a class.</p>",
+   "fixture_name": "no_lineage",
+   "id": "22b60b249487a03fd7452d7681fd2ebf",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "US_Refineries",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "US Refineries",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_nolineage/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Refineries as of January 1, 2020.</p>",
+   "fixture_name": "renamed_fields",
+   "id": "3b80e3720a6adb74b45410070c971c5e",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA_9172052887505603089",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum_Refineries_US_EIA_9172052887505603089",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_renamed/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Refineries as of January 1, 2021.</p>",
+   "fixture_name": "units_as_text",
+   "id": "792a22bc9cbfdfcc04527fb730bd3f2d",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum Refineries (text capacities)",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_units_text/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>The Detroit refinery, as of January 1, 2021.</p>",
+   "fixture_name": "state_clip",
+   "id": "6e38c0f850d3a7e512e3e910d3d86d17",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Detroit_Refinery",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Detroit Refinery",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_clip/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>As of January 1, 2023.</p>",
+   "fixture_name": "points_to_official",
+   "id": "0185da02aa48f8af595d1bc19656075c",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "U.S. Energy Information Administration USEIA Petroleum Refineries",
+   "type": "Feature Service",
+   "url": "{base}/official/Petroleum_Refineries_US_EIA/FeatureServer/22"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 4102358400000,
+   "description": "<p>Refineries as of January 1, 2021.</p>",
+   "fixture_name": "modified_after_cutoff",
+   "id": "610e600f07365799045cbfb087974e52",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 4102444800000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum Refineries (edited during capture)",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_late/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Refineries as of January 1, 2021.</p>",
+   "fixture_name": "edition_conflict",
+   "id": "ab9096b6d9c39be7f568082786c276e3",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1"
+   ],
+   "snippet": "",
+   "title": "Petroleum Refineries 2021",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_conflict/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "",
+   "fixture_name": "non_petroleum",
+   "id": "846d459cdc6979a41a05efba911ebdfe",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "US_States_CrudeOilReserves",
+   "owner": "fixture_owner",
+   "queries": [
+    "F3"
+   ],
+   "snippet": "",
+   "title": "State Crude Oil Reserves",
+   "type": "Feature Service",
+   "url": "{base}/svc/reserves/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Petroleum product terminals as of January 2020.</p>",
+   "fixture_name": "honest_terminal",
+   "id": "77eac70fe493f2b3eee468510e483ec9",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "PetroleumProduct_Terminals_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F2"
+   ],
+   "snippet": "",
+   "title": "PetroleumProduct_Terminals_US_EIA",
+   "type": "Feature Service",
+   "url": "{base}/svc/term2020/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "HIFLD",
+   "created": 1699913600000,
+   "description": "<p>Petroleum, oil and lubricant terminals.</p>",
+   "fixture_name": "hifld_terminal",
+   "id": "850216aa466910d2fe97a7b049ad461d",
+   "licenseInfo": "<p>Fixture HIFLD Open terms.</p>",
+   "modified": 1700000000000,
+   "name": "POL_Terminals",
+   "owner": "fixture_owner",
+   "queries": [
+    "F2"
+   ],
+   "snippet": "",
+   "title": "POL Terminals (HIFLD)",
+   "type": "Feature Service",
+   "url": "{base}/svc/pol_hifld/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Crude oil trunk pipelines as of January 2020.</p>",
+   "fixture_name": "honest_crude",
+   "id": "a79a201a4240c2fabe46f764cdf9941d",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "CrudeOil_Pipelines_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F3"
+   ],
+   "snippet": "",
+   "title": "CrudeOil_Pipelines_US_EIA",
+   "type": "Feature Service",
+   "url": "{base}/svc/crude2020/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Petroleum product pipelines as of January 2020.</p>",
+   "fixture_name": "honest_products",
+   "id": "9e2f13f57b8fe71d883925e97f2a6d2b",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "PetroleumProduct_Pipelines_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F4"
+   ],
+   "snippet": "",
+   "title": "Petroleum Products Pipelines",
+   "type": "Feature Service",
+   "url": "{base}/svc/prod2020/FeatureServer"
+  },
+  {
+   "access": "public",
+   "accessInformation": "U.S. Energy Information Administration",
+   "created": 1699913600000,
+   "description": "<p>Refineries as of January 1, 2022.</p>",
+   "fixture_name": "rerun_only",
+   "id": "0d582e6f0be0d111392210bd548d5385",
+   "licenseInfo": "<p>Fixture terms of use: EIA data are in the public domain and may be used without permission; cite the U.S. Energy Information Administration as the source (see eia.gov Copyrights and Reuse).</p>",
+   "modified": 1700000000000,
+   "name": "Petroleum_Refineries_US_EIA",
+   "owner": "fixture_owner",
+   "queries": [
+    "F1-rerun"
+   ],
+   "snippet": "",
+   "title": "Petroleum_Refineries_US_2022",
+   "type": "Feature Service",
+   "url": "{base}/svc/ref_rerun/FeatureServer"
+  }
+ ],
+ "services": {
+  "crude2020": {
+   "features": [
+    [
+     {
+      "OBJECTID": 1,
+      "Opername": "Fixture Pipeline Co",
+      "Pipename": "Crude West",
+      "Shape_Leng": 12.5
+     },
+     {
+      "paths": [
+       [
+        [
+         -120.5,
+         35.2
+        ],
+        [
+         -104.0,
+         32.0
+        ],
+        [
+         -95.4,
+         29.8
+        ]
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "OBJECTID": 2,
+      "Opername": "Fixture Pipeline Co",
+      "Pipename": "Crude East",
+      "Shape_Leng": 9.1
+     },
+     {
+      "paths": [
+       [
+        [
+         -95.4,
+         29.8
+        ],
+        [
+         -84.4,
+         33.7
+        ],
+        [
+         -75.2,
+         39.9
+        ]
+       ]
+      ]
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Opername",
+     "esriFieldTypeString"
+    ],
+    [
+     "Pipename",
+     "esriFieldTypeString"
+    ],
+    [
+     "Shape_Leng",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPolyline",
+   "layer": "CrudeOil_Pipelines_US_EIA"
+  },
+  "official": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2023",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2023",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2023",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "pol_hifld": {
+   "features": [
+    [
+     {
+      "ADDRESS": "1 Dock Rd",
+      "CITY": "Seattle",
+      "NAME": "Fixture POL",
+      "OBJECTID": 1,
+      "STATE": "WA",
+      "TERM_ID": "T1"
+     },
+     {
+      "x": -122.33,
+      "y": 47.6
+     }
+    ],
+    [
+     {
+      "ADDRESS": "2 Dock Rd",
+      "CITY": "Boston",
+      "NAME": "Fixture POL",
+      "OBJECTID": 2,
+      "STATE": "MA",
+      "TERM_ID": "T2"
+     },
+     {
+      "x": -71.06,
+      "y": 42.36
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "TERM_ID",
+     "esriFieldTypeString"
+    ],
+    [
+     "NAME",
+     "esriFieldTypeString"
+    ],
+    [
+     "ADDRESS",
+     "esriFieldTypeString"
+    ],
+    [
+     "CITY",
+     "esriFieldTypeString"
+    ],
+    [
+     "STATE",
+     "esriFieldTypeString"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "POL_Terminals"
+  },
+  "prod2020": {
+   "features": [
+    [
+     {
+      "OBJECTID": 1,
+      "Opername": "Fixture Pipeline Co",
+      "Pipename": "Products West",
+      "Shape_Leng": 12.5
+     },
+     {
+      "paths": [
+       [
+        [
+         -120.5,
+         35.2
+        ],
+        [
+         -104.0,
+         32.0
+        ],
+        [
+         -95.4,
+         29.8
+        ]
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "OBJECTID": 2,
+      "Opername": "Fixture Pipeline Co",
+      "Pipename": "Products East",
+      "Shape_Leng": 9.1
+     },
+     {
+      "paths": [
+       [
+        [
+         -95.4,
+         29.8
+        ],
+        [
+         -84.4,
+         33.7
+        ],
+        [
+         -75.2,
+         39.9
+        ]
+       ]
+      ]
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Opername",
+     "esriFieldTypeString"
+    ],
+    [
+     "Pipename",
+     "esriFieldTypeString"
+    ],
+    [
+     "Shape_Leng",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPolyline",
+   "layer": "PetroleumProduct_Pipelines_US_EIA"
+  },
+  "ref2020": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2020",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2020",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2020",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "ref2021": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "ref_clip": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Michigan",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 42.28,
+      "Longitude": -83.16,
+      "OBJECTID": 1,
+      "PADD": 2,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Detroit",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Michigan",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -83.16,
+      "y": 42.28
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Detroit_Refinery"
+  },
+  "ref_conflict": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2019",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2019",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2019",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "ref_late": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "ref_nolineage": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "",
+      "Site": "Port Arthur",
+      "Source": "Compiled from company websites",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "",
+      "Site": "Richmond",
+      "Source": "Compiled from company websites",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "",
+      "Site": "Trainer",
+      "Source": "Compiled from company websites",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "US_Refineries"
+  },
+  "ref_renamed": {
+   "features": [
+    [
+     {
+      "Atmos__Crude_Dist": 60.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period": "As of Jan. 1 2020",
+      "Site": "Port Arthur",
+      "Site_ID": 101,
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "Vacuum_Dist": 61.0
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Site_ID",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Atmos__Crude_Dist",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Vacuum_Dist",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA_9172052887505603089"
+  },
+  "ref_rerun": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": 60.0,
+      "Asph_Mbpd": 69.0,
+      "CaDis_Mbpd": 62.0,
+      "CaRef_Mbpd": 65.0,
+      "Cokin_Mbpd": 68.0,
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": 67.0,
+      "HyCrk_Mbpd": 63.0,
+      "Isal_Mbpd": 66.0,
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2022",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": 61.0,
+      "VRedu_Mbpd": 64.0,
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 70.0,
+      "Asph_Mbpd": 79.0,
+      "CaDis_Mbpd": 72.0,
+      "CaRef_Mbpd": 75.0,
+      "Cokin_Mbpd": 78.0,
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": 77.0,
+      "HyCrk_Mbpd": 73.0,
+      "Isal_Mbpd": 76.0,
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2022",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": 71.0,
+      "VRedu_Mbpd": 74.0,
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": 80.0,
+      "Asph_Mbpd": 89.0,
+      "CaDis_Mbpd": 82.0,
+      "CaRef_Mbpd": 85.0,
+      "Cokin_Mbpd": 88.0,
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": 87.0,
+      "HyCrk_Mbpd": 83.0,
+      "Isal_Mbpd": 86.0,
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2022",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": 81.0,
+      "VRedu_Mbpd": 84.0,
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "ref_units_text": {
+   "features": [
+    [
+     {
+      "AD_Mbpd": "60.0",
+      "Asph_Mbpd": "69.0",
+      "CaDis_Mbpd": "62.0",
+      "CaRef_Mbpd": "65.0",
+      "Cokin_Mbpd": "68.0",
+      "Company": "Fixture Refining Co",
+      "Corp": "Fixture Corp",
+      "HDS_Mbpd": "67.0",
+      "HyCrk_Mbpd": "63.0",
+      "Isal_Mbpd": "66.0",
+      "Latitude": 29.89,
+      "Longitude": -93.96,
+      "OBJECTID": 1,
+      "PADD": 3,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Port Arthur",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Texas",
+      "VDist_Mbpd": "61.0",
+      "VRedu_Mbpd": "64.0",
+      "site_id": 101
+     },
+     {
+      "x": -93.96,
+      "y": 29.89
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": "70.0",
+      "Asph_Mbpd": "79.0",
+      "CaDis_Mbpd": "72.0",
+      "CaRef_Mbpd": "75.0",
+      "Cokin_Mbpd": "78.0",
+      "Company": "Fixture West LLC",
+      "Corp": "Fixture West",
+      "HDS_Mbpd": "77.0",
+      "HyCrk_Mbpd": "73.0",
+      "Isal_Mbpd": "76.0",
+      "Latitude": 37.94,
+      "Longitude": -122.39,
+      "OBJECTID": 2,
+      "PADD": 5,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Richmond",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "California",
+      "VDist_Mbpd": "71.0",
+      "VRedu_Mbpd": "74.0",
+      "site_id": 102
+     },
+     {
+      "x": -122.39,
+      "y": 37.94
+     }
+    ],
+    [
+     {
+      "AD_Mbpd": "80.0",
+      "Asph_Mbpd": "89.0",
+      "CaDis_Mbpd": "82.0",
+      "CaRef_Mbpd": "85.0",
+      "Cokin_Mbpd": "88.0",
+      "Company": "Fixture East Inc",
+      "Corp": "Fixture East",
+      "HDS_Mbpd": "87.0",
+      "HyCrk_Mbpd": "83.0",
+      "Isal_Mbpd": "86.0",
+      "Latitude": 39.83,
+      "Longitude": -75.41,
+      "OBJECTID": 3,
+      "PADD": 1,
+      "Period_": "As of Jan. 1 2021",
+      "Site": "Trainer",
+      "Source": "EIA-820 Refinery Capacity Report",
+      "State": "Pennsylvania",
+      "VDist_Mbpd": "81.0",
+      "VRedu_Mbpd": "84.0",
+      "site_id": 103
+     },
+     {
+      "x": -75.41,
+      "y": 39.83
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "site_id",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Corp",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "AD_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "VDist_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "CaDis_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "HyCrk_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "VRedu_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "CaRef_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "Isal_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "HDS_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "Cokin_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "Asph_Mbpd",
+     "esriFieldTypeString"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ],
+    [
+     "Period_",
+     "esriFieldTypeString"
+    ],
+    [
+     "Latitude",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Longitude",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "Petroleum_Refineries_US_EIA"
+  },
+  "reserves": {
+   "features": [],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "State",
+     "esriFieldTypeString"
+    ],
+    [
+     "Reserves",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "geometry": "esriGeometryPolygon",
+   "layer": "US_States_CrudeOilReserves"
+  },
+  "term2020": {
+   "features": [
+    [
+     {
+      "Company": "Fixture Terminals",
+      "LATITUDE": 33.77,
+      "LONGITUDE": -118.21,
+      "OBJECTID": 1,
+      "PADD": 5,
+      "Site": "Long Beach",
+      "Source": "EIA-815 Bulk Terminal Report",
+      "State_Name": "California"
+     },
+     {
+      "x": -118.21,
+      "y": 33.77
+     }
+    ],
+    [
+     {
+      "Company": "Fixture Terminals",
+      "LATITUDE": 40.63,
+      "LONGITUDE": -74.24,
+      "OBJECTID": 2,
+      "PADD": 1,
+      "Site": "Linden",
+      "Source": "EIA-815 Bulk Terminal Report",
+      "State_Name": "New Jersey"
+     },
+     {
+      "x": -74.24,
+      "y": 40.63
+     }
+    ],
+    [
+     {
+      "Company": "Fixture Terminals",
+      "LATITUDE": 29.73,
+      "LONGITUDE": -95.27,
+      "OBJECTID": 3,
+      "PADD": 3,
+      "Site": "Houston",
+      "Source": "EIA-815 Bulk Terminal Report",
+      "State_Name": "Texas"
+     },
+     {
+      "x": -95.27,
+      "y": 29.73
+     }
+    ]
+   ],
+   "fields": [
+    [
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Company",
+     "esriFieldTypeString"
+    ],
+    [
+     "Site",
+     "esriFieldTypeString"
+    ],
+    [
+     "State_Name",
+     "esriFieldTypeString"
+    ],
+    [
+     "PADD",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "LONGITUDE",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "LATITUDE",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "Source",
+     "esriFieldTypeString"
+    ]
+   ],
+   "geometry": "esriGeometryPoint",
+   "layer": "PetroleumProduct_Terminals_US_EIA"
+  }
+ }
+}

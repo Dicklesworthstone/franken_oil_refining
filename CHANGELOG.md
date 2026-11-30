@@ -63,7 +63,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
 | WK0 captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the ICR | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed); BD-004 archives the 2011 Refinery ICR and verifies all 211 Access tables with two independent extractors (`Partial` on 11 docket documents awaiting API quota) |
-| WK0 captures, second wave: TRI and the Canada/assay corpora | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); the shared base check learns to refuse bytes that are not what their name says |
+| WK0 captures, second wave: TRI, the Canada/assay corpora, CESER SitReps and the EIA Atlas mirrors | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); BD-010 archives 222 DOE CESER hurricane SitReps with printed issue stamps (`Captured`, closed); BD-008.2 judges 252 ArcGIS Online copies of the withdrawn EIA Atlas layers and freezes 18; the shared base check learns to refuse bytes that are not what their name says |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -405,7 +405,7 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
 
 ---
 
-## 10) WK0 archive captures, second wave: TRI, the Canada and assay corpora, and substitution checks (2026-11-30)
+## 10) WK0 archive captures, second wave: TRI, the Canada and assay corpora, CESER SitReps, EIA Atlas mirrors, and substitution checks (2026-11-30)
 
 The second wave of §49.7 captures. It also hardened the shared tooling, after a publisher was found answering data
 URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES.md`.
@@ -444,6 +444,35 @@ URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES
     - CA-26 and CA-03: `TierA` with attribution.
   - Tooling: `scripts/archive/ca_assay_capture.py`, with 16 test cases. They cover the X2 #13 all-four-gone row, the
     COA route rules, the SPR count rule and each licence-row class error.
+- **WK0-07, DOE CESER hurricane situation reports (BD-010): `Captured`.**
+  - 248 files, 84.9 MB: 222 SitReps across 15 events, with the index, the event pages and the terms page.
+  - `published` is the printed issue time only: 208 clock times and 14 date-only one-day intervals, none taken from
+    the retrieval time.
+  - HC-02 (Katrina and Rita, 2005) is flagged because the current index links no 2005 SitRep, and the NETL archived
+    routes no longer resolve. Their 42 SitReps come from the recorded Internet Archive snapshots as labelled raw
+    copies; that is the bead's archived-route rule, not a substitution.
+  - Every dead URL now logs `SOURCE_GONE` with the mirror tried. A live replay, kept in
+    `evidence/BD-010/supplementary/`, shows this with byte-identical objects.
+  - Tooling: `scripts/archive/ceser_capture.py`, with 13 test cases.
+    - It records redirect chains hop by hop and retries the DOE alias hosts on `www.energy.gov`.
+    - It paces Internet Archive fetches; two earlier runs came out `Partial` on refused connections and are kept in
+      `superseded/`.
+- **EIA-25 Energy Atlas mirrors, a child of WK0-05 (BD-008.2): `Partial`, handed to BD-008.**
+  - The withdrawn FeatureServer/22 still answers `499 Token Required`. The answer is stored.
+  - A search plan was digested before the first query: 11 queries, a UTC cutoff and the eligibility predicate's
+    digest. The 252 ArcGIS Online candidates were each judged on the cutoff and four criteria, with the reason on
+    every row: family, inspectable terms, EIA lineage with an as-of date, and schema, units and national extent.
+  - 18 mirrors were frozen, every feature reconciled by object id:
+    - refineries: 7 copies across the 2019, 2020, 2021 and 2023 editions;
+    - petroleum product terminals: 3 copies, editions 2020-01, 2023-06 and 2024-06;
+    - crude oil pipelines: 8 copies of the January 2020 edition.
+  - No petroleum product pipeline copy states an as-of date with inspectable terms. That kind is a `SOURCE_GONE`
+    receipt naming all 30 attempted mirrors.
+  - Tooling: `scripts/archive/eia_atlas_capture.py`, with 17 test cases. The named check, "mirror eligibility
+    evidence check", recomputes every eligibility row from the archived bytes.
+  - An item owner is an ArcGIS username, often a personal e-mail address. Evidence keeps only its BLAKE3 digest and
+    the archived file holding it. The first run had written usernames into its evidence, so that evidence was moved
+    to the operator's private store before any commit, and the capture was rerun.
 - **Substitution is now refused everywhere.**
   - The package's ECCC URLs now answer every file with the catalogue app's HTML shell: status 200, 2,200 bytes. The
     first BD-012 run stored that shell as the CSV, XLSX and PDFs. Its row was never merged, and its evidence is kept
@@ -469,6 +498,9 @@ URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES
   `blake3:9b151aaf…e0b7`.
 - BD-012 stays open: its one gap needs a fetch that passes StatCan's bot check, which the capturer never attempts.
   Check output `blake3:f396b2c1…0dc3`.
+- BD-010 (CESER) closed on its acceptance: check output `blake3:be59ba60…2819`.
+- BD-008.2 (EIA Atlas mirrors) closed. Its handoff, `evidence/BD-008.2/handoff.json`, waits for BD-008, which
+  also needs BD-008.1. Check output `blake3:f7d3c906…392c`.
 
 ---
 

@@ -1,0 +1,5392 @@
+{
+ "bead": "BD-008.2",
+ "budget": {
+  "cores": 1,
+  "mem_gb": 4.0,
+  "wall_min": 90.0
+ },
+ "byte_total": 6395313,
+ "child_status": "Partial",
+ "eligibility": {
+  "eligible": 18,
+  "excluded": 234,
+  "log_blake3": "5472ec57bb694ea4d7f16abf261093ce522c8aeb7890d1c4b3d5c78a9669087d",
+  "rows": 252
+ },
+ "families": {
+  "pipeline": {
+   "kinds": [
+    "crude_oil_pipeline",
+    "petroleum_product_pipeline"
+   ],
+   "status": "partial"
+  },
+  "pol_terminal": {
+   "kinds": [
+    "petroleum_product_terminal"
+   ],
+   "status": "held"
+  },
+  "refinery": {
+   "kinds": [
+    "refinery"
+   ],
+   "status": "held"
+  }
+ },
+ "file_count": 491,
+ "files": [
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:0085509ba9ec48dc88a37ff2ce02e6cf",
+   "path": "candidates/0085509ba9ec48dc88a37ff2ce02e6cf/extent.json"
+  },
+  {
+   "blake3": "3090cc589cc3cec0ea4ae9d24176673f5b5745663f7b7bb3e89ab5397418a7f1",
+   "byte_len": 9993,
+   "part": "candidate:0085509ba9ec48dc88a37ff2ce02e6cf",
+   "path": "candidates/0085509ba9ec48dc88a37ff2ce02e6cf/layer.json"
+  },
+  {
+   "blake3": "86fd41a9abf943f38d1267e52916edfa3ac12f6bd678a89dc61b91376ac7fed7",
+   "byte_len": 3000,
+   "part": "candidate:0085509ba9ec48dc88a37ff2ce02e6cf",
+   "path": "candidates/0085509ba9ec48dc88a37ff2ce02e6cf/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/extent.json"
+  },
+  {
+   "blake3": "48ef86be029e8cbad1c0d086bb28a46bd3ba57d3db7f28f63c613f233c78fe42",
+   "byte_len": 8792,
+   "part": "candidate:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/layer.json"
+  },
+  {
+   "blake3": "f944f49a176ab3669c6e3cd83bd137e62b1d838c8eb4fe48b0672600b027b3f5",
+   "byte_len": 3706,
+   "part": "candidate:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/service.json"
+  },
+  {
+   "blake3": "3caf7c39a7868b5b9c3ecbfdc48026013c3d130662b7cc857a14c13c2820aa2f",
+   "byte_len": 387,
+   "part": "candidate:02521a7827134a62ab41479cf72cdaca",
+   "path": "candidates/02521a7827134a62ab41479cf72cdaca/distinct.json"
+  },
+  {
+   "blake3": "3e1e9f14a9c911a30b65734015fb16e8e07fd7cd6c7a888d22e93f5fc6cc2647",
+   "byte_len": 170,
+   "part": "candidate:02521a7827134a62ab41479cf72cdaca",
+   "path": "candidates/02521a7827134a62ab41479cf72cdaca/extent.json"
+  },
+  {
+   "blake3": "ad8aea540715304819e5645174556d60c3cc54614675257842e4b150e463f1d1",
+   "byte_len": 8323,
+   "part": "candidate:02521a7827134a62ab41479cf72cdaca",
+   "path": "candidates/02521a7827134a62ab41479cf72cdaca/layer.json"
+  },
+  {
+   "blake3": "04b2d2d1ae8d00f0ab1df0d03f2ad4a21742585e435e820c9e5d651b00182968",
+   "byte_len": 3235,
+   "part": "candidate:02521a7827134a62ab41479cf72cdaca",
+   "path": "candidates/02521a7827134a62ab41479cf72cdaca/service.json"
+  },
+  {
+   "blake3": "019c9c10273c6f4f1f7bc3c2f2db8e86094c800d979e806a16b75a84fc0615a8",
+   "byte_len": 167,
+   "part": "candidate:0276d25ad219409287936a41f4627bb9",
+   "path": "candidates/0276d25ad219409287936a41f4627bb9/extent.json"
+  },
+  {
+   "blake3": "35660e403e0154c65c2d3b496466c848a125a1d7558b9868b41d80a39c8877eb",
+   "byte_len": 14415,
+   "part": "candidate:0276d25ad219409287936a41f4627bb9",
+   "path": "candidates/0276d25ad219409287936a41f4627bb9/layer.json"
+  },
+  {
+   "blake3": "f3161b8923d44c209c3ffe5840f126e28ef5fa95a2012ec7a8b0b226f7f11608",
+   "byte_len": 6094,
+   "part": "candidate:0276d25ad219409287936a41f4627bb9",
+   "path": "candidates/0276d25ad219409287936a41f4627bb9/service.json"
+  },
+  {
+   "blake3": "f601c821374f813ac977d6fdfc6a1c6e8502f8c96c0b9894c2014930fcc49ada",
+   "byte_len": 171,
+   "part": "candidate:04be7757f1b7415ca91f9ad43e44bc26",
+   "path": "candidates/04be7757f1b7415ca91f9ad43e44bc26/extent.json"
+  },
+  {
+   "blake3": "d41c528afb97f5f93dfddd0219c8776b1db25f8c1bdb359a8b5c071f9a5df711",
+   "byte_len": 10157,
+   "part": "candidate:04be7757f1b7415ca91f9ad43e44bc26",
+   "path": "candidates/04be7757f1b7415ca91f9ad43e44bc26/layer.json"
+  },
+  {
+   "blake3": "1a0af392df6b51645b4314ba34d87f93f1f296309460385c17deda847de27c69",
+   "byte_len": 3126,
+   "part": "candidate:04be7757f1b7415ca91f9ad43e44bc26",
+   "path": "candidates/04be7757f1b7415ca91f9ad43e44bc26/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:05cbf70fdb364d87857291993cb395f4",
+   "path": "candidates/05cbf70fdb364d87857291993cb395f4/service.json"
+  },
+  {
+   "blake3": "ac7533477444dff13d6c09b128a6782407ec2c8384cdd5ccd5b88f7f9d11ff21",
+   "byte_len": 593,
+   "part": "candidate:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "candidates/09a2e4110cd84b91bbbc47c606efa78b/distinct.json"
+  },
+  {
+   "blake3": "7efd7b318bc9aea92d890247166d2056e68602df897e26eb8786e7e8a3fbfd18",
+   "byte_len": 170,
+   "part": "candidate:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "candidates/09a2e4110cd84b91bbbc47c606efa78b/extent.json"
+  },
+  {
+   "blake3": "4a95e7bb91ee87a9fd94a7ff4f6f24d559da5db67c874cce01ce18727981d504",
+   "byte_len": 11501,
+   "part": "candidate:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "candidates/09a2e4110cd84b91bbbc47c606efa78b/layer.json"
+  },
+  {
+   "blake3": "b2e9834d4e88e7ddf802802113e8adc7aa35ff90bc339c671e746a35eff5d21a",
+   "byte_len": 3175,
+   "part": "candidate:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "candidates/09a2e4110cd84b91bbbc47c606efa78b/service.json"
+  },
+  {
+   "blake3": "6c2f979ad1fd660003fa4f11cff9a4c6baff6cff435cf79f9e38c5d8eb3875b2",
+   "byte_len": 393,
+   "part": "candidate:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "candidates/0d931960e2aa4247b45f2346fdfb2851/distinct.json"
+  },
+  {
+   "blake3": "f907ba82686acd90e336cda252cec116b0ec774b6a77fb0b40d9b41465a7b012",
+   "byte_len": 168,
+   "part": "candidate:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "candidates/0d931960e2aa4247b45f2346fdfb2851/extent.json"
+  },
+  {
+   "blake3": "0ac05f9c9fde37e69884c7cf58985bd0239385a7c8f1a7dd88b7aa2e26fd8531",
+   "byte_len": 13547,
+   "part": "candidate:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "candidates/0d931960e2aa4247b45f2346fdfb2851/layer.json"
+  },
+  {
+   "blake3": "1a3fd149faa67db9165154014a505c54ba377cc270b699e30c3d2987868da5c0",
+   "byte_len": 3209,
+   "part": "candidate:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "candidates/0d931960e2aa4247b45f2346fdfb2851/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:12868cec5f844c21ae13a372180e4f41",
+   "path": "candidates/12868cec5f844c21ae13a372180e4f41/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:12868cec5f844c21ae13a372180e4f41",
+   "path": "candidates/12868cec5f844c21ae13a372180e4f41/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:12868cec5f844c21ae13a372180e4f41",
+   "path": "candidates/12868cec5f844c21ae13a372180e4f41/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:14b46600a93f44298e39248586a9fc09",
+   "path": "candidates/14b46600a93f44298e39248586a9fc09/extent.json"
+  },
+  {
+   "blake3": "d9ddbe15b1aa5e74061010bd6c424ae7555e691c9dc0f1a47f120e95872a1d98",
+   "byte_len": 8330,
+   "part": "candidate:14b46600a93f44298e39248586a9fc09",
+   "path": "candidates/14b46600a93f44298e39248586a9fc09/layer.json"
+  },
+  {
+   "blake3": "4b15c4e98b4b8a8a8d7b2cffe7767594811dc9269c0b3b1d9302c37c3af24d3a",
+   "byte_len": 3194,
+   "part": "candidate:14b46600a93f44298e39248586a9fc09",
+   "path": "candidates/14b46600a93f44298e39248586a9fc09/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:1a76a18394d9412493d6dc323c279581",
+   "path": "candidates/1a76a18394d9412493d6dc323c279581/extent.json"
+  },
+  {
+   "blake3": "12b8312f43b901438ed04ae809df82f5d0e6aa594b1d243c39045a9c75172e7d",
+   "byte_len": 8362,
+   "part": "candidate:1a76a18394d9412493d6dc323c279581",
+   "path": "candidates/1a76a18394d9412493d6dc323c279581/layer.json"
+  },
+  {
+   "blake3": "14d838217e900fc58389b959b0a7fdbb136b3842bc50a00858c66648d6d5e3b1",
+   "byte_len": 3213,
+   "part": "candidate:1a76a18394d9412493d6dc323c279581",
+   "path": "candidates/1a76a18394d9412493d6dc323c279581/service.json"
+  },
+  {
+   "blake3": "0102baa3c2703533ba80974f4742a44c891e4333622216c486827c721dc7a171",
+   "byte_len": 591,
+   "part": "candidate:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/distinct.json"
+  },
+  {
+   "blake3": "ef1bc75e59d1d79c85152731f095dd184b7dbdcce390d80d040c26f96da8a6ef",
+   "byte_len": 166,
+   "part": "candidate:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/extent.json"
+  },
+  {
+   "blake3": "d98c75f4ad1e4b0f3d0e757232230fbfba977aeb75abf92760fd1a10d42e0885",
+   "byte_len": 13889,
+   "part": "candidate:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/layer.json"
+  },
+  {
+   "blake3": "1231d4db9ed65f884d4bf43ecabdeacb78a837b5b18ea58071a411f60ce52775",
+   "byte_len": 3172,
+   "part": "candidate:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:1e8e20af7af9468593e5f04b086f6671",
+   "path": "candidates/1e8e20af7af9468593e5f04b086f6671/service.json"
+  },
+  {
+   "blake3": "fc9e7bb129b73e1035ee89068cee42024f397ba51dfe558e0b8596976b67b504",
+   "byte_len": 168,
+   "part": "candidate:1febcffe1f81449eae42a3037fe9ff51",
+   "path": "candidates/1febcffe1f81449eae42a3037fe9ff51/extent.json"
+  },
+  {
+   "blake3": "61932724e132685801865c4de79f1dfd2fb4188149915972ce4603a766942161",
+   "byte_len": 8248,
+   "part": "candidate:1febcffe1f81449eae42a3037fe9ff51",
+   "path": "candidates/1febcffe1f81449eae42a3037fe9ff51/layer.json"
+  },
+  {
+   "blake3": "a603bde3f65937daf56ea9e4ae81f34eb785dbffa5939f8aff75700cb255547a",
+   "byte_len": 3166,
+   "part": "candidate:1febcffe1f81449eae42a3037fe9ff51",
+   "path": "candidates/1febcffe1f81449eae42a3037fe9ff51/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:223448a762dc4c048db115f08f19e0db",
+   "path": "candidates/223448a762dc4c048db115f08f19e0db/service.json"
+  },
+  {
+   "blake3": "e46afe1760de0a97835b892533619089f62a72ab2d525bbfc6f64d56c727f794",
+   "byte_len": 168,
+   "part": "candidate:252266143f154e2798fa07b9a2578683",
+   "path": "candidates/252266143f154e2798fa07b9a2578683/extent.json"
+  },
+  {
+   "blake3": "81e95d2cb67dea74442fd7c56c1598fc18fdb37c57cf64a721d272eb8147dd72",
+   "byte_len": 8819,
+   "part": "candidate:252266143f154e2798fa07b9a2578683",
+   "path": "candidates/252266143f154e2798fa07b9a2578683/layer.json"
+  },
+  {
+   "blake3": "8d8b1ed0495e19963d97392f359653ce03ef8b7b1d7e84a12409a8af0985b1dd",
+   "byte_len": 3896,
+   "part": "candidate:252266143f154e2798fa07b9a2578683",
+   "path": "candidates/252266143f154e2798fa07b9a2578683/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:266688ed660d4b26b67f4151b731a181",
+   "path": "candidates/266688ed660d4b26b67f4151b731a181/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:266688ed660d4b26b67f4151b731a181",
+   "path": "candidates/266688ed660d4b26b67f4151b731a181/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:266688ed660d4b26b67f4151b731a181",
+   "path": "candidates/266688ed660d4b26b67f4151b731a181/service.json"
+  },
+  {
+   "blake3": "197854115905e479bd4d4f9214b6618f5124909afa5eda06cd919eb9043ed171",
+   "byte_len": 171,
+   "part": "candidate:26733c232e2d478dba915bd01d35a072",
+   "path": "candidates/26733c232e2d478dba915bd01d35a072/extent.json"
+  },
+  {
+   "blake3": "2e4603c85cfd8de8cfef3079742a0a626216f35cfbb340f711036115208047c5",
+   "byte_len": 9202,
+   "part": "candidate:26733c232e2d478dba915bd01d35a072",
+   "path": "candidates/26733c232e2d478dba915bd01d35a072/layer.json"
+  },
+  {
+   "blake3": "bf6aa23c831f9e9025434aaffdbdb7a56fd0d288e45620d5aa09ecc4d0955551",
+   "byte_len": 3126,
+   "part": "candidate:26733c232e2d478dba915bd01d35a072",
+   "path": "candidates/26733c232e2d478dba915bd01d35a072/service.json"
+  },
+  {
+   "blake3": "5e41c9ae1aa7d501e7a2a1f71697cd9d4b7ec0c9bd34620a135344d6e56a0a86",
+   "byte_len": 590,
+   "part": "candidate:295335587d9d4261b0a4e68cf84243b6",
+   "path": "candidates/295335587d9d4261b0a4e68cf84243b6/distinct.json"
+  },
+  {
+   "blake3": "1337ccf2f06a90c27f4fe4b5f60fb951879ed2bf9dfe0406f052edf356e99951",
+   "byte_len": 171,
+   "part": "candidate:295335587d9d4261b0a4e68cf84243b6",
+   "path": "candidates/295335587d9d4261b0a4e68cf84243b6/extent.json"
+  },
+  {
+   "blake3": "f1c54cfb75b8a610e4d94df390c68dd4beaa68c51652cb71379e36c1e070d381",
+   "byte_len": 13715,
+   "part": "candidate:295335587d9d4261b0a4e68cf84243b6",
+   "path": "candidates/295335587d9d4261b0a4e68cf84243b6/layer.json"
+  },
+  {
+   "blake3": "7f0b5096fd946f545cf943d620306ef855f3d12c401d06a4d9c9fb0490e2830c",
+   "byte_len": 3198,
+   "part": "candidate:295335587d9d4261b0a4e68cf84243b6",
+   "path": "candidates/295335587d9d4261b0a4e68cf84243b6/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:32a07f16b48a4833be0a8abf2a23e6f6",
+   "path": "candidates/32a07f16b48a4833be0a8abf2a23e6f6/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:32a07f16b48a4833be0a8abf2a23e6f6",
+   "path": "candidates/32a07f16b48a4833be0a8abf2a23e6f6/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:32a07f16b48a4833be0a8abf2a23e6f6",
+   "path": "candidates/32a07f16b48a4833be0a8abf2a23e6f6/service.json"
+  },
+  {
+   "blake3": "f087bf03654f733f532b35a0a55ae4785826f1aa04aa80e592691f3732d01140",
+   "byte_len": 154,
+   "part": "candidate:32c76f43ab0648aebad51d24ac67f912",
+   "path": "candidates/32c76f43ab0648aebad51d24ac67f912/service.json"
+  },
+  {
+   "blake3": "37928f7a39980423530480819a7da9974d6415e3fd943697181d2bd1d3e93306",
+   "byte_len": 167,
+   "part": "candidate:32f608f1c24a4b44a2d7ef41bba9fdde",
+   "path": "candidates/32f608f1c24a4b44a2d7ef41bba9fdde/extent.json"
+  },
+  {
+   "blake3": "ffc1792ca38d10deff30be4614931b58cb6d5b830ee1a57ed2226410a6eedbcc",
+   "byte_len": 8227,
+   "part": "candidate:32f608f1c24a4b44a2d7ef41bba9fdde",
+   "path": "candidates/32f608f1c24a4b44a2d7ef41bba9fdde/layer.json"
+  },
+  {
+   "blake3": "c0873f9c965587daf72060da299ca5750200225ca97c2fd08ea35b54fff0eb54",
+   "byte_len": 3188,
+   "part": "candidate:32f608f1c24a4b44a2d7ef41bba9fdde",
+   "path": "candidates/32f608f1c24a4b44a2d7ef41bba9fdde/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:341a8ea8bb0c4e5d8cae7879fddd03cd",
+   "path": "candidates/341a8ea8bb0c4e5d8cae7879fddd03cd/extent.json"
+  },
+  {
+   "blake3": "d6e03160d6a873ac70295adb0b975464afdf9c9cd2393541856d512a13fe4e5f",
+   "byte_len": 8386,
+   "part": "candidate:341a8ea8bb0c4e5d8cae7879fddd03cd",
+   "path": "candidates/341a8ea8bb0c4e5d8cae7879fddd03cd/layer.json"
+  },
+  {
+   "blake3": "748790a04f0de91f2c44ff23972c530517c3abd7e7cdaa60e5918c7e42395115",
+   "byte_len": 3221,
+   "part": "candidate:341a8ea8bb0c4e5d8cae7879fddd03cd",
+   "path": "candidates/341a8ea8bb0c4e5d8cae7879fddd03cd/service.json"
+  },
+  {
+   "blake3": "02be49d15189b3f21e19ebe7532af7db43fb89c2f2493834a751dec2db5731f8",
+   "byte_len": 102,
+   "part": "candidate:365f2880df934f188bc1644c189e87f6",
+   "path": "candidates/365f2880df934f188bc1644c189e87f6/service.json"
+  },
+  {
+   "blake3": "5ae3b05ad8b1de77d82a3b9c567ac7ae873856c7e73f11f8aea5a9d4ecb378d0",
+   "byte_len": 169,
+   "part": "candidate:39b18f3af352491fb71723b5a1299fc2",
+   "path": "candidates/39b18f3af352491fb71723b5a1299fc2/extent.json"
+  },
+  {
+   "blake3": "252ad9613b42163204d87ff8c8122a9a9eee7088bdf694bcb6d917a06b92cdc1",
+   "byte_len": 8131,
+   "part": "candidate:39b18f3af352491fb71723b5a1299fc2",
+   "path": "candidates/39b18f3af352491fb71723b5a1299fc2/layer.json"
+  },
+  {
+   "blake3": "8aa7afe453d44fadade0dfb15f6de239d00b2924cffdee97babcf17cc8f57223",
+   "byte_len": 3230,
+   "part": "candidate:39b18f3af352491fb71723b5a1299fc2",
+   "path": "candidates/39b18f3af352491fb71723b5a1299fc2/service.json"
+  },
+  {
+   "blake3": "21fbfecaf6f70db1faf68e0cf8953af403c2144c04ca5a550a25c097e470e0f8",
+   "byte_len": 169,
+   "part": "candidate:405622fccf584e9285ca675678061690",
+   "path": "candidates/405622fccf584e9285ca675678061690/extent.json"
+  },
+  {
+   "blake3": "bb4e53ee1a1c8d56f94533a3053a4cb3172883c92595033137caa1110e2bcb56",
+   "byte_len": 8528,
+   "part": "candidate:405622fccf584e9285ca675678061690",
+   "path": "candidates/405622fccf584e9285ca675678061690/layer.json"
+  },
+  {
+   "blake3": "7733d60bcd0fb0180bf191d02a5032b13b03ccafa8f99c60033e5397427cdf43",
+   "byte_len": 3238,
+   "part": "candidate:405622fccf584e9285ca675678061690",
+   "path": "candidates/405622fccf584e9285ca675678061690/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:4452e060edc045ecb4b33b41f54d3023",
+   "path": "candidates/4452e060edc045ecb4b33b41f54d3023/extent.json"
+  },
+  {
+   "blake3": "521cb98b542ea02cd8154c14a6f09607d52505e19a91f5f51dee33d2d07bbdc7",
+   "byte_len": 8347,
+   "part": "candidate:4452e060edc045ecb4b33b41f54d3023",
+   "path": "candidates/4452e060edc045ecb4b33b41f54d3023/layer.json"
+  },
+  {
+   "blake3": "56c4151c280b4a6d033d15e113064b1587c00b3114c90d87d277930ba03749dd",
+   "byte_len": 3213,
+   "part": "candidate:4452e060edc045ecb4b33b41f54d3023",
+   "path": "candidates/4452e060edc045ecb4b33b41f54d3023/service.json"
+  },
+  {
+   "blake3": "84f992c88c781998b7846cc7c7b4f195ab6f652173a6ec06810eb6b46044d0d6",
+   "byte_len": 169,
+   "part": "candidate:448691e105994389b2ab2c47d35da4ff",
+   "path": "candidates/448691e105994389b2ab2c47d35da4ff/extent.json"
+  },
+  {
+   "blake3": "05321f9f0fa97aaacbc7c4318ead9d9a15a1c67f82e38de380746b74bf832aec",
+   "byte_len": 10396,
+   "part": "candidate:448691e105994389b2ab2c47d35da4ff",
+   "path": "candidates/448691e105994389b2ab2c47d35da4ff/layer.json"
+  },
+  {
+   "blake3": "7ca7ddb7705cab08af2d73ee216218ddd055d94a1c7f5f57cd5073439fb93609",
+   "byte_len": 3009,
+   "part": "candidate:448691e105994389b2ab2c47d35da4ff",
+   "path": "candidates/448691e105994389b2ab2c47d35da4ff/service.json"
+  },
+  {
+   "blake3": "9b6f50f98bf1a148ba56f9b2b4731946d5306577557c8bdf4bca3e4bfdd0615d",
+   "byte_len": 590,
+   "part": "candidate:4624a60ffa7641d69935b11c42e35757",
+   "path": "candidates/4624a60ffa7641d69935b11c42e35757/distinct.json"
+  },
+  {
+   "blake3": "89243f736b3ab7f8d8a00e682d7d3ad38eec26347e3374325e15cbcd8b3b2a8d",
+   "byte_len": 169,
+   "part": "candidate:4624a60ffa7641d69935b11c42e35757",
+   "path": "candidates/4624a60ffa7641d69935b11c42e35757/extent.json"
+  },
+  {
+   "blake3": "f9a01fa09151cfc821e1f9d4e69d8625714513750ac9d195b6599e7f9d117362",
+   "byte_len": 13755,
+   "part": "candidate:4624a60ffa7641d69935b11c42e35757",
+   "path": "candidates/4624a60ffa7641d69935b11c42e35757/layer.json"
+  },
+  {
+   "blake3": "d0b3fff44ff38675f477751a55f35ade57c9cfb6e320b4ce6b8615a26e582ab0",
+   "byte_len": 3198,
+   "part": "candidate:4624a60ffa7641d69935b11c42e35757",
+   "path": "candidates/4624a60ffa7641d69935b11c42e35757/service.json"
+  },
+  {
+   "blake3": "1f90bb4a221a4c18af1f14e5bf5bf182d0579321ea44cd1e9b766448a9dc3735",
+   "byte_len": 167,
+   "part": "candidate:46aefa44ff8a4398aaaec07eb77c9baf",
+   "path": "candidates/46aefa44ff8a4398aaaec07eb77c9baf/extent.json"
+  },
+  {
+   "blake3": "68a13ecda5d2f3422602fb69a0191c0fa81b849ca7e9a3f998b2557c3747de28",
+   "byte_len": 9071,
+   "part": "candidate:46aefa44ff8a4398aaaec07eb77c9baf",
+   "path": "candidates/46aefa44ff8a4398aaaec07eb77c9baf/layer.json"
+  },
+  {
+   "blake3": "ee475d3f4de5d194e005f115533908cd94d4147573e65eb1185d764478df6898",
+   "byte_len": 4014,
+   "part": "candidate:46aefa44ff8a4398aaaec07eb77c9baf",
+   "path": "candidates/46aefa44ff8a4398aaaec07eb77c9baf/service.json"
+  },
+  {
+   "blake3": "1da0527b56211c1c447ef7aa11bbe1c3da6293cc15f800c4dd5c90f566421cde",
+   "byte_len": 167,
+   "part": "candidate:4d6943787ef3417db9ba7bbab6db5299",
+   "path": "candidates/4d6943787ef3417db9ba7bbab6db5299/extent.json"
+  },
+  {
+   "blake3": "a83ad163916ae6b27a1dbb5a7c7dfbebe867067ee781fa9f4bb4b66d2b631704",
+   "byte_len": 8228,
+   "part": "candidate:4d6943787ef3417db9ba7bbab6db5299",
+   "path": "candidates/4d6943787ef3417db9ba7bbab6db5299/layer.json"
+  },
+  {
+   "blake3": "0110a410072d5342e74d310c3f80cb93010dd7f5dff783605803da8e2815de6e",
+   "byte_len": 3198,
+   "part": "candidate:4d6943787ef3417db9ba7bbab6db5299",
+   "path": "candidates/4d6943787ef3417db9ba7bbab6db5299/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/extent.json"
+  },
+  {
+   "blake3": "f67d7ee0212b041d69b2f123c2a76336fc908a77cc4952654be614b4bce47631",
+   "byte_len": 8306,
+   "part": "candidate:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/layer.json"
+  },
+  {
+   "blake3": "0a335267f8d6a0c231f7bcc16e1b07e0724307eb8695a66f17e4f4841944f2d0",
+   "byte_len": 3186,
+   "part": "candidate:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:4f571f69fe6a4b25b6bd94501513ad89",
+   "path": "candidates/4f571f69fe6a4b25b6bd94501513ad89/service.json"
+  },
+  {
+   "blake3": "dfd8ff1754fd1e82c549d3148ef1f3d4be1bf974573377ba823d1d2f0a343d70",
+   "byte_len": 602,
+   "part": "candidate:538968fd9ac84e478af3832f20c06467",
+   "path": "candidates/538968fd9ac84e478af3832f20c06467/distinct.json"
+  },
+  {
+   "blake3": "df051c0d653309c38a16c6367dcc31154c829671390ee22d31fbee131dce7b3b",
+   "byte_len": 17,
+   "part": "candidate:538968fd9ac84e478af3832f20c06467",
+   "path": "candidates/538968fd9ac84e478af3832f20c06467/extent.json"
+  },
+  {
+   "blake3": "f574a17124ed5365475a01f629363f0dfb97b9e7f63178ad8e112b44eb2cef36",
+   "byte_len": 14701,
+   "part": "candidate:538968fd9ac84e478af3832f20c06467",
+   "path": "candidates/538968fd9ac84e478af3832f20c06467/layer.json"
+  },
+  {
+   "blake3": "7d5d8b637360f12232410ce120187a69169d0fb901863755ddcba590d5c97ab6",
+   "byte_len": 2906,
+   "part": "candidate:538968fd9ac84e478af3832f20c06467",
+   "path": "candidates/538968fd9ac84e478af3832f20c06467/service.json"
+  },
+  {
+   "blake3": "4822a2764d6095285642176caa10b1b1b4b1bbfe7af6e5d9dce9e303fb81296f",
+   "byte_len": 809,
+   "part": "candidate:5609d3de8bc84c1a90b19c26507fe359",
+   "path": "candidates/5609d3de8bc84c1a90b19c26507fe359/distinct.json"
+  },
+  {
+   "blake3": "cfcb61c85148db6f9b805c91d3569843758e5c0cac7d4f12881054091cf3729e",
+   "byte_len": 168,
+   "part": "candidate:5609d3de8bc84c1a90b19c26507fe359",
+   "path": "candidates/5609d3de8bc84c1a90b19c26507fe359/extent.json"
+  },
+  {
+   "blake3": "aecd2e2b67e2cd30901ca05ef0f0be1e17790ca4fe8b5b40fb88b2cc5aaa999d",
+   "byte_len": 16724,
+   "part": "candidate:5609d3de8bc84c1a90b19c26507fe359",
+   "path": "candidates/5609d3de8bc84c1a90b19c26507fe359/layer.json"
+  },
+  {
+   "blake3": "86ce39a2480392c17ebc49e6f3bbf5768499a0fb4d05dfaf0645a1d9774a8110",
+   "byte_len": 4137,
+   "part": "candidate:5609d3de8bc84c1a90b19c26507fe359",
+   "path": "candidates/5609d3de8bc84c1a90b19c26507fe359/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:564b94aff17c4c6580ef3c0a293cac08",
+   "path": "candidates/564b94aff17c4c6580ef3c0a293cac08/service.json"
+  },
+  {
+   "blake3": "30fbeeb5d9c9ad2c51118c8c5f7fe1b1c5f09097ff0affd78b612180b6cfe42c",
+   "byte_len": 167,
+   "part": "candidate:577e0cec0c5144dd951451d740f40c2f",
+   "path": "candidates/577e0cec0c5144dd951451d740f40c2f/extent.json"
+  },
+  {
+   "blake3": "e43b121d596dd903080102c35992beb559df42969d23a13bb7e59119432b7a3e",
+   "byte_len": 8221,
+   "part": "candidate:577e0cec0c5144dd951451d740f40c2f",
+   "path": "candidates/577e0cec0c5144dd951451d740f40c2f/layer.json"
+  },
+  {
+   "blake3": "0fbc95daf3d1d586427b488ec3ab6300f05380c69e66d92ef9ad963b1f0171ee",
+   "byte_len": 3180,
+   "part": "candidate:577e0cec0c5144dd951451d740f40c2f",
+   "path": "candidates/577e0cec0c5144dd951451d740f40c2f/service.json"
+  },
+  {
+   "blake3": "7af4651c99830f32aab6f9e30017cb1abb8d449c38a5965df08f0fb71a35c52f",
+   "byte_len": 72,
+   "part": "candidate:5a9adc6f5e1e40958f2b45bdf8fe04b7",
+   "path": "candidates/5a9adc6f5e1e40958f2b45bdf8fe04b7/service.json"
+  },
+  {
+   "blake3": "7dc69a62f8c49bc3f42a93edb907444a97c46413b0dfb0e8723ef32403d3a2a0",
+   "byte_len": 433,
+   "part": "candidate:5f7a88cc5dfc451aa869e15ae90b5fb1",
+   "path": "candidates/5f7a88cc5dfc451aa869e15ae90b5fb1/distinct.json"
+  },
+  {
+   "blake3": "8483d57014d3e4ddbfc7ae169ca2fbc701189d2e52a96b3bede573febed9979b",
+   "byte_len": 159,
+   "part": "candidate:5f7a88cc5dfc451aa869e15ae90b5fb1",
+   "path": "candidates/5f7a88cc5dfc451aa869e15ae90b5fb1/extent.json"
+  },
+  {
+   "blake3": "d4db1b48a0ec1a927013e07045d183d93f54b9046d305e7f339f4e4b4fc0d63c",
+   "byte_len": 11010,
+   "part": "candidate:5f7a88cc5dfc451aa869e15ae90b5fb1",
+   "path": "candidates/5f7a88cc5dfc451aa869e15ae90b5fb1/layer.json"
+  },
+  {
+   "blake3": "f623b6833184be84b43b0f954b627e41e744df7f0fbf91cec5bcbe52ea707a63",
+   "byte_len": 19970,
+   "part": "candidate:5f7a88cc5dfc451aa869e15ae90b5fb1",
+   "path": "candidates/5f7a88cc5dfc451aa869e15ae90b5fb1/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:5fb55c5ca5a046ddb1b9a6c68d87e191",
+   "path": "candidates/5fb55c5ca5a046ddb1b9a6c68d87e191/service.json"
+  },
+  {
+   "blake3": "475a838806c4ae00058dd287308276fca29a9d7f01deb694541cb74c1173daf0",
+   "byte_len": 171,
+   "part": "candidate:61bb3ded7ec54ced849771f20cfe7d23",
+   "path": "candidates/61bb3ded7ec54ced849771f20cfe7d23/extent.json"
+  },
+  {
+   "blake3": "82052c23f30dff558e34236931058f102fdd3e168794b1aae828e2d67dfecd7f",
+   "byte_len": 8528,
+   "part": "candidate:61bb3ded7ec54ced849771f20cfe7d23",
+   "path": "candidates/61bb3ded7ec54ced849771f20cfe7d23/layer.json"
+  },
+  {
+   "blake3": "50ec5cd45e18e8f00adeebf587f5ce52400c98c9a4b48aa661096793ed28992e",
+   "byte_len": 3196,
+   "part": "candidate:61bb3ded7ec54ced849771f20cfe7d23",
+   "path": "candidates/61bb3ded7ec54ced849771f20cfe7d23/service.json"
+  },
+  {
+   "blake3": "e18b7ddb8b7f9d150eaef6294f92da6109273b463413220b2dbc1bc237391808",
+   "byte_len": 169,
+   "part": "candidate:64be0a3ea3ac4924b5280656207494f6",
+   "path": "candidates/64be0a3ea3ac4924b5280656207494f6/extent.json"
+  },
+  {
+   "blake3": "d817d1fcd175395a804d0cda283a3141dcc794a8d69b67d380e9e5d83528d091",
+   "byte_len": 8436,
+   "part": "candidate:64be0a3ea3ac4924b5280656207494f6",
+   "path": "candidates/64be0a3ea3ac4924b5280656207494f6/layer.json"
+  },
+  {
+   "blake3": "73889421bd9a71567af818c58d1b216a85e55faae070ba876f8447564831fc3b",
+   "byte_len": 3209,
+   "part": "candidate:64be0a3ea3ac4924b5280656207494f6",
+   "path": "candidates/64be0a3ea3ac4924b5280656207494f6/service.json"
+  },
+  {
+   "blake3": "d298eb58adbf8d93cf027fd078816e0486b1765750c4b573c5e855722637cdbf",
+   "byte_len": 169,
+   "part": "candidate:65a83ed6de36471f958962283e50895f",
+   "path": "candidates/65a83ed6de36471f958962283e50895f/extent.json"
+  },
+  {
+   "blake3": "cee5145aed300dcec56ef526f1330c5d9d099ad2ec3e1ea4c3d9b48f35084594",
+   "byte_len": 8985,
+   "part": "candidate:65a83ed6de36471f958962283e50895f",
+   "path": "candidates/65a83ed6de36471f958962283e50895f/layer.json"
+  },
+  {
+   "blake3": "17ab865ce0e4f797de64db6c0611b35881eb2e30a063dfcdf811b75e5d5d6679",
+   "byte_len": 3026,
+   "part": "candidate:65a83ed6de36471f958962283e50895f",
+   "path": "candidates/65a83ed6de36471f958962283e50895f/service.json"
+  },
+  {
+   "blake3": "ac7533477444dff13d6c09b128a6782407ec2c8384cdd5ccd5b88f7f9d11ff21",
+   "byte_len": 593,
+   "part": "candidate:65bffd51bbdb419bb07225e3493ad220",
+   "path": "candidates/65bffd51bbdb419bb07225e3493ad220/distinct.json"
+  },
+  {
+   "blake3": "d15680f9e5723fd53f78d41d1c6bf08e24b4805c21f5cceb385451535cfec88f",
+   "byte_len": 169,
+   "part": "candidate:65bffd51bbdb419bb07225e3493ad220",
+   "path": "candidates/65bffd51bbdb419bb07225e3493ad220/extent.json"
+  },
+  {
+   "blake3": "1488e50c4f2ba93edb1d7a3431fcefbbec26e68ef04e22e47b92748f2c1554b4",
+   "byte_len": 11606,
+   "part": "candidate:65bffd51bbdb419bb07225e3493ad220",
+   "path": "candidates/65bffd51bbdb419bb07225e3493ad220/layer.json"
+  },
+  {
+   "blake3": "6ff3fb4488612577ab2f3a381d4342291e8ac01511757db7dab9dd570b3851ea",
+   "byte_len": 3218,
+   "part": "candidate:65bffd51bbdb419bb07225e3493ad220",
+   "path": "candidates/65bffd51bbdb419bb07225e3493ad220/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:683a4190d0ce42b98c185027b032b25d",
+   "path": "candidates/683a4190d0ce42b98c185027b032b25d/extent.json"
+  },
+  {
+   "blake3": "81aa7a68c6eb1f23ddaf2d7c7788b30ce88a1c729cfcd1e93715471683ed06fd",
+   "byte_len": 8330,
+   "part": "candidate:683a4190d0ce42b98c185027b032b25d",
+   "path": "candidates/683a4190d0ce42b98c185027b032b25d/layer.json"
+  },
+  {
+   "blake3": "f71c1f9cf510ee40267ed5133fb2df5d78410d3c24b91ae62cd556bdfa947381",
+   "byte_len": 3194,
+   "part": "candidate:683a4190d0ce42b98c185027b032b25d",
+   "path": "candidates/683a4190d0ce42b98c185027b032b25d/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:687299c9b1bb4150ae19ad721fab2e2d",
+   "path": "candidates/687299c9b1bb4150ae19ad721fab2e2d/extent.json"
+  },
+  {
+   "blake3": "2842251b103ef7a77842e25f794583c6bce1e9225fb9a25e20e7e8b6a328805d",
+   "byte_len": 8308,
+   "part": "candidate:687299c9b1bb4150ae19ad721fab2e2d",
+   "path": "candidates/687299c9b1bb4150ae19ad721fab2e2d/layer.json"
+  },
+  {
+   "blake3": "a2481d736bb08248722904494ee7a7faed64b61d4dce45a4540528605e458ab4",
+   "byte_len": 3194,
+   "part": "candidate:687299c9b1bb4150ae19ad721fab2e2d",
+   "path": "candidates/687299c9b1bb4150ae19ad721fab2e2d/service.json"
+  },
+  {
+   "blake3": "5ebe38515d36292c1ec82996b8ba84c0ecad8aca6a4cf1d96872b21493a8fa89",
+   "byte_len": 505,
+   "part": "candidate:6963ad06dcde4f1995e472124ed77bf5",
+   "path": "candidates/6963ad06dcde4f1995e472124ed77bf5/distinct.json"
+  },
+  {
+   "blake3": "e0555b6f295fa2be9221ba4e66249f9e8438c2daab40b4816bf66dfe98bef67f",
+   "byte_len": 169,
+   "part": "candidate:6963ad06dcde4f1995e472124ed77bf5",
+   "path": "candidates/6963ad06dcde4f1995e472124ed77bf5/extent.json"
+  },
+  {
+   "blake3": "b429d9a56f5f8176e591e7989f498add6ee18b95bcbaa248984a0d3a58cf2c4c",
+   "byte_len": 9574,
+   "part": "candidate:6963ad06dcde4f1995e472124ed77bf5",
+   "path": "candidates/6963ad06dcde4f1995e472124ed77bf5/layer.json"
+  },
+  {
+   "blake3": "1584434f4190ddf169c1bde655b86e0b20343e02a27a4a2efda453cadc976c72",
+   "byte_len": 3205,
+   "part": "candidate:6963ad06dcde4f1995e472124ed77bf5",
+   "path": "candidates/6963ad06dcde4f1995e472124ed77bf5/service.json"
+  },
+  {
+   "blake3": "287c6f5797728f234dbd9f69e19f9ef4e4543236189659aaf92f435e87ef0554",
+   "byte_len": 170,
+   "part": "candidate:69bc250d77704d8e9ff935f681e7d6ea",
+   "path": "candidates/69bc250d77704d8e9ff935f681e7d6ea/extent.json"
+  },
+  {
+   "blake3": "0b32faa67ecbe47e0f8b0ee0587662b2a8b28798207827ee9a37b052c68bd20e",
+   "byte_len": 8254,
+   "part": "candidate:69bc250d77704d8e9ff935f681e7d6ea",
+   "path": "candidates/69bc250d77704d8e9ff935f681e7d6ea/layer.json"
+  },
+  {
+   "blake3": "8adf399ad17034e4a1b1c30ff9723cb09d5c23c9be7a43dbbbba9bd5b6289458",
+   "byte_len": 3221,
+   "part": "candidate:69bc250d77704d8e9ff935f681e7d6ea",
+   "path": "candidates/69bc250d77704d8e9ff935f681e7d6ea/service.json"
+  },
+  {
+   "blake3": "89eea08687c0e6bf971b88496b61cff26036c385bb42ff1d607a8cbb5b0b86e0",
+   "byte_len": 593,
+   "part": "candidate:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "candidates/6d36b1256c144cb28a4a165ec4eef147/distinct.json"
+  },
+  {
+   "blake3": "94adb8b27786e2f82e9f7c2e79cb433c10190f7afee2975d765526afd456c3ba",
+   "byte_len": 168,
+   "part": "candidate:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "candidates/6d36b1256c144cb28a4a165ec4eef147/extent.json"
+  },
+  {
+   "blake3": "70fcf8d02979bed5a6ae45b7ad7cca342f2c3d1bcadccb4a3a4ea671ab0dc00d",
+   "byte_len": 11655,
+   "part": "candidate:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "candidates/6d36b1256c144cb28a4a165ec4eef147/layer.json"
+  },
+  {
+   "blake3": "e3ad1858216b8a865b4cf622a405ce6f8561e9df4f002314fe672f99c262f549",
+   "byte_len": 3184,
+   "part": "candidate:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "candidates/6d36b1256c144cb28a4a165ec4eef147/service.json"
+  },
+  {
+   "blake3": "7af4651c99830f32aab6f9e30017cb1abb8d449c38a5965df08f0fb71a35c52f",
+   "byte_len": 72,
+   "part": "candidate:6e4d363ba51b4408a7bc046f44e9db83",
+   "path": "candidates/6e4d363ba51b4408a7bc046f44e9db83/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:7041d31ff9f04ebdb936de898e041910",
+   "path": "candidates/7041d31ff9f04ebdb936de898e041910/service.json"
+  },
+  {
+   "blake3": "cd9ed32cf15dbbc85c6bd2a2ae706ab9de44071c570309ea3c7f97670fef8573",
+   "byte_len": 168,
+   "part": "candidate:724525b5b8744d1695b7f4d6563a9a41",
+   "path": "candidates/724525b5b8744d1695b7f4d6563a9a41/extent.json"
+  },
+  {
+   "blake3": "b6890689f6b7cd17e63ff294975b8877adb14cd8175817e31256a8ff18a606e8",
+   "byte_len": 8527,
+   "part": "candidate:724525b5b8744d1695b7f4d6563a9a41",
+   "path": "candidates/724525b5b8744d1695b7f4d6563a9a41/layer.json"
+  },
+  {
+   "blake3": "f62a2e3820d450317b0c080b8626bda032398ace427c451d5690e053fffe909c",
+   "byte_len": 3172,
+   "part": "candidate:724525b5b8744d1695b7f4d6563a9a41",
+   "path": "candidates/724525b5b8744d1695b7f4d6563a9a41/service.json"
+  },
+  {
+   "blake3": "7af4651c99830f32aab6f9e30017cb1abb8d449c38a5965df08f0fb71a35c52f",
+   "byte_len": 72,
+   "part": "candidate:74e0a938cae440b9a7b46e7ad5d0c9be",
+   "path": "candidates/74e0a938cae440b9a7b46e7ad5d0c9be/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:759a8362f5f94fe18708255ba1789833",
+   "path": "candidates/759a8362f5f94fe18708255ba1789833/service.json"
+  },
+  {
+   "blake3": "67bde28917dfec3a1935b70f0f48f6f3f8794dd6e7fa4cc59a1521c72a4c9ab1",
+   "byte_len": 624,
+   "part": "candidate:771a16c009704c0c9f604eb3221a336c",
+   "path": "candidates/771a16c009704c0c9f604eb3221a336c/distinct.json"
+  },
+  {
+   "blake3": "62b8cdce167abd207009f8168d80bf9c6869755ce2b97b5ef6ed5e88b848eb72",
+   "byte_len": 168,
+   "part": "candidate:771a16c009704c0c9f604eb3221a336c",
+   "path": "candidates/771a16c009704c0c9f604eb3221a336c/extent.json"
+  },
+  {
+   "blake3": "6545a373e86b6f9aa7bc2ac3edf6a81a00be5d734765bafb930b2f418950e34a",
+   "byte_len": 16258,
+   "part": "candidate:771a16c009704c0c9f604eb3221a336c",
+   "path": "candidates/771a16c009704c0c9f604eb3221a336c/layer.json"
+  },
+  {
+   "blake3": "0b1536ff9493ce9d7451d04bb55d1683f43f8d1c896f151f99cdca4038820916",
+   "byte_len": 3165,
+   "part": "candidate:771a16c009704c0c9f604eb3221a336c",
+   "path": "candidates/771a16c009704c0c9f604eb3221a336c/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:7b1b02e45429462abd4cd6744ccf23f1",
+   "path": "candidates/7b1b02e45429462abd4cd6744ccf23f1/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:7c9dc3f86c1c45aca779d6d1ea82db10",
+   "path": "candidates/7c9dc3f86c1c45aca779d6d1ea82db10/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:7ff37f9d55534c8383cf44b852936512",
+   "path": "candidates/7ff37f9d55534c8383cf44b852936512/extent.json"
+  },
+  {
+   "blake3": "4333d4aa83134b2d9c8dd3c77df2e077fef9de923e3bd3a3acfb73a079b9a175",
+   "byte_len": 8330,
+   "part": "candidate:7ff37f9d55534c8383cf44b852936512",
+   "path": "candidates/7ff37f9d55534c8383cf44b852936512/layer.json"
+  },
+  {
+   "blake3": "fb6464f47d984c948d9fa72b7db7d0c905632eac1df066754cfe705c9861d50a",
+   "byte_len": 3194,
+   "part": "candidate:7ff37f9d55534c8383cf44b852936512",
+   "path": "candidates/7ff37f9d55534c8383cf44b852936512/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:80636b1d582a4246885867eb7b010278",
+   "path": "candidates/80636b1d582a4246885867eb7b010278/extent.json"
+  },
+  {
+   "blake3": "3090cc589cc3cec0ea4ae9d24176673f5b5745663f7b7bb3e89ab5397418a7f1",
+   "byte_len": 9993,
+   "part": "candidate:80636b1d582a4246885867eb7b010278",
+   "path": "candidates/80636b1d582a4246885867eb7b010278/layer.json"
+  },
+  {
+   "blake3": "86fd41a9abf943f38d1267e52916edfa3ac12f6bd678a89dc61b91376ac7fed7",
+   "byte_len": 3000,
+   "part": "candidate:80636b1d582a4246885867eb7b010278",
+   "path": "candidates/80636b1d582a4246885867eb7b010278/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:83257927f9f840fb8d12dfe70c79176c",
+   "path": "candidates/83257927f9f840fb8d12dfe70c79176c/service.json"
+  },
+  {
+   "blake3": "f087bf03654f733f532b35a0a55ae4785826f1aa04aa80e592691f3732d01140",
+   "byte_len": 154,
+   "part": "candidate:84beed76b192411cb168ca76f36639cb",
+   "path": "candidates/84beed76b192411cb168ca76f36639cb/service.json"
+  },
+  {
+   "blake3": "a83aa1e0db0edec03440c8ec50d22eeb5ff8c790f8e7af846a745577157d9b17",
+   "byte_len": 169,
+   "part": "candidate:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/extent.json"
+  },
+  {
+   "blake3": "60e2b698134f87192f9fe4074454b2d9cc6ec255a890aedec8334d2929baad71",
+   "byte_len": 8300,
+   "part": "candidate:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/layer.json"
+  },
+  {
+   "blake3": "ad315b051747591da2f67aa2420960c18393ce13f5c937413864b8b0b190210f",
+   "byte_len": 3188,
+   "part": "candidate:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:86834241013f4938ac9213c74508b8ba",
+   "path": "candidates/86834241013f4938ac9213c74508b8ba/distinct.json"
+  },
+  {
+   "blake3": "ef53e4b67275bbc0aeb64086123c9e7ea4ddd6c9eacfa64392781a112ef1602f",
+   "byte_len": 169,
+   "part": "candidate:86834241013f4938ac9213c74508b8ba",
+   "path": "candidates/86834241013f4938ac9213c74508b8ba/extent.json"
+  },
+  {
+   "blake3": "21c3d0a65bfacfa1308a9cf7c869804665b58b9c83c941bcbd51e969337bf816",
+   "byte_len": 13994,
+   "part": "candidate:86834241013f4938ac9213c74508b8ba",
+   "path": "candidates/86834241013f4938ac9213c74508b8ba/layer.json"
+  },
+  {
+   "blake3": "2cc180bce35f9249e4aae3aa89d51de695baf894a7049d4e6c919ac43c9458bb",
+   "byte_len": 3198,
+   "part": "candidate:86834241013f4938ac9213c74508b8ba",
+   "path": "candidates/86834241013f4938ac9213c74508b8ba/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:88497bb8afe14c14bb789dd4f04fe797",
+   "path": "candidates/88497bb8afe14c14bb789dd4f04fe797/distinct.json"
+  },
+  {
+   "blake3": "4e8f5273ac22a8af4b6d798bc8b0baa3800662db6a2bd8427e29ea54feae5104",
+   "byte_len": 161,
+   "part": "candidate:88497bb8afe14c14bb789dd4f04fe797",
+   "path": "candidates/88497bb8afe14c14bb789dd4f04fe797/extent.json"
+  },
+  {
+   "blake3": "be76c22d93123e4813cc579788afb08986a186a2cc63ca5be8b57072c0c4a81e",
+   "byte_len": 13890,
+   "part": "candidate:88497bb8afe14c14bb789dd4f04fe797",
+   "path": "candidates/88497bb8afe14c14bb789dd4f04fe797/layer.json"
+  },
+  {
+   "blake3": "4809ff7cd3bc2d565b62089988ab7bab3057e83ef91facbd2200e19b2669b7eb",
+   "byte_len": 3187,
+   "part": "candidate:88497bb8afe14c14bb789dd4f04fe797",
+   "path": "candidates/88497bb8afe14c14bb789dd4f04fe797/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:892a95bb969f4ad6b7e098e571bf92df",
+   "path": "candidates/892a95bb969f4ad6b7e098e571bf92df/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:892a95bb969f4ad6b7e098e571bf92df",
+   "path": "candidates/892a95bb969f4ad6b7e098e571bf92df/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:892a95bb969f4ad6b7e098e571bf92df",
+   "path": "candidates/892a95bb969f4ad6b7e098e571bf92df/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:897405ea135846ad8fcb759345296b75",
+   "path": "candidates/897405ea135846ad8fcb759345296b75/service.json"
+  },
+  {
+   "blake3": "66b0fea9352f5362735a56cdcc805d7c0fba9d6585407eae591754ae0d884c8a",
+   "byte_len": 167,
+   "part": "candidate:89a72f5ecada4e39b369111d05026ab2",
+   "path": "candidates/89a72f5ecada4e39b369111d05026ab2/extent.json"
+  },
+  {
+   "blake3": "a918b8416b83522c2d94ea736c30bf716f1175e42da588765497d284549f218d",
+   "byte_len": 8365,
+   "part": "candidate:89a72f5ecada4e39b369111d05026ab2",
+   "path": "candidates/89a72f5ecada4e39b369111d05026ab2/layer.json"
+  },
+  {
+   "blake3": "93e614d8730fadee9ea3dd59e9422b10d245a02595885e565e26e7d2f8bb9f58",
+   "byte_len": 3204,
+   "part": "candidate:89a72f5ecada4e39b369111d05026ab2",
+   "path": "candidates/89a72f5ecada4e39b369111d05026ab2/service.json"
+  },
+  {
+   "blake3": "4c2b39ae6ac42ebda9815be57f7be3791ad9de750266f00b0ac71bea03b9c1e0",
+   "byte_len": 392,
+   "part": "candidate:8b61b689bc7c424f9d3e9a3531444480",
+   "path": "candidates/8b61b689bc7c424f9d3e9a3531444480/distinct.json"
+  },
+  {
+   "blake3": "fbb33de3840d17d9512ebc02f0cad5000fd9af0b2a7381f564e1919eca86a06a",
+   "byte_len": 167,
+   "part": "candidate:8b61b689bc7c424f9d3e9a3531444480",
+   "path": "candidates/8b61b689bc7c424f9d3e9a3531444480/extent.json"
+  },
+  {
+   "blake3": "a86b16b71f83942d59fbb1e89e68a3844233e8fc1a8b6d8a47d24b06686a4193",
+   "byte_len": 8913,
+   "part": "candidate:8b61b689bc7c424f9d3e9a3531444480",
+   "path": "candidates/8b61b689bc7c424f9d3e9a3531444480/layer.json"
+  },
+  {
+   "blake3": "63450849dc0216a2dcdc26a4d2fdb875da8b1f8e73b8c51a9d4ae8735ad8d53a",
+   "byte_len": 3189,
+   "part": "candidate:8b61b689bc7c424f9d3e9a3531444480",
+   "path": "candidates/8b61b689bc7c424f9d3e9a3531444480/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "candidates/8e7be7cbb8ea48e0875d781aca742162/distinct.json"
+  },
+  {
+   "blake3": "210e23af5660d7da6fc72f14de129e452d115d13900668feb454349f3a138f1e",
+   "byte_len": 171,
+   "part": "candidate:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "candidates/8e7be7cbb8ea48e0875d781aca742162/extent.json"
+  },
+  {
+   "blake3": "bc0914ce711beec56c8d0bc87956f96b0fdc588aeb4ff2841c2d8755dd3a0649",
+   "byte_len": 14125,
+   "part": "candidate:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "candidates/8e7be7cbb8ea48e0875d781aca742162/layer.json"
+  },
+  {
+   "blake3": "8c2189d7d70da643ff79485c6f1cbf9da2ba6a4730ef42c11ad0ccca5866593b",
+   "byte_len": 3200,
+   "part": "candidate:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "candidates/8e7be7cbb8ea48e0875d781aca742162/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:8ffc62f08c8d4d07b9743c381103d6ff",
+   "path": "candidates/8ffc62f08c8d4d07b9743c381103d6ff/service.json"
+  },
+  {
+   "blake3": "f0ee54f4225971bb86117cf518dadc8b19e4c721ad7ad8556bb9aad65383d5e6",
+   "byte_len": 169,
+   "part": "candidate:90ec8a7ef3dc449db1213261e59e0ede",
+   "path": "candidates/90ec8a7ef3dc449db1213261e59e0ede/extent.json"
+  },
+  {
+   "blake3": "14940adede821c9956ead3bde1bcc8cb4a68421f9408610689ac904adf27060c",
+   "byte_len": 8884,
+   "part": "candidate:90ec8a7ef3dc449db1213261e59e0ede",
+   "path": "candidates/90ec8a7ef3dc449db1213261e59e0ede/layer.json"
+  },
+  {
+   "blake3": "41fc13ed112cab77c6fb18f7b694a5de854d68b41d7a8fae33a40b4ea8c6baf6",
+   "byte_len": 3905,
+   "part": "candidate:90ec8a7ef3dc449db1213261e59e0ede",
+   "path": "candidates/90ec8a7ef3dc449db1213261e59e0ede/service.json"
+  },
+  {
+   "blake3": "ff9a2770570c08e35a55137b13b7ab13631a08680345a2e475bd8b104a870e15",
+   "byte_len": 404,
+   "part": "candidate:914a313f783849a5847fe9105545899f",
+   "path": "candidates/914a313f783849a5847fe9105545899f/distinct.json"
+  },
+  {
+   "blake3": "ad168b5f1faf82062db106e351872aa1c92ccbb5239aa11638646dc706fb1cf6",
+   "byte_len": 168,
+   "part": "candidate:914a313f783849a5847fe9105545899f",
+   "path": "candidates/914a313f783849a5847fe9105545899f/extent.json"
+  },
+  {
+   "blake3": "6c1e691379a31d4a312030aa3d1712fcc373f92d8ee419ff64ee05dc392267a2",
+   "byte_len": 8350,
+   "part": "candidate:914a313f783849a5847fe9105545899f",
+   "path": "candidates/914a313f783849a5847fe9105545899f/layer.json"
+  },
+  {
+   "blake3": "0e2a0a6a6af15c551d6e6b62ed4859816d7cf581f7c8aca9bd5e37dfc58e6413",
+   "byte_len": 3106,
+   "part": "candidate:914a313f783849a5847fe9105545899f",
+   "path": "candidates/914a313f783849a5847fe9105545899f/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:916e3abf267d4be0a7c7b9582260a92c",
+   "path": "candidates/916e3abf267d4be0a7c7b9582260a92c/extent.json"
+  },
+  {
+   "blake3": "f24191c288105c64c463187df2bf7966c9441695f68fb015d83ce1cc7331a7b0",
+   "byte_len": 8353,
+   "part": "candidate:916e3abf267d4be0a7c7b9582260a92c",
+   "path": "candidates/916e3abf267d4be0a7c7b9582260a92c/layer.json"
+  },
+  {
+   "blake3": "025d34acd3316156172ae12503ae35187279420b746790d09a01374979ff40bf",
+   "byte_len": 3202,
+   "part": "candidate:916e3abf267d4be0a7c7b9582260a92c",
+   "path": "candidates/916e3abf267d4be0a7c7b9582260a92c/service.json"
+  },
+  {
+   "blake3": "e906566b729bd42a1159ddd5d41f1fe64e172cca5c5a119cb711e1d961ec3194",
+   "byte_len": 170,
+   "part": "candidate:91adc051c8f7413b95003c2fce4c88ab",
+   "path": "candidates/91adc051c8f7413b95003c2fce4c88ab/extent.json"
+  },
+  {
+   "blake3": "9065640fa76ce247cfa7d6b85f87e44d894f83891a65a25dcabaf1c51de86fff",
+   "byte_len": 8614,
+   "part": "candidate:91adc051c8f7413b95003c2fce4c88ab",
+   "path": "candidates/91adc051c8f7413b95003c2fce4c88ab/layer.json"
+  },
+  {
+   "blake3": "7f858ec2919e9b239ef1d253189be3d9f7fcf1db390b11cfc449be1568ebdfda",
+   "byte_len": 3722,
+   "part": "candidate:91adc051c8f7413b95003c2fce4c88ab",
+   "path": "candidates/91adc051c8f7413b95003c2fce4c88ab/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:94c591bc0e4a480ab5c79fbb9d03f42b",
+   "path": "candidates/94c591bc0e4a480ab5c79fbb9d03f42b/service.json"
+  },
+  {
+   "blake3": "74ce5834c0a227e9a3bbe5544299997b1967004f75f3d05adc52f4c2a82c0a17",
+   "byte_len": 9370,
+   "part": "candidate:962e11a717ab453f8ff42893c681a28e",
+   "path": "candidates/962e11a717ab453f8ff42893c681a28e/distinct.json"
+  },
+  {
+   "blake3": "859f355aa9e5e7155c2e26f096f03991fbcbe8b7529f9fe92abcbe92ae12bc83",
+   "byte_len": 167,
+   "part": "candidate:962e11a717ab453f8ff42893c681a28e",
+   "path": "candidates/962e11a717ab453f8ff42893c681a28e/extent.json"
+  },
+  {
+   "blake3": "d5270524d029f9f659d9b4e4460d6988ebfd578b2f20ab538ad09d89f872ee07",
+   "byte_len": 20675,
+   "part": "candidate:962e11a717ab453f8ff42893c681a28e",
+   "path": "candidates/962e11a717ab453f8ff42893c681a28e/layer.json"
+  },
+  {
+   "blake3": "35c5ce1cb073d9f7ebed86c389bc9b96102f7a4e5eb71b5c0efbfd3e6409758f",
+   "byte_len": 3193,
+   "part": "candidate:962e11a717ab453f8ff42893c681a28e",
+   "path": "candidates/962e11a717ab453f8ff42893c681a28e/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:965735df542d4d58b5f0b3eeda29f4b1",
+   "path": "candidates/965735df542d4d58b5f0b3eeda29f4b1/extent.json"
+  },
+  {
+   "blake3": "da07becc47e7b390da9544d9121c656d0365188e7da287311fadcfa0602c08ff",
+   "byte_len": 8330,
+   "part": "candidate:965735df542d4d58b5f0b3eeda29f4b1",
+   "path": "candidates/965735df542d4d58b5f0b3eeda29f4b1/layer.json"
+  },
+  {
+   "blake3": "37da72d08cedd5a8b3749f45eb1a98a81c836ff9f12e6bba38bf3dd240f87d92",
+   "byte_len": 3194,
+   "part": "candidate:965735df542d4d58b5f0b3eeda29f4b1",
+   "path": "candidates/965735df542d4d58b5f0b3eeda29f4b1/service.json"
+  },
+  {
+   "blake3": "9c1a390df85666b53bb1bf779606a66bef91a77e24bc638d172a7b83b799c2ef",
+   "byte_len": 169,
+   "part": "candidate:96fa7541c898463b854dc7d9ad49fdfe",
+   "path": "candidates/96fa7541c898463b854dc7d9ad49fdfe/extent.json"
+  },
+  {
+   "blake3": "6d7c7356366414e2c738cdaa20b46368fc01eb028e1bc626d8e41ec9d585e429",
+   "byte_len": 7843,
+   "part": "candidate:96fa7541c898463b854dc7d9ad49fdfe",
+   "path": "candidates/96fa7541c898463b854dc7d9ad49fdfe/layer.json"
+  },
+  {
+   "blake3": "992173bdb28bf2a2b5c438f9b1b31603fd7b52307658899c19f6d497a9ffc409",
+   "byte_len": 3176,
+   "part": "candidate:96fa7541c898463b854dc7d9ad49fdfe",
+   "path": "candidates/96fa7541c898463b854dc7d9ad49fdfe/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "candidates/9877cf60afe44fb6ac7e029b9fa4c066/distinct.json"
+  },
+  {
+   "blake3": "210e23af5660d7da6fc72f14de129e452d115d13900668feb454349f3a138f1e",
+   "byte_len": 171,
+   "part": "candidate:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "candidates/9877cf60afe44fb6ac7e029b9fa4c066/extent.json"
+  },
+  {
+   "blake3": "21c3d0a65bfacfa1308a9cf7c869804665b58b9c83c941bcbd51e969337bf816",
+   "byte_len": 13994,
+   "part": "candidate:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "candidates/9877cf60afe44fb6ac7e029b9fa4c066/layer.json"
+  },
+  {
+   "blake3": "2cc180bce35f9249e4aae3aa89d51de695baf894a7049d4e6c919ac43c9458bb",
+   "byte_len": 3198,
+   "part": "candidate:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "candidates/9877cf60afe44fb6ac7e029b9fa4c066/service.json"
+  },
+  {
+   "blake3": "f32912eb869f86d41c979f07f44acea5f0aea045134434c0567fc30c608e1458",
+   "byte_len": 171,
+   "part": "candidate:987d4fe50e624c2391740f5106908f75",
+   "path": "candidates/987d4fe50e624c2391740f5106908f75/extent.json"
+  },
+  {
+   "blake3": "6c447a060d6b4a5fb7d7e0304bb800720167613d35c574617b1aa00784222fb3",
+   "byte_len": 8206,
+   "part": "candidate:987d4fe50e624c2391740f5106908f75",
+   "path": "candidates/987d4fe50e624c2391740f5106908f75/layer.json"
+  },
+  {
+   "blake3": "b136c87346f2a96283b35c567f248d00c9fc01e15419574cc610303629702a77",
+   "byte_len": 3219,
+   "part": "candidate:987d4fe50e624c2391740f5106908f75",
+   "path": "candidates/987d4fe50e624c2391740f5106908f75/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/extent.json"
+  },
+  {
+   "blake3": "0a0d8ff0d96e38494a7996bb2a530724eab7a1c03d176b8e487c0cd28f95c5e3",
+   "byte_len": 9051,
+   "part": "candidate:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/layer.json"
+  },
+  {
+   "blake3": "dee52d523c65863e0973f37cedf0fb5883a526a83102e925df1b3480c4a33eaf",
+   "byte_len": 3194,
+   "part": "candidate:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:9a4438f91f5145f790a588c13e0ded73",
+   "path": "candidates/9a4438f91f5145f790a588c13e0ded73/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:9d32a5157fe74c2ca016cac4da377f6b",
+   "path": "candidates/9d32a5157fe74c2ca016cac4da377f6b/service.json"
+  },
+  {
+   "blake3": "74ce5834c0a227e9a3bbe5544299997b1967004f75f3d05adc52f4c2a82c0a17",
+   "byte_len": 9370,
+   "part": "candidate:9f3cf0a2d77d4fe39a94864ca76f68d5",
+   "path": "candidates/9f3cf0a2d77d4fe39a94864ca76f68d5/distinct.json"
+  },
+  {
+   "blake3": "425e980a290878d6e055564f7533fc5b41f2cd828423d44c691d4be02877b4f5",
+   "byte_len": 169,
+   "part": "candidate:9f3cf0a2d77d4fe39a94864ca76f68d5",
+   "path": "candidates/9f3cf0a2d77d4fe39a94864ca76f68d5/extent.json"
+  },
+  {
+   "blake3": "ce7b3917ca743c6a4308f0614e337fb69439743651028f32b2587fae62e7b24a",
+   "byte_len": 20663,
+   "part": "candidate:9f3cf0a2d77d4fe39a94864ca76f68d5",
+   "path": "candidates/9f3cf0a2d77d4fe39a94864ca76f68d5/layer.json"
+  },
+  {
+   "blake3": "4c0cb9143bd94c8ad0400bb5d57ec75263b0f3643cbb467e38fd38daae252d92",
+   "byte_len": 3189,
+   "part": "candidate:9f3cf0a2d77d4fe39a94864ca76f68d5",
+   "path": "candidates/9f3cf0a2d77d4fe39a94864ca76f68d5/service.json"
+  },
+  {
+   "blake3": "d7d7f2efc0f219c94e9b8ae15507da82b1b82f5dbcd4b71aedc25e8e78999df3",
+   "byte_len": 167,
+   "part": "candidate:a2fcfe562a514f4a8915aa87e9f7737c",
+   "path": "candidates/a2fcfe562a514f4a8915aa87e9f7737c/extent.json"
+  },
+  {
+   "blake3": "7d6ab3f3d8b98b8561109b6174720c14fd241665e2d2dbe74d0e155ca30c361b",
+   "byte_len": 8237,
+   "part": "candidate:a2fcfe562a514f4a8915aa87e9f7737c",
+   "path": "candidates/a2fcfe562a514f4a8915aa87e9f7737c/layer.json"
+  },
+  {
+   "blake3": "c0a9449323624547ce1a17b28dc94ad602e3af712d0894a2d38575e322d26566",
+   "byte_len": 3191,
+   "part": "candidate:a2fcfe562a514f4a8915aa87e9f7737c",
+   "path": "candidates/a2fcfe562a514f4a8915aa87e9f7737c/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:a3a7155f10014892910c45c62c8d457e",
+   "path": "candidates/a3a7155f10014892910c45c62c8d457e/service.json"
+  },
+  {
+   "blake3": "f087bf03654f733f532b35a0a55ae4785826f1aa04aa80e592691f3732d01140",
+   "byte_len": 154,
+   "part": "candidate:a455e59a540d4761a50276fa0b0ac9c6",
+   "path": "candidates/a455e59a540d4761a50276fa0b0ac9c6/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:a468a60b3bc14b6da69d76a40c5bcfd2",
+   "path": "candidates/a468a60b3bc14b6da69d76a40c5bcfd2/extent.json"
+  },
+  {
+   "blake3": "2842251b103ef7a77842e25f794583c6bce1e9225fb9a25e20e7e8b6a328805d",
+   "byte_len": 8308,
+   "part": "candidate:a468a60b3bc14b6da69d76a40c5bcfd2",
+   "path": "candidates/a468a60b3bc14b6da69d76a40c5bcfd2/layer.json"
+  },
+  {
+   "blake3": "a2481d736bb08248722904494ee7a7faed64b61d4dce45a4540528605e458ab4",
+   "byte_len": 3194,
+   "part": "candidate:a468a60b3bc14b6da69d76a40c5bcfd2",
+   "path": "candidates/a468a60b3bc14b6da69d76a40c5bcfd2/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:a4a8670879b042698144540559b32d6a",
+   "path": "candidates/a4a8670879b042698144540559b32d6a/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:a4a8670879b042698144540559b32d6a",
+   "path": "candidates/a4a8670879b042698144540559b32d6a/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:a4a8670879b042698144540559b32d6a",
+   "path": "candidates/a4a8670879b042698144540559b32d6a/service.json"
+  },
+  {
+   "blake3": "5e1d5707a1566356f147125d9d2048884ead75d02825593669949166e7df1563",
+   "byte_len": 169,
+   "part": "candidate:a81aeb3fc8894bd78ae3b00726b562de",
+   "path": "candidates/a81aeb3fc8894bd78ae3b00726b562de/extent.json"
+  },
+  {
+   "blake3": "074034785847c733a39b18ec3a494ebe87ba674e28d7209041df5ad5a200dc39",
+   "byte_len": 8668,
+   "part": "candidate:a81aeb3fc8894bd78ae3b00726b562de",
+   "path": "candidates/a81aeb3fc8894bd78ae3b00726b562de/layer.json"
+  },
+  {
+   "blake3": "99efcea26301ec021df282070df8b9e855c9648f46e7a475faff38c694715cbf",
+   "byte_len": 3889,
+   "part": "candidate:a81aeb3fc8894bd78ae3b00726b562de",
+   "path": "candidates/a81aeb3fc8894bd78ae3b00726b562de/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:b046e423d9d8401fbd5b9df7bd7f7fcf",
+   "path": "candidates/b046e423d9d8401fbd5b9df7bd7f7fcf/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:b4e1863da7df4e5cb55f47f4672725b5",
+   "path": "candidates/b4e1863da7df4e5cb55f47f4672725b5/service.json"
+  },
+  {
+   "blake3": "9c1a390df85666b53bb1bf779606a66bef91a77e24bc638d172a7b83b799c2ef",
+   "byte_len": 169,
+   "part": "candidate:b657ad283cb540cab2b68d709d56c51a",
+   "path": "candidates/b657ad283cb540cab2b68d709d56c51a/extent.json"
+  },
+  {
+   "blake3": "6d7c7356366414e2c738cdaa20b46368fc01eb028e1bc626d8e41ec9d585e429",
+   "byte_len": 7843,
+   "part": "candidate:b657ad283cb540cab2b68d709d56c51a",
+   "path": "candidates/b657ad283cb540cab2b68d709d56c51a/layer.json"
+  },
+  {
+   "blake3": "992173bdb28bf2a2b5c438f9b1b31603fd7b52307658899c19f6d497a9ffc409",
+   "byte_len": 3176,
+   "part": "candidate:b657ad283cb540cab2b68d709d56c51a",
+   "path": "candidates/b657ad283cb540cab2b68d709d56c51a/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:bb2aee97117d403ea63bcfe6be4a12c8",
+   "path": "candidates/bb2aee97117d403ea63bcfe6be4a12c8/extent.json"
+  },
+  {
+   "blake3": "3090cc589cc3cec0ea4ae9d24176673f5b5745663f7b7bb3e89ab5397418a7f1",
+   "byte_len": 9993,
+   "part": "candidate:bb2aee97117d403ea63bcfe6be4a12c8",
+   "path": "candidates/bb2aee97117d403ea63bcfe6be4a12c8/layer.json"
+  },
+  {
+   "blake3": "86fd41a9abf943f38d1267e52916edfa3ac12f6bd678a89dc61b91376ac7fed7",
+   "byte_len": 3000,
+   "part": "candidate:bb2aee97117d403ea63bcfe6be4a12c8",
+   "path": "candidates/bb2aee97117d403ea63bcfe6be4a12c8/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:bca9cc67d6664282900d7d31014a2bfe",
+   "path": "candidates/bca9cc67d6664282900d7d31014a2bfe/service.json"
+  },
+  {
+   "blake3": "f601c821374f813ac977d6fdfc6a1c6e8502f8c96c0b9894c2014930fcc49ada",
+   "byte_len": 171,
+   "part": "candidate:c006c4b1af8240948483252d1aa2bea5",
+   "path": "candidates/c006c4b1af8240948483252d1aa2bea5/extent.json"
+  },
+  {
+   "blake3": "58ae1ee0aa9f49a9ae321380dd60ee1af36d1470d7a1437cf630d80a467ee3ff",
+   "byte_len": 10157,
+   "part": "candidate:c006c4b1af8240948483252d1aa2bea5",
+   "path": "candidates/c006c4b1af8240948483252d1aa2bea5/layer.json"
+  },
+  {
+   "blake3": "ce6a147b195a9e556310a3a223c3db2dba4da37fc9771de747dc39a50e9314fd",
+   "byte_len": 3126,
+   "part": "candidate:c006c4b1af8240948483252d1aa2bea5",
+   "path": "candidates/c006c4b1af8240948483252d1aa2bea5/service.json"
+  },
+  {
+   "blake3": "dbc21832a7896a5d6d3ee1ed2e734ab975c16570784aca6a99e2b15c24a4a8b2",
+   "byte_len": 9257,
+   "part": "candidate:c00c68f9b4d54e7190b73f144472506b",
+   "path": "candidates/c00c68f9b4d54e7190b73f144472506b/distinct.json"
+  },
+  {
+   "blake3": "425e980a290878d6e055564f7533fc5b41f2cd828423d44c691d4be02877b4f5",
+   "byte_len": 169,
+   "part": "candidate:c00c68f9b4d54e7190b73f144472506b",
+   "path": "candidates/c00c68f9b4d54e7190b73f144472506b/extent.json"
+  },
+  {
+   "blake3": "16116c7fb0b44aad0ba68d2827e1f58fd8f2ea5ac416d8600001765b35a75534",
+   "byte_len": 20687,
+   "part": "candidate:c00c68f9b4d54e7190b73f144472506b",
+   "path": "candidates/c00c68f9b4d54e7190b73f144472506b/layer.json"
+  },
+  {
+   "blake3": "1a514b516ade08f7bdfaa301a05d6c963257f66d3c380900bbc825f848f2b57f",
+   "byte_len": 3193,
+   "part": "candidate:c00c68f9b4d54e7190b73f144472506b",
+   "path": "candidates/c00c68f9b4d54e7190b73f144472506b/service.json"
+  },
+  {
+   "blake3": "4f9769b8289fa1fae3ff3f62e1896b146a25ff21739bd17c23087c1222bad663",
+   "byte_len": 624,
+   "part": "candidate:c21342fa9fb64223937e0ed0f6c62c3a",
+   "path": "candidates/c21342fa9fb64223937e0ed0f6c62c3a/distinct.json"
+  },
+  {
+   "blake3": "58020a7cf1967eade94d21a41b130cf82cbe2049349ea2e9b3571254d3c117be",
+   "byte_len": 169,
+   "part": "candidate:c21342fa9fb64223937e0ed0f6c62c3a",
+   "path": "candidates/c21342fa9fb64223937e0ed0f6c62c3a/extent.json"
+  },
+  {
+   "blake3": "05dab766ee3d2d628f1a3e73160e06acb3bb97ee9240ca91b5fa1edcaf3382cb",
+   "byte_len": 14991,
+   "part": "candidate:c21342fa9fb64223937e0ed0f6c62c3a",
+   "path": "candidates/c21342fa9fb64223937e0ed0f6c62c3a/layer.json"
+  },
+  {
+   "blake3": "86dec48f61cb586b06629bb6e3aff412771c2fabf0ccd855b49fabf189d52d2e",
+   "byte_len": 3211,
+   "part": "candidate:c21342fa9fb64223937e0ed0f6c62c3a",
+   "path": "candidates/c21342fa9fb64223937e0ed0f6c62c3a/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/distinct.json"
+  },
+  {
+   "blake3": "ef53e4b67275bbc0aeb64086123c9e7ea4ddd6c9eacfa64392781a112ef1602f",
+   "byte_len": 169,
+   "part": "candidate:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/extent.json"
+  },
+  {
+   "blake3": "555906ca6e883fef2500b5da40bcf11ad1063e5e728f7c58248a5709121ab96a",
+   "byte_len": 13918,
+   "part": "candidate:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/layer.json"
+  },
+  {
+   "blake3": "17ba91086e76bdf2624ae8042852fcee91540a5f2a4c020d15a46e9c8a522298",
+   "byte_len": 3198,
+   "part": "candidate:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/service.json"
+  },
+  {
+   "blake3": "66b0fea9352f5362735a56cdcc805d7c0fba9d6585407eae591754ae0d884c8a",
+   "byte_len": 167,
+   "part": "candidate:c44be26819e041929a84dbc89266814f",
+   "path": "candidates/c44be26819e041929a84dbc89266814f/extent.json"
+  },
+  {
+   "blake3": "a918b8416b83522c2d94ea736c30bf716f1175e42da588765497d284549f218d",
+   "byte_len": 8365,
+   "part": "candidate:c44be26819e041929a84dbc89266814f",
+   "path": "candidates/c44be26819e041929a84dbc89266814f/layer.json"
+  },
+  {
+   "blake3": "93e614d8730fadee9ea3dd59e9422b10d245a02595885e565e26e7d2f8bb9f58",
+   "byte_len": 3204,
+   "part": "candidate:c44be26819e041929a84dbc89266814f",
+   "path": "candidates/c44be26819e041929a84dbc89266814f/service.json"
+  },
+  {
+   "blake3": "608336fbf8a4c018a10adc91a227c9863095bd6ee62ed7808d0a4f8ec4923d0a",
+   "byte_len": 439,
+   "part": "candidate:c5193761b85e47f686ceba4c3ba1dec0",
+   "path": "candidates/c5193761b85e47f686ceba4c3ba1dec0/distinct.json"
+  },
+  {
+   "blake3": "512197ae48226dcb31c56d247bba903784dea7ded4c40123c2822d8ea3d2c8f9",
+   "byte_len": 164,
+   "part": "candidate:c5193761b85e47f686ceba4c3ba1dec0",
+   "path": "candidates/c5193761b85e47f686ceba4c3ba1dec0/extent.json"
+  },
+  {
+   "blake3": "a361d0b74e7070a457af445954549dfc84957ee0970da8a6e22b503eab9e9ad6",
+   "byte_len": 9401,
+   "part": "candidate:c5193761b85e47f686ceba4c3ba1dec0",
+   "path": "candidates/c5193761b85e47f686ceba4c3ba1dec0/layer.json"
+  },
+  {
+   "blake3": "abc622baa07fc5cefdac0817a16f509564075b6f3495425cdb968de6d2e3876a",
+   "byte_len": 3207,
+   "part": "candidate:c5193761b85e47f686ceba4c3ba1dec0",
+   "path": "candidates/c5193761b85e47f686ceba4c3ba1dec0/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:c5b30bfebe9f4366ac4aa1c7ba777fb1",
+   "path": "candidates/c5b30bfebe9f4366ac4aa1c7ba777fb1/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:c603b468bb9747db8adf95e650b4dcb3",
+   "path": "candidates/c603b468bb9747db8adf95e650b4dcb3/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:c745d9f4b81e42f3a54aee7aaa396975",
+   "path": "candidates/c745d9f4b81e42f3a54aee7aaa396975/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:c745d9f4b81e42f3a54aee7aaa396975",
+   "path": "candidates/c745d9f4b81e42f3a54aee7aaa396975/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:c745d9f4b81e42f3a54aee7aaa396975",
+   "path": "candidates/c745d9f4b81e42f3a54aee7aaa396975/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:c7e28381e9db4de7bc8685e209bb5848",
+   "path": "candidates/c7e28381e9db4de7bc8685e209bb5848/service.json"
+  },
+  {
+   "blake3": "fb25d16564a74e69717652d6a90a4aef073d68c15549e0d9773f9b611f32e369",
+   "byte_len": 171,
+   "part": "candidate:cc86d248341442bb9aaf7f5ec8c0fe3d",
+   "path": "candidates/cc86d248341442bb9aaf7f5ec8c0fe3d/extent.json"
+  },
+  {
+   "blake3": "b25d1c6154590c9b4b7b0eef02978da2d0f89ddf85ad99e2c9c11a11f3916e88",
+   "byte_len": 8325,
+   "part": "candidate:cc86d248341442bb9aaf7f5ec8c0fe3d",
+   "path": "candidates/cc86d248341442bb9aaf7f5ec8c0fe3d/layer.json"
+  },
+  {
+   "blake3": "cd8969301475e44254d19671fd4635f73b14b2206d0149627927e529d3731c46",
+   "byte_len": 3208,
+   "part": "candidate:cc86d248341442bb9aaf7f5ec8c0fe3d",
+   "path": "candidates/cc86d248341442bb9aaf7f5ec8c0fe3d/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:d28e69e2cd1e454f8a583ab0193369a4",
+   "path": "candidates/d28e69e2cd1e454f8a583ab0193369a4/service.json"
+  },
+  {
+   "blake3": "51d8adef2ed84cbf0d9897ca23dd3113927ea4a5176484a8a10ef41cb91c7d6d",
+   "byte_len": 169,
+   "part": "candidate:d2f91c7d47cc4baca4853846d592915a",
+   "path": "candidates/d2f91c7d47cc4baca4853846d592915a/extent.json"
+  },
+  {
+   "blake3": "5d436bda0bfa97c5bfe579ea465dc6348fce9deb74c5d82ef0d7e3664da1a45a",
+   "byte_len": 8368,
+   "part": "candidate:d2f91c7d47cc4baca4853846d592915a",
+   "path": "candidates/d2f91c7d47cc4baca4853846d592915a/layer.json"
+  },
+  {
+   "blake3": "4c54eea30582b92c1697671f0d4edf6104de22681d30d00e706c68e0892d4c08",
+   "byte_len": 3622,
+   "part": "candidate:d2f91c7d47cc4baca4853846d592915a",
+   "path": "candidates/d2f91c7d47cc4baca4853846d592915a/service.json"
+  },
+  {
+   "blake3": "63b55160e94cdbccb1fb4caf52d06308fffaf3ebb5c6ea871a7048b54c4be319",
+   "byte_len": 168,
+   "part": "candidate:d6120522f1ea49c6b72961f18fe4cd0e",
+   "path": "candidates/d6120522f1ea49c6b72961f18fe4cd0e/extent.json"
+  },
+  {
+   "blake3": "ea04495a310874a6488e1d2950d681c6fe68b9b0488adae9917ea66a50fcea5a",
+   "byte_len": 11059,
+   "part": "candidate:d6120522f1ea49c6b72961f18fe4cd0e",
+   "path": "candidates/d6120522f1ea49c6b72961f18fe4cd0e/layer.json"
+  },
+  {
+   "blake3": "cce757c769596e000c5e565f07740562654794ba952595f8cf925fa84c1c35ae",
+   "byte_len": 3259,
+   "part": "candidate:d6120522f1ea49c6b72961f18fe4cd0e",
+   "path": "candidates/d6120522f1ea49c6b72961f18fe4cd0e/service.json"
+  },
+  {
+   "blake3": "4822a2764d6095285642176caa10b1b1b4b1bbfe7af6e5d9dce9e303fb81296f",
+   "byte_len": 809,
+   "part": "candidate:d6ff6892a4c947369fa09aa50db7b650",
+   "path": "candidates/d6ff6892a4c947369fa09aa50db7b650/distinct.json"
+  },
+  {
+   "blake3": "cfcb61c85148db6f9b805c91d3569843758e5c0cac7d4f12881054091cf3729e",
+   "byte_len": 168,
+   "part": "candidate:d6ff6892a4c947369fa09aa50db7b650",
+   "path": "candidates/d6ff6892a4c947369fa09aa50db7b650/extent.json"
+  },
+  {
+   "blake3": "aecd2e2b67e2cd30901ca05ef0f0be1e17790ca4fe8b5b40fb88b2cc5aaa999d",
+   "byte_len": 16724,
+   "part": "candidate:d6ff6892a4c947369fa09aa50db7b650",
+   "path": "candidates/d6ff6892a4c947369fa09aa50db7b650/layer.json"
+  },
+  {
+   "blake3": "86ce39a2480392c17ebc49e6f3bbf5768499a0fb4d05dfaf0645a1d9774a8110",
+   "byte_len": 4137,
+   "part": "candidate:d6ff6892a4c947369fa09aa50db7b650",
+   "path": "candidates/d6ff6892a4c947369fa09aa50db7b650/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:db55c62be393498893c1810cf3518cfd",
+   "path": "candidates/db55c62be393498893c1810cf3518cfd/service.json"
+  },
+  {
+   "blake3": "0d4c2cd80e9c547d8d2444151a3695fefa20035254f9293d0e10d8afbd03d21e",
+   "byte_len": 169,
+   "part": "candidate:dbe2e5deb5aa4c67a4ca5d1ab606b158",
+   "path": "candidates/dbe2e5deb5aa4c67a4ca5d1ab606b158/extent.json"
+  },
+  {
+   "blake3": "e6dc92a296a8931dfff5d63ce1b64c579aea2588367165e0f1d7078c708e3809",
+   "byte_len": 8318,
+   "part": "candidate:dbe2e5deb5aa4c67a4ca5d1ab606b158",
+   "path": "candidates/dbe2e5deb5aa4c67a4ca5d1ab606b158/layer.json"
+  },
+  {
+   "blake3": "74acd5d4619a6210d1b49196c24e363611ecd5efc3a88901c984505ee98ade0c",
+   "byte_len": 3192,
+   "part": "candidate:dbe2e5deb5aa4c67a4ca5d1ab606b158",
+   "path": "candidates/dbe2e5deb5aa4c67a4ca5d1ab606b158/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:dd6c5d2ea6bb4be4b19b32387c374afb",
+   "path": "candidates/dd6c5d2ea6bb4be4b19b32387c374afb/service.json"
+  },
+  {
+   "blake3": "941dd08b4fde6c7b59d6c68143a24c06131d3aea827700cda720714b26e81ade",
+   "byte_len": 588,
+   "part": "candidate:dd7c50959b4f4c038e09054b2073b7d4",
+   "path": "candidates/dd7c50959b4f4c038e09054b2073b7d4/distinct.json"
+  },
+  {
+   "blake3": "8d790650d160159349c5fab29dc00a5d744ed017f57d12edecb71f10dc7b776c",
+   "byte_len": 168,
+   "part": "candidate:dd7c50959b4f4c038e09054b2073b7d4",
+   "path": "candidates/dd7c50959b4f4c038e09054b2073b7d4/extent.json"
+  },
+  {
+   "blake3": "c43ff00c77c2c60587bca04202da14a74e7be2b35dcf94b0eb3b94a1763639c3",
+   "byte_len": 11555,
+   "part": "candidate:dd7c50959b4f4c038e09054b2073b7d4",
+   "path": "candidates/dd7c50959b4f4c038e09054b2073b7d4/layer.json"
+  },
+  {
+   "blake3": "a91317e5d530289326c3bfa6b8ed7bcf1b30d255ca03195697749c15d045a73b",
+   "byte_len": 3175,
+   "part": "candidate:dd7c50959b4f4c038e09054b2073b7d4",
+   "path": "candidates/dd7c50959b4f4c038e09054b2073b7d4/service.json"
+  },
+  {
+   "blake3": "e14a30e00cf360c07d3853ae392a223d25f5a4bd0dc2cdc34d6d2ed01c3fc53d",
+   "byte_len": 590,
+   "part": "candidate:e02be6448d594be8a26393f0ed8258db",
+   "path": "candidates/e02be6448d594be8a26393f0ed8258db/distinct.json"
+  },
+  {
+   "blake3": "09d53dae3e56ce672bf8f052425f52a94d42fef101feac1fec156ce60b6a1dd6",
+   "byte_len": 171,
+   "part": "candidate:e02be6448d594be8a26393f0ed8258db",
+   "path": "candidates/e02be6448d594be8a26393f0ed8258db/extent.json"
+  },
+  {
+   "blake3": "93aa5d961281158a477a8571589fabb742cb68125f074fc1e085e1abf390af23",
+   "byte_len": 11720,
+   "part": "candidate:e02be6448d594be8a26393f0ed8258db",
+   "path": "candidates/e02be6448d594be8a26393f0ed8258db/layer.json"
+  },
+  {
+   "blake3": "dc7c10d81dba95dba7f22cf321e80e39a8afef834a0f9b5b3f77fb06422fe0dc",
+   "byte_len": 3200,
+   "part": "candidate:e02be6448d594be8a26393f0ed8258db",
+   "path": "candidates/e02be6448d594be8a26393f0ed8258db/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:e0ab4569e0f544aeb66161c1f8eb736e",
+   "path": "candidates/e0ab4569e0f544aeb66161c1f8eb736e/extent.json"
+  },
+  {
+   "blake3": "3090cc589cc3cec0ea4ae9d24176673f5b5745663f7b7bb3e89ab5397418a7f1",
+   "byte_len": 9993,
+   "part": "candidate:e0ab4569e0f544aeb66161c1f8eb736e",
+   "path": "candidates/e0ab4569e0f544aeb66161c1f8eb736e/layer.json"
+  },
+  {
+   "blake3": "86fd41a9abf943f38d1267e52916edfa3ac12f6bd678a89dc61b91376ac7fed7",
+   "byte_len": 3000,
+   "part": "candidate:e0ab4569e0f544aeb66161c1f8eb736e",
+   "path": "candidates/e0ab4569e0f544aeb66161c1f8eb736e/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:e11da91f87b84e3993a07776e4fec2be",
+   "path": "candidates/e11da91f87b84e3993a07776e4fec2be/extent.json"
+  },
+  {
+   "blake3": "521cb98b542ea02cd8154c14a6f09607d52505e19a91f5f51dee33d2d07bbdc7",
+   "byte_len": 8347,
+   "part": "candidate:e11da91f87b84e3993a07776e4fec2be",
+   "path": "candidates/e11da91f87b84e3993a07776e4fec2be/layer.json"
+  },
+  {
+   "blake3": "56c4151c280b4a6d033d15e113064b1587c00b3114c90d87d277930ba03749dd",
+   "byte_len": 3213,
+   "part": "candidate:e11da91f87b84e3993a07776e4fec2be",
+   "path": "candidates/e11da91f87b84e3993a07776e4fec2be/service.json"
+  },
+  {
+   "blake3": "fde71f332697b4203f3e193c7f4e5404a8115c77ccef7975e7521ec7f8e900e2",
+   "byte_len": 167,
+   "part": "candidate:e348717e486f4b1888829e925ac0922b",
+   "path": "candidates/e348717e486f4b1888829e925ac0922b/extent.json"
+  },
+  {
+   "blake3": "56a03248f975c11b64df93578c1c59715d27aa9ec71eb1290d668047d51a8b02",
+   "byte_len": 8892,
+   "part": "candidate:e348717e486f4b1888829e925ac0922b",
+   "path": "candidates/e348717e486f4b1888829e925ac0922b/layer.json"
+  },
+  {
+   "blake3": "5f77324c12b6c20362954fbf4ff1887ff92ab14744abedbc204996acbbecb97f",
+   "byte_len": 4006,
+   "part": "candidate:e348717e486f4b1888829e925ac0922b",
+   "path": "candidates/e348717e486f4b1888829e925ac0922b/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:e79f254756e4448d97c04c4d37e90ae1",
+   "path": "candidates/e79f254756e4448d97c04c4d37e90ae1/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:e824f898d22449a3b86e955e33bf3c30",
+   "path": "candidates/e824f898d22449a3b86e955e33bf3c30/extent.json"
+  },
+  {
+   "blake3": "3090cc589cc3cec0ea4ae9d24176673f5b5745663f7b7bb3e89ab5397418a7f1",
+   "byte_len": 9993,
+   "part": "candidate:e824f898d22449a3b86e955e33bf3c30",
+   "path": "candidates/e824f898d22449a3b86e955e33bf3c30/layer.json"
+  },
+  {
+   "blake3": "86fd41a9abf943f38d1267e52916edfa3ac12f6bd678a89dc61b91376ac7fed7",
+   "byte_len": 3000,
+   "part": "candidate:e824f898d22449a3b86e955e33bf3c30",
+   "path": "candidates/e824f898d22449a3b86e955e33bf3c30/service.json"
+  },
+  {
+   "blake3": "35389569f3b7bfff64083fac4b5a356400d1d1bca79d4ecd7a20f63ec0fa2aca",
+   "byte_len": 592,
+   "part": "candidate:f1f6d170d5804ab19e3a4ac687316a51",
+   "path": "candidates/f1f6d170d5804ab19e3a4ac687316a51/distinct.json"
+  },
+  {
+   "blake3": "d2c370c2c88c466e4e3207513c26e09e98a849ad376153a3c479847491708498",
+   "byte_len": 169,
+   "part": "candidate:f1f6d170d5804ab19e3a4ac687316a51",
+   "path": "candidates/f1f6d170d5804ab19e3a4ac687316a51/extent.json"
+  },
+  {
+   "blake3": "4a682874b2f6be8c708e232c0304fa8afe3db38c04c5843bc1fe31cf26d3890d",
+   "byte_len": 11882,
+   "part": "candidate:f1f6d170d5804ab19e3a4ac687316a51",
+   "path": "candidates/f1f6d170d5804ab19e3a4ac687316a51/layer.json"
+  },
+  {
+   "blake3": "1a8e59867c9d5fb0f078b464e256469770b18829caf88df3ff79ce426e15ce0f",
+   "byte_len": 4821,
+   "part": "candidate:f1f6d170d5804ab19e3a4ac687316a51",
+   "path": "candidates/f1f6d170d5804ab19e3a4ac687316a51/service.json"
+  },
+  {
+   "blake3": "4102950b337c529335f4ff1ad595d4272b84ef5bb5a00301f8ea49b776049c43",
+   "byte_len": 169,
+   "part": "candidate:f2860f96e98a4535ac270b2d6acb2391",
+   "path": "candidates/f2860f96e98a4535ac270b2d6acb2391/extent.json"
+  },
+  {
+   "blake3": "8597d90435ae7aca58b99836487083e8f4743935f43b8c5aaa8fcf0b1108108c",
+   "byte_len": 10322,
+   "part": "candidate:f2860f96e98a4535ac270b2d6acb2391",
+   "path": "candidates/f2860f96e98a4535ac270b2d6acb2391/layer.json"
+  },
+  {
+   "blake3": "3c746ada182d783b550587cb4eb521c25b4bf378bd65da803c5647b5cd650a69",
+   "byte_len": 3019,
+   "part": "candidate:f2860f96e98a4535ac270b2d6acb2391",
+   "path": "candidates/f2860f96e98a4535ac270b2d6acb2391/service.json"
+  },
+  {
+   "blake3": "02be49d15189b3f21e19ebe7532af7db43fb89c2f2493834a751dec2db5731f8",
+   "byte_len": 102,
+   "part": "candidate:f38062b6ef2742b3817519b1cc449a1d",
+   "path": "candidates/f38062b6ef2742b3817519b1cc449a1d/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:f3afbe4feb0b45f1b2e7d69b4166ad6e",
+   "path": "candidates/f3afbe4feb0b45f1b2e7d69b4166ad6e/service.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "candidate:f6964fae526c497baed70aab9fc07691",
+   "path": "candidates/f6964fae526c497baed70aab9fc07691/service.json"
+  },
+  {
+   "blake3": "6f7f155c2420aa758f13355a3aa6e4c753213d8327fc428466232f0495317dc5",
+   "byte_len": 102,
+   "part": "candidate:f72efba7425b415293f1ac641989d982",
+   "path": "candidates/f72efba7425b415293f1ac641989d982/service.json"
+  },
+  {
+   "blake3": "0102baa3c2703533ba80974f4742a44c891e4333622216c486827c721dc7a171",
+   "byte_len": 591,
+   "part": "candidate:f79f989b41234366990845751930902b",
+   "path": "candidates/f79f989b41234366990845751930902b/distinct.json"
+  },
+  {
+   "blake3": "775dab702e2de93de83d01154739e2b684e795331f0d8d4a45eb46be3ad4332c",
+   "byte_len": 170,
+   "part": "candidate:f79f989b41234366990845751930902b",
+   "path": "candidates/f79f989b41234366990845751930902b/extent.json"
+  },
+  {
+   "blake3": "bcf227115e9263c554dba24991ecd462c45c0917137d9aa3321d186df7ecc960",
+   "byte_len": 13939,
+   "part": "candidate:f79f989b41234366990845751930902b",
+   "path": "candidates/f79f989b41234366990845751930902b/layer.json"
+  },
+  {
+   "blake3": "3e84e0f6fc97ef9c8e6c5dd15a7144a9880f471bc5a45e783841427180150469",
+   "byte_len": 3177,
+   "part": "candidate:f79f989b41234366990845751930902b",
+   "path": "candidates/f79f989b41234366990845751930902b/service.json"
+  },
+  {
+   "blake3": "02be49d15189b3f21e19ebe7532af7db43fb89c2f2493834a751dec2db5731f8",
+   "byte_len": 102,
+   "part": "candidate:faa5e4af02bf4ea694bfdf1439918b88",
+   "path": "candidates/faa5e4af02bf4ea694bfdf1439918b88/service.json"
+  },
+  {
+   "blake3": "ccb08a4aadbe1612e6a2d37cc9608d5b102674ce8a75e1adfcc27502c9eb3afb",
+   "byte_len": 167,
+   "part": "candidate:fb4aa585329843a599d64d798931b76d",
+   "path": "candidates/fb4aa585329843a599d64d798931b76d/extent.json"
+  },
+  {
+   "blake3": "0a0d8ff0d96e38494a7996bb2a530724eab7a1c03d176b8e487c0cd28f95c5e3",
+   "byte_len": 9051,
+   "part": "candidate:fb4aa585329843a599d64d798931b76d",
+   "path": "candidates/fb4aa585329843a599d64d798931b76d/layer.json"
+  },
+  {
+   "blake3": "dee52d523c65863e0973f37cedf0fb5883a526a83102e925df1b3480c4a33eaf",
+   "byte_len": 3194,
+   "part": "candidate:fb4aa585329843a599d64d798931b76d",
+   "path": "candidates/fb4aa585329843a599d64d798931b76d/service.json"
+  },
+  {
+   "blake3": "02be49d15189b3f21e19ebe7532af7db43fb89c2f2493834a751dec2db5731f8",
+   "byte_len": 102,
+   "part": "candidate:fb4f01da839047768c42df6c46ff06b9",
+   "path": "candidates/fb4f01da839047768c42df6c46ff06b9/service.json"
+  },
+  {
+   "blake3": "93601c1c51819f2ee87deb07918fd6e6182f808234cd0484e3863af43376b6e4",
+   "byte_len": 590,
+   "part": "candidate:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "candidates/fd0c871f7bcb4c41bede7afa95e0c619/distinct.json"
+  },
+  {
+   "blake3": "210e23af5660d7da6fc72f14de129e452d115d13900668feb454349f3a138f1e",
+   "byte_len": 171,
+   "part": "candidate:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "candidates/fd0c871f7bcb4c41bede7afa95e0c619/extent.json"
+  },
+  {
+   "blake3": "2040a06cbc076cf0ae62fff9b3a5c69c206f3d39032e96670c5307ffb8a30fdb",
+   "byte_len": 13930,
+   "part": "candidate:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "candidates/fd0c871f7bcb4c41bede7afa95e0c619/layer.json"
+  },
+  {
+   "blake3": "c7c4736df35d3f8765f0cd7cc3d87fbd581616fb4e709012710f463e86dc8bbd",
+   "byte_len": 3202,
+   "part": "candidate:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "candidates/fd0c871f7bcb4c41bede7afa95e0c619/service.json"
+  },
+  {
+   "blake3": "83a9dd2f39bb67c8703d2daec4940a9b5d8a294aaa4c7d08d8b329b5f6ab09ed",
+   "byte_len": 2591,
+   "part": "eligibility",
+   "path": "eligibility/predicate.json"
+  },
+  {
+   "blake3": "346907b2c875008ff3891a7ea1be8d9a33217e03f3ee387beff547c74de2727f",
+   "byte_len": 73,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/count.json"
+  },
+  {
+   "blake3": "e0837247fd5051b17c5d85d56843f3e551b23e2196a39ce779bab72f4fc6cbf5",
+   "byte_len": 122634,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/features-0000.json"
+  },
+  {
+   "blake3": "81a2a9db406aee7af3f463d3ed4a86e3a861c03a7bed34dac50417b1ffafdb04",
+   "byte_len": 27222,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/features-0001.json"
+  },
+  {
+   "blake3": "9d112bb685d756ae28d22a39c85a0011d1d8989a15fa4608b4292e311c98582a",
+   "byte_len": 937,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/ids.json"
+  },
+  {
+   "blake3": "4ff88e1fdce6b1f625977ddffda2b672e216b96c6b9055017f6e01af71a3dee5",
+   "byte_len": 2680,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/item.json"
+  },
+  {
+   "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+   "byte_len": 654,
+   "part": "mirror:01a6e36e03a44b74ad2b3b8e64a41e13",
+   "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/terms.html"
+  },
+  {
+   "blake3": "e0aa9d208db8d27e1d01ab52306754f6526e2a2e71033a67c7376b48e8ca2adb",
+   "byte_len": 14,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/count.json"
+  },
+  {
+   "blake3": "b3cd00d05cdadccd4697a5f08d889e4276ff9cb7e380abaa01b37c474faf23ec",
+   "byte_len": 63542,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0000.json"
+  },
+  {
+   "blake3": "a0c11112d30281ab3a09d7ba05d5ee817c0bf2276071654bc252158570f3b001",
+   "byte_len": 62606,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0001.json"
+  },
+  {
+   "blake3": "f9d97c1b9a8ac48dcfca9c410e45047720f78d1f8cbfe0f3c083c81e357a2724",
+   "byte_len": 62624,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0002.json"
+  },
+  {
+   "blake3": "a18e125e046252e0ecdd03b7e3a3d1b53ed7ca0a7f95ab6879cd77993649da4e",
+   "byte_len": 63714,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0003.json"
+  },
+  {
+   "blake3": "a82e4d78885d138c54cacab14eadbdf277f73a08f35dccd5f83ffcc3dae94071",
+   "byte_len": 63463,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0004.json"
+  },
+  {
+   "blake3": "b431ce4e503d8ab2b2e32e260c0ef7ed067ac7cade6f5e9f0fc725b999633932",
+   "byte_len": 62803,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0005.json"
+  },
+  {
+   "blake3": "9c9a8b130d3a0b09c8800665a3cb143023e3e7362206ea43b0fa9d08cf5a8092",
+   "byte_len": 63586,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0006.json"
+  },
+  {
+   "blake3": "b90dbeaa8cd61c3ba5db9f1258b3990c251848173b8510952c3d6784fa507d6b",
+   "byte_len": 20034,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0007.json"
+  },
+  {
+   "blake3": "cff44ce5f5174b096a3267547242636a191775c62c29a1a5232c4e05facf5371",
+   "byte_len": 6229,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/ids.json"
+  },
+  {
+   "blake3": "6fd924a189717175fcc752e70a7b8b92eea44749199bbfe4f522a41e3b452955",
+   "byte_len": 3177,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/item.json"
+  },
+  {
+   "blake3": "c4a3eb36d3bfb49ad9f067890af298c2b4a511064cf66a58f36caa34a4960458",
+   "byte_len": 670,
+   "part": "mirror:09a2e4110cd84b91bbbc47c606efa78b",
+   "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/terms.html"
+  },
+  {
+   "blake3": "018fc8b8488bbcef8719f0812d20b2f44aea33ad8b2cb9ea94d1daa69b4d3655",
+   "byte_len": 14,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/count.json"
+  },
+  {
+   "blake3": "60db82a5c7d5b692f71958b5da105ccdaabbaaf91b8244d0f2cd3f64af8d7ac9",
+   "byte_len": 48325,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0000.json"
+  },
+  {
+   "blake3": "eab82078d6645b8a5cecaf5d6d4ec163fc3b84d55f39dc2521d81bc234e38267",
+   "byte_len": 49781,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0001.json"
+  },
+  {
+   "blake3": "e9bec49c0b63352888503e093d2fc74b8f26525cd5623f137e8375898b0289d6",
+   "byte_len": 50095,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0002.json"
+  },
+  {
+   "blake3": "6f3ff6c81bbbb77121ceef9bebadf3f3d33fd9a4f888e5fa2a9bb0c6f7293764",
+   "byte_len": 48678,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0003.json"
+  },
+  {
+   "blake3": "bda440db180fa243f31774e4a40febe050d2c8b2adaac32dbffe59d8b467eb33",
+   "byte_len": 49062,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0004.json"
+  },
+  {
+   "blake3": "87b0c0e2d608523c132db3a56a0de067c787cb38bf47219288fe4854f03ad3aa",
+   "byte_len": 49880,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0005.json"
+  },
+  {
+   "blake3": "0417ff30e585b05904cadb796e013b9535264717a82a0c7cab9e1b73679f1068",
+   "byte_len": 49293,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0006.json"
+  },
+  {
+   "blake3": "5f5e4dfc8d3af4397d1f2abaa1ad20bb01ae71c82be6dd8992c1aed18b906ff6",
+   "byte_len": 19219,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0007.json"
+  },
+  {
+   "blake3": "55b2584b32820ede7f099791b4aaf48d7c7354f9a5f71295f043fef68b886c8d",
+   "byte_len": 6314,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/ids.json"
+  },
+  {
+   "blake3": "1ec6befa683fd5d1d396a6b31c666b844352ddea2ea9d41f85beef2064e2c2d6",
+   "byte_len": 2823,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:0d931960e2aa4247b45f2346fdfb2851",
+   "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/terms.html"
+  },
+  {
+   "blake3": "e22d8410a057850f8700fd4db18625459c3fdfdd96dbfcc7cf96f8b6dc512a1c",
+   "byte_len": 13,
+   "part": "mirror:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/count.json"
+  },
+  {
+   "blake3": "c0a5ea777adeaf1613c3e9b0b527d662ae5d0b9cda7911b623ceb1cbd1774bd2",
+   "byte_len": 65711,
+   "part": "mirror:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/features-0000.json"
+  },
+  {
+   "blake3": "d1de5ff399d91f930ab729292a303a7854d20e4ed789325a7ba1e9a1f4615d69",
+   "byte_len": 443,
+   "part": "mirror:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/ids.json"
+  },
+  {
+   "blake3": "17410835d543c6e90cfbda052b7f6129118d817f85323787806ae0e4502070f0",
+   "byte_len": 3324,
+   "part": "mirror:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/item.json"
+  },
+  {
+   "blake3": "f4ce52162a57189be674a18708da7222a1b53f75b861feae22a5df52d8f2eca5",
+   "byte_len": 603,
+   "part": "mirror:1b8c426f8cea4b64b486eb8ff2cfe25f",
+   "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/terms.html"
+  },
+  {
+   "blake3": "29d2d264f85498057f7674c3659ac11adcad629fa250763cb0d9744bf6652a3c",
+   "byte_len": 271,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/count.json"
+  },
+  {
+   "blake3": "0dcb19b322e5e70e4917b2ee6ed57e4a70606a633351234ff40cb90ed18fd526",
+   "byte_len": 112556,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/features-0000.json"
+  },
+  {
+   "blake3": "8d4782c24349e2f740b72d9c724878276a9adc52a02d49e13e7cdc1e1804bf61",
+   "byte_len": 25205,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/features-0001.json"
+  },
+  {
+   "blake3": "194333aaf450c9b7ea81fd44aabae567d46d4bd896508e7667ebdddab3f1a291",
+   "byte_len": 879,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/ids.json"
+  },
+  {
+   "blake3": "ba583c88e75d53ecb9cfc446591c433b9e9ecca5f580e74768fd94421f44efba",
+   "byte_len": 2620,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/item.json"
+  },
+  {
+   "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+   "byte_len": 654,
+   "part": "mirror:252266143f154e2798fa07b9a2578683",
+   "path": "mirrors/252266143f154e2798fa07b9a2578683/terms.html"
+  },
+  {
+   "blake3": "df4ea46c01a282dfbfd3715049f402f29680726fab793dfaa4332761f272dac1",
+   "byte_len": 13,
+   "part": "mirror:295335587d9d4261b0a4e68cf84243b6",
+   "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/count.json"
+  },
+  {
+   "blake3": "c317c525f46a648e6c0d78f9b480bddc9c9d02d741f956915ead190049e4b874",
+   "byte_len": 69214,
+   "part": "mirror:295335587d9d4261b0a4e68cf84243b6",
+   "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/features-0000.json"
+  },
+  {
+   "blake3": "3dd869234192edb3b76d999853d2a1a938756df7e5c661cd0b9fe57f13b34141",
+   "byte_len": 477,
+   "part": "mirror:295335587d9d4261b0a4e68cf84243b6",
+   "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/ids.json"
+  },
+  {
+   "blake3": "e57db6a546be993751698b881e2634e9061340cb0445fb260e8dc9cbe710a5ca",
+   "byte_len": 2870,
+   "part": "mirror:295335587d9d4261b0a4e68cf84243b6",
+   "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:295335587d9d4261b0a4e68cf84243b6",
+   "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/terms.html"
+  },
+  {
+   "blake3": "445713c8b85211101f0ca62034c53d01c8bc8e8fd1dabc194b6eb7b7599eeab4",
+   "byte_len": 13,
+   "part": "mirror:4624a60ffa7641d69935b11c42e35757",
+   "path": "mirrors/4624a60ffa7641d69935b11c42e35757/count.json"
+  },
+  {
+   "blake3": "0f19aa30c28fcd77779fb9e08073fd49f126c0915947a8e94355c4b40d73db76",
+   "byte_len": 70281,
+   "part": "mirror:4624a60ffa7641d69935b11c42e35757",
+   "path": "mirrors/4624a60ffa7641d69935b11c42e35757/features-0000.json"
+  },
+  {
+   "blake3": "3c1f962874d614bb710cbd8d9d0927b799f7a079ad35fd0a00e8d406a377184f",
+   "byte_len": 455,
+   "part": "mirror:4624a60ffa7641d69935b11c42e35757",
+   "path": "mirrors/4624a60ffa7641d69935b11c42e35757/ids.json"
+  },
+  {
+   "blake3": "cea465b0a8358801220463d7a68661a0b1f31f83c068528a80b7e6f120f1d68e",
+   "byte_len": 2898,
+   "part": "mirror:4624a60ffa7641d69935b11c42e35757",
+   "path": "mirrors/4624a60ffa7641d69935b11c42e35757/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:4624a60ffa7641d69935b11c42e35757",
+   "path": "mirrors/4624a60ffa7641d69935b11c42e35757/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/count.json"
+  },
+  {
+   "blake3": "35cc6b14ff55a9364333b978eddb9b0871b54fe2ad4de98bd475a0c0f940fcc3",
+   "byte_len": 112408,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/features-0000.json"
+  },
+  {
+   "blake3": "9d207087043cf6ceca0269667a63a7b88b3a70bc0e9cc2a1e7acb9cdba06d4cd",
+   "byte_len": 25196,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/features-0001.json"
+  },
+  {
+   "blake3": "4157ee1a75c9e5be9a86e6c9add6ce6debe1e1170857e57500bb49814c282fd3",
+   "byte_len": 877,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/ids.json"
+  },
+  {
+   "blake3": "706ce0ac1cbadceaae2a35d99701017a642978f788e2df62adec63aa65ef513d",
+   "byte_len": 2622,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/item.json"
+  },
+  {
+   "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+   "byte_len": 654,
+   "part": "mirror:4eee7297ef6a4a9892e8ac2dbf4c6517",
+   "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/count.json"
+  },
+  {
+   "blake3": "35cc6b14ff55a9364333b978eddb9b0871b54fe2ad4de98bd475a0c0f940fcc3",
+   "byte_len": 112408,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/features-0000.json"
+  },
+  {
+   "blake3": "9d207087043cf6ceca0269667a63a7b88b3a70bc0e9cc2a1e7acb9cdba06d4cd",
+   "byte_len": 25196,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/features-0001.json"
+  },
+  {
+   "blake3": "b22934629a6cb414663b44ba81c9d5eba7a346878fe63e39db498ea080ad73b9",
+   "byte_len": 879,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/ids.json"
+  },
+  {
+   "blake3": "20e2b5fb0321e5677f45ba01de18796f71dfbbc97201722e62f058028e8ef5ca",
+   "byte_len": 2644,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/item.json"
+  },
+  {
+   "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+   "byte_len": 654,
+   "part": "mirror:683a4190d0ce42b98c185027b032b25d",
+   "path": "mirrors/683a4190d0ce42b98c185027b032b25d/terms.html"
+  },
+  {
+   "blake3": "26515f2719fb8c40479b3a027b7b38f025c1387a3e5996afc731d8365bfd9129",
+   "byte_len": 14,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/count.json"
+  },
+  {
+   "blake3": "c25dbb506296a14ea36794bd3c032a1c565dc99c1dcbed114c7d280464bb77d7",
+   "byte_len": 63498,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0000.json"
+  },
+  {
+   "blake3": "6c3a62e23a4f77059377a7b774f287c7caa6cbe9e61ef8381126f828366577c9",
+   "byte_len": 62566,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0001.json"
+  },
+  {
+   "blake3": "4b52e51907b97ae029d39f67f99049ed0bedf30a455ef9b72b3dca7100c89bfb",
+   "byte_len": 63211,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0002.json"
+  },
+  {
+   "blake3": "ecbaabce098c287af1ed3b36a90738d671239ce9ac9dd88db826f6b37d00cc13",
+   "byte_len": 63508,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0003.json"
+  },
+  {
+   "blake3": "c63aaf65ff0cd952cfd13fde2b5809a3cfa89ee64aff9c422b6a88a5034962da",
+   "byte_len": 62999,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0004.json"
+  },
+  {
+   "blake3": "09e6229b1259f5ced4748143597653a6999196835d40a85ee415499919ef56ab",
+   "byte_len": 62773,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0005.json"
+  },
+  {
+   "blake3": "58288e0af87fc304981ad06194706e43b50ce4b2e5bb6aa711538260b4a168d9",
+   "byte_len": 64100,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0006.json"
+  },
+  {
+   "blake3": "7e2f9e39f723ac409364458dddf656afbba5227c7d01fc498e2c9f4f9b197f8c",
+   "byte_len": 21628,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0007.json"
+  },
+  {
+   "blake3": "20b850cb1507af542c6968b0a386898c3c317e4198758d92c6de2c9c1c35f278",
+   "byte_len": 6254,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/ids.json"
+  },
+  {
+   "blake3": "d01e3706b4e30a960e6d662869d4c7da6bace48cbb9357ebfb9542b29d62c8b7",
+   "byte_len": 3198,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/item.json"
+  },
+  {
+   "blake3": "c4a3eb36d3bfb49ad9f067890af298c2b4a511064cf66a58f36caa34a4960458",
+   "byte_len": 670,
+   "part": "mirror:6d36b1256c144cb28a4a165ec4eef147",
+   "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/count.json"
+  },
+  {
+   "blake3": "35cc6b14ff55a9364333b978eddb9b0871b54fe2ad4de98bd475a0c0f940fcc3",
+   "byte_len": 112408,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/features-0000.json"
+  },
+  {
+   "blake3": "9d207087043cf6ceca0269667a63a7b88b3a70bc0e9cc2a1e7acb9cdba06d4cd",
+   "byte_len": 25196,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/features-0001.json"
+  },
+  {
+   "blake3": "b22934629a6cb414663b44ba81c9d5eba7a346878fe63e39db498ea080ad73b9",
+   "byte_len": 879,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/ids.json"
+  },
+  {
+   "blake3": "132586730f08f41e6fbafca89c8c882071938e62c8f260a0fd79b484e5c5119a",
+   "byte_len": 2618,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/item.json"
+  },
+  {
+   "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+   "byte_len": 654,
+   "part": "mirror:7ff37f9d55534c8383cf44b852936512",
+   "path": "mirrors/7ff37f9d55534c8383cf44b852936512/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/count.json"
+  },
+  {
+   "blake3": "35cc6b14ff55a9364333b978eddb9b0871b54fe2ad4de98bd475a0c0f940fcc3",
+   "byte_len": 112408,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/features-0000.json"
+  },
+  {
+   "blake3": "9d207087043cf6ceca0269667a63a7b88b3a70bc0e9cc2a1e7acb9cdba06d4cd",
+   "byte_len": 25196,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/features-0001.json"
+  },
+  {
+   "blake3": "b22934629a6cb414663b44ba81c9d5eba7a346878fe63e39db498ea080ad73b9",
+   "byte_len": 879,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/ids.json"
+  },
+  {
+   "blake3": "76c80550199b94b00ac3f0e9603b9dbd14584136cfaafdc1ac7060d384f003e0",
+   "byte_len": 2602,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/item.json"
+  },
+  {
+   "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+   "byte_len": 654,
+   "part": "mirror:84ce4d20f2c54691a82ef99a2f8cdf8e",
+   "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/terms.html"
+  },
+  {
+   "blake3": "b76521fd28d8a9e56ced92969ec5052b2511348413d69d4669741609cbdde8e4",
+   "byte_len": 13,
+   "part": "mirror:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/count.json"
+  },
+  {
+   "blake3": "01058dfc3485b0aff6413bed505cdc491de36c2aea0dbdb12e66526312795a55",
+   "byte_len": 70907,
+   "part": "mirror:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/features-0000.json"
+  },
+  {
+   "blake3": "a02d5c0ed1507e36831e4012869653e77cfa07e6e5e58287f8ecb42eba4780e9",
+   "byte_len": 475,
+   "part": "mirror:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/ids.json"
+  },
+  {
+   "blake3": "ce6ee068f3648444515f993fb4dc3d92812834718ac4f2b4e94a7c6c731c7aaf",
+   "byte_len": 2906,
+   "part": "mirror:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:8e7be7cbb8ea48e0875d781aca742162",
+   "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/terms.html"
+  },
+  {
+   "blake3": "b76521fd28d8a9e56ced92969ec5052b2511348413d69d4669741609cbdde8e4",
+   "byte_len": 13,
+   "part": "mirror:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/count.json"
+  },
+  {
+   "blake3": "01058dfc3485b0aff6413bed505cdc491de36c2aea0dbdb12e66526312795a55",
+   "byte_len": 70907,
+   "part": "mirror:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/features-0000.json"
+  },
+  {
+   "blake3": "f15e3fcd4352fc48d5d111de6a854c8c68d015ccd45bc6e6c0613d1233ce76c8",
+   "byte_len": 475,
+   "part": "mirror:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/ids.json"
+  },
+  {
+   "blake3": "5f8966f129bd875a583bfb6d22b48c369e650b84608ed1abaffc652d9b117d3e",
+   "byte_len": 2835,
+   "part": "mirror:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:9877cf60afe44fb6ac7e029b9fa4c066",
+   "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/count.json"
+  },
+  {
+   "blake3": "98e5e799f130db77fa441fa076e9fe522250e086193280dc40f11c41e6dd6dc6",
+   "byte_len": 112486,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/features-0000.json"
+  },
+  {
+   "blake3": "cf9628217d9470e8eca1aec79f50c224c7ccf552f9f118e0c00bceb4662dd9c2",
+   "byte_len": 25200,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/features-0001.json"
+  },
+  {
+   "blake3": "4157ee1a75c9e5be9a86e6c9add6ce6debe1e1170857e57500bb49814c282fd3",
+   "byte_len": 877,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/ids.json"
+  },
+  {
+   "blake3": "34604210693bc86da31454a13f61f7ba08e1e9556cd2b0b2bba3f76f2507e1f6",
+   "byte_len": 2528,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/item.json"
+  },
+  {
+   "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+   "byte_len": 654,
+   "part": "mirror:99f8b6eeac164b049b0a5f43ae6adaaa",
+   "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/terms.html"
+  },
+  {
+   "blake3": "b76521fd28d8a9e56ced92969ec5052b2511348413d69d4669741609cbdde8e4",
+   "byte_len": 13,
+   "part": "mirror:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/count.json"
+  },
+  {
+   "blake3": "01058dfc3485b0aff6413bed505cdc491de36c2aea0dbdb12e66526312795a55",
+   "byte_len": 70907,
+   "part": "mirror:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/features-0000.json"
+  },
+  {
+   "blake3": "f15e3fcd4352fc48d5d111de6a854c8c68d015ccd45bc6e6c0613d1233ce76c8",
+   "byte_len": 475,
+   "part": "mirror:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/ids.json"
+  },
+  {
+   "blake3": "084e34ad2897831e8c14c5bd60dc6cb53b457af38baf502cda3353c631d56198",
+   "byte_len": 2868,
+   "part": "mirror:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+   "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/terms.html"
+  },
+  {
+   "blake3": "b343399127b626df5c0c94c350366baee6ab378ae2f11a3731639a7a19f6561d",
+   "byte_len": 13,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/count.json"
+  },
+  {
+   "blake3": "98e5e799f130db77fa441fa076e9fe522250e086193280dc40f11c41e6dd6dc6",
+   "byte_len": 112486,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/features-0000.json"
+  },
+  {
+   "blake3": "cf9628217d9470e8eca1aec79f50c224c7ccf552f9f118e0c00bceb4662dd9c2",
+   "byte_len": 25200,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/features-0001.json"
+  },
+  {
+   "blake3": "4157ee1a75c9e5be9a86e6c9add6ce6debe1e1170857e57500bb49814c282fd3",
+   "byte_len": 877,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/ids.json"
+  },
+  {
+   "blake3": "e6030d473bf90e12c8da75822d1f2f5ae936b13a58276ae3054dc5bc0ae8de78",
+   "byte_len": 2591,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/item.json"
+  },
+  {
+   "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+   "byte_len": 654,
+   "part": "mirror:fb4aa585329843a599d64d798931b76d",
+   "path": "mirrors/fb4aa585329843a599d64d798931b76d/terms.html"
+  },
+  {
+   "blake3": "b76521fd28d8a9e56ced92969ec5052b2511348413d69d4669741609cbdde8e4",
+   "byte_len": 13,
+   "part": "mirror:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/count.json"
+  },
+  {
+   "blake3": "01058dfc3485b0aff6413bed505cdc491de36c2aea0dbdb12e66526312795a55",
+   "byte_len": 70907,
+   "part": "mirror:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/features-0000.json"
+  },
+  {
+   "blake3": "f15e3fcd4352fc48d5d111de6a854c8c68d015ccd45bc6e6c0613d1233ce76c8",
+   "byte_len": 475,
+   "part": "mirror:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/ids.json"
+  },
+  {
+   "blake3": "38bb40acc13194275c7abca95abd17a662db3edb06fd0866e4a9981a60835761",
+   "byte_len": 2849,
+   "part": "mirror:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/item.json"
+  },
+  {
+   "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+   "byte_len": 669,
+   "part": "mirror:fd0c871f7bcb4c41bede7afa95e0c619",
+   "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/terms.html"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "probe",
+   "path": "probe/featureserver22-count.json"
+  },
+  {
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "part": "probe",
+   "path": "probe/featureserver22-f-json.json"
+  },
+  {
+   "blake3": "1f8d3bf3d51cc0d87596470790cd7afad092afb121eccd00d6f76abb44e3e960",
+   "byte_len": 1187,
+   "part": "probe",
+   "path": "probe/featureserver22.html"
+  },
+  {
+   "blake3": "1ddb984cd6bf991e5c125cb26c1e2ba90dbbac47d9b03f16dc293331566ab898",
+   "byte_len": 125355,
+   "part": "search-rerun",
+   "path": "search-rerun/Q01-p000.json"
+  },
+  {
+   "blake3": "9c663e064e33f10c64f5a78993ceed99e8ec5caec6c94dc20d017ce058e61bbf",
+   "byte_len": 73333,
+   "part": "search-rerun",
+   "path": "search-rerun/Q02-p000.json"
+  },
+  {
+   "blake3": "6be1413b245c8f158f0de97f42c89cc7d1ce86e78601556ec49046683de2f182",
+   "byte_len": 140475,
+   "part": "search-rerun",
+   "path": "search-rerun/Q03-p000.json"
+  },
+  {
+   "blake3": "9854e334eda045e03829a12323415e8812d646117b5f1f5ccd51d0bda6913432",
+   "byte_len": 25728,
+   "part": "search-rerun",
+   "path": "search-rerun/Q04-p000.json"
+  },
+  {
+   "blake3": "8642affea770c407431413d58584481cea3c81f6bf877cc685d89929328439c1",
+   "byte_len": 26661,
+   "part": "search-rerun",
+   "path": "search-rerun/Q05-p000.json"
+  },
+  {
+   "blake3": "5e8b0839008d2466436d1586c3750feb3c0a9fb13da4112529a8ba38fce3f0ef",
+   "byte_len": 148821,
+   "part": "search-rerun",
+   "path": "search-rerun/Q06-p000.json"
+  },
+  {
+   "blake3": "f6e67c3811374c41a0823a6b664c3553b2b93e3d22693d530d7c10d518864dc4",
+   "byte_len": 50279,
+   "part": "search-rerun",
+   "path": "search-rerun/Q07-p000.json"
+  },
+  {
+   "blake3": "07a353743ba20a34377a7d30c6e5fae0efe585449de482e7d1f0048574815312",
+   "byte_len": 49398,
+   "part": "search-rerun",
+   "path": "search-rerun/Q08-p000.json"
+  },
+  {
+   "blake3": "ebabf8f400b0a73d451619f2cd0e75f88c79fb79c5a18cf4ac3474ef35c4dad1",
+   "byte_len": 113252,
+   "part": "search-rerun",
+   "path": "search-rerun/Q09-p000.json"
+  },
+  {
+   "blake3": "1521fafc8f7ce932d43c1d067e7459c36c4468466998b523cca06bfcbfb8d7b9",
+   "byte_len": 205242,
+   "part": "search-rerun",
+   "path": "search-rerun/Q10-p000.json"
+  },
+  {
+   "blake3": "34a43716f6d780e2114facf571f9682890340b41c8f9ef57470b08cfe0d5d31b",
+   "byte_len": 46984,
+   "part": "search-rerun",
+   "path": "search-rerun/Q11-p000.json"
+  },
+  {
+   "blake3": "463efc97e38eeb5ce0affb52e27328b4274900612fa236aabfd1f694905d3b15",
+   "byte_len": 125355,
+   "part": "search",
+   "path": "search/Q01-p000.json"
+  },
+  {
+   "blake3": "d91c24741283e6b8e6ec43013f2f210b71b9dedf672748731e278d7641fb17b1",
+   "byte_len": 73333,
+   "part": "search",
+   "path": "search/Q02-p000.json"
+  },
+  {
+   "blake3": "cae991c16e385893a6db526003ae78ac0de94a333029bb98deea09a2d712f37f",
+   "byte_len": 140475,
+   "part": "search",
+   "path": "search/Q03-p000.json"
+  },
+  {
+   "blake3": "5c41bf67f87200578c23b582caed7654752e468d37b102aad75c8a5fd7497b7e",
+   "byte_len": 25728,
+   "part": "search",
+   "path": "search/Q04-p000.json"
+  },
+  {
+   "blake3": "feb14731f35026b070fbf1473df8b71b33190b002064494a471914f487a4dbf4",
+   "byte_len": 26661,
+   "part": "search",
+   "path": "search/Q05-p000.json"
+  },
+  {
+   "blake3": "7715887e8698c535b4175acacd368c24514a3a1067926169f3e99d6cdb171fbf",
+   "byte_len": 148821,
+   "part": "search",
+   "path": "search/Q06-p000.json"
+  },
+  {
+   "blake3": "d49f7f8deb3eb584cb197a74dbfc33907cb0556996ace18b3c87cc5685663fa2",
+   "byte_len": 50279,
+   "part": "search",
+   "path": "search/Q07-p000.json"
+  },
+  {
+   "blake3": "e1f11343d526a3a37cd0e1351122d1fd8179d84e3c1b6c8ef8bd2d5bd5bf9d18",
+   "byte_len": 49398,
+   "part": "search",
+   "path": "search/Q08-p000.json"
+  },
+  {
+   "blake3": "b358281ca0c9dfd5dd335f6fdc22f31ac60885a85125924ae1fe1cd6ceb53df2",
+   "byte_len": 113252,
+   "part": "search",
+   "path": "search/Q09-p000.json"
+  },
+  {
+   "blake3": "43ecce92aaede26e04c69b7ae53c2f7208fd6fbe3ceaa7e0791e2f67198615ab",
+   "byte_len": 205242,
+   "part": "search",
+   "path": "search/Q10-p000.json"
+  },
+  {
+   "blake3": "742d4a98f9b75e4f1ca1ced509233ec514b1a99bd554b2dc3318ad9e52645f58",
+   "byte_len": 46984,
+   "part": "search",
+   "path": "search/Q11-p000.json"
+  },
+  {
+   "blake3": "909223dc31da20dde4bb0e8a594545802ec05ef999c67d0aa5ec916f52da6e9d",
+   "byte_len": 1350,
+   "part": "search",
+   "path": "search/plan.json"
+  },
+  {
+   "blake3": "fb49a9f9e4bd17a9b29d119cde44d423f71b481318d5d89bf23dc8d29324382a",
+   "byte_len": 52531,
+   "part": "terms",
+   "path": "terms/eia-copyrights-reuse.html"
+  }
+ ],
+ "kinds": {
+  "crude_oil_pipeline": {
+   "family": "pipeline",
+   "mirrors": [
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 296,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:e63eeb7934b3cef036c5501d0deb30ccb1408e8e671ab550189a745a7774362a",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "fb4aa585329843a599d64d798931b76d",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/fb4aa585329843a599d64d798931b76d/item.json",
+      "mirrors/fb4aa585329843a599d64d798931b76d/terms.html",
+      "candidates/fb4aa585329843a599d64d798931b76d/service.json",
+      "candidates/fb4aa585329843a599d64d798931b76d/layer.json",
+      "candidates/fb4aa585329843a599d64d798931b76d/extent.json",
+      "mirrors/fb4aa585329843a599d64d798931b76d/count.json",
+      "mirrors/fb4aa585329843a599d64d798931b76d/ids.json",
+      "mirrors/fb4aa585329843a599d64d798931b76d/features-0000.json",
+      "mirrors/fb4aa585329843a599d64d798931b76d/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:1d19a109a5139eeb8b391ae8031516b007abcb53e3c29566b2f1b93eaec11c62",
+      "field": "owner",
+      "source": "mirrors/fb4aa585329843a599d64d798931b76d/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Operator",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipeline",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Length (miles)",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/wx8u046p68e0iGuj/arcgis/rest/services/CrudeOil_Pipelines_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+      "path": "mirrors/fb4aa585329843a599d64d798931b76d/terms.html"
+     },
+     "title": "CrudeOil_Pipelines_US_EIA"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 312,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:ed34947f5a3df858e613898aa824363137413ae4f58cd446340e6b19fff28d72",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "252266143f154e2798fa07b9a2578683",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/252266143f154e2798fa07b9a2578683/item.json",
+      "mirrors/252266143f154e2798fa07b9a2578683/terms.html",
+      "candidates/252266143f154e2798fa07b9a2578683/service.json",
+      "candidates/252266143f154e2798fa07b9a2578683/layer.json",
+      "candidates/252266143f154e2798fa07b9a2578683/extent.json",
+      "mirrors/252266143f154e2798fa07b9a2578683/count.json",
+      "mirrors/252266143f154e2798fa07b9a2578683/ids.json",
+      "mirrors/252266143f154e2798fa07b9a2578683/features-0000.json",
+      "mirrors/252266143f154e2798fa07b9a2578683/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:343f3dd57afd9db9c22a669fdba5a6a7ce45cb100fe65f32012fb57561b43860",
+      "field": "owner",
+      "source": "mirrors/252266143f154e2798fa07b9a2578683/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services3.arcgis.com/oyptDWp8fKIHduMI/arcgis/rest/services/Crude_Oil_Pipelines_2020/FeatureServer",
+     "terms": {
+      "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+      "path": "mirrors/252266143f154e2798fa07b9a2578683/terms.html"
+     },
+     "title": "Crude Oil Pipelines 2020"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 317,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:2ee001a8e037d43b1ebcc126832b503178d3179512ab8cf8f4da914fcbc25931",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "99f8b6eeac164b049b0a5f43ae6adaaa",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/item.json",
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/terms.html",
+      "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/service.json",
+      "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/layer.json",
+      "candidates/99f8b6eeac164b049b0a5f43ae6adaaa/extent.json",
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/count.json",
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/ids.json",
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/features-0000.json",
+      "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:6bc724f04a350a1e01e53e30131a95f200534689eb154838476add592b286181",
+      "field": "owner",
+      "source": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Operator",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipeline",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Length (miles)",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/wx8u046p68e0iGuj/arcgis/rest/services/CrudeOil_Pipelines_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+      "path": "mirrors/99f8b6eeac164b049b0a5f43ae6adaaa/terms.html"
+     },
+     "title": "CrudeOil_Pipelines_US_EIA only portland pipeline"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 326,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:a1530e4b2e794963c67e5c7dc2d672a8d3683678bb24181368ccd6155bd1c4f5",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "7ff37f9d55534c8383cf44b852936512",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/7ff37f9d55534c8383cf44b852936512/item.json",
+      "mirrors/7ff37f9d55534c8383cf44b852936512/terms.html",
+      "candidates/7ff37f9d55534c8383cf44b852936512/service.json",
+      "candidates/7ff37f9d55534c8383cf44b852936512/layer.json",
+      "candidates/7ff37f9d55534c8383cf44b852936512/extent.json",
+      "mirrors/7ff37f9d55534c8383cf44b852936512/count.json",
+      "mirrors/7ff37f9d55534c8383cf44b852936512/ids.json",
+      "mirrors/7ff37f9d55534c8383cf44b852936512/features-0000.json",
+      "mirrors/7ff37f9d55534c8383cf44b852936512/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:482cbf211d041bc63858cc25e76432e9fc8666f64365279f81c2c4c37ff242ef",
+      "field": "owner",
+      "source": "mirrors/7ff37f9d55534c8383cf44b852936512/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/wdQEqhSQSuYA89VW/arcgis/rest/services/CrudeOil_Pipelines_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+      "path": "mirrors/7ff37f9d55534c8383cf44b852936512/terms.html"
+     },
+     "title": "CrudeOil_Pipelines_US_EIA"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 334,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:2128aacefe4fc95088ff9e4ea11298694f1caaa6a101f667bb60881447c49784",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "683a4190d0ce42b98c185027b032b25d",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/683a4190d0ce42b98c185027b032b25d/item.json",
+      "mirrors/683a4190d0ce42b98c185027b032b25d/terms.html",
+      "candidates/683a4190d0ce42b98c185027b032b25d/service.json",
+      "candidates/683a4190d0ce42b98c185027b032b25d/layer.json",
+      "candidates/683a4190d0ce42b98c185027b032b25d/extent.json",
+      "mirrors/683a4190d0ce42b98c185027b032b25d/count.json",
+      "mirrors/683a4190d0ce42b98c185027b032b25d/ids.json",
+      "mirrors/683a4190d0ce42b98c185027b032b25d/features-0000.json",
+      "mirrors/683a4190d0ce42b98c185027b032b25d/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:986acc5f07bd3eef7a0b7d3a62d515567fb0aaa7e0611cc282a14698796585b0",
+      "field": "owner",
+      "source": "mirrors/683a4190d0ce42b98c185027b032b25d/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/ZOdjAzAQ2B0f85zi/arcgis/rest/services/CrudeOil_Pipelines_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+      "path": "mirrors/683a4190d0ce42b98c185027b032b25d/terms.html"
+     },
+     "title": "CrudeOil_Pipelines_US_EIA"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 379,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:17f660072a18131c9ec7f26e181e0e43cdcaf957b9cd36532e50b839326b5467",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "4eee7297ef6a4a9892e8ac2dbf4c6517",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/item.json",
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/terms.html",
+      "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/service.json",
+      "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/layer.json",
+      "candidates/4eee7297ef6a4a9892e8ac2dbf4c6517/extent.json",
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/count.json",
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/ids.json",
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/features-0000.json",
+      "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:984d0e244f15754af45e1c862d508bf86dc2d44e4353e68eff345a9af2dfbdc9",
+      "field": "owner",
+      "source": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services.arcgis.com/8df8p0NlLFEShl0r/arcgis/rest/services/CrudeOil_Pipelines/FeatureServer",
+     "terms": {
+      "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+      "path": "mirrors/4eee7297ef6a4a9892e8ac2dbf4c6517/terms.html"
+     },
+     "title": "CrudeOil_Pipelines"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 406,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:c1334acf283f128b9c9f9adf1171d353b244cb8cd069d3b9da7fa939e29b8fe7",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "84ce4d20f2c54691a82ef99a2f8cdf8e",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/item.json",
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/terms.html",
+      "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/service.json",
+      "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/layer.json",
+      "candidates/84ce4d20f2c54691a82ef99a2f8cdf8e/extent.json",
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/count.json",
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/ids.json",
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/features-0000.json",
+      "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:bf7caf8f096ddc729ba69be8d2cc8a67a1e00f4e2b4f4cef8692ff7d0091e2e9",
+      "field": "owner",
+      "source": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services1.arcgis.com/LjEDDFoKcMteM7QH/arcgis/rest/services/Crude_Oil_Pipelines/FeatureServer",
+     "terms": {
+      "blake3": "b5f1d84ffadc915bb0405882881eb4c6531e454e712ff09ccaa3ac09e94a0d3d",
+      "path": "mirrors/84ce4d20f2c54691a82ef99a2f8cdf8e/terms.html"
+     },
+     "title": "Crude Oil Pipelines"
+    },
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 236,
+     "edition": "crude_oil_pipeline@2020-01",
+     "eligibility_seq": 412,
+     "family": "pipeline",
+     "feature_count": 236,
+     "freeze_digest": "blake3:e3118d7ac2d2ef5f5ff0e2177cfd75363865a9fd2fa4031a053444a988f277ae",
+     "geometry_type": "esriGeometryPolyline",
+     "id_count": 236,
+     "item_id": "01a6e36e03a44b74ad2b3b8e64a41e13",
+     "kind": "crude_oil_pipeline",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "crude_oil_pipeline@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA Energy Atlas",
+      "period_values": [],
+      "source_values": []
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/item.json",
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/terms.html",
+      "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/service.json",
+      "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/layer.json",
+      "candidates/01a6e36e03a44b74ad2b3b8e64a41e13/extent.json",
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/count.json",
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/ids.json",
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/features-0000.json",
+      "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/features-0001.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:fafa85ee2854b4048d8d5bea42020d423ddd3a5a6f8234a751da48a91c18ca93",
+      "field": "owner",
+      "source": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Opername",
+       "name": "Opername",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Pipename",
+       "name": "Pipename",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Shape_Leng",
+       "name": "Shape_Leng",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Shape__Length",
+       "name": "Shape__Length",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "GlobalID",
+       "name": "GlobalID",
+       "type": "esriFieldTypeGlobalID"
+      }
+     ],
+     "service_url": "https://services1.arcgis.com/qYqXGubbNLHN3cEI/arcgis/rest/services/Crude_Oil_Trunk_Pipelines_1__1794552253544020757/FeatureServer",
+     "terms": {
+      "blake3": "dd0173f372f60cf4711635922df2c16ba5d798bc79af0a6a9776234168d96722",
+      "path": "mirrors/01a6e36e03a44b74ad2b3b8e64a41e13/terms.html"
+     },
+     "title": "Crude_Oil_Trunk_Pipelines_1__1794552253544020757"
+    }
+   ],
+   "receipt": null,
+   "status": "held"
+  },
+  "petroleum_product_pipeline": {
+   "family": "pipeline",
+   "mirrors": [],
+   "receipt": {
+    "attempted_mirrors": [
+     "341a8ea8bb0c4e5d8cae7879fddd03cd",
+     "e11da91f87b84e3993a07776e4fec2be",
+     "4452e060edc045ecb4b33b41f54d3023",
+     "c745d9f4b81e42f3a54aee7aaa396975",
+     "1a76a18394d9412493d6dc323c279581",
+     "f2860f96e98a4535ac270b2d6acb2391",
+     "91adc051c8f7413b95003c2fce4c88ab",
+     "c603b468bb9747db8adf95e650b4dcb3",
+     "a4a8670879b042698144540559b32d6a",
+     "266688ed660d4b26b67f4151b731a181",
+     "c44be26819e041929a84dbc89266814f",
+     "965735df542d4d58b5f0b3eeda29f4b1",
+     "892a95bb969f4ad6b7e098e571bf92df",
+     "12868cec5f844c21ae13a372180e4f41",
+     "fb4f01da839047768c42df6c46ff06b9",
+     "b657ad283cb540cab2b68d709d56c51a",
+     "96fa7541c898463b854dc7d9ad49fdfe",
+     "987d4fe50e624c2391740f5106908f75",
+     "39b18f3af352491fb71723b5a1299fc2",
+     "448691e105994389b2ab2c47d35da4ff",
+     "65a83ed6de36471f958962283e50895f",
+     "cc86d248341442bb9aaf7f5ec8c0fe3d",
+     "1febcffe1f81449eae42a3037fe9ff51",
+     "d6120522f1ea49c6b72961f18fe4cd0e",
+     "89a72f5ecada4e39b369111d05026ab2",
+     "32a07f16b48a4833be0a8abf2a23e6f6",
+     "6963ad06dcde4f1995e472124ed77bf5",
+     "4d6943787ef3417db9ba7bbab6db5299",
+     "64be0a3ea3ac4924b5280656207494f6",
+     "405622fccf584e9285ca675678061690"
+    ],
+    "kind": "petroleum_product_pipeline",
+    "official_route": {
+     "observed": [
+      {
+       "arcgis_error": null,
+       "blake3": "1f8d3bf3d51cc0d87596470790cd7afad092afb121eccd00d6f76abb44e3e960",
+       "http_status": 200,
+       "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22"
+      },
+      {
+       "arcgis_error": {
+        "code": 499,
+        "details": [
+         "Token Required"
+        ],
+        "message": "Token Required",
+        "messageCode": "GWM_0003"
+       },
+       "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+       "http_status": 200,
+       "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22?f=json"
+      },
+      {
+       "arcgis_error": {
+        "code": 499,
+        "details": [
+         "Token Required"
+        ],
+        "message": "Token Required",
+        "messageCode": "GWM_0003"
+       },
+       "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+       "http_status": 200,
+       "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22/query?where=1%3D1&returnCountOnly=true&f=json"
+      }
+     ],
+     "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22"
+    },
+    "queries": [
+     "Q09",
+     "Q10",
+     "Q11"
+    ],
+    "reasons": {
+     "12868cec5f844c21ae13a372180e4f41": "criterion 2 (terms): licenseInfo empty",
+     "1a76a18394d9412493d6dc323c279581": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "1febcffe1f81449eae42a3037fe9ff51": "criterion 2 (terms): licenseInfo empty",
+     "266688ed660d4b26b67f4151b731a181": "criterion 2 (terms): licenseInfo empty",
+     "32a07f16b48a4833be0a8abf2a23e6f6": "criterion 3 (lineage): EIA named in credits; no as-of date stated",
+     "341a8ea8bb0c4e5d8cae7879fddd03cd": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "39b18f3af352491fb71723b5a1299fc2": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "405622fccf584e9285ca675678061690": "criterion 2 (terms): licenseInfo empty",
+     "4452e060edc045ecb4b33b41f54d3023": "criterion 2 (terms): licenseInfo empty",
+     "448691e105994389b2ab2c47d35da4ff": "criterion 2 (terms): licenseInfo empty",
+     "4d6943787ef3417db9ba7bbab6db5299": "criterion 2 (terms): licenseInfo empty",
+     "64be0a3ea3ac4924b5280656207494f6": "criterion 2 (terms): licenseInfo empty",
+     "65a83ed6de36471f958962283e50895f": "criterion 2 (terms): licenseInfo empty",
+     "6963ad06dcde4f1995e472124ed77bf5": "criterion 2 (terms): licenseInfo empty",
+     "892a95bb969f4ad6b7e098e571bf92df": "criterion 2 (terms): licenseInfo empty",
+     "89a72f5ecada4e39b369111d05026ab2": "criterion 2 (terms): licenseInfo empty",
+     "91adc051c8f7413b95003c2fce4c88ab": "criterion 3 (lineage): EIA named in credits; no as-of date stated",
+     "965735df542d4d58b5f0b3eeda29f4b1": "criterion 3 (lineage): EIA named in credits; no as-of date stated",
+     "96fa7541c898463b854dc7d9ad49fdfe": "criterion 2 (terms): licenseInfo empty",
+     "987d4fe50e624c2391740f5106908f75": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "a4a8670879b042698144540559b32d6a": "criterion 2 (terms): licenseInfo empty",
+     "b657ad283cb540cab2b68d709d56c51a": "criterion 2 (terms): licenseInfo empty",
+     "c44be26819e041929a84dbc89266814f": "criterion 2 (terms): licenseInfo empty",
+     "c603b468bb9747db8adf95e650b4dcb3": "criterion 2 (terms): licenseInfo empty",
+     "c745d9f4b81e42f3a54aee7aaa396975": "criterion 3 (lineage): EIA named in credits; no as-of date stated",
+     "cc86d248341442bb9aaf7f5ec8c0fe3d": "criterion 2 (terms): licenseInfo empty",
+     "d6120522f1ea49c6b72961f18fe4cd0e": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "e11da91f87b84e3993a07776e4fec2be": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated",
+     "f2860f96e98a4535ac270b2d6acb2391": "criterion 2 (terms): licenseInfo empty",
+     "fb4f01da839047768c42df6c46ff06b9": "criterion 3 (lineage): EIA named in neither credits nor Source values; no as-of date stated"
+    },
+    "status": "SOURCE_GONE"
+   },
+   "status": "SOURCE_GONE"
+  },
+  "petroleum_product_terminal": {
+   "family": "pol_terminal",
+   "mirrors": [
+    {
+     "as_of": "2020-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 1476,
+     "edition": "petroleum_product_terminal@2020-01",
+     "eligibility_seq": 160,
+     "family": "pol_terminal",
+     "feature_count": 1476,
+     "freeze_digest": "blake3:65ce81c089d6650d250a8826d4b2dbf763f691a73f99b62367cd3c4f14d35bda",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 1476,
+     "item_id": "0d931960e2aa4247b45f2346fdfb2851",
+     "kind": "petroleum_product_terminal",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01",
+      "edition": "petroleum_product_terminal@2020-01",
+      "eia_credit": [
+       "credits"
+      ],
+      "expected_form": "EIA-815 derived",
+      "period_values": [],
+      "source_values": [
+       "EIA815"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/item.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/terms.html",
+      "candidates/0d931960e2aa4247b45f2346fdfb2851/service.json",
+      "candidates/0d931960e2aa4247b45f2346fdfb2851/layer.json",
+      "candidates/0d931960e2aa4247b45f2346fdfb2851/extent.json",
+      "candidates/0d931960e2aa4247b45f2346fdfb2851/distinct.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/count.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/ids.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0000.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0001.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0002.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0003.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0004.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0005.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0006.json",
+      "mirrors/0d931960e2aa4247b45f2346fdfb2851/features-0007.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:1d19a109a5139eeb8b391ae8031516b007abcb53e3c29566b2f1b93eaec11c62",
+      "field": "owner",
+      "source": "mirrors/0d931960e2aa4247b45f2346fdfb2851/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State_Name",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "LONGITUDE",
+       "name": "LONGITUDE",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "LATITUDE",
+       "name": "LATITUDE",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/wx8u046p68e0iGuj/arcgis/rest/services/PetroleumProduct_Terminals_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/0d931960e2aa4247b45f2346fdfb2851/terms.html"
+     },
+     "title": "PetroleumProduct_Terminals_US_EIA"
+    },
+    {
+     "as_of": "2023-06",
+     "attribution": "U.S. Energy Information Administration, publicly available information",
+     "count": 1464,
+     "edition": "petroleum_product_terminal@2023-06",
+     "eligibility_seq": 198,
+     "family": "pol_terminal",
+     "feature_count": 1464,
+     "freeze_digest": "blake3:a28fafe7fcef30749e775f3dd402afe28532a81bdb421fcf88cd901d5ca37d82",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 1464,
+     "item_id": "6d36b1256c144cb28a4a165ec4eef147",
+     "kind": "petroleum_product_terminal",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2023-06",
+      "edition": "petroleum_product_terminal@2023-06",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-815 derived",
+      "period_values": [
+       "June 2023"
+      ],
+      "source_values": [
+       "Form EIA-815, Monthly Terminal Blenders Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/item.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/terms.html",
+      "candidates/6d36b1256c144cb28a4a165ec4eef147/service.json",
+      "candidates/6d36b1256c144cb28a4a165ec4eef147/layer.json",
+      "candidates/6d36b1256c144cb28a4a165ec4eef147/extent.json",
+      "candidates/6d36b1256c144cb28a4a165ec4eef147/distinct.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/count.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/ids.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0000.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0001.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0002.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0003.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0004.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0005.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0006.json",
+      "mirrors/6d36b1256c144cb28a4a165ec4eef147/features-0007.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:98398b7945cc15af756ad43ac11cef1d3aaeba200d2124597698ac3e727e0506",
+      "field": "owner",
+      "source": "mirrors/6d36b1256c144cb28a4a165ec4eef147/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "City",
+       "name": "City",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period",
+       "name": "Period",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services.arcgis.com/kbDdtKcFi2adamXa/arcgis/rest/services/Petroleum_Product_Terminals_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "c4a3eb36d3bfb49ad9f067890af298c2b4a511064cf66a58f36caa34a4960458",
+      "path": "mirrors/6d36b1256c144cb28a4a165ec4eef147/terms.html"
+     },
+     "title": "Petroleum_Product_Terminals_US_EIA"
+    },
+    {
+     "as_of": "2024-06",
+     "attribution": "U.S. Energy Information Administration, publicly available information",
+     "count": 1459,
+     "edition": "petroleum_product_terminal@2024-06",
+     "eligibility_seq": 214,
+     "family": "pol_terminal",
+     "feature_count": 1459,
+     "freeze_digest": "blake3:a0fe89ac5cb4b94f0642ad56a6eebd706987547e9351210c38415600392d1635",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 1459,
+     "item_id": "09a2e4110cd84b91bbbc47c606efa78b",
+     "kind": "petroleum_product_terminal",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2024-06",
+      "edition": "petroleum_product_terminal@2024-06",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-815 derived",
+      "period_values": [
+       "June 2024"
+      ],
+      "source_values": [
+       "Form EIA-815, Monthly Terminal Blenders Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/item.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/terms.html",
+      "candidates/09a2e4110cd84b91bbbc47c606efa78b/service.json",
+      "candidates/09a2e4110cd84b91bbbc47c606efa78b/layer.json",
+      "candidates/09a2e4110cd84b91bbbc47c606efa78b/extent.json",
+      "candidates/09a2e4110cd84b91bbbc47c606efa78b/distinct.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/count.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/ids.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0000.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0001.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0002.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0003.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0004.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0005.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0006.json",
+      "mirrors/09a2e4110cd84b91bbbc47c606efa78b/features-0007.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:984d0e244f15754af45e1c862d508bf86dc2d44e4353e68eff345a9af2dfbdc9",
+      "field": "owner",
+      "source": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "City",
+       "name": "City",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period",
+       "name": "Period",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services.arcgis.com/8df8p0NlLFEShl0r/arcgis/rest/services/PetroleumProduct_Terminals/FeatureServer",
+     "terms": {
+      "blake3": "c4a3eb36d3bfb49ad9f067890af298c2b4a511064cf66a58f36caa34a4960458",
+      "path": "mirrors/09a2e4110cd84b91bbbc47c606efa78b/terms.html"
+     },
+     "title": "PetroleumProduct_Terminals"
+    }
+   ],
+   "receipt": null,
+   "status": "held"
+  },
+  "refinery": {
+   "family": "refinery",
+   "mirrors": [
+    {
+     "as_of": "2019-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 135,
+     "edition": "refinery@2019-01-01",
+     "eligibility_seq": 24,
+     "family": "refinery",
+     "feature_count": 135,
+     "freeze_digest": "blake3:b58bc71abdb52c15e1872a35d99f8b508bc315ab0fe923968ac1bc2519e58d02",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 135,
+     "item_id": "9877cf60afe44fb6ac7e029b9fa4c066",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2019-01-01",
+      "edition": "refinery@2019-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2019"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/item.json",
+      "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/terms.html",
+      "candidates/9877cf60afe44fb6ac7e029b9fa4c066/service.json",
+      "candidates/9877cf60afe44fb6ac7e029b9fa4c066/layer.json",
+      "candidates/9877cf60afe44fb6ac7e029b9fa4c066/extent.json",
+      "candidates/9877cf60afe44fb6ac7e029b9fa4c066/distinct.json",
+      "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/count.json",
+      "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/ids.json",
+      "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:e8c04270d63317b1ea4e311b4c69004e32a95c7fe55ce94c4a9a739df0b2a422",
+      "field": "owner",
+      "source": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services5.arcgis.com/ZTbCl7IqVy1LQh5d/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/9877cf60afe44fb6ac7e029b9fa4c066/terms.html"
+     },
+     "title": "Petroleum_Refineries_US_EIA"
+    },
+    {
+     "as_of": "2019-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 135,
+     "edition": "refinery@2019-01-01",
+     "eligibility_seq": 29,
+     "family": "refinery",
+     "feature_count": 135,
+     "freeze_digest": "blake3:4c139b3c678d0382634f4c83a132161434b9e6efbe6d3633167ad1b226b8c7db",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 135,
+     "item_id": "c22c7d2e4bad4d9f8c2f2c4c1fe61b2b",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2019-01-01",
+      "edition": "refinery@2019-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2019"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/item.json",
+      "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/terms.html",
+      "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/service.json",
+      "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/layer.json",
+      "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/extent.json",
+      "candidates/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/distinct.json",
+      "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/count.json",
+      "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/ids.json",
+      "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:d9d9e941c5e218c0f04c7f5fde0b550551f5d04692da72b68ec72a3dae991ee9",
+      "field": "owner",
+      "source": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services1.arcgis.com/ajkPMiuiqxF9xEgP/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/c22c7d2e4bad4d9f8c2f2c4c1fe61b2b/terms.html"
+     },
+     "title": "Petroleum Refineries US EIA"
+    },
+    {
+     "as_of": "2019-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 135,
+     "edition": "refinery@2019-01-01",
+     "eligibility_seq": 39,
+     "family": "refinery",
+     "feature_count": 135,
+     "freeze_digest": "blake3:44e8fbeb902cc2e2f656c2502b9b2372f797dc7fc4f4999e85b4849da775dfb8",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 135,
+     "item_id": "8e7be7cbb8ea48e0875d781aca742162",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2019-01-01",
+      "edition": "refinery@2019-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2019"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/8e7be7cbb8ea48e0875d781aca742162/item.json",
+      "mirrors/8e7be7cbb8ea48e0875d781aca742162/terms.html",
+      "candidates/8e7be7cbb8ea48e0875d781aca742162/service.json",
+      "candidates/8e7be7cbb8ea48e0875d781aca742162/layer.json",
+      "candidates/8e7be7cbb8ea48e0875d781aca742162/extent.json",
+      "candidates/8e7be7cbb8ea48e0875d781aca742162/distinct.json",
+      "mirrors/8e7be7cbb8ea48e0875d781aca742162/count.json",
+      "mirrors/8e7be7cbb8ea48e0875d781aca742162/ids.json",
+      "mirrors/8e7be7cbb8ea48e0875d781aca742162/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:8475eafed3476899149e24ab7c72f1d17bd0b8f3b0682a5d97a62294be1ce7ec",
+      "field": "owner",
+      "source": "mirrors/8e7be7cbb8ea48e0875d781aca742162/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services1.arcgis.com/qr14biwnHA6Vis6l/arcgis/rest/services/Petroleum_Refineries_US_EIA_1/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/8e7be7cbb8ea48e0875d781aca742162/terms.html"
+     },
+     "title": "Petroleum_Refineries_US_EIA_1"
+    },
+    {
+     "as_of": "2020-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 136,
+     "edition": "refinery@2020-01-01",
+     "eligibility_seq": 49,
+     "family": "refinery",
+     "feature_count": 136,
+     "freeze_digest": "blake3:36f2a0fb24c2053217d2190ab230ef4ee3441444fb8604cc4f8756ce6c31a5e4",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 136,
+     "item_id": "295335587d9d4261b0a4e68cf84243b6",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2020-01-01",
+      "edition": "refinery@2020-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2020"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/295335587d9d4261b0a4e68cf84243b6/item.json",
+      "mirrors/295335587d9d4261b0a4e68cf84243b6/terms.html",
+      "candidates/295335587d9d4261b0a4e68cf84243b6/service.json",
+      "candidates/295335587d9d4261b0a4e68cf84243b6/layer.json",
+      "candidates/295335587d9d4261b0a4e68cf84243b6/extent.json",
+      "candidates/295335587d9d4261b0a4e68cf84243b6/distinct.json",
+      "mirrors/295335587d9d4261b0a4e68cf84243b6/count.json",
+      "mirrors/295335587d9d4261b0a4e68cf84243b6/ids.json",
+      "mirrors/295335587d9d4261b0a4e68cf84243b6/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:986acc5f07bd3eef7a0b7d3a62d515567fb0aaa7e0611cc282a14698796585b0",
+      "field": "owner",
+      "source": "mirrors/295335587d9d4261b0a4e68cf84243b6/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      }
+     ],
+     "service_url": "https://services2.arcgis.com/ZOdjAzAQ2B0f85zi/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/295335587d9d4261b0a4e68cf84243b6/terms.html"
+     },
+     "title": "Petroleum_Refineries_US_EIA"
+    },
+    {
+     "as_of": "2019-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 135,
+     "edition": "refinery@2019-01-01",
+     "eligibility_seq": 73,
+     "family": "refinery",
+     "feature_count": 135,
+     "freeze_digest": "blake3:c1869fa703cfe82a99347862c201226dffcc7a3361128b52eab8b0f9cf4cebe6",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 135,
+     "item_id": "fd0c871f7bcb4c41bede7afa95e0c619",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2019-01-01",
+      "edition": "refinery@2019-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2019"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/item.json",
+      "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/terms.html",
+      "candidates/fd0c871f7bcb4c41bede7afa95e0c619/service.json",
+      "candidates/fd0c871f7bcb4c41bede7afa95e0c619/layer.json",
+      "candidates/fd0c871f7bcb4c41bede7afa95e0c619/extent.json",
+      "candidates/fd0c871f7bcb4c41bede7afa95e0c619/distinct.json",
+      "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/count.json",
+      "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/ids.json",
+      "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:9942d3aca6a7fc7f880d9b6fa89be418b979b97ebc3c1dc14d5d311f9ce58501",
+      "field": "owner",
+      "source": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services6.arcgis.com/92HO0J5O9FPqRx5K/arcgis/rest/services/Petroleum_Refineries_US_2019_v2/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/fd0c871f7bcb4c41bede7afa95e0c619/terms.html"
+     },
+     "title": "Petroleum_Refineries_US_2019_v2"
+    },
+    {
+     "as_of": "2023-01-01",
+     "attribution": "U.S. Energy Information Administration and publicly available information.",
+     "count": 127,
+     "edition": "refinery@2023-01-01",
+     "eligibility_seq": 111,
+     "family": "refinery",
+     "feature_count": 127,
+     "freeze_digest": "blake3:c47ee9ece9a26f816046df472262557a32982204aea38a580c4cfc3072bc76e1",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 127,
+     "item_id": "1b8c426f8cea4b64b486eb8ff2cfe25f",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2023-01-01",
+      "edition": "refinery@2023-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of January 1, 2023"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/item.json",
+      "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/terms.html",
+      "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/service.json",
+      "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/layer.json",
+      "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/extent.json",
+      "candidates/1b8c426f8cea4b64b486eb8ff2cfe25f/distinct.json",
+      "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/count.json",
+      "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/ids.json",
+      "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:fcc978590366f8a29aa13b42c713e3baf74e96bbf4ecfe0977a946ddedb3394c",
+      "field": "owner",
+      "source": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Vdist_Mbpd",
+       "name": "Vdist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period",
+       "name": "Period",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services.arcgis.com/GL0fWlNkwysZaKeV/arcgis/rest/services/US_Petroleum_Refineries/FeatureServer",
+     "terms": {
+      "blake3": "f4ce52162a57189be674a18708da7222a1b53f75b861feae22a5df52d8f2eca5",
+      "path": "mirrors/1b8c426f8cea4b64b486eb8ff2cfe25f/terms.html"
+     },
+     "title": "US_Petroleum_Refineries"
+    },
+    {
+     "as_of": "2021-01-01",
+     "attribution": "U.S. Energy Information Administration",
+     "count": 130,
+     "edition": "refinery@2021-01-01",
+     "eligibility_seq": 149,
+     "family": "refinery",
+     "feature_count": 130,
+     "freeze_digest": "blake3:ac0f98e70f48dd87a33b26e8c5ad742b9a57233d06601838d6b1222e1fcd8edc",
+     "geometry_type": "esriGeometryPoint",
+     "id_count": 130,
+     "item_id": "4624a60ffa7641d69935b11c42e35757",
+     "kind": "refinery",
+     "layer_ids": [
+      0
+     ],
+     "lineage": {
+      "as_of": "2021-01-01",
+      "edition": "refinery@2021-01-01",
+      "eia_credit": [
+       "credits",
+       "source_values"
+      ],
+      "expected_form": "EIA-820 Refinery Capacity Report",
+      "period_values": [
+       "As of Jan. 1 2021"
+      ],
+      "source_values": [
+       "EIA-820 Refinery Capacity Report"
+      ]
+     },
+     "object_id_field": "FID",
+     "objects": [
+      "mirrors/4624a60ffa7641d69935b11c42e35757/item.json",
+      "mirrors/4624a60ffa7641d69935b11c42e35757/terms.html",
+      "candidates/4624a60ffa7641d69935b11c42e35757/service.json",
+      "candidates/4624a60ffa7641d69935b11c42e35757/layer.json",
+      "candidates/4624a60ffa7641d69935b11c42e35757/extent.json",
+      "candidates/4624a60ffa7641d69935b11c42e35757/distinct.json",
+      "mirrors/4624a60ffa7641d69935b11c42e35757/count.json",
+      "mirrors/4624a60ffa7641d69935b11c42e35757/ids.json",
+      "mirrors/4624a60ffa7641d69935b11c42e35757/features-0000.json"
+     ],
+     "official": false,
+     "owner": {
+      "digest": "blake3:0dc7b2820a43d838b5113f2991777f066b9c136f1f57930ce117f39f275dc6f1",
+      "field": "owner",
+      "source": "mirrors/4624a60ffa7641d69935b11c42e35757/item.json"
+     },
+     "reconcile_problems": [],
+     "reconciled": true,
+     "schema": [
+      {
+       "alias": "FID",
+       "name": "FID",
+       "type": "esriFieldTypeOID"
+      },
+      {
+       "alias": "OBJECTID",
+       "name": "OBJECTID",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "site_id",
+       "name": "site_id",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "Company",
+       "name": "Company",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Corp",
+       "name": "Corp",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Site",
+       "name": "Site",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "State",
+       "name": "State",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "PADD",
+       "name": "PADD",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "AD_Mbpd",
+       "name": "AD_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VDist_Mbpd",
+       "name": "VDist_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "CaDis_Mbpd",
+       "name": "CaDis_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HyCrk_Mbpd",
+       "name": "HyCrk_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "VRedu_Mbpd",
+       "name": "VRedu_Mbpd",
+       "type": "esriFieldTypeInteger"
+      },
+      {
+       "alias": "CaRef_Mbpd",
+       "name": "CaRef_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Isal_Mbpd",
+       "name": "Isal_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "HDS_Mbpd",
+       "name": "HDS_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Cokin_Mbpd",
+       "name": "Cokin_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Asph_Mbpd",
+       "name": "Asph_Mbpd",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Source",
+       "name": "Source",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Period_",
+       "name": "Period_",
+       "type": "esriFieldTypeString"
+      },
+      {
+       "alias": "Latitude",
+       "name": "Latitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Longitude",
+       "name": "Longitude",
+       "type": "esriFieldTypeDouble"
+      },
+      {
+       "alias": "Link_Impor",
+       "name": "Link_Impor",
+       "type": "esriFieldTypeInteger"
+      }
+     ],
+     "service_url": "https://services1.arcgis.com/uCzmkROI93nvI5HX/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer",
+     "terms": {
+      "blake3": "9453eef751a71994f0bb34920be02d38793f8a8d460b6cdeb693470a468484b1",
+      "path": "mirrors/4624a60ffa7641d69935b11c42e35757/terms.html"
+     },
+     "title": "Petroleum_Refineries_US_EIA"
+    }
+   ],
+   "receipt": null,
+   "status": "held"
+  }
+ },
+ "manifest": "blake3:ed999968338a154e1000a568eba3a7c3862d7339e6d5d5c41c81d9e9d0d36be8",
+ "manifest_object": "blake3:ed999968338a154e1000a568eba3a7c3862d7339e6d5d5c41c81d9e9d0d36be8",
+ "official_live": false,
+ "parent": "BD-008",
+ "predicate": {
+  "blake3": "83a9dd2f39bb67c8703d2daec4940a9b5d8a294aaa4c7d08d8b329b5f6ab09ed",
+  "path": "eligibility/predicate.json"
+ },
+ "probe": [
+  {
+   "arcgis_error": null,
+   "blake3": "1f8d3bf3d51cc0d87596470790cd7afad092afb121eccd00d6f76abb44e3e960",
+   "byte_len": 1187,
+   "content_type": "text/html; charset=utf-8",
+   "error": null,
+   "final_url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22",
+   "http_status": 200,
+   "path": "probe/featureserver22.html",
+   "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22"
+  },
+  {
+   "arcgis_error": {
+    "code": 499,
+    "details": [
+     "Token Required"
+    ],
+    "message": "Token Required",
+    "messageCode": "GWM_0003"
+   },
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "content_type": "application/json; charset=utf-8",
+   "error": null,
+   "final_url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22?f=json",
+   "http_status": 200,
+   "path": "probe/featureserver22-f-json.json",
+   "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22?f=json"
+  },
+  {
+   "arcgis_error": {
+    "code": 499,
+    "details": [
+     "Token Required"
+    ],
+    "message": "Token Required",
+    "messageCode": "GWM_0003"
+   },
+   "blake3": "9a9ea55a49dbf0cc545b439d5e289935671ef2f733deecb6f464281264282964",
+   "byte_len": 103,
+   "content_type": "application/json; charset=utf-8",
+   "error": null,
+   "final_url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22/query?where=1%3D1&returnCountOnly=true&f=json",
+   "http_status": 200,
+   "path": "probe/featureserver22-count.json",
+   "url": "https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Petroleum_Refineries_US_EIA/FeatureServer/22/query?where=1%3D1&returnCountOnly=true&f=json"
+  }
+ ],
+ "qualification": "none asserted: every frozen layer is a third-party copy (\u00a749.9), held as a mirror with its lineage",
+ "retrieved_utc": "2026-11-30T08:24:45Z",
+ "rights": {
+  "appendix_i_row": "SRC:EIA-25",
+  "capture_mode": "quarantine: Fetch, Retain (FE-37); no Analyze or Fit until a UseGrant",
+  "d10_v2_rights": "A/RA {at,tu}",
+  "sources_toml": "row pending BD-035"
+ },
+ "role": "child manifest and evidence for BD-008's WK0-05 row (BD-008 writes the row)",
+ "run_id": "run-20261130T082443Z-95864",
+ "search": {
+  "candidates": 252,
+  "cutoff_utc": "2026-11-30T08:24:45Z",
+  "plan": {
+   "blake3": "909223dc31da20dde4bb0e8a594545802ec05ef999c67d0aa5ec916f52da6e9d",
+   "path": "search/plan.json"
+  },
+  "queries": 11
+ },
+ "snapshot_id": "WK0-05",
+ "source_ids": [
+  "SRC:EIA-25"
+ ],
+ "store": "file:///Users/Shared/forl-archive/quarantine",
+ "terms_snapshot": {
+  "blake3": "fb49a9f9e4bd17a9b29d119cde44d423f71b481318d5d89bf23dc8d29324382a",
+  "http_status": 200,
+  "path": "terms/eia-copyrights-reuse.html",
+  "url": "https://www.eia.gov/about/copyrights_reuse.php"
+ },
+ "tools": {
+  "b3sum": "b3sum 1.8.7",
+  "capturer": "scripts/archive/eia_atlas_capture.py",
+  "capturer_blake3": "07556828563942c1c4b1abf66273c7d617134c88db46a0f5f7f7e7e89e5c283b",
+  "python": "3.15.0",
+  "tool": "scripts/archive/forl_archive.py",
+  "tool_blake3": "3572d08abfd2bda42d9a8ea71445d38faf9cdafa2baa88dd2b102d47df096c25"
+ }
+}

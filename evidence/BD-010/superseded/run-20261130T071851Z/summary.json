@@ -1,0 +1,159 @@
+{
+ "bytes": 83799361,
+ "coverage": [
+  {
+   "event": "Katrina",
+   "range": "HC-02",
+   "sitreps": 29,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered"
+  },
+  {
+   "event": "Rita",
+   "range": "HC-02",
+   "sitreps": 3,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered"
+  },
+  {
+   "event": "Harvey",
+   "range": "HC-10",
+   "sitreps": 98,
+   "sources": [
+    "publisher"
+   ],
+   "status": "covered"
+  }
+ ],
+ "events": 15,
+ "files": 236,
+ "manifest": "blake3:17b217f0439695483a231298117439ac4d95525ec95a4ef5e6f8360a0dedb08d",
+ "missing": [
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_082705_1000.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_082705_1900.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_082805_1030.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_090205_1130.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_090205_1800.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_090305_1000.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_090905_1800.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_091005_1100.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_091105_1100.pdf",
+  "http://web.archive.org/web/20060922212316id_/http://www.oe.netl.doe.gov/docs/katrina/katrina_091205_0300.pdf",
+  "https://cms.doe.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situational%20Report%20%2312.pdf",
+  "https://doe.gov/sites/default/files/2024-10/Hurricane%20Helene%20Public%20Situation%20Report%2013.pdf"
+ ],
+ "per_event": {
+  "Hurricane Beryl": {
+   "date_interval": 1,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 5
+  },
+  "Hurricane Delta": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  },
+  "Hurricane Fiona": {
+   "date_interval": 0,
+   "instant": 10,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 10
+  },
+  "Hurricane Helene": {
+   "date_interval": 7,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 13
+  },
+  "Hurricane Ian": {
+   "date_interval": 0,
+   "instant": 21,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 21
+  },
+  "Hurricane Idalia": {
+   "date_interval": 0,
+   "instant": 5,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 5
+  },
+  "Hurricane Katrina": {
+   "date_interval": 0,
+   "instant": 29,
+   "mirror": 29,
+   "not_printed": 0,
+   "sitreps": 29
+  },
+  "Hurricane Laura": {
+   "date_interval": 1,
+   "instant": 0,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 1
+  },
+  "Hurricane Milton": {
+   "date_interval": 1,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 7
+  },
+  "Hurricane Rita": {
+   "date_interval": 2,
+   "instant": 1,
+   "mirror": 3,
+   "not_printed": 0,
+   "sitreps": 3
+  },
+  "Hurricane Sally": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  },
+  "Hurricane Zeta": {
+   "date_interval": 0,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 6
+  },
+  "Hurricanes Maria, Irma and Harvey Situation Reports - Archived: August 26, 2017 - September 19, 2017": {
+   "date_interval": 0,
+   "instant": 38,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 38
+  },
+  "Hurricanes Nate, Maria, Irma, and Harvey Situation Reports": {
+   "date_interval": 0,
+   "instant": 60,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 60
+  },
+  "Tropical Storm Isaias": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  }
+ },
+ "sitreps": 210,
+ "sitreps_digest": "blake3:285eeaf1f4fd31535572eeb992a48ee67f4388f590a20189350aad5a6a001bf0",
+ "status": "Partial"
+}

@@ -1,0 +1,83 @@
+{
+ "hc02_flag": {
+  "flagged": true,
+  "linked_from_current_index": false,
+  "note": "HC-02 (Katrina and Rita, 2005) is required for HCW1; the current index links no 2005 SitRep"
+ },
+ "ranges": [
+  {
+   "event": "Katrina",
+   "range": "HC-02",
+   "routes_tried": [
+    {
+     "kind": "publisher",
+     "resolved": false,
+     "route": "http://www.oe.netl.doe.gov/hurricanes_emer/katrina.aspx"
+    },
+    {
+     "api": "https://archive.org/wayback/available",
+     "closest": {
+      "available": true,
+      "status": "200",
+      "timestamp": "20060922212316",
+      "url": "http://web.archive.org/web/20060922212316/http://www.oe.netl.doe.gov/hurricanes_emer/katrina.aspx"
+     },
+     "kind": "mirror",
+     "route": "http://www.oe.netl.doe.gov/hurricanes_emer/katrina.aspx"
+    }
+   ],
+   "sitreps": 29,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered",
+   "year": 2005
+  },
+  {
+   "event": "Rita",
+   "range": "HC-02",
+   "routes_tried": [
+    {
+     "kind": "publisher",
+     "resolved": false,
+     "route": "http://www.oe.netl.doe.gov/hurricanes_emer/rita.aspx"
+    },
+    {
+     "api": "https://archive.org/wayback/available",
+     "closest": {
+      "available": true,
+      "status": "200",
+      "timestamp": "20060922212640",
+      "url": "http://web.archive.org/web/20060922212640/http://www.oe.netl.doe.gov/hurricanes_emer/rita.aspx"
+     },
+     "kind": "mirror",
+     "route": "http://www.oe.netl.doe.gov/hurricanes_emer/rita.aspx"
+    }
+   ],
+   "sitreps": 3,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered",
+   "year": 2005
+  },
+  {
+   "event": "Harvey",
+   "range": "HC-10",
+   "routes_tried": [
+    {
+     "kind": "publisher",
+     "resolved": true,
+     "route": "https://www.energy.gov/oe/downloads/hurricane-harvey-situation-reports-august-2017"
+    }
+   ],
+   "sitreps": 98,
+   "sources": [
+    "publisher"
+   ],
+   "status": "covered",
+   "year": 2017
+  }
+ ],
+ "snapshot_id": "WK0-07"
+}

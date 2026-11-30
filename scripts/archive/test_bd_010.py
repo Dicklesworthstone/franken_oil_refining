@@ -244,6 +244,9 @@ class TestBD010(unittest.TestCase):
         self.assertFalse(cov["hc02_flag"]["linked_from_current_index"])
         katrina_tried = cov["ranges"][0]["routes_tried"]
         self.assertEqual([(t["kind"], t.get("resolved")) for t in katrina_tried], [("publisher", False), ("mirror", None)])
+        gone = {e["url"].rsplit("/", 1)[-1]: e for e in c.log() if e["event"] == "SOURCE_GONE"}
+        self.assertEqual(sorted(gone), ["katrina.aspx", "rita.aspx"])  # each dead archived route, with its mirror
+        self.assertTrue(all(g["mirror"]["closest"]["available"] and g["substituted"] is False for g in gone.values()))
         self.assertTrue(any(f["path"] == "forl-meta/WK0-07/sitreps.jsonl" for f in r["files"]))
         self.assertFalse(any(f["path"].endswith("footer.pdf") for f in r["files"]))
         code, chk = c.check()
@@ -301,6 +304,9 @@ class TestBD010(unittest.TestCase):
         self.assertEqual(code, 5, out + err)
         r = c.row()
         self.assertEqual((r["status"], r["missing"]), ("Partial", [c.base + "/files/alpha_3.pdf"]))
+        gone = [e for e in c.log() if e["event"] == "SOURCE_GONE" and e["url"].endswith("/files/alpha_3.pdf")]
+        self.assertEqual(len(gone), 1)  # the dead listed PDF logs SOURCE_GONE plus the mirror tried for it
+        self.assertEqual((gone[0]["mirror"]["queried_url"], gone[0]["substituted"]), (c.base + "/files/alpha_3.pdf", False))
         code, chk = c.check()
         self.assertEqual((code, chk["problems"]), (5, ["status Partial: missing 1 object(s)"]))  # accounting holds
 
@@ -337,6 +343,7 @@ class TestBD010(unittest.TestCase):
         r = c.row()
         self.assertEqual((r["status"], r["files"]), ("SourceGone", []))
         self.assertTrue(json.loads(r["mirror"])["FED-31"]["closest"]["available"])
+        self.assertEqual(len([e for e in c.log() if e["event"] == "SOURCE_GONE"]), 1)  # the index's, logged once
         code, chk = c.check()
         self.assertEqual((code, chk["arm_00a"]), (5, "pass"))
 

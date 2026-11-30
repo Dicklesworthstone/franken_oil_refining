@@ -1,0 +1,23 @@
+{
+ "arm_00a": "pass",
+ "arm_00b_gap": true,
+ "bytes": 84875086,
+ "check": "CESER SitRep manifest and published-stamp evidence check",
+ "exit": 0,
+ "files": 248,
+ "index_count": 247,
+ "index_count_rederived": 247,
+ "manifest": "blake3:a1d5e5ea2953451b5fdfd089fdec9257cf575d919b6710c835776ff50b3f7bd4",
+ "objects_rehashed": 248,
+ "objects_type_verified": 248,
+ "problems": [],
+ "row_status": "Captured",
+ "snapshot_id": "WK0-07",
+ "stamps": {
+  "date_interval": 14,
+  "instant": 208,
+  "not_printed": 0,
+  "restamped": 222,
+  "sitreps": 222
+ }
+}

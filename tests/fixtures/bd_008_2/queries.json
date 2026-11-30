@@ -1,0 +1,30 @@
+[
+ {
+  "id": "F1",
+  "q": "\"Petroleum Refineries\" EIA",
+  "kinds": [
+   "refinery"
+  ]
+ },
+ {
+  "id": "F2",
+  "q": "\"Petroleum Product Terminals\"",
+  "kinds": [
+   "petroleum_product_terminal"
+  ]
+ },
+ {
+  "id": "F3",
+  "q": "\"Crude Oil Pipelines\" EIA",
+  "kinds": [
+   "crude_oil_pipeline"
+  ]
+ },
+ {
+  "id": "F4",
+  "q": "\"Petroleum Products Pipelines\"",
+  "kinds": [
+   "petroleum_product_pipeline"
+  ]
+ }
+]

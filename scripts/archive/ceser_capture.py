@@ -230,9 +230,11 @@ def cmd_capture(a):
     log.write(event="capture_start", **common, intake="file://" + intake, budget=bud, tools=tools, replay=replay)
     objects, missing, gaps, sitreps, seen = [], [], [], [], {}
 
-    def get(url, kind, probe=False, **kw):
+    def get(url, kind, probe=False, gone_log=True, **kw):
         """Fetch and store one object. A probe (an archived route tried for coverage) that fails is logged as a route
-        tried, not as a missing object: only objects a captured page lists can be missing."""
+        tried, not as a missing object: only objects a captured page lists can be missing. A listed object that stays
+        dead after its attempts also logs SOURCE_GONE with the mirror tried for it (recorded, never substituted); a
+        probe's SOURCE_GONE is logged by the coverage loop, which tries the mirror with the range's timestamp."""
         if url in seen:
             return seen[url]
         mirror = "archive.org" in urllib.parse.urlsplit(url).netloc
@@ -247,6 +249,10 @@ def cmd_capture(a):
                 missing.append({"url": url, "kind": kind, "reason": m.get("error") or "unfetched"})
             log.write(event="route_unresolved" if probe else "object_unfetched", **common, url=url, kind=kind, utc=utc,
                       **m, **kw)
+            if not probe and not mirror and gone_log:
+                log.write(event="SOURCE_GONE", **common, url=url, kind=kind, error=m.get("error"),
+                          http_status=m.get("http_status"), substituted=False,
+                          mirror=try_mirror(a.mirror_api, url, a.mirror_timestamp))
             seen[url] = None
             return None
         h = fa.store(intake, d)
@@ -257,7 +263,7 @@ def cmd_capture(a):
         seen[url] = (o, d)
         return seen[url]
 
-    got = get(a.index, "index_page")
+    got = get(a.index, "index_page", gone_log=False)  # a dead index has its own SOURCE_GONE row below
     if got is None:
         mirror = try_mirror(a.mirror_api, a.index, a.mirror_timestamp)
         log.write(event="SOURCE_GONE", **common, url=a.index, mirror=mirror)
@@ -372,6 +378,15 @@ def cmd_capture(a):
                                   original=route, prefix=pm.group(1) if pm else "https://web.archive.org/web/")
                 if covered():
                     break
+        for t_ in [x for x in tried if x["kind"] == "publisher" and not x["resolved"]]:
+            # every dead archived route logs SOURCE_GONE with the mirror tried for that route
+            entry = next((x for x in tried if x["kind"] == "mirror" and x["route"] == t_["route"]), None)
+            if entry is None:
+                mirror = try_mirror(a.mirror_api, t_["route"], rq["mirror_timestamp"])
+                entry = {"route": t_["route"], "kind": "mirror", "api": a.mirror_api, "closest": mirror.get("closest") or None}
+                tried.append(entry)
+            log.write(event="SOURCE_GONE", **common, url=t_["route"], kind="archived_route_page", range=rq["range"],
+                      range_event=rq["event"], substituted=False, mirror=entry)
         n = covered()
         status = "covered" if n else "gap"
         coverage.append({"range": rq["range"], "event": rq["event"], "year": rq["year"], "status": status,

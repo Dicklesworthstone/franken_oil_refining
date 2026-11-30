@@ -1,0 +1,24 @@
+{
+ "arm_00a": "fail",
+ "arm_00b_gap": true,
+ "bytes": 83799361,
+ "check": "CESER SitRep manifest and published-stamp evidence check",
+ "exit": 5,
+ "files": 236,
+ "index_count": 247,
+ "index_count_rederived": 247,
+ "manifest": "blake3:17b217f0439695483a231298117439ac4d95525ec95a4ef5e6f8360a0dedb08d",
+ "objects_rehashed": 236,
+ "problems": [
+  "status Partial: missing 12 object(s)"
+ ],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-07",
+ "stamps": {
+  "date_interval": 12,
+  "instant": 198,
+  "not_printed": 0,
+  "restamped": 210,
+  "sitreps": 210
+ }
+}

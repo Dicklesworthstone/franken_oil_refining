@@ -1,0 +1,146 @@
+{
+ "bytes": 84875086,
+ "coverage": [
+  {
+   "event": "Katrina",
+   "range": "HC-02",
+   "sitreps": 39,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered"
+  },
+  {
+   "event": "Rita",
+   "range": "HC-02",
+   "sitreps": 3,
+   "sources": [
+    "mirror"
+   ],
+   "status": "covered"
+  },
+  {
+   "event": "Harvey",
+   "range": "HC-10",
+   "sitreps": 98,
+   "sources": [
+    "publisher"
+   ],
+   "status": "covered"
+  }
+ ],
+ "events": 15,
+ "files": 248,
+ "manifest": "blake3:a1d5e5ea2953451b5fdfd089fdec9257cf575d919b6710c835776ff50b3f7bd4",
+ "missing": [],
+ "per_event": {
+  "Hurricane Beryl": {
+   "date_interval": 1,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 5
+  },
+  "Hurricane Delta": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  },
+  "Hurricane Fiona": {
+   "date_interval": 0,
+   "instant": 10,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 10
+  },
+  "Hurricane Helene": {
+   "date_interval": 9,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 15
+  },
+  "Hurricane Ian": {
+   "date_interval": 0,
+   "instant": 21,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 21
+  },
+  "Hurricane Idalia": {
+   "date_interval": 0,
+   "instant": 5,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 5
+  },
+  "Hurricane Katrina": {
+   "date_interval": 0,
+   "instant": 39,
+   "mirror": 39,
+   "not_printed": 0,
+   "sitreps": 39
+  },
+  "Hurricane Laura": {
+   "date_interval": 1,
+   "instant": 0,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 1
+  },
+  "Hurricane Milton": {
+   "date_interval": 1,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 7
+  },
+  "Hurricane Rita": {
+   "date_interval": 2,
+   "instant": 1,
+   "mirror": 3,
+   "not_printed": 0,
+   "sitreps": 3
+  },
+  "Hurricane Sally": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  },
+  "Hurricane Zeta": {
+   "date_interval": 0,
+   "instant": 6,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 6
+  },
+  "Hurricanes Maria, Irma and Harvey Situation Reports - Archived: August 26, 2017 - September 19, 2017": {
+   "date_interval": 0,
+   "instant": 38,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 38
+  },
+  "Hurricanes Nate, Maria, Irma, and Harvey Situation Reports": {
+   "date_interval": 0,
+   "instant": 60,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 60
+  },
+  "Tropical Storm Isaias": {
+   "date_interval": 0,
+   "instant": 4,
+   "mirror": 0,
+   "not_printed": 0,
+   "sitreps": 4
+  }
+ },
+ "sitreps": 222,
+ "sitreps_digest": "blake3:27a6c104c441db029596bb316a3d676a1ed260c4eb6592382ea4dd27518aab7a",
+ "status": "Captured"
+}
