@@ -15,7 +15,7 @@
 
 | Variant | What changes | Independent verifier | Pinned OpenSSL |
 |---|---|---|---|
-| `sigoid` | The SignerInfo signature-algorithm OID becomes an unassigned one | refuses: unsupported | recorded in the manifest; it accepts an EC token, because it ignores this OID for an EC key |
+| `sigoid` | The SignerInfo signature-algorithm OID's last byte becomes 0x09. That is the unassigned `1.2.840.10045.4.3.9` for the EC token, and `id-pSpecified` for the RSA token; neither names a signature algorithm | refuses: unsupported | accepts both, because OpenSSL 4.1.0 ignores this field and verifies with the signer key's own algorithm (recorded in the manifest) |
 | `truncated` | Only the first two thirds of the response | refuses: unparseable | refuses |
 | `badsig` | One bit of the CMS signature value is flipped | refuses: the signature does not verify | refuses |
 

@@ -260,16 +260,30 @@ def require_pinned_oracle(fmt):
     return have
 
 
-def oracle_verify(tsr_path, data_path, anchor_path, chain_path, at_epoch):
-    cmd = [openssl_bin(), "ts", "-verify", "-in", tsr_path, "-data", data_path, "-CAfile", anchor_path]
+def no_abs_paths(text, *roots):
+    """Records never carry an absolute local path: each root prefix becomes `.`; any other absolute path is cut to
+    its last two components."""
+    for r in sorted({os.path.realpath(x) for x in roots if x} | {os.path.abspath(x) for x in roots if x}, key=len,
+                    reverse=True):
+        text = text.replace(r.rstrip("/") + "/", "./")
+    return re.sub(r"(?<![\w.])/(?:[^/\s'\"]+/)+([^/\s'\"]+/[^/\s'\"]+)", r".../\1", text)
+
+
+def oracle_verify(tsr_path, data_path, anchor_path, chain_path, at_epoch, cwd=None):
+    """The pinned `openssl ts -verify`, run from `cwd` (the ledger root) with relative paths, so its messages name no
+    absolute local path."""
+    cwd = cwd or os.getcwd()
+    rel = lambda p: os.path.relpath(p, cwd)  # noqa: E731
+    cmd = [openssl_bin(), "ts", "-verify", "-in", rel(tsr_path), "-data", rel(data_path), "-CAfile", rel(anchor_path)]
     if chain_path and os.path.isfile(chain_path) and os.path.getsize(chain_path):
-        cmd += ["-untrusted", chain_path]
+        cmd += ["-untrusted", rel(chain_path)]
     if at_epoch is not None:
         cmd += ["-attime", str(int(at_epoch))]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
     text = (r.stdout + r.stderr).strip()
     ok = r.returncode == 0 and "Verification: OK" in text
-    return {"verified": ok, "exit": r.returncode, "detail": text.splitlines()[-1] if text else ""}
+    return {"verified": ok, "exit": r.returncode,
+            "detail": no_abs_paths(text.splitlines()[-1], cwd, os.getcwd()) if text else ""}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -452,7 +466,7 @@ def cmd_init(a, L):
     }
     write_once(L.p("format.json"), (json.dumps(fmt, indent=2, sort_keys=True) + "\n").encode())
     L.event(event="format_declared", format_blake3=b3(read_bytes(L.p("format.json"))), genesis=fmt["genesis"])
-    return {"format": L.p("format.json"), "genesis": fmt["genesis"], "tsas": [t["id"] for t in tsas]}
+    return {"format": os.path.relpath(L.p("format.json")), "genesis": fmt["genesis"], "tsas": [t["id"] for t in tsas]}
 
 
 def system_root_cross_check(cert, name):
@@ -552,7 +566,7 @@ def verify_receipt(L, rid, tsa_id, body_bytes, imprint_alg, data_path=None):
     tsq = read_bytes(tsq_path) if os.path.isfile(tsq_path) else None
     ours = tv.verify(tok_raw, body_bytes, L.anchors(tsa_id), chain, imprint_alg, tsq)
     at = Decimal(ours["gen_time_epoch"]) if ours.get("gen_time_epoch") else None
-    oracle = oracle_verify(tsr, data_path or L.body_path(rid), L.p(L.tsa(tsa_id)["anchor"]), chain_path, at)
+    oracle = oracle_verify(tsr, data_path or L.body_path(rid), L.p(L.tsa(tsa_id)["anchor"]), chain_path, at, cwd=L.root)
     agree = ours["verified"] == oracle["verified"]
     return {"tsa": tsa_id, "token_blake3": b3(tok_raw), "token_sha256": hashlib.sha256(tok_raw).hexdigest(),
             "gen_time": ours.get("gen_time"), "accuracy_s": ours.get("accuracy_s"), "imprint_alg": ours.get("imprint_alg"),
@@ -577,7 +591,7 @@ def cmd_verify(a, L):
         r = verify_receipt(L, a.id, tid, data, body["imprint_alg"], data_path=data_path)
         out.append({k: r[k] for k in ("tsa", "verified", "verifier", "oracle", "agree", "reason", "gen_time",
                                       "token_blake3")})
-    L.event(event="verified", id=a.id, data=os.path.relpath(data_path, L.root), data_blake3=b3(data),
+    L.event(event="verified", id=a.id, data=no_abs_paths(os.path.relpath(data_path, L.root), L.root), data_blake3=b3(data),
             expect_fail=a.expect_fail, receipts=out)
     bad = [r for r in out if not r["agree"] or (r["verified"] if a.expect_fail else not r["verified"])]
     if bad or not out:
@@ -822,9 +836,10 @@ def cmd_report(a, L):
         lines.append({
             "registration_id": rid, "seq": e["seq"], "chain_prev": body["chain_prev"], "recorded": body["recorded"],
             "imprint_alg": body["imprint_alg"], "body_sha256": e["sha256"],
-            "receipts": [{k: r.get(k) for k in ("tsa", "token_blake3", "gen_time", "accuracy_s", "accuracy_used_s",
-                                                "accuracy_source", "imprint_alg", "verified", "verifier",
-                                                "verifier_reason", "oracle", "oracle_detail", "reason")}
+            "receipts": [{k: (no_abs_paths(r[k], L.root, os.getcwd()) if isinstance(r.get(k), str) else r.get(k))
+                          for k in ("tsa", "token_blake3", "gen_time", "accuracy_s", "accuracy_used_s",
+                                    "accuracy_source", "imprint_alg", "verified", "verifier", "verifier_reason",
+                                    "oracle", "oracle_detail", "reason")}
                          for r in (env or {}).get("receipts", [])],
             "commit_hash": idx.get(rid), "resolution": {"source_id": body["resolution"]["source_id"],
                                                         "release": body["resolution"]["release"]},

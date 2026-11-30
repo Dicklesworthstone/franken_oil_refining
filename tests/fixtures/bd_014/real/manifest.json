@@ -1,0 +1,93 @@
+{
+  "body": "body.json",
+  "files": {
+    "body.json": "blake3:9583a1b5a9b52b811780c223247eca5655e1af69777d0cd31dc8ca36a11ce5a2",
+    "digicert.anchor.pem": "blake3:ec00d3febeb473a4bd88d883cdb4ad9a4913988e4a821be1d65bd05ad18948b8",
+    "digicert.chain.pem": "blake3:eb5a2d6fec9342bac848a90d2fd6e8791657239d0b0a8e4af6f7639e85516c7c",
+    "digicert.planted-badsig.tsr": "blake3:29cbe1a77dfb7adfa08d939ae7c6193b7e55e8b242be4353248043663b994d5f",
+    "digicert.planted-sigoid.tsr": "blake3:18506a88a154eb8807c1c26a8bd99b55200658d1256f3740ca542f86a2216fae",
+    "digicert.planted-truncated.tsr": "blake3:e10dc6a039c00e527d56ac81053d7e0ef17381c75a431a1d780e660866c1fc7d",
+    "digicert.tsq": "blake3:78e2588cbcbea90a5917a5a877dc007285ecdc1978724e3994e988ce78a0a821",
+    "digicert.tsr": "blake3:a59fd59a98eb50dc69405f00b0c347b6d67051a25f16e67ca927512637efe410",
+    "freetsa.anchor.pem": "blake3:a3d4afc38524a46b263a942a8b7c976d123ee54359b09ae4932793ced21ef997",
+    "freetsa.chain.pem": "blake3:59adb21bc5e7439bf3f4d19ef81ee883849874ad999758a672d12c6c481440de",
+    "freetsa.planted-badsig.tsr": "blake3:36dd0c8ddfc2c21fd55dd4df202ff389198513a89ce55915b77867e9b96d5506",
+    "freetsa.planted-sigoid.tsr": "blake3:9c9b4d353dc79316183cc77242ff1e29b95259ddf48a2ea4c1e3eb811c7afb6b",
+    "freetsa.planted-truncated.tsr": "blake3:39d72de7620e9c4cd6e655d946adc8c6f313e76a0fa422305d18ddeb9e9ebe93",
+    "freetsa.tsq": "blake3:71469ffec18b71a045a4b6901faf20488d0ceaf0a64c42383fead5f57aa22484",
+    "freetsa.tsr": "blake3:5c37b2d01fe1d531a4bdb2312f5c8b7a32e0fa90903b732dc416252a119395c3"
+  },
+  "oracle_version": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+  "planted": [
+    {
+      "expect": "unsupported",
+      "file": "digicert.planted-sigoid.tsr",
+      "kind": "sigoid",
+      "oracle": true,
+      "oracle_detail": "Warning: certificate from 'tests/fixtures/bd_014/real/digicert.chain.pem' with subject '/C=US/O=DigiCert, Inc./CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1' is not a CA cert",
+      "tsa": "digicert",
+      "verifier_reason": "unsupported: RSA signature algorithm 1.2.840.113549.1.1.9"
+    },
+    {
+      "expect": "unparseable",
+      "file": "digicert.planted-truncated.tsr",
+      "kind": "truncated",
+      "oracle": false,
+      "oracle_detail": "803F99E601000000:error:0680008E:asn1 encoding routines:asn1_d2i_read_bio:not enough data:crypto/asn1/a_d2i_fp.c:287:",
+      "tsa": "digicert",
+      "verifier_reason": "unparseable: DerError: truncated value"
+    },
+    {
+      "expect": "signature does not verify",
+      "file": "digicert.planted-badsig.tsr",
+      "kind": "badsig",
+      "oracle": false,
+      "oracle_detail": "803F99E601000000:error:1780006D:time stamp routines:TS_RESP_verify_signature:signature failure:crypto/ts/ts_rsp_verify.c:146:",
+      "tsa": "digicert",
+      "verifier_reason": "CMS signature does not verify"
+    },
+    {
+      "expect": "unsupported",
+      "file": "freetsa.planted-sigoid.tsr",
+      "kind": "sigoid",
+      "oracle": true,
+      "oracle_detail": "Warning: certificate from 'tests/fixtures/bd_014/real/freetsa.chain.pem' with subject '/O=Free TSA/OU=TSA/description=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services/CN=www.freetsa.org/emailAddress=busilezas@mailbox.org/L=Wuerzburg/C=DE/ST=Bayern' is not a CA cert",
+      "tsa": "freetsa",
+      "verifier_reason": "unsupported: EC signature algorithm 1.2.840.10045.4.3.9"
+    },
+    {
+      "expect": "unparseable",
+      "file": "freetsa.planted-truncated.tsr",
+      "kind": "truncated",
+      "oracle": false,
+      "oracle_detail": "803F99E601000000:error:0680008E:asn1 encoding routines:asn1_d2i_read_bio:not enough data:crypto/asn1/a_d2i_fp.c:287:",
+      "tsa": "freetsa",
+      "verifier_reason": "unparseable: DerError: truncated value"
+    },
+    {
+      "expect": "signature does not verify",
+      "file": "freetsa.planted-badsig.tsr",
+      "kind": "badsig",
+      "oracle": false,
+      "oracle_detail": "803F99E601000000:error:1780006D:time stamp routines:TS_RESP_verify_signature:signature failure:crypto/ts/ts_rsp_verify.c:146:",
+      "tsa": "freetsa",
+      "verifier_reason": "CMS signature does not verify"
+    }
+  ],
+  "registration_id": "blake3:3e4f284c53b4e1adb78e5d1f41aef6eee957a1d2b00d04923c932daf2ef3f2a3",
+  "source": "evidence/BD-014/sample_ledger",
+  "tsas": {
+    "digicert": {
+      "anchor": "digicert.anchor.pem",
+      "chain": "digicert.chain.pem",
+      "request": "digicert.tsq",
+      "token": "digicert.tsr"
+    },
+    "freetsa": {
+      "anchor": "freetsa.anchor.pem",
+      "chain": "freetsa.chain.pem",
+      "request": "freetsa.tsq",
+      "token": "freetsa.tsr"
+    }
+  }
+}

@@ -64,6 +64,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
 | WK0 captures: EP 724, CSB, CEC Fuels Watch, GHGRP and the ICR | Milestone (untagged) | 2026-11-30 | First implementation work: BD-003 captures STB EP 724 (6,516 of 6,536 files, 1.43 GB) and BD-009 crawls the CSB corpus (134 of 134 investigations, 1,377 files, 1.15 GB), both `Partial` on publisher-side gaps; BD-011 captures the CEC Fuels Watch workbook with its north/south split and BD-005 the GHGRP Y/C/P/MM panel for RY2010–2023 plus the EIP FOIA RY2024 set (both `Captured`, closed); BD-004 archives the 2011 Refinery ICR and verifies all 211 Access tables with two independent extractors (`Partial` on 11 docket documents awaiting API quota) |
 | WK0 captures, second wave: TRI, the Canada/assay corpora, CESER SitReps and the EIA Atlas mirrors | Milestone (untagged) | 2026-11-30 | BD-006 archives the TRI Basic Data and Basic Plus files for RY1987–2024 (88 files, 4.77 GB, `Captured`, closed) with the refinery subset kept as a query; BD-012 archives the SPR assays, the ECCC oil database, COA and six StatCan legacy tables as one four-part row (`Partial` on one bot-checked viewer page); BD-010 archives 222 DOE CESER hurricane SitReps with printed issue stamps (`Captured`, closed); BD-008.2 judges 252 ArcGIS Online copies of the withdrawn EIA Atlas layers and freezes 18; the shared base check learns to refuse bytes that are not what their name says |
+| WK0 forecast-ledger skeleton | Milestone (untagged) | 2026-11-30 | BD-014 declares the WK0 forecast ledger's format and builds the ledger tool: canonical bodies with domain-separated BLAKE3 ids, a hash chain, RFC 3161 receipts from DigiCert and FreeTSA, an independent stdlib verifier checked against the pinned OpenSSL, the counting rule and write-once admission envelopes. A live sample registration counts with two independent receipts, and one with a token withheld does not |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -501,6 +502,51 @@ URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES
 - BD-010 (CESER) closed on its acceptance: check output `blake3:be59ba60…2819`.
 - BD-008.2 (EIA Atlas mirrors) closed. Its handoff, `evidence/BD-008.2/handoff.json`, waits for BD-008, which
   also needs BD-008.1. Check output `blake3:f7d3c906…392c`.
+
+---
+
+## 11) WK0 forecast-ledger skeleton (BD-014, 2026-11-30)
+
+The public forecast ledger needs every registration hashed, chained and RFC 3161 time-stamped by two independent
+authorities before the release it predicts (IW-18, §52.4). BD-014 builds that machinery and declares the WK0 ledger's
+format. BD-015 makes the registrations.
+
+**Delivered capability**
+
+- `forecasts/wk0/format.json`, declared before any registration:
+  - canonical sorted-key JSON with decimals as strings;
+  - `id = BLAKE3("forl.forecast.commitment.v1" ‖ body)`, and a genesis;
+  - the SHA-256 imprint algorithm, with changes recorded;
+  - the two TSAs and their archived anchors;
+  - the pinned `openssl ts -verify` and the counting rule.
+- OPEN-RET-04 default (DESIGN): DigiCert and FreeTSA, the pair mining's `forecasts/fy2026/` used. They have different
+  operators and different roots, and the DigiCert anchor is byte-identical to the macOS system root.
+- `scripts/forecast/forl_forecast.py` has `init`, `register`, `timestamp`, `verify`, `index`, `admit`, `check` (the
+  `forecast skeleton receipt verifier`) and `report`. Its rules:
+  - Bodies, tokens and envelopes are write-once.
+  - A commit hash counts only when `origin/main` holds the body and its tokens byte for byte; the commit time is never
+    read.
+  - The admission envelope, outside the signed body, carries `timestamp_policy`, the proven commit time, the frozen
+    `lead` and `counted`.
+- `scripts/forecast/tsp_verify.py` is an independent RFC 3161 verifier. It is a stdlib DER and CMS parser with RSA
+  PKCS #1 v1.5 and ECDSA P-256/384/521, ESS signing-cert checks, a critical timeStamping EKU and a path to the anchor
+  valid at genTime. It fails closed. A receipt counts only when it and the pinned OpenSSL both verify.
+- The live e2e run, `scripts/e2e/bd_014_ledger_skeleton.sh`, exited 0:
+  - sample 1 is `TwoIndependentTsa`, counted, `Forecast`;
+  - sample 2, with one token withheld, is `SingleTsaPlusGit` and not counted;
+  - a copy with one flipped byte fails with both verifiers;
+  - the check is clean (`blake3:d7211ebb…c387`).
+- Tests: `scripts/forecast/test_bd_014.py`, 27 cases. 23 run against real local OpenSSL TSAs and a real git origin,
+  and 4 use the archived DigiCert and FreeTSA tokens and their planted variants.
+
+**Findings**
+
+- OpenSSL 4.1.0 `ts -verify` ignores the SignerInfo signature-algorithm OID. It accepts a real token whose OID was
+  replaced by one that names no signature algorithm, for both RSA and EC. The independent verifier refuses it, so
+  the receipt never counts and the check reports the disagreement. BD-049's Rust verifier should keep this strictness.
+- OpenSSL's warning text put an absolute local path into the two sample envelopes. The first was pushed by the e2e's
+  own commit. The oracle now runs with relative paths, and a test keeps local paths out of every ledger file.
+  Removing the string from history needs the owner's approval.
 
 ---
 

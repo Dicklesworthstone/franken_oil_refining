@@ -309,6 +309,15 @@ class Ledger(unittest.TestCase):
         self.assertEqual(code, 0, chk)
         self.assertEqual(chk["check"], "forecast skeleton receipt verifier")
         code, rep = cli(e.ledger, "report", "--output", os.path.join(e.d, "forecast.jsonl"))
+        # no record carries an absolute local path (OpenSSL's messages name files; the oracle runs from the root)
+        for dirpath, _, files in os.walk(e.ledger):
+            for f in files:
+                with open(os.path.join(dirpath, f), "rb") as fh:
+                    blob = fh.read()
+                for prefix in (ROOT, os.path.realpath(ROOT), os.path.expanduser("~")):
+                    self.assertNotIn(prefix.encode(), blob, os.path.join(dirpath, f))
+        with open(os.path.join(e.d, "forecast.jsonl"), "rb") as fh:
+            self.assertNotIn(os.path.expanduser("~").encode(), fh.read())
         with open(os.path.join(e.d, "forecast.jsonl")) as fh:
             line = json.loads(fh.readline())
         self.assertEqual((line["registration_id"], line["commit_hash"], line["score"], line["counted"]), (rid, h, None, True))

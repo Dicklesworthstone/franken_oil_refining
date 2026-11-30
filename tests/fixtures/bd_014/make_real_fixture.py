@@ -3,7 +3,7 @@
 
 Copies the committed body, both real tokens (DigiCert, FreeTSA) with their requests, the chains archived at issuance
 and the trust anchors. Derives planted variants from each real token:
-  - sigoid:    the SignerInfo signature-algorithm OID's last byte set to 0x09, an unassigned OID;
+  - sigoid:    the SignerInfo signature-algorithm OID's last byte set to 0x09 (no signature algorithm);
   - truncated: the first two thirds of the response;
   - badsig:    one bit flipped in the last byte of the CMS signature value.
 Each variant's outcome under both verifiers is recorded in manifest.json. The independent verifier must refuse every
