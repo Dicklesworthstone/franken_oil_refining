@@ -1,12 +1,12 @@
 # Changelog
 
 This is an agent-facing history of the FrankenOilRefining (FORL) plan and its task graph, from the first research brief
-to the first public commit. The project is at the planning stage: no crate or code exists yet. Each entry below is a
+through the X2 cross-model review. The project is at the planning stage: no crate or code exists yet. Each entry below is a
 planning milestone with its measured result.
 
-Scope window: project inception on 2026-11-27 (the deep-research brief) through the first public commit
-[`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0)
-on 2026-11-29.
+Scope window: project inception on 2026-11-27 (the deep-research brief) through the X2 review commit
+[`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b) on 2026-11-29. The first public commit was
+[`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
 **Evidence.** The repository had no git history before that commit, and it has no version tags or GitHub Releases.
 This changelog was rebuilt from:
@@ -24,9 +24,6 @@ snapshots.
 
 ## Unreleased
 
-- **X2 cross-model review (running).** Codex is reviewing the 524 beads that X1 did not cover, writing findings as it
-  goes to `planning/beads_conversion/logs/X2_codex.md`. Gemini's quota ran out, so Codex is doing both halves. One
-  Claude agent will verify and apply the findings.
 - **Owner rulings pending:** OPEN-OWN-02, 04, 15, 17, 18 and 19, and OPEN-DATA-02. See
   [`OWNER_QUESTIONS.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/beads_conversion/OWNER_QUESTIONS.md).
 - **External deadline:** the STB EP 724 consolidated rail-service workbook (`SRC:FED-25`) ends on 2026-12-31. It is
@@ -56,7 +53,9 @@ There are no tags or releases. Every row is a planning milestone.
 | Polish P3 | Milestone (untagged) | 2026-11-29 | 16 crate slices; 102 cross-slice requests, all applied; churn 7.75%; 626 issues |
 | Rulings P3R | Milestone (untagged) | 2026-11-29 | About 224 rulings and about 95 plan errata; lead decisions P3-L1 to P3-L5; churn 1.88%; 633 issues |
 | Cross-model X1 | Milestone (untagged) | 2026-11-29 | Codex and Gemini reviewed 112 critical-chain and exit beads: 84 findings, 70 confirmed, 14 partly, 0 rejected; churn 1.35% |
+| Cross-model X2 | Milestone (untagged) | 2026-11-29 | Codex reviewed the other 524 beads: 660 findings, 639 confirmed, 20 partly, 0 rejected; 22 plan errata; churn 2.90% |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
+| X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
 ---
 
@@ -268,12 +267,57 @@ was independently verified before it was applied, and statistical claims were re
 
 ---
 
+## 8) Cross-model review X2 (2026-11-29)
+
+X1 covered only the critical chain and the phase exits. X2 took the cross-model review to the other 524 beads and the
+epics. Gemini's quota ran out early, so Codex reviewed both halves read-only, filing each finding with its plan quote
+and a proposed fix. One Claude Sonnet verifier at a time then checked and applied the findings in 13 batches of about
+50, bead by bead, with one write per bead.
+
+### Delivered capability
+
+- **660 findings:** 639 confirmed, 20 partly confirmed, 1 sent to the lead, 0 rejected. 456 issues changed (2.90% of
+  description lines) and 92 blocking edges were added, none removed. Every new edge respects phase order and closes no
+  cycle.
+- **Independent checks by lead scripts after every batch:**
+  - a no-loss scan (`x2_lossscan.py`) over all 456 changed beads found 0 lost lines;
+  - a quote audit (`x2_quotecheck.py`, `x2_quotefuzzy.py`) of all 719 quoted plan passages found none unsupported;
+  - every number written into a bead was recomputed, with scipy for the statistical ones;
+  - an echo search fixed stale copies of each replaced term in sibling beads.
+- **Notable fixes:**
+  - beads and §16 named a `HostScope::CrossHost` variant that does not exist; they now read `OneHost` until a measured
+    cross-ISA comparison supports `CrossIsa`;
+  - a class that is installed but missing at run time reads Pending, not NotApplicable (§66.1);
+  - repetition-rate gates such as FX-EDR-16 now draw disjoint frozen seed sets per repetition, so their ≥ 95% and
+    ≥ 99% pass fractions are real probabilities;
+  - a valid cross-version token handle used for an out-of-scope action must refuse 304 `no_grant` (BD-201, BD-226,
+    BD-253.2);
+  - test placements that would have closed dependency cycles (`forl-contract` ↔ `forl-baselines`, `forl-workforce` ↔
+    `forl-world`, `forl-unitops` ↔ `forl-flowsheet`) moved to higher crates with every case kept;
+  - stale epic inventories were rebuilt from the live graph; the M1 exit's Pass row was missing BD-163.
+- **22 plan errata** (16 applied, 5 adapted, 1 already applied by X1) and **lead decisions X2-L1 to X2-L3**:
+  BD-065.1 captures the FRS snapshot itself; BD-067 ingests the CA-20 tuples (new edge BD-073.1 → BD-067); BD-159.3's
+  full `vv-m1` drill reads Pending until BD-326 and BD-183 exist, and BD-326 cannot pass without it.
+- **Graph at the end of X2:**
+  - the plan has 26,326 lines, 377 beads and 1,265 edges;
+  - `br` holds 633 issues and 2,660 blocking edges, with 0 errors, 0 cycles and 570 of 570 descriptions passing;
+  - 19 beads are ready.
+
+### Closed workstreams
+
+- `planning/beads_conversion/logs/X2_codex.md`, `X2_applied.md`, `X2_errata.md`, `X2_errata_applied.md` and
+  `X2_lead.md`; the verifier brief `planning/beads_conversion/BRIEF_X2_APPLY.md`
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
   the first public commit. It imports the assembled plan, the plan sources and generators, the 633-bead `br` graph,
   the conversion tooling, the round logs, the reviews and the research. Everything above happened before this commit
   and is recorded in the files it adds.
+- [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 cross-model review. It applies 660 verified findings to 456 issues, adds 92 blocking
+  edges, applies 22 plan errata and regenerates the plan.
 
 ## Notes for agents
 

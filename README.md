@@ -75,9 +75,9 @@ bv --robot-plan                      # parallel execution tracks
 Labels: `phase:<id>`, `wp:<work package>`, `crate:<forl-crate>`, `gate:<key>`, `kill:<id>`, `exit:<phase>`,
 `conditional:<trigger>`.
 
-Graph facts at the last polish: 633 issues (the program epic, 10 phase epics, 52 work-package epics, 377 plan beads
-BD-001 to BD-377, and 193 split children), 2,568 blocking edges, 24 conditional beads held until their trigger fires,
-and 0 cycles.
+Graph facts after the X2 cross-model review: 633 issues (the program epic, 10 phase epics, 52 work-package epics, 377
+plan beads BD-001 to BD-377, and 193 split children), 2,660 blocking edges, 24 conditional beads held until their
+trigger fires, and 0 cycles.
 
 ## Rebuilding and checking the plan
 
@@ -126,7 +126,8 @@ In short:
 6. Five multi-model review rounds (Claude, Codex, Gemini) until the review loop reached steady state.
 7. An external deep review that added the A01–A12 expansion tracks.
 8. Conversion into `br` beads.
-9. Seven measured rounds of bead elaboration and polishing, the last a cross-model review (Codex and Gemini).
+9. Eight measured rounds of bead elaboration and polishing. The last two were cross-model reviews: X1 (Codex and
+   Gemini) over the critical chain and phase exits, and X2 (Codex) over the other 524 beads.
 
 [`CHANGELOG.md`](CHANGELOG.md) has the numbers for each step.
 
