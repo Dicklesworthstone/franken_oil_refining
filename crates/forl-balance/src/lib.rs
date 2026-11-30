@@ -88,16 +88,14 @@ impl ExactApportioner for IntegerApportioner {
             return Err(ZeroDenominator);
         }
         let divisor = i128::from(denominator);
-        // This stronger bound on the whole column ensures every product and
-        // every partial sum below is representable, including on replay.
-        magnitude.checked_mul(divisor).ok_or(ProductOutOfRange)?;
 
         let mut amounts = vec![0; recipients.len()];
         let mut remaining = magnitude;
         if magnitude != 0 {
             let mut ranking = Vec::with_capacity(recipients.len());
             for (i, recipient) in recipients.iter().enumerate() {
-                let product = magnitude * i128::from(recipient.weight);
+                let product = magnitude.checked_mul(i128::from(recipient.weight))
+                    .ok_or(ProductOutOfRange)?;
                 let floor = product / divisor;
                 amounts[i] = floor;
                 remaining -= floor;

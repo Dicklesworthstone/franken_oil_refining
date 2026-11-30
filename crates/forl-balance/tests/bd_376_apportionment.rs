@@ -19,6 +19,7 @@ fn exact_card_known_answers_and_signed_trace_carries() {
         ((1 << 54) - 1, &[1, 1], &[9_007_199_254_740_992, 9_007_199_254_740_991], 1),
         (i128::from(i64::MAX), &[1, 1, 1],
          &[3_074_457_345_618_258_603, 3_074_457_345_618_258_602, 3_074_457_345_618_258_602], 1),
+        (i128::MAX, &[1, 1], &[i128::MAX / 2 + 1, i128::MAX / 2], 1),
         (6, &[1, 1, 1, 1], &[2, 2, 1, 1], 2),
         (1_000_001, &[4127, 3311, 2562], &[412_701, 331_100, 256_200], 1),
         (1, &[0, 1, 0], &[0, 1, 0], 0),
@@ -61,7 +62,7 @@ fn refuses_outside_declared_domain_before_arithmetic() {
         (1, vec![], ZeroDenominator),
         (-7, vec![0, 0], ZeroDenominator),
         (i128::MIN, vec![1], ProductOutOfRange),
-        (i128::MAX, vec![1, 1], ProductOutOfRange),
+        (i128::MAX, vec![1, 2], ProductOutOfRange),
         (0, vec![u64::MAX, 1], DenominatorOverflow),
     ] {
         assert_eq!(IntegerApportioner.apportion(column(), total, &weights(&values)), Err(expected));
