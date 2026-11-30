@@ -568,6 +568,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-stream"
+version = "0.0.0"
+dependencies = [
+ "forl-basis",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-types"
 version = "0.0.0"
 dependencies = [

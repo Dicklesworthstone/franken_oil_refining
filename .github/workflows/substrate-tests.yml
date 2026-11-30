@@ -5,6 +5,7 @@ on:
     paths:
       - 'xtask/**'
       - 'crates/forl-basis/**'
+      - 'crates/forl-stream/**'
       - 'crates/forl-balance/**'
       - 'crates/forl-types/**'
       - 'crates/forl-store/**'
@@ -40,7 +41,7 @@ jobs:
           . scripts/env/forl_cargo_env.sh
           python3 scripts/registry/generate_refusals.py --check
           cargo test --locked -j2 -p xtask --test bd_021 layout_and_forbid_unsafe
-          cargo test --locked -j2 -p forl-balance
+          cargo test --locked -j2 -p forl-stream -p forl-balance
           cargo test --locked -j2 -p forl-types
           cargo test --locked -j2 -p forl-types --no-default-features --features verify-core
           cargo test --locked -j2 -p forl-store

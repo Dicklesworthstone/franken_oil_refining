@@ -14,6 +14,7 @@ resolver = "3"
 members = [
     "crates/forl-balance",
     "crates/forl-basis",
+    "crates/forl-stream",
     "crates/forl-types",
     "crates/forl-registry",
     "crates/forl-runtime",
@@ -33,6 +34,7 @@ repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
 [workspace.dependencies]
 asupersync = { version = "=0.7.0", default-features = false }
 forl-basis = { path = "crates/forl-basis" }
+forl-stream = { path = "crates/forl-stream" }
 forl-types = { path = "crates/forl-types" }
 forl-registry = { path = "crates/forl-registry" }
 forl-runtime = { path = "crates/forl-runtime" }
