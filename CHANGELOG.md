@@ -677,6 +677,11 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
   liveness record shows the planted NONGOAL-03 owner attribution rejected and its twin accepted.
 - Details: [`evidence/BD-020/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-020/NOTES.md).
 
+**Closed workstreams**
+
+- BD-020 closed: the drafts are in commit [`f861797`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/f861797f268bb7a8aaca8ad2a8b38c0a7082f5e1), and the
+  delivery receipt is `blake3:8df416ab…f527` (`evidence/BD-020/delivery.jsonl`).
+
 ---
 
 ## Representative commits
@@ -698,6 +703,8 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
   (BD-007).
 - [`9feabb5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9feabb5f47f9188e94cfa1a6650f7ac5630f8122): Commit 1, the Rust
   workspace skeleton, the `xtask` lints and the week-1 receipt tooling (BD-021).
+- [`f861797`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/f861797f268bb7a8aaca8ad2a8b38c0a7082f5e1): the registry-lock ADR drafts,
+  the premise-attribution records and their check (BD-020).
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents

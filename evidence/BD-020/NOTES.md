@@ -86,7 +86,8 @@ compiled schema.
 
 ## Delivery
 
-`delivery.jsonl` is written once the drafts' commit exists. It holds the `human` profile records:
+`delivery.jsonl` (`blake3:8df416ab56e46d66dc9f434bca8ae083383df70d2f67580ee8fffa898d98f527`) was written after the
+drafts' commit `f861797f268bb7a8aaca8ad2a8b38c0a7082f5e1`. It holds the `human` profile records:
 
 - one `draft_written` per draft, each with its BLAKE3;
 - one `drafts_delivered` to the owner and lead roles through that commit on the public repository.
