@@ -156,11 +156,24 @@ impl Journal {
         let Some(&pos) = self.records.get(i) else {
             return Ok(None);
         };
-        let size = self
-            .file
-            .metadata()
-            .map_err(|e| StoreError::io(&self.path, e))?
-            .len();
+        let size = self.file_size()?;
+        let record = self.read_position(seq, pos, size)?;
+        if let Entry::Data {
+            body: Body::Cas(blob),
+            ..
+        } = &record.entry
+        {
+            self.blobs.read(*blob)?;
+        }
+        Ok(Some(record))
+    }
+
+    fn file_size(&self) -> Result<u64, StoreError> {
+        self.file.metadata().map(|stat| stat.len())
+            .map_err(|e| StoreError::io(&self.path, e))
+    }
+
+    fn read_position(&mut self, seq: u64, pos: Position, size: u64) -> Result<LogRecord, StoreError> {
         let frame =
             frame::read(&mut self.file, &self.path, pos.start, size).map_err(|e| match e {
                 StoreError::Corrupt { .. } => StoreError::RecordMismatch { seq },
@@ -178,14 +191,48 @@ impl Journal {
         {
             return Err(StoreError::RecordMismatch { seq });
         }
-        if let Entry::Data {
-            body: Body::Cas(blob),
-            ..
-        } = &record.entry
-        {
-            self.blobs.read(*blob)?;
+        Ok(record)
+    }
+
+    /// Fold the data events visible at a retained sequence/digest and a pair of
+    /// available/recorded cutoffs. Correction records retain their target sequence.
+    /// The projector owns interpretation of schemas, supersession and rights.
+    pub fn project_as_of<T>(
+        &mut self,
+        through: Anchor,
+        query: &forl_types::AxisAsOf,
+        mut state: T,
+        mut apply: impl FnMut(&mut T, Anchor, Metadata, Vec<u8>) -> Result<(), StoreError>,
+    ) -> Result<T, StoreError> {
+        if self.poisoned {
+            return Err(StoreError::ReopenRequired);
         }
-        Ok(Some(record))
+        let count = usize::try_from(through.seq).ok().filter(|&n| n <= self.records.len())
+            .ok_or_else(|| StoreError::StaleAnchor { expected: through, actual: self.head() })?;
+        let actual = match count.checked_sub(1) {
+            None => Anchor::genesis(),
+            Some(i) => Anchor { seq: through.seq, head: self.records[i].digest },
+        };
+        if actual != through {
+            return Err(StoreError::StaleAnchor { expected: through, actual });
+        }
+        let size = self.file_size()?;
+        for i in 0..count {
+            let pos = self.records[i];
+            let record = self.read_position(i as u64 + 1, pos, size)?;
+            if let Entry::Data { meta, body } = record.entry {
+                let visible = meta.stamp.visible_as_of(query)
+                    .map_err(|e| StoreError::Stamp(forl_types::TimeDecodeError::Refusal(e)))?;
+                if visible {
+                    let bytes = match body {
+                        Body::Inline(bytes) => bytes,
+                        Body::Cas(blob) => self.blobs.read(blob)?,
+                    };
+                    apply(&mut state, record.anchor, meta, bytes)?;
+                }
+            }
+        }
+        Ok(state)
     }
 
     fn replay(&mut self) -> Result<(), StoreError> {

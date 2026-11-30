@@ -10,6 +10,8 @@ The provisional §62.3 journal accepts a typed schema identifier, time stamp, ri
 
 `read` checks frame integrity against the indexed digest and verifies any referenced blob. CAS byte and length mismatches return 505. Absent or unreadable blobs return 506 with the expected digest. A stale head returns 502. Recovery refuses complete corrupt frames with 505 and preserves the observed bytes. It truncates a partial final frame and appends a hash-chained recovery record with the discarded length. A synced repair intent makes the event recoverable even if the process stops during truncation. An interrupted CAS put can leave an unreferenced temporary file or blob.
 
+`Journal::project_as_of` rebuilds a caller-owned projection up to a retained sequence and digest. It delivers data events in sequence order only when both the availability and recording cutoffs include them. It verifies each visited frame and resolves visible CAS bodies before delivering their bytes. A projector receives the schema, rights label, temporal stamp and correction target to apply its own domain rules. Time-axis and world mismatches retain the typed 109 refusal.
+
 ## Invariants
 
 Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.

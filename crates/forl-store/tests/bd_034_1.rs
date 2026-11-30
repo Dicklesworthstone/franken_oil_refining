@@ -294,3 +294,45 @@ fn independent_backup_restores_a_writable_chain_and_only_reachable_bodies() {
     assert!(!incomplete.path().exists());
     Journal::verify_snapshot(&restored.0, advanced).unwrap();
 }
+
+#[test]
+fn as_of_projection_requires_anchor_membership_availability_and_recording() {
+    use forl_types::{AsOf, AxisAsOf};
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    let genesis = j.head();
+    fn stamp(available: i64, recorded: i64, corrects: Option<u64>) -> Metadata {
+        let mut m = meta(corrects);
+        m.stamp = AxisStamp::Utc(QuadTemporalStamp::new(
+            TimeAxis::Utc, (UtcInstant(0), UtcInstant(1)), None,
+            UtcInstant(available), UtcInstant(recorded), None,
+        ).unwrap());
+        m
+    }
+    let original = j.append(genesis, stamp(5, 5, None), b"first").unwrap();
+    let future = vec![7; INLINE_LIMIT + 1];
+    let hidden = j.append(original, stamp(12, 8, None), &future).unwrap();
+    let later = j.append(hidden, stamp(6, 11, Some(1)), b"corrected").unwrap();
+    let payload = vec![6; INLINE_LIMIT + 1];
+    let head = j.append(later, stamp(10, 10, None), &payload).unwrap();
+    // A withheld body cannot affect a historical projection, even if its file is missing.
+    let blob = j.blobs().put(&future).unwrap();
+    fs::remove_file(s.0.join("cas").join(blob.digest.to_string())).unwrap();
+    let query = |a, r| AxisAsOf::Utc(AsOf::new(TimeAxis::Utc, UtcInstant(a), UtcInstant(r)).unwrap());
+    let collect = |rows: &mut Vec<_>, anchor: forl_store::Anchor, m: Metadata, bytes: Vec<u8>| {
+        rows.push((anchor.seq, m.corrects, bytes));
+        Ok(())
+    };
+    assert!(j.project_as_of(genesis, &query(10, 10), Vec::new(), collect).unwrap().is_empty());
+    let prefix = j.project_as_of(original, &query(10, 10), Vec::new(), collect).unwrap();
+    assert_eq!(prefix, vec![(1, None, b"first".to_vec())]);
+    let visible = j.project_as_of(head, &query(10, 10), Vec::new(), collect).unwrap();
+    assert_eq!(visible, vec![(1, None, b"first".to_vec()), (4, None, payload)]);
+    let revised = j.project_as_of(later, &query(10, 11), Vec::new(), collect).unwrap();
+    assert_eq!(revised[1], (3, Some(1), b"corrected".to_vec()));
+    let error = j.project_as_of(head, &query(12, 12), Vec::new(), collect).unwrap_err();
+    assert_eq!(error.refusal_code(), Some(506));
+    let wrong = forl_store::Anchor { seq: 1, head: head.head };
+    let error = j.project_as_of(wrong, &query(10, 10), (), |_, _, _, _| panic!("stale anchor")).unwrap_err();
+    assert_eq!(error.refusal_code(), Some(502));
+}
