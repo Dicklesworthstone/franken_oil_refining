@@ -213,6 +213,33 @@ class Inputs(unittest.TestCase):
             w.load_input(dig, d)
         self.assertEqual((cm.exception.code, cm.exception.exit_code), (505, 8))
 
+    def test_historical_input_selection(self):
+        d = os.path.join(t14.WORK, "bd015-as-of")
+        os.makedirs(d, exist_ok=True)
+        index = os.path.join(d, "inputs.jsonl")
+        url = "https://example.invalid/runs"
+        q = {"input_urls": [url]}
+        cutoff = "2026-11-30T11:00:00Z"
+        row = {"source_id": "SRC:CA-13", "url": url, "utc": cutoff, "bytes": 100,
+               "blake3": "blake3:" + "1" * 64}
+        fl.append_line(index, row)  # Legacy request-start timestamps do not prove a completed fetch.
+        with self.assertRaises(fl.Refused) as missing:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual((missing.exception.code, missing.exception.kw["subcase"]), (510, "vintage_not_observed"))
+        complete = dict(row, time_basis="response_complete")
+        fl.append_line(index, dict(complete, utc="2026-11-30T11:00:00.000000001Z", blake3="blake3:" + "2" * 64))
+        with self.assertRaises(fl.Refused) as future:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual(future.exception.code, 510)
+        fl.append_line(index, complete)
+        fl.append_line(index, dict(complete, utc="2026-11-29T10:00:00Z", blake3="blake3:" + "3" * 64))
+        chosen = w.resolve_inputs(q, d, cutoff)["inputs"][0]
+        self.assertEqual((chosen["blake3"], chosen["inputs_as_of"]), (row["blake3"], cutoff))
+        fl.append_line(index, dict(complete, blake3="blake3:" + "4" * 64))
+        with self.assertRaises(fl.Refused) as ambiguous:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual(ambiguous.exception.code, 505)
+
     def test_unfetched_input_is_506(self):
         with self.assertRaises(fl.Refused) as cm:
             w.resolve_inputs({"input_urls": ["https://example.invalid/x"]}, os.path.join(t14.WORK, "nowhere"))
@@ -296,7 +323,8 @@ class Models(unittest.TestCase):
         digest = fl.b3(raw)
         blob = os.path.join(store, digest.split(":")[1])
         fl.write_once(blob, raw)
-        loc = {"source_id": src, "url": url, "blake3": digest, "bytes": len(raw), "utc": iso(now())}
+        loc = {"source_id": src, "url": url, "blake3": digest, "bytes": len(raw), "utc": iso(now()),
+               "time_basis": "response_complete"}
         locpath = os.path.join(c.ledger, "inputs.jsonl")
         fl.append_line(locpath, loc)
         q = question(family="F3", source_id=src, input_urls=[url], cer_region="Ontario", region_kind="province_ge3",
@@ -305,7 +333,9 @@ class Models(unittest.TestCase):
         qs = os.path.join(c.ledger, "questions.json")
         fl.write_once(qs, fl.canonical({"questions": [q]}))
         args = ["--ledger", c.ledger, "--questions", qs, "--store", store]
-        self.assertEqual(wcli("build", *args)[0], 0)
+        # Only the original capture was visible at the requested instant. Never read the later revision.
+        fl.append_line(locpath, dict(loc, utc=iso(now() + dt.timedelta(days=1)), blake3="blake3:" + "8" * 64))
+        self.assertEqual(wcli("build", *args, "--inputs-as-of", loc["utc"])[0], 0)
         # Simulate a refetch between build and registration. No archive bytes exist for that newer locator.
         fl.append_line(locpath, dict(loc, blake3="blake3:" + "9" * 64))
         with mock.patch.object(w, "TSAS", ("local-a", "local-b")):

@@ -69,6 +69,13 @@ the point, model metadata and 19 quantiles for the entrant and its companions. T
 registration and its distribution digest. Omit `--only` to replay the ledger. A missing input returns 506 and
 a digest or model mismatch returns 505. The command works offline and leaves the ledger untouched.
 
+The `build` command also accepts `--inputs-as-of <UTC instant>`. For each input URL it selects the latest
+capture whose response had finished by that instant, including a capture completed exactly at the cutoff.
+The chosen digest, completion time and cutoff travel together through the drafts, registrations and replay.
+Use a ledger with fresh drafts for a new build. Older WK0 fetches recorded request start and can still be
+replayed by commitment. A bounded build needs completion-timed captures for every input and returns 510
+when the archive cannot establish availability. The input cutoff does not backdate forecast admission.
+
 ## Delivery phases
 
 Phases are gates, not dates: each one ends only when its exit record passes. The calendar is a staffing guide only.

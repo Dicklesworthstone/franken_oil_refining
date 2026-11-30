@@ -191,15 +191,16 @@ def eligibility(q, grants=(), terms=()):
 
 def fetch_input(url, source_id, store, log_path):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    utc = ff.iso(ff.now())
     with urllib.request.urlopen(req, timeout=120) as r:
         status, data = r.status, r.read()
+    # The payload can only enter a decision's information set after its final byte arrives.
+    utc = ff.iso(ff.now())
     digest = ff.b3(data)
     os.makedirs(store, exist_ok=True)
     path = os.path.join(store, digest.split(":", 1)[1])
     if not os.path.exists(path):
         ff.write_once(path, data)
-    row = {"url": url, "utc": utc, "http_status": status, "bytes": len(data), "blake3": digest,
+    row = {"url": url, "utc": utc, "time_basis": "response_complete", "http_status": status, "bytes": len(data), "blake3": digest,
            "source_id": source_id, "rights": RIGHTS.get(source_id), "store": "FORL_FORECAST_INPUTS (outside git)"}
     ff.append_line(log_path, row)
     return row
@@ -536,17 +537,49 @@ def cmd_verify_prereg(a):
     return out
 
 
-def resolve_inputs(q, ledger):
-    """The question's input URLs resolved to their archived locator rows (the latest fetch of each URL)."""
-    rows = {}
-    for r in ff.read_jsonl(os.path.join(ledger, "inputs.jsonl")):
-        rows[r["url"]] = r
+def input_instant(value, field):
+    try:
+        return ff.epoch(value)
+    except ValueError as exc:
+        raise ff.Refused(902, "input_schema_unsupported", 5, field=field, detail=str(exc)) from exc
+
+
+def resolve_inputs(q, ledger, as_of=None):
+    """Select one archive vintage per input URL, optionally bounded by verified fetch completion."""
+    cutoff = None if as_of is None else input_instant(as_of, "inputs_as_of")
+    by_url = {url: [] for url in q["input_urls"]}
+    for row in ff.read_jsonl(os.path.join(ledger, "inputs.jsonl")):
+        if row["url"] in by_url:
+            by_url[row["url"]].append(row)
+
     out = []
     for url in q["input_urls"]:
-        if url not in rows:
+        candidates = by_url[url]
+        if not candidates:
             raise ff.Refused(506, "input_missing_or_unreadable", 5, url=url, detail="not fetched: run `fetch` first")
-        r = rows[url]
-        out.append({k: r[k] for k in ("url", "utc", "blake3", "bytes", "source_id")})
+        if cutoff is None:
+            # Preserve unbounded builds from WK0 archives, whose timestamps marked request start.
+            row = candidates[-1]
+        else:
+            visible = []
+            for candidate in candidates:
+                if candidate.get("time_basis") == "response_complete":
+                    instant = input_instant(candidate["utc"], "utc")
+                    if instant <= cutoff:
+                        visible.append((instant, candidate))
+            if not visible:
+                raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed", url=url,
+                                 inputs_as_of=as_of, detail="no completed fetch is evidenced by the cutoff")
+            latest = max(instant for instant, _ in visible)
+            tied = [candidate for instant, candidate in visible if instant == latest]
+            row = tied[0]
+            if any(any(other[key] != row[key] for key in ("blake3", "bytes", "source_id")) for other in tied[1:]):
+                raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=row["utc"],
+                                 detail="conflicting archive payloads at the same fetch completion")
+        locator = {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
+        if cutoff is not None:
+            locator.update(time_basis="response_complete", inputs_as_of=as_of)
+        out.append(locator)
     return dict(q, inputs=out)
 
 
@@ -609,7 +642,13 @@ def archived_models(q, store, grants, terms, cache):
     inputs = q["inputs"]
     if not inputs or [r["url"] for r in inputs] != q["input_urls"] or inputs[0]["source_id"] != q["source_id"]:
         raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs differ from the frozen question")
+    cutoff = inputs[0].get("inputs_as_of")
     for loc in inputs:
+        if loc.get("inputs_as_of") != cutoff:
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs have different as-of cutoffs")
+        if cutoff is not None and (loc.get("time_basis") != "response_complete" or
+                                   input_instant(loc["utc"], "utc") > input_instant(cutoff, "inputs_as_of")):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed", url=loc["url"])
         require_analyze(loc["source_id"], grants, terms)
         digest = loc["blake3"]
         if digest not in cache:
@@ -620,6 +659,9 @@ def archived_models(q, store, grants, terms, cache):
     series = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
     if not series:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no observations in series")
+    if cutoff is not None and series[-1][0] > dt.date.fromisoformat(cutoff[:10]):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="observation", inputs_as_of=cutoff,
+                         detail="archive contains an observation for a week after the input cutoff")
     return models(series, series[-1][0], dt.date.fromisoformat(q["target_week"]), 7, q["decimals"])
 
 
@@ -639,7 +681,7 @@ def cmd_build(a):
             continue
         if pr is None:
             pr, _ = prereg_binding(PreregLedger(a.ledger))
-        q = resolve_inputs(q, a.ledger)
+        q = resolve_inputs(q, a.ledger, a.inputs_as_of)
         m = archived_models(q, a.store, grants, terms, cache)
         qd = os.path.join(out_dir, q["qid"])
         os.makedirs(qd, exist_ok=True)
@@ -961,6 +1003,7 @@ def main(argv=None):
     ap.add_argument("--ledger", default=LEDGER)
     ap.add_argument("--questions", default=os.path.join(LEDGER, "questions.json"))
     ap.add_argument("--store", default=INPUT_STORE)
+    ap.add_argument("--inputs-as-of", help="build: select the last completed fetch of each input by this UTC instant")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--tsas", nargs="*", help="prereg: the TSAs to stamp with (default: DigiCert and FreeTSA)")
     ap.add_argument("--output")
@@ -970,6 +1013,10 @@ def main(argv=None):
     try:
         if not (a.cores and a.mem_gb and a.wall_min):
             raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
+        if a.inputs_as_of is not None:
+            if a.cmd != "build":
+                raise ff.Refused(902, "input_schema_unsupported", 5, detail="--inputs-as-of applies to build")
+            input_instant(a.inputs_as_of, "inputs_as_of")
         if a.cmd == "eligibility":
             with open(a.questions, encoding="utf-8") as fh:
                 qs = json.load(fh)
