@@ -1,6 +1,9 @@
 //! The C0 material inventory of a process stream or a unit holdup (§13.3, §14.4).
 #![forbid(unsafe_code)]
 
+mod transfer;
+pub use transfer::{SplitError, StreamSplit};
+
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
@@ -25,6 +28,20 @@ pub enum TraceAccount {
 }
 
 impl TraceAccount {
+    fn identity_fields(self) -> Encoder {
+        let mut trace = Encoder::new();
+        if let Self::OrganicChlorine(ix) = self {
+            trace.field(&ix.0.to_le_bytes());
+        } else {
+            trace.field(&[]);
+        }
+        for &(z, count) in self.formula() {
+            trace.field(&[z]);
+            trace.field(&count.to_le_bytes());
+        }
+        trace
+    }
+
     fn formula(self) -> &'static [(u8, u16)] {
         match self {
             Self::OrganicChlorine(_) => &[(17, 1)],
@@ -184,18 +201,7 @@ impl StreamInventory {
             }
         }
         for (&account, &nmol) in &self.traces {
-            let mut trace = Encoder::new();
-            // Each v1 whole-stream account has a distinct declared formula.
-            // Organic chlorine is additionally attributed to its cut.
-            if let TraceAccount::OrganicChlorine(ix) = account {
-                trace.field(&ix.0.to_le_bytes());
-            } else {
-                trace.field(&[]);
-            }
-            for &(z, n) in account.formula() {
-                trace.field(&[z]);
-                trace.field(&n.to_le_bytes());
-            }
+            let mut trace = account.identity_fields();
             trace.field(&nmol.to_le_bytes());
             e.field(&trace.into_bytes());
         }
