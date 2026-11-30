@@ -30,6 +30,14 @@ Each set contains framed UTF-8 IDs in strictly increasing string order.
 A duplicate or reordered input is malformed (902). Derivation policy and
 catalogue lookups belong to `forl-src`.
 
+## Time and clock declarations
+
+`SimTimeNs` identifies an instant relative to a world epoch. `UtcInstant` identifies an instant on the UTC axis.
+`QuadTemporalStamp` keeps validity, collection, availability, recording and source vintage together.
+Construction and decoding enforce the collection and availability ordering. As-of comparisons match the
+axis and the simulated world before comparing availability. Integer arithmetic checks overflow.
+Fixed clock periods must be positive and representable as an integral number of nanoseconds.
+
 ## Qualification
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional

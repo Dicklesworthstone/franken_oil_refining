@@ -15,3 +15,8 @@ pub use ids::*;
 mod rights;
 #[cfg(feature = "domain-types")]
 pub use rights::*;
+
+#[cfg(feature = "domain-types")]
+pub mod time;
+#[cfg(feature = "domain-types")]
+pub use time::*;
