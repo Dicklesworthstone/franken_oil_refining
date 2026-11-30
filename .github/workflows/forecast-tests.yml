@@ -25,5 +25,5 @@ jobs:
           persist-credentials: false
       - name: Exercise forecast admission and count
         run: |
-          python3 -m unittest discover -s scripts/forecast -p test_bd_015.py
+          python3 -m unittest discover -s scripts/forecast -p 'test_bd_01*.py'
           python3 scripts/forecast/wk0_registrations.py count --cores 1 --mem-gb 1 --wall-min 2
