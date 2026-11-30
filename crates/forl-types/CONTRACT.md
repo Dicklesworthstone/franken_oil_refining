@@ -65,8 +65,16 @@ tags and object-safe guard checks are available without adding IO to S0.
 `SimTimeNs` identifies an instant relative to a world epoch. `UtcInstant` identifies an instant on the UTC axis.
 `QuadTemporalStamp` keeps validity, collection, availability, recording and source vintage together.
 Construction and decoding enforce the collection and availability ordering. As-of comparisons match the
-axis and the simulated world before comparing availability. Integer arithmetic checks overflow.
+axis and the simulated world before comparing availability. `AsOf<T>` supplies independent,
+inclusive availability and ledger-recording cutoffs; `AxisAsOf` preserves those checks for dynamically
+tagged stamps. A backfill cannot pass a ledger cutoff preceding its capture, and a withheld result
+cannot pass an availability cutoff preceding release. These temporal checks do not establish vintage
+eligibility, ledger-anchor membership or access rights.
+
+Instant and duration arithmetic checks addition, subtraction, multiplication and negation for overflow.
 Fixed clock periods must be positive and representable as an integral number of nanoseconds.
+Stamps and clock declarations implement `CanonicalRecord` without changing their existing bytes,
+so `Verified<T>` validates their domain constraints before accepting an asserted identity.
 
 ## Qualification
 
