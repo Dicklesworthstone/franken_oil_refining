@@ -26,6 +26,7 @@ Python 3.11+ stdlib, `b3sum` for BLAKE3, and the pinned `openssl` (FORL_OPENSSL,
 A git commit time is never used as evidence, and no clock other than the ledger's and the TSAs' is trusted.
 """
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -493,9 +494,34 @@ def fetch(url, data=None, ctype=None, timeout=60):
     raise Refused(506, "input_missing_or_unreadable", 5, url=url, detail=f"{type(last).__name__}: {last}")
 
 
+@contextlib.contextmanager
+def registration_lock(L, exclusive):
+    """Lock the stable format inode so first registration needs no pre-existing index or lock-file cleanup."""
+    path = L.p("format.json")
+    try:
+        lock = open(path, "rb+" if os.name == "nt" and exclusive else "rb")
+    except OSError as exc:
+        raise Refused(506, "input_missing_or_unreadable", 5, path=path) from exc
+    with lock:
+        if os.name == "nt":
+            import msvcrt
+            # Windows byte-range locks are mandatory. Lock beyond the immutable format bytes.
+            lock.seek(0, os.SEEK_END)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK if exclusive else msvcrt.LK_RLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        yield  # Closing the descriptor releases either kernel lock, including on exceptions.
+
+
 def cmd_register(a, L):
-    fmt = L.format()
     draft = json.loads(read_bytes(a.draft))
+    with registration_lock(L, exclusive=True):
+        return append_registration(L, draft)
+
+
+def append_registration(L, draft):
+    fmt = L.format()
     assigned = sorted(set(draft) & LEDGER_ASSIGNED)
     if assigned:
         raise Refused(902, "input_schema_unsupported", 5, fields=assigned, detail="the ledger assigns these fields")
@@ -749,8 +775,14 @@ def cmd_check(a, L):
     integrity = False
     prev = fmt["genesis"]
     listed = set()
-    for e in L.entries():
-        rid, seq = e["id"], e["seq"]
+    # Snapshot membership under the writer lock. Expensive receipt verification runs after releasing it.
+    with registration_lock(L, exclusive=False):
+        entries = L.entries()
+        reg_dir = L.p("registrations")
+        on_disk = ({"blake3:" + f[:-5] for f in os.listdir(reg_dir) if f.endswith(".json")}
+                   if os.path.isdir(reg_dir) else set())
+    for expected_seq, e in enumerate(entries, 1):
+        rid, seq = e["id"], e.get("seq")
         listed.add(rid)
         try:
             data = read_bytes(L.body_path(rid))
@@ -773,6 +805,17 @@ def cmd_check(a, L):
             problems.append({"code": 505, "name": "digest_mismatch", "seq": seq, "id": rid, "link": "chain_prev",
                              "expected": prev, "observed": body.get("chain_prev"),
                              "detail": "the first bad link: a removed, reordered or inserted record"})
+            integrity = True
+            break
+        if type(seq) is not int or seq != expected_seq:
+            problems.append({"code": 505, "name": "digest_mismatch", "id": rid, "link": "seq",
+                             "expected": expected_seq, "observed": seq})
+            integrity = True
+            break
+        sha256 = hashlib.sha256(data).hexdigest()
+        if sha256 != e.get("sha256"):
+            problems.append({"code": 505, "name": "digest_mismatch", "id": rid, "link": "sha256",
+                             "expected": sha256, "observed": e.get("sha256")})
             integrity = True
             break
         if fmt["declared_utc"] >= body["recorded"]:
@@ -810,12 +853,10 @@ def cmd_check(a, L):
                        receipts=[{k: r[k] for k in ("tsa", "verified", "verifier", "oracle", "reason", "gen_time")}
                                  for r in env["receipts"]])
         regs.append(reg)
-    if os.path.isdir(L.p("registrations")):
-        on_disk = {"blake3:" + f[:-5] for f in os.listdir(L.p("registrations")) if f.endswith(".json")}
-        for rid in sorted(on_disk - listed):
-            problems.append({"code": 505, "name": "digest_mismatch", "id": rid, "detail": "a registration file the "
-                             "chain does not list"})
-            integrity = True
+    for rid in sorted(on_disk - listed):
+        problems.append({"code": 505, "name": "digest_mismatch", "id": rid,
+                         "detail": "a registration file the chain does not list"})
+        integrity = True
     return finish(a, problems, regs, 8 if integrity else (5 if problems else 0))
 
 
