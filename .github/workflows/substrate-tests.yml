@@ -1,0 +1,36 @@
+name: Substrate regression tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crates/forl-types/**'
+      - 'crates/forl-store/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/substrate-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise types and durable storage on the pinned toolchain
+        env:
+          BUILD_SSD: ${{ runner.temp }}
+          FORL_JOB_CORES: '2'
+          FORL_JOB_MEM_GB: '6'
+          FORL_JOB_WALL_MIN: '25'
+        run: |
+          . scripts/env/forl_cargo_env.sh
+          cargo test --locked -j2 -p forl-types
+          cargo test --locked -j2 -p forl-types --no-default-features --features verify-core
+          cargo test --locked -j2 -p forl-store

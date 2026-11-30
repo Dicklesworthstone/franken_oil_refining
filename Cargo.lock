@@ -555,6 +555,9 @@ dependencies = [
 [[package]]
 name = "forl-types"
 version = "0.0.0"
+dependencies = [
+ "fs-blake3",
+]
 
 [[package]]
 name = "franken-decision"
@@ -585,6 +588,11 @@ checksum = "e5f87b64b45bc3951dc602ec21e0f9f92c8a924ee9db8a97730030a743386947"
 dependencies = [
  "serde",
 ]
+
+[[package]]
+name = "fs-blake3"
+version = "0.0.1"
+source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
 
 [[package]]
 name = "futures-core"

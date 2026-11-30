@@ -1,13 +1,19 @@
 [package]
 name = "forl-types"
-description = "FORL forl-types (S0, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+description = "Canonical record encoding and validated substrate identities for FORL"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
 publish.workspace = true
 repository.workspace = true
 
+[features]
+default = ["domain-types"]
+domain-types = ["verify-core"]
+verify-core = []
+
 [dependencies]
+fs-blake3 = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "986403454878a41ae315d4b88664c863264c00d8" }
 
 [lints]
 workspace = true

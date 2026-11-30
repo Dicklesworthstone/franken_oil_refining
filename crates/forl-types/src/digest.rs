@@ -1,0 +1,91 @@
+use crate::codec::length_prefix;
+use fs_blake3::{Blake3, ContentHash};
+use std::{fmt, str::FromStr};
+
+/// BLAKE3-256 over a length-delimited schema tag followed by canonical bytes.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Digest32([u8; 32]);
+
+impl Digest32 {
+    pub const fn from_bytes(bytes: [u8; 32]) -> Self {
+        Self(bytes)
+    }
+
+    pub const fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+
+    pub fn of(tag: &'static str, canonical: &[u8]) -> Self {
+        let mut hash = Blake3::new();
+        hash.update(length_prefix(tag.len() as u64, &mut [0; 10]));
+        hash.update(tag.as_bytes());
+        hash.update(canonical);
+        Self(hash.finalize().0)
+    }
+
+    pub fn verify(self, tag: &'static str, canonical: &[u8]) -> Result<(), DigestMismatch> {
+        let computed = Self::of(tag, canonical);
+        if self == computed {
+            Ok(())
+        } else {
+            Err(DigestMismatch { tag, asserted: self, computed })
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DigestMismatch {
+    pub tag: &'static str,
+    pub asserted: Digest32,
+    pub computed: Digest32,
+}
+
+impl DigestMismatch {
+    pub const CODE: u16 = 505;
+    pub const SUBCASE: &'static str = "derived_id_mismatch";
+}
+
+impl fmt::Display for DigestMismatch {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "FORL-REF-505 {} expected {}, recomputed {}", self.tag, self.asserted, self.computed)
+    }
+}
+
+impl std::error::Error for DigestMismatch {}
+
+impl fmt::Display for Digest32 {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for byte in self.0 {
+            write!(f, "{byte:02x}")?;
+        }
+        Ok(())
+    }
+}
+
+impl fmt::Debug for Digest32 {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self, f)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidDigestText;
+
+impl fmt::Display for InvalidDigestText {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("expected 64 lowercase hexadecimal characters")
+    }
+}
+
+impl std::error::Error for InvalidDigestText {}
+
+impl FromStr for Digest32 {
+    type Err = InvalidDigestText;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if text.bytes().any(|b| b.is_ascii_uppercase()) {
+            return Err(InvalidDigestText);
+        }
+        ContentHash::from_hex(text).map(|hash| Self(hash.0)).ok_or(InvalidDigestText)
+    }
+}

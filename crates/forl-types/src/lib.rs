@@ -1,5 +1,17 @@
-//! `forl-types` (S0, Piperack). Plan §60.3: ID newtypes (including `RegionId`, `UnitId`, `GradeToken`), `DeterminismClass` and `HostScope` (§61.5, FE-08), the §61.5 claim parts, the canonical codec, `Digest32`, and the time types `SimTimeNs`, `SimDurationNs` and `UtcInstant` (ADR-024).
-//!
-//! WK0 skeleton (BD-021): scaffolded, not implemented (plan §0.2). Content arrives with BD-029 onward; the crate's
-//! charter, API, invariants and budget are in `CONTRACT.md`.
+//! Shared record framing, content identity, validated identifiers and rights labels.
+//! Encodings are provisional pending the durable-schema registry lock.
 #![forbid(unsafe_code)]
+
+mod codec;
+mod digest;
+pub use codec::*;
+pub use digest::*;
+
+#[cfg(feature = "domain-types")]
+mod ids;
+#[cfg(feature = "domain-types")]
+pub use ids::*;
+#[cfg(feature = "domain-types")]
+mod rights;
+#[cfg(feature = "domain-types")]
+pub use rights::*;

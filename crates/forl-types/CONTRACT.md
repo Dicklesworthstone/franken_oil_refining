@@ -1,24 +1,37 @@
-# `forl-types` contract (stub)
+# forl-types
 
-Layer S0, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+Piperack is the S0 owner of FORL identities and durable formats (§60.3).
+It performs no I/O and has no execution-context dependency. The default
+build includes domain identifiers and rights labels. A verifier may select
+`--no-default-features --features verify-core` for the framing and hash API.
 
-## Charter
+## Canonical bytes and content addressing
 
-ID newtypes (including `RegionId`, `UnitId`, `GradeToken`), `DeterminismClass` and `HostScope` (§61.5, FE-08), the §61.5 claim parts, the canonical codec, `Digest32`, and the time types `SimTimeNs`, `SimDurationNs` and `UtcInstant` (ADR-024). (plan §60.3)
+An encoder writes a minimal unsigned LEB128 byte length before each field,
+in schema order. A decoder borrows slices from its input, refuses invalid
+lengths before allocation, and rejects surplus bytes at `finish`. Each
+typed reader checks its schema, fixed widths, domain values, and field count.
+Fixed-width numeric fields are little endian. C1 schemas encode floating-point
+values through `C1Float`, with one representation for NaN and one for zero.
 
-## API
+`Digest32::of` uses the pinned FrankenSim `fs-blake3` leaf. Its preimage
+is the tag as one canonical field followed by the canonical body. The text
+parser accepts 64 lowercase hex characters. `Digest32::verify` recomputes
+an asserted identity and returns both digests on mismatch (505).
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+## Domain identities and rights
 
-## Invariants
+Validated ID types keep the original string. External-system parsers take
+a text cell or reject coercion (511). Grade tokens require a `grade:` prefix
+and a lowercase slug (112). A rights label unions tenants, walls, licence
+obligations and source IDs independently. Its `forl.rights.v1` schema has
+five fields in order: schema tag, tenants, walls, licences and sources.
+Each set contains framed UTF-8 IDs in strictly increasing string order.
+A duplicate or reordered input is malformed (902). Derivation policy and
+catalogue lookups belong to `forl-src`.
 
-- S0: std plus pinned pure crates behind one importer; no `Cx`, no IO (§60.2, L-2). Durable formats live here (L-2).
-- `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: none (the §60.3 "FORL deps" cell). Upstream: fs-blake3 (pin), later.
+## Qualification
 
-## Budget
-
-8–12 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
-(§72.2 rule 8).
+Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
+under ADR-017. Native two-ISA qualification, substrate admission and the
+remaining BD-029 descriptors are outstanding. Budget: 8–12 kLOC (§60.3).
