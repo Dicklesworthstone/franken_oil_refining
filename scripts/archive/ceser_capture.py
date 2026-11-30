@@ -278,7 +278,7 @@ def cmd_capture(a):
                "tools": tools, "index_kind": "explicit", "files": [],
                "parts": [{"part": PART, "status": "SourceGone", "missing": [a.index], "manifest": fa.manifest_digest([]),
                           "index_count": 0, "file_count": 0, "byte_total": 0}]}
-        fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+        fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
         fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                              f"{row['manifest']}  {a.snapshot_id}  files=0  bytes=0  status=SourceGone\n")
         print(json.dumps({"status": "SourceGone", "mirror": mirror}, sort_keys=True))
@@ -449,7 +449,7 @@ def cmd_capture(a):
            "sitrep_count": len(sitreps), "files": files, "parts": [part]}
     if prior is not None:
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "sitreps.jsonl"), stext)
     fa.write_text_atomic(os.path.join(a.evidence, "coverage.json"), covtext)
     fa.write_text_atomic(os.path.join(a.evidence, "summary.json"), json.dumps(summary, indent=1, sort_keys=True) + "\n")

@@ -23,7 +23,9 @@ is Captured only when every indexed object is present and re-hashes equal; a Cap
 """
 import argparse
 import concurrent.futures as cf
+import contextlib
 import datetime as dt
+import errno
 import html
 import json
 import os
@@ -31,12 +33,14 @@ import re
 import subprocess
 import sys
 import tempfile
+import stat
 import threading
 import time
 import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 NAMED_GAPS = ("region-category:", "resolution:", "index:", "required:", "bound:", "range:", "count:", "terms:",
@@ -268,10 +272,70 @@ def load_registry(path):
 
 def write_text_atomic(path, text):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    os.replace(tmp, path)
+    tmp = f"{path}.{uuid.uuid4().hex}.tmp"
+    fh = open(tmp, "x", encoding="utf-8")
+    try:
+        with fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        try:
+            mode = os.stat(path).st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            os.chmod(tmp, stat.S_IMODE(mode))
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            # An inherited Windows read-only attribute must not prevent failure cleanup.
+            os.chmod(tmp, stat.S_IWRITE | stat.S_IREAD)
+            os.unlink(tmp)
+
+
+@contextlib.contextmanager
+def registry_lock(path):
+    """Lock a stable sibling file that survives atomic replacement of the registry itself."""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, ".forl-archive-registry.lock"), "a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            # Windows byte-range locks may extend beyond EOF. Closing the handle releases the lock.
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as e:
+                    if e.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                        raise
+                    time.sleep(0.05)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        yield
+
+
+def publish_snapshots(path, incoming, expected):
+    """Compare each changed row to its pre-work state and publish the batch in one atomic replacement.
+
+    Downloads, extraction and hashing occur outside the lock. Updates to unrelated snapshots are preserved.
+    """
+    with registry_lock(path):
+        rows = load_registry(path)
+        ids = {r["snapshot_id"] for r in incoming}
+        if len(ids) != len(incoming) or ids != expected.keys():
+            refuse(902, "registry_load_rejected", 2, reason="invalid snapshot update batch")
+        for sid in ids:
+            current = [r for r in rows if r["snapshot_id"] == sid]
+            old = expected[sid]
+            if current != ([] if old is None else [old]):
+                refuse(902, "registry_load_rejected", 5, snapshot_id=sid,
+                       reason="snapshot changed during capture or merge; retry from its new row")
+        kept = [r for r in rows if r["snapshot_id"] not in ids]
+        write_text_atomic(path, dump_registry(kept + incoming))
+        return [r["snapshot_id"] for r in kept]
 
 
 class Log:
@@ -335,7 +399,7 @@ def cmd_capture(a):
                    "terms_snapshot": "", "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [],
                    "budget": bud, "tools": tools, "files": [],
                    "parts": [{"part": a.source_id, "manifest": manifest_digest([]), "terms_snapshot": "", "status": "SourceGone"}]}
-            write_text_atomic(a.registry, dump_registry(rows + [row]))
+            publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
         print(json.dumps({"status": "SourceGone", "url": a.index_url, **meta, "log": log_path}, sort_keys=True))
         return 5
 
@@ -430,14 +494,9 @@ def cmd_capture(a):
                                       "status": status, "missing": sorted(missing)}]}
     if a.resume:
         row.update(retrieved_utc=prior["retrieved_utc"], repaired_utc=utcnow(), prior_manifest=prior["manifest"])
-        rows = load_registry(a.registry)
-        current = [r for r in rows if r["snapshot_id"] == a.snapshot_id]
-        if current != [prior]:
-            refuse(902, "registry_load_rejected", 5, snapshot_id=a.snapshot_id,
-                   reason="capture changed during resume; retry from the new row")
     if prior is not None:  # a Partial or SourceGone row may be completed; a Captured row never reaches here
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    write_text_atomic(a.registry, dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                       f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n")
     log.write(event="capture_end", **common, status=status, manifest=md, files=len(files), bytes=row["byte_total"],
@@ -663,10 +722,9 @@ def cmd_merge(a):
         old = prior.get(r["snapshot_id"])
         if old is not None and old.get("status") == "Captured":
             refuse(902, "captured_row_never_rewritten", 2, snapshot_id=r["snapshot_id"])
-    write_text_atomic(a.registry, dump_registry([r for r in target if r["snapshot_id"] not in ids] + incoming))
+    kept = publish_snapshots(a.registry, incoming, {sid: prior.get(sid) for sid in ids})
     back = {r["snapshot_id"]: r for r in load_registry(a.registry)}
     bad = [i for i, r in zip(ids, incoming) if back.get(i, {}).get("manifest") != r.get("manifest")]
-    kept = [r["snapshot_id"] for r in target if r["snapshot_id"] not in ids]
     print(json.dumps({"merged": ids, "superseded": [i for i in ids if i in prior], "carried_over": kept,
                       "parse_back_mismatch": bad}, sort_keys=True))
     return 8 if bad else 0

@@ -61,3 +61,6 @@ credentials*.json
 /tests/.work/
 # npm installs for the pinned extractor A live in the tools store, never in the tree
 node_modules/
+
+# Stable advisory lock for concurrent archive registry publishers.
+.forl-archive-registry.lock

@@ -210,7 +210,7 @@ def cmd_capture(a):
                "stores": [], "budget": bud, "tools": tools, "index_kind": "explicit", "files": [],
                "parts": [{"part": p, "status": "SourceGone", "missing": [u], "manifest": fa.manifest_digest([]),
                           "index_count": 0, "file_count": 0, "byte_total": 0} for p, (u, _, _) in pages.items()]}
-        fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+        fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
         fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                              f"{row['manifest']}  {a.snapshot_id}  files=0  bytes=0  status=SourceGone\n")
         print(json.dumps({"status": "SourceGone", "mirror": mirror}, sort_keys=True))
@@ -317,7 +317,7 @@ def cmd_capture(a):
            "last_year": a.last_year, "files": files, "parts": parts}
     if prior is not None:
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "naics_query.json"), qtext)
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                          f"{md}  {a.snapshot_id}  files={len(files)}  bytes={summary['bytes']}  status={status}\n")

@@ -11,7 +11,9 @@ import functools
 import http.server
 import io
 import json
+import multiprocessing
 import os
+import stat
 import shutil
 import subprocess
 import sys
@@ -344,6 +346,55 @@ class BD003(unittest.TestCase):
         rc, out, _ = self.c.check("--escalate-on", "2026-12-24", "--today", "2026-12-25")
         self.assertFalse(any(p.startswith("calendar") for p in json.loads(out)["problems"]))
         self.assertEqual(rc, 5)  # still Partial: never labelled complete
+
+
+def publish_after_barrier(registry, row, expected, barrier):
+    barrier.wait(timeout=30)
+    fa.publish_snapshots(registry, [row], {row["snapshot_id"]: expected})
+
+
+class RegistryPublication(unittest.TestCase):
+    def test_concurrent_distinct_and_competing_snapshot_updates(self):
+        registry = os.path.join(WORK, "concurrent_registry", "snapshots.toml")
+        seed = {"snapshot_id": "seed", "files": [], "status": "Partial", "generation": 0}
+        fa.publish_snapshots(registry, [seed], {"seed": None})
+        os.chmod(registry, 0o640)
+        original_mode = stat.S_IMODE(os.stat(registry).st_mode)
+        ctx = multiprocessing.get_context("spawn")
+        barrier = ctx.Barrier(4)
+        # Both contenders computed from the same Partial row. Exactly one can replace it.
+        updates = [(dict(seed, generation=i), seed) for i in (1, 2)]
+        updates += [({"snapshot_id": sid, "files": [], "status": "Partial"}, None) for sid in ("a", "b")]
+        workers = [ctx.Process(target=publish_after_barrier, args=(registry, row, prior, barrier))
+                   for row, prior in updates]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=60)
+        self.assertEqual(sorted(w.exitcode for w in workers[:2]), [0, 5])
+        self.assertEqual([w.exitcode for w in workers[2:]], [0, 0])
+        final = {r["snapshot_id"]: r for r in fa.load_registry(registry)}
+        self.assertEqual(set(final), {"seed", "a", "b"})
+        self.assertIn(final["seed"]["generation"], (1, 2))
+        self.assertEqual(stat.S_IMODE(os.stat(registry).st_mode), original_mode)
+
+    def test_failed_replacement_cleans_its_private_temp_file(self):
+        parent = os.path.join(WORK, "failed_atomic_publish")
+        path = os.path.join(parent, "occupied")
+        os.makedirs(path)
+        with self.assertRaises(OSError):
+            fa.write_text_atomic(path, "cannot replace a directory")
+        self.assertEqual(os.listdir(parent), ["occupied"])
+        self.assertTrue(os.path.isdir(path))
+
+    def test_conflicting_batch_leaves_every_row_untouched(self):
+        registry = os.path.join(WORK, "conflict_registry", "snapshots.toml")
+        row = {"snapshot_id": "known", "files": [], "status": "Partial"}
+        fa.publish_snapshots(registry, [row], {"known": None})
+        before = readb(registry)
+        with self.assertRaises(fa.Refusal):
+            fa.publish_snapshots(registry, [row, dict(row, snapshot_id="other")], {"known": None, "other": None})
+        self.assertEqual(readb(registry), before)
 
 
 class Fixtures(unittest.TestCase):
