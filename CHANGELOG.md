@@ -38,7 +38,7 @@ snapshots.
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
 - **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
-  native host. The x86-64 Linux receipt runs on an rch worker. The only native aarch64 worker refuses admission: it
+  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 worker refuses admission: it
   reports 22 GiB free against a 30 GiB floor. BD-021 stays open until about 8 GiB is freed there, or the owner names
   another aarch64 host.
 
@@ -643,11 +643,17 @@ workspace that every later crate joins, the lints that hold from the first line,
     digests.
 - `scripts/e2e/bd_021_week1_receipt.sh` builds, lints and tests with `--locked`, then writes one receipt per host.
 - On x86-64 Linux (rch worker): `fmt` clean, `clippy -D warnings` clean, 27 tests passing.
+- The x86-64 week-1 receipt passes and validates, at commit
+  [`ff38fba`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ff38fbadc3b9cafb2f8afefc7694dac38e96f869): source digest `b04c8c9b…9ffb`, receipt
+  `blake3:f84dbd7e…5716`. The first attempt failed honestly at step 6. Without `.git`, the volume-path scan read a
+  test file that an earlier run had left in rch's target pool inside the worker checkout. `ff38fba` makes the
+  no-git walk skip rch work directories, tagged cache directories and gitignored directories. Details:
+  [`evidence/BD-021/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-021/NOTES.md).
 
 **Closed workstreams**
 
-- None yet. BD-021 closes with a week-1 receipt per declared native host. The x86-64 receipt is running; the
-  aarch64 receipt waits on worker disk (see Unreleased).
+- None yet. BD-021 closes with a week-1 receipt per declared native host. The x86-64 receipt is done; the aarch64
+  receipt waits on worker disk (see Unreleased).
 
 ## 15) Registry-lock ADR drafts and premise attribution (BD-020, 2026-11-30)
 
@@ -705,6 +711,8 @@ rulings will be made on, and keeps unratified premises marked as the lead's unti
   workspace skeleton, the `xtask` lints and the week-1 receipt tooling (BD-021).
 - [`f861797`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/f861797f268bb7a8aaca8ad2a8b38c0a7082f5e1): the registry-lock ADR drafts,
   the premise-attribution records and their check (BD-020).
+- [`ff38fba`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ff38fbadc3b9cafb2f8afefc7694dac38e96f869): the no-git volume scan fix that the x86-64
+  week-1 receipt was built from (BD-021).
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 
 ## Notes for agents
