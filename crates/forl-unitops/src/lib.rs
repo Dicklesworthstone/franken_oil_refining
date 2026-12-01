@@ -7,6 +7,7 @@ pub mod desalter;
 pub mod draw;
 pub mod fouling;
 pub mod fug;
+pub mod gas_plant;
 pub mod heater;
 pub mod kremser;
 pub mod pumparound;
