@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'xtask/**'
+      - 'crates/forl-qty/**'
       - 'crates/forl-basis/**'
       - 'crates/forl-stream/**'
       - 'crates/forl-thermo-bridge/**'

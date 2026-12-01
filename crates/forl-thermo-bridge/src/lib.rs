@@ -127,3 +127,5 @@ impl StoredEnergyPort for StoredInternalEnergy {
         self.0.on(reference)
     }
 }
+
+pub mod vapor_pressure;

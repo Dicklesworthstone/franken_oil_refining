@@ -537,6 +537,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-qty"
+version = "0.0.0"
+dependencies = [
+ "fs-math",
+]
+
+[[package]]
 name = "forl-registry"
 version = "0.0.0"
 dependencies = [
@@ -582,6 +589,7 @@ name = "forl-thermo-bridge"
 version = "0.0.0"
 dependencies = [
  "forl-balance",
+ "forl-qty",
  "forl-stream",
  "forl-types",
 ]
@@ -598,7 +606,9 @@ name = "forl-unitops"
 version = "0.0.0"
 dependencies = [
  "forl-balance",
+ "forl-qty",
  "forl-stream",
+ "forl-thermo-bridge",
  "forl-types",
 ]
 
@@ -634,6 +644,11 @@ dependencies = [
 
 [[package]]
 name = "fs-blake3"
+version = "0.0.1"
+source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
+
+[[package]]
+name = "fs-math"
 version = "0.0.1"
 source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
 
