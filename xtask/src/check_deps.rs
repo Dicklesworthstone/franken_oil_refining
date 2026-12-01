@@ -24,7 +24,9 @@
 //!    that names a `chrono` or `time` type (`L-5/chrono-time-public-api`). The last is a `syn` pass over the `src/`
 //!    of every production member that can name one. It resolves `use` aliases and the member's extern crate names
 //!    (renames included), and follows one level of re-export through a time foundation: the foundation's
-//!    `pub use chrono::…` items and its `pub type` aliases;
+//!    `pub use chrono::…` items and its `pub type` aliases. Its findings name the file, the line, the path as
+//!    written and the `chrono`/`time` path it resolves to (`fs_evidence::Timestamp, which resolves to
+//!    chrono::DateTime through fs-evidence 0.1.0`). It runs at every target and deduplicates;
 //! 4. L-10: more than one package id for a name that `[one_id] crates` lists (`L-10/<name>`), and more than one
 //!    revision among the `[one_id] one_revision` crates (`L-10/fs-revision`: one FrankenSim revision for every
 //!    `fs-*`). A git revision is the repository and resolved commit. A path checkout is the directory above its
@@ -610,11 +612,12 @@ impl Report {
 // The public-API pass for `chrono` and `time`
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// What a time foundation re-exports from `chrono` or `time`: everything (a glob) or these names.
+/// What a time foundation re-exports from `chrono` or `time`: everything (a glob), or these names, each with the
+/// `chrono`/`time` path it resolves to (`Timestamp` → `chrono::DateTime`).
 #[derive(Debug, Clone)]
 pub enum ReExports {
     All,
-    Names(BTreeSet<String>),
+    Names(BTreeMap<String, String>),
 }
 
 /// What an extern crate name of the scanned crate stands for.
@@ -622,8 +625,8 @@ pub enum ReExports {
 pub enum Extern {
     /// `chrono` or `time` itself (the value is the package name).
     Time(String),
-    /// An allow-listed time foundation, with what it re-exports.
-    Foundation(ReExports),
+    /// An allow-listed time foundation (`label` is its `name version`), with what it re-exports.
+    Foundation { label: String, re: ReExports },
 }
 
 fn flatten_use(
@@ -719,9 +722,10 @@ struct FileScan<'a> {
 }
 
 impl FileScan<'_> {
-    /// Whether a path names a `chrono` or `time` item, with a description. A leading `use` alias is expanded first.
-    /// A local module or type of the same name shadows an extern crate name; a leading `::` always names an extern.
-    fn hit(&self, segs: &[String], leading_colon: bool) -> Option<String> {
+    /// The path with a leading `use` alias expanded, and what its first segment stands for. `None` when the first
+    /// segment is no extern name, or a local module or type of the same name shadows it (a leading `::` always names
+    /// an extern).
+    fn resolve(&self, segs: &[String], leading_colon: bool) -> Option<(Vec<String>, &Extern)> {
         let mut r = segs.to_vec();
         let mut expanded = false;
         if !leading_colon && let Some(full) = segs.first().and_then(|s| self.aliases.get(s)) {
@@ -733,19 +737,52 @@ impl FileScan<'_> {
         if !leading_colon && !expanded && self.locals.contains(first) {
             return None;
         }
-        match self.externs.get(first)? {
-            Extern::Time(pkg) => Some(format!("{} ({pkg})", r.join("::"))),
-            Extern::Foundation(ReExports::All) => Some(format!(
-                "{} (a glob re-export of chrono or time)",
-                r.join("::")
+        let ext = self.externs.get(first)?;
+        Some((r, ext))
+    }
+
+    /// The `chrono`/`time` path a path names, written with the package name (`ch::NaiveDate` → `chrono::NaiveDate`).
+    fn time_path(&self, segs: &[String], leading_colon: bool) -> Option<String> {
+        match self.resolve(segs, leading_colon)? {
+            (r, Extern::Time(pkg)) => {
+                let mut p = vec![pkg.clone()];
+                p.extend_from_slice(&r[1..]);
+                Some(p.join("::"))
+            }
+            _ => None,
+        }
+    }
+
+    /// Whether a path names a `chrono` or `time` item, with a description that gives the path as written and, for a
+    /// foundation's re-export, the path it resolves to and the foundation.
+    fn hit(&self, segs: &[String], leading_colon: bool) -> Option<String> {
+        let (r, ext) = self.resolve(segs, leading_colon)?;
+        let written = r.join("::");
+        match ext {
+            Extern::Time(_) => {
+                let to = self.time_path(segs, leading_colon)?;
+                Some(if to == written {
+                    to
+                } else {
+                    format!("{written}, which is {to}")
+                })
+            }
+            Extern::Foundation {
+                label,
+                re: ReExports::All,
+            } => Some(format!(
+                "{written}, through a glob re-export of chrono or time by {label}"
             )),
-            Extern::Foundation(ReExports::Names(n)) if r.get(1).is_some_and(|s| n.contains(s)) => {
+            Extern::Foundation {
+                label,
+                re: ReExports::Names(n),
+            } => {
+                let to = n.get(r.get(1)?)?;
+                let rest: String = r[2..].iter().map(|s| format!("::{s}")).collect();
                 Some(format!(
-                    "{} (re-exported from chrono or time)",
-                    r.join("::")
+                    "{written}, which resolves to {to}{rest} through {label}"
                 ))
             }
-            Extern::Foundation(_) => None,
         }
     }
 
@@ -949,7 +986,7 @@ pub fn foundation_reexports(
         hits: Vec::new(),
     };
     collect_names(&file.items, &mut probe.aliases, &mut probe.locals);
-    let mut names = BTreeSet::new();
+    let mut names = BTreeMap::new();
     let mut all = false;
     for item in &file.items {
         match item {
@@ -957,11 +994,11 @@ pub fn foundation_reexports(
                 let mut flat = Vec::new();
                 flatten_use(&mut Vec::new(), &u.tree, &mut flat);
                 for (name, full) in flat {
-                    if probe.hit(&full, u.leading_colon.is_some()).is_some() {
+                    if let Some(to) = probe.time_path(&full, u.leading_colon.is_some()) {
                         if name == "*" {
                             all = true;
                         } else {
-                            names.insert(name);
+                            names.insert(name, to);
                         }
                     }
                 }
@@ -969,11 +1006,12 @@ pub fn foundation_reexports(
             syn::Item::Type(t) if is_pub(&t.vis) => {
                 let mut c = PathCollector::default();
                 c.visit_type(&t.ty);
-                if c.paths
+                if let Some(to) = c
+                    .paths
                     .iter()
-                    .any(|(segs, lead, _)| probe.hit(segs, *lead).is_some())
+                    .find_map(|(segs, lead, _)| probe.time_path(segs, *lead))
                 {
-                    names.insert(t.ident.to_string());
+                    names.insert(t.ident.to_string(), to);
                 }
             }
             _ => {}
@@ -1386,7 +1424,13 @@ fn public_api_pass(
         let mut externs = time_externs(g, r);
         for e in g.out(r).iter().filter(|e| e.normal_or_build) {
             if let Some(re) = reexports.get(&e.to) {
-                externs.insert(e.extern_name.clone(), Extern::Foundation(re.clone()));
+                externs.insert(
+                    e.extern_name.clone(),
+                    Extern::Foundation {
+                        label: g.label(&e.to),
+                        re: re.clone(),
+                    },
+                );
             }
         }
         // A member with no extern name for chrono, time or a re-exporting foundation cannot name either.
@@ -1656,15 +1700,18 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
-        // A renamed dependency: `ch` stands for chrono.
+        // A renamed dependency: `ch` stands for chrono, and the finding says so.
         let mut renamed = BTreeMap::new();
         renamed.insert("ch".to_string(), Extern::Time("chrono".into()));
         assert_eq!(
-            scan_public_api("pub fn f() -> ch::NaiveDate { todo!() }", &renamed)
-                .unwrap()
-                .len(),
-            1
+            scan_public_api("pub fn f() -> ch::NaiveDate { todo!() }", &renamed).unwrap(),
+            vec![(1, "ch::NaiveDate, which is chrono::NaiveDate".to_string())]
         );
+        // A renamed foundation import resolves through the rename too.
+        let fr = foundation_reexports("pub use ch::NaiveTime as Clock;", &renamed)
+            .unwrap()
+            .unwrap();
+        assert!(matches!(&fr, ReExports::Names(m) if m["Clock"] == "chrono::NaiveTime"));
     }
 
     #[test]
@@ -1676,9 +1723,31 @@ mod tests {
         )
         .unwrap()
         .unwrap();
+        match &re {
+            ReExports::Names(m) => {
+                assert_eq!(m["Timestamp"], "chrono::DateTime");
+                assert_eq!(m["Day"], "chrono::NaiveDate");
+            }
+            ReExports::All => panic!("named re-exports, not a glob"),
+        }
         let mut ex = BTreeMap::new();
-        ex.insert("stamp".to_string(), Extern::Foundation(re));
+        ex.insert(
+            "stamp".to_string(),
+            Extern::Foundation {
+                label: "stamp 0.1.0".into(),
+                re,
+            },
+        );
         let n = |s: &str| scan_public_api(s, &ex).unwrap().len();
+        // The finding gives the path as written, what it resolves to and the foundation.
+        assert_eq!(
+            scan_public_api("pub fn at() -> stamp::Timestamp<Utc> { todo!() }", &ex).unwrap(),
+            vec![(
+                1,
+                "stamp::Timestamp, which resolves to chrono::DateTime through stamp 0.1.0"
+                    .to_string()
+            )]
+        );
         assert_eq!(n("pub fn at() -> stamp::Timestamp { todo!() }"), 1);
         assert_eq!(n("pub fn at() -> stamp::Day { todo!() }"), 1);
         assert_eq!(n("pub fn at() -> stamp::Other { todo!() }"), 0);

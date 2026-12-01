@@ -312,6 +312,38 @@ fn banned_deep_inverted_path() {
 }
 
 #[test]
+fn public_api_finding_names_file_line_and_resolved_path() {
+    // X2 #28: the member uses only the allow-listed transitive path, but its public signature returns the
+    // foundation's re-export of `chrono::DateTime`. The finding names the file, the line and the resolved path.
+    let lines = run_case("chrono_public_signature_via_foundation_planted");
+    let api: Vec<&Value> = of_kind(&lines, "finding")
+        .into_iter()
+        .filter(|f| f["rule"] == "L-5/chrono-time-public-api")
+        .collect();
+    log(
+        "public_api_finding_names_file_line_and_resolved_path",
+        "finding",
+        Some(8),
+        json!(api),
+    );
+    assert_eq!(
+        api.len(),
+        1,
+        "one finding: the source pass runs at every target and deduplicates"
+    );
+    let f = api[0];
+    assert_eq!(f["crate"], "forl-src");
+    assert_eq!(f["file"], "src/lib.rs");
+    assert_eq!(f["line"], 3);
+    assert_eq!(
+        f["detail"],
+        "a public item names fs_evidence::Timestamp, which resolves to chrono::DateTime through fs-evidence 0.1.0"
+    );
+    // The same graph with the type used privately passes (also its own fixture case).
+    run_case("chrono_private_use_same_graph_honest");
+}
+
+#[test]
 fn dev_and_t_reported_separately() {
     for name in ["scratch_clarabel_honest", "banned_dev_only_honest"] {
         let lines = run_case(name);
