@@ -1,5 +1,6 @@
 //! Preheat and furnace energy on one declared formation reference (§16.4–§16.5).
 use forl_balance::energy::{EnergyCard, EnergyError, EnergyReceipt, EnergyStep, audit_energy};
+use forl_qty::det::expm1;
 use forl_stream::energy::{EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort};
 use forl_thermo_bridge::TotalEnthalpy;
 
@@ -10,6 +11,7 @@ pub enum HeaterError {
     EmptyFlowEnthalpy,
     InvalidEfficiency,
     InvalidEnvelope,
+    InvalidFoulingResistance,
     ZeroInterval,
     NoFlowDuty,
     CoolingRequested,
@@ -324,4 +326,206 @@ impl FurnaceCard {
             energy,
         })
     }
+}
+
+/// A countercurrent group with a common temperature validity box. The
+/// thermal state stays on a constant-capacity, single-phase segment.
+#[derive(Clone, Copy, Debug)]
+pub struct ExchangerCard {
+    area_m2: f64,
+    clean_u_w_per_m2_k: f64,
+    minimum_k: f64,
+    maximum_k: f64,
+}
+
+#[derive(Debug)]
+pub struct ExchangerRun {
+    pub cold_outlet: SensibleFlow,
+    pub hot_outlet: SensibleFlow,
+    pub ua_w_per_k: f64,
+    pub effectiveness: f64,
+    pub predicted_heat_to_cold_j: f64,
+    /// Signed, toward-zero quantization of the predicted heat. The hot
+    /// stream transfers the exact opposite quantity.
+    pub heat_to_cold_j: i64,
+    pub no_flow: bool,
+    pub energy: EnergyReceipt,
+}
+
+impl ExchangerCard {
+    pub fn new(
+        area_m2: f64,
+        clean_u_w_per_m2_k: f64,
+        minimum_k: f64,
+        maximum_k: f64,
+    ) -> Result<Self, HeaterError> {
+        if !area_m2.is_finite()
+            || area_m2 < 0.0
+            || !clean_u_w_per_m2_k.is_finite()
+            || clean_u_w_per_m2_k <= 0.0
+            || !(area_m2 * clean_u_w_per_m2_k).is_finite()
+            || !(minimum_k > 0.0 && minimum_k <= maximum_k && maximum_k.is_finite())
+        {
+            return Err(HeaterError::InvalidEnvelope);
+        }
+        Ok(Self {
+            area_m2,
+            clean_u_w_per_m2_k,
+            minimum_k,
+            maximum_k,
+        })
+    }
+
+    fn in_box(&self, flow: SensibleFlow) -> Result<(), HeaterError> {
+        if (self.minimum_k..=self.maximum_k).contains(&flow.temperature_k) {
+            Ok(())
+        } else {
+            Err(HeaterError::TemperatureLimit)
+        }
+    }
+
+    pub fn run(
+        &self,
+        energy_card: &EnergyCard,
+        cold: SensibleFlow,
+        hot: SensibleFlow,
+        resistance_m2_k_per_w: f64,
+        interval_seconds: u64,
+    ) -> Result<ExchangerRun, HeaterError> {
+        if interval_seconds == 0 {
+            return Err(HeaterError::ZeroInterval);
+        }
+        if !resistance_m2_k_per_w.is_finite() || resistance_m2_k_per_w < 0.0 {
+            return Err(HeaterError::InvalidFoulingResistance);
+        }
+        self.in_box(cold)?;
+        self.in_box(hot)?;
+        cold.flow_enthalpy_on(energy_card.reference())
+            .map_err(HeaterError::Reference)?;
+        hot.flow_enthalpy_on(energy_card.reference())
+            .map_err(HeaterError::Reference)?;
+        let ua_w_per_k = self.area_m2 / (1.0 / self.clean_u_w_per_m2_k + resistance_m2_k_per_w);
+        let no_flow = cold.is_empty() || hot.is_empty();
+        let mut effectiveness = 0.0;
+        let mut predicted_heat_to_cold_j = 0.0;
+        if !no_flow && ua_w_per_k > 0.0 {
+            let c_min = cold.heat_capacity_j_per_k.min(hot.heat_capacity_j_per_k);
+            let c_max = cold.heat_capacity_j_per_k.max(hot.heat_capacity_j_per_k);
+            let ratio = c_min / c_max;
+            let ntu = ua_w_per_k / (c_min / interval_seconds as f64);
+            effectiveness = if ntu.is_infinite() {
+                1.0
+            } else if ratio == 1.0 {
+                ntu / (1.0 + ntu)
+            } else {
+                let difference = 1.0 - ratio;
+                let removal = -expm1(-ntu * difference);
+                if removal == 0.0 {
+                    ntu / (1.0 + ratio * ntu)
+                } else {
+                    removal / (difference + ratio * removal)
+                }
+            };
+            predicted_heat_to_cold_j =
+                (effectiveness * c_min) * (hot.temperature_k - cold.temperature_k);
+        }
+        // The symmetric i64 domain permits applying both signs without
+        // either a saturating cast or an unrepresentable opposite transfer.
+        if !predicted_heat_to_cold_j.is_finite()
+            || predicted_heat_to_cold_j.abs() >= 9_223_372_036_854_775_808.0
+        {
+            return Err(HeaterError::ArithmeticOverflow);
+        }
+        let heat_to_cold_j = predicted_heat_to_cold_j.trunc() as i64;
+        let cold_outlet = cold.add_heat(heat_to_cold_j)?;
+        let hot_outlet = hot.add_heat(-heat_to_cold_j)?;
+        self.in_box(cold_outlet)?;
+        self.in_box(hot_outlet)?;
+        let energy = audit_energy(
+            energy_card,
+            &EnergyStep {
+                inlets: &[&cold, &hot],
+                outlets: &[&cold_outlet, &hot_outlet],
+                ..EnergyStep::default()
+            },
+        )
+        .map_err(HeaterError::Energy)?;
+        Ok(ExchangerRun {
+            cold_outlet,
+            hot_outlet,
+            ua_w_per_k,
+            effectiveness,
+            predicted_heat_to_cold_j,
+            heat_to_cold_j,
+            no_flow,
+            energy,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PreheatStage {
+    pub card: ExchangerCard,
+    pub hot_inlet: SensibleFlow,
+    pub fouling_resistance_m2_k_per_w: f64,
+}
+
+#[derive(Debug)]
+pub struct PreheatRun {
+    pub crude_outlet: SensibleFlow,
+    pub stages: Vec<ExchangerRun>,
+    pub recovered_heat_j: i64,
+    /// The whole train includes every hot input and its actual cooled return.
+    pub energy: EnergyReceipt,
+}
+
+/// Execute exchanger groups in the supplied network order. Each group's
+/// cold inlet is the actual output of the preceding group.
+pub fn run_preheat(
+    energy_card: &EnergyCard,
+    crude: SensibleFlow,
+    stages: &[PreheatStage],
+    interval_seconds: u64,
+) -> Result<PreheatRun, HeaterError> {
+    if interval_seconds == 0 {
+        return Err(HeaterError::ZeroInterval);
+    }
+    let mut crude_outlet = crude;
+    let mut runs = Vec::with_capacity(stages.len());
+    let mut recovered_heat_j = 0i64;
+    for stage in stages {
+        let run = stage.card.run(
+            energy_card,
+            crude_outlet,
+            stage.hot_inlet,
+            stage.fouling_resistance_m2_k_per_w,
+            interval_seconds,
+        )?;
+        recovered_heat_j = recovered_heat_j
+            .checked_add(run.heat_to_cold_j)
+            .ok_or(HeaterError::ArithmeticOverflow)?;
+        crude_outlet = run.cold_outlet;
+        runs.push(run);
+    }
+    let mut inlets: Vec<&dyn FlowEnthalpyPort> = Vec::with_capacity(stages.len() + 1);
+    inlets.push(&crude);
+    inlets.extend(stages.iter().map(|s| &s.hot_inlet as &dyn FlowEnthalpyPort));
+    let mut outlets: Vec<&dyn FlowEnthalpyPort> = Vec::with_capacity(runs.len() + 1);
+    outlets.push(&crude_outlet);
+    outlets.extend(runs.iter().map(|r| &r.hot_outlet as &dyn FlowEnthalpyPort));
+    let energy = audit_energy(
+        energy_card,
+        &EnergyStep {
+            inlets: &inlets,
+            outlets: &outlets,
+            ..EnergyStep::default()
+        },
+    )
+    .map_err(HeaterError::Energy)?;
+    Ok(PreheatRun {
+        crude_outlet,
+        stages: runs,
+        recovered_heat_j,
+        energy,
+    })
 }
