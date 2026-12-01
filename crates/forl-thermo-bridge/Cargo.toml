@@ -1,0 +1,18 @@
+[package]
+name = "forl-thermo-bridge"
+description = "Reference-bound thermochemical energy ports for refinery material accounting"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-stream.workspace = true
+
+[dev-dependencies]
+forl-balance = { path = "../forl-balance" }
+forl-types.workspace = true
+
+[lints]
+workspace = true

@@ -19,7 +19,7 @@ const WK0_CRATES: &[&str] = &[
     "forl-store",
     "forl-src",
 ];
-const MATERIAL_CRATES: &[&str] = &["forl-basis", "forl-balance", "forl-stream"];
+const MATERIAL_CRATES: &[&str] = &["forl-basis", "forl-balance", "forl-stream", "forl-thermo-bridge"];
 
 fn workspace_members() -> impl Iterator<Item = &'static str> {
     WK0_CRATES.iter().chain(MATERIAL_CRATES).copied().chain(["xtask"])

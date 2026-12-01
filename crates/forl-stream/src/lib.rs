@@ -245,3 +245,5 @@ impl StreamInventory {
         Ok(totals)
     }
 }
+
+pub mod energy;

@@ -577,6 +577,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-thermo-bridge"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-types"
 version = "0.0.0"
 dependencies = [
