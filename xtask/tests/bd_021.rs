@@ -20,6 +20,7 @@ const WK0_CRATES: &[&str] = &[
     "forl-src",
 ];
 const MATERIAL_CRATES: &[&str] = &[
+    "forl-qty",
     "forl-basis",
     "forl-balance",
     "forl-stream",
