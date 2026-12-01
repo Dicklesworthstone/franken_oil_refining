@@ -3,6 +3,7 @@ use forl_stream::{
     StreamInventory, TraceAccount,
 };
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
+use forl_unitops::wash::{WashLawError, WashZoneLaw};
 use forl_unitops::{WashCardError, WashError, WashPoint, WashZoneCard};
 
 fn layout(tag: &[u8]) -> ComponentLayout {
@@ -80,7 +81,17 @@ fn one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass() {
     assert_eq!(no_carryover.hvgo, clean);
     assert_eq!(no_carryover.vacuum_residue, residue);
 
+    // At a fractional wash rate one kg/h above the minimum, e₀=0.02
+    // and κ=ln 2 give the same 1% carryover as the tabulated witness.
+    let law = WashZoneLaw::new(9.875, 0.02, std::f64::consts::LN_2, 100).unwrap();
+    let evaluated = law.run(&layout, 10.875, clean.clone(), &residue).unwrap();
     let products = card.run(&layout, 10, clean, &residue).unwrap();
+    assert_eq!(evaluated.point.wash_kg_per_hour, 10.875);
+    assert!((evaluated.point.modeled_fraction - 0.01).abs() < 1e-15);
+    assert_eq!((evaluated.point.entrained_parts, evaluated.point.total_parts), (1, 100));
+    assert_eq!(evaluated.hvgo, products.hvgo);
+    assert_eq!(evaluated.vacuum_residue, products.vacuum_residue);
+    assert_eq!(evaluated.receipts, products.receipts);
     let hvgo = products.hvgo.elements(&layout).unwrap();
     let mass_fg = weights.mass_fg(&hvgo).unwrap();
     let fg_per_kg = 1_000_000_000_000_000_000_i128;
@@ -173,4 +184,62 @@ fn card_admission_checks_exact_shares_and_ordering() {
         WashZoneCard::new(vec![point(1, u64::MAX - 1, u64::MAX), point(2, 1, 1)]).unwrap_err(),
         WashCardError::IncreasingEntrainment
     );
+}
+
+#[test]
+fn modeled_entrainment_and_quantized_carryover_decrease_with_wash_rate() {
+    let law = WashZoneLaw::new(5.125, 0.376, 0.8, 1_000_000).unwrap();
+    let mut previous = law.evaluate(5.125).unwrap();
+    assert_eq!(previous.entrained_parts, 376_000);
+    for i in 1..=2000 {
+        let rate = 5.125 + f64::from(i) / 128.0;
+        let next = law.evaluate(rate).unwrap();
+        assert!(next.modeled_fraction < previous.modeled_fraction);
+        assert!(next.entrained_parts <= previous.entrained_parts);
+        let applied = next.entrained_parts as f64 / next.total_parts as f64;
+        assert!((applied - next.modeled_fraction).abs() <= 0.50000001e-6);
+        previous = next;
+    }
+}
+
+#[test]
+fn exact_card_weights_cover_ties_wide_denominators_and_underflow() {
+    let applied = |fraction, denominator| {
+        WashZoneLaw::new(0.0, fraction, 0.0, denominator)
+            .unwrap()
+            .evaluate(f64::MAX)
+            .unwrap()
+            .entrained_parts
+    };
+    assert_eq!(applied(0.25, 2), 0);
+    assert_eq!(applied(0.75, 2), 2);
+    assert_eq!(applied(0.5, u64::MAX), 1u64 << 63);
+    assert_eq!(applied(1.0, u64::MAX), u64::MAX);
+    assert_eq!(applied(0.5, u64::MAX - 2), (1u64 << 63) - 2);
+    assert_eq!(applied(f64::from_bits(1), u64::MAX), 0);
+    let none = WashZoneLaw::new(0.0, 0.0, 1.0, 100).unwrap();
+    assert_eq!(none.evaluate(3.75).unwrap().modeled_fraction, 0.0);
+    let steep = WashZoneLaw::new(2.0, 1.0, f64::MAX, 1000).unwrap();
+    assert_eq!(steep.evaluate(2.0).unwrap().entrained_parts, 1000);
+    assert_eq!(steep.evaluate(f64::MAX).unwrap().entrained_parts, 0);
+}
+
+#[test]
+fn wash_card_and_operating_domain_are_checked_before_routing() {
+    use WashLawError::*;
+    for (min, base, decay, den, error) in [
+        (f64::NAN, 0.1, 1.0, 1, InvalidMinimumRate),
+        (-1.0, 0.1, 1.0, 1, InvalidMinimumRate),
+        (0.0, f64::NAN, 1.0, 1, InvalidBaseFraction),
+        (0.0, 1.001, 1.0, 1, InvalidBaseFraction),
+        (0.0, 0.1, -0.1, 1, InvalidDecayCoefficient),
+        (0.0, 0.1, f64::INFINITY, 1, InvalidDecayCoefficient),
+        (0.0, 0.0, 0.0, 0, ZeroDenominator),
+    ] {
+        assert_eq!(WashZoneLaw::new(min, base, decay, den).unwrap_err(), error);
+    }
+    let law = WashZoneLaw::new(1.5, 0.01, 2.0, 1000).unwrap();
+    assert_eq!(law.evaluate(1.499).unwrap_err().refusal_code(), Some(106));
+    assert_eq!(law.evaluate(f64::NAN).unwrap_err(), WashError::InvalidWashRate);
+    assert_eq!(law.evaluate(f64::INFINITY).unwrap_err(), WashError::InvalidWashRate);
 }

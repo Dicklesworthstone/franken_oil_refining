@@ -2,7 +2,14 @@
 #![forbid(unsafe_code)]
 
 pub mod cdu;
+pub mod column;
 pub mod draw;
+pub mod pumparound;
+pub mod response;
+mod recovery;
+pub mod separation;
+pub mod vacuum;
+pub mod wash;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{
@@ -34,9 +41,11 @@ pub struct WashZoneCard(Box<[WashPoint]>);
 #[derive(Debug, PartialEq, Eq)]
 pub enum WashError {
     /// FORL-REF-106. Includes wash below the minimum of the card.
-    OutsideCard {
-        wash_kg_per_hour: u64,
-    },
+    OutsideCard { wash_kg_per_hour: u64 },
+    /// A continuous-rate card requires a finite operating rate.
+    InvalidWashRate,
+    /// The rate is below the continuous wash card’s qualified range.
+    BelowMinimum,
     Inventory(InventoryError),
     Split(SplitError<ApportionmentError>),
 }
@@ -44,7 +53,7 @@ pub enum WashError {
 impl WashError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::OutsideCard { .. } => Some(106),
+            Self::OutsideCard { .. } | Self::BelowMinimum => Some(106),
             Self::Split(SplitError::Apportionment(_)) => Some(ApportionmentError::CODE),
             _ => None,
         }
@@ -52,10 +61,10 @@ impl WashError {
 }
 
 #[derive(Debug)]
-pub struct WashProducts {
+pub struct WashProducts<P = WashPoint> {
     pub hvgo: StreamInventory,
     pub vacuum_residue: StreamInventory,
-    pub point: WashPoint,
+    pub point: P,
     pub receipts: Vec<ApportionmentReceipt>,
 }
 
@@ -100,35 +109,55 @@ impl WashZoneCard {
             .binary_search_by_key(&wash_kg_per_hour, |p| p.wash_kg_per_hour)
             .map_err(|_| WashError::OutsideCard { wash_kg_per_hour })?;
         let point = self.0[ix];
-        if layout.digest() != clean_hvgo.layout_digest()
-            || layout.digest() != flash_zone_liquid.layout_digest()
-        {
-            return Err(WashError::Inventory(InventoryError::LayoutMismatch));
-        }
-
-        let recipients = [
-            RecipientWeight {
-                component: ComponentIx(0),
-                weight: point.total_parts - point.entrained_parts,
-            },
-            RecipientWeight {
-                component: ComponentIx(1),
-                weight: point.entrained_parts,
-            },
-        ];
-        let split = flash_zone_liquid
-            .split(&IntegerApportioner, &recipients)
-            .map_err(WashError::Split)?;
-        let mut legs = split.children.into_iter();
-        let (_, vacuum_residue) = legs.next().expect("one child per recipient");
-        let (_, carryover) = legs.next().expect("one child per recipient");
-        let hvgo =
-            StreamInventory::mix(layout, &[clean_hvgo, carryover]).map_err(WashError::Inventory)?;
-        Ok(WashProducts {
-            hvgo,
-            vacuum_residue,
+        split_wash_liquid(
+            layout,
+            clean_hvgo,
+            flash_zone_liquid,
+            point.entrained_parts,
+            point.total_parts,
             point,
-            receipts: split.receipts,
-        })
+        )
     }
+}
+
+// Tabulated and evaluated cards share one physical split. The returned point
+// records the operating data for the specific card that generated the weights.
+fn split_wash_liquid<P>(
+    layout: &ComponentLayout,
+    clean_hvgo: StreamInventory,
+    flash_zone_liquid: &StreamInventory,
+    entrained_parts: u64,
+    total_parts: u64,
+    point: P,
+) -> Result<WashProducts<P>, WashError> {
+    if layout.digest() != clean_hvgo.layout_digest()
+        || layout.digest() != flash_zone_liquid.layout_digest()
+    {
+        return Err(WashError::Inventory(InventoryError::LayoutMismatch));
+    }
+
+    let recipients = [
+        RecipientWeight {
+            component: ComponentIx(0),
+            weight: total_parts - entrained_parts,
+        },
+        RecipientWeight {
+            component: ComponentIx(1),
+            weight: entrained_parts,
+        },
+    ];
+    let split = flash_zone_liquid
+        .split(&IntegerApportioner, &recipients)
+        .map_err(WashError::Split)?;
+    let mut legs = split.children.into_iter();
+    let (_, vacuum_residue) = legs.next().expect("one child per recipient");
+    let (_, carryover) = legs.next().expect("one child per recipient");
+    let hvgo = StreamInventory::mix(layout, &[clean_hvgo, carryover])
+        .map_err(WashError::Inventory)?;
+    Ok(WashProducts {
+        hvgo,
+        vacuum_residue,
+        point,
+        receipts: split.receipts,
+    })
 }

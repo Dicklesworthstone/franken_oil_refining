@@ -24,6 +24,8 @@ pub struct DrawRecovery {
 pub struct FittedDraw {
     pub outlet: Draw,
     pub recoveries: Vec<DrawRecovery>,
+    /// Sum of allocated rates on the input model's integer rate basis.
+    /// Column runs also report the physical interval mass in `BoundaryRun::mass_fg`.
     pub achieved_rate: u64,
     pub iterations: u8,
 }
@@ -60,7 +62,7 @@ impl DrawError {
 // Search on p in [0, 1], where exp(c) = p/(1-p). The endpoints are
 // exact routing decisions. Q32 and positive u32 odds keep the *sum*
 // of both weights below u64::MAX, including at the two endpoints.
-const SCALE: u64 = 1 << 32;
+pub(crate) const SCALE: u64 = 1 << 32;
 
 fn weights(feed: DrawFeed, p: u64) -> (u64, u64) {
     (
@@ -111,6 +113,12 @@ fn result(
         achieved_rate,
         iterations,
     }
+}
+
+/// Evaluate an already admitted odds table at one grid setting. The column
+/// uses the same weights and model-rate accounting while searching on material.
+pub(crate) fn at_setting(outlet: Draw, feed: &[DrawFeed], p: u64, iterations: u8) -> FittedDraw {
+    result(outlet, feed, p, total_draw(feed, p), iterations)
 }
 
 /// Fit a common multiplier by monotone bisection. Every evaluated rate

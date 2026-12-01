@@ -106,6 +106,29 @@ impl Default for ElementInventory {
     }
 }
 
+impl ElementInventory {
+    fn add_row(&mut self, layout: &ComponentLayout, ix: ComponentIx, amount: MaterialAmount) -> Result<(), InventoryError> {
+        match amount {
+            MaterialAmount::Species { umol, carry_nmol } => {
+                let ComponentKind::DefinedSpecies { atoms, .. } = slot(layout, ix)? else {
+                    return Err(InventoryError::ComponentKind(ix));
+                };
+                let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
+                for &(z, count) in atoms.iter() {
+                    self.atoms_nmol[usize::from(z)] += nmol * i128::from(count);
+                }
+            }
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                for (z, value) in BULK_ELEMENTS.into_iter().zip(bulk_umol) {
+                    self.atoms_nmol[usize::from(z)] += i128::from(value) * 1000;
+                }
+                self.ash_ug += i128::from(ash_ug);
+            }
+        }
+        Ok(())
+    }
+}
+
 /// The caller provides the weights for its pinned edition, in femtograms per nmol.
 pub struct AtomicWeights {
     pub revision: Digest32,
@@ -268,6 +291,52 @@ impl StreamInventory {
         &self.traces
     }
 
+    /// Material on each component's cut-rate basis, in femtograms. Include
+    /// the organic chlorine carried by a component even when that trace is its
+    /// only stock. Free salts and whole-stream traces have separate routings.
+    pub fn cut_masses_fg(
+        &self,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+    ) -> Result<BTreeMap<ComponentIx, i128>, InventoryError> {
+        if self.layout != layout.digest() {
+            return Err(InventoryError::LayoutMismatch);
+        }
+        let trace_only = self.traces.keys().filter_map(|account| match account {
+            TraceAccount::OrganicChlorine(ix) if !self.rows.contains_key(ix) => Some(*ix),
+            _ => None,
+        });
+        self.rows.keys().copied().chain(trace_only)
+            .map(|ix| Ok((ix, self.cut_mass_fg(layout, weights, ix)?)))
+            .collect()
+    }
+
+    /// Mass of one material slot and its bound chlorine at this layout edition.
+    /// A known empty slot contributes zero.
+    pub fn cut_mass_fg(
+        &self,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+        ix: ComponentIx,
+    ) -> Result<i128, InventoryError> {
+        if self.layout != layout.digest() {
+            return Err(InventoryError::LayoutMismatch);
+        }
+        let mut elements = ElementInventory::default();
+        if let Some(&row) = self.rows.get(&ix) {
+            elements.add_row(layout, ix, row)?;
+        } else {
+            slot(layout, ix)?;
+        }
+        let trace = TraceAccount::OrganicChlorine(ix);
+        if let Some(&nmol) = self.traces.get(&trace) {
+            for &(z, count) in trace.formula() {
+                elements.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);
+            }
+        }
+        weights.mass_fg(&elements)
+    }
+
     /// Derive atoms independently of a unit kernel's asserted totals.
     pub fn elements(&self, layout: &ComponentLayout) -> Result<ElementInventory, InventoryError> {
         if layout.digest() != self.layout {
@@ -277,23 +346,7 @@ impl StreamInventory {
         // There are at most 2^32 distinct component indices. Even summing i64::MAX
         // µmol × 1000 × u16::MAX over all of them uses fewer than 122 signed bits.
         for (&ix, &amount) in &self.rows {
-            match amount {
-                MaterialAmount::Species { umol, carry_nmol } => {
-                    let ComponentKind::DefinedSpecies { atoms, .. } = slot(layout, ix)? else {
-                        return Err(InventoryError::ComponentKind(ix));
-                    };
-                    let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
-                    for &(z, count) in atoms.iter() {
-                        totals.atoms_nmol[usize::from(z)] += nmol * i128::from(count);
-                    }
-                }
-                MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                    for (z, value) in BULK_ELEMENTS.into_iter().zip(bulk_umol) {
-                        totals.atoms_nmol[usize::from(z)] += i128::from(value) * 1000;
-                    }
-                    totals.ash_ug += i128::from(ash_ug);
-                }
-            }
+            totals.add_row(layout, ix, amount)?;
         }
         for (&account, &nmol) in &self.traces {
             for &(z, count) in account.formula() {
