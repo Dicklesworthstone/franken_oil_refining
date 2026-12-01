@@ -8,6 +8,14 @@ from flash-zone residue into heavy vacuum gas oil, using the balance apportioner
 The result includes both inventories, the selected point and the apportionment receipts.
 An uncharacterized rate, including operation below the minimum wash, returns `OutsideCard` (106).
 
+The desalter mixes crude and admitted pure-water wash before an exact oil/brine split.
+Its wash response uses the measured wash-water-to-whole-crude mass ratio and explicit evaluated
+temperature, mixing and compatibility factors within the card domain. Inorganic chloride salts
+follow the salt-removal law. Organic chlorine follows its oil component, including oil undercarry.
+Water carryover has its own recovery fraction. Additional aqueous salts and every other free trace
+require declared routes. The evaluated removal efficiency is capped at 0.99, and the returned
+integer weights enforce that cap even at coarse recovery denominators.
+
 The atmospheric-column cut kernel (§16.5) accepts component-specific integer recovery vectors
 at a characterized operating point and returns off-gas, naphtha, kerosene, diesel,
 atmospheric gas oil, atmospheric residue and sour water. Carrier-bound organic chlorine

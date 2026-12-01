@@ -3,6 +3,7 @@
 
 pub mod cdu;
 pub mod column;
+pub mod desalter;
 pub mod draw;
 pub mod fouling;
 pub mod heater;
