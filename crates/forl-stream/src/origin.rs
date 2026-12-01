@@ -37,6 +37,9 @@ impl TauRet {
 
 #[derive(Clone, Copy, Debug)]
 pub struct OriginBudget {
+    /// Maximum explicit origins in each retained vector after truncation. A
+    /// caller budgeting a whole job must also account for the inflows, the
+    /// aggregation map and the conservative residual-card set.
     pub max_entries: usize,
 }
 
@@ -72,7 +75,7 @@ pub struct OriginVec {
 
 /// An optional exact breakdown of this particular input's residual, supplied by
 /// its movement history. The caller owns the provenance of the breakdown.
-/// Its mass and set of grade cards are verified against the input when needed.
+/// Its mass and card membership are verified against the input when needed.
 #[derive(Clone, Copy)]
 pub struct OriginInflow<'a> {
     pub origins: &'a OriginVec,
@@ -104,6 +107,8 @@ impl OriginVec {
         self.residual_fg
     }
 
+    /// Possible grade cards in the hidden mass. An opaque physical split can
+    /// leave an outlet with a strict subset of its parent's actual cards.
     pub fn residual_cards(&self) -> &BTreeSet<Digest32> {
         &self.residual_cards
     }
@@ -180,6 +185,26 @@ impl OriginVec {
         Self::aggregate(inflows.iter().copied(), tau, budget)
     }
 
+    fn restore_residual(
+        &self,
+        rows: &[(OriginId, i128)],
+        explicit: &mut BTreeMap<OriginId, i128>,
+    ) -> Result<(), OriginError> {
+        // After an opaque split, residual_cards is a conservative superset.
+        let mut remaining = self.residual_fg;
+        for &(id, mass) in rows {
+            if mass <= 0 || mass > remaining || !self.residual_cards.contains(&id.card) {
+                return Err(OriginError::InvalidResidualHistory);
+            }
+            remaining -= mass;
+            add(explicit.entry(id).or_default(), mass)?;
+        }
+        if remaining != 0 {
+            return Err(OriginError::InvalidResidualHistory);
+        }
+        Ok(())
+    }
+
     fn needs_history(&self, explicit: &BTreeMap<OriginId, i128>, minimum: i128) -> bool {
         self.residual_fg > 0 && (self.residual_fg >= minimum || explicit.iter().any(|(id, mass)| {
             self.residual_cards.contains(&id.card) && *mass + self.residual_fg >= minimum
@@ -212,22 +237,7 @@ impl OriginVec {
                     continue;
                 }
                 if let Some(rows) = input.residual_history {
-                    let mut sum = 0;
-                    let mut cards = BTreeSet::new();
-                    for &(id, mass) in rows {
-                        if mass <= 0 || !input.origins.residual_cards.contains(&id.card) {
-                            return Err(OriginError::InvalidResidualHistory);
-                        }
-                        add(&mut sum, mass)?;
-                        if sum > input.origins.residual_fg {
-                            return Err(OriginError::InvalidResidualHistory);
-                        }
-                        cards.insert(id.card);
-                        add(explicit.entry(id).or_default(), mass)?;
-                    }
-                    if sum != input.origins.residual_fg || cards != input.origins.residual_cards {
-                        return Err(OriginError::InvalidResidualHistory);
-                    }
+                    input.origins.restore_residual(rows, &mut explicit)?;
                 } else {
                     add(&mut result.residual_fg, input.origins.residual_fg)?;
                     result.residual_cards.extend(input.origins.residual_cards.iter().copied());
@@ -251,3 +261,6 @@ impl OriginVec {
         Ok(result)
     }
 }
+
+mod split;
+pub use split::{AttributedSplit, OriginSplitError};

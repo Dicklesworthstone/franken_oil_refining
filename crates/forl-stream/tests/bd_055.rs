@@ -143,3 +143,14 @@ fn mixing_checks_each_material_mass_before_origin_aggregation() {
     assert!(matches!(OriginVec::mix_streams(&layout, &weights, &streams, &swapped, pct(), BUDGET),
         Err(OriginError::MassMismatch { .. })));
 }
+
+#[test]
+fn retained_entry_budget_applies_after_all_inflows_are_known() {
+    let mut inputs = vec![single(0, 1000)];
+    inputs.extend((1..=20).map(|n| single(n, 1)));
+    let refs: Vec<_> = inputs.iter().collect();
+    let result = OriginVec::merge_n_ary(&refs, pct(), OriginBudget { max_entries: 1 }).unwrap();
+    assert_eq!(result.entries(), &[(id(0), 1000)]);
+    assert_eq!(result.residual_fg(), 20);
+    assert_eq!(result.residual_cards().len(), 20);
+}
