@@ -1,0 +1,5 @@
+{
+ "check": "archive manifest evidence check",
+ "exit": 0,
+ "problems": []
+}

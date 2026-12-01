@@ -1,0 +1,4 @@
+[workspace]
+resolver = "3"
+members = ["crates/forl-registry", "crates/forl-src", "crates/forl-types"]
+exclude = ["stubs"]

@@ -1,0 +1,31 @@
+# The close-reason lint as a merge check (BD-022; §72.2 rule 3; the close-reason arm of G-VV-RGR-08).
+#
+# `xtask lint close-reasons` checks every closed bead in .beads/issues.jsonl against registries/close_policy.toml at its
+# close commit, so the checkout needs the full history. A finding exits 8 and fails the check (§69.7); 2, 5 and 6 are
+# malformed, unreadable and ambiguous input. Closes made before the lint epoch are judged from the committed
+# re-verification rows (evidence/BD-022/pre_lint_reverify.jsonl). This job passing is not a G-VV-RGR-08 record: that is
+# BD-325's GateRunRef. Wiring the other RG0 lints per PR is BD-089's.
+#
+# Declared budget (§72.2 rule 8): 2 cores, 7 GB (the hosted runner), 20 minutes wall.
+name: close-reasons
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  close-reasons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - name: xtask lint close-reasons
+        run: cargo run -p xtask --locked -j 2 -- lint close-reasons

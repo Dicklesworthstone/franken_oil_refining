@@ -1,0 +1,11 @@
+[package]
+name = "forl-stream"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dev-dependencies]
+fs-qty = { path = "../../stubs/fs-qty" }

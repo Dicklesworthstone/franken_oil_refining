@@ -1,0 +1,686 @@
+{
+ "schema": "forl.bd022.cases.v1",
+ "cases": [
+  {
+   "case": "honest_close",
+   "kind": "honest",
+   "dir": "honest/honest_close",
+   "bead": "BD-901",
+   "issue": "fx-bd901",
+   "doc": "Implemented the fixture frobnicator end to end",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "close_then_blocker_reopened_honest",
+   "kind": "honest",
+   "dir": "honest/close_then_blocker_reopened_honest",
+   "bead": "BD-902",
+   "issue": "fx-bd902",
+   "doc": "Closed with its blocker closed; the blocker was reopened later",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [
+    "blocker_reopened_after_close"
+   ],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "archive_route_honest",
+   "kind": "honest",
+   "dir": "honest/archive_route_honest",
+   "bead": "BD-903",
+   "issue": "fx-bd903",
+   "doc": "WK0 fixture capture verified by its manifest check",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "human_route_honest",
+   "kind": "honest",
+   "dir": "honest/human_route_honest",
+   "bead": "BD-904",
+   "issue": "fx-bd904",
+   "doc": "Reviewer adjudication of the fixture draft",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "refusal_specified_honest",
+   "kind": "honest",
+   "dir": "honest/refusal_specified_honest",
+   "bead": "BD-905",
+   "issue": "fx-bd905",
+   "doc": "The specified typed refusal is raised on the fixture's missing input",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "pre_lint_close_reverified",
+   "kind": "honest",
+   "dir": "honest/pre_lint_close_reverified",
+   "bead": "BD-906",
+   "issue": "fx-bd906",
+   "doc": "Day-one fixture capture checked by its standalone check",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": true
+  },
+  {
+   "case": "gate_bearing_close_listed_apart",
+   "kind": "honest",
+   "dir": "honest/gate_bearing_close_listed_apart",
+   "bead": "BD-907",
+   "issue": "fx-bd907",
+   "doc": "Implemented the fixture gate harness; the close is not a gate pass",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 1,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "override_target_honest",
+   "kind": "honest",
+   "dir": "honest/override_target_honest",
+   "bead": "BD-908",
+   "issue": "fx-bd908",
+   "doc": "Implemented the fixture subcommand; its acceptance cell names its own target",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "not_triggered_conditional_honest",
+   "kind": "honest",
+   "dir": "honest/not_triggered_conditional_honest",
+   "bead": "BD-909",
+   "issue": "fx-bd909",
+   "doc": "The fixture trigger did not fire; its producer's check is recorded",
+   "expect_exit": 0,
+   "findings": [],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "generic_done_planted",
+   "kind": "planted",
+   "dir": "planted/generic_done_planted",
+   "bead": "BD-921",
+   "issue": "fx-bd921",
+   "doc": "bulk close",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "generic_reason",
+     "generic_word"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "short_reason_planted",
+   "kind": "planted",
+   "dir": "planted/short_reason_planted",
+   "bead": "BD-922",
+   "issue": "fx-bd922",
+   "doc": "19 characters",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "generic_reason",
+     "too_short"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "no_prefix_planted",
+   "kind": "planted",
+   "dir": "planted/no_prefix_planted",
+   "bead": "BD-923",
+   "issue": "fx-bd923",
+   "doc": "no typed reference",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "generic_reason",
+     "no_reference"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "missing_evidence_path_planted",
+   "kind": "planted",
+   "dir": "planted/missing_evidence_path_planted",
+   "bead": "BD-924",
+   "issue": "fx-bd924",
+   "doc": "no record path",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "evidence_missing",
+     "path"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "missing_test_name_planted",
+   "kind": "planted",
+   "dir": "planted/missing_test_name_planted",
+   "bead": "BD-925",
+   "issue": "fx-bd925",
+   "doc": "no test or check",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "evidence_missing",
+     "test"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "missing_digest_planted",
+   "kind": "planted",
+   "dir": "planted/missing_digest_planted",
+   "bead": "BD-926",
+   "issue": "fx-bd926",
+   "doc": "no output digest",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "evidence_missing",
+     "digest"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "digest_from_other_command_planted",
+   "kind": "planted",
+   "dir": "planted/digest_from_other_command_planted",
+   "bead": "BD-927",
+   "issue": "fx-bd927",
+   "doc": "Cites a record that another command produced",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "digest_wrong_command",
+     "record"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "stale_digest_planted",
+   "kind": "planted",
+   "dir": "planted/stale_digest_planted",
+   "bead": "BD-928",
+   "issue": "fx-bd928",
+   "doc": "Cites the digest of a stale run at an earlier commit",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "digest_mismatch",
+     "record"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": true,
+   "reverify": false
+  },
+  {
+   "case": "test_target_missing_planted",
+   "kind": "planted",
+   "dir": "planted/test_target_missing_planted",
+   "bead": "BD-929",
+   "issue": "fx-bd929",
+   "doc": "Cites bd_929, which does not exist at the close commit",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "test_target_missing",
+     "target"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "default_target_missing_planted",
+   "kind": "planted",
+   "dir": "planted/default_target_missing_planted",
+   "bead": "BD-930",
+   "issue": "fx-bd930",
+   "doc": "Cites a test other than bd_930 with no registered override",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "default_target_missing",
+     "target"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "open_blocker_planted",
+   "kind": "planted",
+   "dir": "planted/open_blocker_planted",
+   "bead": "BD-931",
+   "issue": "fx-bd931",
+   "doc": "Closed while its blocker was open",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "open_blocker",
+     "blocker_open"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "open_close_then_blocker_closed_planted",
+   "kind": "planted",
+   "dir": "planted/open_close_then_blocker_closed_planted",
+   "bead": "BD-932",
+   "issue": "fx-bd932",
+   "doc": "Closed while its blocker was open; the blocker closed later",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "open_blocker",
+     "blocker_open"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "close_receipt_missing_planted",
+   "kind": "planted",
+   "dir": "planted/close_receipt_missing_planted",
+   "bead": "BD-933",
+   "issue": "fx-bd933",
+   "doc": "Closed without a close-time receipt",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "open_blocker",
+     "close_receipt_missing"
+    ]
+   ],
+   "diagnostics": [
+    "close_commit_from_record"
+   ],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "close_receipt_mismatch_planted",
+   "kind": "planted",
+   "dir": "planted/close_receipt_mismatch_planted",
+   "bead": "BD-950",
+   "issue": "fx-bd950",
+   "doc": "Cites a receipt digest that is not its receipt's",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "open_blocker",
+     "close_receipt_missing"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "archive_route_unverified_planted",
+   "kind": "planted",
+   "dir": "planted/archive_route_unverified_planted",
+   "bead": "BD-934",
+   "issue": "fx-bd934",
+   "doc": "Cites an archive check that is not registered",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "route_unverified",
+     "unregistered"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "refusal_as_capability_planted",
+   "kind": "planted",
+   "dir": "planted/refusal_as_capability_planted",
+   "bead": "BD-935",
+   "issue": "fx-bd935",
+   "doc": "A positive-capability bead closed on a refusal",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "refusal_as_capability",
+     "refusal"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "pre_lint_close_digest_drift_planted",
+   "kind": "planted",
+   "dir": "planted/pre_lint_close_digest_drift_planted",
+   "bead": "BD-936",
+   "issue": "fx-bd936",
+   "doc": "Day-one fixture capture whose check no longer reproduces",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "pre_lint_digest_drift",
+     "drift"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": true
+  },
+  {
+   "case": "not_triggered_unconditional_planted",
+   "kind": "planted",
+   "dir": "planted/not_triggered_unconditional_planted",
+   "bead": "BD-937",
+   "issue": "fx-bd937",
+   "doc": "Closed not-triggered without a conditional label",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "refusal_as_capability",
+     "not_triggered_unconditional"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "person_named_planted",
+   "kind": "planted",
+   "dir": "planted/person_named_planted",
+   "bead": "BD-938",
+   "issue": "fx-bd938",
+   "doc": "Implemented the fixture frobnicator",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "person_named",
+     "reason"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "other_bead_path_planted",
+   "kind": "planted",
+   "dir": "planted/other_bead_path_planted",
+   "bead": "BD-939",
+   "issue": "fx-bd939",
+   "doc": "Cites another bead's evidence path",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "evidence_missing",
+     "path_other_bead"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "human_route_unverified_planted",
+   "kind": "planted",
+   "dir": "planted/human_route_unverified_planted",
+   "bead": "BD-941",
+   "issue": "fx-bd941",
+   "doc": "A human record whose signer is not a registered role",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "route_unverified",
+     "human_fields"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "ledger_chain_broken_planted",
+   "kind": "planted",
+   "dir": "planted/ledger_chain_broken_planted",
+   "bead": "BD-942",
+   "issue": "fx-bd942",
+   "doc": "Implemented the fixture frobnicator",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "ledger_chain_broken",
+     "row"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "check_not_passing_planted",
+   "kind": "planted",
+   "dir": "planted/check_not_passing_planted",
+   "bead": "BD-943",
+   "issue": "fx-bd943",
+   "doc": "An archive check record that shows a failure",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "check_not_passing",
+     "record"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "test_not_passing_planted",
+   "kind": "planted",
+   "dir": "planted/test_not_passing_planted",
+   "bead": "BD-944",
+   "issue": "fx-bd944",
+   "doc": "A test record that shows a failing test",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "test_not_passing",
+     "record"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "pre_lint_unregistered_planted",
+   "kind": "planted",
+   "dir": "planted/pre_lint_unregistered_planted",
+   "bead": "BD-945",
+   "issue": "fx-bd945",
+   "doc": "A pre-lint close with no re-verification row in the policy",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "pre_lint_unregistered",
+     "row"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "receipt_after_close_planted",
+   "kind": "planted",
+   "dir": "planted/receipt_after_close_planted",
+   "bead": "BD-946",
+   "issue": "fx-bd946",
+   "doc": "A receipt written after the close",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "open_blocker",
+     "receipt_after_close"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "evidence_unresolved_planted",
+   "kind": "planted",
+   "dir": "planted/evidence_unresolved_planted",
+   "bead": "BD-947",
+   "issue": "fx-bd947",
+   "doc": "Cites a record that was never committed",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "evidence_unresolved",
+     "close_commit"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "pre_lint_unverified_planted",
+   "kind": "planted",
+   "dir": "planted/pre_lint_unverified_planted",
+   "bead": "BD-948",
+   "issue": "fx-bd948",
+   "doc": "A registered pre-lint close that was never re-verified",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "pre_lint_unverified",
+     "no_row"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  },
+  {
+   "case": "crate_not_owner_planted",
+   "kind": "planted",
+   "dir": "planted/crate_not_owner_planted",
+   "bead": "BD-949",
+   "issue": "fx-bd949",
+   "doc": "Cites a test in a crate the bead does not own",
+   "expect_exit": 8,
+   "findings": [
+    [
+     "default_target_missing",
+     "crate_not_owner"
+    ]
+   ],
+   "diagnostics": [],
+   "gate_bearing": 0,
+   "later": false,
+   "reverify": false
+  }
+ ]
+}

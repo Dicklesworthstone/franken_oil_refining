@@ -1,0 +1,14 @@
+[package]
+name = "forl-matdb"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+forl-assay = { path = "../forl-assay", optional = true }
+
+[features]
+assay = ["dep:forl-assay"]

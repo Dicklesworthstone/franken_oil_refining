@@ -1,0 +1,10 @@
+[package]
+name = "asupersync"
+version = "0.7.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]

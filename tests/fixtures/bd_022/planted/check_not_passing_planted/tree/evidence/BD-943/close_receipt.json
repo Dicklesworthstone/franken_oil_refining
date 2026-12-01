@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-943",
+ "blockers": [],
+ "head": "0000000000000000000000000000000000000000",
+ "issue": "fx-bd943",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-07-01T09:00:00.000000Z"
+}

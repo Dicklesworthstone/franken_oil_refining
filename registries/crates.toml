@@ -1,0 +1,1126 @@
+# FORL crate registry (plan §60.2–§60.6; bead BD-023). Read by `xtask lint deps` (L-1, L-2, L-4).
+#
+# One `[[crate]]` row per crate of the §60.3 crate table: 75 crates, with `forl-dispatch-{null, etrm-file,
+# nomination-file, lims-req, cmms-req}` counted as five.
+#
+# Each row records:
+# - layer, K tier and codename;
+# - first-slice phase and the M6 kLOC budget (informational; budgets themselves are BD-027's);
+# - the §60.3 "FORL deps" cell, split into `deps` (unconditional) and `late_deps` (edges the cell puts behind a named
+#   feature, each with its phase). §60.3 is the canonical home of crate dependencies;
+# - `same_layer`: every K→K and E→E edge, declared with its tier pair (§60.2: "Same-layer edges in K and E are declared
+#   in registries/crates.toml and must be acyclic");
+# - `features` with their phase (§60.4). `spelling = "prose"` marks a feature name transcribed from §60.4 prose that the
+#   plan never spells as an identifier; the crate that first builds it fixes the spelling here;
+# - `upstream`: the non-FORL crates the row's Upstream cell names, keyed to `[[upstream]]` rows;
+# - island membership (§60.6) and the OPEN-OWN-09 crate policy.
+#
+# Changing a row is a protected change. It cites the §60.3 row or its erratum, never a local allow. Codenames are labels,
+# never identities (ADR-015).
+#
+# This file is hand-transcribed. `tests/fixtures/bd_023/sec_60_3_deps.toml` is a mechanical transcription of the same
+# table, and `cargo test -p xtask --test bd_023` compares the two (`deps_transcription_complete`).
+
+schema = "forl.crates.v1"
+plan_sections = "§60.2, §60.3, §60.4, §60.5 (L-1, L-2, L-4), §60.6, §41.6 (INV-OWN-03), §58.8 (INV-RT-02)"
+
+# Phase order for the closure rule (§60.4: "A crate may depend only on crates created in its own phase or earlier").
+# M2-PILOT and M2-PUBLIC are the two M2 branches and rank with M2.
+[phases]
+order = ["WK0", "M0", "M1", "M2", "M3", "M4", "M5", "M6"]
+branches = { "M2-PILOT" = "M2", "M2-PUBLIC" = "M2" }
+
+# §60.2: which layers each layer may depend on. T may depend on anything.
+[layers]
+S0 = ["S0"]
+S1 = ["S0", "S1"]
+K = ["S0", "K"]
+E = ["S0", "S1", "K", "E"]
+V = ["S0", "S1", "K", "E", "V"]
+U = ["S0", "S1", "K", "E", "V", "U"]
+T = ["S0", "S1", "K", "E", "V", "U", "T"]
+
+# §60.2: the intended K order. A K edge never points to a higher tier (ADR-029: an upward K1 → K2 edge breaks the order).
+[tiers]
+order = ["K0", "K1", "K2", "K3", "K4"]
+
+# OPEN-OWN-09 (§69.2): the crate policy for shared suite crates. Default until ruled.
+[policy.open_own_09]
+ruling = "OPEN-OWN-09"
+status = "Default"
+crates = ["forl-gym-contract", "forl-basis", "forl-opt"]
+default = "local, schema-compatible, Cx-free; extract once two siblings commit (UA-FORL-17..19)"
+effect = "suite extraction waits until ruled; these crates stay local and extractable"
+
+# L-2 (c), durable formats (§60.5): declared only in S0. `codec_trait_patterns` are the trait-name shapes that count as a
+# canonical codec trait (a glob with one leading or trailing `*`).
+[formats]
+digest_type = "Digest32"
+digest_home = "forl-types"
+codec_home = "forl-types"
+codec_trait_patterns = ["Canonical*", "*Codec"]
+receipt_schema_home = "forl-wire"
+
+# INV-OWN-03 and P3-L2 (2)(a), applied to dev edges (P3-L2 (4)). `planner_root`'s registry closure is the planner side
+# (ADR-010; BD-147 asserts the same closure on normal edges from M1).
+[dev_rules]
+planner_root = "forl-plannermodel"
+
+[[dev_rules.rule]]
+id = "INV-OWN-03"
+target = "forl-truth"
+allowed_from = ["forl-observe", "forl-world", "forl-arena"]
+allowed_layers = ["T"]
+text = "forl-truth reverse deps are observe, world, arena and T only (§41.6)"
+
+[[dev_rules.rule]]
+id = "P3-L2 (2)(a)"
+targets = ["forl-truth", "forl-observe", "forl-world", "forl-arena"]
+forbidden_from = "planner_side"
+text = "no planner-side crate, test target included, depends on forl-truth, forl-observe, forl-world or forl-arena; forl-truth holds SealedTruth, forl-arena the server-held secret and confirmation seeds (§40.1)"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Upstream crates. `crates` lists the package names that identify the upstream. `io = true` marks an upstream that performs
+# IO (L-2 (a)). `sole_importer` is the L-4 confinement row (INV-OWN-01, INV-RT-02). `link = false` means no FORL crate may
+# take a crate edge on it at all (FA is out of process).
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[upstream]]
+name = "asupersync"
+crates = ["asupersync"]
+pin = "=0.7.0"
+io = true
+sole_importer = "forl-runtime"
+confinement = "asupersync -> runtime (INV-OWN-01, INV-RT-02)"
+
+[[upstream]]
+name = "fsqlite"
+crates = ["fsqlite"]
+pin = "9433883bb3"
+io = true
+sole_importer = "forl-store"
+confinement = "fsqlite -> store (INV-OWN-01)"
+
+[[upstream]]
+name = "fs-qty"
+crates = ["fs-qty", "fs_qty"]
+pin = "FS pin"
+io = false
+sole_importer = "forl-qty"
+confinement = "fs-qty -> qty (INV-OWN-01)"
+
+[[upstream]]
+name = "fs-thermochem"
+crates = ["fs-thermochem", "fs_thermochem"]
+pin = "FS pin"
+io = false
+sole_importer = "forl-thermo-bridge"
+confinement = "thermochem -> thermo-bridge (INV-OWN-01)"
+
+[[upstream]]
+name = "franken_accounting"
+crates = ["fa", "fad", "fa-verify", "franken-accounting", "franken_accounting"]
+pin = "=0.5.0 (git 78b64636), out of process"
+io = true
+link = false
+sole_importer = "forl-fa-bridge"
+confinement = "FA -> fa-bridge (subprocess only; INV-OWN-01)"
+
+[[upstream]]
+name = "fs-matdb"
+crates = ["fs-matdb", "fs_matdb"]
+pin = "FS pin"
+io = false
+sole_importer = "forl-matdb"
+confinement = "packs -> matdb (INV-OWN-01)"
+
+[[upstream]]
+name = "fastmcp"
+crates = ["fastmcp"]
+pin = "AS 0.6.2 island"
+io = true
+sole_importer = "forl-mcp"
+confinement = "fastmcp only in the MCP island (INV-OWN-01)"
+
+[[upstream]]
+name = "ftui"
+crates = ["ftui"]
+pin = "pin"
+io = true
+sole_importer = "forl-tui"
+confinement = "ftui only in tui (INV-OWN-01)"
+
+[[upstream]]
+name = "frankensearch"
+crates = ["frankensearch"]
+pin = "0.8.0 island"
+io = true
+sole_importer = "forl-search-worker"
+confinement = "frankensearch only in the search worker (INV-OWN-01)"
+
+[[upstream]]
+name = "fs-blake3"
+crates = ["fs-blake3", "fs_blake3"]
+pin = "FS pin"
+io = false
+
+[[upstream]]
+name = "fs-math"
+crates = ["fs-math", "fs_math"]
+pin = "FS pin"
+io = false
+
+[[upstream]]
+name = "fs-evidence"
+crates = ["fs-evidence", "fs_evidence"]
+pin = "FS pin (converted)"
+io = false
+
+[[upstream]]
+name = "fsci"
+crates = ["fsci"]
+pin = "pin"
+io = false
+
+[[upstream]]
+name = "fsci-sparse"
+crates = ["fsci-sparse"]
+pin = "pin"
+io = false
+
+[[upstream]]
+name = "fsci-opt"
+crates = ["fsci-opt"]
+pin = "pin"
+io = false
+
+[[upstream]]
+name = "fnx"
+crates = ["fnx", "fnx-classes"]
+pin = "pin"
+io = false
+
+[[upstream]]
+name = "fs-ivl"
+crates = ["fs-ivl", "fs_ivl"]
+pin = "FS pin"
+io = false
+
+[[upstream]]
+name = "fmine-lp"
+crates = ["fmine-lp"]
+pin = "rev"
+io = false
+
+[[upstream]]
+name = "clarabel"
+crates = ["clarabel"]
+pin = "FE-17; blocked by OPEN-OWN-17"
+io = false
+
+[[upstream]]
+name = "fs-eproc"
+crates = ["fs-eproc", "fs_eproc"]
+pin = "FD-22"
+io = false
+
+[[upstream]]
+name = "signature"
+crates = []
+pin = "FD-21 (signature crate not yet chosen)"
+io = false
+
+[[upstream]]
+name = "frankensim"
+crates = ["frankensim"]
+pin = "FS worker (island)"
+io = true
+
+# ---------------------------------------------------------------------------------------------------------------------
+# S0 substrate and formats
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-types"
+layer = "S0"
+codename = "Piperack"
+first = "WK0"
+kloc_m6 = "8-12"
+deps = []
+upstream = ["fs-blake3"]
+features = [{ name = "verify-core", phase = "M1", spelling = "plan", note = "§60.3 forl-verify cell: types (`verify-core`, no fs-qty)" }]
+
+[[crate]]
+name = "forl-qty"
+layer = "S0"
+codename = "Piperack"
+first = "M0"
+kloc_m6 = "6-10"
+deps = ["forl-types"]
+upstream = ["fs-qty", "fs-math"]
+
+[[crate]]
+name = "forl-registry"
+layer = "S0"
+codename = "Piperack"
+first = "WK0"
+kloc_m6 = "5-8"
+deps = ["forl-types"]
+
+[[crate]]
+name = "forl-wire"
+layer = "S0"
+codename = "Flange"
+first = "M0"
+kloc_m6 = "2-4"
+deps = ["forl-types"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# S1 runtime, authority and store IO
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-runtime"
+layer = "S1"
+codename = "Piperack"
+first = "WK0"
+kloc_m6 = "4-8"
+deps = ["forl-types"]
+upstream = ["asupersync"]
+
+[[crate]]
+name = "forl-store"
+layer = "S1"
+codename = "Piperack"
+first = "WK0"
+kloc_m6 = "8-12"
+deps = ["forl-types", "forl-registry", "forl-runtime"]
+upstream = ["fsqlite"]
+
+[[crate]]
+name = "forl-src"
+layer = "S1"
+codename = "Fenceline"
+first = "WK0"
+kloc_m6 = "10-14"
+deps = ["forl-types", "forl-store"]
+
+[[crate]]
+name = "forl-signer"
+layer = "S1"
+kind = "bin"
+codename = "Warrant"
+first = "M0"
+kloc_m6 = "2-4"
+deps = ["forl-types", "forl-wire"]
+upstream = ["signature"]
+features = [
+    { name = "custody-proof", phase = "M0", spelling = "prose" },
+    { name = "ceremony", phase = "M2", spelling = "prose" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# K kernels (Cx-free). Tiers K0..K4 (§60.2).
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-claim"
+layer = "K"
+tier = "K0"
+codename = "Retain"
+first = "M0"
+kloc_m6 = "10-16"
+deps = ["forl-types", "forl-qty"]
+upstream = ["fs-evidence"]
+features = [{ name = "data-fitness", phase = "M2" }]
+
+[[crate]]
+name = "forl-basis"
+layer = "K"
+tier = "K0"
+codename = "Cutpoint"
+first = "M0"
+kloc_m6 = "6-10"
+deps = ["forl-types", "forl-qty"]
+policy = "OPEN-OWN-09"
+
+[[crate]]
+name = "forl-stream"
+layer = "K"
+tier = "K1"
+codename = "Cutpoint"
+first = "M0"
+kloc_m6 = "6-10"
+deps = ["forl-basis", "forl-qty", "forl-claim"]
+same_layer = [{ to = "forl-basis", declared = "K1->K0" }, { to = "forl-claim", declared = "K1->K0" }]
+
+[[crate]]
+name = "forl-balance"
+layer = "K"
+tier = "K2"
+codename = "Tieout"
+first = "M0"
+kloc_m6 = "4-6"
+deps = ["forl-stream", "forl-claim", "forl-basis"]
+same_layer = [
+    { to = "forl-stream", declared = "K2->K1" },
+    { to = "forl-claim", declared = "K2->K0" },
+    { to = "forl-basis", declared = "K2->K0" },
+]
+
+[[crate]]
+name = "forl-assay"
+layer = "K"
+tier = "K1"
+codename = "Cutpoint"
+first = "M1"
+kloc_m6 = "8-12"
+deps = ["forl-basis", "forl-claim"]
+same_layer = [{ to = "forl-basis", declared = "K1->K0" }, { to = "forl-claim", declared = "K1->K0" }]
+
+[[crate]]
+name = "forl-thermo-bridge"
+layer = "K"
+tier = "K2"
+codename = "Pipestill"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-stream", "forl-basis"]
+same_layer = [{ to = "forl-stream", declared = "K2->K1" }, { to = "forl-basis", declared = "K2->K0" }]
+upstream = ["fs-thermochem"]
+
+[[crate]]
+name = "forl-unitops"
+layer = "K"
+tier = "K3"
+codename = "Pipestill"
+first = "M1"
+kloc_m6 = "25-40"
+deps = ["forl-stream", "forl-thermo-bridge", "forl-assay", "forl-claim", "forl-gym-contract", "forl-balance"]
+same_layer = [
+    { to = "forl-stream", declared = "K3->K1" },
+    { to = "forl-thermo-bridge", declared = "K3->K2" },
+    { to = "forl-assay", declared = "K3->K1" },
+    { to = "forl-claim", declared = "K3->K0" },
+    { to = "forl-gym-contract", declared = "K3->K1" },
+    { to = "forl-balance", declared = "K3->K2" },
+]
+features = [
+    { name = "oracle-only", phase = "M2", spelling = "plan", note = "test-only; gated on FD-06/07 admission (§56)" },
+    { name = "l2-l3-rungs", phase = "M6", spelling = "prose" },
+]
+
+[[crate]]
+name = "forl-flowsheet"
+layer = "K"
+tier = "K4"
+codename = "Pipestill"
+first = "M1"
+kloc_m6 = "12-18"
+deps = ["forl-unitops", "forl-balance"]
+same_layer = [{ to = "forl-unitops", declared = "K4->K3" }, { to = "forl-balance", declared = "K4->K2" }]
+upstream = ["fsci", "fnx"]
+features = [{ name = "frontier", phase = "M5" }]
+
+[[crate]]
+name = "forl-emissions"
+layer = "K"
+tier = "K4"
+codename = "Pipestill"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-stream", "forl-qty", "forl-claim", "forl-basis", "forl-unitops"]
+same_layer = [
+    { to = "forl-stream", declared = "K4->K1" },
+    { to = "forl-claim", declared = "K4->K0" },
+    { to = "forl-basis", declared = "K4->K0" },
+    { to = "forl-unitops", declared = "K4->K3" },
+]
+features = [
+    { name = "co2-so2", phase = "M1", spelling = "plan" },
+    { name = "further-species", phase = "M2", spelling = "prose", note = "§60.4 M2: emissions: further species (§19)" },
+]
+
+[[crate]]
+name = "forl-tankage"
+layer = "K"
+tier = "K2"
+codename = "Gantry"
+first = "M1"
+kloc_m6 = "8-12"
+deps = ["forl-types", "forl-stream", "forl-qty", "forl-claim"]
+same_layer = [{ to = "forl-stream", declared = "K2->K1" }, { to = "forl-claim", declared = "K2->K0" }]
+
+[[crate]]
+name = "forl-recon"
+layer = "K"
+tier = "K3"
+codename = "Tieout"
+first = "M1"
+kloc_m6 = "12-16"
+deps = ["forl-stream", "forl-balance", "forl-claim"]
+same_layer = [
+    { to = "forl-stream", declared = "K3->K1" },
+    { to = "forl-balance", declared = "K3->K2" },
+    { to = "forl-claim", declared = "K3->K0" },
+]
+upstream = ["fsci-sparse"]
+features = [{ name = "rcn0-parity", phase = "M2-PILOT" }]
+
+[[crate]]
+name = "forl-plan"
+layer = "K"
+tier = "K3"
+codename = "Slate"
+first = "M1"
+kloc_m6 = "10-16"
+deps = ["forl-basis", "forl-qty", "forl-claim", "forl-contract", "forl-rulebook", "forl-unitops", "forl-tankage"]
+same_layer = [
+    { to = "forl-basis", declared = "K3->K0" },
+    { to = "forl-claim", declared = "K3->K0" },
+    { to = "forl-contract", declared = "K3->K1" },
+    { to = "forl-rulebook", declared = "K3->K1" },
+    { to = "forl-unitops", declared = "K3->K3" },
+    { to = "forl-tankage", declared = "K3->K2" },
+]
+features = [{ name = "rights-graph", phase = "M3" }, { name = "scheduling", phase = "M4" }]
+
+[[crate]]
+name = "forl-integrity"
+layer = "K"
+tier = "K4"
+codename = "Pipestill"
+first = "M4"
+kloc_m6 = "6-10"
+deps = ["forl-unitops", "forl-claim"]
+same_layer = [{ to = "forl-unitops", declared = "K4->K3" }, { to = "forl-claim", declared = "K4->K0" }]
+
+[[crate]]
+name = "forl-contract"
+layer = "K"
+tier = "K1"
+codename = "Netback"
+first = "M1"
+kloc_m6 = "8-12"
+deps = ["forl-types", "forl-qty", "forl-claim", "forl-rulebook"]
+same_layer = [{ to = "forl-claim", declared = "K1->K0" }, { to = "forl-rulebook", declared = "K1->K1" }]
+features = [{ name = "qualification", phase = "M4" }]
+
+[[crate]]
+name = "forl-rulebook"
+layer = "K"
+tier = "K1"
+codename = "Gazette"
+first = "M1"
+kloc_m6 = "8-12"
+deps = ["forl-types", "forl-qty", "forl-claim"]
+same_layer = [{ to = "forl-claim", declared = "K1->K0" }]
+
+[[crate]]
+name = "forl-ledger"
+layer = "K"
+tier = "K3"
+codename = "Treasury"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-tankage", "forl-qty", "forl-claim"]
+same_layer = [{ to = "forl-tankage", declared = "K3->K2" }, { to = "forl-claim", declared = "K3->K0" }]
+
+[[crate]]
+name = "forl-warrant"
+layer = "K"
+tier = "K1"
+codename = "Warrant"
+first = "M0"
+kloc_m6 = "4-6"
+deps = ["forl-types", "forl-registry", "forl-claim"]
+same_layer = [{ to = "forl-claim", declared = "K1->K0" }]
+upstream = ["signature"]
+features = [{ name = "invariants", phase = "M0" }, { name = "full", phase = "M1" }]
+
+[[crate]]
+name = "forl-gym-contract"
+layer = "K"
+tier = "K1"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "5-8"
+deps = ["forl-types", "forl-qty", "forl-claim", "forl-rulebook"]
+same_layer = [{ to = "forl-claim", declared = "K1->K0" }, { to = "forl-rulebook", declared = "K1->K1" }]
+policy = "OPEN-OWN-09"
+
+[[crate]]
+name = "forl-lab"
+layer = "K"
+tier = "K2"
+codename = "Gantry"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-types", "forl-qty", "forl-basis", "forl-stream", "forl-assay", "forl-claim"]
+same_layer = [
+    { to = "forl-basis", declared = "K2->K0" },
+    { to = "forl-stream", declared = "K2->K1" },
+    { to = "forl-assay", declared = "K2->K1" },
+    { to = "forl-claim", declared = "K2->K0" },
+]
+features = [
+    { name = "full-protocol-set", phase = "M3", spelling = "prose", note = "§60.4 M3: lab: full protocol set" },
+    { name = "qualification", phase = "M4" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E engines
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-clock"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M0"
+kloc_m6 = "3-6"
+deps = ["forl-types", "forl-runtime"]
+
+[[crate]]
+name = "forl-calib"
+layer = "E"
+codename = "Retain"
+first = "M1"
+kloc_m6 = "5-8"
+deps = ["forl-claim", "forl-runtime"]
+late_deps = [
+    { to = "forl-src", feature = "data-fitness", phase = "M2" },
+    { to = "forl-gym-contract", feature = "data-fitness", phase = "M2" },
+]
+upstream = ["fs-eproc"]
+features = [{ name = "data-fitness", phase = "M2" }, { name = "transfer-atlas", phase = "M4" }]
+
+[[crate]]
+name = "forl-opt"
+layer = "E"
+codename = "Slate"
+first = "M1"
+kloc_m6 = "8-14"
+deps = ["forl-plan", "forl-runtime"]
+upstream = ["fsci-opt", "fs-ivl", "fmine-lp", "clarabel"]
+features = [
+    { name = "clarabel", phase = "M1", blocked_by = "OPEN-OWN-17" },
+    { name = "dual-simplex", phase = "M3", note = "only on a measured miss (§61.3)" },
+]
+policy = "OPEN-OWN-09"
+
+[[crate]]
+name = "forl-truth"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-flowsheet", "forl-tankage", "forl-claim", "forl-runtime", "forl-gym-contract"]
+
+[[crate]]
+name = "forl-observe"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-truth", "forl-claim", "forl-clock", "forl-gym-contract", "forl-lab"]
+same_layer = [{ to = "forl-truth", declared = "E->E" }, { to = "forl-clock", declared = "E->E" }]
+
+[[crate]]
+name = "forl-events"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "5-8"
+deps = ["forl-flowsheet", "forl-runtime"]
+
+[[crate]]
+name = "forl-plannermodel"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "5-8"
+deps = ["forl-plan", "forl-gym-contract", "forl-opt"]
+same_layer = [{ to = "forl-opt", declared = "E->E" }]
+
+[[crate]]
+name = "forl-archetype"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "14-18"
+deps = ["forl-flowsheet", "forl-assay", "forl-opt", "forl-claim", "forl-qty"]
+same_layer = [{ to = "forl-opt", declared = "E->E" }]
+
+[[crate]]
+name = "forl-market"
+layer = "E"
+codename = "Contango"
+first = "M1"
+kloc_m6 = "12-18"
+deps = ["forl-types", "forl-qty", "forl-claim", "forl-runtime", "forl-plan"]
+features = [
+    { name = "continuous-mx2", phase = "M3", spelling = "prose", note = "§60.4 M3: market: continuous MX2" },
+    { name = "regional-market", phase = "M5" },
+]
+
+[[crate]]
+name = "forl-calib-market"
+layer = "E"
+codename = "Contango"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-market", "forl-calib"]
+same_layer = [{ to = "forl-market", declared = "E->E" }, { to = "forl-calib", declared = "E->E" }]
+upstream = ["fsci-opt"]
+
+[[crate]]
+name = "forl-world"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M1"
+kloc_m6 = "8-14"
+deps = [
+    "forl-truth", "forl-observe", "forl-events", "forl-plannermodel", "forl-clock", "forl-tankage", "forl-market",
+    "forl-contract", "forl-rulebook", "forl-gym-contract", "forl-emissions", "forl-lab", "forl-flowsheet",
+]
+late_deps = [
+    { to = "forl-treasury", feature = "books", phase = "M3" },
+    { to = "forl-workforce", feature = "workforce", phase = "M4" },
+    { to = "forl-integrity", feature = "workforce", phase = "M4" },
+]
+same_layer = [
+    { to = "forl-truth", declared = "E->E" },
+    { to = "forl-observe", declared = "E->E" },
+    { to = "forl-events", declared = "E->E" },
+    { to = "forl-plannermodel", declared = "E->E" },
+    { to = "forl-clock", declared = "E->E" },
+    { to = "forl-market", declared = "E->E" },
+    { to = "forl-treasury", declared = "E->E" },
+    { to = "forl-workforce", declared = "E->E" },
+]
+features = [
+    { name = "books", phase = "M3" },
+    { name = "workforce", phase = "M4" },
+    { name = "multi-site", phase = "M5" },
+    { name = "regional-market", phase = "M5" },
+]
+
+[[crate]]
+name = "forl-whatif"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M2"
+kloc_m6 = "4-8"
+deps = ["forl-gym-contract", "forl-flowsheet", "forl-plannermodel", "forl-market"]
+same_layer = [{ to = "forl-plannermodel", declared = "E->E" }, { to = "forl-market", declared = "E->E" }]
+
+[[crate]]
+name = "forl-scenario"
+layer = "E"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-gym-contract", "forl-runtime"]
+
+[[crate]]
+name = "forl-gym"
+layer = "E"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "10-14"
+deps = ["forl-gym-contract", "forl-scenario", "forl-warrant", "forl-lab", "forl-runtime"]
+same_layer = [{ to = "forl-scenario", declared = "E->E" }]
+features = [{ name = "coordination", phase = "M4" }]
+
+[[crate]]
+name = "forl-marks"
+layer = "E"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "4-8"
+deps = ["forl-gym-contract", "forl-market", "forl-claim"]
+same_layer = [{ to = "forl-market", declared = "E->E" }]
+
+[[crate]]
+name = "forl-baselines"
+layer = "E"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "4-8"
+deps = ["forl-gym-contract", "forl-plan", "forl-opt", "forl-plannermodel"]
+same_layer = [{ to = "forl-opt", declared = "E->E" }, { to = "forl-plannermodel", declared = "E->E" }]
+features = [{ name = "challenge", phase = "M3" }]
+
+[[crate]]
+name = "forl-policy"
+layer = "E"
+codename = "Warrant"
+first = "M2"
+kloc_m6 = "4-8"
+deps = ["forl-warrant", "forl-gym-contract"]
+late_deps = [{ to = "forl-calib", feature = "assurance", phase = "M2" }]
+same_layer = [{ to = "forl-calib", declared = "E->E" }]
+features = [{ name = "assurance", phase = "M2" }]
+
+[[crate]]
+name = "forl-treasury"
+layer = "E"
+codename = "Treasury"
+first = "M3"
+kloc_m6 = "8-12"
+deps = ["forl-ledger", "forl-contract", "forl-rulebook", "forl-market", "forl-plan", "forl-gym-contract"]
+same_layer = [{ to = "forl-market", declared = "E->E" }]
+features = [{ name = "frontier", phase = "M5" }]
+
+[[crate]]
+name = "forl-capital"
+layer = "E"
+codename = "Revamp"
+first = "M4"
+kloc_m6 = "6-10"
+deps = [
+    "forl-treasury", "forl-market", "forl-integrity", "forl-qty", "forl-plan", "forl-flowsheet", "forl-opt",
+    "forl-runtime",
+]
+same_layer = [
+    { to = "forl-treasury", declared = "E->E" },
+    { to = "forl-market", declared = "E->E" },
+    { to = "forl-opt", declared = "E->E" },
+]
+features = [{ name = "scored", phase = "M5" }, { name = "frontier", phase = "M5" }]
+
+[[crate]]
+name = "forl-workforce"
+layer = "E"
+codename = "Shadow Refinery"
+first = "M4"
+kloc_m6 = "5-8"
+deps = ["forl-types", "forl-qty", "forl-claim", "forl-clock", "forl-registry", "forl-runtime", "forl-gym-contract"]
+same_layer = [{ to = "forl-clock", declared = "E->E" }]
+
+[[crate]]
+name = "forl-compile"
+layer = "E"
+codename = "Sightglass"
+first = "M3"
+kloc_m6 = "6-10"
+deps = [
+    "forl-plan", "forl-opt", "forl-contract", "forl-tankage", "forl-ledger", "forl-warrant", "forl-claim",
+    "forl-gym-contract", "forl-lab", "forl-calib", "forl-registry", "forl-runtime", "forl-treasury",
+]
+same_layer = [
+    { to = "forl-opt", declared = "E->E" },
+    { to = "forl-calib", declared = "E->E" },
+    { to = "forl-treasury", declared = "E->E" },
+]
+
+[[crate]]
+name = "forl-voi"
+layer = "E"
+codename = "Retain"
+first = "M3"
+kloc_m6 = "4-8"
+deps = [
+    "forl-claim", "forl-calib", "forl-scenario", "forl-gym-contract", "forl-plan", "forl-opt", "forl-lab",
+    "forl-runtime",
+]
+same_layer = [
+    { to = "forl-calib", declared = "E->E" },
+    { to = "forl-scenario", declared = "E->E" },
+    { to = "forl-opt", declared = "E->E" },
+]
+features = [{ name = "fidelity", phase = "M4" }]
+
+[[crate]]
+name = "forl-synth"
+layer = "E"
+codename = "Revamp"
+first = "M5"
+kloc_m6 = "6-10"
+deps = [
+    "forl-flowsheet", "forl-unitops", "forl-plan", "forl-opt", "forl-integrity", "forl-capital", "forl-voi",
+    "forl-lab", "forl-claim", "forl-runtime",
+]
+same_layer = [
+    { to = "forl-opt", declared = "E->E" },
+    { to = "forl-capital", declared = "E->E" },
+    { to = "forl-voi", declared = "E->E" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# V services and adapters
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-ingest"
+layer = "V"
+codename = "Fenceline"
+first = "M0"
+kloc_m6 = "16-22"
+deps = ["forl-src", "forl-store", "forl-claim"]
+
+[[crate]]
+name = "forl-crosswalk"
+layer = "V"
+codename = "Fenceline"
+first = "M0"
+kloc_m6 = "8-12"
+deps = ["forl-ingest", "forl-src"]
+upstream = ["fnx"]
+
+[[crate]]
+name = "forl-public"
+layer = "V"
+codename = "Fenceline"
+first = "M0"
+kloc_m6 = "12-18"
+deps = ["forl-crosswalk", "forl-ingest", "forl-src"]
+late_deps = [
+    { to = "forl-archetype", feature = "archetype", phase = "M1" },
+    { to = "forl-recon", feature = "recon", phase = "M1" },
+    { to = "forl-geo-sa", feature = "geo-sa", phase = "M2" },
+]
+features = [
+    { name = "archetype", phase = "M1" },
+    { name = "recon", phase = "M1" },
+    { name = "geo-sa", phase = "M2" },
+]
+
+[[crate]]
+name = "forl-geo-sa"
+layer = "V"
+codename = "Fenceline"
+first = "M2"
+kloc_m6 = "3-5"
+deps = ["forl-ingest"]
+
+[[crate]]
+name = "forl-matdb"
+layer = "V"
+codename = "Flange"
+first = "M0"
+kloc_m6 = "4-8"
+deps = ["forl-types", "forl-store"]
+late_deps = [{ to = "forl-assay", feature = "assay", phase = "M1" }]
+upstream = ["fs-matdb"]
+features = [{ name = "assay", phase = "M1" }, { name = "packs", phase = "M3" }]
+
+[[crate]]
+name = "forl-fa-bridge"
+layer = "V"
+codename = "Treasury"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-ledger", "forl-store", "forl-wire", "forl-runtime"]
+upstream = ["franken_accounting"]
+features = [{ name = "production", phase = "M3" }]
+
+[[crate]]
+name = "forl-warrantd"
+layer = "V"
+kind = "bin"
+codename = "Warrant"
+first = "M2"
+kloc_m6 = "<=6"
+deps = ["forl-warrant", "forl-store", "forl-runtime", "forl-wire", "forl-dispatch-null"]
+late_deps = [
+    { to = "forl-dispatch-etrm-file", feature = "etrm-file", phase = "M5" },
+    { to = "forl-dispatch-nomination-file", feature = "nomination-file", phase = "M5" },
+    { to = "forl-dispatch-lims-req", feature = "lims-req", phase = "M5" },
+    { to = "forl-dispatch-cmms-req", feature = "cmms-req", phase = "M5" },
+]
+upstream = ["signature"]
+features = [
+    { name = "etrm-file", phase = "M5" },
+    { name = "nomination-file", phase = "M5" },
+    { name = "lims-req", phase = "M5" },
+    { name = "cmms-req", phase = "M5" },
+]
+
+[[crate]]
+name = "forl-dispatch-null"
+layer = "V"
+codename = "Warrant"
+first = "M2"
+kloc_m6 = "1-3"
+deps = ["forl-warrant", "forl-wire"]
+
+[[crate]]
+name = "forl-dispatch-etrm-file"
+layer = "V"
+codename = "Warrant"
+first = "M5"
+kloc_m6 = "1-3"
+deps = ["forl-warrant", "forl-wire"]
+
+[[crate]]
+name = "forl-dispatch-nomination-file"
+layer = "V"
+codename = "Warrant"
+first = "M5"
+kloc_m6 = "1-3"
+deps = ["forl-warrant", "forl-wire"]
+
+[[crate]]
+name = "forl-dispatch-lims-req"
+layer = "V"
+codename = "Warrant"
+first = "M5"
+kloc_m6 = "1-3"
+deps = ["forl-warrant", "forl-wire"]
+
+[[crate]]
+name = "forl-dispatch-cmms-req"
+layer = "V"
+codename = "Warrant"
+first = "M5"
+kloc_m6 = "1-3"
+deps = ["forl-warrant", "forl-wire"]
+
+[[crate]]
+name = "forl-arena"
+layer = "V"
+codename = "Shakedown"
+first = "M1"
+kloc_m6 = "8-12"
+deps = [
+    "forl-gym", "forl-world", "forl-marks", "forl-baselines", "forl-calib", "forl-store", "forl-runtime", "forl-wire",
+    "forl-ingest",
+]
+features = [{ name = "confirmation", phase = "M2" }, { name = "coordination", phase = "M4" }]
+
+[[crate]]
+name = "forl-fsim-worker"
+layer = "V"
+island = "workers/fsim-worker"
+codename = "Flange"
+first = "M0"
+kloc_m6 = "3-6"
+deps = ["forl-wire"]
+upstream = ["frankensim"]
+features = [{ name = "l3-physics", phase = "M6" }]
+
+[[crate]]
+name = "forl-search-worker"
+layer = "V"
+island = "workers/search-worker"
+codename = "Flange"
+first = "M3"
+kloc_m6 = "2-4"
+deps = ["forl-wire"]
+upstream = ["frankensearch"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# U surfaces
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-surface"
+layer = "U"
+codename = "Sightglass"
+first = "M1"
+kloc_m6 = "6-10"
+deps = ["forl-warrant", "forl-gym-contract", "forl-claim", "forl-registry", "forl-wire"]
+late_deps = [{ to = "forl-compile", feature = "compile", phase = "M3" }]
+features = [{ name = "compile", phase = "M3" }]
+
+[[crate]]
+name = "forl-render"
+layer = "U"
+codename = "Sightglass"
+first = "M1"
+kloc_m6 = "3-6"
+deps = ["forl-surface"]
+
+[[crate]]
+name = "forl-cli"
+layer = "U"
+codename = "Sightglass"
+first = "M0"
+kloc_m6 = "4-8"
+deps = ["forl-registry", "forl-store", "forl-types", "forl-wire", "forl-warrant", "forl-ingest", "forl-public"]
+late_deps = [{ to = "forl-surface", feature = "surface", phase = "M1" }]
+features = [{ name = "surface", phase = "M1" }]
+
+[[crate]]
+name = "forl-tui"
+layer = "U"
+codename = "Sightglass"
+first = "M3"
+kloc_m6 = "6-10"
+deps = ["forl-surface"]
+upstream = ["ftui"]
+
+[[crate]]
+name = "forl-mcp"
+layer = "U"
+island = "surfaces/mcp"
+codename = "Sightglass"
+first = "M1"
+kloc_m6 = "4-8"
+deps = ["forl-wire"]
+upstream = ["fastmcp"]
+features = [{ name = "minimal", phase = "M1" }, { name = "full", phase = "M2" }]
+
+[[crate]]
+name = "forl-gymnasium"
+layer = "U"
+island = "annex/gymnasium"
+codename = "Shakedown"
+first = "M3"
+kloc_m6 = "2-4"
+deps = ["forl-wire"]
+note = "M3+ under OPEN-GYM-03"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# T verification and tools
+# ---------------------------------------------------------------------------------------------------------------------
+
+[[crate]]
+name = "forl-verify"
+layer = "T"
+kind = "shipped"
+codename = "Crosscheck"
+first = "M1"
+kloc_m6 = "<=12"
+deps = ["forl-types"]
+upstream = ["fs-blake3", "signature"]
+note = "T shipped: std plus named hashing, codec and signature dependencies (FE-11); types with `verify-core`, no fs-qty"
+
+[[crate]]
+name = "forl-conformance"
+layer = "T"
+codename = "Crosscheck"
+first = "M1"
+kloc_m6 = "3-6"
+deps = ["forl-warrant", "forl-opt"]
+upstream = ["fmine-lp"]
+
+[[crate]]
+name = "forl-vv"
+layer = "T"
+codename = "Crosscheck"
+first = "M0"
+kloc_m6 = "cap"
+deps = []
+any_deps = true
+features = [
+    { name = "vv-m0", phase = "M0" },
+    { name = "vv-m1", phase = "M1" },
+    { name = "vv-m2", phase = "M2" },
+    { name = "vv-m3", phase = "M3" },
+    { name = "vv-m4", phase = "M4" },
+    { name = "vv-m5", phase = "M5" },
+    { name = "vv-m6", phase = "M6" },
+    { name = "challenge", phase = "M3" },
+]
+
+[[crate]]
+name = "xtask"
+layer = "T"
+codename = "Crosscheck"
+first = "WK0"
+kloc_m6 = "cap"
+deps = []
+any_deps = true
+note = "lints, `archive` (WK0), matdb-pack driver, `loc`; dev only"

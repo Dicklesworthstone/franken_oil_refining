@@ -67,5 +67,8 @@ credentials*.json
 
 # Test work directories (scripts/archive/test_*.py)
 /tests/.work/
+# Copies of inputs a remote rch job needs but the transfer excludes (rch never sends .beads/): the live `br` export for
+# BD-022's e2e (`FORL_BD022_ISSUES=.forl-rch-inputs/issues.jsonl`). The report records the copy's BLAKE3.
+/.forl-rch-inputs/
 # npm installs for the pinned extractor A live in the tools store, never in the tree
 node_modules/

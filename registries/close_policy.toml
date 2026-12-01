@@ -1,0 +1,199 @@
+# The close-reason policy (BD-022; §72.2 rules 3, 4, 6 and 10; §64.5 G-VV-RGR-08, close-reason arm).
+#
+# One definition of the rules, read by:
+# - `xtask lint close-reasons` (the CI entry point);
+# - `scripts/beads/close_receipt.py` (the close-time receipt writer);
+# - `scripts/beads/reverify_pre_lint.py` (the first-run re-verification of closes made before the lint existed).
+# forl-vv's RGR lane (601 `close_reason_malformed`, BD-325.2) must give the same verdicts; the bd_022 test
+# `shared_rules_with_rgr` holds the two tables together until BD-325.2 exists.
+#
+# A close passes only if every rule holds. The typed close reason is whitespace-separated text carrying these tokens:
+#   record:evidence/<BEAD>/<file>   the recorded output (rule 2: under this bead's own evidence directory)
+#   test:<crate>/<target>           a Rust close: `cargo test -p <crate> --test <target>` (default target bd_nnn)
+#   check:<name>                    a non-Rust close: one of the registered checks below
+#   blake3:<64 hex>                 the BLAKE3 of the record at the close commit
+#   receipt:blake3:<64 hex>         the BLAKE3 of evidence/<BEAD>/close_receipt.json (rule 5)
+#   outcome:refusal | outcome:not-triggered        when the evidence is a typed refusal, or a conditional bead's
+#                                                  trigger did not fire
+# The close commit is the commit that added evidence/<BEAD>/close_receipt.json. Without a receipt, it is the commit that
+# added the record.
+schema = "forl.close_policy.v1"
+
+# Closes at or after this UTC are checked under every rule. Earlier closes predate the lint: each is re-verified once by
+# re-running its registered check (the [[pre_lint]] rows; P1 ruling S1 G01-4), never edited.
+lint_epoch_utc = "2026-11-30T18:15:00Z"
+
+# Rule 7: beads whose specified behaviour is a typed refusal. Only these may close on `outcome:refusal`. (A top-level key:
+# it must come before the first table, or TOML files it under that table.)
+refusal_specified = []
+
+[reason]
+# G-VV-RGR-08 (§64.5): at least 20 characters, matching `\b(test|record|ci|decision|commit):\S+`.
+min_chars = 20
+reference_regex = '\b(test|record|ci|decision|commit):\S+'
+reference_prefixes = ["test", "record", "ci", "decision", "commit"]
+# Rule 1: a reason that is, or reduces to, these words is generic. "Reduces to" means that after case folding and
+# punctuation removal, every word is generic or filler, and at least one word is generic.
+generic_words = ["done", "fixed", "works", "implemented"]
+filler_words = ["it", "all", "is", "now", "this", "that", "and", "the", "was", "has", "been", "bead", "task", "issue", "ok",
+  "everything", "as", "here", "so", "just", "a"]
+
+[evidence]
+receipt_file = "close_receipt.json"
+receipt_schema = "forl.close_receipt.v1"
+receipt_ledger = "evidence/close_receipts.jsonl"
+# A Rust close's record is the captured `cargo test` output; its first line names the command that produced it.
+test_record_header = "# command: "
+# Crate directories, tried in order, for the `test:<crate>/<target>` lookup at the close commit.
+crate_dirs = ["{crate}", "crates/{crate}", "surfaces/{crate}", "annex/{crate}", "workers/{crate}"]
+# Rule 10: people appear by role. These roles may sign a human record.
+roles = ["owner", "lead", "delivery lead", "budget owner", "gate owner", "reviewer", "counsel", "site OT/cyber reviewer",
+  "sponsor", "implementer"]
+
+# Registered evidence checks (rule 6, the non-Rust routes). `record_check` is the record's `check` field. `labels` are
+# the bead labels that make the route available in place of the default `bd_nnn` test; a bead without one of them closes
+# through its `bd_nnn` test.
+[[check]]
+name = "archive-manifest"
+route = "archive"
+record_check = "archive manifest evidence check"
+labels = ["exempt:archive"]
+
+[[check]]
+name = "mirror-eligibility"
+route = "archive"
+record_check = "mirror eligibility evidence check"
+labels = ["exempt:archive"]
+
+[[check]]
+name = "ceser-sitreps"
+route = "archive"
+record_check = "CESER SitRep manifest and published-stamp evidence check"
+labels = ["exempt:archive"]
+
+[[check]]
+name = "forecast-receipt-verifier"
+route = "receipt"
+record_check = "forecast skeleton receipt verifier"
+labels = ["exempt:forecast", "log:forecast", "log:receipt"]
+
+[[check]]
+name = "owner-rulings"
+route = "human"
+record_check = "owner-rulings Day-1 checker"
+labels = ["exempt:outreach", "log:human"]
+
+[[check]]
+name = "lock-drafts"
+route = "human"
+record_check = "registry-lock draft and attribution check"
+labels = ["exempt:outreach", "log:human"]
+
+# A human record: a JSON object with `role` (one of [evidence].roles), `utc` and `artefact_digest`.
+[[check]]
+name = "human-record"
+route = "human"
+record_check = "human record"
+labels = ["log:human", "exempt:outreach"]
+
+# Rule 4 exceptions: beads whose acceptance cell names a test target other than bd_nnn.
+# [[target_override]]
+# bead = "BD-nnn"
+# tests = ["<crate>/<target>"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
+# - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),
+#   with the row's `env`; their output goes to {out} (or stdout, with `output = "stdout"`);
+# - `{env:NAME}` is the named environment variable (the archive intakes live outside git);
+# - `expect_exit` gives each command's expected exit;
+# - `overlay` (git pathspecs, taken from `overlay_commit`) supplies inputs the record commit lacked. The result row
+#   records the files and the commit. Used only where the closing machine held inputs git did not: the TSA
+#   certificates of BD-014 and BD-015, which `*.pem` kept out of git until 90d1d1e;
+# - the reproduced record and the committed one are compared after `volatile` keys are dropped from each JSON object
+#   (and, for a JSONL record, over its first `rows` rows).
+# `scripts/beads/reverify_pre_lint.py` writes the result rows to evidence/BD-022/pre_lint_reverify.jsonl, and the lint
+# reads them. A close with no row, or a row whose reproduced digest differs, is a finding naming the bead. The finding
+# leads to a reopen through the normal process; the close itself is never edited.
+# ---------------------------------------------------------------------------------------------------------------------
+[[pre_lint]]
+bead = "BD-001"
+record = "evidence/BD-001/checker.jsonl"
+rows = 2
+volatile = ["utc", "used", "host"]
+expect_exit = [0, 3]
+commands = [
+  ["python3", "scripts/owner/owner_rulings.py", "--bead-map", "planning/beads_conversion/bd_map.json", "check", "--log", "{out}"],
+  ["python3", "scripts/owner/owner_rulings.py", "--bead-map", "planning/beads_conversion/bd_map.json", "--registry",
+   "tests/fixtures/bd_001/planted_ruled_without_adr.toml", "check", "--log", "{out}"],
+]
+
+[[pre_lint]]
+bead = "BD-005"
+record = "evidence/BD-005/check_output.json"
+expect_exit = [0]
+commands = [["python3", "scripts/archive/forl_archive.py", "check", "--snapshot-id", "WK0-02", "--intake",
+  "{env:FORL_ARCHIVE_INTAKE}", "--registry", "registries/archive_snapshots.toml", "--committed",
+  "evidence/BD-005/manifest.blake3", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-006"
+record = "evidence/BD-006/check_output.json"
+expect_exit = [0]
+commands = [["python3", "scripts/archive/tri_capture.py", "check", "--intake", "{env:FORL_ARCHIVE_INTAKE}", "--registry",
+  "registries/archive_snapshots.toml", "--evidence", "evidence/BD-006", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-008.2"
+record = "evidence/BD-008.2/check_output.json"
+expect_exit = [0]
+commands = [["python3", "scripts/archive/eia_atlas_capture.py", "check", "--quarantine-intake",
+  "{env:FORL_QUARANTINE_INTAKE}", "--evidence", "evidence/BD-008.2", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-010"
+record = "evidence/BD-010/check_output.json"
+expect_exit = [0]
+commands = [["python3", "scripts/archive/ceser_capture.py", "check", "--intake", "{env:FORL_ARCHIVE_INTAKE}", "--registry",
+  "registries/archive_snapshots.toml", "--evidence", "evidence/BD-010", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-011"
+record = "evidence/BD-011/check_output.json"
+expect_exit = [0]
+commands = [["python3", "scripts/archive/forl_archive.py", "check", "--snapshot-id", "WK0-08", "--intake",
+  "{env:FORL_QUARANTINE_INTAKE}", "--registry", "registries/archive_snapshots.toml", "--committed",
+  "evidence/BD-011/manifest.blake3", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-014"
+record = "evidence/BD-014/check_output.json"
+expect_exit = [0]
+env = { FORL_JOB_CORES = "1", FORL_JOB_MEM_GB = "1", FORL_JOB_WALL_MIN = "20" }
+overlay_commit = "90d1d1ee6c63f2945f3025b77d4cc6e0c924e26a"
+overlay = ["evidence/BD-014/sample_ledger/**/*.pem"]
+commands = [["python3", "scripts/forecast/forl_forecast.py", "--ledger", "evidence/BD-014/sample_ledger", "check",
+  "--remote", "origin", "--branch", "main", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-015"
+record = "evidence/BD-015/check_output.json"
+expect_exit = [0]
+overlay_commit = "90d1d1ee6c63f2945f3025b77d4cc6e0c924e26a"
+overlay = ["forecasts/wk0/**/*.pem"]
+commands = [["python3", "scripts/forecast/forl_forecast.py", "--ledger", "forecasts/wk0", "--cores", "1", "--mem-gb", "1",
+  "--wall-min", "20", "check", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-019"
+record = "evidence/BD-019/check_output.json"
+output = "stdout"
+expect_exit = [0]
+commands = [["python3", "scripts/delivery/watch_list.py", "check"]]
+
+[[pre_lint]]
+bead = "BD-020"
+record = "evidence/BD-020/check_output.json"
+volatile = ["ts_utc"]
+expect_exit = [0]
+commands = [["python3", "scripts/owner/lock_drafts.py", "check", "--output", "{out}"]]

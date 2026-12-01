@@ -1,16 +1,15 @@
 # Transfer excludes for rch (remote compilation). The Rust workspace needs Cargo.toml, Cargo.lock,
 # rust-toolchain.toml, crates/, xtask/, scripts/, tests/fixtures/ and evidence/ (the BD-021 e2e writes its receipt
-# there and the job syncs it back). The rest is planning text, the bead database and test scratch that no worker
-# build reads.
+# there and the job syncs it back). registries/ (BD-023: `xtask lint deps` reads registries/crates.toml) and the plan
+# (BD-023's deps_transcription_complete test pins the BLAKE3 of §60.3) travel too. The rest is planning text, the bead
+# database and test scratch that no worker build reads.
 .beads/
 planning/
 tests/.work/
 .mor/
-registries/
 docs/
 MOR_CLAIMS.jsonl
 MOR_CLAIMS.next.jsonl
-COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md
 deep-research-result-chatgpt.md
 deep_research_prompt.md
 MOR_CASE.md

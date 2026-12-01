@@ -1,0 +1,441 @@
+{
+ "bead": "BD-023",
+ "cases": [
+  {
+   "case": "codec_impl_honest",
+   "dir": "honest/codec_impl_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "confinement_honest",
+   "dir": "honest/confinement_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "confinement_planted",
+   "dir": "planted/confinement_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-store",
+     "edge_to": "asupersync",
+     "lint": "L-4",
+     "subcase": "confinement"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "contract_to_lab_planted",
+   "dir": "planted/contract_to_lab_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-contract",
+     "edge_to": "forl-lab",
+     "lint": "L-1",
+     "subcase": "tier_upward"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "dev_edge_allowed_honest",
+   "dir": "honest/dev_edge_allowed_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "dev_edge_cycle_planted",
+   "dir": "planted/dev_edge_cycle_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-balance",
+     "edge_to": "forl-flowsheet",
+     "lint": "L-1",
+     "subcase": "dev_edge_cycle"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "dev_edge_forbidden_planted",
+   "dir": "planted/dev_edge_forbidden_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-unitops",
+     "edge_to": "forl-truth",
+     "lint": "L-1",
+     "subcase": "dev_edge_forbidden"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "dev_edge_honest",
+   "dir": "honest/dev_edge_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "dev_edges_listed_separately",
+   "dir": "honest/dev_edges_listed_separately",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "dev_only_asupersync_planted",
+   "dir": "planted/dev_only_asupersync_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-stream",
+     "edge_to": "asupersync",
+     "lint": "L-4",
+     "subcase": "confinement"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "dev_only_fs_qty_planted",
+   "dir": "planted/dev_only_fs_qty_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-stream",
+     "edge_to": "fs-qty",
+     "lint": "L-4",
+     "subcase": "confinement"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "edge_not_in_crate_table_planted",
+   "dir": "planted/edge_not_in_crate_table_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-surface",
+     "edge_to": "forl-world",
+     "lint": "L-1",
+     "subcase": "edge_not_in_crate_table"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "fs_qty_confinement_honest",
+   "dir": "honest/fs_qty_confinement_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "fs_qty_confinement_planted",
+   "dir": "planted/fs_qty_confinement_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-stream",
+     "edge_to": "fs-qty",
+     "lint": "L-4",
+     "subcase": "confinement"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "island_member_planted",
+   "dir": "planted/island_member_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-mcp",
+     "edge_to": "",
+     "lint": "L-1",
+     "subcase": "island_in_main_workspace"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "k_to_e_planted",
+   "dir": "planted/k_to_e_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-balance",
+     "edge_to": "forl-clock",
+     "lint": "L-1",
+     "subcase": "layer_upward"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_closure_io_planted",
+   "dir": "planted/l2_closure_io_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-types",
+     "edge_to": "asupersync",
+     "lint": "L-2",
+     "subcase": "closure_io_upstream"
+    },
+    {
+     "crate": "forl-types",
+     "edge_to": "asupersync",
+     "lint": "L-4",
+     "subcase": "confinement"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_env_var_planted",
+   "dir": "planted/l2_env_var_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-types",
+     "file": "crates/forl-types/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "source_io_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_include_bytes_honest",
+   "dir": "honest/l2_include_bytes_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "l2_process_planted",
+   "dir": "planted/l2_process_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-types",
+     "file": "crates/forl-types/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "source_io_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_second_codec_trait_planted",
+   "dir": "planted/l2_second_codec_trait_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-basis",
+     "file": "crates/forl-basis/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "format_declared_outside_s0"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_second_digest32_planted",
+   "dir": "planted/l2_second_digest32_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-clock",
+     "file": "crates/forl-clock/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "format_declared_outside_s0"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_std_net_planted",
+   "dir": "planted/l2_std_net_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-types",
+     "file": "crates/forl-types/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "source_io_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "l2_use_alias_planted",
+   "dir": "planted/l2_use_alias_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-types",
+     "file": "crates/forl-types/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "source_io_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "late_edge_with_feature_honest",
+   "dir": "honest/late_edge_with_feature_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "late_edge_without_feature_planted",
+   "dir": "planted/late_edge_without_feature_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-calib",
+     "edge_to": "forl-src",
+     "lint": "L-1",
+     "subcase": "edge_not_in_crate_table"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "m0_to_m1_with_feature_honest",
+   "dir": "honest/m0_to_m1_with_feature_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "m0_to_m1_without_feature_planted",
+   "dir": "planted/m0_to_m1_without_feature_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-matdb",
+     "edge_to": "forl-assay",
+     "lint": "L-1",
+     "subcase": "late_edge_without_feature"
+    },
+    {
+     "crate": "forl-matdb",
+     "edge_to": "forl-assay",
+     "lint": "L-1",
+     "subcase": "edge_not_in_crate_table"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "s0_honest",
+   "dir": "honest/s0_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "same_layer_cycle_planted",
+   "dir": "planted/same_layer_cycle_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-ka",
+     "edge_to": "forl-kb",
+     "lint": "L-1",
+     "subcase": "same_layer_cycle"
+    }
+   ],
+   "kind": "planted",
+   "registry": "planted/same_layer_cycle_planted/crates.toml"
+  },
+  {
+   "case": "source_only_mutation_planted",
+   "dir": "planted/source_only_mutation_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-registry",
+     "file": "crates/forl-registry/src/lib.rs",
+     "lint": "L-2",
+     "subcase": "source_io_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
+   "case": "surface_to_gym_contract_honest",
+   "dir": "honest/surface_to_gym_contract_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "undeclared_same_layer_planted",
+   "dir": "planted/undeclared_same_layer_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-tankage",
+     "edge_to": "forl-assay",
+     "lint": "L-1",
+     "subcase": "same_layer_undeclared"
+    },
+    {
+     "crate": "forl-tankage",
+     "edge_to": "forl-assay",
+     "lint": "L-1",
+     "subcase": "edge_not_in_crate_table"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  }
+ ]
+}

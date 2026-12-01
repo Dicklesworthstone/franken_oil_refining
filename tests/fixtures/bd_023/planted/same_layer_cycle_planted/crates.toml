@@ -1,0 +1,38 @@
+schema = "forl.crates.v1"
+[phases]
+order = ["WK0", "M0", "M1", "M2", "M3", "M4", "M5", "M6"]
+[layers]
+S0 = ["S0"]
+S1 = ["S0", "S1"]
+K = ["S0", "K"]
+E = ["S0", "S1", "K", "E"]
+V = ["S0", "S1", "K", "E", "V"]
+U = ["S0", "S1", "K", "E", "V", "U"]
+T = ["S0", "S1", "K", "E", "V", "U", "T"]
+[tiers]
+order = ["K0", "K1", "K2", "K3", "K4"]
+[formats]
+digest_type = "Digest32"
+digest_home = "forl-types"
+codec_home = "forl-types"
+codec_trait_patterns = ["Canonical*", "*Codec"]
+receipt_schema_home = "forl-wire"
+[[crate]]
+name = "forl-types"
+layer = "S0"
+first = "WK0"
+deps = []
+[[crate]]
+name = "forl-ka"
+layer = "K"
+tier = "K1"
+first = "M0"
+deps = ["forl-kb"]
+same_layer = [{ to = "forl-kb", declared = "K1->K1" }]
+[[crate]]
+name = "forl-kb"
+layer = "K"
+tier = "K1"
+first = "M0"
+deps = ["forl-ka"]
+same_layer = [{ to = "forl-ka", declared = "K1->K1" }]

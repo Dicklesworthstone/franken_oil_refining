@@ -1,0 +1,4 @@
+[workspace]
+resolver = "3"
+members = ["crates/forl-assay", "crates/forl-tankage"]
+exclude = ["stubs"]

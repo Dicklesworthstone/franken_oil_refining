@@ -1,0 +1,1 @@
+{"bead": "BD-929", "issue": "fx-bd929", "prev": "genesis", "receipt": "evidence/BD-929/close_receipt.json", "receipt_blake3": "4fbf7cecada841aa13c4d125ed5e3c44560d01778494fd1e5bf61b01adc5db32", "row_blake3": "11dbab47ab3695ee1cf67a8c3a66d152804c2032f87f7560b1cc83742338551c", "schema": "forl.close_receipt_ledger.v1", "seq": 0, "utc": "2026-07-01T09:00:00.000000Z"}

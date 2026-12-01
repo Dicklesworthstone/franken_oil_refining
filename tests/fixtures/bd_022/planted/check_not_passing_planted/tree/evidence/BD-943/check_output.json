@@ -1,0 +1,10 @@
+{
+ "check": "archive manifest evidence check",
+ "exit": 8,
+ "problems": [
+  {
+   "code": 505,
+   "detail": "digest mismatch"
+  }
+ ]
+}

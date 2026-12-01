@@ -37,6 +37,10 @@ forl-store = { path = "crates/forl-store" }
 forl-src = { path = "crates/forl-src" }
 blake3 = { version = "=1.8.8", default-features = false, features = ["std", "pure"] }
 serde_json = { version = "=1.0.154" }
+# xtask only (T, dev): the crate-registry reader and the L-2 source pass of `xtask lint deps` (BD-023).
+toml = { version = "=0.8.23" }
+syn = { version = "=2.0.119", default-features = false, features = ["full", "parsing", "visit"] }
+proc-macro2 = { version = "=1.0.107", default-features = false, features = ["span-locations"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

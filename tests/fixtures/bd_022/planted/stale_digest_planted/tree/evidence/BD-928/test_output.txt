@@ -1,0 +1,10 @@
+# command: cargo test -p xtask --test bd_928
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/bd_928.rs (target/debug/deps/bd_928-0000000000000000)
+
+running 3 tests
+test case_0 ... ok
+test case_1 ... ok
+test case_2 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

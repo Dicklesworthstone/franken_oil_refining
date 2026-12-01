@@ -1,0 +1,14 @@
+[package]
+name = "forl-calib"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+forl-src = { path = "../forl-src", optional = true }
+
+[features]
+data-fitness = ["dep:forl-src"]

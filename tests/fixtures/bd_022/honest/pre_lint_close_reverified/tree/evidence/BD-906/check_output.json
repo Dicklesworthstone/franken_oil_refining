@@ -1,0 +1,6 @@
+{
+ "check": "fixture standalone check",
+ "exit": 0,
+ "problems": [],
+ "utc": "2026-05-01T11:59:00Z"
+}

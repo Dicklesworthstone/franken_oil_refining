@@ -1,0 +1,377 @@
+{
+ "schema": "forl.bd022.rgr_rule.v1",
+ "note": "The §64.5 G-VV-RGR-08 close-reason predicate and the §60.9 601 row, quoted from the plan, with verdicts computed by Python `re` over the plan's own regex. bd_022 `shared_rules_with_rgr` holds the lint to these verdicts until BD-325.2's RGR lane exists; regenerate with make_fixtures.py.",
+ "sources": {
+  "g_vv_rgr_08": {
+   "path": "planning/plan_parts/13_partX.md",
+   "row": "| G-VV-RGR-08 | M0 | Typed close reasons: ≥ 20 characters, regex `\\b(test\\|record\\|ci\\|decision\\|commit):\\S+`, the reference's content verified, no close over an open blocker; a close is never read as a gate pass (a `GateRunRef` is, FE-41). The **WIP budget** (§70.2 rule 2; EDR C13, CD-22 item 5) is a soft budget on **active allocation**, not a hard admission rule on closes: the share of agent-hours and compute charged over a rolling 7-day window to beads ≥ 2 phases ahead of the current phase, labelled from crate ownership, with declared research allocations (visible rationale) and aged blockers shown beside it. Outreach, archive, forecast and blind-vintage allocations are exempt. Above 15% `forl doctor` warns and the week's record names the allocation; above 25% the BET-18 signal is written. Close counts stay a diagnostic column. This replaces the retired `G-PHASE-LOCK-Mk` (FE-04) | bulk close \"done\"; splitting one ahead bead into ten, reclassifying an archive task or deferring a close changes the measured share; a seven-day effort on one ahead blocker stays invisible until it closes / honest close passes, and an honest 20% allocation week is recorded as a warning, not refused |",
+   "blake3": "a366d264530beb12a3b9ea76c910dc07fe526724603c994ae88dd62a3b586f6a"
+  },
+  "rgr_601": {
+   "path": "planning/plan_parts/12_partIX.md",
+   "row": "| `close_reason_malformed` | 601 green_without_live_evidence | Verification | 8 | forl-vv | §64.5 G-VV-RGR-08: a close reason failing the typed rule (length, regex, evidence path, test, digest); the close is blocked (P1 G05 Q6) | `SupplyInput { field: close_reason }` |",
+   "blake3": "840923627ae7fa46621ccdaf7fc8b5a1c4b63ab0f9ec838de5e07c0232a571fa"
+  },
+  "bd_022_acceptance": {
+   "row": "| BD-022 | 0 | Close-reason policy and `xtask lint close-reasons` | BD-021 | Rejects generic reasons (\"done\", \"fixed\", \"works\", \"implemented\") and any close without an `evidence/<bead>/` path, test name and output digest; refuses a close while a blocker is open (mining Part VI; P-11). Liveness: a planted generic close fails CI; an honest close passes. Resolve the cited test or registered evidence check at the close commit. Reject a missing default `bd_nnn` target or a digest from a different command. For archive, human and receipt closes verify the evidence route in rule 3. | gate |",
+   "blake3": "07318afa96c07a3eec421acf3c00250a31db608fcfd71ac95f00004a6f0f7085"
+  }
+ },
+ "min_chars": 20,
+ "reference_regex": "\\b(test|record|ci|decision|commit):\\S+",
+ "generic_words": [
+  "done",
+  "fixed",
+  "works",
+  "implemented"
+ ],
+ "filler_words_from_policy": [
+  "it",
+  "all",
+  "is",
+  "now",
+  "this",
+  "that",
+  "and",
+  "the",
+  "was",
+  "has",
+  "been",
+  "bead",
+  "task",
+  "issue",
+  "ok",
+  "everything",
+  "as",
+  "here",
+  "so",
+  "just",
+  "a"
+ ],
+ "fixture_reasons": [
+  {
+   "case": "honest_close",
+   "bead": "BD-901",
+   "reason": "Implemented the fixture frobnicator end to end; record:evidence/BD-901/test_output.txt test:xtask/bd_901 blake3:9d62c0b225b7d0c9bb66d754db9453f6d5230eea9c4d49a93843ef63541c3a72 receipt:blake3:7cb948384d1a14f67dab28ae53ad45c066c6da7b4fd29c04a19ba4019969758e",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "close_then_blocker_reopened_honest",
+   "bead": "BD-902",
+   "reason": "Closed with its blocker closed; the blocker was reopened later; record:evidence/BD-902/test_output.txt test:xtask/bd_902 blake3:1051733679173b24c4335a554c959bfa97b20882887895b9cdc59fef1d1fc37b receipt:blake3:9cb4348069dd40078539e91b51ad0d773ab1d76c35efb91bc9c442314f15aeea",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "archive_route_honest",
+   "bead": "BD-903",
+   "reason": "WK0 fixture capture verified by its manifest check; record:evidence/BD-903/check_output.json check:archive-manifest blake3:3461c458542c6b042aea818d258e835627219fbe50658c57ab72e3ac7a24f235 receipt:blake3:6cc59bd5ef4a4d698e117456af4f84bdf38f098873ba62242b8f1d484b2e5fa7",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "human_route_honest",
+   "bead": "BD-904",
+   "reason": "Reviewer adjudication of the fixture draft; record:evidence/BD-904/check_output.json check:human-record blake3:ae2ec655a0f847b1050fe374b66f8cc2fd8ed327bb64c19016af2e492930ce51 receipt:blake3:307bbab72e7ad07d4606d74cb48e196b3e019df7c556c128cd7a650e0ebd74a0",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "refusal_specified_honest",
+   "bead": "BD-905",
+   "reason": "The specified typed refusal is raised on the fixture's missing input; record:evidence/BD-905/test_output.txt test:xtask/bd_905 blake3:cd49c5dc0c6bd1b468d0d9f22195b660c1a59bb38f65d40398cdd397a27c4d85 receipt:blake3:57ff1649b085817aa1bb81a2baa7e97ebfb222abc03c587483faba5e394fb4fb outcome:refusal",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "gate_bearing_close_listed_apart",
+   "bead": "BD-907",
+   "reason": "Implemented the fixture gate harness; the close is not a gate pass; record:evidence/BD-907/test_output.txt test:xtask/bd_907 blake3:724c7e6c774fba2f989c87a404b1ec3e1bcb148cf8dd8434b2d2a625d25578f1 receipt:blake3:042736d2ad667a88dd04aefe51cdc2724f1f509077c9d3f853d89d9a44b9b942",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "override_target_honest",
+   "bead": "BD-908",
+   "reason": "Implemented the fixture subcommand; its acceptance cell names its own target; record:evidence/BD-908/test_output.txt test:xtask/close_reasons_cli blake3:39d838ad2587befcd4a90f9ae7df498b797cc2bc60d4747b23757019db885c59 receipt:blake3:806c9d407d996ed75c0e8884971af01d8fb37bf134e6a829ff16da6503941af7",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "not_triggered_conditional_honest",
+   "bead": "BD-909",
+   "reason": "The fixture trigger did not fire; its producer's check is recorded; record:evidence/BD-909/test_output.txt test:xtask/bd_909 blake3:592a4e66c554879f1244bdba188c38f4f32172a1f6b4310b01b81a4df5ea6082 receipt:blake3:5e52496faa4ef2c0cbc502d5ef82f07b1ddbafc9cb4d5b97c5d09ad78631f2d3 outcome:not-triggered",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "generic_done_planted",
+   "bead": "BD-921",
+   "reason": "done",
+   "form": "generic_word",
+   "rgr_601": "fail"
+  },
+  {
+   "case": "short_reason_planted",
+   "bead": "BD-922",
+   "reason": "test:xtask/bd_922 a",
+   "form": "too_short",
+   "rgr_601": "fail"
+  },
+  {
+   "case": "no_prefix_planted",
+   "bead": "BD-923",
+   "reason": "Implemented the close-reason lint end to end with tests",
+   "form": "no_reference",
+   "rgr_601": "fail"
+  },
+  {
+   "case": "missing_evidence_path_planted",
+   "bead": "BD-924",
+   "reason": "Built the fixture; test:xtask/bd_924 blake3:61421a8a4c7976b80992bc51de2404d3c943defebee8bb41eab81ba1e4aed93a receipt:blake3:bbe917689f36ff0008c8b9344d52b77fa02d2be468088dccefab86b3c3cfe1fb",
+   "form": null,
+   "rgr_601": "fail"
+  },
+  {
+   "case": "missing_test_name_planted",
+   "bead": "BD-925",
+   "reason": "Built the fixture; record:evidence/BD-925/test_output.txt blake3:61421a8a4c7976b80992bc51de2404d3c943defebee8bb41eab81ba1e4aed93a receipt:blake3:bbe917689f36ff0008c8b9344d52b77fa02d2be468088dccefab86b3c3cfe1fb",
+   "form": null,
+   "rgr_601": "fail"
+  },
+  {
+   "case": "missing_digest_planted",
+   "bead": "BD-926",
+   "reason": "Built the fixture; record:evidence/BD-926/test_output.txt test:xtask/bd_926 receipt:blake3:bbe917689f36ff0008c8b9344d52b77fa02d2be468088dccefab86b3c3cfe1fb",
+   "form": null,
+   "rgr_601": "fail"
+  },
+  {
+   "case": "digest_from_other_command_planted",
+   "bead": "BD-927",
+   "reason": "Cites a record that another command produced; record:evidence/BD-927/test_output.txt test:xtask/bd_927 blake3:f6834bca70da5490a408de21c7dc6ac3feb6b9c07feee1eaed766e701ce6716d receipt:blake3:1c04e25365f817df5fc6981dd65e2e221b8ed01ce600b3c2895bd8d4002352a1",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "stale_digest_planted",
+   "bead": "BD-928",
+   "reason": "Cites the digest of a stale run at an earlier commit; record:evidence/BD-928/test_output.txt test:xtask/bd_928 blake3:fadda62b9c44a013d538f930332b1761312f0760905ff8726a69909fd0518cf3 receipt:blake3:531b831cfe6beb245bf21e812ccf828eb1d1f39e5ff0571689de625b859c4dab",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "test_target_missing_planted",
+   "bead": "BD-929",
+   "reason": "Cites bd_929, which does not exist at the close commit; record:evidence/BD-929/test_output.txt test:xtask/bd_929 blake3:198702648c95729d8838a99379de256757594b471df58f9a88e12632e3242051 receipt:blake3:4fbf7cecada841aa13c4d125ed5e3c44560d01778494fd1e5bf61b01adc5db32",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "default_target_missing_planted",
+   "bead": "BD-930",
+   "reason": "Cites a test other than bd_930 with no registered override; record:evidence/BD-930/test_output.txt test:xtask/smoke_all blake3:6d35948c63ad734488a9f1c6c810f2e4f23ee9ad5c8abc8e370a774fc6c2374f receipt:blake3:615c19c7e6a01e1e8daa6191d05f2997eb2b919d4ddf6bcff4863000c52d3ff1",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "open_blocker_planted",
+   "bead": "BD-931",
+   "reason": "Closed while its blocker was open; record:evidence/BD-931/test_output.txt test:xtask/bd_931 blake3:3d6e8bf8a7c62d2d9020bc5c52ea22dd95355e5c8b4fe91c4dde68620852b433 receipt:blake3:29a9f3ee33a534ef873e49f293692ccc2f6b18016e884237f00fe0c3b2a8d0bb",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "open_close_then_blocker_closed_planted",
+   "bead": "BD-932",
+   "reason": "Closed while its blocker was open; the blocker closed later; record:evidence/BD-932/test_output.txt test:xtask/bd_932 blake3:65f27723629e802a661f0f29aff61462634e62bb707865f34c3d6255fc1a242f receipt:blake3:674bc822864d36e57117c548d4f3461a15ab21dc79b23a3c39f58a326d74d82e",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "close_receipt_missing_planted",
+   "bead": "BD-933",
+   "reason": "Closed without a close-time receipt; record:evidence/BD-933/test_output.txt test:xtask/bd_933 blake3:1a562ba3bbd194f5f650868647566280ae82784e3bd01a29b65a56c0ff623ab6 receipt:blake3:de57f2c0946261314df69465dba3c7277c89ae7ec1ca9ba8c13f73621cd3ce5b",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "close_receipt_mismatch_planted",
+   "bead": "BD-950",
+   "reason": "Cites a receipt digest that is not its receipt's; record:evidence/BD-950/test_output.txt test:xtask/bd_950 blake3:2c2ffa973e1fa5eea01557ff1fd8dba2d0a6b491fc6f9e65f6f7c71f84ef0120 receipt:blake3:baef956b20d808cc20924d93989bfa549b9f5cb9886f18379c4ed0248767dc4c",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "archive_route_unverified_planted",
+   "bead": "BD-934",
+   "reason": "Cites an archive check that is not registered; record:evidence/BD-934/check_output.json check:archive-nonexistent blake3:3461c458542c6b042aea818d258e835627219fbe50658c57ab72e3ac7a24f235 receipt:blake3:50c25f3799513966698f60216fa2e0810df7330b583ba4e3b394a0c72722544b",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "refusal_as_capability_planted",
+   "bead": "BD-935",
+   "reason": "A positive-capability bead closed on a refusal; record:evidence/BD-935/test_output.txt test:xtask/bd_935 blake3:9b0f2a762f547bda4d299c526feb7037c12e11107cd86c76e89a17853ffb59b5 receipt:blake3:8f672b79cf582d0d73458387a0703e008bf97995ad66e81d37f46b2bf9fcd883 outcome:refusal",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "not_triggered_unconditional_planted",
+   "bead": "BD-937",
+   "reason": "Closed not-triggered without a conditional label; record:evidence/BD-937/test_output.txt test:xtask/bd_937 blake3:a4054e9f740fbfbed28187106d1cecd59b8328bf43d4eb2368b23c20ba6ec94f receipt:blake3:e21fd6bca5c4c3569f371111dab6535ce99b27c10b952dbad454c30cddeba434 outcome:not-triggered",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "person_named_planted",
+   "bead": "BD-938",
+   "reason": "Implemented the fixture frobnicator; record:evidence/BD-938/test_output.txt test:xtask/bd_938 blake3:abbfbbde018d2a4aaa495e722b7e092c93543ac91caee4884733682d63d3a9e1 receipt:blake3:451ca945e99610b0f42b5fb6a8de363cf2b11265a46b779971151d881a77c464 reviewed by @fixture-maintainer",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "other_bead_path_planted",
+   "bead": "BD-939",
+   "reason": "Built the fixture; record:evidence/BD-901/test_output.txt test:xtask/bd_939 blake3:61421a8a4c7976b80992bc51de2404d3c943defebee8bb41eab81ba1e4aed93a receipt:blake3:bbe917689f36ff0008c8b9344d52b77fa02d2be468088dccefab86b3c3cfe1fb",
+   "form": null,
+   "rgr_601": "fail"
+  },
+  {
+   "case": "human_route_unverified_planted",
+   "bead": "BD-941",
+   "reason": "A human record whose signer is not a registered role; record:evidence/BD-941/check_output.json check:human-record blake3:2d07220b3690b7031ee46acccaa0c8d58f8c74b9311b0edc643580718d82f816 receipt:blake3:7dfc764b6189014ede09aca73d4804a98295b4833428e4ade2b69a27fdbcb941",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "ledger_chain_broken_planted",
+   "bead": "BD-942",
+   "reason": "Implemented the fixture frobnicator; record:evidence/BD-942/test_output.txt test:xtask/bd_942 blake3:d039c99c73109ba04aaa9d2ca2f55247d80e74d879ba17a2607247b0dc8c86c5 receipt:blake3:bde0630df7d7f2f9949073925c0bbda546fafff3eadfb8e93174757042eb26c3",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "check_not_passing_planted",
+   "bead": "BD-943",
+   "reason": "An archive check record that shows a failure; record:evidence/BD-943/check_output.json check:archive-manifest blake3:4d373d9e60b9d0ade28c5ee39b163b8ae9f67d3cc6448af1895d3e5bf84544b9 receipt:blake3:7d6bf86cdde4440aebb2f85ce9fb1104b4f12a7e1f9aa55e50d9d704fe7e9f4f",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "test_not_passing_planted",
+   "bead": "BD-944",
+   "reason": "A test record that shows a failing test; record:evidence/BD-944/test_output.txt test:xtask/bd_944 blake3:dd55861ef59028d1623782099e2bcaa3d83a199b121cc35d9865297c2313a5c7 receipt:blake3:3549d178fe09e98be58da5680a42e96b7275f042d0283f715d499f4bd175ee1d",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "receipt_after_close_planted",
+   "bead": "BD-946",
+   "reason": "A receipt written after the close; record:evidence/BD-946/test_output.txt test:xtask/bd_946 blake3:f29f57f76af5e4778bc12e16fc98f621658857f5886bb44c0178ae110facf774 receipt:blake3:e2332659fb9f0060ae7a6a7f9cad6c0858c96679e151275315b46da03e649f8a",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "evidence_unresolved_planted",
+   "bead": "BD-947",
+   "reason": "Cites a record that was never committed; record:evidence/BD-947/test_output.txt test:xtask/bd_947 blake3:4e53d100474878c158dde53c35d510b4bd313fb002411a9eaf6ae2f08db9ca41 receipt:blake3:de57f2c0946261314df69465dba3c7277c89ae7ec1ca9ba8c13f73621cd3ce5b",
+   "form": null,
+   "rgr_601": "pass"
+  },
+  {
+   "case": "crate_not_owner_planted",
+   "bead": "BD-949",
+   "reason": "Cites a test in a crate the bead does not own; record:evidence/BD-949/test_output.txt test:forl-types/bd_949 blake3:2fe58b396856b929cf1fcc9f621a47ebad32bfc4d7127faf491d6df21cc5b629 receipt:blake3:3473ff670485a5823dafaaf0218603e291dcd63da24e978d6bb0e84a2811c3de",
+   "form": null,
+   "rgr_601": "pass"
+  }
+ ],
+ "edge_reasons": [
+  {
+   "reason": "Done.",
+   "form": "generic_word"
+  },
+  {
+   "reason": "  FIXED!!  ",
+   "form": "generic_word"
+  },
+  {
+   "reason": "It is done",
+   "form": "generic_word"
+  },
+  {
+   "reason": "works works works",
+   "form": "generic_word"
+  },
+  {
+   "reason": "Implemented.",
+   "form": "generic_word"
+  },
+  {
+   "reason": "implemented and done, ok",
+   "form": "generic_word"
+  },
+  {
+   "reason": "TEST:xtask/bd_100 is upper case here",
+   "form": "no_reference"
+  },
+  {
+   "reason": "the test: field is empty here ok",
+   "form": "no_reference"
+  },
+  {
+   "reason": "xtest:foo is not at a word start",
+   "form": "no_reference"
+  },
+  {
+   "reason": "_test:foo is not at a word start either",
+   "form": "no_reference"
+  },
+  {
+   "reason": "re-test:foo starts after a hyphen",
+   "form": null
+  },
+  {
+   "reason": "étest:foo follows a letter",
+   "form": "no_reference"
+  },
+  {
+   "reason": "(record:evidence/x) in parentheses, ok",
+   "form": null
+  },
+  {
+   "reason": "commit:abc",
+   "form": "too_short"
+  },
+  {
+   "reason": "decision:ADR-030 ruled on 2026-07-01",
+   "form": null
+  },
+  {
+   "reason": "ci:run-123 passed for the fixture",
+   "form": null
+  },
+  {
+   "reason": "see test:xtask/bd_1",
+   "form": "too_short"
+  },
+  {
+   "reason": "a b c d e f g h i j k l m n o p q r s t",
+   "form": "no_reference"
+  },
+  {
+   "reason": "record:\tevidence/BD-100/x has a tab after the colon",
+   "form": "no_reference"
+  },
+  {
+   "reason": "done and tested",
+   "form": "too_short"
+  },
+  {
+   "reason": "fixed the parser",
+   "form": "too_short"
+  }
+ ]
+}

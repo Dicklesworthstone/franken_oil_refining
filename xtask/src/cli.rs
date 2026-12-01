@@ -1,7 +1,7 @@
 //! `xtask` subcommands. Exits follow plan §69.7: 0 clean; 2 refused, bad usage or unparseable input; 5 unreadable
 //! input; 8 a finding.
 
-use crate::{one_id, receipt, target_dir, tree, unsafe_lint};
+use crate::{close_lint, deps_lint, one_id, receipt, target_dir, tree, unsafe_lint};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -13,6 +13,17 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
 
   xtask lint unsafe [--root DIR]                      L-11: #![forbid(unsafe_code)] at every forl-*/xtask crate root,
                                                       no allow(unsafe_code), no `unsafe` (main workspace + islands)
+  xtask lint deps [--root DIR] [--registry FILE] [--only L-1|L-2|L-4]... [--crate NAME] [--output FILE]
+                                                      L-1 layer direction, declared same-layer edges, feature-gated
+                                                      late edges, the §60.3 crate table and dev edges; L-2 formats and
+                                                      no IO in S0; L-4 confinement (registries/crates.toml; BD-023)
+  xtask lint deps-transcription [--registry FILE] [--transcription FILE]
+                                                      registries/crates.toml against the mechanical §60.3 transcription
+                                                      (tests/fixtures/bd_023/sec_60_3_deps.toml): deps, phase, layer
+  xtask lint close-reasons [--root DIR] [--issues FILE] [--policy FILE] [--reverify FILE] [--bead BD-nnn]
+                                                      the close-reason policy over the br export: typed reasons, the
+                                                      evidence triple resolved at the close commit, close-time
+                                                      receipts, routes, refusals; pre-lint re-verification (BD-022)
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
   xtask target-dir                                    CARGO_TARGET_DIR derived from $BUILD_SSD (refuses when unset)
@@ -22,7 +33,7 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask receipt write --out FILE ...                  append one forl.receipt.v1 record (see `receipt write --help`)
   xtask receipt validate FILE                         check every record of a receipt JSONL file
 
-Exits: 0 clean; 2 refused/usage/unparseable; 5 unreadable; 8 finding.
+Exits: 0 clean; 2 refused/usage/unparseable; 5 unreadable; 6 ambiguous match; 8 finding.
 ";
 
 const RECEIPT_USAGE: &str = "\
@@ -72,6 +83,9 @@ pub fn run(args: &[String]) -> i32 {
             0
         }
         ["lint", "unsafe", ..] => lint_unsafe(&args[2..]),
+        ["lint", "deps-transcription", ..] => lint_deps_transcription(&args[2..]),
+        ["lint", "close-reasons", ..] => lint_close_reasons(&args[2..]),
+        ["lint", "deps", ..] => lint_deps(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["target-dir"] => match target_dir::from_env() {
             Ok(p) => {
@@ -118,6 +132,138 @@ fn lint_unsafe(args: &[String]) -> i32 {
     }
     print_json(&report.to_json());
     report.exit_code()
+}
+
+fn lint_deps(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let registry = opt(args, "--registry")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let mut only = Vec::new();
+    for o in multi(args, "--only") {
+        for part in o.split(',') {
+            if !deps_lint::LINT_IDS.contains(&part) {
+                return err(&format!(
+                    "lint deps: unknown lint id `{part}` (known: {:?})",
+                    deps_lint::LINT_IDS
+                ));
+            }
+            only.push(part.to_string());
+        }
+    }
+    let opts = deps_lint::Options {
+        only,
+        krate: opt(args, "--crate"),
+    };
+    match deps_lint::lint(&root, &registry, &opts) {
+        Ok(report) => {
+            let text = report.to_jsonl();
+            for f in &report.findings {
+                eprintln!(
+                    "{} {} {}{}: {}",
+                    f.lint,
+                    f.subcase,
+                    f.krate,
+                    if f.file.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" {}:{}", f.file, f.line)
+                    },
+                    f.detail
+                );
+            }
+            if let Some(out) = opt(args, "--output")
+                && let Err(e) = std::fs::write(&out, &text)
+            {
+                eprintln!("xtask: lint deps: cannot write {out}: {e}");
+                return 5;
+            }
+            print!("{text}");
+            report.exit_code()
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: lint deps: {msg}");
+            println!(
+                "{}",
+                json!({"kind": "refusal", "lint": "xtask lint deps", "exit": code, "why": msg})
+            );
+            code
+        }
+    }
+}
+
+fn lint_close_reasons(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let issues = at("--issues", ".beads/issues.jsonl");
+    let policy = at("--policy", "registries/close_policy.toml");
+    let reverify = at("--reverify", "evidence/BD-022/pre_lint_reverify.jsonl");
+    match close_lint::lint(&root, &issues, &policy, &reverify, opt(args, "--bead")) {
+        Ok((rep, inputs)) => {
+            let mut lines = rep.lines();
+            if let Some(h) = lines.first_mut().and_then(Value::as_object_mut) {
+                h.insert("inputs".into(), inputs);
+            }
+            for l in &lines {
+                print_json(l);
+            }
+            for f in &rep.findings {
+                eprintln!(
+                    "close-reasons: {} {} [{}] {}: {}",
+                    f.bead, f.rule, f.subcase, f.field, f.detail
+                );
+            }
+            rep.exit_code()
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: lint close-reasons: {msg}");
+            code
+        }
+    }
+}
+
+fn lint_deps_transcription(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let registry = opt(args, "--registry")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let mech = opt(args, "--transcription")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("tests/fixtures/bd_023/sec_60_3_deps.toml"));
+    let read = |p: &Path| {
+        std::fs::read_to_string(p).map_err(|e| format!("unreadable {}: {e}", p.display()))
+    };
+    let (reg_text, mech_text) = match (read(&registry), read(&mech)) {
+        (Ok(a), Ok(b)) => (a, b),
+        (Err(e), _) | (_, Err(e)) => {
+            eprintln!("xtask: lint deps-transcription: {e}");
+            return 5;
+        }
+    };
+    let reg = match deps_lint::parse_registry(&reg_text) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("xtask: lint deps-transcription: {}", e.message());
+            return e.exit_code();
+        }
+    };
+    match deps_lint::transcription_diff(&reg, &mech_text) {
+        Ok(diffs) => {
+            for d in &diffs {
+                eprintln!("transcription drift: {d}");
+            }
+            print_json(
+                &json!({"check": "registries/crates.toml against the mechanical §60.3 transcription",
+                "rows": reg.crates.len(), "differences": diffs, "exit": if diffs.is_empty() { 0 } else { 8 }}),
+            );
+            if diffs.is_empty() { 0 } else { 8 }
+        }
+        Err(e) => err(&format!("lint deps-transcription: {e}")),
+    }
 }
 
 fn check_one(args: &[String]) -> i32 {

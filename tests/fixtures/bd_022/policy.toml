@@ -1,0 +1,63 @@
+# BD-022 fixture policy, written by tests/fixtures/bd_022/make_fixtures.py: do not edit by hand.
+# [reason] and [evidence] are copied verbatim from registries/close_policy.toml (bd_022 `fixture_policy_shares_live_rules`
+# holds them equal); the epoch, checks, override, refusal list and pre-lint rows below are the fixtures' own.
+schema = "forl.close_policy.v1"
+lint_epoch_utc = "2026-06-01T00:00:00Z"
+refusal_specified = ["BD-905"]
+
+[reason]
+# G-VV-RGR-08 (§64.5): at least 20 characters, matching `\b(test|record|ci|decision|commit):\S+`.
+min_chars = 20
+reference_regex = '\b(test|record|ci|decision|commit):\S+'
+reference_prefixes = ["test", "record", "ci", "decision", "commit"]
+# Rule 1: a reason that is, or reduces to, these words is generic. "Reduces to" means that after case folding and
+# punctuation removal, every word is generic or filler, and at least one word is generic.
+generic_words = ["done", "fixed", "works", "implemented"]
+filler_words = ["it", "all", "is", "now", "this", "that", "and", "the", "was", "has", "been", "bead", "task", "issue", "ok",
+  "everything", "as", "here", "so", "just", "a"]
+
+[evidence]
+receipt_file = "close_receipt.json"
+receipt_schema = "forl.close_receipt.v1"
+receipt_ledger = "evidence/close_receipts.jsonl"
+# A Rust close's record is the captured `cargo test` output; its first line names the command that produced it.
+test_record_header = "# command: "
+# Crate directories, tried in order, for the `test:<crate>/<target>` lookup at the close commit.
+crate_dirs = ["{crate}", "crates/{crate}", "surfaces/{crate}", "annex/{crate}", "workers/{crate}"]
+# Rule 10: people appear by role. These roles may sign a human record.
+roles = ["owner", "lead", "delivery lead", "budget owner", "gate owner", "reviewer", "counsel", "site OT/cyber reviewer",
+  "sponsor", "implementer"]
+
+[[check]]
+name = "archive-manifest"
+route = "archive"
+record_check = "archive manifest evidence check"
+labels = ["exempt:archive"]
+
+[[check]]
+name = "human-record"
+route = "human"
+record_check = "human record"
+labels = ["log:human", "exempt:outreach"]
+
+[[target_override]]
+bead = "BD-908"
+tests = ["xtask/close_reasons_cli"]
+
+[[pre_lint]]
+bead = "BD-906"
+record = "evidence/BD-906/check_output.json"
+expect_exit = [0]
+commands = [["python3", "fixture_check.py", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-936"
+record = "evidence/BD-936/check_output.json"
+expect_exit = [0]
+commands = [["python3", "fixture_check.py", "--output", "{out}"]]
+
+[[pre_lint]]
+bead = "BD-948"
+record = "evidence/BD-948/check_output.json"
+expect_exit = [0]
+commands = [["python3", "fixture_check.py", "--output", "{out}"]]

@@ -7,10 +7,19 @@
 //! - the volume-path scan and the source-tree digest;
 //! - the `forl.receipt.v1` writer and validator.
 //!
+//! BD-023 adds `lint deps`: L-1 (layer direction), L-2 (formats; no IO in S0) and L-4 (confinement) over
+//! `registries/crates.toml`.
+//!
+//! BD-022 adds `lint close-reasons`: the close-reason policy (`registries/close_policy.toml`) over the `br` export, with
+//! the evidence resolved at each close commit.
+//!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
 pub mod cli;
+pub mod close_lint;
+pub mod deps_lint;
+pub mod deps_source;
 pub mod lexer;
 pub mod one_id;
 pub mod receipt;
