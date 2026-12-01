@@ -1,0 +1,133 @@
+# WK0 archive runbook
+
+Bead BD-002 (plan §49.7, §69; OPEN-DATA-03, alias OPEN-DEL-02). This runbook covers how the ten WK0 corpora are
+fetched, captured and copied to durable storage. Only locators are committed.
+
+The tool is `scripts/archive/forl_archive.py` (Python 3.11+, standard library only, plus the `b3sum` CLI for BLAKE3).
+Corpus-specific capturers in `scripts/archive/` (ICR, GHGRP, TRI, NEI, CSB, CESER, CEC, Canada, EIA Atlas) use the
+same intake, registry and checks.
+
+## 1. Fetch
+
+For every object, record the URL, the UTC time, the HTTP status, the byte count and the BLAKE3 digest: the
+`FetchReceipt` fields of §49.4. The capture writes one JSONL event per object to `evidence/<bead>/capture.jsonl`.
+
+A dead URL is logged as `SOURCE_GONE` together with the mirror that was tried. Nothing is substituted or fabricated
+in its place.
+
+## 2. Capture (G-DATA-SNAP-00 arm 00a)
+
+The capture writes content-addressed files to the archive intake (`intake/blake3/<aa>/<digest>`). It also writes the
+corpus's row in `registries/archive_snapshots.toml`, with its files, parts, manifest and status. The intake is the
+`[designation].intake` locator, and every row repeats it in its own `intake` field.
+
+- **The manifest.** It is the BLAKE3 over the canonical file list, which has one line per object sorted by path, then digest:
+  `<blake3>  <byte_len>  <part>  <path>`.
+- **Row rules.** There is one row per WK0 number, and each source or sub-manifest is a `part`. A row is `Captured`
+  only when every part is `Captured`. A second row for the same WK0 number, a file whose `part` is not listed, or a
+  status that disagrees with the parts refuses with 902 `registry_load_rejected` (exit 5).
+- **The check.** `forl_archive.py check --snapshot-id WK0-NN --intake <path> --registry registries/archive_snapshots.toml`
+  re-derives the count, recomputes the manifest and re-hashes every object.
+- **Scratch storage.** The intake is never on scratch storage, meaning `$BIG_SCRATCH`, `$BUILD_SSD` or a temporary
+  directory. The capture refuses such an intake before it does any work.
+- **No waiting.** Capture never waits on the OPEN-DATA-03 ruling (lead ruling FU-20).
+
+## 3. Durable copies (arm 00b)
+
+Two counted durable stores hold a copy of every snapshot. Under the OPEN-DATA-03 fail-closed default, the two stores
+must meet all of these conditions:
+
+- they are **independent devices**;
+- they are on **different media**;
+- **one is off-site**;
+- both are **operator-owned**;
+- **neither is on scratch storage**.
+
+All five conditions are required.
+
+The stores are listed in the registry's `[designation].stores`, one inline table per store:
+
+| Field | Meaning |
+|---|---|
+| `store_id` | A short unique name, such as `S1`. |
+| `locator` | `file://` plus the store's absolute mount path. A store that is reached over the network is mounted first. |
+| `device_id` | The operator's label for the physical device, such as a serial number. Two stores never share one. |
+| `media` | `hdd`, `ssd`, `tape`, `optical` or `cloud-object`, for example. Compared case-insensitively. |
+| `offsite` | `true` for the copy kept away from the site. |
+| `owner_role` | `operator`. |
+| `sentinel_blake3` | Optional. The BLAKE3 of a file `.forl-store-sentinel` at the store's root. Whenever the store is mounted, the check proves the mounted path is the designated device. |
+
+```toml
+stores = [
+  { store_id = "S1", locator = "file:///<mount-of-store-1>/forl-archive", device_id = "<serial-1>", media = "hdd", offsite = false, owner_role = "operator" },
+  { store_id = "S2", locator = "file:///<mount-of-store-2>/forl-archive", device_id = "<serial-2>", media = "ssd", offsite = true, owner_role = "operator" },
+]
+```
+
+### Check the designation
+
+```bash
+python3 scripts/archive/forl_archive.py stores --registry registries/archive_snapshots.toml --output <report.json>
+```
+
+It exits 0 when the designation passes. Otherwise it refuses with one of these codes:
+
+| Code | Raised when | Exit |
+|---|---|---|
+| 506 `scratch_store_designated` | The intake or a store lies under `$BIG_SCRATCH`, `$BUILD_SSD` or a temporary directory. | 5 |
+| 506 `store_designation_insufficient` | Fewer than two stores; two stores with one `device_id`; every store on one medium; no off-site store; a store that is not operator-owned; or two mounted stores on one filesystem, whatever their labels say. | 5 |
+| 902 `registry_load_rejected` | The table is missing or malformed. | 5 |
+| 505 `digest_mismatch` | A mounted store's sentinel does not match. | 8 |
+
+Both 506 subcases carry the fix `SupplyInput { field: store_locator }`. The report lists every problem it found, not
+only the first.
+
+### Dry run
+
+The dry run copies one small file into each counted store, reads it back and re-hashes it:
+
+```bash
+python3 scripts/archive/forl_archive.py dryrun --registry registries/archive_snapshots.toml \
+  --file <small-file> --output evidence/BD-002/dryrun.json --cores 1 --mem-gb 0.1 --wall-min 5
+```
+
+- **Before copying.** Every store must be mounted, the off-site one included, and the designation must pass `stores`.
+  An unmounted store refuses with 506 `store_unreachable`.
+- **The copy.** Each copy goes to `<store>/forl-dryrun/<blake3>` by exclusive create. An existing copy is re-hashed and
+  never overwritten. A copy that differs refuses with 505 `digest_mismatch` (exit 8).
+- **Budget.** The job declares its cores, memory and wall time. Without them it refuses with 919
+  `job_budget_undeclared` (exit 2).
+
+### Who copies and verifies
+
+- **BD-289** copies every snapshot into both stores and re-hashes it, filling each row's `stores`.
+- **BD-038** (`xtask archive verify`) re-hashes both stores from a second machine.
+- **BD-013** records arm 00b.
+
+## 4. Locators only
+
+The repository keeps URLs, UTC times, BLAKE3 digests and locators. Archived bytes never go into git. The store
+locators are data that the operator writes into the registry. They are never hardcoded in code or bead text.
+
+## 5. When OPEN-DATA-03 is ruled
+
+Until the archive owner rules, which is due by 2026-12-15, `open_data_03 = { status = "default", decide_by =
+"2026-12-15", adr = "" }`. The fail-closed default above governs, and the plan records that a default governs, not a
+decision.
+
+A ruling changes only which stores are used:
+
+1. Set `status = "ruled"` and `adr` to the ruling's ADR.
+2. Replace `stores` with the stores the ruling names.
+3. Run `stores` and the dry run.
+4. BD-289 copies the snapshots into the new stores and re-hashes them.
+5. The M0 report records the move.
+
+## Status on 2026-12-01
+
+- **Intake.** `file:///Users/Shared/forl-archive/intake` is designated. It is operator-owned, it is not scratch
+  storage, and every WK0 capture so far wrote to it.
+- **Stores.** None is designated, so `stores` refuses with 506 `store_designation_insufficient`. The report is in
+  `evidence/BD-002/stores_check.json`.
+- **What the owner needs to do.** Name two stores that meet the default, or rule otherwise, before 2026-12-15, and
+  mount both stores for the dry run.

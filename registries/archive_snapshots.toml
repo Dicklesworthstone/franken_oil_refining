@@ -3,6 +3,15 @@
 # Written by scripts/archive/forl_archive.py capture; checked by its `check` subcommand.
 # `stores` (the >= 2 durable copies of arm 00b) is filled by BD-289, never by the capture.
 
+# [designation]: the archive intake and the counted durable stores of arm 00b (BD-002; OPEN-DATA-03, alias
+# OPEN-DEL-02). Locators are data the operator writes. `forl_archive.py stores` checks them; `dryrun` copies one
+# small file into every counted store and re-hashes it. A capture rewrites the rows and keeps this table as is.
+[designation]
+open_data_03 = { status = "default", decide_by = "2026-12-15", adr = "" }
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = [
+]
+
 [[snapshot]]
 snapshot_id = "WK0-01"
 source_ids = ["EPA-21", "EPA-22"]

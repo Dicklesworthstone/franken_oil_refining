@@ -30,6 +30,21 @@ snapshots.
 
 - **Owner rulings pending:** OPEN-OWN-02, 04, 15, 17, 18 and 19, and OPEN-DATA-02. See
   [`OWNER_QUESTIONS.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/beads_conversion/OWNER_QUESTIONS.md).
+- **Archive durable stores (BD-002, OPEN-DATA-03), owner action by 2026-12-15.** The WK0 archive runbook is
+  [`docs/delivery/wk0_archive.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/docs/delivery/wk0_archive.md).
+  `registries/archive_snapshots.toml` now has a `[designation]` table: the intake every capture uses, the
+  OPEN-DATA-03 fail-closed default in force (decide by 2026-12-15), and no counted stores yet.
+  - `forl_archive.py stores` checks a designation and refuses with 506 `scratch_store_designated` or
+    `store_designation_insufficient` (exit 5). It refuses two folders on one filesystem whatever their labels say.
+  - `forl_archive.py dryrun` copies one small file into each store and re-hashes it, refusing first unless the
+    designation passes and every store is mounted.
+  - A capture now carries the table through when it rewrites the registry.
+  - Tests: `test_bd_002.py` passes 15 cases, including a two-filesystem dry run with a planted wrong copy. The BD-003
+    to BD-012 archive suites pass all 151 cases.
+
+  On the live registry `stores` refuses, because no store is designated (`evidence/BD-002/stores_check.json`). To
+  close BD-002, name two operator-owned stores (independent devices, different media, one off-site) in the table, or
+  rule otherwise; then mount both and run the dry run.
 - **EP 724 final sweep, due in the last days of December 2026.** The first capture (see section 9) has the
   consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
   `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never

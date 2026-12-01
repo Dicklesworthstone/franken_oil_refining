@@ -8,14 +8,21 @@ Subcommands:
             retained file must pass offline verification first. Recovered files carry their own retrieval time.
   check     the "archive manifest evidence check": re-derive the index count from the archived index page, recompute
             the canonical manifest digest, re-hash every intake object, and check the row's status rules;
-  escalate  write the owner escalation record (role only) with the gap list for a row that is not Captured.
+  escalate  write the owner escalation record (role only) with the gap list for a row that is not Captured;
+  stores    check the registry's [designation] (bead BD-002): the archive intake and the counted durable stores of
+            arm 00b, under the OPEN-DATA-03 ruling or its fail-closed default (two independent, operator-owned,
+            non-scratch stores on different media, one off-site);
+  dryrun    copy one small file into every counted store, read it back and re-hash it (BD-002's dry run). Every
+            store must be mounted; it refuses before copying if the designation does not pass `stores`.
 
 Standalone on purpose: the workspace and `xtask` do not exist on day one. It needs Python 3.11+ (stdlib only) and
 the `b3sum` CLI for BLAKE3; both versions are recorded in every capture.
 
 Exit codes: 0 pass | 2 refused before any work (919 job_budget_undeclared, or a scratch or temporary intake) |
 5 incomplete (SourceGone, Partial, a missing blob, a count mismatch, a missing terms snapshot or rights link, or a
-missing escalation record) | 8 integrity (505 digest_mismatch, or a replay whose objects differ from the committed row).
+missing escalation record; or a store designation refused with 506 `scratch_store_designated` or
+`store_designation_insufficient`, or 902 for a malformed one) | 8 integrity (505 digest_mismatch, or a replay whose
+objects differ from the committed row).
 
 Rules kept from the plan: no bytes in git (the repository keeps URL, UTC and BLAKE3 locators only); a scratch path is
 never the intake (DR-X1-18); a dead URL is logged SOURCE_GONE with the mirror tried and nothing is substituted; the row
@@ -53,6 +60,15 @@ REGISTRY_HEADER = (
     "# Written by scripts/archive/forl_archive.py capture; checked by its `check` subcommand.\n"
     "# `stores` (the >= 2 durable copies of arm 00b) is filled by BD-289, never by the capture.\n"
 )
+DESIGNATION_COMMENT = (
+    "# [designation]: the archive intake and the counted durable stores of arm 00b (BD-002; OPEN-DATA-03, alias\n"
+    "# OPEN-DEL-02). Locators are data the operator writes. `forl_archive.py stores` checks them; `dryrun` copies one\n"
+    "# small file into every counted store and re-hashes it. A capture rewrites the rows and keeps this table as is."
+)
+DESIGNATION_KEYS = ["open_data_03", "intake", "stores"]
+STORE_KEYS = ["store_id", "locator", "device_id", "media", "offsite", "owner_role", "sentinel_blake3"]
+STORE_SENTINEL = ".forl-store-sentinel"  # optional: a file at a store's root whose BLAKE3 the designation records
+DRYRUN_MAX_BYTES = 1 << 20
 ROW_KEYS = ["snapshot_id", "source_ids", "url", "retrieved_utc", "status", "missing", "last_seen", "mirror",
             "index_snapshot", "index_count", "file_count", "byte_total", "manifest", "terms_url", "terms_snapshot",
             "rights_link", "intake", "stores", "budget", "tools"]
@@ -111,11 +127,17 @@ def _under(path, root):
     return path == root or path.startswith(root.rstrip("/") + "/")
 
 
-def valid_intake(path, create):
+def scratch_hits(path):
+    """The real path, and the scratch roots it lies under: $BIG_SCRATCH, $BUILD_SSD and the temporary directories."""
     real = os.path.realpath(path)
     hits = [v for v in ("BIG_SCRATCH", "BUILD_SSD") if os.environ.get(v) and _under(real, os.environ[v])]
     hits += [t for t in sorted({tempfile.gettempdir(), "/tmp", "/private/tmp", "/var/folders", "/private/var/folders"})
              if _under(real, t)]
+    return real, hits
+
+
+def valid_intake(path, create):
+    real, hits = scratch_hits(path)
     if hits:
         refuse("DR-X1-18", "scratch_intake_refused", 2, intake_under=hits,
                hint="the intake must be operator-owned, non-scratch storage outside $BIG_SCRATCH and $BUILD_SSD")
@@ -248,8 +270,20 @@ def tstr(v):
     raise TypeError(type(v))
 
 
-def dump_registry(rows):
-    out = [REGISTRY_HEADER]
+def dump_designation(d):
+    out = [DESIGNATION_COMMENT, "[designation]"]
+    for k in DESIGNATION_KEYS + sorted(k for k in d if k not in DESIGNATION_KEYS):
+        if d.get(k) is None:
+            continue
+        if k == "stores" and isinstance(d[k], list):
+            out += ["stores = ["] + [f"  {tstr(x)}," for x in d[k]] + ["]"]
+        else:
+            out.append(f"{k} = {tstr(d[k])}")
+    return out + [""]
+
+
+def dump_registry(rows, designation=None):
+    out = [REGISTRY_HEADER] + (dump_designation(designation) if designation is not None else [])
     for r in sorted(rows, key=lambda r: r["snapshot_id"]):
         out.append("[[snapshot]]")
         keys = ROW_KEYS + sorted(k for k in r if k not in ROW_KEYS and k not in ("files", "parts"))
@@ -268,6 +302,17 @@ def load_registry(path):
         return []
     with open(path, "rb") as fh:
         return tomllib.load(fh).get("snapshot", [])
+
+
+def load_designation(path):
+    """The registry's [designation] table, or None. A file that does not parse refuses 902."""
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "rb") as fh:
+            return tomllib.load(fh).get("designation")
+    except tomllib.TOMLDecodeError as e:
+        refuse(902, "registry_load_rejected", 5, registry=path, reason=str(e))
 
 
 def write_text_atomic(path, text):
@@ -334,7 +379,7 @@ def publish_snapshots(path, incoming, expected):
                 refuse(902, "registry_load_rejected", 5, snapshot_id=sid,
                        reason="snapshot changed during capture or merge; retry from its new row")
         kept = [r for r in rows if r["snapshot_id"] not in ids]
-        write_text_atomic(path, dump_registry(kept + incoming))
+        write_text_atomic(path, dump_registry(kept + incoming, load_designation(path)))
         return [r["snapshot_id"] for r in kept]
 
 
@@ -708,6 +753,188 @@ def cmd_escalate(a):
     return 0
 
 
+# ── store designation and dry run (BD-002) ──────────────────────────────────────────────────────────────────────
+def locator_path(loc):
+    """The local path of a file:// locator with an absolute path, else None."""
+    if not isinstance(loc, str):
+        return None
+    u = urllib.parse.urlsplit(loc)
+    if u.scheme != "file" or u.netloc not in ("", "localhost") or not u.path.startswith("/"):
+        return None
+    return urllib.parse.unquote(u.path)
+
+
+def check_designation(d):
+    """Check a [designation] table. Returns (report, problems); each problem is (code, subcase, detail).
+
+    902 registry_load_rejected: the table is missing or malformed. 506 scratch_store_designated: the intake or a
+    counted store lies under scratch storage. 506 store_designation_insufficient: fewer than two counted stores, two on
+    one device (by label, or by one filesystem when both are mounted here), all on one medium, none off-site, or one
+    not operator-owned. 505 digest_mismatch: a mounted store's sentinel file does not match its recorded BLAKE3.
+    """
+    rej, scr, ins = (902, "registry_load_rejected"), (506, "scratch_store_designated"), \
+        (506, "store_designation_insufficient")
+    problems, report = [], {"open_data_03": None, "intake": None, "stores": []}
+    if not isinstance(d, dict):
+        return report, [(*rej, "the registry has no [designation] table")]
+    od = d.get("open_data_03")
+    report["open_data_03"] = od
+    if not isinstance(od, dict) or od.get("status") not in ("default", "ruled"):
+        problems.append((*rej, 'open_data_03.status must be "default" (the fail-closed default) or "ruled"'))
+    elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(od.get("decide_by", ""))):
+        problems.append((*rej, "open_data_03.decide_by must be a YYYY-MM-DD date"))
+    elif od["status"] == "ruled" and not (isinstance(od.get("adr"), str) and od["adr"].strip()):
+        problems.append((*rej, "a ruled OPEN-DATA-03 names its ADR in open_data_03.adr"))
+    ip = locator_path(d.get("intake"))
+    if ip is None:
+        problems.append((*rej, "intake must be a file:// locator with an absolute path"))
+    else:
+        real, hits = scratch_hits(ip)
+        report["intake"] = {"locator": d["intake"], "reachable": os.path.isdir(real)}
+        if hits:
+            problems.append((*scr, f"the intake {d['intake']} lies under scratch storage ({', '.join(hits)})"))
+    stores = d.get("stores")
+    if not isinstance(stores, list) or not all(isinstance(x, dict) for x in stores):
+        problems.append((*rej, "stores must be a list of store tables"))
+        stores = []
+    ids = [x.get("store_id") for x in stores]
+    if not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids):
+        problems.append((*rej, "every store needs its own non-empty store_id"))
+    devices = {}
+    for x in stores:
+        sid = x.get("store_id")
+        unknown = sorted(k for k in x if k not in STORE_KEYS)
+        if unknown:
+            problems.append((*rej, f"store {sid}: unknown keys {unknown}"))
+        if (not all(isinstance(x.get(k), str) and x[k].strip() for k in ("locator", "device_id", "media", "owner_role"))
+                or not isinstance(x.get("offsite"), bool)):
+            problems.append((*rej, f"store {sid}: needs locator, device_id, media and owner_role (text) and offsite "
+                                   "(true or false)"))
+            continue
+        e = {"store_id": sid, "locator": x["locator"], "device_id": x["device_id"].strip(),
+             "media": x["media"].strip().lower(), "offsite": x["offsite"], "owner_role": x["owner_role"].strip(),
+             "reachable": False}
+        p = locator_path(x["locator"])
+        if p is None:
+            problems.append((*rej, f"store {sid}: locator must be file:// with an absolute path (mount a remote store "
+                                   "and designate its mount path)"))
+        else:
+            real, hits = scratch_hits(p)
+            if hits:
+                problems.append((*scr, f"store {sid} ({x['locator']}) lies under scratch storage ({', '.join(hits)})"))
+            if os.path.isdir(real):
+                e["reachable"] = True
+                devices.setdefault(os.stat(real).st_dev, []).append(sid)
+                want = x.get("sentinel_blake3")
+                if want is not None:
+                    want = str(want).removeprefix("blake3:")
+                    sp = os.path.join(real, STORE_SENTINEL)
+                    got = b3_files([sp]).get(sp)
+                    e["sentinel"] = "match" if got == want else ("missing" if got is None else "mismatch")
+                    if got != want:
+                        problems.append((505, "digest_mismatch", f"store {sid}: {STORE_SENTINEL} is {e['sentinel']}; "
+                                         "the mounted path is not the designated device"))
+        report["stores"].append(e)
+    ok = report["stores"]
+    if len(ok) < 2:
+        problems.append((*ins, f"{len(ok)} counted store(s) designated; at least two independent stores are needed"))
+    else:
+        if len({e["device_id"] for e in ok}) < len(ok):
+            problems.append((*ins, "two counted stores name the same device_id; each must be its own device"))
+        if len({e["media"] for e in ok}) < 2:
+            problems.append((*ins, f"every counted store is on one medium ({ok[0]['media']}); two media are needed"))
+        if not any(e["offsite"] for e in ok):
+            problems.append((*ins, "no counted store is off-site"))
+        others = [e["store_id"] for e in ok if e["owner_role"] != "operator"]
+        if others:
+            problems.append((*ins, f"not operator-owned: {', '.join(others)}"))
+        for same in (v for v in devices.values() if len(v) > 1):
+            problems.append((*ins, f"stores {', '.join(same)} are mounted on one filesystem here, so they share a device "
+                                   "whatever their labels say"))
+    return report, problems
+
+
+def designation_result(report, problems):
+    """The report as printed, the exit code, and the primary refusal (902 first, then 505, then 506 scratch)."""
+    out = {"designation_ok": not problems, **report,
+           "problems": [{"code": c, "subcase": k, "detail": t} for c, k, t in problems]}
+    if not problems:
+        return out, 0
+    rank = {"registry_load_rejected": 0, "digest_mismatch": 1, "scratch_store_designated": 2}
+    code, name, _ = min(problems, key=lambda q: rank.get(q[1], 3))
+    out.update(refused=True, code=code, name=name)
+    if code == 506:
+        out["fix"] = {"kind": "SupplyInput", "field": "store_locator"}
+    return out, 8 if any(c == 505 for c, _, _ in problems) else 5
+
+
+def emit(out, output):
+    text = json.dumps(out, sort_keys=True, indent=1) + "\n"
+    if output:
+        write_text_atomic(output, text)
+    print(text, end="")
+    print(f"output blake3:{b3_bytes(text.encode())}", file=sys.stderr)
+
+
+def cmd_stores(a):
+    out, rc = designation_result(*check_designation(load_designation(a.registry)))
+    emit(out, a.output)
+    return rc
+
+
+def cmd_dryrun(a):
+    budget = declared_budget(a)
+    d = load_designation(a.registry)
+    out, rc = designation_result(*check_designation(d))
+    if rc:
+        emit(out, a.output)
+        return rc
+    absent = [e["store_id"] for e in out["stores"] if not e["reachable"]]
+    if absent:
+        refuse(506, "store_unreachable", 5, stores=absent, hint="mount every counted store, the off-site one "
+               "included, and designate it by its mount path as a file:// locator")
+    if not os.path.isfile(a.file):
+        refuse(506, "dryrun_input_missing", 5, file=a.file)
+    if os.path.getsize(a.file) > DRYRUN_MAX_BYTES:
+        refuse(506, "dryrun_input_too_large", 2, file=a.file, max_bytes=DRYRUN_MAX_BYTES,
+               hint="the dry run copies one small file")
+    with open(a.file, "rb") as fh:
+        data = fh.read()
+    want = b3_bytes(data)
+    paths = {x["store_id"]: locator_path(x["locator"]) for x in d["stores"]}
+    results = []
+    for e in out["stores"]:
+        folder = os.path.join(os.path.realpath(paths[e["store_id"]]), "forl-dryrun")
+        dest = os.path.join(folder, want)
+        try:
+            os.makedirs(folder, exist_ok=True)
+            try:  # exclusive create: an existing copy is re-hashed, never overwritten
+                with open(dest, "xb") as fh:
+                    fh.write(data)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                action = "written"
+            except FileExistsError:
+                action = "present"
+            if os.name != "nt":  # make the new directory entry durable too
+                dfd = os.open(folder, os.O_RDONLY)
+                try:
+                    os.fsync(dfd)
+                finally:
+                    os.close(dfd)
+        except OSError as err:
+            refuse(506, "store_unwritable", 5, store_id=e["store_id"], locator=e["locator"], error=str(err))
+        got = b3_files([dest]).get(dest)
+        results.append({"store_id": e["store_id"], "locator": e["locator"], "object": f"forl-dryrun/{want}",
+                        "action": action, "bytes": os.path.getsize(dest), "blake3": got, "equal": got == want})
+    res = {"dryrun_ok": all(r["equal"] for r in results), "file_blake3": want, "file_bytes": len(data),
+           "stores": results, "designation": out, "budget": budget, "tools": tool_versions()}
+    if not res["dryrun_ok"]:
+        res.update(refused=True, code=505, name="digest_mismatch")
+    emit(res, a.output)
+    return 0 if res["dryrun_ok"] else 8
+
+
 def cmd_merge(a):
     """Move the rows a capture wrote to a side registry (a run beside another capture, which would otherwise race on
     the main registry) into the main registry. A Captured row there is never rewritten; Partial or SourceGone is
@@ -756,9 +983,19 @@ def main(argv=None):
     m = sub.add_parser("merge", help="move rows from a side registry into the main one")
     m.add_argument("--source", required=True, help="the side registry a capture wrote")
     m.add_argument("--registry", required=True, help="the main registry")
+    st = sub.add_parser("stores", help="check the registry's store designation (BD-002)")
+    st.add_argument("--registry", required=True)
+    st.add_argument("--output")
+    dr = sub.add_parser("dryrun", help="copy one small file into every counted store and re-hash it (BD-002)")
+    dr.add_argument("--registry", required=True)
+    dr.add_argument("--file", required=True, help="the small file to copy")
+    dr.add_argument("--output")
+    for k in ("--cores", "--mem-gb", "--wall-min"):
+        dr.add_argument(k)
     a = p.parse_args(argv)
     try:
-        return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate, "merge": cmd_merge}[a.cmd](a)
+        return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate, "merge": cmd_merge,
+                "stores": cmd_stores, "dryrun": cmd_dryrun}[a.cmd](a)
     except Refusal as r:
         return r.code
 

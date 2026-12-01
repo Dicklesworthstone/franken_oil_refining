@@ -1,0 +1,27 @@
+{
+ "code": 506,
+ "designation_ok": false,
+ "fix": {
+  "field": "store_locator",
+  "kind": "SupplyInput"
+ },
+ "intake": {
+  "locator": "file:///Users/Shared/forl-archive/intake",
+  "reachable": true
+ },
+ "name": "store_designation_insufficient",
+ "open_data_03": {
+  "adr": "",
+  "decide_by": "2026-12-15",
+  "status": "default"
+ },
+ "problems": [
+  {
+   "code": 506,
+   "detail": "0 counted store(s) designated; at least two independent stores are needed",
+   "subcase": "store_designation_insufficient"
+  }
+ ],
+ "refused": true,
+ "stores": []
+}
