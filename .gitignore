@@ -75,3 +75,6 @@ node_modules/
 
 # Stable advisory lock for concurrent archive registry publishers.
 .forl-archive-registry.lock
+
+# BD-028 leaf runs on rch return here (rch exec --job --result-dir); the receipts are reviewed, then copied into evidence/BD-028/.
+.bd028-out/

@@ -30,8 +30,13 @@ impl StreamInventory {
             let MaterialAmount::Attributed { bulk_umol, ash_ug } = row else {
                 return Err(InventoryError::ComponentKind(fine));
             };
-            let MaterialAmount::Attributed { bulk_umol: sum, ash_ug: ash } =
-                rows.entry(target).or_insert(MaterialAmount::Attributed { bulk_umol: [0; 7], ash_ug: 0 })
+            let MaterialAmount::Attributed {
+                bulk_umol: sum,
+                ash_ug: ash,
+            } = rows.entry(target).or_insert(MaterialAmount::Attributed {
+                bulk_umol: [0; 7],
+                ash_ug: 0,
+            })
             else {
                 return Err(InventoryError::ComponentKind(target));
             };
@@ -43,7 +48,9 @@ impl StreamInventory {
         let mut traces = BTreeMap::<_, i64>::new();
         for (&account, &amount) in &self.traces {
             let target = match account {
-                TraceAccount::OrganicChlorine(bin) => TraceAccount::OrganicChlorine(coarse_slot(bin)),
+                TraceAccount::OrganicChlorine(bin) => {
+                    TraceAccount::OrganicChlorine(coarse_slot(bin))
+                }
                 other => other,
             };
             let sum = traces.entry(target).or_default();
@@ -138,9 +145,13 @@ impl StreamInventory {
                 let mut bulk_umol = [0; 7];
                 bulk_umol.copy_from_slice(&child[..7]);
                 if bulk_umol != [0; 7] || child[7] != 0 {
-                    rows.insert(recipient.component, MaterialAmount::Attributed {
-                        bulk_umol, ash_ug: child[7],
-                    });
+                    rows.insert(
+                        recipient.component,
+                        MaterialAmount::Attributed {
+                            bulk_umol,
+                            ash_ug: child[7],
+                        },
+                    );
                 }
                 if child[8] != 0 {
                     traces.insert(TraceAccount::OrganicChlorine(recipient.component), child[8]);
@@ -148,7 +159,11 @@ impl StreamInventory {
             }
         }
         Ok(TbpProjection {
-            inventory: Self { layout: pair.fine().digest(), rows, traces },
+            inventory: Self {
+                layout: pair.fine().digest(),
+                rows,
+                traces,
+            },
             receipts,
         })
     }

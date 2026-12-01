@@ -31,8 +31,12 @@ fn all_simultaneous_contributions_count_before_retention() {
     assert_eq!(result.entries()[8], (id(8), 250));
     assert_eq!(result.residual_fg(), 0);
     inputs.reverse();
-    assert_eq!(OriginVec::merge_n_ary(&inputs, pct(), BUDGET).unwrap(), result);
-    let error = OriginVec::merge_n_ary(&inputs, pct(), OriginBudget { max_entries: 8 }).unwrap_err();
+    assert_eq!(
+        OriginVec::merge_n_ary(&inputs, pct(), BUDGET).unwrap(),
+        result
+    );
+    let error =
+        OriginVec::merge_n_ary(&inputs, pct(), OriginBudget { max_entries: 8 }).unwrap_err();
     assert_eq!(error.refusal_code(), Some(105));
 }
 
@@ -40,7 +44,10 @@ fn all_simultaneous_contributions_count_before_retention() {
 fn check_history_when_an_origin_might_reenter() {
     let heel = OriginVec::merge_n_ary(&[&single(1, 991), &single(2, 9)], pct(), BUDGET).unwrap();
     assert_eq!(heel.residual_fg(), 9);
-    assert_eq!(heel.residual_cards().iter().copied().collect::<Vec<_>>(), vec![id(2).card]);
+    assert_eq!(
+        heel.residual_cards().iter().copied().collect::<Vec<_>>(),
+        vec![id(2).card]
+    );
     assert_eq!(heel.bound_fg(id(2)), 9);
     assert!(!heel.crosses_threshold(id(2), pct()));
     let feed = single(2, 3);
@@ -49,20 +56,34 @@ fn check_history_when_an_origin_might_reenter() {
         OriginError::ResidualHistoryRequired
     );
     assert!(OriginVec::merge_n_ary(&[&heel, &single(3, 500)], pct(), BUDGET).is_ok());
-    let mix = |history: &[(OriginId, i128)]| OriginVec::merge_with_history(
-        &[
-            OriginInflow { origins: &heel, residual_history: Some(history) },
-            OriginInflow { origins: &feed, residual_history: None },
-        ],
-        pct(),
-        BUDGET,
-    );
+    let mix = |history: &[(OriginId, i128)]| {
+        OriginVec::merge_with_history(
+            &[
+                OriginInflow {
+                    origins: &heel,
+                    residual_history: Some(history),
+                },
+                OriginInflow {
+                    origins: &feed,
+                    residual_history: None,
+                },
+            ],
+            pct(),
+            BUDGET,
+        )
+    };
     let result = mix(&[(id(2), 9)]).unwrap();
     assert_eq!(result.entries(), &[(id(1), 991), (id(2), 12)]);
     assert_eq!(result.residual_fg(), 0);
     assert!(result.residual_cards().is_empty());
-    assert_eq!(mix(&[(id(2), 8)]).unwrap_err(), OriginError::InvalidResidualHistory);
-    assert_eq!(mix(&[(id(3), 9)]).unwrap_err(), OriginError::InvalidResidualHistory);
+    assert_eq!(
+        mix(&[(id(2), 8)]).unwrap_err(),
+        OriginError::InvalidResidualHistory
+    );
+    assert_eq!(
+        mix(&[(id(3), 9)]).unwrap_err(),
+        OriginError::InvalidResidualHistory
+    );
 }
 
 #[test]
@@ -76,15 +97,23 @@ fn exact_threshold_and_full_mass_range() {
     assert!(result.crosses_threshold(id(2), pct()));
     let below = i128::MAX / 100;
     let result = OriginVec::merge_n_ary(
-        &[&single(1, i128::MAX - below), &single(2, below)], pct(), BUDGET
-    ).unwrap();
+        &[&single(1, i128::MAX - below), &single(2, below)],
+        pct(),
+        BUDGET,
+    )
+    .unwrap();
     assert_eq!(result.entries().len(), 1);
     assert_eq!(result.total_fg(), i128::MAX);
     assert_eq!(
         OriginVec::merge_n_ary(&[&result, &single(1, 1)], pct(), BUDGET).unwrap_err(),
         OriginError::Overflow
     );
-    assert_eq!(OriginVec::merge_n_ary(&[], pct(), OriginBudget { max_entries: 0 }).unwrap().total_fg(), 0);
+    assert_eq!(
+        OriginVec::merge_n_ary(&[], pct(), OriginBudget { max_entries: 0 })
+            .unwrap()
+            .total_fg(),
+        0
+    );
 }
 
 #[test]
@@ -112,9 +141,12 @@ fn reproducible_permutations_match_independent_mass_sums() {
         let b = OriginVec::merge_n_ary(&order, pct(), BUDGET).unwrap();
         assert_eq!(a, b);
         assert_eq!(a.digest(), b.digest());
-        let expected: Vec<_> = amounts.iter().enumerate()
+        let expected: Vec<_> = amounts
+            .iter()
+            .enumerate()
             .filter(|(_, m)| **m > 0 && **m * 100 >= total)
-            .map(|(i, &m)| (id(i as u8), m)).collect();
+            .map(|(i, &m)| (id(i as u8), m))
+            .collect();
         assert_eq!(a.entries(), expected.as_slice());
         assert_eq!(a.total_fg(), total);
     }
@@ -126,22 +158,53 @@ fn mixing_checks_each_material_mass_before_origin_aggregation() {
         kind: ReferenceKind::parse("basis").unwrap(),
         digest: Digest32::from_bytes([4; 32]),
     };
-    let layout = ComponentLayout::new(edition.clone(), vec![(ComponentIx(0), ComponentKind::Pseudocomponent {
-        cut: ReferenceKind::parse("gas-oil").unwrap(),
-        characterization: edition,
-    })]).unwrap();
-    let stream = |ash_ug| StreamInventory::new(&layout, [(ComponentIx(0),
-        MaterialAmount::Attributed { bulk_umol: [0; 7], ash_ug })], []).unwrap();
+    let layout = ComponentLayout::new(
+        edition.clone(),
+        vec![(
+            ComponentIx(0),
+            ComponentKind::Pseudocomponent {
+                cut: ReferenceKind::parse("gas-oil").unwrap(),
+                characterization: edition,
+            },
+        )],
+    )
+    .unwrap();
+    let stream = |ash_ug| {
+        StreamInventory::new(
+            &layout,
+            [(
+                ComponentIx(0),
+                MaterialAmount::Attributed {
+                    bulk_umol: [0; 7],
+                    ash_ug,
+                },
+            )],
+            [],
+        )
+        .unwrap()
+    };
     let weights = AtomicWeights::new(Digest32::from_bytes([5; 32]), &[]).unwrap();
     let streams = [stream(7), stream(3)];
     let a = single(1, 7_000_000_000);
     let b = single(2, 3_000_000_000);
-    let feed = [OriginInflow { origins: &a, residual_history: None }, OriginInflow { origins: &b, residual_history: None }];
-    let (mixed, origins) = OriginVec::mix_streams(&layout, &weights, &streams, &feed, pct(), BUDGET).unwrap();
+    let feed = [
+        OriginInflow {
+            origins: &a,
+            residual_history: None,
+        },
+        OriginInflow {
+            origins: &b,
+            residual_history: None,
+        },
+    ];
+    let (mixed, origins) =
+        OriginVec::mix_streams(&layout, &weights, &streams, &feed, pct(), BUDGET).unwrap();
     origins.check_mass(&mixed, &layout, &weights).unwrap();
     let swapped = [feed[1], feed[0]];
-    assert!(matches!(OriginVec::mix_streams(&layout, &weights, &streams, &swapped, pct(), BUDGET),
-        Err(OriginError::MassMismatch { .. })));
+    assert!(matches!(
+        OriginVec::mix_streams(&layout, &weights, &streams, &swapped, pct(), BUDGET),
+        Err(OriginError::MassMismatch { .. })
+    ));
 }
 
 #[test]

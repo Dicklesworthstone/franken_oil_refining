@@ -50,16 +50,24 @@ impl TbpGrid {
         for i in 0..bins {
             let cut = ReferenceKind::parse(&format!("tbp{width}c.v1.b{i:04}"))
                 .expect("bin token has a bounded ASCII representation");
-            slots.push((ComponentIx(i), ComponentKind::Pseudocomponent {
-                cut,
-                characterization: characterization.clone(),
-            }));
+            slots.push((
+                ComponentIx(i),
+                ComponentKind::Pseudocomponent {
+                    cut,
+                    characterization: characterization.clone(),
+                },
+            ));
         }
         for (offset, kind) in named.iter().enumerate() {
-            if !matches!(kind, ComponentKind::DefinedSpecies { .. } | ComponentKind::AttributedLump { .. }) {
+            if !matches!(
+                kind,
+                ComponentKind::DefinedSpecies { .. } | ComponentKind::AttributedLump { .. }
+            ) {
                 return Err(TbpLayoutError::InvalidNamedSlot(offset));
             }
-            let index = u32::try_from(offset).ok().and_then(|n| bins.checked_add(n))
+            let index = u32::try_from(offset)
+                .ok()
+                .and_then(|n| bins.checked_add(n))
                 .ok_or(TbpLayoutError::TooManySlots)?;
             slots.push((ComponentIx(index), kind.clone()));
         }
@@ -88,7 +96,10 @@ pub struct TbpBasisPair {
 }
 
 impl TbpBasisPair {
-    pub fn new(characterization: &DependencyRef, named: &[ComponentKind]) -> Result<Self, TbpLayoutError> {
+    pub fn new(
+        characterization: &DependencyRef,
+        named: &[ComponentKind],
+    ) -> Result<Self, TbpLayoutError> {
         Ok(Self {
             fine: TbpGrid::OneDegree.layout(characterization, named)?,
             coarse: TbpGrid::FiveDegrees.layout(characterization, named)?,

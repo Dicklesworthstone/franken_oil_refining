@@ -24,7 +24,10 @@ impl TauRet {
         if numerator == 0 || u64::from(numerator) * 100 > u64::from(denominator) {
             return Err(OriginError::InvalidThreshold);
         }
-        Ok(Self { numerator, denominator })
+        Ok(Self {
+            numerator,
+            denominator,
+        })
     }
 
     // ceil(total * p/q), with the division first so even i128::MAX is admissible.
@@ -53,7 +56,10 @@ pub enum OriginError {
     ResidualHistoryRequired,
     InvalidResidualHistory,
     Inventory(InventoryError),
-    MassMismatch { attributed_fg: i128, material_fg: i128 },
+    MassMismatch {
+        attributed_fg: i128,
+        material_fg: i128,
+    },
 }
 
 impl OriginError {
@@ -115,13 +121,18 @@ impl OriginVec {
 
     pub fn total_fg(&self) -> i128 {
         // Every constructor proves the total fits and all its terms are nonnegative.
-        self.entries.iter().fold(self.residual_fg, |sum, e| sum + e.1)
+        self.entries
+            .iter()
+            .fold(self.residual_fg, |sum, e| sum + e.1)
     }
 
     /// Certified upper bound, even without access to movement history.
     pub fn bound_fg(&self, origin: OriginId) -> i128 {
-        let explicit = self.entries.binary_search_by_key(&origin, |e| e.0)
-            .map(|i| self.entries[i].1).unwrap_or(0);
+        let explicit = self
+            .entries
+            .binary_search_by_key(&origin, |e| e.0)
+            .map(|i| self.entries[i].1)
+            .unwrap_or(0);
         explicit + self.residual_fg
     }
 
@@ -130,12 +141,20 @@ impl OriginVec {
         bound > 0 && bound >= tau.minimum_mass(self.total_fg())
     }
 
-    pub fn check_mass(&self, stream: &StreamInventory, layout: &ComponentLayout, weights: &AtomicWeights) -> Result<(), OriginError> {
+    pub fn check_mass(
+        &self,
+        stream: &StreamInventory,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+    ) -> Result<(), OriginError> {
         let elements = stream.elements(layout).map_err(OriginError::Inventory)?;
         let material_fg = weights.mass_fg(&elements).map_err(OriginError::Inventory)?;
         let attributed_fg = self.total_fg();
         if material_fg != attributed_fg {
-            return Err(OriginError::MassMismatch { attributed_fg, material_fg });
+            return Err(OriginError::MassMismatch {
+                attributed_fg,
+                material_fg,
+            });
         }
         Ok(())
     }
@@ -177,11 +196,26 @@ impl OriginVec {
         Ok((merged, origins))
     }
 
-    pub fn merge_n_ary(inflows: &[&Self], tau: TauRet, budget: OriginBudget) -> Result<Self, OriginError> {
-        Self::aggregate(inflows.iter().map(|&origins| OriginInflow { origins, residual_history: None }), tau, budget)
+    pub fn merge_n_ary(
+        inflows: &[&Self],
+        tau: TauRet,
+        budget: OriginBudget,
+    ) -> Result<Self, OriginError> {
+        Self::aggregate(
+            inflows.iter().map(|&origins| OriginInflow {
+                origins,
+                residual_history: None,
+            }),
+            tau,
+            budget,
+        )
     }
 
-    pub fn merge_with_history(inflows: &[OriginInflow<'_>], tau: TauRet, budget: OriginBudget) -> Result<Self, OriginError> {
+    pub fn merge_with_history(
+        inflows: &[OriginInflow<'_>],
+        tau: TauRet,
+        budget: OriginBudget,
+    ) -> Result<Self, OriginError> {
         Self::aggregate(inflows.iter().copied(), tau, budget)
     }
 
@@ -206,12 +240,18 @@ impl OriginVec {
     }
 
     fn needs_history(&self, explicit: &BTreeMap<OriginId, i128>, minimum: i128) -> bool {
-        self.residual_fg > 0 && (self.residual_fg >= minimum || explicit.iter().any(|(id, mass)| {
-            self.residual_cards.contains(&id.card) && *mass + self.residual_fg >= minimum
-        }))
+        self.residual_fg > 0
+            && (self.residual_fg >= minimum
+                || explicit.iter().any(|(id, mass)| {
+                    self.residual_cards.contains(&id.card) && *mass + self.residual_fg >= minimum
+                }))
     }
 
-    fn aggregate<'a>(inflows: impl Iterator<Item = OriginInflow<'a>> + Clone, tau: TauRet, budget: OriginBudget) -> Result<Self, OriginError> {
+    fn aggregate<'a>(
+        inflows: impl Iterator<Item = OriginInflow<'a>> + Clone,
+        tau: TauRet,
+        budget: OriginBudget,
+    ) -> Result<Self, OriginError> {
         let mut total = 0;
         let mut explicit = BTreeMap::<OriginId, i128>::new();
         let mut result = Self::default();
@@ -219,7 +259,9 @@ impl OriginVec {
             let v = input.origins;
             add(&mut total, v.total_fg())?;
             add(&mut result.residual_fg, v.residual_fg)?;
-            result.residual_cards.extend(v.residual_cards.iter().copied());
+            result
+                .residual_cards
+                .extend(v.residual_cards.iter().copied());
             for &(id, mass) in v.entries() {
                 add(explicit.entry(id).or_default(), mass)?;
             }
@@ -240,7 +282,9 @@ impl OriginVec {
                     input.origins.restore_residual(rows, &mut explicit)?;
                 } else {
                     add(&mut result.residual_fg, input.origins.residual_fg)?;
-                    result.residual_cards.extend(input.origins.residual_cards.iter().copied());
+                    result
+                        .residual_cards
+                        .extend(input.origins.residual_cards.iter().copied());
                 }
             }
             if result.needs_history(&explicit, minimum) {

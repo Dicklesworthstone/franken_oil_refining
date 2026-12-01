@@ -34,7 +34,11 @@ fn layout(tag: &[u8]) -> ComponentLayout {
 }
 
 fn point(wash_kg_per_hour: u64, entrained_parts: u64, total_parts: u64) -> WashPoint {
-    WashPoint { wash_kg_per_hour, entrained_parts, total_parts }
+    WashPoint {
+        wash_kg_per_hour,
+        entrained_parts,
+        total_parts,
+    }
 }
 
 fn empty(layout: &ComponentLayout) -> StreamInventory {
@@ -98,8 +102,17 @@ fn species_grains_and_trace_accounts_follow_the_liquid() {
     let basis = layout(b"mixed");
     let feed = StreamInventory::new(
         &basis,
-        [(ComponentIx(3), MaterialAmount::Species { umol: 2, carry_nmol: -100 })],
-        [(TraceAccount::SodiumChloride, 8), (TraceAccount::OrganicChlorine(ComponentIx(8)), 6)],
+        [(
+            ComponentIx(3),
+            MaterialAmount::Species {
+                umol: 2,
+                carry_nmol: -100,
+            },
+        )],
+        [
+            (TraceAccount::SodiumChloride, 8),
+            (TraceAccount::OrganicChlorine(ComponentIx(8)), 6),
+        ],
     )
     .unwrap();
     let card = WashZoneCard::new(vec![point(5, 1, 1), point(6, 1, 2)]).unwrap();
@@ -109,13 +122,19 @@ fn species_grains_and_trace_accounts_follow_the_liquid() {
     let half = card.run(&basis, 6, empty(&basis), &feed).unwrap();
     for leg in [&half.hvgo, &half.vacuum_residue] {
         assert_eq!(leg.traces()[&TraceAccount::SodiumChloride], 4);
-        assert_eq!(leg.traces()[&TraceAccount::OrganicChlorine(ComponentIx(8))], 3);
+        assert_eq!(
+            leg.traces()[&TraceAccount::OrganicChlorine(ComponentIx(8))],
+            3
+        );
         let MaterialAmount::Species { umol, carry_nmol } = leg.rows()[&ComponentIx(3)] else {
             panic!("lost species identity");
         };
         assert_eq!(umol * 1000 + i64::from(carry_nmol), 950);
     }
-    assert_eq!(StreamInventory::mix(&basis, &[half.hvgo, half.vacuum_residue]).unwrap(), feed);
+    assert_eq!(
+        StreamInventory::mix(&basis, &[half.hvgo, half.vacuum_residue]).unwrap(),
+        feed
+    );
 }
 
 #[test]
@@ -124,7 +143,9 @@ fn uncharacterized_rates_and_cross_revision_material_are_refused() {
     let card = WashZoneCard::new(vec![point(5, 1, 10), point(9, 1, 15)]).unwrap();
     for rate in [0, 4, 6, 10, u64::MAX] {
         assert_eq!(
-            card.run(&basis, rate, empty(&basis), &empty(&basis)).unwrap_err().refusal_code(),
+            card.run(&basis, rate, empty(&basis), &empty(&basis))
+                .unwrap_err()
+                .refusal_code(),
             Some(106)
         );
     }
@@ -139,7 +160,10 @@ fn uncharacterized_rates_and_cross_revision_material_are_refused() {
 fn card_admission_checks_exact_shares_and_ordering() {
     assert_eq!(WashZoneCard::new(vec![]).unwrap_err(), WashCardError::Empty);
     for invalid in [point(0, 0, 0), point(0, 2, 1)] {
-        assert_eq!(WashZoneCard::new(vec![invalid]).unwrap_err(), WashCardError::InvalidFraction);
+        assert_eq!(
+            WashZoneCard::new(vec![invalid]).unwrap_err(),
+            WashCardError::InvalidFraction
+        );
     }
     assert_eq!(
         WashZoneCard::new(vec![point(2, 1, 2), point(2, 0, 1)]).unwrap_err(),

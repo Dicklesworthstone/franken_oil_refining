@@ -75,8 +75,8 @@ impl TbpSpecies {
             "C4H10" => NormalButane,
             "S" => ElementalSulfur,
             "SO2" => SulfurDioxide,
-            "C3H6" | "C5H12" | "C6H6" | "C7H8" | "C5H12O" | "C2H6O"
-                | "Ar" | "He" | "Ne" | "SF6" => return false,
+            "C3H6" | "C5H12" | "C6H6" | "C7H8" | "C5H12O" | "C2H6O" | "Ar" | "He" | "Ne"
+            | "SF6" => return false,
             _ => return true,
         };
         self == owner
@@ -96,12 +96,16 @@ pub enum TbpLump {
 
 impl TbpLump {
     pub const ALL: [Self; 6] = [
-        Self::C4Olefins, Self::C5Olefins, Self::C8Aromatics,
-        Self::Coke, Self::Fame, Self::RenewableDiesel,
+        Self::C4Olefins,
+        Self::C5Olefins,
+        Self::C8Aromatics,
+        Self::Coke,
+        Self::Fame,
+        Self::RenewableDiesel,
     ];
 
     /// Index in a complete layout admitted by `TbpBasisPair::refinery`.
-            pub fn slot(self, grid: TbpGrid) -> ComponentIx {
+    pub fn slot(self, grid: TbpGrid) -> ComponentIx {
         ComponentIx(u32::from(grid.bins()) + TbpSpecies::ALL.len() as u32 + self as u32)
     }
 

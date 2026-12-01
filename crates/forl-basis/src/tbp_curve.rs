@@ -86,9 +86,11 @@ impl TbpShape {
             }
             let mut sum = 0u64;
             for (weight, share) in row.iter_mut().zip(shares) {
-                *weight = u64::try_from(share / unit)
-                    .map_err(|_| WeightDomain { coarse_bin: parent })?;
-                sum = sum.checked_add(*weight).ok_or(WeightDomain { coarse_bin: parent })?;
+                *weight =
+                    u64::try_from(share / unit).map_err(|_| WeightDomain { coarse_bin: parent })?;
+                sum = sum
+                    .checked_add(*weight)
+                    .ok_or(WeightDomain { coarse_bin: parent })?;
             }
         }
         Ok(Self { weights })

@@ -34,11 +34,17 @@ pub enum DrawError {
     UnorderedComponents,
     InvalidOdds(ComponentIx),
     FeedRateOverflow,
-    InfeasibleRate { requested: u64, available: u64 },
+    InfeasibleRate {
+        requested: u64,
+        available: u64,
+    },
     IterationBudget,
     /// The adjacent representable settings bracket the target; neither is
     /// within tolerance at this rate grain and multiplier resolution.
-    ResolutionLimit { lower_rate: u64, upper_rate: u64 },
+    ResolutionLimit {
+        lower_rate: u64,
+        upper_rate: u64,
+    },
 }
 
 impl DrawError {
@@ -57,32 +63,54 @@ impl DrawError {
 const SCALE: u64 = 1 << 32;
 
 fn weights(feed: DrawFeed, p: u64) -> (u64, u64) {
-    (p * u64::from(feed.odds_numerator),
-     (SCALE - p) * u64::from(feed.odds_denominator))
+    (
+        p * u64::from(feed.odds_numerator),
+        (SCALE - p) * u64::from(feed.odds_denominator),
+    )
 }
 
 fn total_draw(feed: &[DrawFeed], p: u64) -> u64 {
-    feed.iter().map(|&bin| {
-        let (draw, bottoms) = weights(bin, p);
-        let denominator = u128::from(draw + bottoms);
-        let product = u128::from(bin.rate) * u128::from(draw);
-        let floor = product / denominator;
-        let remainder = product % denominator;
-        // Binary largest remainder. Hydrocarbon draw ports precede atmospheric residue in Draw::ALL.
-        (floor + u128::from(remainder >= denominator - remainder)) as u64
-    }).sum()
+    feed.iter()
+        .map(|&bin| {
+            let (draw, bottoms) = weights(bin, p);
+            let denominator = u128::from(draw + bottoms);
+            let product = u128::from(bin.rate) * u128::from(draw);
+            let floor = product / denominator;
+            let remainder = product % denominator;
+            // Binary largest remainder. Hydrocarbon draw ports precede atmospheric residue in Draw::ALL.
+            (floor + u128::from(remainder >= denominator - remainder)) as u64
+        })
+        .sum()
 }
 
-fn result(outlet: Draw, feed: &[DrawFeed], p: u64, achieved_rate: u64, iterations: u8) -> FittedDraw {
-    let recoveries = feed.iter().map(|&bin| {
-        let (draw_weight, bottoms_weight) = weights(bin, p);
-        let (mut a, mut b) = (draw_weight, bottoms_weight);
-        while b != 0 {
-            (a, b) = (b, a % b);
-        }
-        DrawRecovery { component: bin.component, draw_weight: draw_weight / a, bottoms_weight: bottoms_weight / a }
-    }).collect();
-    FittedDraw { outlet, recoveries, achieved_rate, iterations }
+fn result(
+    outlet: Draw,
+    feed: &[DrawFeed],
+    p: u64,
+    achieved_rate: u64,
+    iterations: u8,
+) -> FittedDraw {
+    let recoveries = feed
+        .iter()
+        .map(|&bin| {
+            let (draw_weight, bottoms_weight) = weights(bin, p);
+            let (mut a, mut b) = (draw_weight, bottoms_weight);
+            while b != 0 {
+                (a, b) = (b, a % b);
+            }
+            DrawRecovery {
+                component: bin.component,
+                draw_weight: draw_weight / a,
+                bottoms_weight: bottoms_weight / a,
+            }
+        })
+        .collect();
+    FittedDraw {
+        outlet,
+        recoveries,
+        achieved_rate,
+        iterations,
+    }
 }
 
 /// Fit a common multiplier by monotone bisection. Every evaluated rate
@@ -99,7 +127,10 @@ pub fn fit_draw(
     if matches!(outlet, Draw::AtmosphericResidue | Draw::SourWater) {
         return Err(DrawError::InvalidDrawPort);
     }
-    if feed.windows(2).any(|pair| pair[0].component >= pair[1].component) {
+    if feed
+        .windows(2)
+        .any(|pair| pair[0].component >= pair[1].component)
+    {
         return Err(DrawError::UnorderedComponents);
     }
     let mut available = 0u64;
@@ -107,10 +138,15 @@ pub fn fit_draw(
         if bin.odds_numerator == 0 || bin.odds_denominator == 0 {
             return Err(DrawError::InvalidOdds(bin.component));
         }
-        available = available.checked_add(bin.rate).ok_or(DrawError::FeedRateOverflow)?;
+        available = available
+            .checked_add(bin.rate)
+            .ok_or(DrawError::FeedRateOverflow)?;
     }
     if requested > available {
-        return Err(DrawError::InfeasibleRate { requested, available });
+        return Err(DrawError::InfeasibleRate {
+            requested,
+            available,
+        });
     }
     if requested == 0 || requested == available {
         let p = if requested == 0 { 0 } else { SCALE };
@@ -145,7 +181,10 @@ pub fn fit_draw(
     if upper_rate.abs_diff(requested) <= tolerance {
         return Ok(result(outlet, feed, high, upper_rate, iterations));
     }
-    Err(DrawError::ResolutionLimit { lower_rate, upper_rate })
+    Err(DrawError::ResolutionLimit {
+        lower_rate,
+        upper_rate,
+    })
 }
 
 impl FittedDraw {

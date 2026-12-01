@@ -34,7 +34,9 @@ pub struct WashZoneCard(Box<[WashPoint]>);
 #[derive(Debug, PartialEq, Eq)]
 pub enum WashError {
     /// FORL-REF-106. Includes wash below the minimum of the card.
-    OutsideCard { wash_kg_per_hour: u64 },
+    OutsideCard {
+        wash_kg_per_hour: u64,
+    },
     Inventory(InventoryError),
     Split(SplitError<ApportionmentError>),
 }
@@ -120,8 +122,8 @@ impl WashZoneCard {
         let mut legs = split.children.into_iter();
         let (_, vacuum_residue) = legs.next().expect("one child per recipient");
         let (_, carryover) = legs.next().expect("one child per recipient");
-        let hvgo = StreamInventory::mix(layout, &[clean_hvgo, carryover])
-            .map_err(WashError::Inventory)?;
+        let hvgo =
+            StreamInventory::mix(layout, &[clean_hvgo, carryover]).map_err(WashError::Inventory)?;
         Ok(WashProducts {
             hvgo,
             vacuum_residue,

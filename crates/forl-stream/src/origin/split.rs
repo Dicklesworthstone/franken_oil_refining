@@ -52,13 +52,19 @@ impl OriginInflow<'_> {
     ) -> Result<AttributedSplit<A::Receipt>, OriginSplitError<A::Error>> {
         use OriginSplitError::*;
 
-        self.origins.check_mass(parent, layout, weights).map_err(Origin)?;
+        self.origins
+            .check_mass(parent, layout, weights)
+            .map_err(Origin)?;
         let split = parent.split(kernel, recipients).map_err(Material)?;
         let mut remaining = Vec::with_capacity(split.children.len());
         let mut children = Vec::with_capacity(split.children.len());
         for (ix, stream) in split.children {
-            let elements = stream.elements(layout).map_err(|e| Origin(OriginError::Inventory(e)))?;
-            let mass = weights.mass_fg(&elements).map_err(|e| Origin(OriginError::Inventory(e)))?;
+            let elements = stream
+                .elements(layout)
+                .map_err(|e| Origin(OriginError::Inventory(e)))?;
+            let mass = weights
+                .mass_fg(&elements)
+                .map_err(|e| Origin(OriginError::Inventory(e)))?;
             remaining.push(mass);
             children.push((ix, stream, OriginVec::default()));
         }
@@ -66,7 +72,9 @@ impl OriginInflow<'_> {
         let mut rows: BTreeMap<_, _> = self.origins.entries.iter().copied().collect();
         let mut residual = self.origins.residual_fg;
         if let Some(history) = self.residual_history {
-            self.origins.restore_residual(history, &mut rows).map_err(Origin)?;
+            self.origins
+                .restore_residual(history, &mut rows)
+                .map_err(Origin)?;
             residual = 0;
         }
         let mut receipts = Vec::new();
@@ -76,17 +84,24 @@ impl OriginInflow<'_> {
         // Allocate one row at a time against the unfilled material mass.
         // Row <= sum(capacities), so integral largest-remainder allocations
         // fit every capacity. The last row exactly fills all outlets.
-        for (id, mass) in rows.into_iter().map(|(id, mass)| (Some(id), mass))
+        for (id, mass) in rows
+            .into_iter()
+            .map(|(id, mass)| (Some(id), mass))
             .chain((residual > 0).then_some((None, residual)))
         {
             let divisor = remaining.iter().copied().fold(0, gcd);
             if divisor == 0 {
                 return Err(InvalidAllocation);
             }
-            let quotas: Vec<_> = recipients.iter().zip(&remaining)
+            let quotas: Vec<_> = recipients
+                .iter()
+                .zip(&remaining)
                 .map(|(recipient, &capacity)| {
                     let weight = u64::try_from(capacity / divisor).map_err(|_| WeightDomain)?;
-                    Ok(RecipientWeight { component: recipient.component, weight })
+                    Ok(RecipientWeight {
+                        component: recipient.component,
+                        weight,
+                    })
                 })
                 .collect::<Result<_, OriginSplitError<A::Error>>>()?;
             let mut column = Encoder::new();
@@ -98,13 +113,18 @@ impl OriginInflow<'_> {
                 column.field(origin.card.as_bytes());
             }
             let key = Digest32::of("forl.origin-split.provisional.v1", &column.into_bytes());
-            let allocation = kernel.apportion(key, mass, &quotas).map_err(Apportionment)?;
+            let allocation = kernel
+                .apportion(key, mass, &quotas)
+                .map_err(Apportionment)?;
             if allocation.amounts.len() != children.len() {
                 return Err(InvalidAllocation);
             }
             let mut left = mass;
-            for ((&amount, (_, _, child)), capacity) in allocation.amounts.iter()
-                .zip(children.iter_mut()).zip(&mut remaining)
+            for ((&amount, (_, _, child)), capacity) in allocation
+                .amounts
+                .iter()
+                .zip(children.iter_mut())
+                .zip(&mut remaining)
             {
                 if amount < 0 || amount > *capacity || amount > left {
                     return Err(InvalidAllocation);
@@ -114,7 +134,9 @@ impl OriginInflow<'_> {
                         Some(origin) => child.entries.push((origin, amount)),
                         None => {
                             child.residual_fg = amount;
-                            child.residual_cards.clone_from(&self.origins.residual_cards);
+                            child
+                                .residual_cards
+                                .clone_from(&self.origins.residual_cards);
                         }
                     }
                     left -= amount;

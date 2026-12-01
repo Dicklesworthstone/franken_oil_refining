@@ -1,12 +1,14 @@
 # Changelog
 
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
-from the first research brief through the WK0 work of 2026-11-30. Sections 1–8 are planning milestones. Sections 9 on are
-WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, and the delivery
-documents, and the first substrate and material-balance crates (section 20). Each entry gives its measured result.
+from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
+WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
+documents, the first substrate, material-balance and unit-operation crates (sections 20 and 21) and the FrankenSim
+leaf-closure tooling (section 22). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
-(BD-022, BD-023) and the merge of the parallel substrate stream on 2026-11-30. The first public commit was
+(BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and the BD-028 tooling on 2026-12-01.
+The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
 **Evidence.** The repository had no git history before that commit, and it has no version tags or GitHub Releases.
@@ -43,6 +45,9 @@ snapshots.
   (22 GiB free against a 30 GiB floor) and is now offline. BD-021 stays open until that worker is back with about 8 GiB
   freed, or the owner names another aarch64 host. BD-022 and BD-023 are implemented, with their evidence committed
   (sections 18 and 19); their closes wait on BD-021.
+- **BD-028 leaf receipts.** The tooling is in place (section 22), but no receipt exists yet. Dispatch
+  `bd028-fsleaf.yml` with `head` set to FrankenSim HEAD (resolve it with `git ls-remote` at dispatch). It needs
+  native arm64 and x86-64 runners, so it waits on the GitHub Actions queue or on a native aarch64 worker.
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
@@ -90,6 +95,8 @@ There are no tags or releases. Every row is a planning milestone.
 | Close-reason lint and the certificate fix | Milestone (untagged) | 2026-11-30 | BD-022 makes the close-reason policy an `xtask` lint with close-time receipts, re-verification of the 10 earlier closes and a CI merge check. The re-verification found that 91 public TSA certificates were gitignored, so the forecast receipts did not verify from a clone; they are now committed |
 | Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
 | Parallel substrate stream merged | Milestone (untagged) | 2026-11-30 | 44 commits pushed in parallel: the `forl-types` codec, IDs, stamps and refusal catalogue; the `forl-store` CAS and journal; `forl-runtime` budgets; the material crates; and forecast and archive hardening. They are merged with the lint work: 274 workspace tests pass, and the §60.3 erratum E-WK0-01 clears the two crate-table findings |
+| First unit operations | Milestone (untagged) | 2026-11-30 | 11 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, the draw fitter), the TBP grids, and origin tracking through blends and splits. After the fmt fix, 314 workspace tests pass |
+| FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name; no real receipt exists yet |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -907,7 +914,8 @@ in which every test passed. Nobody has yet checked this code against its beads' 
   - the typed refusal catalogue, generated from `registries/refusals.toml` by `scripts/registry/generate_refusals.py`
     (18 rows, 39 subcases, 12 aliases, 3 tombstones; `bd_031*`).
 
-  `forl-types` pins `fs-blake3` from FrankenSim at `9864034`.
+  `forl-types` pins `fs-blake3` from FrankenSim at
+  [`9864034`](https://github.com/Dicklesworthstone/frankensim/commit/986403454878a41ae315d4b88664c863264c00d8).
 - **`forl-store`:**
   - content-addressed bodies, persisted and verified before storage is acknowledged;
   - a single-writer, hash-chained journal with crash-resumable tail recovery;
@@ -948,6 +956,101 @@ in which every test passed. Nobody has yet checked this code against its beads' 
 
 ---
 
+## 21) The first unit operations, TBP grids and origin tracking, from the parallel stream (2026-11-30)
+
+The parallel stream pushed 11 more commits straight to `main`, from
+[`2759e98`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2759e98) to
+[`85b9970`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/85b9970). Like the first batch (section
+20), they updated no bead. The summary below comes from their commit messages, `crates/forl-unitops/CONTRACT.md`, the
+test target names, and one workspace test run after the fmt fix. That run passed all 314 tests in 60 test binaries.
+Nobody has yet checked this code against its beads' acceptance criteria.
+
+**Delivered capability**
+
+- **`forl-unitops`** (new; K3, codename Pipestill, about 520 source lines; tests `bd_112_*`):
+  - the atmospheric-column cut kernel (§16.5). It routes every component and trace account to seven
+    independently conserved products: off-gas, naphtha, kerosene, diesel, atmospheric gas oil, atmospheric residue
+    and sour water;
+  - the VDU wash-zone carryover step (§16.6, BD-112.2), which carries residue and its contaminants into heavy
+    vacuum gas oil from an exact, monotone entrainment card. A rate the card does not cover is refused with
+    `OutsideCard` (106);
+  - `draw::fit_draw`, which fits a single atmospheric draw target on a Q32 grid and returns exact recoveries for
+    the column. The `fit_draw` example runs it from a component-rate CSV.
+- **`forl-basis` and `forl-stream`, the TBP grids** (`bd_052_*`):
+  - exact fine-bin weights from monotone cumulative TBP assay readings;
+  - the two TBP grids bound to the refining census of 23 species and six attributed lumps;
+  - projection of simulation stocks back to the fine assay grid, with exact allocation receipts.
+- **`forl-stream`, crude origins** (`bd_055`):
+  - origins are tracked through mass-checked blends, with exact retention and residual re-entry;
+  - origin ledgers are split against the actual mass of each material outlet.
+- **Forecasts:** ledger-wide observed CRPS against matched forecast companions, coverage reported per entrant, and
+  reuse of verified companion admissions.
+
+**Merge fixes**
+
+- `rustfmt` over the 19 incoming files that failed `cargo fmt --check`. Then, on an rch worker, `cargo fmt --all
+  --check` exited 0, and the workspace tests passed (314 tests, 0 failed).
+- `xtask lint deps` passes on the merged workspace. `forl-unitops` has its registry row, so no new §60.3 finding.
+- **Open:** workspace clippy now reports 26 warnings, the 25 of section 20 plus one `too_many_arguments` (8 of 7)
+  on `OriginInflow::split_stream` (`crates/forl-stream/src/origin/split.rs`). Fixing it changes a public
+  signature, so it joins the owner decision on the other 25.
+
+**Closed workstreams**
+
+- None. BD-052, BD-055 and BD-112 stay open until each is checked against its acceptance criteria.
+
+---
+
+## 22) The FrankenSim leaf-closure receipt tooling (BD-028, 2026-12-01)
+
+FORL imports 13 crates from FrankenSim, and `forl-types` already pins one of them (`fs-blake3`, at
+[`9864034`](https://github.com/Dicklesworthstone/frankensim/commit/986403454878a41ae315d4b88664c863264c00d8)). BD-028
+asks whether those crates build and pass their own tests on the pinned toolchain `nightly-2026-08-31`, on native
+aarch64 and native x86-64, at one FrankenSim revision. Until a receipt answers that, every FORL crate that consumes
+FrankenSim rests on an unchecked assumption. This milestone delivers the tooling that produces and checks the receipt;
+the receipt itself does not exist yet. Commit:
+[`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90).
+
+**Delivered capability**
+
+- **The receipt model** (`xtask/src/fsleaf.rs`):
+  - one `forl.fsleaf.run.v1` row per `cargo +nightly-2026-08-31 test -p <crate> --locked`, with its counts parsed
+    from libtest's own summaries, never from the exit code alone;
+  - a per-host leaf manifest whose five arms (`core_hash_leaf`, `direct`, `transitive_core`, `runtime_pin`,
+    `dev_pins`) and verdict are pure functions of its rows. `core_hash_leaf` passes only when `fs-blake3` passes
+    with its vector tests, and it is reported on its own;
+  - a `forl.receipt.v1` record that binds the manifest by digest and carries the full declared job budget;
+  - the closure: a candidate passes only when native aarch64 and native x86-64 both pass at the same revision,
+    constellation and `Cargo.lock`. A failing entry names its candidate, ISA, crate and arm.
+- **Commands:** `xtask receipt fsleaf-checkout`, `fsleaf-row`, `fsleaf-write`, `fsleaf-combine` and
+  `verify-fsleaf`. The exits follow §69.7: 2 malformed or no declared budget, 5 unreadable, 8 a finding.
+- **The run** (`scripts/e2e/bd_028_fsleaf.sh`):
+  - checks that FrankenSim and its seven constellation siblings are clean, read-only and at their pins, before
+    the crate runs and again after them;
+  - redacts absolute paths from logs and rows;
+  - refuses a full scratch disk (`scratch_exhausted`, exit 5) rather than record it as a leaf failure.
+
+  `scripts/e2e/bd_028_fetch.sh` fetches each repository at exactly one commit and clears its write bits.
+- **CI:** `.github/workflows/bd028-fsleaf.yml`, dispatch only. It runs candidates A (`f2cc89fb85`, the plan's printed
+  pin), P (`9864034`, the `forl-types` pin) and B (FrankenSim HEAD at dispatch) on `ubuntu-24.04-arm` and
+  `ubuntu-24.04`, then combines them.
+- **Tests:** `xtask/tests/bd_028.rs`, 10 tests over `tests/fixtures/bd_028/`. `make_fixtures.py` is an independent
+  Python implementation of the verdicts and reproduces the committed fixtures byte for byte:
+  - its 7 honest manifests rebuild byte for byte in Rust;
+  - each of its 25 planted manifests is refused with its named key and exit. They include a 10-hex revision, a
+    crate run as `cargo check`, a dirty or writable checkout, a sibling off its pin, an undeclared budget, a
+    retried flaky run, a substituted crate and an emulated host.
+
+  On an rch x86-64 worker, `cargo test -p xtask` passed 135 tests, and `clippy -p xtask --all-targets -D warnings`
+  and `fmt --check` were clean.
+
+**Closed workstreams**
+
+- None. No leaf receipt exists on either ISA, so whether any candidate passes is still unknown. GitHub Actions has
+  queued every run since 2026-11-30 23:44 UTC without starting one, and no native aarch64 rch worker is online.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -982,6 +1085,8 @@ in which every test passed. Nobody has yet checked this code against its beads' 
 - [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b1e5b07280fb6b301cb95dc3cdd833fd9e571e9f): the close-reason lint (BD-022) and the
   crate registry with the dependency lint (BD-023).
 - [`fa702b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fa702b60e0a72077c1d175422904b53770a5931d) and [`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69): the merge of the parallel substrate stream, then fmt, the clippy fixes, the §60.3 erratum E-WK0-01 and the week-1 receipt workflow.
+- [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90): the FrankenSim leaf-closure receipt
+  tooling, its planted-manifest fixtures and the two-ISA dispatch workflow (BD-028).
 
 ## Notes for agents
 

@@ -134,14 +134,18 @@ impl CutCard {
             return Err(CutError::Inventory(InventoryError::LayoutMismatch));
         }
         let weights = |key| {
-            self.recoveries.get(&key).copied().ok_or(CutError::MissingRecovery(key))
+            self.recoveries
+                .get(&key)
+                .copied()
+                .ok_or(CutError::MissingRecovery(key))
         };
         let mut groups = BTreeMap::<Recoveries, FeedGroup>::new();
         for (&ix, &row) in feed.rows() {
             groups
                 .entry(weights(FeedAccount::Component(ix))?)
                 .or_default()
-                .rows.push((ix, row));
+                .rows
+                .push((ix, row));
         }
         for (&trace, &amount) in feed.traces() {
             let key = match trace {
@@ -151,7 +155,8 @@ impl CutCard {
             groups
                 .entry(weights(key)?)
                 .or_default()
-                .traces.push((trace, amount));
+                .traces
+                .push((trace, amount));
         }
         let mut outlets: [Vec<StreamInventory>; 7] = std::array::from_fn(|_| Vec::new());
         let mut receipts = Vec::new();

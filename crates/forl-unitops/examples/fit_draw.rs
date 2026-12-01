@@ -21,10 +21,24 @@ fn read_feed(input: impl BufRead) -> Result<Vec<DrawFeed>, String> {
         let error = || format!("line {} requires four unsigned decimal integers", i + 2);
         let mut fields = line.split(',').map(str::trim);
         let row = DrawFeed {
-            component: ComponentIx(fields.next().and_then(|s| s.parse().ok()).ok_or_else(error)?),
-            rate: fields.next().and_then(|s| s.parse().ok()).ok_or_else(error)?,
-            odds_numerator: fields.next().and_then(|s| s.parse().ok()).ok_or_else(error)?,
-            odds_denominator: fields.next().and_then(|s| s.parse().ok()).ok_or_else(error)?,
+            component: ComponentIx(
+                fields
+                    .next()
+                    .and_then(|s| s.parse().ok())
+                    .ok_or_else(error)?,
+            ),
+            rate: fields
+                .next()
+                .and_then(|s| s.parse().ok())
+                .ok_or_else(error)?,
+            odds_numerator: fields
+                .next()
+                .and_then(|s| s.parse().ok())
+                .ok_or_else(error)?,
+            odds_denominator: fields
+                .next()
+                .and_then(|s| s.parse().ok())
+                .ok_or_else(error)?,
         };
         if fields.next().is_some() {
             return Err(error());
@@ -44,7 +58,11 @@ fn run() -> Result<(), String> {
         Some("ago") => Draw::AtmosphericGasOil,
         _ => return Err(USAGE.to_owned()),
     };
-    let mut rate = || args.next().and_then(|s| s.parse::<u64>().ok()).ok_or_else(|| USAGE.to_owned());
+    let mut rate = || {
+        args.next()
+            .and_then(|s| s.parse::<u64>().ok())
+            .ok_or_else(|| USAGE.to_owned())
+    };
     let requested = rate()?;
     let tolerance = rate()?;
     if args.next().is_some() {
@@ -53,7 +71,10 @@ fn run() -> Result<(), String> {
     let feed = read_feed(io::stdin().lock())?;
     let fit = fit_draw(outlet, &feed, requested, tolerance, 32)
         .map_err(|e| format!("draw refused: {e:?}"))?;
-    eprintln!("requested={} achieved={} iterations={}", requested, fit.achieved_rate, fit.iterations);
+    eprintln!(
+        "requested={} achieved={} iterations={}",
+        requested, fit.achieved_rate, fit.iterations
+    );
     let mut output = io::BufWriter::new(io::stdout().lock());
     let header = "component,off_gas,naphtha,kerosene,diesel,atmospheric_gas_oil,atmospheric_residue,sour_water";
     writeln!(output, "{header}").map_err(|e| e.to_string())?;
@@ -61,8 +82,12 @@ fn run() -> Result<(), String> {
         let FeedAccount::Component(ix) = account else {
             return Err("unexpected non-component recovery".to_owned());
         };
-        writeln!(output, "{},{},{},{},{},{},{},{}", ix.0, w[0], w[1], w[2], w[3], w[4], w[5], w[6])
-            .map_err(|e| e.to_string())?;
+        writeln!(
+            output,
+            "{},{},{},{},{},{},{},{}",
+            ix.0, w[0], w[1], w[2], w[3], w[4], w[5], w[6]
+        )
+        .map_err(|e| e.to_string())?;
     }
     output.flush().map_err(|e| e.to_string())
 }
