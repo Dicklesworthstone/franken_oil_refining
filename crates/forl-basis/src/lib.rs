@@ -4,6 +4,9 @@
 mod layout;
 pub use layout::{ComponentKind, ComponentLayout, FormulaColumn, LayoutError};
 
+mod tbp;
+pub use tbp::{TbpBasisPair, TbpGrid, TbpLayoutError};
+
 mod structural;
 pub use structural::{StructuralInventory, StructuralMapError, StructuralProjection};
 
