@@ -3,10 +3,10 @@
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
 from the first research brief through the WK0 work of 2026-11-30. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, and the delivery
-documents. The library crates are still empty skeletons. Each entry gives its measured result.
+documents, and the first substrate and material-balance crates (section 20). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
-(BD-022, BD-023) on 2026-11-30. The first public commit was
+(BD-022, BD-023) and the merge of the parallel substrate stream on 2026-11-30. The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
 **Evidence.** The repository had no git history before that commit, and it has no version tags or GitHub Releases.
@@ -89,6 +89,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Delivery documents | Milestone (untagged) | 2026-11-30 | BD-019 publishes the "already answered" watch list (closed). BD-018 adds the human-throughput budget, BD-342 the 45-row OPEN-DATA-02 counsel packet and BD-016 the pilot outreach packet, each checked against its registry and open on an owner action |
 | Close-reason lint and the certificate fix | Milestone (untagged) | 2026-11-30 | BD-022 makes the close-reason policy an `xtask` lint with close-time receipts, re-verification of the 10 earlier closes and a CI merge check. The re-verification found that 91 public TSA certificates were gitignored, so the forecast receipts did not verify from a clone; they are now committed |
 | Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
+| Parallel substrate stream merged | Milestone (untagged) | 2026-11-30 | 44 commits pushed in parallel: the `forl-types` codec, IDs, stamps and refusal catalogue; the `forl-store` CAS and journal; `forl-runtime` budgets; the material crates; and forecast and archive hardening. They are merged with the lint work: 274 workspace tests pass, and the §60.3 erratum E-WK0-01 clears the two crate-table findings |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -887,6 +888,66 @@ must pass. Commit: [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_
 
 ---
 
+## 20) The substrate and material-balance crates, from a parallel stream (2026-11-30)
+
+While BD-022 and BD-023 were being built, a second stream pushed 44 commits straight to `main`, from
+[`fceb349`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fceb349f6c9410e4716ea11df262c1de87accab9) to
+[`a9e9bd5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a9e9bd5c220a489b47f612a82648772930e73f04). They implement much of the WK0
+and M0 substrate, and their test targets are named after beads. They updated no bead, so the tracker does not yet
+reflect them. [`fa702b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fa702b60e0a72077c1d175422904b53770a5931d) merges them with the lint
+work. The summary below comes from the commit messages, the test target names and one workspace test run at the merge,
+in which every test passed. Nobody has yet checked this code against its beads' acceptance criteria.
+
+**Delivered capability**
+
+- **`forl-types`** (about 8,400 source lines):
+  - a canonical binary encoding;
+  - strict refinery IDs, domain-separated BLAKE3 identities and `Digest32` hash vectors (`bd_029*`);
+  - world-scoped temporal stamps and exact clock periods (`bd_030`);
+  - the typed refusal catalogue, generated from `registries/refusals.toml` by `scripts/registry/generate_refusals.py`
+    (18 rows, 39 subcases, 12 aliases, 3 tombstones; `bd_031*`).
+
+  `forl-types` pins `fs-blake3` from FrankenSim at `9864034`.
+- **`forl-store`:**
+  - content-addressed bodies, persisted and verified before storage is acknowledged;
+  - a single-writer, hash-chained journal with crash-resumable tail recovery;
+  - offline snapshots, backup and restore of verified heads;
+  - multi-journal cuts checked against each effect's authorization (`bd_034_1*`).
+- **`forl-runtime`:** cumulative job budgets across retries and cancellation (`bd_033_budget`).
+- **The material crates:**
+  - `forl-basis`: component layouts;
+  - `forl-stream`: layout-bound materials, transfers and exact splits (`bd_054`);
+  - `forl-balance`: reactions, unit closure with holdup, trace and salt accounts, molecular composition,
+    apportionment and realizability (`bd_056*`, `bd_057`, `bd_376*`);
+  - `forl-thermo-bridge`: unit energy balances (`bd_056_energy`).
+- **Forecast and archive hardening:** forecast counts bound to timely baselines, replay from frozen inputs,
+  timestamp-proof checks before admission, serialized registrations, scoring of archived observations, and
+  publisher-bound archive manifests with resumable captures.
+- **CI:** `substrate-tests` runs on `ubuntu-24.04` and `ubuntu-24.04-arm`. There are also `forecast-tests` and
+  `archive-tests`.
+
+**Merge fixes** ([`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69))
+
+- `cargo fmt` over 37 incoming files, and five mechanical clippy fixes: four `collapsible_if` (two in `forl-types`'
+  refusal registry, one each in `forl-stream` and `forl-store`) and one byte-string literal. The incoming CI ran tests only, never fmt or clippy.
+- **Open:** 25 clippy warnings remain, so workspace-wide `clippy -D warnings` still fails. They are
+  `result_large_err` (23) and `large_enum_variant` (2), in `forl-runtime`'s budget errors, `forl-balance`'s guard and
+  unit step, and `forl-store`'s frame and record enums. The errors carry the full typed `Refusal`. Boxing it changes
+  those crates' public error types, and allowing the lints weakens the gate, so the choice is left to the owner.
+  `clippy -p xtask -D warnings` passes.
+- **§60.3 erratum E-WK0-01.** `xtask lint deps` failed on `forl-stream → forl-types` and `forl-balance → forl-types`:
+  §60.3's dependency cells for those crates did not list `types`. Both crates name `Digest32`, `UnitId` and other
+  vocabulary that §60.3 homes in `forl-types`, so the cells gain **types**. `registries/crates.toml` cites the
+  erratum, and `planning/plan_parts/LEAD_INTEGRATION_LOG.md` records it for owner ratification. 53 of 75 cells omit
+  `types`, so later crates may hit the same finding.
+
+**Closed workstreams**
+
+- None. Implemented beads such as BD-029, BD-030, BD-031, BD-033, BD-034.1, BD-054, BD-056, BD-057 and BD-376 stay
+  open until each is checked against its acceptance criteria. Most also wait on BD-021 and BD-028.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -920,6 +981,7 @@ must pass. Commit: [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_
   certificates, so the forecast receipts verify from a clone.
 - [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b1e5b07280fb6b301cb95dc3cdd833fd9e571e9f): the close-reason lint (BD-022) and the
   crate registry with the dependency lint (BD-023).
+- [`fa702b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fa702b60e0a72077c1d175422904b53770a5931d) and [`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69): the merge of the parallel substrate stream, then fmt, the clippy fixes, the §60.3 erratum E-WK0-01 and the week-1 receipt workflow.
 
 ## Notes for agents
 
