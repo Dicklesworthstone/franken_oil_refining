@@ -33,16 +33,19 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 
 ## Invariants
 
-- S0: no IO and no `Cx`; file loading lives in S1/V (§60.2). `xtask lint deps` (L-2) checks the non-test code.
+- S0: no IO and no `Cx`; file loading lives in S1/V (§60.2). `xtask lint deps` (L-2) checks the library and its tests:
+  no file, network or process access in either, so the acceptance tests that need them live in `xtask/tests/bd_032.rs`.
   `cargo tree -p forl-registry -e normal` has forl-types and its upstream only; no forl-market.
 - Every parser takes `&[u8]`, refuses unknown fields, reads ids through their grammar (a numeric cell is `BadId`,
   never coerced), and returns a typed error, never a panic or a partial result.
 - `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: forl-types (the §60.3 "FORL deps" cell). Upstream: — (the `toml` crate is a test-only oracle).
+- FORL dependencies: forl-types (the §60.3 "FORL deps" cell). Upstream: none (the acceptance tests use xtask's `toml`
+  dependency as a differential oracle).
 
 ## Tests
 
-`cargo test -p forl-registry --test bd_032` (inputs: `FORL_BD032_INPUTS` names a directory standing in for
+`cargo test -p forl-registry` runs the IO-free unit tests. `cargo test -p xtask --test bd_032` runs the acceptance
+tests (inputs: `FORL_BD032_INPUTS` names a directory standing in for
 `planning/` on hosts without it; outputs: `FORL_BD032_OUT`). `scripts/e2e/bd_032_registry.sh` runs it and the CI
 entry and writes `evidence/BD-032/`.
 

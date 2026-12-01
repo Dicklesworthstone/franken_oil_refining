@@ -22,5 +22,9 @@ toml = { workspace = true }
 syn = { workspace = true }
 proc-macro2 = { workspace = true }
 
+[dev-dependencies]
+# BD-032's acceptance tests (tests/bd_032.rs) name forl-types' ids, digests and refusal catalogue directly.
+forl-types = { workspace = true }
+
 [lints]
 workspace = true

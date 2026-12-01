@@ -10,9 +10,5 @@ repository.workspace = true
 [dependencies]
 forl-types = { workspace = true }
 
-[dev-dependencies]
-# The differential oracle for the crate's own TOML reader (tests/bd_032.rs). Test-only; never a production edge.
-toml = { workspace = true }
-
 [lints]
 workspace = true

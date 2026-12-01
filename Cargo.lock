@@ -548,7 +548,6 @@ name = "forl-registry"
 version = "0.0.0"
 dependencies = [
  "forl-types",
- "toml",
 ]
 
 [[package]]
@@ -1851,6 +1850,7 @@ version = "0.0.0"
 dependencies = [
  "blake3",
  "forl-registry",
+ "forl-types",
  "proc-macro2",
  "serde_json",
  "syn 2.0.119",

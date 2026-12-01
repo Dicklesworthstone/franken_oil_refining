@@ -4,7 +4,7 @@
 #
 # Steps (bead BD-032, "End-to-end scripts"):
 #   0  the job budget is declared (FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN); absent -> exit 2
-#   1  build xtask; run `cargo test -p forl-registry --test bd_032` with FORL_BD032_OUT, keeping its output
+#   1  build xtask; run `cargo test -p xtask --test bd_032` with FORL_BD032_OUT, keeping its output
 #   2  the S1/V side loads every registry's bytes and passes them to the parser (`xtask lint registries`): every
 #      installed registry loads, with its row count and input digest
 #   3  the fuzz harness: every registry got >= 10^4 inputs with zero panics (fuzz.jsonl, counts by lint id)
@@ -16,7 +16,7 @@
 #      above S0
 #   7  one check, two entry points: each planted 902 fixture gets the same lint id from `xtask lint registries` as from
 #      the typed parse in the test (load_902.jsonl)
-#   8  evidence to evidence/BD-032/ (or $FORL_BD032_OUT_DIR): the test's JSONL records, the registry report, gate.jsonl
+#   8  evidence to evidence/BD-032/ (or $FORL_BD032_OUT_DIR): the test's JSONL records, the registry report, e2e.jsonl
 #
 # The Day-1 replay reads the plan, the bead map and the plan files OPEN-SEC-02's evidence links name, all in planning/.
 # rch workers do not get planning/ (.rchignore drops every directory of that name): copy those files into a directory
@@ -72,13 +72,13 @@ XTASK="$TD/debug/xtask"
 [ -x "$XTASK" ] || fail 1 build "no xtask binary at the target directory"
 b3() { "$XTASK" digest "$1" | cut -d' ' -f1; }
 mkdir -p "$W/test"
-{ echo "# command: cargo test -p forl-registry --test bd_032"
+{ echo "# command: cargo test -p xtask --test bd_032"
   echo "# flags: --locked -j $CORES ($HOST_TRIPLE); FORL_BD032_INPUTS=$INPUTS"
-  FORL_BD032_OUT="$W/test" FORL_BD032_INPUTS="$INPUTS" cargo test -p forl-registry --test bd_032 --locked -j "$CORES" 2>&1
+  FORL_BD032_OUT="$W/test" FORL_BD032_INPUTS="$INPUTS" cargo test -p xtask --test bd_032 --locked -j "$CORES" 2>&1
 } > "$W/test_output.txt"
 rc=$?
 grep -E "^test result" "$W/test_output.txt" >&2
-[ "$rc" -eq 0 ] || { grep -E "panicked|FAILED" "$W/test_output.txt" | head -20 >&2; fail 1 test "cargo test -p forl-registry --test bd_032 exited $rc"; }
+[ "$rc" -eq 0 ] || { grep -E "panicked|FAILED" "$W/test_output.txt" | head -20 >&2; fail 1 test "cargo test -p xtask --test bd_032 exited $rc"; }
 log 1 build_and_test 0 "{\"test_output_blake3\": \"$(b3 "$W/test_output.txt")\"}"
 
 # --- step 2: load every registry through the CI entry (S1/V side: this script reads the files)

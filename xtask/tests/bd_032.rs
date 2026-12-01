@@ -1,6 +1,10 @@
 //! BD-032 acceptance tests: the bytes-in registry parsers, the compiled Day-1 owner-ruling lint, phase hydration, the
 //! 902 payload and the fuzz count.
 //!
+//! They live in xtask, not in forl-registry, because they read files, write evidence and run `cargo tree`: L-2 refuses
+//! file, network and process access in an S0 crate's tests as well as its library (`xtask lint deps`), and
+//! forl-registry is S0. The crate keeps its IO-free unit tests.
+//!
 //! Inputs. Registries come from `registries/`, fixtures from `tests/fixtures/bd_032/` (made by its
 //! `make_fixtures.py`, which also records the standalone checkers' verdicts) and `tests/fixtures/bd_001/`. The Day-1
 //! replay reads the plan, the bead map and the plan files OPEN-SEC-02's evidence links name, all under `planning/`.
@@ -31,7 +35,7 @@ use std::path::{Path, PathBuf};
 // ---------------------------------------------------------------------------------------------------------------------
 
 fn repo() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
 fn read(rel: &str) -> Vec<u8> {

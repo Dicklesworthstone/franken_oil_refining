@@ -80,7 +80,7 @@ fn check_as<S: RegistrySchema>(bytes: &[u8]) -> Result<usize, RegistryError> {
 }
 
 /// The table of schemas. Adding a registry means adding it here, which puts it under the fuzz harness and the CI lint
-/// (`tests/bd_032.rs` refuses a schema without a fuzz seed).
+/// (`xtask/tests/bd_032.rs` refuses a schema without a fuzz seed).
 macro_rules! registries {
     ($($ty:ty),* $(,)?) => {
         /// Every registry schema this crate parses, in name order.
