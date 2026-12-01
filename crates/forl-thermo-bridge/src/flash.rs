@@ -27,7 +27,7 @@ pub enum Phase {
     Vapor,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum FlashError {
     InvalidTolerance,
     InvalidTemperature,
@@ -99,21 +99,27 @@ fn rr(feed: &[FlashBin], total: u64, beta: f64) -> f64 {
 fn result(feed: &[FlashBin], total: u64, phase: Phase, beta: f64, iterations: u8) -> FlashResult {
     let mut vapor_moles = 0.0;
     let mut rounding = 0.0;
-    let recoveries = feed.iter().map(|bin| {
-        let vapor_fraction = match phase {
-            Phase::NoFlow | Phase::Liquid => 0.0,
-            Phase::Vapor => 1.0,
-            Phase::TwoPhase => {
-                let vapor = beta * bin.k;
-                vapor / ((1.0 - beta) + vapor)
+    let recoveries = feed
+        .iter()
+        .map(|bin| {
+            let vapor_fraction = match phase {
+                Phase::NoFlow | Phase::Liquid => 0.0,
+                Phase::Vapor => 1.0,
+                Phase::TwoPhase => {
+                    let vapor = beta * bin.k;
+                    vapor / ((1.0 - beta) + vapor)
+                }
+            };
+            let increment = bin.amount_nmol as f64 * vapor_fraction - rounding;
+            let next = vapor_moles + increment;
+            rounding = (next - vapor_moles) - increment;
+            vapor_moles = next;
+            VaporRecovery {
+                component: bin.component,
+                vapor_fraction,
             }
-        };
-        let increment = bin.amount_nmol as f64 * vapor_fraction - rounding;
-        let next = vapor_moles + increment;
-        rounding = (next - vapor_moles) - increment;
-        vapor_moles = next;
-        VaporRecovery { component: bin.component, vapor_fraction }
-    }).collect();
+        })
+        .collect();
     FlashResult {
         phase,
         vapor_fraction: beta,
@@ -130,7 +136,11 @@ fn result(feed: &[FlashBin], total: u64, phase: Phase, beta: f64, iterations: u8
 /// A same-sign pair of endpoints is a physical single phase. Tolerance
 /// bounds the width of the remaining bracket in vapor mole fraction.
 /// Exact endpoint classifications and zero flow consume no interior iterations.
-pub fn flash_k(feed: &[FlashBin], beta_tolerance: f64, budget: u8) -> Result<FlashResult, FlashError> {
+pub fn flash_k(
+    feed: &[FlashBin],
+    beta_tolerance: f64,
+    budget: u8,
+) -> Result<FlashResult, FlashError> {
     if !(beta_tolerance > 0.0 && beta_tolerance < 1.0) {
         return Err(FlashError::InvalidTolerance);
     }
@@ -143,7 +153,9 @@ pub fn flash_k(feed: &[FlashBin], beta_tolerance: f64, budget: u8) -> Result<Fla
         if !(bin.k.is_finite() && bin.k > 0.0) {
             return Err(FlashError::InvalidRatio(bin.component));
         }
-        total = total.checked_add(bin.amount_nmol).ok_or(FlashError::AmountOverflow)?;
+        total = total
+            .checked_add(bin.amount_nmol)
+            .ok_or(FlashError::AmountOverflow)?;
         distinct_phases |= bin.amount_nmol != 0 && bin.k != 1.0;
     }
     if total == 0 {
@@ -182,7 +194,13 @@ pub fn flash_k(feed: &[FlashBin], beta_tolerance: f64, budget: u8) -> Result<Fla
             high = beta;
         }
         if high - low <= beta_tolerance {
-            return Ok(result(feed, total, Phase::TwoPhase, low.midpoint(high), iteration));
+            return Ok(result(
+                feed,
+                total,
+                Phase::TwoPhase,
+                low.midpoint(high),
+                iteration,
+            ));
         }
     }
     Err(FlashError::IterationBudget)
@@ -205,9 +223,15 @@ pub fn flash_pt(
     }
     let mut bins = Vec::with_capacity(feed.len());
     for bin in feed {
-        let saturation_pa = bin.card.saturation_pressure_pa(temperature_k)
+        let saturation_pa = bin
+            .card
+            .saturation_pressure_pa(temperature_k)
             .map_err(|e| FlashError::Property(bin.component, e))?;
-        bins.push(FlashBin { component: bin.component, amount_nmol: bin.amount_nmol, k: saturation_pa / pressure_pa });
+        bins.push(FlashBin {
+            component: bin.component,
+            amount_nmol: bin.amount_nmol,
+            k: saturation_pa / pressure_pa,
+        });
     }
     flash_k(&bins, beta_tolerance, budget)
 }

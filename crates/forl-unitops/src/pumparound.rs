@@ -54,6 +54,24 @@ pub struct PumparoundDraw {
     pub no_flow: bool,
 }
 
+pub(crate) struct PreparedDraw {
+    pub rows: Vec<DrawFeed>,
+    internal_reflux_kg_per_hour: f64,
+    fractionation_index: Option<f64>,
+    no_flow: bool,
+}
+
+impl PreparedDraw {
+    pub fn finish(self, draw: FittedDraw) -> PumparoundDraw {
+        PumparoundDraw {
+            draw,
+            internal_reflux_kg_per_hour: self.internal_reflux_kg_per_hour,
+            fractionation_index: self.fractionation_index,
+            no_flow: self.no_flow,
+        }
+    }
+}
+
 /// Freeze one set of relative odds as positive integer weights. Choose the
 /// largest denominator that keeps the larger term within u32. At unit odds
 /// this gives exactly 1:1; applying the same rule to the reciprocal treats
@@ -121,10 +139,8 @@ impl PumparoundCard {
     ) -> Result<PumparoundDraw, PumparoundError> {
         let mut total = 0u64;
         for bin in feed {
-            if !bin.relative_volatility.is_finite() || bin.relative_volatility <= 0.0 {
-                return Err(PumparoundError::InvalidVolatility(bin.component));
-            }
-            total = total.checked_add(bin.rate_kg_per_hour)
+            total = total
+                .checked_add(bin.rate_kg_per_hour)
                 .ok_or(PumparoundError::Draw(DrawError::FeedRateOverflow))?;
         }
         if requested_kg_per_hour > total {
@@ -133,27 +149,70 @@ impl PumparoundCard {
                 available: total,
             }));
         }
-        if total == 0 && duty_j_per_hour != 0 {
+        let prepared = self.prepare(
+            feed,
+            requested_kg_per_hour,
+            duty_j_per_hour,
+            total == 0,
+            requested_kg_per_hour != 0 && requested_kg_per_hour != total,
+        )?;
+        let draw = fit_draw(
+            outlet,
+            &prepared.rows,
+            requested_kg_per_hour,
+            self.draw_tolerance_kg_per_hour,
+            self.iteration_budget,
+        )
+        .map_err(PumparoundError::Draw)?;
+        Ok(prepared.finish(draw))
+    }
+
+    pub(crate) fn iteration_budget(&self) -> u8 {
+        self.iteration_budget
+    }
+
+    // The column determines endpoints from exact physical mass; users of
+    // fit() determine them from their declared integer model-rate basis.
+    pub(crate) fn prepare(
+        &self,
+        feed: &[VolatilityFeed],
+        requested_kg_per_hour: u64,
+        duty_j_per_hour: u64,
+        no_flow: bool,
+        interior: bool,
+    ) -> Result<PreparedDraw, PumparoundError> {
+        for bin in feed {
+            if !bin.relative_volatility.is_finite() || bin.relative_volatility <= 0.0 {
+                return Err(PumparoundError::InvalidVolatility(bin.component));
+            }
+        }
+        if no_flow && duty_j_per_hour != 0 {
             return Err(PumparoundError::DutyWithNoFeed);
         }
-        let capacity = u128::from(self.base_reflux_kg_per_hour) * u128::from(self.latent_heat_j_per_kg);
-        let remaining = capacity.checked_sub(u128::from(duty_j_per_hour))
+        let capacity =
+            u128::from(self.base_reflux_kg_per_hour) * u128::from(self.latent_heat_j_per_kg);
+        let remaining = capacity
+            .checked_sub(u128::from(duty_j_per_hour))
             .ok_or(PumparoundError::DutyExceedsReflux)?;
-        let reflux = if total == 0 {
+        let reflux = if no_flow {
             0.0
         } else {
             remaining as f64 / self.latent_heat_j_per_kg as f64
         };
-        let mut rows: Vec<_> = feed.iter().map(|bin| DrawFeed {
-            component: bin.component,
-            rate: bin.rate_kg_per_hour,
-            odds_numerator: 1,
-            odds_denominator: 1,
-        }).collect();
+        let mut rows: Vec<_> = feed
+            .iter()
+            .map(|bin| DrawFeed {
+                component: bin.component,
+                rate: bin.rate_kg_per_hour,
+                odds_numerator: 1,
+                odds_denominator: 1,
+            })
+            .collect();
         let mut fractionation_index = None;
-        if requested_kg_per_hour != 0 && requested_kg_per_hour != total {
+        if interior {
             // expm1 preserves the small separation signal near the reflux limit.
-            let fi = self.maximum_fi * -expm1(-self.kappa * (reflux / requested_kg_per_hour as f64));
+            let fi =
+                self.maximum_fi * -expm1(-self.kappa * (reflux / requested_kg_per_hour as f64));
             fractionation_index = Some(fi);
             if fi > 0.0 {
                 let logs: Vec<_> = feed.iter().map(|b| ln(b.relative_volatility)).collect();
@@ -168,13 +227,11 @@ impl PumparoundCard {
                 }
             }
         }
-        let draw = fit_draw(outlet, &rows, requested_kg_per_hour, self.draw_tolerance_kg_per_hour, self.iteration_budget)
-            .map_err(PumparoundError::Draw)?;
-        Ok(PumparoundDraw {
-            draw,
+        Ok(PreparedDraw {
+            rows,
             internal_reflux_kg_per_hour: reflux,
             fractionation_index,
-            no_flow: total == 0,
+            no_flow,
         })
     }
 }
