@@ -1,4 +1,4 @@
-//! Atmospheric and vacuum distillation material kernels (§16.5–§16.6, BD-112.2).
+//! Conservative distillation, gas-plant and conversion material kernels.
 #![forbid(unsafe_code)]
 
 pub mod cdu;
@@ -6,7 +6,11 @@ pub mod column;
 pub mod desalter;
 pub mod draw;
 pub mod fouling;
+pub mod fug;
+pub mod gas_plant;
 pub mod heater;
+pub mod hydrotreater;
+pub mod kremser;
 pub mod pumparound;
 mod recovery;
 pub mod response;

@@ -406,8 +406,11 @@ kloc_m6 = "25-40"
 # deterministic math through forl-qty. The crate declares the edge but does not call forl-qty yet.
 # §60.3 erratum E-WK0-01 applied as that row prescribes (2026-12-01): `types` added; the crate names forl-types'
 # SimTimeNs, SimDurationNs, Encoder, Decoder and C1Float (src/response.rs).
-deps = ["forl-types", "forl-qty", "forl-stream", "forl-thermo-bridge", "forl-assay", "forl-claim", "forl-gym-contract", "forl-balance"]
+# §60.3 erratum E-M1-01 (2026-12-01, LEAD_INTEGRATION_LOG): basis supplies the bounded refractory-sulfur
+# StructuralInventory used by the HDS material kernel (§14.11, §18.2).
+deps = ["forl-types", "forl-qty", "forl-basis", "forl-stream", "forl-thermo-bridge", "forl-assay", "forl-claim", "forl-gym-contract", "forl-balance"]
 same_layer = [
+    { to = "forl-basis", declared = "K3->K0" },
     { to = "forl-stream", declared = "K3->K1" },
     { to = "forl-thermo-bridge", declared = "K3->K2" },
     { to = "forl-assay", declared = "K3->K1" },

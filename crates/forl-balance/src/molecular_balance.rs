@@ -1,4 +1,5 @@
 //! Replay the molecular balance independently of a unit's product calculation (§13.3).
+use crate::attributed_reaction::{AttributedReactionCard, AttributedReactionError};
 use crate::closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step};
 use crate::trace::{TraceReaction, TraceReactionError};
 use crate::{ReactionError, ReactionExtent, StoichMatrix};
@@ -10,6 +11,10 @@ use std::collections::BTreeMap;
 /// Declare the whole-µmol and trace-nmol extents governing this unit step.
 pub enum MolecularModel<'a> {
     Transfer,
+    AttributedReactions {
+        card: &'a AttributedReactionCard,
+        extents: &'a [(u32, ReactionExtent)],
+    },
     Reactions {
         matrix: &'a StoichMatrix,
         extents: &'a [(u32, ReactionExtent)],
@@ -28,6 +33,7 @@ pub enum MolecularModel<'a> {
 pub enum MolecularAuditError {
     Material(AuditError),
     Reaction(ReactionError),
+    Attributed(AttributedReactionError),
     Trace(TraceReactionError),
     CardMismatch,
     Overflow,
@@ -47,6 +53,7 @@ impl MolecularAuditError {
         match self {
             Self::Material(error) => error.refusal_code(),
             Self::Reaction(error) => error.refusal_code(),
+            Self::Attributed(error) => error.refusal_code(),
             Self::Trace(error) => error.refusal_code(),
             Self::SpeciesResidual { .. } | Self::TraceResidual { .. } | Self::Overflow => Some(102),
             Self::CardMismatch => None,
@@ -107,6 +114,26 @@ pub fn audit_molecular_step(
     receipt.field(material.digest.as_bytes());
     let (whole_reactions, trace_extents): (_, &[(TraceReaction, i64)]) = match model {
         MolecularModel::Transfer => (None, &[]),
+        MolecularModel::AttributedReactions {
+            card: attributed,
+            extents,
+        } => {
+            if attributed.card() != card {
+                return Err(CardMismatch);
+            }
+            let replay = attributed
+                .audit_materials(layout, materials, extents)
+                .map_err(Attributed)?;
+            receipt.field(b"attributed-reactions-v1");
+            receipt.field(replay.digest().as_bytes());
+            return Ok(MolecularClosure {
+                material,
+                digest: Digest32::of(
+                    "forl.molecular-closure.provisional.v2",
+                    &receipt.into_bytes(),
+                ),
+            });
+        }
         MolecularModel::Reactions { matrix, extents } => (Some((matrix, extents)), &[]),
         MolecularModel::TraceReactions { extents_nmol } => (None, extents_nmol),
         MolecularModel::CoupledReactions {

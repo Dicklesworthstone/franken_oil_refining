@@ -1,6 +1,7 @@
 //! Checked physical-accounting arithmetic (plan §14.13).
 #![forbid(unsafe_code)]
 
+pub mod attributed_reaction;
 pub mod closure;
 pub mod energy;
 pub mod guard;

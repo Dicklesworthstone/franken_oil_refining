@@ -8,6 +8,7 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+forl-basis.workspace = true
 forl-qty.workspace = true
 forl-thermo-bridge.workspace = true
 forl-balance = { path = "../forl-balance" }
