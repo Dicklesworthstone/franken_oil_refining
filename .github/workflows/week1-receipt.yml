@@ -1,10 +1,14 @@
 # The BD-021 week-1 compile receipt on GitHub-hosted native runners (manual dispatch only).
 #
-# BD-021 needs one `forl.receipt.v1` week-1 receipt per native ISA, both at the same commit, with identical Cargo.lock
-# BLAKE3 and toolchain channel. The x86-64 receipt came from an rch worker at ff38fbadc3b9cafb2f8afefc7694dac38e96f869;
-# the only native aarch64 rch worker is offline. `ubuntu-24.04-arm` is native Arm hardware, not emulation, so this
-# workflow runs scripts/e2e/bd_021_week1_receipt.sh *as it was at the given commit*, on aarch64 and, as an independent
-# replication, on x86-64.
+# BD-021 needs one `forl.receipt.v1` week-1 receipt per native ISA, with identical Cargo.lock BLAKE3 and toolchain
+# channel. The x86-64 receipts so far came from rch workers (evidence/BD-021/NOTES.md), and the one native aarch64 rch
+# worker cannot run builds until its external build volume is reattached. `ubuntu-24.04-arm` is native Arm hardware,
+# not emulation, so this workflow runs scripts/e2e/bd_021_week1_receipt.sh *as it was at the given commit*, on aarch64
+# and, as a second x86-64 host, on ubuntu-24.04.
+#
+# The pinned toolchain is installed in its own step, so rustup's install progress stays out of the receipt step. Each
+# job writes into a fresh ci-out/BD-021/ rather than evidence/BD-021/: `receipt write` appends, so writing into the
+# committed directory would add this run's record to the receipt file already there.
 #
 # The receipts come back as an artifact. They are evidence only after the operator downloads them and checks them
 # locally: the source digest is recomputed from `git show <commit>:<path>`, `xtask receipt validate` gives 0 problems,
@@ -46,9 +50,14 @@ jobs:
         env:
           COMMIT: ${{ inputs.commit }}
         run: test "$(git rev-parse HEAD)" = "$COMMIT"
+      - name: Install the pinned toolchain
+        run: |
+          rustup toolchain install nightly-2026-08-31 --profile minimal --component rustfmt,clippy
+          rustup show active-toolchain
       - name: Week-1 receipt (scripts/e2e/bd_021_week1_receipt.sh at the requested commit)
         env:
           BUILD_SSD: ${{ runner.temp }}
+          FORL_BD021_OUT: ci-out/BD-021
           FORL_JOB_CORES: '4'
           FORL_JOB_MEM_GB: '14'
           FORL_JOB_WALL_MIN: '60'
@@ -60,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bd021-week1-${{ matrix.host }}
-          path: evidence/BD-021/*-*-unknown-linux-gnu*
+          path: ci-out/BD-021/
           if-no-files-found: error
           retention-days: 30

@@ -9,7 +9,7 @@
 #   2  the FrankenSim checkout resolves to a 40-hex commit, is clean and read-only, and is on FSLEAF_PIN_PREFIX when
 #      one is given; each constellation sibling (FrankenSim's constellation.lock) is at its pinned head, clean and
 #      read-only (xtask receipt fsleaf-checkout). A defect exits 8; an unreadable checkout exits 5
-#   3  rustup has nightly-2026-08-31, else exit 5
+#   3  rustup has nightly-2026-08-31 and `rustc -Vv` prints it on stdout, else exit 5
 #   4  for each of the 13 crates: `cargo +nightly-2026-08-31 test -p <crate> --locked`, with CARGO_TARGET_DIR under
 #      $BUILD_SSD; one forl.fsleaf.run.v1 row per run. A crate absent at the revision is a Fail row, never skipped
 #   5  the core_hash_leaf arm: the fs-blake3 row and its passed vector tests, reported as its own arm
@@ -158,8 +158,12 @@ XTASK="$W/xtask"
 if ! rustup toolchain list 2>/dev/null | awk '{print $1}' | grep -q "^$PIN"; then
   fail 3 toolchain "$S3" "rustup has no $PIN toolchain (input missing)" 5 '"toolchain_missing"'
 fi
-rustc "+$PIN" -Vv > "$W/rustc-vv.txt" 2>&1 || fail 3 toolchain "$S3" "rustc +$PIN -Vv failed" 5 '"toolchain_missing"'
-cargo "+$PIN" -V > "$W/cargo-v.txt" 2>&1 || fail 3 toolchain "$S3" "cargo +$PIN -V failed" 5 '"toolchain_missing"'
+# Only stdout is `rustc -Vv` verbatim: rustup writes install progress to stderr on a host that is still installing
+# the pin, and the receipt refuses a `rustc_version` that does not begin with "rustc " (see bd_021_week1_receipt.sh).
+rustc "+$PIN" -Vv > "$W/rustc-vv.txt" 2> "$W/rustc-vv.err" || fail 3 toolchain "$S3" "rustc +$PIN -Vv failed" 5 '"toolchain_missing"'
+cargo "+$PIN" -V > "$W/cargo-v.txt" 2> "$W/cargo-v.err" || fail 3 toolchain "$S3" "cargo +$PIN -V failed" 5 '"toolchain_missing"'
+head -n 1 "$W/rustc-vv.txt" | grep -q '^rustc ' \
+  || fail 3 toolchain "$S3" "rustc +$PIN -Vv output does not begin with 'rustc ': $(head -n 1 "$W/rustc-vv.txt")" 5 '"toolchain_output"'
 HOST_TRIPLE=$(awk '/^host:/ {print $2}' "$W/rustc-vv.txt")
 mkdir -p "$OUT"
 open_steplog "$OUT/e2e-$LABEL-$HOST_TRIPLE.jsonl"

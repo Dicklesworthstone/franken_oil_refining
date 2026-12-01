@@ -403,7 +403,8 @@ codename = "Pipestill"
 first = "M1"
 kloc_m6 = "25-40"
 # §60.3 erratum E-WK0-02 (2026-12-01, LEAD_INTEGRATION_LOG): `qty` added; INV-PS-04 routes an M1 truth kernel's
-# deterministic math through forl-qty. The crate declares the edge but does not call forl-qty yet.
+# deterministic math through forl-qty. The crate now calls forl_qty::det (src/response.rs, src/kremser.rs, src/fug.rs,
+# src/hydrotreater/kinetics.rs and five more modules).
 # §60.3 erratum E-WK0-01 applied as that row prescribes (2026-12-01): `types` added; the crate names forl-types'
 # SimTimeNs, SimDurationNs, Encoder, Decoder and C1Float (src/response.rs).
 # §60.3 erratum E-M1-01 (2026-12-01, LEAD_INTEGRATION_LOG): basis supplies the bounded refractory-sulfur

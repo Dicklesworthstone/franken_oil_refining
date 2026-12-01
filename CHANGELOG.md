@@ -45,14 +45,20 @@ snapshots.
   native host, with identical `Cargo.lock` BLAKE3 and toolchain channel.
   - x86-64 passed on 2026-11-30. After E-M1-01 changed the lockfile, it passed again on 2026-12-01 at `69f8f7a`
     (lockfile `2636411b…`); see `evidence/BD-021/x86_64-69f8f7a/`.
-  - aarch64 is blocked. The only native aarch64 rch worker refused builds for lack of disk. With the owner's approval,
-    two idle trees were moved off it into verified archives, raising its free space from 20 to 47 GiB.
-  - Its external build volume has not been attached since a reboot, though, so every rch build there ends
-    "completion unconfirmed". The other route, `week1-receipt.yml` on GitHub's native Arm runner, waits on an Actions
-    queue that has started nothing since 01:39 UTC.
+  - aarch64 is still missing. The only native aarch64 rch worker refused builds for lack of disk. With the owner's
+    approval, two idle trees were moved off it into verified archives, raising its free space from 20 to 47 GiB. Its
+    external build volume has not been attached since a reboot, though, so every rch build there ends "completion
+    unconfirmed".
+  - The other route, `week1-receipt.yml` on GitHub's native Arm runner, ran once, at `ff38fba`. Both runners built the
+    workspace and passed steps 1–6, but step 7 refused both receipts: on a fresh runner rustup installs the pin on first
+    use, and the script captured that install progress (stderr) into the `rustc -Vv` record, which must begin with
+    `rustc `. The validator was right to refuse it. The script now records stdout only and checks it at step 2. The
+    workflow installs the toolchain in its own step, and writes into a fresh directory because `receipt write`
+    appends. `bd_028_fsleaf.sh` had the same `2>&1` capture, and now records stdout only as well.
 
-  BD-021 stays open until that volume is reattached, the queue moves, or the owner names another aarch64 host. BD-022
-  and BD-023 are implemented, with their evidence committed (sections 18 and 19); their closes wait on BD-021.
+  BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes, from the reattached volume or from
+  `week1-receipt.yml`, or until the owner names another aarch64 host. BD-022 and BD-023 are implemented, with their
+  evidence committed (sections 18 and 19); their closes wait on BD-021.
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
     ledger row fails `fs-vvreg`'s own test;
@@ -60,9 +66,9 @@ snapshots.
     FrankenSim fixed after P;
   - candidate C, `3a08c11013`, passes all 13 crates.
 
-  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. The aarch64 hosts
-  are blocked as for BD-021. Once the native worker's volume is back, run C's leaf there right after the BD-021
-  aarch64 receipt; otherwise dispatch `bd028-fsleaf.yml` (its default candidate is C) once the Actions queue moves.
+  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. The native aarch64
+  rch worker is blocked as for BD-021. The GitHub Actions queue is moving again (its backlog finished by 12:58 UTC on
+  2026-12-01), so `bd028-fsleaf.yml`, whose default candidate is C, is the route to C's aarch64 run.
   If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
@@ -694,7 +700,7 @@ workspace that every later crate joins, the lints that hold from the first line,
 **Closed workstreams**
 
 - None yet. BD-021 closes with a week-1 receipt per declared native host. The x86-64 receipt is done; the aarch64
-  receipt waits on worker disk (see Unreleased).
+  receipt was then waiting on worker disk. Its current state is under Unreleased.
 
 ## 15) Registry-lock ADR drafts and premise attribution (BD-020, 2026-11-30)
 
@@ -977,8 +983,8 @@ in which every test passed. Nobody has yet checked this code against its beads' 
 ## 21) The first unit operations, TBP grids and origin tracking, from the parallel stream (2026-11-30)
 
 The parallel stream pushed 21 more commits straight to `main`, from
-[`2759e98`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2759e98) to
-[`0c9e390`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/0c9e390). Like the first batch (section
+[`2759e98`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2759e98bc3e57683ee96cdb24480a906426ddc8e) to
+[`0c9e390`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/0c9e390fc8a7c294e9873204ad71f8344631efe3). Like the first batch (section
 20), they updated no bead. The summary below comes from their commit messages, `crates/forl-unitops/CONTRACT.md`, the
 test target names, and one workspace test run after the fmt fix and the erratum. That run passed all 340 tests in 68
 test binaries.
@@ -1119,9 +1125,9 @@ and the first x86-64 receipts; the aarch64 half does not exist yet. Tooling comm
 
 - None.
   - No aarch64 receipt exists, so no candidate has a closure.
-  - GitHub Actions has queued every run since 2026-11-30 23:44 UTC without starting one.
-  - The one native aarch64 rch worker is back online, but rch refuses it a build: 20 GiB free against the 40 GiB it
-    requires.
+  - When this section was written, GitHub Actions had queued every run since 2026-11-30 23:44 UTC without starting
+    one, and rch refused the one native aarch64 worker a build (20 GiB free against the 40 GiB it requires). The
+    current state of both routes is under Unreleased.
 
 ---
 
@@ -1132,7 +1138,7 @@ The parallel stream pushed 8 more commits straight to `main` between 05:22 and 0
 to [`665c08b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/665c08bb9bf200479494757734af488a8359d376).
 Like the earlier batches (sections 20 and 21), they updated no bead. The summary comes from their commit messages,
 `crates/forl-unitops/CONTRACT.md`, the test target names, and one workspace test run after the merge
-([`d2c92cc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2c92cc)). That run passed all 382 tests
+([`d2c92cc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2c92cc43b2813e3877785b95027139ce7ef88d3)). That run passed all 382 tests
 in 75 test binaries.
 Nobody has yet checked this code against its beads' acceptance criteria.
 
@@ -1196,8 +1202,8 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 ## 24) Gas-plant design, exact reactions and the hydrotreater, from the parallel stream (2026-12-01)
 
 The parallel stream pushed 4 more commits to `main` on 2026-12-01, from
-[`4d3967d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4d3967d)
-to [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97). Like the earlier batches,
+[`4d3967d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4d3967d9b39d740386153723287a022b2e02f4e8)
+to [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97aa0471948b569192f7b7148c7a9631726). Like the earlier batches,
 they updated no bead. The summary comes from the module docs, the test target names, and one workspace test run after
 the merge, at [`69f8f7a`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/69f8f7aba2fde9bf6cccf6e33443e81123bfd815).
 That run passed all 424 tests in 80 test binaries: the 382 of section 23 plus the 42 listed below.
@@ -1208,7 +1214,8 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - **Kremser absorbers and strippers** (`forl-unitops/src/kremser.rs`, `4d3967d`):
   - ideal dilute-solute recoveries on equilibrium stages, with both phase flows on one molar basis;
   - the entering solvent or gas is solute-free;
-  - the recovered fractions go through the exact apportioner and exclude the carrier phase's own inventory.
+  - the results are solute fractions, which the gas-plant adapter applies with the exact apportioner; they exclude the
+    carrier phase's own inventory.
 - **Fenske–Underwood–Gilliland shortcut columns** (`fug.rs` and `fug/underwood.rs`, `4d3967d`; test
   `bd_112_gas_numerics`, 13 tests, which also covers Kremser):
   - volatilities are fixed positive values from correlation cards, and feeds are molar;
@@ -1219,7 +1226,8 @@ Nobody has yet checked this code against its beads' acceptance criteria.
   9 tests):
   - molar characterizations drive the property model;
   - the original C0 accounts are split exactly through the absorber and column models;
-  - product screens check the routed streams.
+  - explicit H₂S and COS screens on the actual LPG product. They are acid-gas limits only, not a certificate for
+    vapor pressure, water or other LPG properties the slice does not model.
 - **Exact attributed reactions** (`forl-balance/src/attributed_reaction.rs` and `attributed_reaction/audit.rs`,
   `3b2813b`; tests `bd_057_attributed_reactions`, 6, and `bd_057_attributed_replay`, 3):
   - a reaction coordinate names an existing material account on one immutable layout;
@@ -1275,11 +1283,11 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 cross-model review. It applies 660 verified findings to 456 issues, adds 92 blocking
   edges, applies 22 plan errata and regenerates the plan.
 - [`5b777fd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5b777fd9c509083a95aaff1d468e10c828104327): the WK0 archive tooling and the EP 724 capture (BD-003).
-- [`8c731d3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8c731d3) and
-  [`1c8d45d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1c8d45d): the GHGRP and CEC capture tools.
+- [`8c731d3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8c731d3131e2f8a322b0c9599025169224894f49) and
+  [`1c8d45d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1c8d45d65bbc5b942327da21cf9839f5a518970b): the GHGRP and CEC capture tools.
 - [`d0ab11c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d0ab11c52f811d43c0b8b1795228da9d2af004b0):
   the owner-ruling registry, the generated owner packet and the Day-1 checker (BD-001).
-- [`7c884c1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7c884c1): the BD-014 forecast-ledger
+- [`7c884c1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7c884c1b27207aff98988213390a5ee1ed6caa36): the BD-014 forecast-ledger
   evidence, the OpenSSL signature-algorithm finding and the local-path fix.
 - [`dc888c4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/dc888c4d3850a11d4989b4be234246e4b770f6b9): the 2023 NEI archive
   (BD-007).
@@ -1291,7 +1299,7 @@ Nobody has yet checked this code against its beads' acceptance criteria.
   week-1 receipt was built from (BD-021).
 - [`a024419`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a024419079f9b76fe0baa5d6137488f49f5b8869) and [`e46471f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e46471f7fbd5d315d11ca69cc555d74358a1e77a): the CSB crawler (BD-009) and its retry fix.
 - [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7) and
-  [`3f96a5c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3f96a5c): the first public forecast registrations, then their
+  [`3f96a5c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3f96a5cc2810a6b3365552b200c4cf115caf1566): the first public forecast registrations, then their
   index and admission envelopes (BD-015).
 - [`2ee8d08`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2ee8d08b7197b2305c8f77b0de1440f21acd05ec): the watch list,
   the human budget, and the counsel and pilot packets (BD-019, BD-018, BD-342, BD-016).
@@ -1302,7 +1310,7 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - [`fa702b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fa702b60e0a72077c1d175422904b53770a5931d) and [`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69): the merge of the parallel substrate stream, then fmt, the clippy fixes, the §60.3 erratum E-WK0-01 and the week-1 receipt workflow.
 - [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90): the FrankenSim leaf-closure receipt
   tooling, its planted-manifest fixtures and the two-ISA dispatch workflow (BD-028).
-- [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97): the bounded hydrotreater, and
+- [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97aa0471948b569192f7b7148c7a9631726): the bounded hydrotreater, and
   the stream's own §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) with its registry, plan and lockfile changes.
 
 ## Notes for agents

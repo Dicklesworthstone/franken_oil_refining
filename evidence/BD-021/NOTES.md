@@ -71,11 +71,18 @@ erratum E-M1-01) changed `Cargo.lock`. An aarch64 receipt must pair with an x86-
 | Budget | 2 cores, 8 GB, 120 min declared |
 | Result | `pass`. Steps 1–7 exit 0: the build took 463 s; one asupersync id; `bd_021` 11 passed; lint unsafe exits 0 on the live workspace and 8 on `no_forbid`, naming `forl-noforbid`; volume scan exits 0 |
 
-The checks were the same as for the first receipt. The source digest, recomputed locally from `git show 69f8f7a:<path>`
-over the 206 files in `SOURCE_ROOTS`, equals `transcript_or_input_root`. `xtask receipt validate` ran as an rch job,
-and the evidence files hold no absolute path, mount path or `$BUILD_SSD` value.
+How it was checked:
 
-## aarch64: pending, needs the operator
+- The source digest, recomputed locally from `git show 69f8f7a:<path>` over the 206 files in `SOURCE_ROOTS`, equals
+  `transcript_or_input_root`.
+- `xtask receipt validate` gives 1 record and 0 problems, exit 0. Unlike the first receipt's check, it ran on another
+  worker (`vmi1293453`), as an rch job against the committed file.
+- The evidence files hold no absolute path, mount path or `$BUILD_SSD` value.
+- The run wrote into a scratch output directory (`FORL_BD021_OUT=.bd028-out/bd021-x86`), so step 7 of the step log
+  names that path. The four files were copied unchanged into `x86_64-69f8f7a/`; the receipt's BLAKE3 above is the
+  committed file's.
+
+## aarch64: pending
 
 The only native aarch64 rch worker is `mminiold`. The dispatcher's local cargo is fail-closed by policy.
 
@@ -87,18 +94,31 @@ The only native aarch64 rch worker is `mminiold`. The dispatcher's local cargo i
 - **Still blocked.** The worker's external build volume has not been attached since a reboot on 2026-11-30, and rch's
   worker paths live on that volume. So every build there ends "completion unconfirmed" and rch puts the worker into
   temporary bypass. That covers this project's probe on 2026-12-01 and other projects' builds the same morning.
-- **Routing.** The worker declares `os = "darwin"`. rch admits a `--job` there only when the invoked command is a
-  native Apple tool (`rch-common` `admit_preflight::os_from_command_and_targets`). The run therefore invokes the job as
-  `xcrun bash -c …` and unsets the `SDKROOT`, `CPATH` and `LIBRARY_PATH` that `xcrun` adds, so the build environment
-  matches a plain shell.
-- **The other route.** `week1-receipt.yml` runs the same script on GitHub's native Arm runner. The Actions queue has not
-  started a run since 01:39 UTC on 2026-12-01.
+- **Routing.** The worker declares `os = "darwin"`, so rch sends it only commands that need darwin: a compilation
+  with an `*-apple-*` `--target`, or an invoked command word of `xcrun` or `xcodebuild`
+  (`rch-common` `admit_preflight::os_from_command_and_targets`). The script's `bash -c` is opaque to that check, so
+  the run invokes the job as `xcrun bash -c …` and unsets the `SDKROOT`, `CPATH` and `LIBRARY_PATH` that `xcrun` adds,
+  so the build environment matches a plain shell. The worker's own `cargo` is an rch shim. rch 2.1.37 adds
+  `RCH_CARGO_WRAPPER_BYPASS=1` and `RCH_CARGO_WRAPPER_ORIGIN=rch` to a remote command's environment
+  (`rch/src/transfer.rs`), and with that pair the shim runs the real cargo instead of offloading again. The job-mode
+  path was not traced separately, so the run checks for the pair inside the job before it builds.
+- **The GitHub route.** `week1-receipt.yml` runs the same script on GitHub's native Arm runner. Its first run, at
+  `ff38fba` (run 46552406065, 05:14–05:22 UTC on 2026-12-01, after the Actions queue had stalled for hours), failed
+  on both runners at step 7. Steps 1–6 passed on both (builds of 205 s on Arm and 213 s on x86-64; `bd_021` 11
+  passed), but `receipt write` refused the record: "`rustc_version` must be `rustc -Vv` verbatim". On a fresh runner
+  rustup installs the pin on first use. The script captured `rustc -Vv` with `2>&1`, so rustup's
+  "info: syncing channel updates …" line led the file. The validator was right. The fix, made after that run:
+  - the script records `rustc -Vv` and `cargo -V` from stdout only, and step 2 refuses output that does not begin with
+    `rustc ` or `cargo `;
+  - the workflow installs the toolchain in its own step;
+  - each job writes into a fresh `ci-out/BD-021/`, because `receipt write` appends and the x86-64 job would otherwise
+    add its record to the committed `receipt-x86_64-unknown-linux-gnu.jsonl`.
 
 BD-021 stays open until one of these happens:
 
-- the external volume is reattached, then the script runs on `mminiold` at a commit whose `Cargo.lock` BLAKE3 is
-  `2636411b…` (or both ISAs run again);
-- `week1-receipt.yml` completes on `ubuntu-24.04-arm` under the same condition;
+- `week1-receipt.yml` passes on `ubuntu-24.04-arm` at a commit whose `Cargo.lock` BLAKE3 is `2636411b…` (or both
+  ISAs run again), and the receipt passes the local checks above;
+- the external volume is reattached, and the script passes on `mminiold` under the same condition;
 - the owner names another native aarch64 host.
 
 Lowering the disk floor is not an option.

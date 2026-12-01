@@ -98,13 +98,22 @@ Run on rch worker vmi1152480, from FORL `01b7305` like B and C.
 
 ## aarch64: not run yet
 
-C's aarch64 leaf has two possible hosts, and neither could run it on 2026-12-01:
+C's aarch64 leaf has two possible hosts:
 
 - **The native aarch64 rch worker `mminiold`.** Its free space is no longer the blocker (it is up from 20 to 47 GiB).
   Its external build volume has not been attached since a reboot, so every rch build there ends "completion
   unconfirmed". The details, and how a job is routed to that `os = "darwin"` worker, are in
-  `evidence/BD-021/NOTES.md`. The plan is to run C's leaf there right after the BD-021 aarch64 receipt.
-- **`bd028-fsleaf.yml` on `ubuntu-24.04-arm`.** The Actions queue has not started a run since 01:39 UTC.
+  `evidence/BD-021/NOTES.md`.
+- **`bd028-fsleaf.yml` on `ubuntu-24.04-arm`.** The Actions queue stalled for most of 2026-12-01 and had drained by
+  12:58 UTC. This workflow has not run yet. Before its first run, `bd_028_fsleaf.sh` got the fix that the BD-021
+  workflow's first run called for: it records `rustc -Vv` from stdout only, so rustup's install progress cannot lead
+  the record that the receipt checks.
+
+The pairing does not depend on the FORL commit. `xtask receipt fsleaf-combine` requires one manifest per ISA with the
+same FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. The workflow makes its
+own x86-64 manifest and combines the pair itself. An aarch64 manifest of C could also be combined with the rch x86-64
+manifest above, but only by naming both files deliberately, because the rch files sit outside the directory that
+`bd_028_fsleaf.sh combine` reads.
 
 ## What this means for FORL's pin
 
