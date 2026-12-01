@@ -5,8 +5,8 @@ pub mod cdu;
 pub mod column;
 pub mod draw;
 pub mod pumparound;
-pub mod response;
 mod recovery;
+pub mod response;
 pub mod separation;
 pub mod vacuum;
 pub mod wash;
@@ -41,7 +41,9 @@ pub struct WashZoneCard(Box<[WashPoint]>);
 #[derive(Debug, PartialEq, Eq)]
 pub enum WashError {
     /// FORL-REF-106. Includes wash below the minimum of the card.
-    OutsideCard { wash_kg_per_hour: u64 },
+    OutsideCard {
+        wash_kg_per_hour: u64,
+    },
     /// A continuous-rate card requires a finite operating rate.
     InvalidWashRate,
     /// The rate is below the continuous wash card’s qualified range.
@@ -152,8 +154,8 @@ fn split_wash_liquid<P>(
     let mut legs = split.children.into_iter();
     let (_, vacuum_residue) = legs.next().expect("one child per recipient");
     let (_, carryover) = legs.next().expect("one child per recipient");
-    let hvgo = StreamInventory::mix(layout, &[clean_hvgo, carryover])
-        .map_err(WashError::Inventory)?;
+    let hvgo =
+        StreamInventory::mix(layout, &[clean_hvgo, carryover]).map_err(WashError::Inventory)?;
     Ok(WashProducts {
         hvgo,
         vacuum_residue,

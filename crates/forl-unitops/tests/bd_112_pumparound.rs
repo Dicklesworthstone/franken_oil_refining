@@ -9,8 +9,16 @@ fn card(budget: u8) -> PumparoundCard {
 
 fn feed() -> [VolatilityFeed; 2] {
     [
-        VolatilityFeed { component: ComponentIx(2), rate_kg_per_hour: 1000, relative_volatility: 4.0 },
-        VolatilityFeed { component: ComponentIx(3), rate_kg_per_hour: 1000, relative_volatility: 0.25 },
+        VolatilityFeed {
+            component: ComponentIx(2),
+            rate_kg_per_hour: 1000,
+            relative_volatility: 4.0,
+        },
+        VolatilityFeed {
+            component: ComponentIx(3),
+            rate_kg_per_hour: 1000,
+            relative_volatility: 0.25,
+        },
     ]
 }
 
@@ -46,11 +54,15 @@ fn duty_reduces_selectivity_at_the_same_product_rate() {
 fn duty_is_checked_at_exact_endpoints_and_zero_feed_precedes_division() {
     let card = card(0);
     for requested in [0, 2000] {
-        let endpoint = card.fit(Draw::Diesel, &feed(), requested, 1_000_000).unwrap();
+        let endpoint = card
+            .fit(Draw::Diesel, &feed(), requested, 1_000_000)
+            .unwrap();
         assert_eq!(endpoint.fractionation_index, None);
         assert_eq!(endpoint.draw.iterations, 0);
         assert_eq!(endpoint.draw.achieved_rate, requested);
-        let err = card.fit(Draw::Diesel, &feed(), requested, 1_000_001).unwrap_err();
+        let err = card
+            .fit(Draw::Diesel, &feed(), requested, 1_000_001)
+            .unwrap_err();
         assert_eq!(err, PumparoundError::DutyExceedsReflux);
         assert_eq!(err.refusal_code(), Some(110));
     }
@@ -58,30 +70,62 @@ fn duty_is_checked_at_exact_endpoints_and_zero_feed_precedes_division() {
     assert!(empty.no_flow);
     assert_eq!(empty.internal_reflux_kg_per_hour, 0.0);
     assert_eq!(empty.fractionation_index, None);
-    assert_eq!(card.fit(Draw::Diesel, &[], 0, 1).unwrap_err(), PumparoundError::DutyWithNoFeed);
-    assert_eq!(card.fit(Draw::Diesel, &[], 1, 0).unwrap_err().refusal_code(), Some(110));
-    assert_eq!(card.fit(Draw::Diesel, &feed(), 1000, 0).unwrap_err().refusal_code(), Some(107));
+    assert_eq!(
+        card.fit(Draw::Diesel, &[], 0, 1).unwrap_err(),
+        PumparoundError::DutyWithNoFeed
+    );
+    assert_eq!(
+        card.fit(Draw::Diesel, &[], 1, 0)
+            .unwrap_err()
+            .refusal_code(),
+        Some(110)
+    );
+    assert_eq!(
+        card.fit(Draw::Diesel, &feed(), 1000, 0)
+            .unwrap_err()
+            .refusal_code(),
+        Some(107)
+    );
 }
 
 #[test]
 fn admission_and_odds_resolution_refusals_are_distinct_from_solve_exhaustion() {
-    assert_eq!(PumparoundCard::new(1, 0, 1.0, 1.0, 0, 1).unwrap_err(), PumparoundError::InvalidCard);
-    assert_eq!(PumparoundCard::new(1, 1, f64::NAN, 1.0, 0, 1).unwrap_err(), PumparoundError::InvalidCard);
+    assert_eq!(
+        PumparoundCard::new(1, 0, 1.0, 1.0, 0, 1).unwrap_err(),
+        PumparoundError::InvalidCard
+    );
+    assert_eq!(
+        PumparoundCard::new(1, 1, f64::NAN, 1.0, 0, 1).unwrap_err(),
+        PumparoundError::InvalidCard
+    );
     let mut bins = feed();
     bins[0].relative_volatility = 0.0;
-    assert_eq!(card(40).fit(Draw::Naphtha, &bins, 1000, 0).unwrap_err(), PumparoundError::InvalidVolatility(ComponentIx(2)));
+    assert_eq!(
+        card(40).fit(Draw::Naphtha, &bins, 1000, 0).unwrap_err(),
+        PumparoundError::InvalidVolatility(ComponentIx(2))
+    );
     bins[0].relative_volatility = 1e200;
     bins[1].relative_volatility = 1e-200;
-    assert!(matches!(card(40).fit(Draw::Naphtha, &bins, 1000, 0), Err(PumparoundError::OddsOutOfRange(_))));
+    assert!(matches!(
+        card(40).fit(Draw::Naphtha, &bins, 1000, 0),
+        Err(PumparoundError::OddsOutOfRange(_))
+    ));
     bins[0].rate_kg_per_hour = u64::MAX;
-    assert_eq!(card(40).fit(Draw::Naphtha, &bins, 1000, 0).unwrap_err(), PumparoundError::Draw(DrawError::FeedRateOverflow));
+    assert_eq!(
+        card(40).fit(Draw::Naphtha, &bins, 1000, 0).unwrap_err(),
+        PumparoundError::Draw(DrawError::FeedRateOverflow)
+    );
 }
 
 #[test]
 fn over_duty_of_one_joule_above_the_float_exact_integer_range_is_infeasible() {
     let limit = (1 << 54) + 17;
     let card = PumparoundCard::new(limit, 1, 1.0, 1.0, 0, 32).unwrap();
-    assert_eq!(card.fit(Draw::Naphtha, &feed(), 1000, limit + 1).unwrap_err(), PumparoundError::DutyExceedsReflux);
+    assert_eq!(
+        card.fit(Draw::Naphtha, &feed(), 1000, limit + 1)
+            .unwrap_err(),
+        PumparoundError::DutyExceedsReflux
+    );
     let in_box = card.fit(Draw::Naphtha, &feed(), 1000, limit - 1).unwrap();
     assert_eq!(in_box.internal_reflux_kg_per_hour, 1.0);
 }

@@ -95,7 +95,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Close-reason lint and the certificate fix | Milestone (untagged) | 2026-11-30 | BD-022 makes the close-reason policy an `xtask` lint with close-time receipts, re-verification of the 10 earlier closes and a CI merge check. The re-verification found that 91 public TSA certificates were gitignored, so the forecast receipts did not verify from a clone; they are now committed |
 | Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
 | Parallel substrate stream merged | Milestone (untagged) | 2026-11-30 | 44 commits pushed in parallel: the `forl-types` codec, IDs, stamps and refusal catalogue; the `forl-store` CAS and journal; `forl-runtime` budgets; the material crates; and forecast and archive hardening. They are merged with the lint work: 274 workspace tests pass, and the §60.3 erratum E-WK0-01 clears the two crate-table findings |
-| First unit operations | Milestone (untagged) | 2026-11-30 | 12 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, the draw fitter), `forl-qty` with Lee–Kesler vapor pressures, the TBP grids, and origin tracking through blends and splits. After the fmt fix and §60.3 erratum E-WK0-02, 316 workspace tests pass |
+| First unit operations | Milestone (untagged) | 2026-11-30 | 21 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, draw fitting from reflux and pumparound duty, an hourly atmospheric-to-vacuum train), `forl-qty` with Lee–Kesler vapor pressures and P–T flashes, the TBP grids, and origin tracking through blends and splits. After the fmt fix and §60.3 erratum E-WK0-02, 340 workspace tests pass |
 | FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name; no real receipt exists yet |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
@@ -958,11 +958,11 @@ in which every test passed. Nobody has yet checked this code against its beads' 
 
 ## 21) The first unit operations, TBP grids and origin tracking, from the parallel stream (2026-11-30)
 
-The parallel stream pushed 12 more commits straight to `main`, from
+The parallel stream pushed 21 more commits straight to `main`, from
 [`2759e98`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2759e98) to
-[`7201e6a`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7201e6a). Like the first batch (section
+[`0c9e390`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/0c9e390). Like the first batch (section
 20), they updated no bead. The summary below comes from their commit messages, `crates/forl-unitops/CONTRACT.md`, the
-test target names, and one workspace test run after the fmt fix and the erratum. That run passed all 316 tests in 63
+test target names, and one workspace test run after the fmt fix and the erratum. That run passed all 340 tests in 68
 test binaries.
 Nobody has yet checked this code against its beads' acceptance criteria.
 
@@ -984,6 +984,18 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - **`forl-stream`, crude origins** (`bd_055`):
   - origins are tracked through mass-checked blends, with exact retention and residual re-entry;
   - origin ledgers are split against the actual mass of each material outlet.
+- **The distillation train** (9 commits, `665835c` to `0c9e390`; tests `bd_112_column`, `bd_112_material_flash`,
+  `bd_112_pumparound`, `bd_112_response`, `bd_112_flash` and an extended `bd_112_vdu`):
+  - column draws fitted from the available reflux and pumparound heat duty, and against conservative product mass
+    at the ledger's native resolution;
+  - successive atmospheric cuts driven by the actual remaining stock, temperature and duty;
+  - continuous wash-rate entrainment, with its full material stock transferred to HVGO, and a vacuum flash coupled
+    to wash carryover with explicit liquid-only and vapor-only behavior;
+  - subcritical pressure–temperature flashes on the molar feed basis (`forl-thermo-bridge`), and pressure-dependent
+    equilibrium recoveries turned into conservative vapor and liquid inventories;
+  - sub-step dead time and first-order operating response, kept across samples and restarts;
+  - an hourly atmospheric-to-vacuum distillation train run and audited from operating inputs (the `distillation`
+    example).
 - **`forl-qty` and vapor pressure** (`7201e6a`; test `bd_112_pressure`):
   - a new S0 crate, `forl-qty`. It re-exports FrankenSim `fs-math`'s strict `det` functions, pinned at `9864034`, the
     same FrankenSim revision as `forl-types`;
@@ -994,14 +1006,16 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 
 **Merge fixes**
 
-- `rustfmt` over the 21 incoming files that failed `cargo fmt --check`. Then, on an rch worker, `cargo fmt --all
-  --check` exited 0, the workspace tests passed (316 tests, 0 failed), and `lint deps` and `lint unsafe` exited 0.
+- `rustfmt` over the 32 incoming files that failed `cargo fmt --check`. Then, on an rch worker, `cargo fmt --all
+  --check` exited 0, the workspace tests passed (340 tests, 0 failed), and `lint deps` and `lint unsafe` exited 0.
 - **§60.3 erratum E-WK0-02.** After `7201e6a`, `xtask lint deps` failed L-1 `edge_not_in_crate_table` on
   `forl-thermo-bridge → forl-qty` and `forl-unitops → forl-qty`, so `main` was red from that commit on. §61's INV-PS-04
   requires M1 truth kernels to use `fs-math`'s strict `det` functions "re-exported via `forl-qty`", so the two cells
   contradicted the plan's own invariant. Both cells gain **qty**: the plan part, the reassembled plan, the
   regenerated transcription, and `registries/crates.toml`, which cites the erratum. `LEAD_INTEGRATION_LOG.md` records
-  it for owner ratification. `forl-unitops` declares the edge but does not call `forl-qty` yet.
+  it for owner ratification. `forl-unitops` declares the edge but does not call `forl-qty` yet. When a later commit
+  made `forl-types` a normal dependency of `forl-unitops` (its `response.rs` names `SimTimeNs`, `Encoder` and
+  `C1Float`), E-WK0-01 was applied to its cell as that erratum prescribes.
 - **Open:** workspace clippy now reports 26 warnings, the 25 of section 20 plus one `too_many_arguments` (8 of 7)
   on `OriginInflow::split_stream` (`crates/forl-stream/src/origin/split.rs`). Fixing it changes a public
   signature, so it joins the owner decision on the other 25.

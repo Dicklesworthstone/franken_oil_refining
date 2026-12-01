@@ -107,7 +107,12 @@ impl Default for ElementInventory {
 }
 
 impl ElementInventory {
-    fn add_row(&mut self, layout: &ComponentLayout, ix: ComponentIx, amount: MaterialAmount) -> Result<(), InventoryError> {
+    fn add_row(
+        &mut self,
+        layout: &ComponentLayout,
+        ix: ComponentIx,
+        amount: MaterialAmount,
+    ) -> Result<(), InventoryError> {
         match amount {
             MaterialAmount::Species { umol, carry_nmol } => {
                 let ComponentKind::DefinedSpecies { atoms, .. } = slot(layout, ix)? else {
@@ -306,7 +311,10 @@ impl StreamInventory {
             TraceAccount::OrganicChlorine(ix) if !self.rows.contains_key(ix) => Some(*ix),
             _ => None,
         });
-        self.rows.keys().copied().chain(trace_only)
+        self.rows
+            .keys()
+            .copied()
+            .chain(trace_only)
             .map(|ix| Ok((ix, self.cut_mass_fg(layout, weights, ix)?)))
             .collect()
     }

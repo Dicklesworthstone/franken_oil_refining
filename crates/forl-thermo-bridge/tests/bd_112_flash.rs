@@ -1,11 +1,15 @@
 use forl_stream::ComponentIx;
-use forl_thermo_bridge::flash::{flash_k, flash_pt, FlashBin, FlashError, Phase, PropertyBin};
+use forl_thermo_bridge::flash::{FlashBin, FlashError, Phase, PropertyBin, flash_k, flash_pt};
 use forl_thermo_bridge::vapor_pressure::{LeeKeslerCard, VaporPressureError};
 
 const TOL: f64 = 1e-12;
 
 fn bin(i: u32, nmol: u64, k: f64) -> FlashBin {
-    FlashBin { component: ComponentIx(i), amount_nmol: nmol, k }
+    FlashBin {
+        component: ComponentIx(i),
+        amount_nmol: nmol,
+        k,
+    }
 }
 
 #[test]
@@ -26,7 +30,10 @@ fn ternary_flash_recovers_phase_fraction_compositions_and_each_feed() {
         assert!((vapor / flash.vapor_fraction - y[i]).abs() < TOL);
     }
     assert!(flash.iterations <= 40);
-    assert_eq!(flash_k(&bins, TOL, 3).unwrap_err(), FlashError::IterationBudget);
+    assert_eq!(
+        flash_k(&bins, TOL, 3).unwrap_err(),
+        FlashError::IterationBudget
+    );
 }
 
 #[test]
@@ -42,18 +49,36 @@ fn no_flow_single_phase_and_saturation_require_no_root_search() {
     assert_eq!(vapor.phase, Phase::Vapor);
     assert!(vapor.recoveries.iter().all(|r| r.vapor_fraction == 1.0));
     let large = [bin(0, 1 << 53, 2.0), bin(1, 1, 3.0), bin(2, 1, 4.0)];
-    assert_eq!(flash_k(&large, TOL, 0).unwrap().recovered_vapor_fraction, 1.0);
-    assert_eq!(flash_k(&[bin(0, 10, 1.0), bin(1, 0, 20.0)], TOL, 40).unwrap_err(), FlashError::IndeterminatePhase);
+    assert_eq!(
+        flash_k(&large, TOL, 0).unwrap().recovered_vapor_fraction,
+        1.0
+    );
+    assert_eq!(
+        flash_k(&[bin(0, 10, 1.0), bin(1, 0, 20.0)], TOL, 40).unwrap_err(),
+        FlashError::IndeterminatePhase
+    );
 }
 
 #[test]
 fn invalid_inputs_refuse_and_extreme_positive_k_values_remain_bracketed() {
-    assert_eq!(flash_k(&[], f64::NAN, 40).unwrap_err(), FlashError::InvalidTolerance);
+    assert_eq!(
+        flash_k(&[], f64::NAN, 40).unwrap_err(),
+        FlashError::InvalidTolerance
+    );
     for k in [0.0, -1.0, f64::INFINITY, f64::NAN] {
-        assert_eq!(flash_k(&[bin(3, 1, k)], TOL, 40).unwrap_err(), FlashError::InvalidRatio(ComponentIx(3)));
+        assert_eq!(
+            flash_k(&[bin(3, 1, k)], TOL, 40).unwrap_err(),
+            FlashError::InvalidRatio(ComponentIx(3))
+        );
     }
-    assert_eq!(flash_k(&[bin(1, 1, 0.5), bin(0, 1, 2.0)], TOL, 40).unwrap_err(), FlashError::UnorderedComponents);
-    assert_eq!(flash_k(&[bin(0, u64::MAX, 0.5), bin(1, 1, 2.0)], TOL, 40).unwrap_err(), FlashError::AmountOverflow);
+    assert_eq!(
+        flash_k(&[bin(1, 1, 0.5), bin(0, 1, 2.0)], TOL, 40).unwrap_err(),
+        FlashError::UnorderedComponents
+    );
+    assert_eq!(
+        flash_k(&[bin(0, u64::MAX, 0.5), bin(1, 1, 2.0)], TOL, 40).unwrap_err(),
+        FlashError::AmountOverflow
+    );
     let pair = [bin(0, 1, f64::from_bits(1)), bin(1, 1, f64::MAX)];
     let flash = flash_k(&pair, TOL, 40).unwrap();
     assert_eq!(flash.phase, Phase::TwoPhase);
@@ -77,9 +102,16 @@ fn lowering_absolute_pressure_crosses_bubble_and_dew_with_card_errors_preserved(
     assert_eq!(between.phase, Phase::TwoPhase);
     assert!((between.vapor_fraction - 0.5).abs() < TOL);
     assert_eq!(pt(heavy * 0.9).phase, Phase::Vapor);
-    assert_eq!(flash_pt(&bins, 350.0, 0.0, TOL, 45).unwrap_err(), FlashError::InvalidPressure);
-    assert_eq!(flash_pt(&bins, 250.0, light, TOL, 45).unwrap_err(),
-        FlashError::Property(ComponentIx(0), VaporPressureError::OutsideTemperatureRange));
-    assert_eq!(flash_pt(&bins, 350.0, f64::from_bits(1), TOL, 45).unwrap_err(),
-        FlashError::InvalidRatio(ComponentIx(0)));
+    assert_eq!(
+        flash_pt(&bins, 350.0, 0.0, TOL, 45).unwrap_err(),
+        FlashError::InvalidPressure
+    );
+    assert_eq!(
+        flash_pt(&bins, 250.0, light, TOL, 45).unwrap_err(),
+        FlashError::Property(ComponentIx(0), VaporPressureError::OutsideTemperatureRange)
+    );
+    assert_eq!(
+        flash_pt(&bins, 350.0, f64::from_bits(1), TOL, 45).unwrap_err(),
+        FlashError::InvalidRatio(ComponentIx(0))
+    );
 }

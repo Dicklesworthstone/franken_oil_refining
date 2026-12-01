@@ -25,7 +25,11 @@ pub struct FopdtCard {
 }
 
 impl FopdtCard {
-    pub fn new(gain: f64, time_constant: SimDurationNs, dead_time: SimDurationNs) -> Result<Self, ResponseError> {
+    pub fn new(
+        gain: f64,
+        time_constant: SimDurationNs,
+        dead_time: SimDurationNs,
+    ) -> Result<Self, ResponseError> {
         if !gain.is_finite() {
             return Err(ResponseError::NonfiniteValue);
         }
@@ -35,7 +39,11 @@ impl FopdtCard {
         if dead_time.0 < 0 {
             return Err(ResponseError::NegativeDeadTime);
         }
-        Ok(Self { gain, time_constant, dead_time })
+        Ok(Self {
+            gain,
+            time_constant,
+            dead_time,
+        })
     }
 
     fn target(&self, input: f64) -> Result<f64, ResponseError> {
@@ -51,7 +59,13 @@ impl FopdtCard {
 
     /// Initial output and the setpoint already effective at this instant. The
     /// caller bounds the number of distinct future edges retained in memory.
-    pub fn start(self, at: SimTimeNs, output: f64, active_input: f64, max_pending: usize) -> Result<FopdtResponse, ResponseError> {
+    pub fn start(
+        self,
+        at: SimTimeNs,
+        output: f64,
+        active_input: f64,
+        max_pending: usize,
+    ) -> Result<FopdtResponse, ResponseError> {
         if !output.is_finite() {
             return Err(ResponseError::NonfiniteValue);
         }
@@ -70,7 +84,9 @@ impl FopdtCard {
 
     fn edge(&self, at: SimTimeNs, input: f64) -> Result<Edge, ResponseError> {
         Ok(Edge {
-            effective: at.checked_add(self.dead_time).map_err(ResponseError::Time)?,
+            effective: at
+                .checked_add(self.dead_time)
+                .map_err(ResponseError::Time)?,
             input: canonical_zero(input),
             target: self.target(input)?,
         })
@@ -182,8 +198,15 @@ impl FopdtResponse {
         if end < self.now {
             return Err(ResponseError::PastTime);
         }
-        while self.pending.front().is_some_and(|edge| edge.effective <= end) {
-            let edge = self.pending.pop_front().expect("the front edge was inspected");
+        while self
+            .pending
+            .front()
+            .is_some_and(|edge| edge.effective <= end)
+        {
+            let edge = self
+                .pending
+                .pop_front()
+                .expect("the front edge was inspected");
             self.apply(edge);
         }
         self.now = end;
@@ -204,7 +227,9 @@ impl FopdtResponse {
         C1Float::new(self.active_input).encode(&mut out);
         out.field(&(self.pending.len() as u64).to_le_bytes());
         for edge in &self.pending {
-            let issued = edge.effective.checked_sub(self.card.dead_time)
+            let issued = edge
+                .effective
+                .checked_sub(self.card.dead_time)
                 .expect("an admitted effective edge has a representable issue time");
             out.field(&issued.0.to_le_bytes());
             C1Float::new(edge.input).encode(&mut out);
@@ -235,7 +260,13 @@ impl FopdtResponse {
             return Err(InvalidCheckpoint);
         }
         let mut state = Self {
-            card, now, anchor, anchor_output, active_input, target, max_pending,
+            card,
+            now,
+            anchor,
+            anchor_output,
+            active_input,
+            target,
+            max_pending,
             pending: VecDeque::new(),
         };
         let count = u64::from_le_bytes(input.fixed().map_err(Decode)?);

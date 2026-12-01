@@ -3,7 +3,10 @@
 use crate::cdu::{CutCard, CutError, Draw, FeedAccount};
 use crate::recovery::quantize_fraction;
 use forl_balance::ApportionmentReceipt;
-use forl_stream::{AtomicWeights, ComponentIx, ComponentLayout, InventoryError, MaterialAmount, StreamInventory, TraceAccount};
+use forl_stream::{
+    AtomicWeights, ComponentIx, ComponentLayout, InventoryError, MaterialAmount, StreamInventory,
+    TraceAccount,
+};
 use forl_thermo_bridge::flash::{FlashError, FlashResult, PropertyBin, flash_pt};
 use forl_thermo_bridge::vapor_pressure::LeeKeslerCard;
 use std::collections::{BTreeMap, BTreeSet};
@@ -14,13 +17,19 @@ pub enum FlashBinding {
     Defined(LeeKeslerCard),
     /// Use a characterized mean molar mass for the entire attributed stock,
     /// including attached chlorine. One g/mol equals 1,000,000 fg/nmol.
-    Attributed { pressure: LeeKeslerCard, molar_mass_fg_per_nmol: u64 },
+    Attributed {
+        pressure: LeeKeslerCard,
+        molar_mass_fg_per_nmol: u64,
+    },
     /// A separate phase excluded from the hydrocarbon equilibrium calculation.
     Bypass(PhaseOutlet),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PhaseOutlet { Liquid, Vapor }
+pub enum PhaseOutlet {
+    Liquid,
+    Vapor,
+}
 
 impl PhaseOutlet {
     fn port(self) -> Draw {
@@ -74,18 +83,27 @@ pub fn flash_inventory(
 ) -> Result<MaterialFlash, MaterialFlashError> {
     use MaterialFlashError::*;
     let denominator = conditions.recovery_denominator;
-    if denominator == 0 { return Err(ZeroDenominator); }
-    if layout.digest() != feed.layout_digest() { return Err(Inventory(InventoryError::LayoutMismatch)); }
+    if denominator == 0 {
+        return Err(ZeroDenominator);
+    }
+    if layout.digest() != feed.layout_digest() {
+        return Err(Inventory(InventoryError::LayoutMismatch));
+    }
     let mut active: BTreeSet<_> = feed.rows().keys().copied().collect();
     let mut routes = Vec::new();
     for &trace in free_traces.keys() {
-        if let TraceAccount::OrganicChlorine(ix) = trace { return Err(BoundTraceRoute(ix)); }
+        if let TraceAccount::OrganicChlorine(ix) = trace {
+            return Err(BoundTraceRoute(ix));
+        }
     }
     for &trace in feed.traces().keys() {
         if let TraceAccount::OrganicChlorine(ix) = trace {
             active.insert(ix);
         } else {
-            let port = free_traces.get(&trace).ok_or(MissingTraceRoute(trace))?.port();
+            let port = free_traces
+                .get(&trace)
+                .ok_or(MissingTraceRoute(trace))?
+                .port();
             routes.push((FeedAccount::FreeTrace(trace), port.exclusive()));
         }
     }
@@ -97,32 +115,51 @@ pub fn flash_inventory(
                 continue;
             }
             FlashBinding::Defined(card) => {
-                let Some(MaterialAmount::Species { umol, carry_nmol }) = feed.rows().get(&ix) else {
+                let Some(MaterialAmount::Species { umol, carry_nmol }) = feed.rows().get(&ix)
+                else {
                     return Err(WrongStockKind(ix));
                 };
                 (card, i128::from(*umol) * 1000 + i128::from(*carry_nmol))
             }
-            FlashBinding::Attributed { pressure, molar_mass_fg_per_nmol } => {
+            FlashBinding::Attributed {
+                pressure,
+                molar_mass_fg_per_nmol,
+            } => {
                 if matches!(feed.rows().get(&ix), Some(MaterialAmount::Species { .. })) {
                     return Err(WrongStockKind(ix));
                 }
-                if molar_mass_fg_per_nmol == 0 { return Err(InvalidMolarMass(ix)); }
+                if molar_mass_fg_per_nmol == 0 {
+                    return Err(InvalidMolarMass(ix));
+                }
                 let stock = feed.cut_mass_fg(layout, weights, ix).map_err(Inventory)?;
                 let unit = i128::from(molar_mass_fg_per_nmol);
                 let floor = stock / unit;
                 let rem = stock % unit;
                 // Round the property model's nmol estimate only; the material
                 // draw below retains every original element, ash and trace unit.
-                let nmol = floor + i128::from(2 * rem > unit || (2 * rem == unit && floor % 2 == 1));
+                let nmol =
+                    floor + i128::from(2 * rem > unit || (2 * rem == unit && floor % 2 == 1));
                 (pressure, nmol)
             }
         };
         let amount_nmol = u64::try_from(moles).map_err(|_| MoleGrain(ix))?;
-        if amount_nmol == 0 { return Err(MoleGrain(ix)); }
-        bins.push(PropertyBin { component: ix, amount_nmol, card });
+        if amount_nmol == 0 {
+            return Err(MoleGrain(ix));
+        }
+        bins.push(PropertyBin {
+            component: ix,
+            amount_nmol,
+            card,
+        });
     }
-    let equilibrium = flash_pt(&bins, conditions.temperature_k, conditions.pressure_pa,
-        conditions.beta_tolerance, conditions.iterations).map_err(Equilibrium)?;
+    let equilibrium = flash_pt(
+        &bins,
+        conditions.temperature_k,
+        conditions.pressure_pa,
+        conditions.beta_tolerance,
+        conditions.iterations,
+    )
+    .map_err(Equilibrium)?;
     for row in &equilibrium.recoveries {
         let vapor = quantize_fraction(row.vapor_fraction, denominator);
         let mut shares = [0; 7];
@@ -130,7 +167,15 @@ pub fn flash_inventory(
         shares[Draw::AtmosphericResidue as usize] = denominator - vapor;
         routes.push((FeedAccount::Component(row.component), shares));
     }
-    let split = CutCard::new(layout, routes).map_err(Route)?.run(layout, feed).map_err(Route)?;
+    let split = CutCard::new(layout, routes)
+        .map_err(Route)?
+        .run(layout, feed)
+        .map_err(Route)?;
     let [vapor, _, _, _, _, liquid, _] = split.streams;
-    Ok(MaterialFlash { equilibrium, vapor, liquid, receipts: split.receipts })
+    Ok(MaterialFlash {
+        equilibrium,
+        vapor,
+        liquid,
+        receipts: split.receipts,
+    })
 }

@@ -88,7 +88,10 @@ fn one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass() {
     let products = card.run(&layout, 10, clean, &residue).unwrap();
     assert_eq!(evaluated.point.wash_kg_per_hour, 10.875);
     assert!((evaluated.point.modeled_fraction - 0.01).abs() < 1e-15);
-    assert_eq!((evaluated.point.entrained_parts, evaluated.point.total_parts), (1, 100));
+    assert_eq!(
+        (evaluated.point.entrained_parts, evaluated.point.total_parts),
+        (1, 100)
+    );
     assert_eq!(evaluated.hvgo, products.hvgo);
     assert_eq!(evaluated.vacuum_residue, products.vacuum_residue);
     assert_eq!(evaluated.receipts, products.receipts);
@@ -240,6 +243,12 @@ fn wash_card_and_operating_domain_are_checked_before_routing() {
     }
     let law = WashZoneLaw::new(1.5, 0.01, 2.0, 1000).unwrap();
     assert_eq!(law.evaluate(1.499).unwrap_err().refusal_code(), Some(106));
-    assert_eq!(law.evaluate(f64::NAN).unwrap_err(), WashError::InvalidWashRate);
-    assert_eq!(law.evaluate(f64::INFINITY).unwrap_err(), WashError::InvalidWashRate);
+    assert_eq!(
+        law.evaluate(f64::NAN).unwrap_err(),
+        WashError::InvalidWashRate
+    );
+    assert_eq!(
+        law.evaluate(f64::INFINITY).unwrap_err(),
+        WashError::InvalidWashRate
+    );
 }

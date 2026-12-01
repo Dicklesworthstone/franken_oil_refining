@@ -26,11 +26,14 @@ pub fn wash_flash_products(
     law: &WashZoneLaw,
     wash_kg_per_hour: f64,
 ) -> Result<VacuumProducts, WashError> {
-    if layout.digest() != flash.liquid.layout_digest() || layout.digest() != flash.vapor.layout_digest() {
+    if layout.digest() != flash.liquid.layout_digest()
+        || layout.digest() != flash.vapor.layout_digest()
+    {
         return Err(WashError::Inventory(InventoryError::LayoutMismatch));
     }
     let point = law.evaluate(wash_kg_per_hour)?;
-    let has_stock = |stream: &StreamInventory| !stream.rows().is_empty() || !stream.traces().is_empty();
+    let has_stock =
+        |stream: &StreamInventory| !stream.rows().is_empty() || !stream.traces().is_empty();
     let applied = if has_stock(&flash.vapor) && has_stock(&flash.liquid) {
         point.entrained_parts
     } else {
@@ -39,12 +42,23 @@ pub fn wash_flash_products(
     let (overhead, bottoms, receipts) = if applied == 0 {
         (flash.vapor, flash.liquid, Vec::new())
     } else {
-        let result = split_wash_liquid(layout, flash.vapor, &flash.liquid, applied, point.total_parts, point)?;
+        let result = split_wash_liquid(
+            layout,
+            flash.vapor,
+            &flash.liquid,
+            applied,
+            point.total_parts,
+            point,
+        )?;
         (result.hvgo, result.vacuum_residue, result.receipts)
     };
     Ok(VacuumProducts {
         equilibrium: flash.equilibrium,
-        overhead, bottoms, wash: point, applied_entrained_parts: applied,
-        flash_receipts: flash.receipts, wash_receipts: receipts,
+        overhead,
+        bottoms,
+        wash: point,
+        applied_entrained_parts: applied,
+        flash_receipts: flash.receipts,
+        wash_receipts: receipts,
     })
 }

@@ -9,7 +9,9 @@ fn minutes(n: i64) -> SimTimeNs {
 
 fn column() -> FopdtResponse {
     FopdtCard::new(1.0, SimDurationNs(30 * MINUTE), SimDurationNs(20 * MINUTE))
-        .unwrap().start(minutes(0), 0.0, 0.0, 4).unwrap()
+        .unwrap()
+        .start(minutes(0), 0.0, 0.0, 4)
+        .unwrap()
 }
 
 #[test]
@@ -47,7 +49,10 @@ fn multiple_edges_resume_and_sample_partition_are_bit_identical() {
         resumed.advance_to(minutes(stop)).unwrap();
     }
     assert_eq!(state.advance_to(end).unwrap().to_bits(), expected.to_bits());
-    assert_eq!(resumed.advance_to(end).unwrap().to_bits(), expected.to_bits());
+    assert_eq!(
+        resumed.advance_to(end).unwrap().to_bits(),
+        expected.to_bits()
+    );
     assert_eq!(resumed.checkpoint(), one.checkpoint());
 }
 
@@ -63,12 +68,19 @@ fn bounded_queue_and_time_errors_leave_state_untouched() {
         (6, 2.0, ResponseError::HistoryCapacity),
         (5, f64::MAX, ResponseError::TargetOverflow),
         (5, f64::NAN, ResponseError::NonfiniteValue),
-        (i64::MAX, 4.0, ResponseError::Time(TimeRefusal::SimTimeOverflow)),
+        (
+            i64::MAX,
+            4.0,
+            ResponseError::Time(TimeRefusal::SimTimeOverflow),
+        ),
     ] {
         assert_eq!(state.setpoint(SimTimeNs(time), value), Err(error));
         assert_eq!(state.checkpoint(), before);
     }
-    assert_eq!(state.advance_to(SimTimeNs(-3)), Err(ResponseError::PastTime));
+    assert_eq!(
+        state.advance_to(SimTimeNs(-3)),
+        Err(ResponseError::PastTime)
+    );
     assert_eq!(state.checkpoint(), before);
     state.setpoint(SimTimeNs(5), -1.0).unwrap(); // replace a full queue's tail
     state.advance_to(SimTimeNs(8)).unwrap();
@@ -85,29 +97,49 @@ fn gain_extremes_and_nanosecond_edges_are_finite_and_causal() {
     let tiny = state.advance_to(SimTimeNs(i64::MAX)).unwrap();
     assert!(tiny > 0.0);
     assert!((tiny * i64::MAX as f64 - 1.0).abs() < 1e-14);
-    let mut extreme = card.start(SimTimeNs(i64::MIN), f64::MAX, f64::MAX, 0).unwrap();
+    let mut extreme = card
+        .start(SimTimeNs(i64::MIN), f64::MAX, f64::MAX, 0)
+        .unwrap();
     let end = extreme.advance_to(SimTimeNs(i64::MAX)).unwrap();
     assert!(end.is_finite() && end < 0.0);
 }
 
 #[test]
 fn malformed_checkpoints_and_invalid_cards_are_refused() {
-    assert!(matches!(FopdtCard::new(1.0, SimDurationNs(0), SimDurationNs(0)),
-        Err(ResponseError::InvalidTimeConstant)));
-    assert!(matches!(FopdtCard::new(1.0, SimDurationNs(1), SimDurationNs(-1)),
-        Err(ResponseError::NegativeDeadTime)));
-    assert!(matches!(FopdtCard::new(f64::INFINITY, SimDurationNs(1), SimDurationNs(0)),
-        Err(ResponseError::NonfiniteValue)));
+    assert!(matches!(
+        FopdtCard::new(1.0, SimDurationNs(0), SimDurationNs(0)),
+        Err(ResponseError::InvalidTimeConstant)
+    ));
+    assert!(matches!(
+        FopdtCard::new(1.0, SimDurationNs(1), SimDurationNs(-1)),
+        Err(ResponseError::NegativeDeadTime)
+    ));
+    assert!(matches!(
+        FopdtCard::new(f64::INFINITY, SimDurationNs(1), SimDurationNs(0)),
+        Err(ResponseError::NonfiniteValue)
+    ));
     let mut state = column();
     state.setpoint(minutes(0), 1.0).unwrap();
     let mut bytes = state.checkpoint();
-    assert!(matches!(FopdtResponse::resume(&bytes, 0), Err(ResponseError::HistoryCapacity)));
+    assert!(matches!(
+        FopdtResponse::resume(&bytes, 0),
+        Err(ResponseError::HistoryCapacity)
+    ));
     bytes.pop();
-    assert!(matches!(FopdtResponse::resume(&bytes, 1), Err(ResponseError::Decode(_))));
+    assert!(matches!(
+        FopdtResponse::resume(&bytes, 1),
+        Err(ResponseError::Decode(_))
+    ));
     let bytes = state.checkpoint();
     // Loss of one complete event must also be detected at a field boundary.
-    assert!(matches!(FopdtResponse::resume(&bytes[..bytes.len() - 18], 1), Err(ResponseError::Decode(_))));
+    assert!(matches!(
+        FopdtResponse::resume(&bytes[..bytes.len() - 18], 1),
+        Err(ResponseError::Decode(_))
+    ));
     let mut bytes = bytes;
     bytes[1] ^= 1;
-    assert!(matches!(FopdtResponse::resume(&bytes, 1), Err(ResponseError::InvalidCheckpoint)));
+    assert!(matches!(
+        FopdtResponse::resume(&bytes, 1),
+        Err(ResponseError::InvalidCheckpoint)
+    ));
 }
