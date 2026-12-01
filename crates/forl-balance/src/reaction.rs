@@ -172,6 +172,15 @@ impl StoichMatrix {
         self.apply_extents(feed, extents)
     }
 
+    pub(crate) fn validate_extents(&self, extents: &[(u32, ReactionExtent)]) -> Result<(), ReactionError> {
+        if extents.len() != self.reactions.len()
+            || extents.iter().zip(&self.reactions).any(|(row, r)| row.0 != r.index)
+        {
+            return Err(ReactionError::ExtentMismatch);
+        }
+        Ok(())
+    }
+
     fn apply_extents(
         &self,
         feed: &[(ComponentIx, i64)],
@@ -182,11 +191,7 @@ impl StoichMatrix {
         {
             return Err(ReactionError::InventoryMismatch);
         }
-        if extents.len() != self.reactions.len()
-            || extents.iter().zip(&self.reactions).any(|(row, r)| row.0 != r.index)
-        {
-            return Err(ReactionError::ExtentMismatch);
-        }
+        self.validate_extents(extents)?;
         let mut next = Vec::with_capacity(feed.len());
         for &(component, amount) in feed {
             if amount < 0 {

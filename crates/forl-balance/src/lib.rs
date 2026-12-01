@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod closure;
+pub mod molecular_balance;
 pub mod trace;
 pub mod realizability;
 mod reaction;
