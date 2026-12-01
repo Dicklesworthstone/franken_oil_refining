@@ -1,0 +1,15 @@
+[package]
+name = "forl-flowsheet"
+description = "Conservative refinery graphs with bounded exact recycle closure"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-unitops = { path = "../forl-unitops" }
+forl-balance = { path = "../forl-balance" }
+
+[lints]
+workspace = true

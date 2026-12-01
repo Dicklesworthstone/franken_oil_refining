@@ -1,0 +1,214 @@
+# forl-flowsheet
+
+This is a provisional development slice of BD-120, using the BD-111/BD-119
+kernel interface in forl-unitops. It composes existing material models into a
+refinery network and verifies each accepted accounting interval. It does not
+close these beads or advance a phase gate.
+
+## Graph and physical ownership
+
+A GraphSpec declares a site identity, its closure-card reference, one enthalpy
+reference, pinned unit specifications, links, feed ports and product ports.
+Every inlet and outlet has exactly one owner. A fan-out needs an explicit
+splitter; a fan-in needs separate mixer/header inlets. Declared sinks are also
+material boundary ports. Missing, repeated, invalid and unaccounted ports refuse
+graph construction or execution.
+
+Unit specifications pin card identity, rung and counts of inlets, outlets,
+holdups and sinks. The executor checks the complete specification before and
+after evaluation. An unannounced change refuses 106. An explicit
+replace_kernel operation can repin a compatible card without changing the
+structural graph digest. This operation is not rung admission; the caller must
+provide that authority separately.
+
+A node may carry a hard maximum for gross inlet mass, in femtograms over the
+same accounting interval as the input inventories. Exceeding it returns 111.
+A rate must first be integrated over that interval by the caller. These limits
+do not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
+constraints inside the unit cards.
+
+## Recycles, holdups and work
+
+Links may be declared as tears. Removing the tears must leave a DAG; canonical
+UnitId order breaks scheduling ties. Each pass evaluates this DAG from the
+previous pass's tear guesses. The solver is a bounded sequential-modular fixed
+point, with no extrapolation or hidden relaxation.
+
+Every tear must reach exact ProcessStream equality, including all material
+accounts, molecular carries, traces and signed integer-joule enthalpy. A float
+norm alone is insufficient. Failure to converge in the declared pass allowance
+returns 107. Initial guesses are numerical warm starts and are not additional
+physical inventory. At convergence the actual outlet equals the inlet used for
+that same pass.
+
+Opening holdups stay fixed throughout all trial passes. Closing holdups are
+published only after convergence and all audits succeed. The input checkpoint
+is immutable, including on budget, capacity, kernel or audit failure. There is
+no product/slack column into which a recycle mismatch can disappear.
+
+Every kernel evaluation charges one WorkUnit before execution; every trial
+counts. WorkMeter budget/cancellation failures return immediately. Kernels must
+independently bound their internal work and be pure functions of their pinned
+data, inputs and opening holdups. The interface's shared receiver alone cannot
+prove purity or stop an unbounded custom callback.
+
+## Independent accounting
+
+Each evaluation is checked by forl-balance's audit_unit_step. The supplied
+molecular model must explain species and trace changes through its admitted
+reaction evidence; the default model permits transfers only. Material and
+energy legs have matching positional cardinality.
+
+The accepted plant is checked again using:
+
+- the complete external material boundary, declared sinks and holdup changes;
+- all unit molecular/energy receipts and exact internal material links;
+- audit_plant_energy with an independently supplied numerical budget, exact
+  internal enthalpy agreement, and explicit boundary ownership;
+- signed plant residual and cumulative absolute unit residual, so opposite
+  errors cannot cancel;
+- one enthalpy reference (924 on mismatch), with stored internal energy kept
+  distinct from flow enthalpy;
+- zero extensive energy on physically empty streams and holdups.
+
+No physics constants, state equation, formation table or model accuracy band
+are inferred by the graph. Internally consistent but physically false card
+data still need independent qualification. Nonselective L0 splitters partition
+complete enthalpy; selective or phase-changing models must supply characterized
+outlet enthalpies and their signed heat/work terms.
+
+The receipt binds graph structure, card/rung pins, simulation time, pass count
+and allowance, unit audits, split receipts, site material closure, plant energy
+closure and initial/accepted tear guesses. Generation is conservatively labelled
+OneHost; no cross-ISA execution qualification or plant-throughput benchmark is
+claimed. Input ordering does not change canonical graph scheduling or receipts.
+
+Native kernel errors remain in RunError::Kernel.source.
+refusal_code_with forwards their code without changing the native error type.
+
+## Characterized thermal unit adapters
+
+forl-unitops::network::thermal exposes reusable PT and PH flash kernels.
+Both return liquid then vapor ports using the existing exact material flash
+and the actual outlet inventories' characterized caloric evaluations.
+
+The PT mode imposes temperature and pressure, computes the required signed
+utility duty from those physical outlet energies and the actual inlet, and
+refuses duty outside explicit interval limits. The PH mode imposes pressure
+and signed heat duty, forms its target from the actual inlet plus that duty,
+and runs the existing bounded pressure-enthalpy inversion. Its prescribed duty
+never changes to absorb a solver residual; the unit card and independent plant
+budget must both admit that residual. Zero duty is an adiabatic PH flash.
+
+Each derived kernel card binds the actual property coefficients and domains,
+atomic-weight table, phase and trace routing, operating settings, solver
+allowances and utility limits. The material layout and energy reference are
+checked on use. The models retain their existing validity domains; explicit
+bypass routing is not an equilibrium model for a supercritical gas.
+
+MapError adapts different kernels' native errors to one flowsheet error enum
+while forwarding their physical specification and molecular model unchanged.
+This allows reacting kernels to keep independent reaction replay when composed
+with nonreactive headers or separators.
+
+## Reacting hydrogen recycle adapter
+
+network::hydrotreater::HydrotreaterKernel connects the existing HDS material
+reactor to this graph. Inlet 0 must match its characterized oil inventory and
+refractory-sulfur subaccounts. Inlet 1 may vary across recycle passes but accepts
+only its explicit defined-gas roster, with no oil or traces. It re-admits the
+unchanged oil subaccounts after mixing; it never invents refractory data.
+
+The adapter derives inlet hydrogen partial pressure from actual molecular
+amounts, including signed nanomole carries, and declared total gas pressure
+under an ideal-gas assumption. The executed reaction extents accompany its
+complete effluent. The independent molecular audit replays the same admitted
+reaction columns under the derived energy/card identity. evaluate_with_report
+also exposes the remaining refractory subaccounts for explicit downstream use.
+
+The caloric package evaluates declared gases as vapor and the remaining
+effluent as liquid at the prescribed reactor temperature. The adapter computes
+and bounds signed isothermal duty using those outlet energies and the actual
+inlet energies. This fixed-composition caloric approximation does not establish
+composition-sensitive formation data or qualified reaction heats. Gas
+dissolution, compression and automatic conversion limiting on an H2 shortfall
+remain outside this adapter; native insufficient-hydrogen refusals are retained.
+
+## Reacting hydrogen integration fixture
+
+hydrogen_recycle connects the actual header, HDS, PT separator and exact splitter
+adapters in one four-unit graph. Oil enters the reactor separately from makeup
+and recycled gas. H2S and inert N2 accumulate in the gas loop; purge changes the
+actual H2 mole fraction, hydrogen partial pressure and resulting HDS conversion.
+The separator is explicitly routed (oil liquid; declared gases vapor), with all
+phase enthalpies evaluated at its characterized temperature.
+
+For the fixture's two-H2-per-S reaction and exact accepted recycle, the external
+purge must carry fresh H2 minus twice the executed sulfur-removal extent, H2S
+equal to that extent, and all fresh N2. Oil retains its original carbon, gains
+two H atoms per sulfur atom removed, and loses exactly that sulfur. Four
+integration regressions check those independent identities, purge response,
+explicit refusals and repeatable complete receipts.
+
+A separate real two-PH-unit integration regression leaves 1 J of numerical
+residual in each unit while preserving each prescribed 1 J heat duty. Unit
+bands of 3 J do not permit a zero plant allowance: the independent signed and
+cumulative budgets must both admit the resulting 2 J.
+
+Both integration cases use synthetic characterization. Their expected arithmetic
+and sources were reviewed; no native execution or physical qualification is
+claimed. On an authorized worker:
+
+    cargo test --locked -p forl-unitops --test network_thermal --test network_hydrotreater
+    cargo test --locked -p forl-flowsheet
+    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
+
+## Existing CDU integration fixture
+
+The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,
+links it to a Mixer, and returns its residue through one declared tear. Every
+other CDU outlet is an explicit product boundary, including zero-flow draws.
+The example's two invented species use one fixed-state synthetic caloric law:
+2 and 3 J per whole micromole. The numeric coefficients and material layout
+are bound into the same enthalpy-reference digest used for every stream.
+
+Starting from zero recycle, the independently calculated exact fixed point
+takes 45 passes. Recycle contains 2,500 and 39,998 micromoles of the two species;
+external products contain exactly the original 10,000 micromoles of each.
+The external boundary carries 50,000 J in and out. This demonstrates component
+selectivity and coupled material/energy recycle accounting; it does not
+establish real formation enthalpies, phase changes or caloric accuracy.
+
+Three integration tests use that same runnable fixture: its independently
+known fixed point, refusal 107 for an insufficient pass allowance, and complete
+receipt repeatability. Native compilation and execution remain pending.
+
+On an authorized RCH worker or DSR build host:
+
+    cargo run --locked -p forl-flowsheet --example recycle_cdu -- 128
+
+## Development coverage and remaining scope
+
+The graph regression fixtures cover exact recycles with species carries and
+contaminants, repeatable warm starts, fixed holdups, insertion-order independence,
+missing/duplicate ports and inputs, unbroken cycles, native refusal relay,
+capacity limits, card pinning, and planted material or energy defects.
+
+The unit-family L0 yield/delta-base catalogue, automatic tear selection,
+accelerated nonlinear solvers, calibrated offsite service constraints, complete
+ConstraintPassports, card registry admission and a full refinery-year reference
+case remain separate work. Existing pure kernels can be wrapped through
+FnKernel; reacting adapters implement UnitKernel::molecular_model with their
+actual extents.
+
+Run the focused Rust suites only on a configured RCH worker or DSR build host,
+consistent with repository policy:
+
+    cargo test --locked -p forl-balance --test bd_120_energy
+    cargo test --locked -p forl-unitops --test bd_119_network
+    cargo test --locked -p forl-flowsheet
+
+The implementation session performed source reviews and Rust parsing where the
+workspace remained available. Native compilation and test execution were not
+available because no authorized remote worker was configured; these tests are
+regression coverage to run, not claimed passing evidence.

@@ -33,6 +33,17 @@ fn coefficients(tr: f64) -> (f64, f64) {
 }
 
 impl LeeKeslerCard {
+    /// Canonical numerical law and validity bounds for a consuming unit card.
+    pub fn identity_bytes(&self) -> Vec<u8> {
+        let mut bytes = b"forl.lee-kesler-card.provisional.v1".to_vec();
+        for value in [
+            self.critical_k, self.critical_pa, self.omega, self.lower_k, self.upper_k,
+        ] {
+            bytes.extend_from_slice(&value.to_bits().to_le_bytes());
+        }
+        bytes
+    }
+
     pub fn new(
         critical_k: f64,
         critical_pa: f64,

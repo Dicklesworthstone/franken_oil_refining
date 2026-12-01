@@ -537,6 +537,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-flowsheet"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-unitops",
+]
+
+[[package]]
 name = "forl-qty"
 version = "0.0.0"
 dependencies = [

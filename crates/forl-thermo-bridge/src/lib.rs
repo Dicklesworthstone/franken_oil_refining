@@ -59,6 +59,15 @@ pub enum EnthalpyError {
     Overflow,
 }
 
+/// A proportional transfer may repartition a complete enthalpy, but cannot
+/// introduce a cancelling pair or change its extensive total.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EnthalpyPartitionError {
+    OppositeSign { index: usize, joules: i64 },
+    NonConserving { expected_j: i64, actual_j: i128 },
+    Overflow,
+}
+
 impl From<EnergyReferenceMismatch> for EnthalpyError {
     fn from(error: EnergyReferenceMismatch) -> Self {
         Self::Reference(error)
@@ -78,6 +87,46 @@ impl From<EnergyReferenceMismatch> for EnthalpyError {
 pub struct TotalEnthalpy(Term);
 
 impl TotalEnthalpy {
+    /// Apply a declared signed heat transfer to the complete flow enthalpy.
+    /// The formation reference is preserved and no component of the existing
+    /// total is relabelled. A caller with work or storage terms must account
+    /// for those separately in its first-law equation.
+    pub fn add_heat(self, heat_into_stream_j: i64) -> Result<Self, EnthalpyError> {
+        let joules = self.0.joules.checked_add(heat_into_stream_j)
+            .ok_or(EnthalpyError::Overflow)?;
+        Ok(Self(Term { reference: self.0.reference, joules }))
+    }
+
+    /// Partition an already-complete extensive value using externally computed
+    /// exact integer shares. This is for nonselective proportional transfers;
+    /// a separator with different phase or component enthalpies needs its own
+    /// caloric model. The reference is preserved without relabelling the total
+    /// as a formation, sensible or latent term.
+    pub fn partition(self, shares_j: &[i64]) -> Result<Vec<Self>, EnthalpyPartitionError> {
+        let mut actual_j = 0i128;
+        for (index, &joules) in shares_j.iter().enumerate() {
+            if (self.0.joules >= 0 && joules < 0) || (self.0.joules <= 0 && joules > 0) {
+                return Err(EnthalpyPartitionError::OppositeSign { index, joules });
+            }
+            actual_j = actual_j
+                .checked_add(i128::from(joules))
+                .ok_or(EnthalpyPartitionError::Overflow)?;
+        }
+        if actual_j != i128::from(self.0.joules) {
+            return Err(EnthalpyPartitionError::NonConserving {
+                expected_j: self.0.joules,
+                actual_j,
+            });
+        }
+        Ok(shares_j
+            .iter()
+            .map(|&joules| Self(Term {
+                reference: self.0.reference,
+                joules,
+            }))
+            .collect())
+    }
+
     /// Combine complete stream enthalpies on one reference, without adding
     /// sensible or latent terms a second time.
     pub fn sum(reference: EnthalpyReferenceId, terms: &[Self]) -> Result<Self, EnthalpyError> {

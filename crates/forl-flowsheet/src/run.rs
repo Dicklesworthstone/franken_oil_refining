@@ -1,0 +1,566 @@
+use crate::network::{
+    AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, HostScope, FlowEnthalpyPort,
+    InventoryError, KernelOutput, ProcessHoldup, ProcessStream, SimTimeNs, Stop, StoredEnergyPort,
+    UnitId, UnitKernel, WorkMeter, WorkUnits,
+};
+use crate::{FlowsheetGraph, Port, Source, audit};
+use forl_balance::{
+    closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
+    plant_energy::{
+        EnergyBoundary, EnergyLink, EnergyPort, PlantEnergyBudget, PlantEnergyError,
+        PlantEnergyReceipt, PlantEnergyStep, PlantEnergyUnit, audit_plant_energy,
+    },
+    unit_step::{UnitStepError, UnitStepReceipt},
+};
+use std::collections::BTreeMap;
+
+/// Checkpointed physical holdups and numerical recycle guesses. A failed step
+/// never mutates this input. Tear guesses are not additional plant inventory.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FlowsheetState {
+    pub holdups: BTreeMap<UnitId, Vec<ProcessHoldup>>,
+    /// Keyed by the source outlet of every declared tear.
+    pub tears: BTreeMap<Port, ProcessStream>,
+}
+
+pub struct StepContext<'a> {
+    pub step: SimTimeNs,
+    pub layout: &'a ComponentLayout,
+    pub weights: &'a AtomicWeights,
+    pub feeds: &'a BTreeMap<Port, ProcessStream>,
+    pub max_passes: u32,
+    /// One charge per kernel evaluation, including rejected recycle passes.
+    /// Kernel implementations must independently bound work inside an evaluation.
+    pub meter: &'a mut dyn WorkMeter,
+    pub energy_budget: PlantEnergyBudget,
+}
+
+#[derive(Debug)]
+pub enum RunError<E> {
+    InvalidPassBudget,
+    MissingKernel(UnitId),
+    UnexpectedKernel(UnitId),
+    /// Includes an undeclared rung, card, parameter-digest or port-schema change.
+    KernelPinMismatch(UnitId),
+    MissingFeed(Port),
+    UnexpectedFeed(Port),
+    MissingTear(Port),
+    UnexpectedTear(Port),
+    UnknownHoldupUnit(UnitId),
+    PortCount {
+        unit: UnitId,
+        role: &'static str,
+        expected: usize,
+        actual: usize,
+    },
+    Inventory {
+        unit: UnitId,
+        source: InventoryError,
+    },
+    Reference {
+        unit: UnitId,
+        source: EnergyReferenceMismatch,
+    },
+    EmptyMaterialEnergy {
+        unit: UnitId,
+        role: &'static str,
+        joules: i64,
+    },
+    Capacity {
+        unit: UnitId,
+        mass_fg: i128,
+        maximum_fg: i128,
+    },
+    Stopped(Stop),
+    Kernel {
+        unit: UnitId,
+        source: E,
+    },
+    UnitAudit {
+        unit: UnitId,
+        source: UnitStepError,
+    },
+    Nonconverged {
+        passes: u32,
+        unmatched: Vec<Port>,
+    },
+    SiteMaterial(AuditError),
+    PlantEnergy(PlantEnergyError),
+    ArithmeticOverflow,
+}
+
+impl<E> RunError<E> {
+    /// Preserve a native kernel's refusal without requiring a new error trait.
+    pub fn refusal_code_with(&self, kernel_code: impl FnOnce(&E) -> Option<u16>) -> Option<u16> {
+        match self {
+            Self::Kernel { source, .. } => kernel_code(source),
+            _ => self.refusal_code(),
+        }
+    }
+
+    /// Native kernel errors remain available in Kernel::source without coercion.
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::KernelPinMismatch(_) => Some(106),
+            Self::Reference { .. } => Some(924),
+            Self::EmptyMaterialEnergy { .. } => Some(103),
+            Self::Capacity { .. } => Some(111),
+            Self::Nonconverged { .. } => Some(107),
+            Self::Stopped(Stop::Budget) => Some(903),
+            Self::UnitAudit { source, .. } => source.refusal_code(),
+            Self::SiteMaterial(source) => source.refusal_code(),
+            Self::PlantEnergy(source) => source.refusal_code(),
+            Self::ArithmeticOverflow | Self::Inventory { source: InventoryError::Overflow, .. } => Some(102),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct FlowsheetReceipt {
+    /// Conservative generation scope; no cross-ISA kernel qualification is inferred.
+    pub host_scope: HostScope,
+    pub graph: Digest32,
+    pub kernels: Digest32,
+    pub step: SimTimeNs,
+    pub passes: u32,
+    pub units: BTreeMap<UnitId, UnitStepReceipt>,
+    pub material: MaterialClosure,
+    pub energy: PlantEnergyReceipt,
+    digest: Digest32,
+}
+
+impl FlowsheetReceipt {
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+}
+
+#[derive(Debug)]
+pub struct FlowsheetResult {
+    pub products: BTreeMap<Port, ProcessStream>,
+    pub state: FlowsheetState,
+    /// Includes declared sinks and reaction/apportionment evidence for replay.
+    pub units: BTreeMap<UnitId, KernelOutput>,
+    pub receipt: FlowsheetReceipt,
+}
+
+fn count<E>(
+    unit: &UnitId,
+    role: &'static str,
+    expected: usize,
+    actual: usize,
+) -> Result<(), RunError<E>> {
+    if expected == actual {
+        Ok(())
+    } else {
+        Err(RunError::PortCount {
+            unit: unit.clone(),
+            role,
+            expected,
+            actual,
+        })
+    }
+}
+
+impl FlowsheetGraph {
+    /// Run one accounting interval. Each pass evaluates the tear-cut DAG in a
+    /// canonical order using the previous pass's tears (a bounded fixed point).
+    /// Opening holdups are held fixed through all passes. Only the converged,
+    /// independently checked result may be installed as the next state.
+    ///
+    /// Kernels must be pure functions of their inputs/opening holdups and pinned
+    /// card data. Interior state mutation or IO during evaluate violates this
+    /// contract; Rust's shared receiver does not itself prove purity.
+    pub fn run<E>(
+        &self,
+        context: StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+    ) -> Result<FlowsheetResult, RunError<E>> {
+        use RunError::*;
+        if context.max_passes == 0 {
+            return Err(InvalidPassBudget);
+        }
+        if context.energy_budget.max_abs_residual_j < 0
+            || context.energy_budget.max_cumulative_abs_residual_j < 0
+        {
+            return Err(PlantEnergy(PlantEnergyError::InvalidBudget));
+        }
+        for id in kernels.keys() {
+            if !self.units.contains_key(id) {
+                return Err(UnexpectedKernel(id.clone()));
+            }
+        }
+        for (id, node) in &self.units {
+            let kernel = kernels.get(id).ok_or_else(|| MissingKernel(id.clone()))?;
+            if kernel.spec() != &node.spec {
+                return Err(KernelPinMismatch(id.clone()));
+            }
+        }
+        for port in context.feeds.keys() {
+            if !self.feeds.contains(port) {
+                return Err(UnexpectedFeed(port.clone()));
+            }
+        }
+        for port in &self.feeds {
+            let stream = context
+                .feeds
+                .get(port)
+                .ok_or_else(|| MissingFeed(port.clone()))?;
+            self.check_stream(&port.unit, stream, context.layout)?;
+        }
+        for port in state.tears.keys() {
+            if !self.tears.contains(port) {
+                return Err(UnexpectedTear(port.clone()));
+            }
+        }
+        for port in &self.tears {
+            let stream = state
+                .tears
+                .get(port)
+                .ok_or_else(|| MissingTear(port.clone()))?;
+            self.check_stream(&port.unit, stream, context.layout)?;
+        }
+        for id in state.holdups.keys() {
+            if !self.units.contains_key(id) {
+                return Err(UnknownHoldupUnit(id.clone()));
+            }
+        }
+        for (id, node) in &self.units {
+            let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
+            count(id, "opening_holdup", node.spec.holdup_count, opening.len())?;
+            for holdup in opening {
+                self.check_holdup(id, holdup, context.layout)?;
+            }
+        }
+        let mut tears = state.tears.clone();
+        for pass in 1..=context.max_passes {
+            let mut outputs: BTreeMap<UnitId, KernelOutput> = BTreeMap::new();
+            let mut all_inputs = BTreeMap::new();
+            let mut receipts = BTreeMap::new();
+            for id in &self.order {
+                let node = &self.units[id];
+                let kernel = kernels[id];
+                if kernel.spec() != &node.spec {
+                    return Err(KernelPinMismatch(id.clone()));
+                }
+                let mut inputs = Vec::with_capacity(node.spec.inlet_count);
+                for index in 0..node.spec.inlet_count {
+                    let inlet = Port::new(id.clone(), index);
+                    let stream = match &self.sources[&inlet] {
+                        Source::Feed => &context.feeds[&inlet],
+                        Source::Link { outlet, tear: true } => &tears[outlet],
+                        Source::Link {
+                            outlet,
+                            tear: false,
+                        } => &outputs[&outlet.unit].outlets[outlet.index],
+                    };
+                    inputs.push(stream.clone());
+                }
+                if let Some(maximum_fg) = node.max_feed_mass_fg {
+                    let mut mass_fg = 0i128;
+                    for stream in &inputs {
+                        let elements =
+                            stream
+                                .inventory
+                                .elements(context.layout)
+                                .map_err(|source| Inventory {
+                                    unit: id.clone(),
+                                    source,
+                                })?;
+                        let mass =
+                            context
+                                .weights
+                                .mass_fg(&elements)
+                                .map_err(|source| Inventory {
+                                    unit: id.clone(),
+                                    source,
+                                })?;
+                        mass_fg = mass_fg.checked_add(mass).ok_or(ArithmeticOverflow)?;
+                    }
+                    if mass_fg > maximum_fg {
+                        return Err(Capacity {
+                            unit: id.clone(),
+                            mass_fg,
+                            maximum_fg,
+                        });
+                    }
+                }
+                let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
+                context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
+                let output =
+                    kernel
+                        .evaluate(context.layout, &inputs, opening)
+                        .map_err(|source| Kernel {
+                            unit: id.clone(),
+                            source,
+                        })?;
+                if kernel.spec() != &node.spec {
+                    return Err(KernelPinMismatch(id.clone()));
+                }
+                count(id, "outlet", node.spec.outlet_count, output.outlets.len())?;
+                count(
+                    id,
+                    "closing_holdup",
+                    node.spec.holdup_count,
+                    output.closing_holdup.len(),
+                )?;
+                count(id, "sink", node.spec.sink_count, output.sinks.len())?;
+                for stream in output.outlets.iter().chain(&output.sinks) {
+                    self.check_stream(id, stream, context.layout)?;
+                }
+                for holdup in &output.closing_holdup {
+                    self.check_holdup(id, holdup, context.layout)?;
+                }
+                let receipt = audit::audit(
+                    id,
+                    context.step,
+                    context.layout,
+                    context.weights,
+                    kernel,
+                    &inputs,
+                    opening,
+                    &output,
+                )
+                .map_err(|source| UnitAudit {
+                    unit: id.clone(),
+                    source,
+                })?;
+                receipts.insert(id.clone(), receipt);
+                all_inputs.insert(id.clone(), inputs);
+                outputs.insert(id.clone(), output);
+            }
+            let mut next_tears = BTreeMap::new();
+            let mut unmatched = Vec::new();
+            for port in &self.tears {
+                let next = outputs[&port.unit].outlets[port.index].clone();
+                if tears[port] != next {
+                    unmatched.push(port.clone());
+                }
+                next_tears.insert(port.clone(), next);
+            }
+            if unmatched.is_empty() {
+                return self.finish(
+                    &context, state, pass, all_inputs, outputs, receipts, next_tears,
+                );
+            }
+            if pass == context.max_passes {
+                return Err(Nonconverged {
+                    passes: pass,
+                    unmatched,
+                });
+            }
+            tears = next_tears;
+        }
+        unreachable!("positive pass budget either converges or refuses")
+    }
+
+    fn check_stream<E>(
+        &self,
+        id: &UnitId,
+        stream: &ProcessStream,
+        layout: &ComponentLayout,
+    ) -> Result<(), RunError<E>> {
+        let material = stream.inventory.elements(layout)
+            .map_err(|source| RunError::Inventory { unit: id.clone(), source })?;
+        let joules = stream.enthalpy.flow_enthalpy_on(self.reference)
+            .map_err(|source| RunError::Reference { unit: id.clone(), source })?;
+        if material.ash_ug == 0 && material.atoms_nmol.iter().all(|v| *v == 0) && joules != 0 {
+            return Err(RunError::EmptyMaterialEnergy { unit: id.clone(), role: "flow", joules });
+        }
+        Ok(())
+    }
+
+    fn check_holdup<E>(
+        &self,
+        id: &UnitId,
+        holdup: &ProcessHoldup,
+        layout: &ComponentLayout,
+    ) -> Result<(), RunError<E>> {
+        let material = holdup.inventory.elements(layout)
+            .map_err(|source| RunError::Inventory { unit: id.clone(), source })?;
+        let joules = holdup.energy.stored_energy_on(self.reference)
+            .map_err(|source| RunError::Reference { unit: id.clone(), source })?;
+        if material.ash_ug == 0 && material.atoms_nmol.iter().all(|v| *v == 0) && joules != 0 {
+            return Err(RunError::EmptyMaterialEnergy { unit: id.clone(), role: "holdup", joules });
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn finish<E>(
+        &self,
+        context: &StepContext<'_>,
+        opening: &FlowsheetState,
+        passes: u32,
+        inputs: BTreeMap<UnitId, Vec<ProcessStream>>,
+        outputs: BTreeMap<UnitId, KernelOutput>,
+        receipts: BTreeMap<UnitId, UnitStepReceipt>,
+        tears: BTreeMap<Port, ProcessStream>,
+    ) -> Result<FlowsheetResult, RunError<E>> {
+        let products: BTreeMap<_, _> = self
+            .products
+            .iter()
+            .map(|port| {
+                (
+                    port.clone(),
+                    outputs[&port.unit].outlets[port.index].clone(),
+                )
+            })
+            .collect();
+        let feed_materials: Vec<_> = context
+            .feeds
+            .values()
+            .map(|p| p.inventory.clone())
+            .collect();
+        let product_materials: Vec<_> = products.values().map(|p| p.inventory.clone()).collect();
+        let opening_materials: Vec<_> = opening
+            .holdups
+            .values()
+            .flatten()
+            .map(|p| p.inventory.clone())
+            .collect();
+        let closing_materials: Vec<_> = outputs
+            .values()
+            .flat_map(|o| &o.closing_holdup)
+            .map(|p| p.inventory.clone())
+            .collect();
+        let sink_materials: Vec<_> = outputs
+            .values()
+            .flat_map(|o| &o.sinks)
+            .map(|p| p.inventory.clone())
+            .collect();
+        let material = audit_material_step(
+            &self.site,
+            context.step,
+            &self.closure_card,
+            context.layout,
+            context.weights,
+            &StepMaterials {
+                inflows: &feed_materials,
+                outflows: &product_materials,
+                holdup_before: &opening_materials,
+                holdup_after: &closing_materials,
+                sinks: &sink_materials,
+            },
+        )
+        .map_err(RunError::SiteMaterial)?;
+        let energy_views: BTreeMap<_, _> = outputs
+            .iter()
+            .map(|(id, output)| {
+                let holdups = opening.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
+                (
+                    id.clone(),
+                    audit::EnergyViews::new(&inputs[id], holdups, output),
+                )
+            })
+            .collect();
+        let expected: Vec<_> = self.units.keys().cloned().collect();
+        let energy_units: Vec<_> = energy_views
+            .iter()
+            .map(|(id, view)| PlantEnergyUnit {
+                unit: id,
+                card: &self.units[id].spec.card,
+                energy: view.step(),
+            })
+            .collect();
+        let energy_port = |p: &Port| EnergyPort {
+            unit: p.unit.clone(),
+            index: p.index,
+        };
+        let links: Vec<_> = self
+            .links
+            .iter()
+            .map(|link| EnergyLink {
+                outlet: energy_port(&link.outlet),
+                inlet: energy_port(&link.inlet),
+            })
+            .collect();
+        let feed_ports: Vec<_> = self.feeds.iter().map(energy_port).collect();
+        let product_ports: Vec<_> = self.products.iter().map(energy_port).collect();
+        let sink_ports: Vec<_> = self
+            .units
+            .iter()
+            .flat_map(|(id, node)| {
+                (0..node.spec.sink_count).map(move |index| EnergyPort {
+                    unit: id.clone(),
+                    index,
+                })
+            })
+            .collect();
+        let energy = audit_plant_energy(PlantEnergyStep {
+            step: context.step,
+            reference: self.reference,
+            expected_units: &expected,
+            units: &energy_units,
+            links: &links,
+            boundary: EnergyBoundary {
+                inlets: &feed_ports,
+                outlets: &product_ports,
+                sinks: &sink_ports,
+            },
+            budget: context.energy_budget,
+        })
+        .map_err(RunError::PlantEnergy)?;
+        let kernels = self.kernel_digest();
+        let mut bytes = Encoder::new();
+        bytes.field(self.digest().as_bytes());
+        bytes.field(kernels.as_bytes());
+        bytes.field(&HostScope::OneHost.encode());
+        bytes.field(&context.step.0.to_le_bytes());
+        bytes.field(&passes.to_le_bytes());
+        bytes.field(&context.max_passes.to_le_bytes());
+        bytes.field(material.digest.as_bytes());
+        bytes.field(energy.digest.as_bytes());
+        bytes.field(&(receipts.len() as u64).to_le_bytes());
+        for (id, receipt) in &receipts {
+            bytes.field(id.as_str().as_bytes());
+            bytes.field(receipt.digest().as_bytes());
+            bytes.field(&(outputs[id].apportionment_receipts.len() as u64).to_le_bytes());
+            for receipt in &outputs[id].apportionment_receipts {
+                bytes.field(receipt.digest().as_bytes());
+            }
+        }
+        // Bind both warm-start guesses and the accepted tears. Initial guesses
+        // may differ from physical steady-state flows, but never enter closure.
+        for streams in [&opening.tears, &tears] {
+            bytes.field(&(streams.len() as u64).to_le_bytes());
+            for (port, stream) in streams {
+                port.encode_into(&mut bytes);
+                bytes.field(stream.inventory.digest().as_bytes());
+                let joules =
+                    stream
+                        .enthalpy
+                        .flow_enthalpy_on(self.reference)
+                        .map_err(|source| RunError::Reference {
+                            unit: port.unit.clone(),
+                            source,
+                        })?;
+                bytes.field(&joules.to_le_bytes());
+            }
+        }
+        let digest = Digest32::of("forl.flowsheet.step.provisional.v1", &bytes.into_bytes());
+        let holdups = outputs
+            .iter()
+            .filter(|(_, o)| !o.closing_holdup.is_empty())
+            .map(|(id, o)| (id.clone(), o.closing_holdup.clone()))
+            .collect();
+        Ok(FlowsheetResult {
+            products,
+            state: FlowsheetState { holdups, tears },
+            units: outputs,
+            receipt: FlowsheetReceipt {
+                host_scope: HostScope::OneHost,
+                graph: self.digest(),
+                kernels,
+                step: context.step,
+                passes,
+                units: receipts,
+                material,
+                energy,
+                digest,
+            },
+        })
+    }
+}
