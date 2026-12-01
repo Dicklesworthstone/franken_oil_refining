@@ -3,7 +3,7 @@
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
 from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
-documents, the first substrate, material-balance and unit-operation crates (sections 20, 21 and 23) and the
+documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24) and the
 FrankenSim leaf-closure tooling (section 22). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
@@ -114,6 +114,7 @@ There are no tags or releases. Every row is a planning milestone.
 | First unit operations | Milestone (untagged) | 2026-11-30 | 21 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, draw fitting from reflux and pumparound duty, an hourly atmospheric-to-vacuum train), `forl-qty` with Lee–Kesler vapor pressures and P–T flashes, the TBP grids, and origin tracking through blends and splits. After the fmt fix and §60.3 erratum E-WK0-02, 340 workspace tests pass |
 | FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name. x86-64 receipts: FrankenSim HEAD fails only on an upstream `fs-vvreg` ledger gap, the `forl-types` pin `9864034` fails an `fs-thermochem` test fixed upstream later, and `3a08c11013` passes all 13 crates. No aarch64 receipt yet |
 | Heat, flashes and the desalter | Milestone (untagged) | 2026-12-01 | 8 more parallel commits: caloric enthalpy on actual inventories, flash energy receipts, bounded pressure–enthalpy flashes, exchanger heat recovery with fouling laws, furnace fuel from total enthalpy, and the desalter. 382 workspace tests pass after the merge; workspace clippy warnings rose from 26 to 60 |
+| Gas plant, exact reactions and HDS | Milestone (untagged) | 2026-12-01 | 4 more parallel commits: Kremser absorbers, Fenske–Underwood–Gilliland columns and gas-plant routing, exact reactions between oil-cut atoms and molecules, and a bounded hydrotreater. After the fmt fix, §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) and one clippy fix, 424 workspace tests pass |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1192,6 +1193,79 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 
 ---
 
+## 24) Gas-plant design, exact reactions and the hydrotreater, from the parallel stream (2026-12-01)
+
+The parallel stream pushed 4 more commits to `main` on 2026-12-01, from
+[`4d3967d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4d3967d)
+to [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97). Like the earlier batches,
+they updated no bead. The summary comes from the module docs, the test target names, and one workspace test run after
+the merge, at [`69f8f7a`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/69f8f7aba2fde9bf6cccf6e33443e81123bfd815).
+That run passed all 424 tests in 80 test binaries: the 382 of section 23 plus the 42 listed below.
+Nobody has yet checked this code against its beads' acceptance criteria.
+
+**Delivered capability**
+
+- **Kremser absorbers and strippers** (`forl-unitops/src/kremser.rs`, `4d3967d`):
+  - ideal dilute-solute recoveries on equilibrium stages, with both phase flows on one molar basis;
+  - the entering solvent or gas is solute-free;
+  - the recovered fractions go through the exact apportioner and exclude the carrier phase's own inventory.
+- **Fenske–Underwood–Gilliland shortcut columns** (`fug.rs` and `fug/underwood.rs`, `4d3967d`; test
+  `bd_112_gas_numerics`, 13 tests, which also covers Kremser):
+  - volatilities are fixed positive values from correlation cards, and feeds are molar;
+  - the keys must be adjacent occupied volatility groups, because one Underwood root cannot represent components
+    distributing between them;
+  - stage counts are equilibrium stages, including a reboiler when the card has one.
+- **Gas-plant routing** (`gas_plant.rs`, with `column`, `material` and `quality`, `d8ad7de`; test `bd_112_gas_material`,
+  9 tests):
+  - molar characterizations drive the property model;
+  - the original C0 accounts are split exactly through the absorber and column models;
+  - product screens check the routed streams.
+- **Exact attributed reactions** (`forl-balance/src/attributed_reaction.rs` and `attributed_reaction/audit.rs`,
+  `3b2813b`; tests `bd_057_attributed_reactions`, 6, and `bd_057_attributed_replay`, 3):
+  - a reaction coordinate names an existing material account on one immutable layout;
+  - attributed atoms stay attached to their cut and never become fictitious elemental molecules;
+  - card preparation checks A·N = 0, and application uses coupled integer µmol extents;
+  - an independent replay checks every actual C0 account.
+- **Hydrodesulfurization** (`forl-unitops/src/hydrotreater.rs`, with `card` and `kinetics`, `b217f97`; test `bd_114`,
+  11 tests):
+  - a bounded L1 reactor on actual attributed oil inventory;
+  - one characterized nth-order lumped-sulfur law sets the conversion target. Sulfur is in ppm by mass on the incoming
+    oil, with an activation temperature, a hydrogen-pressure order, an LHSV exponent and a refractory-inhibition
+    term;
+  - `forl-basis::StructuralInventory` apportions refractory and ordinary sulfur jointly under the conserved total;
+  - the balance layer executes the matching exact HDS columns. Oil sulfur becomes H₂S, the specified H₂ is consumed,
+    and its remaining hydrogen enters the same oil cut. Carbon is never a closure slack;
+  - other elements, ash, salts and traces pass through unchanged. The slice claims no HDN, aromatic saturation,
+    catalyst life or separator characterization.
+
+**Merge check**
+
+- **Formatting.** Nine files from `4d3967d` and `d8ad7de` failed `cargo fmt --check`.
+  [`69f8f7a`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/69f8f7aba2fde9bf6cccf6e33443e81123bfd815)
+  is rustfmt's output, whitespace and line breaks only.
+- **§60.3 erratum E-M1-01**, applied by the stream itself in `b217f97`:
+  - `forl-unitops` gains a dependency on `forl-basis` for the structural sulfur split, an acyclic K3→K0 edge
+    declared in `registries/crates.toml`;
+  - the plan part, the assembled plan, the generated §60.3 transcription fixture, the manifest and the lockfile changed
+    together. The assembled plan and the fixture agree with the plan part, and `lint deps` exits 0;
+  - like E-WK0-01 and E-WK0-02, it awaits the owner's ratification.
+- **Gate.** On an rch worker the workspace tests passed (424, 0 failed). `lint deps` and `lint unsafe` exited 0, and
+  `clippy -p xtask --all-targets -D warnings` was clean.
+- **Clippy error.** Workspace clippy failed (exit 101) on the deny-by-default `approx_constant` lint in
+  `tests/bd_114.rs`, where ln 2 was written as a 36-digit literal. The fix uses `std::f64::consts::LN_2`, which has the
+  same `f64` bits, as two other test files already did. After the fix, workspace clippy exits 0 and the 11 `bd_114`
+  tests still pass.
+- **Open:** workspace clippy now reports 67 warnings, up from 60 (section 23). The 7 new ones are all in this batch:
+  - 4 `excessive_precision` in `tests/bd_114/kinetics.rs`;
+  - 1 `too_many_arguments` in `gas_plant.rs`;
+  - 2 dead-code warnings in the test helper `tests/support/attributed_reaction.rs`.
+
+**Closed workstreams**
+
+- None. BD-057, BD-112 and BD-114 stay open until each is checked against its acceptance criteria.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1228,6 +1302,8 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - [`fa702b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fa702b60e0a72077c1d175422904b53770a5931d) and [`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69): the merge of the parallel substrate stream, then fmt, the clippy fixes, the §60.3 erratum E-WK0-01 and the week-1 receipt workflow.
 - [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90): the FrankenSim leaf-closure receipt
   tooling, its planted-manifest fixtures and the two-ISA dispatch workflow (BD-028).
+- [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97): the bounded hydrotreater, and
+  the stream's own §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) with its registry, plan and lockfile changes.
 
 ## Notes for agents
 

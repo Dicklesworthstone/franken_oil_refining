@@ -84,7 +84,7 @@ fn context() -> (ComponentLayout, AtomicWeights) {
 fn coefficients() -> HdsCoefficients {
     HdsCoefficients {
         order: 1.0,
-        rate_at_reference: 0.693147180559945309417232121458176568,
+        rate_at_reference: std::f64::consts::LN_2,
         activation_temperature_k: 12_027.0,
         reference_temperature_k: 623.15,
         reference_hydrogen_pressure_pa: 5_000_000.0,
