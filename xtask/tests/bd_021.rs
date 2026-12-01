@@ -26,6 +26,7 @@ const MATERIAL_CRATES: &[&str] = &[
     "forl-stream",
     "forl-thermo-bridge",
     "forl-unitops",
+    "forl-flowsheet",
 ];
 
 fn workspace_members() -> impl Iterator<Item = &'static str> {
