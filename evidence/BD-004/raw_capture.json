@@ -96,18 +96,144 @@
    "byte_len": 62228524,
    "part": "EPA-22",
    "path": "www.epa.gov/sites/default/files/2016-06/documents/bphuskycoker.pdf"
+  },
+  {
+   "blake3": "70e62c888546b26598475e2216c1d221118210a702aa2aa2ef4c27ad898c4369",
+   "byte_len": 3677,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074?include=attachments"
+  },
+  {
+   "blake3": "24c7d4561dcb45154a31b744dd3d115dceb5ac9309a1e986b9d1548b2ae9f68b",
+   "byte_len": 127,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074/attachments"
+  },
+  {
+   "blake3": "a35419420a1612cb7501ef12b21d61bb6f311ccb93e2762d8a42eb274d3e22a5",
+   "byte_len": 123191,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0074/content.pdf"
+  },
+  {
+   "blake3": "101dcac85b511c05e3f7d69dd81fd2340e52aaf81f867abb601aec49167584f0",
+   "byte_len": 3589,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076?include=attachments"
+  },
+  {
+   "blake3": "7c6cb421bc781d4e5e5717b9aa67422dff87c63d8076538e6d9b02d7e8d52cef",
+   "byte_len": 127,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076/attachments"
+  },
+  {
+   "blake3": "3e1471b971fbc96bf4e203bc5a1655e0c991f4727b50706562c96a6869c7f295",
+   "byte_len": 8255130,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0076/content.pdf"
+  },
+  {
+   "blake3": "81099024164b032b5707572ee8bac79d846f5487190c3250da260e1dba9d0a40",
+   "byte_len": 4939,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0078?include=attachments"
+  },
+  {
+   "blake3": "499e3e4737bf337e04e3fb7128e8ee5dc3d79432ce868961618f4b74cc0bc126",
+   "byte_len": 540796,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0078/content.pdf"
+  },
+  {
+   "blake3": "d8970f45065823eb57183a63ebf3d068416d499a9562ed53248a65ebfe971a5f",
+   "byte_len": 276502,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0078/attachment_1.xlsx"
+  },
+  {
+   "blake3": "e4a566ef20fa911eb870bfcdfe2fc3b82814a9ca6645337a67c489c5b0e6328c",
+   "byte_len": 505088,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0078/attachment_1.pdf"
+  },
+  {
+   "blake3": "36ca89c8749ef52cec7025734341e86ee8b5be2a8ba35264abc3831ced0750cd",
+   "byte_len": 4831,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments"
+  },
+  {
+   "blake3": "544ddb3fb9835fef26c1da2b35bdd75331a383f3e452d4a57c1a84da7c6e14a4",
+   "byte_len": 84927,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0079/content.pdf"
+  },
+  {
+   "blake3": "6cc5ad7cf5e367f9df8391fbf15e2ca1f95c756b4a302f42949b7082d2cc55a1",
+   "byte_len": 41358,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0079/attachment_1.xlsx"
+  },
+  {
+   "blake3": "b40272a844201d47a2b15e9d51eb022d5a0508317dbfc1b19fad350bc8913cc0",
+   "byte_len": 130698,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0079/attachment_1.pdf"
+  },
+  {
+   "blake3": "41feef698d2c0a7a5c1448a33ce6e36f1d8c5e19c330b4a8ef6824eaafd6859e",
+   "byte_len": 4851,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments"
+  },
+  {
+   "blake3": "1ccdbb5cea60c17c67974a53bdf9c11c95d468715d124dc8b6deceeb956c464d",
+   "byte_len": 89887,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0080/content.pdf"
+  },
+  {
+   "blake3": "99c9feeed8e5791acab62ec95f01e1c8254ea2d996ff935a7bdb491f621775c2",
+   "byte_len": 42319,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0080/attachment_1.xlsx"
+  },
+  {
+   "blake3": "4385fff92b97e5c874ed08a3d9be6b19b351855f644335b97f00de05f4256b71",
+   "byte_len": 135221,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0080/attachment_1.pdf"
+  },
+  {
+   "blake3": "17c81eb7e2845f05d117c7f214689775b17697586de6bced9a3bec125d9541b5",
+   "byte_len": 4799,
+   "part": "EPA-22",
+   "path": "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments"
+  },
+  {
+   "blake3": "66d03ebcb91dc35c58d90424065b772efd6b00eebb9ded37c679c698aaa52cdd",
+   "byte_len": 33042,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/content.pdf"
+  },
+  {
+   "blake3": "0f8abfef3bd17fecd03a45150e39e159fca14ed5407dadb16e216932be37318a",
+   "byte_len": 124642,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/attachment_1.xlsx"
+  },
+  {
+   "blake3": "f212af6c82f626e36915f6f6fb0b59ab13efa7c5cf5ab1c4ef8120744a283c5a",
+   "byte_len": 340431,
+   "part": "EPA-22",
+   "path": "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/attachment_1.pdf"
   }
  ],
- "index_page": "blake3:9485611905e053766e64f326d4af5b71f9737eee68f9ab0986e258b2b28bc1ce",
- "index_snapshot": "blake3:a928c18376830f9aa4808ceaa2ba48da87bfe461e1975399f8dd88961db8710e",
+ "index_page": "blake3:17fb5468a0be731f0f416b30098b387cb3d566458e403a9e41c2d3fb9584fb28",
+ "index_snapshot": "blake3:e4df35e7b6464cfaa85d30836263a413e7ffa4355feec9cbf3f496eaac92884e",
  "intake": "file:///Users/Shared/forl-archive/intake",
  "missing": [
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074?include=attachments",
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076?include=attachments",
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0078?include=attachments",
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments",
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments",
-  "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments",
   "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments",
   "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments",
   "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments",
@@ -124,15 +250,9 @@
    "status": "Captured"
   },
   {
-   "file_count": 15,
-   "index_count": 26,
+   "file_count": 37,
+   "index_count": 42,
    "missing": [
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0074?include=attachments",
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0076?include=attachments",
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0078?include=attachments",
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments",
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments",
-    "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments",
     "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments",
     "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments",
     "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments",
@@ -140,13 +260,13 @@
     "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments"
    ],
    "part": "EPA-22",
-   "raw_manifest": "blake3:99763946e79cb2a1abe4f6a0ff30029c56c22be2b43e1149de0603aca2559b6e",
+   "raw_manifest": "blake3:7eb92d5d65bdafa37c4050224043a80654c995637e5102b9ec45e9e6a60e6ae9",
    "status": "Partial"
   }
  ],
- "raw_manifest": "blake3:bc91a9a868c24dbe6a6c26f4ddef70df9ebbee30d15f8bdff794c39d9731aa56",
+ "raw_manifest": "blake3:cfd5ac06e148ea80447ba4c4ca7841c5a922e7acdf8cb3e3fe9c62078c0e9951",
  "receipt": "BD-004 raw capture receipt (e2e step 4); durable whatever extraction does",
- "retrieved_utc": "2026-11-30T06:35:03Z",
+ "retrieved_utc": "2026-12-01T17:09:02Z",
  "rights_link": "Appendix I SRC:EPA-21 (P0 API A/RA), SRC:EPA-22 (P1 PAGE A/RA); D10-v2 Rights A/RA; sources.toml rows pending BD-035",
  "snapshot_id": "WK0-01",
  "status": "Partial",

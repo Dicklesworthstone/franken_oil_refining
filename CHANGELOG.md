@@ -49,9 +49,10 @@ snapshots.
   consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
   `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never
   rewrites the WK0-10 row.
-- **ICR docket documents (BD-004).** WK0-01 waits on 11 regulations.gov docket documents. The public `DEMO_KEY`
-  allows 10 API calls a day. Rerun `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` with a free api.data.gov key in
-  `FORL_REGULATIONS_API_KEY`, or with `DEMO_KEY` on two consecutive days.
+- **ICR docket documents (BD-004).** WK0-01 waits on 5 regulations.gov docket documents, EPA-HQ-OAR-2010-0682-0082
+  through -0086. The 2026-12-01 resume captured the other six, with their 14 files. The public `DEMO_KEY` allows
+  about 10 API calls a day. Rerun `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` with a free api.data.gov key in
+  `FORL_REGULATIONS_API_KEY`, or with `DEMO_KEY` on one more day.
 - **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page, CSB
   has 6 objects its own server blocks, and the 2023 NEI has 4 TSD objects that return 404 with no Wayback copy (see
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
