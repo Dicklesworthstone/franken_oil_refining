@@ -1049,7 +1049,7 @@ def first_observed(q, ledger, store, as_of):
     return None
 
 
-def scoring_admission(ledger, rid, first_available):
+def scoring_admission(ledger, rid):
     if not os.path.exists(ledger.envelope_path(rid)):
         raise ff.Refused(213, "scoring_contract_missing", 3, id=rid, detail="registration has not been admitted")
     stored = json.loads(ff.read_bytes(ledger.envelope_path(rid)))
@@ -1057,10 +1057,6 @@ def scoring_admission(ledger, rid, first_available):
     fields = ("commitment_id", "lead", "proven_commit_time", "counted", "timestamp_policy", "commit_hash", "cutoff")
     if any(stored.get(k) != env[k] for k in fields) or any(not r["agree"] for r in env["receipts"]):
         raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="admission differs from archived evidence")
-    if ff.epoch(env["proven_commit_time"]) >= min(first_available, ff.epoch(env["cutoff"])):
-        raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration")
-    if not env["counted"]:
-        raise ff.Refused(213, "scoring_contract_missing", 3, id=rid, detail="requires a counted admission")
     return env
 
 
@@ -1095,6 +1091,7 @@ class ObservedRun:
             self.first_available[qid] = min(t, self.first_available.get(qid, t))
         self.bodies = {}
         self.observations = {}
+        self.admissions = {}
 
     def body(self, rid):
         if not isinstance(rid, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", rid):
@@ -1108,6 +1105,18 @@ class ObservedRun:
             raise ff.Refused(505, "digest_mismatch", 8, id=rid)
         self.bodies[rid] = json.loads(raw)
         return self.bodies[rid]
+
+    def admission(self, rid, cutoff):
+        if not self.admissions:
+            ff.require_pinned_oracle(self.ledger.format())
+        if rid not in self.admissions:
+            self.admissions[rid] = scoring_admission(self.ledger, rid)
+        env = self.admissions[rid]
+        if ff.epoch(env["proven_commit_time"]) >= min(cutoff, ff.epoch(env["cutoff"])):
+            raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration")
+        if not env["counted"]:
+            raise ff.Refused(213, "scoring_contract_missing", 3, id=rid, detail="requires a counted admission")
+        return env
 
     def score(self, registration, verify_pending=True):
         body = self.body(registration)
@@ -1146,8 +1155,7 @@ class ObservedRun:
         if observed is not None:
             cutoff = min(cutoff, input_instant(observed[1]["utc"], "utc"))
         cutoff = min(cutoff, self.first_available.get(qid, cutoff))
-        ff.require_pinned_oracle(self.ledger.format())
-        env = scoring_admission(self.ledger, registration, cutoff)
+        env = self.admission(registration, cutoff)
         report["lead"] = env["lead"]
         report["lead_hours"] = decimal_text(Fraction(ff.epoch(q["horizon"]["start"])
                                                      - ff.epoch(env["proven_commit_time"])) / 3600)
@@ -1157,7 +1165,7 @@ class ObservedRun:
         if (set(companions) != set(q["baselines"]) or body["baseline"].get("primary") != q["primary_baseline"]):
             raise ff.Refused(213, "scoring_contract_missing", 3, detail="companions differ from the frozen baseline set")
         regs = {rid: self.body(rid) for rid in companions.values()}
-        envs = {rid: scoring_admission(self.ledger, rid, cutoff) for rid in regs}
+        envs = {rid: self.admission(rid, cutoff) for rid in regs}
         why = companion_exclusion(body, regs, envs, None, lead=env["lead"])
         if why:
             raise ff.Refused(213, "scoring_contract_missing", 3, detail=why)
@@ -1188,6 +1196,7 @@ def cmd_scorecard_observed(a):
     rows = []
     groups = {}
     counts = {}
+    by_author = {}
     for rid in run.entries:
         body = run.body(rid)
         seg = body.get("segment", {})
@@ -1206,6 +1215,8 @@ def cmd_scorecard_observed(a):
         rows.append(row)
         status = row["status"]
         counts[status] = counts.get(status, 0) + 1
+        author_counts = by_author.setdefault((body["author"]["kind"], body["author"]["id"]), {})
+        author_counts[status] = author_counts.get(status, 0) + 1
         for method, pair in losses.items():
             key = (body["author"]["kind"], body["author"]["id"], seg["family"], row["lead"],
                    seg["model"]["horizon_weeks"], row["unit"], method, body["contract"]["score_version"])
@@ -1227,7 +1238,10 @@ def cmd_scorecard_observed(a):
                           "mean_baseline_crps": decimal_text(baseline / n) if n else None,
                           "mean_entrant_minus_baseline": decimal_text((entrant - baseline) / n) if n else None})
     return {"as_of": run.as_of, "official_resolution": "PendingFirstReleaseEvidence", "qualification_asserted": False,
-            "registrations_considered": len(rows), "by_status": counts, "registrations": rows, "comparisons": summaries}
+            "registrations_considered": len(rows), "by_status": counts,
+            "by_author": [{"author": {"kind": kind, "id": name}, "registrations_considered": sum(statuses.values()),
+                           "by_status": statuses} for (kind, name), statuses in sorted(by_author.items())],
+            "registrations": rows, "comparisons": summaries}
 
 
 def cmd_evidence(a):

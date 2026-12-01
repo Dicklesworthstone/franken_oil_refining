@@ -48,7 +48,7 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance` and `forl-thermo-bridge`, and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, and the delivery and counsel documents. |
@@ -58,6 +58,26 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Running an atmospheric-column draw
+
+The `forl-unitops` example fits a requested draw rate from component rates and
+card-evaluated volatility odds. It writes weights for the seven product ports.
+For example, two feeds of 100 units each with odds of 4:1 and 1:4 supply an
+exact diesel draw of 100 units, with 80 from the first feed and 20 from the second.
+
+```sh
+cargo run --locked -p forl-unitops --example fit_draw -- diesel 100 0 <<'CSV'
+component,rate,odds_numerator,odds_denominator
+0,100,4,1
+1,100,1,4
+CSV
+```
+
+The material kernel applies the fitted weights to component inventories and their
+bound chlorine. Free salts and other whole-stream traces require explicit recovery
+rules. The vacuum-unit kernel separately transfers residue into heavy vacuum gas oil
+at a characterized wash rate. See the [unit operations contract](crates/forl-unitops/CONTRACT.md).
 
 ## Replaying a WK0 forecast
 
@@ -83,6 +103,22 @@ Repeating the same build reuses its drafts. A conflicting build for the same que
 checks the cited completion times and digests against the archive index. Older WK0 fetches recorded request start and can still be
 replayed by commitment. A bounded build needs completion-timed captures for every input and returns 510
 when the archive cannot establish availability. The input cutoff does not backdate forecast admission.
+
+To compare all public F1, F2 and F3 entrants against their registered companion models, use the same archive in a
+checkout with the indexed commits reachable from `origin/main`.
+
+```sh
+python3 scripts/forecast/wk0_registrations.py scorecard-observed \
+  --store "$FORL_FORECAST_INPUTS" --cores 1 --mem-gb 1 --wall-min 5
+```
+
+The JSON report lists each entrant registration as pending, abstained, excluded with a reason, or scored. For a
+scored registration, it reports the archive digest, signed lead time, CRPS and the loss difference against each
+companion. A negative difference favors the entrant. The comparison table averages unique matched questions within
+each author, family, lead class, horizon, unit, score version and baseline. Repeated scored submissions in a group
+are listed under `ambiguous_questions` and omitted from that group's mean. Use `--as-of` to bound the response
+completion time of the archive fetches considered. These comparisons describe the first archived observation.
+Official first-release resolution and calibration qualification require further evidence.
 
 ## Delivery phases
 

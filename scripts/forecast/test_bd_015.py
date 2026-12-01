@@ -415,6 +415,16 @@ class Models(unittest.TestCase):
 
 
 class ObservedScores(unittest.TestCase):
+    def test_reused_companion_still_obeys_each_observation_cutoff(self):
+        run = w.ObservedRun.__new__(w.ObservedRun)
+        run.admissions = {"companion": {"proven_commit_time": "2026-11-30T12:00:00Z",
+                                       "cutoff": "2026-12-01T12:00:00Z", "counted": True}}
+        cutoff = fl.epoch("2026-11-30T12:00:00Z")
+        self.assertEqual(run.admission("companion", cutoff + 1), run.admissions["companion"])
+        with self.assertRaises(fl.Refused) as cm:
+            run.admission("companion", cutoff)
+        self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
+
     def test_completed_crps_known_answers(self):
         def body(values):
             return {"contract": w.CONTRACT, "rule": {"name": "CRPS"},
@@ -484,6 +494,8 @@ class ObservedScores(unittest.TestCase):
             self.assertEqual(code, 0, scored)
             self.assertEqual(scored["by_status"], {"DescriptiveFirstObserved": 1, "Abstained": 1, "Excluded": 1})
             self.assertEqual(scored["registrations_considered"], 3)
+            author, = scored["by_author"]
+            self.assertEqual(author, {"author": w.ENTRANT, "registrations_considered": 3, "by_status": scored["by_status"]})
             summary, = scored["comparisons"]
             self.assertEqual(summary["matched_questions"], 1)
             self.assertEqual(summary["mean_crps"], out["crps"])
