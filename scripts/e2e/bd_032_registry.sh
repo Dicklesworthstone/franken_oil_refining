@@ -73,7 +73,8 @@ XTASK="$TD/debug/xtask"
 b3() { "$XTASK" digest "$1" | cut -d' ' -f1; }
 mkdir -p "$W/test"
 { echo "# command: cargo test -p xtask --test bd_032"
-  echo "# flags: --locked -j $CORES ($HOST_TRIPLE); FORL_BD032_INPUTS=$INPUTS"
+  # The inputs directory as given, relative to the repository: on an rch worker `pwd` reports the dispatcher's path.
+  echo "# flags: --locked -j $CORES ($HOST_TRIPLE); FORL_BD032_INPUTS=${FORL_BD032_INPUTS:-planning}"
   FORL_BD032_OUT="$W/test" FORL_BD032_INPUTS="$INPUTS" cargo test -p xtask --test bd_032 --locked -j "$CORES" 2>&1
 } > "$W/test_output.txt"
 rc=$?
