@@ -134,6 +134,35 @@ composition-sensitive formation data or qualified reaction heats. Gas
 dissolution, compression and automatic conversion limiting on an H2 shortfall
 remain outside this adapter; native insufficient-hydrogen refusals are retained.
 
+## Reacting hydrogen integration fixture
+
+hydrogen_recycle connects the actual header, HDS, PT separator and exact splitter
+adapters in one four-unit graph. Oil enters the reactor separately from makeup
+and recycled gas. H2S and inert N2 accumulate in the gas loop; purge changes the
+actual H2 mole fraction, hydrogen partial pressure and resulting HDS conversion.
+The separator is explicitly routed (oil liquid; declared gases vapor), with all
+phase enthalpies evaluated at its characterized temperature.
+
+For the fixture's two-H2-per-S reaction and exact accepted recycle, the external
+purge must carry fresh H2 minus twice the executed sulfur-removal extent, H2S
+equal to that extent, and all fresh N2. Oil retains its original carbon, gains
+two H atoms per sulfur atom removed, and loses exactly that sulfur. Four
+integration regressions check those independent identities, purge response,
+explicit refusals and repeatable complete receipts.
+
+A separate real two-PH-unit integration regression leaves 1 J of numerical
+residual in each unit while preserving each prescribed 1 J heat duty. Unit
+bands of 3 J do not permit a zero plant allowance: the independent signed and
+cumulative budgets must both admit the resulting 2 J.
+
+Both integration cases use synthetic characterization. Their expected arithmetic
+and sources were reviewed; no native execution or physical qualification is
+claimed. On an authorized worker:
+
+    cargo test --locked -p forl-unitops --test network_thermal --test network_hydrotreater
+    cargo test --locked -p forl-flowsheet
+    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

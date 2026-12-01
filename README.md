@@ -72,6 +72,38 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run a reacting hydrogen recycle
+
+The `hydrogen_recycle` example connects a makeup/recycle gas header, the existing
+hydrodesulfurization reactor, a cooled separator, and a purge splitter through
+`forl-flowsheet`. Actual hydrogen, hydrogen-sulfide and nitrogen amounts determine
+reactor hydrogen partial pressure. That pressure drives the existing HDS kinetics,
+so changing the purge changes the reactor's conversion and product sulfur.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# Purge percentage, followed by maximum recycle passes.
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 60 256
+```
+
+The command reports recycle passes, hydrogen partial pressure and sulfur removal,
+plus the accepted plant accounting receipt. The regression fixtures check exact
+external hydrogen/sulfur/nitrogen balances, heating and cooling signs, repeatable
+receipts, and the effect of purge on purity and conversion.
+
+The oil characterization, kinetics and caloric data are synthetic. This example
+uses explicit gas/liquid routing at the separator and a fixed-composition caloric
+approximation; it does not establish high-pressure phase equilibrium, compression
+work or qualified reaction heats. The new Rust suites still await execution on
+an authorized worker.
+
+For other flowsheets, `network::thermal` supplies reusable fixed-temperature and
+prescribed-duty PH flash adapters, and `network::hydrotreater` supplies the
+reacting adapter. Their operating constraints and accounting rules are described
+in the [flowsheet contract](crates/forl-flowsheet/CONTRACT.md).
+
 ## Run an exactly audited CDU recycle
 
 The `recycle_cdu` example connects the existing CDU `CutCard` to a mixing
