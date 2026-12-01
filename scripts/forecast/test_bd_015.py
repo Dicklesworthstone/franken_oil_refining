@@ -444,8 +444,16 @@ class ObservedScores(unittest.TestCase):
         rid, companions = c.question_set(q)
         archive = os.path.join(c.e.d, "archive")
         args = ["score-observed", "--registration", rid, "--questions", qpath, "--ledger", c.ledger, "--store", archive]
+        card = ["scorecard-observed", "--questions", qpath, "--ledger", c.ledger, "--store", archive]
         pending = wcli(*args)
         self.assertEqual((pending[0], pending[1]["status"]), (0, "PendingObservation"))
+        abstain = c.register(q, "forecast", registrations=companions, dist={"kind": "abstain"})
+        c.full(abstain)
+        c.register(q, "forecast", registrations=companions)
+        code, waiting = wcli(*card)
+        self.assertEqual(code, 0, waiting)
+        self.assertEqual(waiting["by_status"], {"PendingObservation": 1, "Abstained": 1, "Excluded": 1})
+        self.assertEqual(waiting["comparisons"], [])
         observed_at = now() + dt.timedelta(days=10)
         corrected_at = observed_at + dt.timedelta(days=2)
 
@@ -472,12 +480,27 @@ class ObservedScores(unittest.TestCase):
             self.assertEqual(out["companions"][0]["registration"], companions["Persistence"])
             self.assertEqual(wcli(*args, "--as-of", iso(observed_at - dt.timedelta(seconds=1)))[1]["status"],
                              "PendingObservation")
+            code, scored = wcli(*card)
+            self.assertEqual(code, 0, scored)
+            self.assertEqual(scored["by_status"], {"DescriptiveFirstObserved": 1, "Abstained": 1, "Excluded": 1})
+            self.assertEqual(scored["registrations_considered"], 3)
+            summary, = scored["comparisons"]
+            self.assertEqual(summary["matched_questions"], 1)
+            self.assertEqual(summary["mean_crps"], out["crps"])
+            self.assertEqual(summary["mean_baseline_crps"], out["companions"][0]["crps"])
+            self.assertEqual((summary["lead"], summary["mean_entrant_minus_baseline"]), ("Forecast", "0"))
+            self.assertEqual(summary["ambiguous_questions"], [])
             # Discovered earlier availability invalidates the committed pair even with two valid receipts.
             fl.append_line(os.path.join(c.ledger, "first_availability.jsonl"),
                            {"question": q["qid"], "first_availability_utc": q["cutoff_pinned_utc"]})
             self.assertEqual(wcli(*args)[1]["code"], 510)
+            code, excluded = wcli(*card)
+            self.assertEqual(code, 0, excluded)
+            self.assertEqual(excluded["by_status"], {"Excluded": 3})
+            self.assertEqual(excluded["comparisons"], [])
             archive_row(80, observed_at)
             self.assertEqual(wcli(*args)[1]["code"], 505)
+            self.assertEqual(wcli(*card)[1]["code"], 505)
 
 
 class Registrations(unittest.TestCase):
