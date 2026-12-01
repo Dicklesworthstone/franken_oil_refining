@@ -4,6 +4,7 @@
 pub mod attributed_reaction;
 pub mod closure;
 pub mod energy;
+pub mod plant_energy;
 pub mod guard;
 pub mod molecular_balance;
 mod reaction;
