@@ -153,4 +153,80 @@ impl HydrotreaterCard {
     pub fn kinetics(&self) -> &HdsKinetics {
         &self.kinetics
     }
+
+    pub fn stoichiometry(&self) -> HdsStoichiometry {
+        self.stoichiometry
+    }
+
+    pub fn components(&self) -> &BTreeMap<ComponentIx, HydrotreaterComponent> {
+        &self.components
+    }
+
+    /// Identity of every admitted physical parameter, independently of the
+    /// caller's source-card reference. Operating conditions and caloric laws
+    /// belong to the enclosing operation and must be bound there as well.
+    pub fn configuration_digest(&self) -> Digest32 {
+        let mut record = Encoder::new();
+        record.field(self.layout.as_bytes());
+        record.field(&(self.components.len() as u64).to_le_bytes());
+        for (component, role) in &self.components {
+            record.field(&component.0.to_le_bytes());
+            record.field(&[match role {
+                HydrotreaterComponent::Oil => 0,
+                HydrotreaterComponent::Unreacted => 1,
+            }]);
+        }
+        record.field(&self.stoichiometry.hydrogen.0.to_le_bytes());
+        record.field(&self.stoichiometry.hydrogen_sulfide.0.to_le_bytes());
+        record.field(&self.stoichiometry.hydrogen_per_sulfur.to_le_bytes());
+        let c = self.kinetics.coefficients();
+        for value in [
+            c.order,
+            c.rate_at_reference,
+            c.activation_temperature_k,
+            c.reference_temperature_k,
+            c.reference_hydrogen_pressure_pa,
+            c.hydrogen_pressure_order,
+            c.lhsv_exponent,
+            c.refractory_inhibition,
+        ] {
+            record.field(&value.to_bits().to_le_bytes());
+        }
+        let d = self.kinetics.domain();
+        for range in [
+            d.temperature_k,
+            d.hydrogen_partial_pressure_pa,
+            d.lhsv_per_hour,
+            d.inlet_sulfur_ppmw,
+            self.product_hydrogen_to_carbon,
+        ] {
+            for value in range {
+                record.field(&value.to_bits().to_le_bytes());
+            }
+        }
+        record.field(&self.denominator.to_le_bytes());
+        Digest32::of("forl.hydrotreater.configuration.provisional.v1", &record.into_bytes())
+    }
+
+    /// Re-admit the same material law under an explicitly derived operation
+    /// identity. This preserves the exact energy/molecular card equality used
+    /// by the independent audit; it does not supply qualification evidence.
+    pub fn rebind(
+        self,
+        layout: &ComponentLayout,
+        card: UnitCardRef,
+    ) -> Result<Self, HydrotreaterError> {
+        if self.layout != layout.digest() {
+            return Err(HydrotreaterError::LayoutMismatch);
+        }
+        Self::new(
+            card,
+            layout,
+            self.components,
+            self.stoichiometry,
+            self.kinetics,
+            self.product_hydrogen_to_carbon,
+            self.denominator,
+        )
+    }
 }

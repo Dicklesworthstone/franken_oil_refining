@@ -111,6 +111,29 @@ while forwarding their physical specification and molecular model unchanged.
 This allows reacting kernels to keep independent reaction replay when composed
 with nonreactive headers or separators.
 
+## Reacting hydrogen recycle adapter
+
+network::hydrotreater::HydrotreaterKernel connects the existing HDS material
+reactor to this graph. Inlet 0 must match its characterized oil inventory and
+refractory-sulfur subaccounts. Inlet 1 may vary across recycle passes but accepts
+only its explicit defined-gas roster, with no oil or traces. It re-admits the
+unchanged oil subaccounts after mixing; it never invents refractory data.
+
+The adapter derives inlet hydrogen partial pressure from actual molecular
+amounts, including signed nanomole carries, and declared total gas pressure
+under an ideal-gas assumption. The executed reaction extents accompany its
+complete effluent. The independent molecular audit replays the same admitted
+reaction columns under the derived energy/card identity. evaluate_with_report
+also exposes the remaining refractory subaccounts for explicit downstream use.
+
+The caloric package evaluates declared gases as vapor and the remaining
+effluent as liquid at the prescribed reactor temperature. The adapter computes
+and bounds signed isothermal duty using those outlet energies and the actual
+inlet energies. This fixed-composition caloric approximation does not establish
+composition-sensitive formation data or qualified reaction heats. Gas
+dissolution, compression and automatic conversion limiting on an H2 shortfall
+remain outside this adapter; native insufficient-hydrogen refusals are retained.
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

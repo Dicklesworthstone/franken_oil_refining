@@ -6,6 +6,7 @@
 //! material and energy leg before publishing its next state.
 
 pub mod thermal;
+pub mod hydrotreater;
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
