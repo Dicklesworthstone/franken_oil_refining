@@ -217,3 +217,27 @@ fn receipt_binds_leg_order_roles_reference_and_card_band() {
             .digest
     );
 }
+
+#[test]
+fn combined_total_enthalpy_preserves_references_and_cancellation_before_narrowing() {
+    let r = reference(b"network");
+    let max = compose(r, i64::MAX, 0, 0).unwrap();
+    let minus = compose(r, -i64::MAX, 0, 0).unwrap();
+    assert_eq!(TotalEnthalpy::sum(r, &[max, max, minus]).unwrap(), max);
+    assert_eq!(
+        TotalEnthalpy::sum(r, &[max, max]),
+        Err(EnthalpyError::Overflow)
+    );
+    let foreign = compose(reference(b"foreign"), 0, 0, 0).unwrap();
+    assert!(matches!(
+        TotalEnthalpy::sum(r, &[max, foreign]),
+        Err(EnthalpyError::Reference(_))
+    ));
+    assert_eq!(
+        TotalEnthalpy::sum(r, &[])
+            .unwrap()
+            .flow_enthalpy_on(r)
+            .unwrap(),
+        0
+    );
+}

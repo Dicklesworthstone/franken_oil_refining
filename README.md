@@ -66,18 +66,42 @@ git repository and is not included here.
 
 ## Run a coupled distillation case
 
-The `distillation` example feeds a synthetic 228 kg hourly inventory through two atmospheric draws, flashes
-the remaining stock under vacuum, and applies wash-zone carryover. Its four arguments are first-draw
-temperature (K), pumparound duty (J/h), vacuum pressure (Pa), and wash rate (kg/h).
+The `distillation` example processes a synthetic 228 kg hourly feed through atmospheric draws,
+vacuum flashing and wash carryover. It also recovers diesel and pumparound heat into the crude,
+computes furnace fuel from the total enthalpy change, and audits each unit and the complete train.
+
+Arguments are first-draw temperature (K), pumparound duty (J/h), vacuum pressure (Pa), wash rate
+(kg/h), and optional exchanger fouling age (days, default zero).
 
 ```sh
 cargo run --locked -p forl-unitops --example distillation -- 380 0 19000 12.5
+cargo run --locked -p forl-unitops --example distillation -- 380 20000000 19000 12.5
+cargo run --locked -p forl-unitops --example distillation -- 380 0 19000 12.5 365
 ```
 
-The output lists each product's total mass and light-component mass. Change the duty to compare
-separation at the same requested throughput, or change the vacuum pressure to shift the molar vapor
-fraction. The example checks that recombining the four products reconstructs every input account.
-The pressure and wash cards in this example are synthetic.
+The CSV lists each product's mass and light-component mass. Standard error reports the furnace
+inlet temperature, heat recovery, fuel, signed vacuum duty and integer energy residuals.
+These three synthetic cases give the following results over one hour.
+
+| Operating case | Furnace inlet, K | Furnace absorbed heat, MJ | Fuel heat, MJ |
+|---|---:|---:|---:|
+| Clean exchanger, zero pumparound duty | 315.820 | 136.903 | 161.062 |
+| Clean exchanger, 20 MJ/h pumparound duty | 343.493 | 121.129 | 142.505 |
+| 365 days of fouling, zero pumparound duty | 308.464 | 141.096 | 165.995 |
+
+The same pumparound duty affects fractionation and supplies the recovered heat. A withdrawal above
+available column heat refuses. Each run checks that recombining the products reconstructs every
+input account and that all unit and aggregate energy residuals are zero joules. Liquid wash droplets
+retain their liquid enthalpy when they join the vacuum overhead.
+
+The pressure, caloric, heat-transfer, fouling and wash cards are explicitly synthetic. The caloric
+model has constant phase heat capacities and pressure-independent enthalpy inside supplied
+temperature and pressure bounds. Process calibration and validation against operating data remain open.
+
+The pressure–enthalpy API `thermal_flash::ph::flash_inventory_ph` solves for temperature and the
+material phase split from an energy target. It has explicit iteration and integer-joule tolerances.
+A single participating component can resolve its liquid–vapor allocation at saturation. Every
+accepted result reports the residual on the actual integer product inventories.
 
 ## Running an atmospheric-column draw
 

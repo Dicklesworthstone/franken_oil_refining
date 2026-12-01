@@ -3,11 +3,15 @@
 
 pub mod cdu;
 pub mod column;
+pub mod desalter;
 pub mod draw;
+pub mod fouling;
+pub mod heater;
 pub mod pumparound;
 mod recovery;
 pub mod response;
 pub mod separation;
+pub mod thermal_flash;
 pub mod vacuum;
 pub mod wash;
 

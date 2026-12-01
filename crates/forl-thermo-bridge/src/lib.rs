@@ -78,6 +78,19 @@ impl From<EnergyReferenceMismatch> for EnthalpyError {
 pub struct TotalEnthalpy(Term);
 
 impl TotalEnthalpy {
+    /// Combine complete stream enthalpies on one reference, without adding
+    /// sensible or latent terms a second time.
+    pub fn sum(reference: EnthalpyReferenceId, terms: &[Self]) -> Result<Self, EnthalpyError> {
+        let mut total = 0i128;
+        for term in terms {
+            total = total
+                .checked_add(i128::from(term.0.on(reference)?))
+                .ok_or(EnthalpyError::Overflow)?;
+        }
+        let joules = i64::try_from(total).map_err(|_| EnthalpyError::Overflow)?;
+        Ok(Self(Term { reference, joules }))
+    }
+
     pub fn compose(
         formation: FormationEnthalpy,
         sensible: SensibleEnthalpy,
@@ -131,3 +144,5 @@ impl StoredEnergyPort for StoredInternalEnergy {
 pub mod vapor_pressure;
 
 pub mod flash;
+
+pub mod caloric;

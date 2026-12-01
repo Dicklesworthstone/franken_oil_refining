@@ -7,10 +7,11 @@ use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
 use forl_unitops::cdu::Draw;
 use forl_unitops::column::{ColumnBoundary, run_column};
 use forl_unitops::pumparound::PumparoundCard;
-use forl_unitops::separation::{FlashBinding, FlashConditions, flash_inventory};
-use forl_unitops::vacuum::wash_flash_products;
-use forl_unitops::wash::WashZoneLaw;
+use forl_unitops::separation::FlashBinding;
 use std::collections::BTreeMap;
+
+#[path = "distillation/heat.rs"]
+mod heat;
 
 fn checked<T, E: std::fmt::Debug>(value: Result<T, E>) -> Result<T, String> {
     value.map_err(|error| format!("{error:?}"))
@@ -18,15 +19,19 @@ fn checked<T, E: std::fmt::Debug>(value: Result<T, E>) -> Result<T, String> {
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 4 {
+    if !(4..=5).contains(&args.len()) {
         return Err(
-            "usage: distillation <first-draw-K> <pumparound-J/h> <vacuum-Pa> <wash-kg/h>".into(),
+            "usage: distillation <first-draw-K> <pumparound-J/h> <vacuum-Pa> <wash-kg/h> [fouling-days]".into(),
         );
     }
     let first_draw_k = checked(args[0].parse())?;
     let duty = checked(args[1].parse())?;
     let vacuum_pa = checked(args[2].parse())?;
     let wash = checked(args[3].parse())?;
+    let fouling_days = match args.get(4) {
+        Some(value) => checked(value.parse())?,
+        None => 0.0,
+    };
     let revision = DependencyRef {
         kind: checked(ReferenceKind::parse("example-assay"))?,
         digest: Digest32::of("example", b"two-component-distillation-v1"),
@@ -103,22 +108,20 @@ fn main() -> Result<(), String> {
         .into_iter()
         .map(|(i, card)| (i, FlashBinding::Defined(card)))
         .collect();
-    let flash = checked(flash_inventory(
+    let vacuum = heat::run(
         &layout,
-        column.products.stream(Draw::AtmosphericResidue),
+        &feed,
         &weights,
+        &column,
         &bindings,
-        &BTreeMap::new(),
-        FlashConditions {
-            temperature_k: 390.0,
-            pressure_pa: vacuum_pa,
-            beta_tolerance: 1e-12,
-            iterations: 48,
-            recovery_denominator: 1_000_000,
+        heat::Controls {
+            first_draw_k,
+            duty_j_per_hour: duty,
+            vacuum_pa,
+            wash_kg_per_hour: wash,
+            fouling_days,
         },
-    ))?;
-    let law = checked(WashZoneLaw::new(5.0, 0.02, 0.10, 1_000_000))?;
-    let vacuum = checked(wash_flash_products(&layout, flash, &law, wash))?;
+    )?;
     let naphtha = column.products.stream(Draw::Naphtha);
     let diesel = column.products.stream(Draw::Diesel);
     let products = [
