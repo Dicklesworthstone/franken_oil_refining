@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod cdu;
+pub mod draw;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{

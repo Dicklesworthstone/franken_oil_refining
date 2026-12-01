@@ -14,5 +14,14 @@ atmospheric gas oil, atmospheric residue and sour water. Carrier-bound organic c
 uses its component's recovery, including when it is the only stock. Unbound salts and traces
 require their own recovery. Missing rows and mismatched layout editions refuse the draw.
 
-Card fitting, evaluation of the exponential correlation to obtain those weights, CCR subaccounts,
-FI fractionation, dynamic fouling and qualification of unit cards remain open.
+For a single atmospheric draw boundary, `draw::fit_draw` accepts card-evaluated
+relative volatility odds (α raised to FI) and a feed rate for each component.
+All rates and the tolerance use one declared integer basis. It fits the common
+multiplier on a Q32 grid, checks the achieved rate at the same rounding grain as
+the recovery card, and returns rows usable by `CutCard::new`. Dry, zero-draw and
+full-draw cases route directly. The fitter distinguishes infeasible targets,
+iteration-budget exhaustion and a target between adjacent representable settings.
+
+Determining volatility and FI from temperatures and pumparound duties, fitting the
+wash-law correlation, CCR subaccounts, thermal dynamics and qualification of the
+unit cards remain open.
