@@ -1,22 +1,50 @@
-# `forl-registry` contract (stub)
+# `forl-registry` contract
 
-Layer S0, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+Layer S0, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4); BD-032 implements it.
 
 ## Charter
 
-Parsers and lints, bytes in and typed values out, for `registries/*.toml`, including typed `(TenantId, RegionId)` rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipates. (plan §60.3)
+Parsers and lints, bytes in and typed values out, for `registries/*.toml`, including typed `(TenantId, RegionId)`
+rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipates. (plan §60.3)
 
 ## API
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+- `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
+  twelve schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, deps_allowlist, human_budget,
+  milestones, open_data_02_rows, owner_rulings, premise_attribution, refusals, tenants. `SCHEMAS` lists them; adding
+  a registry means adding it there, which puts it under the fuzz test and the CI lint.
+- `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
+  the bytes (no placeholder rows, no empty set).
+- `load(name, installed, bytes)` is the one load check: the phase rule, then the typed parse, returning the row count.
+  The S1/V loader and the CI lint (`xtask lint registries`) both call it, so a file gets the same lint id from both.
+- `RegistryError`, a boxed `ErrorRecord { registry, kind, row, path, detail }` read through `Deref`, with
+  `lint_id()` (`registry/syntax`, `registry/unknown-field`, `registry/missing-field`, `registry/wrong-type`,
+  `registry/bad-value`, `registry/bad-id`, `registry/schema-version`, or a registry's own invariant such as
+  `archive/part-unlisted` or `owner_rulings/<rule>`) and `refusal()`: 902 `input_schema_unsupported`, subcase `registry_load_rejected`, exit 5,
+  raised by forl-registry, its text naming the file, row and lint id. `NotInstalled` is not a 902.
+- `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
+  compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
+  passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.
+  The typed `owner_rulings` parse applies the same rules without those three inputs.
+- `toml::parse` / `toml::render`: a TOML 1.0 reader (nesting and dotted keys capped at 64) and its canonical writer;
+  `canonical(name, bytes)` renders a registry that passes its parse. `ids` holds the §60.9 per-kind id grammar
+  (zero padding is never normalised; `INT-…` adjudication citations are never ids). `nfc` is a Unicode 17.0.0 NFC
+  quick check.
 
 ## Invariants
 
-- S0: no IO and no `Cx`; file loading lives in S1/V (§60.2). An unparsable registry id is refused (§60.9).
+- S0: no IO and no `Cx`; file loading lives in S1/V (§60.2). `xtask lint deps` (L-2) checks the non-test code.
+  `cargo tree -p forl-registry -e normal` has forl-types and its upstream only; no forl-market.
+- Every parser takes `&[u8]`, refuses unknown fields, reads ids through their grammar (a numeric cell is `BadId`,
+  never coerced), and returns a typed error, never a panic or a partial result.
 - `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: forl-types (the §60.3 "FORL deps" cell). Upstream: —.
+- FORL dependencies: forl-types (the §60.3 "FORL deps" cell). Upstream: — (the `toml` crate is a test-only oracle).
+
+## Tests
+
+`cargo test -p forl-registry --test bd_032` (inputs: `FORL_BD032_INPUTS` names a directory standing in for
+`planning/` on hosts without it; outputs: `FORL_BD032_OUT`). `scripts/e2e/bd_032_registry.sh` runs it and the CI
+entry and writes `evidence/BD-032/`.
 
 ## Budget
 

@@ -1,0 +1,1545 @@
+//! BD-032 acceptance tests: the bytes-in registry parsers, the compiled Day-1 owner-ruling lint, phase hydration, the
+//! 902 payload and the fuzz count.
+//!
+//! Inputs. Registries come from `registries/`, fixtures from `tests/fixtures/bd_032/` (made by its
+//! `make_fixtures.py`, which also records the standalone checkers' verdicts) and `tests/fixtures/bd_001/`. The Day-1
+//! replay reads the plan, the bead map and the plan files OPEN-SEC-02's evidence links name, all under `planning/`.
+//! rch workers do not get `planning/` (`.rchignore`, which also drops any nested directory of that name), so
+//! `FORL_BD032_INPUTS` may name a directory that stands in for it: `planning/plan_parts/13_partX.md` is read from
+//! `$FORL_BD032_INPUTS/plan_parts/13_partX.md`. A relative value is taken from the repository root. A missing input
+//! fails the test; nothing is skipped.
+//!
+//! Outputs. With `FORL_BD032_OUT` set, the tests write JSONL records there (registry digests and row counts, fuzz
+//! counts by error kind, Day-1 verdicts, the 902 payloads, the hydration result, the dependency tree).
+
+use forl_registry::owner_lint::{self, Inputs, Kind};
+use forl_registry::schemas::{
+    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, HumanBudget, Milestones,
+    OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus, Tenants,
+};
+use forl_registry::toml::{self as ftoml, Table, Value};
+use forl_registry::{
+    ErrorKind, Milestone, REGISTRY_LOAD_REJECTED, RegistryError, RegistrySchema, SCHEMAS,
+    canonical, hydrate, ids, load,
+};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Inputs and outputs.
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn read(rel: &str) -> Vec<u8> {
+    std::fs::read(repo().join(rel)).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
+}
+
+fn fixture(name: &str) -> Vec<u8> {
+    read(&format!("tests/fixtures/bd_032/{name}"))
+}
+
+/// A repository file, with `planning/…` read from `FORL_BD032_INPUTS` when that is set.
+fn input_path(rel: &str) -> PathBuf {
+    match (
+        std::env::var_os("FORL_BD032_INPUTS"),
+        rel.strip_prefix("planning/"),
+    ) {
+        (Some(root), Some(sub)) => repo().join(PathBuf::from(root)).join(sub),
+        _ => repo().join(rel),
+    }
+}
+
+fn b3(bytes: &[u8]) -> String {
+    format!("blake3:{}", forl_types::Digest32::of_content(bytes))
+}
+
+fn json_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Append JSONL lines to `$FORL_BD032_OUT/<file>` when the variable is set.
+fn emit(file: &str, lines: &[String]) {
+    let Some(dir) = std::env::var_os("FORL_BD032_OUT") else {
+        return;
+    };
+    let dir = PathBuf::from(dir);
+    std::fs::create_dir_all(&dir).expect("create FORL_BD032_OUT");
+    let mut text = String::new();
+    for l in lines {
+        text.push_str(l);
+        text.push('\n');
+    }
+    std::fs::write(dir.join(file), text).expect("write evidence");
+}
+
+/// The registry files on disk, by schema name.
+fn registry_files() -> BTreeMap<String, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    for e in std::fs::read_dir(repo().join("registries")).expect("registries/") {
+        let p = e.expect("dir entry").path();
+        if p.extension().and_then(|x| x.to_str()) == Some("toml") {
+            let name = p
+                .file_stem()
+                .and_then(|x| x.to_str())
+                .expect("utf-8 name")
+                .to_string();
+            out.insert(name, std::fs::read(&p).expect("read registry"));
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Honest parses, round trips and key order.
+// ---------------------------------------------------------------------------------------------------------------------
+
+#[test]
+fn every_registry_file_has_a_schema_and_parses() {
+    let files = registry_files();
+    assert!(files.len() >= 11, "only {} registry files", files.len());
+    let mut lines = Vec::new();
+    for (name, bytes) in &files {
+        let info = forl_registry::schema(name)
+            .unwrap_or_else(|| panic!("registries/{name}.toml has no schema in forl-registry"));
+        let rows = load(name, Milestone::Wk0, bytes).unwrap_or_else(|e| panic!("{e}"));
+        assert!(rows > 0, "{name} parsed to no rows");
+        let canon = canonical(name, bytes).expect("canonical rendering");
+        lines.push(format!(
+            "{{\"step\":\"honest_parse\",\"registry\":{},\"phase\":{},\"owner\":{},\"input_blake3\":{},\"rows\":{rows},\"canonical_blake3\":{}}}",
+            json_str(name),
+            json_str(info.phase.as_str()),
+            json_str(info.owner),
+            json_str(&b3(bytes)),
+            json_str(&b3(canon.as_bytes()))
+        ));
+    }
+    // Schemas without a file yet: tenants (rows from BD-331, M2-PILOT).
+    for s in SCHEMAS {
+        if !files.contains_key(s.name) {
+            assert_eq!(
+                s.name, "tenants",
+                "{} has a schema but no registry file",
+                s.name
+            );
+        }
+    }
+    assert_eq!(
+        load("owner_rulings", Milestone::Wk0, &files["owner_rulings"]),
+        Ok(27)
+    );
+    emit("honest_parse.jsonl", &lines);
+}
+
+/// The typed rows of `S` for both byte strings are equal.
+fn same_rows<S: RegistrySchema>(a: &[u8], b: &[u8]) {
+    let x = S::parse(a).unwrap_or_else(|e| panic!("{e}"));
+    let y = S::parse(b).unwrap_or_else(|e| panic!("{e}"));
+    assert!(x == y, "{}: typed rows differ", S::NAME);
+}
+
+/// The table rendered with every table's keys in reverse order (inline tables throughout).
+fn render_reversed(t: &Table) -> String {
+    fn scalar(v: &Value) -> String {
+        let mut t = Table::new();
+        t.insert("k".into(), v.clone());
+        let s = ftoml::render(&t);
+        s["k = ".len()..s.len() - 1].to_string()
+    }
+    fn key(k: &str) -> String {
+        let mut t = Table::new();
+        t.insert(k.into(), Value::Boolean(true));
+        let s = ftoml::render(&t);
+        s[..s.len() - " = true\n".len()].to_string()
+    }
+    fn value(v: &Value) -> String {
+        match v {
+            Value::Table(t) => {
+                let body: Vec<String> = t
+                    .iter()
+                    .rev()
+                    .map(|(k, x)| format!("{} = {}", key(k), value(x)))
+                    .collect();
+                format!("{{{}}}", body.join(", "))
+            }
+            Value::Array(a) => format!("[{}]", a.iter().map(value).collect::<Vec<_>>().join(", ")),
+            other => scalar(other),
+        }
+    }
+    let mut out = String::new();
+    for (k, v) in t.iter().rev() {
+        let _ = writeln!(out, "{} = {}", key(k), value(v));
+    }
+    out
+}
+
+#[test]
+fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
+    let files = registry_files();
+    for (name, bytes) in &files {
+        let tree = ftoml::parse(bytes).expect("parse");
+        let canon = canonical(name, bytes).expect("canonical");
+        assert_eq!(
+            ftoml::parse(canon.as_bytes()).expect("reparse"),
+            tree,
+            "{name}: round trip"
+        );
+        assert_eq!(
+            canonical(name, canon.as_bytes()).expect("canonical twice"),
+            canon,
+            "{name}: idempotent"
+        );
+        let rev = render_reversed(&tree);
+        assert_eq!(
+            ftoml::parse(rev.as_bytes()).expect("reversed parse"),
+            tree,
+            "{name}: reversed tree"
+        );
+        assert_eq!(
+            canonical(name, rev.as_bytes()).expect("reversed canonical"),
+            canon,
+            "{name}: reversed canonical"
+        );
+        // Same bytes, same value; reordered keys, same value.
+        match name.as_str() {
+            "aliases" => same_rows::<Aliases>(bytes, rev.as_bytes()),
+            "archive_snapshots" => same_rows::<ArchiveSnapshots>(bytes, rev.as_bytes()),
+            "close_policy" => same_rows::<ClosePolicy>(bytes, rev.as_bytes()),
+            "crates" => same_rows::<Crates>(bytes, rev.as_bytes()),
+            "deps_allowlist" => same_rows::<DepsAllowlist>(bytes, rev.as_bytes()),
+            "human_budget" => same_rows::<HumanBudget>(bytes, rev.as_bytes()),
+            "milestones" => same_rows::<Milestones>(bytes, rev.as_bytes()),
+            "open_data_02_rows" => same_rows::<OpenData02Rows>(bytes, rev.as_bytes()),
+            "owner_rulings" => same_rows::<OwnerRulings>(bytes, rev.as_bytes()),
+            "premise_attribution" => same_rows::<PremiseAttribution>(bytes, rev.as_bytes()),
+            "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
+            other => panic!("no typed comparison for {other}"),
+        }
+        same_rows_any(name, bytes);
+    }
+    same_rows::<Tenants>(
+        &fixture("tenants_honest.toml"),
+        render_reversed(&ftoml::parse(&fixture("tenants_honest.toml")).unwrap()).as_bytes(),
+    );
+}
+
+fn same_rows_any(name: &str, bytes: &[u8]) {
+    // Determinism: two parses of the same bytes give the same value.
+    let a = load(name, Milestone::Wk0, bytes);
+    let b = load(name, Milestone::Wk0, bytes);
+    assert_eq!(a, b, "{name}: nondeterministic parse");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The TOML reader against the `toml` crate (test-only oracle).
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn from_oracle(v: &toml::Value) -> Value {
+    match v {
+        toml::Value::String(s) => Value::String(s.clone()),
+        toml::Value::Integer(i) => Value::Integer(*i),
+        toml::Value::Float(f) => Value::Float(*f),
+        toml::Value::Boolean(b) => Value::Boolean(*b),
+        toml::Value::Datetime(d) => Value::String(datetime_key(&d.to_string())),
+        toml::Value::Array(a) => Value::Array(a.iter().map(from_oracle).collect()),
+        toml::Value::Table(t) => {
+            Value::Table(t.iter().map(|(k, x)| (k.clone(), from_oracle(x))).collect())
+        }
+    }
+}
+
+/// A date-time's comparison key: `T` for the date/time separator and `Z` for UTC, both of which TOML lets a file
+/// spell in lower case or (the separator) as a space, and fractional seconds without trailing zeros.
+fn datetime_key(text: &str) -> String {
+    let mut t: Vec<char> = text.chars().collect();
+    if t.len() > 10 && matches!(t[10], ' ' | 't') {
+        t[10] = 'T';
+    }
+    if t.last() == Some(&'z') {
+        let n = t.len() - 1;
+        t[n] = 'Z';
+    }
+    let mut s: String = t.into_iter().collect();
+    if let Some(dot) = s.find('.') {
+        let end = s[dot + 1..]
+            .find(|c: char| !c.is_ascii_digit())
+            .map_or(s.len(), |i| dot + 1 + i);
+        let frac = s[dot + 1..end].trim_end_matches('0').to_string();
+        let tail = s[end..].to_string();
+        s.truncate(dot);
+        if !frac.is_empty() {
+            s.push('.');
+            s.push_str(&frac);
+        }
+        s.push_str(&tail);
+    }
+    format!("datetime:{s}")
+}
+
+/// Our tree with date-times written as the oracle's conversion writes them.
+fn comparable(v: &Value) -> Value {
+    match v {
+        Value::Datetime(d) => Value::String(datetime_key(&d.text)),
+        Value::Array(a) => Value::Array(a.iter().map(comparable).collect()),
+        Value::Table(t) => {
+            Value::Table(t.iter().map(|(k, x)| (k.clone(), comparable(x))).collect())
+        }
+        Value::Float(f) if f.is_nan() => Value::String("nan".into()),
+        Value::Float(f) => Value::Float(*f),
+        other => other.clone(),
+    }
+}
+
+/// `None` when both readers agree; otherwise what differs. A refusal at this crate's documented nesting limit
+/// (64 levels; 64 key parts) where the oracle accepts is agreement.
+fn oracle_disagreement(bytes: &[u8]) -> Option<String> {
+    let ours = ftoml::parse(bytes);
+    let theirs = std::str::from_utf8(bytes)
+        .map_err(|e| e.to_string())
+        .and_then(|s| toml::from_str::<toml::Table>(s).map_err(|e| e.to_string()));
+    match (ours, theirs) {
+        (Ok(a), Ok(b)) => {
+            let a = comparable(&Value::Table(a));
+            let b = comparable(&from_oracle(&toml::Value::Table(b)));
+            (a != b).then(|| "both accept, trees differ".to_string())
+        }
+        (Err(_), Err(_)) => None,
+        (Err(e), Ok(_))
+            if e.msg.contains("nesting deeper than") || e.msg.contains("more than 64 parts") =>
+        {
+            None
+        }
+        (Err(e), Ok(_)) => Some(format!(
+            "we refuse ({}:{} {}), the oracle accepts",
+            e.line, e.col, e.msg
+        )),
+        (Ok(_), Err(e)) => Some(format!(
+            "we accept, the oracle refuses: {}",
+            e.lines().next().unwrap_or("")
+        )),
+    }
+}
+
+#[test]
+fn toml_reader_agrees_with_the_oracle_on_every_registry_and_fixture() {
+    let mut inputs: Vec<(String, Vec<u8>)> = registry_files().into_iter().collect();
+    for e in std::fs::read_dir(repo().join("tests/fixtures/bd_032")).expect("fixtures") {
+        let p = e.expect("entry").path();
+        if p.extension().and_then(|x| x.to_str()) == Some("toml") {
+            inputs.push((p.display().to_string(), std::fs::read(&p).expect("fixture")));
+        }
+    }
+    let cases: &[&str] = &[
+        "a = 1\nb = 0x1F\nc = 0o17\nd = 0b101\ne = 1_000\nf = -0.0\ng = 6.02e23\nh = inf\ni = -nan\n",
+        "s = \"\\u00e9\\U0001F600\\t\"\nl = 'C:\\x'\nm = \"\"\"\nline\\\n  joined\"\"\"\nn = '''\nraw\\n'''\n",
+        "d1 = 1979-05-27T07:32:00Z\nd2 = 1979-05-27T00:32:00.999999-07:00\nd3 = 1979-05-27\nd4 = 07:32:00\nd5 = 1979-05-27 07:32:00\n",
+        "[a.b]\nc = 1\n[a]\nd = 2\n[[x.y]]\nz = 1\n[[x.y]]\nz = 2\n",
+        "a.b.c = 1\na.d = 2\n\"quoted key\".e = [1, [2, 3], {f = \"g\"}]\n",
+        "a = [\n  1,\n  2, # comment\n]\nb = { c = 1, d.e = 2 }\n",
+        "a = 1\na = 2\n",
+        "[t]\nx = 1\n[t]\ny = 2\n",
+        "a = {b = 1}\na.c = 2\n",
+        "a = 01\n",
+        "a = 9223372036854775808\n",
+        "a = \"\\x41\"\n",
+        "a = 1979-02-30\n",
+        "a = [1, \"two\"]\n",
+        "bare-key_1 = true\n'literal key' = false\n",
+        // C1 controls are ordinary characters; C0 controls other than tab are not (the fuzz found the C1 case).
+        "a = \"\u{87}\" # \u{85}\nb = '\u{9f}'\n",
+        "a = \"\u{1}\"\n",
+        "a = 1 # \u{7f}\n",
+    ];
+    for (i, c) in cases.iter().enumerate() {
+        inputs.push((format!("case {i}"), c.as_bytes().to_vec()));
+    }
+    let bad: Vec<String> = inputs
+        .iter()
+        .filter_map(|(n, b)| oracle_disagreement(b).map(|d| format!("{n}: {d}")))
+        .collect();
+    assert!(
+        bad.is_empty(),
+        "the TOML reader and the oracle disagree:\n{}",
+        bad.join("\n")
+    );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Fuzzing: 10⁴ inputs per registry, zero panics.
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+    fn below(&mut self, n: usize) -> usize {
+        if n == 0 {
+            0
+        } else {
+            (self.next() % n as u64) as usize
+        }
+    }
+}
+
+fn line_spans(b: &[u8]) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    for (i, &c) in b.iter().enumerate() {
+        if c == b'\n' {
+            out.push((start, i + 1));
+            start = i + 1;
+        }
+    }
+    if start < b.len() {
+        out.push((start, b.len()));
+    }
+    out
+}
+
+fn byte_mutation(rng: &mut Rng, seed: &[u8]) -> (&'static str, Vec<u8>) {
+    let mut b = seed.to_vec();
+    let op = rng.below(8);
+    let name = match op {
+        0 => {
+            let i = rng.below(b.len());
+            b[i] ^= 1 << rng.below(8);
+            "byte_flip"
+        }
+        1 => {
+            b.truncate(rng.below(b.len()));
+            "truncation"
+        }
+        2 => {
+            let lines = line_spans(&b);
+            let (s, e) = lines[rng.below(lines.len())];
+            let copy = b[s..e].to_vec();
+            b.splice(e..e, copy);
+            "duplicated_line"
+        }
+        3 => {
+            let lines = line_spans(&b);
+            let (s, e) = lines[rng.below(lines.len())];
+            b.drain(s..e);
+            "deleted_line"
+        }
+        4 => {
+            let d = 1 + rng.below(300);
+            let (open, close) = if rng.below(2) == 0 {
+                ("[", "]")
+            } else {
+                ("{a = ", "}")
+            };
+            let mut ins = String::from("zz_nest = ");
+            ins.push_str(&open.repeat(d));
+            ins.push('1');
+            ins.push_str(&close.repeat(d));
+            ins.push('\n');
+            let lines = line_spans(&b);
+            let at = lines.first().map_or(0, |_| lines[rng.below(lines.len())].0);
+            b.splice(at..at, ins.into_bytes());
+            "deep_nesting"
+        }
+        5 => {
+            let bad: [&[u8]; 4] = [
+                &[0xff],
+                &[0xc3],
+                &[0xed, 0xa0, 0x80],
+                &[0xf4, 0x90, 0x80, 0x80],
+            ];
+            let at = rng.below(b.len() + 1);
+            b.splice(at..at, bad[rng.below(4)].iter().copied());
+            "invalid_utf8"
+        }
+        6 => {
+            let digits: Vec<usize> = (0..b.len()).filter(|&i| b[i].is_ascii_digit()).collect();
+            if let Some(&i) = digits.get(rng.below(digits.len().max(1))) {
+                let n = 20 + rng.below(30);
+                let big: Vec<u8> = (0..n)
+                    .map(|k| {
+                        if k == 0 {
+                            b'9'
+                        } else {
+                            b'0' + (rng.below(10) as u8)
+                        }
+                    })
+                    .collect();
+                let mut e = i;
+                while e < b.len() && b[e].is_ascii_digit() {
+                    e += 1;
+                }
+                b.splice(i..e, big);
+            }
+            "enormous_integer"
+        }
+        _ => {
+            let s = rng.below(b.len());
+            let e = (s + 1 + rng.below(64)).min(b.len());
+            let chunk = b[s..e].to_vec();
+            let at = rng.below(b.len() + 1);
+            b.splice(at..at, chunk);
+            "splice"
+        }
+    };
+    (name, b)
+}
+
+/// A random path into the tree, as keys and indices.
+fn pick_path(rng: &mut Rng, mut v: &Value) -> Vec<Result<String, usize>> {
+    let mut path = Vec::new();
+    loop {
+        match v {
+            Value::Table(t) if !t.is_empty() && (path.is_empty() || rng.below(3) != 0) => {
+                let (k, x) = t.iter().nth(rng.below(t.len())).expect("in range");
+                path.push(Ok(k.clone()));
+                v = x;
+            }
+            Value::Array(a) if !a.is_empty() && rng.below(3) != 0 => {
+                let i = rng.below(a.len());
+                path.push(Err(i));
+                v = &a[i];
+            }
+            _ => return path,
+        }
+    }
+}
+
+fn at_mut<'a>(v: &'a mut Value, path: &[Result<String, usize>]) -> &'a mut Value {
+    let mut cur = v;
+    for p in path {
+        cur = match (cur, p) {
+            (Value::Table(t), Ok(k)) => t.get_mut(k).expect("path"),
+            (Value::Array(a), Err(i)) => &mut a[*i],
+            _ => unreachable!("path follows the tree"),
+        };
+    }
+    cur
+}
+
+fn tree_mutation(rng: &mut Rng, seed: &Table) -> (&'static str, Vec<u8>) {
+    let mut root = Value::Table(seed.clone());
+    let path = pick_path(rng, &root);
+    let name;
+    {
+        let target = at_mut(&mut root, &path);
+        match rng.below(6) {
+            0 => {
+                // The key or element at the end of the path is removed below (a missing field).
+                name = "tree_remove";
+                let _ = target;
+            }
+            1 => {
+                name = "tree_retype";
+                *target = match target {
+                    Value::String(_) => Value::Integer(rng.next() as i64),
+                    Value::Integer(_) => Value::Float(-0.5),
+                    Value::Float(_) => Value::Boolean(true),
+                    Value::Boolean(_) => Value::Array(vec![Value::Integer(1)]),
+                    Value::Array(_) => Value::String("x".into()),
+                    Value::Table(_) => Value::String("INT-cc3-7".into()),
+                    Value::Datetime(_) => Value::String("1979-05-27".into()),
+                };
+            }
+            2 => {
+                name = "tree_unknown_key";
+                if let Value::Table(t) = target {
+                    t.insert("zz_unknown".into(), Value::Integer(1));
+                } else {
+                    *target = Value::Float(f64::MAX);
+                }
+            }
+            3 => {
+                name = "tree_duplicate_element";
+                if let Value::Array(a) = target
+                    && !a.is_empty()
+                {
+                    let x = a[rng.below(a.len())].clone();
+                    a.push(x);
+                } else {
+                    *target = Value::String(String::new());
+                }
+            }
+            4 => {
+                name = "tree_id_cell";
+                let cells = [
+                    Value::Integer(42),
+                    Value::Float(7.0),
+                    Value::String("INT-cc3-7".into()),
+                    Value::String("OPEN-OWN-1".into()),
+                    Value::String("BD-1".into()),
+                    Value::String("WK0-9".into()),
+                ];
+                *target = cells[rng.below(cells.len())].clone();
+            }
+            _ => {
+                name = "tree_string_edit";
+                *target = match &*target {
+                    Value::String(s) => {
+                        let mut s = s.clone();
+                        s.insert(
+                            s.len() / 2,
+                            ['\u{0301}', ' ', '\u{0}', '@', '\u{FEFF}'][rng.below(5)],
+                        );
+                        Value::String(s)
+                    }
+                    other => Value::Array(vec![other.clone(), other.clone()]),
+                };
+            }
+        }
+    }
+    if name == "tree_remove"
+        && let Some(last) = path.last()
+    {
+        match (at_mut(&mut root, &path[..path.len() - 1]), last) {
+            (Value::Table(t), Ok(k)) => {
+                t.remove(k);
+            }
+            (Value::Array(a), Err(i)) => {
+                a.remove(*i);
+            }
+            _ => {}
+        }
+    }
+    let Value::Table(t) = root else {
+        unreachable!()
+    };
+    (name, ftoml::render(&t).into_bytes())
+}
+
+/// The fuzz seed for each schema: its registry file, a trimmed archive (two of its rows), or a fixture.
+fn fuzz_seeds() -> BTreeMap<&'static str, Vec<u8>> {
+    let files = registry_files();
+    let mut out = BTreeMap::new();
+    for s in SCHEMAS {
+        let seed = match s.name {
+            "tenants" => fixture("tenants_honest.toml"),
+            "archive_snapshots" => fixture("archive_honest_two_part.toml"),
+            name => files
+                .get(name)
+                .cloned()
+                .unwrap_or_else(|| panic!("no fuzz seed for {name}")),
+        };
+        out.insert(s.name, seed);
+    }
+    out
+}
+
+#[test]
+fn fuzz_ten_thousand_inputs_per_registry_without_a_panic() {
+    const N: usize = 10_000;
+    let seeds = fuzz_seeds();
+    // A schema added without a seed fails here, not silently.
+    assert_eq!(seeds.len(), SCHEMAS.len());
+    let mut lines = Vec::new();
+    let mut total_disagreements = Vec::new();
+    for s in SCHEMAS {
+        let seed = &seeds[s.name];
+        assert!((s.check)(seed).is_ok(), "{}: the seed must parse", s.name);
+        let seed_tree = ftoml::parse(seed).expect("seed tree");
+        let mut rng = Rng(u64::from_le_bytes(*b"bd032fz!")
+            ^ s.name
+                .bytes()
+                .fold(0u64, |h, c| h.wrapping_mul(31).wrapping_add(c.into())));
+        let mut by_kind: BTreeMap<String, usize> = BTreeMap::new();
+        let mut by_op: BTreeMap<&str, usize> = BTreeMap::new();
+        let mut corpus = forl_types::Digest32::of_content(b"");
+        let mut hasher_input = Vec::new();
+        let (mut panics, mut ok, mut oracle_checked) = (0usize, 0usize, 0usize);
+        for i in 0..N {
+            let (op, input) = if i % 2 == 0 {
+                byte_mutation(&mut rng, seed)
+            } else {
+                tree_mutation(&mut rng, &seed_tree)
+            };
+            *by_op.entry(op).or_default() += 1;
+            hasher_input.extend_from_slice(&(input.len() as u64).to_le_bytes());
+            hasher_input.extend_from_slice(&input);
+            if hasher_input.len() > (1 << 24) {
+                let mut acc = corpus.to_string().into_bytes();
+                acc.extend_from_slice(&hasher_input);
+                corpus = forl_types::Digest32::of_content(&acc);
+                hasher_input.clear();
+            }
+            let check = s.check;
+            let r = std::panic::catch_unwind(|| check(&input));
+            match r {
+                Err(_) => {
+                    panics += 1;
+                    eprintln!("PANIC: registry {} input {} step fuzz", s.name, b3(&input));
+                }
+                Ok(Ok(_)) => ok += 1,
+                Ok(Err(e)) => {
+                    *by_kind.entry(e.lint_id().to_string()).or_default() += 1;
+                    let refusal = e
+                        .refusal()
+                        .expect("a load error is a 902")
+                        .expect("the catalogue resolves 902");
+                    assert_eq!(refusal.code().value(), 902);
+                    assert_eq!(refusal.subcase(), Some(REGISTRY_LOAD_REJECTED));
+                }
+            }
+            if i % 2 == 0 && i % 16 == 0 {
+                oracle_checked += 1;
+                if let Some(d) = oracle_disagreement(&input) {
+                    total_disagreements.push(format!("{} {op} {}: {d}", s.name, b3(&input)));
+                }
+            }
+        }
+        let mut acc = corpus.to_string().into_bytes();
+        acc.extend_from_slice(&hasher_input);
+        corpus = forl_types::Digest32::of_content(&acc);
+        assert_eq!(panics, 0, "{}: {panics} panics", s.name);
+        assert!(ok + by_kind.values().sum::<usize>() == N);
+        assert!(
+            by_kind.len() >= 4,
+            "{}: the fuzz reached only {:?}",
+            s.name,
+            by_kind
+        );
+        let kinds: Vec<String> = by_kind
+            .iter()
+            .map(|(k, n)| format!("{}:{n}", json_str(k)))
+            .collect();
+        let ops: Vec<String> = by_op
+            .iter()
+            .map(|(k, n)| format!("{}:{n}", json_str(k)))
+            .collect();
+        lines.push(format!(
+            "{{\"step\":\"fuzz\",\"registry\":{},\"seed_blake3\":{},\"inputs\":{N},\"panics\":{panics},\"ok\":{ok},\"errors_by_lint_id\":{{{}}},\"inputs_by_mutation\":{{{}}},\"corpus_blake3\":{},\"oracle_compared\":{oracle_checked}}}",
+            json_str(s.name),
+            json_str(&b3(seed)),
+            kinds.join(","),
+            ops.join(","),
+            json_str(&format!("blake3:{corpus}"))
+        ));
+    }
+    emit("fuzz.jsonl", &lines);
+    assert!(
+        total_disagreements.is_empty(),
+        "oracle disagreements:\n{}",
+        total_disagreements.join("\n")
+    );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Typed errors: unknown, missing, version, ids.
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn err_of(name: &str, bytes: &[u8]) -> RegistryError {
+    match load(name, Milestone::M3, bytes) {
+        Err(e) => e,
+        Ok(n) => panic!("{name}: expected a rejection, got {n} rows"),
+    }
+}
+
+#[test]
+fn unknown_missing_and_version_errors_are_typed() {
+    let e = err_of("refusals", &fixture("planted_refusals_unknown_field.toml"));
+    assert_eq!(e.kind, ErrorKind::UnknownField);
+    assert!(e.path.ends_with("severity"), "{e}");
+    assert_eq!(e.lint_id(), "registry/unknown-field");
+
+    let e = err_of(
+        "human_budget",
+        &fixture("planted_human_budget_missing_field.toml"),
+    );
+    assert_eq!(e.kind, ErrorKind::MissingField);
+    assert!(e.path.ends_with("quota"), "{e}");
+
+    let e = err_of(
+        "milestones",
+        &fixture("planted_milestones_schema_version.toml"),
+    );
+    assert!(
+        matches!(&e.kind, ErrorKind::SchemaVersion { found, expected }
+        if found.contains("forl.milestones.v2") && expected == "forl.milestones.v1"),
+        "{e}"
+    );
+
+    let e = err_of("tenants", &fixture("planted_tenants_unknown_field.toml"));
+    assert_eq!(e.kind, ErrorKind::UnknownField);
+    assert!(e.path.ends_with("market"), "{e}");
+}
+
+#[test]
+fn id_fields_go_through_the_grammar() {
+    // An adjudication citation is never a registry id.
+    assert!(ids::is_adjudication_citation("INT-cc3-7"));
+    let e = err_of("owner_rulings", &fixture("planted_adjudication_alias.toml"));
+    assert_eq!(e.kind, ErrorKind::BadId, "{e}");
+    assert_eq!(e.row, "OPEN-OWN-03");
+    // Zero-padding is never normalised: both spellings are valid ids and stay distinct.
+    assert!(ids::check(ids::IdKind::Invariant, "INV-WAR-1").is_ok());
+    assert!(ids::check(ids::IdKind::Invariant, "INV-WAR-01").is_ok());
+    let rows = Aliases::parse(&fixture("aliases_zero_padding.toml")).expect("both spellings load");
+    assert_eq!(rows.aliases["INV-WAR-1"].target, 902);
+    assert_eq!(rows.aliases["INV-WAR-01"].target, 506);
+    // OPEN-OWN-1 is not OPEN-OWN-01's spelling: refused, not padded.
+    let e = err_of(
+        "premise_attribution",
+        &fixture("planted_premise_unpadded_id.toml"),
+    );
+    assert_eq!(e.kind, ErrorKind::BadId, "{e}");
+    assert!(e.path.ends_with("owner_ruling"));
+    // Numeric cells are refused through the strict-string parser, never coerced.
+    let e = err_of("tenants", &fixture("planted_tenants_numeric_id.toml"));
+    assert_eq!(e.kind, ErrorKind::BadId);
+    assert!(e.detail.contains("integer(42)"), "{e}");
+    let e = err_of("tenants", &fixture("planted_tenants_float_id.toml"));
+    assert_eq!(e.kind, ErrorKind::BadId);
+    assert!(e.detail.contains("float(7)"), "{e}");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The compiled Day-1 lint against the standalone checker.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// A minimal JSON reader for the verdict files (objects, arrays, strings, numbers, booleans, null).
+#[derive(Clone, Debug, PartialEq)]
+enum J {
+    Null,
+    Bool(bool),
+    Num(f64),
+    Str(String),
+    Arr(Vec<J>),
+    Obj(BTreeMap<String, J>),
+}
+
+impl J {
+    fn get(&self, k: &str) -> &J {
+        match self {
+            J::Obj(m) => m.get(k).unwrap_or(&J::Null),
+            _ => &J::Null,
+        }
+    }
+    fn s(&self) -> &str {
+        match self {
+            J::Str(s) => s,
+            other => panic!("not a string: {other:?}"),
+        }
+    }
+    fn arr(&self) -> &[J] {
+        match self {
+            J::Arr(a) => a,
+            other => panic!("not an array: {other:?}"),
+        }
+    }
+    fn n(&self) -> f64 {
+        match self {
+            J::Num(n) => *n,
+            other => panic!("not a number: {other:?}"),
+        }
+    }
+}
+
+fn parse_json(s: &str) -> J {
+    fn ws(b: &[char], i: &mut usize) {
+        while *i < b.len() && b[*i].is_whitespace() {
+            *i += 1;
+        }
+    }
+    fn val(b: &[char], i: &mut usize) -> J {
+        ws(b, i);
+        match b[*i] {
+            '{' => {
+                *i += 1;
+                let mut m = BTreeMap::new();
+                loop {
+                    ws(b, i);
+                    if b[*i] == '}' {
+                        *i += 1;
+                        return J::Obj(m);
+                    }
+                    let J::Str(k) = val(b, i) else { panic!("key") };
+                    ws(b, i);
+                    assert_eq!(b[*i], ':');
+                    *i += 1;
+                    let v = val(b, i);
+                    m.insert(k, v);
+                    ws(b, i);
+                    if b[*i] == ',' {
+                        *i += 1;
+                    }
+                }
+            }
+            '[' => {
+                *i += 1;
+                let mut a = Vec::new();
+                loop {
+                    ws(b, i);
+                    if b[*i] == ']' {
+                        *i += 1;
+                        return J::Arr(a);
+                    }
+                    a.push(val(b, i));
+                    ws(b, i);
+                    if b[*i] == ',' {
+                        *i += 1;
+                    }
+                }
+            }
+            '"' => {
+                *i += 1;
+                let mut s = String::new();
+                loop {
+                    let c = b[*i];
+                    *i += 1;
+                    match c {
+                        '"' => return J::Str(s),
+                        '\\' => {
+                            let e = b[*i];
+                            *i += 1;
+                            match e {
+                                'n' => s.push('\n'),
+                                't' => s.push('\t'),
+                                'r' => s.push('\r'),
+                                'b' => s.push('\u{8}'),
+                                'f' => s.push('\u{c}'),
+                                'u' => {
+                                    let hex: String = b[*i..*i + 4].iter().collect();
+                                    *i += 4;
+                                    let mut cp = u32::from_str_radix(&hex, 16).expect("hex");
+                                    if (0xD800..0xDC00).contains(&cp)
+                                        && b[*i] == '\\'
+                                        && b[*i + 1] == 'u'
+                                    {
+                                        let lo: String = b[*i + 2..*i + 6].iter().collect();
+                                        *i += 6;
+                                        let lo = u32::from_str_radix(&lo, 16).expect("hex");
+                                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                                    }
+                                    s.push(char::from_u32(cp).expect("scalar"));
+                                }
+                                other => s.push(other),
+                            }
+                        }
+                        c => s.push(c),
+                    }
+                }
+            }
+            't' => {
+                *i += 4;
+                J::Bool(true)
+            }
+            'f' => {
+                *i += 5;
+                J::Bool(false)
+            }
+            'n' => {
+                *i += 4;
+                J::Null
+            }
+            _ => {
+                let st = *i;
+                while *i < b.len() && "+-0123456789.eE".contains(b[*i]) {
+                    *i += 1;
+                }
+                J::Num(
+                    b[st..*i]
+                        .iter()
+                        .collect::<String>()
+                        .parse()
+                        .expect("number"),
+                )
+            }
+        }
+    }
+    let chars: Vec<char> = s.chars().collect();
+    let mut i = 0;
+    val(&chars, &mut i)
+}
+
+fn jsonl(text: &str) -> Vec<J> {
+    text.lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(parse_json)
+        .collect()
+}
+
+struct Day1 {
+    plan: String,
+    beads: BTreeSet<String>,
+}
+
+fn day1_inputs(header: &J) -> Day1 {
+    let plan_path = input_path(header.get("plan").s());
+    let plan = std::fs::read(&plan_path).unwrap_or_else(|e| {
+        panic!(
+            "the Day-1 replay needs the plan ({}): {e}; set FORL_BD032_INPUTS",
+            plan_path.display()
+        )
+    });
+    assert_eq!(
+        b3(&plan),
+        header.get("plan_blake3").s(),
+        "the plan is not the one the checker read"
+    );
+    let map_path = input_path(header.get("bead_map").s());
+    let map =
+        std::fs::read(&map_path).unwrap_or_else(|e| panic!("bead map {}: {e}", map_path.display()));
+    assert_eq!(
+        b3(&map),
+        header.get("bead_map_blake3").s(),
+        "the bead map is not the one the checker read"
+    );
+    let beads = match parse_json(std::str::from_utf8(&map).expect("utf-8")) {
+        J::Obj(m) => m.keys().cloned().collect(),
+        J::Arr(a) => a.iter().map(|x| x.s().to_string()).collect(),
+        other => panic!("bead map: {other:?}"),
+    };
+    Day1 {
+        plan: String::from_utf8(plan).expect("plan is UTF-8"),
+        beads,
+    }
+}
+
+fn repo_file(rel: &str) -> Option<Vec<u8>> {
+    let p = input_path(rel);
+    if p.is_file() {
+        return std::fs::read(p).ok();
+    }
+    let p = repo().join(rel);
+    if p.is_file() {
+        std::fs::read(p).ok()
+    } else {
+        None
+    }
+}
+
+fn kind_str(k: Kind) -> &'static str {
+    k.as_str()
+}
+
+#[test]
+fn day1_replay_reproduces_the_standalone_checker() {
+    let recs = jsonl(&String::from_utf8(fixture("day1_expected.jsonl")).expect("utf-8"));
+    let header = &recs[0];
+    assert_eq!(header.get("kind").s(), "header");
+    assert_eq!(
+        b3(&read(header.get("checker").s())),
+        header.get("checker_blake3").s(),
+        "the standalone checker changed since its verdicts were recorded; rerun make_fixtures.py"
+    );
+    let inputs = day1_inputs(header);
+    let rf = |p: &str| repo_file(p);
+    let mut lines = Vec::new();
+    for rec in &recs[1..] {
+        let path = rec.get("fixture").s();
+        let bytes = read(path);
+        assert_eq!(
+            b3(&bytes),
+            rec.get("fixture_blake3").s(),
+            "{path} changed since its verdict was recorded"
+        );
+        let v = owner_lint::check(
+            Ok(&bytes),
+            &Inputs {
+                plan: Ok(&inputs.plan),
+                plan_path: header.get("plan").s(),
+                repo_file: &rf,
+                bead_map: Some(Ok(inputs.beads.clone())),
+            },
+        );
+        let want: Vec<(String, String, String, String, String)> = rec
+            .get("rejections")
+            .arr()
+            .iter()
+            .map(|r| {
+                (
+                    r.get("row").s().to_string(),
+                    r.get("field").s().to_string(),
+                    r.get("rule").s().to_string(),
+                    r.get("detail").s().to_string(),
+                    r.get("kind").s().to_string(),
+                )
+            })
+            .collect();
+        let got: Vec<(String, String, String, String, String)> = v
+            .rejections
+            .iter()
+            .map(|r| {
+                (
+                    r.row.clone(),
+                    r.field.clone(),
+                    r.rule.clone(),
+                    r.detail.clone(),
+                    kind_str(r.kind).to_string(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            got, want,
+            "{path}: the compiled lint and the standalone checker differ"
+        );
+        assert_eq!(
+            f64::from(v.exit_code()),
+            rec.get("exit").n(),
+            "{path}: exit"
+        );
+        let rules: Vec<String> = got.iter().map(|g| json_str(&g.2)).collect();
+        lines.push(format!(
+            "{{\"step\":\"day1_replay\",\"fixture\":{},\"fixture_blake3\":{},\"exit\":{},\"rules\":[{}],\"matches_standalone\":true}}",
+            json_str(path),
+            json_str(&b3(&bytes)),
+            v.exit_code(),
+            rules.join(",")
+        ));
+    }
+    // BD-001's recorded gate runs agree too (the honest registry and the planted Ruled row).
+    for rec in jsonl(&String::from_utf8(read("evidence/BD-001/checker.jsonl")).expect("utf-8")) {
+        let J::Str(reg) = rec.get("registry") else {
+            continue;
+        };
+        let hit = recs[1..]
+            .iter()
+            .find(|r| r.get("fixture").s() == reg)
+            .expect("recorded run is replayed");
+        assert_eq!(
+            hit.get("exit").n(),
+            rec.get("exit").n(),
+            "{reg}: exit differs from evidence/BD-001"
+        );
+        assert_eq!(
+            hit.get("rejections"),
+            rec.get("rejections"),
+            "{reg}: rejections differ from evidence/BD-001"
+        );
+    }
+    emit("day1_replay.jsonl", &lines);
+}
+
+#[test]
+fn owner_rulings_typed_parse_carries_the_day1_rules() {
+    let honest = read("registries/owner_rulings.toml");
+    let rows = OwnerRulings::parse(&honest).expect("honest registry");
+    let blockers: Vec<&str> = rows
+        .durable_output_blockers()
+        .map(|r| r.id.as_str())
+        .collect();
+    assert_eq!(
+        blockers,
+        [
+            "OPEN-OWN-02",
+            "OPEN-OWN-04",
+            "OPEN-OWN-15",
+            "OPEN-OWN-17",
+            "OPEN-OWN-18",
+            "OPEN-OWN-19"
+        ]
+    );
+    for r in rows.rulings.values() {
+        assert_eq!(
+            forl_types::Digest32::of_content(r.default.as_bytes()),
+            r.default_digest,
+            "{}",
+            r.id
+        );
+    }
+    let cases: &[(&str, &str, &str)] = &[
+        (
+            "planted_default_missing.toml",
+            "OPEN-OWN-05",
+            "registry/missing-field",
+        ),
+        (
+            "planted_default_digest_missing.toml",
+            "OPEN-OWN-07",
+            "registry/missing-field",
+        ),
+        (
+            "planted_blocker_unflagged.toml",
+            "OPEN-OWN-04",
+            "owner_rulings/blocker_flag_missing",
+        ),
+        (
+            "planted_personal_email.toml",
+            "OPEN-OWN-09",
+            "owner_rulings/personal_data",
+        ),
+        (
+            "planted_adjudication_alias.toml",
+            "OPEN-OWN-03",
+            "registry/bad-id",
+        ),
+    ];
+    for (f, row, lint) in cases {
+        let e = OwnerRulings::parse(&fixture(f)).expect_err(f);
+        assert_eq!((e.row.as_str(), e.lint_id()), (*row, *lint), "{f}: {e}");
+    }
+    let e = OwnerRulings::parse(&read("tests/fixtures/bd_001/planted_r1_04_owner_role.toml"))
+        .expect_err("r1-04");
+    assert_eq!(
+        (e.row.as_str(), e.lint_id()),
+        ("OPEN-R1-04", "owner_rulings/open_r1_04_role")
+    );
+    // The Ruled row names an ADR in the right form; whether the file exists is a repository fact the bytes-only parse
+    // cannot see. The Day-1 lint (`owner_lint::check`, and `xtask lint registries`) refuses it.
+    assert!(
+        OwnerRulings::parse(&read(
+            "tests/fixtures/bd_001/planted_ruled_without_adr.toml"
+        ))
+        .is_ok()
+    );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hydration, the 902 payload, tenants, the archive row rules.
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct LaterRegistry;
+
+impl RegistrySchema for LaterRegistry {
+    const NAME: &'static str = "later";
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::M1;
+    const OWNER: &'static str = "BD-000";
+    type Rows = ();
+    fn parse(_: &[u8]) -> Result<(), RegistryError> {
+        panic!("a registry whose phase is not installed is never parsed")
+    }
+    fn count(_: &()) -> usize {
+        0
+    }
+}
+
+#[test]
+fn only_installed_registries_hydrate() {
+    let e = hydrate::<LaterRegistry>(Milestone::Wk0, b"anything").expect_err("not installed");
+    assert_eq!(
+        e.kind,
+        ErrorKind::NotInstalled {
+            phase: Milestone::M1,
+            installed: Milestone::Wk0
+        }
+    );
+    assert!(
+        e.refusal().is_none(),
+        "NotInstalled is not a load rejection"
+    );
+    let tenants = fixture("tenants_honest.toml");
+    let mut lines = Vec::new();
+    for (installed, want) in [
+        (Milestone::Wk0, None),
+        (Milestone::M1, None),
+        (Milestone::M2Public, None),
+        (Milestone::M2Pilot, Some(3)),
+        (Milestone::M3, Some(3)),
+    ] {
+        let got = hydrate::<Tenants>(installed, &tenants);
+        match want {
+            None => assert!(
+                matches!(&got, Err(e) if matches!(e.kind, ErrorKind::NotInstalled { .. })),
+                "{installed:?}"
+            ),
+            Some(n) => assert_eq!(got.map(|r| r.rows.len()), Ok(n), "{installed:?}"),
+        }
+        lines.push(format!(
+            "{{\"step\":\"hydration\",\"registry\":\"tenants\",\"phase\":\"M2-PILOT\",\"installed\":{},\"result\":{}}}",
+            json_str(installed.as_str()),
+            json_str(if want.is_some() { "rows" } else { "NotInstalled" })
+        ));
+    }
+    assert!(matches!(
+        load("tenants", Milestone::Wk0, &tenants),
+        Err(e) if matches!(e.kind, ErrorKind::NotInstalled { .. })
+    ));
+    emit("hydration.jsonl", &lines);
+}
+
+#[test]
+fn registry_load_rejected_902_names_file_row_and_lint_id() {
+    let mut lines = Vec::new();
+    for (name, f, lint, row) in [
+        (
+            "premise_attribution",
+            "planted_premise_unpadded_id.toml",
+            "registry/bad-id",
+            "-",
+        ),
+        (
+            "archive_snapshots",
+            "planted_archive_part_unlisted.toml",
+            "archive/part-unlisted",
+            "WK0-03",
+        ),
+        (
+            "tenants",
+            "planted_tenants_numeric_id.toml",
+            "registry/bad-id",
+            "tenant[2]",
+        ),
+    ] {
+        let e = err_of(name, &fixture(f));
+        assert_eq!((e.lint_id(), e.row.as_str()), (lint, row), "{f}: {e}");
+        let r = e.refusal().expect("a 902").expect("catalogue");
+        assert_eq!(r.code().value(), 902);
+        assert_eq!(r.key(), "input_schema_unsupported");
+        assert_eq!(r.subcase(), Some(REGISTRY_LOAD_REJECTED));
+        assert_eq!(r.exit().value(), 5);
+        assert_eq!(r.raised_by(), "forl-registry");
+        let what = r.what();
+        assert!(
+            what.contains(&format!("registries/{name}.toml"))
+                && what.contains(row)
+                && what.contains(lint),
+            "{what}"
+        );
+        lines.push(format!(
+            "{{\"step\":\"registry_load_rejected_902\",\"fixture\":{},\"fixture_blake3\":{},\"registry\":{},\"code\":902,\"subcase\":{},\"exit\":5,\"lint_id\":{},\"row\":{},\"what\":{}}}",
+            json_str(&format!("tests/fixtures/bd_032/{f}")),
+            json_str(&b3(&fixture(f))),
+            json_str(name),
+            json_str(REGISTRY_LOAD_REJECTED),
+            json_str(lint),
+            json_str(row),
+            json_str(what)
+        ));
+    }
+    emit("load_902.jsonl", &lines);
+}
+
+#[test]
+fn tenant_rows_are_forl_types_ids() {
+    let rows = Tenants::parse(&fixture("tenants_honest.toml")).expect("honest tenants");
+    let pairs: Vec<(&str, &str)> = rows
+        .rows
+        .iter()
+        .map(|r| (r.tenant.as_str(), r.region.as_str()))
+        .collect();
+    assert_eq!(
+        pairs,
+        [
+            ("acme-refining", "nw-europe"),
+            ("acme-refining", "us-gulf"),
+            ("borealis-trading", "us-gulf")
+        ]
+    );
+    let _: &forl_types::TenantId = &rows.rows.iter().next().expect("a row").tenant;
+    let e = err_of("tenants", &fixture("planted_tenants_duplicate.toml"));
+    assert_eq!(e.lint_id(), "tenants/duplicate-row");
+}
+
+#[test]
+fn dependency_tree_has_no_market_edge_and_nothing_above_s0() {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let out = std::process::Command::new(cargo)
+        .current_dir(repo())
+        .args([
+            "tree",
+            "-p",
+            "forl-registry",
+            "-e",
+            "normal",
+            "--prefix",
+            "none",
+            "--offline",
+        ])
+        .output()
+        .expect("run cargo tree");
+    assert!(
+        out.status.success(),
+        "cargo tree: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8(out.stdout).expect("utf-8");
+    let names: BTreeSet<String> = text
+        .lines()
+        .filter_map(|l| l.split_whitespace().next())
+        .map(str::to_string)
+        .collect();
+    let crates = Crates::parse(&read("registries/crates.toml")).expect("crates.toml");
+    for n in &names {
+        assert_ne!(n, "forl-market", "forl-registry reaches forl-market");
+        if let Some(row) = crates.crates.get(n) {
+            assert_eq!(
+                row.layer,
+                forl_registry::schemas::Layer::S0,
+                "{n} is above S0"
+            );
+        }
+    }
+    assert!(names.contains("forl-types"));
+    let list: Vec<String> = names.iter().map(|n| json_str(n)).collect();
+    emit(
+        "dependency_tree.jsonl",
+        &[format!(
+            "{{\"step\":\"dependency_tree\",\"command\":\"cargo tree -p forl-registry -e normal --prefix none --offline\",\"output_blake3\":{},\"packages\":[{}],\"forl_market\":false}}",
+            json_str(&b3(text.as_bytes())),
+            list.join(",")
+        )],
+    );
+}
+
+#[test]
+fn archive_row_rules() {
+    let honest = ArchiveSnapshots::parse(&fixture("archive_honest_two_part.toml"))
+        .expect("honest two-part row");
+    assert_eq!(honest.snapshots["WK0-03"].status, SnapshotStatus::Captured);
+    let w05 =
+        ArchiveSnapshots::parse(&fixture("archive_wk0_05_partial.toml")).expect("WK0-05 Partial");
+    assert_eq!(
+        w05.snapshots["WK0-05"].status,
+        SnapshotStatus::Partial {
+            missing: vec!["EPA-15:BasicPlus".into()]
+        }
+    );
+    for (f, lint, row) in [
+        (
+            "planted_archive_duplicate_row.toml",
+            "archive/duplicate-row",
+            "WK0-09",
+        ),
+        (
+            "planted_archive_part_unlisted.toml",
+            "archive/part-unlisted",
+            "WK0-03",
+        ),
+        (
+            "planted_archive_captured_sourcegone.toml",
+            "archive/status-disagrees",
+            "WK0-05",
+        ),
+    ] {
+        let e = err_of("archive_snapshots", &fixture(f));
+        assert_eq!((e.lint_id(), e.row.as_str()), (lint, row), "{f}: {e}");
+    }
+    // BD-002's own row check (scripts/archive/forl_archive.py inspect_snapshot) on the same bytes: it reports a 902 for
+    // exactly the fixtures this parser refuses.
+    let recs = jsonl(&String::from_utf8(fixture("bd002_crosscheck.jsonl")).expect("utf-8"));
+    assert_eq!(
+        b3(&read(
+            recs[0].get("checker").s().split(' ').next().expect("path")
+        )),
+        recs[0].get("checker_blake3").s()
+    );
+    for rec in &recs[1..] {
+        let path = rec.get("fixture").s();
+        let bytes = read(path);
+        assert_eq!(b3(&bytes), rec.get("fixture_blake3").s(), "{path}");
+        let theirs = rec
+            .get("rows")
+            .arr()
+            .iter()
+            .any(|r| !r.get("problems_902").arr().is_empty());
+        let ours = load("archive_snapshots", Milestone::Wk0, &bytes).is_err();
+        assert_eq!(
+            ours, theirs,
+            "{path}: this parser and BD-002's check disagree"
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The refusal registries against forl-types' generated catalogue.
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn variant(debug: &str) -> &str {
+    debug.split([' ', '{', '(']).next().unwrap_or(debug)
+}
+
+#[test]
+fn refusal_registries_match_the_generated_catalogue() {
+    let cat = forl_types::refusal_catalogue().expect("catalogue");
+    let reg = Refusals::parse(&read("registries/refusals.toml")).expect("refusals");
+    let codes: Vec<u16> = cat.rows().map(|r| r.code).collect();
+    assert_eq!(codes, reg.rows.keys().copied().collect::<Vec<_>>(), "codes");
+    for r in cat.rows() {
+        let x = &reg.rows[&r.code];
+        assert_eq!(x.key, r.key, "{}", r.code);
+        assert_eq!(x.class, r.class, "{}", r.code);
+        assert_eq!(x.exit, r.exit, "{}", r.code);
+        assert_eq!(x.owner, r.owner, "{}", r.code);
+        assert_eq!(x.plan_text, r.plan_text, "{}", r.code);
+        assert_eq!(
+            x.raised_by
+                .iter()
+                .map(|q| q.krate.as_str())
+                .collect::<Vec<_>>(),
+            r.raised_by.to_vec(),
+            "{}",
+            r.code
+        );
+        assert_eq!(x.fix.kind, variant(&format!("{:?}", r.fix)), "{}", r.code);
+        let subs: BTreeSet<&str> = reg
+            .subcases
+            .keys()
+            .filter(|(c, _)| *c == r.code)
+            .map(|(_, k)| k.as_str())
+            .collect();
+        let cat_subs: BTreeSet<&str> = r.subcases.iter().map(|s| s.key).collect();
+        assert_eq!(subs, cat_subs, "{} subcases", r.code);
+        for s in &r.subcases {
+            let y = &reg.subcases[&(r.code, s.key.to_string())];
+            assert_eq!(y.exit, s.exit, "{}/{}", r.code, s.key);
+            if let Some(f) = &s.fix {
+                assert_eq!(
+                    y.fix.as_ref().map(|f| f.kind.as_str()),
+                    Some(variant(&format!("{f:?}"))),
+                    "{}/{}",
+                    r.code,
+                    s.key
+                );
+            }
+        }
+    }
+    let al = Aliases::parse(&read("registries/aliases.toml")).expect("aliases");
+    let cat_al: Vec<(&str, u16, Option<&str>)> = cat
+        .aliases()
+        .map(|a| (a.source, a.target, a.subcase))
+        .collect();
+    let reg_al: Vec<(&str, u16, Option<&str>)> = al
+        .aliases
+        .values()
+        .map(|a| (a.source.as_str(), a.target, a.subcase.as_deref()))
+        .collect();
+    let mut cat_sorted = cat_al.clone();
+    cat_sorted.sort();
+    assert_eq!(reg_al, cat_sorted, "aliases");
+    let cat_tomb: Vec<(u16, &str)> = cat.tombstones().map(|t| (t.code, t.reason)).collect();
+    let reg_tomb: Vec<(u16, &str)> = al
+        .tombstones
+        .values()
+        .map(|t| (t.code, t.reason.as_str()))
+        .collect();
+    assert_eq!(reg_tomb, cat_tomb, "tombstones");
+}
+
+#[test]
+fn nfc_and_python_tables_are_well_formed() {
+    assert_eq!(forl_registry::nfc::unicode_version(), "17.0.0");
+    assert_eq!(
+        forl_registry::nfc::quick_check("plain ASCII"),
+        forl_registry::nfc::QuickCheck::Yes
+    );
+    assert_eq!(
+        forl_registry::nfc::quick_check("e\u{301}"),
+        forl_registry::nfc::QuickCheck::Maybe
+    );
+    assert_eq!(
+        forl_registry::nfc::quick_check("\u{212B}"),
+        forl_registry::nfc::QuickCheck::No
+    );
+}

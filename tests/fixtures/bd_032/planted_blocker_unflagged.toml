@@ -1,0 +1,1190 @@
+# FORL owner-ruling registry (plan §69.1, DESIGN): the single home of owner-ruling state.
+# Generated rows are edited only by an ADR (status Ruled) or an evidence-linked supersession; the packet
+# docs/owner/packet.md is generated from this file by scripts/owner/owner_rulings.py render.
+# default_digest = BLAKE3(default text, UTF-8 NFC). row_digest = BLAKE3("forl.owner_rulings.row.v1\n" ||
+# canonical JSON of the row without row_digest: sorted keys, compact separators, UTF-8).
+
+[registry]
+schema = "forl.owner_rulings.v1"
+row_count = 27
+plan_sections = ["§69.1", "§69.2", "§69.4", "§69.6", "§70.2 rule 7", "§70.13", "§70.16", "§63.9", "§62.1", "§0.8"]
+adr_dir = "docs/adr"
+adr_numbering = "from ADR-030, assigned by the lead at ruling time"
+statuses = ["Default", "Ruled", "Superseded"]
+
+[[ruling]]
+id = "OPEN-DATA-03"
+alias = ["OPEN-DEL-02"]
+owner_role = "archive owner"
+decider = "archive owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 1
+packet_section = "queue"
+question = "Which durable store holds the WK0 archive? The meta requires a named durable store, but no store is named."
+options = [
+  "the default: two independent operator-owned durable copies on different media, one off-site and neither on scratch storage",
+  "other stores the owner names; the snapshots are then copied there and re-hashed, and the M0 report records the move",
+]
+default = "two independent operator-owned durable copies on different media, one off-site and neither on scratch storage (BD-289), both BLAKE3-verified from a second machine (BD-038); the repository keeps locators only; capture never waits on the ruling (lead ruling, FU-20)"
+default_digest = "blake3:6aaab9efd430c7deb2ac6a265f9cbffb843b02c1041a7e5f5ab3605804450a29"
+deciding_evidence = "the operator's store choice"
+recommendation = "Use the two-store default, including one off-site"
+cost_of_default = "Capture proceeds; verify both copies before archive closure"
+reversible = "Yes"
+notes = [
+  "Capture (G-DATA-SNAP-00 arm 00a) never waits on this ruling, and no default may use a scratch volume (Part VII).",
+]
+row_digest = "blake3:3a660bd3281b73a601da62d0b759949a86bb115037c221b075def4f482211cb6"
+[ruling.decide_by]
+bead = ["BD-002", "BD-289"]
+text = "BD-002 / BD-289"
+date = "2026-12-15"
+[ruling.blocks]
+beads = ["BD-002", "BD-289"]
+artifact_classes = [
+  "G-DATA-SNAP-00's durability arm 00b at WK0 exit (BD-289's two copies, BLAKE3-verified from a second machine by BD-038)",
+  "naming stores other than the default's two copies",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§70.16; §69.2"
+question = "§70.16 OPEN-DEL-02; Part VII OPEN-DATA-03 paragraph"
+options = "lead wording from Part VII OPEN-DATA-03 (the ruling decides only which stores)"
+default = "§70.16 OPEN-DEL-02"
+deciding_evidence = "§69.6 OPEN-DATA-01..05 row"
+"blocks.artifact_classes" = "lead wording from §69.6 and §66 G-DATA-SNAP-00"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-15"
+alias = []
+claims = ["C023", "C024"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = true
+queue_rank = 2
+packet_section = "queue"
+question = "Unattributed premises: no real-time control, no private data at start, no FrankenSim fork (ADR-022, §0.8), the loss ordering"
+options = ["confirm", "amend"]
+default = "confirm all four as written in MOR_CASE §0"
+default_digest = "blake3:b5eb9acf894ec33077a1294966baa55318cf43f039aab36f028fe776eb223697"
+deciding_evidence = "an owner statement"
+recommendation = "Ratify the four premises after reviewing attribution"
+cost_of_default = "Registries carry lead-default attribution"
+reversible = "Yes, by ADR"
+read_by = ["BD-020"]
+row_digest = "blake3:840144f85f1ba891eaf273d2cceb1688853a0900bbbc98446eba41de4263d40d"
+[ruling.decide_by]
+bead = ["BD-020"]
+text = "before BD-020"
+[ruling.blocks]
+beads = ["BD-020"]
+artifact_classes = [
+  "recording the NONGOAL rows, ADR-022 and the data-lane schema as owner-attributed",
+  "until ruled, durable registries mark them `attribution = lead_default`. A reversal reopens PQ-4 or PQ-5 (C023)",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-DEL-01"
+alias = []
+owner_role = "delivery lead"
+decider = "delivery lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 3
+packet_section = "queue"
+question = "Which external timestamp authorities sign M0-FORECAST registrations? [U]"
+options = [
+  "two independent RFC 3161 authorities (timestamp_policy = TwoIndependentTsa), the pair declared in the ledger format before any registration that uses it",
+  "another pair of independent RFC 3161 authorities, declared in a new ledger format before any registration that uses it",
+]
+default = "One canonical policy (EDR CD-22 item 6; §52): two independent RFC 3161 receipts, which G-M0-FORECAST counts. The named weaker fallback, one RFC 3161 token plus a public git commit hash, is labelled `timestamp_policy = SingleTsaPlusGit`, reported as weaker and never counted toward the two-receipt requirement. A git commit timestamp alone is never independent evidence of when content existed"
+default_digest = "blake3:1304b268bf7e69b3bb12ba94e28ef28d036f405bcc903d53370342ffdf9fdc9e"
+deciding_evidence = "the authorities' policies and trust roots, and that the two are independent (different operators and roots)"
+recommendation = "One canonical policy (EDR CD-22 item 6; §52, §70.16): two independent RFC 3161 receipts, labelled `timestamp_policy = TwoIndependentTsa`, which G-M0-FORECAST requires. The named weaker fallback, one TSA plus a public git hash, is labelled `timestamp_policy = SingleTsaPlusGit`, reported as that weaker guarantee and not counted toward the two-receipt requirement; a git commit timestamp alone is never independent evidence"
+cost_of_default = "One receipt is insufficient for the public registration count"
+reversible = "Before registration"
+notes = [
+  "BD-014 closed on 2026-11-30 under this default: forecasts/wk0/format.json declares DigiCert and FreeTSA (the OPEN-RET-04 DESIGN default, the pair mining's forecasts/fy2026 used). The decide-by is past for BD-014, so a default, not a decision, governs (§69.1). BD-015 still waits.",
+]
+row_digest = "blake3:9ddb5692a47509174557e966ce6ec4a6c0407db3c2d3e25fe4a85430def8853d"
+[ruling.decide_by]
+bead = ["BD-014", "BD-015"]
+text = "before BD-014 / BD-015"
+[ruling.blocks]
+beads = ["BD-014", "BD-015"]
+artifact_classes = [
+  "counting a registration toward G-M0-FORECAST with fewer than two independent verified receipts",
+  "a change of authorities without a new declared ledger format",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+question = "§70.16"
+default = "§70.16"
+options = "lead wording from §52.4 and §70.16"
+deciding_evidence = "lead wording"
+"blocks.artifact_classes" = "lead wording from §70.16 and G-M0-FORECAST"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-02"
+alias = ["OPEN-OWN-U08", "OPEN-R1-01"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = true
+queue_rank = 4
+packet_section = "queue"
+question = "Crate, code and pack prefix"
+options = ["`forl-`/`FORL-REF-`", "`frefine-`/`FREF-REF-`"]
+default = "`forl-` in plans and internal crates (the source digest excludes the prefix (§54.1), and §60.9 lists the `FREF-REF-nnn` aliases. Naming rationale in ADR-001 (§0.8)); nothing published"
+default_digest = "blake3:a1cf2ca87e1245ff8d2000ff9f9afadcd4fd1e02cf41f4f213df9684d836a1e6"
+deciding_evidence = "13 exact crates.io checks per prefix, historical (FE-12)"
+recommendation = "Keep the provisional prefix until the namespace is ruled"
+cost_of_default = "No public crates or production shared packs"
+reversible = "Cheap before publication"
+read_by = ["BD-020", "BD-248", "BD-329"]
+row_digest = "blake3:eeed59b3c86ada3045fefa1105d486d5161f747b5c26f7beb53558bd9a278d56"
+[ruling.decide_by]
+bead = ["BD-248"]
+text = "before crate or pack publication; BD-248"
+[ruling.blocks]
+beads = ["BD-248"]
+artifact_classes = [
+  "crate publication",
+  "emission of `forl-refining-v1-*` and `forl-pc-v1-…` packs",
+  "minting `SpeciesToken`/`PackId` into any shared store",
+  "the G-M3-MATDB re-run. Reading FS ids is not blocked (FE-07)",
+]
+refusal_codes = ["914 pack_prefix_unratified"]
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-16"
+alias = []
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 5
+packet_section = "queue"
+question = "Verification compute"
+options = ["32 core-hours nightly", "other"]
+default = "32 core-hours nightly; RG0 and RGR on every PR"
+default_digest = "blake3:ca1469ce5f4d850937ecef924aaa7acaa15de3766b447e8a4d9fe865015d48bc"
+deciding_evidence = "BET-VV-04"
+recommendation = "Use 32 core-hours nightly, with per-job receipts"
+cost_of_default = "Throughput and campaign size remain capped"
+reversible = "Yes"
+row_digest = "blake3:2d72361eb3fd5a8609c0503c8dc507052dcd61ee1e2ddceee4a21adef0f0360c"
+[ruling.decide_by]
+bead = ["BD-026"]
+text = "before BD-026 budgets"
+[ruling.blocks]
+beads = ["BD-026"]
+artifact_classes = ["KILL-VV-COST thresholds"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-SEC-01"
+alias = []
+owner_role = "owner"
+decider = "owner / security lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 6
+packet_section = "queue"
+question = "Release-signing tool: which tool signs FORL releases?"
+options = [
+  "select the tool together with the OPEN-OWN-19 signer ruling (custody, algorithm, FD-21 crate)",
+  "ship no release-signing tool",
+]
+default = "none shipped until OPEN-OWN-19 is ruled"
+default_digest = "blake3:f2c89af95c91034e8e229e0f86d4a45b3ea5bdeb44ab5e6f4993b709a99ef937"
+deciding_evidence = "the OPEN-OWN-19 ruling (DR-X5-1)"
+recommendation = "Keep tool selection coupled to signer ruling"
+cost_of_default = "No release-signing tool ships"
+reversible = "Yes before key provisioning"
+row_digest = "blake3:0003e56bda028e92cee80fd4c4abb19987e1664b0fb473650a04e0758acd639a"
+[ruling.decide_by]
+bead = []
+text = "after OPEN-OWN-19 and before signing a release"
+[ruling.blocks]
+beads = ["BD-286"]
+artifact_classes = ["a shipped release-signing tool", "signed releases"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+question = "§63.9"
+default = "§63.9"
+options = "lead wording from §69.2"
+deciding_evidence = "lead wording from §69.2 OPEN-OWN-19"
+"blocks.artifact_classes" = "lead wording from §63.9"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-07"
+alias = ["OPEN-OWN-U10"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 7
+packet_section = "queue"
+question = "Relationship to incumbents"
+options = ["coexist and parity-test", "replace"]
+default = "coexist; NONGOAL: competing as a planning, scheduling or simulation product (C114 PART)"
+default_digest = "blake3:ca61e23adcf19acb86377b11da227dcea4a0258ae42f3f5196136711fd60efa3"
+deciding_evidence = "pilot RCN0 parity"
+recommendation = "Coexist and run parity"
+cost_of_default = "No replacement positioning"
+reversible = "Yes"
+row_digest = "blake3:d722bc52c5eab0b4fa15da9b60a73ff91e219d17bf92dcb3a1b5ea447ab10457"
+[ruling.decide_by]
+bead = ["BD-016"]
+text = "before BD-016 outreach commitments"
+[ruling.blocks]
+beads = ["BD-016"]
+artifact_classes = ["positioning", "P-23 non-goals"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-03"
+alias = ["OPEN-OWN-U01"]
+owner_role = "owner"
+decider = "owner / sponsor"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 8
+packet_section = "queue"
+question = "Pilot target and sponsor"
+options = ["20–80 kb/d regional or specialty", "mid-size complex independent", "Canadian", "none"]
+default = "`p_pilot = 0`; M2′ resourced; outreach from WK0. `p_pilot ≈ 0.85` is an elicited sensitivity crossover, not a probability (FE-04)"
+default_digest = "blake3:c80c7c8edc1ce4c9b7d492766ff56d7993582ed09c62eef915e1f85d442dec03"
+deciding_evidence = "a signed NDA and sponsor"
+recommendation = "Keep public branch resourced until signed intake"
+cost_of_default = "Pilot branch waits"
+reversible = "Yes before data intake"
+read_by = ["BD-335"]
+row_digest = "blake3:e4b311a9b45945b5f51191801317371a547a06028c83684b5a315dad9a8f8a33"
+[ruling.decide_by]
+bead = ["BD-228"]
+text = "before BD-228 or M1 branch review"
+[ruling.blocks]
+beads = ["BD-228"]
+artifact_classes = ["the M2-PILOT branch", "G-DATA-01..03"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-DEL-03"
+alias = []
+owner_role = "delivery lead"
+decider = "delivery lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 9
+packet_section = "queue"
+question = "Who are the two external reviewers for KILL-M0-1's no-lift arm?"
+options = [
+  "name two independent reviewers by role under DR-X1-9",
+  "leave the reviewer arm Pending",
+]
+default = "Record reviewer arm Pending when either review is missing. G-M0-FIDELITY uses parity and blind fidelity (§66.3)"
+default_digest = "blake3:7e0a1a134105d1ff20353e0d2d4edb8b2738767056da2ab21dfcea986556d5d4"
+deciding_evidence = "two reviewers named by role under DR-X1-9, with their independence recorded"
+recommendation = "Name two reviewers by role under DR-X1-9"
+cost_of_default = "KILL-M0-1 reviewer arm stays Pending"
+reversible = "Yes"
+row_digest = "blake3:babf0ea32f1a61967c901109eb391e3ce88022cccd487df49740659044e20c8d"
+[ruling.decide_by]
+bead = ["BD-077"]
+text = "before BD-077 (M0)"
+[ruling.blocks]
+beads = ["BD-077", "BD-017"]
+artifact_classes = [
+  "KILL-M0-1's reviewer arm (it stays Pending)",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+question = "§70.16"
+default = "§70.16"
+options = "lead wording from §69.2"
+deciding_evidence = "lead wording from DR-X1-9"
+"blocks.artifact_classes" = "§69.2 ruling queue"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-18"
+alias = ["OPEN-R1-03", "OPEN-C0BASIS-01"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = true
+queue_rank = 10
+packet_section = "queue"
+question = "Confirm the C0 basis"
+options = ["element amounts", "split mass and µmol"]
+default = "element amounts (LC-1; ADR-026), confirmed by the Rust 10⁵-step HT/SRU/FCC property test. DR-01 is RESOLVED-pending-owner-ratification (FE-31)"
+default_digest = "blake3:021a6bf974c4cba66165e4f5666491697cf8f7c350cea2ef2c1fb2419bae663d"
+deciding_evidence = "DR-01; the property test"
+recommendation = "Ratify ADR-026 after BD-058's receipt"
+cost_of_default = "No frozen schema or durable C0 receipts"
+reversible = "Migration after freeze"
+read_by = ["BD-020", "BD-059"]
+row_digest = "blake3:edb141405504328978ac8722b2a23752e9c6b4c2fe8ec96d05a9dbb2ec51339a"
+[ruling.decide_by]
+bead = ["BD-059", "BD-282"]
+text = "BD-059 evidence, before BD-282"
+[ruling.blocks]
+beads = ["BD-059", "BD-282"]
+artifact_classes = ["`StreamState` freeze", "store tables with conserved columns", "receipts carrying C0 ledgers"]
+refusal_codes = ["304 freeze_without_ruling"]
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-04"
+alias = ["OPEN-OWN-U12"]
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 11
+packet_section = "queue"
+question = "Licences: Tier B, Tier C, licensed standards (API MPMS 11.1, API 581, ASTM D2270/D4737), redistribution of derived parameters. LQ-R2G-3 (EIA own-survey): does FE-09's internal rule cover EIA-878/888 (`SRC:EIA-17`) with no third-party values? Proposed default: Tier A when API v2 metadata identifies no third-party source, [U] pending the metadata check. F7r stays Internal pending the owner ruling."
+options = ["buy", "user-supplied hooks", "exclude"]
+default = "Tier B fetched at run time; Tier C internal; open equations plus user-table hooks; derived parameters internal (DR-08; OPEN-R1-08)"
+default_digest = "blake3:d45e490e71ba1052cbb618f1834b62c1da2cea22431e28fb1e631809d85c6d99"
+deciding_evidence = "counsel; the EIA footnote check (DR-X6-5)"
+recommendation = "Use current hooks and Internal lanes; verify EIA-17 metadata for LQ-R2G-3"
+cost_of_default = "MX1 rights-restricted claims and F7r stay Internal; production packs wait"
+reversible = "Yes before release"
+read_by = ["BD-135", "BD-248", "BD-329"]
+row_digest = "blake3:637bdf690fbed803768e813465c7bbaa769dd330d1e76fdf73baa9519e58f6f7"
+[ruling.decide_by]
+bead = ["BD-135", "BD-248"]
+text = "before BD-135 public MX1 claims; BD-248"
+[ruling.blocks]
+beads = ["BD-135", "BD-248"]
+artifact_classes = [
+  "any pack or public product containing Tier-B bytes or derived parameters",
+  "custody-grade parity (ORC-26 licensed, API 581 RBI, ORC-36)",
+  "public MX1 claims",
+  "with OPEN-OWN-02, the M3 `refining-v1` pack row (G-M3-MATDB; lead ruling on Part VIII)",
+]
+refusal_codes = ["508 licence_taint"]
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-05"
+alias = []
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 12
+packet_section = "queue"
+question = "Licence rider (MIT with the OpenAI/Anthropic rider, on asupersync and every pinned suite repo): hosted LLM agents calling `forl-mcp`, and FORL's distribution terms and whether it is a derivative work (the rider requires distributions to carry it unmodified)"
+options = ["clear", "internal only"]
+default = "internal evaluation only; FORL is not distributed until ruled"
+default_digest = "blake3:c1cebdaae0765b7c1b38cc620910b6cdbb44129f060b151496c3edbc7604c72b"
+deciding_evidence = "counsel (mining RISK-17)"
+recommendation = "Keep internal evaluation pending whole-suite review"
+cost_of_default = "External access and distribution wait"
+reversible = "Yes before distribution"
+row_digest = "blake3:d02c1a9b487702b1ec1ece8cd01646107520424e1c6ac0b973c454579252c25c"
+[ruling.decide_by]
+bead = ["BD-200"]
+text = "before hosted BD-200 access or first distribution"
+[ruling.blocks]
+beads = ["BD-200"]
+artifact_classes = [
+  "external or hosted-agent access to `forl-mcp` and the arena",
+  "any distribution of FORL code",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-06"
+alias = ["OPEN-OWN-U13"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 13
+packet_section = "queue"
+question = "Primary gym consumer"
+options = ["LLM tool agents through optimizers", "RL", "both"]
+default = "LLM tool agents first (C128 VER); RL in the annex behind KILL-GYM-RLREF"
+default_digest = "blake3:f1e5ae8d9aa95c48bf2f37dc21d4d38cc400bf703541fb337d415922453d3248"
+deciding_evidence = "token arithmetic (2M vs 24M tokens per refinery-year, TOY); G-SP-03a"
+recommendation = "Start with LLM tool agents and keep RL gated"
+cost_of_default = "RL remains an annex"
+reversible = "Yes"
+row_digest = "blake3:ff7ae5d92996b12716304c826d6cbf8f6e8910854970269e7906b154669a2d4d"
+[ruling.decide_by]
+bead = ["BD-159"]
+text = "before BD-159 audience freeze"
+[ruling.blocks]
+beads = ["BD-159"]
+artifact_classes = ["`forl-gymnasium` priority", "per-lane throughput targets"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-08"
+alias = ["OPEN-OWN-U03", "OPEN-OWN-U11"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 14
+packet_section = "queue"
+question = "First world and clock; when multi-company markets enter"
+options = ["W1 Planning first", "Ops first", "W3 early"]
+default = "W1 Planning; W2 board at M5; W3 behind KILL-GYM-W3"
+default_digest = "blake3:fc37f9d172eb89d1f8217987a0e502c71a7dd7aa4ddb407e8e6f4302a120338c"
+deciding_evidence = "DR-X3-10; KILL-GYM-SEAT; KILL-GYM-W3"
+recommendation = "Use W1 Planning first"
+cost_of_default = "W2/W3 wait for their evidence"
+reversible = "Yes before seal"
+row_digest = "blake3:b5ed53b96fb489510573f1803639552aebf49e023cdccc0c436f6c5b9a99815f"
+[ruling.decide_by]
+bead = ["BD-150", "BD-184"]
+text = "before BD-150 and BD-184"
+[ruling.blocks]
+beads = ["BD-150", "BD-184"]
+artifact_classes = ["W2/W3 battery scheduling"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-09"
+alias = ["OPEN-R1-10"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 15
+packet_section = "queue"
+question = "Shared suite crates (`gym-contract`, basis algebra, opt)"
+options = ["shared now", "local and extractable"]
+default = "local, schema-compatible, Cx-free; extract once two siblings commit"
+default_digest = "blake3:71ad7595486b8772872b64aee63988b11166fd8ca0c09eebee85064c145c0b1d"
+deciding_evidence = "sibling commitments (UA-FORL-17..19)"
+recommendation = "Keep schema-compatible Cx-free crates local until two siblings commit"
+cost_of_default = "Shared crate extraction waits"
+reversible = "Yes before extraction"
+row_digest = "blake3:31cdaacafdf395ecccfbc278fdde4cec673ec5ae762096ca24f19f75a61880d6"
+[ruling.decide_by]
+bead = ["BD-023"]
+text = "before suite extraction; BD-023 crate policy"
+[ruling.blocks]
+beads = ["BD-023"]
+artifact_classes = ["suite extraction"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-12"
+alias = []
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 16
+packet_section = "queue"
+question = "Public leaderboard and seed custody"
+options = ["private", "public dev lane", "fully public"]
+default = "private board; confirmation seed root held server-side; public dev lane only"
+default_digest = "blake3:b6e9ac53e65f2033e47e823538a21d36296a2839edd6930a9b8b97083abc6736"
+deciding_evidence = "data-rights review; G-GYM-05"
+recommendation = "Use the private board and public dev lane"
+cost_of_default = "Confirmation board stays private"
+reversible = "Yes before publication"
+row_digest = "blake3:86551b0f41ab973ad0c2805a60bf18c66cc47a3f6198cac8c14c46c13e540ff7"
+[ruling.decide_by]
+bead = ["BD-240"]
+text = "before BD-240 public-facing board"
+[ruling.blocks]
+beads = ["BD-240"]
+artifact_classes = ["public boards"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-17"
+alias = []
+claims = ["C008"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = true
+queue_rank = 17
+packet_section = "queue"
+question = "Admission of non-suite pure-Rust solver crates, starting with Clarabel 0.11.1 (FE-17's scope)"
+options = [
+  "admit with pins and an independent checker",
+  "suite-only",
+]
+default = "fail-closed: the M0 spike runs in scratch or dev only; no production `Cargo.toml` links Clarabel until ruled; `fsci-opt` and `fmine-lp` are the fallbacks. The cost of this default is named in §69.4"
+default_digest = "blake3:7c7762ca3b46d5f9048c72ec3f2cff037db466207cc568ab618bb276462ef00f"
+deciding_evidence = "C008; DR-X2-12"
+recommendation = "Keep solver-only default until independent checker and pinned QP evidence"
+cost_of_default = "§69.4"
+cost_detail = [
+  "reconciliation is equality-constrained WLS only; inequality-active cases refuse with 935 `opt_backend_not_admitted` (exit 4; the payload names this ruling) or are reduced (OPEN-NUM-01, §61.6), and any solve routed to a backend without an admission receipt refuses 935 likewise (§60.9);",
+  "RCN0 parity (G-M2P-PARITY) with a site whose own reconciliation uses inequality bounds waits for the ruling;",
+  "M1 LPs run on dense `fsci-opt` linprog with `fmine-lp` as checked fallback, with a named risk of missing p95 < 1 s on the medium monthly LP (OPEN-NUM-02; on a miss, PDLP screening with checked bounds and a size-restricted planning class, with no optimality claim);",
+  "KILL-M3-SOLVER's fallback is the M1 backend, not Clarabel (§67.2).",
+]
+reversible = "Yes before parity commitments"
+row_digest = "blake3:3065d95693663c5934c64d8ee9af21296197bdcca3330d6f350c3bc15fd9241d"
+[ruling.decide_by]
+bead = ["BD-096"]
+text = "BD-096 evidence; before the inequality arm of G-M2P-PARITY"
+[ruling.blocks]
+beads = ["BD-096"]
+artifact_classes = [
+  "any production manifest linking Clarabel (FD-09)",
+  "the G-SUB-OPT re-run for a Clarabel backend. It does not block G-SUB-OPT at M1 on `fsci-opt`/`fmine-lp` (§61.6), M1 confirmation minting (OPEN-SEC-02 is DESIGN, §63.9), or FD-21 (OPEN-OWN-19)",
+]
+refusal_codes = ["935 opt_backend_not_admitted"]
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+cost_detail = "§69.4"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-20"
+alias = ["OPEN-OWN-U09"]
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 18
+packet_section = "queue"
+question = "How gym realism is validated without private data"
+options = [
+  "hindcasts against EIA/EPA/CER aggregates",
+  "deep-research examples",
+  "published cases",
+]
+default = "HCW1/HCW2 hindcasts with declared inputs vs scored outputs and a negative control. No leaderboard claims realism beyond them"
+default_digest = "blake3:ffb6ef52f7cacde4eb0650ee67080431d34f118d81adb42c3e0be9f65c14c0fc"
+deciding_evidence = "G-M1-HINDCAST-W1; G-M2PUB-HINDCAST; C014 PART"
+recommendation = "Use HCW1/HCW2 with negative controls and frozen input/target split"
+cost_of_default = "Realism claims stay within evaluated scopes"
+reversible = "Yes before publication"
+row_digest = "blake3:9fbc72e0e836bea8d3a5407e75338d605a2cb3090878d0fa763fe60ca7f56bab"
+[ruling.decide_by]
+bead = ["BD-193", "BD-239"]
+text = "before BD-193/239 realism claims"
+[ruling.blocks]
+beads = ["BD-193", "BD-239"]
+artifact_classes = [
+  "any realism claim on boards or public products",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-19"
+alias = ["OPEN-R1-05", "OPEN-WAR-03"]
+owner_role = "owner"
+decider = "owner / security lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = true
+queue_rank = 19
+packet_section = "queue"
+question = "Signer custody, algorithm and the FD-21 signature crate (one decision: the crate follows the algorithm)"
+options = [
+  "air-gapped host with Ed25519",
+  "HSM or enclave",
+  "for the crate, the suite precedent `ed25519-dalek =3.0.0` (frankensearch `Cargo.toml:186` @ `8de81f7f`; [U] on FORL's nightly) or another pinned crate",
+]
+default = "air-gapped `forl-signer`; algorithm by ADR, Ed25519 a candidate; FD-21 provisionally pinned for non-durable M0–M1 dev keys only"
+default_digest = "blake3:e16739e61f2302c5d1b4b4a690a31ee5d48e23eeb21941baf5b77571d6ea7310"
+deciding_evidence = "DR-X5-1"
+recommendation = "Use air-gapped rehearsal and evaluate the Ed25519 candidate"
+cost_of_default = "Dev keys only; no durable signatures"
+reversible = "Before the ceremony"
+row_digest = "blake3:3e407a54183111bd4a7816c4de679de6d66fd714dd5767b29b260988882a6af1"
+[ruling.decide_by]
+bead = ["BD-286"]
+text = "before BD-286"
+[ruling.blocks]
+beads = ["BD-286"]
+artifact_classes = [
+  "production human-root keys and the key ceremony",
+  "durable keys or tokens signed through FD-21",
+  "the signature dependency slot of `forl-verify` and the Warrant verifier",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-21"
+alias = ["OPEN-WAR-04"]
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 20
+packet_section = "queue"
+question = "Canadian governance: CSA Z767, E2 Regulations, provincial rows (all [U]); C103, C104 PART"
+options = ["rule per jurisdiction", "defer"]
+default = "Canadian sites run at A2 + P only"
+default_digest = "blake3:8db4a8089057e2a1a823eaca344a61aabd5d5ba8ccd49d58f7c9a900074e9f1d"
+deciding_evidence = "counsel; C103, C104"
+recommendation = "Keep Canadian sites at A2 + P until jurisdiction evidence"
+cost_of_default = "No higher Canadian authority"
+reversible = "Yes before activation"
+row_digest = "blake3:efe723b85d96d8734b508dca83ca4218d2742601ad4677a11f6bd3e1c93bb4e3"
+[ruling.decide_by]
+bead = ["BD-234"]
+text = "before any Canadian tier above A2 + P; BD-234"
+[ruling.blocks]
+beads = ["BD-234"]
+artifact_classes = [
+  "Canadian rows above A2 + P in `human_acts.toml` and `decision_classes.toml`",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-10"
+alias = []
+owner_role = "owner"
+decider = "owner / chemistry lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 21
+packet_section = "queue"
+question = "Interim lumped/LHHW kinetics vs `chemistry:ADR-010`; the specialty boundary"
+options = ["exception", "defer"]
+default = "refining-local behind a graduation bead plus a co-filed `UA-*`; base stocks in, finished lubes out"
+default_digest = "blake3:5ae62616581fdf285e19e83307ea803a8f7e89f1832a35ad9f3bd21136e9a50c"
+deciding_evidence = "chemistry's ratification"
+recommendation = "Keep refining-local kinetics behind the graduation bead and co-file the upstream ask"
+cost_of_default = "No upstream graduation; base stocks stay in scope"
+reversible = "Yes"
+row_digest = "blake3:c7c6a940c990cc13658954b525bf76a601ed0f578cd85651411fd769f5913de6"
+[ruling.decide_by]
+bead = ["BD-266"]
+text = "before taking BD-266 evidence into kinetic graduation"
+[ruling.blocks]
+beads = ["BD-266"]
+artifact_classes = ["moving kinetics to FrankenChemistry"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-11"
+alias = ["DR-13"]
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 22
+packet_section = "queue"
+question = "Ceilings per decision class; REV1 commercial classes (DC-SPOT, DC-HEDGE, DC-RIN-TRADE) after M4"
+options = [
+  "only INV-WAR-12-admissible options: repair (a), REV1 commercial classes capped at A2",
+  "repair (b), up to A3 only with a proven veto-before-binding window",
+  "or one level lower for every SEV2 class (FE-17)",
+]
+default = "one level lower for every SEV2 class; REV1 commercial classes at A2 through M4"
+default_digest = "blake3:5bec361a8b9310bd8ee0efc1c4d55b08e2eb4f1f4fa6e54cdb77c3b75a3272ad"
+deciding_evidence = "INV-WAR-12; evidence that a veto window closes before binding"
+recommendation = "Maintain A2 through M4 and one level lower for SEV2"
+cost_of_default = "Commercial ceilings stay low until veto evidence"
+reversible = "Yes before ceiling release"
+row_digest = "blake3:77dc1a70152a6e49e75dce3532ece924c0263e468171fd6c2d5a491a96be5732"
+[ruling.decide_by]
+bead = ["BD-271"]
+text = "before commercial ceilings above A2; BD-271"
+[ruling.blocks]
+beads = ["BD-271"]
+artifact_classes = [
+  "ceiling rows in `decision_classes.toml` above A2 for commercial classes",
+]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-14"
+alias = []
+owner_role = "owner"
+decider = "owner"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 23
+packet_section = "queue"
+question = "IW-27 random-horizon γ"
+options = ["per season kind", "global"]
+default = "γ = the declared per-period discount factor (e^{−rΔt} or (1+r_eff)^(−Δt) for Δt in years (§37.6)), never the rate r = WACC (FE-32 erratum to IW and by_agy). A disagreement withholds promotion"
+default_digest = "blake3:456299be39d6b871908aab7d0326d3241aeaad8d914dd3c428cd6f95b465f9cc"
+deciding_evidence = "IW-27 on M4 seasons"
+recommendation = "Require the four FE-21 checks and mark-free cross-check"
+cost_of_default = "Flagship Reliability stays raw until qualification"
+reversible = "Yes before promotion"
+row_digest = "blake3:2721faad367b748ebc2fada12c7533ad3d27411c9afeb42102d2c3d56c824ce9"
+[ruling.decide_by]
+bead = ["BD-262"]
+text = "before BD-262 marked promotion"
+[ruling.blocks]
+beads = ["BD-262"]
+artifact_classes = ["Reliability and Capital promotion"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-01"
+alias = ["OPEN-OWN-U02"]
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 24
+packet_section = "queue"
+question = "What \"end to end autonomously\" (E002) means for a real company"
+options = [
+  "(a) gym G + P + A2",
+  "(b) (a) + E for SEV1 information classes in FORL's ledger after G-WAR-05",
+  "(c) (b) + external-write SEV1 classes (BET-14b: DC-LAB, DC-SCHED, DC-WO and DC-DQ's CMMS requests), then REV1 commercial classes at A3 with a veto window, on a post-M2 pilot write lane at M5+",
+  "(d) no real-world delegation milestones",
+]
+default = "(a): `forl-warrantd` dormant, `null` dispatch only, G-WAR-05 kept conditional. No option schedules plant-operations autonomy (C118 PART; E025)"
+default_digest = "blake3:261bebb63e7b1918aa3ad90f190d1fcfcccb73436ae57f4ea9aa46e4b47604a5"
+deciding_evidence = "counsel on Band C (C088–C090); BET-14a/b; approver OC curve; principal lifetimes (DR-X5-7); DR-06"
+recommendation = "Use option (a)"
+cost_of_default = "Activation waits within the authority boundary"
+reversible = "Yes before activation"
+read_by = ["BD-271"]
+row_digest = "blake3:5f52478d3546a8ea68e35cb14acc8c24a0f51a076faebf43d6322cf49b385807"
+[ruling.decide_by]
+bead = ["BD-234", "BD-271"]
+text = "before BD-234 promotion or external dispatch BD-271"
+[ruling.blocks]
+beads = ["BD-234", "BD-271"]
+artifact_classes = ["`forl-warrantd` activation", "`dispatch-*` beyond null", "BET-14b"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-OWN-13"
+alias = []
+owner_role = "owner"
+decider = "owner / counsel"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+queue_rank = 25
+packet_section = "queue"
+question = "Liability for dispatched effects"
+options = ["insure and enable", "none"]
+default = "`null` adapter only"
+default_digest = "blake3:82e79248cf3c18586eb48040ad580901a1c583eb94fcacb3a88d48b686977fe3"
+deciding_evidence = "counsel"
+recommendation = "Keep null dispatch until liability is ruled"
+cost_of_default = "External dispatch unavailable"
+reversible = "Yes before enablement"
+read_by = ["BD-271"]
+row_digest = "blake3:1f058055fd9282f78564071ab15d6172a011fcfa9297efd7b214e94a897b8565"
+[ruling.decide_by]
+bead = ["BD-271"]
+text = "before any non-null BD-271 adapter"
+[ruling.blocks]
+beads = ["BD-271"]
+artifact_classes = ["any non-null dispatch adapter"]
+refusal_codes = []
+[ruling.sources]
+decider = "§69.2 ruling queue"
+decide_by = "§69.2 ruling queue"
+recommendation = "§69.2 ruling queue"
+cost_of_default = "§69.2 ruling queue"
+reversible = "§69.2 ruling queue"
+alias = "§69.2 item table"
+question = "§69.2 item table"
+options = "§69.2 item table"
+default = "§69.2 item table"
+deciding_evidence = "§69.2 item table"
+"blocks.artifact_classes" = "§69.2 item table"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-R1-04"
+alias = []
+owner_role = "lead"
+decider = "lead"
+status = "Default"
+in_force = "until ADR"
+durable_output_blocker = false
+packet_section = "lead"
+question = "Refusal numbering: does the §60.9 refusal registry keep R1's numbering (R1 §3.5 as proposed, amended by FE-06)? R1 departs from mining in four places: lookahead in 5xx with exit 3 (mining uses 1xx: 108, 110); 507's exit 8 becomes 6; 604 is re-homed to 715; and the B3 string-code exits."
+options = [
+  "ratify R1's numbering as amended by FE-06 (§60.9)",
+  "renumber to mining's codes where R1 departs from them",
+]
+default = "the §60.9 refusal registry as designed (R1 §3.5 as proposed, amended by FE-06); no durable schema freezes until the lead ratifies it (ADR-017 registry lock, §62.1)"
+default_digest = "blake3:006035a33b1d6fe5a6d257dd8c74b7d2b10d7013a1af284d391c76b949564475"
+deciding_evidence = "the lead's review of the four departures against mining's codes, recorded at BD-059's freeze evidence"
+recommendation = "Ratify at BD-059's freeze evidence, before BD-282"
+cost_of_default = "No durable schema freeze: a durable write under the registry lock refuses 304 freeze_without_ruling"
+reversible = "Yes, before the freeze"
+notes = [
+  "Listed apart from the owner queue: the lead role ratifies it, and the owner is never asked to decide it (P1 ruling S1 G01-Q9; P3R-R1 row 40).",
+]
+read_by = ["BD-059"]
+row_digest = "blake3:b2161ad9f12b4b7a8c30aed928e537ad3614060bb7311d2534b185e66e558727"
+[ruling.decide_by]
+bead = ["BD-059", "BD-282"]
+text = "BD-059's freeze guard, before BD-282"
+[ruling.blocks]
+beads = ["BD-059", "BD-282"]
+artifact_classes = [
+  "every frozen schema under the registry lock (ADR-017; §62.1)",
+  "BD-059's freeze-boundary guard",
+]
+refusal_codes = ["304 freeze_without_ruling"]
+[ruling.sources]
+question = "§0.8 ADR-005 and ADR-017; R1 crate map OPEN-R1-04 row"
+default = "§0.8 ADR-005, ADR-017; §62.1"
+options = "lead wording"
+deciding_evidence = "lead wording"
+recommendation = "lead wording"
+cost_of_default = "§60.9 304 freeze_without_ruling; §69.4"
+reversible = "lead wording"
+decide_by = "BD-001 (P3R-R1 row 40)"
+"blocks.artifact_classes" = "§62.1; §0.8 ADR-017"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"
+
+[[ruling]]
+id = "OPEN-SEC-02"
+alias = []
+owner_role = "owner"
+decider = "owner / security lead"
+status = "Superseded"
+evidence = [
+  "planning/plan_parts/12_partIX.md#63.9-OPEN-SEC-02",
+  "planning/plan_parts/01_part0_partI.md#0.8",
+]
+durable_output_blocker = false
+packet_section = "superseded"
+question = "Entropy for `ArenaSecret`, seed roots and nonces: which entropy source?"
+options = [
+  "asupersync 0.7.0's OsEntropy through Cx::random_bytes (adopted)",
+  "an independent entropy crate (needs its own ADR)",
+]
+default = "DESIGN (resolved by evidence, R2): asupersync 0.7.0's `OsEntropy` through `Cx::random_bytes` in `ScenarioVaultRegion` (§58.2, §58.4); `getrandom` is already in the closure through the admitted pin, so no crate is admitted. Any proposal for an independent entropy crate requires its own ADR; the M1 slice uses the existing admitted pin"
+default_digest = "blake3:3740a8e479c22da4f60e80adf26a18e2ebc93fdc3112c1c84811e1bee9530e09"
+deciding_evidence = "asupersync 0.7.0's admitted pin already carries getrandom in its closure (§58.2, §58.4)"
+recommendation = "None: resolved by evidence (R2)"
+cost_of_default = "None"
+reversible = "An independent entropy crate needs its own ADR"
+row_digest = "blake3:76711a3acf5933574f39d72839421eda96f2adadcd467959395d8fedbcfe69c6"
+[ruling.decide_by]
+bead = []
+text = "resolved by evidence (R2)"
+[ruling.blocks]
+beads = []
+artifact_classes = []
+refusal_codes = []
+[ruling.sources]
+question = "§63.9"
+default = "§63.9"
+options = "lead wording from §63.9"
+deciding_evidence = "§63.9"
+recommendation = "lead wording"
+cost_of_default = "lead wording"
+reversible = "§63.9"
+"blocks.beads" = "§69.2 decide-by; BD-001 outputs and design rows"

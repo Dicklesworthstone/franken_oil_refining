@@ -1,0 +1,818 @@
+//! The workspace registries: `crates.toml` (BD-023), `milestones.toml` (BD-024), `deps_allowlist.toml` (BD-025) and
+//! `close_policy.toml` (BD-022).
+
+use crate::ids::IdKind;
+use crate::read::{Obj, R, document, invariant, is_utc_instant};
+use crate::{ErrorKind, Milestone, RegistrySchema};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn crate_name(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// crates.toml
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The crate table's schema (§60.3).
+pub struct Crates;
+
+/// A §60.2 layer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Layer {
+    S0,
+    S1,
+    K,
+    E,
+    T,
+    U,
+    V,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Formats {
+    pub codec_home: String,
+    pub codec_trait_patterns: Vec<String>,
+    pub digest_home: String,
+    pub digest_type: String,
+    pub receipt_schema_home: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Policy {
+    pub crates: Vec<String>,
+    pub default: String,
+    pub effect: String,
+    pub ruling: String,
+    pub status: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DevRule {
+    pub id: String,
+    pub text: String,
+    pub target: Option<String>,
+    pub targets: Option<Vec<String>>,
+    pub allowed_from: Option<Vec<String>>,
+    pub allowed_layers: Option<Vec<String>>,
+    pub forbidden_from: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Feature {
+    pub name: String,
+    pub phase: String,
+    pub blocked_by: Option<String>,
+    pub note: Option<String>,
+    pub spelling: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LateDep {
+    pub to: String,
+    pub feature: String,
+    pub phase: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SameLayer {
+    pub to: String,
+    pub declared: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CrateRow {
+    pub name: String,
+    pub layer: Layer,
+    pub codename: String,
+    /// The phase that creates the crate (a `phases.order` entry or an M2 branch).
+    pub first: String,
+    pub kloc_m6: String,
+    pub deps: Vec<String>,
+    pub any_deps: bool,
+    pub features: Vec<Feature>,
+    pub island: Option<String>,
+    pub kind: Option<String>,
+    pub late_deps: Vec<LateDep>,
+    pub note: Option<String>,
+    pub policy: Option<String>,
+    pub same_layer: Vec<SameLayer>,
+    pub tier: Option<String>,
+    pub upstream: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Upstream {
+    pub name: String,
+    pub pin: String,
+    pub io: bool,
+    pub crates: Vec<String>,
+    pub confinement: Option<String>,
+    pub sole_importer: Option<String>,
+    pub link: Option<bool>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CratesRows {
+    pub plan_sections: String,
+    pub layers: BTreeMap<String, Vec<String>>,
+    pub phase_order: Vec<String>,
+    pub phase_branches: BTreeMap<String, String>,
+    pub tier_order: Vec<String>,
+    pub formats: Formats,
+    pub policies: BTreeMap<String, Policy>,
+    pub planner_root: String,
+    pub dev_rules: Vec<DevRule>,
+    pub crates: BTreeMap<String, CrateRow>,
+    pub upstream: BTreeMap<String, Upstream>,
+}
+
+const CRATES: &str = "crates";
+
+impl RegistrySchema for Crates {
+    const NAME: &'static str = CRATES;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "BD-023";
+    type Rows = CratesRows;
+
+    fn count(rows: &CratesRows) -> usize {
+        rows.crates.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<CratesRows> {
+        let t = document(CRATES, bytes)?;
+        let mut root = Obj::root(CRATES, &t);
+        root.schema("schema", "forl.crates.v1")?;
+        let plan_sections = root.text("plan_sections")?;
+        let layers = root.map_strs("layers")?;
+        let mut ph = root.table("phases")?;
+        let phase_order = ph.strs("order")?;
+        let phase_branches = ph.map_str("branches")?;
+        ph.finish()?;
+        let mut ti = root.table("tiers")?;
+        let tier_order = ti.strs("order")?;
+        ti.finish()?;
+        let mut f = root.table("formats")?;
+        let formats = Formats {
+            codec_home: f.text("codec_home")?,
+            codec_trait_patterns: f.strs("codec_trait_patterns")?,
+            digest_home: f.text("digest_home")?,
+            digest_type: f.text("digest_type")?,
+            receipt_schema_home: f.text("receipt_schema_home")?,
+        };
+        f.finish()?;
+        let mut policies = BTreeMap::new();
+        let mut pol = root.table("policy")?;
+        let names: Vec<String> = pol.raw().keys().cloned().collect();
+        for n in names {
+            let mut p = pol.table(&n)?;
+            policies.insert(
+                n,
+                Policy {
+                    crates: p.strs("crates")?,
+                    default: p.text("default")?,
+                    effect: p.text("effect")?,
+                    ruling: p.id("ruling", IdKind::Open)?,
+                    status: p.text("status")?,
+                },
+            );
+            p.finish()?;
+        }
+        pol.finish()?;
+        let mut dr = root.table("dev_rules")?;
+        let planner_root = dr.text("planner_root")?;
+        let mut dev_rules = Vec::new();
+        for mut r in dr.tables("rule")? {
+            dev_rules.push(DevRule {
+                id: r.text("id")?,
+                text: r.text("text")?,
+                target: r.opt_str("target")?,
+                targets: r.opt_strs("targets")?,
+                allowed_from: r.opt_strs("allowed_from")?,
+                allowed_layers: r.opt_strs("allowed_layers")?,
+                forbidden_from: r.opt_str("forbidden_from")?,
+            });
+            r.finish()?;
+        }
+        dr.finish()?;
+        let phases: BTreeSet<&str> = phase_order
+            .iter()
+            .map(String::as_str)
+            .chain(phase_branches.keys().map(String::as_str))
+            .collect();
+        let tiers: BTreeSet<&str> = tier_order.iter().map(String::as_str).collect();
+        let mut crates = BTreeMap::new();
+        for mut o in root.tables("crate")? {
+            let name = o.text("name")?;
+            o.set_row(name.clone());
+            if !crate_name(&name) {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "name",
+                    format!("{name:?} is not a crate name"),
+                );
+            }
+            let layer = o.pick(
+                "layer",
+                &[
+                    ("S0", Layer::S0),
+                    ("S1", Layer::S1),
+                    ("K", Layer::K),
+                    ("E", Layer::E),
+                    ("T", Layer::T),
+                    ("U", Layer::U),
+                    ("V", Layer::V),
+                ],
+            )?;
+            let codename = o.text("codename")?;
+            let first = o.str("first")?;
+            if !phases.contains(first.as_str()) {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "first",
+                    format!("{first:?} is not in phases.order or a branch"),
+                );
+            }
+            let kloc_m6 = o.text("kloc_m6")?;
+            let deps = o.strs("deps")?;
+            let any_deps = o.opt_bool("any_deps")?.unwrap_or(false);
+            let mut features = Vec::new();
+            for mut fo in o.opt_tables("features")? {
+                let feat = Feature {
+                    name: fo.text("name")?,
+                    phase: fo.str("phase")?,
+                    blocked_by: fo.opt_str("blocked_by")?,
+                    note: fo.opt_str("note")?,
+                    spelling: fo.opt_str("spelling")?,
+                };
+                if !phases.contains(feat.phase.as_str()) {
+                    return fo.fail(
+                        ErrorKind::BadValue,
+                        "phase",
+                        format!("{:?} is not a phase", feat.phase),
+                    );
+                }
+                fo.finish()?;
+                features.push(feat);
+            }
+            let mut late_deps = Vec::new();
+            for mut lo in o.opt_tables("late_deps")? {
+                let l = LateDep {
+                    to: lo.text("to")?,
+                    feature: lo.text("feature")?,
+                    phase: lo.str("phase")?,
+                };
+                if !phases.contains(l.phase.as_str()) {
+                    return lo.fail(
+                        ErrorKind::BadValue,
+                        "phase",
+                        format!("{:?} is not a phase", l.phase),
+                    );
+                }
+                lo.finish()?;
+                late_deps.push(l);
+            }
+            let mut same_layer = Vec::new();
+            for mut so in o.opt_tables("same_layer")? {
+                same_layer.push(SameLayer {
+                    to: so.text("to")?,
+                    declared: so.text("declared")?,
+                });
+                so.finish()?;
+            }
+            let tier = o.opt_str("tier")?;
+            if let Some(tr) = &tier
+                && !tiers.contains(tr.as_str())
+            {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "tier",
+                    format!("{tr:?} is not in tiers.order"),
+                );
+            }
+            let row = CrateRow {
+                name: name.clone(),
+                layer,
+                codename,
+                first,
+                kloc_m6,
+                deps,
+                any_deps,
+                features,
+                island: o.opt_str("island")?,
+                kind: o.opt_str("kind")?,
+                late_deps,
+                note: o.opt_str("note")?,
+                policy: o.opt_str("policy")?,
+                same_layer,
+                tier,
+                upstream: o.opt_strs("upstream")?.unwrap_or_default(),
+            };
+            o.finish()?;
+            if crates.insert(name.clone(), row).is_some() {
+                return Err(invariant(
+                    CRATES,
+                    "crates/duplicate-crate",
+                    &name,
+                    "name",
+                    "a second row for this crate",
+                ));
+            }
+        }
+        for row in crates.values() {
+            let edges = row
+                .deps
+                .iter()
+                .chain(row.late_deps.iter().map(|l| &l.to))
+                .chain(row.same_layer.iter().map(|s| &s.to));
+            for to in edges {
+                if !crates.contains_key(to) {
+                    return Err(invariant(
+                        CRATES,
+                        "crates/edge-unknown",
+                        &row.name,
+                        "deps",
+                        format!("{to} is not a crate in the table"),
+                    ));
+                }
+            }
+        }
+        let mut upstream = BTreeMap::new();
+        for mut o in root.tables("upstream")? {
+            let name = o.text("name")?;
+            o.set_row(name.clone());
+            let u = Upstream {
+                name: name.clone(),
+                pin: o.text("pin")?,
+                io: o.bool("io")?,
+                crates: o.opt_strs("crates")?.unwrap_or_default(),
+                confinement: o.opt_str("confinement")?,
+                sole_importer: o.opt_str("sole_importer")?,
+                link: o.opt_bool("link")?,
+            };
+            o.finish()?;
+            if upstream.insert(name.clone(), u).is_some() {
+                return Err(invariant(
+                    CRATES,
+                    "crates/duplicate-upstream",
+                    &name,
+                    "name",
+                    "a second row for this upstream",
+                ));
+            }
+        }
+        root.finish()?;
+        Ok(CratesRows {
+            plan_sections,
+            layers,
+            phase_order,
+            phase_branches,
+            tier_order,
+            formats,
+            policies,
+            planner_root,
+            dev_rules,
+            crates,
+            upstream,
+        })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// milestones.toml
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The milestone manifests' schema (§60.4).
+pub struct Milestones;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MilestoneRow {
+    pub id: Milestone,
+    pub ordinal: u8,
+    pub creates: Vec<String>,
+    /// `(crate, feature)` pairs.
+    pub features: Vec<(String, String)>,
+    pub branch_of: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Coupling {
+    pub when: String,
+    pub requires: Vec<String>,
+    pub source: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MilestonesRows {
+    pub current: Milestone,
+    pub plan_sections: String,
+    pub milestones: BTreeMap<Milestone, MilestoneRow>,
+    pub couplings: Vec<Coupling>,
+}
+
+const MILESTONES: &str = "milestones";
+
+fn milestone(o: &mut Obj<'_>, k: &str) -> R<Milestone> {
+    let s = o.str(k)?;
+    match Milestone::parse(&s) {
+        Some(m) => Ok(m),
+        None => o.fail(ErrorKind::BadValue, k, format!("{s:?} is not a milestone")),
+    }
+}
+
+fn crate_feature(o: &Obj<'_>, k: &str, s: &str) -> R<(String, String)> {
+    match s.split_once('/') {
+        Some((c, f)) if crate_name(c) && !f.is_empty() => Ok((c.to_string(), f.to_string())),
+        _ => o.fail(
+            ErrorKind::BadValue,
+            k,
+            format!("{s:?} is not crate/feature"),
+        ),
+    }
+}
+
+impl RegistrySchema for Milestones {
+    const NAME: &'static str = MILESTONES;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "BD-024";
+    type Rows = MilestonesRows;
+
+    fn count(rows: &MilestonesRows) -> usize {
+        rows.milestones.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<MilestonesRows> {
+        let t = document(MILESTONES, bytes)?;
+        let mut root = Obj::root(MILESTONES, &t);
+        root.schema("schema", "forl.milestones.v1")?;
+        let current = milestone(&mut root, "current")?;
+        let plan_sections = root.text("plan_sections")?;
+        let mut milestones = BTreeMap::new();
+        for mut o in root.tables("milestone")? {
+            let id = milestone(&mut o, "id")?;
+            o.set_row(id.as_str());
+            let ordinal: u8 = o.uint("ordinal")?;
+            if ordinal != id.ordinal() {
+                return Err(o.invariant(
+                    "milestones/ordinal",
+                    "ordinal",
+                    format!("{} has §70.2 ordinal {}", id.as_str(), id.ordinal()),
+                ));
+            }
+            let creates = o.strs("creates")?;
+            if let Some(c) = creates.iter().find(|c| !crate_name(c)) {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "creates",
+                    format!("{c:?} is not a crate name"),
+                );
+            }
+            let features = o
+                .strs("features")?
+                .iter()
+                .map(|s| crate_feature(&o, "features", s))
+                .collect::<R<Vec<_>>>()?;
+            let branch_of = o.opt_str("branch_of")?;
+            o.finish()?;
+            if milestones
+                .insert(
+                    id,
+                    MilestoneRow {
+                        id,
+                        ordinal,
+                        creates,
+                        features,
+                        branch_of,
+                    },
+                )
+                .is_some()
+            {
+                return Err(invariant(
+                    MILESTONES,
+                    "milestones/duplicate",
+                    id.as_str(),
+                    "id",
+                    "a second row for this milestone",
+                ));
+            }
+        }
+        if let Some(m) = Milestone::ALL.iter().find(|m| !milestones.contains_key(m)) {
+            return Err(invariant(
+                MILESTONES,
+                "milestones/missing",
+                m.as_str(),
+                "milestone",
+                "every milestone has a row",
+            ));
+        }
+        let mut couplings = Vec::new();
+        for mut o in root.opt_tables("coupling")? {
+            let c = Coupling {
+                when: o.text("when")?,
+                requires: o.strs("requires")?,
+                source: o.text("source")?,
+            };
+            crate_feature(&o, "when", &c.when)?;
+            for r in &c.requires {
+                crate_feature(&o, "requires", r)?;
+            }
+            o.finish()?;
+            couplings.push(c);
+        }
+        root.finish()?;
+        Ok(MilestonesRows {
+            current,
+            plan_sections,
+            milestones,
+            couplings,
+        })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// deps_allowlist.toml
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The third-party dependency allowlist's schema (BD-025; FE-17, §63.8).
+pub struct DepsAllowlist;
+
+/// One admitted non-suite crate.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Allow {
+    pub name: String,
+    /// The exact version, `=x.y.z`.
+    pub pin: String,
+    pub reason: String,
+    /// The owner ruling that admits it (OPEN-OWN-17 solver crates).
+    pub ruling: Option<String>,
+    pub provenance: Option<String>,
+}
+
+/// A transitive `chrono`/`time` path the allowlist admits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TimeFoundation {
+    pub krate: String,
+    pub via: String,
+    pub reason: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DepsAllowlistRows {
+    pub allow: BTreeMap<String, Allow>,
+    pub time_foundation: Vec<TimeFoundation>,
+}
+
+const DEPS: &str = "deps_allowlist";
+
+fn exact_pin(s: &str) -> bool {
+    let Some(v) = s.strip_prefix('=') else {
+        return false;
+    };
+    let parts: Vec<&str> = v.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+impl RegistrySchema for DepsAllowlist {
+    const NAME: &'static str = DEPS;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "BD-025";
+    type Rows = DepsAllowlistRows;
+
+    fn count(rows: &DepsAllowlistRows) -> usize {
+        rows.allow.len() + rows.time_foundation.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<DepsAllowlistRows> {
+        let t = document(DEPS, bytes)?;
+        let mut root = Obj::root(DEPS, &t);
+        let mut allow = BTreeMap::new();
+        for mut o in root.opt_tables("allow")? {
+            let name = o.text("name")?;
+            o.set_row(name.clone());
+            if !crate_name(&name) {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "name",
+                    format!("{name:?} is not a package name"),
+                );
+            }
+            let pin = o.str("pin")?;
+            if !exact_pin(&pin) {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "pin",
+                    format!("{pin:?} is not an exact =x.y.z pin"),
+                );
+            }
+            let a = Allow {
+                name: name.clone(),
+                pin,
+                reason: o.text("reason")?,
+                ruling: o.opt_id("ruling", IdKind::Open)?,
+                provenance: o.opt_str("provenance")?,
+            };
+            o.finish()?;
+            if allow.insert(name.clone(), a).is_some() {
+                return Err(invariant(
+                    DEPS,
+                    "deps_allowlist/duplicate",
+                    &name,
+                    "name",
+                    "a second row for this crate",
+                ));
+            }
+        }
+        let mut time_foundation = Vec::new();
+        for mut o in root.opt_tables("time_foundation")? {
+            let krate = o
+                .pick("crate", &[("chrono", "chrono"), ("time", "time")])?
+                .to_string();
+            o.set_row(krate.clone());
+            time_foundation.push(TimeFoundation {
+                krate,
+                via: o.text("via")?,
+                reason: o.text("reason")?,
+            });
+            o.finish()?;
+        }
+        root.finish()?;
+        Ok(DepsAllowlistRows {
+            allow,
+            time_foundation,
+        })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// close_policy.toml
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The close lint's policy schema (BD-022).
+pub struct ClosePolicy;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CloseEvidence {
+    pub crate_dirs: Vec<String>,
+    pub receipt_file: String,
+    pub receipt_ledger: String,
+    pub receipt_schema: String,
+    pub roles: Vec<String>,
+    pub test_record_header: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReasonRule {
+    pub filler_words: Vec<String>,
+    pub generic_words: Vec<String>,
+    pub min_chars: u32,
+    pub reference_prefixes: Vec<String>,
+    pub reference_regex: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CloseCheck {
+    pub name: String,
+    pub labels: Vec<String>,
+    pub record_check: String,
+    pub route: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PreLint {
+    pub bead: String,
+    pub commands: Vec<Vec<String>>,
+    pub expect_exit: Vec<i64>,
+    pub record: String,
+    pub env: BTreeMap<String, String>,
+    pub output: Option<String>,
+    pub overlay: Vec<String>,
+    pub overlay_commit: Option<String>,
+    pub rows: Option<u32>,
+    pub volatile: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClosePolicyRows {
+    pub lint_epoch_utc: String,
+    pub refusal_specified: Vec<String>,
+    pub evidence: CloseEvidence,
+    pub reason: ReasonRule,
+    pub checks: BTreeMap<String, CloseCheck>,
+    pub pre_lint: Vec<PreLint>,
+}
+
+const CLOSE: &str = "close_policy";
+
+impl RegistrySchema for ClosePolicy {
+    const NAME: &'static str = CLOSE;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "BD-022";
+    type Rows = ClosePolicyRows;
+
+    fn count(rows: &ClosePolicyRows) -> usize {
+        rows.checks.len() + rows.pre_lint.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<ClosePolicyRows> {
+        let t = document(CLOSE, bytes)?;
+        let mut root = Obj::root(CLOSE, &t);
+        root.schema("schema", "forl.close_policy.v1")?;
+        let lint_epoch_utc = root.str("lint_epoch_utc")?;
+        if !is_utc_instant(&lint_epoch_utc) {
+            return root.fail(
+                ErrorKind::BadValue,
+                "lint_epoch_utc",
+                format!("{lint_epoch_utc:?} is not YYYY-MM-DDTHH:MM:SSZ"),
+            );
+        }
+        let refusal_specified = root.ids("refusal_specified", IdKind::Bead)?;
+        let mut e = root.table("evidence")?;
+        let evidence = CloseEvidence {
+            crate_dirs: e.strs("crate_dirs")?,
+            receipt_file: e.text("receipt_file")?,
+            receipt_ledger: e.text("receipt_ledger")?,
+            receipt_schema: e.text("receipt_schema")?,
+            roles: e.strs("roles")?,
+            test_record_header: e.text("test_record_header")?,
+        };
+        e.finish()?;
+        let mut r = root.table("reason")?;
+        let reason = ReasonRule {
+            filler_words: r.strs("filler_words")?,
+            generic_words: r.strs("generic_words")?,
+            min_chars: r.uint("min_chars")?,
+            reference_prefixes: r.strs("reference_prefixes")?,
+            reference_regex: r.text("reference_regex")?,
+        };
+        r.finish()?;
+        let mut checks = BTreeMap::new();
+        for mut o in root.tables("check")? {
+            let name = o.text("name")?;
+            o.set_row(name.clone());
+            let c = CloseCheck {
+                name: name.clone(),
+                labels: o.strs("labels")?,
+                record_check: o.text("record_check")?,
+                route: o.text("route")?,
+            };
+            o.finish()?;
+            if checks.insert(name.clone(), c).is_some() {
+                return Err(invariant(
+                    CLOSE,
+                    "close_policy/duplicate-check",
+                    &name,
+                    "name",
+                    "a second check with this name",
+                ));
+            }
+        }
+        let mut pre_lint = Vec::new();
+        for mut o in root.tables("pre_lint")? {
+            let bead = o.id("bead", IdKind::Bead)?;
+            o.set_row(bead.clone());
+            let p = PreLint {
+                bead,
+                commands: o.str_lists("commands")?,
+                expect_exit: o.ints("expect_exit")?,
+                record: o.text("record")?,
+                env: if o.has("env") {
+                    o.map_str("env")?
+                } else {
+                    BTreeMap::new()
+                },
+                output: o.opt_str("output")?,
+                overlay: o.opt_strs("overlay")?.unwrap_or_default(),
+                overlay_commit: o.opt_str("overlay_commit")?,
+                rows: o.opt_uint("rows")?,
+                volatile: o.opt_strs("volatile")?.unwrap_or_default(),
+            };
+            if p.commands.len() != p.expect_exit.len() {
+                return Err(o.invariant(
+                    "close_policy/expect-exit-count",
+                    "expect_exit",
+                    "one expected exit per command",
+                ));
+            }
+            o.finish()?;
+            pre_lint.push(p);
+        }
+        root.finish()?;
+        Ok(ClosePolicyRows {
+            lint_epoch_utc,
+            refusal_specified,
+            evidence,
+            reason,
+            checks,
+            pre_lint,
+        })
+    }
+}

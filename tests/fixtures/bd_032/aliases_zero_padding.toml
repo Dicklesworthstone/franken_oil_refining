@@ -1,0 +1,95 @@
+# Exact read aliases and never-emitted tombstones for the bounded refusal slice.
+# No trimming, padding, prefix rewriting or pattern aliases are permitted.
+schema_version = 1
+provisional = true
+source = "planning/plan_parts/12_partIX.md#609"
+
+[[alias]]
+source = "FORL-CLK-401"
+target = 109
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-OBS-301"
+target = 510
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-REF-604"
+target = 715
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-REF-708"
+target = 510
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-REF-811"
+target = 510
+subcase = "rule_edition"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FREF-REF-108"
+target = 510
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FREF-REF-506"
+target = 511
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "oc_undeclared"
+target = 715
+subcase = "operating_characteristic_undeclared"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-002"
+target = 702
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-008"
+target = 510
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-REG-001"
+target = 510
+subcase = "rule_edition"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "study_value_undeclared"
+target = 715
+subcase = "study_parameter_undeclared"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[tombstone]]
+code = 503
+status = "Unassigned"
+reason = "§60.9 leaves 503 unassigned (mining used sibling_unavailable); no FORL meaning is assigned."
+
+[[tombstone]]
+code = 504
+status = "Reserved"
+reason = "§60.9 reserves 504 to align numbering with mining; it must not be emitted."
+
+[[tombstone]]
+code = 507
+status = "Retired"
+reason = "§60.9 retires phase_lock_violation under FE-04 / DR-23; never reissued."
+
+
+[[alias]]
+source = "INV-WAR-1"
+target = 902
+plan_text = "fixture (BD-032): an exact-string alias; INV-WAR-1 and INV-WAR-01 are distinct keys"
+
+[[alias]]
+source = "INV-WAR-01"
+target = 506
+plan_text = "fixture (BD-032): the zero-padded spelling is a different alias, never a normalised duplicate"

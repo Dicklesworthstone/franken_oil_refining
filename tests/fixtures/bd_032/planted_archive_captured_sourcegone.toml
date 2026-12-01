@@ -1,0 +1,38 @@
+# BD-032 fixture: rows trimmed from registries/archive_snapshots.toml (made by make_fixtures.py)
+
+[designation]
+open_data_03 = {status = "default", decide_by = "2026-12-15", adr = ""}
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = []
+
+[[snapshot]]
+snapshot_id = "WK0-05"
+source_ids = ["EPA-15"]
+url = "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present"
+retrieved_utc = "2026-11-30T06:51:57Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:675cc8f2577e6e0e58617c2953b7c512029218455fb504adf14cdefa7489937e"
+index_count = 88
+file_count = 88
+byte_total = 4766841405
+manifest = "blake3:d605f5fa7b82e59b4a98eb828ba70256ee76a543ffb7cd1f6c1e54dcb54c9da1"
+terms_url = "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
+rights_link = "Appendix I SRC:EPA-15 (P1 API A/RA); D10-v2 Rights A/RA; sources.toml row pending BD-035"
+intake = "file:///Users/Shared/forl-archive/intake"
+stores = []
+budget = {cores = 2, mem_gb = 16.0, wall_min = 240.0}
+tools = {python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "7145e5116a6f4e85e7ef0c0b606d5be73c0d24089fd74be790539c3c19b494fd", capturer = "scripts/archive/tri_capture.py", capturer_blake3 = "80e863d6470055e18938ce1677bb36701b39728845b777cfec9421cc42551e7a"}
+index_kind = "explicit"
+last_year = 2024
+naics_query = "blake3:8c8aca63f2ef82bc942489262b1c188b766131db662d299020f4a82e98e0610a"
+named_gaps = []
+files = [
+  {path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1987_US/csv", byte_len = 61417224, blake3 = "298f9f09239615d75d838371fac7df71329fca128f7ad0b9dba7d17be7a43b40", part = "EPA-15:BasicData"},
+  {path = "data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/1988_US/csv", byte_len = 67018284, blake3 = "9b06a06e41545092bc9357806b1d33f87cdc3a7e315eff1bb5b85bce96755159", part = "EPA-15:BasicData"},
+]
+parts = [
+  {part = "EPA-15:BasicData", manifest = "blake3:26ffa578fac797499732d39ba088dd25dfc19d120de05d3c6861b5303e90f24c", terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2", status = "Captured", missing = [], index_count = 39, listed_files = 38, file_count = 39, byte_total = 2491901318, index_page = "blake3:2b18773cfd7217bc0c8202c83ea565969ee1da8ac14dd5f7bb9fa74bcc0349e7"},
+  {part = "EPA-15:BasicPlus", manifest = "blake3:21f0eae8a923fb15ed67e16f138e3514bda0a762f245b70e14c71cff506b898d", terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2", status = "SourceGone", missing = ["www.epa.gov/system/files/documents/2024-09/file_type_1a_1.pdf", "www.epa.gov/system/files/documents/2024-09/file_type_1b_1.pdf"], index_count = 49, listed_files = 38, file_count = 49, byte_total = 2274940087, index_page = "blake3:eacbcb10d5514abcb72c91e2787da1b5f5e202f74e2b19925845585b59a88be6", mirror = "https://web.archive.org/web/2026/https://example.invalid/basicplus/"},
+]

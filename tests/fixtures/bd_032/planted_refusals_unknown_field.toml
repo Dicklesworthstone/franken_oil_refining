@@ -1,0 +1,480 @@
+# Provisional BD-031 implementation slice; not the complete section 60.9 catalogue.
+# Active means the code assignment is usable, not that a domain or phase is qualified.
+# This TOML is the authoring source. Generate the Rust catalogue with
+# python3 scripts/registry/generate_refusals.py; no hand-maintained Rust duplicate.
+# Remedy mappings absent from the plan are explicitly identified in plan_text.
+# Dynamic remedies (ReplanAfter, SourceBinaryInteraction) remain templates; they
+# do not invent executable winner/time/species payloads or authorize any action.
+schema_version = 1
+provisional = true
+scope = "WK0 foundation refusals and selected first-consumer remedies"
+source = "planning/plan_parts/12_partIX.md#609"
+
+[[refusal]]
+severity = "high"
+code = 109
+key = "clock_finer_than_physics"
+class = "Law"
+exit = 3
+owner = "forl-clock"
+raised_by = [{ crate = "forl-clock", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "declare a finer physics clock" }
+plan_text = "§60.9: | 109 | clock_finer_than_physics (§13.11: a decision `ClockDecl` whose period is shorter than the physics clock it binds; fix `Fix::None { why: \"declare a finer physics clock\" }`); subcases `non_integral_period` (a non-integral `ClockDecl`), `non_positive_period` (a `FixedNs` period <= 0 ns), `sim_time_overflow`, `as_of_axis_mismatch` and `as_of_cross_world` (EDR keys table below) | Law | 3 | forl-clock; forl-types for the five subcases (WK0) | B1 `FORL-CLK-401` |"
+
+[[refusal]]
+code = 112
+key = "bare_grade_name"
+class = "Law"
+exit = 3
+owner = "forl-assay"
+raised_by = [{ crate = "forl-assay", phase = "M1" }]
+status = "Active"
+fix = { kind = "None", why = "name the grade as grade:<slug>" }
+plan_text = "§60.9: | 112 | bare_grade_name | Law | 3 | forl-assay | B4:900 |\nImplementation mapping (provisional): The base assay remedy follows the explicit grade-token subcase; no alternative spelling is repaired."
+
+[[refusal]]
+code = 214
+key = "uncited_number_in_agent_text"
+class = "Evidence"
+exit = 3
+owner = "forl-claim"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "AttachAdmissibleClaimOrRemoveDecisiveness" }
+plan_text = "§60.9: | **214** | **uncited_number_in_agent_text** (a decisive quantity lacks an admissible claim at the card anchor); fix `AttachAdmissibleClaimOrRemoveDecisiveness` | Evidence | 3 | forl-claim | §12.6 |"
+
+[[refusal]]
+code = 215
+key = "pack_unacknowledged_gap"
+class = "Evidence"
+exit = 3
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
+status = "Active"
+fix = { kind = "ResolveOrAcknowledgeGap" }
+plan_text = "§60.9: | **215** | **pack_unacknowledged_gap** (Band-B certification review requested for a certified term resting on Unknown, Stale or conflicted evidence without acknowledgment); fix `ResolveOrAcknowledgeGap` | Evidence | 3 | forl-warrant | §44.7 |"
+
+[[refusal]]
+code = 502
+key = "stale_anchor"
+class = "Integrity"
+exit = 6
+owner = "forl-store"
+raised_by = [{ crate = "forl-store", phase = "WK0" }]
+status = "Active"
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | 502 | stale_anchor | Integrity | **6** | forl-store | mining 502→6 |\nImplementation mapping (provisional): Re-read the current record anchor before retrying the stale write."
+exit_exception = "§60.9 explicitly assigns stale_anchor exit 6."
+
+[[refusal]]
+code = 505
+key = "digest_mismatch"
+class = "Integrity"
+exit = 8
+owner = "forl-store"
+raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-matdb", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "canonical_body" }
+plan_text = "§60.9: | 505 | digest_mismatch (bytes do not hash to the expected digest) | Integrity | 8 | store, matdb | mining 505→8; bundle case → 607 |\nImplementation mapping (provisional): Supply the canonical body that matches the asserted digest; existing store errors distinguish missing input from a mismatch."
+
+[[refusal]]
+code = 506
+key = "input_missing_or_unreadable"
+class = "Inputs"
+exit = 5
+owner = "forl-store"
+raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-ingest", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "input" }
+plan_text = "§60.9: | 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest | mining 506→5 |\nImplementation mapping (provisional): Name and supply the original missing or unreadable input; do not substitute empty content."
+exit_exception = "§60.9 explicitly assigns missing or unreadable input exit 5."
+
+[[refusal]]
+code = 510
+key = "lookahead_violation"
+class = "Evidence"
+exit = 3
+owner = "forl-observe"
+raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }]
+status = "Active"
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |\nImplementation mapping (provisional): Reanchor to information admissible at the decision cutoff, following the explicit vintage_not_observed and scenario-tree remedies."
+exit_exception = "§60.9 explicitly assigns lookahead_violation exit 3."
+
+[[refusal]]
+code = 511
+key = "identifier_not_strict_string"
+class = "Inputs"
+exit = 5
+owner = "forl-ingest"
+raised_by = [{ crate = "forl-ingest", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "original_text_cell" }
+plan_text = "§60.9: | 511 | identifier_not_strict_string | Inputs | **5** | forl-ingest | `FREF-REF-506` |\nImplementation mapping (provisional): Mapped from the existing IdError::fix() remedy: re-read the original source text cell; do not coerce or reconstruct the identifier. The plan itself does not spell out row 511's typed field."
+exit_exception = "§60.9 explicitly assigns strict identifier input refusal exit 5."
+
+[[refusal]]
+code = 702
+key = "move_precheck_failed"
+class = "StudyLaw"
+exit = 2
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): Correct the rejected move before retrying; same-tick conflicts retain their explicit distinct remedy and exit."
+exit_exception = "§60.9 explicitly assigns move_precheck_failed exit 2."
+
+[[refusal]]
+code = 715
+key = "unpaired_or_underpowered_comparison"
+class = "StudyLaw"
+exit = 3
+owner = "forl-arena"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | 715 | unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena | B7 `FORL-REF-604` re-homed |\nImplementation mapping (provisional): The comparison's study must declare its paired design and operating characteristics; follows the explicit row's study-declaration subcases."
+
+[[refusal]]
+code = 719
+key = "confirmation_entropy_not_os"
+class = "StudyLaw"
+exit = 3
+owner = "forl-arena"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "UseAttestedOsEntropy" }
+plan_text = "§60.9: | **719** | **confirmation_entropy_not_os**; fix `UseAttestedOsEntropy` (attest the effective source at mint time) | StudyLaw | 3 | forl-arena | §58.4, §63.9 |"
+
+[[refusal]]
+code = 902
+key = "input_schema_unsupported"
+class = "Substrate"
+exit = 5
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "input" }
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Supply input with an admitted supported schema. The owner and ordered raise sites preserve the grouped 901–905 Owner cell; typed subcases restrict their own raisers."
+
+[[refusal]]
+code = 903
+key = "work_budget_exhausted"
+class = "Substrate"
+exit = 4
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "RaiseWorkBudget" }
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Retry with a declared larger work budget; no budget or output is silently inflated."
+
+[[refusal]]
+code = 904
+key = "worker_generation_stale"
+class = "Substrate"
+exit = 6
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Reanchor work to the current worker generation before retrying."
+
+[[refusal]]
+code = 905
+key = "effect_indeterminate"
+class = "Substrate"
+exit = 9
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "ResolveEffectFirst" }
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
+
+[[refusal]]
+code = 919
+key = "job_budget_undeclared"
+class = "Substrate"
+exit = 2
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "job_budget" }
+plan_text = "§60.9: | **919** | **job_budget_undeclared** | Substrate | **2** | forl-runtime | spine §6 machine envelope |\nImplementation mapping (provisional): Declare the cores, memory, wall-time and work envelope required by the plan's machine budget."
+
+[[refusal]]
+code = 927
+key = "binary_interaction_unsourced"
+class = "Substrate"
+exit = 5
+owner = "forl-thermo-bridge"
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }]
+status = "Active"
+fix = { kind = "SourceBinaryInteraction" }
+plan_text = "§60.9: | **927** | **binary_interaction_unsourced**; fix `SourceBinaryInteraction { pair }` with a domain-valid source | Substrate | **5** | forl-thermo-bridge | §55.1 |"
+
+[[subcase]]
+code = 109
+key = "as_of_axis_mismatch"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "SupplyInput", field = "as_of" }
+plan_text = "§60.9: | `as_of_axis_mismatch`, `as_of_cross_world` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0) | §57.4: an as-of filter on the other `TimeAxis`, or across two worlds' Sim axes, refused at run time; 510 is not used (P1 G02-8) | `SupplyInput { field: as_of }` |"
+
+[[subcase]]
+code = 109
+key = "as_of_cross_world"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "SupplyInput", field = "as_of" }
+plan_text = "§60.9: | `as_of_axis_mismatch`, `as_of_cross_world` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0) | §57.4: an as-of filter on the other `TimeAxis`, or across two worlds' Sim axes, refused at run time; 510 is not used (P1 G02-8) | `SupplyInput { field: as_of }` |"
+
+[[subcase]]
+code = 109
+key = "non_integral_period"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "DeclareIntegralPeriod" }
+plan_text = "§60.9: | `non_integral_period` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0, before forl-clock exists) | §57.5 INV-TIME-02, §13.11: a `FixedNs` `ClockDecl` whose period is not integral (P1 G02-7) | `DeclareIntegralPeriod` |"
+
+[[subcase]]
+code = 109
+key = "non_positive_period"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "DeclareIntegralPeriod" }
+plan_text = "§60.9: | `non_positive_period` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0, before forl-clock exists) | §57.4, §25.4: a `FixedNs` `ClockDecl` whose period is <= 0 ns (X2 #32) | `DeclareIntegralPeriod` |"
+
+[[subcase]]
+code = 109
+key = "sim_time_overflow"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `sim_time_overflow` | 109 clock_finer_than_physics | Law | 3 | forl-types (WK0) | §57.5 INV-TIME-01: checked `SimTimeNs` arithmetic past ±2⁶³ ns (G-TIME-01; P1 G02-7) | `NarrowDomain` |"
+
+[[subcase]]
+code = 112
+key = "grade_token_bare_name"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "None", why = "name the grade as grade:<slug>" }
+plan_text = "§60.9: | `grade_token_bare_name` | 112 bare_grade_name | Law | 3 | forl-types (WK0) | §15.3: a `GradeToken` constructed or decoded from a bare grade name or a malformed slug (not `grade:<slug>`); forl-claim, forl-basis, forl-tankage and forl-assay relay it, and forl-assay keeps its own 112 raise (P1 G02-42; P3R-R1 ruling 36) | `Fix::None { why: \"name the grade as grade:<slug>\" }` |"
+
+[[subcase]]
+code = 502
+key = "render_anchor_mismatch"
+raised_by = [{ crate = "forl-render", phase = "M1" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `render_anchor_mismatch` | 502 stale_anchor | Integrity | 6 | forl-render | §52, §62.1 (X2 #340): a single-anchor template whose contributing envelopes do not all carry the render's exact typed anchor | `NarrowDomain` or `SupplyInput { field: anchor }` |\nImplementation mapping (provisional): Selects the plan's first named alternative; SupplyInput { field: anchor } is also a domain-supported route."
+
+[[subcase]]
+code = 502
+key = "schema_change_without_migration"
+raised_by = [{ crate = "forl-store", phase = "M0" }]
+fix = { kind = "SupplyInput", field = "migration_record" }
+plan_text = "§60.9: | `schema_change_without_migration` | 502 stale_anchor | Integrity | 6 | forl-store | §62.1, BD-282: a schema change after the freeze without a migration record (P1 G06-I25) | `SupplyInput { field: migration_record }` |"
+
+[[subcase]]
+code = 505
+key = "derived_id_mismatch"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "None", why = "recompute the id from the canonical body; a carried id is never trusted" }
+plan_text = "§60.9: | `derived_id_mismatch` | 505 digest_mismatch | Integrity | 8 | forl-types (WK0) | §62.3: an asserted derived id that differs from the id recomputed from the canonical body (P3R-R1 ruling 9) | `Fix::None { why: \"recompute the id from the canonical body; a carried id is never trusted\" }` |"
+
+[[subcase]]
+code = 505
+key = "mid_log_corruption"
+raised_by = [{ crate = "forl-store", phase = "WK0" }]
+fix = { kind = "None", why = "restore from a verified backup; never truncate" }
+plan_text = "§60.9: | `mid_log_corruption` | 505 digest_mismatch | Integrity | 8 | forl-store | §62.3: a bad digest followed by valid records; the store refuses to open (P1 G02-34) | `Fix::None { why: \"restore from a verified backup; never truncate\" }` |"
+
+[[subcase]]
+code = 506
+key = "scratch_store_designated"
+raised_by = [{ crate = "xtask", phase = "WK0" }]
+fix = { kind = "SupplyInput", field = "store_locator" }
+plan_text = "§60.9: | `scratch_store_designated`, `store_designation_insufficient` | 506 input_missing_or_unreadable | Inputs | 5 | xtask (`archive` verifier, BD-038; WK0) | §49.7: a durable store located on scratch, or fewer than two independent, operator-owned stores on different media with one off-site (P1 G02-Q6) | `SupplyInput { field: store_locator }` |"
+
+[[subcase]]
+code = 506
+key = "store_designation_insufficient"
+raised_by = [{ crate = "xtask", phase = "WK0" }]
+fix = { kind = "SupplyInput", field = "store_locator" }
+plan_text = "§60.9: | `scratch_store_designated`, `store_designation_insufficient` | 506 input_missing_or_unreadable | Inputs | 5 | xtask (`archive` verifier, BD-038; WK0) | §49.7: a durable store located on scratch, or fewer than two independent, operator-owned stores on different media with one off-site (P1 G02-Q6) | `SupplyInput { field: store_locator }` |"
+
+[[subcase]]
+code = 510
+key = "assay"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+
+[[subcase]]
+code = 510
+key = "exercise_on_unrevealed_info"
+raised_by = [{ crate = "forl-plan", phase = "M3" }]
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | `exercise_on_unrevealed_info` | 510 lookahead_violation | Evidence | 3 | forl-plan (`rights-graph`, M3) | §29.9 (track A04), §26.3: an option or right exercise, not drawn from a scenario tree, keyed on an `InfoKey` whose filtration instant is after the decision (P2R R2-10) | `Reanchor` |"
+
+[[subcase]]
+code = 510
+key = "gym_read"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+
+[[subcase]]
+code = 510
+key = "observation"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+
+[[subcase]]
+code = 510
+key = "prediction_receipt_late"
+raised_by = [{ crate = "forl-lab", phase = "M1" }]
+fix = { kind = "None", why = "a late receipt never counts; seal the next prediction before its result" }
+plan_text = "§60.9: | `prediction_receipt_late` | 510 lookahead_violation | Evidence | 3 | forl-lab | §20.13: a `PredictionReceipt` sealed at or after its result's availability (P1 G06-I6) | `Fix::None { why: \"a late receipt never counts; seal the next prediction before its result\" }` |"
+
+[[subcase]]
+code = 510
+key = "registration"
+raised_by = [{ crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }]
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+
+[[subcase]]
+code = 510
+key = "rule_edition"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+
+[[subcase]]
+code = 510
+key = "scored_output_as_input"
+raised_by = [{ crate = "forl-archetype", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `scored_output_as_input` | 510 lookahead_violation | Evidence | 3 | forl-archetype (HCW1 or HCW2 bundle digest) | §52.3: an HCW1 or HCW2 scored output offered as an input (P1 G09-I10) | `RegisterStudy` |"
+
+[[subcase]]
+code = 510
+key = "threshold_changed_after_fit"
+raised_by = [{ crate = "forl-archetype", phase = "M1" }]
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | `threshold_changed_after_fit` | 510 lookahead_violation | Evidence | 3 | forl-archetype | §51.4: a θ change after any fit receipt cites the θ digest (P1 G09-I10) | `Reanchor` |"
+
+[[subcase]]
+code = 510
+key = "tree_conditioned_on_unavailable_info"
+raised_by = [{ crate = "forl-plan", phase = "M1" }]
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | `tree_conditioned_on_unavailable_info` | 510 lookahead_violation | Evidence | 3 | forl-plan | §26.3: a scenario tree whose node reads information unavailable at that node; the `NonanticipativityCertificate` is Red (P1 G07-I18) | `Reanchor` |"
+
+[[subcase]]
+code = 510
+key = "vintage_not_observed"
+raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-ingest", phase = "M0" }]
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | `vintage_not_observed` | 510 lookahead_violation | Evidence | 3 | forl-observe, forl-ingest | §49.6: a `ReconstructedLatest` value offered where only the `ObservedPayload` was knowable (FX-EDR-17) | `Reanchor` |"
+
+[[subcase]]
+code = 511
+key = "strict_string_parse"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+plan_text = "§60.9: | `strict_string_parse` | 511 identifier_not_strict_string | Inputs | 5 | forl-types (WK0, before forl-ingest exists) | §60.3, §66.3 G-M0-INTEGRITY: an identifier that fails the strict-string parse of a `forl-types` ID newtype at construction or decode (P1 G02-7) | as row 511 |"
+
+[[subcase]]
+code = 702
+key = "model_update_receipt_missing"
+exit = 2
+fix = { kind = "SupplyInput", field = "recon_run_receipt" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): The plan points to an Actor-visible recon_run receipt; the typed field names that receipt."
+
+[[subcase]]
+code = 702
+key = "move_batch_over_cap"
+exit = 2
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): The whole batch is refused; resubmit only after replanning within the cap."
+
+[[subcase]]
+code = 702
+key = "same_tick_conflict"
+exit = 6
+fix = { kind = "ReplanAfter" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |"
+exit_exception = "§60.9 explicitly assigns same_tick_conflict exit 6 instead of the row's exit 2."
+
+[[subcase]]
+code = 715
+key = "control_mean_population_mismatch"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `control_mean_population_mismatch` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena | §38.3 (EDR GA-16): a control-variate mean from a different population, or centred on the same sample | `RegisterStudy` |"
+
+[[subcase]]
+code = 715
+key = "foil_out_of_lever_scope"
+raised_by = [{ crate = "forl-baselines", phase = "M1" }]
+fix = { kind = "None", why = "drop FOIL-1 from the manifest until BD-261" }
+plan_text = "§60.9: | `foil_out_of_lever_scope` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-baselines | §36.4, §64.9: FOIL-1 offered on a W1 manifest (P1 G08-I11) | `Fix::None { why: \"drop FOIL-1 from the manifest until BD-261\" }` |"
+
+[[subcase]]
+code = 715
+key = "lane_not_served"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `lane_not_served` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena | §40.8, §41.5: `season_run --lane discovery` at M1, where only the dev lane is served (P1 G08-I27) | `NarrowDomain` (re-run with `--lane dev`) |"
+
+[[subcase]]
+code = 715
+key = "operating_characteristic_undeclared"
+raised_by = [{ crate = "forl-vv", phase = "M0" }, { crate = "forl-arena", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `operating_characteristic_undeclared` (alias `oc_undeclared`) | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-vv (M0 statistical rows); forl-arena (`study_declare`, M1) | §66.1, §67.1: a statistical gate, kill or bet run whose `StudyDecl` lacks p_good, p_bad and P(pass) (or P(fire)) at both under the rule's declared thresholds and minimums, where the plan states no OC; never defaulted (P1 G03 I30, G04 I16, G09-I7, G10-I3) | `RegisterStudy` |"
+
+[[subcase]]
+code = 715
+key = "person_ranking_without_intervals"
+raised_by = [{ crate = "forl-workforce", phase = "M4" }]
+fix = { kind = "None", why = "individuals are never ranked without intervals and covariates" }
+plan_text = "§60.9: | `person_ranking_without_intervals` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-workforce (render, M4) | §23.12: people data rendered as a ranking of individuals without intervals and covariates (INV-WF-02/03; G-MUST-2 analogue) (P3R-R3 ruling 12) | `Fix::None { why: \"individuals are never ranked without intervals and covariates\" }` |"
+
+[[subcase]]
+code = 715
+key = "reference_casts_not_equivalent"
+raised_by = [{ crate = "forl-arena", phase = "M5" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `reference_casts_not_equivalent` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena (KILL-GYM-SEAT swap, M5) | §33.3, §67.2 KILL-GYM-SEAT: a co-player swap between two reference casts not shown equal in BL-LP-relative value within the declared band; the payload names `equivalence_evidence` (a missing band stays `study_parameter_undeclared`) (P2R R2-43) | `RegisterStudy` |"
+
+[[subcase]]
+code = 715
+key = "study_parameter_undeclared"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `study_parameter_undeclared` (alias `study_value_undeclared`) | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena (`study_declare`) | §66.1, §67.1: a preregistration value the plan leaves open (agent-family set, MDE, noise band, per-class margin, pooled test, MC multiplier z, band, fraction or period count, gross-error size, a source field) missing from the frozen `StudyDecl`; the payload names the field (P1 G09-I3, G10-I4, G10-Q4, G07-I14) | `RegisterStudy` |"
+
+[[subcase]]
+code = 715
+key = "two_family_tilt"
+raised_by = [{ crate = "forl-scenario", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `two_family_tilt` | 715 unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-scenario | §25.6: a weighted estimate with two tilted hazard families (P1 G07-I10) | `RegisterStudy` |"
+
+[[subcase]]
+code = 719
+key = "runtime_entropy_mismatch"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }]
+fix = { kind = "UseAttestedOsEntropy" }
+plan_text = "§60.9: | `runtime_entropy_mismatch` | 719 confirmation_entropy_not_os | StudyLaw | 3 | forl-runtime (WK0, before forl-arena exists) | §58.4: a runtime whose effective entropy source is not the recorded `OsEntropy` (P1 G02-19) | `UseAttestedOsEntropy` |"
+
+[[subcase]]
+code = 902
+key = "canonical_decode_rejected"
+raised_by = [{ crate = "forl-types", phase = "WK0" }]
+fix = { kind = "None", why = "re-encode with a supported schema version and only declared fields" }
+plan_text = "§60.9: | `canonical_decode_rejected` | 902 input_schema_unsupported | Substrate | 5 | forl-types (WK0) | §62.3: the canonical codec meets an unknown field, an unknown schema version for the domain tag, or trailing bytes after the last declared field; decoding callers (forl-store, forl-qty, forl-wire, forl-registry) relay it (P3R-R1 ruling 9) | `Fix::None { why: \"re-encode with a supported schema version and only declared fields\" }` |"
+
+[[subcase]]
+code = 902
+key = "registry_load_rejected"
+raised_by = [{ crate = "forl-registry", phase = "WK0" }]
+fix = { kind = "None", why = "correct the row; the payload names file, row and lint id" }
+plan_text = "§60.9: | `registry_load_rejected` | 902 input_schema_unsupported | Substrate | 5 | forl-registry (relayed by the loader) | §60.7 registries: a row failing its typed parse or a load-time invariant (unknown id, out-of-grammar selector, INV-WAR-12 ceiling, INV-VV-06, a missing grace interval or edition, a duplicate, part-unlisted or status-inconsistent `archive_snapshots.toml` row (§49.7)); the same check runs as a CI lint (P1 G03 I24, I28, G04 I9, G05 Q1) | `Fix::None { why: \"correct the row; the payload names file, row and lint id\" }` |"
+
+[[subcase]]
+code = 902
+key = "w2_site_count_out_of_range"
+raised_by = [{ crate = "forl-world", phase = "M5" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `w2_site_count_out_of_range` | 902 input_schema_unsupported | Substrate | 5 | forl-world (`multi-site`, M5) | §33.3, §39.3: a W2 manifest whose site count is outside 2–5 (P1 G14-I7) | `NarrowDomain` |"
+

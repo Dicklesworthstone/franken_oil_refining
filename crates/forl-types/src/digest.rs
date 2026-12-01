@@ -23,6 +23,15 @@ impl Digest32 {
         Self(hash.finalize().0)
     }
 
+    /// Plain BLAKE3-256 of external bytes, with no schema tag: the digest `b3sum` prints. Registries record these as
+    /// `blake3:<hex>` for files, captured pages and owner-ruling text (BD-001, BD-002). FORL's own canonical records use
+    /// [`Digest32::of`], whose tag keeps one schema's bytes from ever matching another's.
+    pub fn of_content(bytes: &[u8]) -> Self {
+        let mut hash = Blake3::new();
+        hash.update(bytes);
+        Self(hash.finalize().0)
+    }
+
     pub fn verify(self, tag: &'static str, canonical: &[u8]) -> Result<(), DigestMismatch> {
         let computed = Self::of(tag, canonical);
         if self == computed {

@@ -1,0 +1,13 @@
+schema = "forl.tenants.v1"
+
+[[tenant]]
+tenant = "acme-refining"
+region = "us-gulf"
+
+[[tenant]]
+tenant = "acme-refining"
+region = 7.0
+
+[[tenant]]
+tenant = "borealis-trading"
+region = "us-gulf"

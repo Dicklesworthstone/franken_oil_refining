@@ -1,6 +1,6 @@
 [package]
 name = "forl-registry"
-description = "FORL forl-registry (S0, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+description = "FORL forl-registry (S0, Piperack): typed parsers and lints for registries/*.toml (BD-032), and BD-001's Day-1 owner-ruling check compiled"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
@@ -9,6 +9,10 @@ repository.workspace = true
 
 [dependencies]
 forl-types = { workspace = true }
+
+[dev-dependencies]
+# The differential oracle for the crate's own TOML reader (tests/bd_032.rs). Test-only; never a production edge.
+toml = { workspace = true }
 
 [lints]
 workspace = true

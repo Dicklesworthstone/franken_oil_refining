@@ -37,6 +37,13 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       per-milestone closure (registries/milestones.toml against
                                                       crates.toml and the workspace manifests); --build adds the WK0
                                                       isolated build on actual code (BD-024)
+  xtask lint registries [--root DIR] [--installed PHASE] [--file NAME=PATH]... [--inputs DIR] [--plan FILE]
+                        [--bead-map FILE]
+                                                      forl-registry's load check over registries/*.toml (or the named
+                                                      files): typed parse, phase hydration, 902 registry_load_rejected
+                                                      with file, row and lint id; owner_rulings also gets BD-001's
+                                                      Day-1 lint with the plan, ADRs and evidence links (BD-032);
+                                                      --inputs DIR stands in for planning/ (rch workers lack it)
   xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
                                                       the one-owner check (BD-024)
   xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
@@ -125,6 +132,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "close-reasons", ..] => lint_close_reasons(&args[2..]),
         ["lint", "deps", ..] => lint_deps(&args[2..]),
         ["lint", "milestone", ..] => lint_milestone(&args[2..]),
+        ["lint", "registries", ..] => lint_registries(&args[2..]),
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
@@ -350,6 +358,184 @@ fn lint_milestone(args: &[String]) -> i32 {
             eprintln!("xtask: lint milestone: {msg}");
             code
         }
+    }
+}
+
+/// `lint registries`: the CI entry of `forl_registry::load` (the same function the S1/V loader calls, so a planted file
+/// gets the same lint id from both) and, for owner_rulings, BD-001's Day-1 lint with its file inputs. Exit 5 when a
+/// file or an input cannot be read, 8 on any rejection, 2 on bad usage, else 0.
+fn lint_registries(args: &[String]) -> i32 {
+    use forl_registry::{ErrorKind, Milestone, owner_lint};
+    let root = root_of(args);
+    let read = |p: &Path| std::fs::read(p).map_err(|e| format!("{}: {e}", p.display()));
+    let installed = match opt(args, "--installed") {
+        Some(p) => match Milestone::parse(&p) {
+            Some(m) => m,
+            None => return err(&format!("lint registries: {p:?} is not a milestone")),
+        },
+        None => {
+            let path = root.join("registries/milestones.toml");
+            let parsed = read(&path).map_err(|e| (5, e)).and_then(|b| {
+                <forl_registry::schemas::Milestones as forl_registry::RegistrySchema>::parse(&b)
+                    .map_err(|e| (2, e.to_string()))
+            });
+            match parsed {
+                Ok(m) => m.current,
+                Err((code, msg)) => {
+                    eprintln!("xtask: lint registries: the installed phase: {msg}");
+                    return code;
+                }
+            }
+        }
+    };
+    let mut files: Vec<(String, PathBuf)> = Vec::new();
+    for f in multi(args, "--file") {
+        match f.split_once('=') {
+            Some((name, path)) => files.push((name.to_string(), PathBuf::from(path))),
+            None => return err(&format!("lint registries: --file {f:?} is not NAME=PATH")),
+        }
+    }
+    if files.is_empty() {
+        for s in forl_registry::SCHEMAS {
+            files.push((
+                s.name.to_string(),
+                root.join("registries").join(format!("{}.toml", s.name)),
+            ));
+        }
+    }
+    let (mut unreadable, mut rejected) = (false, false);
+    for (name, path) in &files {
+        let Some(info) = forl_registry::schema(name) else {
+            return err(&format!("lint registries: no schema named {name:?}"));
+        };
+        let base = json!({"kind": "registry", "registry": name, "file": path.display().to_string(),
+                          "phase": info.phase.as_str(), "owner": info.owner, "installed": installed.as_str()});
+        let mut rec = base.clone();
+        if !info.phase.reached(installed) {
+            rec["verdict"] = json!("not_installed");
+            print_json(&rec);
+            continue;
+        }
+        let bytes = match read(path) {
+            Ok(b) => b,
+            Err(e) => {
+                // A missing file is the loader's 506, not a 902.
+                rec["verdict"] = json!("unreadable");
+                rec["refusal"] = json!({"code": 506, "key": "input_missing_or_unreadable", "exit": 5, "detail": e});
+                print_json(&rec);
+                unreadable = true;
+                continue;
+            }
+        };
+        rec["blake3"] = json!(format!("blake3:{}", blake3::hash(&bytes).to_hex()));
+        match forl_registry::load(name, installed, &bytes) {
+            Ok(rows) => {
+                rec["verdict"] = json!("loaded");
+                rec["rows"] = json!(rows);
+            }
+            Err(e) if matches!(e.kind, ErrorKind::NotInstalled { .. }) => {
+                rec["verdict"] = json!("not_installed")
+            }
+            Err(e) => {
+                rejected = true;
+                rec["verdict"] = json!("rejected");
+                rec["lint_id"] = json!(e.lint_id());
+                rec["row"] = json!(e.row);
+                rec["path"] = json!(e.path);
+                rec["detail"] = json!(e.detail);
+                rec["refusal"] = match e.refusal() {
+                    Some(Ok(r)) => {
+                        json!({"code": r.code().value(), "key": r.key(), "subcase": r.subcase(),
+                                          "exit": r.exit().value(), "raised_by": r.raised_by(), "what": r.what()})
+                    }
+                    Some(Err(c)) => json!({"catalogue_error": c.detail}),
+                    None => Value::Null,
+                };
+                eprintln!("registries: {e}");
+            }
+        }
+        print_json(&rec);
+        if name == "owner_rulings" {
+            // A file the Day-1 lint consults. --inputs stands in for planning/, which an rch worker does not get.
+            let inputs = opt(args, "--inputs").map(PathBuf::from);
+            let find = |rel: &str| -> PathBuf {
+                match (&inputs, rel.strip_prefix("planning/")) {
+                    (Some(d), Some(sub)) => d.join(sub),
+                    _ => root.join(rel),
+                }
+            };
+            let plan_path = opt(args, "--plan")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| find("planning/plan_parts/13_partX.md"));
+            let plan_bytes = read(&plan_path);
+            let plan_text = plan_bytes.as_ref().map_err(Clone::clone).and_then(|b| {
+                String::from_utf8(b.clone()).map_err(|e| format!("{}: {e}", plan_path.display()))
+            });
+            let bead_map = opt(args, "--bead-map")
+                .map(PathBuf::from)
+                .or_else(|| {
+                    Some(find("planning/beads_conversion/bd_map.json")).filter(|p| p.exists())
+                })
+                .map(|p| {
+                    read(&p).and_then(|b| {
+                        serde_json::from_slice::<Value>(&b)
+                            .map_err(|e| format!("{}: {e}", p.display()))
+                            .map(|v| match v {
+                                Value::Object(m) => m.keys().cloned().collect(),
+                                Value::Array(a) => a
+                                    .iter()
+                                    .filter_map(|x| x.as_str().map(str::to_string))
+                                    .collect(),
+                                _ => Default::default(),
+                            })
+                    })
+                });
+            let rf = |p: &str| -> Option<Vec<u8>> {
+                let full = find(p);
+                if full.is_file() {
+                    std::fs::read(full).ok()
+                } else {
+                    None
+                }
+            };
+            let plan_rel = plan_path
+                .strip_prefix(&root)
+                .unwrap_or(&plan_path)
+                .display()
+                .to_string();
+            let v = owner_lint::check(
+                Ok(&bytes),
+                &owner_lint::Inputs {
+                    plan: plan_text.as_deref().map_err(Clone::clone),
+                    plan_path: &plan_rel,
+                    repo_file: &rf,
+                    bead_map,
+                },
+            );
+            let exit = v.exit_code();
+            for r in &v.rejections {
+                eprintln!("day-1: {} {}: {}: {}", r.row, r.field, r.rule, r.detail);
+            }
+            print_json(&json!({
+                "kind": "day1", "registry": name, "check": "owner-rulings Day-1 lint (compiled)",
+                "verdict": if exit == 0 { "accepted" } else { "rejected" }, "exit": exit,
+                "plan_blake3": plan_bytes.as_ref().ok().map(|b| format!("blake3:{}", blake3::hash(b).to_hex())),
+                "rejections": v.rejections.iter().map(|r| json!({"row": r.row, "field": r.field, "rule": r.rule,
+                    "detail": r.detail, "kind": r.kind.as_str()})).collect::<Vec<_>>(),
+            }));
+            match exit {
+                0 => {}
+                5 => unreadable = true,
+                _ => rejected = true,
+            }
+        }
+    }
+    if unreadable {
+        5
+    } else if rejected {
+        8
+    } else {
+        0
     }
 }
 
