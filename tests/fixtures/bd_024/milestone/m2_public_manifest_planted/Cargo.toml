@@ -1,0 +1,12 @@
+# BD-024 fixture workspace: m2_public_manifest_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-recon",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

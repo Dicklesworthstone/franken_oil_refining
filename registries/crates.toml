@@ -248,7 +248,7 @@ first = "WK0"
 kloc_m6 = "8-12"
 deps = []
 upstream = ["fs-blake3"]
-features = [{ name = "verify-core", phase = "M1", spelling = "plan", note = "§60.3 forl-verify cell: types (`verify-core`, no fs-qty)" }]
+features = [{ name = "verify-core", phase = "WK0", spelling = "plan", note = "§60.3 forl-verify cell: types (`verify-core`, no fs-qty). The subset (canonical codec, Digest32) is part of forl-types from WK0 and on in its default set; §60.4 schedules no phase for it. forl-verify adopts it at M1 through its own edge (BD-024 correction of the BD-023 transcription)" }]
 
 [[crate]]
 name = "forl-qty"

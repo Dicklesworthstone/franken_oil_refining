@@ -1,0 +1,13 @@
+# BD-024 fixture workspace: m2_public_requests_pilot_feature_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-recon",
+    "crates/forl-whatif",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

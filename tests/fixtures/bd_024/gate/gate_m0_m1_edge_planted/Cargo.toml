@@ -1,0 +1,19 @@
+# BD-024 fixture workspace: gate_m0_m1_edge_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-assay",
+    "crates/forl-matdb",
+    "crates/forl-registry",
+    "crates/forl-runtime",
+    "crates/forl-src",
+    "crates/forl-store",
+    "crates/forl-types",
+    "crates/xtask",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

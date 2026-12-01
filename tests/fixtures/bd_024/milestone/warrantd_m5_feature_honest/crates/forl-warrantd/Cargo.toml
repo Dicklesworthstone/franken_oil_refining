@@ -1,0 +1,17 @@
+[package]
+name = "forl-warrantd"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+"etrm-file" = ["dep:forl-dispatch-etrm-file"]
+"nomination-file" = ["dep:forl-dispatch-nomination-file"]
+"lims-req" = ["dep:forl-dispatch-lims-req"]
+"cmms-req" = ["dep:forl-dispatch-cmms-req"]
+
+[dependencies]
+forl-dispatch-etrm-file = { path = "../forl-dispatch-etrm-file", optional = true }
+forl-dispatch-nomination-file = { path = "../forl-dispatch-nomination-file", optional = true }
+forl-dispatch-lims-req = { path = "../forl-dispatch-lims-req", optional = true }
+forl-dispatch-cmms-req = { path = "../forl-dispatch-cmms-req", optional = true }

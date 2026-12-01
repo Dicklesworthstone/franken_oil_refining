@@ -3,7 +3,10 @@
 
 mod fsleaf_cmd;
 
-use crate::{check_deps, close_lint, deps_lint, one_id, receipt, target_dir, tree, unsafe_lint};
+use crate::{
+    check_deps, close_lint, deps_lint, milestone, one_id, receipt, roster, target_dir, tree,
+    unsafe_lint,
+};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -30,6 +33,17 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       L-5 crate and feature bans, chrono/time (direct, transitive,
                                                       public API), L-10 one package id per closure, FE-17 allow-list
                                                       (deny.toml, registries/deps_allowlist.toml; BD-025)
+  xtask lint milestone [--root DIR] [--registry FILE] [--milestones FILE] [--build]
+                                                      per-milestone closure (registries/milestones.toml against
+                                                      crates.toml and the workspace manifests); --build adds the WK0
+                                                      isolated build on actual code (BD-024)
+  xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
+                                                      the one-owner check (BD-024)
+  xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
+                 [--revision SHA] [--ref-out FILE]
+                                                      every online roster row, each command once; aggregate exit
+                                                      5 > 2 > 6 > 8 > 0; --gate writes the GateRunRef (BD-024)
+  xtask lint gate-ref FILE [--gates FILE]             a GateRunRef's predicate digest against registries/gates.toml
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
   xtask target-dir                                    CARGO_TARGET_DIR derived from $BUILD_SSD (refuses when unset)
@@ -55,6 +69,19 @@ xtask receipt write --out FILE --root DIR --bead ID --ts-utc UTC --rustc-vv FILE
 The job budget is read from FORL_JOB_CORES, FORL_JOB_MEM_GB and FORL_JOB_WALL_MIN; a missing value refuses
 (919 job_budget_undeclared, exit 2). Cargo.lock is read from --input Cargo.lock=FILE.
 ";
+
+/// The roster rules this binary implements, as (argv, roster id). `xtask lint all` runs a roster row only when its rule
+/// is listed here (BD-024 roster rule 2); `bd_024`'s dispatch test checks every entry against [`run`].
+pub const IMPLEMENTED: &[(&[&str], &str)] = &[
+    (&["lint", "deps"], "L-1"),
+    (&["lint", "deps"], "L-2"),
+    (&["lint", "deps"], "L-4"),
+    (&["check-deps"], "L-5"),
+    (&["check-deps"], "L-10"),
+    (&["lint", "unsafe"], "L-11 unsafe"),
+    (&["lint", "milestone"], "milestone"),
+    (&["lint", "close-reasons"], "close reasons"),
+];
 
 fn err(msg: &str) -> i32 {
     eprintln!("xtask: {msg}");
@@ -97,6 +124,10 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "deps-transcription", ..] => lint_deps_transcription(&args[2..]),
         ["lint", "close-reasons", ..] => lint_close_reasons(&args[2..]),
         ["lint", "deps", ..] => lint_deps(&args[2..]),
+        ["lint", "milestone", ..] => lint_milestone(&args[2..]),
+        ["lint", "--list", ..] => lint_list(&args[2..]),
+        ["lint", "all", ..] => lint_all(&args[2..]),
+        ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
@@ -292,6 +323,180 @@ fn lint_close_reasons(args: &[String]) -> i32 {
         }
         Err((code, msg)) => {
             eprintln!("xtask: lint close-reasons: {msg}");
+            code
+        }
+    }
+}
+
+fn lint_milestone(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let registry = at("--registry", "registries/crates.toml");
+    let milestones = at("--milestones", "registries/milestones.toml");
+    let build = args.iter().any(|a| a == "--build");
+    match milestone::lint(&root, &registry, &milestones, build) {
+        Ok((rep, ms)) => {
+            print!("{}", rep.to_jsonl(&ms.current));
+            for f in &rep.findings {
+                eprintln!("milestone: {} [{}] {}", f.rule, f.milestone, f.detail);
+            }
+            rep.exit_code()
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: lint milestone: {msg}");
+            code
+        }
+    }
+}
+
+fn lint_list(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let issues = opt(args, "--issues")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join(".beads/issues.jsonl"));
+    let status = match roster::owner_status(&issues) {
+        Ok(s) => s,
+        Err((code, msg)) => {
+            eprintln!("xtask: lint --list: {msg}");
+            return code;
+        }
+    };
+    let findings = roster::roster_findings(roster::ROSTER, &status, IMPLEMENTED);
+    let rows: Vec<Value> = roster::ROSTER
+        .iter()
+        .map(|r| {
+            let mut v = r.to_json();
+            v["owner_status"] = json!(status.get(r.owner).map(String::as_str).unwrap_or("unknown"));
+            v["implemented"] = json!(roster::implemented(r, IMPLEMENTED));
+            v
+        })
+        .collect();
+    for f in &findings {
+        eprintln!("roster: {} {}: {}", f.rule, f.id, f.detail);
+    }
+    let exit = if findings.is_empty() { 0 } else { 8 };
+    print_json(&json!({
+        "kind": "roster", "roster_digest": roster::roster_digest(roster::ROSTER), "rows": rows,
+        "findings": findings.iter().map(roster::RosterFinding::to_json).collect::<Vec<_>>(), "exit": exit,
+    }));
+    exit
+}
+
+fn lint_all(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let exe = match std::env::current_exe() {
+        Ok(e) => e,
+        Err(e) => {
+            eprintln!("xtask: lint all: cannot locate this binary: {e}");
+            return 5;
+        }
+    };
+    let o = roster::AllOptions {
+        issues: at("--issues", ".beads/issues.jsonl"),
+        milestones: at("--milestones", "registries/milestones.toml"),
+        gates: at("--gates", "registries/gates.toml"),
+        gate: opt(args, "--gate"),
+        revision: opt(args, "--revision"),
+        root,
+        exe,
+    };
+    let rep = match roster::lint_all(&o, IMPLEMENTED) {
+        Ok(r) => r,
+        Err((code, msg)) => {
+            eprintln!("xtask: lint all: {msg}");
+            return code;
+        }
+    };
+    for f in &rep.roster_findings {
+        print_json(&f.to_json());
+        eprintln!("roster: {} {}: {}", f.rule, f.id, f.detail);
+    }
+    for r in &rep.runs {
+        let by_row: BTreeMap<String, usize> =
+            r.findings.iter().fold(BTreeMap::new(), |mut m, (_, at)| {
+                *m.entry(at.clone().unwrap_or_else(|| "(unattributed)".into()))
+                    .or_default() += 1;
+                m
+            });
+        print_json(&json!({
+            "kind": "command", "argv": r.argv, "exit": r.exit, "findings": r.findings.len(), "by_row": by_row,
+            "stdout_blake3": r.stdout_blake3, "stderr_tail": if r.exit == 0 { Vec::new() } else { r.stderr_tail.clone() },
+        }));
+    }
+    for r in &rep.rows {
+        print_json(&r.to_json());
+        if r.verdict == "fail" || r.verdict == "error" {
+            eprintln!(
+                "lint all: {} ({}, owner {}): {}: {}",
+                r.row.id, r.row.command, r.row.owner, r.verdict, r.why
+            );
+        }
+    }
+    if let Some(g) = &rep.gate_run_ref {
+        print_json(g);
+        if let Some(p) = opt(args, "--ref-out") {
+            let text = serde_json::to_string_pretty(g).unwrap_or_default() + "\n";
+            if let Err(e) = std::fs::write(&p, text) {
+                eprintln!("xtask: lint all: cannot write {p}: {e}");
+                return 5;
+            }
+        }
+    }
+    let ids = |pred: &dyn Fn(&roster::RowResult) -> bool| -> Vec<&str> {
+        rep.rows
+            .iter()
+            .filter(|r| pred(r))
+            .map(|r| r.row.id)
+            .collect()
+    };
+    print_json(&json!({
+        "kind": "summary", "tool": "xtask lint all", "gate": o.gate,
+        "online": ids(&|r| r.online()), "pending": ids(&|r| r.verdict == "pending"),
+        "failed": ids(&|r| r.verdict == "fail"), "errors": ids(&|r| r.verdict == "error"),
+        "roster_findings": rep.roster_findings.len(), "exit": rep.exit,
+    }));
+    rep.exit
+}
+
+fn lint_gate_ref(file: &Path, args: &[String]) -> i32 {
+    let gates = opt(args, "--gates")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("registries/gates.toml"));
+    let text = match std::fs::read_to_string(file) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("xtask: lint gate-ref: unreadable {}: {e}", file.display());
+            return 5;
+        }
+    };
+    let rref: Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("xtask: lint gate-ref: {} is not JSON: {e}", file.display());
+            return 2;
+        }
+    };
+    match roster::verify_gate_run_ref(&rref, &gates) {
+        Ok(()) => {
+            print_json(
+                &json!({"kind": "summary", "gate": rref["gate"], "predicate_digest": "matches", "exit": 0}),
+            );
+            0
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: lint gate-ref: {msg}");
+            print_json(
+                &json!({"kind": "summary", "gate": rref["gate"], "detail": msg, "exit": code}),
+            );
             code
         }
     }

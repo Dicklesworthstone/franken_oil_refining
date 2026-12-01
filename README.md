@@ -27,11 +27,17 @@ forks them.
 >   receipts. None has resolved yet, and no score is published;
 > - the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the
 >   pilot packet (BD-016);
-> - three workspace checks in `xtask`: `lint deps` over the 75-row crate registry (BD-023); `lint close-reasons`, the
->   close-reason policy that every bead close must pass (BD-022); and `check-deps` (BD-025), the L-5 crate and feature
->   bans, the L-10 one-package-id rule and the FE-17 allow-list of non-suite crates (`deny.toml`,
->   `registries/deps_allowlist.toml`). All three are implemented and tested. Their closes wait on BD-021, which still
->   lacks its aarch64 week-1 receipt (BD-025 also waits on BD-023);
+> - four workspace checks in `xtask`, each implemented and tested:
+>   - `lint deps` over the 75-row crate registry (BD-023);
+>   - `lint close-reasons`, the close-reason policy that every bead close must pass (BD-022);
+>   - `check-deps` (BD-025): the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list of
+>     non-suite crates (`deny.toml`, `registries/deps_allowlist.toml`);
+>   - `lint milestone` (BD-024): per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build.
+>
+>   `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
+>   --list`) and writes the G-WS-01 `GateRunRef`. Its predicate digest stays pending until BD-086 creates
+>   `registries/gates.toml`. None of these beads is closed yet. Their closes wait on BD-021, which still lacks its
+>   aarch64 week-1 receipt, and BD-024 and BD-025 also wait on BD-023;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
 >   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
@@ -55,10 +61,10 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps`, `lint close-reasons` and `check-deps`; receipts: `receipt validate` and `receipt verify-fsleaf`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps` and `lint milestone`, run together by `lint all`; receipts: `receipt validate` and `receipt verify-fsleaf`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers and the durable-store check (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
-| [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the non-suite dependency allow-list (`deps_allowlist.toml`; the ban policy is the root `deny.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, the WK0 archive runbook (`docs/delivery/wk0_archive.md`), and the delivery and counsel documents. |
+| [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the milestone manifests (`milestones.toml`), the non-suite dependency allow-list (`deps_allowlist.toml`; the ban policy is the root `deny.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, the WK0 archive runbook (`docs/delivery/wk0_archive.md`), and the delivery and counsel documents. |
 | [`.github/workflows/`](.github/workflows/) | Disabled on 2026-12-01. FORL builds and tests only on rch workers and dsr build hosts, never on GitHub-hosted runners. The files (the close-reason check, the substrate, forecast and archive tests, and the BD-021 and BD-028 receipt dispatches) stay until the owner removes them. |
 | [`docs/adr/drafts/`](docs/adr/drafts/) | The seven registry-lock ADR drafts (BD-020): unnumbered and unfrozen proposals, each naming its ratifier and the beads it unblocks. |
 | [`CHANGELOG.md`](CHANGELOG.md) | How the plan, the beads and the WK0 work were built, with the measured results of each step. |

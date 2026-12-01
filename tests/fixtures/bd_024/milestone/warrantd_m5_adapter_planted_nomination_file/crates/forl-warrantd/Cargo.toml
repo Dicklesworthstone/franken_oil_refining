@@ -1,0 +1,8 @@
+[package]
+name = "forl-warrantd"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+forl-dispatch-nomination-file = { path = "../forl-dispatch-nomination-file" }

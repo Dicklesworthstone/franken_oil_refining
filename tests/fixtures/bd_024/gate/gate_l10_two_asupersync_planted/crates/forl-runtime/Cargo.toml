@@ -1,0 +1,10 @@
+[package]
+name = "forl-runtime"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+forl-types = { path = "../forl-types" }
+asupersync = { path = "../../stubs/asupersync-a" }
+asupersync2 = { package = "asupersync", path = "../../stubs/asupersync-b" }

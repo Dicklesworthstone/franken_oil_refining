@@ -1,0 +1,10 @@
+[package]
+name = "forl-vv"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+"default" = ["vv-m1"]
+"vv-m0" = []
+"vv-m1" = []

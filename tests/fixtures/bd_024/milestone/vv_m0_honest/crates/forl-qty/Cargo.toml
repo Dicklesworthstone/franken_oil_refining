@@ -1,0 +1,8 @@
+[package]
+name = "forl-qty"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+forl-vv = { path = "../forl-vv", features = ["vv-m0"] }

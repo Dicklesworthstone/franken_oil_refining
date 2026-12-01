@@ -1,0 +1,13 @@
+# BD-024 fixture workspace: m5_market_regional_missing_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-market",
+    "crates/forl-world",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

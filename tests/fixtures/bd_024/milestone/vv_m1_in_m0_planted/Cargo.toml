@@ -1,0 +1,13 @@
+# BD-024 fixture workspace: vv_m1_in_m0_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-qty",
+    "crates/forl-vv",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

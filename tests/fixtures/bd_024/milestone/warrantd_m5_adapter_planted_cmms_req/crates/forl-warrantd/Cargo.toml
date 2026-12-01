@@ -1,0 +1,8 @@
+[package]
+name = "forl-warrantd"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+forl-dispatch-cmms-req = { path = "../forl-dispatch-cmms-req" }

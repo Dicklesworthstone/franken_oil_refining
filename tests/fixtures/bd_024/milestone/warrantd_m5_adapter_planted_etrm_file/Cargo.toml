@@ -1,0 +1,13 @@
+# BD-024 fixture workspace: warrantd_m5_adapter_planted_etrm_file.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-dispatch-etrm-file",
+    "crates/forl-warrantd",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

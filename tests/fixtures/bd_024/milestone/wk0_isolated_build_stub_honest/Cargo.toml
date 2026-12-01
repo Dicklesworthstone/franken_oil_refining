@@ -1,0 +1,18 @@
+# BD-024 fixture workspace: wk0_isolated_build_stub_honest.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-qty",
+    "crates/forl-registry",
+    "crates/forl-runtime",
+    "crates/forl-src",
+    "crates/forl-store",
+    "crates/forl-types",
+    "crates/xtask",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

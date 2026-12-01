@@ -1,0 +1,12 @@
+# BD-024 fixture workspace: registry_crosscheck_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-qty",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

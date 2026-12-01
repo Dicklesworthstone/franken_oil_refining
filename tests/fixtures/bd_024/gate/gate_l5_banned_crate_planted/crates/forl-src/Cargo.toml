@@ -1,0 +1,10 @@
+[package]
+name = "forl-src"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+forl-types = { path = "../forl-types" }
+forl-store = { path = "../forl-store" }
+tokio = { path = "../../stubs/tokio" }

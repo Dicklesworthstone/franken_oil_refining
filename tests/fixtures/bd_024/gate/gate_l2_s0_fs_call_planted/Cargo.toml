@@ -1,0 +1,17 @@
+# BD-024 fixture workspace: gate_l2_s0_fs_call_planted.
+[workspace]
+resolver = "3"
+members = [
+    "crates/forl-registry",
+    "crates/forl-runtime",
+    "crates/forl-src",
+    "crates/forl-store",
+    "crates/forl-types",
+    "crates/xtask",
+]
+exclude = ["stubs"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false

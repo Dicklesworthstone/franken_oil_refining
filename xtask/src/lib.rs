@@ -16,6 +16,10 @@
 //! BD-025 adds `check-deps`: the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list
 //! (`deny.toml`, `registries/deps_allowlist.toml`).
 //!
+//! BD-024 adds `lint milestone` (per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build),
+//! the workspace-lint roster (`lint --list`) and `lint all`, whose `--gate G-WS-01` run writes the G-WS-01
+//! `GateRunRef`: see [`milestone`] and [`roster`].
+//!
 //! BD-028 adds the FrankenSim leaf-closure receipt (`receipt fsleaf-*`, `receipt verify-fsleaf`): see [`fsleaf`].
 //!
 //! The binary's subcommands are in [`cli`].
@@ -28,8 +32,10 @@ pub mod deps_lint;
 pub mod deps_source;
 pub mod fsleaf;
 pub mod lexer;
+pub mod milestone;
 pub mod one_id;
 pub mod receipt;
+pub mod roster;
 pub mod target_dir;
 pub mod tree;
 pub mod unsafe_lint;

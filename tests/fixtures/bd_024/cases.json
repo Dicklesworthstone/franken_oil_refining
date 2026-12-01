@@ -1,0 +1,545 @@
+{
+ "bead": "BD-024",
+ "gate": {
+  "gate_edge_not_in_table_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-1"
+   ],
+   "kind": "planted",
+   "why": "forl-runtime -> forl-registry, an edge \u00a760.3 does not list (L-1)"
+  },
+  "gate_honest_stub": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 0,
+   "fail_rows": [],
+   "kind": "honest",
+   "why": "the six WK0 crates with their \u00a760.3 edges"
+  },
+  "gate_k_to_e_edge_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-1"
+   ],
+   "kind": "planted",
+   "why": "forl-balance (layer K) -> forl-clock (layer E): BD-023's K->E edge (L-1)"
+  },
+  "gate_l10_two_asupersync_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-10"
+   ],
+   "kind": "planted",
+   "why": "forl-runtime resolves two asupersync package ids (L-10)"
+  },
+  "gate_l11_no_forbid_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-11 unsafe"
+   ],
+   "kind": "planted",
+   "why": "forl-src's crate root lacks #![forbid(unsafe_code)] (L-11)"
+  },
+  "gate_l2_s0_fs_call_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-2"
+   ],
+   "kind": "planted",
+   "why": "forl-types (S0) calls std::fs (L-2)"
+  },
+  "gate_l5_banned_crate_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-5"
+   ],
+   "kind": "planted",
+   "why": "forl-src depends on a crate named tokio (L-5)"
+  },
+  "gate_m0_m1_edge_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-1",
+    "milestone"
+   ],
+   "kind": "planted",
+   "why": "forl-matdb (M0) -> forl-assay (M1) without a named feature (L-1 late edge; milestone closure)"
+  },
+  "gate_same_layer_cycle_planted": {
+   "crates_toml": "live",
+   "crates_toml_edits": [
+    [
+     "kloc_m6 = \"8-12\"\ndeps = [\"forl-types\", \"forl-qty\", \"forl-claim\"]\nsame_layer = [{ to = \"forl-claim\", declared = \"K1->K0\" }]\n",
+     "kloc_m6 = \"8-12\"\ndeps = [\"forl-types\", \"forl-qty\", \"forl-claim\", \"forl-contract\"]\nsame_layer = [{ to = \"forl-claim\", declared = \"K1->K0\" }, { to = \"forl-contract\", declared = \"K1->K1\" }]\n"
+    ]
+   ],
+   "error_rows": [],
+   "exit": 8,
+   "fail_rows": [
+    "L-1"
+   ],
+   "kind": "planted",
+   "why": "the registry declares forl-rulebook -> forl-contract (K1->K1) beside forl-contract -> forl-rulebook: BD-023's same-layer cycle (L-1)"
+  },
+  "gate_unreadable_crates_toml": {
+   "crates_toml": "directory",
+   "crates_toml_edits": [],
+   "error_rows": [
+    "L-1",
+    "L-10",
+    "L-2",
+    "L-4",
+    "L-5",
+    "milestone"
+   ],
+   "exit": 5,
+   "fail_rows": [],
+   "kind": "planted",
+   "why": "registries/crates.toml is a directory: unreadable input"
+  }
+ },
+ "milestone": {
+  "m2_branches_honest": {
+   "build": false,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "forl-whatif depends on forl-recon without the pilot feature; rcn0-parity stays in M2-PILOT's closure"
+  },
+  "m2_public_manifest_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/feature-phase",
+     "M2-PILOT, M2-PUBLIC",
+     "",
+     "forl-recon",
+     "rcn0-parity"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [
+    [
+     "\"forl-unitops/oracle-only\", \"forl-vv/vv-m2\",\n]",
+     "\"forl-unitops/oracle-only\", \"forl-vv/vv-m2\", \"forl-recon/rcn0-parity\",\n]"
+    ]
+   ],
+   "why": "milestones.toml also enables forl-recon/rcn0-parity at M2-PUBLIC"
+  },
+  "m2_public_requests_pilot_feature_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/feature-edge",
+     "M2-PUBLIC",
+     "forl-whatif",
+     "forl-recon",
+     "rcn0-parity"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-whatif (both M2 branches) requests forl-recon/rcn0-parity, an M2-PILOT-only feature"
+  },
+  "m5_market_regional_honest": {
+   "build": false,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "M5 enables both regional-market features"
+  },
+  "m5_market_regional_missing_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/coupling",
+     "M5",
+     "",
+     "forl-market",
+     "regional-market"
+    ],
+    [
+     "milestone/coupling",
+     "M6",
+     "",
+     "forl-market",
+     "regional-market"
+    ],
+    [
+     "milestone/feature-missing",
+     "M5",
+     "",
+     "forl-market",
+     "regional-market"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [
+    [
+     "\"forl-world/regional-market\", \"forl-market/regional-market\", ",
+     "\"forl-world/regional-market\", "
+    ]
+   ],
+   "why": "M5 enables forl-world/regional-market without forl-market/regional-market"
+  },
+  "matdb_assay_default_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M0",
+     "forl-matdb",
+     "forl-assay",
+     "assay"
+    ],
+    [
+     "milestone/feature-edge",
+     "M0",
+     "forl-matdb",
+     "forl-matdb",
+     "assay"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "the edge sits behind `assay`, but matdb's default set turns `assay` on at M0"
+  },
+  "matdb_assay_with_feature_honest": {
+   "build": false,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "the edge sits behind matdb's `assay` feature, enabled at M1"
+  },
+  "matdb_assay_without_feature_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M0",
+     "forl-matdb",
+     "forl-assay",
+     "assay"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-matdb (M0) depends on forl-assay (M1) unconditionally"
+  },
+  "member_unknown_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/member-unknown",
+     "",
+     "forl-bogus",
+     "",
+     ""
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "a forl-* workspace member that no milestone creates"
+  },
+  "registry_crosscheck_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/crate-phase",
+     "M1",
+     "",
+     "forl-qty",
+     ""
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [
+    [
+     "\"forl-qty\", \"forl-wire\"",
+     "\"forl-wire\""
+    ],
+    [
+     "\"forl-assay\", \"forl-thermo-bridge\"",
+     "\"forl-qty\", \"forl-assay\", \"forl-thermo-bridge\""
+    ]
+   ],
+   "why": "milestones.toml creates forl-qty at M1; crates.toml gives first phase M0"
+  },
+  "vv_implied_m1_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/feature-edge",
+     "M0",
+     "forl-qty",
+     "forl-vv",
+     "vv-m1"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-qty requests forl-vv/all, and forl-vv's `all` turns on `vv-m1` (M1) in the M0 closure"
+  },
+  "vv_m0_honest": {
+   "build": false,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "forl-qty dev-depends on forl-vv with `vv-m0` only"
+  },
+  "vv_m1_default_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/feature-edge",
+     "M0",
+     "forl-vv",
+     "forl-vv",
+     "vv-m1"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-vv's default set turns `vv-m1` on in the M0 closure"
+  },
+  "vv_m1_in_m0_planted": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/feature-edge",
+     "M0",
+     "forl-qty",
+     "forl-vv",
+     "vv-m1"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-qty (M0) dev-depends on forl-vv with `vv-m1` (M1)"
+  },
+  "warrantd_m5_adapter_planted_cmms_req": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M2-PILOT",
+     "forl-warrantd",
+     "forl-dispatch-cmms-req",
+     "cmms-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M2-PUBLIC",
+     "forl-warrantd",
+     "forl-dispatch-cmms-req",
+     "cmms-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M3",
+     "forl-warrantd",
+     "forl-dispatch-cmms-req",
+     "cmms-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M4",
+     "forl-warrantd",
+     "forl-dispatch-cmms-req",
+     "cmms-req"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-warrantd (M2) depends on forl-dispatch-cmms-req (M5) unconditionally"
+  },
+  "warrantd_m5_adapter_planted_etrm_file": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M2-PILOT",
+     "forl-warrantd",
+     "forl-dispatch-etrm-file",
+     "etrm-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M2-PUBLIC",
+     "forl-warrantd",
+     "forl-dispatch-etrm-file",
+     "etrm-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M3",
+     "forl-warrantd",
+     "forl-dispatch-etrm-file",
+     "etrm-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M4",
+     "forl-warrantd",
+     "forl-dispatch-etrm-file",
+     "etrm-file"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-warrantd (M2) depends on forl-dispatch-etrm-file (M5) unconditionally"
+  },
+  "warrantd_m5_adapter_planted_lims_req": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M2-PILOT",
+     "forl-warrantd",
+     "forl-dispatch-lims-req",
+     "lims-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M2-PUBLIC",
+     "forl-warrantd",
+     "forl-dispatch-lims-req",
+     "lims-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M3",
+     "forl-warrantd",
+     "forl-dispatch-lims-req",
+     "lims-req"
+    ],
+    [
+     "milestone/closure-edge",
+     "M4",
+     "forl-warrantd",
+     "forl-dispatch-lims-req",
+     "lims-req"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-warrantd (M2) depends on forl-dispatch-lims-req (M5) unconditionally"
+  },
+  "warrantd_m5_adapter_planted_nomination_file": {
+   "build": false,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "M2-PILOT",
+     "forl-warrantd",
+     "forl-dispatch-nomination-file",
+     "nomination-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M2-PUBLIC",
+     "forl-warrantd",
+     "forl-dispatch-nomination-file",
+     "nomination-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M3",
+     "forl-warrantd",
+     "forl-dispatch-nomination-file",
+     "nomination-file"
+    ],
+    [
+     "milestone/closure-edge",
+     "M4",
+     "forl-warrantd",
+     "forl-dispatch-nomination-file",
+     "nomination-file"
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-warrantd (M2) depends on forl-dispatch-nomination-file (M5) unconditionally"
+  },
+  "warrantd_m5_feature_honest": {
+   "build": false,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "each adapter edge sits behind its M5 feature"
+  },
+  "wk0_edge_to_m0_planted": {
+   "build": true,
+   "exit": 8,
+   "findings": [
+    [
+     "milestone/closure-edge",
+     "WK0",
+     "forl-types",
+     "forl-qty",
+     ""
+    ],
+    [
+     "milestone/wk0-build-closure",
+     "WK0",
+     "",
+     "forl-qty",
+     ""
+    ]
+   ],
+   "kind": "planted",
+   "milestones_edits": [],
+   "why": "forl-types (WK0) depends on forl-qty (M0): the WK0 build compiles an M0 crate"
+  },
+  "wk0_isolated_build_stub_honest": {
+   "build": true,
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "milestones_edits": [],
+   "why": "the six WK0 crates build alone; forl-qty (M0) is a member but is not compiled"
+  }
+ }
+}

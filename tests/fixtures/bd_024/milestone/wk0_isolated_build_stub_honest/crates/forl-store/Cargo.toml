@@ -1,0 +1,10 @@
+[package]
+name = "forl-store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+forl-types = { path = "../forl-types" }
+forl-registry = { path = "../forl-registry" }
+forl-runtime = { path = "../forl-runtime" }
