@@ -7,11 +7,13 @@ pub mod quality;
 pub use material::MolarBasis;
 
 use crate::cdu::CutError;
-use crate::kremser::{KremserError, absorbed_fraction};
 use crate::fug::FugError;
+use crate::kremser::{KremserError, absorbed_fraction};
 use crate::recovery::quantize_fraction;
 use forl_balance::ApportionmentReceipt;
-use forl_stream::{AtomicWeights, ComponentIx, ComponentLayout, InventoryError, StreamInventory, TraceAccount};
+use forl_stream::{
+    AtomicWeights, ComponentIx, ComponentLayout, InventoryError, StreamInventory, TraceAccount,
+};
 use std::collections::BTreeMap;
 
 /// Generic two-product route, also used for explicitly excluded phases and traces.
@@ -34,10 +36,16 @@ pub enum GasPlantError {
     /// nonvolatile solvent. Loaded-solvent equilibrium needs a different model.
     LoadedLeanSolvent(ComponentIx),
     InvalidOperatingPoint,
-    InsufficientStages { installed: f64, required: f64 },
+    InsufficientStages {
+        installed: f64,
+        required: f64,
+    },
     InvalidAcidGasBinding(ComponentIx),
     EmptyProduct,
-    CapacityExceeded { actual_mol_per_second: f64, maximum_mol_per_second: f64 },
+    CapacityExceeded {
+        actual_mol_per_second: f64,
+        maximum_mol_per_second: f64,
+    },
     Inventory(InventoryError),
     Route(CutError),
     Kremser(KremserError),
@@ -49,8 +57,9 @@ impl GasPlantError {
         match self {
             Self::Kremser(error) => error.refusal_code(),
             Self::Fug(error) => error.refusal_code(),
-            Self::InsufficientStages { .. } | Self::CapacityExceeded { .. }
-                | Self::InvalidOperatingPoint => Some(110),
+            Self::InsufficientStages { .. }
+            | Self::CapacityExceeded { .. }
+            | Self::InvalidOperatingPoint => Some(110),
             Self::LoadedLeanSolvent(_) | Self::MoleGrain(_) => Some(106),
             Self::Inventory(InventoryError::Overflow) => Some(102),
             _ => None,
@@ -137,7 +146,8 @@ pub fn absorb_inventory(
             lean_amount_nmol as f64,
             gas_amount_nmol as f64,
             gas_bindings[ix].equilibrium_k,
-        ).map_err(Kremser)?;
+        )
+        .map_err(Kremser)?;
         let absorbed_parts = quantize_fraction(fraction, operation.recovery_denominator);
         overhead_parts.insert(*ix, operation.recovery_denominator - absorbed_parts);
         recoveries.push(AbsorberRecovery {
@@ -146,19 +156,39 @@ pub fn absorb_inventory(
             absorbed_parts,
         });
     }
-    let contact_active = operation.theoretical_stages > 0
-        && gas_amount_nmol > 0 && lean_amount_nmol > 0;
+    let contact_active =
+        operation.theoretical_stages > 0 && gas_amount_nmol > 0 && lean_amount_nmol > 0;
     // A trace route describes separation during active contact. With no contact,
     // free traces bypass with the entire gas inlet instead of entering a missing phase.
-    let applied_traces = gas_traces.iter().map(|(&account, &outlet)| {
-        (account, if contact_active { outlet } else { Outlet::Overhead })
-    }).collect();
+    let applied_traces = gas_traces
+        .iter()
+        .map(|(&account, &outlet)| {
+            (
+                account,
+                if contact_active {
+                    outlet
+                } else {
+                    Outlet::Overhead
+                },
+            )
+        })
+        .collect();
     let (residue_gas, absorbed, receipts) = material::route(
-        layout, gas, &overhead_parts, &applied_traces, operation.recovery_denominator,
+        layout,
+        gas,
+        &overhead_parts,
+        &applied_traces,
+        operation.recovery_denominator,
     )?;
     let rich_liquid = StreamInventory::mix(layout, &[lean.clone(), absorbed]).map_err(Inventory)?;
     Ok(AbsorberProducts {
-        residue_gas, rich_liquid, gas_amount_nmol, contact_active, lean_amount_nmol, recoveries, receipts,
+        residue_gas,
+        rich_liquid,
+        gas_amount_nmol,
+        contact_active,
+        lean_amount_nmol,
+        recoveries,
+        receipts,
     })
 }
 
@@ -169,14 +199,18 @@ pub fn check_gas_capacity(
     interval_seconds: f64,
     maximum_mol_per_second: f64,
 ) -> Result<f64, GasPlantError> {
-    if !interval_seconds.is_finite() || interval_seconds <= 0.0
-        || !maximum_mol_per_second.is_finite() || maximum_mol_per_second < 0.0 {
+    if !interval_seconds.is_finite()
+        || interval_seconds <= 0.0
+        || !maximum_mol_per_second.is_finite()
+        || maximum_mol_per_second < 0.0
+    {
         return Err(GasPlantError::InvalidOperatingPoint);
     }
     let actual = amount_nmol as f64 / 1.0e9 / interval_seconds;
     if !actual.is_finite() || actual > maximum_mol_per_second {
         return Err(GasPlantError::CapacityExceeded {
-            actual_mol_per_second: actual, maximum_mol_per_second,
+            actual_mol_per_second: actual,
+            maximum_mol_per_second,
         });
     }
     Ok(actual)

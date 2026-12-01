@@ -38,7 +38,10 @@ pub fn screen_lpg_acid_gas(
 ) -> Result<AcidGasScreen, GasPlantError> {
     use GasPlantError::*;
     material::check_layout(layout, product)?;
-    for limit in [limits.maximum_h2s_mole_fraction, limits.maximum_cos_mole_fraction] {
+    for limit in [
+        limits.maximum_h2s_mole_fraction,
+        limits.maximum_cos_mole_fraction,
+    ] {
         if !limit.is_finite() || !(0.0..=1.0).contains(&limit) {
             return Err(InvalidOperatingPoint);
         }
@@ -47,7 +50,9 @@ pub fn screen_lpg_acid_gas(
         (limits.hydrogen_sulfide, &[(1, 2), (16, 1)][..]),
         (limits.carbonyl_sulfide, &[(6, 1), (8, 1), (16, 1)][..]),
     ] {
-        let formula = layout.bind_species(component).map_err(|_| InvalidAcidGasBinding(component))?;
+        let formula = layout
+            .bind_species(component)
+            .map_err(|_| InvalidAcidGasBinding(component))?;
         if formula.atoms.as_ref() != expected {
             return Err(InvalidAcidGasBinding(component));
         }
@@ -55,14 +60,17 @@ pub fn screen_lpg_acid_gas(
     let mut total = 0u128;
     for component in material::active_components(product) {
         let basis = *bindings.get(&component).ok_or(MissingBinding(component))?;
-        total += u128::from(material::amount_nmol(layout, weights, product, component, basis)?);
+        total += u128::from(material::amount_nmol(
+            layout, weights, product, component, basis,
+        )?);
     }
     if total == 0 {
         return Err(EmptyProduct);
     }
     let fraction = |component| match product.rows().get(&component) {
-        Some(MaterialAmount::Species { umol, carry_nmol }) =>
-            (i128::from(*umol) * 1000 + i128::from(*carry_nmol)) as f64 / total as f64,
+        Some(MaterialAmount::Species { umol, carry_nmol }) => {
+            (i128::from(*umol) * 1000 + i128::from(*carry_nmol)) as f64 / total as f64
+        }
         _ => 0.0,
     };
     let h2s = fraction(limits.hydrogen_sulfide);

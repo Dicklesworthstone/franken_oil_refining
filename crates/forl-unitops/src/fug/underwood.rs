@@ -1,5 +1,6 @@
 use super::{
-    ComponentIx, ComponentRecovery, FugError, FugFeed, UnderwoodOptions, UnderwoodResult, key, validate_feed,
+    ComponentIx, ComponentRecovery, FugError, FugFeed, UnderwoodOptions, UnderwoodResult, key,
+    validate_feed,
 };
 
 // Neumaier summation retains small unlike-signed terms in canonical order.
@@ -50,7 +51,8 @@ pub fn underwood_minimum_reflux(
         return Err(FugError::InvalidFeedQuality);
     }
     if !options.root_tolerance.is_finite()
-        || options.root_tolerance <= 0.0 || options.root_tolerance >= 1.0
+        || options.root_tolerance <= 0.0
+        || options.root_tolerance >= 1.0
     {
         return Err(FugError::InvalidTolerance);
     }
@@ -61,7 +63,8 @@ pub fn underwood_minimum_reflux(
         return Err(FugError::InvalidKeyOrder);
     }
     for bin in feed {
-        if bin.amount_nmol > 0 && bin.relative_volatility > heavy_alpha
+        if bin.amount_nmol > 0
+            && bin.relative_volatility > heavy_alpha
             && bin.relative_volatility < light_alpha
         {
             return Err(FugError::NonAdjacentKeys(bin.component));
@@ -94,8 +97,9 @@ pub fn underwood_minimum_reflux(
             return Err(FugError::ResolutionLimit);
         }
         let residual = compensated_sum(feed.iter().filter(|bin| bin.amount_nmol > 0).map(|bin| {
-            (bin.amount_nmol as f64 / total as f64) * (bin.relative_volatility
-                / denominator(bin.relative_volatility, heavy_alpha, light_alpha, t))
+            (bin.amount_nmol as f64 / total as f64)
+                * (bin.relative_volatility
+                    / denominator(bin.relative_volatility, heavy_alpha, light_alpha, t))
         })) - (1.0 - options.feed_liquid_fraction);
         if residual.is_nan() {
             return Err(FugError::NonFiniteCalculation);
@@ -107,13 +111,17 @@ pub fn underwood_minimum_reflux(
                 return Err(FugError::ResolutionLimit);
             }
             let reflux_plus_one = compensated_sum(
-                feed.iter().zip(recoveries)
-                    .filter(|(bin, recovery)| bin.amount_nmol > 0 && recovery.distillate_fraction > 0.0)
-                    .map(|(bin, recovery)| {
-                        (bin.amount_nmol as f64 / total as f64) * recovery.distillate_fraction
-                            * (bin.relative_volatility / denominator(
-                                bin.relative_volatility, heavy_alpha, light_alpha, t))
+                feed.iter()
+                    .zip(recoveries)
+                    .filter(|(bin, recovery)| {
+                        bin.amount_nmol > 0 && recovery.distillate_fraction > 0.0
                     })
+                    .map(|(bin, recovery)| {
+                        (bin.amount_nmol as f64 / total as f64)
+                            * recovery.distillate_fraction
+                            * (bin.relative_volatility
+                                / denominator(bin.relative_volatility, heavy_alpha, light_alpha, t))
+                    }),
             ) / distillate;
             let raw_reflux = reflux_plus_one - 1.0;
             if !raw_reflux.is_finite() {
@@ -128,8 +136,11 @@ pub fn underwood_minimum_reflux(
                 relative_bracket_width: if residual == 0.0 { 0.0 } else { width },
             });
         }
-        if residual > 0.0 { high = t; } else { low = t; }
+        if residual > 0.0 {
+            high = t;
+        } else {
+            low = t;
+        }
     }
     Err(FugError::IterationBudget)
 }
-

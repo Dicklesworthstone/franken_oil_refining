@@ -8,7 +8,10 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug)]
 pub enum ColumnBinding {
-    Volatile { molar_basis: MolarBasis, relative_volatility: f64 },
+    Volatile {
+        molar_basis: MolarBasis,
+        relative_volatility: f64,
+    },
     /// An explicitly segregated phase that does not enter the FUG calculation.
     Bypass(Outlet),
 }
@@ -48,7 +51,9 @@ pub fn column_inventory(
     }
     if !operation.installed_theoretical_stages.is_finite()
         || operation.installed_theoretical_stages < 0.0
-        || !operation.reflux_ratio.is_finite() || operation.reflux_ratio < 0.0 {
+        || !operation.reflux_ratio.is_finite()
+        || operation.reflux_ratio < 0.0
+    {
         return Err(InvalidOperatingPoint);
     }
     material::check_layout(layout, feed)?;
@@ -57,15 +62,27 @@ pub fn column_inventory(
     for component in material::active_components(feed) {
         match *bindings.get(&component).ok_or(MissingBinding(component))? {
             ColumnBinding::Bypass(outlet) => {
-                overhead_parts.insert(component, match outlet {
-                    Outlet::Overhead => operation.recovery_denominator,
-                    Outlet::Bottoms => 0,
-                });
+                overhead_parts.insert(
+                    component,
+                    match outlet {
+                        Outlet::Overhead => operation.recovery_denominator,
+                        Outlet::Bottoms => 0,
+                    },
+                );
             }
-            ColumnBinding::Volatile { molar_basis, relative_volatility } => {
+            ColumnBinding::Volatile {
+                molar_basis,
+                relative_volatility,
+            } => {
                 bins.push(FugFeed {
                     component,
-                    amount_nmol: material::amount_nmol(layout, weights, feed, component, molar_basis)?,
+                    amount_nmol: material::amount_nmol(
+                        layout,
+                        weights,
+                        feed,
+                        component,
+                        molar_basis,
+                    )?,
                     relative_volatility,
                 });
             }
@@ -74,8 +91,13 @@ pub fn column_inventory(
     let design = if bins.is_empty() {
         None
     } else {
-        let result = design_column(&bins, operation.keys, operation.reflux_ratio, operation.underwood)
-            .map_err(Fug)?;
+        let result = design_column(
+            &bins,
+            operation.keys,
+            operation.reflux_ratio,
+            operation.underwood,
+        )
+        .map_err(Fug)?;
         if result.required_stages > operation.installed_theoretical_stages {
             return Err(InsufficientStages {
                 installed: operation.installed_theoretical_stages,
@@ -83,13 +105,24 @@ pub fn column_inventory(
             });
         }
         for row in &result.recoveries {
-            overhead_parts.insert(row.component,
-                quantize_fraction(row.distillate_fraction, operation.recovery_denominator));
+            overhead_parts.insert(
+                row.component,
+                quantize_fraction(row.distillate_fraction, operation.recovery_denominator),
+            );
         }
         Some(result)
     };
     let (distillate, bottoms, receipts) = material::route(
-        layout, feed, &overhead_parts, free_traces, operation.recovery_denominator,
+        layout,
+        feed,
+        &overhead_parts,
+        free_traces,
+        operation.recovery_denominator,
     )?;
-    Ok(ColumnProducts { distillate, bottoms, design, receipts })
+    Ok(ColumnProducts {
+        distillate,
+        bottoms,
+        design,
+        receipts,
+    })
 }

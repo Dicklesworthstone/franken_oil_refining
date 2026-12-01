@@ -1,7 +1,10 @@
 use super::{GasPlantError, Outlet};
 use crate::cdu::{CutCard, Draw, FeedAccount};
 use forl_balance::ApportionmentReceipt;
-use forl_stream::{AtomicWeights, ComponentIx, ComponentLayout, InventoryError, MaterialAmount, StreamInventory, TraceAccount};
+use forl_stream::{
+    AtomicWeights, ComponentIx, ComponentLayout, InventoryError, MaterialAmount, StreamInventory,
+    TraceAccount,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug)]
@@ -14,7 +17,8 @@ pub enum MolarBasis {
 }
 
 pub(super) fn check_layout(
-    layout: &ComponentLayout, feed: &StreamInventory,
+    layout: &ComponentLayout,
+    feed: &StreamInventory,
 ) -> Result<(), GasPlantError> {
     if layout.digest() != feed.layout_digest() {
         return Err(GasPlantError::Inventory(InventoryError::LayoutMismatch));
@@ -23,12 +27,14 @@ pub(super) fn check_layout(
 }
 
 pub(super) fn active_components(feed: &StreamInventory) -> BTreeSet<ComponentIx> {
-    feed.rows().keys().copied().chain(feed.traces().keys().filter_map(|account| {
-        match account {
+    feed.rows()
+        .keys()
+        .copied()
+        .chain(feed.traces().keys().filter_map(|account| match account {
             TraceAccount::OrganicChlorine(ix) => Some(*ix),
             _ => None,
-        }
-    })).collect()
+        }))
+        .collect()
 }
 
 pub(super) fn amount_nmol(
@@ -42,22 +48,33 @@ pub(super) fn amount_nmol(
     let amount = match basis {
         MolarBasis::Defined => {
             let Some(MaterialAmount::Species { umol, carry_nmol }) = feed.rows().get(&component)
-            else { return Err(WrongStockKind(component)); };
+            else {
+                return Err(WrongStockKind(component));
+            };
             i128::from(*umol) * 1000 + i128::from(*carry_nmol)
         }
-        MolarBasis::Attributed { molar_mass_fg_per_nmol } => {
-            if matches!(feed.rows().get(&component), Some(MaterialAmount::Species { .. })) {
+        MolarBasis::Attributed {
+            molar_mass_fg_per_nmol,
+        } => {
+            if matches!(
+                feed.rows().get(&component),
+                Some(MaterialAmount::Species { .. })
+            ) {
                 return Err(WrongStockKind(component));
             }
             if molar_mass_fg_per_nmol == 0 {
                 return Err(InvalidMolarMass(component));
             }
-            let mass = feed.cut_mass_fg(layout, weights, component).map_err(Inventory)?;
+            let mass = feed
+                .cut_mass_fg(layout, weights, component)
+                .map_err(Inventory)?;
             let divisor = i128::from(molar_mass_fg_per_nmol);
             let whole = mass / divisor;
             let remainder = mass % divisor;
-            whole + i128::from(2 * remainder > divisor
-                || (2 * remainder == divisor && whole % 2 == 1))
+            whole
+                + i128::from(
+                    2 * remainder > divisor || (2 * remainder == divisor && whole % 2 == 1),
+                )
         }
     };
     let amount = u64::try_from(amount).map_err(|_| MoleGrain(component))?;
@@ -82,7 +99,9 @@ pub(super) fn route(
     }
     let mut routes = Vec::new();
     for component in active_components(feed) {
-        let overhead = *overhead_parts.get(&component).ok_or(MissingBinding(component))?;
+        let overhead = *overhead_parts
+            .get(&component)
+            .ok_or(MissingBinding(component))?;
         if overhead > denominator {
             return Err(InvalidOperatingPoint);
         }
@@ -102,8 +121,10 @@ pub(super) fn route(
         };
         routes.push((FeedAccount::FreeTrace(trace), draw.exclusive()));
     }
-    let split = CutCard::new(layout, routes).map_err(Route)?
-        .run(layout, feed).map_err(Route)?;
+    let split = CutCard::new(layout, routes)
+        .map_err(Route)?
+        .run(layout, feed)
+        .map_err(Route)?;
     let [overhead, _, _, _, _, bottoms, _] = split.streams;
     Ok((overhead, bottoms, split.receipts))
 }

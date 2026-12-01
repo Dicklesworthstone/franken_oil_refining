@@ -116,7 +116,9 @@ fn validate_feed(feed: &[FugFeed]) -> Result<u64, FugError> {
         if !bin.relative_volatility.is_finite() || bin.relative_volatility <= 0.0 {
             return Err(FugError::InvalidVolatility(bin.component));
         }
-        total = total.checked_add(bin.amount_nmol).ok_or(FugError::AmountOverflow)?;
+        total = total
+            .checked_add(bin.amount_nmol)
+            .ok_or(FugError::AmountOverflow)?;
     }
     if total == 0 {
         return Err(FugError::NoFlow);
@@ -125,7 +127,9 @@ fn validate_feed(feed: &[FugFeed]) -> Result<u64, FugError> {
 }
 
 fn key(feed: &[FugFeed], component: ComponentIx) -> Result<&FugFeed, FugError> {
-    let bin = feed.iter().find(|bin| bin.component == component)
+    let bin = feed
+        .iter()
+        .find(|bin| bin.component == component)
         .ok_or(FugError::MissingKey(component))?;
     if bin.amount_nmol == 0 {
         return Err(FugError::EmptyKey(component));
@@ -162,20 +166,25 @@ pub fn fenske_minimum_stages(
     heavy_to_distillate: f64,
     light_to_heavy_relative_volatility: f64,
 ) -> Result<f64, FugError> {
-    if !light_to_distillate.is_finite() || !heavy_to_distillate.is_finite()
-        || heavy_to_distillate <= 0.0 || light_to_distillate >= 1.0
+    if !light_to_distillate.is_finite()
+        || !heavy_to_distillate.is_finite()
+        || heavy_to_distillate <= 0.0
+        || light_to_distillate >= 1.0
         || light_to_distillate <= heavy_to_distillate
     {
         return Err(FugError::InvalidRecoverySpecification);
     }
-    if !light_to_heavy_relative_volatility.is_finite()
-        || light_to_heavy_relative_volatility <= 1.0
+    if !light_to_heavy_relative_volatility.is_finite() || light_to_heavy_relative_volatility <= 1.0
     {
         return Err(FugError::InvalidKeyOrder);
     }
     let n = (log_odds(light_to_distillate) - log_odds(heavy_to_distillate))
         / ln(light_to_heavy_relative_volatility);
-    if n.is_finite() { Ok(n) } else { Err(FugError::NonFiniteCalculation) }
+    if n.is_finite() {
+        Ok(n)
+    } else {
+        Err(FugError::NonFiniteCalculation)
+    }
 }
 
 /// Explicit Fenske distribution: d_i/b_i = (d_HK/b_HK) alpha_i,HK^N_min.
@@ -189,8 +198,7 @@ pub fn fenske_recoveries(
 ) -> Result<Vec<ComponentRecovery>, FugError> {
     validate_feed(feed)?;
     let heavy = key(feed, heavy_key)?;
-    if !heavy_to_distillate.is_finite()
-        || heavy_to_distillate <= 0.0 || heavy_to_distillate >= 1.0
+    if !heavy_to_distillate.is_finite() || heavy_to_distillate <= 0.0 || heavy_to_distillate >= 1.0
     {
         return Err(FugError::InvalidRecoverySpecification);
     }
@@ -198,21 +206,30 @@ pub fn fenske_recoveries(
         return Err(FugError::InvalidStages);
     }
     let anchor = log_odds(heavy_to_distillate);
-    Ok(feed.iter().map(|bin| ComponentRecovery {
-        component: bin.component,
-        distillate_fraction:
-            if bin.relative_volatility == heavy.relative_volatility || minimum_stages == 0.0 {
+    Ok(feed
+        .iter()
+        .map(|bin| ComponentRecovery {
+            component: bin.component,
+            distillate_fraction: if bin.relative_volatility == heavy.relative_volatility
+                || minimum_stages == 0.0
+            {
                 heavy_to_distillate
             } else {
-                logistic(anchor + minimum_stages *
-                    log_ratio(bin.relative_volatility, heavy.relative_volatility))
+                logistic(
+                    anchor
+                        + minimum_stages
+                            * log_ratio(bin.relative_volatility, heavy.relative_volatility),
+                )
             },
-    }).collect())
+        })
+        .collect())
 }
 
 fn gilliland_fractions(minimum_reflux: f64, reflux_ratio: f64) -> Result<(f64, f64), FugError> {
-    if !minimum_reflux.is_finite() || minimum_reflux < 0.0
-        || !reflux_ratio.is_finite() || reflux_ratio < 0.0
+    if !minimum_reflux.is_finite()
+        || minimum_reflux < 0.0
+        || !reflux_ratio.is_finite()
+        || reflux_ratio < 0.0
     {
         return Err(FugError::InvalidReflux);
     }
@@ -233,21 +250,29 @@ fn gilliland_fractions(minimum_reflux: f64, reflux_ratio: f64) -> Result<(f64, f
 /// Gilliland/Molokanov equilibrium stages at actual reflux L/D.
 /// Exactly minimum reflux is an infinite-stage pinch and is refused.
 pub fn gilliland_required_stages(
-    minimum_stages: f64, minimum_reflux: f64, reflux_ratio: f64,
+    minimum_stages: f64,
+    minimum_reflux: f64,
+    reflux_ratio: f64,
 ) -> Result<f64, FugError> {
     if !minimum_stages.is_finite() || minimum_stages < 0.0 {
         return Err(FugError::InvalidStages);
     }
     let (y, one_minus_y) = gilliland_fractions(minimum_reflux, reflux_ratio)?;
     let stages = (minimum_stages + y) / one_minus_y;
-    if stages.is_finite() { Ok(stages) } else { Err(FugError::NonFiniteCalculation) }
+    if stages.is_finite() {
+        Ok(stages)
+    } else {
+        Err(FugError::NonFiniteCalculation)
+    }
 }
 
 /// Equivalent Fenske stages at a declared R_min. R_min must refer to the same
 /// separation/reference condition; this function does not silently solve the
 /// composition coupling if the resulting recoveries change product composition.
 pub fn gilliland_effective_stages(
-    actual_stages: f64, minimum_reflux: f64, reflux_ratio: f64,
+    actual_stages: f64,
+    minimum_reflux: f64,
+    reflux_ratio: f64,
 ) -> Result<f64, FugError> {
     if !actual_stages.is_finite() || actual_stages < 0.0 {
         return Err(FugError::InvalidStages);
@@ -270,11 +295,15 @@ fn prepare_design(
     let light = key(feed, specification.light_key)?;
     let heavy = key(feed, specification.heavy_key)?;
     let minimum_stages = fenske_minimum_stages(
-        specification.light_to_distillate, specification.heavy_to_distillate,
+        specification.light_to_distillate,
+        specification.heavy_to_distillate,
         light.relative_volatility / heavy.relative_volatility,
     )?;
     let mut recoveries = fenske_recoveries(
-        feed, specification.heavy_key, specification.heavy_to_distillate, minimum_stages,
+        feed,
+        specification.heavy_key,
+        specification.heavy_to_distillate,
+        minimum_stages,
     )?;
     for (bin, recovery) in feed.iter().zip(&mut recoveries) {
         if bin.relative_volatility == light.relative_volatility {
@@ -282,7 +311,11 @@ fn prepare_design(
         }
     }
     let underwood = underwood_minimum_reflux(
-        feed, &recoveries, specification.light_key, specification.heavy_key, options,
+        feed,
+        &recoveries,
+        specification.light_key,
+        specification.heavy_key,
+        options,
     )?;
     Ok((minimum_stages, recoveries, underwood))
 }
@@ -297,12 +330,15 @@ pub fn design_column(
     options: UnderwoodOptions,
 ) -> Result<FugDesign, FugError> {
     let (minimum_stages, recoveries, underwood) = prepare_design(feed, specification, options)?;
-    let required_stages = gilliland_required_stages(
-        minimum_stages, underwood.minimum_reflux, reflux_ratio,
-    )?;
+    let required_stages =
+        gilliland_required_stages(minimum_stages, underwood.minimum_reflux, reflux_ratio)?;
     Ok(FugDesign {
-        minimum_stages, minimum_reflux: underwood.minimum_reflux, reflux_ratio,
-        required_stages, recoveries, underwood,
+        minimum_stages,
+        minimum_reflux: underwood.minimum_reflux,
+        reflux_ratio,
+        required_stages,
+        recoveries,
+        underwood,
     })
 }
 
@@ -320,11 +356,14 @@ pub fn design_column_at_reflux_multiple(
     }
     let (minimum_stages, recoveries, underwood) = prepare_design(feed, specification, options)?;
     let reflux_ratio = reflux_multiple * underwood.minimum_reflux;
-    let required_stages = gilliland_required_stages(
-        minimum_stages, underwood.minimum_reflux, reflux_ratio,
-    )?;
+    let required_stages =
+        gilliland_required_stages(minimum_stages, underwood.minimum_reflux, reflux_ratio)?;
     Ok(FugDesign {
-        minimum_stages, minimum_reflux: underwood.minimum_reflux, reflux_ratio,
-        required_stages, recoveries, underwood,
+        minimum_stages,
+        minimum_reflux: underwood.minimum_reflux,
+        reflux_ratio,
+        required_stages,
+        recoveries,
+        underwood,
     })
 }

@@ -47,8 +47,7 @@ pub fn factor_fraction(stages: u16, factor: f64) -> Result<f64, KremserError> {
 }
 
 fn validate(liquid_flow: f64, vapor_flow: f64, k: f64) -> Result<(), KremserError> {
-    if !liquid_flow.is_finite() || liquid_flow < 0.0
-        || !vapor_flow.is_finite() || vapor_flow < 0.0
+    if !liquid_flow.is_finite() || liquid_flow < 0.0 || !vapor_flow.is_finite() || vapor_flow < 0.0
     {
         return Err(KremserError::InvalidFlow);
     }
@@ -88,7 +87,10 @@ fn absorption_log_factor(liquid_flow: f64, vapor_flow: f64, k: f64) -> f64 {
 /// Gas-feed solute fraction absorbed into initially solute-free liquid.
 /// Branch order is zero gas, zero liquid, then the K=0 complete-uptake limit.
 pub fn absorbed_fraction(
-    stages: u16, liquid_flow: f64, vapor_flow: f64, k: f64,
+    stages: u16,
+    liquid_flow: f64,
+    vapor_flow: f64,
+    k: f64,
 ) -> Result<f64, KremserError> {
     validate(liquid_flow, vapor_flow, k)?;
     if vapor_flow == 0.0 || liquid_flow == 0.0 || stages == 0 {
@@ -97,17 +99,26 @@ pub fn absorbed_fraction(
     if k == 0.0 {
         return Ok(1.0);
     }
-    Ok(from_log_factor(stages, absorption_log_factor(liquid_flow, vapor_flow, k)))
+    Ok(from_log_factor(
+        stages,
+        absorption_log_factor(liquid_flow, vapor_flow, k),
+    ))
 }
 
 /// Liquid-feed solute fraction stripped into initially solute-free vapor.
 /// The stripping factor is K V/L, reciprocal of the absorption factor.
 pub fn stripped_fraction(
-    stages: u16, liquid_flow: f64, vapor_flow: f64, k: f64,
+    stages: u16,
+    liquid_flow: f64,
+    vapor_flow: f64,
+    k: f64,
 ) -> Result<f64, KremserError> {
     validate(liquid_flow, vapor_flow, k)?;
     if liquid_flow == 0.0 || vapor_flow == 0.0 || k == 0.0 || stages == 0 {
         return Ok(0.0);
     }
-    Ok(from_log_factor(stages, -absorption_log_factor(liquid_flow, vapor_flow, k)))
+    Ok(from_log_factor(
+        stages,
+        -absorption_log_factor(liquid_flow, vapor_flow, k),
+    ))
 }
