@@ -54,3 +54,29 @@ fn admitted_reaction_preserves_unrelated_species_and_submicromole_inventory() {
     assert!(matrix.apply_to_stream(&layout, &feed, &[(0, ReactionExtent(8))]).is_err());
     assert_eq!(feed.rows()[&ComponentIx(1)], MaterialAmount::Species { umol: 8, carry_nmol: -7 });
 }
+
+#[test]
+fn hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes() {
+    use forl_balance::trace::{apply_trace_extents, TraceReaction::*, TraceReactionError};
+    use TraceAccount::*;
+    let layout = layout();
+    let water = ComponentIx(1);
+    let feed = StreamInventory::new(&layout, [(water, MaterialAmount::Species { umol: 2, carry_nmol: 0 })],
+        [(MagnesiumChloride, 600), (SodiumHydroxide, 1200)]).unwrap();
+    let extents = [(MagnesiumChlorideHydrolysis { water }, 300)];
+    let first = apply_trace_extents(&layout, &feed, &extents).unwrap();
+    let second = apply_trace_extents(&layout, &first, &extents).unwrap();
+    assert_eq!(first.rows()[&water], MaterialAmount::Species { umol: 2, carry_nmol: -600 });
+    assert_eq!(second.rows()[&water], MaterialAmount::Species { umol: 1, carry_nmol: -200 });
+    assert_eq!(second.traces()[&HydrogenChloride], 1200);
+    assert_eq!(second.traces()[&MagnesiumHydroxide], 600);
+    assert!(!second.traces().contains_key(&MagnesiumChloride));
+    assert_eq!(apply_trace_extents(&layout, &second, &extents), Err(TraceReactionError::InsufficientTrace(MagnesiumChloride)));
+    let neutral = apply_trace_extents(&layout, &second, &[(HydrogenChlorideNeutralization { water }, 1200)]).unwrap();
+    let direct = apply_trace_extents(&layout, &feed, &[(MagnesiumCausticExchange, 600)]).unwrap();
+    assert_eq!(neutral, direct);
+    assert_eq!(direct.traces()[&SodiumChloride], 1200);
+    assert_eq!(feed.elements(&layout), direct.elements(&layout));
+    assert_eq!(apply_trace_extents(&layout, &feed, &[(AmmoniumChlorideFormation { ammonia: water }, 1)]),
+        Err(TraceReactionError::WrongBulkSpecies(water)));
+}

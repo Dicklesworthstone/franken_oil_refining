@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod closure;
+pub mod trace;
 pub mod realizability;
 mod reaction;
 pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
