@@ -131,3 +131,5 @@ impl StoredEnergyPort for StoredInternalEnergy {
 pub mod vapor_pressure;
 
 pub mod flash;
+
+pub mod caloric;
