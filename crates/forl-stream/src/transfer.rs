@@ -19,6 +19,36 @@ fn i64_amount(n: i128) -> Result<i64, InventoryError> {
     i64::try_from(n).map_err(|_| InventoryError::Overflow)
 }
 
+// Choose a whole-µmol representation of the already apportioned physical nmol.
+// Floor first. Award the remaining parent whole units to the largest fractional
+// remainders (recipient order resolves ties). Rounding one child up moves exactly
+// 1,000 nmol from its carry to its whole column without changing its physical stock.
+fn settle_split_grains(parent_whole: i64, amounts: &[i128]) -> Option<Vec<(i64, i16)>> {
+    let mut grains = Vec::with_capacity(amounts.len());
+    let mut ranking = Vec::new();
+    let mut extra = i128::from(parent_whole);
+    for (index, &amount) in amounts.iter().enumerate() {
+        let whole = amount / 1000;
+        let remainder = (amount % 1000) as i16;
+        extra = extra.checked_sub(whole)?;
+        grains.push((i64::try_from(whole).ok()?, remainder));
+        if remainder != 0 {
+            ranking.push((std::cmp::Reverse(remainder), index));
+        }
+    }
+    let extra = usize::try_from(extra).ok()?;
+    if extra > ranking.len() { return None; }
+    if extra > 0 && extra < ranking.len() {
+        ranking.select_nth_unstable(extra);
+    }
+    for &(_, index) in &ranking[..extra] {
+        let (whole, remainder) = &mut grains[index];
+        *whole = whole.checked_add(1)?;
+        *remainder -= 1000;
+    }
+    Some(grains)
+}
+
 impl StreamInventory {
     /// Add all material on a single versioned layout. Settle signed remainders
     /// once after gathering every leg of a blend.
@@ -68,7 +98,8 @@ impl StreamInventory {
 
     /// Split each material account with the injected exact apportioner. Whole
     /// molecular inventories split at µmol grain. A species with a trace carry
-    /// splits at nmol grain so that no recipient gets negative physical stock.
+    /// splits at nmol grain. Both stored column totals are preserved, including
+    /// their signs in aggregate, and every child has nonnegative physical stock.
     pub fn split<A: ExactApportioner>(
         &self, kernel: &A, recipients: &[RecipientWeight],
     ) -> Result<StreamSplit<A::Receipt>, SplitError<A::Error>> {
@@ -103,19 +134,31 @@ impl StreamInventory {
             let key = ix.0.to_le_bytes();
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
-                    let fine = carry_nmol != 0;
-                    let total = if fine { i128::from(umol) * 1000 + i128::from(carry_nmol) } else { i128::from(umol) };
-                    let values = allocate(b"species", &key, u8::from(fine), total)?;
-                    for ((_, child), &value) in children.iter_mut().zip(values.iter()) {
-                        if value == 0 { continue; }
-                        let (mut whole, mut carry) = if fine { (value / 1000, (value % 1000) as i16) } else { (value, 0) };
-                        if carry_nmol < 0 && carry > 0 {
-                            whole += 1;
-                            carry -= 1000;
+                    if carry_nmol == 0 {
+                        let amounts = allocate(b"species", &key, 0, i128::from(umol))?;
+                        for ((_, child), &value) in children.iter_mut().zip(amounts.iter()) {
+                            if value != 0 {
+                                child.rows.insert(ix, MaterialAmount::Species {
+                                    umol: i64::try_from(value).map_err(|_| Overflow)?, carry_nmol: 0,
+                                });
+                            }
                         }
-                        child.rows.insert(ix, MaterialAmount::Species {
-                            umol: i64::try_from(whole).map_err(|_| Overflow)?, carry_nmol: carry,
-                        });
+                    } else {
+                        // Equal physical totals can have different input grains (e.g. 1, −600
+                        // and 0, +400). Bind both to the receipt so replay commits to the
+                        // same settlement, including cases with mixed-sign output carries.
+                        let mut grain_key = Encoder::new();
+                        grain_key.field(&key);
+                        grain_key.field(&umol.to_le_bytes());
+                        grain_key.field(&carry_nmol.to_le_bytes());
+                        let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
+                        let amounts = allocate(b"species-grains-v2", &grain_key.into_bytes(), 1, nmol)?;
+                        let grains = settle_split_grains(umol, &amounts).ok_or(InvalidAllocation)?;
+                        for ((_, child), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
+                            if umol != 0 || carry_nmol != 0 {
+                                child.rows.insert(ix, MaterialAmount::Species { umol, carry_nmol });
+                            }
+                        }
                     }
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {

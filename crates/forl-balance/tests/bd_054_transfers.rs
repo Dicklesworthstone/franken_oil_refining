@@ -59,3 +59,55 @@ fn blend_refuses_overflow_and_cross_revision_stock() {
     assert_eq!(StreamInventory::mix(&layout(b"revised"), &feeds), Err(InventoryError::LayoutMismatch));
     assert!(matches!(feeds[0].split(&IntegerApportioner, &[]), Err(SplitError::InvalidRecipients)));
 }
+
+
+#[test]
+fn fine_splits_conserve_stored_grains_and_each_recipients_physical_share() {
+    let basis = layout(b"grain-settlement");
+    let ix = ComponentIx(3);
+    let legs = [
+        RecipientWeight { component: ComponentIx(10), weight: 1 },
+        RecipientWeight { component: ComponentIx(11), weight: 1 },
+        RecipientWeight { component: ComponentIx(12), weight: 0 },
+        RecipientWeight { component: ComponentIx(13), weight: 1 },
+    ];
+    let inventories = [
+        (0, 1), (0, 400), (1, -600), (2, 400), (2, -1), (17, -999),
+        (i64::MAX, -999), (i64::MAX, 999),
+    ];
+    let mut identical_physical_total = Vec::new();
+    for (parent_whole, parent_carry) in inventories {
+        let parent = StreamInventory::new(&basis, [
+            (ix, MaterialAmount::Species { umol: parent_whole, carry_nmol: parent_carry }),
+        ], []).unwrap();
+        let split = parent.split(&IntegerApportioner, &legs).unwrap();
+        assert_eq!(split.receipts.len(), 1);
+        let total = i128::from(parent_whole) * 1000 + i128::from(parent_carry);
+        assert_eq!(split.receipts[0].total, total);
+        if total == 400 {
+            identical_physical_total.push(split.receipts[0].digest());
+        }
+        let mut sum = (0_i128, 0_i128);
+        for (i, (_, child)) in split.children.iter().enumerate() {
+            let (whole, carry) = match child.rows().get(&ix) {
+                Some(MaterialAmount::Species { umol, carry_nmol }) => (*umol, *carry_nmol),
+                None => (0, 0),
+                _ => panic!("not a species"),
+            };
+            let position = [0_i128, 1, -1, 2][i];
+            let physical = i128::from(whole) * 1000 + i128::from(carry);
+            let expected = if position < 0 { 0 } else { total / 3 + i128::from(position < total % 3) };
+            assert_eq!(physical, expected);
+            assert!(carry.unsigned_abs() < 1000);
+            if i == 2 { assert!(child.rows().is_empty()); }
+            sum.0 += i128::from(whole);
+            sum.1 += i128::from(carry);
+        }
+        assert_eq!(sum, (i128::from(parent_whole), i128::from(parent_carry)));
+        let children = split.children.into_iter().map(|(_, child)| child).collect::<Vec<_>>();
+        assert_eq!(StreamInventory::mix(&basis, &children).unwrap(), parent);
+    }
+    // Same total nmol and recipient weights, different whole/carry columns.
+    assert_eq!(identical_physical_total.len(), 2);
+    assert_ne!(identical_physical_total[0], identical_physical_total[1]);
+}
