@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 mod tbp;
+pub use tbp::{TbpProjection, TbpProjectionError};
 mod transfer;
 pub use transfer::{SplitError, StreamSplit};
 

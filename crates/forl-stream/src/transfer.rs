@@ -15,6 +15,33 @@ pub struct StreamSplit<R> {
     pub receipts: Vec<R>,
 }
 
+/// Check the contract of an injected allocator before using its output as material.
+pub(super) fn allocate_checked<A: ExactApportioner>(
+    kernel: &A,
+    column: Digest32,
+    total: i128,
+    recipients: &[RecipientWeight],
+) -> Result<forl_basis::ColumnSplit<A::Receipt>, SplitError<A::Error>> {
+    use SplitError::*;
+    let split = kernel
+        .apportion(column, total, recipients)
+        .map_err(Apportionment)?;
+    if split.amounts.len() != recipients.len() {
+        return Err(InvalidAllocation);
+    }
+    let mut left = total;
+    for (&value, r) in split.amounts.iter().zip(recipients) {
+        if value < 0 || value > left || (r.weight == 0 && value != 0) {
+            return Err(InvalidAllocation);
+        }
+        left -= value;
+    }
+    if left != 0 {
+        return Err(InvalidAllocation);
+    }
+    Ok(split)
+}
+
 fn i64_amount(n: i128) -> Result<i64, InventoryError> {
     i64::try_from(n).map_err(|_| InventoryError::Overflow)
 }
@@ -163,22 +190,7 @@ impl StreamInventory {
             e.field(key);
             e.field(&[column]);
             let id = Digest32::of("forl.stream-apportionment.provisional.v1", &e.into_bytes());
-            let split = kernel
-                .apportion(id, total, recipients)
-                .map_err(Apportionment)?;
-            if split.amounts.len() != recipients.len() {
-                return Err(InvalidAllocation);
-            }
-            let mut left = total;
-            for (&value, r) in split.amounts.iter().zip(recipients) {
-                if value < 0 || value > left || (r.weight == 0 && value != 0) {
-                    return Err(InvalidAllocation);
-                }
-                left -= value;
-            }
-            if left != 0 {
-                return Err(InvalidAllocation);
-            }
+            let split = allocate_checked(kernel, id, total, recipients)?;
             receipts.push(split.receipt);
             Ok(split.amounts)
         };
