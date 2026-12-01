@@ -4,6 +4,9 @@
 mod layout;
 pub use layout::{ComponentKind, ComponentLayout, FormulaColumn, LayoutError};
 
+mod tbp_curve;
+pub use tbp_curve::{TbpCurveError, TbpKnot, TbpShape};
+
 mod tbp;
 pub use tbp::{TbpBasisPair, TbpGrid, TbpLayoutError};
 
