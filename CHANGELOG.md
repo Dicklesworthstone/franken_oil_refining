@@ -4,11 +4,12 @@ This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task 
 from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
-FrankenSim leaf-closure tooling (section 22) and the dependency policy check (section 25). Each entry gives its measured result.
+FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25) and the milestone closure lint
+with the workspace-lint roster (section 26). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
-and x86-64 receipts, and the BD-025 dependency check on 2026-12-01.
+and x86-64 receipts, the BD-025 dependency check and the BD-024 milestone closure lint on 2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -72,8 +73,12 @@ snapshots.
     refuse it. Since `a43fe50` both e2e scripts record `rustc -Vv` from stdout only and check it before building.
 
   BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes on `mminiold` once its volume is back, or
-  on another native aarch64 host the owner names through rch or dsr. BD-022, BD-023 and BD-025 are implemented,
-  with their evidence committed (sections 18, 19 and 25); their closes wait on BD-021 (BD-025's through BD-023).
+  on another native aarch64 host the owner names through rch or dsr. BD-022, BD-023, BD-025 and BD-024 are
+  implemented, with their evidence committed (sections 18, 19, 25 and 26); their closes wait on BD-021 (BD-024's and
+  BD-025's through BD-023).
+- **G-WS-01's predicate digest.** `xtask lint all --gate G-WS-01` writes the gate's `GateRunRef`, but its predicate
+  digest is `null` and its verdict `pending` until BD-086 (M0) creates `registries/gates.toml` with the registered
+  G-WS-01 row (section 26).
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
     ledger row fails `fs-vvreg`'s own test;
@@ -137,6 +142,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Heat, flashes and the desalter | Milestone (untagged) | 2026-12-01 | 8 more parallel commits: caloric enthalpy on actual inventories, flash energy receipts, bounded pressure–enthalpy flashes, exchanger heat recovery with fouling laws, furnace fuel from total enthalpy, and the desalter. 382 workspace tests pass after the merge; workspace clippy warnings rose from 26 to 60 |
 | Gas plant, exact reactions and HDS | Milestone (untagged) | 2026-12-01 | 4 more parallel commits: Kremser absorbers, Fenske–Underwood–Gilliland columns and gas-plant routing, exact reactions between oil-cut atoms and molecules, and a bounded hydrotreater. After the fmt fix, §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) and one clippy fix, 424 workspace tests pass |
 | Dependency policy check | Milestone (untagged) | 2026-12-01 | BD-025 adds `xtask check-deps`: the L-5 and INV-WAR-5 crate and feature bans, `chrono`/`time` in dependencies and public APIs, the L-10 one-package-id and one-FrankenSim-revision rule, and the FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`). The live workspace passes at three targets; 33 planted fixtures each fail on their named rule |
+| Milestone closure and the lint roster | Milestone (untagged) | 2026-12-01 | BD-024 adds `registries/milestones.toml` (nine milestones from §60.4), `xtask lint milestone` (the per-milestone closure over the manifests, plus the WK0 isolated build) and one roster of the workspace lints. `xtask lint all --gate G-WS-01` runs every lint online at WK0 and writes the gate's `GateRunRef`, whose predicate digest stays pending until BD-086. The live workspace passes at every milestone; 15 planted milestone fixtures and 9 planted G-WS-01 runs each fail on exactly their expected findings or rows |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1340,6 +1346,70 @@ which adds the resolved path to public-API findings.
 - None. BD-025 is implemented, and its evidence is committed. It is blocked by BD-023, which waits on BD-021's aarch64
   receipt.
 
+## 26) Milestone closure and the workspace-lint roster (BD-024, 2026-12-01)
+
+The plan creates its 75 crates across nine milestones and turns on some features and late edges only at later ones
+(§60.4, FE-02). The WK0 crates must build alone, and an M0 crate must not reach an M1 crate unless a feature that M1
+enables gates the edge. Before BD-024 that schedule existed only as prose: `registries/crates.toml` gave each crate its
+first phase, but nothing checked a manifest against the milestone it belongs to. The plan's workspace lints also had no
+single owner list and no combined run, so G-WS-01 ("every §60.5 lint online at the milestone") had no command to
+record. Commit: [`6985dfd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/6985dfd646fa367eae674337d4c8ff19499cb226).
+
+**Delivered capability**
+
+- **`registries/milestones.toml`**, transcribed from §60.4: WK0, M0, M1, M2-PILOT, M2-PUBLIC and M3–M6, each with its
+  §70.2 ordinal, the crates it creates and the features it enables (`crate/feature`). The M2 branches exclude each
+  other; M3 and later include both. One coupling rule: at M5, `forl-world/regional-market` requires
+  `forl-market/regional-market` (X2 #26).
+- **`xtask lint milestone`** (`xtask/src/milestone.rs`):
+  - it cross-checks the manifests against `crates.toml`: each crate's first phase, each feature's phase, a feature
+    enabled before its crate exists, and the coupling;
+  - per milestone, it computes the closure over the workspace manifests. A normal or build edge to a crate created
+    later fails unless it is optional and no enabled feature turns it on. A later milestone's feature fails when
+    anything requests it: an edge (dev edges included), a default set, another feature, or a feature the request
+    implies in the dependency;
+  - `--build` runs `cargo build --locked -p` on exactly the six WK0 crates and fails if any other FORL crate compiles.
+    On the live workspace it compiles the six WK0 crates and 149 packages in all, and nothing else from FORL.
+- **The workspace-lint roster** (`xtask/src/roster.rs`): 27 rows, one per §60.5 lint L-1…L-11 and per named `xtask`
+  lint, each with its owner bead, command, phase, the gates it feeds and its exit mapping. `xtask lint --list` prints
+  it with each owner's tracker status. It fails on a duplicate lint id, a missing §60.5 id, an owner closed while its
+  command is absent, and an exception code on the wrong row.
+- **`xtask lint all [--gate G-WS-01]`** runs each online lint once. At WK0 those are L-1, L-2, L-4, L-5, L-10, the
+  L-11 unsafe clause and the milestone closure. The aggregate exit is 5, then 2, then 6, then 8, then 0, and an input
+  error is never a pass. A row whose owner bead is still open reports `pending`, never `pass`. With `--gate G-WS-01`
+  it writes the `GateRunRef`: scope, configuration (the online lint ids and the digests of the registries, the
+  lockfile, the toolchain file and the tracker export), inputs, window and verdict. The predicate digest is `null` and
+  the verdict `pending`, because the registered G-WS-01 row lives in `registries/gates.toml`, which BD-086 (M0)
+  creates. `xtask lint gate-ref` checks a record's digest against that row once it exists.
+- **A registry correction:** `crates.toml` gave `forl-types/verify-core` phase M1. That date was an inference made
+  for BD-023, and it was wrong: `forl-types` enables `verify-core` by default from WK0, and §60.4 schedules no phase
+  for it. The row now says WK0. Without this change the live workspace failed its own closure at WK0 and M0.
+- **Tests:** `xtask/tests/bd_024.rs`, 44 tests. They run 31 generated fixture workspaces through the real binary:
+  - 21 milestone cases: 15 planted, each failing with exactly its expected findings (among them the bead's
+    `forl-matdb → forl-assay` edge without `assay` and each warrantd → M5 adapter edge without its feature), and 6
+    honest;
+  - 10 G-WS-01 runs of `lint all`: 9 planted, each failing exactly its expected rows (BD-023's K→E edge and
+    same-layer cycle, the M0→M1 edge without its feature, an L-2, L-5, L-10 and L-11 defect, an edge missing from the
+    crate table, and an unreadable `crates.toml`, which errors rather than passes), and the honest WK0 stub.
+
+  They also cover the live workspace at every milestone, the WK0 isolated build, the roster rules, the exit
+  aggregation and the `GateRunRef` digest check. A 400-round property test draws random member graphs: edges inside a
+  milestone's closure pass, one unconditional edge to a later crate fails at that milestone, and the same edge made
+  optional, with no feature turning it on, passes. The last two checks run in the 300 rounds whose milestone has a
+  later crate (no crate is created after M5, so M5 and M6 rounds stop before the planted edge).
+  `scripts/e2e/bd_024_milestone_closure.sh` repeats the fixture runs and the live G-WS-01 run end to end on an rch
+  worker.
+- **Measured** at `6985dfd` on rch worker `ovh-a` (x86-64): `cargo fmt --check`, clippy on `xtask` with `-D warnings`,
+  all 240 `xtask` tests and the e2e exit 0. The WK0 isolated build took 127 s. The live G-WS-01 run has no findings
+  and the verdict `pending`. Nothing has run on aarch64, and no one other than the author has verified it.
+- **Details:**
+  [`evidence/BD-024/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-024/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-024 is implemented, and its evidence is committed. It is blocked by BD-023 and BD-025, which wait on
+  BD-021's aarch64 receipt. The isolated-build receipts for M0 and later belong to those milestones' exit beads.
+
 ---
 
 ## Representative commits
@@ -1382,6 +1452,9 @@ which adds the resolved path to public-API findings.
   the stream's own §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) with its registry, plan and lockfile changes.
 - [`3734de3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3734de33e35ea333f63bd8376620f4ef1417cbfc): `xtask check-deps`,
   `deny.toml`, the FE-17 allow-list and the 41 BD-025 fixture workspaces.
+- [`6985dfd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/6985dfd646fa367eae674337d4c8ff19499cb226): `registries/milestones.toml`,
+  `xtask lint milestone`, the workspace-lint roster with `lint --list`, `lint all` and the G-WS-01 `GateRunRef`, and the
+  31 BD-024 fixture workspaces (BD-024).
 
 ## Notes for agents
 
@@ -1398,6 +1471,9 @@ which adds the resolved path to public-API findings.
   row in `registries/deps_allowlist.toml` with an exact `=` pin and a reason. A banned crate or feature
   (`deny.toml`) fails at any depth, under any rename, and `chrono` or `time` may enter only through a foundation
   that has a `[[time_foundation]]` row.
+- **Adding a crate, a feature or a late edge:** schedule it in `registries/milestones.toml` at the milestone §60.4
+  gives, keep `registries/crates.toml` in step, and run `xtask lint milestone --build`. Before a merge, `xtask lint all
+  --gate G-WS-01` runs every lint online at the current milestone (`xtask lint --list` shows which those are).
 - **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
   check the receipt's source digest against the commit locally.
 - **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see

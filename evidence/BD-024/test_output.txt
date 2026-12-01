@@ -1,0 +1,53 @@
+# command: cargo test -p xtask --test bd_024
+# flags: --locked -j 2 (rch worker, x86_64-unknown-linux-gnu); FORL_BD024_ISSUES=.forl-rch-inputs/issues-bd024-gate15.jsonl
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/bd_024.rs (.rch-target/debug/build/xtask/a9706e9c2dfaef4a/out/bd_024-a9706e9c2dfaef4a)
+
+running 44 tests
+test every_case_has_a_test ... ok
+test lint_all_exit_aggregation ... ok
+test gate_ref_stale_predicate_digest_planted ... ok
+test implemented_commands_dispatch ... ok
+test live_workspace_closure_is_clean ... ok
+test milestone_case::m2_branches_honest ... ok
+test lint_list_prints_the_roster ... ok
+test lint_roster_one_owner ... ok
+test milestone_case::m2_public_requests_pilot_feature_planted ... ok
+test milestone_case::m2_public_manifest_planted ... ok
+test lint_roster_owner_closed_without_command ... ok
+test milestone_case::m5_market_regional_honest ... ok
+test milestone_case::m5_market_regional_missing_planted ... ok
+test milestone_case::matdb_assay_with_feature_honest ... ok
+test milestone_case::matdb_assay_default_planted ... ok
+test milestone_case::matdb_assay_without_feature_planted ... ok
+test milestone_case::member_unknown_planted ... ok
+test milestone_case::registry_crosscheck_planted ... ok
+test milestone_case::vv_implied_m1_planted ... ok
+test milestone_case::vv_m0_honest ... ok
+test milestone_case::vv_m1_default_planted ... ok
+test milestone_case::warrantd_m5_adapter_planted_cmms_req ... ok
+test milestone_case::vv_m1_in_m0_planted ... ok
+test milestone_case::warrantd_m5_adapter_planted_lims_req ... ok
+test milestone_case::warrantd_m5_adapter_planted_etrm_file ... ok
+test milestone_case::warrantd_m5_adapter_planted_nomination_file ... ok
+test milestone_case::warrantd_m5_feature_honest ... ok
+test milestone_input_errors ... ok
+test roster_exceptions_named ... ok
+test wk0_isolated_build_honest ... ok
+test milestone_case::wk0_edge_to_m0_planted ... ok
+test milestone_case::wk0_isolated_build_stub_honest ... ok
+test gate_case::gate_unreadable_crates_toml ... ok
+test property_closure_edges ... ok
+test gate_case::gate_same_layer_cycle_planted ... ok
+test gate_case::gate_l5_banned_crate_planted ... ok
+test gate_case::gate_honest_stub ... ok
+test gate_case::gate_m0_m1_edge_planted ... ok
+test gate_case::gate_l11_no_forbid_planted ... ok
+test gate_case::gate_l10_two_asupersync_planted ... ok
+test gate_case::gate_k_to_e_edge_planted ... ok
+test gate_case::gate_edge_not_in_table_planted ... ok
+test gate_case::gate_l2_s0_fs_call_planted ... ok
+test g_ws_01_online_set_wk0 ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.01s
+
