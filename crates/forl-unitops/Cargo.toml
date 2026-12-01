@@ -12,8 +12,6 @@ forl-qty.workspace = true
 forl-thermo-bridge.workspace = true
 forl-balance = { path = "../forl-balance" }
 forl-stream.workspace = true
-
-[dev-dependencies]
 forl-types.workspace = true
 
 [lints]

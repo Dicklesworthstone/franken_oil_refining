@@ -5,6 +5,7 @@ pub mod cdu;
 pub mod column;
 pub mod draw;
 pub mod pumparound;
+pub mod response;
 pub mod wash;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
