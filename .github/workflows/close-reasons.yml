@@ -19,13 +19,19 @@ permissions:
 
 jobs:
   close-reasons:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install the pinned toolchain (rust-toolchain.toml)
-        run: rustup toolchain install
-      - name: xtask lint close-reasons
-        run: cargo run -p xtask --locked -j 2 -- lint close-reasons
+          persist-credentials: false
+      - name: xtask lint close-reasons on the pinned toolchain
+        env:
+          BUILD_SSD: ${{ runner.temp }}
+          FORL_JOB_CORES: '2'
+          FORL_JOB_MEM_GB: '6'
+          FORL_JOB_WALL_MIN: '20'
+        run: |
+          . scripts/env/forl_cargo_env.sh
+          cargo run --locked -j2 -p xtask -- lint close-reasons

@@ -19,16 +19,27 @@ pub enum ComponentKind {
         atoms: Box<[(u8, u16)]>,
         standard_state: ReferenceKind,
     },
-    AttributedLump { class: ReferenceKind, card: DependencyRef },
-    Pseudocomponent { cut: ReferenceKind, characterization: DependencyRef },
-    Unresolved { reason: ReferenceKind },
+    AttributedLump {
+        class: ReferenceKind,
+        card: DependencyRef,
+    },
+    Pseudocomponent {
+        cut: ReferenceKind,
+        characterization: DependencyRef,
+    },
+    Unresolved {
+        reason: ReferenceKind,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum LayoutError {
     EmptyOrUnordered,
     InvalidFormula(ComponentIx),
-    ConflictingFormula { first: ComponentIx, conflicting: ComponentIx },
+    ConflictingFormula {
+        first: ComponentIx,
+        conflicting: ComponentIx,
+    },
     MissingComponent(ComponentIx),
     LumpBoundAsMolecule(ComponentIx),
     PseudoBoundAsSpecies(ComponentIx),
@@ -70,14 +81,19 @@ fn add_formula<'a>(
     atoms: &'a [(u8, u16)],
 ) -> Result<(), LayoutError> {
     if atoms.is_empty()
-        || atoms.iter().any(|&(z, count)| !(1..=118).contains(&z) || count == 0)
+        || atoms
+            .iter()
+            .any(|&(z, count)| !(1..=118).contains(&z) || count == 0)
         || atoms.windows(2).any(|p| p[0].0 >= p[1].0)
     {
         return Err(LayoutError::InvalidFormula(component));
     }
     let (first, previous) = known.entry(species).or_insert((component, atoms));
     if *previous != atoms {
-        return Err(LayoutError::ConflictingFormula { first: *first, conflicting: component });
+        return Err(LayoutError::ConflictingFormula {
+            first: *first,
+            conflicting: component,
+        });
     }
     Ok(())
 }
@@ -110,7 +126,11 @@ impl ComponentLayout {
             let mut row = Encoder::new();
             row.field(&ix.0.to_le_bytes());
             match kind {
-                ComponentKind::DefinedSpecies { species, atoms, standard_state } => {
+                ComponentKind::DefinedSpecies {
+                    species,
+                    atoms,
+                    standard_state,
+                } => {
                     add_formula(&mut known, *ix, species, atoms)?;
                     row.field(b"defined-species");
                     row.field(species.as_str().as_bytes());
@@ -121,7 +141,10 @@ impl ComponentLayout {
                     row.field(class.as_str().as_bytes());
                     row.field(&card.encode());
                 }
-                ComponentKind::Pseudocomponent { cut, characterization } => {
+                ComponentKind::Pseudocomponent {
+                    cut,
+                    characterization,
+                } => {
                     row.field(b"pseudocomponent");
                     row.field(cut.as_str().as_bytes());
                     row.field(&characterization.encode());
@@ -148,21 +171,38 @@ impl ComponentLayout {
         let formula_table = Digest32::of("forl.basis.formulas.provisional.v1", &table.into_bytes());
         body.field(formula_table.as_bytes());
         let digest = Digest32::of("forl.basis.layout.provisional.v1", &body.into_bytes());
-        Ok(Self { revision, slots: slots.into(), formula_table, digest })
+        Ok(Self {
+            revision,
+            slots: slots.into(),
+            formula_table,
+            digest,
+        })
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn formula_table(&self) -> Digest32 { self.formula_table }
-    pub fn revision(&self) -> &DependencyRef { &self.revision }
-    pub fn slots(&self) -> &[(ComponentIx, ComponentKind)] { &self.slots }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn formula_table(&self) -> Digest32 {
+        self.formula_table
+    }
+    pub fn revision(&self) -> &DependencyRef {
+        &self.revision
+    }
+    pub fn slots(&self) -> &[(ComponentIx, ComponentKind)] {
+        &self.slots
+    }
 
     /// Obtain the admitted species and formula at an exact component index.
     pub fn bind_species(&self, ix: ComponentIx) -> Result<FormulaColumn, LayoutError> {
-        let i = self.slots.binary_search_by_key(&ix, |slot| slot.0)
+        let i = self
+            .slots
+            .binary_search_by_key(&ix, |slot| slot.0)
             .map_err(|_| LayoutError::MissingComponent(ix))?;
         match &self.slots[i].1 {
             ComponentKind::DefinedSpecies { species, atoms, .. } => Ok(FormulaColumn {
-                component: ix, species: species.clone(), atoms: atoms.clone(),
+                component: ix,
+                species: species.clone(),
+                atoms: atoms.clone(),
             }),
             ComponentKind::AttributedLump { .. } => Err(LayoutError::LumpBoundAsMolecule(ix)),
             ComponentKind::Pseudocomponent { .. } => Err(LayoutError::PseudoBoundAsSpecies(ix)),

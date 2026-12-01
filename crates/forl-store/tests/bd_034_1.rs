@@ -148,7 +148,8 @@ fn intact_successor_after_damaged_frame_length_refuses_recovery() {
     let len = data.len() as u32 + 100;
     data[4..8].copy_from_slice(&len.to_le_bytes());
     data[8..12].copy_from_slice(&(!len).to_le_bytes());
-    data[12..44].copy_from_slice(Digest32::of("forl.frame-length.v1", &len.to_le_bytes()).as_bytes());
+    data[12..44]
+        .copy_from_slice(Digest32::of("forl.frame-length.v1", &len.to_le_bytes()).as_bytes());
     fs::write(s.path(), &data).unwrap();
     assert!(matches!(
         Journal::open(&s.0),
@@ -205,7 +206,9 @@ fn repair_intent_recovers_interruptions_before_during_and_after_event_write() {
 #[test]
 fn missing_authority_is_a_506_and_never_recreated_by_open() {
     let s = Scratch::new();
-    let Err(error) = Journal::open(&s.0) else { panic!("unexpected empty log") };
+    let Err(error) = Journal::open(&s.0) else {
+        panic!("unexpected empty log")
+    };
     assert_eq!(error.refusal_code(), Some(506));
     assert!(!s.path().exists());
 }
@@ -214,7 +217,8 @@ fn missing_authority_is_a_506_and_never_recreated_by_open() {
 fn decoder_rejects_noncanonical_small_cas_body() {
     let s = Scratch::new();
     let mut j = Journal::create(&s.0).unwrap();
-    j.append(j.head(), meta(None), &vec![3; INLINE_LIMIT + 1]).unwrap();
+    j.append(j.head(), meta(None), &vec![3; INLINE_LIMIT + 1])
+        .unwrap();
     drop(j);
     let mut frame = fs::read(s.path()).unwrap();
     let hash_offset = frame.len() - 32;
@@ -224,7 +228,9 @@ fn decoder_rejects_noncanonical_small_cas_body() {
     let valid_frame_hash = Digest32::of("forl.log.v1", &frame[44..hash_offset]);
     frame[hash_offset..].copy_from_slice(valid_frame_hash.as_bytes());
     fs::write(s.path(), &frame).unwrap();
-    let Err(error) = Journal::open(&s.0) else { panic!("noncanonical reference accepted") };
+    let Err(error) = Journal::open(&s.0) else {
+        panic!("noncanonical reference accepted")
+    };
     assert_eq!(error.refusal_code(), Some(902));
     assert_eq!(fs::read(s.path()).unwrap(), frame);
 }
@@ -240,18 +246,38 @@ fn offline_verification_binds_the_head_and_reachable_bodies_without_repair() {
     assert!(Journal::verify_snapshot(&s.0, head).is_err());
     drop(j);
     Journal::verify_snapshot(&s.0, head).unwrap();
-    assert_eq!(Journal::verify_snapshot(&s.0, empty).unwrap_err().refusal_code(), Some(502));
+    assert_eq!(
+        Journal::verify_snapshot(&s.0, empty)
+            .unwrap_err()
+            .refusal_code(),
+        Some(502)
+    );
     let mut damaged = fs::read(s.path()).unwrap();
     damaged.push(b'F');
     fs::write(s.path(), &damaged).unwrap();
-    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(505));
+    assert_eq!(
+        Journal::verify_snapshot(&s.0, head)
+            .unwrap_err()
+            .refusal_code(),
+        Some(505)
+    );
     assert_eq!(fs::read(s.path()).unwrap(), damaged);
     fs::write(s.path(), &damaged[..damaged.len() - 1]).unwrap();
     let path = s.0.join("cas").join(blob.digest.to_string());
     fs::write(&path, vec![8; bytes.len()]).unwrap();
-    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(505));
+    assert_eq!(
+        Journal::verify_snapshot(&s.0, head)
+            .unwrap_err()
+            .refusal_code(),
+        Some(505)
+    );
     fs::remove_file(&path).unwrap();
-    assert_eq!(Journal::verify_snapshot(&s.0, head).unwrap_err().refusal_code(), Some(506));
+    assert_eq!(
+        Journal::verify_snapshot(&s.0, head)
+            .unwrap_err()
+            .refusal_code(),
+        Some(506)
+    );
 }
 
 #[test]
@@ -265,7 +291,13 @@ fn independent_backup_restores_a_writable_chain_and_only_reachable_bodies() {
     let payload = vec![4; INLINE_LIMIT + 12];
     let head = j.append(old, meta(Some(1)), &payload).unwrap();
     assert_eq!(j.backup_to(&backup.0).unwrap(), head);
-    assert!(!backup.0.join("cas").join(orphan.digest.to_string()).exists());
+    assert!(
+        !backup
+            .0
+            .join("cas")
+            .join(orphan.digest.to_string())
+            .exists()
+    );
     j.append(head, meta(None), b"later").unwrap();
     drop(j);
     drop(live);
@@ -274,14 +306,23 @@ fn independent_backup_restores_a_writable_chain_and_only_reachable_bodies() {
     assert!(Journal::restore_verified(&backup.0, old, &restored.0).is_err());
     assert!(!restored.path().exists());
     Journal::restore_verified(&backup.0, head, &restored.0).unwrap();
-    assert_eq!(fs::read(backup.path()).unwrap(), fs::read(restored.path()).unwrap());
+    assert_eq!(
+        fs::read(backup.path()).unwrap(),
+        fs::read(restored.path()).unwrap()
+    );
     let mut j = Journal::open(&restored.0).unwrap();
-    let Entry::Data { meta: info, body: Body::Cas(blob) } = j.read(2).unwrap().unwrap().entry else {
+    let Entry::Data {
+        meta: info,
+        body: Body::Cas(blob),
+    } = j.read(2).unwrap().unwrap().entry
+    else {
         panic!("expected restored CAS body");
     };
     assert_eq!(info.corrects, Some(1));
     assert_eq!(j.blobs().read(blob).unwrap(), payload);
-    let advanced = j.append(head, meta(None), b"continued after restore").unwrap();
+    let advanced = j
+        .append(head, meta(None), b"continued after restore")
+        .unwrap();
     assert!(Journal::restore_verified(&backup.0, head, &restored.0).is_err());
     drop(j);
     Journal::verify_snapshot(&restored.0, advanced).unwrap();
@@ -303,40 +344,71 @@ fn as_of_projection_requires_anchor_membership_availability_and_recording() {
     let genesis = j.head();
     fn stamp(available: i64, recorded: i64, corrects: Option<u64>) -> Metadata {
         let mut m = meta(corrects);
-        m.stamp = AxisStamp::Utc(QuadTemporalStamp::new(
-            TimeAxis::Utc, (UtcInstant(0), UtcInstant(1)), None,
-            UtcInstant(available), UtcInstant(recorded), None,
-        ).unwrap());
+        m.stamp = AxisStamp::Utc(
+            QuadTemporalStamp::new(
+                TimeAxis::Utc,
+                (UtcInstant(0), UtcInstant(1)),
+                None,
+                UtcInstant(available),
+                UtcInstant(recorded),
+                None,
+            )
+            .unwrap(),
+        );
         m
     }
     let original = j.append(genesis, stamp(5, 5, None), b"first").unwrap();
     let future = vec![7; INLINE_LIMIT + 1];
     let hidden = j.append(original, stamp(12, 8, None), &future).unwrap();
-    let later = j.append(hidden, stamp(6, 11, Some(1)), b"corrected").unwrap();
+    let later = j
+        .append(hidden, stamp(6, 11, Some(1)), b"corrected")
+        .unwrap();
     let payload = vec![6; INLINE_LIMIT + 1];
     let head = j.append(later, stamp(10, 10, None), &payload).unwrap();
     // A withheld body cannot affect a historical projection, even if its file is missing.
     let blob = j.blobs().put(&future).unwrap();
     fs::remove_file(s.0.join("cas").join(blob.digest.to_string())).unwrap();
-    let query = |a, r| AxisAsOf::Utc(AsOf::new(TimeAxis::Utc, UtcInstant(a), UtcInstant(r)).unwrap());
+    let query =
+        |a, r| AxisAsOf::Utc(AsOf::new(TimeAxis::Utc, UtcInstant(a), UtcInstant(r)).unwrap());
     let collect = |rows: &mut Vec<_>, anchor: forl_store::Anchor, m: Metadata, bytes: Vec<u8>| {
         rows.push((anchor.seq, m.corrects, bytes));
         Ok(())
     };
-    assert!(j.project_as_of(genesis, &query(10, 10), Vec::new(), collect).unwrap().is_empty());
-    let prefix = j.project_as_of(original, &query(10, 10), Vec::new(), collect).unwrap();
+    assert!(
+        j.project_as_of(genesis, &query(10, 10), Vec::new(), collect)
+            .unwrap()
+            .is_empty()
+    );
+    let prefix = j
+        .project_as_of(original, &query(10, 10), Vec::new(), collect)
+        .unwrap();
     assert_eq!(prefix, vec![(1, None, b"first".to_vec())]);
-    let visible = j.project_as_of(head, &query(10, 10), Vec::new(), collect).unwrap();
-    assert_eq!(visible, vec![(1, None, b"first".to_vec()), (4, None, payload)]);
-    let revised = j.project_as_of(later, &query(10, 11), Vec::new(), collect).unwrap();
+    let visible = j
+        .project_as_of(head, &query(10, 10), Vec::new(), collect)
+        .unwrap();
+    assert_eq!(
+        visible,
+        vec![(1, None, b"first".to_vec()), (4, None, payload)]
+    );
+    let revised = j
+        .project_as_of(later, &query(10, 11), Vec::new(), collect)
+        .unwrap();
     assert_eq!(revised[1], (3, Some(1), b"corrected".to_vec()));
-    let error = j.project_as_of(head, &query(12, 12), Vec::new(), collect).unwrap_err();
+    let error = j
+        .project_as_of(head, &query(12, 12), Vec::new(), collect)
+        .unwrap_err();
     assert_eq!(error.refusal_code(), Some(506));
-    let wrong = forl_store::Anchor { seq: 1, head: head.head };
-    let error = j.project_as_of(wrong, &query(10, 10), (), |_, _, _, _| panic!("stale anchor")).unwrap_err();
+    let wrong = forl_store::Anchor {
+        seq: 1,
+        head: head.head,
+    };
+    let error = j
+        .project_as_of(wrong, &query(10, 10), (), |_, _, _, _| {
+            panic!("stale anchor")
+        })
+        .unwrap_err();
     assert_eq!(error.refusal_code(), Some(502));
 }
-
 
 #[test]
 fn coupled_cut_verifies_each_dependency_within_the_named_prefix_and_replays() {
@@ -348,56 +420,127 @@ fn coupled_cut_verifies_each_dependency_within_the_named_prefix_and_replays() {
     let warrant = LogId::parse("warrant").unwrap();
     let out = LogId::parse("outbox").unwrap();
     let op = Digest32::of("test.operation", b"first");
-    let authorization = authority.append_coupled(authority.head(), &warrant, op,
-        &CoupledEvent::Authorization, meta(None), b"allowed").unwrap();
-    let spend = authority.append_coupled(authorization.anchor, &warrant, op,
-        &CoupledEvent::TokenSpend, meta(None), b"spent").unwrap();
+    let authorization = authority
+        .append_coupled(
+            authority.head(),
+            &warrant,
+            op,
+            &CoupledEvent::Authorization,
+            meta(None),
+            b"allowed",
+        )
+        .unwrap();
+    let spend = authority
+        .append_coupled(
+            authorization.anchor,
+            &warrant,
+            op,
+            &CoupledEvent::TokenSpend,
+            meta(None),
+            b"spent",
+        )
+        .unwrap();
     let before_reservation = spend.anchor;
     let payload = vec![7; INLINE_LIMIT + 1];
-    let reservation = authority.append_coupled(before_reservation, &warrant, op,
-        &CoupledEvent::Reservation, meta(None), &payload).unwrap();
+    let reservation = authority
+        .append_coupled(
+            before_reservation,
+            &warrant,
+            op,
+            &CoupledEvent::Reservation,
+            meta(None),
+            &payload,
+        )
+        .unwrap();
     let authorised = reservation.anchor;
-    let effect = CoupledEvent::Effect { authorization, reservation, token_spend: spend };
-    let dispatched = outbox.append_coupled(outbox.head(), &out, op,
-        &effect, meta(None), b"effect").unwrap().anchor;
+    let effect = CoupledEvent::Effect {
+        authorization,
+        reservation,
+        token_spend: spend,
+    };
+    let dispatched = outbox
+        .append_coupled(outbox.head(), &out, op, &effect, meta(None), b"effect")
+        .unwrap()
+        .anchor;
     let err = ConsistentCutWitness::capture([
-        (warrant.clone(), before_reservation, &mut authority), (out.clone(), dispatched, &mut outbox)
-    ]).unwrap_err();
+        (warrant.clone(), before_reservation, &mut authority),
+        (out.clone(), dispatched, &mut outbox),
+    ])
+    .unwrap_err();
     assert_eq!(err.refusal_code(), Some(502));
     assert_eq!(err.to_refusal().unwrap().unwrap().exit().value(), 6);
     assert!(err.to_string().contains("reservation"));
     let missing_log = ConsistentCutWitness::capture([(out.clone(), dispatched, &mut outbox)]);
     assert_eq!(missing_log.unwrap_err().refusal_code(), Some(502));
     let cut = ConsistentCutWitness::capture([
-        (warrant.clone(), authorised, &mut authority), (out.clone(), dispatched, &mut outbox)
-    ]).unwrap();
+        (warrant.clone(), authorised, &mut authority),
+        (out.clone(), dispatched, &mut outbox),
+    ])
+    .unwrap();
     let wire = cut.encode();
     drop(authority);
     let mut authority = Journal::open(&source.0).unwrap();
-    let later = authority.append_coupled(authorised, &warrant, op,
-        &CoupledEvent::Authorization, meta(None), b"later").unwrap().anchor;
-    assert_eq!(ConsistentCutWitness::verify(&wire, [
-        (out.clone(), dispatched, &mut outbox), (warrant.clone(), authorised, &mut authority)
-    ]).unwrap(), cut);
-    let moved = ConsistentCutWitness::verify(&wire, [
-        (out.clone(), dispatched, &mut outbox), (warrant.clone(), later, &mut authority)
-    ]);
+    let later = authority
+        .append_coupled(
+            authorised,
+            &warrant,
+            op,
+            &CoupledEvent::Authorization,
+            meta(None),
+            b"later",
+        )
+        .unwrap()
+        .anchor;
+    assert_eq!(
+        ConsistentCutWitness::verify(
+            &wire,
+            [
+                (out.clone(), dispatched, &mut outbox),
+                (warrant.clone(), authorised, &mut authority)
+            ]
+        )
+        .unwrap(),
+        cut
+    );
+    let moved = ConsistentCutWitness::verify(
+        &wire,
+        [
+            (out.clone(), dispatched, &mut outbox),
+            (warrant.clone(), later, &mut authority),
+        ],
+    );
     assert_eq!(moved.unwrap_err().refusal_code(), Some(502));
     let mut forged = wire;
     *forged.last_mut().unwrap() ^= 1;
-    let mismatch = ConsistentCutWitness::verify(&forged, [
-        (warrant.clone(), authorised, &mut authority), (out.clone(), dispatched, &mut outbox)
-    ]);
+    let mismatch = ConsistentCutWitness::verify(
+        &forged,
+        [
+            (warrant.clone(), authorised, &mut authority),
+            (out.clone(), dispatched, &mut outbox),
+        ],
+    );
     assert_eq!(mismatch.unwrap_err().refusal_code(), Some(505));
     let rec = authority.read(authorised.seq).unwrap().unwrap();
-    let Entry::Data { body: Body::Cas(blob), .. } = rec.entry else { panic!("expected CAS envelope") };
+    let Entry::Data {
+        body: Body::Cas(blob),
+        ..
+    } = rec.entry
+    else {
+        panic!("expected CAS envelope")
+    };
     let bytes = authority.blobs().read(blob).unwrap();
     let (log, id, event, schema, original) = CoupledEvent::decode(&bytes).unwrap();
-    assert_eq!((log, id, event), (warrant.clone(), op, CoupledEvent::Reservation));
+    assert_eq!(
+        (log, id, event),
+        (warrant.clone(), op, CoupledEvent::Reservation)
+    );
     assert_eq!(schema.as_str(), "ledger.test");
     assert_eq!(original, payload.as_slice());
     fs::remove_file(source.0.join("cas").join(blob.digest.to_string())).unwrap();
-    let missing = ConsistentCutWitness::capture([(warrant, authorised, &mut authority), (out, dispatched, &mut outbox)]);
+    let missing = ConsistentCutWitness::capture([
+        (warrant, authorised, &mut authority),
+        (out, dispatched, &mut outbox),
+    ]);
     assert_eq!(missing.unwrap_err().refusal_code(), Some(506));
 }
 
@@ -412,14 +555,46 @@ fn coupled_cut_rejects_wrong_role_operation_digest_and_unclassified_data() {
     let out = LogId::parse("outbox").unwrap();
     let op = Digest32::of("test.operation", b"one");
     let other = Digest32::of("test.operation", b"two");
-    let auth = authority.append_coupled(authority.head(), &src, op,
-        &CoupledEvent::Authorization, meta(None), b"a").unwrap();
-    let spend = authority.append_coupled(authority.head(), &src, op,
-        &CoupledEvent::TokenSpend, meta(None), b"s").unwrap();
-    let wrong_op = authority.append_coupled(authority.head(), &src, other,
-        &CoupledEvent::Reservation, meta(None), b"r2").unwrap();
-    let mut wrong_digest = authority.append_coupled(authority.head(), &src, op,
-        &CoupledEvent::Reservation, meta(None), b"r").unwrap();
+    let auth = authority
+        .append_coupled(
+            authority.head(),
+            &src,
+            op,
+            &CoupledEvent::Authorization,
+            meta(None),
+            b"a",
+        )
+        .unwrap();
+    let spend = authority
+        .append_coupled(
+            authority.head(),
+            &src,
+            op,
+            &CoupledEvent::TokenSpend,
+            meta(None),
+            b"s",
+        )
+        .unwrap();
+    let wrong_op = authority
+        .append_coupled(
+            authority.head(),
+            &src,
+            other,
+            &CoupledEvent::Reservation,
+            meta(None),
+            b"r2",
+        )
+        .unwrap();
+    let mut wrong_digest = authority
+        .append_coupled(
+            authority.head(),
+            &src,
+            op,
+            &CoupledEvent::Reservation,
+            meta(None),
+            b"r",
+        )
+        .unwrap();
     let head = authority.head();
     wrong_digest.anchor.head = op;
     for bad in [auth.clone(), wrong_op, wrong_digest] {
@@ -427,21 +602,30 @@ fn coupled_cut_rejects_wrong_role_operation_digest_and_unclassified_data() {
         let dir = Scratch::new();
         let mut journal = Journal::create(&dir.0).unwrap();
         let effect = CoupledEvent::Effect {
-            authorization: auth.clone(), reservation: bad, token_spend: spend.clone()
+            authorization: auth.clone(),
+            reservation: bad,
+            token_spend: spend.clone(),
         };
-        journal.append_coupled(journal.head(), &out, op, &effect, meta(None), b"attempt").unwrap();
+        journal
+            .append_coupled(journal.head(), &out, op, &effect, meta(None), b"attempt")
+            .unwrap();
         let rejected = ConsistentCutWitness::capture([
-            (src.clone(), head, &mut authority), (out.clone(), journal.head(), &mut journal)
+            (src.clone(), head, &mut authority),
+            (out.clone(), journal.head(), &mut journal),
         ]);
         assert_eq!(rejected.unwrap_err().refusal_code(), Some(502));
     }
-    let bad_anchor = forl_store::Anchor { seq: head.seq, head: other };
+    let bad_anchor = forl_store::Anchor {
+        seq: head.seq,
+        head: other,
+    };
     let forged = ConsistentCutWitness::capture([(src.clone(), bad_anchor, &mut authority)]);
     assert_eq!(forged.unwrap_err().refusal_code(), Some(502));
     let renamed = ConsistentCutWitness::capture([(out.clone(), head, &mut authority)]);
     assert_eq!(renamed.unwrap_err().refusal_code(), Some(502));
     let duplicate = ConsistentCutWitness::capture([
-        (src.clone(), head, &mut authority), (src, outbox.head(), &mut outbox)
+        (src.clone(), head, &mut authority),
+        (src, outbox.head(), &mut outbox),
     ]);
     assert_eq!(duplicate.unwrap_err().refusal_code(), Some(502));
     outbox.append(outbox.head(), meta(None), b"opaque").unwrap();

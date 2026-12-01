@@ -27,7 +27,8 @@ impl Encoder {
     }
 
     pub fn field(&mut self, value: &[u8]) {
-        self.bytes.extend_from_slice(length_prefix(value.len() as u64, &mut [0; 10]));
+        self.bytes
+            .extend_from_slice(length_prefix(value.len() as u64, &mut [0; 10]));
         self.bytes.extend_from_slice(value);
     }
 
@@ -62,8 +63,11 @@ impl DecodeError {
 
 impl fmt::Display for DecodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "FORL-REF-902 {:?} in {} field {} at byte {}",
-            self.kind, self.schema, self.field, self.offset)
+        write!(
+            f,
+            "FORL-REF-902 {:?} in {} field {} at byte {}",
+            self.kind, self.schema, self.field, self.offset
+        )
     }
 }
 
@@ -79,17 +83,33 @@ pub struct Decoder<'a> {
 
 impl<'a> Decoder<'a> {
     pub fn new(schema: &'static str, bytes: &'a [u8]) -> Self {
-        Self { bytes, schema, offset: 0, field_number: 0, last_field: None }
+        Self {
+            bytes,
+            schema,
+            offset: 0,
+            field_number: 0,
+            last_field: None,
+        }
     }
 
     fn next_error(&self, kind: DecodeErrorKind) -> DecodeError {
-        DecodeError { kind, schema: self.schema, field: self.field_number, offset: self.offset }
+        DecodeError {
+            kind,
+            schema: self.schema,
+            field: self.field_number,
+            offset: self.offset,
+        }
     }
 
     /// Semantic error in the most recently consumed field.
     pub fn error(&self, kind: DecodeErrorKind) -> DecodeError {
         let (field, offset) = self.last_field.unwrap_or((self.field_number, self.offset));
-        DecodeError { kind, schema: self.schema, field, offset }
+        DecodeError {
+            kind,
+            schema: self.schema,
+            field,
+            offset,
+        }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -112,7 +132,8 @@ impl<'a> Decoder<'a> {
                 }
                 let length = usize::try_from(length)
                     .map_err(|_| self.next_error(DecodeErrorKind::LengthOverflow))?;
-                let field = tail[i + 1..].get(..length)
+                let field = tail[i + 1..]
+                    .get(..length)
                     .ok_or_else(|| self.next_error(DecodeErrorKind::Truncated))?;
                 self.last_field = Some((self.field_number, self.offset));
                 self.offset += i + 1 + length;
@@ -125,7 +146,9 @@ impl<'a> Decoder<'a> {
 
     /// Exactly one fixed-width field. Use from_le_bytes for integer values.
     pub fn fixed<const N: usize>(&mut self) -> Result<[u8; N], DecodeError> {
-        self.field()?.try_into().map_err(|_| self.error(DecodeErrorKind::InvalidValue))
+        self.field()?
+            .try_into()
+            .map_err(|_| self.error(DecodeErrorKind::InvalidValue))
     }
 
     pub fn text(&mut self) -> Result<&'a str, DecodeError> {

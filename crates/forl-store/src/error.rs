@@ -7,19 +7,35 @@ use std::{
 
 #[derive(Debug)]
 pub enum StoreError {
-    Io { path: PathBuf, source: io::Error },
-    SegmentUnreadable { path: PathBuf, source: io::Error },
+    Io {
+        path: PathBuf,
+        source: io::Error,
+    },
+    SegmentUnreadable {
+        path: PathBuf,
+        source: io::Error,
+    },
     Blob(CasError),
     Codec(DecodeError),
     Id(IdError),
     Stamp(TimeDecodeError),
     Rights(RightsDecodeError),
     Invalid(&'static str),
-    RecordMismatch { seq: u64 },
-    Corrupt { offset: u64 },
-    StaleAnchor { expected: Anchor, actual: Anchor },
+    RecordMismatch {
+        seq: u64,
+    },
+    Corrupt {
+        offset: u64,
+    },
+    StaleAnchor {
+        expected: Anchor,
+        actual: Anchor,
+    },
     InconsistentCut(String),
-    CutClosureMismatch { asserted: forl_types::Digest32, computed: forl_types::Digest32 },
+    CutClosureMismatch {
+        asserted: forl_types::Digest32,
+        computed: forl_types::Digest32,
+    },
     ReopenRequired,
 }
 
@@ -33,7 +49,9 @@ impl StoreError {
 
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::RecordMismatch { .. } | Self::Corrupt { .. } | Self::CutClosureMismatch { .. } => Some(505),
+            Self::RecordMismatch { .. }
+            | Self::Corrupt { .. }
+            | Self::CutClosureMismatch { .. } => Some(505),
             Self::StaleAnchor { .. } | Self::InconsistentCut(_) => Some(502),
             Self::SegmentUnreadable { .. } => Some(506),
             Self::Blob(e) => e.refusal_code(),
@@ -54,7 +72,9 @@ impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io { path, source } => write!(f, "{}: {source}", path.display()),
-            Self::SegmentUnreadable { path, source } => write!(f, "506 unreadable log {}: {source}", path.display()),
+            Self::SegmentUnreadable { path, source } => {
+                write!(f, "506 unreadable log {}: {source}", path.display())
+            }
             Self::Blob(e) => e.fmt(f),
             Self::Codec(e) => e.fmt(f),
             Self::Id(e) => e.fmt(f),

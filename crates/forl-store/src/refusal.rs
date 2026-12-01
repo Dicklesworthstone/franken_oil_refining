@@ -59,7 +59,9 @@ impl StoreError {
                 format!("stale anchor {expected:?}; current anchor {actual:?}"),
             )?,
             Self::InconsistentCut(reason) => Refusal::new(502, None, "forl-store", reason.clone())?,
-            Self::CutClosureMismatch { .. } => Refusal::new(505, None, "forl-store", self.to_string())?,
+            Self::CutClosureMismatch { .. } => {
+                Refusal::new(505, None, "forl-store", self.to_string())?
+            }
             Self::SegmentUnreadable { path, source } => Refusal::new(
                 506,
                 None,

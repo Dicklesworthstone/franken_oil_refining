@@ -60,13 +60,19 @@ impl<const N: usize> StructuralInventory<N> {
             complement -= amount;
         }
 
-        let empty = Self { total: 0, subaccounts: [0; N] };
+        let empty = Self {
+            total: 0,
+            subaccounts: [0; N],
+        };
         let mut children: Vec<_> = recipients.iter().map(|r| (r.component, empty)).collect();
         let mut receipts = Vec::with_capacity(N + 1);
-        let parts = subaccount_columns.into_iter().zip(self.subaccounts)
+        let parts = subaccount_columns
+            .into_iter()
+            .zip(self.subaccounts)
             .chain(std::iter::once((complement_column, complement)));
         for (part, (column, amount)) in parts.enumerate() {
-            let split = kernel.apportion(column, i128::from(amount), recipients)
+            let split = kernel
+                .apportion(column, i128::from(amount), recipients)
                 .map_err(Apportionment)?;
             if split.amounts.len() != children.len() {
                 return Err(InvalidSplit);

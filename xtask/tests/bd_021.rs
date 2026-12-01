@@ -19,10 +19,19 @@ const WK0_CRATES: &[&str] = &[
     "forl-store",
     "forl-src",
 ];
-const MATERIAL_CRATES: &[&str] = &["forl-basis", "forl-balance", "forl-stream", "forl-thermo-bridge"];
+const MATERIAL_CRATES: &[&str] = &[
+    "forl-basis",
+    "forl-balance",
+    "forl-stream",
+    "forl-thermo-bridge",
+];
 
 fn workspace_members() -> impl Iterator<Item = &'static str> {
-    WK0_CRATES.iter().chain(MATERIAL_CRATES).copied().chain(["xtask"])
+    WK0_CRATES
+        .iter()
+        .chain(MATERIAL_CRATES)
+        .copied()
+        .chain(["xtask"])
 }
 
 const ISLANDS: &[&str] = &["surfaces/mcp", "workers", "annex/gymnasium"];
@@ -524,7 +533,11 @@ fn unsafe_lint_variants_planted() {
     assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
     for name in workspace_members() {
         assert!(
-            rep["crates"].as_array().unwrap().iter().any(|c| c.as_str() == Some(name)),
+            rep["crates"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c.as_str() == Some(name)),
             "{name} not linted"
         );
     }

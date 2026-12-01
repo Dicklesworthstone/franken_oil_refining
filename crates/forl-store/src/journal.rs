@@ -47,8 +47,15 @@ impl Journal {
             .write(true)
             .create_new(create)
             .open(&path)
-            .map_err(|source| if create { StoreError::io(&path, source) } else {
-                StoreError::SegmentUnreadable { path: path.clone(), source }
+            .map_err(|source| {
+                if create {
+                    StoreError::io(&path, source)
+                } else {
+                    StoreError::SegmentUnreadable {
+                        path: path.clone(),
+                        source,
+                    }
+                }
             })?;
         file.try_lock()
             .map_err(|e| StoreError::io(&path, e.into()))?;
@@ -169,11 +176,18 @@ impl Journal {
     }
 
     fn file_size(&self) -> Result<u64, StoreError> {
-        self.file.metadata().map(|stat| stat.len())
+        self.file
+            .metadata()
+            .map(|stat| stat.len())
             .map_err(|e| StoreError::io(&self.path, e))
     }
 
-    fn read_position(&mut self, seq: u64, pos: Position, size: u64) -> Result<LogRecord, StoreError> {
+    fn read_position(
+        &mut self,
+        seq: u64,
+        pos: Position,
+        size: u64,
+    ) -> Result<LogRecord, StoreError> {
         let frame =
             frame::read(&mut self.file, &self.path, pos.start, size).map_err(|e| match e {
                 StoreError::Corrupt { .. } => StoreError::RecordMismatch { seq },
@@ -206,7 +220,9 @@ impl Journal {
     ) -> Result<T, StoreError> {
         self.visit_prefix(through, |blobs, record| {
             if let Entry::Data { meta, body } = record.entry {
-                let visible = meta.stamp.visible_as_of(query)
+                let visible = meta
+                    .stamp
+                    .visible_as_of(query)
                     .map_err(|e| StoreError::Stamp(forl_types::TimeDecodeError::Refusal(e)))?;
                 if visible {
                     let bytes = match body {
@@ -229,14 +245,25 @@ impl Journal {
         if self.poisoned {
             return Err(StoreError::ReopenRequired);
         }
-        let count = usize::try_from(through.seq).ok().filter(|&n| n <= self.records.len())
-            .ok_or_else(|| StoreError::StaleAnchor { expected: through, actual: self.head() })?;
+        let count = usize::try_from(through.seq)
+            .ok()
+            .filter(|&n| n <= self.records.len())
+            .ok_or_else(|| StoreError::StaleAnchor {
+                expected: through,
+                actual: self.head(),
+            })?;
         let actual = match count.checked_sub(1) {
             None => Anchor::genesis(),
-            Some(i) => Anchor { seq: through.seq, head: self.records[i].digest },
+            Some(i) => Anchor {
+                seq: through.seq,
+                head: self.records[i].digest,
+            },
         };
         if actual != through {
-            return Err(StoreError::StaleAnchor { expected: through, actual });
+            return Err(StoreError::StaleAnchor {
+                expected: through,
+                actual,
+            });
         }
         let size = self.file_size()?;
         for i in 0..count {
@@ -310,7 +337,12 @@ impl Journal {
                 r
             }
             // A previous writer may have completed the frame but failed its fsync.
-            None => return self.file.sync_all().map_err(|e| StoreError::io(&self.path, e)),
+            None => {
+                return self
+                    .file
+                    .sync_all()
+                    .map_err(|e| StoreError::io(&self.path, e));
+            }
         };
         self.file
             .set_len(start)

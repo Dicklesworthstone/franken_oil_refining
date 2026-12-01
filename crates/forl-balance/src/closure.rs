@@ -1,7 +1,9 @@
 //! Independent elemental closure for streams, unit holdup and declared sinks (§13.3).
 use crate::{ReactionError, ReactionExtent, StoichMatrix};
 use forl_basis::ComponentLayout;
-use forl_stream::{AtomicWeights, ElementInventory, InventoryError, MaterialAmount, StreamInventory};
+use forl_stream::{
+    AtomicWeights, ElementInventory, InventoryError, MaterialAmount, StreamInventory,
+};
 use forl_types::{Digest32, Encoder, SimTimeNs, UnitCardRef, UnitId};
 
 #[derive(Default)]
@@ -24,7 +26,9 @@ pub enum AuditError {
 impl AuditError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::ElementResidual { .. } | Self::Overflow | Self::Inventory(InventoryError::Overflow) => Some(102),
+            Self::ElementResidual { .. }
+            | Self::Overflow
+            | Self::Inventory(InventoryError::Overflow) => Some(102),
             Self::AshResidual { .. } => Some(101),
             Self::Inventory(_) => None,
         }
@@ -39,12 +43,21 @@ pub struct MaterialClosure {
     pub digest: Digest32,
 }
 
-fn accumulate(net: &mut ElementInventory, raw: &ElementInventory, sign: i128) -> Result<(), AuditError> {
+fn accumulate(
+    net: &mut ElementInventory,
+    raw: &ElementInventory,
+    sign: i128,
+) -> Result<(), AuditError> {
     // Projected stream quantities are nonnegative. Both signed directions fit i128.
     for (total, &amount) in net.atoms_nmol.iter_mut().zip(&raw.atoms_nmol) {
-        *total = total.checked_add(sign * amount).ok_or(AuditError::Overflow)?;
+        *total = total
+            .checked_add(sign * amount)
+            .ok_or(AuditError::Overflow)?;
     }
-    net.ash_ug = net.ash_ug.checked_add(sign * raw.ash_ug).ok_or(AuditError::Overflow)?;
+    net.ash_ug = net
+        .ash_ug
+        .checked_add(sign * raw.ash_ug)
+        .ok_or(AuditError::Overflow)?;
     Ok(())
 }
 
@@ -68,8 +81,10 @@ pub fn audit_material_step(
     record.field(layout.digest().as_bytes());
     record.field(weights.digest().as_bytes());
     for (role, group, sign) in [
-        (0u8, materials.inflows, 1), (1, materials.outflows, -1),
-        (2, materials.holdup_before, 1), (3, materials.holdup_after, -1),
+        (0u8, materials.inflows, 1),
+        (1, materials.outflows, -1),
+        (2, materials.holdup_before, 1),
+        (3, materials.holdup_after, -1),
         (4, materials.sinks, -1),
     ] {
         record.field(&[role]);
@@ -88,13 +103,21 @@ pub fn audit_material_step(
         }
     }
     if let Some(z) = net.atoms_nmol.iter().position(|&n| n != 0) {
-        return Err(AuditError::ElementResidual { atomic_number: z as u8, nmol: net.atoms_nmol[z] });
+        return Err(AuditError::ElementResidual {
+            atomic_number: z as u8,
+            nmol: net.atoms_nmol[z],
+        });
     }
     if net.ash_ug != 0 {
-        return Err(AuditError::AshResidual { micrograms: net.ash_ug });
+        return Err(AuditError::AshResidual {
+            micrograms: net.ash_ug,
+        });
     }
-    Ok(MaterialClosure { feed_mass_fg, holdup_delta,
-        digest: Digest32::of("forl.material-closure.provisional.v1", &record.into_bytes()) })
+    Ok(MaterialClosure {
+        feed_mass_fg,
+        holdup_delta,
+        digest: Digest32::of("forl.material-closure.provisional.v1", &record.into_bytes()),
+    })
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -106,10 +129,14 @@ pub enum StreamReactionError {
 impl StoichMatrix {
     /// Preserve all unaffected material, including signed sub-µmol carries.
     pub fn apply_to_stream(
-        &self, layout: &ComponentLayout, feed: &StreamInventory, extents: &[(u32, ReactionExtent)],
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+        extents: &[(u32, ReactionExtent)],
     ) -> Result<StreamInventory, StreamReactionError> {
         use StreamReactionError::*;
-        if feed.layout_digest() != layout.digest() || self.layout_digest() != Some(layout.digest()) {
+        if feed.layout_digest() != layout.digest() || self.layout_digest() != Some(layout.digest())
+        {
             return Err(Reaction(ReactionError::LayoutMismatch));
         }
         let mut active = Vec::with_capacity(self.species().len());
@@ -122,7 +149,9 @@ impl StoichMatrix {
             };
             active.push((ix, whole));
         }
-        let product = self.apply_in_layout(layout, &active, extents).map_err(Reaction)?;
+        let product = self
+            .apply_in_layout(layout, &active, extents)
+            .map_err(Reaction)?;
         let mut rows = feed.rows().clone();
         for (ix, umol) in product {
             let carry_nmol = match rows.get(&ix) {
@@ -131,6 +160,7 @@ impl StoichMatrix {
             };
             rows.insert(ix, MaterialAmount::Species { umol, carry_nmol });
         }
-        StreamInventory::new(layout, rows, feed.traces().iter().map(|(&k, &v)| (k, v))).map_err(Inventory)
+        StreamInventory::new(layout, rows, feed.traces().iter().map(|(&k, &v)| (k, v)))
+            .map_err(Inventory)
     }
 }

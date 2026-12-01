@@ -538,14 +538,14 @@ fn check_fix(code: u16, fix: FixKind) -> Result<(), RegistryError> {
                 "remedy parameter is empty, invalid, or proposes a clamp",
             ));
         }
-        if let FixKind::SupplyInput { field } = fix {
-            if !field.split('.').all(snake_key) {
-                return Err(RegistryError::at(
-                    RegistryErrorKind::InvalidFix,
-                    code,
-                    "SupplyInput needs a typed field path",
-                ));
-            }
+        if let FixKind::SupplyInput { field } = fix
+            && !field.split('.').all(snake_key)
+        {
+            return Err(RegistryError::at(
+                RegistryErrorKind::InvalidFix,
+                code,
+                "SupplyInput needs a typed field path",
+            ));
         }
     }
     Ok(())
@@ -769,17 +769,16 @@ impl RefusalCatalogue {
                         "alias source is already a row or tombstone",
                     ));
                 }
-                if let Some(status) = permanent_nonemittable(source.value()) {
-                    if status != (RowStatus::Alias { of: alias.target })
+                if let Some(status) = permanent_nonemittable(source.value())
+                    && (status != (RowStatus::Alias { of: alias.target })
                         || (source.value() == 811 && alias.subcase != Some("rule_edition"))
-                        || (matches!(source.value(), 604 | 708) && alias.subcase.is_some())
-                    {
-                        return Err(RegistryError::at(
-                            RegistryErrorKind::InvalidAlias,
-                            source.value(),
-                            "permanent alias mapping cannot change",
-                        ));
-                    }
+                        || (matches!(source.value(), 604 | 708) && alias.subcase.is_some()))
+                {
+                    return Err(RegistryError::at(
+                        RegistryErrorKind::InvalidAlias,
+                        source.value(),
+                        "permanent alias mapping cannot change",
+                    ));
                 }
             }
             if result.keys.contains_key(alias.source) || result.subcases.contains_key(alias.source)

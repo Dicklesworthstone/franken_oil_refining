@@ -28,7 +28,11 @@ impl Journal {
 impl Journal {
     /// Restore an offline copy to an existing durable directory, using a head
     /// retained separately from the backup. Never replaces a journal.
-    pub fn restore_verified(source: &Path, expected: Anchor, dest: &Path) -> Result<(), StoreError> {
+    pub fn restore_verified(
+        source: &Path,
+        expected: Anchor,
+        dest: &Path,
+    ) -> Result<(), StoreError> {
         let path = source.join(SEGMENT);
         let mut file = open_snapshot(source, &path)?;
         copy_snapshot(&mut file, source, expected, dest)
@@ -50,7 +54,9 @@ pub(crate) fn copy_snapshot(
         Err(e) => return Err(StoreError::io(&target, e)),
     }
     if crate::repair::Repair::load(dest)?.is_some() {
-        return Err(StoreError::Invalid("destination contains a pending journal repair"));
+        return Err(StoreError::Invalid(
+            "destination contains a pending journal repair",
+        ));
     }
     let source_blobs = BlobStore::reader(source);
     let dest_blobs = BlobStore::open(dest)?;
@@ -83,7 +89,12 @@ fn temporary_segment(dir: &Path) -> Result<(PathBuf, File), StoreError> {
     loop {
         let nonce = NEXT.fetch_add(1, Ordering::Relaxed);
         let path = dir.join(format!(".snapshot-{}-{nonce}", std::process::id()));
-        match OpenOptions::new().create_new(true).read(true).write(true).open(&path) {
+        match OpenOptions::new()
+            .create_new(true)
+            .read(true)
+            .write(true)
+            .open(&path)
+        {
             Ok(file) => return Ok((path, file)),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(StoreError::io(&path, e)),
@@ -122,16 +133,22 @@ fn verify_chain(
         if head.seq.checked_add(1) != Some(record.anchor.seq) || record.prev != head.head {
             return Err(StoreError::Corrupt { offset });
         }
-        if let Entry::Data { body: Body::Cas(reference), .. } = record.entry {
-            if seen.insert((reference.digest, reference.len)) {
-                visit_blob(reference)?;
-            }
+        if let Entry::Data {
+            body: Body::Cas(reference),
+            ..
+        } = record.entry
+            && seen.insert((reference.digest, reference.len))
+        {
+            visit_blob(reference)?;
         }
         head = record.anchor;
         offset = end;
     }
     if head != expected {
-        return Err(StoreError::StaleAnchor { expected, actual: head });
+        return Err(StoreError::StaleAnchor {
+            expected,
+            actual: head,
+        });
     }
     Ok(())
 }

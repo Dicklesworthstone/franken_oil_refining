@@ -106,7 +106,12 @@ impl Journal {
         e.field(log.as_str().as_bytes());
         e.field(operation.as_bytes());
         e.field(&[event.role()]);
-        if let CoupledEvent::Effect { authorization, reservation, token_spend } = event {
+        if let CoupledEvent::Effect {
+            authorization,
+            reservation,
+            token_spend,
+        } = event
+        {
             for reference in [authorization, reservation, token_spend] {
                 reference.encode(&mut e);
             }
@@ -115,7 +120,10 @@ impl Journal {
         e.field(payload);
         meta.schema = SchemaId::parse(EVENT).map_err(StoreError::Id)?;
         let anchor = self.append(expected, meta, &e.into_bytes())?;
-        Ok(CutRecordRef { log: log.clone(), anchor })
+        Ok(CutRecordRef {
+            log: log.clone(),
+            anchor,
+        })
     }
 }
 
@@ -136,13 +144,21 @@ impl ConsistentCutWitness {
         let mut effects = Vec::new();
         for (id, head, journal) in logs {
             if heads.insert(id.clone(), head).is_some() {
-                return Err(StoreError::InconsistentCut(format!("duplicate log {}", id.as_str())));
+                return Err(StoreError::InconsistentCut(format!(
+                    "duplicate log {}",
+                    id.as_str()
+                )));
             }
             journal.visit_prefix(head, |blobs, record| {
-                let Entry::Data { meta, body } = record.entry else { return Ok(()) };
+                let Entry::Data { meta, body } = record.entry else {
+                    return Ok(());
+                };
                 if meta.schema.as_str() != EVENT {
                     return Err(StoreError::InconsistentCut(format!(
-                        "unclassified schema {} in log {} at {}", meta.schema, id.as_str(), record.anchor.seq
+                        "unclassified schema {} in log {} at {}",
+                        meta.schema,
+                        id.as_str(),
+                        record.anchor.seq
                     )));
                 }
                 let bytes = match body {
@@ -152,14 +168,30 @@ impl ConsistentCutWitness {
                 let (source, operation, event, _, _) = CoupledEvent::decode(&bytes)?;
                 if source != id {
                     return Err(StoreError::InconsistentCut(format!(
-                        "log {} record {} belongs to {}", id.as_str(), record.anchor.seq, source.as_str()
+                        "log {} record {} belongs to {}",
+                        id.as_str(),
+                        record.anchor.seq,
+                        source.as_str()
                     )));
                 }
                 let role = event.role();
-                if let CoupledEvent::Effect { authorization, reservation, token_spend } = event {
-                    effects.push((source, record.anchor.seq, operation, [authorization, reservation, token_spend]));
+                if let CoupledEvent::Effect {
+                    authorization,
+                    reservation,
+                    token_spend,
+                } = event
+                {
+                    effects.push((
+                        source,
+                        record.anchor.seq,
+                        operation,
+                        [authorization, reservation, token_spend],
+                    ));
                 } else {
-                    evidence.insert((source, record.anchor.seq), (record.anchor.head, operation, role));
+                    evidence.insert(
+                        (source, record.anchor.seq),
+                        (record.anchor.head, operation, role),
+                    );
                 }
                 Ok(())
             })?;
@@ -177,15 +209,19 @@ impl ConsistentCutWitness {
                 {
                     return Err(StoreError::InconsistentCut(format!(
                         "effect {}:{seq} lacks matching {} at {}:{target_seq} ({})",
-                        source.as_str(), ["authorization", "reservation", "token spend"][role],
-                        target_log.as_str(), dependency.anchor.head
+                        source.as_str(),
+                        ["authorization", "reservation", "token spend"][role],
+                        target_log.as_str(),
+                        dependency.anchor.head
                     )));
                 }
             }
         }
         // These heads commit transitively to all record contents, including dependency edges.
-        let heads: Vec<_> = heads.into_iter()
-            .map(|(log, anchor)| CutRecordRef { log, anchor }).collect();
+        let heads: Vec<_> = heads
+            .into_iter()
+            .map(|(log, anchor)| CutRecordRef { log, anchor })
+            .collect();
         let closure = Digest32::of(CUT, &Self::head_bytes(&heads));
         Ok(Self { heads, closure })
     }
@@ -228,7 +264,9 @@ impl ConsistentCutWitness {
         }
         let witness = Self::capture(logs)?;
         if asserted_heads != Self::head_bytes(&witness.heads) {
-            return Err(StoreError::InconsistentCut("receipt names a different set of anchored prefixes".into()));
+            return Err(StoreError::InconsistentCut(
+                "receipt names a different set of anchored prefixes".into(),
+            ));
         }
         Ok(witness)
     }

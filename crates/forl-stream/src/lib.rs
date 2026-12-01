@@ -22,9 +22,20 @@ pub enum MaterialAmount {
 /// Trace and salt amounts are counted in nmol of the specified formula.
 #[derive(Clone, Copy, Debug, Ord, PartialOrd, Eq, PartialEq)]
 pub enum TraceAccount {
-    OrganicChlorine(ComponentIx), HydrogenChloride, Mercury, Arsenic, Silicon,
-    Sodium, Iron, SodiumChloride, MagnesiumChloride, CalciumChloride,
-    SodiumHydroxide, MagnesiumHydroxide, CalciumHydroxide, AmmoniumChloride,
+    OrganicChlorine(ComponentIx),
+    HydrogenChloride,
+    Mercury,
+    Arsenic,
+    Silicon,
+    Sodium,
+    Iron,
+    SodiumChloride,
+    MagnesiumChloride,
+    CalciumChloride,
+    SodiumHydroxide,
+    MagnesiumHydroxide,
+    CalciumHydroxide,
+    AmmoniumChloride,
 }
 
 impl TraceAccount {
@@ -46,8 +57,11 @@ impl TraceAccount {
         match self {
             Self::OrganicChlorine(_) => &[(17, 1)],
             Self::HydrogenChloride => &[(1, 1), (17, 1)],
-            Self::Mercury => &[(80, 1)], Self::Arsenic => &[(33, 1)],
-            Self::Silicon => &[(14, 1)], Self::Sodium => &[(11, 1)], Self::Iron => &[(26, 1)],
+            Self::Mercury => &[(80, 1)],
+            Self::Arsenic => &[(33, 1)],
+            Self::Silicon => &[(14, 1)],
+            Self::Sodium => &[(11, 1)],
+            Self::Iron => &[(26, 1)],
             Self::SodiumChloride => &[(11, 1), (17, 1)],
             Self::MagnesiumChloride => &[(12, 1), (17, 2)],
             Self::CalciumChloride => &[(20, 1), (17, 2)],
@@ -81,7 +95,12 @@ pub struct ElementInventory {
 }
 
 impl Default for ElementInventory {
-    fn default() -> Self { Self { atoms_nmol: [0; 119], ash_ug: 0 } }
+    fn default() -> Self {
+        Self {
+            atoms_nmol: [0; 119],
+            ash_ug: 0,
+        }
+    }
 }
 
 /// The caller provides the weights for its pinned edition, in femtograms per nmol.
@@ -113,11 +132,20 @@ impl AtomicWeights {
     }
 
     pub fn mass_fg(&self, elements: &ElementInventory) -> Result<i128, InventoryError> {
-        let mut mass = elements.ash_ug.checked_mul(1_000_000_000).ok_or(InventoryError::Overflow)?;
+        let mut mass = elements
+            .ash_ug
+            .checked_mul(1_000_000_000)
+            .ok_or(InventoryError::Overflow)?;
         for (z, (&amount, &weight)) in elements.atoms_nmol.iter().zip(&self.weights).enumerate() {
-            if amount == 0 { continue; }
-            if weight == 0 { return Err(InventoryError::MissingWeight(z as u8)); }
-            let term = amount.checked_mul(i128::from(weight)).ok_or(InventoryError::Overflow)?;
+            if amount == 0 {
+                continue;
+            }
+            if weight == 0 {
+                return Err(InventoryError::MissingWeight(z as u8));
+            }
+            let term = amount
+                .checked_mul(i128::from(weight))
+                .ok_or(InventoryError::Overflow)?;
             mass = mass.checked_add(term).ok_or(InventoryError::Overflow)?;
         }
         Ok(mass)
@@ -132,8 +160,11 @@ pub struct StreamInventory {
 }
 
 fn slot(layout: &ComponentLayout, ix: ComponentIx) -> Result<&ComponentKind, InventoryError> {
-    layout.slots().binary_search_by_key(&ix, |(i, _)| *i)
-        .map(|i| &layout.slots()[i].1).map_err(|_| InventoryError::UnknownComponent(ix))
+    layout
+        .slots()
+        .binary_search_by_key(&ix, |(i, _)| *i)
+        .map(|i| &layout.slots()[i].1)
+        .map_err(|_| InventoryError::UnknownComponent(ix))
 }
 
 impl StreamInventory {
@@ -143,12 +174,22 @@ impl StreamInventory {
         rows: impl IntoIterator<Item = (ComponentIx, MaterialAmount)>,
         traces: impl IntoIterator<Item = (TraceAccount, i64)>,
     ) -> Result<Self, InventoryError> {
-        let mut result = Self { layout: layout.digest(), rows: BTreeMap::new(), traces: BTreeMap::new() };
+        let mut result = Self {
+            layout: layout.digest(),
+            rows: BTreeMap::new(),
+            traces: BTreeMap::new(),
+        };
         for (ix, amount) in rows {
             let kind = slot(layout, ix)?;
             match (kind, amount) {
-                (ComponentKind::DefinedSpecies { .. }, MaterialAmount::Species { umol, carry_nmol }) => {
-                    if umol < 0 || carry_nmol.unsigned_abs() >= 1000 || (umol == 0 && carry_nmol < 0) {
+                (
+                    ComponentKind::DefinedSpecies { .. },
+                    MaterialAmount::Species { umol, carry_nmol },
+                ) => {
+                    if umol < 0
+                        || carry_nmol.unsigned_abs() >= 1000
+                        || (umol == 0 && carry_nmol < 0)
+                    {
                         return Err(InventoryError::InvalidAmount(ix));
                     }
                 }
@@ -161,13 +202,15 @@ impl StreamInventory {
                     }
                 }
             }
-            if result.rows.insert(ix, amount).is_some() { return Err(InventoryError::DuplicateComponent(ix)); }
+            if result.rows.insert(ix, amount).is_some() {
+                return Err(InventoryError::DuplicateComponent(ix));
+            }
         }
         for (account, amount) in traces {
-            if let TraceAccount::OrganicChlorine(ix) = account {
-                if !matches!(slot(layout, ix)?, ComponentKind::Pseudocomponent { .. }) {
-                    return Err(InventoryError::InvalidTrace(account));
-                }
+            if let TraceAccount::OrganicChlorine(ix) = account
+                && !matches!(slot(layout, ix)?, ComponentKind::Pseudocomponent { .. })
+            {
+                return Err(InventoryError::InvalidTrace(account));
             }
             if amount < 0 || result.traces.insert(account, amount).is_some() {
                 return Err(InventoryError::InvalidTrace(account));
@@ -176,7 +219,9 @@ impl StreamInventory {
         result.traces.retain(|_, v| *v != 0);
         result.rows.retain(|_, row| match row {
             MaterialAmount::Species { umol, carry_nmol } => *umol != 0 || *carry_nmol != 0,
-            MaterialAmount::Attributed { bulk_umol, ash_ug } => *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0),
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0)
+            }
         });
         Ok(result)
     }
@@ -195,7 +240,9 @@ impl StreamInventory {
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
                     e.field(&[1]);
-                    for n in bulk_umol { e.field(&n.to_le_bytes()); }
+                    for n in bulk_umol {
+                        e.field(&n.to_le_bytes());
+                    }
                     e.field(&ash_ug.to_le_bytes());
                 }
             }
@@ -208,13 +255,21 @@ impl StreamInventory {
         Digest32::of("forl.stream-inventory.provisional.v1", &e.into_bytes())
     }
 
-    pub fn layout_digest(&self) -> Digest32 { self.layout }
-    pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> { &self.rows }
-    pub fn traces(&self) -> &BTreeMap<TraceAccount, i64> { &self.traces }
+    pub fn layout_digest(&self) -> Digest32 {
+        self.layout
+    }
+    pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> {
+        &self.rows
+    }
+    pub fn traces(&self) -> &BTreeMap<TraceAccount, i64> {
+        &self.traces
+    }
 
     /// Derive atoms independently of a unit kernel's asserted totals.
     pub fn elements(&self, layout: &ComponentLayout) -> Result<ElementInventory, InventoryError> {
-        if layout.digest() != self.layout { return Err(InventoryError::LayoutMismatch); }
+        if layout.digest() != self.layout {
+            return Err(InventoryError::LayoutMismatch);
+        }
         let mut totals = ElementInventory::default();
         // There are at most 2^32 distinct component indices. Even summing i64::MAX
         // µmol × 1000 × u16::MAX over all of them uses fewer than 122 signed bits.

@@ -351,7 +351,9 @@ tier = "K1"
 codename = "Cutpoint"
 first = "M0"
 kloc_m6 = "6-10"
-deps = ["forl-basis", "forl-qty", "forl-claim"]
+# §60.3 erratum E-WK0-01 (2026-11-30, LEAD_INTEGRATION_LOG): `types` added; the crate names forl-types' Digest32, Encoder
+# and IDs, which Rust reaches only through a direct edge.
+deps = ["forl-types", "forl-basis", "forl-qty", "forl-claim"]
 same_layer = [{ to = "forl-basis", declared = "K1->K0" }, { to = "forl-claim", declared = "K1->K0" }]
 
 [[crate]]
@@ -361,7 +363,9 @@ tier = "K2"
 codename = "Tieout"
 first = "M0"
 kloc_m6 = "4-6"
-deps = ["forl-stream", "forl-claim", "forl-basis"]
+# §60.3 erratum E-WK0-01 (2026-11-30, LEAD_INTEGRATION_LOG): `types` added; the crate names forl-types' Digest32, Encoder
+# and IDs, which Rust reaches only through a direct edge.
+deps = ["forl-types", "forl-stream", "forl-claim", "forl-basis"]
 same_layer = [
     { to = "forl-stream", declared = "K2->K1" },
     { to = "forl-claim", declared = "K2->K0" },

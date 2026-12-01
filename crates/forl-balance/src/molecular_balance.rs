@@ -1,5 +1,5 @@
 //! Replay the molecular balance independently of a unit's product calculation (§13.3).
-use crate::closure::{audit_material_step, AuditError, MaterialClosure, StepMaterials};
+use crate::closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step};
 use crate::trace::{TraceReaction, TraceReactionError};
 use crate::{ReactionError, ReactionExtent, StoichMatrix};
 use forl_basis::{ComponentIx, ComponentLayout};
@@ -10,8 +10,13 @@ use std::collections::BTreeMap;
 /// Declare the whole-µmol and trace-nmol extents governing this unit step.
 pub enum MolecularModel<'a> {
     Transfer,
-    Reactions { matrix: &'a StoichMatrix, extents: &'a [(u32, ReactionExtent)] },
-    TraceReactions { extents_nmol: &'a [(TraceReaction, i64)] },
+    Reactions {
+        matrix: &'a StoichMatrix,
+        extents: &'a [(u32, ReactionExtent)],
+    },
+    TraceReactions {
+        extents_nmol: &'a [(TraceReaction, i64)],
+    },
     CoupledReactions {
         matrix: &'a StoichMatrix,
         extents: &'a [(u32, ReactionExtent)],
@@ -27,8 +32,14 @@ pub enum MolecularAuditError {
     CardMismatch,
     Overflow,
     /// Measured net production minus the card's predicted production.
-    SpeciesResidual { component: ComponentIx, nmol: i128 },
-    TraceResidual { account: TraceAccount, nmol: i128 },
+    SpeciesResidual {
+        component: ComponentIx,
+        nmol: i128,
+    },
+    TraceResidual {
+        account: TraceAccount,
+        nmol: i128,
+    },
 }
 
 impl MolecularAuditError {
@@ -49,11 +60,11 @@ pub struct MolecularClosure {
     pub digest: Digest32,
 }
 
-fn add<K: Ord>(
-    net: &mut BTreeMap<K, i128>, key: K, nmol: i128,
-) -> Result<(), MolecularAuditError> {
+fn add<K: Ord>(net: &mut BTreeMap<K, i128>, key: K, nmol: i128) -> Result<(), MolecularAuditError> {
     let quantity = net.entry(key).or_default();
-    *quantity = quantity.checked_add(nmol).ok_or(MolecularAuditError::Overflow)?;
+    *quantity = quantity
+        .checked_add(nmol)
+        .ok_or(MolecularAuditError::Overflow)?;
     Ok(())
 }
 
@@ -69,12 +80,16 @@ pub fn audit_molecular_step(
     model: MolecularModel<'_>,
 ) -> Result<MolecularClosure, MolecularAuditError> {
     use MolecularAuditError::*;
-    let material = audit_material_step(unit, step, card, layout, weights, materials).map_err(Material)?;
+    let material =
+        audit_material_step(unit, step, card, layout, weights, materials).map_err(Material)?;
     let mut net = BTreeMap::new();
     let mut traces = BTreeMap::new();
     for (streams, sign) in [
-        (materials.inflows, -1), (materials.outflows, 1), (materials.holdup_before, -1),
-        (materials.holdup_after, 1), (materials.sinks, 1),
+        (materials.inflows, -1),
+        (materials.outflows, 1),
+        (materials.holdup_before, -1),
+        (materials.holdup_after, 1),
+        (materials.sinks, 1),
     ] {
         for stream in streams {
             for (&account, &nmol) in stream.traces() {
@@ -94,12 +109,19 @@ pub fn audit_molecular_step(
         MolecularModel::Transfer => (None, &[]),
         MolecularModel::Reactions { matrix, extents } => (Some((matrix, extents)), &[]),
         MolecularModel::TraceReactions { extents_nmol } => (None, extents_nmol),
-        MolecularModel::CoupledReactions { matrix, extents, trace_extents_nmol } =>
-            (Some((matrix, extents)), trace_extents_nmol),
+        MolecularModel::CoupledReactions {
+            matrix,
+            extents,
+            trace_extents_nmol,
+        } => (Some((matrix, extents)), trace_extents_nmol),
     };
     if let Some((matrix, extents)) = whole_reactions {
-        if matrix.layout_digest() != Some(layout.digest()) { return Err(Reaction(ReactionError::LayoutMismatch)); }
-        if matrix.card() != card { return Err(CardMismatch); }
+        if matrix.layout_digest() != Some(layout.digest()) {
+            return Err(Reaction(ReactionError::LayoutMismatch));
+        }
+        if matrix.card() != card {
+            return Err(CardMismatch);
+        }
         matrix.validate_extents(extents).map_err(Reaction)?;
         receipt.field(b"reactions");
         receipt.field(&(matrix.species().len() as u64).to_le_bytes());
@@ -121,7 +143,9 @@ pub fn audit_molecular_step(
     receipt.field(b"trace-stoichiometry-v1");
     receipt.field(&(trace_extents.len() as u64).to_le_bytes());
     for &(reaction, extent) in trace_extents {
-        if extent < 0 { return Err(Trace(TraceReactionError::NegativeExtent)); }
+        if extent < 0 {
+            return Err(Trace(TraceReactionError::NegativeExtent));
+        }
         let column = reaction.column(layout).map_err(Trace)?;
         receipt.field(column.tag);
         receipt.field(&extent.to_le_bytes());
@@ -130,7 +154,11 @@ pub fn audit_molecular_step(
             add(&mut net, component, -i128::from(coeff) * i128::from(extent))?;
         }
         for &(account, coeff) in column.traces {
-            add(&mut traces, account, -i128::from(coeff) * i128::from(extent))?;
+            add(
+                &mut traces,
+                account,
+                -i128::from(coeff) * i128::from(extent),
+            )?;
         }
     }
     if let Some((component, nmol)) = net.into_iter().find(|(_, n)| *n != 0) {
@@ -140,6 +168,10 @@ pub fn audit_molecular_step(
         return Err(TraceResidual { account, nmol });
     }
     Ok(MolecularClosure {
-        material, digest: Digest32::of("forl.molecular-closure.provisional.v2", &receipt.into_bytes()),
+        material,
+        digest: Digest32::of(
+            "forl.molecular-closure.provisional.v2",
+            &receipt.into_bytes(),
+        ),
     })
 }

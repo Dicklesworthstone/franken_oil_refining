@@ -20,10 +20,17 @@ pub struct ReactionExtent(pub i64);
 pub enum ReactionError {
     InvalidLayout,
     InvalidFormula(ComponentIx),
-    ConflictingFormula { first: ComponentIx, conflicting: ComponentIx },
+    ConflictingFormula {
+        first: ComponentIx,
+        conflicting: ComponentIx,
+    },
     InvalidReaction(u32),
     /// Refusal 102, reaction_matrix_not_conserving.
-    NonConserving { reaction: u32, atomic_number: u8, residual: i128 },
+    NonConserving {
+        reaction: u32,
+        atomic_number: u8,
+        residual: i128,
+    },
     LayoutBinding(LayoutError),
     LayoutRequired,
     LayoutMismatch,
@@ -65,7 +72,9 @@ impl From<LayoutError> for ReactionError {
     fn from(error: LayoutError) -> Self {
         match error {
             LayoutError::InvalidFormula(ix) => Self::InvalidFormula(ix),
-            LayoutError::ConflictingFormula { first, conflicting } => Self::ConflictingFormula { first, conflicting },
+            LayoutError::ConflictingFormula { first, conflicting } => {
+                Self::ConflictingFormula { first, conflicting }
+            }
             other => Self::LayoutBinding(other),
         }
     }
@@ -91,7 +100,9 @@ impl StoichMatrix {
         components: &[ComponentIx],
         reactions: Vec<ReactionColumn>,
     ) -> Result<Self, ReactionError> {
-        let species = components.iter().map(|&ix| layout.bind_species(ix))
+        let species = components
+            .iter()
+            .map(|&ix| layout.bind_species(ix))
             .collect::<Result<Vec<_>, _>>()?;
         Self::admit_selected(card, Some(layout.digest()), species, reactions)
     }
@@ -102,7 +113,8 @@ impl StoichMatrix {
         species: Vec<FormulaColumn>,
         reactions: Vec<ReactionColumn>,
     ) -> Result<Self, ReactionError> {
-        if species.is_empty() || reactions.is_empty()
+        if species.is_empty()
+            || reactions.is_empty()
             || species.windows(2).any(|p| p[0].component >= p[1].component)
             || reactions.windows(2).any(|p| p[0].index >= p[1].index)
         {
@@ -124,14 +136,23 @@ impl StoichMatrix {
             }
             if let Some(z) = residual.iter().position(|&v| v != 0) {
                 return Err(ReactionError::NonConserving {
-                    reaction: reaction.index, atomic_number: z as u8, residual: residual[z],
+                    reaction: reaction.index,
+                    atomic_number: z as u8,
+                    residual: residual[z],
                 });
             }
         }
-        Ok(Self { card, layout, species: species.into(), reactions: reactions.into() })
+        Ok(Self {
+            card,
+            layout,
+            species: species.into(),
+            reactions: reactions.into(),
+        })
     }
 
-    pub fn layout_digest(&self) -> Option<Digest32> { self.layout }
+    pub fn layout_digest(&self) -> Option<Digest32> {
+        self.layout
+    }
 
     pub fn card(&self) -> &UnitCardRef {
         &self.card
@@ -172,9 +193,15 @@ impl StoichMatrix {
         self.apply_extents(feed, extents)
     }
 
-    pub(crate) fn validate_extents(&self, extents: &[(u32, ReactionExtent)]) -> Result<(), ReactionError> {
+    pub(crate) fn validate_extents(
+        &self,
+        extents: &[(u32, ReactionExtent)],
+    ) -> Result<(), ReactionError> {
         if extents.len() != self.reactions.len()
-            || extents.iter().zip(&self.reactions).any(|(row, r)| row.0 != r.index)
+            || extents
+                .iter()
+                .zip(&self.reactions)
+                .any(|(row, r)| row.0 != r.index)
         {
             return Err(ReactionError::ExtentMismatch);
         }
@@ -187,7 +214,10 @@ impl StoichMatrix {
         extents: &[(u32, ReactionExtent)],
     ) -> Result<Vec<(ComponentIx, i64)>, ReactionError> {
         if feed.len() != self.species.len()
-            || feed.iter().zip(&self.species).any(|(row, s)| row.0 != s.component)
+            || feed
+                .iter()
+                .zip(&self.species)
+                .any(|(row, s)| row.0 != s.component)
         {
             return Err(ReactionError::InventoryMismatch);
         }
@@ -206,13 +236,16 @@ impl StoichMatrix {
                 *quantity += i128::from(coefficient) * i128::from(extent);
             }
         }
-        next.into_iter().zip(&self.species).map(|(quantity, species)| {
-            if quantity < 0 {
-                return Err(ReactionError::NegativeInventory(species.component));
-            }
-            let amount = i64::try_from(quantity)
-                .map_err(|_| ReactionError::AmountOutOfRange(species.component))?;
-            Ok((species.component, amount))
-        }).collect()
+        next.into_iter()
+            .zip(&self.species)
+            .map(|(quantity, species)| {
+                if quantity < 0 {
+                    return Err(ReactionError::NegativeInventory(species.component));
+                }
+                let amount = i64::try_from(quantity)
+                    .map_err(|_| ReactionError::AmountOutOfRange(species.component))?;
+                Ok((species.component, amount))
+            })
+            .collect()
     }
 }

@@ -28,7 +28,11 @@ impl Digest32 {
         if self == computed {
             Ok(())
         } else {
-            Err(DigestMismatch { tag, asserted: self, computed })
+            Err(DigestMismatch {
+                tag,
+                asserted: self,
+                computed,
+            })
         }
     }
 }
@@ -47,7 +51,11 @@ impl DigestMismatch {
 
 impl fmt::Display for DigestMismatch {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "FORL-REF-505 {} expected {}, recomputed {}", self.tag, self.asserted, self.computed)
+        write!(
+            f,
+            "FORL-REF-505 {} expected {}, recomputed {}",
+            self.tag, self.asserted, self.computed
+        )
     }
 }
 
@@ -86,6 +94,8 @@ impl FromStr for Digest32 {
         if text.bytes().any(|b| b.is_ascii_uppercase()) {
             return Err(InvalidDigestText);
         }
-        ContentHash::from_hex(text).map(|hash| Self(hash.0)).ok_or(InvalidDigestText)
+        ContentHash::from_hex(text)
+            .map(|hash| Self(hash.0))
+            .ok_or(InvalidDigestText)
     }
 }

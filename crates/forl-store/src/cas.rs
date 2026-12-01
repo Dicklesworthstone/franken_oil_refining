@@ -77,7 +77,9 @@ pub struct BlobStore {
 impl BlobStore {
     // A verifier must never create a missing source directory.
     pub(crate) fn reader(root: &Path) -> Self {
-        Self { dir: root.join("cas") }
+        Self {
+            dir: root.join("cas"),
+        }
     }
 
     pub fn open(root: &Path) -> Result<Self, CasError> {

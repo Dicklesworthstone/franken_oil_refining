@@ -4,11 +4,11 @@
 pub mod closure;
 pub mod energy;
 pub mod guard;
-pub mod unit_step;
 pub mod molecular_balance;
-pub mod trace;
-pub mod realizability;
 mod reaction;
+pub mod realizability;
+pub mod trace;
+pub mod unit_step;
 pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
 
 use forl_basis::{ColumnSplit, ExactApportioner, RecipientWeight};
@@ -67,7 +67,10 @@ impl ApportionmentReceipt {
             body.field(&recipient.component.0.to_le_bytes());
             body.field(&recipient.weight.to_le_bytes());
         }
-        Digest32::of("forl.balance.exact-card-apportionment.provisional.v1", &body.into_bytes())
+        Digest32::of(
+            "forl.balance.exact-card-apportionment.provisional.v1",
+            &body.into_bytes(),
+        )
     }
 }
 
@@ -84,7 +87,10 @@ impl ExactApportioner for IntegerApportioner {
         use ApportionmentError::*;
 
         u32::try_from(recipients.len()).map_err(|_| TooManyRecipients)?;
-        if recipients.windows(2).any(|pair| pair[0].component >= pair[1].component) {
+        if recipients
+            .windows(2)
+            .any(|pair| pair[0].component >= pair[1].component)
+        {
             return Err(UnorderedRecipients);
         }
         let denominator = recipients.iter().try_fold(0u64, |sum, recipient| {
@@ -101,7 +107,8 @@ impl ExactApportioner for IntegerApportioner {
         if magnitude != 0 {
             let mut ranking = Vec::with_capacity(recipients.len());
             for (i, recipient) in recipients.iter().enumerate() {
-                let product = magnitude.checked_mul(i128::from(recipient.weight))
+                let product = magnitude
+                    .checked_mul(i128::from(recipient.weight))
                     .ok_or(ProductOutOfRange)?;
                 let floor = product / divisor;
                 amounts[i] = floor;

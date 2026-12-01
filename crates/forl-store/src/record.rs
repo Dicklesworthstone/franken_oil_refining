@@ -113,7 +113,9 @@ pub(crate) fn decode(bytes: &[u8], digest: Digest32) -> Result<LogRecord, StoreE
                 [1] => {
                     let digest = Digest32::from_bytes(d.fixed()?);
                     let len = u64::from_le_bytes(d.fixed()?);
-                    if len <= INLINE_LIMIT as u64 { return Err(d.error(DecodeErrorKind::InvalidValue).into()); }
+                    if len <= INLINE_LIMIT as u64 {
+                        return Err(d.error(DecodeErrorKind::InvalidValue).into());
+                    }
                     Body::Cas(CasRef { digest, len })
                 }
                 _ => return Err(d.error(DecodeErrorKind::InvalidValue).into()),

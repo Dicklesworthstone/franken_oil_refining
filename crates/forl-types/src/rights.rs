@@ -1,4 +1,7 @@
-use crate::{DecodeError, DecodeErrorKind, Decoder, Encoder, IdError, LicenceObligationId, SourceId, TenantId, WallId};
+use crate::{
+    DecodeError, DecodeErrorKind, Decoder, Encoder, IdError, LicenceObligationId, SourceId,
+    TenantId, WallId,
+};
 use std::{collections::BTreeSet, fmt, str::FromStr};
 
 /// Catalogue-free derivation. Every axis uses set union, including provenance.
@@ -28,7 +31,9 @@ impl fmt::Display for RightsDecodeError {
 impl std::error::Error for RightsDecodeError {}
 
 impl From<DecodeError> for RightsDecodeError {
-    fn from(error: DecodeError) -> Self { Self::Encoding(error) }
+    fn from(error: DecodeError) -> Self {
+        Self::Encoding(error)
+    }
 }
 
 const SCHEMA: &str = "forl.rights.v1";
@@ -77,15 +82,22 @@ impl RightsLabel {
 
 fn encode_set<'a>(items: impl Iterator<Item = &'a str>) -> Vec<u8> {
     let mut fields = Encoder::new();
-    for item in items { fields.field(item.as_bytes()); }
+    for item in items {
+        fields.field(item.as_bytes());
+    }
     fields.into_bytes()
 }
 
-fn decode_set<T: FromStr<Err = IdError> + Ord>(bytes: &[u8]) -> Result<BTreeSet<T>, RightsDecodeError> {
+fn decode_set<T: FromStr<Err = IdError> + Ord>(
+    bytes: &[u8],
+) -> Result<BTreeSet<T>, RightsDecodeError> {
     let mut values = BTreeSet::new();
     let mut fields = Decoder::new(SCHEMA, bytes);
     while !fields.is_empty() {
-        let value: T = fields.text()?.parse().map_err(RightsDecodeError::Identifier)?;
+        let value: T = fields
+            .text()?
+            .parse()
+            .map_err(RightsDecodeError::Identifier)?;
         if values.last().is_some_and(|last| last >= &value) {
             return Err(fields.error(DecodeErrorKind::InvalidValue).into());
         }
