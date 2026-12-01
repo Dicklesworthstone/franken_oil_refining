@@ -204,8 +204,11 @@ class Env:
     """A git repository with a bare origin, holding one ledger."""
 
     def __init__(self, tsas=("local-a", "local-b", "local-a2", "local-c", "local-x", "local-wrong")):
-        _n[0] += 1
-        self.d = os.path.join(WORK, f"case-{_n[0]:03d}")
+        while True:  # skip numbers a second copy of this module took (test_bd_015 imports it as `test_bd_014`)
+            _n[0] += 1
+            self.d = os.path.join(WORK, f"case-{_n[0]:03d}")
+            if not os.path.exists(self.d):
+                break
         self.origin, self.repo = os.path.join(self.d, "origin.git"), os.path.join(self.d, "repo")
         os.makedirs(self.d)
         sh("git", "init", "-q", "--bare", "-b", "main", self.origin)
@@ -257,8 +260,9 @@ class Env:
 
     def copy(self):
         """A copy of the whole case for a planted variant (the original stays as it was)."""
-        _n[0] += 1
-        d = os.path.join(WORK, f"case-{_n[0]:03d}-copy")
+        k = 1
+        while os.path.exists(d := f"{self.d}-copy{k}"):  # named after its own case, so two module copies never collide
+            k += 1
         shutil.copytree(self.d, d, symlinks=True)
         c = object.__new__(Env)
         c.d, c.origin, c.repo = d, os.path.join(d, "origin.git"), os.path.join(d, "repo")
