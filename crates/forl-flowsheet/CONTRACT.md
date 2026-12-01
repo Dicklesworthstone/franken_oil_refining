@@ -1,0 +1,113 @@
+# forl-flowsheet
+
+This is a provisional development slice of BD-120, using the BD-111/BD-119
+kernel interface in forl-unitops. It composes existing material models into a
+refinery network and verifies each accepted accounting interval. It does not
+close these beads or advance a phase gate.
+
+## Graph and physical ownership
+
+A GraphSpec declares a site identity, its closure-card reference, one enthalpy
+reference, pinned unit specifications, links, feed ports and product ports.
+Every inlet and outlet has exactly one owner. A fan-out needs an explicit
+splitter; a fan-in needs separate mixer/header inlets. Declared sinks are also
+material boundary ports. Missing, repeated, invalid and unaccounted ports refuse
+graph construction or execution.
+
+Unit specifications pin card identity, rung and counts of inlets, outlets,
+holdups and sinks. The executor checks the complete specification before and
+after evaluation. An unannounced change refuses 106. An explicit
+replace_kernel operation can repin a compatible card without changing the
+structural graph digest. This operation is not rung admission; the caller must
+provide that authority separately.
+
+A node may carry a hard maximum for gross inlet mass, in femtograms over the
+same accounting interval as the input inventories. Exceeding it returns 111.
+A rate must first be integrated over that interval by the caller. These limits
+do not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
+constraints inside the unit cards.
+
+## Recycles, holdups and work
+
+Links may be declared as tears. Removing the tears must leave a DAG; canonical
+UnitId order breaks scheduling ties. Each pass evaluates this DAG from the
+previous pass's tear guesses. The solver is a bounded sequential-modular fixed
+point, with no extrapolation or hidden relaxation.
+
+Every tear must reach exact ProcessStream equality, including all material
+accounts, molecular carries, traces and signed integer-joule enthalpy. A float
+norm alone is insufficient. Failure to converge in the declared pass allowance
+returns 107. Initial guesses are numerical warm starts and are not additional
+physical inventory. At convergence the actual outlet equals the inlet used for
+that same pass.
+
+Opening holdups stay fixed throughout all trial passes. Closing holdups are
+published only after convergence and all audits succeed. The input checkpoint
+is immutable, including on budget, capacity, kernel or audit failure. There is
+no product/slack column into which a recycle mismatch can disappear.
+
+Every kernel evaluation charges one WorkUnit before execution; every trial
+counts. WorkMeter budget/cancellation failures return immediately. Kernels must
+independently bound their internal work and be pure functions of their pinned
+data, inputs and opening holdups. The interface's shared receiver alone cannot
+prove purity or stop an unbounded custom callback.
+
+## Independent accounting
+
+Each evaluation is checked by forl-balance's audit_unit_step. The supplied
+molecular model must explain species and trace changes through its admitted
+reaction evidence; the default model permits transfers only. Material and
+energy legs have matching positional cardinality.
+
+The accepted plant is checked again using:
+
+- the complete external material boundary, declared sinks and holdup changes;
+- all unit molecular/energy receipts and exact internal material links;
+- audit_plant_energy with an independently supplied numerical budget, exact
+  internal enthalpy agreement, and explicit boundary ownership;
+- signed plant residual and cumulative absolute unit residual, so opposite
+  errors cannot cancel;
+- one enthalpy reference (924 on mismatch), with stored internal energy kept
+  distinct from flow enthalpy;
+- zero extensive energy on physically empty streams and holdups.
+
+No physics constants, state equation, formation table or model accuracy band
+are inferred by the graph. Internally consistent but physically false card
+data still need independent qualification. Nonselective L0 splitters partition
+complete enthalpy; selective or phase-changing models must supply characterized
+outlet enthalpies and their signed heat/work terms.
+
+The receipt binds graph structure, card/rung pins, simulation time, pass count
+and allowance, unit audits, split receipts, site material closure, plant energy
+closure and initial/accepted tear guesses. Generation is conservatively labelled
+OneHost; no cross-ISA execution qualification or plant-throughput benchmark is
+claimed. Input ordering does not change canonical graph scheduling or receipts.
+
+Native kernel errors remain in RunError::Kernel.source.
+refusal_code_with forwards their code without changing the native error type.
+
+## Development coverage and remaining scope
+
+The graph regression fixtures cover exact recycles with species carries and
+contaminants, repeatable warm starts, fixed holdups, insertion-order independence,
+missing/duplicate ports and inputs, unbroken cycles, native refusal relay,
+capacity limits, card pinning, and planted material or energy defects.
+
+The unit-family L0 yield/delta-base catalogue, automatic tear selection,
+accelerated nonlinear solvers, calibrated offsite service constraints, complete
+ConstraintPassports, card registry admission and a full refinery-year reference
+case remain separate work. Existing pure kernels can be wrapped through
+FnKernel; reacting adapters implement UnitKernel::molecular_model with their
+actual extents.
+
+Run the focused Rust suites only on a configured RCH worker or DSR build host,
+consistent with repository policy:
+
+    cargo test --locked -p forl-balance --test bd_120_energy
+    cargo test --locked -p forl-unitops --test bd_119_network
+    cargo test --locked -p forl-flowsheet
+
+The implementation session performed source reviews and Rust parsing where the
+workspace remained available. Native compilation and test execution were not
+available because no authorized remote worker was configured; these tests are
+regression coverage to run, not claimed passing evidence.
