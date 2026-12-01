@@ -1,0 +1,453 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling crypto-common v0.2.2
+   Compiling serde v1.0.229
+   Compiling digest v0.10.7
+   Compiling foldhash v0.2.0
+   Compiling cipher v0.5.2
+   Compiling serde_json v1.0.154
+   Compiling universal-hash v0.6.1
+   Compiling signature v2.2.0
+   Compiling once_cell v1.21.4
+   Compiling digest v0.11.3
+   Compiling smallvec v1.16.1
+   Compiling hashbrown v0.17.1
+   Compiling bitflags v2.13.2
+   Compiling indexmap v2.14.2
+   Compiling rustix v1.1.4
+   Compiling parking_lot_core v0.9.12
+   Compiling curve25519-dalek v4.1.3
+   Compiling polyval v0.7.3
+   Compiling ed25519 v2.2.3
+   Compiling sha2 v0.10.9
+   Compiling chacha20 v0.10.2
+   Compiling aead v0.6.1
+   Compiling ed25519-dalek v2.2.0
+   Compiling ghash v0.6.0
+   Compiling signatory v0.27.1
+   Compiling aes v0.9.3
+   Compiling poly1305 v0.9.1
+   Compiling ctr v0.10.1
+   Compiling bincode-next v3.1.1
+   Compiling aes-gcm v0.11.1
+   Compiling nkeys v0.4.5
+   Compiling chacha20poly1305 v0.11.0
+   Compiling rmp-serde v1.3.1
+   Compiling nix v0.31.3
+   Compiling tempfile v3.27.0
+   Compiling polling v3.11.0
+   Compiling xattr v1.6.1
+   Compiling parking_lot v0.12.5
+   Compiling semver v1.0.28
+   Compiling hmac v0.13.0
+   Compiling sha2 v0.11.0
+   Compiling sha1 v0.11.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling franken-evidence v0.4.11
+   Compiling franken-kernel v0.4.11
+   Compiling asupersync v0.4.11
+   Compiling franken-decision v0.4.11
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing v0.1.44
+   Compiling fsqlite-error v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-error)
+   Compiling xxhash-rust v0.8.18
+   Compiling simdutf8 v0.1.5
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.45
+   Compiling io-uring v0.7.15
+   Compiling crc32c v0.6.8
+   Compiling rand v0.10.3
+   Compiling advisory-lock v0.3.0
+   Compiling password-hash v0.5.0
+   Compiling blake2 v0.10.6
+   Compiling hashbrown v0.14.5
+   Compiling crossbeam-epoch v0.9.21
+   Compiling dashmap v6.2.1
+   Compiling argon2 v0.5.3
+   Compiling bumpalo v3.20.3
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling ucd-trie v0.1.7
+   Compiling json5 v1.3.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling franken-evidence v0.5.0 ($BUILD_SSD/fsleaf-C-1796100873/asupersync/franken_evidence)
+   Compiling lru v0.18.4
+   Compiling franken-kernel v0.5.0 ($BUILD_SSD/fsleaf-C-1796100873/asupersync/franken_kernel)
+   Compiling franken-decision v0.5.0 ($BUILD_SSD/fsleaf-C-1796100873/asupersync/franken_decision)
+   Compiling lazy_static v1.5.0
+   Compiling asupersync v0.5.0 ($BUILD_SSD/fsleaf-C-1796100873/asupersync)
+   Compiling fsqlite-types v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-types)
+   Compiling fsqlite-func v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-func)
+   Compiling fsqlite-observability v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-observability)
+   Compiling fsqlite-vfs v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-vfs)
+   Compiling fsqlite-wal v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-wal)
+   Compiling fsqlite-pager v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-pager)
+   Compiling fsqlite-ast v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ast)
+   Compiling fsqlite-parser v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-parser)
+   Compiling fsqlite-btree v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-btree)
+   Compiling fsqlite-planner v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-planner)
+   Compiling fsqlite-mvcc v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-mvcc)
+   Compiling fsqlite-ext-icu v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ext-icu)
+   Compiling fsqlite-ext-rtree v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ext-rtree)
+   Compiling fsqlite-ext-misc v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ext-misc)
+   Compiling fsqlite-ext-json v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ext-json)
+   Compiling fsqlite-ext-fts5 v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-ext-fts5)
+   Compiling fsqlite-vdbe v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-vdbe)
+   Compiling fs-regime v0.0.1 ($BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-regime)
+   Compiling fs-exec v0.0.1 ($BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-exec)
+   Compiling fsqlite-core v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite-core)
+   Compiling fs-vvreg v0.0.1 ($BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-vvreg)
+   Compiling fsqlite v0.3.15 ($BUILD_SSD/fsleaf-C-1796100873/frankensqlite/crates/fsqlite)
+   Compiling fs-ledger v0.0.1 ($BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-ledger)
+warning: method `artifact_envelope_is_bounded` is never used
+    --> crates/fs-ledger/src/lib.rs:4723:8
+     |
+3683 | impl Ledger {
+     | ----------- method in this implementation
+...
+4723 |     fn artifact_envelope_is_bounded(&self, h: &ContentHash) -> Result<bool, LedgerError> {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `fs-ledger` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21m 28s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/0d949f73c4c37296/out/fs_vvreg-0d949f73c4c37296)
+
+running 13 tests
+test partition::tests::purpose_matrix_is_exact ... ok
+test partition::tests::query_context_identity_is_order_independent_and_value_sensitive ... ok
+test partition::tests::source_tie_break_is_order_independent ... ok
+test rig::tests::coolant_product_band_encloses_exact_pre_rounding_upper_endpoint ... ok
+test rig::tests::retained_decoder_refuses_semantically_valid_noncanonical_reading_order ... ok
+test specimen::tests::description_refuses_a_part_without_frame_or_an_unlisted_source ... ok
+test specimen::tests::duplicates_refuse_and_require_names_the_absent_value ... ok
+test specimen::tests::fingering_lists_parse_vents_and_refuse_malformed_states ... ok
+test specimen::tests::field_byte_cap_admits_cap_and_refuses_cap_plus_one ... ok
+test specimen::tests::headers_columns_and_blank_fields_refuse ... ok
+test specimen::tests::row_permutation_is_lookup_invariant_and_digest_tracks_bytes ... ok
+test specimen::tests::specimen_requires_every_key_and_known_state ... ok
+test specimen::tests::units_routes_numbers_and_sigma_refuse_unknowns ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/corpus-audit.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/17d72435e3c8be10/out/corpus_audit-17d72435e3c8be10)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acoustic.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/b5b77cbcad5653f5/out/acoustic-b5b77cbcad5653f5)
+
+running 5 tests
+test absences_carry_their_hunt_rationale ... ok
+test catalog_ids_are_unique_and_prefixed ... ok
+test every_case_is_structurally_complete ... ok
+test free_free_bar_ratios_are_rederivable ... ok
+test tracked_manifest_matches_the_catalog_rendering ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/72dd858c7dc5f0d8/out/adversarial-72dd858c7dc5f0d8)
+
+running 10 tests
+test invalid_prediction_arithmetic_refuses_before_receipt ... ok
+test honest_prediction_refusal_and_demotion_pass ... ok
+test no_data_is_never_rendered_as_zero_or_pass ... ok
+test refusal_or_demotion_with_wrong_attribution_fails_without_false_acceptance ... ok
+test report_is_byte_deterministic_and_exposes_every_regime_limitation ... ok
+test retained_evidence_basis_mismatch_refuses ... ok
+test registry_identity_is_order_stable_and_semantic_mutations_move_it ... ok
+test seed_has_all_required_case_families_and_retained_bindings_resolve ... ok
+test scorecard_refuses_duplicate_and_foreign_receipts ... ok
+test seeded_confident_wrong_prediction_trips_false_acceptance_counter ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/aluminum_beam_specimen.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/c1c5e65586ac5d2a/out/aluminum_beam_specimen-c1c5e65586ac5d2a)
+
+running 2 tests
+test howell_free_decay_rows_pair_air_with_vacuum ... ok
+test howell_beam_tables_parse_and_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/campaign.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/f65ce6291a2314f1/out/campaign-f65ce6291a2314f1)
+
+running 5 tests
+test matrix_lacking_blind_holdout_refuses_validation ... ok
+test content_hash_is_sensitive_to_matrix_and_safety_mutants ... ok
+test negative_heater_power_refuses_validation ... ok
+test unverified_safety_checklist_refuses_validation ... ok
+test valid_campaign_manifest_with_no_data_validates_and_hashes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/fe83c1df3baa0fc3/out/conformance-fe83c1df3baa0fc3)
+
+running 26 tests
+test blank_authored_specs_have_no_wellformed_digest_and_refuse_admission ... ok
+test admission_gates_fire_in_the_documented_order ... ok
+test canonical_serialization_golden_for_the_unpinned_team_10_row ... ok
+test canonical_rows_are_deterministic_sorted_and_bit_exact_for_floats ... ok
+test color_rule_caps_never_launder_publisher_authority ... ok
+test deck_rows_and_identities_agree_on_variant_state_and_spelling ... ok
+test consumption_records_pin_the_exact_artifact_version ... ok
+test duplicate_entry_ids_fail_closed_everywhere ... ok
+test duplicate_reference_keys_are_found_even_at_different_indices ... ok
+test entry_validation_uses_the_same_bounded_slug_rule_as_lookup ... ok
+test entry_identity_is_mutation_sensitive_in_every_semantic_field ... ok
+test every_reference_field_moves_the_registry_digest ... ok
+test executable_envelope_gate_refuses_unpinned_and_untrusted_bindings ... ok
+test executable_interval_gate_is_inclusive_and_mode_explicit ... ok
+test executable_envelope_gate_retains_nonfinite_and_overflow_attempts ... ok
+test executable_tolerance_gate_pins_boundary_and_seeded_violation_verdicts ... ok
+test invalid_envelopes_are_refused_with_reasons ... ok
+test oversized_bead_ids_are_refused_before_the_copy ... ok
+test oversized_lookup_ids_are_refused_before_the_copy ... ok
+test primary_reference_seed_is_complete_and_indexed ... ok
+test registry_digest_is_deterministic_and_order_canonicalized ... ok
+test registry_lint_partitions_citable_from_refused_and_finds_no_integrity_defects ... ok
+test synthetic_rows_and_registries_can_never_mint_receipts ... ok
+test unknown_and_bare_family_ids_are_refused ... ok
+test unpinned_family_name_citation_fails_with_a_typed_refusal ... ok
+test g1_seeds_split_into_citable_and_derivation_blocked ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/corpus.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/27ef14c914e7ec3d/out/corpus-27ef14c914e7ec3d)
+
+running 17 tests
+test caller_registry_is_deterministic_but_has_no_query_authority ... ok
+test canonical_dataset_round_trip_is_bit_exact_and_tamper_evident ... ok
+test audit_is_deterministic_and_warns_for_seed_gaps ... ok
+test covariance_uses_squared_quantity_dimensions ... ok
+test digitization_subsamples_stay_within_declared_half_widths ... ok
+test context_refusals_distinguish_range_dimension_unknown_and_duplicate_errors ... ok
+test every_explicit_authority_gap_demotes_experimental_data ... ok
+test every_top_level_mandatory_field_has_a_typed_refusal ... ok
+test explicit_unstated_uncertainty_demotes_experimental_data ... ok
+test field_monitoring_alone_cannot_mint_a_physical_validation_cap ... ok
+test nested_sensor_calibration_placement_and_uncertainty_fail_closed ... ok
+test martin_moyce_is_retained_without_inventing_missing_authority ... ok
+test raw_to_final_preprocessing_lineage_is_exact_and_gap_free ... ok
+test retention_cannot_drop_raw_or_calibration_evidence ... ok
+test seeded_query_requires_exact_partition_and_complete_in_domain_context ... ok
+test seeded_raw_payload_is_bound_to_the_retained_file ... ok
+test published_electronics_thermal_level_c_rows_are_retained_and_fail_closed ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running tests/duduk_specimen_geometry.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/40924cf2f84b9ece/out/duduk_specimen_geometry-40924cf2f84b9ece)
+
+running 1 test
+test the_six_tables_parse_agree_and_carry_the_card_s_geometry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/grade_ledger.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/73800f3f5cb11657/out/grade_ledger-73800f3f5cb11657)
+
+running 2 tests
+test grade_ledger_validator_refuses_tampered_verdicts_and_insufficient_held_out ... ok
+test committed_grade_ledger_and_held_out_splits_validate_and_compute_badges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/guitar_specimen_geometry.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/6dcd0a3805cc49ec/out/guitar_specimen_geometry-6dcd0a3805cc49ec)
+
+running 6 tests
+test esteso_tables_parse_and_agree ... ok
+test brace_strips_read_from_vectors_match_the_printed_widths_and_heights ... ok
+test signature_modes_and_annotations_are_well_formed ... ok
+test thickness_point_maps_are_well_formed_and_inside_their_bodies ... ok
+test printed_values_that_must_agree_do ... ok
+test vector_reads_agree_with_the_printed_numbers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/instrument_data.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/71c9a8a29e1800dd/out/instrument_data-71c9a8a29e1800dd)
+
+running 16 tests
+test committed_clarinet_grader_receipts_are_fixture_only ... ok
+test committed_graph_read_packs_are_fixture_only ... ok
+test committed_ledger_parses_and_every_artifact_resolves ... ok
+test committed_ledger_seed_covers_existing_music_sources ... ok
+test decision_consistency_rules_refuse_each_violation ... ok
+test duplicate_source_id_refuses ... ok
+test every_required_field_refuses_when_blank ... ok
+test falsifier_licence_mismatch_is_caught ... ok
+test field_byte_cap_and_cap_plus_one ... ok
+test figure_digitization_requires_error_for_acceptance_but_records_fixtures ... ok
+test figure_digitization_under_facts_only_requires_a_stated_or_bounded_reading_error ... ok
+test identifiers_dates_and_artifact_paths_are_checked ... ok
+test ledger_header_and_column_count_are_exact ... ok
+test row_permutation_is_lookup_invariant ... ok
+test unknown_enumerated_values_refuse ... ok
+test committed_ledger_has_no_orphan_instrument_data_files ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+
+     Running tests/partition.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/3ee896951578e68b/out/partition-3ee896951578e68b)
+
+running 11 tests
+test blind_evaluation_requires_a_generation_bound_release ... ok
+test access_identity_binds_context_and_validation_retains_each_access ... ok
+test disjoint_held_out_data_mints_only_a_taint_check_receipt ... ok
+test direct_and_transitive_validation_laundering_are_refused_with_paths ... ok
+test every_partition_receipt_record_round_trips_and_refuses_wire_tampering ... ok
+test purpose_is_checked_independently_of_the_declared_partition_name ... ok
+test repartition_invalidates_access_and_records_claim_staleness ... ok
+test stale_calibration_access_cannot_register_a_model ... ok
+test taint_and_repartition_identities_ignore_caller_order ... ok
+test validation_access_cannot_be_smuggled_into_model_training ... ok
+test partition_receipt_bytes_survive_ledger_reopen_dedupe_and_corruption_checks ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.82s
+
+     Running tests/portfolio.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/b06ccfcbd0b2c739/out/portfolio-b06ccfcbd0b2c739)
+
+running 8 tests
+test doctrine_is_present_and_contract_referenced ... ok
+test every_claim_class_names_each_missing_axis ... ok
+test field_evidence_alone_cannot_launder_a_validated_prediction ... ok
+test independent_reproduction_requires_a_distinct_group ... ok
+test legacy_a_to_e_tags_map_to_coordinates_not_ranks ... ok
+test malformed_observations_refuse_before_portfolio_publication ... ok
+test portfolio_and_admission_identities_are_order_stable_and_mutation_sensitive ... ok
+test support_is_qoi_and_regime_exact ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rig.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/79c2599a158a894c/out/rig-79c2599a158a894c)
+
+running 24 tests
+test a_closing_run_ingests_and_retains_its_balance ... ok
+test a_blind_holdout_run_is_gated_then_sealed ... ok
+test a_role_with_the_wrong_dimensions_refuses ... ok
+test a_rig_missing_or_repeating_a_balance_role_refuses ... ok
+test a_run_that_does_not_close_refuses_and_names_the_channels ... ok
+test a_small_error_inside_the_stated_band_is_admitted ... ok
+test a_zero_temperature_rise_cannot_be_adjudicated ... ok
+test acquisition_date_is_canonical_and_covered_by_every_calibration ... ok
+test an_uncalibrated_sensor_refuses_at_specification ... ok
+test admission_refuses_degenerate_declarations ... ok
+test an_unstated_channel_band_cannot_pass_the_gate ... ok
+test auxiliary_channels_are_carried_but_do_not_join_the_closure ... ok
+test channel_mismatches_refuse_by_sensor_name ... ok
+test covariance_without_a_coverage_policy_cannot_impersonate_a_support_band ... ok
+test every_nested_metrology_family_moves_the_v2_identity ... ok
+test ingest_is_deterministic_and_declaration_order_independent ... ok
+test identity_binds_auxiliary_raw_bits_metrology_coolant_and_acquisition_date ... ok
+test instrument_admission_reuses_the_canonical_sensor_metrology_boundary ... ok
+test multiplicative_cross_terms_are_enclosed_instead_of_linearized_away ... ok
+test physical_direction_must_be_resolved_for_power_flow_and_temperature_rise ... ok
+test retained_codec_refuses_truncation_policy_tampering_and_trailing_bytes ... ok
+test unrepresentable_heat_interval_refuses_instead_of_wrapping_or_passing ... ok
+test the_identity_moves_with_the_measured_content ... ok
+test v2_retained_frame_and_identities_match_the_independent_frozen_oracle ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scorecard.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/07ecfd1466f4a211/out/scorecard-07ecfd1466f4a211)
+
+running 8 tests
+test foreign_and_duplicate_assessments_are_refused ... ok
+test empty_cell_renders_no_data_not_zero ... ok
+test known_errors_populate_the_declared_cell ... ok
+test reference_uncertainty_is_rendered_with_the_error ... ok
+test real_corpus_e2e_logs_cells_and_gaps ... ok
+test run_records_fail_closed ... ok
+test scorecard_regenerates_byte_identically ... ok
+test seeded_false_acceptance_surfaces_in_the_right_cell ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running tests/standards_manifest.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/81b9aeb7fd319318/out/standards_manifest-81b9aeb7fd319318)
+
+running 12 tests
+test g0_edition_collisions_and_malformed_change_chains_refuse ... ok
+test g0_explicit_resource_caps_refuse_before_unbounded_work ... ok
+test g0_exact_edition_and_source_gates_fail_closed ... ok
+test g0_supersession_graph_requires_closed_acyclic_exact_keys ... ok
+test g0_historical_editions_require_explicit_replay_policy ... ok
+test g0_zero_hashes_refuse_before_provenance_can_be_minted ... ok
+test g3_redaction_retains_lineage_escapes_json_and_leaks_no_protected_text ... ok
+test g3_manifest_identity_is_order_invariant_but_change_order_is_semantic ... ok
+test g5_canonical_round_trip_and_migration_header_are_frozen ... ok
+test g5_rule_identity_covers_read_state_clause_and_derived_bytes ... ok
+test g5_semantically_valid_unsorted_wire_rows_are_noncanonical ... ok
+test g5_every_source_field_moves_the_sealed_identity ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/thermal_level_a.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/28c630115e62c9c3/out/thermal_level_a-28c630115e62c9c3)
+
+running 6 tests
+test catalog_is_unique_and_covers_every_requested_family ... ok
+test manufactured_targets_cover_two_orders_boundary_types_and_adjoint ... ok
+test retained_closed_form_values_reproduce_from_independent_formulas ... ok
+test retained_manifest_rows_match_the_typed_catalog_exactly ... ok
+test audit_surfaces_reference_only_status_as_warn_not_green_solver_evidence ... ok
+test seeded_registry_binds_every_reference_but_returns_no_solver_claim ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/thermal_level_b.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/f0f738d360ef078f/out/thermal_level_b-f0f738d360ef078f)
+
+running 9 tests
+test catalog_is_unique_and_well_formed ... ok
+test committed_manifest_passes_fail_closed_verification ... ok
+test deck_bytes_are_hash_bound_to_the_manifest ... ok
+test failed_external_self_check_is_refused ... ok
+test nonlinear_case_records_a_real_iteration_count ... ok
+test parser_refuses_malformed_manifests ... ok
+test tampered_probe_position_is_refused_bit_exactly ... ok
+test tampered_spec_echo_is_refused_bit_exactly ... ok
+test corpus_registers_every_level_b_case_with_honest_boundaries ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/violin_cannone_bow_hair_card.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/f4575cc00603fbd9/out/violin_cannone_bow_hair_card-f4575cc00603fbd9)
+
+running 1 test
+test h6_bow_hair_card_is_the_h6_card_plus_the_two_committed_bow_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/violin_cannone_geometry.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-vvreg/02e608c252f2dd1a/out/violin_cannone_geometry-02e608c252f2dd1a)
+
+running 7 tests
+test bar_post_and_strings_sit_on_the_sides_the_frame_text_says ... ok
+test cannone_tables_parse_and_agree ... ok
+test derived_scalars_equal_the_tables_they_came_from ... ok
+test f_hole_bores_equal_the_wall_table ... ok
+test plate_maps_are_well_formed_and_inside_their_outlines ... ok
+test section_tables_are_well_formed ... ok
+test f_hole_raster_is_the_half_open_coarsening_of_the_0p1_mm_openings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+   Doc-tests fs_vvreg
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

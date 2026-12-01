@@ -1,0 +1,341 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: `fs-couple` (manifest) generated 2 warnings
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling fs-matdb v0.0.1 ($BUILD_SSD/fsleaf-C-1796100873/frankensim/crates/fs-matdb)
+warning: missing documentation for a struct field
+  --> crates/fs-matdb/src/surface/differential.rs:19:5
+   |
+19 |     pub value: f64,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a struct field
+  --> crates/fs-matdb/src/surface/differential.rs:20:5
+   |
+20 |     pub gradient: [f64; 2],
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-matdb/src/surface/differential.rs:21:5
+   |
+21 |     pub triangle: u32,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-matdb/src/surface/differential.rs:22:5
+   |
+22 |     pub evaluation: EvaluationDecision,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-matdb/src/surface/differential.rs:98:5
+   |
+98 |     pub const fn axes(&self) -> &[String; 2] {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-matdb/src/surface/differential.rs:101:5
+    |
+101 |     pub fn samples(&self) -> &[([f64; 2], f64)] {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-matdb/src/surface/differential.rs:104:5
+    |
+104 |     pub fn triangles(&self) -> &[[u32; 3]] {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `fs-matdb` (lib test) generated 7 warnings (7 duplicates)
+warning: `fs-matdb` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.09s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/29d0a0a46ba7e394/out/fs_matdb-29d0a0a46ba7e394)
+
+running 10 tests
+test cards::tests::canonical_parameter_identity_schema_moves_version_and_domain ... ok
+test contact_pack::contact_pack_tests::cp_002_pair_context_completeness_refuses ... ok
+test contact_pack::contact_pack_tests::cp_003_out_of_validity_lookup_refuses ... ok
+test contact_pack::contact_pack_tests::cp_004_law_and_absence_refusals ... ok
+test contact_pack::contact_pack_tests::cp_005_fixture_calibrated_card_refuses_through_load_and_parse ... ok
+test contact_pack::contact_pack_tests::cp_006_named_fixture_path_reads_the_card_bitwise ... ok
+test contact_pack::contact_pack_tests::cp_001_committed_packs_load_and_round_trip ... ok
+test contact_pack::contact_pack_tests::cp_007_refusal_follows_the_identification_not_the_name ... ok
+test hardness::tests::g0_hardness_context_requires_dimensions_finite_holds_and_named_apparatus ... ok
+test contact_pack::contact_pack_tests::cp_008_named_fixture_path_is_not_reachable_from_runtime_code ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.60s
+
+     Running tests/affine_path.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/544756e90b913823/out/affine_path-544756e90b913823)
+
+running 4 tests
+test fixed_response_and_single_axis_paths_share_existing_owners_and_validate_full_context ... ok
+test curved_source_knots_remain_exact_while_other_coordinates_vary ... ok
+test shared_vertex_connectivity_covers_a_path_but_disconnected_cells_and_isolated_samples_do_not ... ok
+test original_cell_crossing_and_point_receipts_survive_reversed_paths_and_axes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cards.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/24bd99f98286091d/out/cards-24bd99f98286091d)
+
+running 9 tests
+test canonical_parameter_block_hash_is_ordered_and_narrowly_scoped ... ok
+test g0_authored_scalar_does_not_inherit_tensor_coordinates ... ok
+test g0_authored_scalar_refusals_preserve_the_predecessor ... ok
+test genesis_card_assembles_and_indexes_claims_and_models ... ok
+test g0_authored_scalars_preserve_sources_without_inheriting_measurements ... ok
+test genesis_refuses_nonzero_revision_and_bad_models ... ok
+test material_card_hash_binds_claims_models_and_lineage ... ok
+test model_card_content_identity_is_field_sensitive ... ok
+test supersession_links_predecessor_hash_and_advances_revision ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/086625576540b1aa/out/conformance-086625576540b1aa)
+
+running 9 tests
+test conflicting_claims_coexist_and_nothing_overwrites ... ok
+test dimensional_refusal_keeps_complete_tensor_context_without_partial_insertion ... ok
+test dims_gates_refuse_at_the_door ... ok
+test content_identity_is_stable_and_field_sensitive ... ok
+test envelope_refusal_retains_exact_typed_witness_and_original_diagnosis ... ok
+test exact_only_scalar_accepts_signed_zero_point_and_refuses_adjacent_float_interval ... ok
+test provenance_is_load_bearing ... ok
+test payload_and_validity_pathologies_refuse ... ok
+test scalar_and_curve_round_trip_with_dims_checked_at_insertion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interface.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/a3af7530e7806a02/out/interface-a3af7530e7806a02)
+
+running 4 tests
+test g0_interface_property_queries_retain_tensor_shear_convention ... ok
+test incomplete_system_identities_refuse ... ok
+test interface_systems_are_ordered_and_history_bearing ... ok
+test wetting_is_a_three_phase_system_with_hysteresis_claims_coexisting ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interface_pack.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/78a1475bc872d547/out/interface_pack-78a1475bc872d547)
+
+running 4 tests
+test malformed_or_unpinned_interface_artifacts_refuse ... ok
+test incomplete_surface_identity_refuses_before_publication ... ok
+test ordered_interface_pack_round_trips_deterministically ... ok
+test surface_order_and_history_move_pack_identity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/joint_query.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/cd22de4206c912cb/out/joint_query-cd22de4206c912cb)
+
+running 7 tests
+test an_unstated_marginal_never_anchors_a_joint_band ... ok
+test degenerate_joint_requests_refuse_and_member_refusals_propagate ... ok
+test correlated_properties_answer_with_the_covariance_in_request_order ... ok
+test every_absent_correlation_names_its_reason ... ok
+test g3_same_name_tensor_components_retain_joint_covariance_and_replay ... ok
+test joint_receipts_bind_the_pack_and_every_field ... ok
+test typed_joint_query_keeps_covariance_order_and_replays_from_portable_pack ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/kitchen_v1_kinetics_and_surfaces.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/2c5ad600517cea41/out/kitchen_v1_kinetics_and_surfaces-2c5ad600517cea41)
+
+running 8 tests
+test kitchen_v1_dielectrics_dual_frequency_and_ice_to_water_thaw_runaway ... ok
+test kitchen_v1_kinetics_browning_protein_egg_starch_and_pectin_physics ... ok
+test kitchen_v1_kinetics_fermentation_usda_lethality_oil_and_gordon_taylor ... ok
+test kitchen_v1_km04_planted_negative_malformed_pack_and_oem_refusals ... ok
+test kitchen_v1_km04_planted_negative_out_of_validity_domain_refusals ... ok
+test kitchen_v1_km04_zero_oem_brand_names_and_honest_provenance ... ok
+test kitchen_v1_surfaces_cookware_ptfe_ceiling_cutting_doorway_and_coils ... ok
+test kitchen_v1_km04_pack_counts_and_deterministic_blake3_digests ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/kitchen_v1_packs.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/50746ce45ecbc01c/out/kitchen_v1_packs-50746ce45ecbc01c)
+
+running 8 tests
+test kitchen_v1_lpg_gases_species_and_pr_eos ... ok
+test kitchen_v1_oil_smoke_point_ordering_safety_and_aging ... ok
+test kitchen_v1_food_proximate_porous_and_gab_invariants ... ok
+test kitchen_v1_planted_negative_malformed_pack_and_oem_refusals ... ok
+test kitchen_v1_planted_negative_out_of_validity_domain_refusals ... ok
+test kitchen_v1_refrigerants_eos_peneloux_blends_and_r744_transcritical ... ok
+test kitchen_v1_zero_oem_brand_names_and_honest_provenance ... ok
+test kitchen_v1_pack_counts_and_deterministic_blake3_digests ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/material_pack.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/ad3ed157065f0be3/out/material_pack-ad3ed157065f0be3)
+
+running 7 tests
+test declared_state_moves_the_pack_identity ... ok
+test g0_model_association_refuses_substitution_and_silent_downgrade ... ok
+test incomplete_or_nonzero_revision_state_refuses_before_publication ... ok
+test g0_model_association_preserves_membership_and_complete_nested_evidence ... ok
+test malformed_or_unpinned_material_artifacts_refuse ... ok
+test material_card_pack_round_trips_deterministically ... ok
+test reconstructed_card_answers_a_binding_style_query_with_a_receipt ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/model_pack.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/df29db897f5349c1/out/model_pack-df29db897f5349c1)
+
+running 5 tests
+test g3_every_model_numeric_field_requires_one_exact_receipt ... ok
+test g3_portable_profile_refuses_noncanonical_cards ... ok
+test g3_validity_endpoint_receipts_must_share_one_transform ... ok
+test g3_whole_pack_and_nested_card_identities_fail_closed ... ok
+test g0_model_cards_round_trip_and_canonicalize_input_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pack.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/0ac010185e44cc90/out/pack-0ac010185e44cc90)
+
+running 20 tests
+test canonical_profile_refuses_negative_zero_and_partial_frame_receipts ... ok
+test construction_and_decoding_canonicalize_permutable_collections ... ok
+test aggregate_psd_work_budget_refuses_cpu_amplification ... ok
+test decoder_preflights_untrusted_counts_before_semantic_allocation ... ok
+test covariance_and_correlation_refuse_malformed_or_non_psd_blocks ... ok
+test g3_elastic_components_preserve_context_through_pack_query_and_replay ... ok
+test g0_g3_stress_pack_preserves_context_and_does_not_alias_stiffness ... ok
+test g3_strain_context_pack_queries_and_receipts_preserve_all_coordinates ... ok
+test g3_typed_axis_pack_roundtrips_material_interface_and_joint_queries ... ok
+test g3_typed_pack_preserves_quantity_identity_and_refuses_version_reinterpretation ... ok
+test interval_psd_gate_admits_a_well_conditioned_three_member_block ... ok
+test interval_psd_gate_refuses_a_rounded_zero_false_certificate ... ok
+test joint_block_and_member_duplicates_refuse ... ok
+test joint_blocks_name_curve_components_and_allow_disjoint_groups ... ok
+test joint_statistics_must_reference_cited_claims_and_observations ... ok
+test g3_hardness_tests_select_exact_apparatus_through_material_interface_and_joint_replay ... ok
+test normalization_targets_are_linked_dimension_checked_and_unique ... ok
+test pack_metadata_and_transform_policy_refuse_structured_errors ... ok
+test normalized_pack_round_trips_exact_bytes_and_semantics ... ok
+test wire_refuses_truncation_trailing_bytes_and_semantic_id_tamper ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/pcb.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/515f0b939c31f093/out/pcb-515f0b939c31f093)
+
+running 13 tests
+test coverage_bounds_propagate_as_one_shared_directional_source ... ok
+test finite_admitted_frame_refuses_when_rotation_overflows_the_effective_tensor ... ok
+test finite_admitted_inputs_refuse_when_through_plane_effective_conductivity_underflows ... ok
+test hand_calculated_parallel_series_and_structural_bounds_match ... ok
+test maximum_scalar_conductivity_refuses_before_rotating_the_tensor ... ok
+test frame_rotation_preserves_symmetry_and_moves_principal_directions ... ok
+test scale_separation_and_malformed_inputs_refuse_typed ... ok
+test scale_separation_ratio_overflow_refuses_before_publishing_an_infinite_diagnostic ... ok
+test scale_separation_ratio_underflow_refuses_before_publishing_a_zero_diagnostic ... ok
+test stated_material_bands_and_coverage_boxes_enclose_every_corner ... ok
+test stack_order_is_identity_bearing_even_when_the_series_value_is_equal ... ok
+test zero_coverage_and_single_layer_degenerate_to_the_matrix ... ok
+test unstated_material_uncertainty_stays_explicitly_incomplete ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/query.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/898369e93415245e/out/query-898369e93415245e)
+
+running 20 tests
+test a_pin_never_bypasses_domain_and_a_foreign_pin_refuses ... ok
+test answers_carry_honest_evidence_and_complete_receipts ... ok
+test conflicting_claims_resolve_only_by_an_explicit_pin ... ok
+test extrapolation_and_unknown_property_refuse ... ok
+test curves_interpolate_inside_and_refuse_beyond_data ... ok
+test fusion_is_explicit_and_ambiguity_refuses ... ok
+test g0_exact_only_scalar_refuses_interval_support_and_preserves_point_samples ... ok
+test g0_envelope_validates_corners_and_preserves_typed_pin_receipts ... ok
+test g0_typed_axis_queries_and_receipts_preserve_equal_dimension_conventions ... ok
+test g0_typed_property_admission_uses_shared_scalar_domain_and_form_rules ... ok
+test g0_material_quantity_queries_refuse_equal_dimension_convention_mismatches ... ok
+test pinned_receipts_survive_the_portable_round_trip ... ok
+test property_usage_receipt_v2_binds_collection_boundaries ... ok
+test property_usage_receipt_identity_fields_move_independently ... ok
+test property_usage_receipt_v2_encoder_enforces_canonical_caps_and_relations ... ok
+test property_usage_receipt_v2_decoder_fails_closed ... ok
+test receipt_completeness_mutation_battery ... ok
+test property_usage_receipt_v2_round_trips_and_replays_exactly ... ok
+test unstated_uncertainty_is_marked_and_never_certifies ... ok
+test receipt_replay_compares_decision_floats_by_exact_bits ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/species_pack.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/5f519896f0d31aae/out/species_pack-5f519896f0d31aae)
+
+running 3 tests
+test g0_species_association_round_trips_and_canonicalizes_sources_and_receipts ... ok
+test g3_species_pack_identity_resource_and_canonical_byte_barriers_hold ... ok
+test g3_species_association_and_receipt_admission_fail_closed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/surface.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/e0d9b31d3a0bca37/out/surface-e0d9b31d3a0bca37)
+
+running 21 tests
+test g0_axis_reduction_overflow_retains_finite_weighted_sum ... ok
+test g0_box_and_convex_hull_do_not_fill_source_support_holes ... ok
+test g0_declared_interpolation_and_semantic_axes_cannot_be_bypassed ... ok
+test g0_box_support_keeps_exact_sample_policies_and_interior_source_selection ... ok
+test g0_interior_hole_is_not_hidden_by_a_covered_perimeter_or_center ... ok
+test g0_isolated_samples_and_unresolved_witnesses_cannot_supply_area_support ... ok
+test g0_line_selection_cannot_cross_a_competing_claim_unless_explicitly_pinned ... ok
+test g0_source_topology_and_finite_enclosing_validity_are_required ... ok
+test g0_line_support_does_not_bridge_even_a_sub_tolerance_source_gap ... ok
+test g0_surface_receipts_bind_source_cell_and_preserve_legacy_versions ... ok
+test g1_axis_independent_slices_agree_across_cells_and_interior_queries ... ok
+test g1_constant_shared_edge_does_not_flatten_either_nonconstant_cell ... ok
+test g1_constant_cells_and_temperature_lines_preserve_source_bits ... ok
+test g1_fixed_context_line_retains_cell_crossings_and_canonical_receipts ... ok
+test g1_line_ending_on_a_rounded_crossing_of_a_cell_edge_has_no_phantom_knot ... ok
+test g1_near_edge_pressure_composition_keeps_nonzero_source_weight ... ok
+test g1_one_source_law_changes_with_both_temperature_and_shear ... ok
+test g3_axis_permutation_and_triangle_winding_preserve_the_same_law ... ok
+test g3_line_support_joins_real_shared_vertices_and_respects_discrete_policy ... ok
+test g1_source_cells_cover_closed_rectangles_with_canonical_corner_receipts ... ok
+test g3_surface_pack_retains_samples_cells_uncertainty_and_normalization_targets ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/surface_differential.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/4b4915d4bd761006/out/surface_differential-4b4915d4bd761006)
+
+running 6 tests
+test classical_gradients_follow_the_requested_source_subspace ... ok
+test incident_wedges_cannot_hide_behind_coordinate_neighbours ... ok
+test missing_cells_and_isolated_samples_do_not_gain_derivative_support ... ok
+test affine_gradients_preserve_canonical_values_and_original_cell_orientation ... ok
+test original_sample_basis_preserves_exact_samples_edges_and_source_order ... ok
+test shared_edges_and_samples_have_explicit_original_one_sided_tangents ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/surface_inward_derivative.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-matdb/f2ba9a3d429e969b/out/surface_inward_derivative-f2ba9a3d429e969b)
+
+running 2 tests
+test rounding_agreement_does_not_hide_genuine_source_corners_or_missing_cells ... ok
+test fixed_pressure_slices_keep_inward_temperature_support_without_extrapolation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_matdb
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

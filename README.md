@@ -32,8 +32,9 @@ forks them.
 >   on BD-021, which still lacks its aarch64 week-1 receipt;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
->   revision. The verifier is implemented and tested. The two-ISA receipts themselves have not been produced yet, so
->   whether the closure passes on `nightly-2026-08-31` is still unknown.
+>   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
+>   `fs-vvreg` data-ledger gap, and revision `3a08c11013` passes all 13 crates (`evidence/BD-028/`). No aarch64
+>   receipt exists yet, so no revision has a two-ISA closure on `nightly-2026-08-31`.
 >
 > The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
 > The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.

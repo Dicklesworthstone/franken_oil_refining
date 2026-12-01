@@ -1,0 +1,564 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling typenum v1.20.1
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling hybrid-array v0.4.15
+   Compiling rand_core v0.10.1
+   Compiling crypto-common v0.2.2
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.2
+   Compiling syn v3.0.5
+   Compiling zeroize_derive v1.5.0
+   Compiling zeroize v1.9.0
+   Compiling block-buffer v0.12.1
+   Compiling serde_core v1.0.229
+   Compiling cpufeatures v0.3.1
+   Compiling autocfg v1.5.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling inout v0.2.2
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling semver v1.0.28
+   Compiling base64ct v1.8.3
+   Compiling zerocopy v0.8.57
+   Compiling pem-rfc7468 v0.7.0
+   Compiling rustc_version v0.4.1
+   Compiling cipher v0.5.2
+   Compiling universal-hash v0.6.1
+   Compiling getrandom v0.2.17
+   Compiling rustix v1.1.4
+   Compiling const-oid v0.9.6
+   Compiling bitflags v2.13.2
+   Compiling zmij v1.0.23
+   Compiling fs-obs v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-obs)
+   Compiling der v0.7.10
+   Compiling rand_core v0.6.4
+   Compiling curve25519-dalek v4.1.3
+   Compiling signature v2.2.0
+   Compiling num-traits v0.2.19
+   Compiling serde_json v1.0.154
+   Compiling rustversion v1.0.23
+   Compiling cpufeatures v0.2.17
+   Compiling anyhow v1.0.104
+   Compiling const-oid v0.10.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling cpubits v0.1.1
+   Compiling memchr v2.8.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling digest v0.11.3
+   Compiling spki v0.7.3
+   Compiling memoffset v0.9.1
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling parking_lot_core v0.9.12
+   Compiling subtle v2.6.1
+   Compiling cfg_aliases v0.2.2
+   Compiling either v1.18.0
+   Compiling itoa v1.0.18
+   Compiling itertools v0.14.0
+   Compiling nix v0.31.3
+   Compiling pkcs8 v0.10.2
+   Compiling rand_chacha v0.3.1
+   Compiling fs-qty v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-qty)
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+   Compiling polyval v0.7.3
+   Compiling sha2 v0.10.9
+   Compiling ed25519 v2.2.3
+   Compiling aead v0.6.1
+   Compiling errno v0.3.14
+   Compiling thiserror v2.0.21
+   Compiling smallvec v1.16.1
+   Compiling signal-hook v0.4.4
+   Compiling bincode-next v3.1.1
+   Compiling fs-math v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-math)
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling fastrand v2.5.0
+   Compiling scopeguard v1.2.0
+   Compiling virtue-next v0.1.3
+   Compiling crc32fast v1.5.2
+   Compiling lock_api v0.4.14
+   Compiling bincode_derive-next v3.1.1
+   Compiling fs-evidence v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-evidence)
+   Compiling signal-hook-registry v1.4.8
+   Compiling ed25519-dalek v2.2.0
+   Compiling ghash v0.6.0
+   Compiling rand v0.8.8
+   Compiling prost-derive v0.14.4
+   Compiling rmp v0.8.15
+   Compiling rapidhash v4.5.1
+   Compiling signatory v0.27.1
+   Compiling franken-evidence v0.5.0 ($BUILD_SSD/fsleaf-B-1796096928/asupersync/franken_evidence)
+   Compiling aes v0.9.3
+   Compiling franken-kernel v0.5.0 ($BUILD_SSD/fsleaf-B-1796096928/asupersync/franken_kernel)
+   Compiling poly1305 v0.9.1
+   Compiling chacha20 v0.10.2
+   Compiling ctr v0.10.1
+   Compiling thiserror-impl v2.0.21
+   Compiling pin-project-internal v1.1.13
+   Compiling unty-next v0.1.2
+   Compiling once_cell v1.21.4
+   Compiling asupersync v0.5.0 ($BUILD_SSD/fsleaf-B-1796096928/asupersync)
+   Compiling bytes v1.12.1
+   Compiling allocator-api2 v0.2.21
+   Compiling log v0.4.34
+   Compiling pastey v0.2.3
+   Compiling futures-core v0.3.34
+   Compiling data-encoding v2.11.1
+   Compiling pin-project-lite v0.2.17
+   Compiling parking v2.2.1
+   Compiling futures-io v0.3.34
+   Compiling foldhash v0.2.0
+   Compiling tinyvec v1.13.3
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling unicode-normalization v0.1.25
+   Compiling futures-lite v2.6.1
+   Compiling nkeys v0.4.5
+   Compiling prost v0.14.4
+   Compiling tempfile v3.27.0
+   Compiling pin-project v1.1.13
+   Compiling aes-gcm v0.11.1
+   Compiling chacha20poly1305 v0.11.0
+   Compiling franken-decision v0.5.0 ($BUILD_SSD/fsleaf-B-1796096928/asupersync/franken_decision)
+   Compiling crossbeam-queue v0.3.14
+   Compiling rmp-serde v1.3.1
+   Compiling parking_lot v0.12.5
+   Compiling sha2 v0.11.0
+   Compiling sha1 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling polling v3.11.0
+   Compiling xattr v1.6.1
+   Compiling sysinfo v0.39.6
+   Compiling asupersync-macros v0.5.0 ($BUILD_SSD/fsleaf-B-1796096928/asupersync/asupersync-macros)
+   Compiling socket2 v0.6.5
+   Compiling slab v0.4.12
+   Compiling hex v0.4.3
+   Compiling base64 v0.23.1
+   Compiling fs-alloc v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-alloc)
+   Compiling fs-substrate v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-substrate)
+   Compiling fs-ivl v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-ivl)
+   Compiling fs-toleralloc v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-toleralloc)
+warning: missing documentation for a struct field
+   --> crates/fs-toleralloc/src/structured_propagation.rs:300:24
+    |
+300 |     LeafRawClearance { node: StructuredNodeId },
+    |                        ^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a struct field
+   --> crates/fs-toleralloc/src/structured_propagation.rs:302:21
+    |
+302 |     LawLowerBound { law: StructuredLawId },
+    |                     ^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> crates/fs-toleralloc/src/structured_propagation.rs:304:21
+    |
+304 |     LawUpperBound { law: StructuredLawId },
+    |                     ^^^^^^^^^^^^^^^^^^^^
+
+warning: `fs-toleralloc` (lib) generated 3 warnings
+   Compiling fs-voi v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-voi)
+warning: missing documentation for an enum
+  --> crates/fs-voi/src/knowledge_gradient.rs:28:1
+   |
+28 | pub enum KnowledgeGradientError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:29:5
+   |
+29 |     InvalidShape,
+   |     ^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:30:5
+   |
+30 |     NonFiniteInput,
+   |     ^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:31:5
+   |
+31 |     NumericalRange,
+   |     ^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:32:5
+   |
+32 |     AllocationRefused,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:33:5
+   |
+33 |     Interrupted,
+   |     ^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-voi/src/knowledge_gradient.rs:59:5
+   |
+59 |     pub const fn envelope_segments(&self) -> usize { self.envelope_segments }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-voi/src/knowledge_gradient.rs:61:5
+   |
+61 |     pub fn has_information(&self) -> bool { self.log_expected_improvement.is_finite() }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `fs-voi` (lib) generated 8 warnings
+   Compiling fs-rand v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-rand)
+   Compiling fs-detaudit v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-detaudit)
+   Compiling fs-exec v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-exec)
+   Compiling fs-assimilate v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-assimilate)
+   Compiling fs-oed-e2e v0.0.1 ($BUILD_SSD/fsleaf-B-1796096928/frankensim/crates/fs-oed-e2e)
+warning: missing documentation for a variant
+  --> crates/fs-oed-e2e/src/plan/measurement.rs:90:28
+   |
+90 | pub enum MeasurementStop { ThresholdReached, ReadingLimit, NoUsefulAction }
+   |                            ^^^^^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a variant
+  --> crates/fs-oed-e2e/src/plan/measurement.rs:90:46
+   |
+90 | pub enum MeasurementStop { ThresholdReached, ReadingLimit, NoUsefulAction }
+   |                                              ^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-oed-e2e/src/plan/measurement.rs:90:60
+   |
+90 | pub enum MeasurementStop { ThresholdReached, ReadingLimit, NoUsefulAction }
+   |                                                            ^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-oed-e2e/src/plan/measurement.rs:94:32
+   |
+94 | pub enum MeasurementDecision { Acquire(MeasurementRequest), Stop(MeasurementStop) }
+   |                                ^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-oed-e2e/src/plan/measurement.rs:94:61
+   |
+94 | pub enum MeasurementDecision { Acquire(MeasurementRequest), Stop(MeasurementStop) }
+   |                                                             ^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:110:5
+    |
+110 |     pub fn alternative(&self) -> &str { &self.alternative.name }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:115:5
+    |
+115 |     pub const fn identity(&self) -> ContentHash { self.identity }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:117:5
+    |
+117 |     pub fn noise_variance(&self) -> QtyAny { self.variance_quantity(self.alternative.noise) }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:119:5
+    |
+119 |     pub fn predicted_posterior_variance(&self) -> QtyAny { self.variance_quantity(self.predicted_variance) }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:124:5
+    |
+124 |     pub const fn acquisition_cost(&self) -> AcquisitionCost { self.alternative.cost }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:147:5
+    |
+147 |     pub const fn value(&self) -> ObjectiveValue { self.value }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:149:5
+    |
+149 |     pub fn instrument(&self) -> &str { &self.instrument }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:151:5
+    |
+151 |     pub const fn request_identity(&self) -> ContentHash { self.request }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:166:5
+    |
+166 |     pub const fn request(&self) -> &MeasurementRequest { &self.request }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:168:5
+    |
+168 |     pub const fn outcome(&self) -> &MeasurementOutcome { &self.outcome }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:170:5
+    |
+170 |     pub const fn posterior_mean(&self) -> ObjectiveValue { self.posterior_mean }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:172:5
+    |
+172 |     pub const fn posterior_variance(&self) -> QtyAny { self.posterior_variance }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:174:5
+    |
+174 |     pub const fn evpi(&self) -> ObjectiveValue { self.evpi }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:176:5
+    |
+176 |     pub const fn assimilation_color(&self) -> &Color { &self.color }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:263:5
+    |
+263 |     pub const fn history_id(&self) -> ContentHash { self.history }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:265:5
+    |
+265 |     pub fn updates(&self) -> &[MeasurementUpdate] { &self.updates }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/measurement.rs:267:5
+    |
+267 |     pub fn evpi(&self) -> ObjectiveValue { ObjectiveValue::from_raw(self.evpi, self.threshold.spec()) }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for an associated type
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:17:5
+   |
+17 |     type Error;
+   |     ^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:18:5
+   |
+18 |     fn read(&mut self, request: &MeasurementRequest, cx: &Cx<'_>) -> Result<MeasurementOutcome, Self::Error>;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:29:5
+   |
+29 |     pub const fn request(&self) -> &MeasurementRequest { &self.request }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:31:5
+   |
+31 |     pub const fn outcome(&self) -> &MeasurementOutcome { &self.outcome }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:38:5
+   |
+38 |     pub fn into_parts(self) -> (MeasurementRequest, MeasurementOutcome) { (self.request, self.outcome) }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:63:16
+   |
+63 |     Provider { request: MeasurementRequest, source: E },
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:63:45
+   |
+63 |     Provider { request: MeasurementRequest, source: E },
+   |                                             ^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:66:13
+   |
+66 |     After { acquired: AcquiredMeasurement, source: MeasurementError },
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition.rs:66:44
+   |
+66 |     After { acquired: AcquiredMeasurement, source: MeasurementError },
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/acquisition/simulation.rs:112:5
+    |
+112 |     pub const fn identity(&self) -> ContentHash { self.identity }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:28:14
+   |
+28 |     Schema { expected: AcquisitionCostSpec, actual: AcquisitionCostSpec },
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:28:45
+   |
+28 |     Schema { expected: AcquisitionCostSpec, actual: AcquisitionCostSpec },
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:30:24
+   |
+30 |     DuplicateAttempt { id: String },
+   |                        ^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:32:20
+   |
+32 |     AttemptLimit { maximum: usize },
+   |                    ^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:34:17
+   |
+34 |     CostLimit { maximum: f64, committed_upper: f64, requested: f64 },
+   |                 ^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:34:31
+   |
+34 |     CostLimit { maximum: f64, committed_upper: f64, requested: f64 },
+   |                               ^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:34:53
+   |
+34 |     CostLimit { maximum: f64, committed_upper: f64, requested: f64 },
+   |                                                     ^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:58:5
+   |
+58 |     pub fn attempt_id(&self) -> &str { &self.attempt }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:60:5
+   |
+60 |     pub const fn request_identity(&self) -> ContentHash { self.request }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:86:5
+   |
+86 |     pub fn attempt_id(&self) -> &str { &self.attempt }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:88:5
+   |
+88 |     pub const fn request(&self) -> &MeasurementRequest { &self.request }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:106:5
+    |
+106 |     pub const fn limit(&self) -> AcquisitionCost { self.limit }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:108:5
+    |
+108 |     pub const fn max_attempts(&self) -> usize { self.max_attempts }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+   --> crates/fs-oed-e2e/src/plan/acquisition/budget.rs:110:5
+    |
+110 |     pub fn charges(&self) -> &[AcquisitionCharge] { &self.charges }
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `fs-oed-e2e` (lib) generated 46 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 41s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-detaudit/d95ed2cfb72eee47/out/fs_detaudit-d95ed2cfb72eee47)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/cross_isa_report.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-detaudit/da2e2698aa3400a2/out/cross_isa_report-da2e2698aa3400a2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/detaudit.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-detaudit/dded45c03b55138c/out/detaudit-dded45c03b55138c)
+
+running 7 tests
+test audit_json_lines_escape_subjects_and_stage_labels ... ok
+test audit_json_lines_exhaustively_escape_the_json_c0_range ... ok
+test cross_isa_report_classifies_every_declared_category ... ok
+test deterministic_subject_audits_identical_across_the_matrix ... ok
+test mode_delta_records_the_reproducibility_loss_honestly ... ok
+test seeded_arrival_order_violation_is_caught_and_localized_to_the_reduce_stage ... ok
+test undeclared_divergence_and_violated_envelopes_are_never_clean ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/real_subjects.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-detaudit/86a7e55dc6ebfd06/out/real_subjects-86a7e55dc6ebfd06)
+
+running 4 tests
+test emit_isa_ledger ... ignored, ISA-ledger emitter: run per host to feed the cross-ISA report (bead 6nb.6)
+test fs_rand_stream_audits_bit_identical_across_the_host_matrix ... ok
+test fs_exec_reduction_audits_bit_identical_across_the_host_matrix ... ok
+test pv_demo_study_audits_replay_deterministic ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+   Doc-tests fs_detaudit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

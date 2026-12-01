@@ -41,13 +41,20 @@ snapshots.
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
 - **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
-  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 worker first refused admission
-  (22 GiB free against a 30 GiB floor) and is now offline. BD-021 stays open until that worker is back with about 8 GiB
-  freed, or the owner names another aarch64 host. BD-022 and BD-023 are implemented, with their evidence committed
-  (sections 18 and 19); their closes wait on BD-021.
-- **BD-028 leaf receipts.** The tooling is in place (section 22), but no receipt exists yet. Dispatch
-  `bd028-fsleaf.yml` with `head` set to FrankenSim HEAD (resolve it with `git ls-remote` at dispatch). It needs
-  native arm64 and x86-64 runners, so it waits on the GitHub Actions queue or on a native aarch64 worker.
+  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 rch worker refused admission
+  that day (22 GiB free against a 30 GiB floor). It is back online, but on 2026-12-01 rch still refused it a test build:
+  20 GiB free against the 40 GiB of headroom it requires, counting active reservations and the reserve floor. BD-021
+  stays open until about 20 GiB is freed on that worker, or the owner names another aarch64 host. BD-022 and BD-023
+  are implemented, with their evidence committed (sections 18 and 19); their closes wait on BD-021.
+- **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
+  - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
+    ledger row fails `fs-vvreg`'s own test;
+  - candidate C, `3a08c11013`, passes all 13 crates.
+
+  No aarch64 receipt exists, so no candidate has a closure. Dispatch `bd028-fsleaf.yml` (its default candidate is C)
+  once the Actions queue moves, or run the leaf on a native aarch64 worker. The P receipt (`9864034`, the pin
+  `forl-types` and `forl-qty` use) is still pending; its first run failed an `fs-thermochem` test that FrankenSim fixed
+  after P. If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
@@ -96,7 +103,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
 | Parallel substrate stream merged | Milestone (untagged) | 2026-11-30 | 44 commits pushed in parallel: the `forl-types` codec, IDs, stamps and refusal catalogue; the `forl-store` CAS and journal; `forl-runtime` budgets; the material crates; and forecast and archive hardening. They are merged with the lint work: 274 workspace tests pass, and the §60.3 erratum E-WK0-01 clears the two crate-table findings |
 | First unit operations | Milestone (untagged) | 2026-11-30 | 21 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, draw fitting from reflux and pumparound duty, an hourly atmospheric-to-vacuum train), `forl-qty` with Lee–Kesler vapor pressures and P–T flashes, the TBP grids, and origin tracking through blends and splits. After the fmt fix and §60.3 erratum E-WK0-02, 340 workspace tests pass |
-| FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name; no real receipt exists yet |
+| FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name. x86-64 receipts: FrankenSim HEAD fails only on an upstream `fs-vvreg` ledger gap, and `3a08c11013` passes all 13 crates. No aarch64 receipt yet |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1032,8 +1039,8 @@ FORL imports 13 crates from FrankenSim, and `forl-types` already pins one of the
 [`9864034`](https://github.com/Dicklesworthstone/frankensim/commit/986403454878a41ae315d4b88664c863264c00d8)). BD-028
 asks whether those crates build and pass their own tests on the pinned toolchain `nightly-2026-08-31`, on native
 aarch64 and native x86-64, at one FrankenSim revision. Until a receipt answers that, every FORL crate that consumes
-FrankenSim rests on an unchecked assumption. This milestone delivers the tooling that produces and checks the receipt;
-the receipt itself does not exist yet. Commit:
+FrankenSim rests on an unchecked assumption. This milestone delivers the tooling that produces and checks the receipt,
+and the first x86-64 receipts; the aarch64 half does not exist yet. Tooling commit:
 [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90).
 
 **Delivered capability**
@@ -1056,9 +1063,14 @@ the receipt itself does not exist yet. Commit:
   - refuses a full scratch disk (`scratch_exhausted`, exit 5) rather than record it as a leaf failure.
 
   `scripts/e2e/bd_028_fetch.sh` fetches each repository at exactly one commit and clears its write bits.
-- **CI:** `.github/workflows/bd028-fsleaf.yml`, dispatch only. It runs candidates A (`f2cc89fb85`, the plan's printed
-  pin), P (`9864034`, the `forl-types` pin) and B (FrankenSim HEAD at dispatch) on `ubuntu-24.04-arm` and
-  `ubuntu-24.04`, then combines them.
+- **CI:** `.github/workflows/bd028-fsleaf.yml`, dispatch only. It runs the chosen candidates on `ubuntu-24.04-arm` and
+  `ubuntu-24.04`, then combines them. The candidates are:
+  - A, `f2cc89fb85`, the plan's printed pin;
+  - P, `9864034`, the `forl-types` pin;
+  - B, FrankenSim HEAD at dispatch;
+  - C, `3a08c11013`, the default.
+
+  A planner step refuses an unknown label, or B without a 40-hex `head`.
 - **Tests:** `xtask/tests/bd_028.rs`, 10 tests over `tests/fixtures/bd_028/`. `make_fixtures.py` is an independent
   Python implementation of the verdicts and reproduces the committed fixtures byte for byte:
   - its 7 honest manifests rebuild byte for byte in Rust;
@@ -1069,10 +1081,35 @@ the receipt itself does not exist yet. Commit:
   On an rch x86-64 worker, `cargo test -p xtask` passed 135 tests, and `clippy -p xtask --all-targets -D warnings`
   and `fmt --check` were clean.
 
+**The x86-64 receipts** (rch workers, `LocalSelfVerified`; files in `evidence/BD-028/rch-x86_64/`, notes in
+`evidence/BD-028/NOTES.md`)
+
+- **B, FrankenSim HEAD `fe92bd766a`: Fail, on `dev_pins` only.**
+  - 12 of the 13 crates pass, including `fs-thermochem` (914 tests) and `fs-blake3` with its 2 vector tests.
+  - `fs-vvreg` fails `committed_ledger_has_no_orphan_instrument_data_files`. FrankenSim
+    [`11efdc795`](https://github.com/Dicklesworthstone/frankensim/commit/11efdc795) committed
+    `data/instruments/percussion-reference-ranges.json` without a row in `data/instruments/ledger.tsv`. The gap is
+    still there at FrankenSim HEAD `74b4e502e`.
+- **C, `3a08c11013`: Pass on x86-64.**
+  - C is the last FrankenSim commit before `11efdc795`, and it carries the `fs-thermochem` fix
+    [`3e579e7e03`](https://github.com/Dicklesworthstone/frankensim/commit/3e579e7e03).
+  - All five arms pass: 13 crates, 2,118 tests, none failed.
+  - C was chosen after the B and P results, and its manifest records that reason.
+- **P, `9864034`: pending.**
+  - Its first run lost the xtask binary to a worker's scratch cleaner before the last row, so it wrote no manifest.
+    The script now runs a private copy of xtask.
+  - The rows it did write show `fs-thermochem` failing one test, the one FrankenSim fixed in `3e579e7e03` after P.
+    Cargo stopped at that test binary, so the other 5 of its 6 binaries did not run.
+
+`xtask receipt verify-fsleaf` accepts both manifests and their receipts (exit 0).
+
 **Closed workstreams**
 
-- None. No leaf receipt exists on either ISA, so whether any candidate passes is still unknown. GitHub Actions has
-  queued every run since 2026-11-30 23:44 UTC without starting one, and no native aarch64 rch worker is online.
+- None.
+  - No aarch64 receipt exists, so no candidate has a closure.
+  - GitHub Actions has queued every run since 2026-11-30 23:44 UTC without starting one.
+  - The one native aarch64 rch worker is back online, but rch refuses it a build: 20 GiB free against the 40 GiB it
+    requires.
 
 ---
 
