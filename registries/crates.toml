@@ -389,7 +389,9 @@ tier = "K2"
 codename = "Pipestill"
 first = "M1"
 kloc_m6 = "6-10"
-deps = ["forl-stream", "forl-basis"]
+# §60.3 erratum E-WK0-02 (2026-12-01, LEAD_INTEGRATION_LOG): `qty` added; INV-PS-04 has M1 truth kernels use fs-math's
+# strict `det` functions only as re-exported by forl-qty, and this crate calls `forl_qty::det::{exp, ln}`.
+deps = ["forl-qty", "forl-stream", "forl-basis"]
 same_layer = [{ to = "forl-stream", declared = "K2->K1" }, { to = "forl-basis", declared = "K2->K0" }]
 upstream = ["fs-thermochem"]
 
@@ -400,7 +402,9 @@ tier = "K3"
 codename = "Pipestill"
 first = "M1"
 kloc_m6 = "25-40"
-deps = ["forl-stream", "forl-thermo-bridge", "forl-assay", "forl-claim", "forl-gym-contract", "forl-balance"]
+# §60.3 erratum E-WK0-02 (2026-12-01, LEAD_INTEGRATION_LOG): `qty` added; INV-PS-04 routes an M1 truth kernel's
+# deterministic math through forl-qty. The crate declares the edge but does not call forl-qty yet.
+deps = ["forl-qty", "forl-stream", "forl-thermo-bridge", "forl-assay", "forl-claim", "forl-gym-contract", "forl-balance"]
 same_layer = [
     { to = "forl-stream", declared = "K3->K1" },
     { to = "forl-thermo-bridge", declared = "K3->K2" },

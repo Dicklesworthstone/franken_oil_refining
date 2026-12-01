@@ -151,6 +151,10 @@ logstep 1 declarations 0 "$S" "-" null "budget cores=$FORL_JOB_CORES mem_gb=$FOR
 # ---- step 3 (toolchain) runs before step 2 logs, so the step log can be named by host triple --------------------
 S3=$(date +%s)
 W=$(mktemp -d "${BUILD_SSD%/}/build/bd028-fsleaf/work.XXXXXX") || fail 1 declarations "$S3" "cannot create a work dir" 2 '"build_ssd"'
+# Run a private copy of xtask: on a shared build host a scratch cleaner may remove the xtask target dir during the
+# long crate builds (observed on the first real run, where the binary vanished before the 13th row was written).
+cp "$XTASK" "$W/xtask" || fail 1 declarations "$S3" "cannot copy xtask into the work dir" 2 '"build_ssd"'
+XTASK="$W/xtask"
 if ! rustup toolchain list 2>/dev/null | awk '{print $1}' | grep -q "^$PIN"; then
   fail 3 toolchain "$S3" "rustup has no $PIN toolchain (input missing)" 5 '"toolchain_missing"'
 fi

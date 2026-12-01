@@ -40,8 +40,11 @@ impl LeeKeslerCard {
         lower_k: f64,
         upper_k: f64,
     ) -> Result<Self, VaporPressureError> {
-        if !critical_k.is_finite() || critical_k <= 0.0
-            || !critical_pa.is_finite() || critical_pa <= 0.0 {
+        if !critical_k.is_finite()
+            || critical_k <= 0.0
+            || !critical_pa.is_finite()
+            || critical_pa <= 0.0
+        {
             return Err(VaporPressureError::InvalidCriticalProperties);
         }
         if !(lower_k > 0.0 && lower_k <= upper_k && upper_k < critical_k) {
@@ -50,7 +53,13 @@ impl LeeKeslerCard {
         if !omega.is_finite() {
             return Err(VaporPressureError::InvalidAcentricFactor);
         }
-        Ok(Self { critical_k, critical_pa, omega, lower_k, upper_k })
+        Ok(Self {
+            critical_k,
+            critical_pa,
+            omega,
+            lower_k,
+            upper_k,
+        })
     }
 
     /// Infer omega from the measured normal boiling point at 101325 Pa and
