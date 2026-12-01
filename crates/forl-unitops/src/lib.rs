@@ -11,6 +11,7 @@ pub mod gas_plant;
 pub mod heater;
 pub mod hydrotreater;
 pub mod kremser;
+pub mod network;
 pub mod pumparound;
 mod recovery;
 pub mod response;
