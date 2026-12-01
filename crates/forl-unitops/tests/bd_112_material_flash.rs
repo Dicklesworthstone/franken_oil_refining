@@ -41,7 +41,17 @@ fn pressure_moves_molecules_and_carries_explicit_free_trace_routes() {
     assert_eq!(mid.vapor.rows()[&ComponentIx(1)], stock(10));
     assert_eq!(mid.liquid.traces()[&TraceAccount::SodiumChloride], 1);
     assert_eq!(StreamInventory::mix(&layout, &[mid.vapor,mid.liquid]).unwrap(), feed);
-    assert_eq!(run(3.0 * p).equilibrium.phase, Phase::Liquid);
+    // With no carrier vapor, mechanical entrainment cannot produce overhead.
+    let law = forl_unitops::wash::WashZoneLaw::new(5.0, 0.5, 0.1, 1000).unwrap();
+    let inactive = forl_unitops::vacuum::wash_flash_products(&layout, run(3.0*p), &law, 5.0).unwrap();
+    assert_eq!(inactive.equilibrium.phase, Phase::Liquid);
+    assert_eq!(inactive.applied_entrained_parts, 0);
+    assert_eq!(inactive.bottoms, feed);
+    let active = forl_unitops::vacuum::wash_flash_products(&layout, run(p), &law, 5.0).unwrap();
+    assert_eq!(active.applied_entrained_parts, 500);
+    assert_eq!(active.overhead.rows()[&ComponentIx(0)], stock(25));
+    assert_eq!(active.overhead.rows()[&ComponentIx(1)], stock(20));
+    assert_eq!(StreamInventory::mix(&layout, &[active.overhead, active.bottoms]).unwrap(), feed);
     assert_eq!(run(0.25 * p).equilibrium.phase, Phase::Vapor);
 }
 

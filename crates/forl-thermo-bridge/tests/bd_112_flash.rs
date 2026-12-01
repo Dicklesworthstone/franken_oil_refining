@@ -41,6 +41,8 @@ fn no_flow_single_phase_and_saturation_require_no_root_search() {
     let vapor = flash_k(&[bin(0, 1, 20.0), bin(1, 2, 1.0)], TOL, 0).unwrap();
     assert_eq!(vapor.phase, Phase::Vapor);
     assert!(vapor.recoveries.iter().all(|r| r.vapor_fraction == 1.0));
+    let large = [bin(0, 1 << 53, 2.0), bin(1, 1, 3.0), bin(2, 1, 4.0)];
+    assert_eq!(flash_k(&large, TOL, 0).unwrap().recovered_vapor_fraction, 1.0);
     assert_eq!(flash_k(&[bin(0, 10, 1.0), bin(1, 0, 20.0)], TOL, 40).unwrap_err(), FlashError::IndeterminatePhase);
 }
 

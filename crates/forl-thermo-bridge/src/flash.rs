@@ -98,6 +98,7 @@ fn rr(feed: &[FlashBin], total: u64, beta: f64) -> f64 {
 
 fn result(feed: &[FlashBin], total: u64, phase: Phase, beta: f64, iterations: u8) -> FlashResult {
     let mut vapor_moles = 0.0;
+    let mut rounding = 0.0;
     let recoveries = feed.iter().map(|bin| {
         let vapor_fraction = match phase {
             Phase::NoFlow | Phase::Liquid => 0.0,
@@ -107,13 +108,19 @@ fn result(feed: &[FlashBin], total: u64, phase: Phase, beta: f64, iterations: u8
                 vapor / ((1.0 - beta) + vapor)
             }
         };
-        vapor_moles += bin.amount_nmol as f64 * vapor_fraction;
+        let increment = bin.amount_nmol as f64 * vapor_fraction - rounding;
+        let next = vapor_moles + increment;
+        rounding = (next - vapor_moles) - increment;
+        vapor_moles = next;
         VaporRecovery { component: bin.component, vapor_fraction }
     }).collect();
     FlashResult {
         phase,
         vapor_fraction: beta,
-        recovered_vapor_fraction: if total == 0 { 0.0 } else { vapor_moles / total as f64 },
+        recovered_vapor_fraction: match phase {
+            Phase::TwoPhase => vapor_moles / total as f64,
+            _ => beta,
+        },
         recoveries,
         iterations,
     }

@@ -8,6 +8,7 @@ pub mod pumparound;
 pub mod response;
 mod recovery;
 pub mod separation;
+pub mod vacuum;
 pub mod wash;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
