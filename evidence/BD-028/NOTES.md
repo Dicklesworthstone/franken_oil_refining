@@ -76,7 +76,7 @@ It was chosen after the B and P results, for the reason recorded in its manifest
   906 and `fs-vvreg` 189.
 - `xtask receipt verify-fsleaf` accepts the manifest and the receipt (exit 0).
 - This is one ISA only. C closes only if the native aarch64 run at the same revision, constellation and `Cargo.lock`
-  also passes. `.github/workflows/bd028-fsleaf.yml` runs C on `ubuntu-24.04-arm` and `ubuntu-24.04` by default.
+  also passes.
 
 ### P: `9864034548`, the revision `forl-types` and `forl-qty` pin
 
@@ -98,22 +98,23 @@ Run on rch worker vmi1152480, from FORL `01b7305` like B and C.
 
 ## aarch64: not run yet
 
-C's aarch64 leaf has two possible hosts:
+FORL builds and tests only on rch workers and dsr build hosts (owner policy, 2026-12-01). `bd028-fsleaf.yml` targets
+GitHub-hosted runners, so it is not a route; it never completed a run, and all of the repository's workflows are
+disabled. C's aarch64 leaf therefore waits on:
 
 - **The native aarch64 rch worker `mminiold`.** Its free space is no longer the blocker (it is up from 20 to 47 GiB).
   Its external build volume has not been attached since a reboot, so every rch build there ends "completion
   unconfirmed". The details, and how a job is routed to that `os = "darwin"` worker, are in
   `evidence/BD-021/NOTES.md`.
-- **`bd028-fsleaf.yml` on `ubuntu-24.04-arm`.** The Actions queue stalled for most of 2026-12-01 and had drained by
-  12:58 UTC. This workflow has not run yet. Before its first run, `bd_028_fsleaf.sh` got the fix that the BD-021
-  workflow's first run called for: it records `rustc -Vv` from stdout only, so rustup's install progress cannot lead
-  the record that the receipt checks.
+- **Another native aarch64 host the owner names**, through rch or dsr (see `evidence/BD-021/NOTES.md`).
+
+Since `a43fe50`, `bd_028_fsleaf.sh` records `rustc -Vv` from stdout only, the fix for the defect BD-021's script showed
+on a host that installs the toolchain on first use.
 
 The pairing does not depend on the FORL commit. `xtask receipt fsleaf-combine` requires one manifest per ISA with the
-same FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. The workflow makes its
-own x86-64 manifest and combines the pair itself. An aarch64 manifest of C could also be combined with the rch x86-64
-manifest above, but only by naming both files deliberately, because the rch files sit outside the directory that
-`bd_028_fsleaf.sh combine` reads.
+same FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. An aarch64 manifest of
+C from `mminiold` would be combined with the rch x86-64 manifest above by naming both files deliberately, because the
+rch files sit outside the directory that `bd_028_fsleaf.sh combine` reads.
 
 ## What this means for FORL's pin
 

@@ -125,9 +125,9 @@ logstep 1 declarations 0 "$S" "-" null "budget cores=$FORL_JOB_CORES mem_gb=$FOR
 
 # ---- step 2: toolchain ---------------------------------------------------------------------------------------------
 S=$(date +%s)
-# Only stdout is `rustc -Vv` verbatim. On a host that has not installed the pin yet (a fresh CI runner), rustup writes
-# its install progress ("info: syncing channel updates ...") to stderr; captured with 2>&1 it led the file, and the
-# receipt correctly refused it at step 7 (GitHub run 46552406065, 2026-12-01).
+# Only stdout is `rustc -Vv` verbatim. On a host that has not installed the pin yet, rustup writes its install progress
+# ("info: syncing channel updates ...") to stderr; captured with 2>&1 it led the file, and the receipt correctly
+# refused it at step 7 (observed 2026-12-01).
 rustc -Vv > "$W/rustc-vv.txt" 2> "$W/rustc-vv.err" || fail 2 toolchain "$S" "rustc -Vv failed: $(tail -n 3 "$W/rustc-vv.err")"
 cargo -V > "$W/cargo-v.txt" 2> "$W/cargo-v.err" || fail 2 toolchain "$S" "cargo -V failed: $(tail -n 3 "$W/cargo-v.err")"
 head -n 1 "$W/rustc-vv.txt" | grep -q '^rustc ' \

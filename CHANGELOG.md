@@ -49,15 +49,14 @@ snapshots.
     approval, two idle trees were moved off it into verified archives, raising its free space from 20 to 47 GiB. Its
     external build volume has not been attached since a reboot, though, so every rch build there ends "completion
     unconfirmed".
-  - The other route, `week1-receipt.yml` on GitHub's native Arm runner, ran once, at `ff38fba`. Both runners built the
-    workspace and passed steps 1–6, but step 7 refused both receipts: on a fresh runner rustup installs the pin on first
-    use, and the script captured that install progress (stderr) into the `rustc -Vv` record, which must begin with
-    `rustc `. The validator was right to refuse it. The script now records stdout only and checks it at step 2. The
-    workflow installs the toolchain in its own step, and writes into a fresh directory because `receipt write`
-    appends. `bd_028_fsleaf.sh` had the same `2>&1` capture, and now records stdout only as well.
+  - FORL builds and tests only on rch workers and dsr build hosts (owner policy, 2026-12-01), so GitHub-hosted runners
+    are not a route. All six repository workflows are disabled. A run of `week1-receipt.yml` on them still exposed a
+    real defect for any host that installs the pinned toolchain on first use: the script captured `rustc -Vv` with
+    `2>&1`, so rustup's install progress led the record, which must begin with `rustc `. The validator was right to
+    refuse it. Since `a43fe50` both e2e scripts record `rustc -Vv` from stdout only and check it before building.
 
-  BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes, from the reattached volume or from
-  `week1-receipt.yml`, or until the owner names another aarch64 host. BD-022 and BD-023 are implemented, with their
+  BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes on `mminiold` once its volume is back, or
+  on another native aarch64 host the owner names through rch or dsr. BD-022 and BD-023 are implemented, with their
   evidence committed (sections 18 and 19); their closes wait on BD-021.
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
@@ -66,9 +65,9 @@ snapshots.
     FrankenSim fixed after P;
   - candidate C, `3a08c11013`, passes all 13 crates.
 
-  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. The native aarch64
-  rch worker is blocked as for BD-021. The GitHub Actions queue is moving again (its backlog finished by 12:58 UTC on
-  2026-12-01), so `bd028-fsleaf.yml`, whose default candidate is C, is the route to C's aarch64 run.
+  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. C's aarch64 run
+  waits on the same host as BD-021's: `mminiold` once its volume is back, or another host the owner names through
+  rch or dsr. `bd028-fsleaf.yml` is not a route (no GitHub-hosted runners).
   If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
@@ -872,7 +871,7 @@ isolation) and [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refi
 
   `scripts/e2e/bd_022_close_reasons.sh` runs six steps. Over the live export: 10 closes, all pre-lint, 0 findings.
 - **CI:** `.github/workflows/close-reasons.yml` runs the lint on every push to `main` and every pull request. It is the
-  repository's first CI job.
+  repository's first CI job. (Disabled on 2026-12-01 with the other workflows: FORL uses only rch and dsr.)
 - **Details:**
   [`evidence/BD-022/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-022/NOTES.md).
 
@@ -956,7 +955,7 @@ in which every test passed. Nobody has yet checked this code against its beads' 
   timestamp-proof checks before admission, serialized registrations, scoring of archived observations, and
   publisher-bound archive manifests with resumable captures.
 - **CI:** `substrate-tests` runs on `ubuntu-24.04` and `ubuntu-24.04-arm`. There are also `forecast-tests` and
-  `archive-tests`.
+  `archive-tests`. (All disabled on 2026-12-01: FORL uses only rch and dsr.)
 
 **Merge fixes** ([`3da6e48`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3da6e48aa6d153f945b4ec8d4e11e6c79180cd69))
 
@@ -1080,8 +1079,8 @@ and the first x86-64 receipts; the aarch64 half does not exist yet. Tooling comm
   - refuses a full scratch disk (`scratch_exhausted`, exit 5) rather than record it as a leaf failure.
 
   `scripts/e2e/bd_028_fetch.sh` fetches each repository at exactly one commit and clears its write bits.
-- **CI:** `.github/workflows/bd028-fsleaf.yml`, dispatch only. It runs the chosen candidates on `ubuntu-24.04-arm` and
-  `ubuntu-24.04`, then combines them. The candidates are:
+- **CI:** `.github/workflows/bd028-fsleaf.yml`, dispatch only (disabled on 2026-12-01: FORL uses only rch and dsr). It
+  runs the chosen candidates on `ubuntu-24.04-arm` and `ubuntu-24.04`, then combines them. The candidates are:
   - A, `f2cc89fb85`, the plan's printed pin;
   - P, `9864034`, the `forl-types` pin;
   - B, FrankenSim HEAD at dispatch;

@@ -102,23 +102,21 @@ The only native aarch64 rch worker is `mminiold`. The dispatcher's local cargo i
   `RCH_CARGO_WRAPPER_BYPASS=1` and `RCH_CARGO_WRAPPER_ORIGIN=rch` to a remote command's environment
   (`rch/src/transfer.rs`), and with that pair the shim runs the real cargo instead of offloading again. The job-mode
   path was not traced separately, so the run checks for the pair inside the job before it builds.
-- **The GitHub route.** `week1-receipt.yml` runs the same script on GitHub's native Arm runner. Its first run, at
-  `ff38fba` (run 46552406065, 05:14–05:22 UTC on 2026-12-01, after the Actions queue had stalled for hours), failed
-  on both runners at step 7. Steps 1–6 passed on both (builds of 205 s on Arm and 213 s on x86-64; `bd_021` 11
-  passed), but `receipt write` refused the record: "`rustc_version` must be `rustc -Vv` verbatim". On a fresh runner
-  rustup installs the pin on first use. The script captured `rustc -Vv` with `2>&1`, so rustup's
-  "info: syncing channel updates …" line led the file. The validator was right. The fix, made after that run:
-  - the script records `rustc -Vv` and `cargo -V` from stdout only, and step 2 refuses output that does not begin with
-    `rustc ` or `cargo `;
-  - the workflow installs the toolchain in its own step;
-  - each job writes into a fresh `ci-out/BD-021/`, because `receipt write` appends and the x86-64 job would otherwise
-    add its record to the committed `receipt-x86_64-unknown-linux-gnu.jsonl`.
+- **No GitHub-hosted runners.** FORL builds and tests only on rch workers and dsr build hosts (owner policy,
+  2026-12-01). An earlier `week1-receipt.yml` run on GitHub's runners is not evidence, and all of the repository's
+  workflows are disabled. That run did expose one real script defect, which applies to any host that installs the
+  pinned toolchain on first use: the script captured `rustc -Vv` with `2>&1`, so rustup's "info: syncing channel
+  updates …" line led the record and `receipt write` refused it ("`rustc_version` must be `rustc -Vv` verbatim"). The
+  validator was right. Since `a43fe50` the script records `rustc -Vv` and `cargo -V` from stdout only, and step 2
+  refuses output that does not begin with `rustc ` or `cargo `.
 
 BD-021 stays open until one of these happens:
 
-- `week1-receipt.yml` passes on `ubuntu-24.04-arm` at a commit whose `Cargo.lock` BLAKE3 is `2636411b…` (or both
-  ISAs run again), and the receipt passes the local checks above;
-- the external volume is reattached, and the script passes on `mminiold` under the same condition;
-- the owner names another native aarch64 host.
+- the external volume is reattached, and the script passes on `mminiold` (through rch) at a commit whose
+  `Cargo.lock` BLAKE3 is `2636411b…` (or both ISAs run again), and the receipt passes the local checks above;
+- the owner names another native aarch64 host reachable through rch or dsr. dsr's configured darwin/arm64 builders
+  are this dispatcher (`mmini`), mac-mini-max (`mmax`) and `mminiold`. `dsr build` runs a repository's configured
+  cargo build in a release snapshot and packages its binaries; it has no command that runs an arbitrary script, and
+  this dispatcher's cargo shim never compiles locally. Using a dsr host for this receipt is the owner's call.
 
 Lowering the disk floor is not an option.
