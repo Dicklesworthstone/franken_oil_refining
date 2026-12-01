@@ -25,3 +25,21 @@ iteration-budget exhaustion and a target between adjacent representable settings
 Determining volatility and FI from temperatures and pumparound duties, fitting the
 wash-law correlation, CCR subaccounts, thermal dynamics and qualification of the
 unit cards remain open.
+
+## Run a draw calculation
+
+The example reads component indices, feed rates and evaluated odds from standard
+input. Rates and tolerance share the unit chosen for the input table. The output
+CSV gives relative weights in the seven-port order consumed by the cut card.
+
+```sh
+cargo run --locked -p forl-unitops --example fit_draw -- diesel 100 0 <<'CSV'
+component,rate,odds_numerator,odds_denominator
+0,100,4,1
+1,100,1,4
+CSV
+```
+
+The two-bin case draws 80 rate units from the first bin and 20 from the second.
+Its diesel-to-residue weights are 4:1 and 1:4. The program writes the achieved
+rate and iteration count to standard error so the CSV can be redirected.
