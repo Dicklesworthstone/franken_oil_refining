@@ -4,6 +4,7 @@
 pub mod cdu;
 pub mod column;
 pub mod draw;
+pub mod heater;
 pub mod pumparound;
 mod recovery;
 pub mod response;
