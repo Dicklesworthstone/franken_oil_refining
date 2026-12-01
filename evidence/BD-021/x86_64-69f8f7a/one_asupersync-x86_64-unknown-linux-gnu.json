@@ -1,0 +1,1 @@
+{"asupersync":[{"id":"registry+https://github.com/rust-lang/crates.io-index#asupersync@0.7.0","source":"registry+https://github.com/rust-lang/crates.io-index","version":"0.7.0"}],"check":"one asupersync id (INV-RT-01, L-4, L-5)","enabled_features":[],"exit":0,"namers":["forl-runtime"],"problems":[]}

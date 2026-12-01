@@ -42,11 +42,17 @@ snapshots.
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
 - **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
-  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 rch worker refused admission
-  that day (22 GiB free against a 30 GiB floor). It is back online, but on 2026-12-01 rch still refused it a test build:
-  20 GiB free against the 40 GiB of headroom it requires, counting active reservations and the reserve floor. BD-021
-  stays open until about 20 GiB is freed on that worker, or the owner names another aarch64 host. BD-022 and BD-023
-  are implemented, with their evidence committed (sections 18 and 19); their closes wait on BD-021.
+  native host, with identical `Cargo.lock` BLAKE3 and toolchain channel.
+  - x86-64 passed on 2026-11-30. After E-M1-01 changed the lockfile, it passed again on 2026-12-01 at `69f8f7a`
+    (lockfile `2636411b…`); see `evidence/BD-021/x86_64-69f8f7a/`.
+  - aarch64 is blocked. The only native aarch64 rch worker refused builds for lack of disk. With the owner's approval,
+    two idle trees were moved off it into verified archives, raising its free space from 20 to 47 GiB.
+  - Its external build volume has not been attached since a reboot, though, so every rch build there ends
+    "completion unconfirmed". The other route, `week1-receipt.yml` on GitHub's native Arm runner, waits on an Actions
+    queue that has started nothing since 01:39 UTC.
+
+  BD-021 stays open until that volume is reattached, the queue moves, or the owner names another aarch64 host. BD-022
+  and BD-023 are implemented, with their evidence committed (sections 18 and 19); their closes wait on BD-021.
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
     ledger row fails `fs-vvreg`'s own test;
@@ -54,9 +60,10 @@ snapshots.
     FrankenSim fixed after P;
   - candidate C, `3a08c11013`, passes all 13 crates.
 
-  No aarch64 receipt exists, so no candidate has a closure. Dispatch `bd028-fsleaf.yml` (its default candidate is C)
-  once the Actions queue moves, or run the leaf on a native aarch64 worker. If C closes on both ISAs, whether to move
-  those pins from P to C is the owner's decision (INT-cc3-14).
+  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. The aarch64 hosts
+  are blocked as for BD-021. Once the native worker's volume is back, run C's leaf there right after the BD-021
+  aarch64 receipt; otherwise dispatch `bd028-fsleaf.yml` (its default candidate is C) once the Actions queue moves.
+  If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema

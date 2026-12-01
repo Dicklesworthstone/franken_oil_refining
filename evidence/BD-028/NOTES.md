@@ -41,6 +41,11 @@ Each run below was made on an rch x86-64 worker (`x86_64-unknown-linux-gnu`, nat
 The files are under `rch-x86_64/<candidate>-<revision>/`, outside the directory that `bd_028_fsleaf.sh combine`
 reads, so they cannot pair with a CI manifest by accident.
 
+All three receipts were checked again later on 2026-12-01, at FORL
+[`69f8f7a`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/69f8f7aba2fde9bf6cccf6e33443e81123bfd815),
+after the gas-plant and hydrotreater merges, as an rch job on worker `hz3`. For each one, `verify-fsleaf` exits 0 with
+no problems, and `receipt validate` exits 0. The arm verdicts are unchanged.
+
 ### B: FrankenSim HEAD at execution, `fe92bd766a`
 
 Resolved with `git ls-remote` at 2026-12-01T03:45:40Z. Run on rch worker vmi1293453.
@@ -91,8 +96,19 @@ Run on rch worker vmi1152480, from FORL `01b7305` like B and C.
   manifest, because a scratch cleaner on the worker removed the xtask binary before the 13th row. The script now
   runs a private copy of xtask. That run's partial rows are not committed.
 
+## aarch64: not run yet
+
+C's aarch64 leaf has two possible hosts, and neither could run it on 2026-12-01:
+
+- **The native aarch64 rch worker `mminiold`.** Its free space is no longer the blocker (it is up from 20 to 47 GiB).
+  Its external build volume has not been attached since a reboot, so every rch build there ends "completion
+  unconfirmed". The details, and how a job is routed to that `os = "darwin"` worker, are in
+  `evidence/BD-021/NOTES.md`. The plan is to run C's leaf there right after the BD-021 aarch64 receipt.
+- **`bd028-fsleaf.yml` on `ubuntu-24.04-arm`.** The Actions queue has not started a run since 01:39 UTC.
+
 ## What this means for FORL's pin
 
 `forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's leaf fails on x86-64
-(`transitive_core`), while C's passes. INT-cc3-14 admits one FrankenSim revision for every `fs` crate, so moving the pins from P to C is the natural
-next step if C's aarch64 run passes. That is an integration decision for the owner, not a change made here.
+(`transitive_core`), while C's passes. INT-cc3-14 admits one FrankenSim revision for every `fs` crate, so moving the
+pins from P to C is the natural next step if C's aarch64 run passes. That is an integration decision for the owner,
+not a change made here.
