@@ -382,6 +382,44 @@ fn saturated_recovery_preserves_bypass_stock_and_explicit_traces() {
 }
 
 #[test]
+fn pure_component_saturation_brackets_and_both_sensible_branches_are_solved() {
+    let f = Fixture::new(true);
+    let pressure = pressure_card().saturation_pressure_pa(373.2).unwrap();
+    let c = PhConditions {
+        pressure_pa: pressure,
+        maximum_temperature_k: 450.0,
+        recovery_denominator: 100,
+        ..conditions(total(-145_942))
+    };
+    let result = f.ph(c).unwrap();
+    let bracket = result.saturation.unwrap();
+    assert!(bracket.lower_temperature_k <= 373.2);
+    assert!(bracket.upper_temperature_k >= 373.2);
+    assert!(
+        bracket.upper_temperature_k - bracket.lower_temperature_k
+            <= c.saturation_temperature_tolerance_k
+    );
+    assert_eq!((result.residual_j, bracket.vapor_weight), (0, 40));
+    for (temperature, phase) in [(330.0, Phase::Liquid), (430.0, Phase::Vapor)] {
+        let target = f.pt(temperature, pressure).total_enthalpy;
+        let result = f.ph(PhConditions { target, ..c }).unwrap();
+        assert!((result.temperature_k - temperature).abs() < 0.02);
+        assert_eq!(result.flash.material.equilibrium.phase, phase);
+        assert_eq!(result.residual_j, 0);
+    }
+    let target = f.pt(330.0, pressure).total_enthalpy;
+    let liquid = f
+        .ph(PhConditions {
+            target,
+            maximum_temperature_k: 350.0,
+            ..c
+        })
+        .unwrap();
+    assert_eq!(liquid.flash.material.equilibrium.phase, Phase::Liquid);
+    assert!(liquid.saturation.is_none());
+}
+
+#[test]
 fn endpoints_and_zero_flow_need_no_bisection_work() {
     let f = Fixture::new(false);
     for temperature in [300.0, 495.0] {

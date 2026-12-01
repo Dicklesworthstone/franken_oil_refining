@@ -34,10 +34,24 @@ mole fraction separately from its integer material split. Wash carryover adds li
 overhead only when carrier vapor and source liquid are present. The exponential wash law accepts
 continuous rates on its admitted wet branch.
 
+The caloric package supplies a liquid reference enthalpy, liquid and vapor heat capacities, and
+latent heat at a common anchor. It evaluates the exact phase inventories, including bypass and
+free-trace stock. `thermal_flash` returns each phase's total enthalpy and audits a signed heat duty.
+The bounded PH inverse fits total output energy in integer joules, with an explicit saturation
+temperature bracket and exact phase weights for a single participating component.
+
+The heater module recovers a declared source duty and runs countercurrent exchanger groups in
+network order. Fouling changes UA through the plan's thermal-resistance relation. Both hot returns
+and cold outlets participate in the energy audit. The furnace charges the total outlet-minus-inlet
+enthalpy once and accounts for fuel and rejected heat using an exact rational efficiency.
+
+The fouling module binds the declared Ebert–Panchal, Panchal or Polley form and its exponents to
+a card digest. Timestamp intervals advance resistance at held conditions with projection onto the
+clean-reference floor. Cleaning and bundle replacement apply explicit state transitions.
+
 The response module implements a first-order lag with dead time for scalar setpoints on the
 simulation clock. The checkpoint includes the active response segment and pending commands.
-Process-specific calibration, heat duties for condensation, and validation against operating data
-remain open.
+Process-specific calibration and validation against operating data remain open.
 
 ## Run a draw calculation
 
