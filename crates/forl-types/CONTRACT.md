@@ -1,24 +1,122 @@
-# `forl-types` contract (stub)
-
-Layer S0, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+# forl-types
 
 ## Charter
 
-ID newtypes (including `RegionId`, `UnitId`, `GradeToken`), `DeterminismClass` and `HostScope` (§61.5, FE-08), the §61.5 claim parts, the canonical codec, `Digest32`, and the time types `SimTimeNs`, `SimDurationNs` and `UtcInstant` (ADR-024). (plan §60.3)
+Piperack is the S0 owner of FORL identities and durable formats (§60.3).
+It performs no I/O and has no execution-context dependency. The default
+build includes domain identifiers and rights labels. A verifier may select
+`--no-default-features --features verify-core` for the framing and hash API.
 
-## API
+## API and canonical bytes
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+An encoder writes a minimal unsigned LEB128 byte length before each field,
+in schema order. A decoder borrows slices from its input, refuses invalid
+lengths before allocation, and rejects surplus bytes at `finish`. Each
+typed reader checks its schema, fixed widths, domain values, and field count.
+Fixed-width numeric fields are little endian. C1 schemas encode floating-point
+values through `C1Float`, with one representation for NaN and one for zero.
 
-## Invariants
+`Digest32::of` uses the pinned FrankenSim `fs-blake3` leaf. Its preimage
+is the tag as one canonical field followed by the canonical body. The text
+parser accepts 64 lowercase hex characters. `Digest32::verify` recomputes
+an asserted identity and returns both digests on mismatch (505).
 
-- S0: std plus pinned pure crates behind one importer; no `Cx`, no IO (§60.2, L-2). Durable formats live here (L-2).
-- `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: none (the §60.3 "FORL deps" cell). Upstream: fs-blake3 (pin), later.
+`CanonicalRecord` binds a validated record codec to its fixed schema tag.
+`Verified<T>` snapshots canonical bytes and their derived identity. It encodes
+the supplied body once and never retains a mutable alias; `body()` decodes a
+fresh value. `from_wire` validates the body, requires byte-identical re-encoding,
+then checks the asserted digest. Normalizing a malformed input into another
+record is refused (902), and domain-specific decode refusals remain typed.
+The existing rights-label codec implements this contract without a wire change.
+
+`bd_029_envelopes` covers forged identity, malformed frames, decoder normalization,
+interior-mutable bodies and 10,000 generated records. `bd_029_hash_vectors` checks
+all 35 official BLAKE3 vectors, streaming chunk boundaries and ambiguous-tag
+regressions. The vector fixture pins its source commit and blob. Passing these
+tests on one host does not establish two-ISA substrate qualification.
+
+## Domain identities and rights
+
+Validated ID types keep the original string. External-system parsers take
+a text cell or reject coercion (511). Grade tokens require a `grade:` prefix
+and a lowercase slug (112). A rights label unions tenants, walls, licence
+obligations and source IDs independently. Its `forl.rights.v1` schema has
+five fields in order: schema tag, tenants, walls, licences and sources.
+Each set contains framed UTF-8 IDs in strictly increasing string order.
+A duplicate or reordered input is malformed (902). Derivation policy and
+catalogue lookups belong to `forl-src`.
+
+Each typed ID has a canonical record that binds its kind to its exact validated
+text. Unit-card references carry a complete semantic version; content references
+bind their typed name to a digest. Decode errors preserve the distinction between
+malformed framing (902), invalid identifiers (511), and grade-token errors (112).
+
+## Evidence and authority descriptors
+
+Determinism class, host scope, worker invariance, computation determinism,
+encoding determinism and replay input scope are distinct typed records. Worker
+counts and safety flags have one canonical sorted representation; decoders reject
+duplicates and reordered fields. These descriptors record a claim and its scope;
+classification rules and the evidence admitting a claim belong to later layers.
+`NoAuthorityFlags` keeps all five authority flags private and permanently false,
+and rejects any wire representation that asserts authority. Access classes, lane
+tags and object-safe guard checks are available without adding IO to S0.
+
+## Time and clock declarations
+
+`SimTimeNs` identifies an instant relative to a world epoch. `UtcInstant` identifies an instant on the UTC axis.
+`QuadTemporalStamp` keeps validity, collection, availability, recording and source vintage together.
+Construction and decoding enforce the collection and availability ordering. As-of comparisons match the
+axis and the simulated world before comparing availability. `AsOf<T>` supplies independent,
+inclusive availability and ledger-recording cutoffs; `AxisAsOf` preserves those checks for dynamically
+tagged stamps. A backfill cannot pass a ledger cutoff preceding its capture, and a withheld result
+cannot pass an availability cutoff preceding release. These temporal checks do not establish vintage
+eligibility, ledger-anchor membership or access rights.
+
+Instant and duration arithmetic checks addition, subtraction, multiplication and negation for overflow.
+Fixed clock periods must be positive and representable as an integral number of nanoseconds.
+Stamps and clock declarations implement `CanonicalRecord` without changing their existing bytes,
+so `Verified<T>` validates their domain constraints before accepting an asserted identity.
+
+## Registered refusal outcomes
+
+`RefusalCode`, `ExitCode` and `RegistryRef` have strict parsers. A validated
+`RefusalCatalogue` resolves a row and optional subcase into an immutable `Refusal`,
+including its class, owner, registered raise site, effective exit and typed remedy.
+The catalogue checks unique keys, owner/raiser consistency, family rules and
+explicit exit exceptions. Subcase overrides leave the base row intact. Compatibility
+aliases resolve to canonical identities but cannot be emitted as new failures;
+reserved, unassigned and retired codes cannot be reallocated.
+
+The authoring sources are `registries/refusals.toml` and `registries/aliases.toml`.
+`python3 scripts/registry/generate_refusals.py` produces the compiled S0 catalogue;
+`--check` detects drift without writing. The implementation slice contains 18 rows,
+39 subcases, 12 exact aliases and 3 tombstones. New implementation choices for
+previously unspecified remedies are marked provisional beside the plan-derived
+rows. S0 performs no file IO and adds no parser or serde dependency.
+
+The canonical refusal record carries the resolved metadata as well as its registry
+citation. Decoding resolves it again and rejects any disagreement, including a
+forged exit, remedy or raise site even when the enclosing content hash is correct.
+`FixKind` is a remedy template; required dynamic arguments such as the winning move
+for `ReplanAfter` must be supplied by future action routing. This implements core
+outcome metadata. The complete catalogue, phase-aware executable fixes, source-raise
+lint and full section 41.8 surface payload remain separate work.
+
+Fallible `TryFrom` adapters convert ID, canonical decode, derived identity and
+time errors into these registered outcomes. Nested descriptor, rights, time and
+content-envelope errors retain the original subcase and raise site. Diagnostics
+retain the offending identifier text, schema and field/offset, or asserted and
+computed digests. Public legacy `IdError` metadata is checked against the catalogue;
+inconsistent codes, subcases or exits are refused rather than silently rewritten.
+Errors without a registered mapping return an explicit adapter error.
+
+## Invariants and qualification
+
+Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
+under ADR-017. Native two-ISA qualification, substrate admission and the
+registry/schema ratification are outstanding.
 
 ## Budget
 
-8–12 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
-(§72.2 rule 8).
+8–12 kLOC (§60.3).

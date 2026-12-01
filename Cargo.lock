@@ -521,6 +521,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "forl-balance"
+version = "0.0.0"
+dependencies = [
+ "forl-basis",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
+name = "forl-basis"
+version = "0.0.0"
+dependencies = [
+ "forl-types",
+]
+
+[[package]]
 name = "forl-registry"
 version = "0.0.0"
 dependencies = [
@@ -553,8 +569,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-stream"
+version = "0.0.0"
+dependencies = [
+ "forl-basis",
+ "forl-types",
+]
+
+[[package]]
+name = "forl-thermo-bridge"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-types"
 version = "0.0.0"
+dependencies = [
+ "fs-blake3",
+]
 
 [[package]]
 name = "franken-decision"
@@ -585,6 +621,11 @@ checksum = "e5f87b64b45bc3951dc602ec21e0f9f92c8a924ee9db8a97730030a743386947"
 dependencies = [
  "serde",
 ]
+
+[[package]]
+name = "fs-blake3"
+version = "0.0.1"
+source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
 
 [[package]]
 name = "futures-core"

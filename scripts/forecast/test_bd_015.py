@@ -17,8 +17,11 @@ import os
 import random
 import subprocess
 import sys
+import time
 import unittest
+from unittest import mock
 from decimal import Decimal
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -81,10 +84,19 @@ def model(point=90):
 class Case:
     """A BD-014 ledger in a git repository with a bare origin, signed by two independent local TSAs (roots A, B)."""
 
-    def __init__(self):
-        self.e = t14.Env(tsas=("local-a", "local-b", "local-a2"))
+    def __init__(self, tsas=("local-a", "local-b", "local-a2")):
+        self.e = t14.Env(tsas=tsas)
         self.ledger = self.e.ledger
         self.prereg = "blake3:" + "1" * 64
+        self.questions_digest = "blake3:" + "2" * 64
+
+    def preregister(self):
+        code, out = wcli("prereg", "--ledger", self.ledger, "--tsas", "local-a", "local-b")
+        assert code == 0, out
+        delay = float(fl.epoch(out["proven_commit_time"]) - fl.epoch(fl.iso(fl.now())))
+        if delay >= 0:
+            time.sleep(delay + 0.01)
+        return out
 
     def register(self, q, role, kind=None, registrations=None, **extra):
         if role == "baseline":
@@ -93,7 +105,9 @@ class Case:
         else:
             b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": registrations}
             author = w.ENTRANT
-        d = w.draft(q, role, model(), author, b, self.prereg, "blake3:" + "2" * 64)
+        m = model()
+        m["target_week"] = q.get("target_week", m["target_week"])
+        d = w.draft(q, role, m, author, b, self.prereg, self.questions_digest)
         d.update(extra)
         t14._n[0] += 1
         p = os.path.join(self.e.d, f"draft-{t14._n[0]}.json")
@@ -204,6 +218,33 @@ class Inputs(unittest.TestCase):
             w.load_input(dig, d)
         self.assertEqual((cm.exception.code, cm.exception.exit_code), (505, 8))
 
+    def test_historical_input_selection(self):
+        d = os.path.join(t14.WORK, "bd015-as-of")
+        os.makedirs(d, exist_ok=True)
+        index = os.path.join(d, "inputs.jsonl")
+        url = "https://example.invalid/runs"
+        q = {"input_urls": [url]}
+        cutoff = "2026-11-30T11:00:00Z"
+        row = {"source_id": "SRC:CA-13", "url": url, "utc": cutoff, "bytes": 100,
+               "blake3": "blake3:" + "1" * 64}
+        fl.append_line(index, row)  # Legacy request-start timestamps do not prove a completed fetch.
+        with self.assertRaises(fl.Refused) as missing:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual((missing.exception.code, missing.exception.kw["subcase"]), (510, "vintage_not_observed"))
+        complete = dict(row, time_basis="response_complete")
+        fl.append_line(index, dict(complete, utc="2026-11-30T11:00:00.000000001Z", blake3="blake3:" + "2" * 64))
+        with self.assertRaises(fl.Refused) as future:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual(future.exception.code, 510)
+        fl.append_line(index, complete)
+        fl.append_line(index, dict(complete, utc="2026-11-29T10:00:00Z", blake3="blake3:" + "3" * 64))
+        chosen = w.resolve_inputs(q, d, cutoff)["inputs"][0]
+        self.assertEqual((chosen["blake3"], chosen["inputs_as_of"]), (row["blake3"], cutoff))
+        fl.append_line(index, dict(complete, blake3="blake3:" + "4" * 64))
+        with self.assertRaises(fl.Refused) as ambiguous:
+            w.resolve_inputs(q, d, cutoff)
+        self.assertEqual(ambiguous.exception.code, 505)
+
     def test_unfetched_input_is_506(self):
         with self.assertRaises(fl.Refused) as cm:
             w.resolve_inputs({"input_urls": ["https://example.invalid/x"]}, os.path.join(t14.WORK, "nowhere"))
@@ -221,6 +262,32 @@ class Inputs(unittest.TestCase):
         b = b"<html><script>var t=2</script><div>Terms of use</div><!-- c --></html>"
         self.assertEqual(w.terms_text_digest(a), w.terms_text_digest(b))
         self.assertNotEqual(w.terms_text_digest(a), w.terms_text_digest(b"<p>Terms of reuse</p>"))
+
+
+class SourceTerms(unittest.TestCase):
+
+    def test_changed_canadian_terms_block_build_and_registration(self):
+        d = os.path.join(t14.WORK, "changed-cer-terms")
+        os.makedirs(os.path.join(d, "preregistration"))
+        fl.append_line(os.path.join(d, "preregistration", "proof.jsonl"),
+                       {"blake3": "test", "proven_commit_time": "2020-01-01T00:00:00Z"})
+        src = "SRC:CA-13"
+        path = os.path.join(d, w.TERMS_FILE)
+        for kind, digest in [("classification", "before"), ("check", "after")]:
+            fl.append_line(path, {"source_id": src, "kind": kind, "text_blake3": digest, "utc": iso(now())})
+        q = question(family="F3", source_id=src, region_kind="province_ge3")
+        questions = os.path.join(d, "questions.json")
+        with open(questions, "w") as fh:
+            json.dump({"questions": [q]}, fh)
+        for cmd, key in [("build", "skipped"), ("register", "results")]:
+            _, result = wcli(cmd, "--ledger", d, "--questions", questions)
+            self.assertEqual(result[key][0]["code"], 514)
+        self.assertFalse(os.path.exists(os.path.join(d, "drafts")))
+        with self.assertRaises(fl.Refused) as cm:
+            w.require_analyze(src, [], fl.read_jsonl(path))
+        self.assertEqual(cm.exception.code, 514)
+        fl.append_line(path, {"source_id": src, "kind": "classification", "text_blake3": "after", "utc": iso(now())})
+        self.assertEqual(w.eligibility(q, [], fl.read_jsonl(path))["lane"], "public")
 
 
 class Models(unittest.TestCase):
@@ -246,6 +313,77 @@ class Models(unittest.TestCase):
             self.assertEqual(len(v), 19)
             self.assertEqual(v, sorted(v), f"{k} quantiles cross")
             self.assertEqual(m[k]["horizon_weeks"], 3)
+
+    def test_replay_uses_original_archive_after_a_refetch(self):
+        c = Case()
+        store = os.path.join(c.e.d, "archive")
+        os.makedirs(store)
+        c.preregister()
+        url = "https://example.invalid/cer-runs"
+        src = "SRC:CA-13"
+        original = self.series()
+        # Keep the synthetic observation weeks in the past on every runner's clock.
+        shift = now().date() - dt.timedelta(days=28) - original[-1][0]
+        series = [(day + shift, value) for day, value in original]
+        csv = "Region,Week End,Percent Of Capacity\n" + "".join(
+            f"Ontario,{day:%m/%d/%Y},{value}\n" for day, value in series)
+        raw = csv.encode()
+        digest = fl.b3(raw)
+        blob = os.path.join(store, digest.split(":")[1])
+        fl.write_once(blob, raw)
+        loc = {"source_id": src, "url": url, "blake3": digest, "bytes": len(raw), "utc": iso(now()),
+               "time_basis": "response_complete"}
+        locpath = os.path.join(c.ledger, "inputs.jsonl")
+        fl.append_line(locpath, loc)
+        q = question(family="F3", source_id=src, input_urls=[url], cer_region="Ontario", region_kind="province_ge3",
+                     baselines=["Persistence"], primary_baseline="Persistence", decimals=2,
+                     target_week=(series[-1][0] + dt.timedelta(days=21)).isoformat())
+        qs = os.path.join(c.ledger, "questions.json")
+        fl.write_once(qs, fl.canonical({"questions": [q]}))
+        args = ["--ledger", c.ledger, "--questions", qs, "--store", store]
+        # Only the original capture was visible at the requested instant. Never read the later revision.
+        fl.append_line(locpath, dict(loc, utc=iso(now() + dt.timedelta(days=1)), blake3="blake3:" + "8" * 64))
+        build = ["build", *args, "--inputs-as-of", loc["utc"]]
+        self.assertEqual(wcli(*build)[0], 0)
+        self.assertEqual(wcli(*build)[0], 0)
+        qdir = os.path.join(c.ledger, "drafts", q["qid"])
+        basepath = os.path.join(qdir, "baseline-Persistence.json")
+        entrantpath = os.path.join(qdir, "entrant.json")
+        original_draft = fl.read_bytes(entrantpath)
+        # A conflicting cutoff must leave the completed bundle intact.
+        other_cutoff = iso(now() + dt.timedelta(hours=1))
+        status, result = wcli("build", *args, "--inputs-as-of", other_cutoff)
+        self.assertEqual((status, result["code"]), (8, 505))
+        self.assertEqual(fl.read_bytes(entrantpath), original_draft)
+        self.assertTrue(os.path.isfile(basepath))
+        # An edited entrant must fail before any companion is issued.
+        altered = dict(json.loads(original_draft), point="0")
+        with open(entrantpath, "wb") as fh:
+            fh.write(fl.canonical(altered))
+        status, result = wcli("register", *args)
+        self.assertEqual((status, result["code"]), (8, 505))
+        self.assertEqual(fl.Ledger(c.ledger).entries(), [])
+        with open(entrantpath, "wb") as fh:
+            fh.write(original_draft)
+        # Simulate a refetch between build and registration. No archive bytes exist for that later locator.
+        fl.append_line(locpath, dict(loc, utc=iso(now() + dt.timedelta(days=2)), blake3="blake3:" + "9" * 64))
+        with mock.patch.object(w, "TSAS", ("local-a", "local-b")):
+            code, out = wcli("register", *args)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(wcli("register", *args)[0], 0)
+        code, out = wcli("replay", *args, "--only", q["qid"])
+        self.assertEqual((code, out["replayed"], out["questions"]), (0, 2, 1))
+        archive_index = fl.read_bytes(locpath)
+        with open(locpath, "w") as fh:
+            fh.write(json.dumps(dict(loc, blake3="blake3:" + "7" * 64)) + "\n")
+        code, out = wcli("replay", *args)
+        self.assertEqual((code, out["code"]), (8, 505))
+        with open(locpath, "wb") as fh:
+            fh.write(archive_index)
+        with open(blob, "ab") as fh:
+            fh.write(b"changed")
+        code, out = wcli("replay", *args)
+        self.assertEqual((code, out["code"]), (8, 505))
 
     def test_no_lookahead(self):
         """Weeks after the anchor never change the models: they are computed from data available at the anchor."""
@@ -276,8 +414,88 @@ class Models(unittest.TestCase):
         self.assertEqual(d["segment"]["preregistration"], "blake3:" + "1" * 64)
 
 
+class ObservedScores(unittest.TestCase):
+    def test_completed_crps_known_answers(self):
+        def body(values):
+            return {"contract": w.CONTRACT, "rule": {"name": "CRPS"},
+                    "dist": {"kind": "quantiles", "levels": w.LEVELS, "values": values}}
+
+        # Five percent at zero, five percent uniform over [0,1], ninety percent at one.
+        mixture = body(["0"] + ["1"] * 18)
+        self.assertEqual(w.completed_grid_crps(mixture, 1), Fraction(7, 1200))
+        self.assertEqual(w.completed_grid_crps(mixture, Fraction(1, 2)), Fraction(251, 600))
+        for outcome in (0, 3, 4, 7):
+            self.assertEqual(w.completed_grid_crps(body(["4"] * 19), outcome), abs(outcome - 4))
+        with self.assertRaises(fl.Refused):
+            w.completed_grid_crps(dict(mixture, contract=dict(w.CONTRACT, tails="extrapolate")), 1)
+
+    def test_offline_descriptive_score_binds_admissions_and_earliest_observation(self):
+        c = Case()
+        url = "https://www.cer-rec.gc.ca/example.csv"
+        target = (now() + dt.timedelta(days=4)).date()
+        q = question(family="F3", source_id="SRC:CA-13", region="Ontario", region_kind="province_ge3",
+                     input_urls=[url], cer_region="Ontario", baselines=["Persistence"], primary_baseline="Persistence",
+                     target_week=target.isoformat())
+        q["inputs"][0].update(url=url, source_id=q["source_id"])
+        qpath = os.path.join(c.ledger, "questions.json")
+        raw = fl.canonical({"questions": [q]})
+        fl.write_once(qpath, raw)
+        c.questions_digest = fl.b3(raw)
+        rid, companions = c.question_set(q)
+        archive = os.path.join(c.e.d, "archive")
+        args = ["score-observed", "--registration", rid, "--questions", qpath, "--ledger", c.ledger, "--store", archive]
+        pending = wcli(*args)
+        self.assertEqual((pending[0], pending[1]["status"]), (0, "PendingObservation"))
+        observed_at = now() + dt.timedelta(days=10)
+        corrected_at = observed_at + dt.timedelta(days=2)
+
+        def archive_row(value, stamp):
+            payload = f"Region,Week End,Percent Of Capacity\nOntario,{target:%m/%d/%Y},{value}\n".encode()
+            digest = fl.b3(payload)
+            fl.write_once(os.path.join(archive, digest[7:]), payload)
+            loc = {"source_id": q["source_id"], "url": url, "bytes": len(payload), "blake3": digest,
+                   "utc": iso(stamp), "time_basis": "response_complete", "http_status": 200}
+            fl.append_line(os.path.join(c.ledger, "inputs.jsonl"), loc)
+            return loc
+
+        archive_row(100, corrected_at)
+        original = archive_row(91, observed_at)
+        with mock.patch.object(fl, "now", return_value=corrected_at + dt.timedelta(days=1)):
+            # The log lists the later correction first. Its value must never replace the earlier observation.
+            code, out = wcli(*args)
+            self.assertEqual(code, 0, out)
+            self.assertEqual((out["status"], out["observed"], out["archive"]["blake3"]),
+                             ("DescriptiveFirstObserved", "91", original["blake3"]))
+            self.assertEqual(out["official_resolution"], "PendingFirstReleaseEvidence")
+            self.assertFalse(out["qualification_asserted"])
+            self.assertEqual(Decimal(out["companions"][0]["entrant_minus_baseline"]), 0)
+            self.assertEqual(out["companions"][0]["registration"], companions["Persistence"])
+            self.assertEqual(wcli(*args, "--as-of", iso(observed_at - dt.timedelta(seconds=1)))[1]["status"],
+                             "PendingObservation")
+            # Discovered earlier availability invalidates the committed pair even with two valid receipts.
+            fl.append_line(os.path.join(c.ledger, "first_availability.jsonl"),
+                           {"question": q["qid"], "first_availability_utc": q["cutoff_pinned_utc"]})
+            self.assertEqual(wcli(*args)[1]["code"], 510)
+            archive_row(80, observed_at)
+            self.assertEqual(wcli(*args)[1]["code"], 505)
+
+
 class Registrations(unittest.TestCase):
     """Ledger-level planted cases, counted exactly as the real ledger is."""
+
+    def test_companions_must_match_question_method_and_primary(self):
+        c = Case()
+        q = question()
+        _, ids = c.question_set(q)
+        cases = [(question(), ids), (q, {"SeasonalNaive": ids["Persistence"], "Persistence": ids["SeasonalNaive"]}),
+                 (q, {"SeasonalNaive": ids["SeasonalNaive"]})]
+        for other, companions in cases:
+            rid = c.register(other, "forecast", registrations=companions)
+            c.full(rid)
+            result = c.count()[1]
+            self.assertFalse(c.row(result, rid)["counted"])
+            self.assertTrue(any("scoring_contract_missing" in r for r in c.row(result, rid)["why"]))
+            self.assertEqual(result["counted_total"], 1)
 
     def test_happy_path_counts_the_forecast_not_the_baselines(self):
         c = Case()
@@ -442,6 +660,48 @@ class Preregistration(unittest.TestCase):
         code, out = wcli("verify-prereg", "--ledger", c.ledger)
         self.assertEqual(code, 0, out)
         self.assertLess(fl.epoch(out["proven_commit_time"]), fl.epoch(out["first_recorded"]))
+
+    def test_weak_or_shared_root_cannot_freeze_a_preregistration(self):
+        c = Case()
+        for tsas in [[], ["local-a"], ["local-a", "local-a"], ["local-a", "local-a2"]]:
+            code, out = wcli("prereg", "--ledger", c.ledger, "--tsas", *tsas)
+            self.assertEqual((code, out["code"]), (5, 506))
+            self.assertFalse(os.path.exists(w.PreregLedger(c.ledger).body_path("x")))
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")[0], 0)
+
+    def test_verified_legacy_proof_and_interrupted_freeze(self):
+        c = Case()
+        code, proof = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b")
+        self.assertEqual(code, 0, proof)
+        L = w.PreregLedger(c.ledger)
+        path = L.p("preregistration", "proof.jsonl")
+        os.unlink(path)  # interrupted after both immutable token responses, before the proof write
+        self.assertEqual(wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-b"), (0, proof))
+        legacy = {k: v for k, v in proof.items() if k != "schema"}
+        legacy["receipts"] = [{k: r[k] for k in ("tsa", "gen_time", "tsr_blake3")} for r in proof["receipts"]]
+        with open(path, "wb") as fh:
+            fh.write(fl.canonical(legacy) + b"\n")
+        self.assertEqual(w.prereg_proven(c.ledger), proof)
+
+    def test_signed_accuracy_and_proof_fields_are_bound_before_registration(self):
+        c = Case(tsas=("local-a", "local-c"))
+        code, proof = wcli("prereg", "--ledger", c.ledger, "--tsas", "local-a", "local-c")
+        self.assertEqual(code, 0, proof)
+        token = proof["receipts"][1]
+        self.assertEqual((token["accuracy_source"], token["accuracy_used_s"]), ("token", "60"))
+        self.assertEqual(fl.epoch(proof["proven_commit_time"]), fl.epoch(token["gen_time"]) + 60)
+        ledger = w.PreregLedger(c.ledger)
+        fl.write_once(ledger.p("questions.json"), fl.canonical({"questions": [question()]}))
+        path = ledger.p("preregistration", "proof.jsonl")
+        for field, value in [("proven_commit_time", "2020-01-01T00:00:00Z"),
+                             ("tsr_blake3", "blake3:" + "0" * 64), ("operator", "other")]:
+            changed = json.loads(fl.canonical(proof))
+            (changed if field == "proven_commit_time" else changed["receipts"][1])[field] = value
+            with open(path, "wb") as fh:
+                fh.write(fl.canonical(changed) + b"\n")
+            code, out = wcli("register", "--ledger", c.ledger, "--questions", ledger.p("questions.json"))
+            self.assertEqual((code, out["code"]), (8, 505))
+            self.assertFalse(ledger.entries())
 
     def test_forecast_before_the_preregistration_refuses(self):
         c = Case()

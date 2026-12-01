@@ -1,6 +1,6 @@
 [package]
 name = "forl-runtime"
-description = "FORL forl-runtime (S1, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+description = "FORL runtime (S1, Piperack): validated job budgets and cumulative resource accounting"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

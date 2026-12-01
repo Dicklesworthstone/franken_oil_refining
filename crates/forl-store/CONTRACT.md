@@ -1,24 +1,42 @@
-# `forl-store` contract (stub)
-
-Layer S1, codename Piperack. Created at WK0 by BD-021 as an empty skeleton (§60.4). This stub names the
-charter, the API, the invariants and the budget, per §60.7. `xtask lint scope` (L-9) maps module families to this
-charter once it exists.
+# `forl-store`
 
 ## Charter
 
-The append log, CAS, receipts (`forl.receipt.v1`), vintages, the migration lock (304 `freeze_without_ruling`), and the fsqlite projection. (plan §60.3)
+The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the segment until the handle is dropped.
 
 ## API
 
-None yet: the crate is scaffolded, not implemented (§0.2). Its first public items arrive with its implementing bead.
+`Journal::create` creates a new journal. `Journal::open` requires an existing segment and verifies the chain from genesis. `append` checks the expected head and returns the next sequence and digest after log fsync. It stores up to 4 KiB inline. Larger bodies go to a domain-separated BLAKE3 CAS. Publication uses a synced temporary file, an atomic no-replace hard link to the digest name and a directory fsync. A failed log write or fsync requires reopening to resolve its outcome. Corrections append new records citing an earlier sequence.
+
+`read` checks frame integrity against the indexed digest and verifies any referenced blob. CAS byte and length mismatches return 505. Absent or unreadable blobs return 506 with the expected digest. A stale head returns 502. Recovery refuses complete corrupt frames with 505 and preserves the observed bytes. It truncates a partial final frame and appends a hash-chained recovery record with the discarded length. A synced repair intent makes the event recoverable even if the process stops during truncation. An interrupted CAS put can leave an unreferenced temporary file or blob.
+
+`Journal::project_as_of` rebuilds a caller-owned projection up to a retained sequence and digest. It delivers data events in sequence order only when both the availability and recording cutoffs include them. It verifies each visited frame and resolves visible CAS bodies before delivering their bytes. A projector receives the schema, rights label, temporal stamp and correction target to apply its own domain rules. Time-axis and world mismatches retain the typed 109 refusal.
 
 ## Invariants
 
-- The only crate that names fsqlite (L-4). No durable schema freezes before the registry lock is ruled (ADR-017, §62.1).
-- `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
-- FORL dependencies: forl-types, forl-registry, forl-runtime (the §60.3 "FORL deps" cell). Upstream: fsqlite@9433883bb3, later.
+Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
 
-## Budget
+`StoreError::to_refusal` and `CasError::to_refusal` expose catalogue-backed outcomes
+with the registered code, subcase, exit, remedy and original diagnostics. Relayed
+type errors retain `forl-types` as their raise site. Store-local corruption keeps
+`mid_log_corruption` and its no-truncation remedy; missing inputs, mismatched bodies
+and stale anchors remain distinct. An unclassified operating-system write failure,
+invalid local argument or indeterminate append returns `Ok(None)`, leaving the
+original error for the caller to handle. This is never a success or retry decision.
+Inconsistent carried type-error metadata returns an adapter error.
 
-8–12 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
-(§72.2 rule 8).
+`Journal::verify_snapshot` opens an offline segment read-only under a shared lock, checks the full sequence and hash chain against a caller-retained anchor and verifies the bytes of every referenced CAS body. Verification preserves partial tails for inspection. A valid chain with a different head returns 502.
+
+`Journal::backup_to` copies the locked live segment and its reachable CAS bodies into an existing durable directory and returns the verified head. Retain that anchor independently. `Journal::restore_verified` opens an offline backup read-only and publishes a writable copy in a separate directory. Both operations verify the copied chain and destination CAS bytes before publishing the segment. They refuse to replace an existing segment. An interruption before publication can leave staging bytes and durable CAS objects, and a retry can reuse the directory. After a publication error, verify any visible segment against the expected anchor before treating it as a completed copy.
+
+## Consistent cuts of coupled journals
+
+`Journal::append_coupled` stores a logical log ID, an operation digest, an event role, and the original payload schema and bytes under a versioned envelope. Each effect names three exact records, one each for authorization, reservation and token spend. The ordinary append path supplies the hash chain, CAS publication and durable acknowledgement.
+
+`ConsistentCutWitness::capture` accepts the caller's named journal handles and retained heads. It verifies each prefix and its reachable bodies, checks the log identity in every data record, and matches each dependency by log, sequence, digest, operation and role. Unknown data schemas refuse because the verifier cannot classify their effects. Tail recovery records are recognized. Missing, misbound or out-of-prefix evidence returns 502. The sorted heads commit to the validated dependency edges through the journal chains. `encode` emits a transportable witness, and `verify` compares it with an independently specified set of named prefixes after recomputing closure. Subsequent appends leave a retained prefix verifiable.
+
+The caller owns the intended set of participating logs, the shared operation identity, and the meaning of the payload. This proves recorded causal closure. Authorization policy evaluation, token uniqueness, dispatch and external acknowledgements belong to their producers (§44.11). This provisional event schema covers effects that require token spend.
+
+## Budget and remaining scope
+
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.

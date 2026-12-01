@@ -1,6 +1,6 @@
 [package]
 name = "forl-store"
-description = "FORL forl-store (S1, Piperack): WK0 skeleton (BD-021); scaffolded, not implemented"
+description = "FORL forl-store (S1, Piperack): durable content-addressed storage"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

@@ -1,0 +1,82 @@
+use forl_balance::{ReactionColumn, ReactionExtent, StoichMatrix, closure::{audit_material_step, AuditError, StepMaterials}};
+use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
+use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory, TraceAccount};
+use forl_types::{DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId, UnitCardRef, UnitId};
+
+fn card() -> UnitCardRef {
+    UnitCardRef { id: UnitCardId::parse("card:test:l1:transfer@0.1.0").unwrap(), digest: Digest32::of("test.card", b"transfer") }
+}
+
+fn layout() -> ComponentLayout {
+    let name = |s| ReferenceKind::parse(s).unwrap();
+    let species = |s| ComponentKind::DefinedSpecies { species: SpeciesToken::parse("H2O").unwrap(),
+        atoms: vec![(1, 2), (8, 1)].into(), standard_state: name(s) };
+    let rev = DependencyRef { kind: name("basis"), digest: Digest32::of("test", b"basis") };
+    ComponentLayout::new(rev, vec![(ComponentIx(1), species("liquid")), (ComponentIx(5), species("vapour"))]).unwrap()
+}
+
+fn water(layout: &ComponentLayout, amount: i64) -> StreamInventory {
+    StreamInventory::new(layout, [(ComponentIx(1), MaterialAmount::Species { umol: amount, carry_nmol: 0 })], []).unwrap()
+}
+
+#[test]
+fn closure_includes_opening_and_closing_holdup_and_declared_sinks() {
+    let basis = layout();
+    let weights = AtomicWeights::new(basis.digest(), &[(1, 1_007_940), (8, 15_999_000)]).unwrap();
+    let feeds = [water(&basis, 10)];
+    let products = [water(&basis, 8)];
+    let before = [water(&basis, 5)];
+    let after = [water(&basis, 6)];
+    let sinks = [water(&basis, 1)];
+    let mut step = StepMaterials { inflows: &feeds, outflows: &products, holdup_before: &before,
+        holdup_after: &after, sinks: &sinks };
+    let audit = |s: &StepMaterials| audit_material_step(&UnitId::parse("test/CDU-1").unwrap(),
+        SimTimeNs(9), &card(), &basis, &weights, s);
+    let closed = audit(&step).unwrap();
+    assert_eq!(closed.feed_mass_fg, 10_000 * (2 * 1_007_940_i128 + 15_999_000));
+    assert_eq!(closed.holdup_delta.atoms_nmol[8], 1000);
+    step.sinks = &[];
+    assert_eq!(audit(&step).unwrap_err(), AuditError::ElementResidual { atomic_number: 1, nmol: 2000 });
+}
+
+#[test]
+fn admitted_reaction_preserves_unrelated_species_and_submicromole_inventory() {
+    let layout = layout();
+    let matrix = StoichMatrix::admit_in_layout(card(), &layout, &[ComponentIx(1), ComponentIx(5)],
+        vec![ReactionColumn { index: 0, coefficients: vec![-1, 1].into() }]).unwrap();
+    let feed = StreamInventory::new(&layout, [(ComponentIx(1), MaterialAmount::Species { umol: 8, carry_nmol: -7 })],
+        [(TraceAccount::SodiumChloride, 9)]).unwrap();
+    let product = matrix.apply_to_stream(&layout, &feed, &[(0, ReactionExtent(7))]).unwrap();
+    assert_eq!(feed.elements(&layout), product.elements(&layout));
+    assert_eq!(product.traces(), feed.traces());
+    assert_eq!(product.rows()[&ComponentIx(5)], MaterialAmount::Species { umol: 7, carry_nmol: 0 });
+    assert_ne!(product.digest(), feed.digest());
+    assert!(matrix.apply_to_stream(&layout, &feed, &[(0, ReactionExtent(8))]).is_err());
+    assert_eq!(feed.rows()[&ComponentIx(1)], MaterialAmount::Species { umol: 8, carry_nmol: -7 });
+}
+
+#[test]
+fn hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes() {
+    use forl_balance::trace::{apply_trace_extents, TraceReaction::*, TraceReactionError};
+    use TraceAccount::*;
+    let layout = layout();
+    let water = ComponentIx(1);
+    let feed = StreamInventory::new(&layout, [(water, MaterialAmount::Species { umol: 2, carry_nmol: 0 })],
+        [(MagnesiumChloride, 600), (SodiumHydroxide, 1200)]).unwrap();
+    let extents = [(MagnesiumChlorideHydrolysis { water }, 300)];
+    let first = apply_trace_extents(&layout, &feed, &extents).unwrap();
+    let second = apply_trace_extents(&layout, &first, &extents).unwrap();
+    assert_eq!(first.rows()[&water], MaterialAmount::Species { umol: 2, carry_nmol: -600 });
+    assert_eq!(second.rows()[&water], MaterialAmount::Species { umol: 1, carry_nmol: -200 });
+    assert_eq!(second.traces()[&HydrogenChloride], 1200);
+    assert_eq!(second.traces()[&MagnesiumHydroxide], 600);
+    assert!(!second.traces().contains_key(&MagnesiumChloride));
+    assert_eq!(apply_trace_extents(&layout, &second, &extents), Err(TraceReactionError::InsufficientTrace(MagnesiumChloride)));
+    let neutral = apply_trace_extents(&layout, &second, &[(HydrogenChlorideNeutralization { water }, 1200)]).unwrap();
+    let direct = apply_trace_extents(&layout, &feed, &[(MagnesiumCausticExchange, 600)]).unwrap();
+    assert_eq!(neutral, direct);
+    assert_eq!(direct.traces()[&SodiumChloride], 1200);
+    assert_eq!(feed.elements(&layout), direct.elements(&layout));
+    assert_eq!(apply_trace_extents(&layout, &feed, &[(AmmoniumChlorideFormation { ammonia: water }, 1)]),
+        Err(TraceReactionError::WrongBulkSpecies(water)));
+}

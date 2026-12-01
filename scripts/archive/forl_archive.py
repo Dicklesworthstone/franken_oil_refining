@@ -4,6 +4,8 @@
 Subcommands:
   capture   fetch a corpus index page, its terms page and every file the index offers into a content-addressed
             intake, write receipts to evidence JSONL, and write the corpus's row in registries/archive_snapshots.toml;
+  capture --resume  retry missing objects on a Partial HTML-index capture using its frozen index and terms; every
+            retained file must pass offline verification first. Recovered files carry their own retrieval time.
   check     the "archive manifest evidence check": re-derive the index count from the archived index page, recompute
             the canonical manifest digest, re-hash every intake object, and check the row's status rules;
   escalate  write the owner escalation record (role only) with the gap list for a row that is not Captured.
@@ -21,7 +23,9 @@ is Captured only when every indexed object is present and re-hashes equal; a Cap
 """
 import argparse
 import concurrent.futures as cf
+import contextlib
 import datetime as dt
+import errno
 import html
 import json
 import os
@@ -29,12 +33,14 @@ import re
 import subprocess
 import sys
 import tempfile
+import stat
 import threading
 import time
 import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 UA = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 NAMED_GAPS = ("region-category:", "resolution:", "index:", "required:", "bound:", "range:", "count:", "terms:",
@@ -266,10 +272,70 @@ def load_registry(path):
 
 def write_text_atomic(path, text):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    os.replace(tmp, path)
+    tmp = f"{path}.{uuid.uuid4().hex}.tmp"
+    fh = open(tmp, "x", encoding="utf-8")
+    try:
+        with fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        try:
+            mode = os.stat(path).st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            os.chmod(tmp, stat.S_IMODE(mode))
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            # An inherited Windows read-only attribute must not prevent failure cleanup.
+            os.chmod(tmp, stat.S_IWRITE | stat.S_IREAD)
+            os.unlink(tmp)
+
+
+@contextlib.contextmanager
+def registry_lock(path):
+    """Lock a stable sibling file that survives atomic replacement of the registry itself."""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, ".forl-archive-registry.lock"), "a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            # Windows byte-range locks may extend beyond EOF. Closing the handle releases the lock.
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as e:
+                    if e.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                        raise
+                    time.sleep(0.05)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        yield
+
+
+def publish_snapshots(path, incoming, expected):
+    """Compare each changed row to its pre-work state and publish the batch in one atomic replacement.
+
+    Downloads, extraction and hashing occur outside the lock. Updates to unrelated snapshots are preserved.
+    """
+    with registry_lock(path):
+        rows = load_registry(path)
+        ids = {r["snapshot_id"] for r in incoming}
+        if len(ids) != len(incoming) or ids != expected.keys():
+            refuse(902, "registry_load_rejected", 2, reason="invalid snapshot update batch")
+        for sid in ids:
+            current = [r for r in rows if r["snapshot_id"] == sid]
+            old = expected[sid]
+            if current != ([] if old is None else [old]):
+                refuse(902, "registry_load_rejected", 5, snapshot_id=sid,
+                       reason="snapshot changed during capture or merge; retry from its new row")
+        kept = [r for r in rows if r["snapshot_id"] not in ids]
+        write_text_atomic(path, dump_registry(kept + incoming))
+        return [r["snapshot_id"] for r in kept]
 
 
 class Log:
@@ -291,6 +357,20 @@ def cmd_capture(a):
     stop_at = time.monotonic() + bud["wall_min"] * 60
     rows = load_registry(a.registry)
     prior = next((r for r in rows if r["snapshot_id"] == a.snapshot_id), None)
+    retained = {}
+    if a.resume:
+        if (not prior or prior.get("status") != "Partial" or prior.get("index_kind")
+                or prior.get("generated_count") or len(prior.get("parts", [])) != 1
+                or prior.get("source_ids") != [a.source_id] or prior["parts"][0]["part"] != a.source_id
+                or prior["parts"][0].get("intake") or prior.get("stores")
+                or (prior.get("url"), prior.get("terms_url"), prior.get("rights_link")) !=
+                   (a.index_url, a.terms_url, a.rights_link)):
+            refuse(902, "registry_load_rejected", 2, reason="resume requires the original Partial single-source HTML capture")
+        verified = inspect_snapshot(prior, intake, duplicate=sum(r["snapshot_id"] == a.snapshot_id for r in rows) > 1)
+        if not verified["contents_verified"]:
+            refuse(505 if verified["exit"] == 8 else 506, "partial_capture_unverified", verified["exit"],
+                   snapshot_id=a.snapshot_id, problems=verified["problems"])
+        retained = {f["path"]: f for f in prior["files"]}
     replay = prior is not None and prior.get("status") == "Captured"
     stamp = (a.utc or utcnow()).replace(":", "")
     log_path = (os.path.join(a.evidence, "supplementary", stamp, "capture.jsonl") if prior
@@ -301,7 +381,13 @@ def cmd_capture(a):
     log.write(event="capture_start", **common, index_url=a.index_url, terms_url=a.terms_url, mirror_url=a.mirror_url,
               intake="file://" + intake, budget=bud, tools=tools, replay_of_captured_row=replay, prior_status=prior and prior.get("status"))
 
-    meta, page = fetch(a.index_url)
+    if a.resume:
+        index_hex = prior["index_snapshot"][7:]
+        with open(blob_path(intake, index_hex), "rb") as fh:
+            page = fh.read()
+        meta = {"final_url": prior.get("index_base", a.index_url)}
+    else:
+        meta, page = fetch(a.index_url)
     if page is None:
         mmeta = fetch(a.mirror_url)[0] if a.mirror_url else {}
         log.write(event="source_gone", **common, url=a.index_url, **meta, mirror=a.mirror_url,
@@ -313,17 +399,30 @@ def cmd_capture(a):
                    "terms_snapshot": "", "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [],
                    "budget": bud, "tools": tools, "files": [],
                    "parts": [{"part": a.source_id, "manifest": manifest_digest([]), "terms_snapshot": "", "status": "SourceGone"}]}
-            write_text_atomic(a.registry, dump_registry(rows + [row]))
+            publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
         print(json.dumps({"status": "SourceGone", "url": a.index_url, **meta, "log": log_path}, sort_keys=True))
         return 5
 
-    index_hex = store(intake, page)
-    links = index_links(page, meta.get("final_url") or a.index_url)
-    log.write(event="index", **common, url=a.index_url, **meta, byte_len=len(page), blake3=index_hex, index_count=len(links))
-    tmeta, terms = fetch(a.terms_url)
-    terms_hex = store(intake, terms) if terms is not None else ""
-    log.write(event="terms" if terms is not None else "source_gone", **common, url=a.terms_url, **tmeta,
-              byte_len=len(terms) if terms is not None else None, blake3=terms_hex or None, rights_link=a.rights_link)
+    if not a.resume:
+        index_hex = store(intake, page)
+    index_base = meta.get("final_url") or a.index_url
+    links = index_links(page, index_base)
+    log.write(event="index_reused" if a.resume else "index", **common, url=a.index_url, **meta, byte_len=len(page), blake3=index_hex, index_count=len(links))
+    if a.resume:
+        terms_hex = prior["terms_snapshot"][7:]
+        log.write(event="terms_reused", **common, url=a.terms_url, blake3=terms_hex, rights_link=a.rights_link)
+        pending = [u for u in links if path_of(u) not in retained]
+        if (set(pending) != set(prior["missing"]) or len(pending) + len(retained) != len(links)
+                or len(retained) != len(prior["files"])):
+            refuse(902, "registry_load_rejected", 5, reason="frozen index and Partial gap list disagree")
+        log.write(event="resume_verified", **common, prior_manifest=prior["manifest"], retained=len(retained),
+                  pending=len(pending))
+    else:
+        pending = links
+        tmeta, terms = fetch(a.terms_url)
+        terms_hex = store(intake, terms) if terms is not None else ""
+        log.write(event="terms" if terms is not None else "source_gone", **common, url=a.terms_url, **tmeta,
+                  byte_len=len(terms) if terms is not None else None, blake3=terms_hex or None, rights_link=a.rights_link)
 
     def one(u):
         if time.monotonic() > stop_at:
@@ -331,14 +430,20 @@ def cmd_capture(a):
         m, data = fetch(u)
         if data is None:
             return u, m, None
+        why = served_type(u, data[:1024])
+        if why:
+            return u, dict(m, error=f"served_type_mismatch: {why}"), None
         time.sleep(a.delay)
         return u, m, (store(intake, data), len(data))
 
-    files, missing = [], []
+    files, missing = list(retained.values()), []
     with cf.ThreadPoolExecutor(max_workers=max(1, bud["cores"])) as ex:
-        for n, (u, m, got) in enumerate(ex.map(one, links), 1):
+        for n, (u, m, got) in enumerate(ex.map(one, pending), 1):
             if got:
-                files.append({"path": path_of(u), "byte_len": got[1], "blake3": got[0], "part": a.source_id})
+                entry = {"path": path_of(u), "byte_len": got[1], "blake3": got[0], "part": a.source_id}
+                if a.resume:
+                    entry["retrieved_utc"] = utcnow()
+                files.append(entry)
                 log.write(event="fetched", **common, url=u, **m, byte_len=got[1], blake3=got[0],
                           intake_locator=f"blake3/{got[0][:2]}/{got[0]}")
             else:
@@ -354,6 +459,11 @@ def cmd_capture(a):
     if not terms_hex:
         missing.append(a.terms_url)
     status = "Captured" if not missing else "Partial"
+    if a.resume and len(files) == len(retained):
+        log.write(event="resume_no_progress", **common, missing=missing)
+        print(json.dumps({"status": "Partial", "manifest": prior["manifest"], "row_rewritten": False,
+                          "missing": len(missing), "log": log_path}, sort_keys=True))
+        return 5
     md = manifest_digest(files)
     write_text_atomic(os.path.join(intake, "manifests", f"{a.snapshot_id}.{md[7:]}.txt"), canonical_manifest(files))
     log.write(event="count", **common, index_count=len(links), captured=len(files), missing=len(missing))
@@ -362,11 +472,11 @@ def cmd_capture(a):
         old = {(f["path"], f["blake3"]) for f in prior["files"]}
         new = {(f["path"], f["blake3"]) for f in files}
         added, gone = sorted(new - old), sorted(old - new)
-        terms_changed = bool(terms_hex) and ("blake3:" + terms_hex) != prior.get("terms_snapshot")
+        terms_changed = ("blake3:" + terms_hex if terms_hex else "") != prior.get("terms_snapshot")
         sup = os.path.dirname(log_path)
         write_text_atomic(os.path.join(sup, "manifest.txt"), canonical_manifest(files))
         write_text_atomic(os.path.join(sup, "manifest.blake3"), f"{md}  {a.snapshot_id}-supplementary  files={len(files)}\n")
-        same = not added and not gone and not terms_changed and md == prior["manifest"]
+        same = status == "Captured" and not added and not gone and not terms_changed and md == prior["manifest"]
         log.write(event="replay_compare", **common, same=same, manifest=md, committed=prior["manifest"],
                   added_or_changed=[p for p, _ in added], no_longer_offered=[p for p, _ in gone], terms_changed=terms_changed)
         print(json.dumps({"replay": True, "same": same, "manifest": md, "committed": prior["manifest"],
@@ -375,16 +485,18 @@ def cmd_capture(a):
         return 0 if same else 8
 
     row = {"snapshot_id": a.snapshot_id, "source_ids": [a.source_id], "url": a.index_url, "retrieved_utc": started,
-           "status": status, "missing": sorted(missing), "index_snapshot": "blake3:" + index_hex,
+           "status": status, "missing": sorted(missing), "index_snapshot": "blake3:" + index_hex, "index_base": index_base,
            "index_count": len(links), "file_count": len(files), "byte_total": sum(f["byte_len"] for f in files),
            "manifest": md, "terms_url": a.terms_url, "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
            "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [], "budget": bud, "tools": tools,
            "files": files, "parts": [{"part": a.source_id, "manifest": md,
                                       "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
                                       "status": status, "missing": sorted(missing)}]}
+    if a.resume:
+        row.update(retrieved_utc=prior["retrieved_utc"], repaired_utc=utcnow(), prior_manifest=prior["manifest"])
     if prior is not None:  # a Partial or SourceGone row may be completed; a Captured row never reaches here
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    write_text_atomic(a.registry, dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                       f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n")
     log.write(event="capture_end", **common, status=status, manifest=md, files=len(files), bytes=row["byte_total"],
@@ -395,15 +507,10 @@ def cmd_capture(a):
 
 
 # ── check: the archive manifest evidence check ──────────────────────────────────────────────────────────────────
-def cmd_check(a):
-    intake = valid_intake(a.intake, create=False)
-    rows = load_registry(a.registry)
-    r = next((x for x in rows if x["snapshot_id"] == a.snapshot_id), None)
-    if r is None:
-        refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
+def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=None, escalate_on=None):
     problems = []  # (exit_code, text)
-    if sum(1 for x in rows if x["snapshot_id"] == a.snapshot_id) > 1:
-        problems.append((5, f"902 registry_load_rejected: a second {a.snapshot_id} row"))
+    if duplicate:
+        problems.append((5, f"902 registry_load_rejected: a second {r['snapshot_id']} row"))
     files = r.get("files", [])
     parts = {p["part"]: p for p in r.get("parts", [])}
     part_intakes = {}
@@ -426,13 +533,32 @@ def cmd_check(a):
         if f.get("part") not in parts:
             problems.append((5, f"902 registry_load_rejected: file part {f.get('part')!r} not in parts: {f['path']}"))
             break
+    if len(parts) != len(r.get("parts", [])):
+        problems.append((5, "902 registry_load_rejected: duplicate part"))
+    if r.get("status") not in ("Captured", "Partial", "SourceGone"):
+        problems.append((5, f"902 registry_load_rejected: unknown status {r.get('status')!r}"))
     if r.get("status") == "Captured" and any(p.get("status") != "Captured" for p in parts.values()):
         problems.append((5, "902 registry_load_rejected: row status Captured disagrees with its parts"))
     md = manifest_digest(files)
     if md != r.get("manifest"):
         problems.append((8, f"505 digest_mismatch: canonical manifest {md} != committed {r.get('manifest')}"))
-    if a.committed and os.path.exists(a.committed):
-        committed = open(a.committed, encoding="utf-8").read().split()[0]
+    grouped = {name: [] for name in parts}
+    for f in files:
+        if f["part"] in grouped:
+            grouped[f["part"]].append(f)
+    for name, p in parts.items():
+        pf = grouped[name]
+        part_digest = md if len(pf) == len(files) else manifest_digest(pf)
+        if p.get("manifest") != part_digest:
+            problems.append((8, f"505 digest_mismatch: part {name} manifest"))
+        if "file_count" in p and p["file_count"] != len(pf):
+            problems.append((5, f"part {name} file_count differs from its manifest"))
+        if "byte_total" in p and p["byte_total"] != sum(f["byte_len"] for f in pf):
+            problems.append((5, f"part {name} byte_total differs from its manifest"))
+    if r.get("byte_total") != sum(f["byte_len"] for f in files):
+        problems.append((5, "byte_total differs from the manifest"))
+    if committed_path and os.path.exists(committed_path):
+        committed = open(committed_path, encoding="utf-8").read().split()[0]
         if committed != r.get("manifest"):
             problems.append((8, f"505 digest_mismatch: evidence digest {committed} != row {r.get('manifest')}"))
     # count reconciliation against the archived index (the page itself, or a crawl's frozen denominator)
@@ -479,7 +605,14 @@ def cmd_check(a):
         elif b3_files([ip]).get(ip) != idx:
             problems.append((8, "505 digest_mismatch: archived index page"))
         else:
-            index_count = len(index_links(open(ip, "rb").read(), r["url"]))
+            with open(ip, "rb") as fh:
+                links = index_links(fh.read(), r.get("index_base", r["url"]))
+            index_count = len(links)
+            have = {f["path"] for f in files}
+            missing = set(r.get("missing", []))
+            lost = [u for u in links if path_of(u) not in have and u not in missing]
+            if lost:
+                problems.append((5, f"index: {len(lost)} listed object(s) neither captured nor named missing, first {lost[0]}"))
             if index_count != r.get("index_count"):
                 problems.append((5, f"index count {index_count} re-derived != recorded {r.get('index_count')}"))
     elif r.get("status") != "SourceGone":
@@ -493,8 +626,6 @@ def cmd_check(a):
         problems.append((5, f"accounting: {len(files)} files + {len(r.get('missing', []))} missing != index {r.get('index_count')}"))
     if r.get("status") == "Captured" and (r.get("missing") or len(files) - gen != r.get("index_count")):
         problems.append((5, "row says Captured with a short count; never labelled complete"))
-    if r.get("status") in ("Partial", "SourceGone"):
-        problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
     # re-hash every object, the terms page included
     want = {blob_path(intake_of(f["part"]), f["blake3"]): f["path"] for f in files}
     if r.get("terms_snapshot"):
@@ -517,17 +648,23 @@ def cmd_check(a):
         bp = blob_path(intake_of(f["part"]), f["blake3"])
         if os.path.isfile(bp):
             with open(bp, "rb") as fh:
+                actual_len = os.fstat(fh.fileno()).st_size
+                if actual_len != f["byte_len"]:
+                    problems.append((8, f"505 digest_mismatch: {f['path']} byte_len {f['byte_len']} != archived {actual_len}"))
                 why = served_type(f["path"], fh.read(1024))
             typed += 1
             if why:
                 problems.append((5, f"served_type_mismatch: {f['path']}: {why}"))
     # calendar contract
-    today = a.today or dt.date.today().isoformat()
-    esc = os.path.join(os.path.dirname(a.committed) if a.committed else ".", "escalation.json")
-    if a.escalate_on and today >= a.escalate_on and r.get("status") != "Captured" and not os.path.exists(esc):
-        problems.append((5, f"calendar: {today} >= {a.escalate_on} with gaps and no escalation record"))
+    contents_verified = not problems
+    if r.get("status") in ("Partial", "SourceGone"):
+        problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
+    today = today or dt.date.today().isoformat()
+    esc = os.path.join(os.path.dirname(committed_path) if committed_path else ".", "escalation.json")
+    if escalate_on and today >= escalate_on and r.get("status") != "Captured" and not os.path.exists(esc):
+        problems.append((5, f"calendar: {today} >= {escalate_on} with gaps and no escalation record"))
     code = max([c for c, _ in problems], default=0)
-    out = {"check": "archive manifest evidence check", "snapshot_id": a.snapshot_id, "row_status": r.get("status"),
+    return {"check": "archive manifest evidence check", "snapshot_id": r["snapshot_id"], "row_status": r.get("status"),
            "files": len(files), "bytes": sum(f["byte_len"] for f in files), "index_count": r.get("index_count"),
            "objects_type_verified": typed,
            "index_count_rederived": index_count, "manifest": md, "objects_rehashed": len(got),
@@ -535,13 +672,22 @@ def cmd_check(a):
            "arm_00a": "pass" if code == 0 or (r.get("status") == "SourceGone" and r.get("mirror")
                                               and code < 8) else "fail",
            "arm_00b_gap": len(r.get("stores", [])) < 2,
-           "problems": [t for _, t in problems], "exit": code}
+           "contents_verified": contents_verified, "problems": [t for _, t in problems], "exit": code}
+
+
+def cmd_check(a):
+    intake = valid_intake(a.intake, create=False)
+    matches = [r for r in load_registry(a.registry) if r["snapshot_id"] == a.snapshot_id]
+    if not matches:
+        refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
+    out = inspect_snapshot(matches[0], intake, duplicate=len(matches) > 1, committed_path=a.committed,
+                           today=a.today, escalate_on=a.escalate_on)
     text = json.dumps(out, sort_keys=True, indent=1) + "\n"
     if a.output:
         write_text_atomic(a.output, text)
     print(text, end="")
     print(f"output blake3:{b3_bytes(text.encode())}", file=sys.stderr)
-    return code
+    return out["exit"]
 
 
 def cmd_escalate(a):
@@ -576,10 +722,9 @@ def cmd_merge(a):
         old = prior.get(r["snapshot_id"])
         if old is not None and old.get("status") == "Captured":
             refuse(902, "captured_row_never_rewritten", 2, snapshot_id=r["snapshot_id"])
-    write_text_atomic(a.registry, dump_registry([r for r in target if r["snapshot_id"] not in ids] + incoming))
+    kept = publish_snapshots(a.registry, incoming, {sid: prior.get(sid) for sid in ids})
     back = {r["snapshot_id"]: r for r in load_registry(a.registry)}
     bad = [i for i, r in zip(ids, incoming) if back.get(i, {}).get("manifest") != r.get("manifest")]
-    kept = [r["snapshot_id"] for r in target if r["snapshot_id"] not in ids]
     print(json.dumps({"merged": ids, "superseded": [i for i in ids if i in prior], "carried_over": kept,
                       "parse_back_mismatch": bad}, sort_keys=True))
     return 8 if bad else 0
@@ -592,6 +737,7 @@ def main(argv=None):
     for k in ("--snapshot-id", "--source-id", "--index-url", "--terms-url", "--rights-link", "--intake", "--registry", "--evidence"):
         c.add_argument(k, required=True)
     c.add_argument("--mirror-url", default="")
+    c.add_argument("--resume", action="store_true", help="verify the frozen Partial capture and retry its missing files")
     c.add_argument("--cores")
     c.add_argument("--mem-gb")
     c.add_argument("--wall-min")

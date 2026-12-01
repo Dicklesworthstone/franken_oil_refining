@@ -28,6 +28,7 @@ Parts: EPA-21 holds Component 1 (its .accdb); EPA-22 holds Components 2-4. Exit 
 incomplete extraction, 8 a changed replay or a digest mismatch.
 """
 import argparse
+import copy
 import collections
 import contextlib
 import datetime as dt
@@ -219,7 +220,7 @@ def cmd_capture(a):
                "parts": [{"part": p, "status": "SourceGone", "missing": [a.page_url], "manifest": fa.manifest_digest([]),
                           "raw_manifest": fa.manifest_digest([]), "terms_snapshot": "", "index_count": 0,
                           "file_count": 0, "byte_total": 0, "csv_count": 0} for p in PARTS]}
-        fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+        fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
         fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                              f"{row['manifest']}  {a.snapshot_id}  files=0  bytes=0  status=SourceGone\n")
         print(json.dumps({"status": "SourceGone", "page": page_meta, "mirror": mirror}, sort_keys=True))
@@ -331,7 +332,7 @@ def cmd_capture(a):
            "generated_count": 0, "files": files, "parts": parts}
     if prior is not None:
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "raw_capture.json"), rtext)
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                          f"{md}  {a.snapshot_id}  files={len(files)}  bytes={summary['bytes']}  status={status}\n")
@@ -845,6 +846,8 @@ def cmd_extract(a):
         print(json.dumps({"replay": True, "identical": same, **summary}, indent=1, sort_keys=True))
         return 0 if same else 8
     # step 6: append the qualified CSVs (never altering a raw entry), recompute the part and row manifests
+    prior = r
+    r = copy.deepcopy(prior)
     files = raw + [listed[p] for p in sorted(listed)] + [new_csv[p] for p in added]
     for p in r["parts"]:
         pf = [f for f in files if f["part"] == p["part"]]
@@ -858,7 +861,7 @@ def cmd_extract(a):
              tables_qualified=record["tables_qualified"], tables_listed=len(dis_tables), extraction_budget=bud,
              extractors=json.dumps({k: {kk: v[kk] for kk in ("name", "version")} for k, v in pins.items()},
                                    sort_keys=True))
-    fa.write_text_atomic(a.registry, fa.dump_registry(rows))
+    fa.publish_snapshots(a.registry, [r], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                          f"{md}  {a.snapshot_id}  files={len(files)}  bytes={r['byte_total']}  status={r['status']}\n")
     got = fa.b3_files([fa.blob_path(intake, f["blake3"]) for f in files])

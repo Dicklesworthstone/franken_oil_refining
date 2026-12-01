@@ -1,0 +1,29 @@
+name: Forecast regression tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/forecast/**'
+      - 'scripts/archive/forl_archive.py'
+      - 'forecasts/wk0/**'
+      - 'tests/fixtures/bd_01[45]/**'
+      - '.github/workflows/forecast-tests.yml'
+permissions:
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 15
+    steps:
+      - name: Install test dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git ca-certificates python3 openssl b3sum
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise forecast admission and count
+        run: |
+          python3 -m unittest discover -s scripts/forecast -p 'test_bd_01*.py'
+          python3 scripts/forecast/wk0_registrations.py count --cores 1 --mem-gb 1 --wall-min 2

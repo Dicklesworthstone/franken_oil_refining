@@ -1,0 +1,15 @@
+[package]
+name = "forl-stream"
+description = "Exact material inventories on a versioned refinery component layout"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-basis.workspace = true
+forl-types.workspace = true
+
+[lints]
+workspace = true

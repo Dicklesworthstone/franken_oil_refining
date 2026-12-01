@@ -7,13 +7,19 @@
 #   FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN   the declared job budget (absent: 919 job_budget_undeclared, exit 2)
 #
 # A first run writes the WK0-10 row in registries/archive_snapshots.toml and evidence/BD-003/{capture.jsonl,manifest.blake3}.
-# A later run is a replay: the Captured row is never rewritten; a supplementary manifest goes to evidence/BD-003/supplementary/.
+# Pass --resume to verify a Partial row and retry only gaps in its archived index.
+# A later run after completion is a replay: the Captured row is never rewritten; a supplementary manifest goes to evidence/BD-003/supplementary/.
 # Exit: 0 pass | 2 refused before work | 5 incomplete (SourceGone, Partial, missing terms or rights) | 8 digest mismatch or a changed replay.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 2
 : "${FORL_ARCHIVE_INTAKE:?set FORL_ARCHIVE_INTAKE to an operator-owned, non-scratch intake directory}"
 
-python3 scripts/archive/forl_archive.py capture \
+if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--resume" ) ]]; then
+  echo "usage: $0 [--resume]" >&2
+  exit 2
+fi
+
+python3 scripts/archive/forl_archive.py capture "$@" \
   --snapshot-id WK0-10 --source-id FED-25 \
   --index-url https://www.stb.gov/reports-data/rail-service-data/ \
   --terms-url https://www.stb.gov/policies-and-notices/ \

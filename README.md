@@ -31,8 +31,8 @@ forks them.
 >   close-reason policy that every bead close must pass (BD-022). Both are implemented and tested. Their closes wait
 >   on BD-021, which still lacks its aarch64 week-1 receipt.
 >
-> The five library crates are empty skeletons: they compile, but nothing is implemented yet. Every capability in the
-> plan is a design or target, not a shipped feature.
+> The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
+> The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.
 
 ## What is in this repository
 
@@ -48,7 +48,7 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (skeletons, each with a `CONTRACT.md`) and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance` and `forl-thermo-bridge`, and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, and the delivery and counsel documents. |
@@ -58,6 +58,31 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Replaying a WK0 forecast
+
+From the repository root, point the replay command at the archive containing the inputs listed in
+`forecasts/wk0/inputs.jsonl`. Each filename is the 64-character BLAKE3 digest of its bytes.
+
+```sh
+python3 scripts/forecast/wk0_registrations.py replay \
+  --store "$FORL_FORECAST_INPUTS" --cores 1 --mem-gb 1 --wall-min 5 \
+  --only F3-ontario-utilization-2026-12-15
+```
+
+Replay checks the committed registration, frozen question set, source locators, and archive bytes, then recomputes
+the point, model metadata and 19 quantiles for the entrant and its companions. The report identifies each matched
+registration and its distribution digest. Omit `--only` to replay the ledger. A missing input returns 506 and
+a digest or model mismatch returns 505. The command works offline and leaves the ledger untouched.
+
+The `build` command also accepts `--inputs-as-of <UTC instant>`. For each input URL it selects the latest
+capture whose response had finished by that instant, including a capture completed exactly at the cutoff.
+The chosen digest, completion time and cutoff travel together through the drafts, registrations and replay.
+Repeating the same build reuses its drafts. A conflicting build for the same question is refused. Pass the same
+`--store` to registration so it can recompute the bounded models before issuing any companion. Replay also
+checks the cited completion times and digests against the archive index. Older WK0 fetches recorded request start and can still be
+replayed by commitment. A bounded build needs completion-timed captures for every input and returns 510
+when the archive cannot establish availability. The input cutoff does not backdate forecast admission.
 
 ## Delivery phases
 

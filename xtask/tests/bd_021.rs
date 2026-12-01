@@ -19,6 +19,12 @@ const WK0_CRATES: &[&str] = &[
     "forl-store",
     "forl-src",
 ];
+const MATERIAL_CRATES: &[&str] = &["forl-basis", "forl-balance", "forl-stream", "forl-thermo-bridge"];
+
+fn workspace_members() -> impl Iterator<Item = &'static str> {
+    WK0_CRATES.iter().chain(MATERIAL_CRATES).copied().chain(["xtask"])
+}
+
 const ISLANDS: &[&str] = &["surfaces/mcp", "workers", "annex/gymnasium"];
 
 fn root() -> PathBuf {
@@ -358,7 +364,7 @@ fn layout_and_forbid_unsafe() {
     }
     assert!(r.join("xtask/CONTRACT.md").is_file());
 
-    // Members: exactly the six WK0 crates; no island crate (ADR-013) and no island directory yet.
+    // The WK0 substrate and admitted material crates share the main workspace (ADR-013).
     let o = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
         .args([
             "metadata",
@@ -379,11 +385,7 @@ fn layout_and_forbid_unsafe() {
         .map(|p| p["name"].as_str().unwrap().to_string())
         .collect();
     names.sort();
-    let mut want: Vec<String> = WK0_CRATES
-        .iter()
-        .map(|s| s.to_string())
-        .chain(["xtask".to_string()])
-        .collect();
+    let mut want: Vec<String> = workspace_members().map(str::to_owned).collect();
     want.sort();
     log("layout_and_forbid_unsafe", "members", None, json!(names));
     assert_eq!(names, want);
@@ -421,8 +423,8 @@ fn layout_and_forbid_unsafe() {
 #[test]
 fn only_runtime_names_asupersync() {
     let r = root();
-    for name in WK0_CRATES.iter().chain(["xtask"].iter()) {
-        let dir = if *name == "xtask" {
+    for name in workspace_members() {
+        let dir = if name == "xtask" {
             r.join("xtask")
         } else {
             r.join("crates").join(name)
@@ -431,7 +433,7 @@ fn only_runtime_names_asupersync() {
         let names_it = m.lines().any(|l| l.trim_start().starts_with("asupersync"));
         assert_eq!(
             names_it,
-            *name == "forl-runtime",
+            name == "forl-runtime",
             "{name}: only forl-runtime may name asupersync (L-4)"
         );
     }
@@ -510,7 +512,7 @@ fn unsafe_lint_variants_planted() {
             stderr(&o)
         );
     }
-    // The honest skeleton passes, and the lint saw every WK0 crate.
+    // The honest workspace passes, and the lint saw every package.
     let o = xtask(&["lint", "unsafe"]);
     let rep = stdout_json(&o);
     log(
@@ -520,9 +522,9 @@ fn unsafe_lint_variants_planted() {
         rep.clone(),
     );
     assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
-    for name in WK0_CRATES.iter().chain(["xtask"].iter()) {
+    for name in workspace_members() {
         assert!(
-            rep["crates"].as_array().unwrap().iter().any(|c| c == name),
+            rep["crates"].as_array().unwrap().iter().any(|c| c.as_str() == Some(name)),
             "{name} not linted"
         );
     }

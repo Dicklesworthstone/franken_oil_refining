@@ -1,5 +1,18 @@
-//! `forl-store` (S1, Piperack). Plan §60.3: The append log, CAS, receipts (`forl.receipt.v1`), vintages, the migration lock (304 `freeze_without_ruling`), and the fsqlite projection.
-//!
-//! WK0 skeleton (BD-021): scaffolded, not implemented (plan §0.2). Content arrives with BD-029 onward; the crate's
-//! charter, API, invariants and budget are in `CONTRACT.md`.
+//! Provisional single-writer journal and durable content-addressed bodies (§62.3).
 #![forbid(unsafe_code)]
+
+mod cas;
+mod cut;
+mod error;
+mod frame;
+mod journal;
+mod record;
+mod refusal;
+mod repair;
+mod snapshot;
+
+pub use cas::{BlobStore, CasError, CasRef};
+pub use cut::{ConsistentCutWitness, CoupledEvent, CutRecordRef, LogId};
+pub use error::StoreError;
+pub use journal::Journal;
+pub use record::{Anchor, Body, Entry, INLINE_LIMIT, LogRecord, Metadata};

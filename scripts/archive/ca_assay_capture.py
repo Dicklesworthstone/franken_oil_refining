@@ -463,7 +463,7 @@ def cmd_capture(a):
     if prior is not None:
         log.write(event="row_superseded", snapshot_id=a.snapshot_id, prior_status=prior.get("status"),
                   prior_manifest=prior.get("manifest"))
-    fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "licence_rows.json"), ltext)
     fa.write_text_atomic(os.path.join(a.evidence, "summary.json"), json.dumps(summary, indent=1, sort_keys=True) + "\n")
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),

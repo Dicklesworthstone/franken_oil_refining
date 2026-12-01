@@ -330,7 +330,7 @@ def run(a, bud, intake):
                                       "status": status, "missing": missing}]}
     if prior is not None:
         log.write(event="row_superseded", **crawl.common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
-    fa.write_text_atomic(a.registry, fa.dump_registry([r for r in rows if r["snapshot_id"] != a.snapshot_id] + [row]))
+    fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                          f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n")
     log.write(event="capture_end", **crawl.common, status=status, manifest=md, files=len(files), bytes=row["byte_total"],

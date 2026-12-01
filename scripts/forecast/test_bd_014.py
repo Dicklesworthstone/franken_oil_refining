@@ -12,6 +12,7 @@ No mocks of the cryptography or of git:
 Work files go to a fresh tests/.work/bd014-<utc>-<pid>/ directory; nothing is ever deleted. A planted variant is made
 in a copy.
 """
+import concurrent.futures
 import contextlib
 import datetime as dt
 import hashlib
@@ -575,6 +576,37 @@ class Ledger(unittest.TestCase):
         code, out = cli(e.ledger, "register", e.draft(dist={"kind": "categorical", "partition": "p1",
                                                              "pmf": {"a": "0.53", "b": "0.47"}}))
         self.assertEqual(code, 0, out)
+
+    def test_concurrent_entrants_extend_one_registration_chain(self):
+        e = Env()
+        drafts = [e.draft(segment={"entrant": i}) for i in range(8)]
+        barrier = threading.Barrier(len(drafts))
+
+        def register(path):
+            barrier.wait(timeout=30)
+            output = sh(sys.executable, os.path.join(HERE, "forl_forecast.py"),
+                        "--ledger", e.ledger, "register", path)
+            return json.loads(output)
+
+        with concurrent.futures.ThreadPoolExecutor(len(drafts)) as executor:
+            registrations = list(executor.map(register, drafts))
+        entries = fl.Ledger(e.ledger).entries()
+        self.assertEqual([row["seq"] for row in entries], list(range(1, len(drafts) + 1)))
+        self.assertEqual({row["id"] for row in entries}, {row["id"] for row in registrations})
+        self.assertEqual(cli(e.ledger, "check")[0], 0)
+
+    def test_check_binds_sequence_and_indexed_body_hash(self):
+        e = Env()
+        e.register()
+        L = fl.Ledger(e.ledger)
+        row, = L.entries()
+        for field, value in [("seq", 2), ("seq", True), ("sha256", "0" * 64)]:
+            with self.subTest(field=field, value=value):
+                cp = e.copy()
+                with open(fl.Ledger(cp.ledger).p("ledger.jsonl"), "w") as fh:
+                    fh.write(json.dumps({**row, field: value}) + "\n")
+                code, report = cli(cp.ledger, "check")
+                self.assertEqual((code, report["problems"][0]["link"]), (8, field))
 
     def test_chain_detects_removed_reordered_and_altered_records(self):
         e = Env()

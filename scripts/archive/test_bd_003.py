@@ -11,7 +11,9 @@ import functools
 import http.server
 import io
 import json
+import multiprocessing
 import os
+import stat
 import shutil
 import subprocess
 import sys
@@ -177,6 +179,89 @@ class BD003(unittest.TestCase):
         rc, out, _ = self.c.check()
         self.assertEqual((rc, json.loads(out)["arm_00a"]), (5, "pass"))
 
+    def test_html_substitution_can_be_repaired_by_recapture(self):
+        self.c.variant(replace={"c.csv": b"<html>Download unavailable</html>"})
+        rc, out, err = self.c.capture()
+        self.assertEqual(rc, 5, out + err)
+        row = self.c.row()
+        self.assertEqual(row["status"], "Partial")
+        self.assertEqual(row["missing"], [self.c.site.url + "/c.csv?x=1"])
+        self.assertTrue(any("served_type_mismatch" in e.get("error", "") for e in self.c.log()))
+        self.c.site.directory = self.c.site_dir
+        self.assertEqual(self.c.capture()[0], 0)
+        self.assertEqual(self.c.check()[0], 0)
+
+    def test_replay_requires_successful_terms_fetch(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        before = readb(self.c.registry)
+        self.c.variant(exclude=("terms.html",))
+        rc, out, _ = self.c.capture()
+        self.assertEqual(rc, 8, out)
+        self.assertFalse(json.loads(out)["same"])
+        self.assertEqual(readb(self.c.registry), before)
+
+    def test_check_binds_index_paths_and_actual_byte_lengths(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        for field, value, code, problem in (("path", "new.example/substitute.csv", 5, "neither captured"),
+                                            ("byte_len", 123456, 8, "!= archived")):
+            with self.subTest(field=field):
+                row = self.c.row()
+                row["files"][0][field] = value
+                row["manifest"] = row["parts"][0]["manifest"] = fa.manifest_digest(row["files"])
+                row["byte_total"] = sum(f["byte_len"] for f in row["files"])
+                rc, out, err = run("check", "--snapshot-id", "WK0-T", "--intake", self.c.intake,
+                                   "--registry", self.c.planted(row))
+                self.assertEqual(rc, code, out + err)
+                self.assertIn(problem, " ".join(json.loads(out)["problems"]))
+
+    def test_part_manifest_and_row_totals_are_checked(self):
+        self.assertEqual(self.c.capture()[0], 0)
+        row = self.c.row()
+        row["byte_total"] += 1
+        row["parts"][0]["manifest"] = "blake3:" + "0" * 64
+        rc, out, err = self.c.check(registry=self.c.planted(row))
+        self.assertEqual(rc, 8, out + err)
+        problems = " ".join(json.loads(out)["problems"])
+        self.assertIn("part FX-01 manifest", problems)
+        self.assertIn("byte_total", problems)
+
+    def test_resume_repairs_only_frozen_missing_paths(self):
+        self.c.variant(replace={"c.csv": b"<html>Temporarily unavailable</html>"})
+        self.assertEqual(self.c.capture()[0], 5)
+        partial = self.c.row()
+        before = readb(self.c.registry)
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 5, out + err)
+        self.assertFalse(json.loads(out)["row_rewritten"])
+        self.assertEqual(readb(self.c.registry), before)
+        # Only the missing file can be downloaded on repair; the original index, terms and all retained files are gone.
+        self.c.variant(exclude=("a.xlsx", "b.pdf", "index.html", "terms.html"))
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 0, out + err)
+        repaired = self.c.row()
+        self.assertEqual(repaired["status"], "Captured")
+        self.assertEqual(repaired["prior_manifest"], partial["manifest"])
+        for key in ("index_snapshot", "terms_snapshot", "retrieved_utc", "index_count"):
+            self.assertEqual(repaired[key], partial[key])
+        for entry in partial["files"]:
+            self.assertIn(entry, repaired["files"])
+        recovered = [f for f in repaired["files"] if "retrieved_utc" in f]
+        self.assertEqual([f["path"] for f in recovered], [fa.path_of(partial["missing"][0])])
+        self.assertEqual(self.c.check()[0], 0)
+        self.assertEqual(self.c.capture("--resume")[0], 2)  # sealed Captured row
+
+    def test_resume_refuses_corrupted_retained_evidence(self):
+        self.c.variant(replace={"c.csv": b"<html>Not available</html>"})
+        self.assertEqual(self.c.capture()[0], 5)
+        row = self.c.row()
+        row["parts"][0]["manifest"] = "blake3:" + "0" * 64
+        registry = self.c.planted(row)
+        before = readb(registry)
+        rc, out, err = self.c.capture("--resume", "--registry", registry)
+        self.assertEqual(rc, 8, out + err)
+        self.assertEqual(json.loads(out)["code"], 505)
+        self.assertEqual(readb(registry), before)
+
     def test_partial_and_planted_captured_short_count(self):
         self.c.variant(exclude=("b.pdf",))
         rc, _, _ = self.c.capture()
@@ -261,6 +346,55 @@ class BD003(unittest.TestCase):
         rc, out, _ = self.c.check("--escalate-on", "2026-12-24", "--today", "2026-12-25")
         self.assertFalse(any(p.startswith("calendar") for p in json.loads(out)["problems"]))
         self.assertEqual(rc, 5)  # still Partial: never labelled complete
+
+
+def publish_after_barrier(registry, row, expected, barrier):
+    barrier.wait(timeout=30)
+    fa.publish_snapshots(registry, [row], {row["snapshot_id"]: expected})
+
+
+class RegistryPublication(unittest.TestCase):
+    def test_concurrent_distinct_and_competing_snapshot_updates(self):
+        registry = os.path.join(WORK, "concurrent_registry", "snapshots.toml")
+        seed = {"snapshot_id": "seed", "files": [], "status": "Partial", "generation": 0}
+        fa.publish_snapshots(registry, [seed], {"seed": None})
+        os.chmod(registry, 0o640)
+        original_mode = stat.S_IMODE(os.stat(registry).st_mode)
+        ctx = multiprocessing.get_context("spawn")
+        barrier = ctx.Barrier(4)
+        # Both contenders computed from the same Partial row. Exactly one can replace it.
+        updates = [(dict(seed, generation=i), seed) for i in (1, 2)]
+        updates += [({"snapshot_id": sid, "files": [], "status": "Partial"}, None) for sid in ("a", "b")]
+        workers = [ctx.Process(target=publish_after_barrier, args=(registry, row, prior, barrier))
+                   for row, prior in updates]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=60)
+        self.assertEqual(sorted(w.exitcode for w in workers[:2]), [0, 5])
+        self.assertEqual([w.exitcode for w in workers[2:]], [0, 0])
+        final = {r["snapshot_id"]: r for r in fa.load_registry(registry)}
+        self.assertEqual(set(final), {"seed", "a", "b"})
+        self.assertIn(final["seed"]["generation"], (1, 2))
+        self.assertEqual(stat.S_IMODE(os.stat(registry).st_mode), original_mode)
+
+    def test_failed_replacement_cleans_its_private_temp_file(self):
+        parent = os.path.join(WORK, "failed_atomic_publish")
+        path = os.path.join(parent, "occupied")
+        os.makedirs(path)
+        with self.assertRaises(OSError):
+            fa.write_text_atomic(path, "cannot replace a directory")
+        self.assertEqual(os.listdir(parent), ["occupied"])
+        self.assertTrue(os.path.isdir(path))
+
+    def test_conflicting_batch_leaves_every_row_untouched(self):
+        registry = os.path.join(WORK, "conflict_registry", "snapshots.toml")
+        row = {"snapshot_id": "known", "files": [], "status": "Partial"}
+        fa.publish_snapshots(registry, [row], {"known": None})
+        before = readb(registry)
+        with self.assertRaises(fa.Refusal):
+            fa.publish_snapshots(registry, [row, dict(row, snapshot_id="other")], {"known": None, "other": None})
+        self.assertEqual(readb(registry), before)
 
 
 class Fixtures(unittest.TestCase):
