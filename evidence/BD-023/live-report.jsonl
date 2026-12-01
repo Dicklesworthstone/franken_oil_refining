@@ -1,0 +1,21 @@
+{"bead":"BD-023","crate":null,"kind":"header","lint":"xtask lint deps","lint_ids":["L-1","L-2","L-4"],"metadata_blake3":"a7e4b368174c1cc6f63b9a08c51b39436f1f1632a7bb076a42757ff565156960","only":[],"registry_blake3":"f648ddd2fde3212c86a7d746460ef7873059cdd831392c907387713c1217bfb2","registry_rows":75,"source_files":20,"source_snapshot_blake3":"8ffdcd4d5815a437e29ac3cc866c958c1344a5ab3f5cb9126741bcb7961c7b4d","workspace_members":["forl-registry","forl-runtime","forl-src","forl-store","forl-types","xtask"]}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-registry","from_first":"WK0","from_layer":"S0","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-types","to_first":"WK0","to_layer":"S0","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-runtime","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-types","to_first":"WK0","to_layer":"S0","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-src","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-store","to_first":"WK0","to_layer":"S1","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-src","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-types","to_first":"WK0","to_layer":"S0","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-store","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-registry","to_first":"WK0","to_layer":"S0","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-store","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-runtime","to_first":"WK0","to_layer":"S1","to_tier":null}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-store","from_first":"WK0","from_layer":"S1","from_tier":null,"kind":"edge","optional":false,"target":null,"to":"forl-types","to_first":"WK0","to_layer":"S0","to_tier":null}
+{"count":0,"kind":"section","name":"dev_edges"}
+{"dep_kind":"normal","from":"forl-runtime","kind":"upstream_edge","test_targets":null,"to":"asupersync","upstream":"asupersync"}
+{"dep_kind":"normal","from":"xtask","kind":"upstream_edge","test_targets":null,"to":"blake3","upstream":null}
+{"dep_kind":"normal","from":"xtask","kind":"upstream_edge","test_targets":null,"to":"proc-macro2","upstream":null}
+{"dep_kind":"normal","from":"xtask","kind":"upstream_edge","test_targets":null,"to":"serde_json","upstream":null}
+{"dep_kind":"normal","from":"xtask","kind":"upstream_edge","test_targets":null,"to":"syn","upstream":null}
+{"dep_kind":"normal","from":"xtask","kind":"upstream_edge","test_targets":null,"to":"toml","upstream":null}
+{"crate":"xtask","detail":"a §62.3 domain tag declared as a code constant outside S0 (guidance, not a finding)","file":"xtask/src/close_lint.rs","kind":"advisory","line":37,"lint":"L-2","subcase":"domain_tag_outside_s0","tag":"forl.lint_close_reasons.v1"}
+{"crate":"xtask","detail":"a §62.3 domain tag declared as a code constant outside S0 (guidance, not a finding)","file":"xtask/src/close_lint.rs","kind":"advisory","line":38,"lint":"L-2","subcase":"domain_tag_outside_s0","tag":"forl.close_policy.v1"}
+{"crate":"xtask","detail":"a §62.3 domain tag declared as a code constant outside S0 (guidance, not a finding)","file":"xtask/src/close_lint.rs","kind":"advisory","line":39,"lint":"L-2","subcase":"domain_tag_outside_s0","tag":"forl.pre_lint_reverify.v1"}
+{"crate":"xtask","detail":"a §62.3 domain tag declared as a code constant outside S0 (guidance, not a finding)","file":"xtask/src/deps_lint.rs","kind":"advisory","line":27,"lint":"L-2","subcase":"domain_tag_outside_s0","tag":"forl.crates.v1"}
+{"crate":"xtask","detail":"the receipt schema tag is declared in `xtask`; its home is `forl-wire` (from M0)","file":"xtask/src/receipt.rs","kind":"advisory","line":22,"lint":"L-2","subcase":"domain_tag_outside_s0","tag":"forl.receipt.v1"}
+{"advisories":5,"dev_edges":0,"edges":7,"exit":0,"findings":0,"kind":"summary","upstream_edges":6}

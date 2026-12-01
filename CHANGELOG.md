@@ -1,11 +1,12 @@
 # Changelog
 
-This is an agent-facing history of the FrankenOilRefining (FORL) plan and its task graph, from the first research brief
-through the X2 cross-model review. The project is at the planning stage: no crate or code exists yet. Each entry below is a
-planning milestone with its measured result.
+This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
+from the first research brief through the WK0 work of 2026-11-30. Sections 1–8 are planning milestones. Sections 9 on are
+WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, and the delivery
+documents. The library crates are still empty skeletons. Each entry gives its measured result.
 
-Scope window: project inception on 2026-11-27 (the deep-research brief) through the X2 review commit
-[`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b) on 2026-11-29. The first public commit was
+Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
+(BD-022, BD-023) on 2026-11-30. The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
 **Evidence.** The repository had no git history before that commit, and it has no version tags or GitHub Releases.
@@ -38,9 +39,10 @@ snapshots.
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
 - **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
-  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 worker refuses admission: it
-  reports 22 GiB free against a 30 GiB floor. BD-021 stays open until about 8 GiB is freed there, or the owner names
-  another aarch64 host.
+  native host. The x86-64 Linux receipt passed on 2026-11-30. The only native aarch64 worker first refused admission
+  (22 GiB free against a 30 GiB floor) and is now offline. BD-021 stays open until that worker is back with about 8 GiB
+  freed, or the owner names another aarch64 host. BD-022 and BD-023 are implemented, with their evidence committed
+  (sections 18 and 19); their closes wait on BD-021.
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
@@ -84,6 +86,9 @@ There are no tags or releases. Every row is a planning milestone.
 | Commit 1: the Rust workspace | Milestone (untagged) | 2026-11-30 | BD-021 adds the six-crate Cargo workspace with one asupersync pin, the provisional nightly toolchain, the `$BUILD_SSD` target directory, the `xtask` L-11 unsafe lint and the `forl.receipt.v1` week-1 receipt tooling |
 | Registry-lock ADR drafts | Milestone (untagged) | 2026-11-30 | BD-020 drafts the seven registry-lock ADRs from the plan text, unnumbered and unfrozen, and records premise attribution as `lead_default` while OPEN-OWN-15 is open, with a check whose planted owner attribution fails |
 | First public forecast registrations | Milestone (untagged) | 2026-11-30 | BD-015 stamps the KILL-RET-LEDGER pre-registration with two TSAs, then registers 14 frozen questions with 25 companion baselines. That makes 14 counted, uncalibrated `Forecast`-class entries across F1, F2 and F3, each with two verified receipts and the public commit [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7) |
+| Delivery documents | Milestone (untagged) | 2026-11-30 | BD-019 publishes the "already answered" watch list (closed). BD-018 adds the human-throughput budget, BD-342 the 45-row OPEN-DATA-02 counsel packet and BD-016 the pilot outreach packet, each checked against its registry and open on an owner action |
+| Close-reason lint and the certificate fix | Milestone (untagged) | 2026-11-30 | BD-022 makes the close-reason policy an `xtask` lint with close-time receipts, re-verification of the 10 earlier closes and a CI merge check. The re-verification found that 91 public TSA certificates were gitignored, so the forecast receipts did not verify from a clone; they are now committed |
+| Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -760,6 +765,128 @@ G-M0-FORECAST (BD-050) its first counted entries.
 
 ---
 
+## 17) Delivery documents: the watch list, the human budget, the counsel and pilot packets (2026-11-30)
+
+Four WK0 beads produce documents that people act on. Each is generated from a registry or checked by a script with
+planted cases, so a later edit cannot quietly drift from its source. Commit:
+[`2ee8d08`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2ee8d08b7197b2305c8f77b0de1440f21acd05ec).
+
+**Delivered capability**
+
+- **BD-019, the "already answered" watch list** (`docs/delivery/watch_list.md`). It holds five watch items, the App.
+  K.5 fire condition and the per-milestone re-check procedure. `scripts/delivery/watch_list.py check` verifies it, and
+  `verify-pages` recomputes the nine stored page digests. The WK0 readout does not fire for any item. That is absence
+  after one bounded search per item, not proof. One page (BCG) returned 403 and is marked `stale`. 20 tests.
+- **BD-018, the human-throughput budget** (`registries/human_budget.toml`, `scripts/budget/human_budget.py`). The
+  approver line is 120 / 6 / 20, so N_max = 20. The salt calendar matches §45.4: 150, 300 and 750 approver-days. The
+  G-SG-01 gym and surface arms fit a 20 h/week reviewer quota. The reviewer, ceremony and sponsor hours are `[U]`
+  placeholders with `owner_confirmed = false` until the budget owner declares them. 25 tests.
+- **BD-342, the OPEN-DATA-02 counsel packet** (`docs/counsel/open_data_02.md`, from
+  `registries/open_data_02_rows.toml`). 45 rows, `SRC:ST-01` to `ST-45`. Each has a terms-snapshot digest: 32
+  publisher terms pages, 9 dataset pages and 4 digested capture-failure records. All 45 rulings are Pending, and
+  delivery to counsel is pending. 27 tests.
+- **BD-016, the pilot outreach packet** (`docs/delivery/pilot_packet.md`) and its append-only outreach log. The log
+  records `packet_prepared` only: nothing was sent, and the OT/cyber review request is prepared, not opened.
+  OPEN-OWN-03 stays at `p_pilot = 0`. 28 tests; the e2e rejects 15 planted cases and accepts 1 honest control.
+- **Details:** each bead's `evidence/<bead>/NOTES.md`.
+
+**Closed workstreams**
+
+- BD-019 closed. BD-018, BD-342 and BD-016 stay open on owner actions: budget values, delivery to counsel, and
+  sending the packet.
+
+---
+
+## 18) The close-reason lint, and the certificate defect it found (BD-022, 2026-11-30)
+
+A bead close is the tracker's only claim that a piece of work exists and passed. Until BD-022 nothing checked that
+claim: a close could say "done". BD-022 makes the close-reason policy executable. `xtask lint close-reasons` reads the
+`br` export, `registries/close_policy.toml` and the repository at each close's commit. It fails a close whose reason
+cites no record, test and digest that resolve, or that was made over an open blocker. Its first real run, the
+re-verification of the ten closes made before the lint existed, found a product defect: the forecast receipts did
+not verify from a clone. Commits: [`90d1d1e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/90d1d1ee6c63f2945f3025b77d4cc6e0c924e26a)
+(the certificate fix), [`6d54176`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/6d54176e2784cc2cd25b775d8b39a98b1bb5506f) (forecast test
+isolation) and [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b1e5b07280fb6b301cb95dc3cdd833fd9e571e9f) (the lint).
+
+**Delivered capability**
+
+- **The policy** (`registries/close_policy.toml`). Its `[reason]` table is the rule that forl-vv's RGR lane applies
+  for G-VV-RGR-08 and refusal 601 `close_reason_malformed`: at least 20 characters, a reference matching
+  `\b(test|record|ci|decision|commit):\S+`, and not a generic word plus filler. It also holds the evidence triple, 7
+  registered checks for the non-Rust routes (archive, human record, receipt), per-bead test-target overrides, the
+  refusal-specified list, and the 10 pre-lint rows.
+- **The lint** (`xtask/src/close_lint.rs`, `xtask lint close-reasons`). It applies rules 1–7 and 10 under 17 stable
+  finding keys and writes a sorted JSONL report. Exits follow §69.7: 0, 8, 2, 5 and 6. A close is never treated as a
+  gate pass (FE-41): gate-bearing closes are listed apart.
+- **Close-time receipts** (`scripts/beads/close_receipt.py`). Each close records every blocker's status at that
+  instant in `evidence/<BEAD>/close_receipt.json` and a hash-chained ledger, and refuses while a blocker is open.
+  Rule 5 judges blockers from the receipt, not from today's edges, so a blocker reopened after a close does not
+  retroactively fail it.
+- **Pre-lint re-verification** (`scripts/beads/reverify_pre_lint.py`). It re-runs each earlier close's registered
+  check in a `git archive` tree of its record commit. 10 of 10 reproduce. 9 tests.
+- **The certificate fix.** BD-014 and BD-015 failed re-verification from a clean tree. The `*.pem` ignore rule had kept
+  91 public TSA certificates (trust anchors and receipt chains) out of git, so the forecast receipts verified only on
+  the machine that made them. They are committed now, and `.gitignore` admits certificates only.
+  `test_bd_015.CleanCheckout` verifies the ledger from a `git archive` of HEAD (0 problems) and fails on any tracked
+  PEM that holds a key. The two pre-lint rows name [`90d1d1e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/90d1d1ee6c63f2945f3025b77d4cc6e0c924e26a) as an overlay for those files.
+- **Tests:** `xtask/tests/bd_022.rs`, 47 tests over 38 fixture cases: 9 honest, and 29 planted, so that every finding key
+  fails at least once. They cover:
+  - every §69.7 exit;
+  - agreement with the plan's RGR-08 rule rows (planted drifts in the length, the generic words, the prefixes and
+    the filler are each caught);
+  - 2,000 generated generic reasons, all failing;
+  - record order, which never changes a verdict;
+  - a byte-identical report on rerun.
+
+  `scripts/e2e/bd_022_close_reasons.sh` runs six steps. Over the live export: 10 closes, all pre-lint, 0 findings.
+- **CI:** `.github/workflows/close-reasons.yml` runs the lint on every push to `main` and every pull request. It is the
+  repository's first CI job.
+- **Details:**
+  [`evidence/BD-022/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-022/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-022 is implemented and its evidence is committed. Its own rule 5 forbids closing it while BD-021 is open.
+
+---
+
+## 19) The crate registry and the dependency lint (BD-023, 2026-11-30)
+
+The plan's 75-crate table (§60.3) and its layer rules (§60.2) are only prose until something checks a real
+dependency graph against them. BD-023 transcribes the table into a registry and adds the lint that every later crate
+must pass. Commit: [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b1e5b07280fb6b301cb95dc3cdd833fd9e571e9f).
+
+**Delivered capability**
+
+- **`registries/crates.toml`:** 75 rows, the five `forl-dispatch-*` crates counted separately. Each row records:
+  - the crate's layer, K tier and codename;
+  - its first-slice phase and kLOC budget;
+  - its unconditional and feature-gated FORL dependencies;
+  - its declared same-layer edges and features;
+  - its upstream crates and its island membership.
+
+  A mechanical transcription of §60.3 (`tests/fixtures/bd_023/sec_60_3_deps.toml`) is compared with the hand-written
+  registry, with no difference.
+- **`xtask lint deps`** (`xtask/src/deps_lint.rs`, `deps_source.rs`) checks three rules:
+  - L-1 layer direction: no upward or undeclared same-layer edge, no same-layer or dev-edge cycle, no edge missing
+    from the crate table, and no late edge without its feature;
+  - L-2: formats are declared only in S0, and S0 does no IO, checked through the dependency closure and the source;
+  - L-4: asupersync and `fs-qty` stay confined to their owners.
+
+  The report is a pure function of the registry, the canonicalized `cargo metadata` and a source snapshot, all three
+  digested in its header.
+- **Tests:** `xtask/tests/bd_023.rs`, 45 tests. `scripts/e2e/bd_023_lint_deps.sh` runs on the live workspace (7 edges,
+  0 findings) and on 33 fixtures: 22 planted cases each fail with their named lint and edge or file, and 11 honest
+  controls pass.
+- **Details:**
+  [`evidence/BD-023/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-023/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-023 is implemented and its evidence is committed. Its close waits on BD-021.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -787,6 +914,12 @@ G-M0-FORECAST (BD-050) its first counted entries.
 - [`3e0dc35`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e0dc3584017a23aafe7bc33a01cbc917eab20b7) and
   [`3f96a5c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3f96a5c): the first public forecast registrations, then their
   index and admission envelopes (BD-015).
+- [`2ee8d08`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2ee8d08b7197b2305c8f77b0de1440f21acd05ec): the watch list,
+  the human budget, and the counsel and pilot packets (BD-019, BD-018, BD-342, BD-016).
+- [`90d1d1e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/90d1d1ee6c63f2945f3025b77d4cc6e0c924e26a): the public TSA
+  certificates, so the forecast receipts verify from a clone.
+- [`b1e5b07`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b1e5b07280fb6b301cb95dc3cdd833fd9e571e9f): the close-reason lint (BD-022) and the
+  crate registry with the dependency lint (BD-023).
 
 ## Notes for agents
 
@@ -795,6 +928,9 @@ G-M0-FORECAST (BD-050) its first counted entries.
 - **To change the plan, edit `planning/plan_parts/*`, never the assembled file.** Then regenerate and check, in this
   order: `gen.py`, `check_beads.py`, `check_gates.py`, `assemble.py`, `export_beads.py` and `check_br.py`.
 - **Change beads only with `br`,** using optimistic writes (`--if-unchanged <updated_at>`).
+- **Close a bead only by the README's "Closing a bead" procedure.** Write the close-time receipt first, then a reason
+  carrying `record:`, `test:` or `check:`, `blake3:` and `receipt:blake3:`. `xtask lint close-reasons` must exit 0. CI
+  runs the same lint on every push.
 - **Split epics:** a bead that blocks on a split epic must also block on its last child (check G7).
 - **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
   check the receipt's source digest against the commit locally.

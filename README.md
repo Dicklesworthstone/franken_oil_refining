@@ -24,10 +24,15 @@ forks them.
 > - the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
 >   the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
 >   forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
->   receipts. None has resolved yet, and no score is published.
+>   receipts. None has resolved yet, and no score is published;
+> - the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the
+>   pilot packet (BD-016);
+> - two workspace lints in `xtask`: `lint deps` over the 75-row crate registry (BD-023) and `lint close-reasons`, the
+>   close-reason policy that every bead close must pass (BD-022). Both are implemented and tested. Their closes wait
+>   on BD-021, which still lacks its aarch64 week-1 receipt.
 >
-> The six workspace crates are empty skeletons: they compile, but nothing is implemented yet. Every capability in
-> the plan is a design or target, not a shipped feature.
+> The five library crates are empty skeletons: they compile, but nothing is implemented yet. Every capability in the
+> plan is a design or target, not a shipped feature.
 
 ## What is in this repository
 
@@ -43,10 +48,11 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (skeletons, each with a `CONTRACT.md`) and `xtask` (workspace lints such as `xtask lint unsafe`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (skeletons, each with a `CONTRACT.md`) and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
-| [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), and the end-to-end scripts (`e2e/`). |
-| [`registries/`](registries/), [`evidence/`](evidence/), [`docs/owner/`](docs/owner/) | The archive-snapshot, owner-ruling and premise-attribution registries (locators and digests only, never archived bytes), the per-bead evidence logs, and the owner packet. |
+| [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
+| [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, and the delivery and counsel documents. |
+| [`.github/workflows/`](.github/workflows/) | The close-reason merge check: `xtask lint close-reasons` over the tracker on every push and pull request. |
 | [`docs/adr/drafts/`](docs/adr/drafts/) | The seven registry-lock ADR drafts (BD-020): unnumbered and unfrozen proposals, each naming its ratifier and the beads it unblocks. |
 | [`CHANGELOG.md`](CHANGELOG.md) | How the plan, the beads and the WK0 work were built, with the measured results of each step. |
 
@@ -78,7 +84,7 @@ not need to open the plan. Install [`br`](https://github.com/Dicklesworthstone/b
 [`bv`](https://github.com/Dicklesworthstone/beads_viewer), then from the repository root:
 
 ```bash
-br ready --json                      # beads with no open blockers (19 today: the plan's roots)
+br ready --json                      # beads with no open blockers
 br show <id> --json                  # one bead in full
 br list -l phase:M1 --json           # filter by label
 bv --robot-triage                    # graph-aware triage (always use --robot-* flags)
@@ -90,7 +96,26 @@ Labels: `phase:<id>`, `wp:<work package>`, `crate:<forl-crate>`, `gate:<key>`, `
 
 Graph facts after the X2 cross-model review: 633 issues (the program epic, 10 phase epics, 52 work-package epics, 377
 plan beads BD-001 to BD-377, and 193 split children), 2,660 blocking edges, 24 conditional beads held until their
-trigger fires, and 0 cycles.
+trigger fires, and 0 cycles. WK0 work has since added one split child (BD-015.1), giving 634 issues and 2,662 edges.
+
+### Closing a bead
+
+A close must pass `xtask lint close-reasons`. The policy is `registries/close_policy.toml`, and CI runs the lint on
+every push. The procedure:
+
+1. Commit the evidence: the record under `evidence/<BEAD>/`, for example `test_output.txt` headed
+   `# command: cargo test -p <crate> --test bd_nnn`.
+2. Run `python3 scripts/beads/close_receipt.py <issue-id>`. It records each blocker's status at that instant in
+   `evidence/<BEAD>/close_receipt.json` and the hash-chained `evidence/close_receipts.jsonl`. It refuses (exit 8) while
+   a blocker is open. Commit the receipt.
+3. Close with a typed reason that carries:
+   - `record:evidence/<BEAD>/<file>`;
+   - `test:<crate>/<target>` or a registered `check:<name>`;
+   - `blake3:<the record's digest>`;
+   - the `receipt:blake3:<digest>` that step 2 printed.
+
+A generic reason ("done"), a digest from another command, a missing `bd_nnn` target, or a close over an open blocker
+each fail the lint with exit 8.
 
 ## Rebuilding and checking the plan
 
