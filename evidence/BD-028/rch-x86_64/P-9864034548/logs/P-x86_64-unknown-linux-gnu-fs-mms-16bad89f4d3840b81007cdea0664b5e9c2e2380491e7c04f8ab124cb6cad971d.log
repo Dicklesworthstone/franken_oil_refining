@@ -1,0 +1,53 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling fs-mms v0.0.1 ($BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-mms)
+warning: variable does not need to be mutable
+   --> crates/fs-mms/tests/mms.rs:189:13
+    |
+189 |         let mut sub = vec![-1.0f64; m];
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/fs-mms/tests/mms.rs:191:13
+    |
+191 |         let mut sup = vec![-1.0f64; m];
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: `fs-mms` (test "mms") generated 2 warnings (run `cargo fix --test "mms" -p fs-mms` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.54s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-mms/f4aca99d8875a17c/out/fs_mms-f4aca99d8875a17c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mms.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-mms/ea358a39c777129f/out/mms-ea358a39c777129f)
+
+running 7 tests
+test battery_matrix_declares_coverage_and_lintable_gaps ... ok
+test adjoint_ladders_get_the_identical_gate ... ok
+test json_lines_escape_every_caller_controlled_string ... ok
+test real_fd_poisson_mms_ladder_gates_at_second_order ... ok
+test synthetic_power_law_ladders_recover_their_exact_order ... ok
+test the_gate_passes_within_0_2_and_build_fails_beyond_it ... ok
+test malformed_ladders_refuse_by_named_rule ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_mms
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

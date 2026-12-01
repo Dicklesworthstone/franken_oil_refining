@@ -1,0 +1,224 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.5
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling cc v1.4.6
+   Compiling typenum v1.20.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling blake3 v1.8.7
+   Compiling crossbeam-epoch v0.9.21
+   Compiling hashbrown v0.17.1
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling indexmap v2.14.2
+   Compiling serde_derive v1.0.229
+   Compiling constant_time_eq v0.4.2
+   Compiling arrayvec v0.7.8
+   Compiling memchr v2.8.3
+   Compiling crossbeam-deque v0.8.8
+   Compiling bytemuck v1.25.2
+   Compiling safe_arch v1.2.0
+   Compiling generic-array v0.14.7
+   Compiling matrixmultiply v0.3.11
+   Compiling rayon-core v1.13.0
+   Compiling libc v0.2.189
+   Compiling fsci-runtime v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-runtime)
+   Compiling wide v1.7.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling approx v0.5.1
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling rawpointer v0.2.1
+   Compiling simba v0.10.2
+   Compiling nalgebra-macros v0.3.0
+   Compiling num-rational v0.4.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling digest v0.10.7
+   Compiling nalgebra v0.35.0
+   Compiling chacha20 v0.10.2
+   Compiling fsci-fft v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-fft)
+   Compiling thiserror-impl v2.0.21
+   Compiling sha2 v0.10.9
+   Compiling thiserror v2.0.21
+   Compiling rand v0.10.3
+   Compiling fsci-opt v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-opt)
+   Compiling fsci-linalg v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-linalg)
+   Compiling fsci-sparse v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-sparse)
+   Compiling fsci-integrate v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-integrate)
+   Compiling fsci-special v0.4.0 ($BUILD_SSD/fsleaf-P-1796103540/frankenscipy/crates/fsci-special)
+   Compiling fs-math v0.0.1 ($BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-math)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 14s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/d9cb83cc0ff8e5c0/out/fs_math-d9cb83cc0ff8e5c0)
+
+running 58 tests
+test c64::tests::division_preserves_weak_quadrature_after_ratio_underflow ... ok
+test c64::tests::ordinary_division_retains_the_smith_operation_tree ... ok
+test c64::tests::field_algebra_and_stability ... ok
+test c64::tests::overflowing_component_does_not_erase_finite_orthogonal_component ... ok
+test c64::tests::reciprocal_preserves_signed_zero_on_coordinate_axes ... ok
+test c64::tests::phasor_division_retains_phase_across_the_finite_exponent_range ... ok
+test c64::tests::reciprocal_retains_representable_subnormal_quadratures ... ok
+test clock::tests::a_clock_from_below_zero_is_bounded_by_its_start ... ok
+test clock::tests::a_three_spacing_aeration_leftover_runs_on_only_as_far_as_the_count_allows ... ok
+test clock::tests::five_hundredths_after_an_exact_birth_event_reach_the_tenth ... ok
+test clock::tests::no_prior_additions_run_on_only_one_spacing ... ok
+test clock::tests::ten_crystallization_trials_of_a_twentieth_reach_half_a_second ... ok
+test clock::tests::two_thousand_ten_thousandths_reach_a_fifth_of_a_second ... ok
+test dd::tests::addition_recovers_cancellation ... ok
+test dd::tests::addition_retains_low_terms_when_cancelled_high_terms_are_smaller ... ok
+test clock::tests::a_step_that_reaches_the_target_ends_on_it_and_bad_input_is_nan ... ok
+test dd::tests::known_values ... ok
+test dd::tests::field_properties_to_dd_precision ... ok
+test decay::tests::g0_half_lives_and_tiny_losses ... ok
+test decay::tests::g0_scaled_survivors_do_not_underflow_prematurely ... ok
+test decay::tests::g0_small_relaxation_preserves_initial_state_and_resolved_change ... ok
+test decay::tests::g3_affine_semigroup_and_domains ... ok
+test det::extended::tests::finite_large_angles_preserve_symmetry_and_unit_circle ... ok
+test det::extended::tests::reduced_series_agrees_with_independent_decimal_landmarks ... ok
+test det::extended::tests::tiny_angles_retain_cosine_decrements_and_component_clock ... ok
+test eft::tests::quick_two_sum_matches_two_sum_when_ordered ... ok
+test eft::tests::two_prod_identity_is_exact ... ok
+test eft::tests::two_sum_identity_is_exact ... ok
+test qd::tests::test_arithmetic_basic_properties ... ok
+test qd::tests::test_byte_round_trip ... ok
+test qd::tests::test_canonical_constants_and_validation ... ok
+test qd::tests::test_checked_construction_refusals ... ok
+test qd::tests::test_renormalization_idempotence ... ok
+test quadratic::tests::actual_endpoint_work_retains_force_means_and_displacement_tails ... ok
+test quadratic::tests::coupled_countermotion_retains_storage_and_separate_euler_loss ... ok
+test quadratic::tests::endpoint_work_reports_shape_nonfinite_and_cancellation ... ok
+test dd::tests::normalization_invariant_holds ... ok
+test quadratic::tests::exchanged_inventory_retains_difference_tails_before_mass_action ... ok
+test quadratic::tests::incomplete_operator_output_and_nonfinite_endpoints_refuse ... ok
+test quadratic::tests::retained_low_word_closes_independent_work_before_rounding ... ok
+test quadratic::tests::operator_failure_and_mid_action_cancellation_remain_distinct ... ok
+test special::sphere::tests::finite_domain_zero_and_parity ... ok
+test special::sphere::tests::finite_huge_arguments_do_not_square_the_argument ... ok
+test special::sphere::tests::series_switch_is_continuous ... ok
+test special::sphere::tests::tiny_remainders_survive_below_the_constant_baselines ... ok
+test special::sphere::tests::scalar_vector_tensor_match_independent_sphere_quadrature ... ok
+test special::tests::bessel_j1_certified ... ok
+test tests::cross_isa_golden_hash ... ok
+test special::tests::struve_h1_certified ... ok
+test tests::expm1_meets_its_ulp_budget_and_is_accurate_near_zero ... ok
+test tests::exp_meets_its_ulp_budget ... ok
+test tests::nudge_helpers_bracket ... ok
+test tests::ln_meets_its_ulp_budget ... ok
+test tests::paired_sin_cos_is_bit_identical_to_separate_calls ... ok
+test tests::special_values_follow_the_policy ... ok
+test tests::symmetries_hold_bitwise ... ok
+test tests::tanh_meets_budget_and_saturates ... ok
+test tests::sin_cos_meet_budgets_within_domain ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/complex_interference.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/8f513c38a7a5dc6e/out/complex_interference-8f513c38a7a5dc6e)
+
+running 4 tests
+test cancellation_preserves_the_exact_weak_component ... ok
+test conjugate_power_has_no_artificial_reactive_component ... ok
+test exact_products_keep_coordinate_axes_and_ieee_edges ... ok
+test equal_quadratures_square_to_an_exact_imaginary_axis ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/4bf41358107a3f38/out/conformance-4bf41358107a3f38)
+
+running 2 tests
+test bedrock_casebook_suite_emits_replay_complete_green_records ... ok
+test disclosed_seeded_corruption_turns_the_casebook_suite_red ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/core_regression.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/fd5e6b71fce6ac94/out/core_regression-fd5e6b71fce6ac94)
+
+running 3 tests
+test known_worst_case_points_stay_tight ... ok
+test pio2_split_parts_reconstruct_pi_over_two ... ok
+test sin_core_only_stays_within_one_ulp ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/extensions_battery.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/5933e17b33486d4e/out/extensions_battery-5933e17b33486d4e)
+
+running 13 tests
+test atan_atan2_budget_and_specials ... ok
+test asin_acos_budget_symmetry_and_specials ... ok
+test extensions_golden_hash ... ok
+test hypot_budget_specials_and_symmetry ... ok
+test pow_budget_and_specials ... ok
+test powi_agrees_with_pow_integer_fast_path ... ok
+test powi_budget_vs_platform ... ok
+test powi_golden_hash ... ok
+test powi_identity_and_edge_semantics ... ok
+test powi_matches_pinned_positive_order ... ok
+test tan_budget_and_oddness ... ok
+test tan_is_sin_over_cos_bitwise ... ok
+test erf_erfc_budget_symmetry_and_identity ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s
+
+     Running tests/frankenscipy_special_oracle_casebook.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/8c0e29fb2965f5c4/out/frankenscipy_special_oracle_casebook-8c0e29fb2965f5c4)
+
+running 2 tests
+test frankenscipy_special_oracle_casebook_emits_replay_complete_green_records ... ok
+test disclosed_seeded_special_reference_corruption_turns_suite_red ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payne_battery.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/a21db06da452209d/out/payne_battery-a21db06da452209d)
+
+running 5 tests
+test payne_002_overlap ... ok
+test payne_003_worst_case ... ok
+test payne_001_regeneration ... ok
+test payne_005_landmarks_and_symmetry ... ok
+test payne_004_budget_sweep ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/qd_canonical.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-math/4e1310b8a2ef9bc6/out/qd_canonical-4e1310b8a2ef9bc6)
+
+running 22 tests
+test test_bytes_round_trip_all_formats ... ok
+test test_canonical_constants_and_properties ... ok
+test test_checked_arithmetic_outcomes_and_refusals ... ok
+test test_checked_construction_overlapping_refusal ... ok
+test test_checked_construction_unordered_refusal ... ok
+test test_checked_construction_valid ... ok
+test test_checked_construction_zero_ordering_refusal ... ok
+test test_checked_sqrt_and_escalation_primitives ... ok
+test test_corrupt_bytes_refusal ... ok
+test test_division_and_multiplication_inverse ... ok
+test test_division_and_sqrt_extreme_exponents ... ok
+test test_dyadic_kat_exact_reconstruction ... ok
+test test_commutativity_and_distributivity_laws ... ok
+test test_exact_sum_preservation ... ok
+test test_mutant_detection_and_fault_injection ... ok
+test test_exact_power_of_two_scaling_metamorphic ... ok
+test test_signed_zeros ... ok
+test test_sqrt_machin_precision ... ok
+test test_renormalization_idempotence_random_sweep ... ok
+test test_subnormals_and_extremes ... ok
+test test_total_ordering_and_comparisons ... ok
+test test_sqrt_square_and_reciprocal_metamorphic ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests fs_math
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

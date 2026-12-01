@@ -1,0 +1,135 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+warning: missing documentation for an enum
+  --> crates/fs-voi/src/knowledge_gradient.rs:28:1
+   |
+28 | pub enum KnowledgeGradientError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:29:5
+   |
+29 |     InvalidShape,
+   |     ^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:30:5
+   |
+30 |     NonFiniteInput,
+   |     ^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:31:5
+   |
+31 |     NumericalRange,
+   |     ^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:32:5
+   |
+32 |     AllocationRefused,
+   |     ^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a variant
+  --> crates/fs-voi/src/knowledge_gradient.rs:33:5
+   |
+33 |     Interrupted,
+   |     ^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-voi/src/knowledge_gradient.rs:59:5
+   |
+59 |     pub const fn envelope_segments(&self) -> usize { self.envelope_segments }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a method
+  --> crates/fs-voi/src/knowledge_gradient.rs:61:5
+   |
+61 |     pub fn has_information(&self) -> bool { self.log_expected_improvement.is_finite() }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling fs-voi v0.0.1 ($BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-voi)
+warning: `fs-voi` (lib) generated 8 warnings
+warning: `fs-voi` (lib test) generated 8 warnings (8 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-voi/b6a4d8d601a890f6/out/fs_voi-b6a4d8d601a890f6)
+
+running 8 tests
+test knowledge_gradient::tests::a_worse_mean_third_design_can_carry_the_decision_value ... ok
+test knowledge_gradient::tests::cancellation_and_bad_inputs_never_publish_a_partial_value ... ok
+test knowledge_gradient::tests::dominated_parallel_lines_and_coincident_crossings_are_removed ... ok
+test knowledge_gradient::tests::common_mean_motion_has_no_decision_value ... ok
+test knowledge_gradient::tests::far_tail_rankings_survive_linear_underflow_and_large_units ... ok
+test knowledge_gradient::tests::permutation_common_shift_and_unit_changes_preserve_the_decision_algebra ... ok
+test knowledge_gradient::tests::tied_two_designs_have_the_closed_form_value ... ok
+test knowledge_gradient::tests::envelope_matches_direct_outcome_integration ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/finite.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-voi/6e5612b19e47e348/out/finite-6e5612b19e47e348)
+
+running 6 tests
+test action_consequence_and_impossible_outcomes ... ok
+test perfect_information_permutations_and_dominated_actions ... ok
+test rare_observation_ignores_zero_prior_and_keeps_its_policy ... ok
+test two_actions_two_hypotheses_by_hand ... ok
+test validates_all_rows_and_axis_bounds ... ok
+test agrees_with_integer_joint_payoffs_across_menus ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/voi.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-voi/4a75bf67dd084568/out/voi-4a75bf67dd084568)
+
+running 24 tests
+test a_robust_decision_recommends_stop ... ok
+test dominated_alternatives_contribute_nothing ... ok
+test evpi_semantics_version_is_locked ... ok
+test full_evaluator_matches_the_closed_form_on_two_designs ... ok
+test full_opportunity_loss_dominates_the_surrogate ... ok
+test full_opportunity_loss_is_bitwise_power_of_two_scale_equivariant ... ok
+test full_opportunity_loss_is_permutation_invariant ... ok
+test high_variance_third_alternative_defeats_the_top_two_surrogate ... ok
+test invalid_cost_actions_are_not_recommended ... ok
+test missing_cost_model_stays_unpriced_and_binary_verdicts_need_no_action ... ok
+test information_on_a_decision_irrelevant_design_is_worthless ... ok
+test near_sqrt_max_uncertainties_stay_finite_end_to_end ... ok
+test non_finite_means_do_not_win_the_decision_boundary ... ok
+test opportunity_loss_is_zero_for_a_robust_decision_and_positive_when_close ... ok
+test ranking_flip_probability_reflects_separation ... ok
+test strict_gaussian_exp_keeps_voi_bits_stable ... ok
+test subnormal_scale_menus_are_admissible ... ok
+test unknown_resolution_ties_prefer_lower_cost_then_action_id ... ok
+test verdict_flipping_contact_unknown_gets_the_best_priced_resolution ... ok
+test voi_beats_the_uncertainty_proportional_baseline ... ok
+test voi_escalates_model_fidelity_when_model_uncertainty_dominates ... ok
+test voi_is_deterministic ... ok
+test zero_cost_decision_changing_action_wins_per_cost_ranking ... ok
+test monte_carlo_oracle_confirms_the_quadrature ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Doc-tests fs_voi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

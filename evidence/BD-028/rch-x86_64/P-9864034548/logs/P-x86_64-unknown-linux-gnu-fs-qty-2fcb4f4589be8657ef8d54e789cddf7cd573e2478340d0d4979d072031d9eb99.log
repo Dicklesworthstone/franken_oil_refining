@@ -1,0 +1,165 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling fs-qty v0.0.1 ($BUILD_SSD/fsleaf-P-1796103540/frankensim/crates/fs-qty)
+warning: `fs-qty` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.63s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-qty/97b0adeab8d8c3ad/out/fs_qty-97b0adeab8d8c3ad)
+
+running 80 tests
+test chemistry::tests::checked_i128_accumulation_overflow_refuses_both_laws ... ok
+test chemistry::tests::checked_i128_overflow_refuses_the_proof ... ok
+test chemistry::tests::empty_and_duplicate_named_axes_are_refused ... ok
+test chemistry::tests::g0_balanced_neutral_reaction_is_canonical_and_certified ... ok
+test chemistry::tests::g0_charge_imbalance_names_reaction ... ok
+test chemistry::tests::g0_balanced_charged_reaction_is_certified ... ok
+test chemistry::tests::g0_element_imbalance_names_element_and_reaction ... ok
+test chemistry::tests::malformed_and_duplicate_ids_are_refused ... ok
+test chemistry::tests::matrix_accessors_reject_both_out_of_bounds_axes ... ok
+test chemistry::tests::malformed_shapes_and_negative_counts_are_refused ... ok
+test chemistry::tests::species_basis_mismatch_names_the_inconsistent_artifact ... ok
+test chemistry::tests::stoichiometric_and_charge_identities_ignore_input_axis_order ... ok
+test chemistry::tests::typed_mass_amount_basis_records_its_source ... ok
+test inference::tests::g0_affine_difference_conversion_enables_operator_admission ... ok
+test inference::tests::g0_canonical_round_trip_and_stale_version_refusal ... ok
+test inference::tests::g0_decision_measures_refuse_cross_kind_mixing ... ok
+test inference::tests::g0_covariance_and_information_entry_algebra ... ok
+test inference::tests::g0_observation_noise_and_residual_dimensions ... ok
+test inference::tests::g0_operator_column_algebra_and_affine_trap ... ok
+test inference::tests::g0_state_schema_admission_and_bounds ... ok
+test inference::tests::g3_slot_permutation_changes_identity_but_preserves_algebra ... ok
+test inference::tests::g5_identity_is_deterministic_and_schema_sensitive ... ok
+test inference::tests::g3_unit_rescaling_preserves_dimensions ... ok
+test json::tests::corruption_is_rejected_with_position ... ok
+test json::tests::canonical_shape_matches_spec ... ok
+test json::tests::json_number_grammar_is_strict_and_role_aware ... ok
+test json::tests::explicit_v1_is_supported_but_version_arity_mismatches_fail_closed ... ok
+test json::tests::non_finite_values_are_refused_with_guidance ... ok
+test json::tests::legacy_bytes_require_and_verify_immutable_crosswalk_receipt ... ok
+test json::tests::noncanonical_v1_and_v2_mutations_fail_closed ... ok
+test json::tests::nonzero_mole_dimension_round_trips_in_v2 ... ok
+test json::tests::round_trip_is_bit_exact_for_finite_values ... ok
+test parse::hardening::admitted_error_identity_and_display_remain_value_typed_and_source_exact ... ok
+test parse::hardening::boundary_inputs_return_structured_errors ... ok
+test parse::hardening::every_nonfinite_quantity_path_refuses ... ok
+test parse::hardening::exponent_and_zero_budgets_are_explicit ... ok
+test parse::hardening::exponent_cap_is_checked_wide_before_narrowing ... ok
+test parse::hardening::byte_factor_and_token_budgets_hold_at_exact_boundaries ... ok
+test parse::hardening::multibyte_previews_keep_exact_offsets_and_utf8_boundaries ... ok
+test parse::hardening::repeated_factor_chains_enforce_every_intermediate_cap ... ok
+test parse::hardening::textual_zero_remains_valid_with_large_exponents ... ok
+test parse::hardening::whitespace_is_counted_in_error_offsets ... ok
+test parse::tests::appendix_c_literals ... ok
+test parse::tests::caret_exponents_and_negative_exponents ... ok
+test parse::tests::celsius_is_affine_and_lone_only ... ok
+test parse::tests::compound_chains_apply_strict_left_to_right ... ok
+test parse::tests::format_then_reparse_dimensionless_round_trip ... ok
+test parse::tests::information_units_are_refused_with_guidance ... ok
+test parse::tests::percent_parses_as_dimensionless_hundredth ... ok
+test parse::tests::prefixes_resolve_with_longest_match_first ... ok
+test parse::tests::six_base_and_electrical_tokens_resolve_without_prefix_collisions ... ok
+test parse::tests::unknown_units_name_the_token_and_suggest ... ok
+test semantic::tests::g0_acoustic_level_requires_typed_positive_reference_without_raw_log_math ... ok
+test semantic::tests::g0_affine_temperature_algebra_keeps_absolute_and_delta_distinct ... ok
+test semantic::tests::g0_composition_conversion_is_whole_vector_and_refuses_volume_shortcut ... ok
+test semantic::tests::g0_composition_negative_and_boundary_battery_fails_closed ... ok
+test semantic::tests::g0_crossed_kind_form_and_domain_battery_fails_closed ... ok
+test semantic::tests::g0_indentation_hardness_has_pressure_dimensions_without_pressure_semantics ... ok
+test semantic::tests::g0_mass_amount_and_concentration_conversions_are_typed ... ok
+test semantic::tests::g0_material_quantity_tokens_preserve_conventions_and_frozen_versions ... ok
+test semantic::tests::g0_phasor_keeps_components_paired_and_converts_convention ... ok
+test semantic::tests::g0_pole_pair_map_changes_domain_and_rejects_wrong_source ... ok
+test semantic::tests::g0_positive_basis_conversions_refuse_zero_underflow_at_f64_boundary ... ok
+test semantic::tests::g0_private_carrier_checks_dimensions_and_scalar_domains ... ok
+test semantic::tests::g0_revolution_and_rpm_conversions_are_named_and_invertible ... ok
+test semantic::tests::g0_same_dimension_semantics_do_not_interchange ... ok
+test semantic::tests::g0_sinusoidal_amplitude_conversion_requires_declared_form ... ok
+test semantic::tests::g0_strain_conversion_doubles_only_shear ... ok
+test semantic::tests::g3_frequency_conversion_requires_explicit_kind_and_preserves_physical_rate ... ok
+test tests::pressure_is_force_over_area ... ok
+test tests::qty_any_algebra_matches_typed_algebra ... ok
+test tests::qty_any_checked_add_rejects_mismatch ... ok
+test tests::qty_any_power_refuses_dimension_saturation ... ok
+test tests::round_trip_typed_erase_downcast ... ok
+test tests::total_cmp_sorts_nan_deterministically ... ok
+test tests::typed_algebra_produces_correct_dimensions ... ok
+test tests::unit_strings_are_canonical ... ok
+test tests::units_module_constructors ... ok
+test tests::version_is_stamped ... ok
+test parse::hardening::no_panic_on_garbage_input ... ok
+
+test result: ok. 80 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-qty/2968fc5da40353bc/out/conformance-2968fc5da40353bc)
+
+running 15 tests
+test g0_checked_dimension_authority_refuses_every_i8_boundary ... ok
+test g0_dims_plus_commutes_and_minus_inverts ... ok
+test g0_dims_times_distributes_over_plus ... ok
+test qty_001_appendix_c_literal_battery ... ok
+test qty_002_typed_erased_agreement ... ok
+test qty_003_json_round_trip ... ok
+test qty_003b_legacy_json_crosswalk ... ok
+test qty_004_dimension_safety ... ok
+test qty_005b_parser_budget_and_diagnostic_bounds ... ok
+test qty_006_exponent_and_nonfinite_boundaries_are_total ... ok
+test qty_007_semantic_kind_form_matrix_is_sealed_and_logged ... ok
+test qty_008_mass_amount_unit_rescaling_is_metamorphic ... ok
+test qty_009_quantity_spec_codec_is_canonical_and_injective ... ok
+test qty_009b_quantity_spec_decode_refuses_aliases ... ok
+test qty_005_parser_total_over_garbage ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/parse_allocation.rs ($BUILD_SSD/build/bd028-fsleaf/P/target/debug/build/fs-qty/37d671500edba742/out/parse_allocation-37d671500edba742)
+
+running 1 test
+test oversized_refusal_never_allocates_a_source_sized_buffer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_qty
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: 1 warning emitted
+
+
+running 1 test
+test crates/fs-qty/src/lib.rs - Qty (line 213) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test crates/fs-qty/src/lib.rs - Qty (line 230) - compile fail ... ok
+test crates/fs-qty/src/lib.rs - Qty (line 223) - compile fail ... ok
+test crates/fs-qty/src/lib.rs - Qty (line 238) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+all doctests ran in 0.55s; merged doctests compilation took 0.29s

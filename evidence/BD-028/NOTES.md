@@ -2,7 +2,7 @@
 
 Bead `forl-fsleaf-eud`. The tooling is built and tested (commit
 [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90)),
-and x86-64 receipts exist for some candidates. The bead is **not closed**:
+and x86-64 receipts exist for three candidates (B, C and P). The bead is **not closed**:
 
 - A closure needs a native aarch64 manifest and a native x86-64 manifest at the same FrankenSim revision,
   constellation and `Cargo.lock`. No aarch64 manifest exists yet, so no candidate has a closure.
@@ -75,20 +75,24 @@ It was chosen after the B and P results, for the reason recorded in its manifest
 
 ### P: `9864034548`, the revision `forl-types` and `forl-qty` pin
 
-The first run, on rch worker ovh-b from FORL `59b25cb`, produced no manifest:
+Run on rch worker vmi1152480, from FORL `01b7305` like B and C.
 
-- a scratch cleaner on the worker removed the xtask binary before the 13th row (`fs-vvreg`) was written. The script
-  now runs a private copy of xtask;
-- its 12 written rows show `fs-thermochem` failing one test,
+- **Verdict: fail.** `core_hash_leaf`, `direct`, `runtime_pin` and `dev_pins` pass; `transitive_core` fails.
+- 12 of the 13 crates pass: 2,063 tests pass and 1 fails. `fs-vvreg` passes 187 tests in 21 binaries, since P
+  predates the orphan instrument file that fails it at B.
+- `fs-thermochem` fails
   `solution::multicomponent::discovery::tests::g3_search_is_deterministic_and_budget_exhaustion_is_explicit`
-  (`NoAdmissibleCandidate { attempted_candidates: 1 }`). FrankenSim fixed that test in `3e579e7e03` ("align
-  discovery 1-trial budget test with spinodal stability check"), which P predates. 880 tests passed in the first of
-  the crate's 6 test binaries; cargo stopped at the failure, so the other 5 binaries did not run;
-- that run's partial rows are not committed. A rerun from `01b7305` is queued, and its receipt goes here when it
-  finishes.
+  (`NoAdmissibleCandidate { attempted_candidates: 1 }`, panicking at `discovery/tests.rs:262`). FrankenSim fixed
+  that test in `3e579e7e03` ("align discovery 1-trial budget test with spinodal stability check"), which P predates.
+  Cargo stopped at the failure, so 880 tests passed in the first of the crate's 6 test binaries and the other 5 did
+  not run.
+- `xtask receipt verify-fsleaf` accepts the manifest and the receipt (exit 0): a well-formed Fail.
+- An earlier run on rch worker ovh-b, from FORL `59b25cb`, failed the same test in the same way. It wrote no
+  manifest, because a scratch cleaner on the worker removed the xtask binary before the 13th row. The script now
+  runs a private copy of xtask. That run's partial rows are not committed.
 
 ## What this means for FORL's pin
 
-`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's leaf fails on x86-64, while C's
-passes. INT-cc3-14 admits one FrankenSim revision for every `fs` crate, so moving the pins from P to C is the natural
+`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's leaf fails on x86-64
+(`transitive_core`), while C's passes. INT-cc3-14 admits one FrankenSim revision for every `fs` crate, so moving the pins from P to C is the natural
 next step if C's aarch64 run passes. That is an integration decision for the owner, not a change made here.

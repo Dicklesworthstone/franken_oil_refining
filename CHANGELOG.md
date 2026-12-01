@@ -3,11 +3,12 @@
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
 from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
-documents, the first substrate, material-balance and unit-operation crates (sections 20 and 21) and the FrankenSim
-leaf-closure tooling (section 22). Each entry gives its measured result.
+documents, the first substrate, material-balance and unit-operation crates (sections 20, 21 and 23) and the
+FrankenSim leaf-closure tooling (section 22). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
-(BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and the BD-028 tooling on 2026-12-01.
+(BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
+and x86-64 receipts on 2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -49,12 +50,13 @@ snapshots.
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
     ledger row fails `fs-vvreg`'s own test;
+  - P, `9864034`, the pin `forl-types` and `forl-qty` use, fails `transitive_core` on an `fs-thermochem` test that
+    FrankenSim fixed after P;
   - candidate C, `3a08c11013`, passes all 13 crates.
 
   No aarch64 receipt exists, so no candidate has a closure. Dispatch `bd028-fsleaf.yml` (its default candidate is C)
-  once the Actions queue moves, or run the leaf on a native aarch64 worker. The P receipt (`9864034`, the pin
-  `forl-types` and `forl-qty` use) is still pending; its first run failed an `fs-thermochem` test that FrankenSim fixed
-  after P. If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
+  once the Actions queue moves, or run the leaf on a native aarch64 worker. If C closes on both ISAs, whether to move
+  those pins from P to C is the owner's decision (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
@@ -103,7 +105,8 @@ There are no tags or releases. Every row is a planning milestone.
 | Crate registry and dependency lint | Milestone (untagged) | 2026-11-30 | BD-023 transcribes the §60.3 crate table into `registries/crates.toml` (75 rows) and adds `xtask lint deps` (L-1, L-2, L-4): the live workspace passes, and 22 planted graphs each fail on their named rule |
 | Parallel substrate stream merged | Milestone (untagged) | 2026-11-30 | 44 commits pushed in parallel: the `forl-types` codec, IDs, stamps and refusal catalogue; the `forl-store` CAS and journal; `forl-runtime` budgets; the material crates; and forecast and archive hardening. They are merged with the lint work: 274 workspace tests pass, and the §60.3 erratum E-WK0-01 clears the two crate-table findings |
 | First unit operations | Milestone (untagged) | 2026-11-30 | 21 more parallel commits: `forl-unitops` (the atmospheric cut kernel, VDU wash-zone carryover, draw fitting from reflux and pumparound duty, an hourly atmospheric-to-vacuum train), `forl-qty` with Lee–Kesler vapor pressures and P–T flashes, the TBP grids, and origin tracking through blends and splits. After the fmt fix and §60.3 erratum E-WK0-02, 340 workspace tests pass |
-| FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name. x86-64 receipts: FrankenSim HEAD fails only on an upstream `fs-vvreg` ledger gap, and `3a08c11013` passes all 13 crates. No aarch64 receipt yet |
+| FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name. x86-64 receipts: FrankenSim HEAD fails only on an upstream `fs-vvreg` ledger gap, the `forl-types` pin `9864034` fails an `fs-thermochem` test fixed upstream later, and `3a08c11013` passes all 13 crates. No aarch64 receipt yet |
+| Heat, flashes and the desalter | Milestone (untagged) | 2026-12-01 | 8 more parallel commits: caloric enthalpy on actual inventories, flash energy receipts, bounded pressure–enthalpy flashes, exchanger heat recovery with fouling laws, furnace fuel from total enthalpy, and the desalter. 382 workspace tests pass after the merge; workspace clippy warnings rose from 26 to 60 |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1095,13 +1098,14 @@ and the first x86-64 receipts; the aarch64 half does not exist yet. Tooling comm
     [`3e579e7e03`](https://github.com/Dicklesworthstone/frankensim/commit/3e579e7e03).
   - All five arms pass: 13 crates, 2,118 tests, none failed.
   - C was chosen after the B and P results, and its manifest records that reason.
-- **P, `9864034`: pending.**
-  - Its first run lost the xtask binary to a worker's scratch cleaner before the last row, so it wrote no manifest.
-    The script now runs a private copy of xtask.
-  - The rows it did write show `fs-thermochem` failing one test, the one FrankenSim fixed in `3e579e7e03` after P.
-    Cargo stopped at that test binary, so the other 5 of its 6 binaries did not run.
+- **P, `9864034` (the `forl-types` and `forl-qty` pin): Fail, on `transitive_core` only.**
+  - 12 of the 13 crates pass, including `fs-vvreg` (187 tests), since P predates the orphan file.
+  - `fs-thermochem` fails `g3_search_is_deterministic_and_budget_exhaustion_is_explicit`, the test FrankenSim fixed in
+    `3e579e7e03` after P. Cargo stopped at that test binary, so the other 5 of its 6 binaries did not run.
+  - An earlier run failed the same way but wrote no manifest: a worker's scratch cleaner removed the xtask binary
+    before the last row. The script now runs a private copy of xtask.
 
-`xtask receipt verify-fsleaf` accepts both manifests and their receipts (exit 0).
+`xtask receipt verify-fsleaf` accepts all three manifests and their receipts (exit 0).
 
 **Closed workstreams**
 
@@ -1110,6 +1114,74 @@ and the first x86-64 receipts; the aarch64 half does not exist yet. Tooling comm
   - GitHub Actions has queued every run since 2026-11-30 23:44 UTC without starting one.
   - The one native aarch64 rch worker is back online, but rch refuses it a build: 20 GiB free against the 40 GiB it
     requires.
+
+---
+
+## 23) Heat recovery, fouling, enthalpy, PH flashes and the desalter, from the parallel stream (2026-12-01)
+
+The parallel stream pushed 8 more commits straight to `main` between 05:22 and 05:39 UTC on 2026-12-01, from
+[`aaa0775`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/aaa0775dd84438b74b017f9d517a6fc50aa49bc8)
+to [`665c08b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/665c08bb9bf200479494757734af488a8359d376).
+Like the earlier batches (sections 20 and 21), they updated no bead. The summary comes from their commit messages,
+`crates/forl-unitops/CONTRACT.md`, the test target names, and one workspace test run after the merge
+([`d2c92cc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2c92cc)). That run passed all 382 tests
+in 75 test binaries.
+Nobody has yet checked this code against its beads' acceptance criteria.
+
+**Delivered capability**
+
+- **Caloric enthalpy** (`forl-thermo-bridge/src/caloric.rs`, `a21d5b9`; test `bd_112_caloric`, 7 tests):
+  - liquid reference enthalpy, liquid and vapor heat capacities, and latent heat at a common anchor, from
+    characterized cards;
+  - evaluated on the actual phase inventories, including bypass and free-trace stock;
+  - the model is declared synthetic: constant phase heat capacities, and enthalpy independent of pressure inside the
+    supplied bounds.
+- **Flash energy** (`forl-unitops/src/thermal_flash.rs`, `6796aca`; tests `bd_112_thermal_flash`, 3, and
+  `forl-thermo-bridge`'s `bd_056_energy`, 6):
+  - `thermal_flash` returns each phase's total enthalpy from the exact flash product inventories;
+  - it audits a signed heat duty with a first-law energy receipt.
+- **Pressure–enthalpy flashes** (`thermal_flash/ph.rs`, `35ac3ce`; test `bd_112_ph_flash`, 8 tests):
+  - `flash_inventory_ph` solves for temperature and the phase split from an energy target;
+  - the search is bounded, with explicit iteration and integer-joule tolerances;
+  - a single participating component gets a saturation-temperature bracket and exact phase weights;
+  - every accepted result reports its residual on the actual integer product inventories.
+- **Heat recovery and the furnace** (`forl-unitops/src/heater.rs`, `aaa0775` and `11be695`; tests `bd_112_heater`, 5,
+  and `bd_112_preheat`, 4):
+  - a declared source duty is recovered into the crude;
+  - countercurrent exchanger groups run in network order, and fouling changes UA through the plan's
+    thermal-resistance relation;
+  - both hot returns and cold outlets are in the energy audit;
+  - the furnace charges the total outlet-minus-inlet enthalpy once, and accounts for fuel and rejected heat with an
+    exact rational efficiency.
+- **Preheat fouling** (`forl-unitops/src/fouling.rs`, `8f256ca`; test `bd_112_fouling`, 6 tests):
+  - the declared Ebert–Panchal, Panchal or Polley form and its exponents are bound to a card digest;
+  - timestamped intervals advance the resistance at held conditions, projected onto the clean-reference floor;
+  - cleaning and bundle replacement are explicit state transitions.
+- **The desalter** (`forl-unitops/src/desalter.rs`, `665c08b`; test `bd_112_desalter`, 8 tests):
+  - crude and admitted pure-water wash are mixed before an exact oil/brine split;
+  - the wash response uses the measured wash-to-crude mass ratio, with evaluated temperature, mixing and
+    compatibility factors inside the card domain;
+  - inorganic chloride salts follow the salt-removal law, and organic chlorine follows its oil component;
+  - water carryover has its own recovery fraction, and other aqueous salts and free traces need declared routes;
+  - the removal efficiency is capped at 0.99, and the integer weights enforce the cap.
+- **The `distillation` example** (`7136559`) now runs fouling, heat recovery, furnace fuel and vacuum duty in one
+  audited case. The README gives furnace inlet, absorbed heat and fuel for three synthetic cases. Those numbers are
+  the stream's own and were not re-run at the merge.
+
+**Merge check**
+
+- No fixes were needed. On an rch worker, `cargo fmt --all --check` exited 0 and the workspace tests passed (382, 0
+  failed). `lint deps` and `lint unsafe` exited 0, and `clippy -p xtask --all-targets -D warnings` was clean. No
+  crate manifest changed, so no §60.3 erratum was needed.
+- **Open:** workspace clippy reports 60 warnings, up from 26 (section 21):
+  - 49 `result_large_err` (45 on functions, 4 on closures), most of them in the new `forl-unitops` modules;
+  - 7 `excessive_precision`, 2 `large_enum_variant`, 1 `too_many_arguments` and 1 `collapsible_if`.
+
+  Fixing `result_large_err` boxes public error types, so it joins the owner decision on the earlier warnings.
+
+**Closed workstreams**
+
+- None. BD-056 and BD-112 stay open until each is checked against its acceptance criteria.
 
 ---
 
