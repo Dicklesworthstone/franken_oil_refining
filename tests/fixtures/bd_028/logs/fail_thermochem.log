@@ -1,0 +1,15 @@
+     Running unittests src/lib.rs (target/debug/deps/fs_thermochem-0011223344556677)
+
+running 5 tests
+test flash::rachford_rice ... ok
+test flash::gdem_tpd ... FAILED
+test flash::newton ... ok
+test flash::stability ... ok
+test flash::k_values ... ok
+
+failures:
+    flash::gdem_tpd
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+
+error: test failed, to rerun pass `-p fs-thermochem --lib`

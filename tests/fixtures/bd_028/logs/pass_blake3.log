@@ -1,0 +1,25 @@
+   Compiling fs-blake3 v0.1.0 (crates/fs-blake3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.20s
+     Running unittests src/lib.rs (target/debug/deps/fs_blake3-fedcba9876543210)
+
+running 3 tests
+test tests::derive_key_domain_matches_official_vectors ... ok
+test tests::empty_input ... ok
+test tests::slow_stream ... ignored
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/identity.rs (target/debug/deps/identity-0123456789abcdef)
+
+running 2 tests
+test official_and_independent_blake3_vectors_remain_foundational ... ok
+test promotion_is_monotone ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+   Doc-tests fs_blake3
+
+running 1 test
+test crates/fs-blake3/src/lib.rs - hash (line 12) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s

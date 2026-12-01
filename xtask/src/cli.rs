@@ -1,6 +1,8 @@
 //! `xtask` subcommands. Exits follow plan §69.7: 0 clean; 2 refused, bad usage or unparseable input; 5 unreadable
 //! input; 8 a finding.
 
+mod fsleaf_cmd;
+
 use crate::{close_lint, deps_lint, one_id, receipt, target_dir, tree, unsafe_lint};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -32,6 +34,11 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask scan volume-paths [--root DIR]                hardcoded volume roots in tracked files
   xtask receipt write --out FILE ...                  append one forl.receipt.v1 record (see `receipt write --help`)
   xtask receipt validate FILE                         check every record of a receipt JSONL file
+  xtask receipt fsleaf-checkout|fsleaf-row|fsleaf-write|fsleaf-combine ...
+                                                      BD-028: the FrankenSim leaf-closure manifest, receipt and
+                                                      two-ISA closure (see `receipt fsleaf --help`)
+  xtask receipt verify-fsleaf FILE...                 BD-028: verify manifests, receipts and closures; every verdict
+                                                      is recomputed from the per-crate rows
 
 Exits: 0 clean; 2 refused/usage/unparseable; 5 unreadable; 6 ambiguous match; 8 finding.
 ";
@@ -112,6 +119,15 @@ pub fn run(args: &[String]) -> i32 {
         }
         ["receipt", "write", ..] => receipt_write(&args[2..]),
         ["receipt", "validate", file] => receipt_validate(Path::new(file)),
+        ["receipt", "fsleaf", "--help"] => {
+            print!("{}", fsleaf_cmd::USAGE);
+            0
+        }
+        ["receipt", "fsleaf-checkout", ..] => fsleaf_cmd::checkout(&args[2..]),
+        ["receipt", "fsleaf-row", ..] => fsleaf_cmd::row(&args[2..]),
+        ["receipt", "fsleaf-write", ..] => fsleaf_cmd::write(&args[2..]),
+        ["receipt", "fsleaf-combine", ..] => fsleaf_cmd::combine(&args[2..]),
+        ["receipt", "verify-fsleaf", files @ ..] if !files.is_empty() => fsleaf_cmd::verify(files),
         _ => {
             eprint!("{USAGE}");
             err(&format!("unknown command: {}", args.join(" ")))

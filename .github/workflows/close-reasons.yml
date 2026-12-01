@@ -17,6 +17,12 @@ on:
 permissions:
   contents: read
 
+# Each run lints every close in the export, so a newer push's run covers an older one: cancel the superseded run
+# instead of queueing it behind the account's shared runner pool.
+concurrency:
+  group: close-reasons-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   close-reasons:
     runs-on: ubuntu-24.04

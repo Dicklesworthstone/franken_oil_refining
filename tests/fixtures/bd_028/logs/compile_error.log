@@ -1,0 +1,3 @@
+   Compiling fs-qty v0.1.0 (crates/fs-qty)
+error[E0658]: use of unstable library feature
+error: could not compile `fs-qty` (lib) due to 1 previous error

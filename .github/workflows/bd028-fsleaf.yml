@@ -1,0 +1,117 @@
+name: bd028-fsleaf
+# BD-028: the FrankenSim leaf-closure receipt (scripts/e2e/bd_028_fsleaf.sh) on native arm64 and native x86-64.
+# Dispatch only. Each candidate runs on both ISAs; one combine job then writes and verifies the closure.
+#   A  f2cc89fb85, the pin §59.2 and FD-06 print, resolved to 40 hex
+#   P  9864034548, the revision forl-types already pins for fs-blake3 (INT-cc3-14 admits one FS revision for all)
+#   B  FrankenSim HEAD at execution, resolved once with `git ls-remote` before dispatch and passed as `head`
+# FrankenSim's workspace path-depends on the siblings in its constellation.lock, so scripts/e2e/bd_028_fetch.sh fetches
+# each at its pinned head beside the FrankenSim checkout and makes every source tree read-only (ADR-022: consume,
+# never fork). The evidence is uploaded as artifacts; nothing is pushed.
+on:
+  workflow_dispatch:
+    inputs:
+      head:
+        description: FrankenSim HEAD at execution, 40 hex (candidate B)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bd028-fsleaf
+  cancel-in-progress: false
+
+jobs:
+  leaf:
+    name: leaf ${{ matrix.candidate.label }} (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04-arm, ubuntu-24.04]
+        candidate:
+          - label: A
+            rev: f2cc89fb856c8a187c5ff93f786ab399ffb9fa87
+            prefix: f2cc89fb85
+            reason: the FS revision that plan section 59.2 and FD-06 print (f2cc89fb85), resolved to 40 hex
+          - label: P
+            rev: 986403454878a41ae315d4b88664c863264c00d8
+            prefix: 986403454878a41ae315d4b88664c863264c00d8
+            reason: the explicitly chosen later revision that forl-types already pins for fs-blake3 (INT-cc3-14 admits one FS revision for every fs crate)
+          - label: B
+            rev: ''
+            prefix: ''
+            reason: FrankenSim HEAD at execution, a separately pinned candidate because f2cc89fb85 predates the fs-thermochem fixes 17e9a9d6f8 and b21249bd88
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve the candidate revision
+        env:
+          HEAD_IN: ${{ inputs.head }}
+          REV_IN: ${{ matrix.candidate.rev }}
+        run: |
+          rev=${REV_IN:-$HEAD_IN}
+          if ! [[ "$rev" =~ ^[0-9a-f]{40}$ ]]; then echo "candidate revision is not 40 hex: $rev" >&2; exit 2; fi
+          echo "FS_REV=$rev" >> "$GITHUB_ENV"
+      - name: Fetch FrankenSim and its constellation at their pins, read-only
+        run: |
+          bash scripts/e2e/bd_028_fetch.sh "$FS_REV" "$RUNNER_TEMP/fsleaf"
+          df -h "$RUNNER_TEMP" /
+      - name: Install the pinned toolchain
+        run: rustup toolchain install nightly-2026-08-31 --profile minimal
+      - name: Leaf closure
+        env:
+          BUILD_SSD: ${{ runner.temp }}
+          FSLEAF_FS_ROOT: ${{ runner.temp }}/fsleaf/frankensim
+          FSLEAF_LABEL: ${{ matrix.candidate.label }}
+          FSLEAF_REASON: ${{ matrix.candidate.reason }}
+          FSLEAF_PIN_PREFIX: ${{ matrix.candidate.prefix }}
+          FORL_JOB_CORES: '4'
+          FORL_JOB_MEM_GB: '14'
+          FORL_JOB_WALL_MIN: '280'
+          FORL_JOB_SCRATCH_GB: '60'
+          FORL_HOST_LABEL: github-${{ matrix.host }}
+          FORL_HOST_SCOPE: native
+          FORL_VERIFIED_BY: CiRun{id=github-actions/${{ github.run_id }}/${{ github.run_attempt }},sha=${{ github.sha }}}
+        run: bash scripts/e2e/bd_028_fsleaf.sh
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bd028-${{ matrix.candidate.label }}-${{ matrix.host }}
+          path: evidence/BD-028/
+          retention-days: 30
+
+  combine:
+    needs: leaf
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bd028-*
+          merge-multiple: true
+          path: evidence/BD-028
+      - name: Closure over both ISAs
+        env:
+          BUILD_SSD: ${{ runner.temp }}
+        run: bash scripts/e2e/bd_028_fsleaf.sh combine
+      - name: Keep the closure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bd028-closure
+          path: |
+            evidence/BD-028/closure.json
+            evidence/BD-028/verifier-output.json
+            evidence/BD-028/verifier-stderr.txt
+            evidence/BD-028/combine-*
+            evidence/BD-028/e2e-combine.jsonl
+          retention-days: 30

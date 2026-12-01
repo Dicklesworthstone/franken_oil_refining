@@ -29,7 +29,11 @@ forks them.
 >   pilot packet (BD-016);
 > - two workspace lints in `xtask`: `lint deps` over the 75-row crate registry (BD-023) and `lint close-reasons`, the
 >   close-reason policy that every bead close must pass (BD-022). Both are implemented and tested. Their closes wait
->   on BD-021, which still lacks its aarch64 week-1 receipt.
+>   on BD-021, which still lacks its aarch64 week-1 receipt;
+> - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
+>   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
+>   revision. The verifier is implemented and tested. The two-ISA receipts themselves have not been produced yet, so
+>   whether the closure passes on `nightly-2026-08-31` is still unknown.
 >
 > The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
 > The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.
@@ -48,11 +52,11 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps` and `lint close-reasons`; receipts: `receipt validate` and `receipt verify-fsleaf`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, and the delivery and counsel documents. |
-| [`.github/workflows/`](.github/workflows/) | The close-reason merge check: `xtask lint close-reasons` over the tracker on every push and pull request. |
+| [`.github/workflows/`](.github/workflows/) | On every push and pull request: the close-reason merge check (`xtask lint close-reasons` over the tracker) and the substrate, forecast and archive regression tests. Dispatch only: the BD-021 week-1 receipt and the BD-028 FrankenSim leaf closure, each on native arm64 and x86-64 runners. |
 | [`docs/adr/drafts/`](docs/adr/drafts/) | The seven registry-lock ADR drafts (BD-020): unnumbered and unfrozen proposals, each naming its ratifier and the beads it unblocks. |
 | [`CHANGELOG.md`](CHANGELOG.md) | How the plan, the beads and the WK0 work were built, with the measured results of each step. |
 
