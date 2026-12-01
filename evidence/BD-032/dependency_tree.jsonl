@@ -1,0 +1,1 @@
+{"step":"dependency_tree","command":"cargo tree -p forl-registry -e normal --prefix none --offline","output_blake3":"blake3:13bf5181311142312c487d15a9fb325706a6e74d75d75ba93c1c5f04eb814084","packages":["forl-registry","forl-types","fs-blake3"],"forl_market":false}

@@ -1,0 +1,25 @@
+# command: cargo test -p xtask --test bd_032
+# flags: --locked -j 2 (x86_64-unknown-linux-gnu); FORL_BD032_INPUTS=.forl-rch-inputs/bd032-planning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/bd_032.rs (.rch-target/debug/build/xtask/f0af6d68065341df/out/bd_032-f0af6d68065341df)
+
+running 15 tests
+test nfc_and_python_tables_are_well_formed ... ok
+test only_installed_registries_hydrate ... ok
+test id_fields_go_through_the_grammar ... ok
+test refusal_registries_match_the_generated_catalogue ... ok
+test registry_load_rejected_902_names_file_row_and_lint_id ... ok
+test tenant_rows_are_forl_types_ids ... ok
+test archive_row_rules ... ok
+test unknown_missing_and_version_errors_are_typed ... ok
+test owner_rulings_typed_parse_carries_the_day1_rules ... ok
+test day1_replay_reproduces_the_standalone_checker ... ok
+test dependency_tree_has_no_market_edge_and_nothing_above_s0 ... ok
+test every_registry_file_has_a_schema_and_parses ... ok
+test toml_reader_agrees_with_the_oracle_on_every_registry_and_fixture ... ok
+test canonical_rendering_round_trips_and_key_order_does_not_matter ... ok
+test fuzz_ten_thousand_inputs_per_registry_without_a_panic has been running for over 60 seconds
+test fuzz_ten_thousand_inputs_per_registry_without_a_panic ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 379.14s
+

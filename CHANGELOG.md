@@ -4,12 +4,14 @@ This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task 
 from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
-FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25) and the milestone closure lint
-with the workspace-lint roster (section 26). Each entry gives its measured result.
+FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
+with the workspace-lint roster (section 26), and the registry parsers with the compiled owner-ruling lint (section 27).
+Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
-and x86-64 receipts, the BD-025 dependency check and the BD-024 milestone closure lint on 2026-12-01.
+and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint and the BD-032 registry parsers on
+2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -75,7 +77,14 @@ snapshots.
   BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes on `mminiold` once its volume is back, or
   on another native aarch64 host the owner names through rch or dsr. BD-022, BD-023, BD-025 and BD-024 are
   implemented, with their evidence committed (sections 18, 19, 25 and 26); their closes wait on BD-021 (BD-024's and
-  BD-025's through BD-023).
+  BD-025's through BD-023). So does BD-032's (section 27), which also waits on BD-031 and BD-002.
+- **BD-032's open items** (section 27):
+  - BD-002 has not published its standalone-check fixtures, which the byte-for-byte archive replay (X2 #33) needs;
+  - the owner should choose between keeping the acceptance tests in `xtask`, where L-2 allows their file and process
+    access, and narrowing L-2's test-code rule so they can run as the bead's `cargo test -p forl-registry`;
+  - `lint registries` needs a roster row before G-WS-01's `lint all` runs it;
+  - no S1/V loader calls `forl_registry::load` yet, and xtask's `lint deps` and `lint milestone` still parse their
+    registries with their own code.
 - **G-WS-01's predicate digest.** `xtask lint all --gate G-WS-01` writes the gate's `GateRunRef`, but its predicate
   digest is `null` and its verdict `pending` until BD-086 (M0) creates `registries/gates.toml` with the registered
   G-WS-01 row (section 26).
@@ -143,6 +152,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Gas plant, exact reactions and HDS | Milestone (untagged) | 2026-12-01 | 4 more parallel commits: Kremser absorbers, Fenske–Underwood–Gilliland columns and gas-plant routing, exact reactions between oil-cut atoms and molecules, and a bounded hydrotreater. After the fmt fix, §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) and one clippy fix, 424 workspace tests pass |
 | Dependency policy check | Milestone (untagged) | 2026-12-01 | BD-025 adds `xtask check-deps`: the L-5 and INV-WAR-5 crate and feature bans, `chrono`/`time` in dependencies and public APIs, the L-10 one-package-id and one-FrankenSim-revision rule, and the FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`). The live workspace passes at three targets; 33 planted fixtures each fail on their named rule |
 | Milestone closure and the lint roster | Milestone (untagged) | 2026-12-01 | BD-024 adds `registries/milestones.toml` (nine milestones from §60.4), `xtask lint milestone` (the per-milestone closure over the manifests, plus the WK0 isolated build) and one roster of the workspace lints. `xtask lint all --gate G-WS-01` runs every lint online at WK0 and writes the gate's `GateRunRef`, whose predicate digest stays pending until BD-086. The live workspace passes at every milestone; 15 planted milestone fixtures and 9 planted G-WS-01 runs each fail on exactly their expected findings or rows |
+| Registry parsers | Milestone (untagged) | 2026-12-01 | BD-032 fills the `forl-registry` skeleton: typed parsers, bytes in, for all twelve registries, the §60.9 id grammar, phase hydration and the 902 `registry_load_rejected` refusal, with BD-001's Day-1 owner-ruling check compiled in and `xtask lint registries` as the CI entry. 120,000 fuzzed inputs (10⁴ per registry) give typed errors and no panic, and the Day-1 replay matches the standalone checker on 8 fixtures |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1412,6 +1422,65 @@ record. Commit: [`6985dfd`](https://github.com/Dicklesworthstone/franken_oil_ref
 
 ---
 
+## 27) Registry parsers and the compiled owner-ruling lint (BD-032, 2026-12-01)
+
+Every file in `registries/` was read by whichever tool needed it. BD-001's and BD-002's checks are Python scripts, and
+xtask's `lint deps` and `lint milestone` read `crates.toml` and `milestones.toml` with their own code. §60.3 makes the
+S0 crate `forl-registry` the one place that parses them, bytes in and typed rows out, so that the S1/V loader and the CI
+lint give a file the same verdict. Before BD-032 the crate was an empty skeleton. Commits:
+[`c7b7422`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c7b7422b3da8e8cbcfcdd065abf38f98458bfd24), then
+[`66f2450`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/66f24500b6c627e237a850b6536cf20e69e47e2c) after the evidence gate's L-2 failure, then
+[`87de553`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/87de55304d1ee60429d9dcb0aa57c82580db558e) for an e2e privacy fix.
+
+**Delivered capability**
+
+- **Twelve typed schemas**, one per registry file plus `tenants`, which is tested on fixture rows until BD-331 writes
+  its file. Every parser takes `&[u8]`, refuses unknown fields, reads ids through the §60.9 grammar and returns a typed
+  `RegistryError`, never a panic or a partial result. The grammar never normalises zero padding, never treats an
+  `INT-…` adjudication citation as an id, and treats a numeric cell in an id field as `BadId`.
+- **The crate's own TOML 1.0 reader and canonical writer.** Parsing is the same whatever the key order or layout. A
+  Unicode 17.0.0 NFC quick check uses tables generated from Python's `unicodedata`.
+- **`load` and `hydrate`.** A registry whose phase is not installed is `NotInstalled`, before its bytes are read.
+  Otherwise a failure is 902 `input_schema_unsupported` / `registry_load_rejected`, exit 5, naming the file, row and
+  lint id (`registry/…`, `archive/…` or `owner_rulings/<rule>`).
+- **`owner_lint::check`** is BD-001's Day-1 checker compiled. The plan, the ADRs, the evidence links and the bead map
+  are passed in, so the crate does no IO.
+- **BD-002's archive row rules** as load invariants: a duplicate row, an unlisted or duplicate part, a status that
+  disagrees with the parts, and a `Captured` row that lists something missing. A mixed-part row loads only as
+  `Partial { missing }`.
+- **`xtask lint registries`** is the CI entry over the same `load`. For `owner_rulings` it also runs the Day-1 lint.
+- **Tests and measurement.** There are 9 IO-free unit tests in the crate and 15 acceptance tests in
+  `xtask/tests/bd_032.rs`. They live in xtask because L-2 refuses file and process access in an S0 crate's tests too.
+  `scripts/e2e/bd_032_registry.sh` runs them and the CI entry.
+
+  Measured at `87de553` on rch worker `ovh-b` (x86-64):
+  - fmt, and clippy with `-D warnings`, passed on forl-types, forl-registry and xtask;
+  - all 255 xtask tests and the forl-types and forl-registry tests passed, as did `lint deps`, `lint unsafe`,
+    `check-deps` and the e2e;
+  - every registry got 10⁴ fuzzed inputs, 120,000 in all, with no panic. The `toml` crate, used as an oracle on 7,500
+    of them, disagreed with none. Earlier in development it had found that the reader refused C1 control characters,
+    which TOML allows; that is fixed;
+  - 11 registries load, and `tenants` is not installed at WK0;
+  - the Day-1 replay matches the standalone checker on 8 fixtures;
+  - `cargo tree -p forl-registry` reaches only forl-types and fs-blake3.
+
+  Nothing has run on aarch64, and no one other than the author has verified it.
+- **What the live registries exposed:**
+  - WK0-06 carries a capture-specific budget key, `video_byte_budget`. The capture tool's extra keys are now kept,
+    unvalidated, beside strict core fields;
+  - WK0-02 lists a `local:` quarantine sub-manifest among its source ids. It is accepted only when it is also one of the
+    row's parts.
+- **Details:**
+  [`evidence/BD-032/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-032/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-032 is implemented, and its evidence is committed. BD-031, BD-023 and BD-002 block it. Two items are not
+  met as written. BD-002 has not published the fixtures needed for the byte-for-byte archive replay. The closing
+  command runs from `xtask`, not `forl-registry`. The NOTES list the deviations.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1455,6 +1524,9 @@ record. Commit: [`6985dfd`](https://github.com/Dicklesworthstone/franken_oil_ref
 - [`6985dfd`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/6985dfd646fa367eae674337d4c8ff19499cb226): `registries/milestones.toml`,
   `xtask lint milestone`, the workspace-lint roster with `lint --list`, `lint all` and the G-WS-01 `GateRunRef`, and the
   31 BD-024 fixture workspaces (BD-024).
+- [`c7b7422`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c7b7422b3da8e8cbcfcdd065abf38f98458bfd24): `forl-registry`'s
+  typed parsers, the compiled Day-1 owner-ruling lint, `xtask lint registries` and the BD-032 fixtures. Its acceptance
+  tests moved to `xtask/tests/` in [`66f2450`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/66f24500b6c627e237a850b6536cf20e69e47e2c) (BD-032).
 
 ## Notes for agents
 

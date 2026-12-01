@@ -1,0 +1,5 @@
+{"step":"hydration","registry":"tenants","phase":"M2-PILOT","installed":"WK0","result":"NotInstalled"}
+{"step":"hydration","registry":"tenants","phase":"M2-PILOT","installed":"M1","result":"NotInstalled"}
+{"step":"hydration","registry":"tenants","phase":"M2-PILOT","installed":"M2-PUBLIC","result":"NotInstalled"}
+{"step":"hydration","registry":"tenants","phase":"M2-PILOT","installed":"M2-PILOT","result":"rows"}
+{"step":"hydration","registry":"tenants","phase":"M2-PILOT","installed":"M3","result":"rows"}
