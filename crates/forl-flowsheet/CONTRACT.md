@@ -86,6 +86,31 @@ claimed. Input ordering does not change canonical graph scheduling or receipts.
 Native kernel errors remain in RunError::Kernel.source.
 refusal_code_with forwards their code without changing the native error type.
 
+## Characterized thermal unit adapters
+
+forl-unitops::network::thermal exposes reusable PT and PH flash kernels.
+Both return liquid then vapor ports using the existing exact material flash
+and the actual outlet inventories' characterized caloric evaluations.
+
+The PT mode imposes temperature and pressure, computes the required signed
+utility duty from those physical outlet energies and the actual inlet, and
+refuses duty outside explicit interval limits. The PH mode imposes pressure
+and signed heat duty, forms its target from the actual inlet plus that duty,
+and runs the existing bounded pressure-enthalpy inversion. Its prescribed duty
+never changes to absorb a solver residual; the unit card and independent plant
+budget must both admit that residual. Zero duty is an adiabatic PH flash.
+
+Each derived kernel card binds the actual property coefficients and domains,
+atomic-weight table, phase and trace routing, operating settings, solver
+allowances and utility limits. The material layout and energy reference are
+checked on use. The models retain their existing validity domains; explicit
+bypass routing is not an equilibrium model for a supercritical gas.
+
+MapError adapts different kernels' native errors to one flowsheet error enum
+while forwarding their physical specification and molecular model unchanged.
+This allows reacting kernels to keep independent reaction replay when composed
+with nonreactive headers or separators.
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

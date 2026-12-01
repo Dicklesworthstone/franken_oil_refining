@@ -87,6 +87,16 @@ impl From<EnergyReferenceMismatch> for EnthalpyError {
 pub struct TotalEnthalpy(Term);
 
 impl TotalEnthalpy {
+    /// Apply a declared signed heat transfer to the complete flow enthalpy.
+    /// The formation reference is preserved and no component of the existing
+    /// total is relabelled. A caller with work or storage terms must account
+    /// for those separately in its first-law equation.
+    pub fn add_heat(self, heat_into_stream_j: i64) -> Result<Self, EnthalpyError> {
+        let joules = self.0.joules.checked_add(heat_into_stream_j)
+            .ok_or(EnthalpyError::Overflow)?;
+        Ok(Self(Term { reference: self.0.reference, joules }))
+    }
+
     /// Partition an already-complete extensive value using externally computed
     /// exact integer shares. This is for nonselective proportional transfers;
     /// a separator with different phase or component enthalpies needs its own

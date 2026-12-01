@@ -1,9 +1,12 @@
 //! Provisional composable material kernels for the BD-119/BD-120 development slice.
 //!
-//! The adapters here perform nonreactive L0 transfers. They do not supply the
+//! The base adapters here perform nonreactive L0 transfers. They do not supply the
 //! family-specific yield vectors, card registry, passports or rung qualification
 //! required to close BD-111 or BD-119. A flowsheet must audit every returned
 //! material and energy leg before publishing its next state.
+
+pub mod thermal;
+pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
 pub use forl_balance::molecular_balance::MolecularModel;
@@ -495,5 +498,49 @@ impl UnitKernel for ExactSplitter {
             });
         }
         Ok(output)
+    }
+}
+
+
+/// Adapt different native error types to one flowsheet error without losing
+/// a reacting kernel's molecular model. The physical card and evaluation are
+/// forwarded unchanged; the mapper only handles a failed evaluation.
+pub struct MapError<K, F> {
+    inner: K,
+    map_error: F,
+}
+
+impl<K, F> MapError<K, F> {
+    pub fn new(inner: K, map_error: F) -> Self {
+        Self { inner, map_error }
+    }
+
+    pub fn inner(&self) -> &K {
+        &self.inner
+    }
+}
+
+impl<K, F, E> UnitKernel for MapError<K, F>
+where
+    K: UnitKernel,
+    F: Fn(K::Error) -> E + Send + Sync,
+{
+    type Error = E;
+
+    fn spec(&self) -> &KernelSpec {
+        self.inner.spec()
+    }
+
+    fn evaluate(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelOutput, Self::Error> {
+        self.inner.evaluate(layout, inputs, opening_holdup).map_err(&self.map_error)
+    }
+
+    fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
+        self.inner.molecular_model(output)
     }
 }

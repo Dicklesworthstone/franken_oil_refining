@@ -136,6 +136,30 @@ impl CaloricCard {
         self.domain
     }
 
+    /// Canonical bytes for pinning the actual property law and its valid box.
+    /// References alone do not identify numerical coefficients. The consumer
+    /// hashes these bytes in its own card identity; this is not qualification.
+    pub fn identity_bytes(&self) -> Vec<u8> {
+        let mut bytes = b"forl.caloric-card.provisional.v1".to_vec();
+        bytes.extend_from_slice(self.reference.0.as_bytes());
+        let c = self.coefficients;
+        let d = self.domain;
+        for value in [
+            c.reference_temperature_k,
+            c.liquid_reference_j_per_kg,
+            c.vaporization_at_reference_j_per_kg,
+            c.liquid_cp_j_per_kg_k,
+            c.vapor_cp_j_per_kg_k,
+            d.minimum_temperature_k,
+            d.maximum_temperature_k,
+            d.minimum_pressure_pa,
+            d.maximum_pressure_pa,
+        ] {
+            bytes.extend_from_slice(&value.to_bits().to_le_bytes());
+        }
+        bytes
+    }
+
     fn terms(
         &self,
         temperature_k: f64,
@@ -282,6 +306,47 @@ impl CaloricPackage {
 
     pub fn reference(&self) -> EnthalpyReferenceId {
         self.reference
+    }
+
+    /// Canonical identity of the complete package, including unused but
+    /// declared cards. Map insertion order never changes the result.
+    pub fn identity_bytes(&self) -> Vec<u8> {
+        let mut bytes = b"forl.caloric-package.provisional.v1".to_vec();
+        bytes.extend_from_slice(&self.layout);
+        bytes.extend_from_slice(self.reference.0.as_bytes());
+        bytes.extend_from_slice(&(self.components.len() as u64).to_le_bytes());
+        for (component, card) in &self.components {
+            bytes.extend_from_slice(&component.0.to_le_bytes());
+            let identity = card.identity_bytes();
+            bytes.extend_from_slice(&(identity.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(&identity);
+        }
+        bytes.extend_from_slice(&(self.free_traces.len() as u64).to_le_bytes());
+        for (trace, card) in &self.free_traces {
+            let tag: u8 = match trace {
+                TraceAccount::OrganicChlorine(_) => {
+                    unreachable!("bound traces rejected at admission")
+                }
+                TraceAccount::HydrogenChloride => 1,
+                TraceAccount::Mercury => 2,
+                TraceAccount::Arsenic => 3,
+                TraceAccount::Silicon => 4,
+                TraceAccount::Sodium => 5,
+                TraceAccount::Iron => 6,
+                TraceAccount::SodiumChloride => 7,
+                TraceAccount::MagnesiumChloride => 8,
+                TraceAccount::CalciumChloride => 9,
+                TraceAccount::SodiumHydroxide => 10,
+                TraceAccount::MagnesiumHydroxide => 11,
+                TraceAccount::CalciumHydroxide => 12,
+                TraceAccount::AmmoniumChloride => 13,
+            };
+            bytes.push(tag);
+            let identity = card.identity_bytes();
+            bytes.extend_from_slice(&(identity.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(&identity);
+        }
+        bytes
     }
 
     /// Evaluate every occupied material account. An attributed component's
