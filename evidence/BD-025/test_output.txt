@@ -1,0 +1,59 @@
+# command: cargo test -p xtask --test bd_025
+# flags: --locked -j 2 (rch worker, x86_64-unknown-linux-gnu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/bd_025.rs (.rch-target/debug/build/xtask/bbc6e39e7018e256/out/bd_025-bbc6e39e7018e256)
+
+running 50 tests
+test allowlist_missing_reason_planted ... ok
+test ambiguous_allowlist_planted ... ok
+test banned_deep_planted ... ok
+test asupersync_sqlite_feature_planted ... ok
+test banned_dev_only_honest ... ok
+test axum_planted ... ok
+test arrow_planted ... ok
+test banned_deep_inverted_path ... ok
+test chrono_direct_planted ... ok
+test chrono_private_use_same_graph_honest ... ok
+test every_case_has_a_test ... ok
+test chrono_public_signature_via_foundation_planted ... ok
+test chrono_transitive_allowlisted_honest ... ok
+test chrono_transitive_unlisted_planted ... ok
+test clarabel_sdp_planted ... ok
+test clarabel_unadmitted_planted ... ok
+test empty_reason_planted ... ok
+test fastembed_planted ... ok
+test fs_mixed_revs_planted ... ok
+test fs_one_rev_honest ... ok
+test dev_and_t_reported_separately ... ok
+test fnx_runtime_asupersync_integration_planted ... ok
+test highs_planted ... ok
+test honest_basic ... ok
+test exit_codes ... ok
+test open_own_17_allowlisted_pin_honest ... ok
+test hyper_planted ... ok
+test ort_planted ... ok
+test opcua_planted ... ok
+test island_is_its_own_closure ... ok
+test parquet_planted ... ok
+test island_separate_closure_honest ... ok
+test pin_mismatch_planted ... ok
+test petgraph_planted ... ok
+test polars_planted ... ok
+test renamed_tokio_planted ... ok
+test rusqlite_planted ... ok
+test reqwest_planted ... ok
+test sqlx_planted ... ok
+test scratch_clarabel_honest ... ok
+test property_one_banned_crate_one_finding ... ok
+test public_api_finding_names_file_line_and_resolved_path ... ok
+test tokio_planted ... ok
+test two_asupersync_ids_planted ... ok
+test two_fnx_classes_ids_planted ... ok
+test two_fs_qty_revs_planted ... ok
+test tokio_modbus_planted ... ok
+test honest_workspace ... ok
+test unadmitted_non_suite_planted ... ok
+test reports_are_deterministic_and_root_independent ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+

@@ -3,12 +3,12 @@
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
 from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
-documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24) and the
-FrankenSim leaf-closure tooling (section 22). Each entry gives its measured result.
+documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
+FrankenSim leaf-closure tooling (section 22) and the dependency policy check (section 25). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
-and x86-64 receipts on 2026-12-01.
+and x86-64 receipts, and the BD-025 dependency check on 2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -72,8 +72,8 @@ snapshots.
     refuse it. Since `a43fe50` both e2e scripts record `rustc -Vv` from stdout only and check it before building.
 
   BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes on `mminiold` once its volume is back, or
-  on another native aarch64 host the owner names through rch or dsr. BD-022 and BD-023 are implemented, with their
-  evidence committed (sections 18 and 19); their closes wait on BD-021.
+  on another native aarch64 host the owner names through rch or dsr. BD-022, BD-023 and BD-025 are implemented,
+  with their evidence committed (sections 18, 19 and 25); their closes wait on BD-021 (BD-025's through BD-023).
 - **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
   - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
     ledger row fails `fs-vvreg`'s own test;
@@ -136,6 +136,7 @@ There are no tags or releases. Every row is a planning milestone.
 | FrankenSim leaf-closure tooling | Milestone (untagged) | 2026-12-01 | BD-028 adds the receipt that checks the 13 imported FrankenSim crates with `cargo test` on `nightly-2026-08-31`, native aarch64 and x86-64, at one revision. The verifier refuses 25 planted manifests by name. x86-64 receipts: FrankenSim HEAD fails only on an upstream `fs-vvreg` ledger gap, the `forl-types` pin `9864034` fails an `fs-thermochem` test fixed upstream later, and `3a08c11013` passes all 13 crates. No aarch64 receipt yet |
 | Heat, flashes and the desalter | Milestone (untagged) | 2026-12-01 | 8 more parallel commits: caloric enthalpy on actual inventories, flash energy receipts, bounded pressure–enthalpy flashes, exchanger heat recovery with fouling laws, furnace fuel from total enthalpy, and the desalter. 382 workspace tests pass after the merge; workspace clippy warnings rose from 26 to 60 |
 | Gas plant, exact reactions and HDS | Milestone (untagged) | 2026-12-01 | 4 more parallel commits: Kremser absorbers, Fenske–Underwood–Gilliland columns and gas-plant routing, exact reactions between oil-cut atoms and molecules, and a bounded hydrotreater. After the fmt fix, §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) and one clippy fix, 424 workspace tests pass |
+| Dependency policy check | Milestone (untagged) | 2026-12-01 | BD-025 adds `xtask check-deps`: the L-5 and INV-WAR-5 crate and feature bans, `chrono`/`time` in dependencies and public APIs, the L-10 one-package-id and one-FrankenSim-revision rule, and the FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`). The live workspace passes at three targets; 33 planted fixtures each fail on their named rule |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1289,6 +1290,58 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 
 ---
 
+## 25) The dependency policy check (BD-025, 2026-12-01)
+
+The plan bans whole classes of dependency: async web stacks, SQL and dataframe engines, graph and ML runtimes, C
+solvers, OT write clients, and `chrono`/`time` (§60.5 L-5, §44.10 INV-WAR-5). It requires one package id for
+asupersync, `fnx-classes` and each `fs-*` crate, with one FrankenSim revision across all `fs-*` crates (§63.8
+L-10). It also requires every non-FrankenSuite crate in production to be admitted with an exact pin and a reason
+(§45.7 FE-17). Before BD-025 these rules existed only in the plan, and nothing failed when a manifest broke one.
+Commits: [`3734de3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3734de33e35ea333f63bd8376620f4ef1417cbfc)
+and [`0264a2d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/0264a2df9936ec47765c0fcf438b54a7f748a1c8),
+which adds the resolved path to public-API findings.
+
+**Delivered capability**
+
+- **`xtask check-deps`** (`xtask/src/check_deps.rs`) resolves each closure (the main workspace, then each island
+  workspace present) with `cargo metadata --filter-platform` for the three native targets. Platform filtering
+  matters: unfiltered, tokio appears through an emscripten-only edge of `wasm-bindgen-futures` that no FORL target
+  builds. The production closure is every package reachable over normal and build edges from a member outside layer
+  T. Dev edges and T members are listed in the summary and never count as production. It checks:
+  - **crate bans**, by package name, so a renamed dependency (`rt = { package = "tokio" }`) is still caught; and
+    **feature bans** (asupersync `sqlite`, Clarabel `sdp*`, the fnx runtime's asupersync integration) on any
+    resolved package;
+  - **`chrono` and `time`**: a direct dependency; a transitive one entering through a dependency with no
+    `[[time_foundation]]` row; and a public item that names either. The public-item check is a `syn` pass that
+    resolves `use` aliases and extern renames and follows one level of re-export through a foundation. Its finding
+    names the file, the line and the resolved path, for example `fs_evidence::Timestamp, which resolves to
+    chrono::DateTime through fs-evidence 0.1.0`;
+  - **L-10**: two package ids for a listed name, or two FrankenSim revisions among the `fs-*` crates;
+  - **FE-17**: a non-suite crate with no allow-list row, a version other than its pin, or an empty reason.
+
+  Every finding carries its closure, target, source and inverted path (the crate first, then each importer, as
+  `cargo tree -i` prints it). Exits: 0 clean, 8 a finding, 2 malformed input, 5 unreadable input, 6 an allow-list
+  name that matches two packages in one closure.
+- **The policy files:** `deny.toml` holds the bans with their rule ids. `registries/deps_allowlist.toml` admits one
+  crate, `smallvec =1.16.6`, which `forl-stream`'s origin tracking uses (section 21). Clarabel stays unadmitted
+  while OPEN-OWN-17 is open.
+- **The live workspace** passes at all three targets: 11 production members, 150 to 156 production packages, no
+  `chrono` or `time` anywhere, one FrankenSim revision, and every allow-list row used.
+- **Tests:** `xtask/tests/bd_025.rs`, 50 tests. They run 41 fixture workspaces through the real binary: 33 planted
+  cases, each failing with exactly its expected rule and crate, and 8 honest controls. They also check the exit
+  codes, byte-identical reports from two directories, and the live workspace. A 400-round property test checks that
+  one banned crate added at any depth of a random graph gives exactly one finding, along a valid import path.
+  `scripts/e2e/bd_025_check_deps.sh` repeats the fixture runs end to end on an rch worker.
+- **Details:**
+  [`evidence/BD-025/NOTES.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/evidence/BD-025/NOTES.md).
+
+**Closed workstreams**
+
+- None. BD-025 is implemented, and its evidence is committed. It is blocked by BD-023, which waits on BD-021's aarch64
+  receipt.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1327,6 +1380,8 @@ Nobody has yet checked this code against its beads' acceptance criteria.
   tooling, its planted-manifest fixtures and the two-ISA dispatch workflow (BD-028).
 - [`b217f97`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b217f97aa0471948b569192f7b7148c7a9631726): the bounded hydrotreater, and
   the stream's own §60.3 erratum E-M1-01 (`forl-unitops → forl-basis`) with its registry, plan and lockfile changes.
+- [`3734de3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3734de33e35ea333f63bd8376620f4ef1417cbfc): `xtask check-deps`,
+  `deny.toml`, the FE-17 allow-list and the 41 BD-025 fixture workspaces.
 
 ## Notes for agents
 
@@ -1336,9 +1391,13 @@ Nobody has yet checked this code against its beads' acceptance criteria.
   order: `gen.py`, `check_beads.py`, `check_gates.py`, `assemble.py`, `export_beads.py` and `check_br.py`.
 - **Change beads only with `br`,** using optimistic writes (`--if-unchanged <updated_at>`).
 - **Close a bead only by the README's "Closing a bead" procedure.** Write the close-time receipt first, then a reason
-  carrying `record:`, `test:` or `check:`, `blake3:` and `receipt:blake3:`. `xtask lint close-reasons` must exit 0. CI
-  runs the same lint on every push.
+  carrying `record:`, `test:` or `check:`, `blake3:` and `receipt:blake3:`. `xtask lint close-reasons` must exit 0. Run it
+  on an rch worker: the repository's GitHub workflows are disabled, and FORL never uses GitHub-hosted runners.
 - **Split epics:** a bead that blocks on a split epic must also block on its last child (check G7).
+- **Adding a dependency:** run `xtask check-deps`. A non-FrankenSuite crate that a production manifest names needs a
+  row in `registries/deps_allowlist.toml` with an exact `=` pin and a reason. A banned crate or feature
+  (`deny.toml`) fails at any depth, under any rename, and `chrono` or `time` may enter only through a foundation
+  that has a `[[time_foundation]]` row.
 - **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
   check the receipt's source digest against the commit locally.
 - **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see
