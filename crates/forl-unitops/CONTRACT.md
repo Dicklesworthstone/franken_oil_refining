@@ -22,9 +22,22 @@ the recovery card, and returns rows usable by `CutCard::new`. Dry, zero-draw and
 full-draw cases route directly. The fitter distinguishes infeasible targets,
 iteration-budget exhaustion and a target between adjacent representable settings.
 
-Determining volatility and FI from temperatures and pumparound duties, fitting the
-wash-law correlation, CCR subaccounts, thermal dynamics and qualification of the
-unit cards remain open.
+The serial runner uses each boundary temperature and Lee–Kesler property cards to derive
+the relative saturation pressures. Pumparound duty reduces the available reflux and changes
+the fractionation index. Each draw uses the remaining inventory from the previous boundary,
+and the runner checks the achieved mass against the declared rate tolerance and interval.
+
+The ideal PT flash accepts explicit mole amounts or admitted subcritical saturation-pressure cards.
+Defined species use their actual molecular counts. Attributed cuts need a characterized mean molar
+mass. Bypass stock and free traces have explicit destinations. The flash reports the equilibrium vapor
+mole fraction separately from its integer material split. Wash carryover adds liquid droplets to the
+overhead only when carrier vapor and source liquid are present. The exponential wash law accepts
+continuous rates on its admitted wet branch.
+
+The response module implements a first-order lag with dead time for scalar setpoints on the
+simulation clock. The checkpoint includes the active response segment and pending commands.
+Process-specific calibration, heat duties for condensation, and validation against operating data
+remain open.
 
 ## Run a draw calculation
 

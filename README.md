@@ -63,6 +63,21 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run a coupled distillation case
+
+The `distillation` example feeds a synthetic 228 kg hourly inventory through two atmospheric draws, flashes
+the remaining stock under vacuum, and applies wash-zone carryover. Its four arguments are first-draw
+temperature (K), pumparound duty (J/h), vacuum pressure (Pa), and wash rate (kg/h).
+
+```sh
+cargo run --locked -p forl-unitops --example distillation -- 380 0 19000 12.5
+```
+
+The output lists each product's total mass and light-component mass. Change the duty to compare
+separation at the same requested throughput, or change the vacuum pressure to shift the molar vapor
+fraction. The example checks that recombining the four products reconstructs every input account.
+The pressure and wash cards in this example are synthetic.
+
 ## Running an atmospheric-column draw
 
 The `forl-unitops` example fits a requested draw rate from component rates and
