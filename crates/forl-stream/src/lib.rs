@@ -302,23 +302,39 @@ impl StreamInventory {
         if self.layout != layout.digest() {
             return Err(InventoryError::LayoutMismatch);
         }
-        let mut result = BTreeMap::new();
-        for (&ix, &amount) in &self.rows {
-            let mut elements = ElementInventory::default();
-            elements.add_row(layout, ix, amount)?;
-            result.insert(ix, weights.mass_fg(&elements)?);
+        let trace_only = self.traces.keys().filter_map(|account| match account {
+            TraceAccount::OrganicChlorine(ix) if !self.rows.contains_key(ix) => Some(*ix),
+            _ => None,
+        });
+        self.rows.keys().copied().chain(trace_only)
+            .map(|ix| Ok((ix, self.cut_mass_fg(layout, weights, ix)?)))
+            .collect()
+    }
+
+    /// Mass of one material slot and its bound chlorine at this layout edition.
+    /// A known empty slot contributes zero.
+    pub fn cut_mass_fg(
+        &self,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+        ix: ComponentIx,
+    ) -> Result<i128, InventoryError> {
+        if self.layout != layout.digest() {
+            return Err(InventoryError::LayoutMismatch);
         }
-        for (&account, &nmol) in &self.traces {
-            if let TraceAccount::OrganicChlorine(ix) = account {
-                let mut elements = ElementInventory::default();
-                for &(z, count) in account.formula() {
-                    elements.atoms_nmol[usize::from(z)] = i128::from(nmol) * i128::from(count);
-                }
-                let mass = result.entry(ix).or_default();
-                *mass = mass.checked_add(weights.mass_fg(&elements)?).ok_or(InventoryError::Overflow)?;
+        let mut elements = ElementInventory::default();
+        if let Some(&row) = self.rows.get(&ix) {
+            elements.add_row(layout, ix, row)?;
+        } else {
+            slot(layout, ix)?;
+        }
+        let trace = TraceAccount::OrganicChlorine(ix);
+        if let Some(&nmol) = self.traces.get(&trace) {
+            for &(z, count) in trace.formula() {
+                elements.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);
             }
         }
-        Ok(result)
+        weights.mass_fg(&elements)
     }
 
     /// Derive atoms independently of a unit kernel's asserted totals.

@@ -6,6 +6,8 @@ pub mod column;
 pub mod draw;
 pub mod pumparound;
 pub mod response;
+mod recovery;
+pub mod separation;
 pub mod wash;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
