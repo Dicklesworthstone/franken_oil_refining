@@ -16,6 +16,7 @@ members = [
     "crates/forl-basis",
     "crates/forl-stream",
     "crates/forl-thermo-bridge",
+    "crates/forl-unitops",
     "crates/forl-types",
     "crates/forl-registry",
     "crates/forl-runtime",

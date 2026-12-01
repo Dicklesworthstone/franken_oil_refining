@@ -7,6 +7,7 @@ on:
       - 'crates/forl-basis/**'
       - 'crates/forl-stream/**'
       - 'crates/forl-thermo-bridge/**'
+      - 'crates/forl-unitops/**'
       - 'crates/forl-balance/**'
       - 'crates/forl-types/**'
       - 'crates/forl-store/**'
@@ -42,7 +43,7 @@ jobs:
           . scripts/env/forl_cargo_env.sh
           python3 scripts/registry/generate_refusals.py --check
           cargo test --locked -j2 -p xtask --test bd_021 layout_and_forbid_unsafe
-          cargo test --locked -j2 -p forl-basis -p forl-stream -p forl-balance -p forl-thermo-bridge
+          cargo test --locked -j2 -p forl-basis -p forl-stream -p forl-balance -p forl-thermo-bridge -p forl-unitops
           cargo test --locked -j2 -p forl-types
           cargo test --locked -j2 -p forl-types --no-default-features --features verify-core
           cargo test --locked -j2 -p forl-store

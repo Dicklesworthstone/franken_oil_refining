@@ -7,7 +7,7 @@ pub use tbp::{TbpProjection, TbpProjectionError};
 mod transfer;
 pub use transfer::{SplitError, StreamSplit};
 
-use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
+pub use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, RecipientWeight};
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
 

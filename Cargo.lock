@@ -594,6 +594,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-unitops"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "franken-decision"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
