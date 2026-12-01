@@ -86,6 +86,30 @@ claimed. Input ordering does not change canonical graph scheduling or receipts.
 Native kernel errors remain in RunError::Kernel.source.
 refusal_code_with forwards their code without changing the native error type.
 
+## Existing CDU integration fixture
+
+The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,
+links it to a Mixer, and returns its residue through one declared tear. Every
+other CDU outlet is an explicit product boundary, including zero-flow draws.
+The example's two invented species use one fixed-state synthetic caloric law:
+2 and 3 J per whole micromole. The numeric coefficients and material layout
+are bound into the same enthalpy-reference digest used for every stream.
+
+Starting from zero recycle, the independently calculated exact fixed point
+takes 45 passes. Recycle contains 2,500 and 39,998 micromoles of the two species;
+external products contain exactly the original 10,000 micromoles of each.
+The external boundary carries 50,000 J in and out. This demonstrates component
+selectivity and coupled material/energy recycle accounting; it does not
+establish real formation enthalpies, phase changes or caloric accuracy.
+
+Three integration tests use that same runnable fixture: its independently
+known fixed point, refusal 107 for an insufficient pass allowance, and complete
+receipt repeatability. Native compilation and execution remain pending.
+
+On an authorized RCH worker or DSR build host:
+
+    cargo run --locked -p forl-flowsheet --example recycle_cdu -- 128
+
 ## Development coverage and remaining scope
 
 The graph regression fixtures cover exact recycles with species carries and

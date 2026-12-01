@@ -61,7 +61,7 @@ forks them.
 | [`MOR_CASE.md`](MOR_CASE.md), [`MOR_CLAIMS.jsonl`](MOR_CLAIMS.jsonl), [`MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md`](MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md), [`.mor/`](.mor/) | The modes-of-reasoning architecture analysis: an evidence case, 137 audited claims and the decision report. |
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, and `xtask` (workspace lints: `lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps` and `lint milestone`, run together by `lint all`; receipts: `receipt validate` and `receipt verify-fsleaf`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace: the WK0 crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store` and `forl-src` (scope and implementation status in each one's `CONTRACT.md`), the material crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge` and `forl-unitops`, the network executor `forl-flowsheet`, and `xtask` (workspace lints: `lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps` and `lint milestone`, run together by `lint all`; receipts: `receipt validate` and `receipt verify-fsleaf`). It has one asupersync pin (`=0.7.0`) and the toolchain `nightly-2026-08-31` (provisional). Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers and the durable-store check (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the milestone manifests (`milestones.toml`), the non-suite dependency allow-list (`deps_allowlist.toml`; the ban policy is the root `deny.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, the WK0 archive runbook (`docs/delivery/wk0_archive.md`), and the delivery and counsel documents. |
@@ -71,6 +71,38 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Run an exactly audited CDU recycle
+
+The `recycle_cdu` example connects the existing CDU `CutCard` to a mixing
+header and recycles the residue through the new `forl-flowsheet` executor.
+It checks each unit and the independent plant material and energy boundaries,
+and returns a new checkpoint only when every recycle account and integer joule
+agrees exactly.
+
+Run on a configured **RCH worker or DSR build host**, as required for all FORL
+builds and tests:
+
+```sh
+cargo run --locked -p forl-flowsheet --example recycle_cdu -- 128
+```
+
+The optional argument is the maximum number of recycle passes. The command
+prints product inventories and enthalpies as CSV, with closure information on
+stderr. An insufficient pass allowance returns refusal 107.
+
+This is a synthetic integration fixture: two invented components have fixed
+formation energies of 2 and 3 J per micromole, and component-specific CDU
+recoveries. Its independently calculated fixed point takes 45 passes from zero,
+returns 10,000 micromoles of each component as external products, and closes
+50,000 J across the boundary. These are expected fixture values, not executed
+benchmark results or calibrated refinery predictions. The new regression
+suites still require execution on an authorized worker.
+
+The executor also supports explicit compatible kernel replacement, fixed
+opening holdups, work budgets and gross inlet mass limits. See the
+[flowsheet contract](crates/forl-flowsheet/CONTRACT.md) for its public accounting
+rules and remaining scope.
 
 ## Run a coupled distillation case
 
