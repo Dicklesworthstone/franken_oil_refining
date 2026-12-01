@@ -3,6 +3,7 @@
 
 pub mod cdu;
 pub mod draw;
+pub mod pumparound;
 pub mod wash;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
