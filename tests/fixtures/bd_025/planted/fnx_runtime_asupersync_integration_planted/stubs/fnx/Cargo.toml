@@ -1,0 +1,8 @@
+[package]
+name = "fnx"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fnx-runtime = { path = "../fnx-runtime", features = ["asupersync-integration"] }

@@ -1,0 +1,502 @@
+{
+ "bead": "BD-025",
+ "cases": [
+  {
+   "case": "tokio_planted",
+   "kind": "planted",
+   "dir": "planted/tokio_planted",
+   "why": "tokio below a suite crate: fails L-5/tokio",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/tokio",
+     "crate": "tokio"
+    }
+   ]
+  },
+  {
+   "case": "hyper_planted",
+   "kind": "planted",
+   "dir": "planted/hyper_planted",
+   "why": "hyper below a suite crate: fails L-5/hyper",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/hyper",
+     "crate": "hyper"
+    }
+   ]
+  },
+  {
+   "case": "reqwest_planted",
+   "kind": "planted",
+   "dir": "planted/reqwest_planted",
+   "why": "reqwest below a suite crate: fails L-5/reqwest",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/reqwest",
+     "crate": "reqwest"
+    }
+   ]
+  },
+  {
+   "case": "axum_planted",
+   "kind": "planted",
+   "dir": "planted/axum_planted",
+   "why": "axum below a suite crate: fails L-5/axum",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/axum",
+     "crate": "axum"
+    }
+   ]
+  },
+  {
+   "case": "rusqlite_planted",
+   "kind": "planted",
+   "dir": "planted/rusqlite_planted",
+   "why": "rusqlite below a suite crate: fails L-5/rusqlite",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/rusqlite",
+     "crate": "rusqlite"
+    }
+   ]
+  },
+  {
+   "case": "sqlx_planted",
+   "kind": "planted",
+   "dir": "planted/sqlx_planted",
+   "why": "sqlx below a suite crate: fails L-5/sqlx",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/sqlx",
+     "crate": "sqlx"
+    }
+   ]
+  },
+  {
+   "case": "arrow_planted",
+   "kind": "planted",
+   "dir": "planted/arrow_planted",
+   "why": "arrow below a suite crate: fails L-5/arrow",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/arrow",
+     "crate": "arrow"
+    }
+   ]
+  },
+  {
+   "case": "parquet_planted",
+   "kind": "planted",
+   "dir": "planted/parquet_planted",
+   "why": "parquet below a suite crate: fails L-5/parquet",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/parquet",
+     "crate": "parquet"
+    }
+   ]
+  },
+  {
+   "case": "polars_planted",
+   "kind": "planted",
+   "dir": "planted/polars_planted",
+   "why": "polars below a suite crate: fails L-5/polars",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/polars",
+     "crate": "polars"
+    }
+   ]
+  },
+  {
+   "case": "petgraph_planted",
+   "kind": "planted",
+   "dir": "planted/petgraph_planted",
+   "why": "petgraph below a suite crate: fails L-5/petgraph",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/petgraph",
+     "crate": "petgraph"
+    }
+   ]
+  },
+  {
+   "case": "ort_planted",
+   "kind": "planted",
+   "dir": "planted/ort_planted",
+   "why": "ort below a suite crate: fails L-5/ort",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/ort",
+     "crate": "ort"
+    }
+   ]
+  },
+  {
+   "case": "fastembed_planted",
+   "kind": "planted",
+   "dir": "planted/fastembed_planted",
+   "why": "fastembed below a suite crate: fails L-5/fastembed",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/fastembed",
+     "crate": "fastembed"
+    }
+   ]
+  },
+  {
+   "case": "highs_planted",
+   "kind": "planted",
+   "dir": "planted/highs_planted",
+   "why": "highs below a suite crate: fails L-5/c-solver",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/c-solver",
+     "crate": "highs"
+    }
+   ]
+  },
+  {
+   "case": "opcua_planted",
+   "kind": "planted",
+   "dir": "planted/opcua_planted",
+   "why": "opcua below a suite crate: fails INV-WAR-5/ot-write-client",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "INV-WAR-5/ot-write-client",
+     "crate": "opcua"
+    }
+   ]
+  },
+  {
+   "case": "tokio_modbus_planted",
+   "kind": "planted",
+   "dir": "planted/tokio_modbus_planted",
+   "why": "tokio-modbus below a suite crate: fails INV-WAR-5/ot-write-client",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "INV-WAR-5/ot-write-client",
+     "crate": "tokio-modbus"
+    }
+   ]
+  },
+  {
+   "case": "banned_deep_planted",
+   "kind": "planted",
+   "dir": "planted/banned_deep_planted",
+   "why": "tokio three levels down: fails L-5/tokio with the full inverted path",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/tokio",
+     "crate": "tokio"
+    }
+   ]
+  },
+  {
+   "case": "renamed_tokio_planted",
+   "kind": "planted",
+   "dir": "planted/renamed_tokio_planted",
+   "why": "`rt = { package = \"tokio\" }`: still fails by package name",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/tokio",
+     "crate": "tokio"
+    },
+    {
+     "rule": "FE-17/unadmitted",
+     "crate": "tokio"
+    }
+   ]
+  },
+  {
+   "case": "banned_dev_only_honest",
+   "kind": "honest",
+   "dir": "honest/banned_dev_only_honest",
+   "why": "tokio only as a dev-dependency (and xtask's): reported, not production",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "asupersync_sqlite_feature_planted",
+   "kind": "planted",
+   "dir": "planted/asupersync_sqlite_feature_planted",
+   "why": "asupersync with `sqlite` enabled",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/asupersync-sqlite",
+     "crate": "asupersync"
+    }
+   ]
+  },
+  {
+   "case": "clarabel_sdp_planted",
+   "kind": "planted",
+   "dir": "planted/clarabel_sdp_planted",
+   "why": "an admitted Clarabel with `sdp-blas` enabled",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/clarabel-sdp",
+     "crate": "clarabel"
+    }
+   ]
+  },
+  {
+   "case": "fnx_runtime_asupersync_integration_planted",
+   "kind": "planted",
+   "dir": "planted/fnx_runtime_asupersync_integration_planted",
+   "why": "fnx turns on fnx-runtime's `asupersync-integration` (FD-08 requires it off)",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "FD-08/fnx-runtime-asupersync-integration",
+     "crate": "fnx-runtime"
+    }
+   ]
+  },
+  {
+   "case": "chrono_direct_planted",
+   "kind": "planted",
+   "dir": "planted/chrono_direct_planted",
+   "why": "chrono named directly by a production manifest",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/chrono-time-direct",
+     "crate": "chrono"
+    },
+    {
+     "rule": "FE-17/unadmitted",
+     "crate": "chrono"
+    }
+   ]
+  },
+  {
+   "case": "chrono_transitive_allowlisted_honest",
+   "kind": "honest",
+   "dir": "honest/chrono_transitive_allowlisted_honest",
+   "why": "chrono through fs-evidence, which has a [[time_foundation]] row",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "chrono_transitive_unlisted_planted",
+   "kind": "planted",
+   "dir": "planted/chrono_transitive_unlisted_planted",
+   "why": "the same path with no [[time_foundation]] row",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/chrono-time-transitive",
+     "crate": "chrono"
+    }
+   ]
+  },
+  {
+   "case": "chrono_public_signature_via_foundation_planted",
+   "kind": "planted",
+   "dir": "planted/chrono_public_signature_via_foundation_planted",
+   "why": "the allow-listed path, and a public fn returning the foundation's re-export of chrono::DateTime",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-5/chrono-time-public-api",
+     "crate": "forl-src",
+     "file": "src/lib.rs",
+     "line": 3
+    }
+   ]
+  },
+  {
+   "case": "chrono_private_use_same_graph_honest",
+   "kind": "honest",
+   "dir": "honest/chrono_private_use_same_graph_honest",
+   "why": "the identical graph, with the re-exported type used only privately",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "two_asupersync_ids_planted",
+   "kind": "planted",
+   "dir": "planted/two_asupersync_ids_planted",
+   "why": "asupersync 0.7.0 and 0.6.2 in one closure",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-10/asupersync",
+     "crate": "asupersync"
+    }
+   ]
+  },
+  {
+   "case": "two_fnx_classes_ids_planted",
+   "kind": "planted",
+   "dir": "planted/two_fnx_classes_ids_planted",
+   "why": "fnx-classes 0.2.0 and 0.3.0 in one closure",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-10/fnx-classes",
+     "crate": "fnx-classes"
+    }
+   ]
+  },
+  {
+   "case": "two_fs_qty_revs_planted",
+   "kind": "planted",
+   "dir": "planted/two_fs_qty_revs_planted",
+   "why": "fs-qty from two FrankenSim checkouts (two revisions)",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-10/fs-qty",
+     "crate": "fs-qty"
+    },
+    {
+     "rule": "L-10/fs-revision",
+     "crate": "fs-qty"
+    }
+   ]
+  },
+  {
+   "case": "fs_mixed_revs_planted",
+   "kind": "planted",
+   "dir": "planted/fs_mixed_revs_planted",
+   "why": "fs-math and fs-qty from two different FrankenSim checkouts",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "L-10/fs-revision",
+     "crate": "fs-math"
+    }
+   ]
+  },
+  {
+   "case": "fs_one_rev_honest",
+   "kind": "honest",
+   "dir": "honest/fs_one_rev_honest",
+   "why": "fs-math and fs-qty from one FrankenSim checkout",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "island_separate_closure_honest",
+   "kind": "honest",
+   "dir": "honest/island_separate_closure_honest",
+   "why": "main on asupersync 0.7.0, the search-worker island on 0.6.2: separate closures",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "open_own_17_allowlisted_pin_honest",
+   "kind": "honest",
+   "dir": "honest/open_own_17_allowlisted_pin_honest",
+   "why": "Clarabel admitted by a row citing OPEN-OWN-17, exact pin",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "unadmitted_non_suite_planted",
+   "kind": "planted",
+   "dir": "planted/unadmitted_non_suite_planted",
+   "why": "a non-suite crate with no allow-list row",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "FE-17/unadmitted",
+     "crate": "nalgebra"
+    }
+   ]
+  },
+  {
+   "case": "clarabel_unadmitted_planted",
+   "kind": "planted",
+   "dir": "planted/clarabel_unadmitted_planted",
+   "why": "Clarabel in production while OPEN-OWN-17 is open (no row)",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "FE-17/unadmitted",
+     "crate": "clarabel"
+    }
+   ]
+  },
+  {
+   "case": "pin_mismatch_planted",
+   "kind": "planted",
+   "dir": "planted/pin_mismatch_planted",
+   "why": "the row pins Clarabel =0.11.0; 0.11.1 resolves",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "FE-17/pin-mismatch",
+     "crate": "clarabel"
+    }
+   ]
+  },
+  {
+   "case": "empty_reason_planted",
+   "kind": "planted",
+   "dir": "planted/empty_reason_planted",
+   "why": "an allow-list row with an empty reason",
+   "exit": 8,
+   "findings": [
+    {
+     "rule": "FE-17/empty-reason",
+     "crate": "clarabel"
+    }
+   ]
+  },
+  {
+   "case": "scratch_clarabel_honest",
+   "kind": "honest",
+   "dir": "honest/scratch_clarabel_honest",
+   "why": "Clarabel as forl-src's dev-dependency and in xtask (layer T): non-production, reported apart",
+   "exit": 0,
+   "findings": []
+  },
+  {
+   "case": "ambiguous_allowlist_planted",
+   "kind": "planted",
+   "dir": "planted/ambiguous_allowlist_planted",
+   "why": "the row `nalgebra` matches nalgebra 0.32.0 and 0.33.0 in one closure: exit 6",
+   "exit": 6,
+   "findings": []
+  },
+  {
+   "case": "allowlist_missing_reason_planted",
+   "kind": "planted",
+   "dir": "planted/allowlist_missing_reason_planted",
+   "why": "an allow-list row with no `reason` key: malformed, exit 2",
+   "exit": 2,
+   "findings": []
+  },
+  {
+   "case": "honest_basic",
+   "kind": "honest",
+   "dir": "honest/honest_basic",
+   "why": "suite crates and one admitted non-suite crate, nothing banned",
+   "exit": 0,
+   "findings": []
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+# BD-025 fixture allow-list.
+
+[[allow]]
+name = "clarabel"
+pin = "=0.11.0"
+reason = "fixture: an OPEN-OWN-17 admission as the owner would record it"
+ruling = "OPEN-OWN-17 (fixture)"

@@ -1,0 +1,5 @@
+# BD-025 fixture highs_planted: highs below a suite crate: fails L-5/c-solver
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

@@ -1,0 +1,5 @@
+# BD-025 fixture fs_one_rev_honest: fs-math and fs-qty from one FrankenSim checkout
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

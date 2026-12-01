@@ -1,0 +1,5 @@
+# BD-025 fixture ort_planted: ort below a suite crate: fails L-5/ort
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

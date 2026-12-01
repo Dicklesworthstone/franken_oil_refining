@@ -1,0 +1,5 @@
+# BD-025 fixture pin_mismatch_planted: the row pins Clarabel =0.11.0; 0.11.1 resolves
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

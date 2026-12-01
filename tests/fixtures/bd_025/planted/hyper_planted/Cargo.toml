@@ -1,0 +1,5 @@
+# BD-025 fixture hyper_planted: hyper below a suite crate: fails L-5/hyper
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

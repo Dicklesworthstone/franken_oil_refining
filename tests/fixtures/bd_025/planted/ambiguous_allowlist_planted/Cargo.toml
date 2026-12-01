@@ -1,0 +1,5 @@
+# BD-025 fixture ambiguous_allowlist_planted: the row `nalgebra` matches nalgebra 0.32.0 and 0.33.0 in one closure: exit 6
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

@@ -1,0 +1,5 @@
+# BD-025 fixture fs_mixed_revs_planted: fs-math and fs-qty from two different FrankenSim checkouts
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

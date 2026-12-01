@@ -1,0 +1,5 @@
+# BD-025 fixture open_own_17_allowlisted_pin_honest: Clarabel admitted by a row citing OPEN-OWN-17, exact pin
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

@@ -1,0 +1,9 @@
+[package]
+name = "forl-src"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+asupersync = { path = "../../stubs/asupersync" }
+fs-blake3 = { path = "../../stubs/fs-blake3" }

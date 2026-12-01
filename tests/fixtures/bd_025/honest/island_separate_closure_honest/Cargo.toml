@@ -1,0 +1,5 @@
+# BD-025 fixture island_separate_closure_honest: main on asupersync 0.7.0, the search-worker island on 0.6.2: separate closures
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs", "workers"]

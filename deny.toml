@@ -1,0 +1,138 @@
+# FORL dependency policy for `xtask check-deps` (BD-025; plan §60.5 L-5 and L-10, §63.8, §44.10 INV-WAR-5, §45.7).
+#
+# This file is read by `xtask check-deps`. It is not a cargo-deny configuration. The closed allow-list of non-suite
+# crates is `registries/deps_allowlist.toml`; which members are production, which upstream crates are FrankenSuite and
+# where the islands live come from `registries/crates.toml` (BD-023).
+#
+# - `targets`: every closure is resolved once per target with `cargo metadata --filter-platform`, so a dependency gated
+#   on another platform never counts as a production edge.
+# - `[suite]`: the upstream rows of `registries/crates.toml` that are NOT FrankenSuite crates. A production manifest
+#   that names one of their crates needs an allow-list row like any other non-suite crate (FE-17).
+# - `[[ban]]`: a package whose name matches any pattern, anywhere in a production closure, fails with `rule`.
+#   Patterns match package names (`_` and `-` alike; `*` is any run of characters), so a renamed dependency
+#   (`rt = { package = "tokio" }`) still fails.
+# - `[[ban_feature]]`: the named features may not be enabled on that crate anywhere, dev edges included.
+# - `[one_id]`: `crates` may resolve to one package id per closure (L-10); the `one_revision` crates must all come
+#   from one revision (§59.3, INT-cc3-14: one FrankenSim revision for every `fs-*` crate).
+# - `chrono` and `time` are checked by rule, not by pattern: no direct dependency, no transitive path without a
+#   `[[time_foundation]]` row in the allow-list, and no public item that names them.
+
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin"]
+
+[suite]
+non_suite_upstreams = ["clarabel", "signature"]
+
+# --- §60.5 L-5: async web stacks ---------------------------------------------------------------------------------------
+
+[[ban]]
+rule = "L-5/tokio"
+crates = ["tokio"]
+why = "L-5: async web stacks are banned; FORL's runtime is asupersync (§58)"
+
+[[ban]]
+rule = "L-5/hyper"
+crates = ["hyper"]
+why = "L-5: async web stacks are banned"
+
+[[ban]]
+rule = "L-5/reqwest"
+crates = ["reqwest"]
+why = "L-5: async web stacks are banned"
+
+[[ban]]
+rule = "L-5/axum"
+crates = ["axum"]
+why = "L-5: async web stacks are banned"
+
+# --- §60.5 L-5: SQL crates (FORL's store is fsqlite) ---------------------------------------------------------------------
+
+[[ban]]
+rule = "L-5/rusqlite"
+crates = ["rusqlite"]
+why = "L-5: SQL crates are banned; the store is FrankenSQLite"
+
+[[ban]]
+rule = "L-5/sqlx"
+crates = ["sqlx", "sqlx-*"]
+why = "L-5: SQL crates are banned; the store is FrankenSQLite"
+
+# --- §60.5 L-5: columnar stacks ------------------------------------------------------------------------------------------
+
+[[ban]]
+rule = "L-5/arrow"
+crates = ["arrow", "arrow-*"]
+why = "L-5: columnar stacks are banned"
+
+[[ban]]
+rule = "L-5/parquet"
+crates = ["parquet"]
+why = "L-5: columnar stacks are banned"
+
+[[ban]]
+rule = "L-5/polars"
+crates = ["polars", "polars-*"]
+why = "L-5: columnar stacks are banned"
+
+# --- §60.5 L-5: graphs, embedding runtimes -------------------------------------------------------------------------------
+
+[[ban]]
+rule = "L-5/petgraph"
+crates = ["petgraph"]
+why = "L-5: petgraph is banned; graph work uses fnx"
+
+[[ban]]
+rule = "L-5/ort"
+crates = ["ort", "ort-sys"]
+why = "L-5: embedding runtimes are banned"
+
+[[ban]]
+rule = "L-5/fastembed"
+crates = ["fastembed"]
+why = "L-5: embedding runtimes are banned"
+
+# --- §60.5 L-5: C solvers (FD-09 fallbacks are fsci-opt and fmine-lp) ------------------------------------------------------
+
+[[ban]]
+rule = "L-5/c-solver"
+crates = [
+    "highs", "highs-sys", "coin-cbc", "coin-cbc-sys", "coinor-*", "cbc-sys", "clp-sys", "glpk", "glpk-sys",
+    "lpsolve", "lpsolve-sys", "lp-solve", "lp-solve-sys", "scip-sys", "russcip", "cplex", "cplex-sys", "grb",
+    "gurobi", "gurobi-sys", "mosek", "ipopt", "ipopt-sys", "osqp", "osqp-sys", "ecos", "ecos-sys", "scs", "scs-sys",
+]
+why = "L-5: HiGHS and other C solvers are banned; the fallbacks are fsci-opt and fmine-lp (FD-09)"
+
+# --- §44.10 INV-WAR-5, §45.7: OT write clients ---------------------------------------------------------------------------
+
+[[ban]]
+rule = "INV-WAR-5/ot-write-client"
+crates = [
+    "opcua", "opcua-*", "async-opcua", "async-opcua-*", "*modbus*", "*dnp3*", "*bacnet*", "snap7", "snap7-*",
+    "*profinet*", "*iec61850*", "*iec-61850*", "*iec104*", "*iec-104*", "ethernet-ip", "rust-ethernet-ip",
+]
+why = "INV-WAR-5: no FORL crate links an OT write client (OPC UA, Modbus, vendor DCS SDKs; §45.7)"
+
+# --- §60.5 L-5 and FD-08: feature bans ------------------------------------------------------------------------------------
+
+[[ban_feature]]
+rule = "L-5/asupersync-sqlite"
+crate = "asupersync"
+features = ["sqlite"]
+why = "L-5: asupersync's `sqlite` feature pulls rusqlite and sqlparser (AS v0.7.0 Cargo.toml:336)"
+
+[[ban_feature]]
+rule = "L-5/clarabel-sdp"
+crate = "clarabel"
+features = ["sdp*"]
+why = "L-5: Clarabel's `sdp*` features link BLAS/LAPACK"
+
+[[ban_feature]]
+rule = "FD-08/fnx-runtime-asupersync-integration"
+crate = "fnx-runtime"
+features = ["asupersync-integration"]
+why = "FD-08: fnx-runtime's `asupersync-integration` feature must stay off"
+
+# --- §60.5 L-10, §58.8 INV-RT-01, §59.3 -----------------------------------------------------------------------------------
+
+[one_id]
+crates = ["asupersync", "fnx-classes", "fs-*"]
+one_revision = ["fs-*"]

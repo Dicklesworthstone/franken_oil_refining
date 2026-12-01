@@ -1,0 +1,6 @@
+# BD-025 fixture allow-list.
+
+[[allow]]
+name = "nalgebra"
+pin = "=0.33.0"
+reason = "fixture: linear algebra"

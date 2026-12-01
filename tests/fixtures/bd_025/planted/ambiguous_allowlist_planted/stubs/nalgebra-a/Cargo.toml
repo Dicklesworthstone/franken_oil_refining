@@ -1,0 +1,5 @@
+[package]
+name = "nalgebra"
+version = "0.32.0"
+edition = "2024"
+publish = false

@@ -1,0 +1,9 @@
+[package]
+name = "forl-src"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fs-math = { path = "../../stubs/fs-rev-a/crates/fs-math" }
+fs-qty = { path = "../../stubs/fs-rev-b/crates/fs-qty" }

@@ -1,0 +1,5 @@
+# BD-025 fixture empty_reason_planted: an allow-list row with an empty reason
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

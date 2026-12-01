@@ -1,0 +1,5 @@
+# BD-025 fixture chrono_private_use_same_graph_honest: the identical graph, with the re-exported type used only privately
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

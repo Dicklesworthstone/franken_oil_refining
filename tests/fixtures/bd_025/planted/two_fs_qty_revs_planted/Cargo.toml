@@ -1,0 +1,5 @@
+# BD-025 fixture two_fs_qty_revs_planted: fs-qty from two FrankenSim checkouts (two revisions)
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

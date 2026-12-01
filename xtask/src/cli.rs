@@ -3,7 +3,7 @@
 
 mod fsleaf_cmd;
 
-use crate::{close_lint, deps_lint, one_id, receipt, target_dir, tree, unsafe_lint};
+use crate::{check_deps, close_lint, deps_lint, one_id, receipt, target_dir, tree, unsafe_lint};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -26,6 +26,10 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       the close-reason policy over the br export: typed reasons, the
                                                       evidence triple resolved at the close commit, close-time
                                                       receipts, routes, refusals; pre-lint re-verification (BD-022)
+  xtask check-deps [--root DIR] [--registry FILE] [--policy FILE] [--allowlist FILE] [--output FILE]
+                                                      L-5 crate and feature bans, chrono/time (direct, transitive,
+                                                      public API), L-10 one package id per closure, FE-17 allow-list
+                                                      (deny.toml, registries/deps_allowlist.toml; BD-025)
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
   xtask target-dir                                    CARGO_TARGET_DIR derived from $BUILD_SSD (refuses when unset)
@@ -94,6 +98,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "close-reasons", ..] => lint_close_reasons(&args[2..]),
         ["lint", "deps", ..] => lint_deps(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
+        ["check-deps", ..] => check_deps_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
             Ok(p) => {
                 println!("{}", p.display());
@@ -202,6 +207,56 @@ fn lint_deps(args: &[String]) -> i32 {
             println!(
                 "{}",
                 json!({"kind": "refusal", "lint": "xtask lint deps", "exit": code, "why": msg})
+            );
+            code
+        }
+    }
+}
+
+fn check_deps_cmd(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let (registry, policy, allowlist) = (
+        at("--registry", "registries/crates.toml"),
+        at("--policy", "deny.toml"),
+        at("--allowlist", "registries/deps_allowlist.toml"),
+    );
+    match check_deps::check(&root, &registry, &policy, &allowlist) {
+        Ok(report) => {
+            let text = report.to_jsonl();
+            for f in report.sorted_findings() {
+                eprintln!(
+                    "{} {} {} {} [{}]: {}",
+                    f.rule,
+                    f.closure,
+                    f.target,
+                    if f.file.is_empty() {
+                        f.inverted_path.join(" <- ")
+                    } else {
+                        format!("{} {}:{}", f.krate, f.file, f.line)
+                    },
+                    f.source,
+                    f.detail
+                );
+            }
+            if let Some(out) = opt(args, "--output")
+                && let Err(e) = std::fs::write(&out, &text)
+            {
+                eprintln!("xtask: check-deps: cannot write {out}: {e}");
+                return 5;
+            }
+            print!("{text}");
+            report.exit_code()
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-deps: {msg}");
+            println!(
+                "{}",
+                json!({"kind": "refusal", "tool": "xtask check-deps", "exit": code, "why": msg})
             );
             code
         }

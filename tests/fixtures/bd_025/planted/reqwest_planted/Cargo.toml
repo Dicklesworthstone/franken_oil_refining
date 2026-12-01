@@ -1,0 +1,5 @@
+# BD-025 fixture reqwest_planted: reqwest below a suite crate: fails L-5/reqwest
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

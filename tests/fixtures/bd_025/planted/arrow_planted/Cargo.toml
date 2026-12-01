@@ -1,0 +1,5 @@
+# BD-025 fixture arrow_planted: arrow below a suite crate: fails L-5/arrow
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

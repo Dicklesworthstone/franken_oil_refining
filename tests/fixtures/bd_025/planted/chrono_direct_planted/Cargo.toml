@@ -1,0 +1,5 @@
+# BD-025 fixture chrono_direct_planted: chrono named directly by a production manifest
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

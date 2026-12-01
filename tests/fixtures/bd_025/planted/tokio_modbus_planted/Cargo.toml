@@ -1,0 +1,5 @@
+# BD-025 fixture tokio_modbus_planted: tokio-modbus below a suite crate: fails INV-WAR-5/ot-write-client
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

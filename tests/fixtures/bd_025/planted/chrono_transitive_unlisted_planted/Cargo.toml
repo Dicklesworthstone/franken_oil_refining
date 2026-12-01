@@ -1,0 +1,5 @@
+# BD-025 fixture chrono_transitive_unlisted_planted: the same path with no [[time_foundation]] row
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

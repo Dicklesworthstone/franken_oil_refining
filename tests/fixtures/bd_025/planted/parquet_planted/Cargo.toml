@@ -1,0 +1,5 @@
+# BD-025 fixture parquet_planted: parquet below a suite crate: fails L-5/parquet
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

@@ -1,0 +1,5 @@
+# BD-025 fixture axum_planted: axum below a suite crate: fails L-5/axum
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

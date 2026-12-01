@@ -1,0 +1,5 @@
+# BD-025 fixture honest_basic: suite crates and one admitted non-suite crate, nothing banned
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

@@ -1,0 +1,24 @@
+# The closed allow-list of non-suite crates (BD-025; plan FE-17, §63.8). Read by `xtask check-deps`.
+#
+# A production manifest (any member outside layer T) may name a crate that is not a FrankenSuite crate only through a
+# row here. FrankenSuite crates are the upstream rows of `registries/crates.toml`, less the ones `deny.toml [suite]`
+# marks non-suite (Clarabel, the FD-21 signer).
+#
+# `[[allow]]` keys:
+# - `name`: the package name;
+# - `pin`: the exact version, `=x.y.z`. Any other resolved version fails `FE-17/pin-mismatch`;
+# - `reason`: why FORL needs it. An empty reason fails `FE-17/empty-reason`; a missing one is malformed (exit 2);
+# - `ruling` (optional): the owner ruling that admits it, required in practice for OPEN-OWN-17 solver crates;
+# - `provenance` (optional): where the dependency came in.
+#
+# `[[time_foundation]]` rows (`crate` = "chrono" or "time", `via` = the production dependency it enters through,
+# `reason`) allow a transitive `chrono`/`time` path. There are none: no production closure contains either crate.
+#
+# Not admitted while OPEN-OWN-17 is open: `clarabel` (FE-17; the M0 spike stays in scratch or dev). Not chosen yet:
+# the FD-21 signature crate (OPEN-OWN-19).
+
+[[allow]]
+name = "smallvec"
+pin = "=1.16.6"
+reason = "forl-stream's OriginVec keeps up to eight (OriginId, i128) origin entries inline (crates/forl-stream/src/origin.rs), so tracking a blend's crude origins does not allocate in the common case. Pure Rust, MIT OR Apache-2.0; no feature is enabled, so it resolves with no dependencies (all five are optional). Its internal unsafe is for BD-039's L-11 inventory."
+provenance = "f6ff347 (2026-11-30), BD-055 crude-origin tracking"

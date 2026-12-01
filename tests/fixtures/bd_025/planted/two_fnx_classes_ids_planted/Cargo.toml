@@ -1,0 +1,5 @@
+# BD-025 fixture two_fnx_classes_ids_planted: fnx-classes 0.2.0 and 0.3.0 in one closure
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

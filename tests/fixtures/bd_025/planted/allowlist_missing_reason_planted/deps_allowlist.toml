@@ -1,0 +1,6 @@
+# BD-025 fixture allow-list.
+
+[[allow]]
+name = "clarabel"
+pin = "=0.11.1"
+ruling = "OPEN-OWN-17 (fixture)"

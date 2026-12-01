@@ -1,0 +1,5 @@
+# BD-025 fixture two_asupersync_ids_planted: asupersync 0.7.0 and 0.6.2 in one closure
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/forl-store"]
+exclude = ["stubs"]

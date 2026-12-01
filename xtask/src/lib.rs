@@ -13,11 +13,15 @@
 //! BD-022 adds `lint close-reasons`: the close-reason policy (`registries/close_policy.toml`) over the `br` export, with
 //! the evidence resolved at each close commit.
 //!
+//! BD-025 adds `check-deps`: the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list
+//! (`deny.toml`, `registries/deps_allowlist.toml`).
+//!
 //! BD-028 adds the FrankenSim leaf-closure receipt (`receipt fsleaf-*`, `receipt verify-fsleaf`): see [`fsleaf`].
 //!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
+pub mod check_deps;
 pub mod cli;
 pub mod close_lint;
 pub mod deps_lint;

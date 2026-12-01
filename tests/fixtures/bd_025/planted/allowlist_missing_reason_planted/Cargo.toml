@@ -1,0 +1,5 @@
+# BD-025 fixture allowlist_missing_reason_planted: an allow-list row with no `reason` key: malformed, exit 2
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

@@ -1,0 +1,5 @@
+# BD-025 fixture rusqlite_planted: rusqlite below a suite crate: fails L-5/rusqlite
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

@@ -1,0 +1,5 @@
+# BD-025 fixture unadmitted_non_suite_planted: a non-suite crate with no allow-list row
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

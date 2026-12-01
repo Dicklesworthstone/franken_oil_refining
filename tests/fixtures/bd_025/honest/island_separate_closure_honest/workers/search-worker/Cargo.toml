@@ -1,0 +1,11 @@
+[package]
+name = "forl-search-worker"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+exclude = ["stubs"]
+
+[dependencies]
+asupersync = { path = "stubs/asupersync" }

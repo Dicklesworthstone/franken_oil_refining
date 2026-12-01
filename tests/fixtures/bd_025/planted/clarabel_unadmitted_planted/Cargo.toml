@@ -1,0 +1,5 @@
+# BD-025 fixture clarabel_unadmitted_planted: Clarabel in production while OPEN-OWN-17 is open (no row)
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

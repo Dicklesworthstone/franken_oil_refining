@@ -1,0 +1,5 @@
+# BD-025 fixture banned_deep_planted: tokio three levels down: fails L-5/tokio with the full inverted path
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

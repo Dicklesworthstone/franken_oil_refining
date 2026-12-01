@@ -1,0 +1,6 @@
+# BD-025 fixture allow-list.
+
+[[allow]]
+name = "smallvec"
+pin = "=1.16.6"
+reason = "fixture: inline small vectors"

@@ -1,0 +1,5 @@
+# BD-025 fixture renamed_tokio_planted: `rt = { package = "tokio" }`: still fails by package name
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

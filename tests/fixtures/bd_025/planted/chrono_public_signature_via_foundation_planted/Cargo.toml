@@ -1,0 +1,5 @@
+# BD-025 fixture chrono_public_signature_via_foundation_planted: the allow-listed path, and a public fn returning the foundation's re-export of chrono::DateTime
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

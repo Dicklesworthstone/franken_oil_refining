@@ -1,0 +1,5 @@
+# BD-025 fixture chrono_transitive_allowlisted_honest: chrono through fs-evidence, which has a [[time_foundation]] row
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

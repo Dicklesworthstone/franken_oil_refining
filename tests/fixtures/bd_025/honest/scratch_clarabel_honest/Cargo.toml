@@ -1,0 +1,5 @@
+# BD-025 fixture scratch_clarabel_honest: Clarabel as forl-src's dev-dependency and in xtask (layer T): non-production, reported apart
+[workspace]
+resolver = "3"
+members = ["crates/forl-src", "crates/xtask"]
+exclude = ["stubs"]

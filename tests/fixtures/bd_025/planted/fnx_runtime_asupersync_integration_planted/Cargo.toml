@@ -1,0 +1,5 @@
+# BD-025 fixture fnx_runtime_asupersync_integration_planted: fnx turns on fnx-runtime's `asupersync-integration` (FD-08 requires it off)
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]

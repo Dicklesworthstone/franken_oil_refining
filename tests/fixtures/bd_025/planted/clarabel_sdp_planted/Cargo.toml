@@ -1,0 +1,5 @@
+# BD-025 fixture clarabel_sdp_planted: an admitted Clarabel with `sdp-blas` enabled
+[workspace]
+resolver = "3"
+members = ["crates/forl-src"]
+exclude = ["stubs"]
