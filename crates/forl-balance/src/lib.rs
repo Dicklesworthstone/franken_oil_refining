@@ -2,6 +2,9 @@
 #![forbid(unsafe_code)]
 
 pub mod closure;
+pub mod energy;
+pub mod guard;
+pub mod unit_step;
 pub mod molecular_balance;
 pub mod trace;
 pub mod realizability;
@@ -135,5 +138,3 @@ impl ExactApportioner for IntegerApportioner {
         })
     }
 }
-
-pub mod energy;
