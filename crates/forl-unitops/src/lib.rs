@@ -1,5 +1,7 @@
-//! Vacuum unit wash-zone entrainment (§16.6, BD-112.2).
+//! Atmospheric and vacuum distillation material kernels (§16.5–§16.6, BD-112.2).
 #![forbid(unsafe_code)]
+
+pub mod cdu;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{
