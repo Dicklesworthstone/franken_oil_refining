@@ -300,7 +300,7 @@ fn check_inputs(
 // a derived card identity so replacing split weights cannot keep the same spec.
 fn bind_card(
     card: &EnergyCard,
-    domain: &str,
+    domain: &'static str,
     parameters: &[u8],
 ) -> Result<EnergyCard, NetworkKernelError> {
     let mut record = Encoder::new();

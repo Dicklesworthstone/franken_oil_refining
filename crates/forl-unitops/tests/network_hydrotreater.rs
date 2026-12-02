@@ -209,7 +209,7 @@ impl Fixture {
         .unwrap();
         let gas_inventory =
             StreamInventory::new(&layout, [(H2, species(1_000_000, 0))], []).unwrap();
-        let enthalpy = |inventory, phase| {
+        let enthalpy = |inventory: &StreamInventory, phase| {
             caloric
                 .evaluate(&layout, inventory, &weights, 600.0, 5_000_000.0, phase)
                 .unwrap()
