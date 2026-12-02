@@ -177,6 +177,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The in-memory projection | Milestone (untagged) | 2026-12-02 | BD-034.2, partial: `forl-store`'s `Projection` trait and in-memory index, rebuilt from the log with a canonical digest; a parity check that names the first differing table and key; as-of replay; reads between acknowledgement and publication replay the acknowledged tail. 932 workspace tests pass |
 | The refusal lint | Milestone (untagged) | 2026-12-02 | BD-031, partial: `xtask lint refusals` (INV-OWN-07) checks every refusal code, subcase and raiser in the crates against `registries/refusals.toml`, the catalogue's freshness and the registry's clamp and exit-family rules; the 13 §60.9 rows the material crates already return are registered. The live tree fails it on 93 raiser sites, which wait on a ruling |
 | The refusal payload | Milestone (untagged) | 2026-12-02 | BD-031, partial: `forl-types` gains the §41.8 `RefusalPayload`, `Fix`, `ActionCall`, `NextAction` and `SubcaseKey` with a strict std-only JSON reader and writer and a canonical form; the four §41.8 payloads parse and re-render; BD-029 errors convert with their registered remedy, and 511 waits on BD-196.3's routes |
+| The registry lint through the loader | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-032: `lint registries` reads registry files through `forl-store`'s loader, so a missing file is the store's registered 506 instead of a code written out in xtask; the first binary-level test of the lint |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2197,6 +2198,39 @@ write or read a §41.8 payload. [`9e7762d`](https://github.com/Dicklesworthstone
 
 - None. BD-031 stays open.
 
+## 39) The registry lint reads through the store's loader (BD-034.2 and BD-032, 2026-12-02)
+
+`xtask lint registries` is the CI entry of the registry load check. It read each file itself, and for a missing file
+it wrote out its own refusal, `{"code": 506, "key": "input_missing_or_unreadable", "exit": 5}`. That copy did not
+come from the catalogue, named no raiser, and could drift from the loader. `lint refusals` cannot see a code written
+inside `json!`. [`d283d90`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d283d90c362092b3a38294124a8110334cabe36d) has the lint read through the store.
+
+**Delivered capability**
+
+- **`forl_store::read_registry_file(name, path)`** is the loader's read for an explicit path, as `--file NAME=PATH`
+  names one. A missing or unreadable file is `RegistryLoadError::Unreadable`, whose `to_refusal()` is the registered
+  506 raised by `forl-store`. `load_registry` and `load_named` read through it, with no change in behaviour.
+- **`lint registries`** reads each file through it. For a missing file it records the store's own refusal (code, key,
+  subcase, exit, raiser and text), so the 506 matches what the loader raises for the same file. One helper renders
+  both that 506 and the relayed 902. xtask now depends on `forl-store`, and on `forl-types` as a normal dependency.
+- **Tests:**
+  - `forl-store`'s `an_explicit_path_reads_through_the_same_506`;
+  - `xtask`'s `lint_registries_reports_each_file_with_its_registered_refusal`, the first test that runs `lint
+    registries` as a binary. A file that loads exits 0; BD-032's planted refusals file is the 902
+    `registry/unknown-field`, exit 8; a missing file is the store's 506, exit 5; and 5 outranks 8.
+- **The check.** It ran on vmi1152480 (x86-64), at the code of `d283d90` with an earlier form of the new xtask test,
+  and passed:
+  - fmt and the workspace check;
+  - the `forl-store`, `forl-src` and `xtask` tests;
+  - every lint except `lint refusals`, which still gives its 93 findings.
+
+  Clippy then flagged three `clone`s in the new test. After they were fixed, fmt, clippy (no sites in the changed
+  files) and `bd_032` (17/17) passed on the same worker.
+
+**Closed workstreams**
+
+- None.
+
 ---
 
 ## Representative commits
@@ -2271,6 +2305,8 @@ write or read a §41.8 payload. [`9e7762d`](https://github.com/Dicklesworthstone
   material crates' §60.9 rows, `forl-store`'s stated refusal triple and the registry rules (BD-031, partial).
 - [`9e7762d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9e7762d5b9a7b36d10d4bd4d6c277368eeb1b1ac): the §41.8 refusal payload types, strict JSON without serde and typed-error conversion
   (BD-031, partial).
+- [`d283d90`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d283d90c362092b3a38294124a8110334cabe36d): `lint registries` reads through `forl-store`'s loader; a missing file is the store's
+  registered 506 (BD-034.2, BD-032).
 
 ## Notes for agents
 
