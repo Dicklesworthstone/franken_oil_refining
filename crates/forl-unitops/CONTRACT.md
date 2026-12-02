@@ -61,6 +61,71 @@ The response module implements a first-order lag with dead time for scalar setpo
 simulation clock. The checkpoint includes the active response segment and pending commands.
 Process-specific calibration and validation against operating data remain open.
 
+## Fuel-gas dispatch and actual-fuel process heating
+
+FuelGasCard routes actual primary gas and actual makeup stock against a supplied
+heating-value request. Each admitted defined species has an integer J/mol value
+on an explicit HHV/LHV convention and EnthalpyReferenceId. The exact interval
+energy is the checked i128 sum of physical nanomoles times J/mol, expressed in
+nanojoules. Heating value guides dispatch; it is not a stream enthalpy or an
+extra heat credit. Reference/convention mismatches refuse 924.
+
+Primary supply is used before makeup. Partial draws use a declared rational
+fraction grid and the shared exact apportioner. A bounded lower-bound search
+selects the first fraction whose actual apportioned heating value meets the
+remaining request. Coarse grid/material grains can oversupply; the report
+returns that actual excess and the preceding grid point's energy. Insufficient
+stock leaves an explicit unmet request. No natural gas is created by a demand.
+Unknown/nonmolecular species and traces refuse; actual carriers and signed
+carries count against capacity. Inert-only stock supplies no heating value.
+
+network::utilities::FuelGasKernel has two inlets and three outlets: served
+fuel, primary surplus for a flare, and unused makeup. The native draw fractions
+partition each source's actual signed total enthalpy through the shared
+apportioner. Empty physical legs receive zero energy, and complete inlet
+enthalpies are preserved exactly before mixing the served portions.
+All fractions, heating data, capacities and demand enter its card identity.
+
+network::utilities::CombustionKernel accepts separate real fuel and oxidant
+inlets. It evaluates the complete actual exhaust at the characterized vapor
+state and derives its signed duty from outlet minus inlet total enthalpy.
+The derived card binds both native reaction parameters and caloric data, and
+independent molecular replay uses the actual rebound matrix and extents.
+A flare fixture can require heat_into_unit_j <= 0 to prohibit an external
+heat source; a declared state needing more heat then refuses.
+
+network::fired_heater::FiredHeaterKernel has process, fuel and air inlets, and
+heated-process and flue outlets. The actual fuel/air inlet enthalpy minus the
+actual flue enthalpy is the available release. An exact rational recovery
+fraction bounds useful heat from that release; it is not an HHV/LHV efficiency.
+Useful heat is also limited by the actual request, absorbed-duty capacity,
+process inventory and maximum characterized process temperature. Fuel or oxygen
+shortage lowers delivered heat and the returned process temperature.
+Unmet heat and the active limiting conditions are reported explicitly.
+
+The process outlet is obtained through the existing bounded PH inversion with
+prescribed single-phase routing and zero integer-joule residual tolerance.
+Its actual material is unchanged; it is not a steam/IF97 or phase-equilibrium
+model. All unused release is explicit rejected heat, so the combined unit
+satisfies H_process,out + H_flue = H_process,in + H_fuel + H_air - Q_rejected.
+There is no added LHV term, implicit oxygen, unlimited heater duty or hidden
+heat sink. A flue state requiring external heat, excess rejected heat, foreign
+reference or unresolved PH target refuses. Empty process material receives
+zero energy while actual combustion products and rejected heat remain.
+
+Fifteen native dispatch, ten utility-adapter and eight fired-heater regressions
+cover independent energy/material answers, supply and oxygen shortages, signed
+carries, fraction-grid resolution, overflow, exact duty limits, identities,
+empty inventories, actual process temperature, and rejection of forged products
+or heat. Source/API and independent arithmetic review and Rust parsing/format
+checks are complete. Cargo execution remains pending on an authorized host:
+
+    cargo test --locked -p forl-unitops --test fuel_gas --test network_utilities --test network_fired_heater
+
+These are supplied-characterization development models. Burner stability,
+Wobbe/permit passports, flare observation windows, ignition, radiative transfer,
+IF97 steam generation and plant utility qualification remain separate work.
+
 ## Fuel-gas combustion with explicit oxygen and residual fuel
 
 The provisional BD-118.1 combustion model accepts actual fuel and oxygen

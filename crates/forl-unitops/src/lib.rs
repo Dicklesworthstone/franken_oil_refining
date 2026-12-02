@@ -9,6 +9,7 @@ pub mod combustion;
 pub mod desalter;
 pub mod draw;
 pub mod fouling;
+pub mod fuel_gas;
 pub mod fug;
 pub mod gas_plant;
 pub mod heater;
