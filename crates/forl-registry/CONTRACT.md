@@ -10,8 +10,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 ## API
 
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
-  twelve schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, deps_allowlist, human_budget,
-  milestones, open_data_02_rows, owner_rulings, premise_attribution, refusals, tenants. `SCHEMAS` lists them; adding
+  thirteen schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, deps_allowlist, human_budget,
+  milestones, open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035) and
+  tenants. `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
   the bytes (no placeholder rows, no empty set).

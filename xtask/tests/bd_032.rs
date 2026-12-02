@@ -19,7 +19,7 @@
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
     Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, HumanBudget, Milestones,
-    OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus, Tenants,
+    OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -235,6 +235,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "owner_rulings" => same_rows::<OwnerRulings>(bytes, rev.as_bytes()),
             "premise_attribution" => same_rows::<PremiseAttribution>(bytes, rev.as_bytes()),
             "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
+            "sources" => same_rows::<Sources>(bytes, rev.as_bytes()),
             other => panic!("no typed comparison for {other}"),
         }
         same_rows_any(name, bytes);
@@ -639,7 +640,31 @@ fn tree_mutation(rng: &mut Rng, seed: &Table) -> (&'static str, Vec<u8>) {
     (name, ftoml::render(&t).into_bytes())
 }
 
-/// The fuzz seed for each schema: its registry file, a trimmed archive (two of its rows), or a fixture.
+/// The first `n` rows of the source catalogue, with `meta.rows` to match: a seed small enough that each fuzz input
+/// mutates a row rather than one cell in 242.
+fn trimmed_sources(bytes: &[u8], n: usize) -> Vec<u8> {
+    let mut t = ftoml::parse(bytes).expect("sources.toml parses");
+    match t.get_mut("source") {
+        Some(Value::Array(rows)) => rows.truncate(n),
+        _ => panic!("sources.toml has no [[source]] rows"),
+    }
+    match t.get_mut("meta") {
+        Some(Value::Table(meta)) => {
+            meta.insert("rows".into(), Value::Integer(n as i64));
+        }
+        _ => panic!("sources.toml has no [meta]"),
+    }
+    let seed = ftoml::render(&t).into_bytes();
+    assert_eq!(
+        load("sources", Milestone::Wk0, &seed),
+        Ok(n),
+        "the trimmed seed parses"
+    );
+    seed
+}
+
+/// The fuzz seed for each schema: its registry file, a trimmed archive (two of its rows) or catalogue (three), or a
+/// fixture.
 fn fuzz_seeds() -> BTreeMap<&'static str, Vec<u8>> {
     let files = registry_files();
     let mut out = BTreeMap::new();
@@ -647,6 +672,7 @@ fn fuzz_seeds() -> BTreeMap<&'static str, Vec<u8>> {
         let seed = match s.name {
             "tenants" => fixture("tenants_honest.toml"),
             "archive_snapshots" => fixture("archive_honest_two_part.toml"),
+            "sources" => trimmed_sources(&files["sources"], 3),
             name => files
                 .get(name)
                 .cloned()

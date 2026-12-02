@@ -106,6 +106,7 @@ registries!(
     schemas::OwnerRulings,
     schemas::PremiseAttribution,
     schemas::Refusals,
+    schemas::Sources,
     schemas::Tenants,
 );
 

@@ -90,6 +90,8 @@ pub enum RightsRefusal {
     PrivateLane { lane: LaneTag },
     /// 513: the §52.5 publication guard refused.
     GuardRefused { reason: String },
+    /// 508, reason `UncataloguedSource` (INV-DATA-06): a source with no `registries/sources.toml` row is never fetched.
+    UncataloguedSource { source: SourceId },
 }
 
 impl RightsRefusal {
@@ -159,6 +161,11 @@ impl fmt::Display for RightsRefusal {
             Self::NotPublishable { obligation } => {
                 write!(f, "§49.3 rule 5: {obligation} keeps the artifact internal")
             }
+            Self::UncataloguedSource { source } => write!(
+                f,
+                "UncataloguedSource: {source} has no row in registries/sources.toml; a source with no catalogue row \
+                 cannot be fetched (INV-DATA-06)"
+            ),
             Self::NoticeNotRendered { notice } => write!(
                 f,
                 "§49.3 rule 5: notice {notice} is not rendered on the product"

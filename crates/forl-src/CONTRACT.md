@@ -10,12 +10,16 @@ implementing it; this file names the charter, the API, the invariants and the bu
 
 ## Status (BD-035, partial)
 
-Delivered: the rights layer of §49.3 and the affirmative-use layer (FE-37), with refusals 508, 509, 513 and 514.
+Delivered: the rights layer of §49.3 and the affirmative-use layer (FE-37), with refusals 508, 509, 513 and 514;
+and the source catalogue: `registries/sources.toml` (242 rows, D10-v2), its typed parse in `forl-registry`, its load
+through `forl-store`, `SourceCatalogRow`, and 508 `UncataloguedSource`.
 
 Not delivered, so BD-035 stays open:
 
-- the `registries/sources.toml` catalogue: `SourceCatalogRow`, its typed parse in `forl-registry` and its load
-  through `forl-store`, the D10-v2 counts, and 508 `UncataloguedSource` on a fetch;
+- §49.2's typed `cadence`, `publication_lag`, `history_start` and `access` declarations (the CSV text is carried
+  verbatim until they are derived), and the fields the CSV and Appendix I do not hold: `terms_snapshot`, `archive`,
+  `m0_core`, `licensed_standard` and `essential_for`;
+- the `UseGrant` records §49.3 keeps beside each row in `registries/sources.toml`;
 - source vintages through `forl-store`;
 - the WK0 archive types (`ArchiveSnapshot`, `ArchivedFile`, `ArchivePart`, `StoreLocator`, `SnapshotStatus`) and the
   `archive_snapshots.toml` decode;
@@ -23,6 +27,28 @@ Not delivered, so BD-035 stays open:
 - an aarch64 run.
 
 ## API
+
+`src/catalogue.rs`: the source catalogue (§49.2).
+
+- `registries/sources.toml` is written only by `scripts/registry/import_sources.py`: every RR5 CSV column verbatim,
+  plus Appendix I's D10-v2 Rights and FORL cells. The import refuses to write unless Appendix I's copied columns (P,
+  Ver, Status) agree with the CSV row for row and its rows reproduce Appendix I's count table; `--check` reports
+  drift.
+- A payload obligation in the catalogue names its own source (`at:SRC:EIA-01`, `k:SRC:EIA-01`, `3p:SRC:EIA-15`),
+  except share-alike, whose payload is the licence where the CSV names it (`sa:ODbL-1.0` for GEO-04,
+  `sa:CC-BY-NC-SA-4.0-IGO` for INT-04) and otherwise the source (`sa:SRC:GEO-15`), which fails closed: two
+  share-alike sources conflict unless they share the licence id.
+- `SourceCatalog::load(registries, installed)` reads the file through `forl-store` (506 when it is missing) and
+  forl-registry's parse (902 `registry_load_rejected` on an unknown field, an unknown schema version or classifier,
+  a bare R5 id, or a row rule: `sources/family-prefix`, `duplicate-row`, `row-count`, `tier-right`,
+  `duplicate-obligation`, `duplicate-consumer`). `CatalogueError::to_refusal` relays either; forl-src never raises
+  902.
+- `SourceCatalogRow { source_id, family, health, verification, priority, tier, redistribution, obligations,
+  consumers, csv }`. `tier` is `None` for Appendix I's "— (no data)"; `rights()` gives the `SourceRights`, and
+  `terms_unverified()` is the `tu` test. `health` is the first word of the status head ("active but stale" is
+  `Active`, "archived/active" is `Archived`).
+- `SourceCatalog::row(&SourceId)` is the lookup; a source with no row is 508 with reason `UncataloguedSource`
+  (INV-DATA-06).
 
 `src/licence.rs`: tiers, obligations and lanes.
 
@@ -99,7 +125,8 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
 - INV-DATA-09: the publication guard holds on every public artifact (513).
 - INV-DATA-13: every use needs an affirmative `UseGrant`, and unknown terms admit only quarantine capture (508
   subcases).
-- INV-DATA-06 (no fetch without a catalogue row) waits for the catalogue.
+- INV-DATA-06: no fetch without a catalogue row (508 `UncataloguedSource` from `SourceCatalog::row`; the fetch
+  itself is BD-062's).
 - Determinism: labels are sorted sets, and `use_decision` is a pure function of its arguments (the instant is an
   input; no clock is read).
 - The repository keeps locators only; bulk bytes live outside git (§60.7).
@@ -122,6 +149,18 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
 - both P3-L4 quarantine cases;
 - 514 on a terms change, and the surviving `Contract`, `WrittenConsent` and irrevocable grants, with a planted
   revocation.
+
+`cargo test -p forl-src --test bd_035_catalogue` covers the live catalogue and the fixtures in
+`tests/fixtures/bd_035/` (written by its `make_fixtures.py`):
+
+- 242 rows, classifier D10-v2, the content digest, and twenty non-empty CSV columns per row;
+- Appendix I's per-family count table and its Total row, the B-at and B-sa rows, the 72 `tu` rows' split, and the
+  verification totals, all transcribed from the plan;
+- §49.2's OPEN-WDG-08 list: the 11 unverified P1 rows;
+- lanes and refusals from catalogue rights: EIA-01 publishable, EIA-25 internal, GEO-04 under ODbL, a fit of ASY-04
+  (509), a pack of a TIER-C state row (508), and a no-data row with no rights;
+- 508 `UncataloguedSource`;
+- the relayed 902 for an unknown field, a bare id, schema version 2 and a duplicate row, and 506 for a missing file.
 
 ## Budget
 

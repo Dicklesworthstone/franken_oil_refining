@@ -21,3 +21,8 @@ pub use registry::{
     LoadedRegistry, RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named,
     load_registry,
 };
+
+/// What an S1 caller needs to load a registry through this crate without its own edge to forl-registry (§60.3 gives
+/// forl-src only `types` and `store`): the installed phase, and the source catalogue's schema and rows (BD-035).
+pub use forl_registry::Milestone;
+pub use forl_registry::schemas::{SourceRecord, Sources, SourcesRows};
