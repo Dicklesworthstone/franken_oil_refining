@@ -821,6 +821,37 @@ fn unknown_missing_and_version_errors_are_typed() {
 }
 
 #[test]
+fn fix_arguments_follow_their_kind() {
+    // The pairs forl-types' generator reads: SupplyInput `field`, HumanAct `act`, NarrowClaim `class`, None `why`, and
+    // no argument for any other variant. 304's WK0 subcase freeze_without_ruling is the live HumanAct row.
+    let live = String::from_utf8(read("registries/refusals.toml")).expect("utf-8");
+    let human = r#"fix = { kind = "HumanAct", act = "owner ruling" }"#;
+    assert_eq!(live.matches(human).count(), 1);
+    for (planted, kind, key) in [
+        (
+            r#"fix = { kind = "HumanAct", field = "owner ruling" }"#,
+            ErrorKind::UnknownField,
+            "field",
+        ),
+        (
+            r#"fix = { kind = "HumanAct" }"#,
+            ErrorKind::MissingField,
+            "act",
+        ),
+        (
+            r#"fix = { kind = "ObtainGrant", act = "owner ruling" }"#,
+            ErrorKind::UnknownField,
+            "act",
+        ),
+    ] {
+        let e = err_of("refusals", live.replacen(human, planted, 1).as_bytes());
+        assert_eq!(e.kind, kind, "{planted}: {e}");
+        assert!(e.path.ends_with(&format!("fix.{key}")), "{planted}: {e}");
+        assert_eq!(e.row, "304/freeze_without_ruling", "{planted}: {e}");
+    }
+}
+
+#[test]
 fn id_fields_go_through_the_grammar() {
     // An adjudication citation is never a registry id.
     assert!(ids::is_adjudication_citation("INT-cc3-7"));
@@ -1496,6 +1527,24 @@ fn variant(debug: &str) -> &str {
     debug.split([' ', '{', '(']).next().unwrap_or(debug)
 }
 
+/// The registry's fix as forl-types' `FixKind` debug-prints it: the variant, with its argument when it takes one.
+fn fix_debug(f: &forl_registry::schemas::Fix) -> String {
+    let arguments: Vec<(&str, &str)> = [
+        ("field", &f.field),
+        ("act", &f.act),
+        ("class", &f.class),
+        ("why", &f.why),
+    ]
+    .into_iter()
+    .filter_map(|(key, value)| value.as_deref().map(|v| (key, v)))
+    .collect();
+    match arguments.as_slice() {
+        [] => f.kind.clone(),
+        [(key, value)] => format!("{} {{ {key}: {value:?} }}", f.kind),
+        _ => panic!("{f:?} carries more than one argument"),
+    }
+}
+
 #[test]
 fn refusal_registries_match_the_generated_catalogue() {
     let cat = forl_types::refusal_catalogue().expect("catalogue");
@@ -1519,6 +1568,7 @@ fn refusal_registries_match_the_generated_catalogue() {
             r.code
         );
         assert_eq!(x.fix.kind, variant(&format!("{:?}", r.fix)), "{}", r.code);
+        assert_eq!(fix_debug(&x.fix), format!("{:?}", r.fix), "{}", r.code);
         let subs: BTreeSet<&str> = reg
             .subcases
             .keys()
@@ -1538,6 +1588,15 @@ fn refusal_registries_match_the_generated_catalogue() {
                     r.code,
                     s.key
                 );
+                assert_eq!(
+                    y.fix.as_ref().map(fix_debug),
+                    Some(format!("{f:?}")),
+                    "{}/{}",
+                    r.code,
+                    s.key
+                );
+            } else {
+                assert_eq!(y.fix, None, "{}/{}", r.code, s.key);
             }
         }
     }

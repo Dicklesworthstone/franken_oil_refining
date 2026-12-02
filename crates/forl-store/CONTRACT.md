@@ -45,12 +45,46 @@ A registry whose phase is not installed is `RegistryLoad::NotInstalled`, decided
 
 ## Source vintages (BD-034.2, partial)
 
-`Journal::append_vintage(expected, &Vintage { source, vintage, payload }, stamp, rights)` appends one record of schema `VINTAGE_SCHEMA` (`forl.store.vintage.v1`, provisional until the migration lock exists) naming a source, a vintage id and the CAS blob that holds the vintage's bytes. It reads the blob back first: a missing blob refuses 506, a damaged one 505, a stale anchor 502, and in each case nothing is appended. A vintage never overwrites another: a second vintage of the same period, or the same vintage with identical bytes, is a new record (§49.6, §49.9, §62.3).
+`Journal::append_vintage(expected, &Vintage { source, vintage, payload }, stamp, rights)` appends one record of schema `VINTAGE_SCHEMA` (`forl.store.vintage.v1`, a provisional name: the vintage schema is not yet declared in the migration lock) naming a source, a vintage id and the CAS blob that holds the vintage's bytes. It reads the blob back first: a missing blob refuses 506, a damaged one 505, a stale anchor 502, and in each case nothing is appended. A vintage never overwrites another: a second vintage of the same period, or the same vintage with identical bytes, is a new record (§49.6, §49.9, §62.3).
 
 `Journal::vintages_as_of(through, query)` replays the log's prefix through `through` with `project_as_of` and folds the vintage records visible at `query` (available and recorded cut-offs) into a `VintageIndex`, keyed by source and vintage with each key's records in log order. Records of other schemas are skipped. A vintage record whose body does not decode refuses 902; a malformed id in it refuses with the id's code. Each `VintageRecord` keeps its anchor, stamp, rights label and any correction target. Which vintage a reader means (`ObservedPayload` against `ReconstructedLatest`, `as_known_at`) belongs to BD-062 and BD-035.
 
 `cargo test -p forl-store --test bd_034_2_vintage` covers two vintages of one period (both present at the head, only the first at an earlier `seq` or an earlier recorded cut-off, a non-vintage record between them skipped), identical bytes kept as two records, replay after reopen, the 506, 505 and 502 refusals with nothing appended, and a planted malformed vintage record refusing 902.
 
+## Migration lock (BD-034.2, partial)
+
+The lock implements §62.1's registry lock (ADR-017) over durable schemas. Its state lives in the log as records of
+schema `MIGRATION_SCHEMA` (`forl.store.migration.v1`), and `Journal::migration_lock(through)` replays them into a
+`MigrationLock`. For each domain (a `SchemaId` such as `forl.fixture.widget`) the lock holds the status
+(`Provisional`, or `Frozen` with the version, the cited rulings and the freeze record's anchor), every version's
+layout digest, and the migration record that admitted each post-freeze version.
+
+- **Declaring a layout.** `Journal::declare_schema(expected, domain, layout, migration, stamp, rights)` behaves by
+  the schema's state:
+  - a new domain enters the lock as version 1, `Provisional`;
+  - while the domain is provisional, a changed layout becomes its next version with no migration record required;
+  - after the freeze, a changed layout without `migration` refuses 502 `schema_change_without_migration` (exit 6, fix
+    `SupplyInput { field: migration_record }`);
+  - with `migration` it is admitted as the next version, and the schema stays frozen. The migration record is a CAS
+    blob that is read back first, so a missing blob refuses 506 and a damaged one 505;
+  - the current layout again appends nothing.
+- **Freezing.** `Journal::freeze_schema(expected, domain, rulings, stamp, rights)` freezes the current version. It
+  requires every ruling in `REGISTRY_LOCK_RULINGS` (OPEN-OWN-18 and OPEN-R1-04, §62.1 and §69.4) to be `Ruled` with
+  its ADR in the owner-ruling rows given. Otherwise it refuses 304 `freeze_without_ruling` (exit 7, fix
+  `HumanAct(owner ruling)`) and names each ruling still pending. The §60.9 spellings `registry_lock_unratified` and
+  `migration_lock_held` are exact aliases of that subcase in `registries/aliases.toml`. A freeze of an undeclared
+  domain is a caller defect with no code, and freezing a frozen schema appends nothing.
+- **What the lock does not gate.** The lock gates the freeze, not the writes. Records under a provisional schema keep
+  appending, so the fixture lane keeps running. No version is ever dropped, so each version's decoder stays named
+  while a record may cite it.
+- **Replay.** A lock record whose body does not decode refuses 902. A well-formed record that contradicts the lock
+  is `LockRecordRejected`, with no code: replay never repairs it. Examples are a version out of order, a freeze of an
+  undeclared domain and a provisional change after the freeze.
+
+Tests: `cargo test -p forl-store --test bd_034_2_migration`. They run against the live `registries/owner_rulings.toml`,
+where both rulings are `Default`, and against a fixture copy of its rows that marks them `Ruled`. The file is never
+changed.
+
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading and the vintage records with their as-of replay are delivered, while the projection trait, the in-memory index and fsqlite backends, rebuild parity, the read-after-commit watermark and the migration lock are not. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading, the vintage records with their as-of replay and the migration lock are delivered, while the projection trait, the in-memory index and fsqlite backends, rebuild parity and the read-after-commit watermark are not, and the vintage schema is not yet declared in the lock. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.

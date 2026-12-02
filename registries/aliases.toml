@@ -68,6 +68,18 @@ target = 715
 subcase = "study_parameter_undeclared"
 plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
 
+[[alias]]
+source = "migration_lock_held"
+target = 304
+subcase = "freeze_without_ruling"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "registry_lock_unratified"
+target = 304
+subcase = "freeze_without_ruling"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
 [[tombstone]]
 code = 503
 status = "Unassigned"

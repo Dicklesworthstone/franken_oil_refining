@@ -63,13 +63,25 @@ pub struct Raiser {
     pub phase: String,
 }
 
-/// A refusal's remedy template.
+/// A refusal's remedy template: the `FixKind` variant and, for the four variants that take one, its argument
+/// (`SupplyInput.field`, `HumanAct.act`, `NarrowClaim.class`, `None.why`; see [`FIX_ARGUMENTS`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fix {
     pub kind: String,
     pub field: Option<String>,
     pub why: Option<String>,
+    pub act: Option<String>,
+    pub class: Option<String>,
 }
+
+/// The `FixKind` variants that take an argument, and its key: the pairs forl-types' catalogue generator
+/// (`scripts/registry/generate_refusals.py`) reads from the same file. Every other variant takes none.
+pub const FIX_ARGUMENTS: [(&str, &str); 4] = [
+    ("SupplyInput", "field"),
+    ("HumanAct", "act"),
+    ("NarrowClaim", "class"),
+    ("None", "why"),
+];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RefusalRow {
@@ -121,10 +133,34 @@ fn fix(o: &mut Obj<'_>) -> R<Fix> {
             format!("{kind:?} is not a Fix variant name"),
         );
     }
+    let takes = FIX_ARGUMENTS
+        .iter()
+        .find(|(variant, _)| *variant == kind)
+        .map(|&(_, key)| key);
+    for (_, key) in FIX_ARGUMENTS {
+        if Some(key) != takes && f.has(key) {
+            let detail = match takes {
+                Some(own) => format!("{kind} takes `{own}`, not `{key}`"),
+                None => format!("{kind} takes no argument"),
+            };
+            return f.fail(ErrorKind::UnknownField, key, detail);
+        }
+    }
+    if let Some(key) = takes
+        && !f.has(key)
+    {
+        return f.fail(
+            ErrorKind::MissingField,
+            key,
+            format!("{kind} needs its `{key}` argument"),
+        );
+    }
     let out = Fix {
         kind,
         field: f.opt_str("field")?,
         why: f.opt_str("why")?,
+        act: f.opt_str("act")?,
+        class: f.opt_str("class")?,
     };
     f.finish()?;
     Ok(out)

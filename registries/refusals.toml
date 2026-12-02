@@ -55,6 +55,17 @@ fix = { kind = "ResolveOrAcknowledgeGap" }
 plan_text = "§60.9: | **215** | **pack_unacknowledged_gap** (Band-B certification review requested for a certified term resting on Unknown, Stale or conflicted evidence without acknowledgment); fix `ResolveOrAcknowledgeGap` | Evidence | 3 | forl-warrant | §44.7 |"
 
 [[refusal]]
+code = 304
+key = "no_grant"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "ObtainGrant" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Only 304 of 301–313 is allocated here, as the parent of its WK0 subcase freeze_without_ruling (forl-store, §60.9 Phases); the rest arrive with G-WAR-01 at M0. The base remedy is ObtainGrant, the grant the check found missing."
+
+[[refusal]]
 code = 502
 key = "stale_anchor"
 class = "Integrity"
@@ -302,6 +313,13 @@ key = "grade_token_bare_name"
 raised_by = [{ crate = "forl-types", phase = "WK0" }]
 fix = { kind = "None", why = "name the grade as grade:<slug>" }
 plan_text = "§60.9: | `grade_token_bare_name` | 112 bare_grade_name | Law | 3 | forl-types (WK0) | §15.3: a `GradeToken` constructed or decoded from a bare grade name or a malformed slug (not `grade:<slug>`); forl-claim, forl-basis, forl-tankage and forl-assay relay it, and forl-assay keeps its own 112 raise (P1 G02-42; P3R-R1 ruling 36) | `Fix::None { why: \"name the grade as grade:<slug>\" }` |"
+
+[[subcase]]
+code = 304
+key = "freeze_without_ruling"
+raised_by = [{ crate = "forl-store", phase = "WK0" }]
+fix = { kind = "HumanAct", act = "owner ruling" }
+plan_text = "§60.9: | `freeze_without_ruling` (aliases `registry_lock_unratified`, `migration_lock_held`) | 304 no_grant | Authority | 7 | forl-store (the log, and BD-059's freeze-boundary guard) | §62.1 registry lock: a durable schema freeze (the `StreamState` freeze among them), a production conserved-column table, a production write or an admitted receipt carrying a C0 ledger before the rulings §62.1 lists (OPEN-OWN-18, OPEN-R1-04) are recorded; the payload names the pending ruling, and the fixture lane keeps running (P1 G02-Q6, G03 Q6, G06-I25) | `HumanAct(owner ruling)`, the ruling named in the payload; meanwhile `NarrowClaim` to the fixture lane |\nImplementation mapping (provisional): Selects the plan's first remedy; the diagnostic names each pending ruling, and NarrowClaim to the fixture lane is the interim route. BD-059's freeze-boundary guard is a later raise site."
 
 [[subcase]]
 code = 502

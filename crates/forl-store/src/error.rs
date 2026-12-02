@@ -1,5 +1,5 @@
 use crate::{Anchor, CasError};
-use forl_types::{DecodeError, IdError, RightsDecodeError, TimeDecodeError};
+use forl_types::{DecodeError, IdError, RightsDecodeError, SchemaId, TimeDecodeError};
 use std::{
     fmt, io,
     path::{Path, PathBuf},
@@ -37,6 +37,27 @@ pub enum StoreError {
         computed: forl_types::Digest32,
     },
     ReopenRequired,
+    /// A schema freeze before every registry-lock ruling is `Ruled` with its ADR (§62.1; 304 `freeze_without_ruling`).
+    FreezeWithoutRuling {
+        domain: SchemaId,
+        /// The rulings still pending, in `REGISTRY_LOCK_RULINGS` order.
+        pending: Vec<String>,
+    },
+    /// A frozen schema's layout changed without a migration record (502 `schema_change_without_migration`).
+    SchemaChangeWithoutMigration {
+        domain: SchemaId,
+        frozen: u32,
+        current: u32,
+    },
+    /// A freeze of a schema the lock has never declared: a caller defect, no code.
+    UndeclaredSchema {
+        domain: SchemaId,
+    },
+    /// A lock record that contradicts the lock replayed so far: not written by the migration module, no code.
+    LockRecordRejected {
+        seq: u64,
+        reason: String,
+    },
 }
 
 impl StoreError {
@@ -52,7 +73,10 @@ impl StoreError {
             Self::RecordMismatch { .. }
             | Self::Corrupt { .. }
             | Self::CutClosureMismatch { .. } => Some(505),
-            Self::StaleAnchor { .. } | Self::InconsistentCut(_) => Some(502),
+            Self::StaleAnchor { .. }
+            | Self::InconsistentCut(_)
+            | Self::SchemaChangeWithoutMigration { .. } => Some(502),
+            Self::FreezeWithoutRuling { .. } => Some(304),
             Self::SegmentUnreadable { .. } => Some(506),
             Self::Blob(e) => e.refusal_code(),
             Self::Codec(_)
@@ -63,7 +87,9 @@ impl StoreError {
             Self::Io { .. }
             | Self::Invalid(_)
             | Self::Stamp(TimeDecodeError::Stamp(_))
-            | Self::ReopenRequired => None,
+            | Self::ReopenRequired
+            | Self::UndeclaredSchema { .. }
+            | Self::LockRecordRejected { .. } => None,
         }
     }
 }
@@ -92,6 +118,25 @@ impl fmt::Display for StoreError {
             }
             Self::ReopenRequired => {
                 write!(f, "indeterminate append, reopen and verify the journal")
+            }
+            Self::FreezeWithoutRuling { domain, pending } => write!(
+                f,
+                "304 freeze_without_ruling: {domain} cannot freeze before {} recorded",
+                pending.join(" and ")
+            ),
+            Self::SchemaChangeWithoutMigration {
+                domain,
+                frozen,
+                current,
+            } => write!(
+                f,
+                "502 schema_change_without_migration: {domain} froze at v{frozen}, current v{current}"
+            ),
+            Self::UndeclaredSchema { domain } => {
+                write!(f, "{domain} is not declared in the migration lock")
+            }
+            Self::LockRecordRejected { seq, reason } => {
+                write!(f, "lock record at sequence {seq} rejected: {reason}")
             }
         }
     }

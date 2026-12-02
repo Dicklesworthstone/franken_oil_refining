@@ -39,6 +39,11 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   `cargo tree -p forl-registry -e normal` has forl-types and its upstream only; no forl-market.
 - Every parser takes `&[u8]`, refuses unknown fields, reads ids through their grammar (a numeric cell is `BadId`,
   never coerced), and returns a typed error, never a panic or a partial result.
+- A `refusals` fix table reads the pairs forl-types' catalogue generator reads (`FIX_ARGUMENTS`): `SupplyInput` takes
+  `field`, `HumanAct` `act`, `NarrowClaim` `class` and `None` `why`, and every other variant takes no argument. A
+  missing argument is `MissingField` and another variant's argument is `UnknownField`. `bd_032`'s
+  `refusal_registries_match_the_generated_catalogue` compares each row's and subcase's fix, argument included, with
+  the generated catalogue, and `fix_arguments_follow_their_kind` plants the three mismatches.
 - `#![forbid(unsafe_code)]` at the crate root (L-11, §60.5); `xtask lint unsafe` enforces it.
 - FORL dependencies: forl-types (the §60.3 "FORL deps" cell). Upstream: none (the acceptance tests use xtask's `toml`
   dependency as a differential oracle).

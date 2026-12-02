@@ -72,7 +72,33 @@ impl StoreError {
                     source.raw_os_error()
                 ),
             )?,
-            Self::Io { .. } | Self::Invalid(_) | Self::ReopenRequired => return Ok(None),
+            Self::FreezeWithoutRuling { domain, pending } => Refusal::new(
+                304,
+                Some("freeze_without_ruling"),
+                "forl-store",
+                format!(
+                    "{domain} cannot freeze: §62.1's registry lock waits on {} (each Ruled with its ADR, ADR-017); \
+                     records under the provisional schema keep appending, so the fixture lane keeps running",
+                    pending.join(" and ")
+                ),
+            )?,
+            Self::SchemaChangeWithoutMigration {
+                domain,
+                frozen,
+                current,
+            } => Refusal::new(
+                502,
+                Some("schema_change_without_migration"),
+                "forl-store",
+                format!(
+                    "{domain} froze at v{frozen}; a layout change after v{current} needs a migration record in CAS"
+                ),
+            )?,
+            Self::Io { .. }
+            | Self::Invalid(_)
+            | Self::ReopenRequired
+            | Self::UndeclaredSchema { .. }
+            | Self::LockRecordRejected { .. } => return Ok(None),
         };
         Ok(Some(refusal))
     }

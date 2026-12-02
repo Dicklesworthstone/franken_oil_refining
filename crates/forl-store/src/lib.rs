@@ -6,6 +6,7 @@ mod cut;
 mod error;
 mod frame;
 mod journal;
+mod migration;
 mod record;
 mod refusal;
 mod registry;
@@ -17,6 +18,9 @@ pub use cas::{BlobStore, CasError, CasRef};
 pub use cut::{ConsistentCutWitness, CoupledEvent, CutRecordRef, LogId};
 pub use error::StoreError;
 pub use journal::Journal;
+pub use migration::{
+    LockEvent, LockedSchema, MIGRATION_SCHEMA, MigrationLock, REGISTRY_LOCK_RULINGS, SchemaStatus,
+};
 pub use record::{Anchor, Body, Entry, INLINE_LIMIT, LogRecord, Metadata};
 pub use registry::{
     LoadedRegistry, RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named,
