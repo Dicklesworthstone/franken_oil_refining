@@ -30,9 +30,20 @@ constraints inside the unit cards.
 ## Recycles, holdups and work
 
 Links may be declared as tears. Removing the tears must leave a DAG; canonical
-UnitId order breaks scheduling ties. Each pass evaluates this DAG from the
-previous pass's tear guesses. The solver is a bounded sequential-modular fixed
-point, with no extrapolation or hidden relaxation.
+UnitId order breaks scheduling ties. FlowsheetGraph::new requires callers to
+declare a sufficient tear set. FlowsheetGraph::with_automatic_tears preserves
+those explicit cuts and selects any additional cuts by an iterative depth-first
+walk in canonical unit/port order. It cuts back edges, including self-loops,
+across every connected component, then performs the full graph validation.
+This is a deterministic valid tear set, not a minimum-cut or convergence-speed
+claim. The returned TearSelection distinguishes explicit and automatic links;
+both enter the normal graph identity. tear_outlets exposes the complete set
+of outlet keys for the caller's initial guesses.
+
+Each pass evaluates this DAG from the previous pass's tear guesses. The solver
+is a bounded sequential-modular fixed point, with no extrapolation or hidden
+relaxation. Automatic graph construction does not relax exact convergence,
+independent physical audits, work budgets or the immutable-checkpoint contract.
 
 Every tear must reach exact ProcessStream equality, including all material
 accounts, molecular carries, traces and signed integer-joule enthalpy. A float
@@ -194,8 +205,14 @@ contaminants, repeatable warm starts, fixed holdups, insertion-order independenc
 missing/duplicate ports and inputs, unbroken cycles, native refusal relay,
 capacity limits, card pinning, and planted material or energy defects.
 
-The unit-family L0 yield/delta-base catalogue, automatic tear selection,
-accelerated nonlinear solvers, calibrated offsite service constraints, complete
+The automatic-tear regressions cover overlapping cycles, disconnected
+self-loops, explicit cuts, acyclic parallel paths, insertion-order independence,
+invalid ports, a 4,096-unit loop and an actual audited recycle with the same
+complete receipt as its manually cut graph. These regressions have been
+source-reviewed; execution still requires an authorized worker.
+
+The unit-family L0 yield/delta-base catalogue, accelerated nonlinear solvers,
+calibrated offsite service constraints, complete
 ConstraintPassports, card registry admission and a full refinery-year reference
 case remain separate work. Existing pure kernels can be wrapped through
 FnKernel; reacting adapters implement UnitKernel::molecular_model with their

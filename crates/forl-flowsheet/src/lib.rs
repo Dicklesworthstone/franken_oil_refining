@@ -6,9 +6,11 @@
 
 mod audit;
 mod run;
+mod tears;
 
 pub use forl_unitops::network;
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
+pub use tears::TearSelection;
 
 use network::{
     Digest32, Encoder, EnthalpyReferenceId, KernelSpec, NetworkKernelError, UnitCardRef, UnitId,
@@ -39,8 +41,9 @@ impl Port {
 pub struct Link {
     pub outlet: Port,
     pub inlet: Port,
-    /// The caller declares a tear and supplies its initial stream. Removing all
-    /// tears must leave a DAG. Automatic tear selection is not implemented.
+    /// Removing all tears must leave a DAG. The caller may select them here or
+    /// use `FlowsheetGraph::with_automatic_tears` to complete the tear set, then
+    /// supplies an initial stream for every selected tear outlet.
     pub tear: bool,
 }
 
