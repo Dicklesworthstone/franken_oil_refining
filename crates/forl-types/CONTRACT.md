@@ -90,8 +90,10 @@ reserved, unassigned and retired codes cannot be reallocated.
 
 The authoring sources are `registries/refusals.toml` and `registries/aliases.toml`.
 `python3 scripts/registry/generate_refusals.py` produces the compiled S0 catalogue;
-`--check` detects drift without writing. The implementation slice contains 18 rows,
-39 subcases, 12 exact aliases and 3 tombstones. New implementation choices for
+`--check` detects drift without writing. The implementation slice contains 22 rows,
+41 subcases, 12 exact aliases and 3 tombstones; the Rights rows 508, 509, 513 and 514
+and the 508 subcases `use_grant_missing` and `use_action_not_granted` came with
+forl-src's rights layer (BD-035). New implementation choices for
 previously unspecified remedies are marked provisional beside the plan-derived
 rows. S0 performs no file IO and adds no parser or serde dependency.
 

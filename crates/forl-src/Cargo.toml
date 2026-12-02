@@ -1,6 +1,6 @@
 [package]
 name = "forl-src"
-description = "FORL forl-src (S1, Fenceline): WK0 skeleton (BD-021); scaffolded, not implemented"
+description = "FORL forl-src (S1, Fenceline): licence obligations, rights derivation and affirmative use grants (BD-035, partial)"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

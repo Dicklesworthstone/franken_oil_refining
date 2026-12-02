@@ -90,6 +90,30 @@ plan_text = "§60.9: | 506 | input_missing_or_unreadable | Inputs | **5** | stor
 exit_exception = "§60.9 explicitly assigns missing or unreadable input exit 5."
 
 [[refusal]]
+code = 508
+key = "licence_taint"
+class = "Rights"
+exit = 7
+owner = "forl-src"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+status = "Active"
+fix = { kind = "ObtainRights" }
+plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 and BD-035 name the 508 reasons (a pack of a TIER-C, reference or otherwise restricted input; publication of an Unpublishable artifact or of a label outside rule 5; `UncataloguedSource`); each needs an affirmative right for the act, the `ObtainRights` remedy of the 508 subcases."
+exit_exception = "§60.9 explicitly assigns the Rights rows 508 and 509 exit 7."
+
+[[refusal]]
+code = 509
+key = "derived_redistribution_prohibited"
+class = "Rights"
+exit = 7
+owner = "forl-src"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+status = "Active"
+fix = { kind = "None", why = "the input's licence forbids this derivation; use a source whose obligations admit it" }
+plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 rule 1 (a fit with a `NoFit` input, the `SRC:ASY-04` case) and BD-035 (redistributing a derivative of a `NoDerivedRedistribution` input); no remedy restores a right the licence withholds."
+exit_exception = "§60.9 explicitly assigns the Rights rows 508 and 509 exit 7."
+
+[[refusal]]
 code = 510
 key = "lookahead_violation"
 class = "Evidence"
@@ -112,6 +136,30 @@ status = "Active"
 fix = { kind = "SupplyInput", field = "original_text_cell" }
 plan_text = "§60.9: | 511 | identifier_not_strict_string | Inputs | **5** | forl-ingest | `FREF-REF-506` |\nImplementation mapping (provisional): Mapped from the existing IdError::fix() remedy: re-read the original source text cell; do not coerce or reconstruct the identifier. The plan itself does not spell out row 511's typed field."
 exit_exception = "§60.9 explicitly assigns strict identifier input refusal exit 5."
+
+[[refusal]]
+code = 513
+key = "publication_guard_refused"
+class = "Rights"
+exit = 7
+owner = "forl-src"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+status = "Active"
+fix = { kind = "None", why = "correct the artifact until the §52.5 publication guard passes" }
+plan_text = "§60.9: | 513 | publication_guard_refused (any public artifact failing the §52.5 guard) | Rights | **7** | forl-src (the guard is `RightsOps::publishable_public`, §49.3); raised at publish through forl-public | Part VII; lead-accepted; owner settled in round 1 |\nImplementation mapping (provisional): forl-src raises it when the supplied `GuardCheck` refuses; forl-public joins `raised_by` with its publish call site (BD-073)."
+exit_exception = "§60.9 explicitly assigns publication_guard_refused exit 7."
+
+[[refusal]]
+code = 514
+key = "source_terms_changed"
+class = "Rights"
+exit = 7
+owner = "forl-src"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+status = "Active"
+fix = { kind = "None", why = "re-classify the source against its changed terms page" }
+plan_text = "§60.9: | 514 | source_terms_changed (a source's terms-page digest changed since it was classified; use refused until re-classified) | Rights | **7** | forl-src | Part VII §49.4, §49.9 (not 915: one code, one cause, FE-06) |\nImplementation mapping (provisional): §49.3 use-grant rule 6: only decisions resting on the changed `PublishedTerms` refuse; `Irrevocable`, `Contract` and `WrittenConsent` grants stand (X2 #39)."
+exit_exception = "§60.9 explicitly assigns source_terms_changed exit 7."
 
 [[refusal]]
 code = 702
@@ -296,6 +344,20 @@ key = "store_designation_insufficient"
 raised_by = [{ crate = "xtask", phase = "WK0" }]
 fix = { kind = "SupplyInput", field = "store_locator" }
 plan_text = "§60.9: | `scratch_store_designated`, `store_designation_insufficient` | 506 input_missing_or_unreadable | Inputs | 5 | xtask (`archive` verifier, BD-038; WK0) | §49.7: a durable store located on scratch, or fewer than two independent, operator-owned stores on different media with one off-site (P1 G02-Q6) | `SupplyInput { field: store_locator }` |"
+
+[[subcase]]
+code = 508
+key = "use_action_not_granted"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+fix = { kind = "ObtainRights" }
+plan_text = "§60.9: | `use_grant_missing`, `use_action_not_granted` | 508 licence_taint | Rights | 7 | forl-src (`RightsOps`) | §49 (FE-37): every use needs an affirmative `UseGrant` for that `UseAction`; unknown terms permit quarantine capture only | `ObtainRights` |"
+
+[[subcase]]
+code = 508
+key = "use_grant_missing"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+fix = { kind = "ObtainRights" }
+plan_text = "§60.9: | `use_grant_missing`, `use_action_not_granted` | 508 licence_taint | Rights | 7 | forl-src (`RightsOps`) | §49 (FE-37): every use needs an affirmative `UseGrant` for that `UseAction`; unknown terms permit quarantine capture only | `ObtainRights` |"
 
 [[subcase]]
 code = 510
