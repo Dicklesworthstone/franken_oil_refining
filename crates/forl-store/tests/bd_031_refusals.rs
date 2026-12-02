@@ -1,5 +1,8 @@
 use forl_store::{Anchor, BlobStore, CasError, Journal, StoreError};
-use forl_types::{DecodeError, DecodeErrorKind, Digest32, Refusal, RefusalAdapterError, Verified};
+use forl_types::{
+    DecodeError, DecodeErrorKind, Digest32, Refusal, RefusalAdapterError, RightsDecodeError,
+    SchemaId, TimeDecodeError, TimeRefusal, Verified,
+};
 use std::{
     fs, io,
     path::PathBuf,
@@ -148,4 +151,99 @@ fn unmapped_write_failures_do_not_acquire_a_guessed_refusal() {
         source: io::Error::other("write interrupted"),
     };
     assert!(io.to_refusal().unwrap().is_none());
+}
+
+/// The code table states what the emission carries: for each cause that refuses, `to_refusal()` has exactly the
+/// code, subcase and raiser that `refusal_code()`, `subcase()` and `raised_by()` give. Those three are what `xtask
+/// lint refusals` (INV-OWN-07) checks against the registry, so the lint's verdict on this table is a verdict on
+/// the refusals the store emits. A cause without a refusal has none in either.
+#[test]
+fn the_code_table_states_what_to_refusal_emits() {
+    let decode = || DecodeError {
+        kind: DecodeErrorKind::UnknownVersion,
+        schema: "forl.log.v1",
+        field: 0,
+        offset: 44,
+    };
+    let bare_grade = || forl_types::GradeToken::parse("WCS").unwrap_err();
+    let widget = || SchemaId::parse("forl.fixture.widget").unwrap();
+    let digest = |b| Digest32::from_bytes([b; 32]);
+    let anchor = |seq, b| Anchor {
+        seq,
+        head: digest(b),
+    };
+    let missing = || io::Error::from(io::ErrorKind::NotFound);
+    let refusing = [
+        StoreError::RecordMismatch { seq: 7 },
+        StoreError::Corrupt { offset: 4096 },
+        StoreError::StaleAnchor {
+            expected: anchor(1, 1),
+            actual: anchor(2, 2),
+        },
+        StoreError::InconsistentCut("the cut names an unknown segment".into()),
+        StoreError::CutClosureMismatch {
+            asserted: digest(3),
+            computed: digest(4),
+        },
+        StoreError::SegmentUnreadable {
+            path: PathBuf::from("journal.provisional"),
+            source: missing(),
+        },
+        StoreError::FreezeWithoutRuling {
+            domain: widget(),
+            pending: vec!["OPEN-OWN-18".into(), "OPEN-R1-04".into()],
+        },
+        StoreError::SchemaChangeWithoutMigration {
+            domain: widget(),
+            frozen: 1,
+            current: 1,
+        },
+        StoreError::Blob(CasError::Mismatch { digest: digest(5) }),
+        StoreError::Blob(CasError::Unreadable {
+            digest: digest(6),
+            source: missing(),
+        }),
+        StoreError::Codec(decode()),
+        StoreError::Rights(RightsDecodeError::Encoding(decode())),
+        StoreError::Stamp(TimeDecodeError::Codec(decode())),
+        StoreError::Id(bare_grade()),
+        StoreError::Rights(RightsDecodeError::Identifier(bare_grade())),
+        StoreError::Stamp(TimeDecodeError::Refusal(TimeRefusal::SimTimeOverflow)),
+    ];
+    for cause in &refusing {
+        let refusal = cause
+            .to_refusal()
+            .unwrap()
+            .unwrap_or_else(|| panic!("{cause:?} refuses"));
+        assert_eq!(
+            Some(refusal.code().value()),
+            cause.refusal_code(),
+            "{cause:?}"
+        );
+        assert_eq!(refusal.subcase(), cause.subcase(), "{cause:?}");
+        assert_eq!(refusal.raised_by(), cause.raised_by(), "{cause:?}");
+        roundtrip(&refusal);
+    }
+    let silent = [
+        StoreError::ReopenRequired,
+        StoreError::Invalid("future correction"),
+        StoreError::UndeclaredSchema { domain: widget() },
+        StoreError::LockRecordRejected {
+            seq: 3,
+            reason: "short record".into(),
+        },
+        StoreError::Io {
+            path: PathBuf::from("unwritten"),
+            source: io::Error::other("write interrupted"),
+        },
+        StoreError::Blob(CasError::Io {
+            path: PathBuf::from("unwritten"),
+            source: io::Error::other("write interrupted"),
+        }),
+    ];
+    for cause in &silent {
+        assert_eq!(cause.refusal_code(), None, "{cause:?}");
+        assert_eq!(cause.subcase(), None, "{cause:?}");
+        assert!(cause.to_refusal().unwrap().is_none(), "{cause:?}");
+    }
 }

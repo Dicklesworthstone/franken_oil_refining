@@ -1,0 +1,3 @@
+# BD-031 fixture: a refusal registry missing its required header fields (scope, source) and rows.
+schema_version = 1
+provisional = true

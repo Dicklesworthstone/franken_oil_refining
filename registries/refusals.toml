@@ -11,6 +11,94 @@ scope = "WK0 foundation refusals and selected first-consumer remedies"
 source = "planning/plan_parts/12_partIX.md#609"
 
 [[refusal]]
+code = 101
+key = "mass_closure"
+class = "Law"
+exit = 3
+owner = "forl-balance"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "inspect the weight table and the other/ash column" }
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance | B1 |\n§13.11: | 101 | mass_closure | 3 | derived mass does not close | inspect the weight table and the other/ash column; the cause is never \"clamp\" |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+
+[[refusal]]
+code = 102
+key = "element_closure"
+class = "Law"
+exit = 3
+owner = "forl-balance"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "fix the kernel's apportionment or closing-species step; repair the card's stoichiometry" }
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance | B1 |\n§13.11: | 102 | element_closure | 3 | an element or trace residual ≠ 0; subcase `reaction_matrix_not_conserving` (FE-35): a card's N fails A·N = 0, or a species residual n_out − n_in − ΔHold − Nξ ≠ 0 | fix the kernel's apportionment or closing-species step; repair the card's stoichiometry |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+
+[[refusal]]
+code = 103
+key = "energy_residual"
+class = "Law"
+exit = 3
+owner = "forl-balance"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "widen only through a new card version with evidence" }
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance | B1 |\n§13.11: | 103 | energy_residual | 3 | energy residual outside the card band | widen only through a new card version with evidence |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+
+[[refusal]]
+code = 104
+key = "nonconservative_basis_map"
+class = "Law"
+exit = 3
+owner = "forl-basis"
+raised_by = [{ crate = "forl-basis", phase = "M0" }]
+status = "Active"
+fix = { kind = "FixBasisMap" }
+plan_text = "§60.9: | 104 | nonconservative_basis_map | Law | 3 | forl-basis | B1 |\n§13.11: | 104 | nonconservative_basis_map | 3 | a basis map breaks column sums or R∘P = I | repair the map (§14.11) |\nImplementation mapping (provisional): §13.11's \"repair the map\" is `FixBasisMap`."
+
+[[refusal]]
+code = 105
+key = "attribute_inconsistency"
+class = "Law"
+exit = 3
+owner = "forl-basis"
+raised_by = [{ crate = "forl-basis", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "fix the synthetic assay or the kernel" }
+plan_text = "§60.9: | 105 | attribute_inconsistency | Law | 3 | forl-basis | B1 (DR-I-C2) |\n§13.11: | 105 | attribute_inconsistency | 3 | product H/C, sub-account bounds or acid/O bound violated | fix the synthetic assay or the kernel |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+
+[[refusal]]
+code = 106
+key = "outside_validity_box"
+class = "Law"
+exit = 3
+owner = "forl-thermo-bridge"
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }]
+status = "Active"
+fix = { kind = "None", why = "tier up, or use an admitted rung" }
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\n§13.11: | 106 | outside_validity_box | 3 | rung used outside its box, or a silent rung change | tier-up, or use an admitted rung |\nImplementation mapping (provisional): §13.11's fix names two host remedies, so `Fix::None` carries its text."
+
+[[refusal]]
+code = 107
+key = "nonconvergence_within_budget"
+class = "Law"
+exit = 3
+owner = "forl-unitops"
+raised_by = [{ crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }]
+status = "Active"
+fix = { kind = "RaiseWorkBudget" }
+plan_text = "§60.9: | 107, 108 | nonconvergence_within_budget, unit_infeasible | Law | 3 | unitops, flowsheet | B1 |\n§13.11: | 107/108 | nonconvergence / unit_infeasible | 3 | solver budget exhausted / no feasible operating point | raise the budget or change the move |\nImplementation mapping (provisional): \"raise the budget\" is `RaiseWorkBudget`."
+
+[[refusal]]
+code = 108
+key = "unit_infeasible"
+class = "Law"
+exit = 3
+owner = "forl-unitops"
+raised_by = [{ crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 107, 108 | nonconvergence_within_budget, unit_infeasible | Law | 3 | unitops, flowsheet | B1 |\n§13.11: | 107/108 | nonconvergence / unit_infeasible | 3 | solver budget exhausted / no feasible operating point | raise the budget or change the move |\nImplementation mapping (provisional): \"change the move\" is a retry with changed parameters, `NarrowDomain`."
+
+[[refusal]]
 code = 109
 key = "clock_finer_than_physics"
 class = "Law"
@@ -20,6 +108,28 @@ raised_by = [{ crate = "forl-clock", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "declare a finer physics clock" }
 plan_text = "§60.9: | 109 | clock_finer_than_physics (§13.11: a decision `ClockDecl` whose period is shorter than the physics clock it binds; fix `Fix::None { why: \"declare a finer physics clock\" }`); subcases `non_integral_period` (a non-integral `ClockDecl`), `non_positive_period` (a `FixedNs` period <= 0 ns), `sim_time_overflow`, `as_of_axis_mismatch` and `as_of_cross_world` (EDR keys table below) | Law | 3 | forl-clock; forl-types for the five subcases (WK0) | B1 `FORL-CLK-401` |"
+
+[[refusal]]
+code = 110
+key = "mv_outside_envelope_or_iow"
+class = "Law"
+exit = 3
+owner = "forl-unitops"
+raised_by = [{ crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 110, 111 | mv_outside_envelope_or_iow, offsite_capacity_exceeded | Law | 3 | unitops, flowsheet | B1 `FORL-ACT-201/-202` |\nImplementation mapping (provisional): the plan names no fix; moving the manipulated variable back inside its envelope is a parameter retry, `NarrowDomain`."
+
+[[refusal]]
+code = 111
+key = "offsite_capacity_exceeded"
+class = "Law"
+exit = 3
+owner = "forl-unitops"
+raised_by = [{ crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 110, 111 | mv_outside_envelope_or_iow, offsite_capacity_exceeded | Law | 3 | unitops, flowsheet | B1 `FORL-ACT-201/-202` |\n§13.11: | 111 | offsite_capacity_exceeded | 3 | an amine, SWS, SRU, H₂ or flare row binds hard | change the slate or the mode |\nImplementation mapping (provisional): \"change the slate or the mode\" is a parameter retry, `NarrowDomain`."
 
 [[refusal]]
 code = 112
@@ -251,6 +361,17 @@ fix = { kind = "ResolveEffectFirst" }
 plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
 
 [[refusal]]
+code = 917
+key = "pseudo_bound_as_species"
+class = "Substrate"
+exit = 5
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-basis", phase = "M0" }]
+status = "Active"
+fix = { kind = "NarrowClaim", class = "attributed_lump" }
+plan_text = "§60.9: | 916, 917 | species_crosswalk_unresolved (5), pseudo_bound_as_species (5) | Substrate | 5 | forl-matdb, thermo-bridge; forl-basis (917 only: layout bind guard, M0) | §54 |\n§13.11: | 917 subcase `lump_bound_as_molecule` | pseudo_bound_as_species | 5 | an `AttributedLump` (coke, C4=, C5=, C8 aromatics, FAME/RD) reaches a molecular or Gibbs adapter as a molecule | carry it as a lump with its element amounts (§54.2 R-ST-5) |\nImplementation mapping (provisional): the base row takes its subcase's `NarrowClaim`; the plan defines no ClaimClass values, so the class token `attributed_lump` is this registry's."
+
+[[refusal]]
 code = 919
 key = "job_budget_undeclared"
 class = "Substrate"
@@ -262,6 +383,28 @@ fix = { kind = "SupplyInput", field = "job_budget" }
 plan_text = "§60.9: | **919** | **job_budget_undeclared** | Substrate | **2** | forl-runtime | spine §6 machine envelope |\nImplementation mapping (provisional): Declare the cores, memory, wall-time and work envelope required by the plan's machine budget."
 
 [[refusal]]
+code = 923
+key = "flash_not_bracketed"
+class = "Substrate"
+exit = 3
+owner = "forl-thermo-bridge"
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-assay", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 921–926 | phase_outside_model (3), flash_ambiguous (3), flash_not_bracketed (3), reference_state_mismatch (5), assay_reduction_unqualified (3), thermo_region_uncertified_on_qualified_path (3); `FLASH_WORK_CAP` → 903 | Substrate | per row | thermo-bridge, assay | §55; B3 §4 |\nPart VIII §55: | 923 `FLASH_NOT_BRACKETED` | flash_not_bracketed | 3 |\nImplementation mapping (provisional): the plan names no fix; bringing the flash specification inside the bracket is a parameter retry, `NarrowDomain`."
+
+[[refusal]]
+code = 924
+key = "reference_state_mismatch"
+class = "Substrate"
+exit = 5
+owner = "forl-thermo-bridge"
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-assay", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "transform" }
+plan_text = "§60.9: | 921–926 | phase_outside_model (3), flash_ambiguous (3), flash_not_bracketed (3), reference_state_mismatch (5), assay_reduction_unqualified (3), thermo_region_uncertified_on_qualified_path (3); `FLASH_WORK_CAP` → 903 | Substrate | per row | thermo-bridge, assay | §55; B3 §4 |\nPart VIII §55: | 924 `REFERENCE_STATE_MISMATCH` | reference_state_mismatch | 5 |\nImplementation mapping (provisional): the base row takes its subcase's `SupplyInput { field: transform }`."
+
+[[refusal]]
 code = 927
 key = "binary_interaction_unsourced"
 class = "Substrate"
@@ -271,6 +414,41 @@ raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }]
 status = "Active"
 fix = { kind = "SourceBinaryInteraction" }
 plan_text = "§60.9: | **927** | **binary_interaction_unsourced**; fix `SourceBinaryInteraction { pair }` with a domain-valid source | Substrate | **5** | forl-thermo-bridge | §55.1 |"
+
+[[subcase]]
+code = 102
+key = "apportionment_domain_exceeded"
+raised_by = [{ crate = "forl-stream", phase = "M0" }, { crate = "forl-balance", phase = "M0" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9 (EDR keys): | `apportionment_domain_exceeded` | 102 element_closure | Law | 3 | forl-stream, forl-balance | §14.13 (FE-35): an apportionment input outside the declared integer domain (X·D overflows `i128`, negative or non-canonical weights, X > 0 with zero weights; FX-EDR-02) | `NarrowDomain` |"
+
+[[subcase]]
+code = 102
+key = "reaction_matrix_not_conserving"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+fix = { kind = "FixBasisMap" }
+plan_text = "§60.9 (EDR keys): | `reaction_matrix_not_conserving` | 102 element_closure | Law | 3 | forl-balance | §13.3 (FE-35): a stoichiometric matrix with A·N ≠ 0 (FX-EDR-20) | `FixBasisMap` |"
+
+[[subcase]]
+code = 105
+key = "extent_drives_species_negative"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9 (EDR keys): | `extent_drives_species_negative` | 105 attribute_inconsistency | Law | 3 | forl-balance | §14.13: a `ReactionExtent` with n + Nξ < 0 for some species (P1 G03 Q7) | `NarrowDomain` |"
+
+[[subcase]]
+code = 105
+key = "molecular_realizability_failed"
+raised_by = [{ crate = "forl-stream", phase = "M0" }]
+fix = { kind = "NarrowClaim", class = "attributed_lump" }
+plan_text = "§60.9 (EDR keys): | `molecular_realizability_failed` | 105 attribute_inconsistency | Law | 3 | forl-stream | §14.13: defined-species columns with no nonnegative composition meeting the formula, element and sub-account constraints | `NarrowClaim` (keep an attributed lump) |\nImplementation mapping (provisional): the class token `attributed_lump` is this registry's; the plan defines no ClaimClass values."
+
+[[subcase]]
+code = 106
+key = "credit_price_outside_domain"
+raised_by = [{ crate = "forl-rulebook", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "price" }
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\nImplementation mapping (provisional): the field path `price` is this registry's name for the plan's \"finite nonnegative price from an admissible card\"."
 
 [[subcase]]
 code = 109
@@ -557,3 +735,23 @@ raised_by = [{ crate = "forl-world", phase = "M5" }]
 fix = { kind = "NarrowDomain" }
 plan_text = "§60.9: | `w2_site_count_out_of_range` | 902 input_schema_unsupported | Substrate | 5 | forl-world (`multi-site`, M5) | §33.3, §39.3: a W2 manifest whose site count is outside 2–5 (P1 G14-I7) | `NarrowDomain` |"
 
+[[subcase]]
+code = 917
+key = "isomer_class_kind_mismatch"
+raised_by = [{ crate = "forl-basis", phase = "M0" }, { crate = "forl-matdb", phase = "M1" }]
+fix = { kind = "FixBasisMap" }
+plan_text = "§60.9 (EDR keys): | `isomer_class_kind_mismatch` | 917 pseudo_bound_as_species | Substrate | 5 | forl-basis (M0); forl-matdb (M1) | §54.2: a crosswalk row whose `IsomerClass` disagrees with the slot's `ComponentKind` (P1 G03 Q7) | `FixBasisMap` |"
+
+[[subcase]]
+code = 917
+key = "lump_bound_as_molecule"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-basis", phase = "M0" }]
+fix = { kind = "NarrowClaim", class = "attributed_lump" }
+plan_text = "§60.9 (EDR keys): | `lump_bound_as_molecule` | 917 pseudo_bound_as_species | Substrate | 5 | forl-matdb, thermo-bridge; forl-basis (layout bind guard, M0) | §14.3, §54.2: an `AttributedLump` reaching a molecular or Gibbs adapter | `NarrowClaim` |\nImplementation mapping (provisional): the class token `attributed_lump` is this registry's; the plan defines no ClaimClass values."
+
+[[subcase]]
+code = 924
+key = "energy_reference_mismatch"
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "transform" }
+plan_text = "§60.9 (EDR keys): | `energy_reference_mismatch` | 924 reference_state_mismatch | Substrate | 5 | thermo-bridge | §55 (home), §19: an enthalpy on another `EnthalpyReference` without an admitted transform | `SupplyInput { field: transform }` |"

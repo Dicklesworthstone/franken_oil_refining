@@ -4,8 +4,8 @@
 mod fsleaf_cmd;
 
 use crate::{
-    check_deps, close_lint, deps_lint, milestone, one_id, receipt, roster, target_dir, tree,
-    unsafe_lint,
+    check_deps, close_lint, deps_lint, milestone, one_id, receipt, refusal_lint, roster,
+    target_dir, tree, unsafe_lint,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -44,6 +44,12 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       with file, row and lint id; owner_rulings also gets BD-001's
                                                       Day-1 lint with the plan, ADRs and evidence links (BD-032);
                                                       --inputs DIR stands in for planning/ (rch workers lack it)
+  xtask lint refusals [--root DIR] [--refusals FILE] [--aliases FILE] [--catalogue FILE]
+                                                      INV-OWN-07: every refusal code, subcase and stated raiser in
+                                                      crates/*/src and xtask/src is registered in
+                                                      registries/refusals.toml; alias and retired codes are never
+                                                      reissued; the generated catalogue's recorded sha256s match the
+                                                      registry files (BD-031)
   xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
                                                       the one-owner check (BD-024)
   xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
@@ -88,6 +94,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "unsafe"], "L-11 unsafe"),
     (&["lint", "milestone"], "milestone"),
     (&["lint", "close-reasons"], "close reasons"),
+    (&["lint", "refusals"], "INV-OWN-07"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -133,6 +140,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "deps", ..] => lint_deps(&args[2..]),
         ["lint", "milestone", ..] => lint_milestone(&args[2..]),
         ["lint", "registries", ..] => lint_registries(&args[2..]),
+        ["lint", "refusals", ..] => lint_refusals(&args[2..]),
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
@@ -189,6 +197,36 @@ fn lint_unsafe(args: &[String]) -> i32 {
         .chain(&report.findings)
     {
         eprintln!("{} {}:{} {}: {}", f.krate, f.file, f.line, f.rule, f.detail);
+    }
+    print_json(&report.to_json());
+    report.exit_code()
+}
+
+fn lint_refusals(args: &[String]) -> i32 {
+    let mut o = refusal_lint::Options::at(&root_of(args));
+    for (flag, slot) in [
+        ("--refusals", &mut o.refusals),
+        ("--aliases", &mut o.aliases),
+        ("--catalogue", &mut o.catalogue),
+    ] {
+        if let Some(f) = opt(args, flag) {
+            *slot = PathBuf::from(f);
+        }
+    }
+    let report = refusal_lint::lint(&o);
+    for f in report
+        .unreadable
+        .iter()
+        .chain(&report.unparseable)
+        .chain(&report.findings)
+    {
+        eprintln!("{} {}:{} {}: {}", f.krate, f.file, f.line, f.rule, f.detail);
+    }
+    for n in &report.notes {
+        eprintln!(
+            "note: {} {}:{} {}: {}",
+            n.krate, n.file, n.line, n.rule, n.detail
+        );
     }
     print_json(&report.to_json());
     report.exit_code()

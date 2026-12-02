@@ -8,22 +8,26 @@ use forl_types::{Refusal, RefusalAdapterError, TimeDecodeError};
 
 impl CasError {
     pub fn to_refusal(&self) -> Result<Option<Refusal>, RefusalAdapterError> {
-        let (code, what) = match self {
-            Self::Mismatch { digest } => (
+        let refusal = match self {
+            Self::Mismatch { digest } => Refusal::new(
                 505,
+                None,
+                "forl-store",
                 format!("CAS bytes or length do not match asserted digest {digest}"),
-            ),
-            Self::Unreadable { digest, source } => (
+            )?,
+            Self::Unreadable { digest, source } => Refusal::new(
                 506,
+                None,
+                "forl-store",
                 format!(
                     "cannot read CAS digest {digest}: {source}; kind {:?}, OS {:?}",
                     source.kind(),
                     source.raw_os_error()
                 ),
-            ),
+            )?,
             Self::Io { .. } => return Ok(None),
         };
-        Ok(Some(Refusal::new(code, None, "forl-store", what)?))
+        Ok(Some(refusal))
     }
 }
 

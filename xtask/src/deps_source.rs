@@ -122,7 +122,8 @@ fn is_domain_tag(s: &str) -> bool {
         && ver.chars().all(|c| c.is_ascii_digit())
 }
 
-fn attrs_mark_test(attrs: &[syn::Attribute]) -> bool {
+/// A `#[test]`, or a `#[cfg(..)]` that names `test` outside `not(..)`.
+pub(crate) fn attrs_mark_test(attrs: &[syn::Attribute]) -> bool {
     attrs.iter().any(|a| {
         let p = a.path();
         if p.is_ident("test") {

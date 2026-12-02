@@ -1,5 +1,5 @@
 use crate::{Anchor, CasError};
-use forl_types::{DecodeError, IdError, RightsDecodeError, SchemaId, TimeDecodeError};
+use forl_types::{DecodeError, IdError, RightsDecodeError, SchemaId, TimeDecodeError, TimeRefusal};
 use std::{
     fmt, io,
     path::{Path, PathBuf},
@@ -90,6 +90,35 @@ impl StoreError {
             | Self::ReopenRequired
             | Self::UndeclaredSchema { .. }
             | Self::LockRecordRejected { .. } => None,
+        }
+    }
+
+    /// The registered subcase of [`Self::refusal_code`], when the refusal has one; `to_refusal` emits the same.
+    /// `xtask lint refusals` (INV-OWN-07) pairs this table with `refusal_code` and `raised_by` by pattern.
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Corrupt { .. } => Some("mid_log_corruption"),
+            Self::FreezeWithoutRuling { .. } => Some("freeze_without_ruling"),
+            Self::SchemaChangeWithoutMigration { .. } => Some("schema_change_without_migration"),
+            Self::Codec(_)
+            | Self::Rights(RightsDecodeError::Encoding(_))
+            | Self::Stamp(TimeDecodeError::Codec(_)) => Some(DecodeError::SUBCASE),
+            Self::Id(e) | Self::Rights(RightsDecodeError::Identifier(e)) => Some(e.subcase),
+            Self::Stamp(TimeDecodeError::Refusal(r)) => Some(r.subcase()),
+            _ => None,
+        }
+    }
+
+    /// The crate that raises [`Self::refusal_code`]. A relayed `forl-types` error keeps its type-crate raise site;
+    /// every other refusal here is the store's own.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Codec(_)
+            | Self::Rights(RightsDecodeError::Encoding(_))
+            | Self::Stamp(TimeDecodeError::Codec(_)) => "forl-types",
+            Self::Id(e) | Self::Rights(RightsDecodeError::Identifier(e)) => e.raised_by(),
+            Self::Stamp(TimeDecodeError::Refusal(_)) => TimeRefusal::RAISER,
+            _ => "forl-store",
         }
     }
 }

@@ -20,6 +20,10 @@
 //! the workspace-lint roster (`lint --list`) and `lint all`, whose `--gate G-WS-01` run writes the G-WS-01
 //! `GateRunRef`: see [`milestone`] and [`roster`].
 //!
+//! BD-031 adds `lint refusals` (INV-OWN-07): codes, subcases and raisers in the crates against
+//! `registries/refusals.toml`, never-reissued alias and retired codes, and the generated catalogue's freshness: see
+//! [`refusal_lint`].
+//!
 //! BD-028 adds the FrankenSim leaf-closure receipt (`receipt fsleaf-*`, `receipt verify-fsleaf`): see [`fsleaf`].
 //!
 //! The binary's subcommands are in [`cli`].
@@ -35,6 +39,7 @@ pub mod lexer;
 pub mod milestone;
 pub mod one_id;
 pub mod receipt;
+pub mod refusal_lint;
 pub mod roster;
 pub mod target_dir;
 pub mod tree;
