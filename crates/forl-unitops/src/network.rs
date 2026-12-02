@@ -207,6 +207,8 @@ pub enum NetworkKernelError {
     /// The chosen accounting grain would place nonzero flow enthalpy on an
     /// empty material outlet. Use a finer grain or a characterized caloric model.
     EnergyOnEmptyOutlet(usize),
+    /// Empty physical material may not carry extensive inlet enthalpy.
+    EnergyOnEmptyInlet(usize),
     Inventory(InventoryError),
     Split(SplitError<ApportionmentError>),
     Apportionment(ApportionmentError),
@@ -219,6 +221,7 @@ impl NetworkKernelError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::RungMismatch | Self::EnergyOnEmptyOutlet(_) => Some(106),
+            Self::EnergyOnEmptyInlet(_) => Some(103),
             Self::Apportionment(_)
             | Self::Split(SplitError::Apportionment(_))
             | Self::Split(SplitError::Overflow | SplitError::InvalidAllocation)
@@ -299,6 +302,28 @@ fn check_inputs(
     Ok(())
 }
 
+
+// Even a standalone header or splitter must not transfer phantom enthalpy.
+// The flowsheet also checks this at graph boundaries, but these kernels are
+// independently callable and must enforce the same physical invariant.
+fn check_flow_inlets(
+    layout: &ComponentLayout,
+    inputs: &[ProcessStream],
+    reference: EnthalpyReferenceId,
+) -> Result<(), NetworkKernelError> {
+    for (index, stream) in inputs.iter().enumerate() {
+        let elements = stream.inventory.elements(layout).map_err(NetworkKernelError::Inventory)?;
+        let joules = stream.flow_enthalpy_on(reference)
+            .map_err(|error| NetworkKernelError::Enthalpy(EnthalpyError::Reference(error)))?;
+        if elements.ash_ug == 0 && elements.atoms_nmol.iter().all(|amount| *amount == 0)
+            && joules != 0
+        {
+            return Err(NetworkKernelError::EnergyOnEmptyInlet(index));
+        }
+    }
+    Ok(())
+}
+
 // A supplied card is a source reference. Bind the actual adapter parameters as
 // a derived card identity so replacing split weights cannot keep the same spec.
 fn bind_card(
@@ -364,6 +389,7 @@ impl UnitKernel for Mixer {
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
         check_inputs(&self.spec, layout, inputs, opening_holdup)?;
+        check_flow_inlets(layout, inputs, self.spec.card.reference())?;
         let enthalpies: Vec<_> = inputs.iter().map(|stream| stream.enthalpy).collect();
         let enthalpy = TotalEnthalpy::sum(self.spec.card.reference(), &enthalpies)
             .map_err(NetworkKernelError::Enthalpy)?;
@@ -443,6 +469,7 @@ impl UnitKernel for ExactSplitter {
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
         check_inputs(&self.spec, layout, inputs, opening_holdup)?;
+        check_flow_inlets(layout, inputs, self.spec.card.reference())?;
         let feed = &inputs[0];
         let reference = self.spec.card.reference();
         let total_j = feed
