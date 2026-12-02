@@ -8,8 +8,10 @@
 //! imply HDN, aromatic saturation, catalyst-life or separator characterization.
 
 mod card;
+mod hydrogen;
 mod kinetics;
 pub use card::{HdsStoichiometry, HydrotreaterCard, HydrotreaterComponent};
+pub use hydrogen::{HydrogenPolicy, HydrogenSupplyReport, HydrogenSupplyStatus};
 pub use kinetics::{
     HdsCoefficients, HdsDomain, HdsKineticError, HdsKineticEvaluation, HdsKinetics,
     HydrotreaterConditions,
@@ -55,6 +57,7 @@ pub enum HydrotreaterError {
     Overflow,
     Kinetics(HdsKineticError),
     Inventory(InventoryError),
+    Apportionment(ApportionmentError),
     Structural(StructuralMapError<ApportionmentError>),
     Reaction(AttributedReactionError),
 }
@@ -70,7 +73,7 @@ impl HydrotreaterError {
                 Some(106)
             }
             Self::Kinetics(HdsKineticError::InvalidCard) => Some(902),
-            Self::Structural(StructuralMapError::Apportionment(_)) => {
+            Self::Apportionment(_) | Self::Structural(StructuralMapError::Apportionment(_)) => {
                 Some(ApportionmentError::CODE)
             }
             Self::Structural(_) | Self::InvalidRefractorySulfur(_) => Some(104),
@@ -84,7 +87,7 @@ impl HydrotreaterError {
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
             Self::Reaction(error) => error.subcase(),
-            Self::Structural(StructuralMapError::Apportionment(_)) => {
+            Self::Apportionment(_) | Self::Structural(StructuralMapError::Apportionment(_)) => {
                 Some(ApportionmentError::SUBCASE)
             }
             _ => None,
@@ -94,7 +97,9 @@ impl HydrotreaterError {
     pub fn raised_by(&self) -> &'static str {
         match self {
             Self::Reaction(error) => error.raised_by(),
-            Self::Structural(StructuralMapError::Apportionment(_)) => ApportionmentError::RAISED_BY,
+            Self::Apportionment(_) | Self::Structural(StructuralMapError::Apportionment(_)) => {
+                ApportionmentError::RAISED_BY
+            }
             Self::Structural(_) => "forl-basis",
             Self::Inventory(_) => "forl-stream",
             _ => "forl-unitops",
@@ -159,6 +164,9 @@ impl RefractorySulfur {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HdsCutExtent {
     pub component: ComponentIx,
+    /// Kinetic request after the original sulfur/refractory grain settling.
+    /// Zero in the explicit no-hydrogen branch, where kinetics are not evaluated.
+    pub requested_sulfur_removed: ReactionExtent,
     pub sulfur_removed: ReactionExtent,
     pub refractory_removed_umol: i64,
     pub sulfur_retained_umol: i64,
@@ -172,6 +180,9 @@ pub struct HydrotreaterProducts {
     pub effluent: StreamInventory,
     pub refractory: RefractorySulfur,
     pub kinetics: HdsKineticEvaluation,
+    /// Requested and executed hydrogen accounting. NoHydrogen explicitly marks
+    /// the identity kinetic placeholder as unevaluated, not an extrapolation.
+    pub hydrogen_supply: HydrogenSupplyReport,
     pub extents: Vec<HdsCutExtent>,
     /// These exact totals derive from the same extents used by the material
     /// reaction executor; they are not independently rounded flow estimates.
@@ -182,9 +193,15 @@ pub struct HydrotreaterProducts {
     /// Actual sulfur on retained oil's mass basis, after hydrogen uptake and
     /// H₂S departure. This differs from the kinetic inlet-mass convention.
     pub product_sulfur_ppmw: f64,
-    /// Actual remaining sulfur minus kinetic remaining sulfur, both in ppmw
-    /// on inlet oil mass. This exposes fixed-point quantization resolution.
+    /// Requested grain-settled remaining sulfur minus kinetic remaining sulfur,
+    /// both in ppmw on inlet oil mass. Supply limitation is reported separately.
     pub sulfur_quantization_residual_ppmw: f64,
+    /// Additional retained sulfur caused by the hydrogen allocation, in ppmw
+    /// on inlet oil mass. Zero when the kinetic request is fully supplied.
+    pub sulfur_supply_shortfall_ppmw: f64,
+    /// Actual integer sulfur removal divided by incoming oil sulfur.
+    pub achieved_removed_fraction: f64,
+    /// The kinetic request's weights, not the achieved supply-limited removal.
     pub removal_parts: u64,
     pub total_parts: u64,
     pub receipts: Vec<ApportionmentReceipt>,
@@ -202,6 +219,32 @@ impl HydrotreaterCard {
         refractory: &RefractorySulfur,
         weights: &AtomicWeights,
         conditions: HydrotreaterConditions,
+    ) -> Result<HydrotreaterProducts, HydrotreaterError> {
+        self.run_with_hydrogen_policy(
+            layout,
+            feed,
+            refractory,
+            weights,
+            conditions,
+            HydrogenPolicy::RequireKineticConversion,
+        )
+    }
+
+    /// Execute a declared response to scarce hydrogen. LimitToAvailable keeps
+    /// the kinetic request as evidence and lowers only the actually executed
+    /// integer extents; it never creates hydrogen or hides unmet conversion.
+    /// With zero actual H2, that policy accepts an explicit zero partial
+    /// pressure as a no-reaction branch after checking all other card domains.
+    /// Positive pressures outside the kinetic domain continue to refuse.
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_with_hydrogen_policy(
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+        refractory: &RefractorySulfur,
+        weights: &AtomicWeights,
+        conditions: HydrotreaterConditions,
+        hydrogen_policy: HydrogenPolicy,
     ) -> Result<HydrotreaterProducts, HydrotreaterError> {
         use HydrotreaterError::*;
         if self.layout != layout.digest() || feed.layout_digest() != self.layout {
@@ -280,10 +323,14 @@ impl HydrotreaterCard {
         } else {
             total_refractory as f64 / total_sulfur as f64
         };
-        let kinetics = self
-            .kinetics
-            .evaluate(inlet_sulfur_ppmw, refractory_share, conditions)
-            .map_err(Kinetics)?;
+        let available_hydrogen_nmol = hydrogen::available_nmol(feed, self.stoichiometry.hydrogen)?;
+        let no_hydrogen = hydrogen_policy == HydrogenPolicy::LimitToAvailable
+            && available_hydrogen_nmol == 0;
+        let kinetics = if no_hydrogen {
+            self.kinetics.without_hydrogen(inlet_sulfur_ppmw, refractory_share, conditions)
+        } else {
+            self.kinetics.evaluate(inlet_sulfur_ppmw, refractory_share, conditions)
+        }.map_err(Kinetics)?;
         let removal_parts = quantize_fraction(kinetics.removed_fraction, self.denominator);
         let recipients = [
             RecipientWeight {
@@ -296,10 +343,8 @@ impl HydrotreaterCard {
             },
         ];
         let mut extents = Vec::with_capacity(oil.len());
-        let mut reaction_extents = Vec::with_capacity(oil.len());
-        let mut remaining_refractory = BTreeMap::new();
         let mut receipts = Vec::with_capacity(oil.len() * 2);
-        let mut sulfur_removed = 0i128;
+        let mut requested_sulfur_removed = 0i128;
         for &ix in &oil {
             let sulfur = sulfur_umol(feed, ix);
             let hard_s = refractory.amounts_umol[&ix];
@@ -325,13 +370,12 @@ impl HydrotreaterCard {
             let retained = split.children[0].1;
             let removed = split.children[1].1;
             let extent = ReactionExtent(removed.total);
-            reaction_extents.push((ix.0, extent));
-            sulfur_removed = sulfur_removed
+            requested_sulfur_removed = requested_sulfur_removed
                 .checked_add(i128::from(removed.total))
                 .ok_or(Overflow)?;
-            remaining_refractory.insert(ix, retained.subaccounts[0]);
             extents.push(HdsCutExtent {
                 component: ix,
+                requested_sulfur_removed: extent,
                 sulfur_removed: extent,
                 refractory_removed_umol: removed.subaccounts[0],
                 sulfur_retained_umol: retained.total,
@@ -339,6 +383,21 @@ impl HydrotreaterCard {
             });
             receipts.extend(split.receipts);
         }
+        let hydrogen_supply = hydrogen::allocate(
+            self,
+            hydrogen_policy,
+            available_hydrogen_nmol,
+            no_hydrogen,
+            requested_sulfur_removed,
+            &mut extents,
+            &mut receipts,
+        )?;
+        let sulfur_removed = hydrogen_supply.consumed_umol
+            / i128::from(self.stoichiometry.hydrogen_per_sulfur);
+        let reaction_extents: Vec<_> = extents.iter()
+            .map(|cut| (cut.component.0, cut.sulfur_removed)).collect();
+        let remaining_refractory: BTreeMap<_, _> = extents.iter()
+            .map(|cut| (cut.component, cut.refractory_retained_umol)).collect();
         let effluent = self
             .reactions
             .apply_to_stream(layout, feed, &reaction_extents)
@@ -368,9 +427,18 @@ impl HydrotreaterCard {
         let sulfur_retained = total_sulfur.checked_sub(sulfur_removed).ok_or(Overflow)?;
         let sulfur_retained_mass = sulfur_mass(sulfur_retained)?;
         let product_sulfur_ppmw = ppmw(sulfur_retained_mass, oil_mass_out_fg);
-        let sulfur_quantization_residual_ppmw =
-            ppmw(sulfur_retained_mass, oil_mass_in_fg) - kinetics.outlet_sulfur_ppmw;
-        if !product_sulfur_ppmw.is_finite() || !sulfur_quantization_residual_ppmw.is_finite() {
+        let requested_retained = total_sulfur.checked_sub(requested_sulfur_removed).ok_or(Overflow)?;
+        let sulfur_quantization_residual_ppmw = ppmw(sulfur_mass(requested_retained)?, oil_mass_in_fg)
+            - kinetics.outlet_sulfur_ppmw;
+        let sulfur_supply_shortfall_ppmw = ppmw(
+            sulfur_mass(requested_sulfur_removed.checked_sub(sulfur_removed).ok_or(Overflow)?)?,
+            oil_mass_in_fg,
+        );
+        let achieved_removed_fraction = if total_sulfur == 0 { 0.0 }
+            else { sulfur_removed as f64 / total_sulfur as f64 };
+        if !product_sulfur_ppmw.is_finite() || !sulfur_quantization_residual_ppmw.is_finite()
+            || !sulfur_supply_shortfall_ppmw.is_finite() || !achieved_removed_fraction.is_finite()
+        {
             return Err(NumericalRange);
         }
         let refractory = RefractorySulfur::new(layout, &effluent, remaining_refractory)?;
@@ -378,6 +446,7 @@ impl HydrotreaterCard {
             effluent,
             refractory,
             kinetics,
+            hydrogen_supply,
             extents,
             hydrogen_consumed_umol: sulfur_removed
                 .checked_mul(i128::from(self.stoichiometry.hydrogen_per_sulfur))
@@ -387,6 +456,8 @@ impl HydrotreaterCard {
             oil_mass_out_fg,
             product_sulfur_ppmw,
             sulfur_quantization_residual_ppmw,
+            sulfur_supply_shortfall_ppmw,
+            achieved_removed_fraction,
             removal_parts,
             total_parts: self.denominator,
             receipts,

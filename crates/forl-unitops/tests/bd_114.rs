@@ -11,6 +11,7 @@ use forl_types::{
     UnitId,
 };
 use forl_unitops::hydrotreater::{
+    HydrogenPolicy, HydrogenSupplyStatus,
     HdsCoefficients, HdsDomain, HdsKineticError, HdsKinetics, HdsStoichiometry, HydrotreaterCard,
     HydrotreaterComponent, HydrotreaterConditions, HydrotreaterError, RefractorySulfur,
 };
@@ -223,3 +224,6 @@ mod material;
 
 #[path = "bd_114/admission.rs"]
 mod admission;
+
+#[path = "bd_114/hydrogen.rs"]
+mod hydrogen;

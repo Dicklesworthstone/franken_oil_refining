@@ -142,8 +142,17 @@ effluent as liquid at the prescribed reactor temperature. The adapter computes
 and bounds signed isothermal duty using those outlet energies and the actual
 inlet energies. This fixed-composition caloric approximation does not establish
 composition-sensitive formation data or qualified reaction heats. Gas
-dissolution, compression and automatic conversion limiting on an H2 shortfall
-remain outside this adapter; native insufficient-hydrogen refusals are retained.
+dissolution and compression remain outside this adapter.
+
+The default operation explicitly limits conversion to the actual available
+hydrogen stock. Requested and executed cut extents, supply status and sulfur
+shortfall remain distinct in the report; the independent molecular audit uses
+the executed extents. Exactly absent H2 has a domain-checked no-reaction branch
+at zero partial pressure, without extrapolating the fitted kinetics. Positive
+partial pressures outside the fitted domain still refuse 106. Callers needing
+the original strict native reaction refusal can select RequireKineticConversion
+through new_with_hydrogen_policy. The policy enters the operation-card identity.
+Source-capacity limits and heat-duty limits still bind independently.
 
 ## Reacting hydrogen integration fixture
 

@@ -61,6 +61,46 @@ The response module implements a first-order lag with dead time for scalar setpo
 simulation clock. The checkpoint includes the active response segment and pending commands.
 Process-specific calibration and validation against operating data remain open.
 
+## Hydrogen-limited hydrodesulfurization
+
+The hydrotreater reacts the actual attributed oil sulfur and defined H2 stock
+through admitted, exactly balanced reaction columns. Refractory sulfur remains
+a bounded subaccount of the oil sulfur and is re-bound to the returned material
+digest. The fitted kinetic request and the executed integer extents are separate.
+
+HydrotreaterCard::run retains strict requested-conversion behavior. The explicit
+run_with_hydrogen_policy method also supports HydrogenPolicy::LimitToAvailable:
+it floors the available physical nanomoles to complete stoichiometric reaction
+quanta, apportions those quanta over the requested oil-cut extents, then allocates
+each executed extent over its requested ordinary and refractory sulfur. Both
+allocations use forl-balance's deterministic apportioner and return its receipts.
+Unused hydrogen, all retained sulfur and every pre-existing molecular carry
+remain in the effluent. A shortage raises actual product sulfur (INV-PS-07).
+
+The hydrogen supply report distinguishes sufficient supply, limited supply and
+exactly absent hydrogen. It exposes actual stock, requested demand when evaluated,
+and actual consumption. Quantization residual and supply shortfall are separate
+diagnostics, and achieved removal uses the executed extents. At exactly zero H2,
+the limiting policy accepts zero partial pressure and returns a no-reaction
+result after checking temperature, LHSV, activity and feed domains. It does not
+evaluate the positive-pressure kinetic law or invent a requested demand. Positive
+pressure outside the fitted domain continues to refuse 106.
+
+The network adapter uses LimitToAvailable by default. Its explicit
+new_with_hydrogen_policy constructor can retain strict behavior, and the selected
+policy is bound into the operation-card digest. Inlet molecular amounts determine
+H2 partial pressure. The output carries actual reaction extents for independent
+molecular replay, and actual caloric outlet energies determine the bounded signed
+utility duty. Empty material cannot carry nonzero inlet energy.
+
+The scarcity regressions cover multiple cuts, refractory bounds, signed-carry
+boundaries, deterministic ties, zero hydrogen, strict compatibility, operation
+identity and independent material/energy audits. Source review and Rust syntax
+parsing succeeded; compilation and execution remain pending on an authorized
+RCH worker or DSR build host. This is a provisional BD-114/BD-117.1 integration
+slice, without qualified reaction heats, complete hydroprocessing chemistry or
+closure of the full beads.
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard

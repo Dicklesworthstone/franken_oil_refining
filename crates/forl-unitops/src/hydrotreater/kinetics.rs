@@ -137,6 +137,44 @@ impl HdsKinetics {
         self.domain
     }
 
+    fn nonpressure_inputs_in_domain(
+        &self,
+        inlet_sulfur_ppmw: f64,
+        refractory_share: f64,
+        conditions: HydrotreaterConditions,
+    ) -> bool {
+        let d = self.domain;
+        inside(d.temperature_k, conditions.temperature_k)
+            && inside(d.lhsv_per_hour, conditions.lhsv_per_hour)
+            && inside(d.inlet_sulfur_ppmw, inlet_sulfur_ppmw)
+            && inside([0.0, 1.0], conditions.activity)
+            && inside([0.0, 1.0], refractory_share)
+            && (inlet_sulfur_ppmw != 0.0 || refractory_share == 0.0)
+    }
+
+    /// A stoichiometric zero-supply branch, not the positive-pressure kinetic
+    /// model evaluated outside its box. The caller has verified that H2 stock
+    /// is exactly zero; all other input domains still apply.
+    pub(super) fn without_hydrogen(
+        &self,
+        inlet_sulfur_ppmw: f64,
+        refractory_share: f64,
+        conditions: HydrotreaterConditions,
+    ) -> Result<HdsKineticEvaluation, HdsKineticError> {
+        if conditions.hydrogen_partial_pressure_pa != 0.0
+            || !self.nonpressure_inputs_in_domain(inlet_sulfur_ppmw, refractory_share, conditions)
+        {
+            return Err(HdsKineticError::OutsideDomain);
+        }
+        Ok(HdsKineticEvaluation {
+            inlet_sulfur_ppmw,
+            outlet_sulfur_ppmw: inlet_sulfur_ppmw,
+            removed_fraction: 0.0,
+            refractory_share,
+            log_exposure: None,
+        })
+    }
+
     /// Integrated nth-order HDS, including its continuous first-order limit.
     ///
     /// The refractory share changes the lumped rate; it is not an undeclared
@@ -148,17 +186,11 @@ impl HdsKinetics {
         refractory_share: f64,
         conditions: HydrotreaterConditions,
     ) -> Result<HdsKineticEvaluation, HdsKineticError> {
-        let d = self.domain;
-        if !inside(d.temperature_k, conditions.temperature_k)
+        if !self.nonpressure_inputs_in_domain(inlet_sulfur_ppmw, refractory_share, conditions)
             || !inside(
-                d.hydrogen_partial_pressure_pa,
+                self.domain.hydrogen_partial_pressure_pa,
                 conditions.hydrogen_partial_pressure_pa,
             )
-            || !inside(d.lhsv_per_hour, conditions.lhsv_per_hour)
-            || !inside(d.inlet_sulfur_ppmw, inlet_sulfur_ppmw)
-            || !inside([0.0, 1.0], conditions.activity)
-            || !inside([0.0, 1.0], refractory_share)
-            || (inlet_sulfur_ppmw == 0.0 && refractory_share != 0.0)
         {
             return Err(HdsKineticError::OutsideDomain);
         }
