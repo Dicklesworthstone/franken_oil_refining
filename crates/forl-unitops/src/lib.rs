@@ -13,6 +13,7 @@ pub mod heater;
 pub mod hydrotreater;
 pub mod kremser;
 pub mod network;
+pub mod oxidation;
 pub mod psa;
 pub mod pumparound;
 mod recovery;

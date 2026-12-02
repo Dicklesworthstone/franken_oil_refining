@@ -228,6 +228,39 @@ This is a fixed-state, nonvolatile-solvent model. Electrolyte speciation, solven
 degradation, regenerator steam, the SWS/SRU/TGTU chain and qualified chemical
 absorption heats remain outside this slice. Full BD-117.2 remains open.
 
+## Oxygen-limited molecular oxidation
+
+oxidation::OxidationCard supplies a provisional BD-117.3 furnace/incinerator
+material model. The real mixed inlet contains both fuel and oxygen. Six admitted
+reaction columns cover H2S, elemental S, H2, CO, CH4 and optional NH3 oxidation;
+their products are SO2, water, CO2 and N2. Every chemical role is checked against
+the layout's species token and formula. Additional inerts are explicitly bound
+noble gases; unsupported sulfur compounds, hydrocarbons and traces refuse.
+
+The card gives each fuel an exact rational conversion target and declares the
+order in which fuels receive oxygen. Actual oxygen availability bounds every
+extent. Oxygen shortage leaves real unconverted fuel in the outlet. Below the
+card's ammonia-destruction temperature, NH3 remains and the report names that
+consequence separately from oxygen shortage. The temperature and total physical
+feed inventory must remain inside the characterized domain and capacity.
+
+The shared StoichMatrix executes whole-micromole reaction extents and preserves
+signed nanomole carries. Consequently arbitrary odd H2S amounts or carries can
+leave residual sulfur even with excess oxygen. The report distinguishes that
+reaction-grain residual from oxygen limitation and always satisfies the exact
+identity: inlet sulfur = outlet SO2 sulfur + remaining H2S/elemental sulfur.
+The model never manufactures complete combustion by dropping residual material.
+
+This is a supplied-characterization conversion model, not flame equilibrium,
+residence-time kinetics, an inferred air supply or a qualified destruction
+efficiency. No heat or external emissions inventory is inferred from a material
+card alone. Thirteen native regressions cover independently known products,
+furnace air trim, priorities, NH3 temperature, carries, exact rational targets,
+capacity, overflow and independent molecular audits. Native execution of this
+new suite remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test oxidation
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard
