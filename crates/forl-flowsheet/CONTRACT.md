@@ -182,18 +182,32 @@ execution remains pending on a configured RCH worker or DSR build host.
 ## Reacting hydrogen integration fixture
 
 hydrogen_recycle connects the actual header, HDS, PT separator and exact splitter
-adapters in one four-unit graph. Oil enters the reactor separately from makeup
-and recycled gas. H2S and inert N2 accumulate in the gas loop; purge changes the
-actual H2 mole fraction, hydrogen partial pressure and resulting HDS conversion.
-The separator is explicitly routed (oil liquid; declared gases vapor), with all
-phase enthalpies evaluated at its characterized temperature.
+adapters, optionally adding amine contact between separator vapor and purge.
+Oil enters the reactor separately from makeup and recycled gas. Purge, actual
+makeup H2 and active amine circulation are configurable. Both graph variants
+use automatic tear selection and zero initial streams at the returned tear
+outlets. H2S and inert N2 affect the actual H2 mole fraction and HDS kinetics;
+the physical supply policy bounds execution when the available hydrogen is
+insufficient. The separator is explicitly routed (oil liquid; gases vapor),
+with all phase enthalpies evaluated at its characterized temperature.
+
+The optional amine feed contains actual MEA and 0.01 mol H2S per mol amine.
+Its rich solvent is an external product, and a zero-gas startup pass preserves
+that lean inventory under the no-contact branch. The fixed 350 K, 5 MPa card
+has three theoretical stages, linear equilibrium slope 0.001 and maximum total
+acid loading 0.45. All of those values are synthetic fixture inputs. No solvent
+regeneration, steam, reagent speciation or chemical absorption heat is inferred.
 
 For the fixture's two-H2-per-S reaction and exact accepted recycle, the external
-purge must carry fresh H2 minus twice the executed sulfur-removal extent, H2S
-equal to that extent, and all fresh N2. Oil retains its original carbon, gains
-two H atoms per sulfur atom removed, and loses exactly that sulfur. Four
-integration regressions check those independent identities, purge response,
-explicit refusals and repeatable complete receipts.
+purge must carry fresh H2 minus twice the executed sulfur-removal extent and
+all fresh N2. Purged H2S plus rich-solvent H2S, less the actual lean-solvent H2S
+input, equals that extent. MEA leaves entirely in rich solvent. Oil retains its
+original carbon, gains two H atoms per sulfur atom removed, and loses exactly
+that sulfur. At zero H2, conversion is zero while loaded solvent can still
+desorb acid into the gas. The scarcity witness with 100% purge and 100,000 umol
+fresh H2 has exactly 50,000 umol supported sulfur removal. Integration
+regressions encode these identities, solvent/purge effects, missing-convergence
+and invalid-feed refusals, and repeatable complete receipts.
 
 A separate real two-PH-unit integration regression leaves 1 J of numerical
 residual in each unit while preserving each prescribed 1 J heat duty. Unit
@@ -204,9 +218,9 @@ Both integration cases use synthetic characterization. Their expected arithmetic
 and sources were reviewed; no native execution or physical qualification is
 claimed. On an authorized worker:
 
-    cargo test --locked -p forl-unitops --test network_thermal --test network_hydrotreater
+    cargo test --locked -p forl-unitops --test bd_114 --test network_hydrotreater --test bd_117_amine --test network_amine
     cargo test --locked -p forl-flowsheet
-    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
+    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 4000000 8000000
 
 ## Existing CDU integration fixture
 

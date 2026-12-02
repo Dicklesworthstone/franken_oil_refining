@@ -76,36 +76,64 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
-## Run a reacting hydrogen recycle
+## Explore hydrogen supply and acid-gas recycle
 
 The `hydrogen_recycle` example connects a makeup/recycle gas header, the existing
-hydrodesulfurization reactor, a cooled separator, and a purge splitter through
-`forl-flowsheet`. Actual hydrogen, hydrogen-sulfide and nitrogen amounts determine
-reactor hydrogen partial pressure. That pressure drives the existing HDS kinetics,
-so changing the purge changes the reactor's conversion and product sulfur.
+hydrodesulfurization reactor, a cooled separator, an optional amine contactor,
+and a purge splitter through `forl-flowsheet`. Actual hydrogen, hydrogen-sulfide
+and nitrogen amounts determine reactor hydrogen partial pressure. That pressure
+drives HDS kinetics; actual H2 stock bounds the executed reaction extents.
+An H2 shortage therefore raises product sulfur, and exactly zero H2 gives an
+explicit no-reaction result. The graph selects its recycle tears automatically.
+
+When enabled, the amine contactor receives a real MEA solvent inventory with
+0.01 mol H2S per mol active amine. Captured H2S leaves in a rich-solvent product.
+The contactor's three-stage equilibrium and shared loading-capacity card are
+characterized at 350 K and 5 MPa; another operating point requires another card.
+Solvent circulation changes acid slip, recycle purity and reactor conversion in
+the same network. Incoming solvent acid participates in the external balance.
 
 Run only on a configured **RCH worker or DSR build host**:
 
 ```sh
-# Purge percentage, followed by maximum recycle passes.
-cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
-cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 60 256
+# Baseline: purge percentage, maximum recycle passes.
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512
+
+# Also supply makeup H2 and active amine, in micromoles per accounting interval.
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 4000000 8000000
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 4000000 1000000
+
+# A hydrogen-limited case with no gas recirculation, then a zero-H2 case.
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 100 32 100000 1000000
+cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 0 8000000
 ```
 
-The command reports recycle passes, hydrogen partial pressure and sulfur removal,
-plus the accepted plant accounting receipt. The regression fixtures check exact
-external hydrogen/sulfur/nitrogen balances, heating and cooling signs, repeatable
-receipts, and the effect of purge on purity and conversion.
+Omitting the third argument uses 4,000,000 micromoles of makeup H2. Omitting
+the fourth leaves the amine unit out; supplying zero includes its no-solvent
+bypass. Purge must be 1–100%, the pass allowance must be positive, and feed
+amounts must be nonnegative. These are fixture inventories, not plant-rate units.
 
-The oil characterization, kinetics and caloric data are synthetic. This example
-uses explicit gas/liquid routing at the separator and a fixed-composition caloric
-approximation; it does not establish high-pressure phase equilibrium, compression
-work or qualified reaction heats. The new Rust suites still await execution on
-an authorized worker.
+CSV output reports the configured feeds, recycle passes, hydrogen partial
+pressure, sulfur removal, oil sulfur remaining, purged H2S and net H2S pickup
+by solvent. The plant accounting receipt is printed separately. Regression
+fixtures encode exact external hydrogen/sulfur/nitrogen and solvent balances,
+heating/cooling signs, receipt repeatability, scarcity and zero-H2 cases, and
+the effects of purge and solvent capacity. The 100,000-micromole H2 case has
+an independently specified maximum of 50,000 micromoles sulfur removal under
+the fixture's two-H2-per-S stoichiometry.
+
+The oil characterization, kinetics, solvent equilibrium and caloric data are
+synthetic. The separator uses explicit gas/liquid routing, and the caloric
+approximation does not establish high-pressure phase equilibrium, compression
+work, chemical absorption heat or qualified reaction heats. Rich solvent is an
+explicit external product; no regenerator, steam use or solvent recovery is
+inferred. The added Rust suites have passed source review and syntax parsing;
+compilation, numerical convergence and test execution await an authorized worker.
 
 For other flowsheets, `network::thermal` supplies reusable fixed-temperature and
-prescribed-duty PH flash adapters, and `network::hydrotreater` supplies the
-reacting adapter. Their operating constraints and accounting rules are described
+prescribed-duty PH flash adapters, `network::hydrotreater` supplies the reacting
+adapter, and `network::amine` supplies the loaded-solvent contactor. Their
+operating constraints and accounting rules are described
 in the [flowsheet contract](crates/forl-flowsheet/CONTRACT.md).
 
 ## Run an exactly audited CDU recycle

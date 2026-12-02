@@ -6,6 +6,9 @@ use fixture::{H2, H2S, N2, OIL, id, run_case, species_nmol};
 use forl_flowsheet::RunError;
 use forl_flowsheet::network::MaterialAmount;
 
+#[path = "network_hydrogen/amine.rs"]
+mod amine;
+
 #[test]
 fn reacting_recycle_closes_hydrogen_sulfur_inerts_and_total_energy() {
     let result = run_case(20, 256).unwrap();

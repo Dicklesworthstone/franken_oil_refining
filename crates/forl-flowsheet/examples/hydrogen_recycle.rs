@@ -1,7 +1,7 @@
 //! Synthetic hydrogen recycle with composition-dependent hydrodesulfurization.
 //!
-//! Four existing kernels form one audited network: makeup/recycle header,
-//! HDS reactor, cooled separator, and purge/recycle splitter. The separator
+//! A makeup/recycle header, HDS reactor, cooled separator, optional amine
+//! contactor, and purge/recycle splitter form one audited network. The separator
 //! uses explicit characterized phase routes, not a supercritical-H2 VLE claim.
 //! All kinetic/caloric numbers below are fixture inputs, not refinery data.
 //! No compressor is inferred: the loop and makeup share the declared pressure.
@@ -10,6 +10,7 @@ use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::caloric::{
     CaloricCard, CaloricCoefficients, CaloricDomain, CaloricPackage, CaloricPhase,
 };
+use forl_flowsheet::network::amine::{AmineKernel, AmineKernelError, AmineOperation};
 use forl_flowsheet::network::hydrotreater::{
     HydrotreaterKernel, HydrotreaterKernelError, HydrotreaterOperation,
 };
@@ -25,6 +26,7 @@ use forl_unitops::hydrotreater::{
     HdsCoefficients, HdsDomain, HdsKinetics, HdsStoichiometry, HydrotreaterCard,
     HydrotreaterComponent, RefractorySulfur,
 };
+use forl_unitops::amine::{AmineCard, AmineSpecification, LoadingLimit};
 use forl_unitops::separation::{FlashBinding, FlashConditions, PhaseOutlet};
 use std::collections::BTreeMap;
 
@@ -32,13 +34,15 @@ pub const OIL: ComponentIx = ComponentIx(0);
 pub const H2: ComponentIx = ComponentIx(1);
 pub const H2S: ComponentIx = ComponentIx(2);
 pub const N2: ComponentIx = ComponentIx(3);
+pub const MEA: ComponentIx = ComponentIx(4);
 pub const OIL_SULFUR_UMOL: i64 = 1_000_000;
 pub const MAKEUP_H2_UMOL: i64 = 4_000_000;
 pub const MAKEUP_N2_UMOL: i64 = 1_000_000;
 pub const PRESSURE_PA: f64 = 5_000_000.0;
-const CALORIC_DATA: [(ComponentIx, f64, f64); 4] = [
+const CALORIC_DATA: [(ComponentIx, f64, f64); 5] = [
     (OIL, 0.0, 2000.0), (H2, 0.0, 14_000.0),
     (H2S, -1_000_000.0, 1200.0), (N2, 0.0, 1000.0),
+    (MEA, 0.0, 2500.0),
 ];
 
 #[derive(Debug)]
@@ -46,7 +50,9 @@ pub enum ExampleError {
     Network(NetworkKernelError),
     Thermal(ThermalKernelError),
     Hydrotreater(HydrotreaterKernelError),
+    Amine(AmineKernelError),
     InvalidPurge,
+    InvalidFeed,
 }
 
 impl ExampleError {
@@ -55,7 +61,8 @@ impl ExampleError {
             Self::Network(e) => e.refusal_code(),
             Self::Thermal(e) => e.refusal_code(),
             Self::Hydrotreater(e) => e.refusal_code(),
-            Self::InvalidPurge => Some(110),
+            Self::Amine(e) => e.refusal_code(),
+            Self::InvalidPurge | Self::InvalidFeed => Some(110),
         }
     }
 }
@@ -92,14 +99,33 @@ impl WorkMeter for Meter {
     }
 }
 
-/// A fixed characterized oil feed; the caller varies only gas purge and the
-/// numerical pass budget. All setup constants are deliberately synthetic.
+/// The original untreated-gas fixture, retained for direct comparisons.
 pub fn run_case(
     purge_percent: u8,
     max_passes: u32,
 ) -> Result<FlowsheetResult, RunError<ExampleError>> {
+    run_configured_case(purge_percent, max_passes, MAKEUP_H2_UMOL, None)
+}
+
+/// Vary actual makeup H2 and optionally contact the separator gas with a real
+/// loaded solvent feed before purge/recycle. Rich solvent is an explicit plant
+/// product; no regenerator, steam consumption or solvent recovery is inferred.
+/// Amounts are whole micromoles over the same accounting interval as the oil.
+pub fn run_configured_case(
+    purge_percent: u8,
+    max_passes: u32,
+    makeup_h2_umol: i64,
+    amine_umol: Option<i64>,
+) -> Result<FlowsheetResult, RunError<ExampleError>> {
     if !(1..=100).contains(&purge_percent) {
         return Err(RunError::Kernel { unit: id("PURGE"), source: ExampleError::InvalidPurge });
+    }
+    // The absorber's exact routing weights have a u64-nanomole domain.
+    let maximum_umol = (u64::MAX / 1000) as i64;
+    if !(0..=maximum_umol).contains(&makeup_h2_umol)
+        || amine_umol.is_some_and(|n| !(0..=maximum_umol).contains(&n))
+    {
+        return Err(RunError::Kernel { unit: id("HEADER"), source: ExampleError::InvalidFeed });
     }
     let revision = DependencyRef {
         kind: ReferenceKind::parse("synthetic").unwrap(),
@@ -127,11 +153,16 @@ pub fn run_case(
                 atoms: vec![(7, 2)].into(),
                 standard_state: ReferenceKind::parse("gas").unwrap(),
             }),
+            (MEA, ComponentKind::DefinedSpecies {
+                species: SpeciesToken::parse("MEA").unwrap(),
+                atoms: vec![(1, 7), (6, 2), (7, 1), (8, 1)].into(),
+                standard_state: ReferenceKind::parse("liquid").unwrap(),
+            }),
         ],
     ).unwrap();
     let weights = AtomicWeights::new(
         revision.digest,
-        &[(1, 1_000_000), (6, 12_000_000), (7, 14_000_000), (16, 32_000_000)],
+        &[(1, 1_000_000), (6, 12_000_000), (7, 14_000_000), (8, 16_000_000), (16, 32_000_000)],
     ).unwrap();
     let mut reference_data = Encoder::new();
     reference_data.field(layout.digest().as_bytes());
@@ -181,7 +212,7 @@ pub fn run_case(
     let gas = StreamInventory::new(
         &layout,
         [
-            (H2, MaterialAmount::Species { umol: MAKEUP_H2_UMOL, carry_nmol: 0 }),
+            (H2, MaterialAmount::Species { umol: makeup_h2_umol, carry_nmol: 0 }),
             (N2, MaterialAmount::Species { umol: MAKEUP_N2_UMOL, carry_nmol: 0 }),
         ],
         [],
@@ -250,6 +281,7 @@ pub fn run_case(
                     (H2, FlashBinding::Bypass(PhaseOutlet::Vapor)),
                     (H2S, FlashBinding::Bypass(PhaseOutlet::Vapor)),
                     (N2, FlashBinding::Bypass(PhaseOutlet::Vapor)),
+                    (MEA, FlashBinding::Bypass(PhaseOutlet::Liquid)),
                 ]),
                 free_traces: BTreeMap::new(),
             },
@@ -274,13 +306,54 @@ pub fn run_case(
         ).unwrap(),
         ExampleError::Network,
     );
-    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
+    let absorber = amine_umol.map(|_| MapError::new(
+        AmineKernel::new(
+            &layout,
+            energy_card("card:amine:l1:hydrogen-recycle@0.1.0", reference),
+            AmineCard::new(&layout, AmineSpecification {
+                temperature_k: 350.0,
+                pressure_pa: PRESSURE_PA,
+                amine: MEA,
+                acid_equilibria: BTreeMap::from([(H2S, 0.001)]),
+                gas_carriers: [H2, N2].into_iter().collect(),
+                liquid_carriers: Default::default(),
+                theoretical_stages: 3,
+                maximum_loading: LoadingLimit { acid_parts: 45, amine_parts: 100 },
+            }).unwrap(),
+            &weights, &caloric,
+            AmineOperation {
+                temperature_k: 350.0,
+                pressure_pa: PRESSURE_PA,
+                heat_duty_j: [-100_000_000, 100_000_000],
+            },
+        ).unwrap(),
+        ExampleError::Amine,
+    ));
+    let mut kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
         (id("HEADER"), &header as &dyn UnitKernel<Error = ExampleError>),
         (id("HT"), &reactor as &dyn UnitKernel<Error = ExampleError>),
         (id("SEP"), &separator as &dyn UnitKernel<Error = ExampleError>),
         (id("PURGE"), &purge as &dyn UnitKernel<Error = ExampleError>),
     ]);
-    let graph = FlowsheetGraph::new(GraphSpec {
+    let mut links = vec![
+        Link { outlet: port("HEADER", 0), inlet: port("HT", 1), tear: false },
+        Link { outlet: port("HT", 0), inlet: port("SEP", 0), tear: false },
+        Link { outlet: port("PURGE", 0), inlet: port("HEADER", 1), tear: false },
+    ];
+    let mut feed_ports = vec![port("HT", 0), port("HEADER", 0)];
+    let mut product_ports = vec![port("SEP", 0), port("PURGE", 1)];
+    if let Some(absorber) = &absorber {
+        kernels.insert(id("AMINE"), absorber as &dyn UnitKernel<Error = ExampleError>);
+        links.extend([
+            Link { outlet: port("SEP", 1), inlet: port("AMINE", 0), tear: false },
+            Link { outlet: port("AMINE", 0), inlet: port("PURGE", 0), tear: false },
+        ]);
+        feed_ports.push(port("AMINE", 1));
+        product_ports.push(port("AMINE", 1));
+    } else {
+        links.push(Link { outlet: port("SEP", 1), inlet: port("PURGE", 0), tear: false });
+    }
+    let (graph, _) = FlowsheetGraph::with_automatic_tears(GraphSpec {
         site: id("SITE"),
         closure_card: energy_card("card:header:l0:hydrogen-site@0.1.0", reference)
             .unit_card().clone(),
@@ -288,27 +361,35 @@ pub fn run_case(
         units: kernels.iter().map(|(id, kernel)| UnitNode {
             id: id.clone(), spec: kernel.spec().clone(), max_feed_mass_fg: None,
         }).collect(),
-        links: vec![
-            Link { outlet: port("HEADER", 0), inlet: port("HT", 1), tear: false },
-            Link { outlet: port("HT", 0), inlet: port("SEP", 0), tear: false },
-            Link { outlet: port("SEP", 1), inlet: port("PURGE", 0), tear: false },
-            Link { outlet: port("PURGE", 0), inlet: port("HEADER", 1), tear: true },
-        ],
-        feeds: vec![port("HT", 0), port("HEADER", 0)],
-        products: vec![port("SEP", 0), port("PURGE", 1)],
+        links,
+        feeds: feed_ports,
+        products: product_ports,
     }).unwrap();
-    let feeds = BTreeMap::from([
+    let mut feeds = BTreeMap::from([
         (port("HT", 0), inlet(oil, CaloricPhase::Liquid)),
         (port("HEADER", 0), inlet(gas, CaloricPhase::Vapor)),
     ]);
+    if let Some(amine_umol) = amine_umol {
+        // Lean loading is exactly 0.01 mol H2S per mol active amine, with any
+        // sub-micromole part carried explicitly in the solvent inventory.
+        let acid_nmol = lean_h2s_nmol(amine_umol);
+        let lean = StreamInventory::new(&layout, [
+            (MEA, MaterialAmount::Species { umol: amine_umol, carry_nmol: 0 }),
+            (H2S, MaterialAmount::Species {
+                umol: i64::try_from(acid_nmol / 1000).unwrap(),
+                carry_nmol: (acid_nmol % 1000) as i16,
+            }),
+        ], []).unwrap();
+        feeds.insert(port("AMINE", 1), inlet(lean, CaloricPhase::Liquid));
+    }
     let state = FlowsheetState {
-        tears: BTreeMap::from([(port("PURGE", 0), ProcessStream {
+        tears: graph.tear_outlets().iter().map(|outlet| (outlet.clone(), ProcessStream {
             inventory: StreamInventory::new(&layout, [], []).unwrap(),
             enthalpy: TotalEnthalpy::sum(reference, &[]).unwrap(),
-        })]),
+        })).collect(),
         ..Default::default()
     };
-    let mut meter = Meter(4 * u64::from(max_passes));
+    let mut meter = Meter(kernels.len() as u64 * u64::from(max_passes));
     graph.run(
         StepContext {
             step: SimTimeNs(0), layout: &layout, weights: &weights, feeds: &feeds,
@@ -320,6 +401,10 @@ pub fn run_case(
         &state,
         &kernels,
     )
+}
+
+pub fn lean_h2s_nmol(amine_umol: i64) -> i128 {
+    i128::from(amine_umol) * 10
 }
 
 pub fn species_nmol(stream: &ProcessStream, component: ComponentIx) -> i128 {
@@ -344,13 +429,24 @@ fn main() -> Result<(), String> {
         .map_err(|e| e.to_string())?.unwrap_or(20);
     let passes = args.next().map(|v| v.parse::<u32>()).transpose()
         .map_err(|e| e.to_string())?.unwrap_or(256);
-    let result = run_case(purge, passes).map_err(|e| {
+    let makeup = args.next().map(|v| v.parse::<i64>()).transpose()
+        .map_err(|e| e.to_string())?.unwrap_or(MAKEUP_H2_UMOL);
+    let amine = args.next().map(|v| v.parse::<i64>()).transpose()
+        .map_err(|e| e.to_string())?;
+    if args.next().is_some() {
+        return Err("usage: hydrogen_recycle [purge_percent] [max_passes] [makeup_h2_umol] [amine_umol]".into());
+    }
+    let result = run_configured_case(purge, passes, makeup, amine).map_err(|e| {
         format!("refusal {:?}: {e:?}", e.refusal_code_with(ExampleError::refusal_code))
     })?;
     let extent = result.units[&id("HT")].reaction_extents[0].1.0;
-    println!("purge_percent,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol");
-    println!("{purge},{},{},{extent},{}", result.receipt.passes,
-        reactor_hydrogen_pressure(&result), OIL_SULFUR_UMOL - extent);
+    let rich = result.products.get(&port("AMINE", 1));
+    let net_acid = rich.map_or(0, |s| species_nmol(s, H2S) - lean_h2s_nmol(amine.unwrap()));
+    let purged_acid = species_nmol(&result.products[&port("PURGE", 1)], H2S);
+    println!("purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol");
+    println!("{purge},{makeup},{},{},{},{extent},{},{purged_acid},{net_acid}",
+        amine.map(|n| n.to_string()).unwrap_or_else(|| "none".into()),
+        result.receipt.passes, reactor_hydrogen_pressure(&result), OIL_SULFUR_UMOL - extent);
     eprintln!("plant_energy_residual_j={} material_receipt={:?} complete_receipt={:?}",
         result.receipt.energy.residual_j, result.receipt.material.digest, result.receipt.digest());
     Ok(())
