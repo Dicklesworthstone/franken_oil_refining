@@ -17,6 +17,7 @@ pub mod pumparound;
 mod recovery;
 pub mod response;
 pub mod separation;
+pub mod smr;
 pub mod thermal_flash;
 pub mod vacuum;
 pub mod wash;

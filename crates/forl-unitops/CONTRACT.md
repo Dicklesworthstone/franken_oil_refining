@@ -138,6 +138,52 @@ remains pending on an authorized RCH worker or DSR build host:
 This is a provisional BD-117.1 implementation slice with supplied characterization;
 it does not qualify a PSA model or close the hydrogen-chain bead.
 
+## Steam methane reforming and water-gas shift
+
+The SMR card binds CH4, H2O, CO, CO2 and H2 to their actual layout formulas.
+Its two reactions are admitted through the existing StoichMatrix: methane plus
+water produces CO plus three H2; CO plus water produces CO2 plus H2. Other gas
+species require an explicit inert declaration and remain in both the material
+inventory and the equilibrium dilution term. Traces and uncharacterized feeds
+refuse instead of disappearing.
+
+The ideal-gas equilibrium constants are dimensionless, temperature-dependent
+log(Kp) laws with an explicit reference pressure. The physical outlet temperature
+and its approach-adjusted equilibrium temperature must both lie in the card
+domain. Inlet steam/carbon, pressure and approach have explicit validity bounds.
+The nested shift/reforming solve retains physical brackets, uses safeguarded
+Newton steps and shares one residual-evaluation budget. It does not call Gibbs
+minimization or assume a converged state when the budget runs out.
+
+The two signed extents are projected together to integer micromoles, preserving
+each species' signed nanomole carry and representable range. All changes pass
+through the admitted reaction matrix. The actual executed product inventory
+must satisfy the card's logarithmic equilibrium-residual allowance; a continuous
+solution cannot hide coarse material grain. Chemically frozen or empty feeds
+retain their inventory and report undefined equilibrium residuals. Reports bind
+the continuous and actual residuals, extents, evaluation count and OneHost scope.
+
+network::smr::SmrKernel exposes one gas/steam inlet and one vapor effluent. It
+rebinds its reaction matrix to the complete operation-card identity for independent
+molecular replay. Signed absorbed heat is actual outlet total enthalpy minus
+actual inlet total enthalpy on the common reference, with explicit duty limits.
+Reaction heat is already included in that difference and is not charged again.
+Furnace firing, PSA tail-gas combustion, compression, steam generation, staged
+shift reactors, carbon deposition and nonideal fugacity remain separate models.
+
+Seventeen regression sources cover the plan's exact FX-EDR-20 material case,
+an independently constructed equilibrium, reverse reactions, throughput scaling,
+pressure, inert dilution, approach temperature, pressure-reference changes,
+fractional carries, bounded work, grain failures, card identity, energy and
+independent molecular audits. They have not been executed in this session.
+Run them on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test smr --test network_smr
+
+This provisional BD-117.1 slice accepts supplied characterization. No calibrated
+SMR performance, furnace efficiency, cross-ISA qualification or bead closure is
+claimed by the implementation.
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard

@@ -8,6 +8,7 @@
 pub mod thermal;
 pub mod hydrotreater;
 pub mod psa;
+pub mod smr;
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
