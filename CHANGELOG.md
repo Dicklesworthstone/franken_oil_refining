@@ -179,6 +179,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The refusal payload | Milestone (untagged) | 2026-12-02 | BD-031, partial: `forl-types` gains the §41.8 `RefusalPayload`, `Fix`, `ActionCall`, `NextAction` and `SubcaseKey` with a strict std-only JSON reader and writer and a canonical form; the four §41.8 payloads parse and re-render; BD-029 errors convert with their registered remedy, and 511 waits on BD-196.3's routes |
 | The registry lint through the loader | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-032: `lint registries` reads registry files through `forl-store`'s loader, so a missing file is the store's registered 506 instead of a code written out in xtask; the first binary-level test of the lint |
 | The §60.9 P1 refusal rows | Milestone (untagged) | 2026-12-02 | BD-031: the catalogue gains 21 rows and 46 subcases (every P1 row but one, the named main-table subcases, the out-of-cell raise sites); row 112's remedy follows its §41.8 payload; a plan-reading conformance test |
+| The registry lint in the roster | Milestone (untagged) | 2026-12-02 | BD-032: `lint registries` gets a roster row outside G-WS-01, so a bare `lint all` runs it; `lint all --inputs` passes the planning stand-in through |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2277,6 +2278,32 @@ material crates already raised. [`65534ce`](https://github.com/Dicklesworthstone
   - command-level raisers;
   - `evidence/BD-031/`.
 
+## 41) The registry lint joins the roster (BD-032, 2026-12-02)
+
+`xtask lint registries` was the only implemented lint with no roster row, so `xtask lint all` never ran it, although
+§60.9 says the registry load check "runs as a CI lint". [`c03c704`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c03c70413057d2b7ad817b9275e35cc155c8d583) wires it in.
+
+**Delivered capability**
+
+- **A roster row** `registries`: owner BD-032, online at WK0, exit per §69.7. It feeds no gate, because G-WS-01 is
+  "every §60.5 lint" and §60.5 does not list the registry lint. A bare `lint all` runs it; `lint all --gate G-WS-01`
+  does not, so the gate's predicate is unchanged.
+- **`lint all --inputs DIR`** passes `--inputs` through to `lint registries`, so its owner-rulings check can read
+  the planning stand-in on an rch worker, which gets no `planning/`. `lint milestone` keeps its `--build`. One helper,
+  `roster::extra_args`, holds both rules.
+- **Tests:**
+  - the unit tests `extra_args_per_command` and `feeds_parse` (the row exists, BD-032 owns it, and it does not feed
+    G-WS-01);
+  - xtask `bd_032`'s `lint_registries_is_an_online_roster_row_outside_g_ws_01`, which runs `lint --list` as a binary.
+- **The check.** The check ran on ovh-a (x86-64): fmt clean; xtask clippy with no sites in the changed files; every xtask test
+  green, including xtask lib 40/40, `bd_024` 44/44 (G-WS-01's online set unchanged) and `bd_032` 18/18. The script's
+  later `lint --list` and bare `lint all` steps did not run, because of a bug in my check script (a variable unset
+  on the worker), so the passthrough is shown by the unit test, not yet end to end.
+
+**Closed workstreams**
+
+- None. BD-032 stays open, blocked by BD-031, BD-023 and BD-002, with its test location awaiting a ruling.
+
 ---
 
 ## Representative commits
@@ -2355,6 +2382,8 @@ material crates already raised. [`65534ce`](https://github.com/Dicklesworthstone
   registered 506 (BD-034.2, BD-032).
 - [`65534ce`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/65534cecb2d1a3fd785e1be81c7500b83b11cc9c): the §60.9 P1 rows, the named subcases and row 112's remedy in the refusal
   catalogue (BD-031, partial).
+- [`c03c704`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c03c70413057d2b7ad817b9275e35cc155c8d583): `lint registries` joins the lint roster outside G-WS-01, with a `--inputs`
+  passthrough (BD-032).
 
 ## Notes for agents
 
