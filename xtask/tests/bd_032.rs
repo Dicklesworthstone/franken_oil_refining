@@ -603,8 +603,14 @@ fn tree_mutation(rng: &mut Rng, seed: &Table) -> (&'static str, Vec<u8>) {
                 *target = match &*target {
                     Value::String(s) => {
                         let mut s = s.clone();
+                        // The byte midpoint can fall inside a multibyte character (`§`, `⁴`); insert at the char
+                        // boundary at or before it, so the mutator itself never panics.
+                        let mut at = s.len() / 2;
+                        while !s.is_char_boundary(at) {
+                            at -= 1;
+                        }
                         s.insert(
-                            s.len() / 2,
+                            at,
                             ['\u{0301}', ' ', '\u{0}', '@', '\u{FEFF}'][rng.below(5)],
                         );
                         Value::String(s)
