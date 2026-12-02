@@ -101,6 +101,43 @@ RCH worker or DSR build host. This is a provisional BD-114/BD-117.1 integration
 slice, without qualified reaction heats, complete hydroprocessing chemistry or
 closure of the full beads.
 
+## Hydrogen purification by PSA
+
+The PSA material card supplies one pressure/purity grid with a hydrogen-recovery
+row and an explicit impurity-recovery row for each admitted gas. Hydrogen recovery
+cannot increase as requested purity rises; impurity slip cannot increase with
+purity or pressure. Bilinear interpolation stays within the characterized box
+and preserves exact grid knots. The requested purity chooses an operating point;
+the actual product composition comes from those component recoveries.
+
+The existing exact apportioner routes every molecule to hydrogen product or tail
+gas, preserving signed nanomole carries. Hydrogen recovery is projected downward
+at the inventory's native grain so rounding cannot exceed its characterized
+maximum. The actual product must satisfy the requested rational purity after
+the split; an unattainable purity returns 110. Unsupported gas or traces refuse
+106, an interval feed-capacity excess returns 111, and a nonempty feed producing
+no hydrogen returns 108. A dry feed has empty outlets and undefined product
+purity. The bounded apportionment domain is explicit; oversized routing weights
+refuse instead of falling back to floating ledger arithmetic.
+
+network::psa::PsaKernel exposes product and tail-gas outlets, in that order.
+It binds the actual recovery grid, layout, operating point, caloric package,
+atomic weights and utility limits into its derived card. Both outlets are
+evaluated as characterized gases at explicit temperatures and pressures; the
+signed isothermal duty is their total enthalpy minus actual inlet enthalpy.
+Declared outlet pressure may not exceed feed pressure. This adapter models no
+compression work, adsorption heat cycle or equipment pressure dynamics.
+
+The regression sources cover exact purity boundaries, recovery/severity and
+pressure response, nanomole carries, coarse-grain refusal, empty feed, capacity,
+independent molecular and energy audits, and card identity. Native execution
+remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test psa --test network_psa
+
+This is a provisional BD-117.1 implementation slice with supplied characterization;
+it does not qualify a PSA model or close the hydrogen-chain bead.
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard
