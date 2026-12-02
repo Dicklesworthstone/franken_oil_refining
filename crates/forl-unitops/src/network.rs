@@ -302,7 +302,6 @@ fn check_inputs(
     Ok(())
 }
 
-
 // Even a standalone header or splitter must not transfer phantom enthalpy.
 // The flowsheet also checks this at graph boundaries, but these kernels are
 // independently callable and must enforce the same physical invariant.
@@ -312,10 +311,15 @@ fn check_flow_inlets(
     reference: EnthalpyReferenceId,
 ) -> Result<(), NetworkKernelError> {
     for (index, stream) in inputs.iter().enumerate() {
-        let elements = stream.inventory.elements(layout).map_err(NetworkKernelError::Inventory)?;
-        let joules = stream.flow_enthalpy_on(reference)
+        let elements = stream
+            .inventory
+            .elements(layout)
+            .map_err(NetworkKernelError::Inventory)?;
+        let joules = stream
+            .flow_enthalpy_on(reference)
             .map_err(|error| NetworkKernelError::Enthalpy(EnthalpyError::Reference(error)))?;
-        if elements.ash_ug == 0 && elements.atoms_nmol.iter().all(|amount| *amount == 0)
+        if elements.ash_ug == 0
+            && elements.atoms_nmol.iter().all(|amount| *amount == 0)
             && joules != 0
         {
             return Err(NetworkKernelError::EnergyOnEmptyInlet(index));

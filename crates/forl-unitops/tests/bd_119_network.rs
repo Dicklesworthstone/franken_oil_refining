@@ -425,19 +425,33 @@ fn empty_inlet_with_phantom_energy_refuses_in_both_standalone_kernels() {
     let layout = layout(b"base");
     let r = reference(b"one");
     let empty = StreamInventory::new(&layout, [], []).unwrap();
-    let phantom = ProcessStream { inventory: empty.clone(), enthalpy: total(r, 17) };
+    let phantom = ProcessStream {
+        inventory: empty.clone(),
+        enthalpy: total(r, 17),
+    };
     let genuine = feed(&layout, r, 3);
     let mixer = Mixer::new(card(r), 2).unwrap();
-    assert_eq!(mixer.evaluate(&layout, &[genuine.clone(), phantom.clone()], &[]).unwrap_err(),
-        NetworkKernelError::EnergyOnEmptyInlet(1));
-    assert_eq!(mixer.evaluate(&layout, &[phantom.clone(), genuine], &[]).unwrap_err(),
-        NetworkKernelError::EnergyOnEmptyInlet(0));
+    assert_eq!(
+        mixer
+            .evaluate(&layout, &[genuine.clone(), phantom.clone()], &[])
+            .unwrap_err(),
+        NetworkKernelError::EnergyOnEmptyInlet(1)
+    );
+    assert_eq!(
+        mixer
+            .evaluate(&layout, &[phantom.clone(), genuine], &[])
+            .unwrap_err(),
+        NetworkKernelError::EnergyOnEmptyInlet(0)
+    );
     let splitter = ExactSplitter::new(card(r), vec![1, 1]).unwrap();
     let error = splitter.evaluate(&layout, &[phantom], &[]).unwrap_err();
     assert_eq!(error, NetworkKernelError::EnergyOnEmptyInlet(0));
     assert_eq!(error.refusal_code(), Some(103));
     // Empty material with genuinely zero energy remains a valid transfer.
-    let zero = ProcessStream { inventory: empty, enthalpy: total(r, 0) };
+    let zero = ProcessStream {
+        inventory: empty,
+        enthalpy: total(r, 0),
+    };
     let result = splitter.evaluate(&layout, &[zero.clone()], &[]).unwrap();
     assert_eq!(result.outlets, vec![zero; 2]);
 }
