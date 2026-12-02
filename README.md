@@ -41,7 +41,13 @@ forks them.
 > - the registry parsers (BD-032). `forl-registry` reads every `registries/*.toml` from bytes into typed rows, with the
 >   §60.9 id grammar and BD-001's Day-1 owner-ruling check compiled in. A failing row is a 902 `registry_load_rejected`
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
->   per registry give typed errors and no panic. It is not closed: BD-031, BD-023 and BD-002 block it;
+>   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
+>   half of the split (BD-034.2, partial). It is not closed: BD-031, BD-023 and BD-002 block it;
+> - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
+>   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
+>   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, composed into audited recycle
+>   networks. At `522829d` the workspace compiles and all 706 of its tests pass on an x86-64 rch worker. The
+>   unit-operation beads they serve stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
 >   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
@@ -99,7 +105,8 @@ Water, PSA tailgas, treated oil and reactor offgas are explicit external outlets
 Six integration regressions cover the plan's FX-EDR-20 material example, exact
 external C/H/O/S balances, hydrogen scarcity, the purity/recovery tradeoff,
 temperature response, zero hydrogen production, and repeatable receipts.
-Native execution of these new suites remains pending on an authorized worker.
+On an x86-64 rch worker at `522829d` the six pass, and the three runs above exit 0 with a plant energy residual of
+0 J. The 99% case delivers less hydrogen than the 90% case at the same methane feed, so less sulfur is removed.
 
 The equilibrium constants, recovery curves, caloric data and oil characterization
 are synthetic. Water knockout and oil separation use prescribed phase routing.
@@ -159,8 +166,8 @@ synthetic. The separator uses explicit gas/liquid routing, and the caloric
 approximation does not establish high-pressure phase equilibrium, compression
 work, chemical absorption heat or qualified reaction heats. Rich solvent is an
 explicit external product; no regenerator, steam use or solvent recovery is
-inferred. The added Rust suites have passed source review and syntax parsing;
-compilation, numerical convergence and test execution await an authorized worker.
+inferred. On an x86-64 rch worker at `522829d` these suites pass. Each run above converges and exits 0 with a plant
+energy residual of 0 J, and the 100,000-micromole case removes exactly 50,000 micromoles of sulfur.
 
 For other flowsheets, `network::thermal` supplies reusable fixed-temperature and
 prescribed-duty PH flash adapters, `network::hydrotreater` supplies the reacting

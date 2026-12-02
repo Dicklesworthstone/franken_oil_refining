@@ -5,13 +5,15 @@ from the first research brief through the WK0 work of 2026-12-01. Sections 1–8
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
-with the workspace-lint roster (section 26), and the registry parsers with the compiled owner-ruling lint (section 27).
-Each entry gives its measured result.
+with the workspace-lint roster (section 26), the registry parsers with the compiled owner-ruling lint (section 27),
+the parallel stream's network executor and hydrogen chain with their first compile (section 28), and `forl-store`'s
+registry file loading (section 29). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
-and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint and the BD-032 registry parsers on
-2026-12-01.
+and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint, the BD-032 registry parsers, the
+parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time) and BD-034.2's
+registry loading on 2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -83,8 +85,12 @@ snapshots.
   - the owner should choose between keeping the acceptance tests in `xtask`, where L-2 allows their file and process
     access, and narrowing L-2's test-code rule so they can run as the bead's `cargo test -p forl-registry`;
   - `lint registries` needs a roster row before G-WS-01's `lint all` runs it;
-  - no S1/V loader calls `forl_registry::load` yet, and xtask's `lint deps` and `lint milestone` still parse their
-    registries with their own code.
+  - `forl-store`'s loader (section 29) is the first S1 caller of `forl_registry`, but xtask's `lint deps` and
+    `lint milestone` still parse their registries with their own code.
+- **Workspace clippy under `-D warnings` fails.** In warn mode it exits 0 with 134 warning sites, 67 of them added
+  by the parallel stream's network commits (section 28). A `-D warnings` run stops at forl-runtime's 12
+  `result_large_err` errors and forl-stream's `too_many_arguments`, so per-crate clippy gates are run in warn mode and
+  the new code's own sites are counted.
 - **G-WS-01's predicate digest.** `xtask lint all --gate G-WS-01` writes the gate's `GateRunRef`, but its predicate
   digest is `null` and its verdict `pending` until BD-086 (M0) creates `registries/gates.toml` with the registered
   G-WS-01 row (section 26).
@@ -153,6 +159,8 @@ There are no tags or releases. Every row is a planning milestone.
 | Dependency policy check | Milestone (untagged) | 2026-12-01 | BD-025 adds `xtask check-deps`: the L-5 and INV-WAR-5 crate and feature bans, `chrono`/`time` in dependencies and public APIs, the L-10 one-package-id and one-FrankenSim-revision rule, and the FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`). The live workspace passes at three targets; 33 planted fixtures each fail on their named rule |
 | Milestone closure and the lint roster | Milestone (untagged) | 2026-12-01 | BD-024 adds `registries/milestones.toml` (nine milestones from §60.4), `xtask lint milestone` (the per-milestone closure over the manifests, plus the WK0 isolated build) and one roster of the workspace lints. `xtask lint all --gate G-WS-01` runs every lint online at WK0 and writes the gate's `GateRunRef`, whose predicate digest stays pending until BD-086. The live workspace passes at every milestone; 15 planted milestone fixtures and 9 planted G-WS-01 runs each fail on exactly their expected findings or rows |
 | Registry parsers | Milestone (untagged) | 2026-12-01 | BD-032 fills the `forl-registry` skeleton: typed parsers, bytes in, for all twelve registries, the §60.9 id grammar, phase hydration and the 902 `registry_load_rejected` refusal, with BD-001's Day-1 owner-ruling check compiled in and `xtask lint registries` as the CI entry. 120,000 fuzzed inputs (10⁴ per registry) give typed errors and no panic, and the Day-1 replay matches the standalone checker on 8 fixtures |
+| Network execution and the hydrogen chain | Milestone (untagged) | 2026-12-01 | 14 parallel commits, pushed uncompiled: plant energy audits, the `forl-flowsheet` recycle executor with exact tear closure, flash and HDS network kernels, automatic tears, hydrogen-limited HDS, PSA, SMR with shift, amine contact, and the `hydrogen_recycle` and `hydrogen_production` examples. After two borrow fixes, one syntax fix and rustfmt, `main` compiles again at `522829d`, and all 706 workspace tests pass |
+| Registry file loading | Milestone (untagged) | 2026-12-01 | BD-034.2, partial: `forl-store` reads `registries/*.toml` for `forl-registry`'s parsers, refuses a missing file with 506 and relays a parser rejection as 902 |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1481,6 +1489,163 @@ lint give a file the same verdict. Before BD-032 the crate was an empty skeleton
 
 ---
 
+## 28) Network execution and the hydrogen chain, from the parallel stream, and their first compile (2026-12-01)
+
+The parallel stream pushed 14 commits to `main` on 2026-12-01 in two batches. The first seven run from
+[`18ff621`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/18ff621e0dcdf174f4ca6e719d288e93608c0473)
+to [`6922a7c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/6922a7c8254148ec25764823465527eae8d73e96),
+and the second seven from
+[`82d661f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/82d661f48c803bc997fadb26de9bf39676e4788b)
+to [`aa2073c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/aa2073ca72f82a29e081bb7ff4f307c93dadc271).
+Every one of their messages says the code was reviewed and parsed but never compiled or run ("native builds/tests
+remain pending on an authorized RCH/DSR worker"). `main` did not build from
+[`3e92db6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3e92db6ceedf714a64f2b43159a4d28bea65c69e)
+on. The summary below comes from the crates' `CONTRACT.md` files, the commit messages, and the first compile and test
+run, which this session made. As in sections 20 to 24, the stream updated no bead.
+
+**Delivered capability: the network executor (first batch)**
+
+- **Plant energy audit** (`forl-balance/src/plant_energy.rs`, `18ff621`; test `bd_120_energy`, 13 tests):
+  - recomputes each unit's balance from captured readings;
+  - requires exact enthalpy agreement on every internal port, and audits the declared external boundary;
+  - keeps the signed plant residual and the cumulative absolute unit residual as two budgets, independent of the
+    models' accuracy bands, so opposite unit errors cannot cancel.
+- **The unit-kernel interface** (`forl-unitops/src/network.rs`, `3e92db6`; test `bd_119_network`, 11 tests):
+  - pinned port contracts and tentative holdups;
+  - L0 mixers and splitters whose parameters are bound into their card identities;
+  - the exact apportioner splits every material account and the signed energy.
+- **The flowsheet executor**, a new crate `forl-flowsheet` (`51dcd30`; test `bd_120_graph`, 12 tests):
+  - every inlet and outlet has exactly one owner, and declared tear links must leave a DAG;
+  - a bounded sequential-modular fixed point. A tear has converged only when the streams are exactly equal, with every
+    account, carry, trace and integer joule; a float norm is not enough. Too few passes refuses 107;
+  - opening holdups stay fixed across trial passes, and closing holdups are published only after convergence and
+    every audit pass. A failure leaves the input checkpoint untouched;
+  - each kernel call charges one work unit. A changed kernel pin refuses 106, and an inlet over its capacity 111;
+  - each unit step is audited, then the whole plant: the external boundary, every internal link, and the plant
+    energy audit above.
+- **The CDU residue recycle** (`b84faba`; test `bd_120_cdu`, 3 tests; example `recycle_cdu`): the existing `CutCard`
+  in a mixer loop with one declared tear. The contract's independently calculated fixed point takes 45 passes, and
+  the run took 45 passes with an energy residual of 0 J.
+- **PT and PH flash adapters** (`network/thermal.rs`, `6b4109b`; test `network_thermal`, 9 tests). PT mode computes
+  the signed utility duty and refuses one outside its limits. PH mode imposes pressure and duty, and the prescribed
+  duty never absorbs a solver residual.
+- **Hydrodesulfurization in a network** (`network/hydrotreater.rs`, `814cff4`; test `network_hydrotreater`, 12
+  tests). Hydrogen partial pressure comes from the actual signed-nanomole gas inventory, and the executed reaction
+  extents travel with the effluent for independent molecular replay.
+- **The hydrogen recycle** (`6922a7c`; tests `network_hydrogen`, 4, and the flowsheet's `network_thermal`, 1;
+  example `hydrogen_recycle`):
+  - a four-unit graph: gas header, HDS reactor, cooled separator and purge splitter;
+  - H₂S and inert N₂ build up in the loop, and the purge fraction changes the H₂ fraction and the conversion;
+  - one regression shows that 3 J unit bands cannot stand in for a zero plant budget: two units with 1 J residuals
+    each need the plant budgets to admit 2 J.
+
+**Delivered capability: the hydrogen chain (second batch)**
+
+- **Automatic tear selection** (`forl-flowsheet/src/tears.rs`, `82d661f`; `bd_120_graph` grows to 19 tests). It keeps
+  the caller's cuts and adds more by a depth-first walk in canonical order over every component. The result is a
+  deterministic valid tear set, not a minimum cut.
+- **Hydrogen-limited HDS** (`hydrotreater/hydrogen.rs`, `ac2dfe1`; `bd_114` grows from 11 to 16 tests,
+  `network_hydrotreater` to 14):
+  - `HydrogenPolicy::LimitToAvailable` rounds the available H₂ down to whole reaction quanta and apportions them over
+    the requested extents, so a shortage raises product sulfur;
+  - zero H₂ gives a domain-checked no-reaction result, without extrapolating the kinetics;
+  - the network adapter limits by default. The strict policy is still selectable, and the policy enters the card
+    identity.
+- **PSA hydrogen purification** (`psa.rs`, `network/psa.rs`, `0255cce`; tests `psa`, 12, and `network_psa`, 7):
+  - recoveries come from a pressure–purity grid with monotonicity checks and bilinear interpolation;
+  - the actual product must meet the requested purity after the exact split, or it refuses 110.
+- **Steam methane reforming and water-gas shift** (`smr.rs`, `smr/solve.rs`, `network/smr.rs`, `ec85ddf`; tests
+  `smr`, 11, and `network_smr`, 6):
+  - two admitted reactions with ideal-gas log Kp laws;
+  - a nested, safeguarded Newton solve under one evaluation budget, then integer extents;
+  - the plan's FX-EDR-20 material case.
+- **Loaded-solvent amine contact** (`amine.rs`, `network/amine.rs`, `d59f0ae`; tests `bd_117_amine`, 10,
+  `network_amine`, 5, and the flowsheet's `network_amine`, 6):
+  - a finite-stage Kremser law that absorbs or desorbs;
+  - H₂S and CO₂ share one exact rational loading ceiling;
+  - the plan's capacity witness: 17.6 kmol uptake and 2.4 kmol slip.
+- **The examples**:
+  - `hydrogen_recycle` takes makeup H₂ and amine circulation (`99f994e`; `network_hydrogen` grows to 9 tests);
+  - `hydrogen_production` connects SMR and shift, a water knockout, PSA, HDS and a separator in a five-unit graph
+    (`aa2073c`; test `network_hydrogen_production`, 6).
+
+  All coefficients are synthetic fixture data, as the contracts say. Nothing here is a physical qualification.
+
+**Merge check and the first compile**
+
+- **Three defects kept the code from compiling.** The fixes change no computed value:
+  - E0521 in `forl-unitops/src/network.rs` (from `3e92db6`): `bind_card` passed a `&str` domain to
+    `Digest32::of`, which takes `&'static str`. Both callers pass literals, so the parameter is now `&'static str`;
+  - E0505 in `tests/network_hydrotreater.rs` (from `814cff4`): a closure with an unannotated reference parameter
+    kept its first borrow alive. The parameter type is now annotated.
+
+  Both are fixed in
+  [`7eeeff8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7eeeff86dfffda7b833774e8e9d8c507190dde36).
+  The third:
+  - `tests/psa.rs` (from `0255cce`) had a comma after a struct-update base, which does not parse, although its
+    commit says the sources were syntax-parsed. `cargo fmt --check` passed with the file in that state. The comma is
+    removed in
+    [`522829d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/522829ddf2639d9e0083df9e21b00c7fd94335a9).
+- **Formatting.** 17 files from the first batch and 29 from the second failed `cargo fmt --check`.
+  [`a75423e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/a75423edd633a10a554312737b22232b224dae69)
+  and [`1ea3444`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1ea34448e7c1b42b5e94e67074fa8ffd25b97179)
+  are rustfmt's output. File by file, their text is unchanged once whitespace, braces, separators and import order
+  are set aside.
+- **A mis-merge, caught before commit.** The second batch edited text the first rustfmt commit had reflowed. In
+  [`74aeb38`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/74aeb3882bdcf86d695fba688163b735d69ae86d)
+  git placed the reformatted old `self.reactor.run(..)` call next to upstream's new `run_with_hydrogen_policy(..)`.
+  That would have compiled, run the reactor twice and discarded the first result. The same token comparison against
+  `origin/main` found it, and the stale statement was removed.
+- **Gate at `522829d`**, on rch worker vmi1293453, x86-64:
+  - `cargo fmt --check` and `cargo check --workspace --all-targets` are clean;
+  - all 706 tests in 102 test binaries pass and none fail. After the first batch alone, 624 passed (at `9b000a8`, rch
+    hz3);
+  - ten of the 14 commit messages state a test count, and each target has that count, as does the SMR contract's 17;
+  - every example invocation documented in `README.md` and the contracts (nine runs) exits 0 with a plant energy
+    residual of 0 J;
+  - the 100,000 µmol H₂ case removes exactly the specified maximum of 50,000 µmol of sulfur;
+  - receipts are identical on hz4 and vmi1293453;
+  - `lint deps`, `lint unsafe`, `check-deps`, `lint milestone` and `lint registries` exit 0.
+- **Open: workspace clippy.** In warn mode clippy exits 0, but its warning sites rose from 67 (section 24) to 114 after
+  the first batch and 134 after the second. A `-D warnings` run stops at forl-runtime's 12 pre-existing
+  `result_large_err` errors and forl-stream's `too_many_arguments`.
+
+**Closed workstreams**
+
+- None. BD-114, BD-117 (with BD-117.1 and BD-117.2), BD-119 and BD-120 stay open until each is checked against its
+  acceptance criteria.
+
+---
+
+## 29) Registry file loading in `forl-store` (BD-034.2, partial, 2026-12-01)
+
+§60.2 keeps S0 crates away from files, so `forl-registry` (section 27) parses bytes and never opens one. The bytes
+have to come from an S1 loader, and until now `xtask lint registries` was the only caller.
+[`9b000a8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9b000a8b5dcbfd1368eed85f97c7a0206d3f4eef)
+adds that loader to `forl-store`.
+
+**Delivered capability**
+
+- `load_registry::<S>(dir, installed)` reads `<dir>/<name>.toml` and returns the typed rows, the path read and the
+  plain BLAKE3 of the bytes. `load_named` and `load_all` do the same by name, and `installed_phase` reads `current`
+  from `milestones.toml` the same way.
+- A registry whose phase is not installed is `NotInstalled`, decided before its file is opened, so a later phase's
+  file may be absent.
+- A missing or unreadable file of an installed registry is 506 `input_missing_or_unreadable`, raised by `forl-store`.
+- A parser rejection relays forl-registry's 902 `registry_load_rejected` unchanged (exit 5, raised by
+  `forl-registry`). It names the same file, row and lint id that `lint registries` reports for those bytes.
+- Tests: `bd_034_2_registry`, 6 tests. They run against the live `registries/`, where 11 registries load and `tenants`
+  is not installed at WK0, and against `tests/fixtures/bd_034_2/`: BD-032's planted unpadded premise id gives 902
+  `registry/bad-id`, a missing `aliases.toml` gives 506, and `tenants` loads at M3. They pass in the gate at
+  `522829d`. Clippy finds nothing in the new module.
+
+**Closed workstreams**
+
+- None. Registry loading is one item of BD-034.2. The projections, as-of reads, vintages and the migration lock are
+  not started.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1527,6 +1692,13 @@ lint give a file the same verdict. Before BD-032 the crate was an empty skeleton
 - [`c7b7422`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c7b7422b3da8e8cbcfcdd065abf38f98458bfd24): `forl-registry`'s
   typed parsers, the compiled Day-1 owner-ruling lint, `xtask lint registries` and the BD-032 fixtures. Its acceptance
   tests moved to `xtask/tests/` in [`66f2450`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/66f24500b6c627e237a850b6536cf20e69e47e2c) (BD-032).
+- [`51dcd30`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/51dcd309c00df26aa3cae8f6c7aa5443e31c9a30): the
+  parallel stream's `forl-flowsheet` executor (BD-120 slice), then
+  [`7eeeff8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7eeeff86dfffda7b833774e8e9d8c507190dde36) and
+  [`522829d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/522829ddf2639d9e0083df9e21b00c7fd94335a9), the
+  three fixes that let the network code compile, and the first passing workspace run.
+- [`9b000a8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9b000a8b5dcbfd1368eed85f97c7a0206d3f4eef):
+  `forl-store`'s registry file loader (BD-034.2, partial).
 
 ## Notes for agents
 
@@ -1546,6 +1718,9 @@ lint give a file the same verdict. Before BD-032 the crate was an empty skeleton
 - **Adding a crate, a feature or a late edge:** schedule it in `registries/milestones.toml` at the milestone §60.4
   gives, keep `registries/crates.toml` in step, and run `xtask lint milestone --build`. Before a merge, `xtask lint all
   --gate G-WS-01` runs every lint online at the current milestone (`xtask lint --list` shows which those are).
+- **Compile and test on rch before pushing.** On 2026-12-01, 14 commits reached `main` uncompiled, and it did not
+  build from `3e92db6` to `522829d` (section 28). `cargo fmt --check` passed on a test file rustc could not parse,
+  so a clean fmt run is no syntax check.
 - **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
   check the receipt's source digest against the commit locally.
 - **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see
