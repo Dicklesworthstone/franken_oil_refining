@@ -189,6 +189,187 @@ fn installed_type_refusals_preserve_subcase_fixes_exits_and_raisers() {
     assert_eq!(entropy.fix(), &FixKind::UseAttestedOsEntropy);
 }
 
+/// BD-031: round-trip the 201, 211, 212, 302, 403, 405 (`simulate_skipped_with_effect`, `loss_matrix_unsimulated`)
+/// and 106 (`credit_price_outside_domain`) subcases and their typed remedies. A subcase with no fix of its own takes
+/// its row's.
+#[test]
+fn the_named_subcases_round_trip_with_their_typed_remedies() {
+    let unproved = FixKind::None {
+        why: "optimality is claimed only with a verified bound; the certificate records why this one is unproved",
+    };
+    let cases = [
+        (
+            201,
+            "zero_testable_redundancy",
+            "forl-recon",
+            3,
+            FixKind::AddMeasurement,
+        ),
+        (211, "dual_unproved", "forl-opt", 3, unproved),
+        (211, "mip_gap_open", "forl-opt", 3, unproved),
+        (
+            211,
+            "canonical_feasible_witness_missing",
+            "forl-opt",
+            3,
+            FixKind::SupplyInput {
+                field: "canonical_feasible_witness",
+            },
+        ),
+        (
+            212,
+            "assay_missing",
+            "forl-claim",
+            3,
+            FixKind::SupplyInput { field: "assay" },
+        ),
+        (
+            302,
+            "class_misdeclared",
+            "forl-warrant",
+            7,
+            FixKind::SupplyInput { field: "class" },
+        ),
+        (
+            302,
+            "class_misdeclared",
+            "forl-warrantd",
+            7,
+            FixKind::SupplyInput { field: "class" },
+        ),
+        (
+            403,
+            "stale_quality_generation",
+            "forl-warrant",
+            7,
+            FixKind::AddMeasurement,
+        ),
+        (
+            403,
+            "coverage_exhausted",
+            "forl-warrant",
+            7,
+            FixKind::AddMeasurement,
+        ),
+        (
+            405,
+            "simulate_skipped_with_effect",
+            "forl-warrant",
+            7,
+            FixKind::RunSimulation,
+        ),
+        (
+            405,
+            "loss_matrix_unsimulated",
+            "forl-warrant",
+            7,
+            FixKind::RunSimulation,
+        ),
+        (
+            106,
+            "credit_price_outside_domain",
+            "forl-rulebook",
+            3,
+            FixKind::SupplyInput { field: "price" },
+        ),
+    ];
+    for (code, subcase, raiser, exit, fix) in cases {
+        let refusal =
+            Refusal::new(code, Some(subcase), raiser, format!("{code}/{subcase}")).unwrap();
+        assert_eq!(refusal.code().value(), code);
+        assert_eq!(refusal.subcase(), Some(subcase));
+        assert_eq!(refusal.raised_by(), raiser);
+        assert_eq!(refusal.exit().value(), exit, "{code}/{subcase}");
+        assert_eq!(refusal.fix(), &fix, "{code}/{subcase}");
+        assert_eq!(
+            refusal.registry_ref().to_string(),
+            format!("refusals.toml#{code}/{subcase}")
+        );
+        assert_eq!(Refusal::decode(&refusal.encode()).unwrap(), refusal);
+    }
+    // The simulation-skip guard is forl-warrant's card guard; the gym does not raise it.
+    assert!(
+        Refusal::new(
+            405,
+            Some("simulate_skipped_with_effect"),
+            "forl-gym",
+            "x".into()
+        )
+        .is_err()
+    );
+    // A subcase resolves under its own code only.
+    assert!(Refusal::new(403, Some("dual_unproved"), "forl-warrant", "x".into()).is_err());
+}
+
+/// BD-031: the P1 and P3R raise sites outside their codes' Owner cells are registered with their own raisers, and
+/// the row's raisers cannot raise them. xtask's `check-licence` raises the 508, 509 and 512 subcases and its archive
+/// verifier 601 `same_machine_rehash`; forl-store's append hook raises 304 `key_class_not_durable`.
+#[test]
+fn raise_sites_outside_the_owner_cell_are_registered() {
+    let cases = [
+        (
+            508,
+            "check_licence_taint",
+            "xtask",
+            "forl-src",
+            7,
+            FixKind::ObtainRights,
+        ),
+        (
+            509,
+            "check_licence_no_fit",
+            "xtask",
+            "forl-src",
+            7,
+            FixKind::None {
+                why: "the input's licence forbids this derivation; use a source whose obligations admit it",
+            },
+        ),
+        (
+            512,
+            "check_licence_pack_refused",
+            "xtask",
+            "forl-matdb",
+            7,
+            FixKind::ObtainRights,
+        ),
+        (
+            601,
+            "same_machine_rehash",
+            "xtask",
+            "forl-vv",
+            8,
+            FixKind::None {
+                why: "re-run the re-hash on a second machine",
+            },
+        ),
+        (
+            304,
+            "key_class_not_durable",
+            "forl-store",
+            "forl-warrant",
+            7,
+            FixKind::None {
+                why: "a dev-key record never becomes durable; durable keys await OPEN-OWN-19",
+            },
+        ),
+    ];
+    for (code, subcase, raiser, row_owner, exit, fix) in cases {
+        let refusal =
+            Refusal::new(code, Some(subcase), raiser, format!("{code}/{subcase}")).unwrap();
+        assert_eq!(refusal.owner(), row_owner);
+        assert_eq!(refusal.raised_by(), raiser);
+        assert_eq!(refusal.exit().value(), exit, "{code}/{subcase}");
+        assert_eq!(refusal.fix(), &fix, "{code}/{subcase}");
+        assert!(
+            Refusal::new(code, Some(subcase), row_owner, "x".into()).is_err(),
+            "{row_owner} does not raise {code}/{subcase}"
+        );
+        // The row itself stays its owner's: xtask raises only the subcase.
+        assert!(Refusal::new(code, None, raiser, "x".into()).is_err());
+    }
+}
+
 #[test]
 fn subcase_overrides_do_not_mutate_the_base_row() {
     let base = Refusal::new(702, None, "forl-gym", "move precheck failed".into()).unwrap();

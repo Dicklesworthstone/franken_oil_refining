@@ -139,8 +139,63 @@ exit = 3
 owner = "forl-assay"
 raised_by = [{ crate = "forl-assay", phase = "M1" }]
 status = "Active"
-fix = { kind = "None", why = "name the grade as grade:<slug>" }
-plan_text = "§60.9: | 112 | bare_grade_name | Law | 3 | forl-assay | B4:900 |\nImplementation mapping (provisional): The base assay remedy follows the explicit grade-token subcase; no alternative spelling is repaired."
+fix = { kind = "SupplyInput", field = "assay" }
+plan_text = "§60.9: | 112 | bare_grade_name | Law | 3 | forl-assay | B4:900 |\nImplementation mapping (provisional): §41.8's 112 payload routes the fix to `assay_show` for the grade's AssayRevision, with the alternative `card_draft --assay` that binds the batch's assay, so the row asks for the assay (as 212's assay_missing does). The grade_token_bare_name subcase keeps its own host remedy; no alternative spelling is repaired."
+
+[[refusal]]
+code = 201
+key = "unmeasured_inventory_change"
+class = "Evidence"
+exit = 3
+owner = "forl-recon"
+raised_by = [{ crate = "forl-recon", phase = "M1" }]
+status = "Active"
+fix = { kind = "AddMeasurement" }
+plan_text = "§60.9: | **201** | **unmeasured_inventory_change** (a balance across a tank with no measured inventory change has no redundancy); subcase `zero_testable_redundancy` when rank(V) = 0 (§27.4), with no finite MDB and a typed measurement fix | Evidence | 3 | forl-recon | §27 |\nImplementation mapping (provisional): §60.9 gives a typed measurement fix for the zero_testable_redundancy subcase (§27.4); the row takes the same AddMeasurement remedy: measure the inventory change."
+
+[[refusal]]
+code = 208
+key = "evidence_class_caller_set"
+class = "Evidence"
+exit = 3
+owner = "forl-claim"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "AttachAdmissibleClaimOrRemoveDecisiveness" }
+plan_text = "§60.9: | **208** | **evidence_class_caller_set** (also an unreviewed `Assertion` used as a decisive input) | Evidence | 3 | forl-claim | §8.1, GRD-RET-IMPORT |\nImplementation mapping (provisional): A caller-set class, or an unreviewed Assertion used as a decisive input, needs an admissible claim or must stop being decisive (the §12.6 remedy). Allocated as the parent of the P1 subcase lane_set_empty."
+
+[[refusal]]
+code = 211
+key = "optimality_bound_unproved"
+class = "Evidence"
+exit = 3
+owner = "forl-opt"
+raised_by = [{ crate = "forl-opt", phase = "M1" }]
+status = "Active"
+fix = { kind = "None", why = "optimality is claimed only with a verified bound; the certificate records why this one is unproved" }
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §60.9 and §26.6 name no remedy for the row: the refusal is raised only when a consumer demands the bound, otherwise it is a certificate state. The row's host remedy text paraphrases that; canonical_feasible_witness_missing asks for the witness."
+
+[[refusal]]
+code = 212
+key = "no_claim_in_domain"
+class = "Evidence"
+exit = 3
+owner = "forl-claim"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "claim" }
+plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim | §11.2, §15.10 |\nImplementation mapping (provisional): The row has no fix of its own in §60.9; its subcases are all SupplyInput, so the row asks for an admissible claim for the subject at that support."
+
+[[refusal]]
+code = 213
+key = "calibration_required"
+class = "Evidence"
+exit = 3
+owner = "forl-claim"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "calibration" }
+plan_text = "§60.9: | **213** | **calibration_required** (decision-grade use of an `Uncalibrated` claim where the use matrix, §8.3, requires calibration) | Evidence | 3 | forl-claim | Part II §8.3, §11.2 |\nImplementation mapping (provisional): The row has no fix of its own in §60.9; the use matrix (§8.3) requires a calibration, which the row asks for. Allocated as the parent of the P1 subcase hypothesis_coupling_outside_dev."
 
 [[refusal]]
 code = 214
@@ -165,6 +220,39 @@ fix = { kind = "ResolveOrAcknowledgeGap" }
 plan_text = "§60.9: | **215** | **pack_unacknowledged_gap** (Band-B certification review requested for a certified term resting on Unknown, Stale or conflicted evidence without acknowledgment); fix `ResolveOrAcknowledgeGap` | Evidence | 3 | forl-warrant | §44.7 |"
 
 [[refusal]]
+code = 301
+key = "info_wall"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "a wall is never crossed by a retry; remove the walled input" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Allocated as the parent of the P1 subcases competing_tenant_shared_digest and board_not_public. The Owner cell's raisers are warrant and warrantd, and forl-claim raises 301 at M0 (GRD-RET-WALL). §60.9 names no row remedy; the host remedy text is this registry's."
+
+[[refusal]]
+code = 302
+key = "scope_lacks_class"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "ObtainGrant" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Allocated as the parent of class_misdeclared and the P1 subcases class_served_by_other_verifier and no_delegation_act. The row's remedy is a grant whose scope holds the class, as for 304."
+
+[[refusal]]
+code = 303
+key = "human_token_invalid"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "present a valid human token" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Allocated as the parent of the P1 subcase presence_step_missing. §60.9 names no row remedy; the act text is this registry's (a token or session certificate is a human credential, §63.3)."
+
+[[refusal]]
 code = 304
 key = "no_grant"
 class = "Authority"
@@ -173,7 +261,51 @@ owner = "forl-warrant"
 raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
 status = "Active"
 fix = { kind = "ObtainGrant" }
-plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Only 304 of 301–313 is allocated here, as the parent of its WK0 subcase freeze_without_ruling (forl-store, §60.9 Phases); the rest arrive with G-WAR-01 at M0. The base remedy is ObtainGrant, the grant the check found missing."
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): 304 was allocated first, as the parent of its WK0 subcase freeze_without_ruling (forl-store, §60.9 Phases); 301, 302, 303 and 311 follow as parents of their P1 subcases, and the other 3xx rows arrive with G-WAR-01 at M0. The base remedy is ObtainGrant, the grant the check found missing."
+
+[[refusal]]
+code = 311
+key = "approver_budget_exhausted"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "HA-APPROVER-BUDGET" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): The act is the one §41.8's 311 payload names (`HA-APPROVER-BUDGET`, role OpsManager). Allocated for that payload and as the parent of the P1 subcase planned_card_rate_over_budget."
+
+[[refusal]]
+code = 401
+key = "isa_l0_l2_or_sis_write"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §41.8's 401 payload routes the fix to `policy_draft` at a class FORL may write (DC-APC LimitSet), never a write to ISA-L0..L2 or an SIS. NarrowDomain stands for that until BD-196.3's routes bind the verb. Allocated for that payload and as the parent of the P1 subcase gym_sis_move."
+
+[[refusal]]
+code = 403
+key = "release_without_coa"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "AddMeasurement" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §60.9: the fix routes to the applicable retest or off-spec remedy; §20.6 names the replacement-sample requirement. AddMeasurement (a retest, routed to `effect_prepare --class DC-LAB`) carries the retest; the off-spec remedy has no FixKind of its own."
+
+[[refusal]]
+code = 405
+key = "feasibility_witness_missing"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "feasibility_witness" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §43.4: an unverified plan offered as a feasibility witness is refused; the row asks for a verified witness. §41's 405 payload routes it to `abstain --wait-handoff` while the witness is pending."
 
 [[refusal]]
 code = 502
@@ -259,6 +391,18 @@ plan_text = "§60.9: | 511 | identifier_not_strict_string | Inputs | **5** | for
 exit_exception = "§60.9 explicitly assigns strict identifier input refusal exit 5."
 
 [[refusal]]
+code = 512
+key = "matdb_licence_refused"
+class = "Rights"
+exit = 7
+exit_exception = "§60.9 explicitly assigns matdb_licence_refused exit 7, beside 508 and 509."
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }]
+status = "Active"
+fix = { kind = "ObtainRights" }
+plan_text = "§60.9: | 512 | matdb_licence_refused | Rights | **7** | forl-matdb | B3 |\nImplementation mapping (provisional): As the Rights rows 508 and 509: an affirmative right for the act. Allocated as the parent of the P1 subcase check_licence_pack_refused."
+
+[[refusal]]
 code = 513
 key = "publication_guard_refused"
 class = "Rights"
@@ -283,6 +427,17 @@ plan_text = "§60.9: | 514 | source_terms_changed (a source's terms-page digest 
 exit_exception = "§60.9 explicitly assigns source_terms_changed exit 7."
 
 [[refusal]]
+code = 601
+key = "green_without_live_evidence"
+class = "Verification"
+exit = 8
+owner = "forl-vv"
+raised_by = [{ crate = "forl-vv", phase = "M0" }]
+status = "Active"
+fix = { kind = "RerunOnAdmittedCatalogue" }
+plan_text = "§60.9: | 601–603 | green_without_live_evidence, tolerance_loosened, live_dependency_failed | Verification | 8 | forl-vv | B7 |\nImplementation mapping (provisional): Re-run the check on live evidence, the remedy of 601's gate_run_scope_mismatch subcase. Allocated as the parent of the P1 subcases same_machine_rehash, close_reason_malformed, auditor_not_independent and receipt_transplanted; 602 to 607 and gate_run_scope_mismatch are BD-086's."
+
+[[refusal]]
 code = 702
 key = "move_precheck_failed"
 class = "StudyLaw"
@@ -293,6 +448,52 @@ status = "Active"
 fix = { kind = "NarrowDomain" }
 plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): Correct the rejected move before retrying; same-tick conflicts retain their explicit distinct remedy and exit."
 exit_exception = "§60.9 explicitly assigns move_precheck_failed exit 2."
+
+[[refusal]]
+code = 703
+key = "read_outside_access_class"
+class = "StudyLaw"
+exit = 7
+exit_exception = "§60.9 explicitly assigns read_outside_access_class exit 7."
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): Request the read within the caller's access class, the remedy of the P1 subcase critic_only_in_confirmation. Allocated as the parent of critic_only_in_confirmation and admin_verb_not_in_projection."
+
+[[refusal]]
+code = 704
+key = "hard_requirement_breach"
+class = "StudyLaw"
+exit = 7
+exit_exception = "§60.9 explicitly assigns hard_requirement_breach exit 7."
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): Narrow the effect to one that meets the requirement, the remedy of the P1 subcase position_limit_exceeded. Allocated as the parent of credit_vintage_ineligible, deficit_carry_prohibited and position_limit_exceeded."
+
+[[refusal]]
+code = 705
+key = "confirmation_without_precommit"
+class = "StudyLaw"
+exit = 3
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "confirmation_precommit" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): §60.9 preserves the route 705 → `confirm_commit` (§41.5); FixKind has no precommit variant, so the row asks for the precommit until BD-196.3's routes bind `confirm_commit`. Allocated as the parent of studydecl_not_frozen and lineage_mismatch."
+
+[[refusal]]
+code = 714
+key = "model_conditional_promotion"
+class = "StudyLaw"
+exit = 3
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowClaim", class = "model_conditional" }
+plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |\nImplementation mapping (provisional): §60.9 names no row remedy; the claim is narrowed to a model-conditional one. Allocated as the parent of the P1 subcase lever_rung_unqualified."
 
 [[refusal]]
 code = 715
@@ -315,6 +516,39 @@ raised_by = [{ crate = "forl-arena", phase = "M1" }]
 status = "Active"
 fix = { kind = "UseAttestedOsEntropy" }
 plan_text = "§60.9: | **719** | **confirmation_entropy_not_os**; fix `UseAttestedOsEntropy` (attest the effective source at mint time) | StudyLaw | 3 | forl-arena | §58.4, §63.9 |"
+
+[[refusal]]
+code = 804
+key = "path_outside_kernel_box"
+class = "Commercial"
+exit = 3
+owner = "forl-market"
+raised_by = [{ crate = "forl-market", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 801–804 | price_taker_inadmissible, replay_on_leaderboard (**7**), factor_unregistered, path_outside_kernel_box | Commercial | 3 | forl-market (family owner); 802 emitted by forl-arena (§40.4); Market classifies MX0 as replay (typed replay/source identity) and never raises 802; the exit-7 payload is checked in `forl-arena` or its vv-m1 composition | `REF-MKT-001..004` |\nImplementation mapping (provisional): §60.9 names no row remedy; the path is narrowed to the kernel's box. Allocated as the parent of the P1 subcase interior_slope_invalid."
+
+[[refusal]]
+code = 821
+key = "contract_incomplete"
+class = "Commercial"
+exit = 3
+owner = "forl-contract"
+raised_by = [{ crate = "forl-contract", phase = "M1" }, { crate = "forl-treasury", phase = "M3" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "contract_terms" }
+plan_text = "§60.9: | 821, 822, 831, 832, 841, 851 | contract_incomplete, credit_limit_exceeded, fa_lifo_law_on_refining_account, waterfall_residual, covenant_breach_without_cure, decomposition_residual | Commercial | 3 | contract, treasury, capital | `REF-CON/ACC/FIN/CAP` |\nImplementation mapping (provisional): The Owner cell (contract, treasury, capital) is shared by six codes: forl-contract owns 821 (§29) and forl-treasury raises its §31 subcases (M3). The row asks for the missing terms, as its subcases do. Allocated as the parent of the P1 subcases trading_effect_tags_missing, exchange_id_missing, rin_lifecycle_cause_missing and rin_eligibility_not_derived."
+
+[[refusal]]
+code = 832
+key = "waterfall_residual"
+class = "Commercial"
+exit = 3
+owner = "forl-treasury"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+status = "Active"
+fix = { kind = "OpenReconCase" }
+plan_text = "§60.9: | 821, 822, 831, 832, 841, 851 | contract_incomplete, credit_limit_exceeded, fa_lifo_law_on_refining_account, waterfall_residual, covenant_breach_without_cure, decomposition_residual | Commercial | 3 | contract, treasury, capital | `REF-CON/ACC/FIN/CAP` |\nImplementation mapping (provisional): The shared Owner cell gives 832 to forl-treasury (§31.2 INV-ACC-04). A residual is a finding to investigate, the remedy of the P1 subcase title_drift_at_close. Allocated as its parent."
 
 [[refusal]]
 code = 902
@@ -493,11 +727,171 @@ fix = { kind = "None", why = "name the grade as grade:<slug>" }
 plan_text = "§60.9: | `grade_token_bare_name` | 112 bare_grade_name | Law | 3 | forl-types (WK0) | §15.3: a `GradeToken` constructed or decoded from a bare grade name or a malformed slug (not `grade:<slug>`); forl-claim, forl-basis, forl-tankage and forl-assay relay it, and forl-assay keeps its own 112 raise (P1 G02-42; P3R-R1 ruling 36) | `Fix::None { why: \"name the grade as grade:<slug>\" }` |"
 
 [[subcase]]
+code = 201
+key = "zero_testable_redundancy"
+fix = { kind = "AddMeasurement" }
+plan_text = "§60.9: | **201** | **unmeasured_inventory_change** (a balance across a tank with no measured inventory change has no redundancy); subcase `zero_testable_redundancy` when rank(V) = 0 (§27.4), with no finite MDB and a typed measurement fix | Evidence | 3 | forl-recon | §27 |\n§60.9 and §27.4: no finite MDB, and the fix names a typed measurement."
+
+[[subcase]]
+code = 208
+key = "lane_set_empty"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+fix = { kind = "SupplyInput", field = "lanes" }
+plan_text = "§60.9: | `lane_set_empty` | 208 evidence_class_caller_set | Evidence | 3 | forl-claim | §7.5: a `LaneSet` or `EvidenceOriginSet` with no lane, refused at construction (P1 G03 I7) | `SupplyInput { field: lanes }` |"
+
+[[subcase]]
+code = 211
+key = "dual_unproved"
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
+
+[[subcase]]
+code = 211
+key = "mip_gap_open"
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
+
+[[subcase]]
+code = 211
+key = "canonical_feasible_witness_missing"
+fix = { kind = "SupplyInput", field = "canonical_feasible_witness" }
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §26.6: a lower bound comes only from a separately checked, canonical feasible witness; the subcase asks for it."
+
+[[subcase]]
+code = 212
+key = "assay_missing"
+fix = { kind = "SupplyInput", field = "assay" }
+plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim | §11.2, §15.10 |"
+
+[[subcase]]
+code = 212
+key = "lifecycle_transition_unevidenced"
+raised_by = [{ crate = "forl-claim", phase = "M0" }]
+fix = { kind = "SupplyInput", field = "transition_evidence" }
+plan_text = "§60.9: | `lifecycle_transition_unevidenced` | 212 no_claim_in_domain | Evidence | 3 | forl-claim | §12.5: a claim that assumes a `ProjectLifecycle` state without that transition's evidence (P1 G03 I7) | `SupplyInput { field: transition_evidence }` |"
+
+[[subcase]]
+code = 212
+key = "class_label_before_threshold_digest"
+raised_by = [{ crate = "forl-archetype", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "theta_digest" }
+plan_text = "§60.9: | `class_label_before_threshold_digest` | 212 no_claim_in_domain | Evidence | 3 | forl-archetype | §51.4: a primary class or derived tag emitted before the θ digest, or before the reviewed EIA-820 lube and asphalt label map has a digest (P1 G09-I10, G09-I13) | `SupplyInput { field: theta_digest }` |"
+
+[[subcase]]
+code = 212
+key = "holdout_not_independent"
+raised_by = [{ crate = "forl-calib", phase = "M1" }, { crate = "forl-claim", phase = "M0" }]
+fix = { kind = "SupplyInput", field = "independent_holdout" }
+plan_text = "§60.9: | `holdout_not_independent` | 212 no_claim_in_domain | Evidence | 3 | forl-calib (`data-fitness`, at admission and on void); forl-claim (LN-2a, a claim citing a voided record) | §8.6 TV-2: a `TransferValidation` whose holdout contains a `ClaimRef` found in the model's training or tuning lineage by the anchored provenance walk; a record found later is voided (P2R R2-05) | `SupplyInput { field: independent_holdout }` |"
+
+[[subcase]]
+code = 213
+key = "hypothesis_coupling_outside_dev"
+raised_by = [{ crate = "forl-workforce", phase = "M4" }]
+fix = { kind = "SupplyInput", field = "truth_coupling" }
+plan_text = "§60.9: | `hypothesis_coupling_outside_dev` | 213 calibration_required | Evidence | 3 | forl-workforce (M4) | §23.10, §23.12 OPEN-WF-01: a `DevHypothesis` error-hazard truth coupling on any scored, sealed, confirmation, pilot or published lane (P1 G13-I1) | `SupplyInput { field: truth_coupling }` |"
+
+[[subcase]]
+code = 301
+key = "competing_tenant_shared_digest"
+raised_by = [{ crate = "forl-warrant", phase = "M2-PILOT" }]
+fix = { kind = "HumanAct", act = "counsel review, OPEN-MKT-10" }
+plan_text = "§60.9: | `competing_tenant_shared_digest` | 301 info_wall | Authority | 7 | forl-warrant (at grant issuance, M2-PILOT) | §47.5, §66.9 GRD-CONDUCT-01: a second competing tenant in one regional market of real competitors sharing a policy, grant-envelope or gym-trained model digest (P1 G11-I3) | `HumanAct(counsel review, OPEN-MKT-10)` |"
+
+[[subcase]]
+code = 301
+key = "board_not_public"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "HumanAct", act = "owner ruling OPEN-OWN-05 / OPEN-OWN-12" }
+plan_text = "§60.9: | `board_not_public` | 301 info_wall | Authority | 7 | forl-arena (`board_show`, M1) | §41.5: `board_show` from a principal that is not a registered internal principal while the board is private (OPEN-OWN-12) and internal-only (OPEN-OWN-05); fixed length, it reveals neither the row count nor whether a board exists, and no empty board is returned in its place (P2R R2-36) | `HumanAct(owner ruling OPEN-OWN-05 / OPEN-OWN-12)` |"
+
+[[subcase]]
+code = 302
+key = "class_misdeclared"
+fix = { kind = "SupplyInput", field = "class" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): §44.3 and §21.9: the fix names the derived class and the required draft or human act; the subcase asks for the derived class."
+
+[[subcase]]
+code = 302
+key = "class_served_by_other_verifier"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+fix = { kind = "None", why = "release on the verifier that serves the action's class; the payload names it" }
+plan_text = "§60.9: | `class_served_by_other_verifier` | 302 scope_lacks_class | Authority | 7 | forl-warrant (CLI path); forl-warrantd | §44.9: a release on a verifier that does not serve the action's class once another verifier serves it (one verifier per class); the payload names the serving verifier | `Fix::None { why }` (declared host remedy) |\nImplementation mapping (provisional): §60.9 declares a host remedy without its text; the text is this registry's, from the row's own words."
+
+[[subcase]]
+code = 302
+key = "no_delegation_act"
+raised_by = [{ crate = "forl-workforce", phase = "M4" }]
+fix = { kind = "None", why = "the act admits no delegation; the appointed position holder performs it" }
+plan_text = "§60.9: | `no_delegation_act` | 302 scope_lacks_class | Authority | 7 | forl-workforce (statutory-role binding, M4) | §23.8: a designee attempts an act that \"admit[s] no delegation at all (C085 VER; FE-14)\"; a delegated scope can never hold that class. Software attempting the attestation itself stays 408 `regulated_attestation` (§44.7) (P3R-R3 rulings 13, 17) | `Fix::None { why: \"the act admits no delegation; the appointed position holder performs it\" }` |"
+
+[[subcase]]
+code = 303
+key = "presence_step_missing"
+raised_by = [{ crate = "forl-signer", phase = "M0" }]
+fix = { kind = "None", why = "perform the presence step on Z-SIGNER" }
+plan_text = "§60.9: | `presence_step_missing` | 303 human_token_invalid | Authority | 7 | forl-signer | §63.3, §66.3 G-WAR-02: a mint, sign or certificate request without the interactive presence step (P1 G03 I28) | `Fix::None { why: \"perform the presence step on Z-SIGNER\" }` |"
+
+[[subcase]]
 code = 304
 key = "freeze_without_ruling"
 raised_by = [{ crate = "forl-store", phase = "WK0" }]
 fix = { kind = "HumanAct", act = "owner ruling" }
 plan_text = "§60.9: | `freeze_without_ruling` (aliases `registry_lock_unratified`, `migration_lock_held`) | 304 no_grant | Authority | 7 | forl-store (the log, and BD-059's freeze-boundary guard) | §62.1 registry lock: a durable schema freeze (the `StreamState` freeze among them), a production conserved-column table, a production write or an admitted receipt carrying a C0 ledger before the rulings §62.1 lists (OPEN-OWN-18, OPEN-R1-04) are recorded; the payload names the pending ruling, and the fixture lane keeps running (P1 G02-Q6, G03 Q6, G06-I25) | `HumanAct(owner ruling)`, the ruling named in the payload; meanwhile `NarrowClaim` to the fixture lane |\nImplementation mapping (provisional): Selects the plan's first remedy; the diagnostic names each pending ruling, and NarrowClaim to the fixture lane is the interim route. BD-059's freeze-boundary guard is a later raise site."
+
+[[subcase]]
+code = 304
+key = "key_class_not_durable"
+raised_by = [{ crate = "forl-store", phase = "M0" }]
+fix = { kind = "None", why = "a dev-key record never becomes durable; durable keys await OPEN-OWN-19" }
+plan_text = "§60.9: | `key_class_not_durable` | 304 no_grant | Authority | 7 | forl-store (append hook, M0) | §63.9: a durable append of a record signed with a `KeyClass::NonDurableDev` key; INC0 (P1 G03 I28, Q10) | `Fix::None { why: \"a dev-key record never becomes durable; durable keys await OPEN-OWN-19\" }` |"
+
+[[subcase]]
+code = 304
+key = "custody_adr_missing"
+raised_by = [{ crate = "forl-signer", phase = "M0" }]
+fix = { kind = "HumanAct", act = "owner ruling OPEN-OWN-19" }
+plan_text = "§60.9: | `custody_adr_missing` | 304 no_grant | Authority | 7 | forl-signer | §63.3, §69.2 OPEN-OWN-19: `create_production_key` (any production or durable key request), `run_production_ceremony` or `activate_signature_slot` before the custody ruling; the payload names the refused operation (P1 G10-I9, G03 I28) | `HumanAct(owner ruling OPEN-OWN-19)` |"
+
+[[subcase]]
+code = 304
+key = "authority_row_not_current"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+fix = { kind = "HumanAct", act = "re-attest the HA row" }
+plan_text = "§60.9: | `authority_row_not_current` | 304 no_grant | Authority | 7 | forl-warrant (`check()`) | §44.7, §44.8 (DC-PRA: §44.6): an effect relying on an `HA-ATS-OPERATOR` (or other HA) row that is not current at the check instant; a DC-PRA submission, A0-barred, refuses plain 304 because no grant can name an A0 class (P2R R2-44) | `HumanAct(re-attest the HA row)` |"
+
+[[subcase]]
+code = 311
+key = "planned_card_rate_over_budget"
+raised_by = [{ crate = "forl-cli", phase = "M0" }]
+plan_text = "§60.9: | `planned_card_rate_over_budget` | 311 approver_budget_exhausted | Authority | 7 | forl-cli (`forl doctor` planning subcase, M0) | §23.10, BD-101: a planned card rate above the applicable role budget; enforcement at enqueue stays INV-WAR-9 (M1) (P1 G05 Q4, G03 I22) | as row 311 |"
+
+[[subcase]]
+code = 401
+key = "gym_sis_move"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-gym", phase = "M1" }]
+fix = { kind = "None", why = "never retried: no agent path to an SIS exists in either universe; a bypass review is a DC-MOC A1 draft" }
+plan_text = "§60.9: | `gym_sis_move` | 401 isa_l0_l2_or_sis_write | Safety | 7 | forl-warrant (`check()`); the forl-gym precheck mirrors it and logs its refusals in `check()`'s gym-lane log (`raised_by = forl-gym precheck`; §41.11 G-SG-04) | §34.7, §44.3: a gym move of class DC-SIS; no agent path exists in either universe, and a bypass review is a DC-MOC A1 draft (P1 F1-I10) | `Fix::None { why }`: never retried |\nImplementation mapping (provisional): §60.9 declares a host remedy that is never retried, without its text; the text is this registry's, from the row's own words. forl-gym is the precheck that mirrors the refusal (§41.11 G-SG-04)."
+
+[[subcase]]
+code = 403
+key = "stale_quality_generation"
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
+
+[[subcase]]
+code = 403
+key = "coverage_exhausted"
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
+
+[[subcase]]
+code = 405
+key = "simulate_skipped_with_effect"
+fix = { kind = "RunSimulation" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
+
+[[subcase]]
+code = 405
+key = "loss_matrix_unsimulated"
+fix = { kind = "RunSimulation" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
 
 [[subcase]]
 code = 502
@@ -554,6 +948,18 @@ key = "use_grant_missing"
 raised_by = [{ crate = "forl-src", phase = "WK0" }]
 fix = { kind = "ObtainRights" }
 plan_text = "§60.9: | `use_grant_missing`, `use_action_not_granted` | 508 licence_taint | Rights | 7 | forl-src (`RightsOps`) | §49 (FE-37): every use needs an affirmative `UseGrant` for that `UseAction`; unknown terms permit quarantine capture only | `ObtainRights` |"
+
+[[subcase]]
+code = 508
+key = "check_licence_taint"
+raised_by = [{ crate = "xtask", phase = "M0" }]
+plan_text = "§60.9: | `check_licence_taint` | 508 licence_taint | Rights | 7 | xtask (`check-licence`, BD-092; M0) | §57.7, §63.2: a static build-time path from a Tier-C row, or a value derived from one, to a pack or public output, or a share-alike conflict that reaches a public output (P3R-R1 ruling 1) | as row 508 |"
+
+[[subcase]]
+code = 509
+key = "check_licence_no_fit"
+raised_by = [{ crate = "xtask", phase = "M0" }]
+plan_text = "§60.9: | `check_licence_no_fit` | 509 derived_redistribution_prohibited | Rights | 7 | xtask (`check-licence`, BD-092; M0) | §57.7, §64.5 G-VV-RGR-09: a static path from a `ReferenceOnlyNoDerivedFit` (`NoFit`) row to a `Fit` derivation (P3R-R1 ruling 1) | as row 509 |"
 
 [[subcase]]
 code = 510
@@ -630,6 +1036,40 @@ raised_by = [{ crate = "forl-types", phase = "WK0" }]
 plan_text = "§60.9: | `strict_string_parse` | 511 identifier_not_strict_string | Inputs | 5 | forl-types (WK0, before forl-ingest exists) | §60.3, §66.3 G-M0-INTEGRITY: an identifier that fails the strict-string parse of a `forl-types` ID newtype at construction or decode (P1 G02-7) | as row 511 |"
 
 [[subcase]]
+code = 512
+key = "check_licence_pack_refused"
+raised_by = [{ crate = "xtask", phase = "M0" }]
+plan_text = "§60.9: | `check_licence_pack_refused` | 512 matdb_licence_refused | Rights | 7 | xtask (`check-licence`, BD-092; M0) | §57.7: a matdb pack manifest whose source rows are licence-refused, found before any build (P3R-R1 ruling 1) | as row 512 |"
+
+[[subcase]]
+code = 601
+key = "same_machine_rehash"
+raised_by = [{ crate = "xtask", phase = "WK0" }]
+fix = { kind = "None", why = "re-run the re-hash on a second machine" }
+plan_text = "§60.9: | `same_machine_rehash` | 601 green_without_live_evidence | Verification | 8 | xtask (`archive` verifier, BD-038; WK0) | §49.7: the second-machine re-hash run on the machine that wrote the copies (P1 G02-Q6) | `Fix::None { why: \"re-run the re-hash on a second machine\" }` |"
+
+[[subcase]]
+code = 601
+key = "close_reason_malformed"
+raised_by = [{ crate = "forl-vv", phase = "M0" }]
+fix = { kind = "SupplyInput", field = "close_reason" }
+plan_text = "§60.9: | `close_reason_malformed` | 601 green_without_live_evidence | Verification | 8 | forl-vv | §64.5 G-VV-RGR-08: a close reason failing the typed rule (length, regex, evidence path, test, digest); the close is blocked (P1 G05 Q6) | `SupplyInput { field: close_reason }` |"
+
+[[subcase]]
+code = 601
+key = "auditor_not_independent"
+raised_by = [{ crate = "forl-vv", phase = "M0" }]
+fix = { kind = "None", why = "re-run under an independent principal" }
+plan_text = "§60.9: | `auditor_not_independent` | 601 green_without_live_evidence | Verification | 8 | forl-vv | §64.5 G-VV-RGR-10: an audit whose principal is an author in the window, the producer of the mutant set or of consumed evidence, or a holder of write access, or is not `IndependentAuditor` (P1 G05 Q12) | `Fix::None { why: \"re-run under an independent principal\" }` |"
+
+[[subcase]]
+code = 601
+key = "receipt_transplanted"
+raised_by = [{ crate = "forl-vv", phase = "M0" }]
+fix = { kind = "RerunOnAdmittedCatalogue" }
+plan_text = "§60.9: | `receipt_transplanted` | 601 green_without_live_evidence | Verification | 8 | forl-vv | §62.7: a replay receipt bound to another run or catalogue (P1 G07-I18) | `RerunOnAdmittedCatalogue` |"
+
+[[subcase]]
 code = 702
 key = "model_update_receipt_missing"
 exit = 2
@@ -650,6 +1090,62 @@ exit = 6
 fix = { kind = "ReplanAfter" }
 plan_text = "§60.9: | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena | `REF-GYM-001..014` |"
 exit_exception = "§60.9 explicitly assigns same_tick_conflict exit 6 instead of the row's exit 2."
+
+[[subcase]]
+code = 703
+key = "critic_only_in_confirmation"
+raised_by = [{ crate = "forl-gymnasium", phase = "M3" }, { crate = "forl-arena", phase = "M1" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `critic_only_in_confirmation` | 703 read_outside_access_class | StudyLaw | 7 | forl-gymnasium (at grant); forl-arena (at lane admission) | §40.7, §24.4: a `CriticOnly` channel requested or present on a confirmation lane (\"never available in confirmation\") (P2R R2-47) | `NarrowDomain` (request it on a dev or discovery lane) |"
+
+[[subcase]]
+code = 703
+key = "admin_verb_not_in_projection"
+raised_by = [{ crate = "forl-surface", phase = "M1" }]
+fix = { kind = "None", why = "run the verb through the CLI projection" }
+plan_text = "§60.9: | `admin_verb_not_in_projection` | 703 read_outside_access_class | StudyLaw | 7 | forl-surface (dispatch core) | §41.4, §41.6 (X2 #343): a verb dispatched through a projection that does not carry it, e.g. an Admin verb through MCP `verb_invoke` or a cluster tool, refused before any operation | `Fix::None { why: \"run the verb through the CLI projection\" }` |"
+
+[[subcase]]
+code = 704
+key = "credit_vintage_ineligible"
+raised_by = [{ crate = "forl-rulebook", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "credits" }
+plan_text = "§60.9: | `credit_vintage_ineligible`, `deficit_carry_prohibited` | 704 hard_requirement_breach | StudyLaw | 7 | forl-rulebook (INV-REG-03) | §30.8: a credit lot outside its vintage window; a deficit carry that the edition or the account history forbids; the account state is recorded (P1 G10-I8) | `SupplyInput { field: credits }` |"
+
+[[subcase]]
+code = 704
+key = "deficit_carry_prohibited"
+raised_by = [{ crate = "forl-rulebook", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "credits" }
+plan_text = "§60.9: | `credit_vintage_ineligible`, `deficit_carry_prohibited` | 704 hard_requirement_breach | StudyLaw | 7 | forl-rulebook (INV-REG-03) | §30.8: a credit lot outside its vintage window; a deficit carry that the edition or the account history forbids; the account state is recorded (P1 G10-I8) | `SupplyInput { field: credits }` |"
+
+[[subcase]]
+code = 704
+key = "position_limit_exceeded"
+raised_by = [{ crate = "forl-contract", phase = "M1" }]
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | `position_limit_exceeded` | 704 hard_requirement_breach | StudyLaw | 7 | forl-contract | §29.6 INV-CON-03: an aggregation group's position after the effect above the limit loaded from Gazette (P1 G14-I7) | `NarrowDomain` |"
+
+[[subcase]]
+code = 705
+key = "studydecl_not_frozen"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | `studydecl_not_frozen` | 705 confirmation_without_precommit | StudyLaw | 3 | forl-arena | §40.3: `confirm_commit` against a `StudyDecl` that is not frozen (P1 G08-I30) | `RegisterStudy` |"
+
+[[subcase]]
+code = 705
+key = "lineage_mismatch"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "lineage" }
+plan_text = "§60.9: | `lineage_mismatch` | 705 confirmation_without_precommit | StudyLaw | 3 | forl-arena (`confirm_commit`, M1) | §40.3: a `confirm_commit` whose declared `CandidateLineage` (or `None`) omits or contradicts the lineage the ledger derives (P2R R2-38) | `SupplyInput { field: lineage }` |"
+
+[[subcase]]
+code = 714
+key = "lever_rung_unqualified"
+raised_by = [{ crate = "forl-world", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "decision_only" }
+plan_text = "§60.9: | `lever_rung_unqualified` | 714 model_conditional_promotion | StudyLaw | 3 | forl-world, forl-arena | §34.7: a G-SP-LEVER freeze with a lever rung that is not admitted (P1 G07-I11) | `SupplyInput { field: decision_only }` (declare the lever decision_only) |"
 
 [[subcase]]
 code = 715
@@ -713,6 +1209,48 @@ key = "runtime_entropy_mismatch"
 raised_by = [{ crate = "forl-runtime", phase = "WK0" }]
 fix = { kind = "UseAttestedOsEntropy" }
 plan_text = "§60.9: | `runtime_entropy_mismatch` | 719 confirmation_entropy_not_os | StudyLaw | 3 | forl-runtime (WK0, before forl-arena exists) | §58.4: a runtime whose effective entropy source is not the recorded `OsEntropy` (P1 G02-19) | `UseAttestedOsEntropy` |"
+
+[[subcase]]
+code = 804
+key = "interior_slope_invalid"
+raised_by = [{ crate = "forl-market", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "interior_slope" }
+plan_text = "§60.9: | `interior_slope_invalid` | 804 path_outside_kernel_box | Commercial | 3 | forl-market | §28.8: an `MX2Band.interior_slope` that is absent, flat or non-monotone, or a fitted β ≤ 0; the payload names the defect (absent, flat, non_monotone or fitted_beta_nonpositive) | `SupplyInput { field: interior_slope }` |"
+
+[[subcase]]
+code = 821
+key = "trading_effect_tags_missing"
+raised_by = [{ crate = "forl-contract", phase = "M1" }]
+fix = { kind = "SupplyInput", field = "trading_effect_tags" }
+plan_text = "§60.9: | `trading_effect_tags_missing` | 821 contract_incomplete | Commercial | 3 | forl-contract | §29.6 INV-CON-03 precheck: a `HedgeInstrument` effect without `TradingEffectTags` or without a venue field its protocol requires (P1 G14-I7) | `SupplyInput { field: trading_effect_tags }` |"
+
+[[subcase]]
+code = 821
+key = "exchange_id_missing"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+fix = { kind = "SupplyInput", field = "exchange_position" }
+plan_text = "§60.9: | `exchange_id_missing` | 821 contract_incomplete | Commercial | 3 | forl-treasury | §31.2: an exchange position posted without its `ExchangeId` (`exchange_position: Option<ExchangeId>` is `None` on an exchange row) (P3R-R3 rulings 12, 15) | `SupplyInput { field: exchange_position }` |"
+
+[[subcase]]
+code = 821
+key = "rin_lifecycle_cause_missing"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+fix = { kind = "SupplyInput", field = "lifecycle_cause" }
+plan_text = "§60.9: | `rin_lifecycle_cause_missing` | 821 contract_incomplete | Commercial | 3 | forl-treasury | §31.4: a RIN lifecycle event (`Generated`, `Separated`, `Purchased`, `Retired`) with no causing `LedgerMovementEventId` or contract (P3R-R3 rulings 12, 16) | `SupplyInput { field: lifecycle_cause }` |"
+
+[[subcase]]
+code = 821
+key = "rin_eligibility_not_derived"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+fix = { kind = "None", why = "eligible_for is derived from d_code by (30.5) and is never set by hand" }
+plan_text = "§60.9: | `rin_eligibility_not_derived` | 821 contract_incomplete | Commercial | 3 | forl-treasury (load) | §31.4, (30.5): a `RinLot.eligible_for` that differs from the set derived from `d_code` (a hand-set eligibility) (P3R-R3 rulings 12, 16) | `Fix::None { why: \"eligible_for is derived from d_code by (30.5) and is never set by hand\" }` |"
+
+[[subcase]]
+code = 832
+key = "title_drift_at_close"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+fix = { kind = "OpenReconCase" }
+plan_text = "§60.9: | `title_drift_at_close` | 832 waterfall_residual | Commercial | 3 | forl-treasury (period close) | §31.2 INV-ACC-04: a period close with any tank whose title arms do not reconcile under (31.2) | `OpenReconCase` (route `investigate_open`) |"
 
 [[subcase]]
 code = 902

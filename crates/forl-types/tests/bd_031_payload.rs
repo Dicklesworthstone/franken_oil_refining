@@ -113,24 +113,54 @@ fn the_four_section_41_8_payloads_parse_and_render_as_written() {
 }
 
 #[test]
-fn the_catalogue_check_accepts_112_and_510_and_names_the_missing_rows() {
+fn the_catalogue_check_accepts_the_four_section_41_8_payloads() {
     let catalogue = refusal_catalogue().unwrap();
-    for golden in &GOLDENS[..2] {
+    for golden in &GOLDENS {
         RefusalPayload::from_json(golden)
             .unwrap()
             .check_registered(catalogue)
             .unwrap();
     }
-    for golden in &GOLDENS[2..] {
-        let err = RefusalPayload::from_json(golden)
-            .unwrap()
-            .check_registered(catalogue)
-            .unwrap_err();
-        assert!(
-            matches!(&err, PayloadError::Registry(e) if e.kind == RegistryErrorKind::UnknownCode),
-            "401 and 311 have no row in the WK0 catalogue: {err}"
-        );
+    // Each payload's fix carries out its row's registered remedy: a verb for 112 (SupplyInput assay), 510 (Reanchor)
+    // and 401 (NarrowDomain), none of them a host remedy or a human act, and 311's registered human act. Rebuilt from
+    // a refusal raised by one of the row's raisers, each payload is the one §41.8 prints.
+    for (golden, raiser) in [
+        (GOLDENS[0], "forl-assay"),
+        (GOLDENS[1], "forl-observe"),
+        (GOLDENS[2], "forl-warrant"),
+        (GOLDENS[3], "forl-warrantd"),
+    ] {
+        let payload = RefusalPayload::from_json(golden).unwrap();
+        let refusal = Refusal::new(
+            payload.code().value(),
+            None,
+            raiser,
+            payload.what().to_owned(),
+        )
+        .unwrap();
+        let rebuilt = RefusalPayload::from_refusal(
+            &refusal,
+            Some(payload.fix().clone()),
+            payload.alternatives().to_vec(),
+            payload.next_actions().to_vec(),
+        )
+        .unwrap();
+        assert_eq!(rebuilt, payload);
     }
+    // Another act is not 311's remedy, and a human act is not 401's.
+    let other_act =
+        RefusalPayload::from_json(&GOLDENS[3].replace("HA-APPROVER-BUDGET", "HA-DEFER-APPROVE"))
+            .unwrap();
+    let refusal_311 = Refusal::new(311, None, "forl-warrant", other_act.what().to_owned()).unwrap();
+    assert!(matches!(
+        RefusalPayload::from_refusal(&refusal_311, Some(other_act.fix().clone()), vec![], vec![]),
+        Err(PayloadError::FixMismatch { .. })
+    ));
+    let refusal_401 = Refusal::new(401, None, "forl-warrant", "a setpoint write".into()).unwrap();
+    assert!(matches!(
+        RefusalPayload::from_refusal(&refusal_401, Some(other_act.fix().clone()), vec![], vec![]),
+        Err(PayloadError::FixMismatch { .. })
+    ));
     let check = |text: String| {
         RefusalPayload::from_json(&text)
             .unwrap()

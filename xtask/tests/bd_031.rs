@@ -374,3 +374,163 @@ fn live_tree_registration_is_clean() {
         assert!(crates.contains(c), "{c} is linted: {crates:?}");
     }
 }
+
+/// §60.9's text, read from `FORL_BD032_INPUTS` when that is set (an rch worker gets no `planning/`).
+fn plan_part_ix() -> String {
+    let rel = "plan_parts/12_partIX.md";
+    let path = match std::env::var_os("FORL_BD032_INPUTS") {
+        Some(inputs) => root().join(inputs).join(rel),
+        None => root().join("planning").join(rel),
+    };
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
+}
+
+/// The crates a Raised-by cell names, without those it names only as not existing yet ("before forl-clock exists").
+fn cell_crates(cell: &str) -> BTreeSet<String> {
+    let mut text = String::new();
+    for (i, part) in cell.split("before ").enumerate() {
+        match part.split_once(" exists") {
+            Some((name, rest)) if i > 0 && !name.contains(' ') => text.push_str(rest),
+            _ => text.push_str(part),
+        }
+        text.push(' ');
+    }
+    text.split(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'))
+        .filter_map(|t| match t {
+            "thermo-bridge" => Some("forl-thermo-bridge".to_owned()),
+            "xtask" => Some(t.to_owned()),
+            t if t.starts_with("forl-") && t.len() > 5 => Some(t.to_owned()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether a registered fix is the remedy a §60.9 Fix cell names (its first backticked span, or "as row NNN").
+fn fix_matches(cell: &str, fix: &forl_types::FixKind, own: bool) -> bool {
+    use forl_types::FixKind;
+    if cell.starts_with("as row") {
+        return !own;
+    }
+    let Some(span) = cell.split('`').nth(1) else {
+        return false;
+    };
+    let debug = format!("{fix:?}");
+    if let Some(why) = span
+        .strip_prefix("Fix::None { why: \"")
+        .and_then(|s| s.strip_suffix("\" }"))
+    {
+        return matches!(fix, FixKind::None { why: w } if *w == why);
+    }
+    if span == "Fix::None { why }" {
+        return matches!(fix, FixKind::None { .. });
+    }
+    if let Some(act) = span
+        .strip_prefix("HumanAct(")
+        .and_then(|s| s.strip_suffix(')'))
+    {
+        return matches!(fix, FixKind::HumanAct { act: a } if *a == act);
+    }
+    if let Some(field) = span
+        .strip_prefix("SupplyInput { field: ")
+        .and_then(|s| s.strip_suffix(" }"))
+    {
+        return matches!(fix, FixKind::SupplyInput { field: f } if *f == field);
+    }
+    if span == "SupplyInput" || span == "NarrowClaim" {
+        return debug.starts_with(span);
+    }
+    debug == span
+}
+
+/// BD-031: "Every other §60.9 P1 row is registered with its raisers, exit and fix". Reads §60.9's P1 table, from the
+/// `extent_drives_species_negative` row to the table's end, and requires each key under its code with the table's
+/// class and exit, every crate its Raised-by cell names among its raisers, and the remedy its Fix cell names. One row
+/// is not registered: `planner_fitted_at_truth_theta`, whose raiser ("the battery evaluator") names no crate.
+#[test]
+fn every_section_60_9_p1_row_is_registered() {
+    const UNREGISTERED: [&str; 1] = ["planner_fitted_at_truth_theta"];
+    let plan = plan_part_ix();
+    let lines: Vec<&str> = plan.lines().collect();
+    let start = lines
+        .iter()
+        .position(|l| l.starts_with("| `extent_drives_species_negative`"))
+        .expect("§60.9's P1 table");
+    let catalogue = forl_types::refusal_catalogue().expect("the generated catalogue validates");
+    let (mut checked, mut wrong) = (Vec::new(), Vec::new());
+    for line in lines[start..].iter().take_while(|l| l.starts_with("| ")) {
+        let cells: Vec<&str> = line
+            .trim()
+            .trim_matches('|')
+            .split('|')
+            .map(str::trim)
+            .collect();
+        assert_eq!(cells.len(), 7, "a P1 row has seven cells: {line}");
+        let keys: Vec<&str> = cells[0]
+            .split(" (alias")
+            .next()
+            .unwrap()
+            .split('`')
+            .skip(1)
+            .step_by(2)
+            .collect();
+        let code: u16 = cells[1][..3].parse().expect("the row's code");
+        for key in keys {
+            if UNREGISTERED.contains(&key) {
+                assert!(
+                    catalogue
+                        .row(code)
+                        .is_none_or(|r| r.subcases.iter().all(|s| s.key != key)),
+                    "{key} is now registered: drop it from UNREGISTERED"
+                );
+                continue;
+            }
+            checked.push(format!("{code}/{key}"));
+            let Some(row) = catalogue.row(code) else {
+                wrong.push(format!("{code}/{key}: no row {code}"));
+                continue;
+            };
+            let Some(sub) = row.subcases.iter().find(|s| s.key == key) else {
+                wrong.push(format!("{code}/{key}: not registered"));
+                continue;
+            };
+            if format!("{:?}", row.class) != cells[2] {
+                wrong.push(format!(
+                    "{code}/{key}: class {:?}, §60.9 {}",
+                    row.class, cells[2]
+                ));
+            }
+            let exit = sub.exit.unwrap_or(row.exit);
+            if exit.to_string() != cells[3].trim_matches('*') {
+                wrong.push(format!("{code}/{key}: exit {exit}, §60.9 {}", cells[3]));
+            }
+            let raisers: BTreeSet<String> = sub
+                .raised_by
+                .unwrap_or(row.raised_by)
+                .iter()
+                .map(|s| s.to_string())
+                .collect();
+            let named = cell_crates(cells[4]);
+            if !named.is_subset(&raisers) {
+                wrong.push(format!(
+                    "{code}/{key}: §60.9 names {named:?}, registered {raisers:?}"
+                ));
+            }
+            if !fix_matches(cells[6], &sub.fix.unwrap_or(row.fix), sub.fix.is_some()) {
+                wrong.push(format!(
+                    "{code}/{key}: fix {:?}, §60.9 {}",
+                    sub.fix.unwrap_or(row.fix),
+                    cells[6]
+                ));
+            }
+        }
+    }
+    log(
+        "every_section_60_9_p1_row_is_registered",
+        "plan",
+        None,
+        json!({"checked": checked.len(), "unregistered": UNREGISTERED, "wrong": wrong}),
+    );
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(checked.len() >= 68, "{checked:?}");
+    assert!(checked.iter().any(|k| k == "601/same_machine_rehash"));
+}
