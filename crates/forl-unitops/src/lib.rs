@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod amine;
+pub mod amine_regenerator;
 pub mod cdu;
 pub mod column;
 pub mod desalter;
@@ -21,6 +22,7 @@ pub mod response;
 pub mod separation;
 pub mod smr;
 pub mod sru;
+pub mod sws;
 pub mod tgtu;
 pub mod thermal_flash;
 pub mod vacuum;

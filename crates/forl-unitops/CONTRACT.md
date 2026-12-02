@@ -378,3 +378,55 @@ execution environment became unavailable before compilation or test execution:
 This supplies the hydrogenation/hydrolysis material step, not a calibrated
 SCOT process, a quench model, a qualified selective solvent or sulfur-chain
 qualification. BD-117.3 remains open.
+
+## Sour-water stripping with an actual steam feed
+
+sws::SwsCard supplies a provisional BD-117.2 separation of H2S and NH3 from
+sour water. Its monotone recovery grid binds the actual steam/water molar ratio
+to two recovery fractions at one characterized temperature and pressure. Zero
+steam has zero stripping; uncharacterized ratios refuse rather than extrapolate.
+The domain check compares exact physical inventories against the binary64 grid
+boundary, including one-nanomole excesses beyond floating display resolution.
+
+The returned stripped water and wet acid gas are actual inventories. Sour-feed
+water and explicit nonvolatile carriers stay liquid; all injected steam goes to
+the overhead. This is a supplied routing assumption, not an equilibrium flash.
+Signed carries participate in the ratio, capacities and native-grain split.
+Unsupported species and traces refuse. Reported acid removal and residuals come
+from the same returned products, with the common apportionment receipts.
+
+## Steam-limited amine regeneration
+
+amine_regenerator::AmineRegeneratorCard accepts actual rich solvent and actual
+stripping steam. The caller supplies exact H2S/CO2 lean-loading targets and a
+steam requirement per circulating mole of active amine. Steam shortage reduces
+removal above each target; absent steam cannot regenerate solvent. Surplus
+steam cannot strip beyond the supplied target. Whole-micromole transfers keep
+the original signed nanomole carries in the lean solvent, and all admitted
+free traces remain liquid. Reports expose achieved loading, target attainment,
+steam shortfall and grain independently of the requested response.
+
+The direct-steam topology returns lean solvent and wet acid gas: injected water
+is part of the acid-gas inventory, while incoming solvent water remains lean.
+This does not represent an indirect utility reboiler, reflux or condensate
+return. Desorption heats, electrolyte equilibrium and calibrated steam demand
+are not inferred. The same supplied operating-point restriction applies.
+
+network::stripping::{SwsKernel, AmineRegeneratorKernel} exposes two inlets
+[liquid, steam] and two outlets [treated liquid, wet acid gas]. Both outlet
+caloric states and both inlet enthalpies determine signed heat duty, bounded
+by the operation card. Reference mismatches, empty feeds with nonzero energy,
+and uncharacterized temperature/pressure settings refuse. Both complete
+material products and split receipts reach the independent unit/plant audit.
+
+Native regression sources cover independently calculated removal, real steam
+sensitivity, zero steam, exact inventories and domains, signed carries, capacity
+limits, invalid feeds, replay and absorber/regenerator feedback. Adapter tests
+cover independently derived duties, boundary refusals, phantom energy and
+planted material/heat defects. Rustfmt parsing and source review have run;
+Cargo execution remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test bd_117_sws --test amine_regenerator --test network_stripping
+
+These are supplied-characterization BD-117.2 slices. The full bead, process
+qualification and regulatory product specifications remain open.
