@@ -222,6 +222,50 @@ claimed. On an authorized worker:
     cargo test --locked -p forl-flowsheet
     cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 4000000 8000000
 
+## Hydrogen production and treatment integration fixture
+
+hydrogen_production connects SmrKernel, a water knockout, PsaKernel,
+HydrotreaterKernel and an oil/gas separator in one five-unit, once-through graph.
+The external inputs are methane plus steam and a fixed characterized oil charge.
+The four external products are condensed water, PSA tailgas, treated oil and HDS
+offgas. There is no off-ledger hydrogen source, implicit compressor or recycle.
+All process adapters share one explicit caloric reference; the independent plant
+audit admits zero signed or cumulative integer-joule residual.
+
+The mixed methane/steam feed is vapor at 700 K. The reformer operates at its
+requested temperature and 2.5 MPa; the knockout cools to 350 K with prescribed
+water-liquid/gas-vapor routing. PSA returns product at 2.5 MPa and tailgas at
+0.1 MPa, both at 350 K. HDS operates at 600 K and 2.5 MPa; its final separator
+cools to 350 K with prescribed oil-liquid/gas-vapor routing. These pressure
+settings never imply compression work. Each unit evaluates the actual outlet
+inventories and bounds its signed duty against the actual inlet enthalpies.
+
+The fixture's nominal reformer constants are derived backwards from FX-EDR-20:
+one mole CH4 plus three moles water gives extents 0.7 mole SMR and 0.3 mole WGS.
+The resulting inventory is 0.3 mole CH4, 2 moles water, 0.4 mole CO, 0.3 mole CO2
+and 2.4 moles H2, within the declared integer-projection residual tolerance.
+These are expected fixture values, not measured or executed results.
+
+Controls expose methane quantity, requested PSA purity and reformer temperature.
+Lower methane supply can make actual recovered hydrogen limit the HDS extent.
+Tighter requested purity reduces impurity slip but also reduces hydrogen recovery;
+the regression fixture verifies the resulting sulfur-removal tradeoff. Changing
+temperature changes the coupled equilibrium, hydrogen supply and absorbed duty.
+Zero methane produces zero hydrogen and leaves the oil sulfur unchanged without
+evaluating HDS kinetics at an invalid zero partial pressure.
+
+Six integration regressions replay the molecular identities and independently
+sum external C/H/O/S boundaries, check zero plant energy residual, exercise those
+controls and zero feed, and compare complete repeated receipts. The data remain
+synthetic: the fixture does not qualify equilibrium constants, PSA recovery,
+reaction heats, nonideal phase behavior, furnace efficiency, steam-generation
+costs or emissions. Source review is complete; native execution remains pending
+on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test smr --test network_smr --test psa --test network_psa
+    cargo test --locked -p forl-flowsheet --test network_hydrogen_production
+    cargo run --locked -p forl-flowsheet --example hydrogen_production -- 250000 99 1100
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

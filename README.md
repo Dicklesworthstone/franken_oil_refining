@@ -76,6 +76,38 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Produce hydrogen and treat oil in one audited flowsheet
+
+The `hydrogen_production` example connects steam methane reforming and water-gas
+shift, a water knockout, PSA hydrogen purification, hydrodesulfurization, and an
+oil/gas separator in one five-unit graph. Methane and steam are the hydrogen
+source. Reducing that supply limits sulfur removal; requesting purer PSA product
+also changes hydrogen recovery and the amount available to the reactor.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# Methane feed (micromoles), requested PSA purity (%), reformer temperature (K).
+cargo run --locked -p forl-flowsheet --example hydrogen_production -- 1000000 90 1100
+cargo run --locked -p forl-flowsheet --example hydrogen_production -- 250000 90 1100
+cargo run --locked -p forl-flowsheet --example hydrogen_production -- 250000 99 1100
+```
+
+The CSV reports actual hydrogen delivery and purity, sulfur removal, remaining
+oil sulfur, absorbed reformer heat, and the independent plant energy residual.
+Water, PSA tailgas, treated oil and reactor offgas are explicit external outlets.
+Six integration regressions cover the plan's FX-EDR-20 material example, exact
+external C/H/O/S balances, hydrogen scarcity, the purity/recovery tradeoff,
+temperature response, zero hydrogen production, and repeatable receipts.
+Native execution of these new suites remains pending on an authorized worker.
+
+The equilibrium constants, recovery curves, caloric data and oil characterization
+are synthetic. Water knockout and oil separation use prescribed phase routing.
+The example accounts for absorbed heat; furnace fuel, steam generation,
+compression, nonideal phase equilibrium, and emissions qualification remain
+outside its scope. The [unit-operations contract](crates/forl-unitops/CONTRACT.md)
+describes the SMR and PSA validity domains and explicit refusals.
+
 ## Explore hydrogen supply and acid-gas recycle
 
 The `hydrogen_recycle` example connects a makeup/recycle gas header, the existing
