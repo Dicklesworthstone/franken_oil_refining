@@ -1,6 +1,7 @@
 //! Conservative distillation, gas-plant and conversion material kernels.
 #![forbid(unsafe_code)]
 
+pub mod amine;
 pub mod cdu;
 pub mod column;
 pub mod desalter;
@@ -12,10 +13,12 @@ pub mod heater;
 pub mod hydrotreater;
 pub mod kremser;
 pub mod network;
+pub mod psa;
 pub mod pumparound;
 mod recovery;
 pub mod response;
 pub mod separation;
+pub mod smr;
 pub mod thermal_flash;
 pub mod vacuum;
 pub mod wash;

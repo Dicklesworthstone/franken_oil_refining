@@ -61,6 +61,173 @@ The response module implements a first-order lag with dead time for scalar setpo
 simulation clock. The checkpoint includes the active response segment and pending commands.
 Process-specific calibration and validation against operating data remain open.
 
+## Hydrogen-limited hydrodesulfurization
+
+The hydrotreater reacts the actual attributed oil sulfur and defined H2 stock
+through admitted, exactly balanced reaction columns. Refractory sulfur remains
+a bounded subaccount of the oil sulfur and is re-bound to the returned material
+digest. The fitted kinetic request and the executed integer extents are separate.
+
+HydrotreaterCard::run retains strict requested-conversion behavior. The explicit
+run_with_hydrogen_policy method also supports HydrogenPolicy::LimitToAvailable:
+it floors the available physical nanomoles to complete stoichiometric reaction
+quanta, apportions those quanta over the requested oil-cut extents, then allocates
+each executed extent over its requested ordinary and refractory sulfur. Both
+allocations use forl-balance's deterministic apportioner and return its receipts.
+Unused hydrogen, all retained sulfur and every pre-existing molecular carry
+remain in the effluent. A shortage raises actual product sulfur (INV-PS-07).
+
+The hydrogen supply report distinguishes sufficient supply, limited supply and
+exactly absent hydrogen. It exposes actual stock, requested demand when evaluated,
+and actual consumption. Quantization residual and supply shortfall are separate
+diagnostics, and achieved removal uses the executed extents. At exactly zero H2,
+the limiting policy accepts zero partial pressure and returns a no-reaction
+result after checking temperature, LHSV, activity and feed domains. It does not
+evaluate the positive-pressure kinetic law or invent a requested demand. Positive
+pressure outside the fitted domain continues to refuse 106.
+
+The network adapter uses LimitToAvailable by default. Its explicit
+new_with_hydrogen_policy constructor can retain strict behavior, and the selected
+policy is bound into the operation-card digest. Inlet molecular amounts determine
+H2 partial pressure. The output carries actual reaction extents for independent
+molecular replay, and actual caloric outlet energies determine the bounded signed
+utility duty. Empty material cannot carry nonzero inlet energy.
+
+The scarcity regressions cover multiple cuts, refractory bounds, signed-carry
+boundaries, deterministic ties, zero hydrogen, strict compatibility, operation
+identity and independent material/energy audits. Source review and Rust syntax
+parsing succeeded; compilation and execution remain pending on an authorized
+RCH worker or DSR build host. This is a provisional BD-114/BD-117.1 integration
+slice, without qualified reaction heats, complete hydroprocessing chemistry or
+closure of the full beads.
+
+## Hydrogen purification by PSA
+
+The PSA material card supplies one pressure/purity grid with a hydrogen-recovery
+row and an explicit impurity-recovery row for each admitted gas. Hydrogen recovery
+cannot increase as requested purity rises; impurity slip cannot increase with
+purity or pressure. Bilinear interpolation stays within the characterized box
+and preserves exact grid knots. The requested purity chooses an operating point;
+the actual product composition comes from those component recoveries.
+
+The existing exact apportioner routes every molecule to hydrogen product or tail
+gas, preserving signed nanomole carries. Hydrogen recovery is projected downward
+at the inventory's native grain so rounding cannot exceed its characterized
+maximum. The actual product must satisfy the requested rational purity after
+the split; an unattainable purity returns 110. Unsupported gas or traces refuse
+106, an interval feed-capacity excess returns 111, and a nonempty feed producing
+no hydrogen returns 108. A dry feed has empty outlets and undefined product
+purity. The bounded apportionment domain is explicit; oversized routing weights
+refuse instead of falling back to floating ledger arithmetic.
+
+network::psa::PsaKernel exposes product and tail-gas outlets, in that order.
+It binds the actual recovery grid, layout, operating point, caloric package,
+atomic weights and utility limits into its derived card. Both outlets are
+evaluated as characterized gases at explicit temperatures and pressures; the
+signed isothermal duty is their total enthalpy minus actual inlet enthalpy.
+Declared outlet pressure may not exceed feed pressure. This adapter models no
+compression work, adsorption heat cycle or equipment pressure dynamics.
+
+The regression sources cover exact purity boundaries, recovery/severity and
+pressure response, nanomole carries, coarse-grain refusal, empty feed, capacity,
+independent molecular and energy audits, and card identity. Native execution
+remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test psa --test network_psa
+
+This is a provisional BD-117.1 implementation slice with supplied characterization;
+it does not qualify a PSA model or close the hydrogen-chain bead.
+
+## Steam methane reforming and water-gas shift
+
+The SMR card binds CH4, H2O, CO, CO2 and H2 to their actual layout formulas.
+Its two reactions are admitted through the existing StoichMatrix: methane plus
+water produces CO plus three H2; CO plus water produces CO2 plus H2. Other gas
+species require an explicit inert declaration and remain in both the material
+inventory and the equilibrium dilution term. Traces and uncharacterized feeds
+refuse instead of disappearing.
+
+The ideal-gas equilibrium constants are dimensionless, temperature-dependent
+log(Kp) laws with an explicit reference pressure. The physical outlet temperature
+and its approach-adjusted equilibrium temperature must both lie in the card
+domain. Inlet steam/carbon, pressure and approach have explicit validity bounds.
+The nested shift/reforming solve retains physical brackets, uses safeguarded
+Newton steps and shares one residual-evaluation budget. It does not call Gibbs
+minimization or assume a converged state when the budget runs out.
+
+The two signed extents are projected together to integer micromoles, preserving
+each species' signed nanomole carry and representable range. All changes pass
+through the admitted reaction matrix. The actual executed product inventory
+must satisfy the card's logarithmic equilibrium-residual allowance; a continuous
+solution cannot hide coarse material grain. Chemically frozen or empty feeds
+retain their inventory and report undefined equilibrium residuals. Reports bind
+the continuous and actual residuals, extents, evaluation count and OneHost scope.
+
+network::smr::SmrKernel exposes one gas/steam inlet and one vapor effluent. It
+rebinds its reaction matrix to the complete operation-card identity for independent
+molecular replay. Signed absorbed heat is actual outlet total enthalpy minus
+actual inlet total enthalpy on the common reference, with explicit duty limits.
+Reaction heat is already included in that difference and is not charged again.
+Furnace firing, PSA tail-gas combustion, compression, steam generation, staged
+shift reactors, carbon deposition and nonideal fugacity remain separate models.
+
+Seventeen regression sources cover the plan's exact FX-EDR-20 material case,
+an independently constructed equilibrium, reverse reactions, throughput scaling,
+pressure, inert dilution, approach temperature, pressure-reference changes,
+fractional carries, bounded work, grain failures, card identity, energy and
+independent molecular audits. They have not been executed in this session.
+Run them on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test smr --test network_smr
+
+This provisional BD-117.1 slice accepts supplied characterization. No calibrated
+SMR performance, furnace efficiency, cross-ISA qualification or bead closure is
+claimed by the implementation.
+
+## Loaded-solvent amine contact
+
+amine::AmineCard provides a provisional BD-117.2 molecular H2S/CO2 absorber.
+It takes actual gas and lean-solvent inventories and returns actual sweet gas
+and rich solvent. The active amine and each nonabsorbing gas/nonvolatile liquid
+carrier have explicit component roles. Unsupported components refuse; admitted
+free traces stay in their inlet phase.
+
+The characterized equilibrium is Y_i = m_i * alpha_i, where Y is acid moles
+per mole of non-acid carrier gas and alpha is acid moles per mole of active
+amine. Y is not a gas mole fraction. The finite-stage loaded-solvent Kremser
+law determines a signed transfer, with both end pinches and available-stock
+bounds. A loaded solvent can desorb into clean carrier gas. The exact shared
+H2S + CO2 capacity is an acid/amine rational ratio: actual desorption frees
+capacity before positive uptake is apportioned over the competing requests.
+
+Transfers settle in complete micromoles through the existing material splitter;
+pre-existing signed nanomole carries remain in the source phase. Final gas mole
+fractions and solvent loadings come from the returned inventories. A cap cannot
+silently reduce pickup while retaining an incompatible low gas-slip result.
+The report distinguishes finite-stage, pinch, stock, shared-capacity and
+no-contact limits and includes the actual split receipts.
+
+The model binds one exact characterized temperature and pressure to its
+equilibrium slopes and capacity. network::amine::AmineKernel requires matching
+operating settings; reuse at another point refuses 106 until a new card is
+supplied. Its ports are [gas, lean solvent] -> [sweet gas, rich solvent]. Actual
+outlet calorics on one reference determine signed duty, which must fit explicit
+utility limits. Both material outputs remain available for independent transfer
+and plant-energy auditing. No chemical absorption heat is inferred.
+
+The plan's synthetic capacity witness is encoded directly: 1,000 kmol gas with
+20 kmol H2S, 40 kmol amine, 0.4 kmol lean acid and a maximum loading of 0.45
+produces 17.6 kmol uptake and 2.4 kmol slip; the outlet mole fraction is
+2.4 / 982.4. Other regressions cover independent one-stage absorption and
+stripping, competing acids, capacity released by desorption, saturated/hot
+cards, signed carries, utility bounds, stale thermodynamic data and planted
+hidden-material/energy defects. Native and graph-level suites are source-reviewed
+and syntax-parsed, but have not been compiled or run on an authorized worker.
+
+This is a fixed-state, nonvolatile-solvent model. Electrolyte speciation, solvent
+degradation, regenerator steam, the SWS/SRU/TGTU chain and qualified chemical
+absorption heats remain outside this slice. Full BD-117.2 remains open.
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard

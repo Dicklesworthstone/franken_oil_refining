@@ -5,6 +5,9 @@ use forl_flowsheet::{
 };
 use std::collections::BTreeMap;
 
+#[path = "bd_120_graph/tears.rs"]
+mod tears;
+
 fn id(name: &str) -> UnitId {
     UnitId::parse(&format!("test/{name}-1")).unwrap()
 }

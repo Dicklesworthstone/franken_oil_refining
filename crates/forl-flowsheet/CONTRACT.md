@@ -30,9 +30,20 @@ constraints inside the unit cards.
 ## Recycles, holdups and work
 
 Links may be declared as tears. Removing the tears must leave a DAG; canonical
-UnitId order breaks scheduling ties. Each pass evaluates this DAG from the
-previous pass's tear guesses. The solver is a bounded sequential-modular fixed
-point, with no extrapolation or hidden relaxation.
+UnitId order breaks scheduling ties. FlowsheetGraph::new requires callers to
+declare a sufficient tear set. FlowsheetGraph::with_automatic_tears preserves
+those explicit cuts and selects any additional cuts by an iterative depth-first
+walk in canonical unit/port order. It cuts back edges, including self-loops,
+across every connected component, then performs the full graph validation.
+This is a deterministic valid tear set, not a minimum-cut or convergence-speed
+claim. The returned TearSelection distinguishes explicit and automatic links;
+both enter the normal graph identity. tear_outlets exposes the complete set
+of outlet keys for the caller's initial guesses.
+
+Each pass evaluates this DAG from the previous pass's tear guesses. The solver
+is a bounded sequential-modular fixed point, with no extrapolation or hidden
+relaxation. Automatic graph construction does not relax exact convergence,
+independent physical audits, work budgets or the immutable-checkpoint contract.
 
 Every tear must reach exact ProcessStream equality, including all material
 accounts, molecular carries, traces and signed integer-joule enthalpy. A float
@@ -131,24 +142,72 @@ effluent as liquid at the prescribed reactor temperature. The adapter computes
 and bounds signed isothermal duty using those outlet energies and the actual
 inlet energies. This fixed-composition caloric approximation does not establish
 composition-sensitive formation data or qualified reaction heats. Gas
-dissolution, compression and automatic conversion limiting on an H2 shortfall
-remain outside this adapter; native insufficient-hydrogen refusals are retained.
+dissolution and compression remain outside this adapter.
+
+The default operation explicitly limits conversion to the actual available
+hydrogen stock. Requested and executed cut extents, supply status and sulfur
+shortfall remain distinct in the report; the independent molecular audit uses
+the executed extents. Exactly absent H2 has a domain-checked no-reaction branch
+at zero partial pressure, without extrapolating the fitted kinetics. Positive
+partial pressures outside the fitted domain still refuse 106. Callers needing
+the original strict native reaction refusal can select RequireKineticConversion
+through new_with_hydrogen_policy. The policy enters the operation-card identity.
+Source-capacity limits and heat-duty limits still bind independently.
+
+## Characterized amine contact adapter
+
+network::amine::AmineKernel accepts gas and an actual loaded lean-solvent feed,
+then returns sweet gas and rich solvent as separate physical ports. Its
+finite-stage transfer model permits both absorption and desorption. H2S and
+CO2 compete for one exact rational loading ceiling, and actual output species
+determine both loadings and outlet mole fractions. The model's evaluated
+temperature/pressure, equilibrium law, capacity, stages, rosters, atomic weights
+and caloric data are bound into the derived kernel identity. A thermal operating
+point different from the characterized equilibrium point refuses 106.
+
+The adapter's independent molecular model is Transfer: acid moves between real
+inventories without a fictitious reaction, disappearance or extra stock. Actual
+gas/liquid caloric outputs determine bounded signed duty; direct calls reject
+wrong enthalpy references and energy on empty material. The whole-micromole
+transfer grain preserves existing signed nanomole carries.
+
+Native and graph fixtures encode independent absorption/desorption balances,
+the shared capacity and its relief, operation identity, exact references and
+planted missing-rich-solvent acid. Their synthetic latent-energy witness is
+50 mol H2S transferring between phases at a 100 kJ/kg offset, yielding opposite
+170 kJ duties for absorption and stripping. This is characterized accounting,
+not an inferred heat of chemical absorption or a regenerator model. Test
+execution remains pending on a configured RCH worker or DSR build host.
 
 ## Reacting hydrogen integration fixture
 
 hydrogen_recycle connects the actual header, HDS, PT separator and exact splitter
-adapters in one four-unit graph. Oil enters the reactor separately from makeup
-and recycled gas. H2S and inert N2 accumulate in the gas loop; purge changes the
-actual H2 mole fraction, hydrogen partial pressure and resulting HDS conversion.
-The separator is explicitly routed (oil liquid; declared gases vapor), with all
-phase enthalpies evaluated at its characterized temperature.
+adapters, optionally adding amine contact between separator vapor and purge.
+Oil enters the reactor separately from makeup and recycled gas. Purge, actual
+makeup H2 and active amine circulation are configurable. Both graph variants
+use automatic tear selection and zero initial streams at the returned tear
+outlets. H2S and inert N2 affect the actual H2 mole fraction and HDS kinetics;
+the physical supply policy bounds execution when the available hydrogen is
+insufficient. The separator is explicitly routed (oil liquid; gases vapor),
+with all phase enthalpies evaluated at its characterized temperature.
+
+The optional amine feed contains actual MEA and 0.01 mol H2S per mol amine.
+Its rich solvent is an external product, and a zero-gas startup pass preserves
+that lean inventory under the no-contact branch. The fixed 350 K, 5 MPa card
+has three theoretical stages, linear equilibrium slope 0.001 and maximum total
+acid loading 0.45. All of those values are synthetic fixture inputs. No solvent
+regeneration, steam, reagent speciation or chemical absorption heat is inferred.
 
 For the fixture's two-H2-per-S reaction and exact accepted recycle, the external
-purge must carry fresh H2 minus twice the executed sulfur-removal extent, H2S
-equal to that extent, and all fresh N2. Oil retains its original carbon, gains
-two H atoms per sulfur atom removed, and loses exactly that sulfur. Four
-integration regressions check those independent identities, purge response,
-explicit refusals and repeatable complete receipts.
+purge must carry fresh H2 minus twice the executed sulfur-removal extent and
+all fresh N2. Purged H2S plus rich-solvent H2S, less the actual lean-solvent H2S
+input, equals that extent. MEA leaves entirely in rich solvent. Oil retains its
+original carbon, gains two H atoms per sulfur atom removed, and loses exactly
+that sulfur. At zero H2, conversion is zero while loaded solvent can still
+desorb acid into the gas. The scarcity witness with 100% purge and 100,000 umol
+fresh H2 has exactly 50,000 umol supported sulfur removal. Integration
+regressions encode these identities, solvent/purge effects, missing-convergence
+and invalid-feed refusals, and repeatable complete receipts.
 
 A separate real two-PH-unit integration regression leaves 1 J of numerical
 residual in each unit while preserving each prescribed 1 J heat duty. Unit
@@ -159,9 +218,53 @@ Both integration cases use synthetic characterization. Their expected arithmetic
 and sources were reviewed; no native execution or physical qualification is
 claimed. On an authorized worker:
 
-    cargo test --locked -p forl-unitops --test network_thermal --test network_hydrotreater
+    cargo test --locked -p forl-unitops --test bd_114 --test network_hydrotreater --test bd_117_amine --test network_amine
     cargo test --locked -p forl-flowsheet
-    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 20 256
+    cargo run --locked -p forl-flowsheet --example hydrogen_recycle -- 50 512 4000000 8000000
+
+## Hydrogen production and treatment integration fixture
+
+hydrogen_production connects SmrKernel, a water knockout, PsaKernel,
+HydrotreaterKernel and an oil/gas separator in one five-unit, once-through graph.
+The external inputs are methane plus steam and a fixed characterized oil charge.
+The four external products are condensed water, PSA tailgas, treated oil and HDS
+offgas. There is no off-ledger hydrogen source, implicit compressor or recycle.
+All process adapters share one explicit caloric reference; the independent plant
+audit admits zero signed or cumulative integer-joule residual.
+
+The mixed methane/steam feed is vapor at 700 K. The reformer operates at its
+requested temperature and 2.5 MPa; the knockout cools to 350 K with prescribed
+water-liquid/gas-vapor routing. PSA returns product at 2.5 MPa and tailgas at
+0.1 MPa, both at 350 K. HDS operates at 600 K and 2.5 MPa; its final separator
+cools to 350 K with prescribed oil-liquid/gas-vapor routing. These pressure
+settings never imply compression work. Each unit evaluates the actual outlet
+inventories and bounds its signed duty against the actual inlet enthalpies.
+
+The fixture's nominal reformer constants are derived backwards from FX-EDR-20:
+one mole CH4 plus three moles water gives extents 0.7 mole SMR and 0.3 mole WGS.
+The resulting inventory is 0.3 mole CH4, 2 moles water, 0.4 mole CO, 0.3 mole CO2
+and 2.4 moles H2, within the declared integer-projection residual tolerance.
+These are expected fixture values, not measured or executed results.
+
+Controls expose methane quantity, requested PSA purity and reformer temperature.
+Lower methane supply can make actual recovered hydrogen limit the HDS extent.
+Tighter requested purity reduces impurity slip but also reduces hydrogen recovery;
+the regression fixture verifies the resulting sulfur-removal tradeoff. Changing
+temperature changes the coupled equilibrium, hydrogen supply and absorbed duty.
+Zero methane produces zero hydrogen and leaves the oil sulfur unchanged without
+evaluating HDS kinetics at an invalid zero partial pressure.
+
+Six integration regressions replay the molecular identities and independently
+sum external C/H/O/S boundaries, check zero plant energy residual, exercise those
+controls and zero feed, and compare complete repeated receipts. The data remain
+synthetic: the fixture does not qualify equilibrium constants, PSA recovery,
+reaction heats, nonideal phase behavior, furnace efficiency, steam-generation
+costs or emissions. Source review is complete; native execution remains pending
+on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test smr --test network_smr --test psa --test network_psa
+    cargo test --locked -p forl-flowsheet --test network_hydrogen_production
+    cargo run --locked -p forl-flowsheet --example hydrogen_production -- 250000 99 1100
 
 ## Existing CDU integration fixture
 
@@ -194,8 +297,14 @@ contaminants, repeatable warm starts, fixed holdups, insertion-order independenc
 missing/duplicate ports and inputs, unbroken cycles, native refusal relay,
 capacity limits, card pinning, and planted material or energy defects.
 
-The unit-family L0 yield/delta-base catalogue, automatic tear selection,
-accelerated nonlinear solvers, calibrated offsite service constraints, complete
+The automatic-tear regressions cover overlapping cycles, disconnected
+self-loops, explicit cuts, acyclic parallel paths, insertion-order independence,
+invalid ports, a 4,096-unit loop and an actual audited recycle with the same
+complete receipt as its manually cut graph. These regressions have been
+source-reviewed; execution still requires an authorized worker.
+
+The unit-family L0 yield/delta-base catalogue, accelerated nonlinear solvers,
+calibrated offsite service constraints, complete
 ConstraintPassports, card registry admission and a full refinery-year reference
 case remain separate work. Existing pure kernels can be wrapped through
 FnKernel; reacting adapters implement UnitKernel::molecular_model with their
