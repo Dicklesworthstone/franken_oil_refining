@@ -5,8 +5,8 @@ mod fixture;
 
 use fixture::{
     CH4, CO, CO2, FURNACE_OXYGEN_UMOL, H2, H2S, MEA, N2, NH3, O2, SO2, SOUR_H2S_UMOL,
-    SOUR_NH3_UMOL, SOUR_WATER_UMOL, STACK_OXYGEN_UMOL, SULFUR, Settings, WATER, air_nitrogen_umol,
-    id, port, run_case, species_nmol, sulfur_nmol,
+    SOUR_NH3_UMOL, SOUR_WATER_UMOL, STACK_OXYGEN_UMOL, SULFUR, Settings, WATER, acid_export_port,
+    air_nitrogen_umol, id, port, run_case, species_nmol, sulfur_nmol,
 };
 use forl_flowsheet::network::FlowEnthalpyPort;
 use forl_flowsheet::{FlowsheetResult, RunError};
@@ -32,9 +32,11 @@ fn assert_external_atoms(result: &FlowsheetResult, settings: Settings) {
         );
     let hydrogen_in = 1000 * i128::from(settings.hydrogen_umol);
     let amine_in = 1000 * i128::from(settings.fresh_amine_umol);
-    let oxygen_in = 1000 * i128::from(FURNACE_OXYGEN_UMOL + STACK_OXYGEN_UMOL);
+    let oxygen_in = 1000 * i128::from(settings.furnace_oxygen_umol + STACK_OXYGEN_UMOL);
     let nitrogen_in = 1000
-        * i128::from(air_nitrogen_umol(FURNACE_OXYGEN_UMOL) + air_nitrogen_umol(STACK_OXYGEN_UMOL));
+        * i128::from(
+            air_nitrogen_umol(settings.furnace_oxygen_umol) + air_nitrogen_umol(STACK_OXYGEN_UMOL),
+        );
     assert_eq!(
         amount(CO) + amount(CO2) + amount(CH4) + 2 * amount(MEA),
         2 * amine_in,
@@ -100,7 +102,12 @@ fn stack_sulfur(result: &FlowsheetResult) -> i128 {
 }
 
 fn recovered_acid(result: &FlowsheetResult) -> i128 {
-    sulfur_nmol(&result.products[&port("REGEN", 1)])
+    let acid = result
+        .products
+        .get(&port("REGEN", 1))
+        .or_else(|| result.products.get(&port("ACIDSPLIT", 1)))
+        .expect("one external wet-acid product, including an empty full-return export");
+    sulfur_nmol(acid)
 }
 
 #[test]
@@ -374,4 +381,207 @@ fn repeated_complete_runs_have_identical_products_recycles_and_receipts() {
     for (unit, receipt) in &a.receipt.units {
         assert_eq!(receipt.digest(), b.receipt.units[unit].digest());
     }
+}
+
+fn assert_both_tears_are_actual_returned_streams(result: &FlowsheetResult) {
+    assert_eq!(result.state.tears.len(), 2);
+    for unit in ["SPLIT", "ACIDSPLIT"] {
+        assert_eq!(
+            result.state.tears[&port(unit, 0)],
+            result.units[&id(unit)].outlets[0],
+            "accepted {unit} tear must match actual inventory and integer joules",
+        );
+    }
+}
+
+#[test]
+fn partial_and_full_wet_acid_return_raise_actual_recovery_without_double_counting() {
+    let exported = run_case(Settings::default()).unwrap();
+    let original_sulfur = species_nmol(&exported.products[&port("CLAUS", 1)], SULFUR);
+    for (acid_recycle_percent, sulfur_umol, stack_umol) in
+        [(50, 5_883_636, 26_364), (100, 5_914_914, 83_086)]
+    {
+        let settings = Settings {
+            acid_recycle_percent,
+            ..Settings::default()
+        };
+        let result = run_case(settings).unwrap();
+        assert_eq!(result.receipt.units.len(), 15);
+        assert_eq!(result.products.len(), 6);
+        assert!(!result.products.contains_key(&port("REGEN", 1)));
+        assert_both_tears_are_actual_returned_streams(&result);
+        let returned = &result.units[&id("ACIDSPLIT")].outlets[0];
+        let exported_acid = &result.products[&acid_export_port(settings)];
+        let returned_h2s = 176_000_000 * i128::from(acid_recycle_percent) / 100;
+        let returned_water = 1_000_000_000 * i128::from(acid_recycle_percent) / 100;
+        assert_eq!(species_nmol(returned, H2S), returned_h2s);
+        assert_eq!(species_nmol(returned, WATER), returned_water);
+        assert_eq!(species_nmol(exported_acid, H2S), 176_000_000 - returned_h2s);
+        assert_eq!(
+            species_nmol(exported_acid, WATER),
+            1_000_000_000 - returned_water
+        );
+        let mixed = &result.units[&id("ACIDMIX")].outlets[0];
+        assert_eq!(species_nmol(mixed, H2S), 6_000_000_000 + returned_h2s);
+        assert_eq!(species_nmol(mixed, WATER), 6_000_000_000 + returned_water);
+        assert_eq!(
+            species_nmol(&result.units[&id("FURNACE")].outlets[0], H2S),
+            4_000_000_000 + returned_h2s,
+        );
+        // Independently applying the three supplied converter curves gives
+        // these integer extents at fixed real furnace air. Acid return raises
+        // the ratio above 2:1; increased recovery need not reduce stack sulfur.
+        let recovered = species_nmol(&result.products[&port("CLAUS", 1)], SULFUR);
+        assert_eq!(recovered, i128::from(sulfur_umol) * 1000);
+        assert_eq!(stack_sulfur(&result), i128::from(stack_umol) * 1000);
+        assert!(recovered > original_sulfur);
+        assert!(stack_sulfur(&result) > stack_sulfur(&exported));
+        assert_external_atoms(&result, settings);
+        if acid_recycle_percent == 100 {
+            assert!(exported_acid.inventory.rows().is_empty());
+            assert!(exported_acid.inventory.traces().is_empty());
+            assert_eq!(recovered_acid(&result), 0);
+            assert_eq!(
+                exported_acid
+                    .flow_enthalpy_on(result.receipt.energy.reference)
+                    .unwrap(),
+                0,
+            );
+        }
+    }
+}
+
+#[test]
+fn extra_actual_furnace_air_can_treat_the_returned_acid_load() {
+    let fixed = Settings {
+        acid_recycle_percent: 100,
+        ..Settings::default()
+    };
+    let adjusted = Settings {
+        // Returning 176,000 umol H2S adds 88,000 umol O2 to the ideal
+        // one-third-oxidation air requirement. Every added N2 molecule is
+        // also supplied and counted; primitive reaction grains stay visible.
+        furnace_oxygen_umol: FURNACE_OXYGEN_UMOL + 88_000,
+        ..fixed
+    };
+    let fixed_result = run_case(fixed).unwrap();
+    let adjusted_result = run_case(adjusted).unwrap();
+    let furnace = &adjusted_result.units[&id("FURNACE")].outlets[0];
+    assert_eq!(species_nmol(furnace, H2S), 4_117_334_000);
+    assert_eq!(species_nmol(furnace, SO2), 2_058_666_000);
+    assert_eq!(species_nmol(furnace, O2), 1_000);
+    assert_eq!(
+        species_nmol(&adjusted_result.products[&port("CLAUS", 1)], SULFUR),
+        5_981_457_000,
+    );
+    assert_eq!(stack_sulfur(&adjusted_result), 16_543_000);
+    // The incinerator's primitive 2 H2S extent leaves the odd final umol
+    // unoxidized; the sulfur accounting must include that real residual.
+    let stack = &adjusted_result.products[&port("INCINERATOR", 0)];
+    assert_eq!(species_nmol(stack, SO2), 16_542_000);
+    assert_eq!(species_nmol(stack, H2S), 1_000);
+    assert!(stack_sulfur(&adjusted_result) < stack_sulfur(&fixed_result));
+    assert_eq!(
+        species_nmol(&adjusted_result.units[&id("ACIDSPLIT")].outlets[0], H2S),
+        176_000_000,
+    );
+    assert_both_tears_are_actual_returned_streams(&adjusted_result);
+    assert_external_atoms(&fixed_result, fixed);
+    assert_external_atoms(&adjusted_result, adjusted);
+}
+
+#[test]
+fn wet_return_water_exits_the_quench_even_when_sws_supplies_no_acid() {
+    let settings = Settings {
+        sws_steam_umol: 0,
+        acid_recycle_percent: 100,
+        ..Settings::default()
+    };
+    let result = run_case(settings).unwrap();
+    let returned = &result.units[&id("ACIDSPLIT")].outlets[0];
+    assert_eq!(sulfur_nmol(returned), 0);
+    assert_eq!(species_nmol(returned, WATER), 1_000_000_000);
+    assert_eq!(
+        species_nmol(&result.products[&port("QUENCH", 0)], WATER),
+        1_000_000_000,
+    );
+    assert_eq!(
+        species_nmol(&result.products[&port("SWS", 0)], H2S),
+        6_000_000_000
+    );
+    assert_eq!(species_nmol(&result.products[&port("CLAUS", 1)], SULFUR), 0);
+    assert_eq!(stack_sulfur(&result), 0);
+    assert_eq!(recovered_acid(&result), 0);
+    assert_both_tears_are_actual_returned_streams(&result);
+    assert_external_atoms(&result, settings);
+}
+
+#[test]
+fn two_tear_work_limit_and_invalid_recycle_or_air_controls_refuse() {
+    let error = run_case(Settings {
+        acid_recycle_percent: 100,
+        max_passes: 1,
+        ..Settings::default()
+    })
+    .unwrap_err();
+    assert_eq!(error.refusal_code(), Some(107));
+    let RunError::Nonconverged { passes, unmatched } = error else {
+        panic!("both real recycles must be unresolved after the initial empty guess");
+    };
+    assert_eq!(passes, 1);
+    assert!(unmatched.contains(&port("SPLIT", 0)));
+    assert!(unmatched.contains(&port("ACIDSPLIT", 0)));
+    for settings in [
+        Settings {
+            acid_recycle_percent: 101,
+            ..Settings::default()
+        },
+        Settings {
+            furnace_oxygen_umol: -1,
+            ..Settings::default()
+        },
+        Settings {
+            furnace_oxygen_umol: 10_000_001,
+            ..Settings::default()
+        },
+    ] {
+        let error = run_case(settings).unwrap_err();
+        assert_eq!(
+            error.refusal_code_with(fixture::ExampleError::refusal_code),
+            Some(110)
+        );
+    }
+}
+
+#[test]
+fn recycling_beyond_sru_capacity_refuses_without_publishing_a_trial() {
+    // A large solvent supply can return much more acid than the fixed-air
+    // furnace/Claus train can convert. The actual acid load hits the SRU
+    // nameplate; no sulfur is exported silently to force convergence.
+    let error = run_case(Settings {
+        fresh_amine_umol: 2_500_000,
+        regenerator_steam_umol: 10_000_000,
+        acid_recycle_percent: 100,
+        ..Settings::default()
+    })
+    .unwrap_err();
+    assert_eq!(
+        error.refusal_code_with(fixture::ExampleError::refusal_code),
+        Some(111)
+    );
+    let RunError::Kernel { unit, source } = error else {
+        panic!("expected the actual SRU capacity to bind");
+    };
+    assert_eq!(unit, id("CLAUS"));
+    let fixture::ExampleError::Sulfur(forl_flowsheet::network::sulfur::SulfurKernelError::Claus(
+        forl_unitops::sru::SruError::CapacityExceeded {
+            actual_sulfur_nmol,
+            maximum_sulfur_nmol,
+        },
+    )) = source
+    else {
+        panic!("expected native SRU capacity details");
+    };
+    assert_eq!(maximum_sulfur_nmol, 7_000_000_000);
+    assert!(actual_sulfur_nmol > maximum_sulfur_nmol);
 }

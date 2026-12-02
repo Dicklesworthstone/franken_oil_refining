@@ -137,44 +137,61 @@ including a documented one-joule case at fine material grain. The
 and the [unit-operations contract](crates/forl-unitops/CONTRACT.md) describes
 the reusable fuel header, combustion and fired-heater models.
 
-## Treat sour water and tail gas with actual solvent recycle
+## Treat sour water and tail gas with solvent and acid-gas recycle
 
 The `sulfur_treatment` example connects sour-water stripping, the oxidation
 furnace and Claus train, hydrogen-limited tail-gas treatment, a water knockout,
 amine absorption and regeneration, lean-solvent recycle, and stack incineration
-in one 13-unit graph. Real hydrogen, stripping steam, regeneration steam and
-fresh solvent inventories limit what the connected plant can remove.
+in one graph. The default 13 units export recovered acid gas; enabling acid
+return adds two units and a second explicit recycle tear. Real hydrogen,
+stripping steam, regeneration steam, fresh solvent and furnace air inventories
+limit what the connected plant can remove.
 
 Run only on a configured **RCH worker or DSR build host**:
 
 ```sh
-# H2, regeneration steam, fresh MEA, SWS steam (micromoles), maximum recycle passes.
+# H2, regeneration steam, fresh MEA, SWS steam (micromoles), maximum recycle
+# passes, returned acid %, actual furnace O2 (micromoles). Last two are optional.
 cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256
 cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 50000 1000000 200000 6000000 256
 cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 0 200000 6000000 256
+# Full wet-acid return, first at the original air rate, then with extra actual air.
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256 100 3090000
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256 100 3178000
 ```
 
 The solvent loop starts with an empty numerical tear. Actual fresh makeup,
 a half purge and exact lean-solvent return establish the circulating inventory.
 Six explicit external products account for stripped wastewater, elemental
 sulfur, quench water, recovered wet acid gas, solvent purge and the stack.
-Recovered regenerator acid is exported; it is not counted as elemental sulfur
-recovery or silently returned to the furnace.
+The optional acid splitter returns the selected fraction of real regenerator
+H2S and water to the furnace feed. Its numerical tear also starts empty, and
+only the unreturned fraction remains an external export. At 100% return that
+export is physically empty, including its enthalpy.
 
 For the nominal synthetic fixture, independently derived expectations are
 5,811,000 micromoles elemental sulfur, 176,000 micromoles recovered acid-gas H2S,
 2,000 micromoles H2S in the solvent purge, and 11,000 micromoles stack SO2.
 Together these account for all 6,000,000 micromoles feed sulfur. Expected net heat
 into the plant is 263,314 J. These are arithmetic expectations, not executed
-results or calibrated refinery predictions. CSV output reports actual reagent
-consumption, wastewater contaminants, circulating solvent, sulfur and nitrogen
-closure, required heat and the independent energy residual.
+results or calibrated refinery predictions. With full wet-acid return and
+unchanged air, the elemental sulfur expectation rises to 5,914,914 micromoles,
+but stack sulfur also rises to 83,086 micromoles as the furnace loading changes.
+Supplying 3,178,000 micromoles of actual furnace O2 gives an independently
+expected 5,981,457 micromoles elemental sulfur and 16,543 micromoles total stack
+sulfur: 16,542 as SO2 and one as residual H2S from the integer reaction grain.
+Each case retains 2,000 micromoles H2S in the solvent purge and closes the
+original feed sulfur. Air is never inferred from the recycle target.
+CSV output reports actual reagent consumption, wastewater contaminants,
+circulating solvent, sulfur and nitrogen closure, required heat and the
+independent energy residual.
 
-Eight integration regressions cover those known answers, scarce and absent
-reagents, signed carries, bounded nonconvergence, invalid controls, exact
-external material/energy closure and repeatable receipts. Source review and
-Rust formatting/parsing are complete; Cargo execution remains pending on an
-authorized worker.
+Thirteen integration regressions cover those known answers, scarce and absent
+reagents, partial and full wet-acid return, independent furnace air, quench
+water drainage, SRU capacity, signed carries, bounded nonconvergence, invalid
+controls, exact external material/energy closure and repeatable receipts.
+Source review and Rust formatting/parsing are complete; Cargo execution
+remains pending on an authorized worker.
 
 The example uses supplied synthetic conversion, equilibrium and caloric data,
 prescribed water routing, H2S-only absorption, and direct stripping steam in

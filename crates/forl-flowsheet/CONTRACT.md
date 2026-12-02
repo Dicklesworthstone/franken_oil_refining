@@ -379,12 +379,15 @@ RCH worker or DSR build host, compile and execute:
 
 ## Integrated sour-water and tail-gas treatment fixture
 
-sulfur_treatment composes 13 actual graph units: SwsKernel, furnace air Mixer,
+sulfur_treatment defaults to 13 actual graph units: SwsKernel, furnace air Mixer,
 OxidationKernel, ClausKernel, hydrogen Mixer, TgtuKernel, a prescribed water
 knockout, solvent makeup Mixer, AmineKernel, AmineRegeneratorKernel,
 ExactSplitter, incinerator air Mixer and the final OxidationKernel.
 All four mixers and the nonselective splitter use L0 card identities;
 the characterized process adapters use L1 identities.
+Selecting a positive acid-return percentage adds an L0 wet-acid ExactSplitter
+and L0 furnace-feed Mixer, making 15 units and two explicit tears. At zero
+return, the original graph, operating defaults and product ports are retained.
 
 Seven real external feeds supply sour water, SWS steam, furnace air, hydrogen,
 fresh MEA/water, regeneration steam and incinerator air. There are six complete
@@ -395,7 +398,7 @@ product boundaries:
 | SWS 0 | Stripped wastewater, including residual H2S and NH3 |
 | Claus 1 | Recovered elemental sulfur |
 | Water knockout 0 | Quench water |
-| Regenerator 1 | Recovered wet acid gas |
+| Regenerator 1, or acid splitter 1 when enabled | Exported fraction of recovered wet acid gas |
 | Solvent splitter 1 | Solvent purge, including its residual acid |
 | Incinerator 0 | Actual stack inventory |
 
@@ -407,24 +410,60 @@ pass budget. Initial guesses add no external inventory. Half purge plus
 200,000 umol fresh MEA independently gives 400,000 umol MEA circulation at the
 nominal fixed point.
 
+With acid return enabled, regenerator outlet 1 feeds the new splitter. Its
+outlet 0 returns through the second tear to acid-mixer inlet 1; SWS acid gas
+feeds inlet 0. The mixed actual acid/water inventory then enters the existing
+furnace-air mixer. Splitter outlet 1 remains the external wet-acid export.
+Both tears start physically empty and must equal the actual returned material,
+carries and integer-joule enthalpy at the accepted fixed point. The wet return
+includes regeneration steam; that water exits through the downstream quench.
+A 100% return leaves an exactly empty external export with zero enthalpy.
+Neither the recovered acid before its split nor the returned leg is counted
+again as an external product or additional feed.
+
 Controls expose actual H2, regeneration steam, fresh MEA and SWS steam amounts,
-plus the bounded pass allowance. Scarcity changes material inventories: zero
-SWS steam retains contaminants in wastewater; insufficient H2 retains sulfur
+the bounded pass allowance, acid return from 0 through 100%, and independently
+supplied furnace O2 with its associated actual N2 air inventory. Scarcity changes
+material inventories: zero SWS steam retains contaminants in wastewater;
+insufficient H2 retains sulfur
 species at the TGTU outlet; insufficient solvent or regeneration steam increases
-acid slip. No target setting creates extra hydrogen, stripping steam or solvent.
+acid slip. No target setting creates extra hydrogen, stripping steam, solvent
+or furnace air. Acid return can reach the SRU capacity or fail to converge
+within the pass budget; those cases refuse without publishing a trial.
 
 The nominal synthetic 6,000,000 umol H2S feed yields independently expected
 external sulfur amounts of 5,811,000 umol elemental S, 176,000 umol recovered
 wet-acid H2S, 2,000 umol purge H2S and 11,000 umol stack SO2. The TGTU consumes
-189,000 umol hydrogen. The recovered wet acid is exported, not implicitly
-recycled to the sulfur furnace or counted again as elemental sulfur recovery.
+189,000 umol hydrogen. These are the default export-only case. The optional
+return changes the actual furnace feed and converter ratios; at unchanged air
+it raises elemental recovery while also increasing stack sulfur. Independent
+integer-grain expectations at otherwise nominal controls are:
 
-The supplied caloric fixture independently gives external inlet enthalpy
--11,006,901 J, outlet enthalpy -10,743,587 J and net required heat 263,314 J.
-The graph admits zero signed and cumulative plant energy residual. Eight
+| Acid returned | Actual furnace O2 (umol) | Elemental S (umol) | Exported acid H2S (umol) | Total stack S (umol) |
+|---|---:|---:|---:|---:|
+| 0% | 3,090,000 | 5,811,000 | 176,000 | 11,000 |
+| 50% | 3,090,000 | 5,883,636 | 88,000 | 26,364 |
+| 100% | 3,090,000 | 5,914,914 | 0 | 83,086 |
+| 100% | 3,178,000 | 5,981,457 | 0 | 16,543 |
+
+Each case also exports 2,000 umol H2S in solvent purge, accounting for exactly
+6,000,000 umol feed sulfur. The last case supplies 88,000 umol additional real
+O2 for the 176,000 umol returned H2S. Primitive oxidation grain leaves 1 umol
+O2 in the furnace output. Its stack contains 16,542 umol SO2 and 1 umol residual
+H2S because the incinerator's admitted reaction consumes H2S in pairs. Nothing
+silently trims the air or rounds away that inventory. These are arithmetic
+expectations, not executed model results.
+
+In the default export-only case, the supplied caloric fixture independently
+gives external inlet enthalpy -11,006,901 J, outlet enthalpy -10,743,587 J and
+net required heat 263,314 J.
+The graph admits zero signed and cumulative plant energy residual. Thirteen
 regressions independently sum external C/H/O/N/S and solvent inventories and
 actual boundary energy, then exercise reagent scarcity/absence, signed carries,
 invalid controls, bounded nonconvergence and deterministic complete receipts.
+The added cases verify partial/full wet return, exact equality of both tears,
+actual furnace-air response, water drainage with zero stripped acid, and an
+SRU capacity refusal caused by the returned load.
 
 All conversion, equilibrium and caloric coefficients are supplied synthetic
 fixture inputs. The water knockout explicitly routes water to liquid and
@@ -442,6 +481,7 @@ RCH worker or DSR build host:
     cargo test --locked -p forl-unitops --test tgtu --test network_sulfur --test bd_117_sws --test amine_regenerator --test network_stripping
     cargo test --locked -p forl-flowsheet --test network_sulfur_treatment
     cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256
+    cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256 100 3178000
 
 ## Existing CDU integration fixture
 

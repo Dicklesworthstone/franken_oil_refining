@@ -5,8 +5,12 @@
 //! absorber whose rich solvent enters a direct-steam regenerator. Half of its
 //! actual lean product returns through a graph tear; half is purged. Fresh MEA
 //! and water makeup supplies this circulation, so recycle guesses are not an
-//! additional external material source. Recovered wet acid gas is an explicit
-//! export, not assumed additional Claus sulfur recovery.
+//! additional external material source. Recovered wet acid gas is exported by
+//! default. An optional split returns actual wet acid through a second graph
+//! tear to the furnace feed; only the unreturned fraction remains an export.
+//! Furnace oxygen is a separate actual feed control. Returning acid increases
+//! furnace and absorber loading; unchanged air can increase stack sulfur even
+//! while elemental recovery rises. No automatic air supply or trim is inferred.
 //!
 //! Fixed conversion, steam, solvent and caloric cards are synthetic. Quench
 //! routes water to liquid and every other admitted component to gas; it does
@@ -68,6 +72,12 @@ pub struct Settings {
     pub sws_steam_umol: i64,
     pub sour_h2s_carry_nmol: i16,
     pub max_passes: u32,
+    /// Actual wet regenerator product returned to the furnace front, 0..=100.
+    /// Zero preserves the original export-only graph and its single tear.
+    pub acid_recycle_percent: u8,
+    /// Actual O2 inventory, accompanied by the declared air nitrogen ratio.
+    /// This is an independent control, not an automatic response to recycle.
+    pub furnace_oxygen_umol: i64,
 }
 
 impl Default for Settings {
@@ -79,6 +89,8 @@ impl Default for Settings {
             sws_steam_umol: 6_000_000,
             sour_h2s_carry_nmol: 0,
             max_passes: 256,
+            acid_recycle_percent: 0,
+            furnace_oxygen_umol: FURNACE_OXYGEN_UMOL,
         }
     }
 }
@@ -114,6 +126,17 @@ pub fn port(kind: &str, index: usize) -> Port {
     Port::new(id(kind), index)
 }
 
+pub fn acid_export_port(settings: Settings) -> Port {
+    port(
+        if settings.acid_recycle_percent == 0 {
+            "REGEN"
+        } else {
+            "ACIDSPLIT"
+        },
+        1,
+    )
+}
+
 fn link(from: &str, outlet: usize, to: &str, inlet: usize) -> Link {
     Link {
         outlet: port(from, outlet),
@@ -144,6 +167,8 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
         || !(0..=30_000_000).contains(&settings.sws_steam_umol)
         || !(-999..=999).contains(&settings.sour_h2s_carry_nmol)
         || !(1..=1024).contains(&settings.max_passes)
+        || settings.acid_recycle_percent > 100
+        || !(0..=10_000_000).contains(&settings.furnace_oxygen_umol)
     {
         return Err(RunError::Kernel {
             unit: id("SITE"),
@@ -474,8 +499,22 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
     let hydrogen = mixer("hydrogen-header");
     let solvent = mixer("solvent-makeup");
     let stack_air = mixer("incinerator-air");
+    let acid_mix = (settings.acid_recycle_percent != 0).then(|| mixer("acid-return-mix"));
+    let acid_split = (settings.acid_recycle_percent != 0).then(|| {
+        MapError::new(
+            ExactSplitter::new(
+                f.l0_card("acid-return-split"),
+                vec![
+                    u64::from(settings.acid_recycle_percent),
+                    u64::from(100 - settings.acid_recycle_percent),
+                ],
+            )
+            .unwrap(),
+            ExampleError::Network,
+        )
+    });
 
-    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
+    let mut kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
         (id("SWS"), &sws as &dyn UnitKernel<Error = ExampleError>),
         (
             id("AIR"),
@@ -520,8 +559,38 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
             &incinerator as &dyn UnitKernel<Error = ExampleError>,
         ),
     ]);
+    if let (Some(mix), Some(split)) = (&acid_mix, &acid_split) {
+        kernels.insert(id("ACIDMIX"), mix);
+        kernels.insert(id("ACIDSPLIT"), split);
+    }
     let mut recycle = link("SPLIT", 0, "SOLVENT", 1);
     recycle.tear = true;
+    let mut links = vec![
+        link("AIR", 0, "FURNACE", 0),
+        link("FURNACE", 0, "CLAUS", 0),
+        link("CLAUS", 0, "HYDROGEN", 0),
+        link("HYDROGEN", 0, "TGTU", 0),
+        link("TGTU", 0, "QUENCH", 0),
+        link("QUENCH", 1, "AMINE", 0),
+        link("SOLVENT", 0, "AMINE", 1),
+        link("AMINE", 1, "REGEN", 0),
+        link("REGEN", 0, "SPLIT", 0),
+        recycle,
+        link("AMINE", 0, "STACKAIR", 0),
+        link("STACKAIR", 0, "INCINERATOR", 0),
+    ];
+    if settings.acid_recycle_percent == 0 {
+        links.push(link("SWS", 1, "AIR", 0));
+    } else {
+        let mut acid_recycle = link("ACIDSPLIT", 0, "ACIDMIX", 1);
+        acid_recycle.tear = true;
+        links.extend([
+            link("SWS", 1, "ACIDMIX", 0),
+            link("ACIDMIX", 0, "AIR", 0),
+            link("REGEN", 1, "ACIDSPLIT", 0),
+            acid_recycle,
+        ]);
+    }
     let graph = FlowsheetGraph::new(GraphSpec {
         site: id("SITE"),
         reference: f.reference,
@@ -534,21 +603,7 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
                 max_feed_mass_fg: None,
             })
             .collect(),
-        links: vec![
-            link("SWS", 1, "AIR", 0),
-            link("AIR", 0, "FURNACE", 0),
-            link("FURNACE", 0, "CLAUS", 0),
-            link("CLAUS", 0, "HYDROGEN", 0),
-            link("HYDROGEN", 0, "TGTU", 0),
-            link("TGTU", 0, "QUENCH", 0),
-            link("QUENCH", 1, "AMINE", 0),
-            link("SOLVENT", 0, "AMINE", 1),
-            link("AMINE", 1, "REGEN", 0),
-            link("REGEN", 0, "SPLIT", 0),
-            recycle,
-            link("AMINE", 0, "STACKAIR", 0),
-            link("STACKAIR", 0, "INCINERATOR", 0),
-        ],
+        links,
         feeds: vec![
             port("SWS", 0),
             port("SWS", 1),
@@ -562,7 +617,7 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
             port("SWS", 0),
             port("CLAUS", 1),
             port("QUENCH", 0),
-            port("REGEN", 1),
+            acid_export_port(settings),
             port("SPLIT", 1),
             port("INCINERATOR", 0),
         ],
@@ -599,7 +654,7 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
                 CaloricPhase::Vapor,
             ),
         ),
-        (port("AIR", 1), air(FURNACE_OXYGEN_UMOL)),
+        (port("AIR", 1), air(settings.furnace_oxygen_umol)),
         (
             port("HYDROGEN", 1),
             f.stream(
@@ -629,9 +684,17 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
         ),
         (port("STACKAIR", 1), air(STACK_OXYGEN_UMOL)),
     ]);
+    let mut tears =
+        BTreeMap::from([(port("SPLIT", 0), f.stream(&[], 400.0, CaloricPhase::Liquid))]);
+    if settings.acid_recycle_percent != 0 {
+        tears.insert(
+            port("ACIDSPLIT", 0),
+            f.stream(&[], 400.0, CaloricPhase::Vapor),
+        );
+    }
     let state = FlowsheetState {
         holdups: BTreeMap::new(),
-        tears: BTreeMap::from([(port("SPLIT", 0), f.stream(&[], 400.0, CaloricPhase::Liquid))]),
+        tears,
     };
     let mut meter = Meter(kernels.len() as u64 * u64::from(settings.max_passes));
     graph.run(
@@ -684,8 +747,14 @@ fn main() -> Result<(), String> {
     if let Some(value) = args.next() {
         settings.max_passes = value.parse::<u32>().map_err(|e| e.to_string())?;
     }
+    if let Some(value) = args.next() {
+        settings.acid_recycle_percent = value.parse::<u8>().map_err(|e| e.to_string())?;
+    }
+    if let Some(value) = args.next() {
+        settings.furnace_oxygen_umol = value.parse::<i64>().map_err(|e| e.to_string())?;
+    }
     if args.next().is_some() {
-        return Err("expected hydrogen_umol, regenerator_steam_umol, fresh_amine_umol, sws_steam_umol, max_passes".into());
+        return Err("expected hydrogen_umol, regenerator_steam_umol, fresh_amine_umol, sws_steam_umol, max_passes, acid_recycle_percent, furnace_oxygen_umol".into());
     }
     let result = run_case(settings).map_err(|error| {
         format!(
@@ -695,7 +764,7 @@ fn main() -> Result<(), String> {
     })?;
     let stack = &result.products[&port("INCINERATOR", 0)];
     let water = &result.products[&port("SWS", 0)];
-    let acid = &result.products[&port("REGEN", 1)];
+    let acid = &result.products[&acid_export_port(settings)];
     let purge = &result.products[&port("SPLIT", 1)];
     let circulation = &result.units[&id("SOLVENT")].outlets[0];
     let hydrogen_consumed = 1000 * i128::from(settings.hydrogen_umol)
@@ -706,7 +775,7 @@ fn main() -> Result<(), String> {
         * i128::from(
             SOUR_NH3_UMOL
                 + settings.fresh_amine_umol
-                + 2 * (air_nitrogen_umol(FURNACE_OXYGEN_UMOL)
+                + 2 * (air_nitrogen_umol(settings.furnace_oxygen_umol)
                     + air_nitrogen_umol(STACK_OXYGEN_UMOL)),
         );
     let nitrogen_out: i128 = result
@@ -716,11 +785,15 @@ fn main() -> Result<(), String> {
             species_nmol(stream, NH3) + 2 * species_nmol(stream, N2) + species_nmol(stream, MEA)
         })
         .sum();
+    let returned = result
+        .units
+        .get(&id("ACIDSPLIT"))
+        .map(|unit| &unit.outlets[0]);
     println!(
-        "hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j"
+        "hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol"
     );
     println!(
-        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
         settings.hydrogen_umol,
         settings.regenerator_steam_umol,
         settings.fresh_amine_umol,
@@ -739,6 +812,10 @@ fn main() -> Result<(), String> {
         nitrogen_in - nitrogen_out,
         result.receipt.energy.heat_into_plant_j,
         result.receipt.energy.residual_j,
+        settings.acid_recycle_percent,
+        settings.furnace_oxygen_umol,
+        returned.map_or(0, sulfur_nmol),
+        returned.map_or(0, |stream| species_nmol(stream, WATER)),
     );
     eprintln!(
         "lane=synthetic gate_eligible=false complete_receipt={:?}",
