@@ -61,6 +61,44 @@ The response module implements a first-order lag with dead time for scalar setpo
 simulation clock. The checkpoint includes the active response segment and pending commands.
 Process-specific calibration and validation against operating data remain open.
 
+## Fuel-gas combustion with explicit oxygen and residual fuel
+
+The provisional BD-118.1 combustion model accepts actual fuel and oxygen
+inventories. CombustionCard binds H2, CO, H2S and caller-declared defined
+hydrocarbons by exact token and elemental formula. Primitive integer reaction
+columns support methane, ethane, propane, butane and olefins; their independent
+conservation proof is admitted by forl-balance. Reaction indices follow the
+bound fuel component identities and remain stable when the roster or priority
+changes.
+
+Each fuel has an exact rational conversion target. Declared priority allocates
+the real oxygen inventory, and whole-micromole extents retain signed nanomole
+carries. Products are actual CO2, water and SO2 plus excess oxygen, admitted
+nitrogen/noble-gas spectators and all unburned fuel. Unknown species, unknown
+sulfur compounds and trace accounts refuse instead of disappearing.
+The report separates target grain, oxygen shortage, actual fuel consumption
+and residual carbon/sulfur. Zero oxygen has an explicit no-reaction result.
+
+The supplied 98/100 flare conversion leaves residual hydrocarbons and H2S.
+The 80% CH4 / 10% C2H6 / 10% H2 regression independently gives 0.98 mol CO2,
+1.96 mol water and 0.016 mol unburned CH4 from one mole of gas, with actual
+oxygen consumption 1.96 mol. These are stoichiometric fixture expectations,
+not a measured combustion-efficiency law. Per-fuel targets, capacity and
+temperature domain are supplied characterization; no adiabatic flame,
+partial-oxidation CO generation, NOx or heat is inferred by the native model.
+
+Thirteen native regressions cover those answers, C3/C4/olefin reactions,
+sulfur slip, oxygen priorities, a signed-carry/resource grid, wide integers,
+overflow, capacity, roster rejection, stable identities and independent
+rejection of atom-balanced but molecularly incorrect products. Source review
+and Rust parsing/format checks are complete; Cargo execution remains pending
+on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-unitops --test combustion
+
+The full BD-118.1 flare passports and admitted RuleEdition compliance methods
+remain separate work. The physical model provides no compliance verdict.
+
 ## Hydrogen-limited hydrodesulfurization
 
 The hydrotreater reacts the actual attributed oil sulfur and defined H2 stock

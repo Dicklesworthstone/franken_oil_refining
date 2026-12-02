@@ -5,6 +5,7 @@ pub mod amine;
 pub mod amine_regenerator;
 pub mod cdu;
 pub mod column;
+pub mod combustion;
 pub mod desalter;
 pub mod draw;
 pub mod fouling;
