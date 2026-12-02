@@ -296,6 +296,36 @@ RCH worker or DSR build host:
 
     cargo test --locked -p forl-unitops --test sru
 
+## Sulfur conversion network adapters
+
+network::sulfur::OxidationKernel accepts one actual mixed fuel/air stream and
+returns one gas outlet. ClausKernel accepts one reacting gas stream and returns
+tail gas at outlet 0 and recovered liquid sulfur at outlet 1. Callers can compose
+ordinary Mixer kernels to supply separate real acid-gas and air feeds. Both
+adapters expose the admitted molecular model and actual executed extents for
+independent reaction replay; ClausKernel also forwards its exact split receipts.
+
+Each operation declares outlet temperature(s), pressure and inclusive signed
+utility limits. The derived operation card binds every native material-model
+parameter, atomic weights, caloric coefficients, outlet state and utility bound.
+It rebinds the admitted reaction matrix to that same identity. Actual outlet
+TotalEnthalpy minus actual inlet TotalEnthalpy is the required duty; reaction
+heat is never added separately. Claus duty covers the entire declared stage/
+condenser boundary, with sulfur evaluated in its declared liquid product phase.
+
+Standalone calls reject wrong inlet energy references, nonzero enthalpy on
+empty material, and incompatible port/holdup shapes. A required duty outside
+the utility limit refuses; the model never changes heat to erase a residual.
+These are fixed-outlet-state adapters, not adiabatic flame or sulfur-dew-point
+solvers. Six network regressions check separately calculated synthetic duties,
+physical inlet references, inclusive limits, derived identities and independent
+audits with planted sulfur loss, incorrect extents and forged heat. The
+forl-flowsheet sulfur_recovery example composes them into a complete external
+sulfur and energy boundary. New native execution remains pending on an
+authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test network_sulfur
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard

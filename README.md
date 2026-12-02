@@ -89,6 +89,38 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Recover sulfur from acid gas and account for the stack
+
+The `sulfur_recovery` example connects real acid gas and furnace air through an
+oxygen-limited oxidation reactor, three Claus stages with sulfur condensation,
+and an incinerator with its own explicit air feed. Recovered liquid sulfur and
+stack gas are the only external products. Air trim, converter activity and
+incinerator oxygen change both sulfur recovery and the actual stack composition.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# Furnace O2 (micromoles), incinerator O2, converter activity, furnace T (K).
+cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 9000000 1 1600
+cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 1590000 9000000 1 1600
+cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 0 1 1600
+```
+
+The nominal synthetic fixture starts with 6,000,000 micromoles H2S and expects
+5,811,000 micromoles recovered sulfur (96.85%) and 189,000 micromoles stack SO2.
+Those values are independently derived fixture expectations, not executed or
+calibrated refinery results. The CSV also reports unoxidized sulfur, ammonia,
+net required heat and the independent plant energy residual. Oxygen shortage
+and reaction-grain residuals remain real material in the stack.
+
+Seven integration regressions independently sum external C/H/O/N/S and energy
+and exercise air imbalance, converter activity, incinerator oxygen shortage,
+signed carries, cold-furnace ammonia, capacity and repeatable receipts. Native
+execution of these new tests remains pending on an authorized worker. The
+example uses supplied conversion and caloric data, fixed stage temperatures
+and explicit sulfur draws. TGTU recycle, amine regeneration, SWS, flame kinetics,
+NOx chemistry and permit compliance remain outside this fixture.
+
 ## Produce hydrogen and treat oil in one audited flowsheet
 
 The `hydrogen_production` example connects steam methane reforming and water-gas
