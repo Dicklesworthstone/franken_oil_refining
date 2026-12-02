@@ -53,7 +53,7 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
                                                       the one-owner check (BD-024)
   xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
-                 [--revision SHA] [--ref-out FILE]
+                 [--revision SHA] [--ref-out FILE] [--inputs DIR]
                                                       every online roster row, each command once; aggregate exit
                                                       5 > 2 > 6 > 8 > 0; --gate writes the GateRunRef (BD-024)
   xtask lint gate-ref FILE [--gates FILE]             a GateRunRef's predicate digest against registries/gates.toml
@@ -95,6 +95,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "milestone"], "milestone"),
     (&["lint", "close-reasons"], "close reasons"),
     (&["lint", "refusals"], "INV-OWN-07"),
+    (&["lint", "registries"], "registries"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -639,6 +640,7 @@ fn lint_all(args: &[String]) -> i32 {
         gates: at("--gates", "registries/gates.toml"),
         gate: opt(args, "--gate"),
         revision: opt(args, "--revision"),
+        inputs: opt(args, "--inputs").map(PathBuf::from),
         root,
         exe,
     };

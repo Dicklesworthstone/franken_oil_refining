@@ -315,6 +315,20 @@ pub const ROSTER: &[Row] = &[
         "RG0 (BD-089)",
         "§69.7",
     ),
+    // §60.9 902 `registry_load_rejected`: "the same check runs as a CI lint". §60.5 does not list it, so it feeds no
+    // gate: a bare `lint all` runs it, `lint all --gate G-WS-01` does not.
+    row(
+        "registries",
+        "typed registry load and load-time invariants",
+        "xtask lint registries",
+        Some(&["lint", "registries"]),
+        &[],
+        "BD-032",
+        "§60.7, §60.9 registry_load_rejected (the CI lint of the loader's check)",
+        "WK0",
+        "",
+        "§69.7",
+    ),
     row(
         "milestone",
         "per-milestone closure",
@@ -705,6 +719,8 @@ impl RowResult {
 
 pub struct AllOptions {
     pub root: PathBuf,
+    /// Stands in for `planning/` in `lint registries` (an rch worker gets none); passed through as its `--inputs`.
+    pub inputs: Option<PathBuf>,
     pub issues: PathBuf,
     pub milestones: PathBuf,
     pub gates: PathBuf,
@@ -719,6 +735,16 @@ pub struct AllReport {
     pub runs: Vec<CommandRun>,
     pub exit: i32,
     pub gate_run_ref: Option<Value>,
+}
+
+/// The arguments `lint all` adds to a row's command: `--build` for `lint milestone`, and for `lint registries` the
+/// `--inputs` directory when one was given.
+pub fn extra_args(argv: &[&str], inputs: Option<&Path>) -> Vec<String> {
+    match (argv, inputs) {
+        (["lint", "milestone"], _) => vec!["--build".into()],
+        (["lint", "registries"], Some(dir)) => vec!["--inputs".into(), dir.display().to_string()],
+        _ => Vec::new(),
+    }
 }
 
 /// Run `argv` through this binary with `--root` and capture its result.
@@ -977,12 +1003,9 @@ pub fn lint_all(o: &AllOptions, present: &[(&[&str], &str)]) -> Result<AllReport
             continue;
         }
         seen.push(argv);
-        let extra: &[&str] = if argv == ["lint", "milestone"] {
-            &["--build"]
-        } else {
-            &[]
-        };
-        let mut run = run_command(&o.exe, argv, &o.root, extra);
+        let extra = extra_args(argv, o.inputs.as_deref());
+        let extra: Vec<&str> = extra.iter().map(String::as_str).collect();
+        let mut run = run_command(&o.exe, argv, &o.root, &extra);
         let rows_here: Vec<&Row> = results
             .iter()
             .filter(|x| x.online() && x.row.argv == Some(argv))
@@ -1216,5 +1239,23 @@ mod tests {
         let cr = ROSTER.iter().find(|r| r.id == "close reasons").unwrap();
         assert!(!cr.feeds_gate("G-WS-01"));
         assert!(cr.feeds_gate("G-VV-RGR-08"));
+        let reg = ROSTER.iter().find(|r| r.id == "registries").unwrap();
+        assert_eq!(reg.owner, "BD-032");
+        assert!(
+            !reg.feeds_gate("G-WS-01"),
+            "§60.5 does not list the registry lint"
+        );
+    }
+
+    #[test]
+    fn extra_args_per_command() {
+        let dir = Path::new("inputs/planning");
+        assert_eq!(extra_args(&["lint", "milestone"], Some(dir)), ["--build"]);
+        assert_eq!(
+            extra_args(&["lint", "registries"], Some(dir)),
+            ["--inputs", "inputs/planning"]
+        );
+        assert!(extra_args(&["lint", "registries"], None).is_empty());
+        assert!(extra_args(&["lint", "deps"], Some(dir)).is_empty());
     }
 }

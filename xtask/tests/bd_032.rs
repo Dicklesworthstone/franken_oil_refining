@@ -1733,3 +1733,46 @@ fn lint_registries_reports_each_file_with_its_registered_refusal() {
         .collect();
     assert_eq!(verdicts, ["loaded", "rejected", "unreadable"]);
 }
+
+/// `lint registries` is a roster row (BD-032): implemented, online at WK0, and fed to no gate, because §60.5 does not
+/// list it. So a bare `xtask lint all` runs it and `lint all --gate G-WS-01` does not.
+#[test]
+fn lint_registries_is_an_online_roster_row_outside_g_ws_01() {
+    let issues = match std::env::var("FORL_BD024_ISSUES") {
+        Ok(rel) => repo().join(rel),
+        Err(_) => repo().join(".beads/issues.jsonl"),
+    };
+    let o = std::process::Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .args(["lint", "--list", "--root"])
+        .arg(repo())
+        .arg("--issues")
+        .arg(&issues)
+        .output()
+        .expect("the xtask binary runs");
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout)
+        .unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&o.stderr)));
+    let row = v["rows"]
+        .as_array()
+        .expect("rows")
+        .iter()
+        .find(|r| r["id"] == "registries")
+        .expect("a roster row for lint registries");
+    assert_eq!(row["owner"], "BD-032", "{row}");
+    assert_eq!(
+        row["argv"],
+        serde_json::json!(["lint", "registries"]),
+        "{row}"
+    );
+    assert_eq!(row["online"], "WK0", "{row}");
+    assert_eq!(row["feeds"], "", "{row}");
+    assert_eq!(row["implemented"], true, "{row}");
+    assert!(
+        v["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|f| f["id"] != "registries"),
+        "{}",
+        v["findings"]
+    );
+}
