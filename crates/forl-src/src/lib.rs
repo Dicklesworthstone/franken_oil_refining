@@ -4,8 +4,9 @@
 //! admission; `RightsOps` over `forl_types::RightsLabel`; and the affirmative-use layer (`UseGrant`, `use_decision`,
 //! the quarantine-capture default, the 514 terms check), raising 508, 509, 513 and 514; the source catalogue
 //! (`SourceCatalogRow` from `registries/sources.toml`, 508 `UncataloguedSource`); and the WK0 archive types
-//! (`ArchiveSnapshot` from `registries/archive_snapshots.toml`). Not yet implemented: source vintages and §49.2's typed
-//! cadence, lag and access fields. `CONTRACT.md` has the detail.
+//! (`ArchiveSnapshot` from `registries/archive_snapshots.toml`); and source vintages, recorded through forl-store only
+//! for catalogued sources and labelled with their catalogue rights. Not yet implemented: §49.2's typed cadence, lag
+//! and access fields. `CONTRACT.md` has the detail.
 #![forbid(unsafe_code)]
 
 mod archive;
@@ -14,6 +15,7 @@ mod grant;
 mod ids;
 mod licence;
 mod rights;
+mod vintage;
 
 pub use archive::{
     ArchiveError, ArchivePart, ArchiveRegister, ArchiveSnapshot, ArchiveSnapshotId, ArchiveSource,
@@ -39,6 +41,7 @@ pub use rights::{
     Audience, Confidentiality, DerivationKind, PublicRelease, PublicationVerdict, RightsOps,
     RightsRefusal,
 };
+pub use vintage::VintageError;
 
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).
 pub(crate) const RAISED_BY: &str = "forl-src";

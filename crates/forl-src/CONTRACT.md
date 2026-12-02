@@ -13,7 +13,8 @@ implementing it; this file names the charter, the API, the invariants and the bu
 Delivered: the rights layer of §49.3 and the affirmative-use layer (FE-37), with refusals 508, 509, 513 and 514;
 the source catalogue: `registries/sources.toml` (242 rows, D10-v2), its typed parse in `forl-registry`, its load
 through `forl-store`, `SourceCatalogRow`, and 508 `UncataloguedSource`; and the WK0 archive types of §49.7, decoded from
-`registries/archive_snapshots.toml`, with 508 `UncataloguedSource` for a capture of an uncatalogued source.
+`registries/archive_snapshots.toml`, with 508 `UncataloguedSource` for a capture of an uncatalogued source; and source
+vintages, recorded through forl-store only for catalogued sources and labelled with their catalogue rights.
 
 Not delivered, so BD-035 stays open:
 
@@ -21,7 +22,7 @@ Not delivered, so BD-035 stays open:
   verbatim until they are derived), and the fields the CSV and Appendix I do not hold: `terms_snapshot`, `archive`,
   `m0_core`, `licensed_standard` and `essential_for`;
 - the `UseGrant` records §49.3 keeps beside each row in `registries/sources.toml`;
-- source vintages through `forl-store`;
+- the vintage semantics `ObservedPayload` against `ReconstructedLatest` and `as_known_at` (with BD-062);
 - the e2e script `scripts/e2e/bd_035_rights.sh` and `evidence/BD-035/`;
 - an aarch64 run.
 
@@ -82,6 +83,16 @@ Not delivered, so BD-035 stays open:
   archived source with no catalogue row.
 - Not here: re-hashing bytes against each part's manifest and the union manifest (BD-038), and counting at least two
   durable stores per row, which waits on OPEN-DATA-03's designation.
+
+`src/vintage.rs`: source vintages (§49.6, §49.9).
+
+- `SourceCatalog::append_vintage(journal, expected, &Vintage { source, vintage, payload }, stamp)` checks the catalogue
+  first: a source with no row refuses 508 `UncataloguedSource`, and a no-data row (no tier, so no rights) is
+  `VintageError::NoData`, a defect rather than a code; in both cases nothing is appended. Otherwise it appends through
+  forl-store's `Journal::append_vintage`, labelled with the row's `SourceRights::label()` (its obligations, those its
+  tier implies, and the source), so a `tu` row's vintage carries `tu`. forl-store's refusals (502 stale anchor, 506
+  payload missing from CAS, 505 damaged payload) are relayed by `VintageError::to_refusal`. Reads are forl-store's
+  `Journal::vintages_as_of`.
 
 `src/licence.rs`: tiers, obligations and lanes.
 
@@ -158,8 +169,9 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
 - INV-DATA-09: the publication guard holds on every public artifact (513).
 - INV-DATA-13: every use needs an affirmative `UseGrant`, and unknown terms admit only quarantine capture (508
   subcases).
-- INV-DATA-06: no fetch without a catalogue row (508 `UncataloguedSource` from `SourceCatalog::row`, and for the WK0
-  captures from `ArchiveRegister::check_catalogued`; the fetch itself is BD-062's).
+- INV-DATA-06: no fetch without a catalogue row (508 `UncataloguedSource` from `SourceCatalog::row`, for the WK0
+  captures from `ArchiveRegister::check_catalogued`, and for each recorded vintage from `SourceCatalog::append_vintage`;
+  the fetch itself is BD-062's).
 - Determinism: labels are sorted sets, and `use_decision` is a pure function of its arguments (the instant is an
   input; no clock is read).
 - The repository keeps locators only; bulk bytes live outside git (§60.7).
@@ -181,7 +193,9 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
 - the §49.3 use-grant fixtures, scope edges and grant validation;
 - both P3-L4 quarantine cases;
 - 514 on a terms change, and the surviving `Contract`, `WrittenConsent` and irrevocable grants, with a planted
-  revocation.
+  revocation;
+- `publishable_public_s0_closure` (X2 #38): `publishable_public` coerces to a function pointer over forl-types'
+  `LaneTag` and `GuardCheck`, and `cargo tree -p forl-src -e normal` reaches neither `forl-claim` nor `forl-public`.
 
 `cargo test -p forl-src --test bd_035_catalogue` covers the live catalogue and the fixtures in
 `tests/fixtures/bd_035/` (written by its `make_fixtures.py`):
@@ -224,6 +238,10 @@ the plan's facts, not counts:
   or a `SourceGone` part (WK0-05), a duplicate row (WK0-01, and a repeated WK0-09) and a file whose part is unlisted
   (WK0-03); the decode defects for an unknown store, a capture in 2300 and `WK0-11`; 508 for an uncatalogued capture;
   and 506 for a missing file.
+
+`cargo test -p forl-src --test bd_035_vintage` covers vintages in scratch journals against the live catalogue: an
+EIA-01 and an ST-01 vintage each carry their row's label (ST-01's with `tu`, EIA-01's without); `SRC:EPA-99` is 508
+and a no-data row records nothing; a payload missing from CAS relays forl-store's 506.
 
 The crate's unit tests cover `parse_utc_instant` (epoch values, impossible dates, the leap second, the `i64` range)
 and the `WK0-01`..`WK0-10` grammar.

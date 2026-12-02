@@ -1,9 +1,9 @@
 //! BD-035 (forl-src, partial): the rights algebra, lane admission and affirmative use (§49.3, §49.8 (g) and (i)).
 //!
-//! Entry point: `cargo test -p forl-src --test bd_035`. Not covered, because it is not implemented yet: the
-//! `sources.toml` catalogue and its decode (`catalogue_decode_strict`, `sources_parser_token_parity`), the uncatalogued
-//! fetch (`uncatalogued_fetch_508`), and the archive rows (`archive_*`). Source ids `SRC:FIX-*` are planted fixtures,
-//! not catalogue rows.
+//! Entry point: `cargo test -p forl-src --test bd_035`. The catalogue tests (`sources_parser_token_parity`,
+//! `uncatalogued_fetch_508`, the decode's 902 relays) are in `bd_035_catalogue`, the archive rows (`archive_*`) in
+//! `bd_035_archive`, and the vintages in `bd_035_vintage`; the plan's single entry point runs this file only. Source ids
+//! `SRC:FIX-*` are planted fixtures, not catalogue rows.
 
 use forl_src::{
     ArtifactScope, ArtifactType, Audience, DerivationKind, GrantBasis, GrantContext, GrantError,
@@ -820,6 +820,68 @@ fn publishable_public_rule5() {
             lane: LaneTag::PilotObserved,
         },
     );
+}
+
+/// X2 #38 (ruled P1 S1 G02-21): `publishable_public` takes S0 values only, so forl-src, an S1 crate, never reaches K's
+/// `EvidenceLane` (forl-claim) or V's `PublicationGuard` (forl-public). The coercion below compiles only while the
+/// signature names forl-types' `LaneTag` and `GuardCheck`, the types the rule-5 fixtures above use; `cargo tree` checks
+/// the normal-dependency closure. `xtask lint deps` (L-1) checks every edge's layer direction; this pins the plan's
+/// two crates by name.
+#[test]
+fn publishable_public_s0_closure() {
+    let signature: fn(&RightsLabel, LaneTag, &dyn GuardCheck) -> PublicationVerdict =
+        <RightsLabel as RightsOps>::publishable_public;
+    let keyed = rights(
+        "SRC:FIX-07",
+        TierA,
+        RedistributionRight::RedistributableWithAttribution,
+        &[key("fix-api")],
+    )
+    .label();
+    assert_eq!(
+        signature(&keyed, LaneTag::PublicObserved, &Pass),
+        PublicationVerdict::Publishable
+    );
+    assert!(matches!(
+        signature(&keyed, LaneTag::PublicObserved, &Refuses),
+        PublicationVerdict::Refused(RightsRefusal::GuardRefused { .. })
+    ));
+
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let out = std::process::Command::new(cargo)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args([
+            "tree",
+            "-p",
+            "forl-src",
+            "-e",
+            "normal",
+            "--prefix",
+            "none",
+            "--offline",
+        ])
+        .output()
+        .expect("run cargo tree");
+    assert!(
+        out.status.success(),
+        "cargo tree: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8(out.stdout).expect("utf-8");
+    let names: BTreeSet<&str> = text
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .collect();
+    // The output really is forl-src's closure: the crate itself and its two §60.3 edges.
+    for present in ["forl-src", "forl-types", "forl-store"] {
+        assert!(names.contains(present), "{present} missing from:\n{text}");
+    }
+    for absent in ["forl-claim", "forl-public"] {
+        assert!(
+            !names.contains(absent),
+            "forl-src reaches {absent}:\n{text}"
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
