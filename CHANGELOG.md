@@ -178,6 +178,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The refusal lint | Milestone (untagged) | 2026-12-02 | BD-031, partial: `xtask lint refusals` (INV-OWN-07) checks every refusal code, subcase and raiser in the crates against `registries/refusals.toml`, the catalogue's freshness and the registry's clamp and exit-family rules; the 13 §60.9 rows the material crates already return are registered. The live tree fails it on 93 raiser sites, which wait on a ruling |
 | The refusal payload | Milestone (untagged) | 2026-12-02 | BD-031, partial: `forl-types` gains the §41.8 `RefusalPayload`, `Fix`, `ActionCall`, `NextAction` and `SubcaseKey` with a strict std-only JSON reader and writer and a canonical form; the four §41.8 payloads parse and re-render; BD-029 errors convert with their registered remedy, and 511 waits on BD-196.3's routes |
 | The registry lint through the loader | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-032: `lint registries` reads registry files through `forl-store`'s loader, so a missing file is the store's registered 506 instead of a code written out in xtask; the first binary-level test of the lint |
+| The §60.9 P1 refusal rows | Milestone (untagged) | 2026-12-02 | BD-031: the catalogue gains 21 rows and 46 subcases (every P1 row but one, the named main-table subcases, the out-of-cell raise sites); row 112's remedy follows its §41.8 payload; a plan-reading conformance test |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2231,6 +2232,51 @@ inside `json!`. [`d283d90`](https://github.com/Dicklesworthstone/franken_oil_ref
 
 - None.
 
+## 40) The §60.9 P1 rows in the refusal catalogue (BD-031, partial, 2026-12-02)
+
+BD-031's acceptance requires every §60.9 P1 row (the subcase table that the P1, P2R and P3R rulings added) to be
+registered with its raisers, exit and fix. It also requires the named 201, 211, 212, 302, 403 and 405 subcases to
+round-trip with their typed remedies. Before this change the catalogue held 36 rows and 50 subcases, only those the
+material crates already raised. [`65534ce`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/65534cecb2d1a3fd785e1be81c7500b83b11cc9c) registers the rest.
+
+**Delivered capability**
+
+- **The catalogue** (`registries/refusals.toml`, regenerated into forl-types) has 57 rows and 96 subcases.
+  - 21 new parent rows: 201, 208, 211, 212, 213, 301, 302, 303, 311, 401, 403, 405, 512, 601, 703, 704, 705, 714, 804,
+    821 and 832.
+  - 46 new subcases: every P1 row except `planner_fitted_at_truth_theta`, whose raiser cell names no crate, plus the
+    named main-table subcases.
+  - Raise sites outside the Owner cells carry their own raisers: xtask's `check-licence` for the 508, 509 and 512
+    subcases, xtask's archive verifier for 601 `same_machine_rehash`, and forl-store's append hook for 304
+    `key_class_not_durable`.
+  - Each entry quotes its §60.9 line. A remedy the plan does not name is marked "Implementation mapping
+    (provisional)".
+- **Row 112's base remedy** is now `SupplyInput { field: assay }`, the remedy §41.8's own 112 payload routes to
+  (`assay_show`). Under the payload's fix rules the old `Fix::None` could not carry out that payload. The
+  `grade_token_bare_name` subcase keeps its host remedy.
+- **Tests:**
+  - forl-types `bd_031`: the named subcases round-trip with their remedies; the out-of-cell raise sites resolve only
+    for their own raisers.
+  - `bd_031_payload`: all four §41.8 payloads pass the catalogue check, and each rebuilds from a registered refusal
+    with its own fix.
+  - xtask `bd_031`: `every_section_60_9_p1_row_is_registered` reads §60.9's P1 table and checks 68 keys for code,
+    class, exit, raisers and remedy.
+- **The check.** It ran on vmi1153651 (x86-64), and its result is pieced together from two runs:
+  - The first run was interrupted inside xtask's `bd_032`, after 111 binaries had passed (934/934, all five new or
+    changed tests included), with fmt and clippy clean.
+  - A second run on the same tree, verified by manifest, covered the rest: xtask `bd_032` 17/17; `lint deps`, `unsafe`, `milestone` and
+    `registries` (refusals: 153 entries) and check-deps exit 0. It ran on vmi1152480 because vmi1153651 had no
+    free slot. `lint refusals` still exits 8 on the same 93 raiser findings, which await the lead's ruling.
+
+**Closed workstreams**
+
+- None. BD-031 stays open. Still open:
+  - row 314;
+  - the remaining non-P1 §60.9 rows;
+  - the entrant remedy routes (BD-196.3);
+  - command-level raisers;
+  - `evidence/BD-031/`.
+
 ---
 
 ## Representative commits
@@ -2307,6 +2353,8 @@ inside `json!`. [`d283d90`](https://github.com/Dicklesworthstone/franken_oil_ref
   (BD-031, partial).
 - [`d283d90`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d283d90c362092b3a38294124a8110334cabe36d): `lint registries` reads through `forl-store`'s loader; a missing file is the store's
   registered 506 (BD-034.2, BD-032).
+- [`65534ce`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/65534cecb2d1a3fd785e1be81c7500b83b11cc9c): the §60.9 P1 rows, the named subcases and row 112's remedy in the refusal
+  catalogue (BD-031, partial).
 
 ## Notes for agents
 

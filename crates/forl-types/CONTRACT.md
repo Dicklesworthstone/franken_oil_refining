@@ -90,13 +90,15 @@ reserved, unassigned and retired codes cannot be reallocated.
 
 The authoring sources are `registries/refusals.toml` and `registries/aliases.toml`.
 `python3 scripts/registry/generate_refusals.py` produces the compiled S0 catalogue;
-`--check` detects drift without writing. The implementation slice contains 36 rows,
-50 subcases, 14 exact aliases and 3 tombstones; the Rights rows 508, 509, 513 and 514
+`--check` detects drift without writing. The implementation slice contains 57 rows,
+96 subcases, 14 exact aliases and 3 tombstones; the Rights rows 508, 509, 513 and 514
 and the 508 subcases `use_grant_missing` and `use_action_not_granted` came with
 forl-src's rights layer (BD-035), and the 13 material-crate rows (101–108, 110, 111,
-917, 923, 924) with the refusal lint (BD-031). New implementation choices for
-previously unspecified remedies are marked provisional beside the plan-derived
-rows. S0 performs no file IO and adds no parser or serde dependency.
+917, 923, 924) with the refusal lint (BD-031). Every §60.9 P1 row except
+`planner_fitted_at_truth_theta` (no raiser crate named) is registered, with its parent row (BD-031,
+2026-12-02); xtask's `every_section_60_9_p1_row_is_registered` checks them against the plan.
+New implementation choices for previously unspecified remedies are marked provisional
+beside the plan-derived rows. S0 performs no file IO and adds no parser or serde dependency.
 
 The canonical refusal record carries the resolved metadata as well as its registry
 citation. Decoding resolves it again and rejects any disagreement, including a
