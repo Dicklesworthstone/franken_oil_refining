@@ -363,8 +363,10 @@ fn invalid_grid_monotonicity_and_extrapolation_refuse() {
     for pressure in [0.0, 999_999.0, 2_500_001.0, f64::NAN] {
         assert_eq!(
             card.recoveries(PsaConditions {
-                feed_pressure_pa: pressure, ..conditions(purity(9, 10)),
-            }).unwrap_err(),
+                feed_pressure_pa: pressure,
+                ..conditions(purity(9, 10))
+            })
+            .unwrap_err(),
             PsaError::PressureOutsideDomain,
         );
     }
