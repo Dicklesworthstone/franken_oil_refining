@@ -176,6 +176,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Sulfur treatment and fuel utilities | Milestone (untagged) | 2026-12-02 | 7 parallel commits, pushed uncompiled: tail-gas hydrogenation, sour-water stripping and amine regeneration, a 13-unit sulfur-treatment network with acid-gas return, fuel-gas combustion, fuel dispatch with fired heating, and PSA tail gas to heating and flaring. All 115 of their tests passed on the first build, and the example runs reproduced every value derived beforehand |
 | The in-memory projection | Milestone (untagged) | 2026-12-02 | BD-034.2, partial: `forl-store`'s `Projection` trait and in-memory index, rebuilt from the log with a canonical digest; a parity check that names the first differing table and key; as-of replay; reads between acknowledgement and publication replay the acknowledged tail. 932 workspace tests pass |
 | The refusal lint | Milestone (untagged) | 2026-12-02 | BD-031, partial: `xtask lint refusals` (INV-OWN-07) checks every refusal code, subcase and raiser in the crates against `registries/refusals.toml`, the catalogue's freshness and the registry's clamp and exit-family rules; the 13 §60.9 rows the material crates already return are registered. The live tree fails it on 93 raiser sites, which wait on a ruling |
+| The refusal payload | Milestone (untagged) | 2026-12-02 | BD-031, partial: `forl-types` gains the §41.8 `RefusalPayload`, `Fix`, `ActionCall`, `NextAction` and `SubcaseKey` with a strict std-only JSON reader and writer and a canonical form; the four §41.8 payloads parse and re-render; BD-029 errors convert with their registered remedy, and 511 waits on BD-196.3's routes |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2146,6 +2147,56 @@ registry's own rules.
 
 - None. BD-031 stays open.
 
+## 38) The §41.8 refusal payload (BD-031, partial, 2026-12-02)
+
+§41.8 asks every refusal to teach: name its registry row and the fact that triggered it, offer a typed fix, and list
+the next actions an agent can take. BD-031 puts the payload types in `forl-types`, below every crate that returns one
+(forl-warrant's `check()`, the M0 CLI), with no serde. Until now only the `Refusal` record existed, and nothing could
+write or read a §41.8 payload. [`9e7762d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9e7762d5b9a7b36d10d4bd4d6c277368eeb1b1ac) adds the types.
+
+**Delivered capability**
+
+- **Types** (`crates/forl-types/src/refusal_payload.rs`): `RefusalPayload { code, key, subcase: Option<SubcaseKey>,
+  exit, what, fix, alternatives, next_actions, registry_row }`; `Fix = Verb(ActionCall) | HumanAct { act, role } |
+  None { why }`; `ActionCall { verb, args, cli }`; `NextAction { call, why }`, serialized flat. `registry_row` is
+  derived from the code and subcase. A parsed `registry_row` that disagrees with them is refused.
+- **JSON without serde.** `JsonValue` is a strict RFC 8259 reader with a compact writer. The reader refuses comments,
+  trailing commas, duplicate names and lone surrogates, and caps input at 1 MiB and 64 levels. Numbers keep their
+  literal text. The four §41.8 payloads (112, 510, 401, 311), copied verbatim into the test, parse and re-render as
+  their plan text without its layout whitespace. A `None` subcase has no `subcase` key.
+- **Canonical form.** `RefusalPayload` is a `CanonicalRecord` (`forl.refusal_payload.v1`): a version byte, then the
+  compact JSON. The reader refuses any other spelling of the same payload, so it round-trips through `Verified`.
+- **The catalogue check.** `check_registered` resolves the code, key, subcase and exit with the same emittability rule
+  as `Refusal::new`, now a single function, `emittable_row`, extracted from `resolve` without changing its behaviour.
+  112 and 510 pass; 401 and 311 have no row yet.
+- **Typed-error conversion.** `RefusalPayload::try_from(&e)` works for each BD-029 error type and for envelope errors.
+  - `GradeToken::parse("WCS")` gives 112 `grade_token_bare_name`, exit 3. 902 `canonical_decode_rejected` (exit 5) and
+    505 `derived_id_mismatch` (exit 8) also convert. Each keeps its registered host remedy and the original text.
+  - 511 `strict_string_parse` does not convert on its own. Its remedy, `SupplyInput { original_text_cell }`, needs
+    a route (the retry call), which BD-196.3's `fix_routes.toml` will supply. Until then `from_refusal` takes the
+    route from the caller, and refuses a fix that does not carry out the registered remedy.
+  - An unregistered error is refused rather than given a guessed code.
+- **Tests:** `crates/forl-types/tests/bd_031_payload.rs`, 9 tests.
+- **Readings for the lead.**
+  - BD-031 calls `JsonValue` an object "with sorted keys". But the 112 payload's `args` list `grade` before `as_of`
+    and must re-render byte-identically, so objects keep their member order.
+  - BD-031 says the conversion keeps the raiser, but §41.8's payload has no raiser field.
+  - Provisional: the JSON spelling of `Fix::None` (`{"why":…}`), omitting an empty `next_actions`, the verb and role
+    grammars, and the schema name.
+- **Not built:** rows 401 and 311 and the remaining §60.9 rows, fix routes (BD-196.3) and `evidence/BD-031/`.
+- **The check.** It ran at the code of `9e7762d` on vmi1153651 (x86-64) and passed:
+  - fmt;
+  - `cargo tree -p forl-types` with no serde;
+  - `forl-types` clippy with no sites in the changed files, and all its tests;
+  - the workspace check, and all 954 workspace tests in 125 binaries;
+  - `lint deps`, `unsafe`, `milestone` and `registries` (with its planning inputs) and `check-deps`, which exited 0.
+
+  `lint refusals` still exits 8 on the same 93 raiser findings.
+
+**Closed workstreams**
+
+- None. BD-031 stays open.
+
 ---
 
 ## Representative commits
@@ -2218,6 +2269,8 @@ registry's own rules.
   watermark (BD-034.2, partial).
 - [`540b3bc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/540b3bc77be0a276668f382f90e8a93339ab1210) and [`ddee3ed`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ddee3eda97be13a1dd55fd8ac5daba34b5996cd5): `xtask lint refusals` (INV-OWN-07), the
   material crates' §60.9 rows, `forl-store`'s stated refusal triple and the registry rules (BD-031, partial).
+- [`9e7762d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9e7762d5b9a7b36d10d4bd4d6c277368eeb1b1ac): the §41.8 refusal payload types, strict JSON without serde and typed-error conversion
+  (BD-031, partial).
 
 ## Notes for agents
 

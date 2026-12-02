@@ -90,10 +90,11 @@ reserved, unassigned and retired codes cannot be reallocated.
 
 The authoring sources are `registries/refusals.toml` and `registries/aliases.toml`.
 `python3 scripts/registry/generate_refusals.py` produces the compiled S0 catalogue;
-`--check` detects drift without writing. The implementation slice contains 22 rows,
-41 subcases, 12 exact aliases and 3 tombstones; the Rights rows 508, 509, 513 and 514
+`--check` detects drift without writing. The implementation slice contains 36 rows,
+50 subcases, 14 exact aliases and 3 tombstones; the Rights rows 508, 509, 513 and 514
 and the 508 subcases `use_grant_missing` and `use_action_not_granted` came with
-forl-src's rights layer (BD-035). New implementation choices for
+forl-src's rights layer (BD-035), and the 13 material-crate rows (101–108, 110, 111,
+917, 923, 924) with the refusal lint (BD-031). New implementation choices for
 previously unspecified remedies are marked provisional beside the plan-derived
 rows. S0 performs no file IO and adds no parser or serde dependency.
 
@@ -102,8 +103,9 @@ citation. Decoding resolves it again and rejects any disagreement, including a
 forged exit, remedy or raise site even when the enclosing content hash is correct.
 `FixKind` is a remedy template; required dynamic arguments such as the winning move
 for `ReplanAfter` must be supplied by future action routing. This implements core
-outcome metadata. The complete catalogue, phase-aware executable fixes, source-raise
-lint and full section 41.8 surface payload remain separate work.
+outcome metadata. The source-raise lint is `xtask lint refusals` (INV-OWN-07). The
+complete catalogue and phase-aware executable fixes (BD-196.3's routes) remain
+separate work.
 
 Fallible `TryFrom` adapters convert ID, canonical decode, derived identity and
 time errors into these registered outcomes. Nested descriptor, rights, time and
@@ -112,6 +114,25 @@ retain the offending identifier text, schema and field/offset, or asserted and
 computed digests. Public legacy `IdError` metadata is checked against the catalogue;
 inconsistent codes, subcases or exits are refused rather than silently rewritten.
 Errors without a registered mapping return an explicit adapter error.
+
+## The section 41.8 refusal payload
+
+`RefusalPayload` is the payload a surface returns for a refusal: code, row key,
+optional `SubcaseKey`, exit, the triggering fact, a `Fix` (`Verb(ActionCall)`,
+`HumanAct { act, role }` or `None { why }`), alternatives and next actions, and a
+`RegistryRef` derived from the code and subcase. It lives here, not in forl-surface,
+because forl-warrant and the M0 CLI return it. Its JSON is read and written by a
+strict std-only `JsonValue` (RFC 8259; no duplicate names; at most 1 MiB and 64
+levels); objects keep their member order, and a `None` subcase is absent. Its
+canonical form (`forl.refusal_payload.v1`) is a version byte and the compact JSON.
+
+`check_registered` resolves the code, key, subcase and exit with the same rule as
+`Refusal::new`. `RefusalPayload::try_from(&error)` converts each foundation error
+whose registered remedy is a host remedy (112, 902, 505); a remedy that needs a
+route, such as 511's `SupplyInput`, is refused until the caller supplies it through
+`from_refusal`, which also refuses a fix that does not carry out the registered
+remedy. The `Fix::None` JSON spelling, the verb and role grammars and the schema
+name are provisional.
 
 ## Invariants and qualification
 
