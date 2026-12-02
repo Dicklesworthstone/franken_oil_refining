@@ -1,0 +1,66 @@
+# BD-035 fixture: a synthetic WK0 archive register in BD-002's schema (made by make_fixtures.py)
+
+[designation]
+open_data_03 = {status = "default", decide_by = "2026-12-15", adr = ""}
+intake = "file:///forl-archive/intake"
+stores = [
+  {store_id = "S-A", locator = "file:///forl-archive/a", device_id = "dev-a", media = "nvme", offsite = false, owner_role = "archivist"},
+  {store_id = "S-B", locator = "object://forl-archive-b", device_id = "dev-b", media = "object", offsite = true, owner_role = "archivist", sentinel_blake3 = "2ce7a38698221aad4a6e9a292c7eab8a50f39f92eef07793f23a12444c90ab34"},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-01"
+source_ids = ["EPA-21", "EPA-22"]
+url = "https://example.invalid/icr"
+retrieved_utc = "2026-12-01T17:09:02Z"
+status = "Partial"
+missing = ["https://example.invalid/icr/c4.zip"]
+index_snapshot = "blake3:3d8c980b0478c807416894cf975e3a04dee3ce5501c17149b32b676d7b71c49c"
+index_count = 3
+file_count = 2
+byte_total = 300
+manifest = "blake3:63fb1e3aa33b0df3782dde714784242d9c573e09dd68c2fd8dd8b2020122826b"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08"
+rights_link = "Appendix I SRC:EPA-21, SRC:EPA-22"
+intake = "file:///forl-archive/intake"
+stores = ["S-A", "S-B"]
+budget = {cores = 1, mem_gb = 8.0, wall_min = 60.0}
+tools = {python = "3.15.0", tool = "scripts/archive/forl_archive.py"}
+index_kind = "explicit"
+files = [
+  {path = "example.invalid/icr/c1.accdb", byte_len = 100, blake3 = "d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1bee00e75a545147a27dadd982", part = "EPA-21"},
+  {path = "example.invalid/icr/c2.zip", byte_len = 200, blake3 = "9c0abe51c6e6655d81de2d044d4fb194931f058c0426c67c7285d8f5657ed64a", part = "EPA-22"},
+]
+parts = [
+  {part = "EPA-21", manifest = "blake3:d91aa4bcefd3780cd83281b64aee2159b2a638064c5e3bb331820d36aa6ec15f", terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08", status = "Captured", missing = [], file_count = 1},
+  {part = "EPA-22", manifest = "blake3:62b15bc12b5e95c67866f34c44a06bab4cb3644179bea0ab87a5689141db51e3", terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08", status = "Partial", missing = ["https://example.invalid/icr/c4.zip"], file_count = 1},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-02"
+source_ids = ["SRC:EPA-11", "local:EIP-FOIA-RY2024"]
+url = "https://example.invalid/ghgrp"
+retrieved_utc = "2026-11-30T05:16:43Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:9f925e44a1ce6b77abb8e38d062b0add74899bdbe1a59f5ac612b37e54d365ac"
+index_count = 2
+file_count = 2
+byte_total = 30
+manifest = "blake3:7acda527bfe462010aa319f4b335c4531bba2d7ff62f597035410d563363d951"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:b3204741dd217cf0f0613ce5cd995f034740d69fc8104919cade936ba1103be8"
+rights_link = "Appendix I SRC:EPA-11"
+intake = "file:///forl-archive/intake"
+stores = ["S-A"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/ghgrp/y.csv", byte_len = 10, blake3 = "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa", part = "EPA-11:Y:RY2010"},
+  {path = "foia/eip.pdf", byte_len = 20, blake3 = "951be890a524d19ebbc48278ac94df872aea4d2ea1488dc7f8dc2275496c9dce", part = "local:EIP-FOIA-RY2024"},
+]
+parts = [
+  {part = "EPA-11:Y:RY2010", manifest = "blake3:e0c92a175a5dc32d69f786b4221ba9dd448fc61cfbf5a7931a3aed2e3961b002", terms_snapshot = "blake3:b3204741dd217cf0f0613ce5cd995f034740d69fc8104919cade936ba1103be8", status = "Captured", missing = []},
+  {part = "local:EIP-FOIA-RY2024", manifest = "blake3:6acd546545fd3c2353bcdd18794cc05d16e1c09838ef862fc9f4fb4c71223cb7", terms_snapshot = "blake3:906d80a6af30b93bf99577bfe2cb5094bbf729feb8d829ec96b882c61ad6736c", status = "Captured", missing = []},
+]

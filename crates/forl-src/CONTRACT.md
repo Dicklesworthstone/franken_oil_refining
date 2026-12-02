@@ -11,8 +11,9 @@ implementing it; this file names the charter, the API, the invariants and the bu
 ## Status (BD-035, partial)
 
 Delivered: the rights layer of §49.3 and the affirmative-use layer (FE-37), with refusals 508, 509, 513 and 514;
-and the source catalogue: `registries/sources.toml` (242 rows, D10-v2), its typed parse in `forl-registry`, its load
-through `forl-store`, `SourceCatalogRow`, and 508 `UncataloguedSource`.
+the source catalogue: `registries/sources.toml` (242 rows, D10-v2), its typed parse in `forl-registry`, its load
+through `forl-store`, `SourceCatalogRow`, and 508 `UncataloguedSource`; and the WK0 archive types of §49.7, decoded from
+`registries/archive_snapshots.toml`, with 508 `UncataloguedSource` for a capture of an uncatalogued source.
 
 Not delivered, so BD-035 stays open:
 
@@ -21,8 +22,6 @@ Not delivered, so BD-035 stays open:
   `m0_core`, `licensed_standard` and `essential_for`;
 - the `UseGrant` records §49.3 keeps beside each row in `registries/sources.toml`;
 - source vintages through `forl-store`;
-- the WK0 archive types (`ArchiveSnapshot`, `ArchivedFile`, `ArchivePart`, `StoreLocator`, `SnapshotStatus`) and the
-  `archive_snapshots.toml` decode;
 - the e2e script `scripts/e2e/bd_035_rights.sh` and `evidence/BD-035/`;
 - an aarch64 run.
 
@@ -49,6 +48,33 @@ Not delivered, so BD-035 stays open:
   `Active`, "archived/active" is `Archived`).
 - `SourceCatalog::row(&SourceId)` is the lookup; a source with no row is 508 with reason `UncataloguedSource`
   (INV-DATA-06).
+
+`src/archive.rs`: the WK0 archive (§49.7).
+
+- `ArchiveRegister::load(registries, installed)` reads `archive_snapshots.toml` (BD-002 owns the schema) through
+  `forl-store` (506 when missing) and forl-registry's parse, which checks BD-002's row rules and raises 902
+  `registry_load_rejected`: `archive/duplicate-row`, `part-unlisted`, `duplicate-part`, `status-disagrees`,
+  `captured-with-missing`, `local-source-unlisted`, `no-parts` and `duplicate-store`. `ArchiveError::to_refusal`
+  relays either; forl-src never raises 902 (ruled P2R-R1).
+- `ArchiveSnapshot { snapshot_id, source_ids, url, retrieved_utc, files, parts, manifest, terms_snapshot, stores,
+  status, .. }`, with the rest of the capture's fields (missing items, `last_seen`, `mirror`, the index digest and
+  counts, the terms URL, rights link, intake, budget, tools and the capture tool's extra keys) kept as parsed. The
+  decode destructures BD-002's row exhaustively, so a new schema field fails to compile here rather than being
+  dropped. Parts are `ArchivePart { part, manifest, terms_snapshot, status: PartStatus, capture }`; files are
+  `ArchivedFile { path, byte_len, blake3, part }`.
+- The decode types what the registry leaves as text: `ArchiveSnapshotId` (`WK0-01`..`WK0-10`); each source as an
+  `ArchiveSource::Source(SourceId)` under `SRC:` (BD-002's capture tool writes R5 ids bare; §51 stores them only under
+  `SRC:`), or `ArchiveSource::LocalManifest` for a quarantine-only `local:` sub-manifest; `retrieved_utc` as a
+  `UtcInstant` (`parse_utc_instant`: ns since the epoch, a leap second counted as POSIX does); and each store id
+  resolved to its `StoreLocator` in the designation. A row it cannot type (a WK0 number past 10, an instant outside
+  `i64` ns, an undesignated store) is `ArchiveError::Inconsistent`, a defect rather than a refusal code.
+- `SnapshotStatus` is `Captured` only when every part is; otherwise a multi-part row is `Partial { missing }`, naming
+  each part that is not `Captured`, and a one-part row takes its part's status. `SourceGone` repeats the row's
+  `last_seen` and `mirror`.
+- `ArchiveRegister::check_catalogued(&SourceCatalog)`: INV-DATA-06 for captures, 508 `UncataloguedSource` for the first
+  archived source with no catalogue row.
+- Not here: re-hashing bytes against each part's manifest and the union manifest (BD-038), and counting at least two
+  durable stores per row, which waits on OPEN-DATA-03's designation.
 
 `src/licence.rs`: tiers, obligations and lanes.
 
@@ -125,8 +151,8 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
 - INV-DATA-09: the publication guard holds on every public artifact (513).
 - INV-DATA-13: every use needs an affirmative `UseGrant`, and unknown terms admit only quarantine capture (508
   subcases).
-- INV-DATA-06: no fetch without a catalogue row (508 `UncataloguedSource` from `SourceCatalog::row`; the fetch
-  itself is BD-062's).
+- INV-DATA-06: no fetch without a catalogue row (508 `UncataloguedSource` from `SourceCatalog::row`, and for the WK0
+  captures from `ArchiveRegister::check_catalogued`; the fetch itself is BD-062's).
 - Determinism: labels are sorted sets, and `use_decision` is a pure function of its arguments (the instant is an
   input; no clock is read).
 - The repository keeps locators only; bulk bytes live outside git (§60.7).
@@ -161,6 +187,23 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
   (509), a pack of a TIER-C state row (508), and a no-data row with no rights;
 - 508 `UncataloguedSource`;
 - the relayed 902 for an unknown field, a bare id, schema version 2 and a duplicate row, and 506 for a missing file.
+
+`cargo test -p forl-src --test bd_035_archive` covers the live archive register and the synthetic `archive_*`
+fixtures in `tests/fixtures/bd_035/`. The live register grows as BD-002's captures land, so its tests check rules and
+the plan's facts, not counts:
+
+- every live row decodes, its status follows its parts, its files and `local:` sources name listed parts, and its
+  sources are under `SRC:`;
+- WK0-01 is `SRC:EPA-21` and `SRC:EPA-22` (the 2011 ICR); WK0-02 carries `local:EIP-FOIA-RY2024`; the multi-source
+  rows (WK0-01, -02, -05 and -09, where captured) have more than one part;
+- every archived source has a catalogue row;
+- the honest fixture's typing: bare ids under `SRC:`, the instant in ns, stores resolved, part and row statuses, the
+  content digest;
+- the relayed 902 for a status that disagrees with its parts and a duplicate row; the decode defects for an unknown
+  store, a capture in 2300 and `WK0-11`; 508 for an uncatalogued capture; and 506 for a missing file.
+
+The crate's unit tests cover `parse_utc_instant` (epoch values, impossible dates, the leap second, the `i64` range)
+and the `WK0-01`..`WK0-10` grammar.
 
 ## Budget
 

@@ -2,17 +2,23 @@
 //!
 //! Implemented (BD-035, partial): the licence tiers, redistribution rights, obligations and their catalogue; lane
 //! admission; `RightsOps` over `forl_types::RightsLabel`; and the affirmative-use layer (`UseGrant`, `use_decision`,
-//! the quarantine-capture default, the 514 terms check), raising 508, 509, 513 and 514; and the source catalogue
-//! (`SourceCatalogRow` from `registries/sources.toml`, 508 `UncataloguedSource`). Not yet implemented: source
-//! vintages, the WK0 archive types, and §49.2's typed cadence, lag and access fields. `CONTRACT.md` has the detail.
+//! the quarantine-capture default, the 514 terms check), raising 508, 509, 513 and 514; the source catalogue
+//! (`SourceCatalogRow` from `registries/sources.toml`, 508 `UncataloguedSource`); and the WK0 archive types
+//! (`ArchiveSnapshot` from `registries/archive_snapshots.toml`). Not yet implemented: source vintages and §49.2's typed
+//! cadence, lag and access fields. `CONTRACT.md` has the detail.
 #![forbid(unsafe_code)]
 
+mod archive;
 mod catalogue;
 mod grant;
 mod ids;
 mod licence;
 mod rights;
 
+pub use archive::{
+    ArchiveError, ArchivePart, ArchiveRegister, ArchiveSnapshot, ArchiveSnapshotId, ArchiveSource,
+    ArchivedFile, PartStatus, SnapshotStatus, StoreLocator, parse_utc_instant,
+};
 pub use catalogue::{
     CatalogueError, Consumer, Priority, SourceCatalog, SourceCatalogRow, SourceFamily,
     SourceHealth, VerificationMethod, VerificationStamp,
