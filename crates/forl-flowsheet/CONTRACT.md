@@ -307,6 +307,76 @@ On an authorized RCH worker or DSR build host:
     cargo test --locked -p forl-flowsheet --test network_sulfur_recovery
     cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 9000000 1 1600
 
+## Integrated PSA, fuel dispatch, process heating and flare fixture
+
+fuel_utilities connects five real units: PsaKernel, FuelGasKernel,
+FiredHeaterKernel, an L0 relief Mixer and CombustionKernel. The four
+characterized adapters use L1 card identities. The graph has no tears and
+evaluates once within a five-unit work budget. Its six external feeds are
+PSA feed gas, available methane makeup, process liquid, burner air, relief
+gas and separately supplied flare air. Every outlet has one explicit use:
+
+| Unit outlet | Destination |
+|---|---|
+| PSA 0 | External hydrogen product |
+| PSA 1 | Fuel header primary inlet |
+| Header 0 | Heater fuel inlet |
+| Header 1 | Relief mixer primary inlet |
+| Header 2 | External unused makeup |
+| Relief mixer 0 | Flare fuel inlet |
+| Heater 0 | External heated process liquid |
+| Heater 1 | External cooled burner exhaust |
+| Flare 0 | External cooled flare exhaust |
+
+The nominal PSA receives 4 mol H2, 1 mol CH4, 0.5 mol CO, 0.5 mol CO2 and
+0.1 mol N2 at 2.5 MPa. The supplied 99% purity target recovers 3 mol H2 and
+one percent of each impurity into product. Its actual tail gas contains
+1,189,800 J of synthetic lower heating value. A 951,840 J header request draws
+80% of that actual inventory and no makeup. The remainder mixes with real
+relief stock containing CH4, C2H6, H2 and H2S before entering the flare.
+
+Heating values use the same reference as the caloric formation set but guide
+dispatch only. The heater derives release from actual fuel and air enthalpy
+minus actual cooled flue enthalpy, then limits process heat by the request,
+75% recovery, absorption capacity and the process temperature domain. It
+leaves the process material unchanged and rejects unused heat explicitly.
+The nominal 5 mol C10H22 process stream has heat capacity 1420 J/K and
+receives 284,000 J, giving 500 K. Removing PSA feed and supplying only
+100,000 umol methane limits process heat to 60,000 J. With nominal fuel but
+only 500,000 umol burner oxygen, actual ordered combustion supplies 174,000 J.
+
+The flare's supplied 98% conversion target is bounded by actual oxygen.
+Nominal sulfur outputs are 980 umol SO2 and 20 umol unburned H2S. Zero flare
+oxygen retains the full actual relief H2S and unburned fuel. Hydrogen product,
+unused makeup, heated process liquid and both exhausts constitute all five
+external products; internal fuel transfers are not additional boundary inputs.
+
+Independently derived nominal external enthalpies are -220,000 J inlet and
+-1,199,931 J outlet, with -979,931 J net heat into the plant. Signed and
+cumulative energy residual allowances are zero. The PSA permits only +/-1 J
+of explicitly reported duty for independent port rounding. The flare permits
+no positive duty. At fine grain, an exactly apportioned fuel enthalpy can
+differ from its separately rounded fixed-state exhaust enthalpy: a regression
+with 1% PSA feed, no makeup or burner oxygen and a 640 J fuel request requires
+one unavailable joule and refuses. No heat is silently supplied to force a
+declared exhaust state.
+
+Eight integration regressions cover independent external C/H/O/N/S and
+energy identities, PSA purity/recovery, supply and oxygen scarcity, actual
+makeup use, temperature limits, relief routing, signed carries, that refusal,
+invalid controls and complete receipt repeatability. All known answers are
+arithmetic expectations, not executed results. The fixture remains synthetic:
+cooled vapor exhausts are prescribed at 300 K; compressor work, ignition,
+flame temperature, burner stability, steam/IF97, boiler performance and
+emissions-compliance passports are outside its scope.
+
+Source/API review and Rust formatting/parsing are complete. On an authorized
+RCH worker or DSR build host, compile and execute:
+
+    cargo test --locked -p forl-unitops --test combustion --test fuel_gas --test network_utilities --test network_fired_heater
+    cargo test --locked -p forl-flowsheet --test network_fuel_utilities
+    cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 3000000 284000 951840 1000000 100
+
 ## Integrated sour-water and tail-gas treatment fixture
 
 sulfur_treatment composes 13 actual graph units: SwsKernel, furnace air Mixer,

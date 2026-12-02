@@ -57,9 +57,10 @@ forks them.
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
 >   recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
->   and PSA, oxygen-limited oxidation, Claus sulfur recovery, and tail-gas hydrogenation/hydrolysis, composed into
->   audited recycle networks. At `d2e2588` the workspace compiles and all 790 of its tests pass on an x86-64 rch
->   worker. The newer treatment models and integrated solvent loop still require authorized test execution.
+>   and PSA, oxygen-limited combustion, fuel-gas dispatch and fired heating, Claus sulfur recovery, and tail-gas
+>   hydrogenation/hydrolysis, composed into audited networks. At `d2e2588` the workspace compiles and all 790 of
+>   its tests pass on an x86-64 rch worker. The newer treatment and fuel-utility models and integrated networks
+>   still require authorized test execution.
 >   The unit-operation beads stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
@@ -94,6 +95,47 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Use PSA tail gas for process heat and account for surplus flaring
+
+The `fuel_utilities` example connects a PSA, fuel-gas header, fired process
+heater, relief-gas mixer and flare. PSA recovery changes the actual tail-gas
+supply. The header draws that gas first, then only the methane makeup actually
+provided. The heater consumes real fuel and air, transfers the available heat
+to a process stream, and reports unmet duty when fuel or oxygen runs short.
+Surplus tail gas and explicit relief gas reach the flare; its products include
+unburned fuel and the sulfur that remains after combustion.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# PSA purity %, feed %, makeup CH4 and burner O2 (micromoles), process heat
+# and fuel demand (joules), flare O2 (micromoles), relief %.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 3000000 284000 951840 1000000 100
+# No PSA feed and only 0.1 mol of real methane makeup: heat becomes fuel-limited.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 0 100000 3000000 284000 951840 1000000 100
+# Less burner air leaves unburned fuel and reduces useful heat.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 500000 284000 951840 1000000 100
+```
+
+The nominal synthetic fixture independently expects 3 mol hydrogen in the PSA
+product, 951,840 J of delivered fuel heating value, no methane makeup draw,
+and 284,000 J of process heating, raising the process stream from 300 to 500 K.
+The two scarcity examples expect 60,000 J and 174,000 J of process heat.
+These are arithmetic expectations; Cargo execution remains pending. Eight
+integration regressions specify material and energy closure, the PSA purity
+tradeoff, actual makeup use, oxygen shortage, relief routing, signed carries
+and repeatable receipts.
+
+The fixture uses supplied synthetic recovery, conversion and caloric data.
+Heating values guide fuel dispatch; the actual material enthalpies determine
+heat transfer and explicit heat rejection. Prescribed 300 K cooled exhausts
+do not establish flame behavior, ignition, boiler/steam performance or permit
+compliance. A fixed exhaust state that requires unavailable energy refuses,
+including a documented one-joule case at fine material grain. The
+[flowsheet contract](crates/forl-flowsheet/CONTRACT.md) defines the boundary,
+and the [unit-operations contract](crates/forl-unitops/CONTRACT.md) describes
+the reusable fuel header, combustion and fired-heater models.
 
 ## Treat sour water and tail gas with actual solvent recycle
 
