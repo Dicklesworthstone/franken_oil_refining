@@ -116,7 +116,8 @@ record, an evidence class and a validity box (§28.9). An unregistered factor is
 |---|---|---|---|---|
 | Crude anchor | ln Brent | Schwartz–Smith two-factor | EIA-15 daily spot | `TierCInternalCalibrationOnly` output label until DR-X6-5 is settled; fitting needs a `UseGrant` with `Fit` (FE-37) |
 | Crude spreads | WTI Cushing/Houston, LLS, Mars, ANS, WCS Hardisty/Houston, Maya-class | `LogisticsSpread` | EIA-15, CA-33 (WCS), CA-12 apportionment | as source; WCS rights [U] |
-| Product ratios | CBOB, RBOB, CARBOB, ULSD, jet, HO, LPG, naphtha, HSFO, VLSFO, petcoke, sulfur, asphalt per hub | `LogRatioEcm` vs Brent, 12 monthly means per regime | EIA-15; sulfur FED-35 | internal; petcoke/asphalt sparse → `Elicited` |
+| Product ratios | CBOB, RBOB, CARBOB, ULSD, jet, HO, LPG, naphtha, HSFO, VLSFO, asphalt per hub | `LogRatioEcm` vs Brent, 12 monthly means per regime | EIA-15 | internal; asphalt sparse → `Elicited` |
+| Involuntary byproducts (DR-G G-01) | molten and solid sulfur (Tampa, US Gulf, inland netback); fuel-grade green petcoke; anode-grade green and calcined coke as a separate qualified product (vanadium and sulfur spec gates), never fungible with fuel coke | `ByproductParity`: sulfur against phosphate-fertilizer and sulfuric-acid demand plus freight to the nearest acid plant, with a negative-netback regime for landlocked sites; fuel coke against thermal-coal and dry-bulk freight parity; no Brent term | FED-35 (USGS, annual); monthly paths `Elicited` [U: Green Markets and Argus are paid feeds] | internal |
 | Gas and power | ln Henry Hub + basis; power by ISO zone | ECM / OU | EIA-15; ISO data [U] | per source (§49) |
 | Hydrogen | contract-priced if merchant | `Deterministic` (contract) | DR:331 | n/a |
 | Credits | D3/D4/D5/D6 RINs, LCFS, CFR, OR CFP, WA CFS, BC LCFS, CCA/WCI, WA allowances | `CreditBalance` (balance drift + policy jumps) | EPA-23/24, ST-11, ST-35, ST-32, CA-25, CA-36, CA-41 | per source; CA-41 CC-BY |
@@ -124,6 +125,8 @@ record, an evidence class and a validity box (§28.9). An unregistered factor is
 | Renewable diesel product (R3-cc_B-06) | RD at the ULSD hubs | ULSD per hub × (1 + premium), premium `Elicited` [U] | EIA-15 (ULSD) | internal (DR-08) |
 | Freight | synthetic Worldscale-equivalents (labelled), Jones Act TCE, rail, barge; pipeline tariffs | spreads; tariffs deterministic from Gazette | FED-01, FED-06, FED-24, FED-28, CA-15 | Worldscale itself is not used |
 | Macro | USD rates, CAD/USD, cost inflation, demand activity | bucketed (FE-05) | FED-36 PPI and others (§49) | public |
+
+**Byproducts are not crude ratios (DR-G G-01; `reviews/DR_GEMINI_REVIEW.md`).** Sulfur and fuel coke are involuntary outputs whose prices clear against their own markets, not against crude. Tampa molten sulfur went from about $116/lt in 2025-01 to a reported record of about $705/lt in 2026-Q3 [U], and landlocked sulfur has had negative netbacks. A `LogRatioEcm` against Brent would build in a crude linkage these prices lack, so they form their own family. Acceptance: HC-31 (Appendix HC table) scores the byproduct model against the ratio model on 2025–26; the ratio model must lose. Netbacks (29.1) and the margin waterfall (§31.9) read the byproduct family.
 
 **DESIGN (FE-09, amended by FE-37; EDR CD-03).** A factor carries a `RightsLabel` — a set of tenant taints, a set of
 walls and a set of independent licence obligations — not a rank on a linear lattice. Derivation is monotone: a fitted
@@ -576,6 +579,16 @@ A contract is the only way a molecule or a dollar crosses the fence. R1 §4.8 de
 | `HedgeInstrument` | futures, swaps, crack swaps, options, basis swaps, RIN forwards [U]; margin terms | exchange or OTC hedge |
 | `CreditLine` / `LetterOfCredit` | limit, advance rate, tenor, covenants | ABL, LC for crude purchases |
 
+**Payment terms are contract terms (DR-G G-08).** Every Physical-family contract carries `payment_terms`: a due rule
+and a credit instrument, so the cash bridge (§31.12) and the margin waterfall's working-capital line (§31.9) are
+derived from contracts, never assumed. Declared defaults, each [U] until a pilot's contracts replace them: domestic
+pipeline crude settles on about the 20th of the month after delivery (about 35 days of credit), on the domestic trade
+month that closes on about the 25th of the month before delivery; waterborne cargoes are paid against bills of lading
+or a letter of credit before the products sell; rack and pipeline product sales collect in about 2–12 days. A
+pipeline-fed plant therefore carries a supplier-financed float, while a waterborne coastal or island plant carries the
+opposite gap, which `SupplyAndOfftake` exists to finance. A planted fixture gives the same margin to the two plants and
+requires different working capital.
+
 The eight kinds fall into six families (DESIGN; EDR CD-10): **Physical** (`CrudeOffer`, `TermSupply`,
 `ProductSale`), **Nomination** (a carrier service request, §29.4), **Exchange**, **SupplyAndOfftake**,
 **Financial** (`HedgeInstrument`) and **Credit** (`CreditLine`, `LetterOfCredit`, guarantees). A credit line has no
@@ -946,7 +959,11 @@ DC-SPOT, DC-HEDGE, DC-SCHED.
 
 **OPEN-CON-02 (new)** Jones Act waiver history as data (`SRC:FED-28` status unknown). Cheapest test: load MARAD's
 waiver notices for 2026 with dates. Default: no waiver unless a sourced edition exists; coastwise moves need a
-qualified vessel.
+qualified vessel. First record (DR-G G-04): the 2026-03-17 → 2026-11-15 national-defense waiver in §30.3,
+with its reported voyage count and volumes [U until the DHS and MARAD records are read]. The waiver is an edition
+that lifts the qualified-vessel constraint for its window; HC-30 (Appendix HC table) scores PADD 5 and PADD 1
+receipts and the Puerto Rico flows against it. Candidate trails: the Cato Institute waiver tracker and Balsa
+Research's Jones Act Index (§49.2 proposed additions), whose terms are unknown and so allow quarantine capture only.
 
 ### 29.9 A04: the rights and real-options graph (expansion track; ADR-029; EDR A04)
 
@@ -1179,6 +1196,7 @@ each a `RuleEdition` with its source:
 | 16 further SRE decisions | 2025-11-07 | `SRC:EPA-25` |
 | California maximum-margin penalty deprioritised for ≥ 5 years | 2025-08-29 | B6 T7 |
 | 45Z: non-North-American feedstock excluded | after 2025-12-31 | B6 T7; deep research [U on IRS Notice 2026-53] |
+| 45Z after OBBBA: SAF bonus repealed (SAF and non-SAF both at the $1.00/gal base), ILUC penalties removed, no negative CI except manure, no stacking with 45Q or 45V at one facility | from 2026-01-01 | DR-G G-07 [U: Treasury proposed regulations 2026-02; IRS Notices 2026-41, 2026-53] |
 | RFS Set 2: signed / published / effective (two exceptions) | 2026-03-27 / 2026-04-01 / 2026-06-15 | B6 T7 (web check) |
 | 70% of 2023–25 SRE volumes reallocated into 2026–27; electricity pathway removed | Set 2 | B6 T7; `SRC:EPA-26` |
 | FERC oil-pipeline index PPI-FG − 0.55%; multiplier 1.014290 for 2026-07..2027-06 (EDR CD-22) | 2026-07-01..2031-06-30 | `SRC:FED-01` |
@@ -1187,7 +1205,8 @@ each a `RuleEdition` with its source:
 | GHGRP reconsideration proposed, not final | 2025-09-16 | C078 VER |
 | GHGRP RY2025 reporting deadline | 2027-03-10 | B6 T7 |
 | Title V clarification | 2026-09 (content [U]) | DR:383 |
-| Jones Act petroleum waiver and extension | 2026 | DR:274 |
+| Jones Act national-defense waiver and extensions: more than 300 foreign-flag voyages, about 16 MMbbl of Gulf fuels to the West Coast and about 16 MMbbl of US crude to East Coast refiners; MARAD pre-voyage surveys from 2026-08-17 | 2026-03-17 → 2026-11-15 | DR:274; DR-G G-04 [U: DHS and MARAD records] |
+| EPA national emergency fuel waivers (CAA §211(c)(4)(C)): boutique SIP fuels suspended, E15 allowed nationwide at a uniform 10.0 psi RVP, renewed about every 20 days; winter-gasoline transition advanced to 2026-09-01 | 2026-03-25 → 2026-10-20 | DR-G G-03 [U: EPA fuel-waivers page and governors' letters] |
 | 45V: construction beginning after 2027 ineligible | — | B6 T7; deep research |
 
 A proposal is a `Proposed` edition with `announced_at` at publication; it moves no parameter until a `Final`
@@ -1367,6 +1386,12 @@ certification act it feeds (HA-COA-RELEASE for a certificate of analysis; `FORL-
 Values are loaded with citations at G-REG-01 from 40 CFR Part 1090 (Tier 3) and the CARB and provincial texts; none
 is restated here (e.g. Tier 3's 10 ppm annual-average gasoline sulfur standard is [U] in this plan's sources). The
 seasonal RVP transition is an edition boundary the Planner must plan across (§26).
+Emergency fuel waivers are editions too (DR-G G-03). Each waiver and each roughly 20-day renewal is its own
+`RuleEdition` that overrides the seasonal and area RVP limits, the boutique-fuel applicability and the E15
+allowance for its window, with `announced_at` at issuance, so a backtest never sees a renewal before it was issued
+(510 `rule_edition`). The 2026 series (§30.3) moved summer RVP to a uniform 10.0 psi with E15, which lets a blender
+add butane priced well below gasoline; HC-29 (Appendix HC table) scores that response. When the waiver lapses, the
+base edition binds again at the next lifting, never retroactively to product already certified.
 An `AnnualAverage` limit binds on a `ComplianceAccount` keyed by compliance entity or facility, program, parameter and
 period, not on each batch. Slate carries the applicable gallons and the standard-relative weighted numerator as
 multiperiod state; credits are applied in their native program unit, never added to an average. An average in ppm
@@ -1714,6 +1739,9 @@ and state motor fuel tax (`SRC:FED-39`, `SRC:ST-45`) enters rack netbacks (§29.
 The waterfall is how a refiner reads a quarter (RR3) and how a Controller explains plan–actual (§27). Capture rate
 (realized margin / benchmark crack; MPC 105% FY2025 and 114% Q4 2025, PSX 99% Q2 2025: C074 PART) is a ratio that a
 policy can game through its denominator, so the gym scores by paired counterfactual, never by capture (C075 PART).
+The byproducts term reads §28.4's involuntary-byproduct family, so a sulfur or coke price shock moves it independently of
+the crack (DR-G G-01: the reported 2026 Gulf sulfur spike alone is worth about $2/bbl to a coastal sour coker [U]); the
+working-capital line of the cash bridge (§31.12) is derived from contract payment terms (§29, DR-G G-08).
 
 ### 31.10 The FA bridge and G-FA
 

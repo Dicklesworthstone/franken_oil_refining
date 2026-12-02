@@ -172,7 +172,15 @@ PQ-7; IW-12):
 ```
 
 Capacity has three envelopes per unit (B1 §6.7; C034 VER): nameplate, demonstrated and permit, on stream-day and
-calendar-day bases. `what_binds` returns passports, not prose (meta PQ-7; FE-22 keeps it reachable while `ask` is off). Permit passports are constraints, never prices
+calendar-day bases. Each envelope also has a floor (DR-G G-02; `reviews/DR_GEMINI_REVIEW.md`): a minimum stable throughput
+(distillation trays weep and lose separation below roughly 60–65% of design [U]), a minimum heater firing and, for
+rotating equipment, a surge line. A floor is a `ConstraintPassport` with `origin: Physical`. Below it a unit's state is
+`ShutDown` or `Unstable` (outputs off-spec until it is back above the floor), never a linear scale-down of the design
+case, and leaving `ShutDown` costs a declared restart (`forl-events`, §21.8): an `Elicited` cost and duration band per
+unit and per site (a cold restart of a major complex is reported at $15–40M [U]). So "run at minimum versus idle"
+is a scored decision: with most short-run cash cost fixed, running at the floor while GAAP margin is negative is
+rational whenever gross margin covers variable cost, and the gym must be able to see that. Planted fixture: a CDU
+commanded to 40% of design is refused as `Unstable` with off-spec cuts, never solved at 40% yields. `what_binds` returns passports, not prose (meta PQ-7; FE-22 keeps it reachable while `ask` is off). Permit passports are constraints, never prices
 (§19.6).
 
 **16.2.8 Truth set, sealing and the gap.** The master table. "Credit" is model-form credit (DR-X4-1); disclosed-L0
@@ -1026,7 +1034,10 @@ boundary, and checks the edition's exceptions (paragraph (c) applies except as i
 nameplate and demonstrated (Physical), incinerator SO₂ (Permit), NH₃ destruction temperature (Physical), air-demand
 control range (Physical). **Slow state:** converter activity (sulfation, carbon laydown) [U], condenser fouling,
 refractory (IW-01). **Sealed:** η curves θ*, trip hazard. **Credit:** yes. An SRU trip sends acid gas to the flare
-(§19.5): SO₂ spike, permit exceedance, root-cause event, and rate cuts on every sour unit.
+(§19.5): SO₂ spike, permit exceedance, root-cause event, and rate cuts on every sour unit. The permit allows acid-gas flaring only inside its emergency window, so after the
+window the remaining sulfur capacity is a hard ceiling on sour throughput (DR-G G-02): a coupling test trips one of two
+SRU trains and requires the site's sour charge, and through it the crude rate, to fall to what one train can recover,
+never to keep running and flare.
 
 ### 18.8 The sulfur chain as one constraint
 

@@ -808,6 +808,13 @@ exceedance hours feed `ConditionVec` and therefore the hazard. Stale inspection 
   censoring and repair rules and the low-ESS reporting rule (R3-cod_1-13).
 - **DESIGN — outage value.** An outage is valued by re-solving the plan without the unit, never by nameplate × crack
   (E075; P02 pool 4).
+- **DESIGN — shutdown, restart and the stable floor (DR-G G-02).** A unit below its minimum stable throughput
+  (§16.2.7) is `ShutDown` or `Unstable`; returning to service is a restart event with an `Elicited` cost and duration
+  per unit and per site (flaring, purging, thermal-shock leaks; a cold restart of a major complex is reported at
+  $15–40M [U]). Outage value therefore includes the cascade the re-solve finds, not only lost crude: the coupling
+  tests in §18.7 (one SRU train of two) and §18.3 (SMR loss shutting the hydrocracker and throttling ULSD) are scored
+  against a naive nameplate × crack figure, which must understate them. An idling or closure decision (§33) reads
+  the same restart band, so "run at minimum", "idle" and "close" are priced on one basis.
 - **DESIGN — public-record priors (IW-23; Tier C internal; ingested and classified by BD-314 in M4, ahead of G-INTEG-06,
   R3-agy_1-06; ungated).** TCEQ ST-25 emission events (unit FIN, emission point EPN,
   cause, start and end since 2003; Texas ≈ 30% of US capacity), with FIRMS and OSHA records, give unit-class upset

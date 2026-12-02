@@ -16,7 +16,7 @@ an inference into a fact (E031; meta P-03, P-04, P-11).
 | Can it calibrate operating behaviour? | Only at the regional level: PADD weekly and monthly balances, three CER regions, provinces, California statewide | **FACT** | RR5 §1, §10 limit 1 |
 | Can it observe one refinery operating? | No. Some unit events are visible, unevenly. Throughput, yields, LP state, tanks, contracts and costs are not | **FACT** | RR5 §10; C014 (PARTIALLY_SUPPORTED) |
 | Is the record stable? | No. 2025–26 removed or froze GHGRP, TRI, RMP, HIFLD, EIA Atlas layers, EIA-782 and NYMEX series; more is at risk | **FACT** | E105; RR5 §1.1 |
-| What FORL builds on it | A dated refinery atlas (crosswalk), archetype-compiler inputs, a 28-event hindcast library, a prospective forecast ledger, rule and emissions parameters | **DESIGN** | meta PQ-5; DR-X1-6 |
+| What FORL builds on it | A dated refinery atlas (crosswalk), archetype-compiler inputs, a 28-event hindcast library (plus four wave-3 candidates, HC-29 to HC-32, pending their trails; DR-G), a prospective forecast ledger, rule and emissions parameters | **DESIGN** | meta PQ-5; DR-X1-6 |
 | What FORL never does with it | present an archetype output as a plant fact; promote `InferredFromAggregates` to observed; ship restricted bytes; publish inferred current operating facts about a named real refinery | **DESIGN** (INV-DATA-01..12; 05 retired) | E031; C081 (VERIFIED); C109 (PARTIALLY_SUPPORTED); FE-09; FE-24 |
 
 ## 48. The free public record of US and Canadian refining: every agency and source family (FERC, DOE/EIA, EPA, OSHA, CSB, PHMSA, STB, SEC, CFTC, Census/USITC, state agencies such as CARB/TCEQ/BAAQMD; CER, ECCC/NPRI/GHGRP-Canada, StatCan, NRCan, provincial regulators), what each holds at what grain and cadence, licence, and what FORL uses it for
@@ -500,6 +500,24 @@ route, terms page and cadence at WK0. Candidates, with the consumer that needs e
   (`SRC:EPA-35` is the GHGRP reconsideration row).
 The reviewer proposed ids `SRC:FED-43`, `-44`, `-45` and `SRC:CA-48`; ids are assigned when the CSV rows are added,
 and until then the OFAC baseline stays conditional exactly as §52.2 states.
+
+**Further proposed additions (DR-G; `reviews/DR_GEMINI_REVIEW.md`; DESIGN proposal, all [U]).** Same rule: none is an
+Appendix I row until the CSV gains it with a live-verified route, terms page and cadence, and unknown terms allow
+quarantine capture only (`Fetch`, `Retain`; §49.3 rule 2):
+- the Cato Institute Jones Act waiver tracker and Balsa Research's Jones Act Index and tanker tracker, for
+  OPEN-CON-02 and HC-30 (consumers CT, GZ);
+- the EPA national fuel-waiver pages and governors' letters (CAA §211(c)(4)(C)), for the waiver editions of §30.6 and
+  HC-29 (GZ); check the tier against the existing EPA rows;
+- DOE's SPR inventory-by-site and emergency-exchange pages, for HC-32, if the existing SPR rows do not already carry
+  inventory by site (CX, GS);
+- Crudemonitor's one-year-average assay pages for WCS, SSP, SYN and AWB, if the existing Canadian rows do not
+  already carry them (AS, CVC);
+- a public anchor for molten-sulfur and petcoke prices beyond USGS's annual summary, for §28.4's byproduct family; the
+  monthly series named in the report (Tampa sulfur, USGC calcined coke) are paid feeds, so absent a public series the
+  monthly path stays `Elicited` (CT).
+One cadence note on an existing row: TCEQ's emission-event feed (`SRC:ST-25`) is reported to update hourly within the
+24-hour initial-report rule [U], so the cadence watchdog (G-DATA-CADENCE-01) polls it hourly once its terms are
+cleared, and its latency entry in §48 distinguishes the feed's update interval from the reporting deadline.
 
 ### 49.3 Rights: obligations, tenants and walls, not a ladder
 
@@ -1388,6 +1406,9 @@ and these role intervals, never from the survivors in the present census.
 | Facilities reporting under a subsidiary's name | `LegalEntityId` graph with parent links |
 | Refinery CHP plants owned by third parties (their own EIA and CAMD identities) | `EiaPlantCode` linked as `associated_plant`, never as the refinery |
 | Canadian upgrader-refinery pairs sharing a site under separate IDs | two sites with a `shared_complex` note |
+| One integrated refinery counted as two EIA-820 operable sites (split twin: HF Sinclair Tulsa East and West across the Arkansas River; Suncor Commerce City East and West) (DR-G G-05 [U]) | two `PhysicalSite`s with a `shared_complex` note, so counts and capacity per site stay as EIA prints them while the archetype compiler sees one complex |
+| Two former EIA-820 rows merged into one (merged twin: Marathon Galveston Bay absorbed Texas City in 2018) (DR-G G-05 [U]) | one site from the merge date with the old rows as dated predecessors; a time series across the merge is never stitched by name |
+| EIA-820 rows with 0 b/cd of crude distillation (the frame has included non-refinery operators since 2024: six such rows on 2026-01-01, e.g. Excel Paralubes, Enterprise and Targa at Mont Belvieu) and condensate splitters inside the census (DR-G G-05 [U]) | kept as sites with their own primary class (§51), never pooled with fuels refiners in counts, capacity shares or archetypes |
 
 ### 50.8 Review queue and seats
 
@@ -1492,7 +1513,7 @@ pub struct CompiledArchetype {
     capability: CapabilityVector,              // FE-37; EDR CD-14: orthogonal capacities per conversion capability
     products: ProductPortfolio,                // production-capacity shares from EIA-820 product lines
     archetype_class: ArchetypeClass,           // DERIVED descriptive tag (step 2), never an input to unit models:
-                                               // FuelsCoker | FuelsCrack | Hydroskim | SpecialtyLube | Asphalt | RDConvert
+                                               // FuelsCoker | FuelsCrack | Hydroskim | Topping | SpecialtyLube | Asphalt | RDConvert | NonCrudeProcessor
     specialty_trains: BTreeSet<SpecialtyTrain>, // Lube | Asphalt | ...: kept whatever the primary class (mixed sites)
     tags: BTreeSet<ArchetypeTag>,              // SpecialtyEconomicsNot321, MixedFuelsSpecialty, SharedBoundary, ...
     config_vintage: VintageId,                 // the crosswalk and EIA-820 vintage compiled from
@@ -1546,13 +1567,19 @@ forecast and leaves the archetype's own outputs `ArchetypeSimulated` with `gate_
    `SpecialtyLube`" ahead of the coker and FCC rules. A complex fuels refinery with a small lube train therefore lost
    its fuels configuration and its economic treatment.
 
-   The derived primary class is now a dominant-purpose tag with explicit thresholds:
+   The derived primary class is now a dominant-purpose tag with explicit thresholds. One guard comes first (DR-G
+   G-05): a site with 0 b/cd of atmospheric crude distillation that is not an RD conversion (the EIA-820 frame has
+   included non-refinery operators since 2024, e.g. Excel Paralubes, Enterprise and Targa at Mont Belvieu, Equistar,
+   Trecora [U]) → `NonCrudeProcessor`. Its `CapabilityVector` is kept, but it never enters a fuels archetype, a crude
+   capacity share or a 3-2-1 score.
    1. A `RenewableDiesel` role now, or a site in EIA-21 with no CDU → `RDConvert`.
    2. Coking capacity > 0 → `FuelsCoker`.
    3. Otherwise, FCC or hydrocracker capacity > 0 → `FuelsCrack`.
    4. Otherwise, with no coker, FCC or hydrocracker:
       - lube production capacity ≥ θ_lube of crude capacity → `SpecialtyLube`;
       - asphalt production capacity ≥ θ_asphalt → `Asphalt`;
+      - no reformer and no hydrotreating beyond the CDU (condensate splitters and topping plants, which EIA-820
+        counts as refineries though many run as fee-based midstream assets) → `Topping` (DR-G G-05);
       - otherwise → `Hydroskim`.
 
    θ_lube and θ_asphalt are declared in `registries/archetype_thresholds.toml` (**TARGET**, values **[U]** until they
@@ -1569,6 +1596,8 @@ forecast and leaves the archetype's own outputs `ArchetypeSimulated` with `gate_
    never scored on 3-2-1 (meta PQ-6). *Fixture:* a coking fuels refinery with a small lube unit keeps its coker and FCC
    capability, gets primary `FuelsCoker` with `specialty_trains = {Lube}`, and carries mixed product economics.
    *Honest control:* a lube-only site with no conversion units stays `SpecialtyLube`.
+   *Fixture (DR-G G-05):* a zero-crude lube hydrocracker (the Excel Paralubes shape) is `NonCrudeProcessor`, not
+   `FuelsCrack`, and a condensate splitter is `Topping`, not `Hydroskim`.
 3. **Reconcile units across vintages.** Build units from EIA-820 (the current capacity), the ICR (2010 parameters) and
    NEI 2023 (2023 presence). Conflicts are typed:
    - in EIA-820 but not NEI: kept, with a `UnitPresenceConflict` note;
@@ -1900,6 +1929,15 @@ leaderboard claims realism beyond them.
 | 26 | LyondellBasell Houston closure, 2025 | 263,776 b/d removed; dates [U] (anonymous sources) | EIA-06 | 3 | capacity removal | Gulf balance |
 | 27 | California shock 2025–26 (PBF Martinez fire, P66 LA closure, Benicia idling) | Martinez fire 2025-02-01; P66 LA crude end ~2025-10-16; Benicia fully idle April 2026 | ST-01, ST-02, ST-03 (`Pending` until its `Analyze` grant, §50.4), ST-17 | **1** | outages and closures | California stocks, imports, margins |
 | 28 | Strait of Hormuz disruption, 2026-02-28 → | Gulf shut-ins 7.5 MMb/d in March; Brent peak $118 (2026-04-29); US exports record 13.6 MMb/d in April | EIA-03, EIA-15 (internal), EIA-27 | 2 | supply shock path | exports, cracks, utilization |
+| 29 | EPA national emergency fuel waivers, 2026-03-25 → 2026-10-20 (DR-G candidate; [U] until its trail is in the WK0 corpus) | E15 allowed nationwide at a uniform 10.0 psi RVP; boutique SIP fuels suspended; winter transition advanced to 2026-09-01 (report) | EPA fuel-waiver pages (§49.2 proposed) | 3 | the waiver editions of §30.6 | PADD gasoline stocks; butane blending; gasoline cracks |
+| 30 | Jones Act national-defense waiver, 2026-03-17 → 2026-11-15 (DR-G candidate; [U]) | more than 300 foreign-flag voyages; about 16 MMbbl of Gulf fuels to the West Coast and about 16 MMbbl of crude to the East Coast (report) | FED-28; Cato and Balsa trackers (§49.2 proposed) | 3 | the coastwise constraint lifted for the window | PADD 5 and PADD 1 receipts; Puerto Rico flows; West Coast spreads |
+| 31 | US Gulf sulfur price spike, 2025-01 → 2026-Q3 (DR-G candidate; [U]) | Tampa molten sulfur about $116/lt to a reported record of about $705/lt, while crude moved far less (report) | FED-35 (annual); monthly path `Elicited` | 3 | the §28.4 byproduct family against the Brent-ratio model | byproduct credit per barrel; the ratio model's error must exceed the byproduct model's |
+| 32 | SPR emergency exchanges, 2026-03 → 2026-10 (DR-G candidate; [U]) | inventory about 415.4 MMbbl in February to 281.8 MMbbl on 2026-10-30 (report) | DOE SPR pages (§49.2 proposed) | 3 | exchange volumes by site and month | Gulf sour crude differentials; PADD 3 crude stocks |
+
+**Prospective pair for HC-26 (DR-G; forecast ledger, not a hindcast).** The report says Valero agreed on 2026-10-29 to
+buy the shut LyondellBasell Houston site and restart about 165 kb/d of crude capacity late in 2027 [U]. That is a
+forecast-ledger entry, registered before the restart with its predicted Gulf balance and crack effects, and scored
+against HC-26's closure response once the restart happens; it is never back-filled as a hindcast.
 
 **Negative controls: mechanical and historical, kept apart (DESIGN; EDR CD-21).** A single-unit disaster is not a
 known zero-effect regional control. One unit's event can cause a wider shutdown, a delayed restart, a change in market
@@ -2212,6 +2250,7 @@ allowed only for records already public, with no added inference.
 | Unit-event monitor | NRC `SRC:FED-26` and FIRMS `SRC:GEO-09` at M0. TCEQ `SRC:ST-25`, SCAQMD FENS `SRC:ST-21` and BAAQMD `SRC:ST-17`/`-18` join row by row once counsel confirms their terms (OPEN-DATA-02). VNF `SRC:GEO-07` stays internal (data use licence) | M0 / per row after ruling | Tier A at M0; TX/CA layers internal (re-checked below) |
 | PADD and Canadian-region tightness dashboards | WPSR `SRC:EIA-03`, PSM `SRC:EIA-04`, CER runs, throughput and apportionment `SRC:CA-13`, `-11`, `-12`, StatCan `SRC:CA-01`, `-02` | M0 | Tier A |
 | Compliance-credit cost tracker | RINs `SRC:EPA-24`, CFR `SRC:CA-25` and Québec SPEDE/WCI auctions `SRC:CA-41` (CC BY, with notice) at M0; CARB LCFS and cap-and-invest, WA, OR and BC LCFS after OPEN-DATA-02 | M0 / after ruling | Tier A and B-attribution; state and BC rows internal |
+| Regional market-structure view (DR-G G-06): capacity concentration (CR4, HHI) per PADD, sub-PADD shed (California, Puget Sound, inland PADD 3, Upper Texas Coast, Western Pennsylvania) and specialty (base oils, naphthenic oils, anode coke), with whether each shed's price is set by import or pipeline parity or by local capacity | EIA-820 `SRC:EIA-06` and the ownership graph above | M0 | Tier A; derived arithmetic on public capacity and ownership, so publishable; HHI is computed, never asserted |
 | DR alerts (the owner's research document lists 12 analyses; X1 L14 verified) | per alert | M0–M1 | each passes the guard. "Turnaround/outage corroboration" relays observed records only; inferred outages stay internal |
 
 **Delivery (R5-cc_S2-03).** The M0 tags above are phase targets, not delivery assignments. BD-352 (WP-M0-06) delivers

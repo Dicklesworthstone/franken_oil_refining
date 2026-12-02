@@ -663,6 +663,14 @@ schedule was published, and `Unknown` otherwise. The Planner must never see 91.3
   proposed form is proportional hazards, h(t | z) = h₀(t)·exp(γᵀz), with declared covariates such as fouling, wall loss
   and integrity-operating-window exceedance time (OPEN-CLK-03).
 - **DESIGN (INV-OWN-04).** Physical failures live only in `forl-events` and market jumps only in `forl-market`.
+- **DESIGN (DR-G G-06) — common-mode regional shocks.** Some hazards hit many sites at once: a Gulf hurricane, a
+  hard freeze, a ship-channel fog closure, or loss of a shared hydrogen pipeline or pipeline origin station. The report
+  counts 15 refineries on the Upper Texas Coast holding about 24.5% of US crude capacity [U]. Such a shock is one
+  `forl-events` hazard family whose single draw sets an outage on every exposed site in a declared footprint (site
+  list or polygon, with per-site severity and restart draws conditioned on it), never independent per-site draws
+  multiplied together. Its tilted stress set follows the one-family rule above. Planted fixture: independent per-site
+  draws give a probability of five or more simultaneous Upper Texas Coast outages that is orders of magnitude below
+  the common-mode family's, and the gate requires the common-mode family wherever a footprint is declared.
 - **DESIGN (EDR GA-10) — the single normative likelihood.** This subsection is the one definition of the per-path
   importance weight for every hazard process in FORL; §38.6 (the paired-law receipt and estimator) and §21.8 cite it,
   and Appendix F.13's derivation must agree with it. Every weight receipt records its `LawKind` (homogeneous Poisson,

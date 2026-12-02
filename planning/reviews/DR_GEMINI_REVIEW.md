@@ -1,7 +1,9 @@
 # Review of the Gemini deep-research report against the plan and beads
 
-**Date:** 2026-12-02. **Reviewer:** lead (Claude). **Status:** findings filed; dispositions and integration pending the
-owner's decision to reopen the plan (the log's last plan round closed with "plan final").
+**Date:** 2026-12-02. **Reviewer:** lead (Claude). **Status:** integrated on 2026-12-02 at the owner's request (see
+"Dispositions" at the end). Plan parts 03, 04, 05, 06, 07, 10 and 14 were edited and the plan reassembled.
+`check_beads` (377 beads, 0 cycles) and `check_gates` (exit 0) pass. Fourteen beads gained acceptance items, and
+BD-133 and BD-111 also have comments.
 
 **Report reviewed:** `deep-research-result-gemini.md` (repository root, untracked), "The United States Petroleum Refining
 Industry: Physical Systems, Commercial Mechanics, Financial Economics, Regulatory Architecture, Public Data, and
@@ -287,3 +289,26 @@ An integration round in the plan's usual form:
 
 G-01 and G-02 are the two worth doing even without a full round: one corrects a model family, and the other adds a
 physical floor the gym currently lacks.
+
+## Dispositions (integrated 2026-12-02)
+
+Every finding was accepted. Where the plan already held part of a finding, the edit was narrowed to what was missing.
+
+| Finding | Disposition | Plan edit | Bead acceptance item |
+|---|---|---|---|
+| G-01 | accepted | §28.4: the involuntary-byproduct family (`ByproductParity`, no Brent term; anode coke separate) and its rationale; §31.9's byproduct term reads it | BD-133, BD-243 |
+| G-02 | accepted | §16.2.7: envelope floors (minimum stable throughput, heater firing, surge) and `ShutDown`/`Unstable` below them, with the planted 40% CDU; §18.7: the one-train SRU coupling test; §21.8: restart cost and duration and the outage cascade | BD-111, BD-146 |
+| G-03 | accepted | §30.3: the fuel-waiver row; §30.6: waivers as editions, with renewals, `announced_at` and no retroactive lapse | BD-139.1 |
+| G-04 | adapted | §30.3's existing 2026 Jones Act row (DR:274) gains dates and volumes; OPEN-CON-02 gains its first record and HC-30 | BD-139.1 |
+| G-05 | adapted | §50.7 already handled co-located chemical plants (`SharedBoundaryNote`) and upgrader pairs; added split twins, merged twins and zero-crude rows. §51 gains `NonCrudeProcessor` (guard before rule 1) and `Topping` (before `Hydroskim`), with fixtures | BD-188.1, BD-070 |
+| G-06 | accepted | §52.6: the regional market-structure view; §25.6: the common-mode regional hazard family with its planted fixture | BD-352, BD-146 |
+| G-07 | adapted | §30.3 already had the RMP rollback proposal and 45V; added the 45Z post-OBBBA row only | BD-139.1 |
+| G-08 | accepted | §29: `payment_terms` on Physical-family contracts with declared defaults; §31.9: working capital derived from them | BD-138.1, BD-243 |
+| H-01 to H-04 | accepted as HC-29 to HC-32 | Appendix HC table, wave 3, candidates until their trails are in the corpus; the library count notes them | BD-239 |
+| H-05 | accepted as a forecast-ledger entry | After the HC table: a prospective pair for HC-26, never back-filled as a hindcast | (forecast ledger; no new bead) |
+| S-01 to S-06 | accepted as proposals | §49.2 "Further proposed additions", including the ST-25 hourly cadence note | BD-035 |
+| F-01, F-02 | accepted | §13.2 (mass balance) and §15.6 (Wiehe pair) | BD-056, BD-107 |
+| P-01 to P-03 and the §26 list | accepted for the pilot track | Part XI's BD-016 row | BD-016 |
+
+This review earlier listed G-07's RMP item as missing. The plan calls it "RMP SCCAP rollback proposed (91 FR 8970)",
+which my search terms missed. The plan already had it, so nothing was added for it.

@@ -34,7 +34,11 @@ The monthly mass balance of a real site closes to a loss of 0.2–1% of mass bec
 are imperfect (RR6). FORL's simulated truth closes *exactly*. Every unclosed kilogram an agent sees is therefore a
 meter, a sample or a reconciliation choice, never a simulator bug. Processing gain (about 6% of crude input by volume,
 RR6) is a volume effect. In FORL it appears in derived volume and never as created mass. A world that conserved volume
-would mis-state about $1.1M/day at 200 kb/d (200,000 × $90 × 6% = $1.08M; illustrative, B1).
+would mis-state about $1.1M/day at 200 kb/d (200,000 × $90 × 6% = $1.08M; illustrative, B1). *Fixture (DR-G F-01; recomputed, DER):* a
+250 kb/d heavy-sour coking balance of 79.6572 M lb/d crude (24.0° API, 2.80 wt% S), 1.8110 M lb/d purchased butanes and
+0.7437 M lb/d external SMR hydrogen (140 MMscfd) closes to 82.2119 M lb/d out within rounding (1 × 10⁻⁴ M lb/d), with
+92.0% of the 2.2304 M lb/d of sulfur recovered and a 10.4% processing gain by volume. Honest as stated; a planted twin
+that drops the butanes (−1.81 M lb/d) or books the volume gain as mass must fail the closure audit.
 
 ### 13.3 Ledger-up conservation
 
@@ -1364,7 +1368,10 @@ point (f):
 
 The max runs over oils present in the mixture, including every intermediate state during the order of addition.
 Patents apply a margin, for example S_BN,mix > 1.4 × I_N,max. A non-asphaltenic oil (I_N = 0), such as a paraffinic
-shale crude or a condensate, can still precipitate another oil's asphaltenes. Other indices are recorded as evidence:
+shale crude or a condensate, can still precipitate another oil's asphaltenes. *Fixture (DR-G F-02; arithmetic DER):* a 50/50 blend
+of a condensate (S_BN 24, I_N 0) and an asphaltenic heavy sour (S_BN 62, I_N 46) has S_BN,mix = 43.0 < 46 →
+`Incompatible`, while a single medium sour with the same 31.50° API and 1.95 wt% sulfur (S_BN 58, I_N 28) is
+`Compatible`. The pair is a planted defect for any screen that decides compatibility from bulk API or sulfur. Other indices are recorded as evidence:
 the P-value (visbreaker tar P ≥ 1.05–1.15 [R]), ASTM D7157 and D7060.
 
 **Representation (DESIGN; DR-X4-4; DR-X4-5).** S_BN and I_N are whole-oil properties, so a per-bin value means nothing
