@@ -43,18 +43,23 @@ forks them.
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
 >   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
 >   half of the split (BD-034.2, partial). It is not closed: BD-031, BD-023 and BD-002 block it;
-> - the rights layer of `forl-src` (BD-035, partial). It implements §49.3's licence obligations, lane admission, the
+> - the rights layer, source catalogue and WK0 archive types of `forl-src` (BD-035, partial). It implements §49.3's
+>   licence obligations, lane admission, the
 >   monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a
 >   redistributed derivative), rule 5's publication check with the guard's 513, and affirmative use grants
 >   (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 17 tests
->   include a 10⁴-case monotonicity property and both quarantine-grantee cases. The source catalogue
->   (`sources.toml`), vintages and the archive types are not built yet, so the bead stays open;
+>   include a 10⁴-case monotonicity property and both quarantine-grantee cases. `registries/sources.toml` holds the
+>   242 RR5 sources with Appendix I's D10-v2 rights, imported mechanically and checked against Appendix I's count
+>   table. A source with no row is 508 `UncataloguedSource`, and each of the 72 unknown-terms rows gets the
+>   quarantine-capture default grant. BD-002's WK0 captures (`registries/archive_snapshots.toml`) decode into typed
+>   `ArchiveSnapshot`s, and every archived source is checked against the catalogue. Vintages, §49.2's typed cadence
+>   and access fields and the e2e script are not built yet, so the bead stays open;
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
->   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, composed into audited recycle
->   networks. At `2369d17` the workspace compiles and 723 of its 724 tests pass on an x86-64 rch worker; the
->   other, `bd_032`'s fuzz test, panicked in its own mutator and passes after the fix in `afeb4b9`. The
->   unit-operation beads they serve stay open until each is checked against its acceptance criteria;
+>   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, oxygen-limited oxidation and Claus
+>   sulfur recovery, composed into audited recycle networks. At `d2e2588` the workspace compiles and all 790 of its
+>   tests pass on an x86-64 rch worker. The unit-operation beads they serve stay open until each is checked against
+>   its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
 >   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
@@ -115,8 +120,9 @@ and reaction-grain residuals remain real material in the stack.
 
 Seven integration regressions independently sum external C/H/O/N/S and energy
 and exercise air imbalance, converter activity, incinerator oxygen shortage,
-signed carries, cold-furnace ammonia, capacity and repeatable receipts. Native
-execution of these new tests remains pending on an authorized worker. The
+signed carries, cold-furnace ammonia, capacity and repeatable receipts. At
+`e522da5` they ran for the first time, on an x86-64 rch worker: all seven pass,
+and the nominal run gives exactly the 5,811,000 and 189,000 micromoles above. The
 example uses supplied conversion and caloric data, fixed stage temperatures
 and explicit sulfur draws. TGTU recycle, amine regeneration, SWS, flame kinetics,
 NOx chemistry and permit compliance remain outside this fixture.

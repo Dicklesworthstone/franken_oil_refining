@@ -7,14 +7,16 @@ documents, the first substrate, material-balance and unit-operation crates (sect
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
 with the workspace-lint roster (section 26), the registry parsers with the compiled owner-ruling lint (section 27),
 the parallel stream's network executor and hydrogen chain with their first compile (section 28), `forl-store`'s
-registry file loading (section 29), and the rights layer of `forl-src` (section 30). Each entry gives its measured
-result.
+registry file loading (section 29), the rights layer of `forl-src` (section 30), the source catalogue (section 31), the
+parallel stream's sulfur recovery (section 32), and the WK0 archive types and quarantine defaults (section 33). Each
+entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
 and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint, the BD-032 registry parsers, the
 parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time), BD-034.2's
-registry loading and BD-035's rights layer on 2026-12-01.
+registry loading and BD-035's rights layer on 2026-12-01, the source catalogue and the parallel stream's sulfur
+recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -163,6 +165,9 @@ There are no tags or releases. Every row is a planning milestone.
 | Network execution and the hydrogen chain | Milestone (untagged) | 2026-12-01 | 14 parallel commits, pushed uncompiled: plant energy audits, the `forl-flowsheet` recycle executor with exact tear closure, flash and HDS network kernels, automatic tears, hydrogen-limited HDS, PSA, SMR with shift, amine contact, and the `hydrogen_recycle` and `hydrogen_production` examples. After two borrow fixes, one syntax fix and rustfmt, `main` compiles again at `522829d`, and all 706 workspace tests pass |
 | Registry file loading | Milestone (untagged) | 2026-12-01 | BD-034.2, partial: `forl-store` reads `registries/*.toml` for `forl-registry`'s parsers, refuses a missing file with 506 and relays a parser rejection as 902 |
 | Rights layer | Milestone (untagged) | 2026-12-01 | BD-035, partial: `forl-src`'s licence obligations, lane admission, monotone derivation, publication check and affirmative use grants, raising 508, 509, 513 and 514 |
+| Source catalogue | Milestone (untagged) | 2026-12-01 | BD-035, partial: `registries/sources.toml`, 242 RR5 rows imported mechanically with Appendix I's D10-v2 rights; its strict `forl-registry` schema, its load through `forl-store` and `SourceCatalog` in `forl-src`, with 508 `UncataloguedSource` |
+| Claus sulfur recovery and oxidation | Milestone (untagged) | 2026-12-01 | 3 parallel commits, pushed uncompiled: oxygen-limited oxidation, staged Claus recovery and a five-unit sulfur flowsheet; merged, rustfmt-ed and run for the first time here, 42 tests passing and the nominal 96.85% recovery reproduced exactly |
+| WK0 archive types and quarantine defaults | Milestone (untagged) | 2026-12-02 | BD-035, partial: §49.7's `ArchiveSnapshot` types decoded from `registries/archive_snapshots.toml`, every archived source checked against the catalogue, and the quarantine-capture default grant for the 72 unknown-terms rows |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1703,6 +1708,161 @@ come.
 
 ---
 
+## 31) The source catalogue: `registries/sources.toml` (BD-035, partial, 2026-12-01)
+
+§49.2 makes `registries/sources.toml` the only writer of `SourceCatalogRow`, and INV-DATA-06 forbids fetching a source
+without a row. Until this commit the file did not exist: Appendix I listed the 242 sources, but no code could read
+them. [`eef26b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/eef26b66c05ad7780ac93d6a62c41758fa8337e0) imports them and wires
+the file through all three layers: `forl-registry` parses it, `forl-store` loads it, and `forl-src` types it.
+
+**Delivered capability**
+
+- **A mechanical import.** `scripts/registry/import_sources.py` copies every RR5 CSV column verbatim under its CSV
+  name and adds Appendix I's D10-v2 Rights and FORL cells, which the plan makes authoritative and the CSV lacks. It
+  refuses to write unless Appendix I's copied columns (P, Ver, Status) agree with the CSV for all 242 rows and its
+  rows reproduce Appendix I's per-family count table. `--check` reports drift. The result has 242 rows: 142 A, 5
+  B-at, 1 B-sa, 88 C, 1 REF and 5 with no data, 72 of them carrying `tu`.
+- **The `Sources` schema in `forl-registry`** (owner BD-035, WK0). It is strict: an unknown field, schema version 2,
+  another classifier, a bare R5 id without `SRC:`, or a broken row rule is 902 `registry_load_rejected`. The row
+  rules are `sources/family-prefix`, `duplicate-row`, `row-count`, `tier-right`, `duplicate-obligation` and
+  `duplicate-consumer`. The schema joins `SCHEMAS`, so `xtask lint registries`, `bd_032`'s round trip and TOML-oracle
+  comparison, and its 10⁴-input fuzz cover it.
+- **`forl-store`** re-exports `Milestone` and the `Sources` types. `forl-src` loads the file through the store
+  without its own edge to `forl-registry`, as §60.3 requires: its dependencies are types and store only.
+- **`SourceCatalog` and `SourceCatalogRow` in `forl-src`.** A row carries its family, health, verification stamp,
+  priority, tier, redistribution right, typed obligations, consumers and CSV text. `row()` refuses 508
+  `UncataloguedSource`. A rejected file relays `forl-registry`'s 902, and a missing one `forl-store`'s 506. A payload
+  obligation names its own source (`at:SRC:EIA-01`), except share-alike: that names the licence when the CSV does
+  (`sa:ODbL-1.0` for GEO-04) and otherwise the source, which fails closed. Like the obligation grammar, this rule is
+  provisional.
+- **Tests.** `bd_035_catalogue` has 9 tests that check the live file against numbers transcribed from the plan:
+  - Appendix I's count table and its Total row, the B-at and B-sa rows, the split of the 72 `tu` rows, and the
+    verification totals;
+  - §49.2's OPEN-WDG-08 list of unverified P1 rows;
+  - lanes and refusals from catalogue rights: 509 for fitting ASY-04, and 508 for packing a TIER-C row;
+  - 508 `UncataloguedSource`;
+  - the relayed 902 and 506 on fixtures written by `tests/fixtures/bd_035/make_fixtures.py`.
+
+  On the x86-64 rch worker hz3, all pass on the first run: `bd_035` 17/17, `bd_035_catalogue` 9/9, `forl-registry`'s
+  unit tests 12/12 and `bd_032` 15/15. `xtask lint registries` loads `sources` at 242 rows.
+  The full workspace gate at
+  [`e522da5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e522da53e2ca5fb2cdd724ec5f48524546564759),
+  after the merge in section 32, then passed on the x86-64 worker ts1: `fmt`, `check`, all 778 tests in 108 binaries,
+  the twelve documented example runs and every `xtask` lint exited 0. Clippy, still in warn mode, reports no site in
+  `forl-src`.
+
+**Closed workstreams**
+
+- None. BD-035 stays open. Still to do:
+  - §49.2's typed cadence, lag, history and access fields, which the CSV holds as text;
+  - the fields neither source holds: `terms_snapshot`, `archive`, `m0_core`, `licensed_standard` and
+    `essential_for`;
+  - the `UseGrant` records beside each row, and source vintages;
+  - the archive types, the e2e script, the evidence and the aarch64 run.
+
+---
+
+## 32) Claus sulfur recovery and oxygen-limited oxidation, from the parallel stream, and their first run (2026-12-01)
+
+The parallel stream pushed three commits on 2026-12-01: [`45ae96f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/45ae96fbd0d1100ae1fba685dd2d90d3367cc474),
+[`2d498f9`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2d498f940364e2c7e65378184cb2d08f2f530f44) and [`456950c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/456950c3eb4347565fa3db1a064e0c1451b449ff).
+As with section 28, each message says the code was reviewed and parsed but not compiled or run ("native builds and tests
+await an authorized RCH/DSR host"). This session merged them into the source catalogue in
+[`7eb7b17`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7eb7b17814e98fa38ff0489ea464027a4a8dd117). Eight of their files were not rustfmt-clean, so
+[`e522da5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e522da53e2ca5fb2cdd724ec5f48524546564759) reformats them. It is a layout-only change, checked token by
+token against the pushed text. No code change was needed: everything compiled and every test passed on the first run.
+The stream updated no bead.
+
+**Delivered capability**
+
+- **Oxygen-limited oxidation** (`forl-unitops/src/oxidation.rs`, `45ae96f`; test `oxidation`, 13 tests):
+  - a six-reaction card for H₂S, elemental sulfur, hydrogen, CO, methane and optional ammonia;
+  - an explicit fuel priority that consumes only the oxygen actually fed;
+  - oxygen limitation, reaction-grain residuals and ammonia withheld for temperature, each reported separately;
+  - all unconverted material kept in the effluent.
+- **Staged Claus recovery** (`forl-unitops/src/sru.rs`, `2d498f9`; test `sru`, 16 tests):
+  - H₂S and SO₂ converted through the admitted Claus reaction;
+  - per-stage conversion `max(0, maximum − penalty·(H₂S/SO₂ − 2)²)`;
+  - elemental sulfur condensed between stages through the shared `CutCard` routing.
+- **The network and the flowsheet** (`network/sulfur.rs` and `examples/sulfur_recovery.rs`, `456950c`; tests
+  `network_sulfur`, 6 tests, and `network_sulfur_recovery`, 7 tests). A five-unit flowsheet joins furnace air,
+  oxidation, three Claus stages and an incinerator with its own air feed, and reports recovered sulfur, stack SO₂,
+  unoxidized sulfur, ammonia and the plant energy residual.
+- **The first runs** (in the `e522da5` gate on ts1):
+  - The nominal case (`3090000 9000000 1 1600`) recovers 5,811,000 µmol of the fixture's 6,000,000 µmol of sulfur
+    (96.85%) and sends 189,000 µmol of SO₂ to the stack, exactly the values the README derived beforehand. The plant
+    energy residual is 0 J.
+  - With half the furnace air (`1590000`), too little SO₂ forms. The stages' quadratic ratio penalty (coefficient
+    0.08) then clamps conversion to zero, so the incinerator sends all 6,000,000 µmol of sulfur to the stack as SO₂.
+    That result comes from the characterized model, not from a measurement.
+  - With no incinerator air, recovery is again 96.85%, but 126,000 µmol of sulfur leaves the stack unoxidized and
+    63,000 µmol leaves as SO₂.
+- **Not qualified:** the commits say the fixtures do not qualify kinetics, flame temperature, NOx, the TGTU, sulfur
+  phase equilibrium or permit compliance.
+
+**Closed workstreams**
+
+- None.
+
+---
+
+## 33) The WK0 archive types and the quarantine-capture defaults in `forl-src` (BD-035, partial, 2026-12-02)
+
+BD-002's captures land in `registries/archive_snapshots.toml`, and forl-registry already checked that file's row rules.
+No code above the registry could read it as anything but text, though: BD-038's verifier and BD-013's per-part record
+had no `ArchiveSnapshot` to consume. [`4451c50`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4451c505b6d33cf6774e4fd7ba82ea54a93ed73f)
+adds §49.7's types to `forl-src` and decodes the file into them through `forl-store`.
+
+**Delivered capability**
+
+- **The types.** `ArchiveRegister` holds the designation and one `ArchiveSnapshot` per WK0 number. Each snapshot has
+  its parts (`ArchivePart`, with a per-part manifest, terms digest and status), files (`ArchivedFile`), resolved
+  `StoreLocator`s and a `SnapshotStatus` derived from its parts. The decode is exhaustive over BD-002's row: if the
+  schema gains a field, the decode stops compiling instead of dropping it, and the capture tool's own keys are kept.
+- **What the decode types.**
+  - The snapshot id must be one of `WK0-01` to `WK0-10`.
+  - Sources go under `SRC:`, because §51 never stores the bare acronym, although BD-002's capture tool writes R5 ids
+    bare. WK0-02's quarantine-only `local:EIP-FOIA-RY2024` becomes `ArchiveSource::LocalManifest`.
+  - The capture time becomes a `UtcInstant` in epoch nanoseconds. A leap second counts as POSIX counts it.
+  - Each row's store ids must resolve against the designation.
+
+  A row the decode cannot type is a decode defect, not a refusal code. A file the registry rejects relays
+  `forl-registry`'s 902, and a missing file `forl-store`'s 506: `forl-src` never raises 902 (ruled P2R-R1).
+- **The catalogue check (INV-DATA-06 for captures).** `ArchiveRegister::check_catalogued` refuses 508
+  `UncataloguedSource` for an archived source with no catalogue row. All 16 sources in today's captures have rows.
+- **The quarantine-capture defaults.** [`d2e2588`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2e25885490a285cf4edcc26020d3c600a0ab1fc)
+  connects the catalogue to the use-grant layer of section 30. `SourceCatalog::quarantine_capture_grants` gives every
+  `tu` row (72) §49.3 use rule 2's default: `Fetch` and `Retain` with basis `QuarantineCapture`, granted to the
+  quarantine store's rights-review principal. The grant id `quarantine:<source id>` is this crate's choice; the plan
+  names none. A new `bd_035_catalogue` test checks the result against the plan. BD-375's five P0 unknown-terms rows
+  (ST-01, ST-02, ST-11, ST-25 and ASY-12, transcribed from the plan) are exactly the catalogue's P0 `tu` rows. On each
+  of them the principal's `Fetch` and `Retain` permit. The principal's `Analyze` and `Fit` refuse 508
+  `use_action_not_granted`, and an analysis tenant's use refuses 508 `use_grant_missing`: these are lead decision
+  P3-L4's two cases. A row with known terms gets no default.
+- **Tests.** `bd_035_archive` has 8 tests:
+  - Three run on the live register. They check rules and the plan's facts, not counts, because the register grows:
+    - every row decodes, its status follows its parts, and its files and `local:` entries name listed parts;
+    - WK0-01 is `SRC:EPA-21` and `SRC:EPA-22`;
+    - WK0-02 carries `local:EIP-FOIA-RY2024`;
+    - the multi-source rows have more than one part;
+    - every archived source is catalogued.
+  - Five use synthetic fixtures written by `tests/fixtures/bd_035/make_fixtures.py`, each with one defect:
+    - two relayed 902s;
+    - three decode defects (an unknown store, a capture time in 2300, `WK0-11`);
+    - a 508 for an uncatalogued capture;
+    - a 506 for a missing file.
+
+  The full workspace gate at `4451c50` passed on the x86-64 worker hz4: `fmt`, `check`, all 789 tests in 109
+  binaries, the twelve documented example runs and every `xtask` lint exited 0, and clippy reports no site in
+  `forl-src`. The same gate at `d2e2588`, on hz4 again, passed all 790 tests.
+
+**Closed workstreams**
+
+- None. BD-035 stays open. The archive types are delivered; re-hashing bytes against the manifests is BD-038's, and
+  counting at least two durable stores waits on OPEN-DATA-03.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1758,6 +1918,12 @@ come.
   `forl-store`'s registry file loader (BD-034.2, partial).
 - [`21c4b04`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/21c4b04e4ff7479915b349f4ecef1e3f18b3fd38):
   `forl-src`'s rights layer and affirmative use grants (BD-035, partial).
+- [`eef26b6`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/eef26b66c05ad7780ac93d6a62c41758fa8337e0): `registries/sources.toml`, its importer, the `Sources`
+  schema and `SourceCatalog` (BD-035, partial).
+- [`7eb7b17`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7eb7b17814e98fa38ff0489ea464027a4a8dd117) and [`e522da5`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e522da53e2ca5fb2cdd724ec5f48524546564759):
+  the merge of the parallel stream's sulfur-recovery commits and their rustfmt.
+- [`4451c50`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4451c505b6d33cf6774e4fd7ba82ea54a93ed73f) and [`d2e2588`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2e25885490a285cf4edcc26020d3c600a0ab1fc): the WK0 archive types and the
+  quarantine-capture defaults (BD-035, partial).
 
 ## Notes for agents
 
