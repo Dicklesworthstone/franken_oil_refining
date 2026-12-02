@@ -9,6 +9,7 @@ pub mod amine;
 pub mod hydrotreater;
 pub mod psa;
 pub mod smr;
+pub mod sulfur;
 pub mod thermal;
 pub use forl_thermo_bridge::caloric;
 

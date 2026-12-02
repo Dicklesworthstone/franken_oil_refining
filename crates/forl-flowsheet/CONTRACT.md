@@ -266,6 +266,47 @@ on an authorized RCH worker or DSR build host:
     cargo test --locked -p forl-flowsheet --test network_hydrogen_production
     cargo run --locked -p forl-flowsheet --example hydrogen_production -- 250000 99 1100
 
+## Sulfur recovery and incineration integration fixture
+
+sulfur_recovery connects two real air mixers, an oxygen-limited furnace,
+ClausKernel and an incinerator. ClausKernel contains three characterized stages
+and exact sulfur condensation. The external inputs are an actual H2S/CO2/NH3/
+water acid-gas inventory and two separately declared O2/N2 air inventories.
+Recovered liquid sulfur and the final stack are the two external products.
+The furnace has no implicit air or fuel source; every unit's required signed
+heat is computed from actual total-enthalpy ports on one bound reference.
+
+The nominal synthetic feed contains 6,000,000 umol H2S, 600,000 umol CO2,
+120,000 umol NH3 and 300,000 umol water. At 1600 K, real furnace oxygen first
+destroys ammonia and then oxidizes 2,000,000 umol H2S, leaving H2S/SO2 = 2.
+The supplied 0.65/0.70/0.70 stage coefficients give extents 1,300,000/490,000/
+147,000 umol and 5,811,000 umol recovered S. With enough incinerator oxygen,
+the remaining 189,000 umol sulfur leaves as SO2. These are analytically derived
+fixture expectations; their native numerical execution has not been measured.
+
+Furnace air trim changes the actual H2S/SO2 ratio and the converter limits.
+Lower converter activity reduces recovery. Incinerator oxygen shortage leaves
+real unoxidized sulfur in the stack, and the current integer reaction grain
+also leaves explicit residual material for arbitrary carried or odd H2S stocks.
+The external sulfur identity always includes both SO2 and unoxidized species.
+Below the declared ammonia-destruction threshold, the furnace retains NH3;
+the downstream incinerator acts on that actual remaining inventory.
+
+The caloric fixture independently expects inlet enthalpy -504,398 J, recovered
+sulfur enthalpy 19,525 J, stack enthalpy 768,965 J and net required heat
+1,292,888 J. Both the signed and cumulative plant residual allowances are zero.
+Seven integration regressions check those independent energy and C/H/O/N/S
+identities, operating responses, grain, zero feed, capacity and repeated full
+receipts. Synthetic coefficients, complete sulfur draws and prescribed outlet
+temperatures do not establish flame temperature, residence-time destruction,
+sulfur phase equilibrium, NOx, TGTU recycle or permit compliance.
+
+On an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test oxidation --test sru --test network_sulfur
+    cargo test --locked -p forl-flowsheet --test network_sulfur_recovery
+    cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 9000000 1 1600
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

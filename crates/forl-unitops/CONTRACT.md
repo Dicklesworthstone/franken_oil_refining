@@ -228,6 +228,104 @@ This is a fixed-state, nonvolatile-solvent model. Electrolyte speciation, solven
 degradation, regenerator steam, the SWS/SRU/TGTU chain and qualified chemical
 absorption heats remain outside this slice. Full BD-117.2 remains open.
 
+## Oxygen-limited molecular oxidation
+
+oxidation::OxidationCard supplies a provisional BD-117.3 furnace/incinerator
+material model. The real mixed inlet contains both fuel and oxygen. Six admitted
+reaction columns cover H2S, elemental S, H2, CO, CH4 and optional NH3 oxidation;
+their products are SO2, water, CO2 and N2. Every chemical role is checked against
+the layout's species token and formula. Additional inerts are explicitly bound
+noble gases; unsupported sulfur compounds, hydrocarbons and traces refuse.
+
+The card gives each fuel an exact rational conversion target and declares the
+order in which fuels receive oxygen. Actual oxygen availability bounds every
+extent. Oxygen shortage leaves real unconverted fuel in the outlet. Below the
+card's ammonia-destruction temperature, NH3 remains and the report names that
+consequence separately from oxygen shortage. The temperature and total physical
+feed inventory must remain inside the characterized domain and capacity.
+
+The shared StoichMatrix executes whole-micromole reaction extents and preserves
+signed nanomole carries. Consequently arbitrary odd H2S amounts or carries can
+leave residual sulfur even with excess oxygen. The report distinguishes that
+reaction-grain residual from oxygen limitation and always satisfies the exact
+identity: inlet sulfur = outlet SO2 sulfur + remaining H2S/elemental sulfur.
+The model never manufactures complete combustion by dropping residual material.
+
+This is a supplied-characterization conversion model, not flame equilibrium,
+residence-time kinetics, an inferred air supply or a qualified destruction
+efficiency. No heat or external emissions inventory is inferred from a material
+card alone. Thirteen native regressions cover independently known products,
+furnace air trim, priorities, NH3 temperature, carries, exact rational targets,
+capacity, overflow and independent molecular audits. Native execution of this
+new suite remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test oxidation
+
+## Staged Claus conversion and sulfur recovery
+
+sru::ClausTrainCard supplies a provisional BD-117.3 train of one to 32 evaluated
+Claus stages. Each stage executes the admitted column 2 H2S + SO2 -> 3 S + 2 H2O.
+Its conversion target is the characterized maximum minus a quadratic penalty
+for deviation of the actual H2S/SO2 ratio from 2, clamped to zero and to the
+limiting-reactant ceiling. Missing reactants bypass ratio formation; an air
+upset therefore gives real slip or lower recovery, not negative species.
+
+The shared conversion quantizer settles the stage extent inside the exact
+integer stock limit, including signed molecular carries. Reports distinguish
+target and actual conversion, expose the grain discrepancy, and name the
+active bound. Actual stage conversions give the recovery product rule up to
+floating evaluation of that report; the material boundary itself closes in
+exact integer amounts. The same admitted reaction matrix replays the summed
+stage extents against the combined tail-gas and sulfur products.
+
+An existing CutCard with exclusive exact routing draws elemental sulfur before
+the first stage and between subsequent stages. Incoming elemental sulfur is
+reported separately and is never counted as newly generated recovery. No other
+material disappears in the condensers. The capacity limit counts every actual
+inlet sulfur atom, including carries and incoming elemental sulfur. All other
+admitted components must be explicitly declared sulfur-free defined species;
+COS, CS2 and sulfur allotropes are outside this model.
+
+Each evaluated stage temperature must be at or above its supplied sulfur dew point plus
+the declared margin. Those card points and complete sulfur draws are supplied
+characterization, not inferred equilibrium, kinetics or calibrated condenser
+performance. Native regressions cover the plan's ratio-upset witnesses, absent
+reactants, staged recovery, carries, sulfur capacity, representation limits and
+independent molecular replay. Native execution remains pending on an authorized
+RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test sru
+
+## Sulfur conversion network adapters
+
+network::sulfur::OxidationKernel accepts one actual mixed fuel/air stream and
+returns one gas outlet. ClausKernel accepts one reacting gas stream and returns
+tail gas at outlet 0 and recovered liquid sulfur at outlet 1. Callers can compose
+ordinary Mixer kernels to supply separate real acid-gas and air feeds. Both
+adapters expose the admitted molecular model and actual executed extents for
+independent reaction replay; ClausKernel also forwards its exact split receipts.
+
+Each operation declares outlet temperature(s), pressure and inclusive signed
+utility limits. The derived operation card binds every native material-model
+parameter, atomic weights, caloric coefficients, outlet state and utility bound.
+It rebinds the admitted reaction matrix to that same identity. Actual outlet
+TotalEnthalpy minus actual inlet TotalEnthalpy is the required duty; reaction
+heat is never added separately. Claus duty covers the entire declared stage/
+condenser boundary, with sulfur evaluated in its declared liquid product phase.
+
+Standalone calls reject wrong inlet energy references, nonzero enthalpy on
+empty material, and incompatible port/holdup shapes. A required duty outside
+the utility limit refuses; the model never changes heat to erase a residual.
+These are fixed-outlet-state adapters, not adiabatic flame or sulfur-dew-point
+solvers. Six network regressions check separately calculated synthetic duties,
+physical inlet references, inclusive limits, derived identities and independent
+audits with planted sulfur loss, incorrect extents and forged heat. The
+forl-flowsheet sulfur_recovery example composes them into a complete external
+sulfur and energy boundary. New native execution remains pending on an
+authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test network_sulfur
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard
