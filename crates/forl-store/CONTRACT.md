@@ -37,6 +37,12 @@ Inconsistent carried type-error metadata returns an adapter error.
 
 The caller owns the intended set of participating logs, the shared operation identity, and the meaning of the payload. This proves recorded causal closure. Authorization policy evaluation, token uniqueness, dispatch and external acknowledgements belong to their producers (§44.11). This provisional event schema covers effects that require token spend.
 
+## Registry file loading (BD-034.2, partial)
+
+`load_registry::<S>(dir, installed)` reads `<dir>/<name>.toml` and returns forl-registry's typed rows, with the path read and the plain BLAKE3 of the bytes parsed. `load_named` does the same by name and returns the row count, and `load_all` covers every registry forl-registry has a schema for. `installed_phase(dir)` reads `current` from `milestones.toml` through the same loader. forl-registry stays bytes-in (S0). This module is the S1 file side of §60.2's split.
+
+A registry whose phase is not installed is `RegistryLoad::NotInstalled`, decided before its file is opened, with no rows. A missing or unreadable file of an installed registry is 506 `input_missing_or_unreadable`, raised by `forl-store`. A parser rejection relays forl-registry's 902 `registry_load_rejected` (exit 5) unchanged, with `forl-registry` as the raise site. Its text names the registry's canonical file, the row and the lint id, which are the same ones `xtask lint registries` reports for those bytes. The error's `Display` adds the file actually read. Tests: `cargo test -p forl-store --test bd_034_2_registry`, run against the live `registries/` and `tests/fixtures/bd_034_2/`.
+
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope only registry file loading is delivered. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
