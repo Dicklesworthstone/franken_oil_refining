@@ -47,8 +47,11 @@ forks them.
 >   bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
 >   ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
 >   and OPEN-R1-04 are ruled, and after a freeze a layout change needs a migration record (502
->   `schema_change_without_migration`). The projection trait, its in-memory and fsqlite backends, rebuild parity and
->   the read-after-commit watermark are not built yet;
+>   `schema_change_without_migration`). The in-memory index is rebuilt from the log with a canonical digest. It is the
+>   KILL-STORE-01 fallback, and it is the read path while no fsqlite candidate is admitted. A parity check names the
+>   first table and key where a live index and its rebuild differ, and as-of reads replay into a fresh index. A read
+>   issued after an append is acknowledged, but before the projection is published, replays the acknowledged tail.
+>   The fsqlite backend and checkpoint digests are not built yet;
 > - the rights layer, source catalogue and WK0 archive types of `forl-src` (BD-035, partial). It implements §49.3's
 >   licence obligations, lane admission, the
 >   monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a

@@ -10,7 +10,8 @@ the parallel stream's network executor and hydrogen chain with their first compi
 registry file loading (section 29), the rights layer of `forl-src` (section 30), the source catalogue (section 31), the
 parallel stream's sulfur recovery (section 32), the WK0 archive types and quarantine defaults (section 33), source
 vintages, the migration lock and the rest of BD-035's named tests (section 34), and the parallel stream's sulfur
-treatment and fuel utilities with their first run (section 35). Each entry gives its measured result.
+treatment and fuel utilities with their first run (section 35), and the in-memory projection with rebuild parity and
+the read-after-commit watermark (section 36). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
@@ -18,7 +19,8 @@ and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure l
 parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time), BD-034.2's
 registry loading and BD-035's rights layer on 2026-12-01, the source catalogue and the parallel stream's sulfur
 recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02, followed the same day by
-source vintages, the migration lock and the parallel stream's sulfur-treatment and fuel-utility commits.
+source vintages, the migration lock, the parallel stream's sulfur-treatment and fuel-utility commits, and the store's
+in-memory projection.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -172,6 +174,7 @@ There are no tags or releases. Every row is a planning milestone.
 | WK0 archive types and quarantine defaults | Milestone (untagged) | 2026-12-02 | BD-035, partial: §49.7's `ArchiveSnapshot` types decoded from `registries/archive_snapshots.toml`, every archived source checked against the catalogue, and the quarantine-capture default grant for the 72 unknown-terms rows |
 | Vintages and the migration lock | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-035, partial: append-only source vintages in `forl-store`, recorded through the catalogue with their rights; §62.1's migration lock with 304 `freeze_without_ruling` and 502 `schema_change_without_migration`; the parser-token parity test and the last plan-named BD-035 tests. 925 workspace tests pass |
 | Sulfur treatment and fuel utilities | Milestone (untagged) | 2026-12-02 | 7 parallel commits, pushed uncompiled: tail-gas hydrogenation, sour-water stripping and amine regeneration, a 13-unit sulfur-treatment network with acid-gas return, fuel-gas combustion, fuel dispatch with fired heating, and PSA tail gas to heating and flaring. All 115 of their tests passed on the first build, and the example runs reproduced every value derived beforehand |
+| The in-memory projection | Milestone (untagged) | 2026-12-02 | BD-034.2, partial: `forl-store`'s `Projection` trait and in-memory index, rebuilt from the log with a canonical digest; a parity check that names the first differing table and key; as-of replay; reads between acknowledgement and publication replay the acknowledged tail. 932 workspace tests pass |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2038,6 +2041,55 @@ every value the stream had derived beforehand. The stream updated no bead.
 
 ---
 
+## 36) The in-memory projection, rebuild parity and the read-after-commit watermark (BD-034.2, partial, 2026-12-02)
+
+Readers need indexed state rather than a log replay on every query. §62.5 makes every such index a projection:
+- it is rebuilt from the log;
+- it is published only after the log acknowledges a record (step 6 of the durability order);
+- its digest must match a rebuild (INV-STORE-02).
+
+Until now `forl-store` had only `project_as_of`, which replays the whole prefix for each read. While no fsqlite candidate is admitted, the plan's fallback (KILL-STORE-01, BD-294) is "SQL stays absent; log plus in-memory index serve reads". [`ac5f42c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ac5f42cc7fdddf974a815b4b6c53195098f89055) builds that index.
+
+**Delivered capability**
+
+- **The `Projection` trait** has four methods:
+  - `watermark`;
+  - `apply`, for the record after the watermark only, which refuses any other record with 502;
+  - a canonical `digest`;
+  - `first_difference`, which names a table and key.
+- **`MemIndex`**:
+  - Tables: data records by sequence, recovery events, the records of each schema and the corrections of each corrected record.
+  - Reads: `get`, `of_schema`, `corrections_of`, `schemas`, `recovered_tails` and `payload`, which verifies CAS bodies.
+  - Its digest covers the watermark and every table, so the build order does not change it. The digest domain, `forl.store.memindex.v1`, is provisional.
+- **On `Journal`:**
+  - `rebuild`, `catch_up` and `publish`;
+  - `check_projection`, which rebuilds through the live watermark and names the first differing table and key;
+  - `index_as_of`, which replays the records visible at the available and recorded cut-offs into a fresh index;
+  - `read_at` (X2 #37), which serves the projection when its watermark has reached the required anchor. Otherwise it replays the acknowledged tail onto a copy, so a read issued after the step-5 acknowledgement never sees the state before it. The live watermark does not move.
+- **Tests:** `bd_034_2_projection` has 7 tests:
+  - 10⁴ mixed records, with projections published after every append and after every 1,000, both equal to the rebuild;
+  - the parity check naming `records`, `watermark` and `recovered`;
+  - as-of by sequence and by cut-off;
+  - the read between acknowledgement and publication;
+  - rebuild after a crash with a torn tail;
+  - out-of-order and foreign records refused.
+- **Not built:**
+  - the fsqlite backend and its parity test;
+  - `Checkpoint`, and with it the projection digest a checkpoint records;
+  - projection encryption;
+  - rebuild job budgets;
+  - the e2e script.
+- **The gate.** The workspace gate at the code of `ac5f42c` passed on ovh-b (x86-64): fmt, forl-store's tests,
+  workspace check, all 932 tests in 123 binaries, clippy in warn mode, and every `xtask` lint exited 0. Clippy's two
+  new sites were `manual_is_multiple_of` in the new test. Fixing them changed only that file, and a focused re-check on
+  ovh-a (fmt, forl-store's clippy and its 44 tests) passed.
+
+**Closed workstreams**
+
+- None. BD-034.2 stays open.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -2104,6 +2156,8 @@ every value the stream had derived beforehand. The stream updated no bead.
   its 304 rows (BD-034.2 and BD-035, partial).
 - [`87fb35d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/87fb35dee46a65f517c6fab01af3c7207c48eb03): the merge of the parallel stream's
   sulfur-treatment and fuel-utility commits, first built and run in the gate for `e9ae734`.
+- [`ac5f42c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ac5f42cc7fdddf974a815b4b6c53195098f89055): the projection layer's in-memory index, rebuild parity and the read-after-commit
+  watermark (BD-034.2, partial).
 
 ## Notes for agents
 
