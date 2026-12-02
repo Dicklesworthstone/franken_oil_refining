@@ -11,6 +11,7 @@ mod refusal;
 mod registry;
 mod repair;
 mod snapshot;
+mod vintage;
 
 pub use cas::{BlobStore, CasError, CasRef};
 pub use cut::{ConsistentCutWitness, CoupledEvent, CutRecordRef, LogId};
@@ -21,6 +22,7 @@ pub use registry::{
     LoadedRegistry, RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named,
     load_registry,
 };
+pub use vintage::{VINTAGE_SCHEMA, Vintage, VintageIndex, VintageRecord};
 
 /// What an S1 caller needs to load a registry through this crate without its own edge to forl-registry (§60.3 gives
 /// forl-src only `types` and `store`): the installed phase, the source catalogue's schema and rows (BD-035), and the
