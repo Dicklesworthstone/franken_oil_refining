@@ -56,10 +56,12 @@ forks them.
 >   and access fields and the e2e script are not built yet, so the bead stays open;
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
->   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, oxygen-limited oxidation and Claus
->   sulfur recovery, composed into audited recycle networks. At `d2e2588` the workspace compiles and all 790 of its
->   tests pass on an x86-64 rch worker. The unit-operation beads they serve stay open until each is checked against
->   its acceptance criteria;
+>   recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
+>   and PSA, oxygen-limited combustion, fuel-gas dispatch and fired heating, Claus sulfur recovery, and tail-gas
+>   hydrogenation/hydrolysis, composed into audited networks. At `d2e2588` the workspace compiles and all 790 of
+>   its tests pass on an x86-64 rch worker. The newer treatment and fuel-utility models and integrated networks
+>   still require authorized test execution.
+>   The unit-operation beads stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
 >   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
@@ -93,6 +95,111 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Use PSA tail gas for process heat and account for surplus flaring
+
+The `fuel_utilities` example connects a PSA, fuel-gas header, fired process
+heater, relief-gas mixer and flare. PSA recovery changes the actual tail-gas
+supply. The header draws that gas first, then only the methane makeup actually
+provided. The heater consumes real fuel and air, transfers the available heat
+to a process stream, and reports unmet duty when fuel or oxygen runs short.
+Surplus tail gas and explicit relief gas reach the flare; its products include
+unburned fuel and the sulfur that remains after combustion.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# PSA purity %, feed %, makeup CH4 and burner O2 (micromoles), process heat
+# and fuel demand (joules), flare O2 (micromoles), relief %.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 3000000 284000 951840 1000000 100
+# No PSA feed and only 0.1 mol of real methane makeup: heat becomes fuel-limited.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 0 100000 3000000 284000 951840 1000000 100
+# Less burner air leaves unburned fuel and reduces useful heat.
+cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 500000 284000 951840 1000000 100
+```
+
+The nominal synthetic fixture independently expects 3 mol hydrogen in the PSA
+product, 951,840 J of delivered fuel heating value, no methane makeup draw,
+and 284,000 J of process heating, raising the process stream from 300 to 500 K.
+The two scarcity examples expect 60,000 J and 174,000 J of process heat.
+These are arithmetic expectations; Cargo execution remains pending. Eight
+integration regressions specify material and energy closure, the PSA purity
+tradeoff, actual makeup use, oxygen shortage, relief routing, signed carries
+and repeatable receipts.
+
+The fixture uses supplied synthetic recovery, conversion and caloric data.
+Heating values guide fuel dispatch; the actual material enthalpies determine
+heat transfer and explicit heat rejection. Prescribed 300 K cooled exhausts
+do not establish flame behavior, ignition, boiler/steam performance or permit
+compliance. A fixed exhaust state that requires unavailable energy refuses,
+including a documented one-joule case at fine material grain. The
+[flowsheet contract](crates/forl-flowsheet/CONTRACT.md) defines the boundary,
+and the [unit-operations contract](crates/forl-unitops/CONTRACT.md) describes
+the reusable fuel header, combustion and fired-heater models.
+
+## Treat sour water and tail gas with solvent and acid-gas recycle
+
+The `sulfur_treatment` example connects sour-water stripping, the oxidation
+furnace and Claus train, hydrogen-limited tail-gas treatment, a water knockout,
+amine absorption and regeneration, lean-solvent recycle, and stack incineration
+in one graph. The default 13 units export recovered acid gas; enabling acid
+return adds two units and a second explicit recycle tear. Real hydrogen,
+stripping steam, regeneration steam, fresh solvent and furnace air inventories
+limit what the connected plant can remove.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# H2, regeneration steam, fresh MEA, SWS steam (micromoles), maximum recycle
+# passes, returned acid %, actual furnace O2 (micromoles). Last two are optional.
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 50000 1000000 200000 6000000 256
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 0 200000 6000000 256
+# Full wet-acid return, first at the original air rate, then with extra actual air.
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256 100 3090000
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256 100 3178000
+```
+
+The solvent loop starts with an empty numerical tear. Actual fresh makeup,
+a half purge and exact lean-solvent return establish the circulating inventory.
+Six explicit external products account for stripped wastewater, elemental
+sulfur, quench water, recovered wet acid gas, solvent purge and the stack.
+The optional acid splitter returns the selected fraction of real regenerator
+H2S and water to the furnace feed. Its numerical tear also starts empty, and
+only the unreturned fraction remains an external export. At 100% return that
+export is physically empty, including its enthalpy.
+
+For the nominal synthetic fixture, independently derived expectations are
+5,811,000 micromoles elemental sulfur, 176,000 micromoles recovered acid-gas H2S,
+2,000 micromoles H2S in the solvent purge, and 11,000 micromoles stack SO2.
+Together these account for all 6,000,000 micromoles feed sulfur. Expected net heat
+into the plant is 263,314 J. These are arithmetic expectations, not executed
+results or calibrated refinery predictions. With full wet-acid return and
+unchanged air, the elemental sulfur expectation rises to 5,914,914 micromoles,
+but stack sulfur also rises to 83,086 micromoles as the furnace loading changes.
+Supplying 3,178,000 micromoles of actual furnace O2 gives an independently
+expected 5,981,457 micromoles elemental sulfur and 16,543 micromoles total stack
+sulfur: 16,542 as SO2 and one as residual H2S from the integer reaction grain.
+Each case retains 2,000 micromoles H2S in the solvent purge and closes the
+original feed sulfur. Air is never inferred from the recycle target.
+CSV output reports actual reagent consumption, wastewater contaminants,
+circulating solvent, sulfur and nitrogen closure, required heat and the
+independent energy residual.
+
+Thirteen integration regressions cover those known answers, scarce and absent
+reagents, partial and full wet-acid return, independent furnace air, quench
+water drainage, SRU capacity, signed carries, bounded nonconvergence, invalid
+controls, exact external material/energy closure and repeatable receipts.
+Source review and Rust formatting/parsing are complete; Cargo execution
+remains pending on an authorized worker.
+
+The example uses supplied synthetic conversion, equilibrium and caloric data,
+prescribed water routing, H2S-only absorption, and direct stripping steam in
+the regenerator. It does not infer steam-generation cost, an indirect reboiler,
+amine degradation, calibrated phase behavior, NOx or permit compliance.
+The [flowsheet contract](crates/forl-flowsheet/CONTRACT.md) describes the
+boundary and the [unit-operations contract](crates/forl-unitops/CONTRACT.md)
+describes the reusable SWS, regenerator and TGTU models.
 
 ## Recover sulfur from acid gas and account for the stack
 

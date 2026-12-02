@@ -61,6 +61,109 @@ The response module implements a first-order lag with dead time for scalar setpo
 simulation clock. The checkpoint includes the active response segment and pending commands.
 Process-specific calibration and validation against operating data remain open.
 
+## Fuel-gas dispatch and actual-fuel process heating
+
+FuelGasCard routes actual primary gas and actual makeup stock against a supplied
+heating-value request. Each admitted defined species has an integer J/mol value
+on an explicit HHV/LHV convention and EnthalpyReferenceId. The exact interval
+energy is the checked i128 sum of physical nanomoles times J/mol, expressed in
+nanojoules. Heating value guides dispatch; it is not a stream enthalpy or an
+extra heat credit. Reference/convention mismatches refuse 924.
+
+Primary supply is used before makeup. Partial draws use a declared rational
+fraction grid and the shared exact apportioner. A bounded lower-bound search
+selects the first fraction whose actual apportioned heating value meets the
+remaining request. Coarse grid/material grains can oversupply; the report
+returns that actual excess and the preceding grid point's energy. Insufficient
+stock leaves an explicit unmet request. No natural gas is created by a demand.
+Unknown/nonmolecular species and traces refuse; actual carriers and signed
+carries count against capacity. Inert-only stock supplies no heating value.
+
+network::utilities::FuelGasKernel has two inlets and three outlets: served
+fuel, primary surplus for a flare, and unused makeup. The native draw fractions
+partition each source's actual signed total enthalpy through the shared
+apportioner. Empty physical legs receive zero energy, and complete inlet
+enthalpies are preserved exactly before mixing the served portions.
+All fractions, heating data, capacities and demand enter its card identity.
+
+network::utilities::CombustionKernel accepts separate real fuel and oxidant
+inlets. It evaluates the complete actual exhaust at the characterized vapor
+state and derives its signed duty from outlet minus inlet total enthalpy.
+The derived card binds both native reaction parameters and caloric data, and
+independent molecular replay uses the actual rebound matrix and extents.
+A flare fixture can require heat_into_unit_j <= 0 to prohibit an external
+heat source; a declared state needing more heat then refuses.
+
+network::fired_heater::FiredHeaterKernel has process, fuel and air inlets, and
+heated-process and flue outlets. The actual fuel/air inlet enthalpy minus the
+actual flue enthalpy is the available release. An exact rational recovery
+fraction bounds useful heat from that release; it is not an HHV/LHV efficiency.
+Useful heat is also limited by the actual request, absorbed-duty capacity,
+process inventory and maximum characterized process temperature. Fuel or oxygen
+shortage lowers delivered heat and the returned process temperature.
+Unmet heat and the active limiting conditions are reported explicitly.
+
+The process outlet is obtained through the existing bounded PH inversion with
+prescribed single-phase routing and zero integer-joule residual tolerance.
+Its actual material is unchanged; it is not a steam/IF97 or phase-equilibrium
+model. All unused release is explicit rejected heat, so the combined unit
+satisfies H_process,out + H_flue = H_process,in + H_fuel + H_air - Q_rejected.
+There is no added LHV term, implicit oxygen, unlimited heater duty or hidden
+heat sink. A flue state requiring external heat, excess rejected heat, foreign
+reference or unresolved PH target refuses. Empty process material receives
+zero energy while actual combustion products and rejected heat remain.
+
+Fifteen native dispatch, ten utility-adapter and eight fired-heater regressions
+cover independent energy/material answers, supply and oxygen shortages, signed
+carries, fraction-grid resolution, overflow, exact duty limits, identities,
+empty inventories, actual process temperature, and rejection of forged products
+or heat. Source/API and independent arithmetic review and Rust parsing/format
+checks are complete. Cargo execution remains pending on an authorized host:
+
+    cargo test --locked -p forl-unitops --test fuel_gas --test network_utilities --test network_fired_heater
+
+These are supplied-characterization development models. Burner stability,
+Wobbe/permit passports, flare observation windows, ignition, radiative transfer,
+IF97 steam generation and plant utility qualification remain separate work.
+
+## Fuel-gas combustion with explicit oxygen and residual fuel
+
+The provisional BD-118.1 combustion model accepts actual fuel and oxygen
+inventories. CombustionCard binds H2, CO, H2S and caller-declared defined
+hydrocarbons by exact token and elemental formula. Primitive integer reaction
+columns support methane, ethane, propane, butane and olefins; their independent
+conservation proof is admitted by forl-balance. Reaction indices follow the
+bound fuel component identities and remain stable when the roster or priority
+changes.
+
+Each fuel has an exact rational conversion target. Declared priority allocates
+the real oxygen inventory, and whole-micromole extents retain signed nanomole
+carries. Products are actual CO2, water and SO2 plus excess oxygen, admitted
+nitrogen/noble-gas spectators and all unburned fuel. Unknown species, unknown
+sulfur compounds and trace accounts refuse instead of disappearing.
+The report separates target grain, oxygen shortage, actual fuel consumption
+and residual carbon/sulfur. Zero oxygen has an explicit no-reaction result.
+
+The supplied 98/100 flare conversion leaves residual hydrocarbons and H2S.
+The 80% CH4 / 10% C2H6 / 10% H2 regression independently gives 0.98 mol CO2,
+1.96 mol water and 0.016 mol unburned CH4 from one mole of gas, with actual
+oxygen consumption 1.96 mol. These are stoichiometric fixture expectations,
+not a measured combustion-efficiency law. Per-fuel targets, capacity and
+temperature domain are supplied characterization; no adiabatic flame,
+partial-oxidation CO generation, NOx or heat is inferred by the native model.
+
+Thirteen native regressions cover those answers, C3/C4/olefin reactions,
+sulfur slip, oxygen priorities, a signed-carry/resource grid, wide integers,
+overflow, capacity, roster rejection, stable identities and independent
+rejection of atom-balanced but molecularly incorrect products. Source review
+and Rust parsing/format checks are complete; Cargo execution remains pending
+on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-unitops --test combustion
+
+The full BD-118.1 flare passports and admitted RuleEdition compliance methods
+remain separate work. The physical model provides no compliance verdict.
+
 ## Hydrogen-limited hydrodesulfurization
 
 The hydrotreater reacts the actual attributed oil sulfur and defined H2 stock
@@ -343,3 +446,90 @@ CSV
 The two-bin case draws 80 rate units from the first bin and 20 from the second.
 Its diesel-to-residue weights are 4:1 and 1:4. The program writes the achieved
 rate and iteration count to standard error so the CSV can be redirected.
+
+
+## Tail-gas hydrogenation and hydrolysis
+
+tgtu::TgtuCard adds the reacting part of the provisional BD-117.3 tail-gas
+treatment chain. Explicit admitted columns convert SO2 and elemental sulfur to
+H2S using actual hydrogen; optional COS and CS2 columns hydrolyze those species
+using actual water. The conversion targets and their resource-priority order
+are supplied characterization and are bound into the card identity.
+
+Each requested extent is limited by the real current reactant stocks, including
+signed nanomole carries. Water generated by an earlier hydrogenation can supply
+a later hydrolysis; reversing the order can therefore change the result and
+the digest. Whole-micromole extent settlement preserves unreacted grain.
+Reports distinguish hydrogen shortage, water shortage and grain, and account
+for all sulfur as outlet H2S or explicitly retained sulfur species. Unsupported
+sulfur compounds and undeclared constituents refuse instead of disappearing.
+
+network::sulfur::TgtuKernel exposes one mixed tail-gas/reductant inlet and one
+vapor outlet. Callers provide real reducing gas through upstream mixers. The
+actual admitted reaction matrix and executed extents are available to the
+independent molecular audit. Outlet calorics determine signed heat on the
+common reference; no additional reaction-heat term is charged.
+
+The native and adapter regression sources cover independently expected
+stoichiometry, competing reagent demands, reaction ordering, carries, material
+and energy audits, forged extents/heat, utility bounds and card identity.
+Execution is pending on an authorized RCH worker or DSR build host; the local
+execution environment became unavailable before compilation or test execution:
+
+    cargo test --locked -p forl-unitops --test tgtu --test network_sulfur
+
+This supplies the hydrogenation/hydrolysis material step, not a calibrated
+SCOT process, a quench model, a qualified selective solvent or sulfur-chain
+qualification. BD-117.3 remains open.
+
+## Sour-water stripping with an actual steam feed
+
+sws::SwsCard supplies a provisional BD-117.2 separation of H2S and NH3 from
+sour water. Its monotone recovery grid binds the actual steam/water molar ratio
+to two recovery fractions at one characterized temperature and pressure. Zero
+steam has zero stripping; uncharacterized ratios refuse rather than extrapolate.
+The domain check compares exact physical inventories against the binary64 grid
+boundary, including one-nanomole excesses beyond floating display resolution.
+
+The returned stripped water and wet acid gas are actual inventories. Sour-feed
+water and explicit nonvolatile carriers stay liquid; all injected steam goes to
+the overhead. This is a supplied routing assumption, not an equilibrium flash.
+Signed carries participate in the ratio, capacities and native-grain split.
+Unsupported species and traces refuse. Reported acid removal and residuals come
+from the same returned products, with the common apportionment receipts.
+
+## Steam-limited amine regeneration
+
+amine_regenerator::AmineRegeneratorCard accepts actual rich solvent and actual
+stripping steam. The caller supplies exact H2S/CO2 lean-loading targets and a
+steam requirement per circulating mole of active amine. Steam shortage reduces
+removal above each target; absent steam cannot regenerate solvent. Surplus
+steam cannot strip beyond the supplied target. Whole-micromole transfers keep
+the original signed nanomole carries in the lean solvent, and all admitted
+free traces remain liquid. Reports expose achieved loading, target attainment,
+steam shortfall and grain independently of the requested response.
+
+The direct-steam topology returns lean solvent and wet acid gas: injected water
+is part of the acid-gas inventory, while incoming solvent water remains lean.
+This does not represent an indirect utility reboiler, reflux or condensate
+return. Desorption heats, electrolyte equilibrium and calibrated steam demand
+are not inferred. The same supplied operating-point restriction applies.
+
+network::stripping::{SwsKernel, AmineRegeneratorKernel} exposes two inlets
+[liquid, steam] and two outlets [treated liquid, wet acid gas]. Both outlet
+caloric states and both inlet enthalpies determine signed heat duty, bounded
+by the operation card. Reference mismatches, empty feeds with nonzero energy,
+and uncharacterized temperature/pressure settings refuse. Both complete
+material products and split receipts reach the independent unit/plant audit.
+
+Native regression sources cover independently calculated removal, real steam
+sensitivity, zero steam, exact inventories and domains, signed carries, capacity
+limits, invalid feeds, replay and absorber/regenerator feedback. Adapter tests
+cover independently derived duties, boundary refusals, phantom energy and
+planted material/heat defects. Rustfmt parsing and source review have run;
+Cargo execution remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test bd_117_sws --test amine_regenerator --test network_stripping
+
+These are supplied-characterization BD-117.2 slices. The full bead, process
+qualification and regulatory product specifications remain open.

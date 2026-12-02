@@ -13,6 +13,7 @@ use super::{
 };
 use crate::oxidation::{OxidationCard, OxidationError, OxidationProducts};
 use crate::sru::{ClausProducts, ClausTrainCard, SruError};
+use crate::tgtu::{TgtuCard, TgtuError, TgtuProducts};
 use forl_stream::StreamInventory;
 use forl_thermo_bridge::EnthalpyError;
 use forl_thermo_bridge::caloric::{CaloricError, CaloricPackage, CaloricPhase};
@@ -34,6 +35,14 @@ pub struct ClausOperation {
     pub heat_duty_j: [i64; 2],
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TgtuOperation {
+    pub temperature_k: f64,
+    pub pressure_pa: f64,
+    /// Inclusive signed heat into this unit, per accounting interval.
+    pub heat_duty_j: [i64; 2],
+}
+
 #[derive(Debug, PartialEq)]
 pub enum SulfurKernelError {
     InvalidOperation,
@@ -47,6 +56,7 @@ pub enum SulfurKernelError {
     Network(NetworkKernelError),
     Oxidation(OxidationError),
     Claus(SruError),
+    Tgtu(TgtuError),
     Caloric(CaloricError),
 }
 
@@ -60,6 +70,7 @@ impl SulfurKernelError {
             Self::Network(error) => error.refusal_code(),
             Self::Oxidation(error) => error.refusal_code(),
             Self::Claus(error) => error.refusal_code(),
+            Self::Tgtu(error) => error.refusal_code(),
             Self::Caloric(error) => error.refusal_code(),
         }
     }
@@ -74,6 +85,7 @@ impl SulfurKernelError {
             Self::Network(error) => error.subcase(),
             Self::Oxidation(error) => error.subcase(),
             Self::Claus(error) => error.subcase(),
+            Self::Tgtu(error) => error.subcase(),
             _ => None,
         }
     }
@@ -84,6 +96,7 @@ impl SulfurKernelError {
             Self::Network(error) => error.raised_by(),
             Self::Oxidation(error) => error.raised_by(),
             Self::Claus(error) => error.raised_by(),
+            Self::Tgtu(error) => error.raised_by(),
             Self::Caloric(_) => "forl-thermo-bridge",
             _ => "forl-unitops",
         }
@@ -434,6 +447,123 @@ impl UnitKernel for ClausKernel<'_> {
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
         MolecularModel::Reactions {
             matrix: self.train.reactions(),
+            extents: &output.reaction_extents,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct TgtuKernelRun {
+    pub output: KernelOutput,
+    pub products: TgtuProducts,
+}
+
+pub struct TgtuKernel<'a> {
+    spec: KernelSpec,
+    reactor: TgtuCard,
+    weights: &'a AtomicWeights,
+    caloric: &'a CaloricPackage,
+    operation: TgtuOperation,
+}
+
+impl<'a> TgtuKernel<'a> {
+    /// Supply real tail gas and reducing hydrogen through an upstream mixer.
+    pub fn new(
+        layout: &ComponentLayout,
+        source: EnergyCard,
+        reactor: TgtuCard,
+        weights: &'a AtomicWeights,
+        caloric: &'a CaloricPackage,
+        operation: TgtuOperation,
+    ) -> Result<Self, SulfurKernelError> {
+        if source.unit_card() != reactor.reactions().card() {
+            return Err(SulfurKernelError::SourceCardMismatch);
+        }
+        let card = bind_thermal_card(
+            &source,
+            weights,
+            caloric,
+            reactor.configuration_digest(),
+            &[operation.temperature_k, operation.pressure_pa],
+            operation.heat_duty_j,
+            "forl.network.tgtu-card.provisional.v1",
+        )?;
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
+            .map_err(SulfurKernelError::Tgtu)?;
+        let spec = KernelSpec {
+            card,
+            rung: Rung::L1,
+            inlet_count: 1,
+            outlet_count: 1,
+            holdup_count: 0,
+            sink_count: 0,
+        };
+        spec.validate().map_err(SulfurKernelError::Network)?;
+        Ok(Self {
+            spec,
+            reactor,
+            weights,
+            caloric,
+            operation,
+        })
+    }
+
+    pub fn evaluate_with_report(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<TgtuKernelRun, SulfurKernelError> {
+        check_inputs(&self.spec, layout, inputs, opening_holdup)
+            .map_err(SulfurKernelError::Network)?;
+        check_flow_inlets(layout, inputs, self.spec.card.reference())
+            .map_err(SulfurKernelError::Network)?;
+        let products = self
+            .reactor
+            .run(layout, &inputs[0].inventory, self.operation.temperature_k)
+            .map_err(SulfurKernelError::Tgtu)?;
+        let stream = outlet(
+            layout,
+            products.effluent.clone(),
+            self.weights,
+            self.caloric,
+            self.operation.temperature_k,
+            self.operation.pressure_pa,
+            CaloricPhase::Vapor,
+        )?;
+        let mut output = KernelOutput::transfer(vec![stream]);
+        output.reaction_extents = products.extents.to_vec();
+        finish_duty(
+            self.spec.card.reference(),
+            inputs,
+            &mut output,
+            self.operation.heat_duty_j,
+        )?;
+        Ok(TgtuKernelRun { output, products })
+    }
+}
+
+impl UnitKernel for TgtuKernel<'_> {
+    type Error = SulfurKernelError;
+
+    fn spec(&self) -> &KernelSpec {
+        &self.spec
+    }
+
+    fn evaluate(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelOutput, Self::Error> {
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
+    }
+
+    fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
+        MolecularModel::Reactions {
+            matrix: self.reactor.reactions(),
             extents: &output.reaction_extents,
         }
     }
