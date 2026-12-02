@@ -9,7 +9,7 @@ use crate::{
 };
 use std::fmt;
 
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RefusalAdapterError {
     Registry(RegistryError),
     InconsistentMetadata {

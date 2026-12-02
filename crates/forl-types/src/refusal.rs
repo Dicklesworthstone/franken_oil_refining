@@ -311,14 +311,14 @@ pub struct RegistryError {
 }
 
 impl RegistryError {
-    fn new(kind: RegistryErrorKind, detail: impl Into<String>) -> Self {
+    pub(crate) fn new(kind: RegistryErrorKind, detail: impl Into<String>) -> Self {
         Self {
             kind,
             code: None,
             detail: detail.into(),
         }
     }
-    fn at(kind: RegistryErrorKind, code: u16, detail: impl Into<String>) -> Self {
+    pub(crate) fn at(kind: RegistryErrorKind, code: u16, detail: impl Into<String>) -> Self {
         Self {
             kind,
             code: Some(code),
@@ -414,7 +414,7 @@ impl FromStr for RegistryRef {
     }
 }
 
-fn snake_key(value: &str) -> bool {
+pub(crate) fn snake_key(value: &str) -> bool {
     if value.len() > 256 {
         return false;
     }
@@ -842,28 +842,9 @@ impl RefusalCatalogue {
         }
     }
 
-    pub fn resolve(
-        &self,
-        code: u16,
-        subcase: Option<&str>,
-        raised_by: &str,
-        what: String,
-    ) -> Result<Refusal, RegistryError> {
-        let code = RefusalCode::new(code)?;
-        if subcase.is_some_and(|key| !snake_key(key)) {
-            return Err(RegistryError::at(
-                RegistryErrorKind::UnknownSubcase,
-                code.value(),
-                "subcase is not canonical snake case within 256 bytes",
-            ));
-        }
-        if !crate_name(raised_by) {
-            return Err(RegistryError::at(
-                RegistryErrorKind::UnregisteredRaiser,
-                code.value(),
-                "raiser is not a canonical crate name within 256 bytes",
-            ));
-        }
+    /// The row a refusal with this code is emitted under: an allocated row that is active or proposed, and not
+    /// an alias, a tombstone or a permanently unassigned or reserved code.
+    pub(crate) fn emittable_row(&self, code: RefusalCode) -> Result<&RefusalRow, RegistryError> {
         if permanent_nonemittable(code.value()).is_some()
             || self.tombstones.contains_key(&code.value())
             || self.aliases.contains_key(code.to_string().as_str())
@@ -888,6 +869,32 @@ impl RefusalCatalogue {
                 "only active or proposed allocated rows can be emitted",
             ));
         }
+        Ok(row)
+    }
+
+    pub fn resolve(
+        &self,
+        code: u16,
+        subcase: Option<&str>,
+        raised_by: &str,
+        what: String,
+    ) -> Result<Refusal, RegistryError> {
+        let code = RefusalCode::new(code)?;
+        if subcase.is_some_and(|key| !snake_key(key)) {
+            return Err(RegistryError::at(
+                RegistryErrorKind::UnknownSubcase,
+                code.value(),
+                "subcase is not canonical snake case within 256 bytes",
+            ));
+        }
+        if !crate_name(raised_by) {
+            return Err(RegistryError::at(
+                RegistryErrorKind::UnregisteredRaiser,
+                code.value(),
+                "raiser is not a canonical crate name within 256 bytes",
+            ));
+        }
+        let row = self.emittable_row(code)?;
         let detail = match subcase {
             None => None,
             Some(key) => Some(row.subcases.iter().find(|s| s.key == key).ok_or_else(|| {
