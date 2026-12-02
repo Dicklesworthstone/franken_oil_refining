@@ -207,8 +207,15 @@ the plan's facts, not counts:
 - every archived source has a catalogue row;
 - the honest fixture's typing: bare ids under `SRC:`, the instant in ns, stores resolved, part and row statuses, the
   content digest;
-- the relayed 902 for a status that disagrees with its parts and a duplicate row; the decode defects for an unknown
-  store, a capture in 2300 and `WK0-11`; 508 for an uncatalogued capture; and 506 for a missing file.
+- `archive_honest_ten_rows`: ten fixture rows, WK0-01..WK0-10, one each, decode with no refusal; WK0-10's
+  `SourceGone` row repeats its own `last_seen` and mirror, and WK0-09's four parts give `Partial { [CA-03] }`;
+- `archive_two_part_wk0_05`: WK0-05's two parts (`GEO-02`, `EIA-25`) each carry their own manifest and status; both
+  `Captured` make the row `Captured`, and with `EIA-25` `Partial` the honest row reads `Partial`; WK0-02's `local:`
+  sub-manifest is a part of its one row;
+- the relayed 902 (file, row and lint id in the payload) for a status that disagrees with a `Partial` part (WK0-01)
+  or a `SourceGone` part (WK0-05), a duplicate row (WK0-01, and a repeated WK0-09) and a file whose part is unlisted
+  (WK0-03); the decode defects for an unknown store, a capture in 2300 and `WK0-11`; 508 for an uncatalogued capture;
+  and 506 for a missing file.
 
 The crate's unit tests cover `parse_utc_instant` (epoch values, impossible dates, the leap second, the `i64` range)
 and the `WK0-01`..`WK0-10` grammar.

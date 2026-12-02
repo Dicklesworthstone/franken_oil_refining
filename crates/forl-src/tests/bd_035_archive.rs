@@ -4,7 +4,8 @@
 //! The live register grows as BD-002's captures land, so its tests check rules and the plan's facts, not counts:
 //! WK0 corpus 1 is the 2011 ICR, `SRC:EPA-21` and `-22`; WK0-02 carries the quarantine-only sub-manifest
 //! `local:EIP-FOIA-RY2024` (§49.7); WK0-01, -02, -05 and -09 are multi-source rows (BD-013). The fixtures
-//! (`tests/fixtures/bd_035/archive_*`, written by its `make_fixtures.py`) are synthetic and each break one rule.
+//! (`tests/fixtures/bd_035/archive_*`, written by its `make_fixtures.py`) are synthetic: ten honest rows, WK0-05 with
+//! a Partial part, and planted cases that each break one rule.
 
 use forl_src::{
     ArchiveError, ArchiveRegister, ArchiveSnapshotId, ArchiveSource, PartStatus, RightsRefusal,
@@ -127,7 +128,7 @@ fn the_honest_fixture_types_sources_stores_and_status() {
         std::fs::read(repo().join("tests/fixtures/bd_035/archive_honest/archive_snapshots.toml"))
             .unwrap();
     assert_eq!(register.content(), Digest32::of_content(&bytes));
-    assert_eq!(register.len(), 2);
+    assert_eq!(register.len(), 10);
     assert_eq!(register.open_data_03().status, "default");
     assert_eq!(register.intake(), "file:///forl-archive/intake");
     let ids: Vec<&str> = register
@@ -188,17 +189,109 @@ fn the_honest_fixture_types_sources_stores_and_status() {
     );
     assert_eq!(two.sources().count(), 1);
     assert_eq!(two.files_of("local:EIP-FOIA-RY2024").count(), 1);
-    assert!(register.snapshot(&wk0("WK0-03")).is_none());
     register
         .check_catalogued(&catalogue())
         .unwrap_or_else(|refusal| panic!("{refusal}"));
 }
 
 #[test]
+fn archive_honest_ten_rows() {
+    let register = fixture("archive_honest").unwrap_or_else(|e| panic!("{e}"));
+    let ids: Vec<&str> = register.iter().map(|s| s.snapshot_id.as_str()).collect();
+    assert_eq!(
+        ids,
+        [
+            "WK0-01", "WK0-02", "WK0-03", "WK0-04", "WK0-05", "WK0-06", "WK0-07", "WK0-08",
+            "WK0-09", "WK0-10"
+        ]
+    );
+    // The one SourceGone row: the row's status repeats its own `last_seen` and mirror, and the part keeps its own.
+    let ten = register.snapshot(&wk0("WK0-10")).unwrap();
+    let mirror = "https://web.archive.org/web/2026/https://example.invalid/fed-25/";
+    assert_eq!(
+        ten.status,
+        SnapshotStatus::SourceGone {
+            last_seen: Some("2026-11-15".into()),
+            mirror: Some(mirror.into())
+        }
+    );
+    assert_eq!(
+        ten.part("FED-25").unwrap().status,
+        PartStatus::SourceGone {
+            missing: vec!["https://example.invalid/fed-25/".into()],
+            mirror: Some(mirror.into())
+        }
+    );
+    let nine = register.snapshot(&wk0("WK0-09")).unwrap();
+    assert_eq!(nine.parts.len(), 4);
+    assert_eq!(
+        nine.status,
+        SnapshotStatus::Partial {
+            missing: vec!["CA-03".into()]
+        }
+    );
+}
+
+#[test]
+fn archive_two_part_wk0_05() {
+    let honest = fixture("archive_honest").unwrap_or_else(|e| panic!("{e}"));
+    let five = honest.snapshot(&wk0("WK0-05")).unwrap();
+    assert_eq!(
+        five.sources().cloned().collect::<Vec<_>>(),
+        [src("SRC:GEO-02"), src("SRC:EIA-25")]
+    );
+    let parts: Vec<&str> = five.parts.iter().map(|p| p.part.as_str()).collect();
+    assert_eq!(parts, ["GEO-02", "EIA-25"]);
+    // Each part has its own manifest; both are Captured, so the row is.
+    assert_ne!(five.parts[0].manifest, five.parts[1].manifest);
+    assert!(five.parts.iter().all(|p| p.status == PartStatus::Captured));
+    assert_eq!(five.status, SnapshotStatus::Captured);
+    assert_eq!(five.files_of("EIA-25").count(), 1);
+
+    let partial = fixture("archive_wk0_05_partial").unwrap_or_else(|e| panic!("{e}"));
+    let five = partial.snapshot(&wk0("WK0-05")).unwrap();
+    assert_eq!(five.part("GEO-02").unwrap().status, PartStatus::Captured);
+    assert_eq!(
+        five.part("EIA-25").unwrap().status,
+        PartStatus::Partial {
+            missing: vec!["https://example.invalid/atlas/eia-25.zip".into()]
+        }
+    );
+    assert_eq!(
+        five.status,
+        SnapshotStatus::Partial {
+            missing: vec!["EIA-25".into()]
+        }
+    );
+    assert_eq!(five.missing, ["https://example.invalid/atlas/eia-25.zip"]);
+
+    // WK0-02's quarantine-only sub-manifest is a part of the one row, not a row of its own.
+    let two = partial.snapshot(&wk0("WK0-02")).unwrap();
+    assert_eq!(two.parts.len(), 2);
+    assert!(two.part("local:EIP-FOIA-RY2024").is_some());
+    assert_eq!(partial.len(), 10);
+}
+
+#[test]
 fn rejected_registers_relay_forl_registry_902() {
-    for (case, needle) in [
-        ("archive_status_disagrees", "archive/status-disagrees"),
-        ("archive_duplicate_row", "archive/duplicate-row"),
+    for (case, needle, row) in [
+        (
+            "archive_status_disagrees",
+            "archive/status-disagrees",
+            "WK0-01",
+        ),
+        (
+            "archive_status_disagrees_sourcegone",
+            "archive/status-disagrees",
+            "WK0-05",
+        ),
+        ("archive_duplicate_row", "archive/duplicate-row", "WK0-01"),
+        (
+            "archive_duplicate_wk0_09",
+            "archive/duplicate-row",
+            "WK0-09",
+        ),
+        ("archive_unlisted_part", "archive/part-unlisted", "WK0-03"),
     ] {
         let error = match fixture(case) {
             Err(error @ ArchiveError::Load(_)) => error,
@@ -223,11 +316,7 @@ fn rejected_registers_relay_forl_registry_902() {
             "{case}: {}",
             refusal.what()
         );
-        assert!(
-            refusal.what().contains("WK0-01"),
-            "{case}: {}",
-            refusal.what()
-        );
+        assert!(refusal.what().contains(row), "{case}: {}", refusal.what());
     }
 }
 

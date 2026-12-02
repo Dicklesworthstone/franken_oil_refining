@@ -1,0 +1,286 @@
+# BD-035 fixture: a synthetic WK0 archive register in BD-002's schema (made by make_fixtures.py)
+
+[designation]
+open_data_03 = {status = "default", decide_by = "2026-12-15", adr = ""}
+intake = "file:///forl-archive/intake"
+stores = [
+  {store_id = "S-A", locator = "file:///forl-archive/a", device_id = "dev-a", media = "nvme", offsite = false, owner_role = "archivist"},
+  {store_id = "S-B", locator = "object://forl-archive-b", device_id = "dev-b", media = "object", offsite = true, owner_role = "archivist", sentinel_blake3 = "2ce7a38698221aad4a6e9a292c7eab8a50f39f92eef07793f23a12444c90ab34"},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-01"
+source_ids = ["EPA-21", "EPA-22"]
+url = "https://example.invalid/icr"
+retrieved_utc = "2026-12-01T17:09:02Z"
+status = "Partial"
+missing = ["https://example.invalid/icr/c4.zip"]
+index_snapshot = "blake3:3d8c980b0478c807416894cf975e3a04dee3ce5501c17149b32b676d7b71c49c"
+index_count = 3
+file_count = 2
+byte_total = 300
+manifest = "blake3:63fb1e3aa33b0df3782dde714784242d9c573e09dd68c2fd8dd8b2020122826b"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08"
+rights_link = "Appendix I SRC:EPA-21, SRC:EPA-22"
+intake = "file:///forl-archive/intake"
+stores = ["S-A", "S-B"]
+budget = {cores = 1, mem_gb = 8.0, wall_min = 60.0}
+tools = {python = "3.15.0", tool = "scripts/archive/forl_archive.py"}
+index_kind = "explicit"
+files = [
+  {path = "example.invalid/icr/c1.accdb", byte_len = 100, blake3 = "d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1bee00e75a545147a27dadd982", part = "EPA-21"},
+  {path = "example.invalid/icr/c2.zip", byte_len = 200, blake3 = "9c0abe51c6e6655d81de2d044d4fb194931f058c0426c67c7285d8f5657ed64a", part = "EPA-22"},
+]
+parts = [
+  {part = "EPA-21", manifest = "blake3:d91aa4bcefd3780cd83281b64aee2159b2a638064c5e3bb331820d36aa6ec15f", terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08", status = "Captured", missing = [], file_count = 1},
+  {part = "EPA-22", manifest = "blake3:62b15bc12b5e95c67866f34c44a06bab4cb3644179bea0ab87a5689141db51e3", terms_snapshot = "blake3:d86d040890ca8f42ab252b84294cf527c93a3efc250564c371234a316bbc3b08", status = "Partial", missing = ["https://example.invalid/icr/c4.zip"], file_count = 1},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-02"
+source_ids = ["SRC:EPA-11", "local:EIP-FOIA-RY2024"]
+url = "https://example.invalid/ghgrp"
+retrieved_utc = "2026-11-30T05:16:43Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:9f925e44a1ce6b77abb8e38d062b0add74899bdbe1a59f5ac612b37e54d365ac"
+index_count = 2
+file_count = 2
+byte_total = 30
+manifest = "blake3:7acda527bfe462010aa319f4b335c4531bba2d7ff62f597035410d563363d951"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:b3204741dd217cf0f0613ce5cd995f034740d69fc8104919cade936ba1103be8"
+rights_link = "Appendix I SRC:EPA-11"
+intake = "file:///forl-archive/intake"
+stores = ["S-A"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/ghgrp/y.csv", byte_len = 10, blake3 = "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa", part = "EPA-11:Y:RY2010"},
+  {path = "foia/eip.pdf", byte_len = 20, blake3 = "951be890a524d19ebbc48278ac94df872aea4d2ea1488dc7f8dc2275496c9dce", part = "local:EIP-FOIA-RY2024"},
+]
+parts = [
+  {part = "EPA-11:Y:RY2010", manifest = "blake3:e0c92a175a5dc32d69f786b4221ba9dd448fc61cfbf5a7931a3aed2e3961b002", terms_snapshot = "blake3:b3204741dd217cf0f0613ce5cd995f034740d69fc8104919cade936ba1103be8", status = "Captured", missing = []},
+  {part = "local:EIP-FOIA-RY2024", manifest = "blake3:6acd546545fd3c2353bcdd18794cc05d16e1c09838ef862fc9f4fb4c71223cb7", terms_snapshot = "blake3:906d80a6af30b93bf99577bfe2cb5094bbf729feb8d829ec96b882c61ad6736c", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-03"
+source_ids = ["EPA-15"]
+url = "https://example.invalid/wk0-03"
+retrieved_utc = "2026-11-30T06:51:57Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:72b92a432045bc3d3f422ce4f8528416065c4bbbb312491c573a22009b593739"
+index_count = 3
+file_count = 2
+byte_total = 200
+manifest = "blake3:3eb25ed44895834c97aa6ee435efb86c79fbeac52303f097f2a00ff01c8b23ce"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:0b17dc95a713de46b93a33c6150f3d09fcc379a019af91c553e7de3bb1de0ff8"
+rights_link = "Appendix I SRC:EPA-15"
+intake = "file:///forl-archive/intake"
+stores = ["S-A"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-03/f0.bin", byte_len = 100, blake3 = "9802a1c837c54c18a41aacb14071f455c7ad904539662ffa9f126aa3eef40a0c", part = "EPA-15:BasicData"},
+  {path = "example.invalid/wk0-03/f1.bin", byte_len = 100, blake3 = "1d7f1e5dc59c43a2e78ae7bce098905f06f9e5abcf341188be59e3d539b67428", part = "EPA-15:Facility"},
+]
+parts = [
+  {part = "EPA-15:BasicData", manifest = "blake3:68f1cbc4986f34c7ed772fe78718b13984f99dbf3d9657ce611ba83621f9b6d5", terms_snapshot = "blake3:0b17dc95a713de46b93a33c6150f3d09fcc379a019af91c553e7de3bb1de0ff8", status = "Captured", missing = []},
+  {part = "EPA-15:BasicPlus", manifest = "blake3:eedda30994a5e32277a90346f0241aab079f33481a97467a3b7acb30ca4ab406", terms_snapshot = "blake3:0b17dc95a713de46b93a33c6150f3d09fcc379a019af91c553e7de3bb1de0ff8", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-04"
+source_ids = ["EPA-17"]
+url = "https://example.invalid/wk0-04"
+retrieved_utc = "2026-11-30T08:45:45Z"
+status = "Partial"
+missing = ["https://example.invalid/nei/tsd.png"]
+index_snapshot = "blake3:75132dc40f760da32ddc0e8a1a0af3dfcb315e80fc04c05d165f15492b75b18e"
+index_count = 2
+file_count = 1
+byte_total = 100
+manifest = "blake3:0d27c4190b31fb653e0d83ed817173642097f70fdcdaf2f3d8d884ab60e98bb0"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:6d67d64dad06a73522d6028ef236ab6f09586c9841bee8cefefa9ef5576c191e"
+rights_link = "Appendix I SRC:EPA-17"
+intake = "file:///forl-archive/intake"
+stores = ["S-A"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-04/f0.bin", byte_len = 100, blake3 = "94f69dfac2ecb778cad12c0128a811978ae1bdad322a37e07015c137fd2b05c2", part = "EPA-17"},
+]
+parts = [
+  {part = "EPA-17", manifest = "blake3:8b6db80fe6b668b0a1ecb67c23469b5e6409f37ea83e0e6c243c0fb4a1bad836", terms_snapshot = "blake3:6d67d64dad06a73522d6028ef236ab6f09586c9841bee8cefefa9ef5576c191e", status = "Partial", missing = ["https://example.invalid/nei/tsd.png"]},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-05"
+source_ids = ["GEO-02", "EIA-25"]
+url = "https://example.invalid/wk0-05"
+retrieved_utc = "2026-12-01T09:00:00Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:a429775af5b716dc4152580bc2e557522814e8a62f8c904cb07158cc9c0ae6e1"
+index_count = 3
+file_count = 2
+byte_total = 200
+manifest = "blake3:8db15b9606dca7ef3e87ec2a6f140dbaf403f5d4c630ec8f96f419193629fe98"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:af1a6497e8a541d03f53936bad7d5cdc38851871c0ec71492aa128bab1834734"
+rights_link = "Appendix I SRC:GEO-02, SRC:EIA-25"
+intake = "file:///forl-archive/intake"
+stores = ["S-A", "S-B"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-05/f0.bin", byte_len = 100, blake3 = "6518edf45d0c89d6c3c8fbafa69d9f8ddfdfff19451c499f3828aa80d4609357", part = "GEO-02"},
+  {path = "example.invalid/wk0-05/f1.bin", byte_len = 100, blake3 = "120af1b1137ef94e2344a6e3343a2f13c2eacfb179412a2e2ce43cfaeee2243e", part = "EIA-25"},
+]
+parts = [
+  {part = "GEO-02", manifest = "blake3:b19e32517dc2452d9a0f240e8dd5b293d69a835401b40013878e22454a0358ca", terms_snapshot = "blake3:af1a6497e8a541d03f53936bad7d5cdc38851871c0ec71492aa128bab1834734", status = "Captured", missing = []},
+  {part = "EIA-25", manifest = "blake3:485601fd9f23080dfb41676ccb7d46410d039cbad2cda10aed962f925d591fc3", terms_snapshot = "blake3:af1a6497e8a541d03f53936bad7d5cdc38851871c0ec71492aa128bab1834734", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-06"
+source_ids = ["FED-14"]
+url = "https://example.invalid/wk0-06"
+retrieved_utc = "2026-11-30T03:45:06Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:67e4683ec28a7b9edb900f0e6807fdf90b446e1343ccada759d8f60c6b043807"
+index_count = 2
+file_count = 1
+byte_total = 100
+manifest = "blake3:b87130ec176b50db0d8207dcbf7add5d1e17469336a0efe58de39a8a006916bc"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:bdd2535669b38bd23877db501aec5348a631caed4ec36fa09f834fb40d616c1b"
+rights_link = "Appendix I SRC:FED-14"
+intake = "file:///forl-archive/intake"
+stores = ["S-B"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-06/f0.bin", byte_len = 100, blake3 = "3bc74be418c53834576c45a24db8d8a180c9fddbb3e785ba178d69fc08e93d8b", part = "FED-14"},
+]
+parts = [
+  {part = "FED-14", manifest = "blake3:bd07fe17c9d6726768100beff5875b640d649b9e6840ebb3fa072e25d0d2c8b3", terms_snapshot = "blake3:bdd2535669b38bd23877db501aec5348a631caed4ec36fa09f834fb40d616c1b", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-07"
+source_ids = ["FED-31"]
+url = "https://example.invalid/wk0-07"
+retrieved_utc = "2026-11-30T07:46:48Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:fc030ec9470de521f99a4af7b51fd9293e466c32203932a9f68af72fea1124e3"
+index_count = 2
+file_count = 1
+byte_total = 100
+manifest = "blake3:8e09affcd5a7462ea00b0549c6caa5ade8f8522503004eed9ac4b9f6d0c8d1b1"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:ab8b007074b5d394e8c40151bf08640765c3d569ec4c595d16b1abbcbfcb8239"
+rights_link = "Appendix I SRC:FED-31"
+intake = "file:///forl-archive/intake"
+stores = []
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-07/f0.bin", byte_len = 100, blake3 = "dcaec04e72533053b6e32320ccb351fe84314a8a1b5a7ce8880b910afb054eb0", part = "FED-31"},
+]
+parts = [
+  {part = "FED-31", manifest = "blake3:fbfdfc330999278547d4d1ea89d48152d2ae6de7452928f11754db6654c3d937", terms_snapshot = "blake3:ab8b007074b5d394e8c40151bf08640765c3d569ec4c595d16b1abbcbfcb8239", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-08"
+source_ids = ["ST-01"]
+url = "https://example.invalid/wk0-08"
+retrieved_utc = "2026-11-30T04:59:02Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:a0484a6d7d8d4a62d94731a98fd98dfa33f34837355c32287ab2c35c6782b8c3"
+index_count = 2
+file_count = 1
+byte_total = 100
+manifest = "blake3:8f3dc6d5257c0448764527208106e945ecd5ab670bdbd38f7f893b9207a62240"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:cdfd0d132529730de28a86f5b0593c85f67857c42fda503d57bc2c3094c8992c"
+rights_link = "Appendix I SRC:ST-01"
+intake = "file:///forl-archive/intake"
+stores = []
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-08/f0.bin", byte_len = 100, blake3 = "6b753f0ae1ff522159b00e919cd482b18e99c9285aa3da3814b5af5433e412ab", part = "ST-01"},
+]
+parts = [
+  {part = "ST-01", manifest = "blake3:10c5a5bee1375458de739a05dc09c94b8dcfd35dcf784e80b6dceaacb1b14cea", terms_snapshot = "blake3:cdfd0d132529730de28a86f5b0593c85f67857c42fda503d57bc2c3094c8992c", status = "Captured", missing = []},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-09"
+source_ids = ["ASY-12", "CA-26", "ASY-15", "CA-03"]
+url = "https://example.invalid/wk0-09"
+retrieved_utc = "2026-11-30T07:32:38Z"
+status = "Partial"
+missing = ["https://example.invalid/crude/ca-03.csv"]
+index_snapshot = "blake3:463d7c511d5b86ea9995f24e78904449c9adc4f75286e109b8f724b41c523488"
+index_count = 5
+file_count = 4
+byte_total = 400
+manifest = "blake3:5ce28bed35e0509f077f559f5bad66663be455ed7a0b354d5bf0a390e72c987e"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:614430410f22ecdc8bfcbbb440b17d33855c2bcd96228d426b533ad604f308a8"
+rights_link = "Appendix I SRC:ASY-12, SRC:CA-26, SRC:ASY-15, SRC:CA-03"
+intake = "file:///forl-archive/intake"
+stores = ["S-A"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-09/f0.bin", byte_len = 100, blake3 = "7b700e50392f8ea8a366616dfef4eddead2c1cf68a79233c51b88b74cd32d6a3", part = "ASY-12"},
+  {path = "example.invalid/wk0-09/f1.bin", byte_len = 100, blake3 = "bd9decca707c4a5dc66dd555d7c847d7536891d094914c181c50f1c0c9a1ece1", part = "CA-26"},
+  {path = "example.invalid/wk0-09/f2.bin", byte_len = 100, blake3 = "fad91cdceeffd811b314524431a184f826511ad01966e5ae246f8a3007188764", part = "ASY-15"},
+  {path = "example.invalid/wk0-09/f3.bin", byte_len = 100, blake3 = "30f8c6b94c39c914c019d1f4a7093c439a0d5ea1be1bdc29039a51927014ea59", part = "CA-03"},
+]
+parts = [
+  {part = "ASY-12", manifest = "blake3:11ebd178f1a7f545f0eed8bddc923c2f807a71fd689648099da68cc9c6defe45", terms_snapshot = "blake3:614430410f22ecdc8bfcbbb440b17d33855c2bcd96228d426b533ad604f308a8", status = "Captured", missing = []},
+  {part = "CA-26", manifest = "blake3:a6556dd2bf4fcd0b495f7b8e06adb0883687373cd0ef359e7926ab55ee4ba96d", terms_snapshot = "blake3:614430410f22ecdc8bfcbbb440b17d33855c2bcd96228d426b533ad604f308a8", status = "Captured", missing = []},
+  {part = "ASY-15", manifest = "blake3:a27c25f28eb1bd4f99a28ae8aa419789e4ade85026fc15f156b6df9229acd306", terms_snapshot = "blake3:614430410f22ecdc8bfcbbb440b17d33855c2bcd96228d426b533ad604f308a8", status = "Captured", missing = []},
+  {part = "CA-03", manifest = "blake3:1142d746f05345226d25314095817887c0550888c432cae3a5ca6a06f57a428f", terms_snapshot = "blake3:614430410f22ecdc8bfcbbb440b17d33855c2bcd96228d426b533ad604f308a8", status = "Partial", missing = ["https://example.invalid/crude/ca-03.csv"]},
+]
+
+[[snapshot]]
+snapshot_id = "WK0-10"
+source_ids = ["FED-25"]
+url = "https://example.invalid/wk0-10"
+retrieved_utc = "2026-11-30T03:13:35Z"
+status = "SourceGone"
+missing = ["https://example.invalid/fed-25/"]
+last_seen = "2026-11-15"
+mirror = "https://web.archive.org/web/2026/https://example.invalid/fed-25/"
+index_snapshot = "blake3:fb4d107339b611d7bcae44d591eb493efb18b4bdccbeaeccf2bb7593dd323813"
+index_count = 2
+file_count = 1
+byte_total = 100
+manifest = "blake3:37908365c7a4edccf6d31fe632b1a908dd04b7f359f4ab7f3b32caadb0d44fa0"
+terms_url = "https://example.invalid/terms"
+terms_snapshot = "blake3:61b5f1b49c2cc9a4781ddb2abbe73566a59aeb27f3a951dfd29163a9da5a9884"
+rights_link = "Appendix I SRC:FED-25"
+intake = "file:///forl-archive/intake"
+stores = ["S-B"]
+budget = {cores = 1, mem_gb = 4.0, wall_min = 30.0}
+tools = {python = "3.15.0"}
+files = [
+  {path = "example.invalid/wk0-10/f0.bin", byte_len = 100, blake3 = "87a1b66f7109fff7a5f7640fdcef041a0d2a900103647024139f0b559c57251c", part = "FED-25"},
+]
+parts = [
+  {part = "FED-25", manifest = "blake3:a18a8e5fa4d2d5d871eeb48b2e507e153ffa1e1b6d54156ff6036359e505fd4f", terms_snapshot = "blake3:61b5f1b49c2cc9a4781ddb2abbe73566a59aeb27f3a951dfd29163a9da5a9884", status = "SourceGone", missing = ["https://example.invalid/fed-25/"], mirror = "https://web.archive.org/web/2026/https://example.invalid/fed-25/"},
+]
