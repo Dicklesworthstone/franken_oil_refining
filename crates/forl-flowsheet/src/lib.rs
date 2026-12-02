@@ -5,10 +5,12 @@
 #![forbid(unsafe_code)]
 
 mod audit;
+mod envelope;
 mod run;
 mod tears;
 
 pub use forl_unitops::network;
+pub use envelope::{FeedFloor, FeedFloorError};
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use tears::TearSelection;
 
@@ -129,6 +131,8 @@ pub struct FlowsheetGraph {
     pub(crate) sources: BTreeMap<Port, Source>,
     pub(crate) tears: BTreeSet<Port>,
     pub(crate) order: Vec<UnitId>,
+    pub(crate) feed_floors: Vec<FeedFloor>,
+    structure_digest: Digest32,
     digest: Digest32,
 }
 
@@ -301,6 +305,7 @@ impl FlowsheetGraph {
                 port.encode_into(&mut bytes);
             }
         }
+        let structure_digest = Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes());
         Ok(Self {
             site: spec.site,
             closure_card: spec.closure_card,
@@ -312,7 +317,9 @@ impl FlowsheetGraph {
             sources,
             tears,
             order,
-            digest: Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes()),
+            feed_floors: Vec::new(),
+            structure_digest,
+            digest: structure_digest,
         })
     }
 

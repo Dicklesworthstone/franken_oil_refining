@@ -1,5 +1,39 @@
 # forl-flowsheet
 
+## Minimum stable feed passports (BD-111 / BD-120)
+
+`with_feed_floors` validates and canonically orders a complete replacement set
+of `FeedFloor` rows. A row names a unit, a typed `PassportId`, distinct inlet
+indices and a strictly positive minimum mass in femtograms for the complete
+accounting interval. Unknown units, duplicate passports or inlet indices,
+missing or out-of-range inlets, nonpositive floors and floors above the unit's
+existing gross capacity refuse configuration. The caller converts rate limits
+to interval amounts; the graph does not infer an operating interval.
+
+The runtime derives each selected inlet's mass from the actual element ledger
+and pinned atomic weights, including signed molecular carries, salts and ash.
+It uses checked i128 sums. A below-floor converged point returns
+`UnstableFeed { unit, passport, mass_fg, minimum_fg }`, refusal 108. It never
+publishes state, products or a successful receipt for that point. Inlets absent
+from a floor, such as wash water or air, cannot satisfy it.
+
+Floors apply after exact tear convergence and before the final site audit and
+publication. Numerical cold-start guesses are therefore not falsely treated
+as operating points. Existing maximum-capacity and per-unit material/energy
+audits still apply on every pass. No automatic shutdown, off-spec behavior,
+minimum firing or compressor surge model is supplied by this slice.
+
+Every floor parameter is bound into the graph digest, which the complete
+receipt carries. Set order and inlet order are immaterial; replacement is
+idempotent, and an empty set restores the unchanged structural identity.
+Underlying kernel and reaction-card identities are not rebound.
+
+Seven regression cases are source-reviewed and Rust syntax-checked. Compile
+and execution evidence remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
+
+
 This is a provisional development slice of BD-120, using the BD-111/BD-119
 kernel interface in forl-unitops. It composes existing material models into a
 refinery network and verifies each accepted accounting interval. It does not

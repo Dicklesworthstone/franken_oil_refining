@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 
 #[path = "bd_120_graph/tears.rs"]
 mod tears;
+#[path = "bd_120_graph/envelopes.rs"]
+mod envelopes;
 
 fn id(name: &str) -> UnitId {
     UnitId::parse(&format!("test/{name}-1")).unwrap()

@@ -1,6 +1,6 @@
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, FlowEnthalpyPort,
-    HostScope, InventoryError, KernelOutput, ProcessHoldup, ProcessStream, SimTimeNs, Stop,
+    HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs, Stop,
     StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
 };
 use crate::{FlowsheetGraph, Port, Source, audit};
@@ -71,6 +71,14 @@ pub enum RunError<E> {
         mass_fg: i128,
         maximum_fg: i128,
     },
+    /// A converged trial is below its declared minimum stable feed. No state or
+    /// product is published; shutdown or an unstable/off-spec model is explicit.
+    UnstableFeed {
+        unit: UnitId,
+        passport: PassportId,
+        mass_fg: i128,
+        minimum_fg: i128,
+    },
     Stopped(Stop),
     Kernel {
         unit: UnitId,
@@ -105,6 +113,7 @@ impl<E> RunError<E> {
             Self::Reference { .. } => Some(924),
             Self::EmptyMaterialEnergy { .. } => Some(103),
             Self::Capacity { .. } => Some(111),
+            Self::UnstableFeed { .. } => Some(108),
             Self::Nonconverged { .. } => Some(107),
             Self::Stopped(Stop::Budget) => Some(903),
             Self::UnitAudit { source, .. } => source.refusal_code(),
@@ -345,6 +354,9 @@ impl FlowsheetGraph {
                 next_tears.insert(port.clone(), next);
             }
             if unmatched.is_empty() {
+                // Recycle guesses are numerical trials, not physical operating
+                // points. Apply floors only to the converged inlet inventories.
+                self.check_feed_floors(context.layout, context.weights, &all_inputs)?;
                 return self.finish(
                     &context, state, pass, all_inputs, outputs, receipts, next_tears,
                 );

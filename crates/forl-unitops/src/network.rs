@@ -31,7 +31,7 @@ pub use forl_thermo_bridge::{
     FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy, TotalEnthalpy,
 };
 pub use forl_types::{
-    DependencyRef, Digest32, Encoder, HostScope, ReferenceKind, Rung, SimDurationNs, SimTimeNs,
+    DependencyRef, Digest32, Encoder, HostScope, PassportId, ReferenceKind, Rung, SimDurationNs, SimTimeNs,
     SpeciesToken, Stop, UnitCardId, UnitCardRef, UnitId, WorkMeter, WorkUnits,
 };
 

@@ -111,6 +111,34 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Enforce minimum stable feed on a converged flowsheet
+
+`FlowsheetGraph::with_feed_floors` attaches named physical `FeedFloor` passports
+to selected inlet ports. Each floor is an exact mass in femtograms for the
+accounting interval. A crude-charge floor can count the crude inlet alone;
+wash water, air and other utilities then cannot conceal insufficient feed.
+
+The solver checks floors after recycle convergence and before publishing a
+result. A converged point below a floor returns `RunError::UnstableFeed`
+(refusal 108), including the unit, passport, actual mass and minimum. An empty
+recycle guess may still converge to a stable circulation rate. Zero feed does
+not silently turn an operating unit into a shutdown model.
+
+The floor set is canonical and bound into the graph and complete receipt
+digests. It leaves the underlying reaction cards unchanged. This is the
+minimum-throughput slice of BD-111/BD-120; minimum firing, compressor surge and
+physical shutdown/startup transitions remain separate work.
+
+Seven new regressions cover a 40%-of-design charge against a 60% floor, exact
+thresholds including signed molecular carries and salts, selected inlet ports,
+recycle cold starts, configuration validation and receipt identity. They are
+source-reviewed and syntax-checked; native execution remains pending on an
+authorized RCH worker or DSR build host:
+
+```sh
+cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
+```
+
 ## Use PSA tail gas for process heat and account for surplus flaring
 
 The `fuel_utilities` example connects a PSA, fuel-gas header, fired process
