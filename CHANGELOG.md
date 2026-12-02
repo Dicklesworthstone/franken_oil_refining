@@ -175,6 +175,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Vintages and the migration lock | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-035, partial: append-only source vintages in `forl-store`, recorded through the catalogue with their rights; §62.1's migration lock with 304 `freeze_without_ruling` and 502 `schema_change_without_migration`; the parser-token parity test and the last plan-named BD-035 tests. 925 workspace tests pass |
 | Sulfur treatment and fuel utilities | Milestone (untagged) | 2026-12-02 | 7 parallel commits, pushed uncompiled: tail-gas hydrogenation, sour-water stripping and amine regeneration, a 13-unit sulfur-treatment network with acid-gas return, fuel-gas combustion, fuel dispatch with fired heating, and PSA tail gas to heating and flaring. All 115 of their tests passed on the first build, and the example runs reproduced every value derived beforehand |
 | The in-memory projection | Milestone (untagged) | 2026-12-02 | BD-034.2, partial: `forl-store`'s `Projection` trait and in-memory index, rebuilt from the log with a canonical digest; a parity check that names the first differing table and key; as-of replay; reads between acknowledgement and publication replay the acknowledged tail. 932 workspace tests pass |
+| The refusal lint | Milestone (untagged) | 2026-12-02 | BD-031, partial: `xtask lint refusals` (INV-OWN-07) checks every refusal code, subcase and raiser in the crates against `registries/refusals.toml`, the catalogue's freshness and the registry's clamp and exit-family rules; the 13 §60.9 rows the material crates already return are registered. The live tree fails it on 93 raiser sites, which wait on a ruling |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2088,6 +2089,63 @@ Until now `forl-store` had only `project_as_of`, which replays the whole prefix 
 
 - None. BD-034.2 stays open.
 
+## 37) The refusal lint and the material crates' rows (BD-031, partial, 2026-12-02)
+
+ADR-005 makes `registries/refusals.toml` the only place a refusal code is defined. INV-OWN-07 is the lint that holds
+the crates to it. Until now the roster listed INV-OWN-07 as unimplemented, and the material crates returned 13 codes
+(101–108, 110, 111, 917, 923 and 924) that had no row at all, so none of them could become a `forl_types::Refusal`:
+`Refusal::new` refuses a code the catalogue does not hold. [`540b3bc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/540b3bc77be0a276668f382f90e8a93339ab1210) registers those rows and builds the lint. [`ddee3ed`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ddee3eda97be13a1dd55fd8ac5daba34b5996cd5) adds the
+registry's own rules.
+
+**Delivered capability**
+
+- **Rows.** The 13 §60.9 rows and the 8 subcases the crates use, with §60.9 and §13.11 plan text. Fixes follow
+  §13.11's remedy column; a host remedy is `Fix::None { why }` with §13.11's text. Three argument tokens are
+  provisional, because the plan names none: `attributed_lump` (`NarrowClaim`), `price` and `transform`
+  (`SupplyInput`). The catalogue is regenerated: 36 rows, 50 subcases, 14 aliases and 3 tombstones.
+- **`xtask lint refusals`** reads each crate's `src/` with `syn`, skipping test code. It checks three kinds of site:
+  - `Refusal::new` calls;
+  - code tables: `refusal_code()`, `code()` or `const CODE`, paired arm by arm with `subcase()` and `raised_by()`
+    (or `SUBCASE` and `RAISED_BY`), with first-match semantics;
+  - `FORL-REF-NNN` literals, including those inside macros.
+- **What it fails on:**
+  - an unregistered code;
+  - a reissued tombstone (503, 504, 507) or alias code (604, 708, 811);
+  - an unregistered subcase;
+  - a raiser outside the applicable `raised_by` set, per BD-031's binding reading (3). A table that states no raiser
+    is raised by its own crate;
+  - a stale catalogue (its sha256 header against both TOMLs);
+  - a fix that prescribes a clamp;
+  - an exit outside its family rule without an `exit_exception`.
+
+  A site it cannot resolve statically is a note. Exits: 8 for findings, 2 for unparseable input, 5 for unreadable
+  input. The roster row INV-OWN-07 is now implemented. It feeds RG0 (BD-089), not G-WS-01.
+- **`forl-store`** states its refusal triple. `StoreError` gains `subcase()` and `raised_by()`, and a test checks that
+  `to_refusal()` emits exactly what the table states. `CasError::to_refusal` names each code where it builds the
+  refusal.
+- **Tests:**
+  - fixtures under `tests/fixtures/bd_031/`: planted sites (15 findings and 2 notes, matched exactly), an honest tree
+    (none), a planted registry (5), a broken source file, a malformed registry, a stale catalogue and absent inputs;
+  - `xtask/tests/bd_031.rs`, 6 tests;
+  - the lint's own module, 6 unit tests, including SHA-256 known answers for its hash.
+- **The live tree fails.** `lint refusals` exits 8 with 93 findings, all `unregistered_raiser`: the material crates
+  raise or relay codes from crates that §60.9's Owner cells do not list. The largest groups are 102 from
+  `forl-unitops` and `forl-stream`, 902 from `forl-unitops`' invalid-card errors, and 924 from `forl-stream`. The
+  BD-031 comment lists the counts for the lead, who must rule whether to extend the Owner cells or change the crates.
+  The live-tree test asserts that these are the only open kind. G-WS-01 does not include the lint; a bare `lint all`
+  now fails on it.
+- **Not built:** the §41.8 payload types and goldens, the remaining §60.9 rows, fix routes, the `forl-types --test
+  bd_031` suite and the `evidence/BD-031/` digests.
+- **The gate.** The workspace gate at the code of `540b3bc` passed on ovh-a (x86-64): fmt; the generator check; clippy
+  on `xtask` and `forl-store` with no new sites; all 943 tests in 124 binaries; clippy in warn mode with no errors; and
+  every other `xtask` lint exited 0. The registry rules in `ddee3ed` change only `xtask`, on which no workspace crate
+  depends; a focused check on hz4 (fmt, `xtask`'s clippy with no new sites and all its tests) passed, and the live
+  tree still gives the same 93 findings.
+
+**Closed workstreams**
+
+- None. BD-031 stays open.
+
 ---
 
 ## Representative commits
@@ -2158,6 +2216,8 @@ Until now `forl-store` had only `project_as_of`, which replays the whole prefix 
   sulfur-treatment and fuel-utility commits, first built and run in the gate for `e9ae734`.
 - [`ac5f42c`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ac5f42cc7fdddf974a815b4b6c53195098f89055): the projection layer's in-memory index, rebuild parity and the read-after-commit
   watermark (BD-034.2, partial).
+- [`540b3bc`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/540b3bc77be0a276668f382f90e8a93339ab1210) and [`ddee3ed`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ddee3eda97be13a1dd55fd8ac5daba34b5996cd5): `xtask lint refusals` (INV-OWN-07), the
+  material crates' §60.9 rows, `forl-store`'s stated refusal triple and the registry rules (BD-031, partial).
 
 ## Notes for agents
 
