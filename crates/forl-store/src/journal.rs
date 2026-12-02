@@ -240,33 +240,59 @@ impl Journal {
     pub(crate) fn visit_prefix(
         &mut self,
         through: Anchor,
-        mut visit: impl FnMut(&BlobStore, LogRecord) -> Result<(), StoreError>,
+        visit: impl FnMut(&BlobStore, LogRecord) -> Result<(), StoreError>,
     ) -> Result<(), StoreError> {
-        if self.poisoned {
-            return Err(StoreError::ReopenRequired);
-        }
-        let count = usize::try_from(through.seq)
+        self.visit_range(Anchor::genesis(), through, visit)
+    }
+
+    /// Refuse an anchor this log does not hold: a sequence past the head, or a digest that is not the log's at that
+    /// sequence. The genesis anchor is always held.
+    pub(crate) fn check_member(&self, anchor: Anchor) -> Result<(), StoreError> {
+        let count = usize::try_from(anchor.seq)
             .ok()
             .filter(|&n| n <= self.records.len())
             .ok_or_else(|| StoreError::StaleAnchor {
-                expected: through,
+                expected: anchor,
                 actual: self.head(),
             })?;
         let actual = match count.checked_sub(1) {
             None => Anchor::genesis(),
             Some(i) => Anchor {
-                seq: through.seq,
+                seq: anchor.seq,
                 head: self.records[i].digest,
             },
         };
-        if actual != through {
+        if actual != anchor {
             return Err(StoreError::StaleAnchor {
-                expected: through,
+                expected: anchor,
                 actual,
             });
         }
+        Ok(())
+    }
+
+    /// Visit the records after `after` through `through`, in sequence order. Both anchors must be held by this log,
+    /// and `after` must not be past `through`.
+    pub(crate) fn visit_range(
+        &mut self,
+        after: Anchor,
+        through: Anchor,
+        mut visit: impl FnMut(&BlobStore, LogRecord) -> Result<(), StoreError>,
+    ) -> Result<(), StoreError> {
+        if self.poisoned {
+            return Err(StoreError::ReopenRequired);
+        }
+        self.check_member(through)?;
+        self.check_member(after)?;
+        if after.seq > through.seq {
+            return Err(StoreError::StaleAnchor {
+                expected: through,
+                actual: after,
+            });
+        }
         let size = self.file_size()?;
-        for i in 0..count {
+        // Both sequences were checked against `self.records`, so they fit in usize.
+        for i in after.seq as usize..through.seq as usize {
             let pos = self.records[i];
             let record = self.read_position(i as u64 + 1, pos, size)?;
             visit(&self.blobs, record)?;

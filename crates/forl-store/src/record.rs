@@ -19,7 +19,7 @@ impl Anchor {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Metadata {
     pub schema: SchemaId,
     pub stamp: AxisStamp,
@@ -27,19 +27,19 @@ pub struct Metadata {
     pub corrects: Option<u64>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Body {
     Inline(Vec<u8>),
     Cas(CasRef),
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Entry {
     Data { meta: Metadata, body: Body },
     RecoveredTail { discarded_bytes: u64 },
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LogRecord {
     pub anchor: Anchor,
     pub prev: Digest32,

@@ -85,6 +85,50 @@ Tests: `cargo test -p forl-store --test bd_034_2_migration`. They run against th
 where both rulings are `Default`, and against a fixture copy of its rows that marks them `Ruled`. The file is never
 changed.
 
+## Projections (BD-034.2, partial)
+
+A projection is a cache of the log, never an authority (§62.1, §62.5, INV-STORE-02). The `Projection` trait has four methods:
+
+- `watermark`: the anchor of the last record applied.
+- `apply`: applies the record after the watermark. A record whose predecessor is not the watermark refuses with 502, so a projection never skips a record or mixes two logs.
+- `digest`: a canonical digest over the projection's content.
+- `first_difference`: the first table and key at which two projections differ.
+
+`MemIndex` is the in-memory index. It is the KILL-STORE-01 fallback, and it is the read path while no fsqlite candidate is admitted (BD-294: "Without a candidate keep SQL absent and record Pending"). Its tables, in canonical order:
+
+- the data records by sequence, each with its schema, stamp, rights label, correction target and body as the log holds it;
+- the recovery events;
+- the records of each schema;
+- the corrections of each corrected sequence.
+
+Its reads are `get`, `of_schema`, `corrections_of`, `schemas`, `recovered_tails` and `payload`. `payload` returns inline bytes, or reads and verifies the CAS blob. The digest covers the watermark and every table, so an index published record by record and one rebuilt from the log at the same anchor have the same digest. Its domain is `MEMINDEX_DIGEST` (`forl.store.memindex.v1`), a provisional name.
+
+The projection operations on `Journal`:
+
+- `rebuild(upto)` replays the log into a fresh projection.
+- `catch_up(projection, through)` applies the records after the projection's watermark. A watermark the log does not hold, or one past `through`, refuses with 502.
+- `publish(projection)` is step 6 of the durability order: it catches the projection up to the head.
+- `check_projection(live)` rebuilds through the live watermark and returns the first table and key that differ, or `None` when the two agree.
+- `index_as_of(through, query)` replays the data records visible at the available and recorded cut-offs into a fresh index whose watermark is `through`. Recovery events carry no stamp, so the view leaves them out.
+- `read_at(projection, required)` serves the projection when its watermark is at or past `required`. Otherwise it replays the acknowledged tail through `required` onto a copy and serves that. A record acknowledged at step 5 is therefore visible to every later read while publication is pending, and the live watermark does not move. A required anchor the log does not hold refuses with 502. Waiting for publication within a job's wall budget is not built, so tail replay is the only path.
+
+`cargo test -p forl-store --test bd_034_2_projection` covers these cases:
+
+- **Rebuild parity at 10⁴ records:** mixed records over three schemas, with corrections and CAS bodies. Projections published after every append and after every 1,000 both equal the rebuild, by digest and by value. The query fixture set is checked against the generator, and the rebuild is unchanged after reopen.
+- **Naming the mismatch:** the parity check names `records` and the key when an as-of view is passed off as the live projection, `watermark` for two logs that diverge, and `recovered` for a recovery event a view leaves out.
+- **As-of:** reads by sequence, and by the recorded and available cut-offs.
+- **Read after ACK, before publication:** the read returns the record by tail replay, the watermark is unchanged, and the same read after publication returns identical bytes.
+- **Crash rebuild:** after a crash with two unpublished records and a torn tail, the rebuild agrees with a replay from the last published state.
+- **Refusals:** out-of-order, repeated and foreign records are refused.
+
+Not built:
+
+- the fsqlite backend (FD-02 at 9433883bb3) and its compile-fail `Connection` test;
+- `Checkpoint`, so `Checkpoint.projection` is not written (BD-034.1's checkpoints are open);
+- projection encryption hooks;
+- the job budget for rebuilds;
+- the e2e script.
+
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading, the vintage records with their as-of replay and the migration lock are delivered, while the projection trait, the in-memory index and fsqlite backends, rebuild parity and the read-after-commit watermark are not, and the vintage schema is not yet declared in the lock. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading, the vintage records with their as-of replay, the migration lock and the projection layer's in-memory index (with rebuild parity, as-of replay and the read-after-commit watermark) are delivered, while the fsqlite backend, checkpoint projection digests and projection encryption are not, and the vintage schema is not yet declared in the lock. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
