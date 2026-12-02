@@ -399,9 +399,16 @@ fn lint_milestone(args: &[String]) -> i32 {
     }
 }
 
-/// `lint registries`: the CI entry of `forl_registry::load` (the same function the S1/V loader calls, so a planted file
-/// gets the same lint id from both) and, for owner_rulings, BD-001's Day-1 lint with its file inputs. Exit 5 when a
-/// file or an input cannot be read, 8 on any rejection, 2 on bad usage, else 0.
+/// A registered refusal as `lint registries` records it.
+fn refusal_record(r: &forl_types::Refusal) -> Value {
+    json!({"code": r.code().value(), "key": r.key(), "subcase": r.subcase(), "exit": r.exit().value(),
+           "raised_by": r.raised_by(), "what": r.what()})
+}
+
+/// `lint registries`: the CI entry of the registry loader. Each file is read through `forl_store::read_registry_file`
+/// (so a missing file is the store's registered 506) and parsed by `forl_registry::load` (the function the S1 loader
+/// calls, so a planted file gets the same lint id from both). For owner_rulings it also runs BD-001's Day-1 lint with
+/// its file inputs. Exit 5 when a file or an input cannot be read, 8 on any rejection, 2 on bad usage, else 0.
 fn lint_registries(args: &[String]) -> i32 {
     use forl_registry::{ErrorKind, Milestone, owner_lint};
     let root = root_of(args);
@@ -454,12 +461,17 @@ fn lint_registries(args: &[String]) -> i32 {
             print_json(&rec);
             continue;
         }
-        let bytes = match read(path) {
+        let bytes = match forl_store::read_registry_file(name, path) {
             Ok(b) => b,
             Err(e) => {
                 // A missing file is the loader's 506, not a 902.
                 rec["verdict"] = json!("unreadable");
-                rec["refusal"] = json!({"code": 506, "key": "input_missing_or_unreadable", "exit": 5, "detail": e});
+                rec["detail"] = json!(e.to_string());
+                rec["refusal"] = match e.to_refusal() {
+                    Ok(r) => refusal_record(&r),
+                    Err(a) => json!({"adapter_error": a.to_string()}),
+                };
+                eprintln!("registries: {e}");
                 print_json(&rec);
                 unreadable = true;
                 continue;
@@ -482,10 +494,7 @@ fn lint_registries(args: &[String]) -> i32 {
                 rec["path"] = json!(e.path);
                 rec["detail"] = json!(e.detail);
                 rec["refusal"] = match e.refusal() {
-                    Some(Ok(r)) => {
-                        json!({"code": r.code().value(), "key": r.key(), "subcase": r.subcase(),
-                                          "exit": r.exit().value(), "raised_by": r.raised_by(), "what": r.what()})
-                    }
+                    Some(Ok(r)) => refusal_record(&r),
                     Some(Err(c)) => json!({"catalogue_error": c.detail}),
                     None => Value::Null,
                 };

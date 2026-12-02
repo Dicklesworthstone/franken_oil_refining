@@ -26,7 +26,7 @@ pub use projection::{IndexedRecord, MEMINDEX_DIGEST, MemIndex, Projection, Proje
 pub use record::{Anchor, Body, Entry, INLINE_LIMIT, LogRecord, Metadata};
 pub use registry::{
     LoadedRegistry, RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named,
-    load_registry,
+    load_registry, read_registry_file,
 };
 pub use vintage::{VINTAGE_SCHEMA, Vintage, VintageIndex, VintageRecord};
 

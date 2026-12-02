@@ -1638,3 +1638,98 @@ fn nfc_and_python_tables_are_well_formed() {
         forl_registry::nfc::QuickCheck::No
     );
 }
+
+/// `xtask lint registries` over explicit files, run as the real binary. A file that loads exits 0; a planted file is
+/// forl-registry's 902 `registry_load_rejected` (exit 8); a missing file is the store loader's 506 (exit 5), recorded
+/// from `forl_store`'s registered refusal rather than written out by xtask; and 5 outranks 8 when both occur.
+#[test]
+fn lint_registries_reports_each_file_with_its_registered_refusal() {
+    let run = |files: &[(&str, PathBuf)]| -> (Option<i32>, Vec<serde_json::Value>, String) {
+        let mut c = std::process::Command::new(env!("CARGO_BIN_EXE_xtask"));
+        c.args(["lint", "registries", "--installed", "WK0", "--root"])
+            .arg(repo());
+        for (name, path) in files {
+            c.arg("--file").arg(format!("{name}={}", path.display()));
+        }
+        let o = c.output().expect("the xtask binary runs");
+        let stdout = String::from_utf8(o.stdout).expect("utf-8 stdout");
+        let records = stdout
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap_or_else(|e| panic!("{e}: {l}")))
+            .collect();
+        (
+            o.status.code(),
+            records,
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    };
+    let honest = ("milestones", repo().join("registries/milestones.toml"));
+    let planted = (
+        "refusals",
+        repo().join("tests/fixtures/bd_032/planted_refusals_unknown_field.toml"),
+    );
+    let missing = (
+        "sources",
+        repo().join("tests/fixtures/bd_032/no_such_directory/sources.toml"),
+    );
+    assert!(!missing.1.exists());
+
+    let (exit, recs, stderr) = run(std::slice::from_ref(&honest));
+    assert_eq!(exit, Some(0), "{stderr}");
+    assert_eq!(recs.len(), 1);
+    assert_eq!(recs[0]["verdict"], "loaded");
+    assert!(
+        recs[0]["rows"].as_u64().is_some_and(|n| n > 0),
+        "{}",
+        recs[0]
+    );
+    assert!(
+        recs[0]["blake3"]
+            .as_str()
+            .is_some_and(|b| b.starts_with("blake3:"))
+    );
+
+    let (exit, recs, stderr) = run(std::slice::from_ref(&planted));
+    assert_eq!(exit, Some(8), "{stderr}");
+    let r = &recs[0];
+    assert_eq!(r["verdict"], "rejected", "{r}");
+    assert_eq!(r["lint_id"], "registry/unknown-field", "{r}");
+    assert_eq!(r["refusal"]["code"], 902, "{r}");
+    assert_eq!(r["refusal"]["subcase"], "registry_load_rejected", "{r}");
+    assert_eq!(r["refusal"]["raised_by"], "forl-registry", "{r}");
+    assert_eq!(r["refusal"]["exit"], 5, "{r}");
+
+    let (exit, recs, stderr) = run(std::slice::from_ref(&missing));
+    assert_eq!(exit, Some(5), "{stderr}");
+    let r = &recs[0];
+    assert_eq!(r["verdict"], "unreadable", "{r}");
+    assert_eq!(r["refusal"]["code"], 506, "{r}");
+    assert_eq!(r["refusal"]["key"], "input_missing_or_unreadable", "{r}");
+    assert_eq!(r["refusal"]["subcase"], serde_json::Value::Null, "{r}");
+    assert_eq!(r["refusal"]["exit"], 5, "{r}");
+    assert_eq!(r["refusal"]["raised_by"], "forl-store", "{r}");
+    let what = r["refusal"]["what"].as_str().expect("what");
+    assert!(what.contains(&missing.1.display().to_string()), "{what}");
+    assert!(
+        r["detail"].as_str().is_some_and(|d| d.contains("sources")),
+        "{r}"
+    );
+    // The record is the store's own refusal for that file, not a copy.
+    let store = forl_store::read_registry_file("sources", &missing.1)
+        .expect_err("missing")
+        .to_refusal()
+        .expect("a registered refusal");
+    assert_eq!(what, store.what());
+
+    let (exit, recs, stderr) = run(&[honest, planted, missing]);
+    assert_eq!(
+        exit,
+        Some(5),
+        "an unreadable file outranks a rejection: {stderr}"
+    );
+    let verdicts: Vec<&str> = recs
+        .iter()
+        .map(|r| r["verdict"].as_str().unwrap())
+        .collect();
+    assert_eq!(verdicts, ["loaded", "rejected", "unreadable"]);
+}

@@ -7,8 +7,9 @@
 //!   a later phase's file may be absent. It yields no rows.
 //! - A missing or unreadable file of an installed registry is 506 `input_missing_or_unreadable`, raised here.
 //! - A parser rejection is forl-registry's 902 `registry_load_rejected`, relayed with its raise site. Its text names
-//!   the file, the row and the lint id. `xtask lint registries` runs the same parse, so both entry points report the
-//!   same lint id for the same row.
+//!   the file, the row and the lint id. `xtask lint registries` reads each file through [`read_registry_file`] and
+//!   runs the same parse, so both entry points report the same 506 for a missing file and the same lint id for the
+//!   same row.
 
 use forl_registry::schemas::Milestones;
 use forl_registry::{Milestone, RegistryError, RegistrySchema};
@@ -108,16 +109,20 @@ fn file_of(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("{name}.toml"))
 }
 
+/// Read registry `name`'s file at an explicit path, as `xtask lint registries --file NAME=PATH` names it. A missing or
+/// unreadable file is the loader's 506 (`RegistryLoadError::Unreadable`). The loader's own reads go through here.
+pub fn read_registry_file(name: &str, path: &Path) -> Result<Vec<u8>, RegistryLoadError> {
+    fs::read(path).map_err(|source| RegistryLoadError::Unreadable {
+        name: name.to_owned(),
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
 fn read(dir: &Path, name: &str) -> Result<(PathBuf, Vec<u8>), RegistryLoadError> {
     let path = file_of(dir, name);
-    match fs::read(&path) {
-        Ok(bytes) => Ok((path, bytes)),
-        Err(source) => Err(RegistryLoadError::Unreadable {
-            name: name.to_owned(),
-            path,
-            source,
-        }),
-    }
+    let bytes = read_registry_file(name, &path)?;
+    Ok((path, bytes))
 }
 
 /// Load registry `S` from `dir` into its typed rows.

@@ -8,6 +8,7 @@ use forl_registry::schemas::{OwnerRulings, Tenants};
 use forl_registry::{Milestone, RegistrySchema};
 use forl_store::{
     RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named, load_registry,
+    read_registry_file,
 };
 use forl_types::Digest32;
 use std::path::{Path, PathBuf};
@@ -115,6 +116,25 @@ fn a_missing_file_is_506_raised_by_the_store() {
     assert_eq!(r.exit().value(), 5);
     assert_eq!(r.raised_by(), "forl-store");
     assert!(r.what().contains("aliases"), "{}", r.what());
+}
+
+#[test]
+fn an_explicit_path_reads_through_the_same_506() {
+    // `xtask lint registries --file NAME=PATH` reads through this function, so a missing file there is the same
+    // refusal the directory loader raises.
+    let dir = fixtures("rejected");
+    let direct = read_registry_file("aliases", &dir.join("aliases.toml"))
+        .expect_err("no aliases.toml there");
+    let loaded = load_named(&dir, "aliases", Milestone::Wk0).expect_err("no aliases.toml there");
+    assert_eq!(
+        direct.to_refusal().expect("a registered refusal"),
+        loaded.to_refusal().expect("a registered refusal")
+    );
+    let live = registries().join("aliases.toml");
+    assert_eq!(
+        read_registry_file("aliases", &live).expect("the live aliases.toml"),
+        std::fs::read(&live).expect("the live aliases.toml")
+    );
 }
 
 #[test]
