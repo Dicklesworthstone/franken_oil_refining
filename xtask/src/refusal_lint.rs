@@ -8,6 +8,9 @@
 //! - **Registration.** Every code a crate uses has a row. A tombstoned code, or a code spelled by an alias
 //!   (`FORL-REF-604`, `708`, `811`), is never reissued.
 //! - **Subcases.** A subcase a crate names belongs to its code.
+//! - **Registry rules.** No row or subcase `fix` prescribes a clamp, and every exit follows its family rule (the
+//!   family default, or the row's for a subcase) unless it lists an `exit_exception`. These are the catalogue
+//!   generator's rules, re-checked on the parsed rows; a stale catalogue is itself a finding.
 //! - **Raisers.** BD-031's binding reading of the sketch (P1 ruling S1 G02-10 with erratum S1 E7) gives
 //!   `raised_by` as "every crate that constructs the code", and item (3) says that "INV-OWN-07 fails a raise of a
 //!   code or subcase from any crate outside its applicable `raised_by` set". A raise site is:
@@ -38,7 +41,7 @@
 use crate::deps_source::attrs_mark_test;
 use crate::unsafe_lint::rust_files;
 use forl_registry::RegistrySchema;
-use forl_registry::schemas::{Aliases, Refusals};
+use forl_registry::schemas::{Aliases, Fix, Refusals};
 use proc_macro2::{TokenStream, TokenTree};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -1475,6 +1478,143 @@ fn catalogue(o: &Options, refusals: &[u8], aliases: &[u8], report: &mut Report) 
     report.catalogue = Some((file, fresh));
 }
 
+/// Each family's default exit, by hundreds digit (§60.9; the catalogue generator's `DEFAULT_EXIT`). 9xx has none.
+const DEFAULT_EXIT: [(u16, u8); 8] = [
+    (1, 3),
+    (2, 3),
+    (3, 7),
+    (4, 7),
+    (5, 8),
+    (6, 8),
+    (7, 3),
+    (8, 3),
+];
+
+/// Whether `text` contains the word `clamp`, case ignored, at word boundaries (the generator's `\bclamp\b`).
+fn says_clamp(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    lower.match_indices("clamp").any(|(i, m)| {
+        lower[..i].chars().next_back().is_none_or(|c| !word(c))
+            && lower[i + m.len()..].chars().next().is_none_or(|c| !word(c))
+    })
+}
+
+/// Whether a fix prescribes a clamp: its variant is `Clamp`, or an argument says the word. §60.9 has no Clamp
+/// variant, and the generator refuses a clamp in any argument.
+fn clamps(fix: &Fix) -> bool {
+    says_clamp(&fix.kind)
+        || [&fix.field, &fix.why, &fix.act, &fix.class]
+            .into_iter()
+            .flatten()
+            .any(|s| says_clamp(s))
+}
+
+/// The exit rule (§60.9; ADR-005): an exit is 2..=9; a row's is its family's default and a subcase's is its row's,
+/// unless it lists an `exit_exception`. `parent` is the row's exit when checking a subcase.
+fn exit_rule(code: u16, exit: u8, parent: Option<u8>, excepted: bool) -> Option<String> {
+    if !(2..=9).contains(&exit) {
+        return Some(format!(
+            "exit {exit} is outside 2..9 (0 and 1 are never refusal exits)"
+        ));
+    }
+    if excepted {
+        return None;
+    }
+    match parent {
+        Some(row) => (exit != row).then(|| {
+            format!("the subcase's exit {exit} overrides its row's {row} without an exit_exception")
+        }),
+        None => DEFAULT_EXIT
+            .iter()
+            .find(|(family, _)| *family == code / 100)
+            .filter(|(_, default)| *default != exit)
+            .map(|(family, default)| {
+                format!(
+                    "exit {exit} is not the {family}xx family default {default}, and the row lists no exit_exception"
+                )
+            }),
+    }
+}
+
+/// The line of the `[[table]]` header whose `code` (and `key`, for a subcase) match, or 0.
+fn toml_line(text: &str, table: &str, code: u16, key: Option<&str>) -> usize {
+    let header = format!("[[{table}]]");
+    let code_line = format!("code = {code}");
+    let key_line = key.map(|k| format!("key = {k:?}"));
+    let mut at: Option<(usize, bool, bool)> = None;
+    for (i, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.starts_with('[') {
+            if let Some((h, true, true)) = at {
+                return h;
+            }
+            at = (line == header).then_some((i + 1, false, key.is_none()));
+            continue;
+        }
+        if let Some((_, c, k)) = &mut at {
+            *c |= line == code_line;
+            *k |= key_line.as_deref() == Some(line);
+        }
+    }
+    match at {
+        Some((h, true, true)) => h,
+        _ => 0,
+    }
+}
+
+/// INV-OWN-07's registry rules, re-checked on the parsed rows: no fix prescribes a clamp (`fix_clamps`), and every
+/// exit follows the family rule or lists its exception (`exit_outside_family`). The catalogue generator refuses the
+/// same rows, so a defect here also leaves the catalogue stale until the row is fixed.
+fn registry_rules(o: &Options, refusals: &[u8], report: &mut Report) {
+    let Ok(r) = Refusals::parse(refusals) else {
+        return;
+    };
+    let text = String::from_utf8_lossy(refusals);
+    let file = rel(&o.root, &o.refusals);
+    let mut push = |rule: &'static str, line: usize, detail: String| {
+        report.findings.push(Finding {
+            krate: "-".into(),
+            file: file.clone(),
+            line,
+            rule,
+            detail,
+        });
+    };
+    for (code, row) in &r.rows {
+        let line = toml_line(&text, "refusal", *code, None);
+        if clamps(&row.fix) {
+            push(
+                "fix_clamps",
+                line,
+                format!("{code} {}: fix {:?} prescribes a clamp", row.key, row.fix),
+            );
+        }
+        if let Some(d) = exit_rule(*code, row.exit, None, row.exit_exception.is_some()) {
+            push(
+                "exit_outside_family",
+                line,
+                format!("{code} {}: {d}", row.key),
+            );
+        }
+    }
+    for ((code, key), sub) in &r.subcases {
+        let line = toml_line(&text, "subcase", *code, Some(key));
+        if sub.fix.as_ref().is_some_and(clamps) {
+            push(
+                "fix_clamps",
+                line,
+                format!("{code}/{key}: fix {:?} prescribes a clamp", sub.fix),
+            );
+        }
+        if let (Some(exit), Some(row)) = (sub.exit, r.rows.get(code))
+            && let Some(d) = exit_rule(*code, exit, Some(row.exit), sub.exit_exception.is_some())
+        {
+            push("exit_outside_family", line, format!("{code}/{key}: {d}"));
+        }
+    }
+}
+
 /// Run the lint.
 pub fn lint(o: &Options) -> Report {
     let mut report = Report::default();
@@ -1511,6 +1651,7 @@ pub fn lint(o: &Options) -> Report {
         }
     };
     catalogue(o, &rb, &ab, &mut report);
+    registry_rules(o, &rb, &mut report);
 
     let mut consts = Consts::default();
     let mut parsed: Vec<(String, String, syn::File)> = Vec::new();
@@ -1617,6 +1758,36 @@ pub fn lint(o: &Options) -> Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clamp_is_a_word_and_exits_follow_the_family() {
+        for (text, clamps) in [
+            ("clamp", true),
+            ("CLAMP the reading", true),
+            ("never clamp; tier up", true),
+            ("clamp_flow", false),
+            ("clamped", false),
+            ("unclamp", false),
+            ("", false),
+        ] {
+            assert_eq!(says_clamp(text), clamps, "{text:?}");
+        }
+        assert_eq!(exit_rule(101, 3, None, false), None);
+        assert!(exit_rule(101, 9, None, false).is_some());
+        assert_eq!(exit_rule(101, 9, None, true), None);
+        assert_eq!(
+            exit_rule(902, 5, None, false),
+            None,
+            "9xx has no family default"
+        );
+        assert!(
+            exit_rule(902, 1, None, true).is_some(),
+            "0 and 1 are never refusal exits"
+        );
+        assert!(exit_rule(502, 8, Some(6), false).is_some());
+        assert_eq!(exit_rule(502, 8, Some(6), true), None);
+        assert_eq!(exit_rule(502, 6, Some(6), false), None);
+    }
 
     #[test]
     fn sha256_known_answers() {

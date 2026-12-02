@@ -281,6 +281,55 @@ fn unparseable_and_unreadable_inputs() {
     assert_eq!(report["unreadable"][0]["rule"], "catalogue_unreadable");
 }
 
+/// The registry rules: a fix that prescribes a clamp, and an exit outside its family rule without a listed
+/// exception, are findings at their row's or subcase's header. A listed exception, and a word that only contains
+/// `clamp`, are clean. The fixture marks each expected finding with a `# FINDING <rule>` line before the header.
+/// The planted registry also leaves the live catalogue stale, and the honest tree's sites stay clean against it.
+#[test]
+fn registry_rules_are_reported_exactly() {
+    const NAME: &str = "refusals_rules_planted.toml";
+    let planted = fixture(NAME);
+    let text = std::fs::read_to_string(&planted).expect("read the planted registry");
+    let want: BTreeSet<(u64, String)> = text
+        .lines()
+        .enumerate()
+        .filter_map(|(ix, l)| {
+            l.strip_prefix("# FINDING ")
+                .map(|rule| (ix as u64 + 2, rule.trim().to_string()))
+        })
+        .collect();
+    let mut i = Inputs::at(fixture("honest"));
+    i.refusals = planted;
+    let (code, report, err) = lint(&i);
+    let all = sites(&report["findings"]);
+    let got: BTreeSet<(u64, String)> = all
+        .iter()
+        .filter(|(f, _, _)| f.ends_with(NAME))
+        .map(|(_, l, r)| (*l, r.clone()))
+        .collect();
+    let rest: BTreeSet<&str> = all
+        .iter()
+        .filter(|(f, _, _)| !f.ends_with(NAME))
+        .map(|(_, _, r)| r.as_str())
+        .collect();
+    log(
+        "registry_rules_are_reported_exactly",
+        "lint refusals (planted registry)",
+        code,
+        json!({"want": want, "got": got, "rest": rest}),
+    );
+    assert_eq!(want.len(), 5, "the fixture's marked findings");
+    assert_eq!(got, want, "registry findings; stderr {err}");
+    assert_eq!(
+        rest,
+        BTreeSet::from(["catalogue_stale"]),
+        "only the catalogue is stale; the honest sites stay clean"
+    );
+    assert_eq!(code, Some(8), "stderr {err}");
+    assert_eq!(report["catalogue"]["fresh"], false);
+    assert_eq!(report["unparseable"], json!([]));
+}
+
 /// The live tree: every code and subcase the crates use is registered, no alias or retired code is reissued, and
 /// the catalogue is fresh. The raiser findings stay open: the material crates raise codes from crates that §60.9's
 /// Owner cells do not list (BD-031 comment of 2026-12-02), and resolving them needs the lead's ruling (extend the
