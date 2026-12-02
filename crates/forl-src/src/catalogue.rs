@@ -9,12 +9,16 @@
 //! declarations are not yet derived from that text; their consumers (BD-316's cadence, BD-062's fetch) read the
 //! columns until they are.
 
+use crate::grant::{GrantError, UseGrant};
+use crate::ids::UseGrantId;
 use crate::licence::{LicenceObligation, LicenceTier, RedistributionRight, SourceRights};
 use crate::rights::RightsRefusal;
 use forl_store::{
     Milestone, RegistryLoad, RegistryLoadError, SourceRecord, Sources, SourcesRows, load_registry,
 };
-use forl_types::{Digest32, LicenceObligationId, Refusal, RefusalAdapterError, SourceId};
+use forl_types::{
+    Digest32, LicenceObligationId, Refusal, RefusalAdapterError, SourceId, TenantId, UtcInstant,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::Path;
@@ -488,6 +492,31 @@ impl SourceCatalog {
             .ok_or_else(|| RightsRefusal::UncataloguedSource {
                 source: source.clone(),
             })
+    }
+
+    /// §49.3 use rule 2's default for every row with unknown terms (`tu`): a quarantine-capture grant, `Fetch` and
+    /// `Retain` of the whole source with basis `QuarantineCapture`, to the quarantine store's rights-review principal and
+    /// never to an analysis tenant (lead decision P3-L4). Each grant's id is `quarantine:<source id>`, in id order.
+    /// A row with known terms gets none: its use needs an affirmative grant from evidence (BD-375 records the P0 rows').
+    pub fn quarantine_capture_grants(
+        &self,
+        rights_review_principal: &TenantId,
+        valid_from: UtcInstant,
+    ) -> Result<Vec<UseGrant>, GrantError> {
+        self.iter()
+            .filter(|row| row.terms_unverified())
+            .map(|row| {
+                let id = UseGrantId::parse(&format!("quarantine:{}", row.source_id)).expect(
+                    "a source id prefixed with `quarantine:` is a registry token by construction",
+                );
+                UseGrant::quarantine_capture(
+                    id,
+                    rights_review_principal.clone(),
+                    row.source_id.clone(),
+                    valid_from,
+                )
+            })
+            .collect()
     }
 
     /// Rows in id order.

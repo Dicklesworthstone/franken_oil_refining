@@ -5,12 +5,12 @@
 //! The planted fixtures (`tests/fixtures/bd_035/`, written by its `make_fixtures.py`) each break one rule.
 
 use forl_src::{
-    CatalogueError, DerivationKind, Lane, LicenceObligation, LicenceTier, Priority,
-    RedistributionRight, RightsOps, RightsRefusal, SourceCatalog, SourceFamily, SourceHealth,
-    VerificationMethod,
+    CatalogueError, DerivationKind, GrantBasis, Grantee, Lane, LicenceObligation, LicenceTier,
+    Priority, RedistributionRight, RightsOps, RightsRefusal, SourceCatalog, SourceFamily,
+    SourceHealth, UseAction, UseDecision, UsePurpose, UseRefusal, VerificationMethod, use_decision,
 };
 use forl_store::{Milestone, installed_phase};
-use forl_types::{Digest32, RightsLabel, SourceId};
+use forl_types::{Digest32, RightsLabel, SourceId, TenantId, UtcInstant, VintageId};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -357,4 +357,88 @@ fn a_missing_catalogue_is_forl_store_506() {
     let refusal = error.to_refusal().expect("a registered refusal");
     assert_eq!(refusal.code().value(), 506);
     assert_eq!(refusal.raised_by(), "forl-store");
+}
+
+#[test]
+fn tu_rows_get_the_quarantine_capture_default() {
+    let catalogue = live();
+    let principal = TenantId::parse("rights-review").unwrap();
+    let analyst = TenantId::parse("analysis-tenant").unwrap();
+    let from = UtcInstant(1_796_000_000_000_000_000);
+    let at = UtcInstant(from.0 + 1);
+    let vintage = VintageId::parse("2026-12").unwrap();
+    let grants = catalogue
+        .quarantine_capture_grants(&principal, from)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(grants.len(), 72, "one default per tu row");
+    for grant in &grants {
+        let spec = grant.spec();
+        assert_eq!(spec.basis, GrantBasis::QuarantineCapture);
+        assert_eq!(spec.grantee, Grantee::Tenant(principal.clone()));
+        assert_eq!(
+            spec.actions.iter().copied().collect::<Vec<_>>(),
+            [UseAction::Fetch, UseAction::Retain]
+        );
+        assert_eq!(grant.id().as_str(), format!("quarantine:{}", spec.source));
+        assert!(catalogue.row(&spec.source).unwrap().terms_unverified());
+    }
+    // BD-375's five P0 rows with unknown terms, transcribed from the plan, are exactly the catalogue's P0 tu rows.
+    let p0_tu: BTreeSet<&str> = catalogue
+        .iter()
+        .filter(|r| r.priority == Priority::P0 && r.terms_unverified())
+        .map(|r| r.source_id.as_str())
+        .collect();
+    let bd_375 = [
+        "SRC:ASY-12",
+        "SRC:ST-01",
+        "SRC:ST-02",
+        "SRC:ST-11",
+        "SRC:ST-25",
+    ];
+    assert_eq!(p0_tu, BTreeSet::from(bd_375));
+    let decide = |who: &TenantId, source: &SourceId, action| {
+        use_decision(
+            &grants,
+            who,
+            source,
+            &vintage,
+            action,
+            UsePurpose::Research,
+            at,
+        )
+    };
+    for id in bd_375 {
+        let source = src(id);
+        // The rights-review principal may fetch and retain the bytes into quarantine...
+        for action in [UseAction::Fetch, UseAction::Retain] {
+            match decide(&principal, &source, action) {
+                UseDecision::Permit { grant, .. } => {
+                    assert_eq!(grant.as_str(), format!("quarantine:{id}"));
+                }
+                UseDecision::Refuse(refusal) => panic!("{id} {action:?}: {refusal}"),
+            }
+        }
+        // ...but not analyse them (508 use_action_not_granted), and an analysis tenant has no grant at all (508
+        // use_grant_missing): both P3-L4 cases.
+        for (who, action, subcase) in [
+            (&principal, UseAction::Analyze, "use_action_not_granted"),
+            (&principal, UseAction::Fit, "use_action_not_granted"),
+            (&analyst, UseAction::Fetch, "use_grant_missing"),
+            (&analyst, UseAction::Analyze, "use_grant_missing"),
+        ] {
+            let UseDecision::Refuse(refusal) = decide(who, &source, action) else {
+                panic!("{id}: {who} {action:?} must refuse");
+            };
+            let registered = refusal.to_refusal().expect("a registered refusal");
+            assert_eq!(registered.code().value(), 508, "{id}");
+            assert_eq!(registered.subcase(), Some(subcase), "{id} {action:?}");
+        }
+    }
+    // A row with known terms gets no default: even the principal's fetch needs an affirmative grant.
+    let known = src("SRC:EIA-01");
+    assert!(!catalogue.row(&known).unwrap().terms_unverified());
+    assert!(matches!(
+        decide(&principal, &known, UseAction::Fetch),
+        UseDecision::Refuse(UseRefusal::GrantMissing { .. })
+    ));
 }
