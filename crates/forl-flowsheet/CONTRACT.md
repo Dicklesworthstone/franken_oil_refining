@@ -307,6 +307,72 @@ On an authorized RCH worker or DSR build host:
     cargo test --locked -p forl-flowsheet --test network_sulfur_recovery
     cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 9000000 1 1600
 
+## Integrated sour-water and tail-gas treatment fixture
+
+sulfur_treatment composes 13 actual graph units: SwsKernel, furnace air Mixer,
+OxidationKernel, ClausKernel, hydrogen Mixer, TgtuKernel, a prescribed water
+knockout, solvent makeup Mixer, AmineKernel, AmineRegeneratorKernel,
+ExactSplitter, incinerator air Mixer and the final OxidationKernel.
+All four mixers and the nonselective splitter use L0 card identities;
+the characterized process adapters use L1 identities.
+
+Seven real external feeds supply sour water, SWS steam, furnace air, hydrogen,
+fresh MEA/water, regeneration steam and incinerator air. There are six complete
+product boundaries:
+
+| Unit outlet | External product |
+|---|---|
+| SWS 0 | Stripped wastewater, including residual H2S and NH3 |
+| Claus 1 | Recovered elemental sulfur |
+| Water knockout 0 | Quench water |
+| Regenerator 1 | Recovered wet acid gas |
+| Solvent splitter 1 | Solvent purge, including its residual acid |
+| Incinerator 0 | Actual stack inventory |
+
+The lean-solvent splitter returns outlet 0 to the solvent makeup mixer's inlet
+1 through one explicit tear. Its exact half split gives the recycle side the
+tie-breaking grain. The initial tear is physically empty, and the solver must
+reach exact material, carry and integer-joule equality within the declared
+pass budget. Initial guesses add no external inventory. Half purge plus
+200,000 umol fresh MEA independently gives 400,000 umol MEA circulation at the
+nominal fixed point.
+
+Controls expose actual H2, regeneration steam, fresh MEA and SWS steam amounts,
+plus the bounded pass allowance. Scarcity changes material inventories: zero
+SWS steam retains contaminants in wastewater; insufficient H2 retains sulfur
+species at the TGTU outlet; insufficient solvent or regeneration steam increases
+acid slip. No target setting creates extra hydrogen, stripping steam or solvent.
+
+The nominal synthetic 6,000,000 umol H2S feed yields independently expected
+external sulfur amounts of 5,811,000 umol elemental S, 176,000 umol recovered
+wet-acid H2S, 2,000 umol purge H2S and 11,000 umol stack SO2. The TGTU consumes
+189,000 umol hydrogen. The recovered wet acid is exported, not implicitly
+recycled to the sulfur furnace or counted again as elemental sulfur recovery.
+
+The supplied caloric fixture independently gives external inlet enthalpy
+-11,006,901 J, outlet enthalpy -10,743,587 J and net required heat 263,314 J.
+The graph admits zero signed and cumulative plant energy residual. Eight
+regressions independently sum external C/H/O/N/S and solvent inventories and
+actual boundary energy, then exercise reagent scarcity/absence, signed carries,
+invalid controls, bounded nonconvergence and deterministic complete receipts.
+
+All conversion, equilibrium and caloric coefficients are supplied synthetic
+fixture inputs. The water knockout explicitly routes water to liquid and
+other components to vapor; it does not calculate nonideal phase equilibrium.
+The absorber treats H2S only. Regeneration uses actual direct stripping steam
+that exits in the wet-acid product, not an inferred indirect reboiler or
+condensate loop. The fixture does not qualify reaction heats, amine degradation,
+steam-generation costs, NOx chemistry or permit compliance. Its stderr reports
+lane=synthetic and gate_eligible=false.
+
+Source/API review, independent arithmetic and Rust formatting/parsing are
+complete. Native compilation and execution remain pending on an authorized
+RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test tgtu --test network_sulfur --test bd_117_sws --test amine_regenerator --test network_stripping
+    cargo test --locked -p forl-flowsheet --test network_sulfur_treatment
+    cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256
+
 ## Existing CDU integration fixture
 
 The recycle_cdu example wraps the existing forl-unitops CutCard in FnKernel,

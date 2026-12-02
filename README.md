@@ -56,10 +56,11 @@ forks them.
 >   and access fields and the e2e script are not built yet, so the bead stays open;
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
->   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, oxygen-limited oxidation and Claus
->   sulfur recovery, composed into audited recycle networks. At `d2e2588` the workspace compiles and all 790 of its
->   tests pass on an x86-64 rch worker. The unit-operation beads they serve stay open until each is checked against
->   its acceptance criteria;
+>   recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
+>   and PSA, oxygen-limited oxidation, Claus sulfur recovery, and tail-gas hydrogenation/hydrolysis, composed into
+>   audited recycle networks. At `d2e2588` the workspace compiles and all 790 of its tests pass on an x86-64 rch
+>   worker. The newer treatment models and integrated solvent loop still require authorized test execution.
+>   The unit-operation beads stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
 >   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
@@ -93,6 +94,53 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Treat sour water and tail gas with actual solvent recycle
+
+The `sulfur_treatment` example connects sour-water stripping, the oxidation
+furnace and Claus train, hydrogen-limited tail-gas treatment, a water knockout,
+amine absorption and regeneration, lean-solvent recycle, and stack incineration
+in one 13-unit graph. Real hydrogen, stripping steam, regeneration steam and
+fresh solvent inventories limit what the connected plant can remove.
+
+Run only on a configured **RCH worker or DSR build host**:
+
+```sh
+# H2, regeneration steam, fresh MEA, SWS steam (micromoles), maximum recycle passes.
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 1000000 200000 6000000 256
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 50000 1000000 200000 6000000 256
+cargo run --locked -p forl-flowsheet --example sulfur_treatment -- 300000 0 200000 6000000 256
+```
+
+The solvent loop starts with an empty numerical tear. Actual fresh makeup,
+a half purge and exact lean-solvent return establish the circulating inventory.
+Six explicit external products account for stripped wastewater, elemental
+sulfur, quench water, recovered wet acid gas, solvent purge and the stack.
+Recovered regenerator acid is exported; it is not counted as elemental sulfur
+recovery or silently returned to the furnace.
+
+For the nominal synthetic fixture, independently derived expectations are
+5,811,000 micromoles elemental sulfur, 176,000 micromoles recovered acid-gas H2S,
+2,000 micromoles H2S in the solvent purge, and 11,000 micromoles stack SO2.
+Together these account for all 6,000,000 micromoles feed sulfur. Expected net heat
+into the plant is 263,314 J. These are arithmetic expectations, not executed
+results or calibrated refinery predictions. CSV output reports actual reagent
+consumption, wastewater contaminants, circulating solvent, sulfur and nitrogen
+closure, required heat and the independent energy residual.
+
+Eight integration regressions cover those known answers, scarce and absent
+reagents, signed carries, bounded nonconvergence, invalid controls, exact
+external material/energy closure and repeatable receipts. Source review and
+Rust formatting/parsing are complete; Cargo execution remains pending on an
+authorized worker.
+
+The example uses supplied synthetic conversion, equilibrium and caloric data,
+prescribed water routing, H2S-only absorption, and direct stripping steam in
+the regenerator. It does not infer steam-generation cost, an indirect reboiler,
+amine degradation, calibrated phase behavior, NOx or permit compliance.
+The [flowsheet contract](crates/forl-flowsheet/CONTRACT.md) describes the
+boundary and the [unit-operations contract](crates/forl-unitops/CONTRACT.md)
+describes the reusable SWS, regenerator and TGTU models.
 
 ## Recover sulfur from acid gas and account for the stack
 
