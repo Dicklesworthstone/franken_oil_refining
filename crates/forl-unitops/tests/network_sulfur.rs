@@ -8,12 +8,14 @@ use forl_unitops::network::caloric::{
 };
 use forl_unitops::network::sulfur::{
     ClausKernel, ClausOperation, OxidationKernel, OxidationOperation, SulfurKernelError,
+    TgtuKernel, TgtuOperation,
 };
 use forl_unitops::network::*;
 use forl_unitops::oxidation::{
     OxidationCard, OxidationDomain, OxidationFuel, OxidationSpecies, OxidationTarget,
 };
 use forl_unitops::sru::{ClausStageCard, ClausTrainCard, SruSpecies};
+use forl_unitops::tgtu::{TgtuCard, TgtuDomain, TgtuReaction, TgtuSpecies, TgtuTarget};
 use std::collections::BTreeMap;
 
 const H2S: ComponentIx = ComponentIx(0);
@@ -398,11 +400,12 @@ fn utility_limits_admit_the_boundary_and_never_change_required_heat() {
 }
 
 #[test]
-fn both_standalone_adapters_reject_wrong_references_and_phantom_inlet_energy() {
+fn sulfur_adapters_reject_wrong_references_and_phantom_inlet_energy() {
     let fixture = Fixture::new(0.0);
     let oxidation = fixture.oxidizer(oxidation_operation());
     let claus = fixture.claus(claus_operation());
-    let kernels: [&dyn UnitKernel<Error = SulfurKernelError>; 2] = [&oxidation, &claus];
+    let tail_gas = tgtu(&fixture, tgtu_operation());
+    let kernels: [&dyn UnitKernel<Error = SulfurKernelError>; 3] = [&oxidation, &claus, &tail_gas];
     for kernel in kernels {
         let mut empty = fixture.stream(&[], 300.0);
         empty.enthalpy = total(
@@ -482,4 +485,166 @@ fn derived_cards_bind_outlet_temperatures_limits_and_caloric_characterization() 
         original
     );
     assert_ne!(original, source("sru").digest);
+}
+
+fn tgtu_operation() -> TgtuOperation {
+    TgtuOperation {
+        temperature_k: 600.0,
+        pressure_pa: 100_000.0,
+        heat_duty_j: [-10_000_000, 10_000_000],
+    }
+}
+
+fn tgtu(fixture: &Fixture, operation: TgtuOperation) -> TgtuKernel<'_> {
+    let reactor = TgtuCard::new(
+        source("tgtu"),
+        &fixture.layout,
+        TgtuSpecies {
+            hydrogen_sulfide: H2S,
+            sulfur_dioxide: SO2,
+            sulfur: S,
+            hydrogen: H2,
+            water: WATER,
+            carbon_dioxide: CO2,
+            carbonyl_sulfide: None,
+            carbon_disulfide: None,
+        },
+        [O2, CO, CH4, N2, NH3],
+        [
+            TgtuReaction::SulfurDioxideHydrogenation,
+            TgtuReaction::SulfurHydrogenation,
+        ]
+        .into_iter()
+        .map(|reaction| TgtuTarget {
+            reaction,
+            numerator: 1,
+            denominator: 1,
+        })
+        .collect(),
+        TgtuDomain {
+            temperature_k: [400.0, 900.0],
+            maximum_feed_nmol: None,
+        },
+    )
+    .unwrap();
+    TgtuKernel::new(
+        &fixture.layout,
+        EnergyCard::new(source("tgtu"), reference(), 0).unwrap(),
+        reactor,
+        &fixture.weights,
+        &fixture.caloric,
+        operation,
+    )
+    .unwrap()
+}
+
+#[test]
+fn tgtu_consumes_real_hydrogen_and_replays_both_reaction_columns() {
+    let fixture = Fixture::new(-1_000_000.0);
+    let kernel = tgtu(&fixture, tgtu_operation());
+    let feed = fixture.stream(
+        &[
+            (SO2, 1_000_000),
+            (S, 500_000),
+            (H2, 3_250_000),
+            (N2, 1_000_000),
+        ],
+        600.0,
+    );
+    let run = kernel
+        .evaluate_with_report(&fixture.layout, std::slice::from_ref(&feed), &[])
+        .unwrap();
+    let amount = |ix| match run.output.outlets[0].inventory.rows().get(&ix) {
+        Some(MaterialAmount::Species { umol, carry_nmol }) => {
+            i128::from(*umol) * 1000 + i128::from(*carry_nmol)
+        }
+        None => 0,
+        _ => panic!("expected defined species"),
+    };
+    assert_eq!(amount(H2S), 1_250_000_000);
+    assert_eq!(amount(WATER), 2_000_000_000);
+    assert_eq!(amount(S), 250_000_000);
+    assert_eq!(amount(SO2), 0);
+    assert_eq!(amount(H2), 0);
+    assert_eq!(amount(N2), 1_000_000_000);
+    assert!(run.products.report.hydrogen_limited);
+    // Removing one mol SO2's -64 kJ formation offset adds 64 kJ.
+    // Consuming 0.25 mol vapor sulfur removes 0.008 kg * 100 kJ/kg.
+    // Conserved mass at equal temperature cancels the common sensible term.
+    assert_eq!(run.output.heat_into_unit_j, 63_200);
+    let receipt = audit(&fixture, &kernel, &feed, &run.output).unwrap();
+    assert_eq!(receipt.energy().residual_j, 0);
+    assert_eq!(
+        kernel.evaluate(&fixture.layout, &[feed], &[]).unwrap(),
+        run.output
+    );
+}
+
+#[test]
+fn tgtu_audit_rejects_forged_conversion_and_heat_and_limits_are_live() {
+    let fixture = Fixture::new(-1_000_000.0);
+    let feed = fixture.stream(&[(SO2, 1_000_000), (H2, 3_000_000)], 600.0);
+    let kernel = tgtu(&fixture, tgtu_operation());
+    let output = kernel
+        .evaluate(&fixture.layout, std::slice::from_ref(&feed), &[])
+        .unwrap();
+    assert_eq!(output.heat_into_unit_j, 64_000);
+    audit(&fixture, &kernel, &feed, &output).unwrap();
+    let mut forged = output.clone();
+    forged.reaction_extents[0].1.0 -= 1;
+    assert!(audit(&fixture, &kernel, &feed, &forged).is_err());
+    forged = output;
+    forged.heat_into_unit_j += 1;
+    assert_eq!(
+        audit(&fixture, &kernel, &feed, &forged)
+            .unwrap_err()
+            .refusal_code(),
+        Some(103)
+    );
+    let mut operation = tgtu_operation();
+    operation.heat_duty_j = [0, 63_999];
+    let error = tgtu(&fixture, operation)
+        .evaluate(&fixture.layout, std::slice::from_ref(&feed), &[])
+        .unwrap_err();
+    assert_eq!(
+        error,
+        SulfurKernelError::DutyOutsideRange {
+            required_j: 64_000,
+            allowed_j: [0, 63_999]
+        }
+    );
+    operation.heat_duty_j = [64_000, 64_000];
+    let bounded = tgtu(&fixture, operation);
+    let output = bounded
+        .evaluate(&fixture.layout, std::slice::from_ref(&feed), &[])
+        .unwrap();
+    audit(&fixture, &bounded, &feed, &output).unwrap();
+}
+
+#[test]
+fn tgtu_card_identity_binds_thermal_settings_and_caloric_data() {
+    let fixture = Fixture::new(0.0);
+    let operation = tgtu_operation();
+    let original = tgtu(&fixture, operation).spec().card.unit_card().digest;
+    let changed = TgtuOperation {
+        temperature_k: 601.0,
+        ..operation
+    };
+    assert_ne!(
+        original,
+        tgtu(&fixture, changed).spec().card.unit_card().digest
+    );
+    let changed = TgtuOperation {
+        heat_duty_j: [-1, 1],
+        ..operation
+    };
+    assert_ne!(
+        original,
+        tgtu(&fixture, changed).spec().card.unit_card().digest
+    );
+    let other = Fixture::new(1.0);
+    assert_ne!(
+        original,
+        tgtu(&other, operation).spec().card.unit_card().digest
+    );
 }
