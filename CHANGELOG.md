@@ -6,14 +6,15 @@ WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton an
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
 with the workspace-lint roster (section 26), the registry parsers with the compiled owner-ruling lint (section 27),
-the parallel stream's network executor and hydrogen chain with their first compile (section 28), and `forl-store`'s
-registry file loading (section 29). Each entry gives its measured result.
+the parallel stream's network executor and hydrogen chain with their first compile (section 28), `forl-store`'s
+registry file loading (section 29), and the rights layer of `forl-src` (section 30). Each entry gives its measured
+result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
 and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint, the BD-032 registry parsers, the
-parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time) and BD-034.2's
-registry loading on 2026-12-01.
+parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time), BD-034.2's
+registry loading and BD-035's rights layer on 2026-12-01.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -87,10 +88,10 @@ snapshots.
   - `lint registries` needs a roster row before G-WS-01's `lint all` runs it;
   - `forl-store`'s loader (section 29) is the first S1 caller of `forl_registry`, but xtask's `lint deps` and
     `lint milestone` still parse their registries with their own code.
-- **Workspace clippy under `-D warnings` fails.** In warn mode it exits 0 with 134 warning sites, 67 of them added
-  by the parallel stream's network commits (section 28). A `-D warnings` run stops at forl-runtime's 12
-  `result_large_err` errors and forl-stream's `too_many_arguments`, so per-crate clippy gates are run in warn mode and
-  the new code's own sites are counted.
+- **Workspace clippy under `-D warnings` fails.** In warn mode it exits 0 with 136 warning sites at `2369d17`: 67
+  were added by the parallel stream's network commits (section 28), two more by `73f002d`, and none by `forl-src`. A
+  `-D warnings` run stops at forl-runtime's 12 `result_large_err` errors and forl-stream's `too_many_arguments`, so
+  per-crate clippy gates are run in warn mode and the new code's own sites are counted.
 - **G-WS-01's predicate digest.** `xtask lint all --gate G-WS-01` writes the gate's `GateRunRef`, but its predicate
   digest is `null` and its verdict `pending` until BD-086 (M0) creates `registries/gates.toml` with the registered
   G-WS-01 row (section 26).
@@ -161,6 +162,7 @@ There are no tags or releases. Every row is a planning milestone.
 | Registry parsers | Milestone (untagged) | 2026-12-01 | BD-032 fills the `forl-registry` skeleton: typed parsers, bytes in, for all twelve registries, the §60.9 id grammar, phase hydration and the 902 `registry_load_rejected` refusal, with BD-001's Day-1 owner-ruling check compiled in and `xtask lint registries` as the CI entry. 120,000 fuzzed inputs (10⁴ per registry) give typed errors and no panic, and the Day-1 replay matches the standalone checker on 8 fixtures |
 | Network execution and the hydrogen chain | Milestone (untagged) | 2026-12-01 | 14 parallel commits, pushed uncompiled: plant energy audits, the `forl-flowsheet` recycle executor with exact tear closure, flash and HDS network kernels, automatic tears, hydrogen-limited HDS, PSA, SMR with shift, amine contact, and the `hydrogen_recycle` and `hydrogen_production` examples. After two borrow fixes, one syntax fix and rustfmt, `main` compiles again at `522829d`, and all 706 workspace tests pass |
 | Registry file loading | Milestone (untagged) | 2026-12-01 | BD-034.2, partial: `forl-store` reads `registries/*.toml` for `forl-registry`'s parsers, refuses a missing file with 506 and relays a parser rejection as 902 |
+| Rights layer | Milestone (untagged) | 2026-12-01 | BD-035, partial: `forl-src`'s licence obligations, lane admission, monotone derivation, publication check and affirmative use grants, raising 508, 509, 513 and 514 |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1646,6 +1648,61 @@ adds that loader to `forl-store`.
 
 ---
 
+## 30) The rights layer of `forl-src` (BD-035, partial, 2026-12-01)
+
+`forl-src` (Fenceline) is FORL's source and licence firewall: every ingest fetch, licence lint and P0 rights
+determination, the archive verifier, the rights property test and the G-DATA-RIGHTS-01 record depend on it (BD-062,
+BD-092, BD-375, BD-038, BD-048, BD-296). Until this commit it was the empty WK0 skeleton.
+[`21c4b04`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/21c4b04e4ff7479915b349f4ecef1e3f18b3fd38)
+implements §49.3's rights rules and the affirmative-use layer; the source catalogue and the archive types are still to
+come.
+
+**Delivered capability**
+
+- **The licence catalogue.** The eleven `LicenceObligation`s, `LicenceTier` and `RedistributionRight`. An obligation
+  id is the Appendix I code (`at:<notice>`, `sa:<licence>`, `nc`, `nd`, `3p:<owner>`, `cp`, `tu`, `sl:<statute>`,
+  `k:<key>`) plus `nr` and `nf` for the obligations TIER-C and REF imply, so a `RightsLabel` resolves without global
+  state; an id outside the grammar fails closed. The grammar is this commit's choice: the plan names the records but
+  not their ids.
+- **Lane admission** (§49.8 (g)): a publishable tier carrying `tu`, `3p`, `nc`, `cp`, `sl` or `nd` is LANE-CAL-C,
+  and its tier is not demoted.
+- **`RightsOps` over `forl_types::RightsLabel`**:
+  - `derive` is the union of its inputs (INV-DATA-07). A fit on a `NoFit` input refuses 509 (the `SRC:ASY-04` case);
+    a pack refuses 508 for any tenant, wall or obligation other than attribution and a key; redistributing a
+    derivative of a `NoDerivedRedistribution` input refuses 509;
+  - `confidentiality_view`: two tenants make a label egress-free;
+  - rule 3's share-alike conflicts, and rule 5 in full through `publication_verdict` (release licence and rendered
+    notices); the binding `publishable_public(lane, guard)` presents neither, so it fails closed on attribution;
+    a refusing `GuardCheck` is 513.
+- **Affirmative use**: `UseGrant` (validated: only a public-domain or open-licence grant covers every tenant; a
+  quarantine-capture grant gives one principal exactly `Fetch` and `Retain`), `use_decision` and its full form
+  `decide`. No covering grant is 508 `use_grant_missing`; a covering grant without the act is 508
+  `use_action_not_granted`; an act that only revocable grants on changed published terms would admit is 514, while
+  `Contract`, `WrittenConsent` and irrevocable grants stand; a recorded revocation removes a grant from its effective
+  instant. `check_terms` refuses 514 on a changed terms-page digest.
+- **Refusal rows**: 508 `licence_taint` (with the two subcases), 509, 513 and 514 join `registries/refusals.toml`,
+  raised by `forl-src` at WK0 with exit 7; the generated catalogue grows from 18 rows and 39 subcases to 22 and 41.
+- **Tests**: `bd_035`, 17 tests, including the 10⁴-case monotonicity property with a planted `tu`-dropping derive
+  that it catches, both lead decision P3-L4 quarantine cases, and the §49.3 use-grant fixtures. On the x86-64 rch
+  worker hz4, at [`2369d17`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2369d171c19000d8605a44a75fef49c1a41ec422) (this commit merged with origin's `73f002d` and its rustfmt), all 17 pass, as do 723 of
+  the workspace's 724 tests, and clippy reports nothing in `forl-src`. On the first run, 16 of 17 passed. The
+  failure was a test defect, fixed before the commit: the loop over non-blocking obligations compared whole
+  obligations, so `3p:cme` slipped past the `3p:fred` entry.
+- **A latent panic in `bd_032`'s fuzz mutator.** The workspace's one failure was `bd_032`'s fuzz test, which panicked
+  in its own `tree_string_edit` mutator. That mutator inserted at a string's byte midpoint, and the new rows' text
+  moved the seeded walk onto a string whose midpoint falls inside a multibyte character.
+  [`afeb4b9`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/afeb4b9c384e3578f99b311e64e9dd750dd1f87e)
+  steps back to a char boundary and leaves the parser assertions unchanged. On hz4 the rerun of `bd_032` passes all
+  15 tests, including the 10⁴-input fuzz (355 s).
+
+**Closed workstreams**
+
+- None. BD-035 stays open: the `sources.toml` catalogue (`SourceCatalogRow`, its `forl-registry` parser, 508
+  `UncataloguedSource`), source vintages, the WK0 archive types, the e2e script, the evidence and the aarch64 run
+  are not done.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1699,6 +1756,8 @@ adds that loader to `forl-store`.
   three fixes that let the network code compile, and the first passing workspace run.
 - [`9b000a8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9b000a8b5dcbfd1368eed85f97c7a0206d3f4eef):
   `forl-store`'s registry file loader (BD-034.2, partial).
+- [`21c4b04`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/21c4b04e4ff7479915b349f4ecef1e3f18b3fd38):
+  `forl-src`'s rights layer and affirmative use grants (BD-035, partial).
 
 ## Notes for agents
 

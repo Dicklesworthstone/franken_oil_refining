@@ -43,10 +43,17 @@ forks them.
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
 >   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
 >   half of the split (BD-034.2, partial). It is not closed: BD-031, BD-023 and BD-002 block it;
+> - the rights layer of `forl-src` (BD-035, partial). It implements §49.3's licence obligations, lane admission, the
+>   monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a
+>   redistributed derivative), rule 5's publication check with the guard's 513, and affirmative use grants
+>   (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 17 tests
+>   include a 10⁴-case monotonicity property and both quarantine-grantee cases. The source catalogue
+>   (`sources.toml`), vintages and the archive types are not built yet, so the bead stays open;
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
 >   recovery, the desalter, gas plants, hydrotreating, amine contact, SMR and PSA, composed into audited recycle
->   networks. At `522829d` the workspace compiles and all 706 of its tests pass on an x86-64 rch worker. The
+>   networks. At `2369d17` the workspace compiles and 723 of its 724 tests pass on an x86-64 rch worker; the
+>   other, `bd_032`'s fuzz test, panicked in its own mutator and passes after the fix in `afeb4b9`. The
 >   unit-operation beads they serve stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
