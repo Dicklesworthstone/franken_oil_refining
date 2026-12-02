@@ -353,11 +353,23 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
     let furnace_air = mixer("card:header:l0:sulfur-furnace-air@0.1.0");
     let incinerator_air = mixer("card:header:l0:sulfur-incinerator-air@0.1.0");
     let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
-        (id("AIR"), &furnace_air as &dyn UnitKernel<Error = ExampleError>),
-        (id("FURNACE"), &furnace as &dyn UnitKernel<Error = ExampleError>),
+        (
+            id("AIR"),
+            &furnace_air as &dyn UnitKernel<Error = ExampleError>,
+        ),
+        (
+            id("FURNACE"),
+            &furnace as &dyn UnitKernel<Error = ExampleError>,
+        ),
         (id("CLAUS"), &claus as &dyn UnitKernel<Error = ExampleError>),
-        (id("STACKAIR"), &incinerator_air as &dyn UnitKernel<Error = ExampleError>),
-        (id("INCINERATOR"), &incinerator as &dyn UnitKernel<Error = ExampleError>),
+        (
+            id("STACKAIR"),
+            &incinerator_air as &dyn UnitKernel<Error = ExampleError>,
+        ),
+        (
+            id("INCINERATOR"),
+            &incinerator as &dyn UnitKernel<Error = ExampleError>,
+        ),
     ]);
     let graph = FlowsheetGraph::new(GraphSpec {
         site: id("SITE"),
@@ -374,10 +386,26 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
             })
             .collect(),
         links: vec![
-            Link { outlet: port("AIR", 0), inlet: port("FURNACE", 0), tear: false },
-            Link { outlet: port("FURNACE", 0), inlet: port("CLAUS", 0), tear: false },
-            Link { outlet: port("CLAUS", 0), inlet: port("STACKAIR", 0), tear: false },
-            Link { outlet: port("STACKAIR", 0), inlet: port("INCINERATOR", 0), tear: false },
+            Link {
+                outlet: port("AIR", 0),
+                inlet: port("FURNACE", 0),
+                tear: false,
+            },
+            Link {
+                outlet: port("FURNACE", 0),
+                inlet: port("CLAUS", 0),
+                tear: false,
+            },
+            Link {
+                outlet: port("CLAUS", 0),
+                inlet: port("STACKAIR", 0),
+                tear: false,
+            },
+            Link {
+                outlet: port("STACKAIR", 0),
+                inlet: port("INCINERATOR", 0),
+                tear: false,
+            },
         ],
         feeds: vec![port("AIR", 0), port("AIR", 1), port("STACKAIR", 1)],
         products: vec![port("CLAUS", 1), port("INCINERATOR", 0)],
@@ -400,19 +428,35 @@ pub fn run_case(settings: Settings) -> Result<FlowsheetResult, RunError<ExampleE
         (WATER, settings.acid_h2s_umol / 20, 0),
     ]);
     let air = |oxygen_umol| {
-        inventory(vec![(O2, oxygen_umol, 0), (N2, air_nitrogen_umol(oxygen_umol), 0)])
+        inventory(vec![
+            (O2, oxygen_umol, 0),
+            (N2, air_nitrogen_umol(oxygen_umol), 0),
+        ])
     };
     let inlet = |inventory: StreamInventory, temperature_k| ProcessStream {
         enthalpy: caloric
-            .evaluate(&layout, &inventory, &weights, temperature_k, PRESSURE_PA, CaloricPhase::Vapor)
+            .evaluate(
+                &layout,
+                &inventory,
+                &weights,
+                temperature_k,
+                PRESSURE_PA,
+                CaloricPhase::Vapor,
+            )
             .unwrap()
             .enthalpy,
         inventory,
     };
     let feeds = BTreeMap::from([
         (port("AIR", 0), inlet(acid, 350.0)),
-        (port("AIR", 1), inlet(air(settings.furnace_oxygen_umol), 300.0)),
-        (port("STACKAIR", 1), inlet(air(settings.incinerator_oxygen_umol), 300.0)),
+        (
+            port("AIR", 1),
+            inlet(air(settings.furnace_oxygen_umol), 300.0),
+        ),
+        (
+            port("STACKAIR", 1),
+            inlet(air(settings.incinerator_oxygen_umol), 300.0),
+        ),
     ]);
     let mut meter = Meter(5);
     graph.run(
@@ -454,7 +498,8 @@ fn main() -> Result<(), String> {
         settings.furnace_oxygen_umol = value.parse::<i64>().map_err(|error| error.to_string())?;
     }
     if let Some(value) = args.next() {
-        settings.incinerator_oxygen_umol = value.parse::<i64>().map_err(|error| error.to_string())?;
+        settings.incinerator_oxygen_umol =
+            value.parse::<i64>().map_err(|error| error.to_string())?;
     }
     if let Some(value) = args.next() {
         settings.stage_activity = value.parse::<f64>().map_err(|error| error.to_string())?;
@@ -466,18 +511,24 @@ fn main() -> Result<(), String> {
         return Err("expected furnace_oxygen_umol, incinerator_oxygen_umol, stage_activity, furnace_temperature_k".into());
     }
     let result = run_case(settings).map_err(|error| {
-        format!("refusal {:?}: {error:?}", error.refusal_code_with(ExampleError::refusal_code))
+        format!(
+            "refusal {:?}: {error:?}",
+            error.refusal_code_with(ExampleError::refusal_code)
+        )
     })?;
     let sulfur = &result.products[&port("CLAUS", 1)];
     let stack = &result.products[&port("INCINERATOR", 0)];
     let recovered = species_nmol(sulfur, SULFUR);
-    let feed_sulfur = 1000 * i128::from(settings.acid_h2s_umol) + i128::from(settings.h2s_carry_nmol);
+    let feed_sulfur =
+        1000 * i128::from(settings.acid_h2s_umol) + i128::from(settings.h2s_carry_nmol);
     let recovery = if feed_sulfur == 0 {
         "undefined_empty_feed".into()
     } else {
         (recovered as f64 / feed_sulfur as f64).to_string()
     };
-    println!("furnace_oxygen_umol,incinerator_oxygen_umol,stage_activity,furnace_temperature_k,sulfur_recovery,recovered_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,stack_ammonia_nmol,net_heat_j,plant_energy_residual_j");
+    println!(
+        "furnace_oxygen_umol,incinerator_oxygen_umol,stage_activity,furnace_temperature_k,sulfur_recovery,recovered_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,stack_ammonia_nmol,net_heat_j,plant_energy_residual_j"
+    );
     println!(
         "{},{},{},{},{recovery},{recovered},{},{},{},{},{}",
         settings.furnace_oxygen_umol,
@@ -490,6 +541,10 @@ fn main() -> Result<(), String> {
         result.receipt.energy.heat_into_plant_j,
         result.receipt.energy.residual_j,
     );
-    eprintln!("material_receipt={:?} complete_receipt={:?}", result.receipt.material.digest, result.receipt.digest());
+    eprintln!(
+        "material_receipt={:?} complete_receipt={:?}",
+        result.receipt.material.digest,
+        result.receipt.digest()
+    );
     Ok(())
 }

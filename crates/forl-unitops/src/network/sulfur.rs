@@ -7,10 +7,9 @@
 //! enthalpy; no extra reaction heat, furnace fuel or oxidant is invented here.
 
 use super::{
-    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
-    FlowEnthalpyPort, KernelOutput, KernelSpec, MolecularModel, NetworkKernelError,
-    ProcessHoldup, ProcessStream, Rung, UnitKernel, bind_card, check_flow_inlets,
-    check_inputs,
+    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
+    KernelOutput, KernelSpec, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream,
+    Rung, UnitKernel, bind_card, check_flow_inlets, check_inputs,
 };
 use crate::oxidation::{OxidationCard, OxidationError, OxidationProducts};
 use crate::sru::{ClausProducts, ClausTrainCard, SruError};
@@ -144,10 +143,20 @@ fn outlet(
     phase: CaloricPhase,
 ) -> Result<ProcessStream, SulfurKernelError> {
     let enthalpy = caloric
-        .evaluate(layout, &inventory, weights, temperature_k, pressure_pa, phase)
+        .evaluate(
+            layout,
+            &inventory,
+            weights,
+            temperature_k,
+            pressure_pa,
+            phase,
+        )
         .map_err(SulfurKernelError::Caloric)?
         .enthalpy;
-    Ok(ProcessStream { inventory, enthalpy })
+    Ok(ProcessStream {
+        inventory,
+        enthalpy,
+    })
 }
 
 fn finish_duty(
@@ -158,16 +167,25 @@ fn finish_duty(
 ) -> Result<(), SulfurKernelError> {
     let mut duty = 0_i128;
     for stream in &output.outlets {
-        duty += i128::from(stream.flow_enthalpy_on(reference)
-            .map_err(SulfurKernelError::Reference)?);
+        duty += i128::from(
+            stream
+                .flow_enthalpy_on(reference)
+                .map_err(SulfurKernelError::Reference)?,
+        );
     }
     for stream in inputs {
-        duty -= i128::from(stream.flow_enthalpy_on(reference)
-            .map_err(SulfurKernelError::Reference)?);
+        duty -= i128::from(
+            stream
+                .flow_enthalpy_on(reference)
+                .map_err(SulfurKernelError::Reference)?,
+        );
     }
     let required_j = i64::try_from(duty).map_err(|_| SulfurKernelError::Overflow)?;
     if !(allowed_j[0]..=allowed_j[1]).contains(&required_j) {
-        return Err(SulfurKernelError::DutyOutsideRange { required_j, allowed_j });
+        return Err(SulfurKernelError::DutyOutsideRange {
+            required_j,
+            allowed_j,
+        });
     }
     output.heat_into_unit_j = required_j;
     Ok(())
@@ -201,18 +219,33 @@ impl<'a> OxidationKernel<'a> {
             return Err(SulfurKernelError::SourceCardMismatch);
         }
         let card = bind_thermal_card(
-            &source, weights, caloric, reactor.configuration_digest(),
-            &[operation.temperature_k, operation.pressure_pa], operation.heat_duty_j,
+            &source,
+            weights,
+            caloric,
+            reactor.configuration_digest(),
+            &[operation.temperature_k, operation.pressure_pa],
+            operation.heat_duty_j,
             "forl.network.oxidation-card.provisional.v1",
         )?;
-        let reactor = reactor.rebind(layout, card.unit_card().clone())
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
             .map_err(SulfurKernelError::Oxidation)?;
         let spec = KernelSpec {
-            card, rung: Rung::L1, inlet_count: 1, outlet_count: 1,
-            holdup_count: 0, sink_count: 0,
+            card,
+            rung: Rung::L1,
+            inlet_count: 1,
+            outlet_count: 1,
+            holdup_count: 0,
+            sink_count: 0,
         };
         spec.validate().map_err(SulfurKernelError::Network)?;
-        Ok(Self { spec, reactor, weights, caloric, operation })
+        Ok(Self {
+            spec,
+            reactor,
+            weights,
+            caloric,
+            operation,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -225,15 +258,27 @@ impl<'a> OxidationKernel<'a> {
             .map_err(SulfurKernelError::Network)?;
         check_flow_inlets(layout, inputs, self.spec.card.reference())
             .map_err(SulfurKernelError::Network)?;
-        let products = self.reactor.run(layout, &inputs[0].inventory, self.operation.temperature_k)
+        let products = self
+            .reactor
+            .run(layout, &inputs[0].inventory, self.operation.temperature_k)
             .map_err(SulfurKernelError::Oxidation)?;
         let stream = outlet(
-            layout, products.effluent.clone(), self.weights, self.caloric,
-            self.operation.temperature_k, self.operation.pressure_pa, CaloricPhase::Vapor,
+            layout,
+            products.effluent.clone(),
+            self.weights,
+            self.caloric,
+            self.operation.temperature_k,
+            self.operation.pressure_pa,
+            CaloricPhase::Vapor,
         )?;
         let mut output = KernelOutput::transfer(vec![stream]);
         output.reaction_extents = products.extents.to_vec();
-        finish_duty(self.spec.card.reference(), inputs, &mut output, self.operation.heat_duty_j)?;
+        finish_duty(
+            self.spec.card.reference(),
+            inputs,
+            &mut output,
+            self.operation.heat_duty_j,
+        )?;
         Ok(OxidationKernelRun { output, products })
     }
 }
@@ -251,7 +296,8 @@ impl UnitKernel for OxidationKernel<'_> {
         inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.evaluate_with_report(layout, inputs, opening_holdup).map(|run| run.output)
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
     }
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
@@ -290,18 +336,37 @@ impl<'a> ClausKernel<'a> {
             return Err(SulfurKernelError::SourceCardMismatch);
         }
         let card = bind_thermal_card(
-            &source, weights, caloric, train.configuration_digest(),
-            &[operation.tail_gas_temperature_k, operation.sulfur_temperature_k, operation.pressure_pa],
-            operation.heat_duty_j, "forl.network.claus-card.provisional.v1",
+            &source,
+            weights,
+            caloric,
+            train.configuration_digest(),
+            &[
+                operation.tail_gas_temperature_k,
+                operation.sulfur_temperature_k,
+                operation.pressure_pa,
+            ],
+            operation.heat_duty_j,
+            "forl.network.claus-card.provisional.v1",
         )?;
-        let train = train.rebind(layout, card.unit_card().clone())
+        let train = train
+            .rebind(layout, card.unit_card().clone())
             .map_err(SulfurKernelError::Claus)?;
         let spec = KernelSpec {
-            card, rung: Rung::L1, inlet_count: 1, outlet_count: 2,
-            holdup_count: 0, sink_count: 0,
+            card,
+            rung: Rung::L1,
+            inlet_count: 1,
+            outlet_count: 2,
+            holdup_count: 0,
+            sink_count: 0,
         };
         spec.validate().map_err(SulfurKernelError::Network)?;
-        Ok(Self { spec, train, weights, caloric, operation })
+        Ok(Self {
+            spec,
+            train,
+            weights,
+            caloric,
+            operation,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -314,20 +379,37 @@ impl<'a> ClausKernel<'a> {
             .map_err(SulfurKernelError::Network)?;
         check_flow_inlets(layout, inputs, self.spec.card.reference())
             .map_err(SulfurKernelError::Network)?;
-        let products = self.train.run(layout, &inputs[0].inventory)
+        let products = self
+            .train
+            .run(layout, &inputs[0].inventory)
             .map_err(SulfurKernelError::Claus)?;
         let gas = outlet(
-            layout, products.tail_gas.clone(), self.weights, self.caloric,
-            self.operation.tail_gas_temperature_k, self.operation.pressure_pa, CaloricPhase::Vapor,
+            layout,
+            products.tail_gas.clone(),
+            self.weights,
+            self.caloric,
+            self.operation.tail_gas_temperature_k,
+            self.operation.pressure_pa,
+            CaloricPhase::Vapor,
         )?;
         let sulfur = outlet(
-            layout, products.recovered_sulfur.clone(), self.weights, self.caloric,
-            self.operation.sulfur_temperature_k, self.operation.pressure_pa, CaloricPhase::Liquid,
+            layout,
+            products.recovered_sulfur.clone(),
+            self.weights,
+            self.caloric,
+            self.operation.sulfur_temperature_k,
+            self.operation.pressure_pa,
+            CaloricPhase::Liquid,
         )?;
         let mut output = KernelOutput::transfer(vec![gas, sulfur]);
         output.reaction_extents = products.extents.to_vec();
         output.apportionment_receipts = products.receipts.clone();
-        finish_duty(self.spec.card.reference(), inputs, &mut output, self.operation.heat_duty_j)?;
+        finish_duty(
+            self.spec.card.reference(),
+            inputs,
+            &mut output,
+            self.operation.heat_duty_j,
+        )?;
         Ok(ClausKernelRun { output, products })
     }
 }
@@ -345,7 +427,8 @@ impl UnitKernel for ClausKernel<'_> {
         inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.evaluate_with_report(layout, inputs, opening_holdup).map(|run| run.output)
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
     }
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {

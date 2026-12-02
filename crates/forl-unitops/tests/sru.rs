@@ -1,14 +1,14 @@
 //! Synthetic L1 stage laws verify exact sulfur accounting, not plant calibration.
+use forl_balance::ReactionExtent;
 use forl_balance::closure::StepMaterials;
 use forl_balance::molecular_balance::{MolecularModel, audit_molecular_step};
-use forl_balance::ReactionExtent;
 use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, MaterialAmount,
-    StreamInventory, TraceAccount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, MaterialAmount, StreamInventory,
+    TraceAccount,
 };
 use forl_types::{
-    DependencyRef, Digest32, HostScope, ReferenceKind, SimTimeNs, SpeciesToken,
-    UnitCardId, UnitCardRef, UnitId,
+    DependencyRef, Digest32, HostScope, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId,
+    UnitCardRef, UnitId,
 };
 use forl_unitops::sru::{
     ClausProducts, ClausStageCard, ClausStageLimit, ClausTrainCard, SruError, SruSpecies,
@@ -32,9 +32,11 @@ fn source() -> UnitCardRef {
     }
 }
 
-fn layout_with_sulfur(revision: &[u8], sulfur_name: &str, sulfur_atoms: &[(u8, u16)])
-    -> ComponentLayout
-{
+fn layout_with_sulfur(
+    revision: &[u8],
+    sulfur_name: &str,
+    sulfur_atoms: &[(u8, u16)],
+) -> ComponentLayout {
     let molecule = |name, atoms: &[(u8, u16)]| ComponentKind::DefinedSpecies {
         species: SpeciesToken::parse(name).unwrap(),
         atoms: atoms.into(),
@@ -56,7 +58,8 @@ fn layout_with_sulfur(revision: &[u8], sulfur_name: &str, sulfur_atoms: &[(u8, u
             (S, molecule(sulfur_name, sulfur_atoms)),
             (COS, molecule("COS", &[(6, 1), (8, 1), (16, 1)])),
         ],
-    ).unwrap()
+    )
+    .unwrap()
 }
 
 fn layout() -> ComponentLayout {
@@ -65,7 +68,10 @@ fn layout() -> ComponentLayout {
 
 fn species() -> SruSpecies {
     SruSpecies {
-        hydrogen_sulfide: H2S, sulfur_dioxide: SO2, water: WATER, elemental_sulfur: S,
+        hydrogen_sulfide: H2S,
+        sulfur_dioxide: SO2,
+        water: WATER,
+        elemental_sulfur: S,
     }
 }
 
@@ -84,9 +90,13 @@ fn card(layout: &ComponentLayout, stages: Vec<ClausStageCard>) -> ClausTrainCard
 }
 
 fn feed(layout: &ComponentLayout, rows: &[(ComponentIx, i64, i16)]) -> StreamInventory {
-    StreamInventory::new(layout, rows.iter().map(|&(ix, umol, carry_nmol)| {
-        (ix, MaterialAmount::Species { umol, carry_nmol })
-    }), []).unwrap()
+    StreamInventory::new(
+        layout,
+        rows.iter()
+            .map(|&(ix, umol, carry_nmol)| (ix, MaterialAmount::Species { umol, carry_nmol })),
+        [],
+    )
+    .unwrap()
 }
 
 fn nmol(stock: &StreamInventory, ix: ComponentIx) -> i128 {
@@ -100,38 +110,62 @@ fn nmol(stock: &StreamInventory, ix: ComponentIx) -> i128 {
 }
 
 fn weights() -> AtomicWeights {
-    AtomicWeights::new(Digest32::of("claus-weights", b"integer"), &[
-        (1, 1_000_000), (6, 12_000_000), (7, 14_000_000),
-        (8, 16_000_000), (16, 32_000_000),
-    ]).unwrap()
+    AtomicWeights::new(
+        Digest32::of("claus-weights", b"integer"),
+        &[
+            (1, 1_000_000),
+            (6, 12_000_000),
+            (7, 14_000_000),
+            (8, 16_000_000),
+            (16, 32_000_000),
+        ],
+    )
+    .unwrap()
 }
 
 fn assert_closed(
-    layout: &ComponentLayout, card: &ClausTrainCard,
-    inlet: &StreamInventory, run: &ClausProducts,
+    layout: &ComponentLayout,
+    card: &ClausTrainCard,
+    inlet: &StreamInventory,
+    run: &ClausProducts,
 ) {
     let outputs = [run.tail_gas.clone(), run.recovered_sulfur.clone()];
     audit_molecular_step(
-        &UnitId::parse("SRU-TEST/CLAUS-1").unwrap(), SimTimeNs(0),
-        card.reactions().card(), layout, &weights(),
+        &UnitId::parse("SRU-TEST/CLAUS-1").unwrap(),
+        SimTimeNs(0),
+        card.reactions().card(),
+        layout,
+        &weights(),
         &StepMaterials {
-            inflows: std::slice::from_ref(inlet), outflows: &outputs,
+            inflows: std::slice::from_ref(inlet),
+            outflows: &outputs,
             ..Default::default()
         },
-        MolecularModel::Reactions { matrix: card.reactions(), extents: &run.extents },
-    ).unwrap();
+        MolecularModel::Reactions {
+            matrix: card.reactions(),
+            extents: &run.extents,
+        },
+    )
+    .unwrap();
     let combined = StreamInventory::mix(layout, &outputs).unwrap();
-    assert_eq!(combined.elements(layout).unwrap(), inlet.elements(layout).unwrap());
-    assert_eq!(run.inlet_sulfur_nmol,
-        nmol(&run.tail_gas, H2S) + nmol(&run.tail_gas, SO2) + nmol(&run.recovered_sulfur, S));
+    assert_eq!(
+        combined.elements(layout).unwrap(),
+        inlet.elements(layout).unwrap()
+    );
+    assert_eq!(
+        run.inlet_sulfur_nmol,
+        nmol(&run.tail_gas, H2S) + nmol(&run.tail_gas, SO2) + nmol(&run.recovered_sulfur, S)
+    );
     assert_eq!(nmol(&run.tail_gas, S), 0);
     for (&ix, _) in run.recovered_sulfur.rows() {
         assert!(ix == S || nmol(&run.recovered_sulfur, ix) == 0);
     }
     for report in &run.stages {
         for value in [
-            report.kinetic_conversion, report.stoichiometric_ceiling,
-            report.target_conversion, report.actual_conversion,
+            report.kinetic_conversion,
+            report.stoichiometric_ceiling,
+            report.target_conversion,
+            report.actual_conversion,
             report.quantization_residual_nmol,
         ] {
             assert!(value.is_finite());
@@ -146,10 +180,16 @@ fn assert_closed(
 fn independently_known_claus_products_preserve_water_and_inerts() {
     let layout = layout();
     let card = card(&layout, vec![stage(0.7)]);
-    let inlet = feed(&layout, &[
-        (H2S, 2_000_000, 0), (SO2, 1_000_000, 0),
-        (WATER, 100_000, 0), (N2, 20_000, 17), (CO2, 50_000, -1),
-    ]);
+    let inlet = feed(
+        &layout,
+        &[
+            (H2S, 2_000_000, 0),
+            (SO2, 1_000_000, 0),
+            (WATER, 100_000, 0),
+            (N2, 20_000, 17),
+            (CO2, 50_000, -1),
+        ],
+    );
     let run = card.run(&layout, &inlet).unwrap();
     assert_eq!(run.extents, [(0, ReactionExtent(700_000))]);
     assert_eq!(nmol(&run.tail_gas, H2S), 600_000_000);
@@ -203,9 +243,15 @@ fn actual_ratio_changes_conversion_and_limiting_reagent_caps_extreme_feeds() {
         assert_eq!(run.stages[0].inlet_ratio, Some(ratio));
         assert_eq!(run.stages[0].limit, limit);
         assert_eq!(run.extents[0].1.0, expected);
-        assert_eq!(nmol(&run.tail_gas, H2S), i128::from(h2s - 2 * expected) * 1000);
+        assert_eq!(
+            nmol(&run.tail_gas, H2S),
+            i128::from(h2s - 2 * expected) * 1000
+        );
         assert_eq!(nmol(&run.tail_gas, SO2), i128::from(so2 - expected) * 1000);
-        assert_eq!(nmol(&run.recovered_sulfur, S), i128::from(3 * expected) * 1000);
+        assert_eq!(
+            nmol(&run.recovered_sulfur, S),
+            i128::from(3 * expected) * 1000
+        );
         assert_closed(&layout, &card, &inlet, &run);
     }
 }
@@ -215,7 +261,10 @@ fn missing_reactants_and_empty_feed_never_form_an_undefined_ratio() {
     let layout = layout();
     let card = card(&layout, vec![stage(0.7), stage(0.8)]);
     for rows in [
-        vec![(H2S, 100, 0)], vec![(SO2, 100, 0)], vec![(N2, 100, 1)], vec![],
+        vec![(H2S, 100, 0)],
+        vec![(SO2, 100, 0)],
+        vec![(N2, 100, 1)],
+        vec![],
     ] {
         let inlet = feed(&layout, &rows);
         let run = card.run(&layout, &inlet).unwrap();
@@ -226,8 +275,14 @@ fn missing_reactants_and_empty_feed_never_form_an_undefined_ratio() {
             assert_eq!(report.inlet_ratio, None);
             assert_eq!(report.actual_conversion, 0.0);
         }
-        assert_eq!(run.acid_sulfur_recovery,
-            if nmol(&inlet, H2S) + nmol(&inlet, SO2) == 0 { None } else { Some(0.0) });
+        assert_eq!(
+            run.acid_sulfur_recovery,
+            if nmol(&inlet, H2S) + nmol(&inlet, SO2) == 0 {
+                None
+            } else {
+                Some(0.0)
+            }
+        );
         assert_closed(&layout, &card, &inlet, &run);
     }
 }
@@ -255,11 +310,23 @@ fn incoming_elemental_sulfur_is_recovered_but_not_counted_as_new_conversion() {
 #[test]
 fn signed_carries_set_the_reaction_limit_and_survive_exact_condensation() {
     let layout = layout();
-    let card = card(&layout, vec![ClausStageCard { ratio_penalty: 0.0, ..stage(1.0) }]);
-    let inlet = feed(&layout, &[
-        (H2S, 5, -1), (SO2, 3, -20), (WATER, 4, -17),
-        (S, 2, -100), (N2, 11, 7),
-    ]);
+    let card = card(
+        &layout,
+        vec![ClausStageCard {
+            ratio_penalty: 0.0,
+            ..stage(1.0)
+        }],
+    );
+    let inlet = feed(
+        &layout,
+        &[
+            (H2S, 5, -1),
+            (SO2, 3, -20),
+            (WATER, 4, -17),
+            (S, 2, -100),
+            (N2, 11, 7),
+        ],
+    );
     let run = card.run(&layout, &inlet).unwrap();
     assert_eq!(run.stages[0].maximum_extent_umol, 2);
     assert_eq!(run.extents[0].1.0, 2);
@@ -279,7 +346,13 @@ fn signed_carries_set_the_reaction_limit_and_survive_exact_condensation() {
 #[test]
 fn a_fractional_reactant_cannot_be_spent_as_a_whole_reaction_quantum() {
     let layout = layout();
-    let card = card(&layout, vec![ClausStageCard { ratio_penalty: 0.0, ..stage(1.0) }]);
+    let card = card(
+        &layout,
+        vec![ClausStageCard {
+            ratio_penalty: 0.0,
+            ..stage(1.0)
+        }],
+    );
     for rows in [
         [(H2S, 2, -1), (SO2, 1, 0)],
         [(H2S, 2, 0), (SO2, 1, -1)],
@@ -307,8 +380,10 @@ fn whole_extent_rounding_reports_its_actual_recovery_and_residual() {
         let report = run.stages[0];
         assert_eq!(report.target_conversion, 0.5);
         assert_eq!(report.actual_conversion, expected as f64 / so2 as f64);
-        assert_eq!(report.quantization_residual_nmol,
-            (3 * expected) as f64 * 1000.0 - 0.5 * (3 * so2) as f64 * 1000.0);
+        assert_eq!(
+            report.quantization_residual_nmol,
+            (3 * expected) as f64 * 1000.0 - 0.5 * (3 * so2) as f64 * 1000.0
+        );
         assert_closed(&layout, &card, &inlet, &run);
     }
 }
@@ -316,18 +391,21 @@ fn whole_extent_rounding_reports_its_actual_recovery_and_residual() {
 #[test]
 fn capacity_counts_signed_carries_and_preexisting_elemental_sulfur() {
     let layout = layout();
-    let card = ClausTrainCard::new(
-        source(), &layout, species(), [], vec![stage(0.7)], 4000,
-    ).unwrap();
+    let card =
+        ClausTrainCard::new(source(), &layout, species(), [], vec![stage(0.7)], 4000).unwrap();
     let at_capacity = feed(&layout, &[(H2S, 2, -1), (SO2, 1, 1), (S, 1, 0)]);
     let run = card.run(&layout, &at_capacity).unwrap();
     assert_eq!(run.inlet_sulfur_nmol, 4000);
     assert_closed(&layout, &card, &at_capacity, &run);
     let over = feed(&layout, &[(H2S, 2, -1), (SO2, 1, 1), (S, 1, 1)]);
     let error = card.run(&layout, &over).unwrap_err();
-    assert_eq!(error, SruError::CapacityExceeded {
-        actual_sulfur_nmol: 4001, maximum_sulfur_nmol: 4000,
-    });
+    assert_eq!(
+        error,
+        SruError::CapacityExceeded {
+            actual_sulfur_nmol: 4001,
+            maximum_sulfur_nmol: 4000,
+        }
+    );
     assert_eq!(error.refusal_code(), Some(111));
     assert_eq!(error.raised_by(), "forl-unitops");
 }
@@ -335,36 +413,67 @@ fn capacity_counts_signed_carries_and_preexisting_elemental_sulfur() {
 #[test]
 fn dew_point_margin_is_enforced_at_the_declared_stage_temperature() {
     let layout = layout();
-    let boundary = ClausStageCard { temperature_k: 425.0, ..stage(0.7) };
+    let boundary = ClausStageCard {
+        temperature_k: 425.0,
+        ..stage(0.7)
+    };
     ClausTrainCard::new(source(), &layout, species(), [], vec![boundary], 1000).unwrap();
-    let cold = ClausStageCard { temperature_k: 424.999, ..boundary };
+    let cold = ClausStageCard {
+        temperature_k: 424.999,
+        ..boundary
+    };
     let error = ClausTrainCard::new(
-        source(), &layout, species(), [], vec![stage(0.7), cold], 1000,
-    ).unwrap_err();
+        source(),
+        &layout,
+        species(),
+        [],
+        vec![stage(0.7), cold],
+        1000,
+    )
+    .unwrap_err();
     assert_eq!(error, SruError::BelowSulfurDewPoint { stage: 1 });
     assert_eq!(error.refusal_code(), Some(110));
     for invalid in [
-        ClausStageCard { temperature_k: f64::NAN, ..boundary },
-        ClausStageCard { maximum_conversion: 1.01, ..boundary },
-        ClausStageCard { maximum_conversion: -0.01, ..boundary },
-        ClausStageCard { ratio_penalty: -1.0, ..boundary },
-        ClausStageCard { sulfur_dew_point_k: 0.0, ..boundary },
-        ClausStageCard { dew_margin_k: f64::INFINITY, ..boundary },
+        ClausStageCard {
+            temperature_k: f64::NAN,
+            ..boundary
+        },
+        ClausStageCard {
+            maximum_conversion: 1.01,
+            ..boundary
+        },
+        ClausStageCard {
+            maximum_conversion: -0.01,
+            ..boundary
+        },
+        ClausStageCard {
+            ratio_penalty: -1.0,
+            ..boundary
+        },
+        ClausStageCard {
+            sulfur_dew_point_k: 0.0,
+            ..boundary
+        },
+        ClausStageCard {
+            dew_margin_k: f64::INFINITY,
+            ..boundary
+        },
     ] {
-        let error = ClausTrainCard::new(
-            source(), &layout, species(), [], vec![invalid], 1000,
-        ).unwrap_err();
+        let error =
+            ClausTrainCard::new(source(), &layout, species(), [], vec![invalid], 1000).unwrap_err();
         assert_eq!(error, SruError::InvalidStage { stage: 0 });
         assert_eq!(error.refusal_code(), Some(902));
     }
     for stages in [vec![], vec![boundary; 33]] {
-        assert_eq!(ClausTrainCard::new(
-            source(), &layout, species(), [], stages, 1000,
-        ).unwrap_err(), SruError::InvalidCard);
+        assert_eq!(
+            ClausTrainCard::new(source(), &layout, species(), [], stages, 1000,).unwrap_err(),
+            SruError::InvalidCard
+        );
     }
-    assert_eq!(ClausTrainCard::new(
-        source(), &layout, species(), [], vec![boundary], -1,
-    ).unwrap_err(), SruError::InvalidCard);
+    assert_eq!(
+        ClausTrainCard::new(source(), &layout, species(), [], vec![boundary], -1,).unwrap_err(),
+        SruError::InvalidCard
+    );
 }
 
 #[test]
@@ -375,18 +484,30 @@ fn undefined_sulfur_chemistry_and_free_traces_are_refused() {
     let error = card.run(&layout, &unknown).unwrap_err();
     assert_eq!(error, SruError::UnexpectedComponent(COS));
     assert_eq!(error.refusal_code(), Some(106));
-    assert_eq!(ClausTrainCard::new(
-        source(), &layout, species(), [COS], vec![stage(0.7)], 1000,
-    ).unwrap_err(), SruError::SulfurBearingInert(COS));
-    let trace = StreamInventory::new(
-        &layout, [], [(TraceAccount::SodiumChloride, 1)],
-    ).unwrap();
-    assert_eq!(card.run(&layout, &trace).unwrap_err(), SruError::TraceInventory);
+    assert_eq!(
+        ClausTrainCard::new(source(), &layout, species(), [COS], vec![stage(0.7)], 1000,)
+            .unwrap_err(),
+        SruError::SulfurBearingInert(COS)
+    );
+    let trace = StreamInventory::new(&layout, [], [(TraceAccount::SodiumChloride, 1)]).unwrap();
+    assert_eq!(
+        card.run(&layout, &trace).unwrap_err(),
+        SruError::TraceInventory
+    );
     let ammonia = feed(&layout, &[(NH3, 10, -1), (O2, 5, 1)]);
-    assert!(matches!(card.run(&layout, &ammonia), Err(SruError::UnexpectedComponent(_))));
+    assert!(matches!(
+        card.run(&layout, &ammonia),
+        Err(SruError::UnexpectedComponent(_))
+    ));
     let explicit_pass = ClausTrainCard::new(
-        source(), &layout, species(), [NH3, O2], vec![stage(0.7)], 1000,
-    ).unwrap();
+        source(),
+        &layout,
+        species(),
+        [NH3, O2],
+        vec![stage(0.7)],
+        1000,
+    )
+    .unwrap();
     let unchanged = explicit_pass.run(&layout, &ammonia).unwrap();
     assert_eq!(nmol(&unchanged.tail_gas, NH3), 9999);
     assert_eq!(nmol(&unchanged.tail_gas, O2), 5001);
@@ -396,33 +517,50 @@ fn undefined_sulfur_chemistry_and_free_traces_are_refused() {
 #[test]
 fn sulfur_slot_and_active_roles_require_exact_tokens_and_atom_vectors() {
     let layout = layout();
-    let wrong = SruSpecies { hydrogen_sulfide: N2, ..species() };
-    assert_eq!(ClausTrainCard::new(
-        source(), &layout, wrong, [], vec![stage(0.7)], 1000,
-    ).unwrap_err(), SruError::WrongSpecies(N2));
-    let duplicate = SruSpecies { water: H2S, ..species() };
-    assert_eq!(ClausTrainCard::new(
-        source(), &layout, duplicate, [], vec![stage(0.7)], 1000,
-    ).unwrap_err(), SruError::DuplicateComponent(H2S));
+    let wrong = SruSpecies {
+        hydrogen_sulfide: N2,
+        ..species()
+    };
+    assert_eq!(
+        ClausTrainCard::new(source(), &layout, wrong, [], vec![stage(0.7)], 1000,).unwrap_err(),
+        SruError::WrongSpecies(N2)
+    );
+    let duplicate = SruSpecies {
+        water: H2S,
+        ..species()
+    };
+    assert_eq!(
+        ClausTrainCard::new(source(), &layout, duplicate, [], vec![stage(0.7)], 1000,).unwrap_err(),
+        SruError::DuplicateComponent(H2S)
+    );
     for inerts in [vec![N2, N2], vec![H2S]] {
-        assert!(matches!(ClausTrainCard::new(
-            source(), &layout, species(), inerts, vec![stage(0.7)], 1000,
-        ), Err(SruError::DuplicateComponent(_))));
+        assert!(matches!(
+            ClausTrainCard::new(source(), &layout, species(), inerts, vec![stage(0.7)], 1000,),
+            Err(SruError::DuplicateComponent(_))
+        ));
     }
     for altered in [
         layout_with_sulfur(b"wrong-token", "S8", &[(16, 8)]),
         layout_with_sulfur(b"wrong-formula", "S", &[(16, 2)]),
     ] {
-        assert_eq!(ClausTrainCard::new(
-            source(), &altered, species(), [], vec![stage(0.7)], 1000,
-        ).unwrap_err(), SruError::WrongSpecies(S));
+        assert_eq!(
+            ClausTrainCard::new(source(), &altered, species(), [], vec![stage(0.7)], 1000,)
+                .unwrap_err(),
+            SruError::WrongSpecies(S)
+        );
     }
 }
 
 #[test]
 fn large_off_ratio_penalty_clamps_to_finite_zero_conversion() {
     let layout = layout();
-    let card = card(&layout, vec![ClausStageCard { ratio_penalty: f64::MAX, ..stage(0.7) }]);
+    let card = card(
+        &layout,
+        vec![ClausStageCard {
+            ratio_penalty: f64::MAX,
+            ..stage(0.7)
+        }],
+    );
     let inlet = feed(&layout, &[(H2S, i64::MAX, -1), (SO2, 0, 1)]);
     let run = card.run(&layout, &inlet).unwrap();
     assert_eq!(run.extents[0].1.0, 0);
@@ -440,38 +578,67 @@ fn product_representation_overflow_refuses_without_reducing_conversion() {
     assert_eq!(error, SruError::Overflow);
     assert_eq!(error.refusal_code(), Some(102));
     let sulfur_overflow = feed(&layout, &[(H2S, 2, 0), (SO2, 1, 0), (S, i64::MAX, 0)]);
-    assert_eq!(card.run(&layout, &sulfur_overflow).unwrap_err().refusal_code(), Some(102));
+    assert_eq!(
+        card.run(&layout, &sulfur_overflow)
+            .unwrap_err()
+            .refusal_code(),
+        Some(102)
+    );
 }
 
 #[test]
 fn configuration_identity_covers_the_entire_declared_stage_law_and_capacity() {
     let layout = layout();
-    let base = ClausTrainCard::new(
-        source(), &layout, species(), [N2], vec![stage(0.7)], 6000,
-    ).unwrap();
+    let base =
+        ClausTrainCard::new(source(), &layout, species(), [N2], vec![stage(0.7)], 6000).unwrap();
     for changed in [
-        ClausStageCard { temperature_k: 601.0, ..stage(0.7) },
-        ClausStageCard { maximum_conversion: 0.6, ..stage(0.7) },
-        ClausStageCard { ratio_penalty: 0.1, ..stage(0.7) },
-        ClausStageCard { sulfur_dew_point_k: 401.0, ..stage(0.7) },
-        ClausStageCard { dew_margin_k: 26.0, ..stage(0.7) },
+        ClausStageCard {
+            temperature_k: 601.0,
+            ..stage(0.7)
+        },
+        ClausStageCard {
+            maximum_conversion: 0.6,
+            ..stage(0.7)
+        },
+        ClausStageCard {
+            ratio_penalty: 0.1,
+            ..stage(0.7)
+        },
+        ClausStageCard {
+            sulfur_dew_point_k: 401.0,
+            ..stage(0.7)
+        },
+        ClausStageCard {
+            dew_margin_k: 26.0,
+            ..stage(0.7)
+        },
     ] {
-        let revised = ClausTrainCard::new(
-            source(), &layout, species(), [N2], vec![changed], 6000,
-        ).unwrap();
+        let revised =
+            ClausTrainCard::new(source(), &layout, species(), [N2], vec![changed], 6000).unwrap();
         assert_ne!(base.configuration_digest(), revised.configuration_digest());
     }
-    let capacity = ClausTrainCard::new(
-        source(), &layout, species(), [N2], vec![stage(0.7)], 6001,
-    ).unwrap();
+    let capacity =
+        ClausTrainCard::new(source(), &layout, species(), [N2], vec![stage(0.7)], 6001).unwrap();
     assert_ne!(base.configuration_digest(), capacity.configuration_digest());
     let inert = ClausTrainCard::new(
-        source(), &layout, species(), [CO2, N2], vec![stage(0.7)], 6000,
-    ).unwrap();
+        source(),
+        &layout,
+        species(),
+        [CO2, N2],
+        vec![stage(0.7)],
+        6000,
+    )
+    .unwrap();
     assert_ne!(base.configuration_digest(), inert.configuration_digest());
     let same = ClausTrainCard::new(
-        source(), &layout, species(), [N2, CO2], vec![stage(0.7)], 6000,
-    ).unwrap();
+        source(),
+        &layout,
+        species(),
+        [N2, CO2],
+        vec![stage(0.7)],
+        6000,
+    )
+    .unwrap();
     assert_eq!(inert.configuration_digest(), same.configuration_digest());
 }
 
@@ -499,19 +666,33 @@ fn rebind_and_repeat_preserve_products_and_independent_extent_replay() {
     assert_closed(&layout, &rebound, &inlet, &second);
     let mut invented = second.extents;
     invented[0].1.0 += 1;
-    assert!(audit_molecular_step(
-        &UnitId::parse("SRU-TEST/CLAUS-1").unwrap(), SimTimeNs(0),
-        rebound.reactions().card(), &layout, &weights(),
-        &StepMaterials {
-            inflows: std::slice::from_ref(&inlet),
-            outflows: &[second.tail_gas, second.recovered_sulfur],
-            ..Default::default()
-        },
-        MolecularModel::Reactions { matrix: rebound.reactions(), extents: &invented },
-    ).is_err());
+    assert!(
+        audit_molecular_step(
+            &UnitId::parse("SRU-TEST/CLAUS-1").unwrap(),
+            SimTimeNs(0),
+            rebound.reactions().card(),
+            &layout,
+            &weights(),
+            &StepMaterials {
+                inflows: std::slice::from_ref(&inlet),
+                outflows: &[second.tail_gas, second.recovered_sulfur],
+                ..Default::default()
+            },
+            MolecularModel::Reactions {
+                matrix: rebound.reactions(),
+                extents: &invented
+            },
+        )
+        .is_err()
+    );
     let changed_layout = layout_with_sulfur(b"other-revision", "S", &[(16, 1)]);
     let empty = feed(&changed_layout, &[]);
-    assert_eq!(rebound.run(&changed_layout, &empty).unwrap_err(), SruError::LayoutMismatch);
-    assert_eq!(rebound.rebind(&changed_layout, source()).unwrap_err(), SruError::LayoutMismatch);
+    assert_eq!(
+        rebound.run(&changed_layout, &empty).unwrap_err(),
+        SruError::LayoutMismatch
+    );
+    assert_eq!(
+        rebound.rebind(&changed_layout, source()).unwrap_err(),
+        SruError::LayoutMismatch
+    );
 }
-

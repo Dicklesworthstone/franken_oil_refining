@@ -17,8 +17,13 @@
 use crate::cdu::{CutCard, CutError, Draw, FeedAccount};
 use crate::recovery::quantize_fraction;
 use forl_balance::closure::StreamReactionError;
-use forl_balance::{ApportionmentError, ApportionmentReceipt, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
-use forl_stream::{ComponentIx, ComponentLayout, InventoryError, MaterialAmount, SplitError, StreamInventory};
+use forl_balance::{
+    ApportionmentError, ApportionmentReceipt, ReactionColumn, ReactionError, ReactionExtent,
+    StoichMatrix,
+};
+use forl_stream::{
+    ComponentIx, ComponentLayout, InventoryError, MaterialAmount, SplitError, StreamInventory,
+};
 use forl_types::{Digest32, Encoder, HostScope, UnitCardRef};
 use std::collections::BTreeSet;
 
@@ -34,7 +39,12 @@ pub struct SruSpecies {
 
 impl SruSpecies {
     fn ordered(self) -> [ComponentIx; 4] {
-        [self.hydrogen_sulfide, self.sulfur_dioxide, self.water, self.elemental_sulfur]
+        [
+            self.hydrogen_sulfide,
+            self.sulfur_dioxide,
+            self.water,
+            self.elemental_sulfur,
+        ]
     }
 }
 
@@ -102,15 +112,22 @@ pub struct ClausProducts {
 #[derive(Debug, PartialEq, Eq)]
 pub enum SruError {
     InvalidCard,
-    InvalidStage { stage: usize },
-    BelowSulfurDewPoint { stage: usize },
+    InvalidStage {
+        stage: usize,
+    },
+    BelowSulfurDewPoint {
+        stage: usize,
+    },
     WrongSpecies(ComponentIx),
     DuplicateComponent(ComponentIx),
     SulfurBearingInert(ComponentIx),
     UnexpectedComponent(ComponentIx),
     TraceInventory,
     LayoutMismatch,
-    CapacityExceeded { actual_sulfur_nmol: i128, maximum_sulfur_nmol: i128 },
+    CapacityExceeded {
+        actual_sulfur_nmol: i128,
+        maximum_sulfur_nmol: i128,
+    },
     Overflow,
     Inventory(InventoryError),
     Reaction(ReactionError),
@@ -121,33 +138,51 @@ pub enum SruError {
 impl SruError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::InvalidCard | Self::InvalidStage { .. } | Self::WrongSpecies(_)
-            | Self::DuplicateComponent(_) | Self::SulfurBearingInert(_) => Some(902),
+            Self::InvalidCard
+            | Self::InvalidStage { .. }
+            | Self::WrongSpecies(_)
+            | Self::DuplicateComponent(_)
+            | Self::SulfurBearingInert(_) => Some(902),
             Self::BelowSulfurDewPoint { .. } => Some(110),
             Self::UnexpectedComponent(_) | Self::TraceInventory => Some(106),
             Self::CapacityExceeded { .. } => Some(111),
-            Self::Overflow | Self::Inventory(InventoryError::Overflow)
+            Self::Overflow
+            | Self::Inventory(InventoryError::Overflow)
             | Self::StreamReaction(StreamReactionError::Inventory(InventoryError::Overflow))
-            | Self::Route(CutError::Inventory(InventoryError::Overflow)
-                | CutError::Split(SplitError::Apportionment(_) | SplitError::Overflow | SplitError::InvalidAllocation)) => Some(102),
-            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => error.refusal_code(),
+            | Self::Route(
+                CutError::Inventory(InventoryError::Overflow)
+                | CutError::Split(
+                    SplitError::Apportionment(_)
+                    | SplitError::Overflow
+                    | SplitError::InvalidAllocation,
+                ),
+            ) => Some(102),
+            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => {
+                error.refusal_code()
+            }
             _ => None,
         }
     }
 
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
-            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => error.subcase(),
-            Self::Route(CutError::Split(SplitError::Apportionment(_))) => Some(ApportionmentError::SUBCASE),
+            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => {
+                error.subcase()
+            }
+            Self::Route(CutError::Split(SplitError::Apportionment(_))) => {
+                Some(ApportionmentError::SUBCASE)
+            }
             _ => None,
         }
     }
 
     pub fn raised_by(&self) -> &'static str {
         match self {
-            Self::Reaction(_) | Self::StreamReaction(StreamReactionError::Reaction(_))
+            Self::Reaction(_)
+            | Self::StreamReaction(StreamReactionError::Reaction(_))
             | Self::Route(CutError::Split(SplitError::Apportionment(_))) => "forl-balance",
-            Self::Inventory(_) | Self::StreamReaction(StreamReactionError::Inventory(_))
+            Self::Inventory(_)
+            | Self::StreamReaction(StreamReactionError::Inventory(_))
             | Self::Route(CutError::Inventory(_) | CutError::Split(_)) => "forl-stream",
             _ => "forl-unitops",
         }
@@ -190,11 +225,16 @@ impl ClausTrainCard {
             return Err(InvalidCard);
         }
         for (stage, point) in stages.iter().enumerate() {
-            if !point.temperature_k.is_finite() || point.temperature_k <= 0.0
-                || !point.sulfur_dew_point_k.is_finite() || point.sulfur_dew_point_k <= 0.0
-                || !point.dew_margin_k.is_finite() || point.dew_margin_k < 0.0
-                || !point.maximum_conversion.is_finite() || !(0.0..=1.0).contains(&point.maximum_conversion)
-                || !point.ratio_penalty.is_finite() || point.ratio_penalty < 0.0
+            if !point.temperature_k.is_finite()
+                || point.temperature_k <= 0.0
+                || !point.sulfur_dew_point_k.is_finite()
+                || point.sulfur_dew_point_k <= 0.0
+                || !point.dew_margin_k.is_finite()
+                || point.dew_margin_k < 0.0
+                || !point.maximum_conversion.is_finite()
+                || !(0.0..=1.0).contains(&point.maximum_conversion)
+                || !point.ratio_penalty.is_finite()
+                || point.ratio_penalty < 0.0
             {
                 return Err(InvalidStage { stage });
             }
@@ -210,8 +250,11 @@ impl ClausTrainCard {
             (species.water, "H2O", &[(1, 2), (8, 1)][..]),
             (species.elemental_sulfur, "S", &[(16, 1)][..]),
         ] {
-            if !components.insert(component) { return Err(DuplicateComponent(component)); }
-            let formula = layout.bind_species(component)
+            if !components.insert(component) {
+                return Err(DuplicateComponent(component));
+            }
+            let formula = layout
+                .bind_species(component)
                 .map_err(|error| Reaction(ReactionError::LayoutBinding(error)))?;
             if formula.species.as_str() != name || formula.atoms.as_ref() != atoms {
                 return Err(WrongSpecies(component));
@@ -222,77 +265,145 @@ impl ClausTrainCard {
             if components.contains(&component) || !inert_set.insert(component) {
                 return Err(DuplicateComponent(component));
             }
-            let formula = layout.bind_species(component)
+            let formula = layout
+                .bind_species(component)
                 .map_err(|error| Reaction(ReactionError::LayoutBinding(error)))?;
             if formula.atoms.iter().any(|&(z, _)| z == 16) {
                 return Err(SulfurBearingInert(component));
             }
         }
         let selected: Vec<_> = components.iter().copied().collect();
-        let coefficients = selected.iter().map(|&component| {
-            if component == species.hydrogen_sulfide { -2 }
-            else if component == species.sulfur_dioxide { -1 }
-            else if component == species.water { 2 }
-            else { 3 }
-        }).collect();
-        let reactions = StoichMatrix::admit_in_layout(card, layout, &selected,
-            vec![ReactionColumn { index: 0, coefficients }]).map_err(Reaction)?;
-        let condenser = CutCard::new(layout, components.iter().chain(&inert_set).map(|&component| {
-            let draw = if component == species.elemental_sulfur { Draw::AtmosphericResidue } else { Draw::OffGas };
-            (FeedAccount::Component(component), draw.exclusive())
-        })).map_err(Route)?;
-        Ok(Self { layout: layout.digest(), species, inerts: inert_set, stages,
-            maximum_inlet_sulfur_nmol, reactions, condenser })
+        let coefficients = selected
+            .iter()
+            .map(|&component| {
+                if component == species.hydrogen_sulfide {
+                    -2
+                } else if component == species.sulfur_dioxide {
+                    -1
+                } else if component == species.water {
+                    2
+                } else {
+                    3
+                }
+            })
+            .collect();
+        let reactions = StoichMatrix::admit_in_layout(
+            card,
+            layout,
+            &selected,
+            vec![ReactionColumn {
+                index: 0,
+                coefficients,
+            }],
+        )
+        .map_err(Reaction)?;
+        let condenser = CutCard::new(
+            layout,
+            components.iter().chain(&inert_set).map(|&component| {
+                let draw = if component == species.elemental_sulfur {
+                    Draw::AtmosphericResidue
+                } else {
+                    Draw::OffGas
+                };
+                (FeedAccount::Component(component), draw.exclusive())
+            }),
+        )
+        .map_err(Route)?;
+        Ok(Self {
+            layout: layout.digest(),
+            species,
+            inerts: inert_set,
+            stages,
+            maximum_inlet_sulfur_nmol,
+            reactions,
+            condenser,
+        })
     }
 
-    pub fn species(&self) -> SruSpecies { self.species }
+    pub fn species(&self) -> SruSpecies {
+        self.species
+    }
 
-    pub fn reactions(&self) -> &StoichMatrix { &self.reactions }
+    pub fn reactions(&self) -> &StoichMatrix {
+        &self.reactions
+    }
 
-    pub fn stage_cards(&self) -> &[ClausStageCard] { &self.stages }
+    pub fn stage_cards(&self) -> &[ClausStageCard] {
+        &self.stages
+    }
 
     pub fn configuration_digest(&self) -> Digest32 {
         let mut body = Encoder::new();
         body.field(self.layout.as_bytes());
-        for component in self.species.ordered() { body.field(&component.0.to_le_bytes()); }
+        for component in self.species.ordered() {
+            body.field(&component.0.to_le_bytes());
+        }
         body.field(&(self.inerts.len() as u64).to_le_bytes());
-        for component in &self.inerts { body.field(&component.0.to_le_bytes()); }
+        for component in &self.inerts {
+            body.field(&component.0.to_le_bytes());
+        }
         body.field(&(self.stages.len() as u64).to_le_bytes());
         for point in &self.stages {
-            for value in [point.temperature_k, point.maximum_conversion, point.ratio_penalty,
-                point.sulfur_dew_point_k, point.dew_margin_k]
-            {
+            for value in [
+                point.temperature_k,
+                point.maximum_conversion,
+                point.ratio_penalty,
+                point.sulfur_dew_point_k,
+                point.dew_margin_k,
+            ] {
                 body.field(&value.to_bits().to_le_bytes());
             }
         }
         body.field(&self.maximum_inlet_sulfur_nmol.to_le_bytes());
-        Digest32::of("forl.claus-train.configuration.provisional.v1", &body.into_bytes())
+        Digest32::of(
+            "forl.claus-train.configuration.provisional.v1",
+            &body.into_bytes(),
+        )
     }
 
     pub fn rebind(self, layout: &ComponentLayout, card: UnitCardRef) -> Result<Self, SruError> {
-        if self.layout != layout.digest() { return Err(SruError::LayoutMismatch); }
-        Self::new(card, layout, self.species, self.inerts, self.stages, self.maximum_inlet_sulfur_nmol)
+        if self.layout != layout.digest() {
+            return Err(SruError::LayoutMismatch);
+        }
+        Self::new(
+            card,
+            layout,
+            self.species,
+            self.inerts,
+            self.stages,
+            self.maximum_inlet_sulfur_nmol,
+        )
     }
 
-    pub fn run(&self, layout: &ComponentLayout, feed: &StreamInventory) -> Result<ClausProducts, SruError> {
+    pub fn run(
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+    ) -> Result<ClausProducts, SruError> {
         use SruError::*;
         if self.layout != layout.digest() || feed.layout_digest() != self.layout {
             return Err(LayoutMismatch);
         }
-        if !feed.traces().is_empty() { return Err(TraceInventory); }
+        if !feed.traces().is_empty() {
+            return Err(TraceInventory);
+        }
         for (&component, material) in feed.rows() {
             if !self.species.ordered().contains(&component) && !self.inerts.contains(&component) {
                 return Err(UnexpectedComponent(component));
             }
-            if !matches!(material, MaterialAmount::Species { .. }) { return Err(UnexpectedComponent(component)); }
+            if !matches!(material, MaterialAmount::Species { .. }) {
+                return Err(UnexpectedComponent(component));
+            }
         }
         let acid_sulfur_nmol = physical_nmol(feed, self.species.hydrogen_sulfide)?
             + physical_nmol(feed, self.species.sulfur_dioxide)?;
         let incoming_elemental_sulfur_nmol = physical_nmol(feed, self.species.elemental_sulfur)?;
         let inlet_sulfur_nmol = acid_sulfur_nmol + incoming_elemental_sulfur_nmol;
         if inlet_sulfur_nmol > self.maximum_inlet_sulfur_nmol {
-            return Err(CapacityExceeded { actual_sulfur_nmol: inlet_sulfur_nmol,
-                maximum_sulfur_nmol: self.maximum_inlet_sulfur_nmol });
+            return Err(CapacityExceeded {
+                actual_sulfur_nmol: inlet_sulfur_nmol,
+                maximum_sulfur_nmol: self.maximum_inlet_sulfur_nmol,
+            });
         }
         // Incoming S is an existing product, never new conversion. Condensing
         // it before the stages also keeps every reaction stage's S stock clear.
@@ -301,19 +412,28 @@ impl ClausTrainCard {
         let mut reports = Vec::with_capacity(self.stages.len());
         let mut total_extent = 0i64;
         for &stage in &self.stages {
-            let report = evaluate_stage(stage,
+            let report = evaluate_stage(
+                stage,
                 physical_nmol(&tail_gas, self.species.hydrogen_sulfide)?,
-                physical_nmol(&tail_gas, self.species.sulfur_dioxide)?)?;
+                physical_nmol(&tail_gas, self.species.sulfur_dioxide)?,
+            )?;
             let extent = report.extent;
             if extent.0 != 0 {
                 // A representation limit cannot silently reduce a physical
                 // conversion. Refuse before executing rather than clipping it.
-                for (component, coefficient) in [(self.species.water, 2i128), (self.species.elemental_sulfur, 3)] {
-                    if i128::from(whole(&tail_gas, component)?) + coefficient * i128::from(extent.0) > i128::from(i64::MAX) {
+                for (component, coefficient) in [
+                    (self.species.water, 2i128),
+                    (self.species.elemental_sulfur, 3),
+                ] {
+                    if i128::from(whole(&tail_gas, component)?) + coefficient * i128::from(extent.0)
+                        > i128::from(i64::MAX)
+                    {
                         return Err(Overflow);
                     }
                 }
-                let reacted = self.reactions.apply_to_stream(layout, &tail_gas, &[(0, extent)])
+                let reacted = self
+                    .reactions
+                    .apply_to_stream(layout, &tail_gas, &[(0, extent)])
                     .map_err(StreamReaction)?;
                 let (gas, sulfur, split_receipts) = self.condense(layout, &reacted)?;
                 tail_gas = gas;
@@ -325,17 +445,27 @@ impl ClausTrainCard {
         }
         let recovered_sulfur = StreamInventory::mix(layout, &sulfur_draws).map_err(Inventory)?;
         let produced_sulfur_umol = 3 * i128::from(total_extent);
-        let acid_sulfur_recovery = (acid_sulfur_nmol != 0).then(|| {
-            produced_sulfur_umol as f64 * 1000.0 / acid_sulfur_nmol as f64
-        });
-        Ok(ClausProducts { tail_gas, recovered_sulfur, extents: [(0, ReactionExtent(total_extent))],
-            stages: reports, receipts, inlet_sulfur_nmol, incoming_elemental_sulfur_nmol,
-            produced_sulfur_umol, acid_sulfur_recovery, generation_scope: HostScope::OneHost })
+        let acid_sulfur_recovery = (acid_sulfur_nmol != 0)
+            .then(|| produced_sulfur_umol as f64 * 1000.0 / acid_sulfur_nmol as f64);
+        Ok(ClausProducts {
+            tail_gas,
+            recovered_sulfur,
+            extents: [(0, ReactionExtent(total_extent))],
+            stages: reports,
+            receipts,
+            inlet_sulfur_nmol,
+            incoming_elemental_sulfur_nmol,
+            produced_sulfur_umol,
+            acid_sulfur_recovery,
+            generation_scope: HostScope::OneHost,
+        })
     }
 
-    fn condense(&self, layout: &ComponentLayout, feed: &StreamInventory)
-        -> Result<(StreamInventory, StreamInventory, Vec<ApportionmentReceipt>), SruError>
-    {
+    fn condense(
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+    ) -> Result<(StreamInventory, StreamInventory, Vec<ApportionmentReceipt>), SruError> {
         let result = self.condenser.run(layout, feed).map_err(SruError::Route)?;
         let [tail_gas, _, _, _, _, sulfur, _] = result.streams;
         Ok((tail_gas, sulfur, result.receipts))
@@ -353,35 +483,56 @@ fn whole(feed: &StreamInventory, component: ComponentIx) -> Result<i64, SruError
 fn physical_nmol(feed: &StreamInventory, component: ComponentIx) -> Result<i128, SruError> {
     match feed.rows().get(&component) {
         None => Ok(0),
-        Some(MaterialAmount::Species { umol, carry_nmol }) => Ok(i128::from(*umol) * 1000 + i128::from(*carry_nmol)),
+        Some(MaterialAmount::Species { umol, carry_nmol }) => {
+            Ok(i128::from(*umol) * 1000 + i128::from(*carry_nmol))
+        }
         _ => Err(SruError::UnexpectedComponent(component)),
     }
 }
 
-fn evaluate_stage(point: ClausStageCard, h2s: i128, so2: i128) -> Result<ClausStageReport, SruError> {
+fn evaluate_stage(
+    point: ClausStageCard,
+    h2s: i128,
+    so2: i128,
+) -> Result<ClausStageReport, SruError> {
     let mut report = ClausStageReport {
-        temperature_k: point.temperature_k, inlet_hydrogen_sulfide_nmol: h2s,
-        inlet_sulfur_dioxide_nmol: so2, inlet_ratio: None, kinetic_conversion: 0.0,
-        stoichiometric_ceiling: 0.0, target_conversion: 0.0, actual_conversion: 0.0,
-        maximum_extent_umol: 0, extent: ReactionExtent(0), produced_sulfur_umol: 0,
-        quantization_residual_nmol: 0.0, limit: ClausStageLimit::MissingReactant,
+        temperature_k: point.temperature_k,
+        inlet_hydrogen_sulfide_nmol: h2s,
+        inlet_sulfur_dioxide_nmol: so2,
+        inlet_ratio: None,
+        kinetic_conversion: 0.0,
+        stoichiometric_ceiling: 0.0,
+        target_conversion: 0.0,
+        actual_conversion: 0.0,
+        maximum_extent_umol: 0,
+        extent: ReactionExtent(0),
+        produced_sulfur_umol: 0,
+        quantization_residual_nmol: 0.0,
+        limit: ClausStageLimit::MissingReactant,
     };
-    if h2s == 0 || so2 == 0 { return Ok(report); }
+    if h2s == 0 || so2 == 0 {
+        return Ok(report);
+    }
     let ratio = h2s as f64 / so2 as f64;
     let deviation = ratio - 2.0;
     // Very large penalty products have the same clamped result as +infinity.
     // Report the finite zero conversion, never an infinite diagnostic or NaN.
     let penalty = point.ratio_penalty * deviation * deviation;
-    let kinetic = if !penalty.is_finite() || penalty >= point.maximum_conversion { 0.0 }
-        else { point.maximum_conversion - penalty };
+    let kinetic = if !penalty.is_finite() || penalty >= point.maximum_conversion {
+        0.0
+    } else {
+        point.maximum_conversion - penalty
+    };
     let acid = h2s + so2;
     let ceiling = (3.0 * (h2s as f64 / 2.0).min(so2 as f64) / acid as f64).min(1.0);
     let target = kinetic.min(ceiling);
     // Reactions consume complete micromoles. Dividing actual nanomoles before
     // quantization prevents a negative carry from being consumed as a full unit.
-    let maximum_extent = i64::try_from((h2s / 2000).min(so2 / 1000)).map_err(|_| SruError::Overflow)?;
+    let maximum_extent =
+        i64::try_from((h2s / 2000).min(so2 / 1000)).map_err(|_| SruError::Overflow)?;
     let fraction = (target / ceiling).clamp(0.0, 1.0);
-    let extent = i64::try_from(quantize_fraction(fraction, maximum_extent as u64)).map_err(|_| SruError::Overflow)?;
+    let extent = i64::try_from(quantize_fraction(fraction, maximum_extent as u64))
+        .map_err(|_| SruError::Overflow)?;
     let produced = 3 * i128::from(extent);
     report.inlet_ratio = Some(ratio);
     report.kinetic_conversion = kinetic;
@@ -392,9 +543,14 @@ fn evaluate_stage(point: ClausStageCard, h2s: i128, so2: i128) -> Result<ClausSt
     report.extent = ReactionExtent(extent);
     report.produced_sulfur_umol = produced;
     report.quantization_residual_nmol = produced as f64 * 1000.0 - target * acid as f64;
-    report.limit = if target == 0.0 { ClausStageLimit::ZeroConversion }
-        else if extent == 0 { ClausStageLimit::IntegerGrain }
-        else if kinetic >= ceiling { ClausStageLimit::StoichiometricCeiling }
-        else { ClausStageLimit::KineticConversion };
+    report.limit = if target == 0.0 {
+        ClausStageLimit::ZeroConversion
+    } else if extent == 0 {
+        ClausStageLimit::IntegerGrain
+    } else if kinetic >= ceiling {
+        ClausStageLimit::StoichiometricCeiling
+    } else {
+        ClausStageLimit::KineticConversion
+    };
     Ok(report)
 }

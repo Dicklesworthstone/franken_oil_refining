@@ -171,7 +171,10 @@ pub enum OxidationError {
     TraceInventory,
     LayoutMismatch,
     OutsideDomain,
-    CapacityExceeded { actual_nmol: u128, maximum_nmol: u128 },
+    CapacityExceeded {
+        actual_nmol: u128,
+        maximum_nmol: u128,
+    },
     Overflow,
     Inventory(InventoryError),
     Reaction(ReactionError),
@@ -181,30 +184,43 @@ pub enum OxidationError {
 impl OxidationError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::InvalidCard | Self::WrongSpecies(_) | Self::DuplicateComponent(_)
+            Self::InvalidCard
+            | Self::WrongSpecies(_)
+            | Self::DuplicateComponent(_)
             | Self::NonInertComponent(_) => Some(902),
             Self::UnexpectedComponent(_) | Self::TraceInventory | Self::OutsideDomain => Some(106),
             Self::CapacityExceeded { .. } => Some(111),
-            Self::Overflow | Self::Inventory(InventoryError::Overflow)
+            Self::Overflow
+            | Self::Inventory(InventoryError::Overflow)
             | Self::StreamReaction(StreamReactionError::Inventory(InventoryError::Overflow))
             | Self::Reaction(ReactionError::AmountOutOfRange(_))
-            | Self::StreamReaction(StreamReactionError::Reaction(ReactionError::AmountOutOfRange(_))) => Some(102),
-            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => error.refusal_code(),
+            | Self::StreamReaction(StreamReactionError::Reaction(
+                ReactionError::AmountOutOfRange(_),
+            )) => Some(102),
+            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => {
+                error.refusal_code()
+            }
             _ => None,
         }
     }
 
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
-            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => error.subcase(),
+            Self::Reaction(error) | Self::StreamReaction(StreamReactionError::Reaction(error)) => {
+                error.subcase()
+            }
             _ => None,
         }
     }
 
     pub fn raised_by(&self) -> &'static str {
         match self {
-            Self::Reaction(_) | Self::StreamReaction(StreamReactionError::Reaction(_)) => "forl-balance",
-            Self::Inventory(_) | Self::StreamReaction(StreamReactionError::Inventory(_)) => "forl-stream",
+            Self::Reaction(_) | Self::StreamReaction(StreamReactionError::Reaction(_)) => {
+                "forl-balance"
+            }
+            Self::Inventory(_) | Self::StreamReaction(StreamReactionError::Inventory(_)) => {
+                "forl-stream"
+            }
             _ => "forl-unitops",
         }
     }
@@ -255,7 +271,10 @@ impl OxidationCard {
         domain: OxidationDomain,
     ) -> Result<Self, OxidationError> {
         use OxidationError::*;
-        if !domain.temperature_k.into_iter().all(|v| v.is_finite() && v > 0.0)
+        if !domain
+            .temperature_k
+            .into_iter()
+            .all(|v| v.is_finite() && v > 0.0)
             || domain.temperature_k[0] > domain.temperature_k[1]
             || !domain.ammonia_destruction_temperature_k.is_finite()
             || domain.ammonia_destruction_temperature_k <= 0.0
@@ -282,7 +301,8 @@ impl OxidationCard {
             if !components.insert(component) {
                 return Err(DuplicateComponent(component));
             }
-            let bound = layout.bind_species(component)
+            let bound = layout
+                .bind_species(component)
                 .map_err(|error| Reaction(ReactionError::LayoutBinding(error)))?;
             if bound.species.as_str() != token || bound.atoms.as_ref() != atoms {
                 return Err(WrongSpecies(component));
@@ -293,14 +313,19 @@ impl OxidationCard {
             if components.contains(&component) || !inert_set.insert(component) {
                 return Err(DuplicateComponent(component));
             }
-            let bound = layout.bind_species(component)
+            let bound = layout
+                .bind_species(component)
                 .map_err(|error| Reaction(ReactionError::LayoutBinding(error)))?;
             // N2, CO2 and water already have explicit roles. Other admitted
             // inerts are noble gases; a caller cannot hide COS, hydrocarbons
             // or another sulfur species in an unmodeled inert row.
             let noble: u8 = match bound.species.as_str() {
-                "He" => 2, "Ne" => 10, "Ar" => 18,
-                "Kr" => 36, "Xe" => 54, "Rn" => 86,
+                "He" => 2,
+                "Ne" => 10,
+                "Ar" => 18,
+                "Kr" => 36,
+                "Xe" => 54,
+                "Rn" => 86,
                 _ => return Err(NonInertComponent(component)),
             };
             if bound.atoms.as_ref() != [(noble, 1u16)] {
@@ -309,8 +334,10 @@ impl OxidationCard {
         }
         let mut targeted = BTreeSet::new();
         for target in &mut targets {
-            if species.fuel(target.fuel).is_none() || !targeted.insert(target.fuel)
-                || target.denominator == 0 || target.numerator > target.denominator
+            if species.fuel(target.fuel).is_none()
+                || !targeted.insert(target.fuel)
+                || target.denominator == 0
+                || target.numerator > target.denominator
             {
                 return Err(InvalidCard);
             }
@@ -324,37 +351,90 @@ impl OxidationCard {
         let selected: Vec<_> = components.into_iter().collect();
         // Columns are ordered by stable reaction index, never fuel priority.
         let mut stoichiometry = vec![
-            vec![(species.hydrogen_sulfide, -2), (species.oxygen, -3), (species.sulfur_dioxide, 2), (species.water, 2)],
-            vec![(species.sulfur, -1), (species.oxygen, -1), (species.sulfur_dioxide, 1)],
-            vec![(species.hydrogen, -2), (species.oxygen, -1), (species.water, 2)],
-            vec![(species.carbon_monoxide, -2), (species.oxygen, -1), (species.carbon_dioxide, 2)],
-            vec![(species.methane, -1), (species.oxygen, -2), (species.carbon_dioxide, 1), (species.water, 2)],
+            vec![
+                (species.hydrogen_sulfide, -2),
+                (species.oxygen, -3),
+                (species.sulfur_dioxide, 2),
+                (species.water, 2),
+            ],
+            vec![
+                (species.sulfur, -1),
+                (species.oxygen, -1),
+                (species.sulfur_dioxide, 1),
+            ],
+            vec![
+                (species.hydrogen, -2),
+                (species.oxygen, -1),
+                (species.water, 2),
+            ],
+            vec![
+                (species.carbon_monoxide, -2),
+                (species.oxygen, -1),
+                (species.carbon_dioxide, 2),
+            ],
+            vec![
+                (species.methane, -1),
+                (species.oxygen, -2),
+                (species.carbon_dioxide, 1),
+                (species.water, 2),
+            ],
         ];
         if let Some(ammonia) = species.ammonia {
-            stoichiometry.push(vec![(ammonia, -4), (species.oxygen, -3), (species.nitrogen, 2), (species.water, 6)]);
+            stoichiometry.push(vec![
+                (ammonia, -4),
+                (species.oxygen, -3),
+                (species.nitrogen, 2),
+                (species.water, 6),
+            ]);
         }
-        let columns = stoichiometry.into_iter().enumerate().map(|(index, terms)| ReactionColumn {
-            index: index as u32,
-            coefficients: selected.iter().map(|component| {
-                terms.iter().find(|(ix, _)| ix == component).map_or(0, |(_, coefficient)| *coefficient)
-            }).collect(),
-        }).collect();
-        let reactions = StoichMatrix::admit_in_layout(card, layout, &selected, columns).map_err(Reaction)?;
-        Ok(Self { layout: layout.digest(), species, inerts: inert_set, targets, domain, reactions })
+        let columns = stoichiometry
+            .into_iter()
+            .enumerate()
+            .map(|(index, terms)| ReactionColumn {
+                index: index as u32,
+                coefficients: selected
+                    .iter()
+                    .map(|component| {
+                        terms
+                            .iter()
+                            .find(|(ix, _)| ix == component)
+                            .map_or(0, |(_, coefficient)| *coefficient)
+                    })
+                    .collect(),
+            })
+            .collect();
+        let reactions =
+            StoichMatrix::admit_in_layout(card, layout, &selected, columns).map_err(Reaction)?;
+        Ok(Self {
+            layout: layout.digest(),
+            species,
+            inerts: inert_set,
+            targets,
+            domain,
+            reactions,
+        })
     }
 
-    pub fn species(&self) -> OxidationSpecies { self.species }
+    pub fn species(&self) -> OxidationSpecies {
+        self.species
+    }
 
-    pub fn reactions(&self) -> &StoichMatrix { &self.reactions }
+    pub fn reactions(&self) -> &StoichMatrix {
+        &self.reactions
+    }
 
     pub fn configuration_digest(&self) -> Digest32 {
         let mut body = Encoder::new();
         body.field(self.layout.as_bytes());
         let roles = self.species.ordered();
         body.field(&(roles.len() as u64).to_le_bytes());
-        for component in roles { body.field(&component.0.to_le_bytes()); }
+        for component in roles {
+            body.field(&component.0.to_le_bytes());
+        }
         body.field(&(self.inerts.len() as u64).to_le_bytes());
-        for component in &self.inerts { body.field(&component.0.to_le_bytes()); }
+        for component in &self.inerts {
+            body.field(&component.0.to_le_bytes());
+        }
         body.field(&(self.targets.len() as u64).to_le_bytes());
         for target in &self.targets {
             body.field(&target.fuel.reaction_index().to_le_bytes());
@@ -364,17 +444,42 @@ impl OxidationCard {
         for value in self.domain.temperature_k {
             body.field(&value.to_bits().to_le_bytes());
         }
-        body.field(&self.domain.ammonia_destruction_temperature_k.to_bits().to_le_bytes());
+        body.field(
+            &self
+                .domain
+                .ammonia_destruction_temperature_k
+                .to_bits()
+                .to_le_bytes(),
+        );
         match self.domain.maximum_feed_nmol {
             None => body.field(&[0]),
-            Some(limit) => { body.field(&[1]); body.field(&limit.to_le_bytes()); }
+            Some(limit) => {
+                body.field(&[1]);
+                body.field(&limit.to_le_bytes());
+            }
         }
-        Digest32::of("forl.oxidation.configuration.provisional.v1", &body.into_bytes())
+        Digest32::of(
+            "forl.oxidation.configuration.provisional.v1",
+            &body.into_bytes(),
+        )
     }
 
-    pub fn rebind(self, layout: &ComponentLayout, card: UnitCardRef) -> Result<Self, OxidationError> {
-        if layout.digest() != self.layout { return Err(OxidationError::LayoutMismatch); }
-        Self::new(card, layout, self.species, self.inerts, self.targets, self.domain)
+    pub fn rebind(
+        self,
+        layout: &ComponentLayout,
+        card: UnitCardRef,
+    ) -> Result<Self, OxidationError> {
+        if layout.digest() != self.layout {
+            return Err(OxidationError::LayoutMismatch);
+        }
+        Self::new(
+            card,
+            layout,
+            self.species,
+            self.inerts,
+            self.targets,
+            self.domain,
+        )
     }
 
     pub fn run(
@@ -387,12 +492,15 @@ impl OxidationCard {
         if layout.digest() != self.layout || feed.layout_digest() != self.layout {
             return Err(LayoutMismatch);
         }
-        if !temperature_k.is_finite() || temperature_k < self.domain.temperature_k[0]
+        if !temperature_k.is_finite()
+            || temperature_k < self.domain.temperature_k[0]
             || temperature_k > self.domain.temperature_k[1]
         {
             return Err(OutsideDomain);
         }
-        if !feed.traces().is_empty() { return Err(TraceInventory); }
+        if !feed.traces().is_empty() {
+            return Err(TraceInventory);
+        }
         let roles = self.species.ordered();
         let mut total_nmol = 0u128;
         for &component in feed.rows().keys() {
@@ -404,29 +512,48 @@ impl OxidationCard {
         }
         if let Some(maximum_nmol) = self.domain.maximum_feed_nmol {
             if total_nmol > maximum_nmol {
-                return Err(CapacityExceeded { actual_nmol: total_nmol, maximum_nmol });
+                return Err(CapacityExceeded {
+                    actual_nmol: total_nmol,
+                    maximum_nmol,
+                });
             }
         }
         let oxygen_available_nmol = nmol(feed, self.species.oxygen)?;
         let mut oxygen_remaining_nmol = oxygen_available_nmol;
         let mut oxygen_demand_nmol = 0i128;
-        let ammonia_temperature_limited = self.species.ammonia
-            .map(|ix| nmol(feed, ix)).transpose()?.is_some_and(|amount| amount > 0)
+        let ammonia_temperature_limited = self
+            .species
+            .ammonia
+            .map(|ix| nmol(feed, ix))
+            .transpose()?
+            .is_some_and(|amount| amount > 0)
             && temperature_k < self.domain.ammonia_destruction_temperature_k;
-        let mut extents: Vec<_> = self.reactions.reactions().iter()
-            .map(|column| (column.index, ReactionExtent(0))).collect();
+        let mut extents: Vec<_> = self
+            .reactions
+            .reactions()
+            .iter()
+            .map(|column| (column.index, ReactionExtent(0)))
+            .collect();
         let mut fuels = Vec::with_capacity(self.targets.len());
         for target in &self.targets {
-            let component = self.species.fuel(target.fuel).expect("validated fuel target");
+            let component = self
+                .species
+                .fuel(target.fuel)
+                .expect("validated fuel target");
             let inlet_fuel_nmol = nmol(feed, component)?;
-            let target_fuel_nmol = inlet_fuel_nmol.checked_mul(i128::from(target.numerator))
-                .ok_or(Overflow)? / i128::from(target.denominator);
+            let target_fuel_nmol = inlet_fuel_nmol
+                .checked_mul(i128::from(target.numerator))
+                .ok_or(Overflow)?
+                / i128::from(target.denominator);
             let (fuel_coefficient, oxygen_coefficient) = target.fuel.demand();
             let requested = target_fuel_nmol / (1000 * fuel_coefficient);
             let quantization_residual_nmol = target_fuel_nmol - requested * 1000 * fuel_coefficient;
-            let temperature_blocked = target.fuel == OxidationFuel::Ammonia && ammonia_temperature_limited;
+            let temperature_blocked =
+                target.fuel == OxidationFuel::Ammonia && ammonia_temperature_limited;
             let eligible = if temperature_blocked { 0 } else { requested };
-            oxygen_demand_nmol = oxygen_demand_nmol.checked_add(eligible * oxygen_coefficient * 1000).ok_or(Overflow)?;
+            oxygen_demand_nmol = oxygen_demand_nmol
+                .checked_add(eligible * oxygen_coefficient * 1000)
+                .ok_or(Overflow)?;
             let executed = eligible.min(oxygen_remaining_nmol / (1000 * oxygen_coefficient));
             oxygen_remaining_nmol -= executed * oxygen_coefficient * 1000;
             let executed_extent_umol = i64::try_from(executed).map_err(|_| Overflow)?;
@@ -438,26 +565,39 @@ impl OxidationCard {
                 requested_extent_umol: i64::try_from(requested).map_err(|_| Overflow)?,
                 executed_extent_umol,
                 quantization_residual_nmol,
-                temperature_withheld_extent_umol: i64::try_from(requested - eligible).map_err(|_| Overflow)?,
-                oxygen_shortfall_extent_umol: i64::try_from(eligible - executed).map_err(|_| Overflow)?,
+                temperature_withheld_extent_umol: i64::try_from(requested - eligible)
+                    .map_err(|_| Overflow)?,
+                oxygen_shortfall_extent_umol: i64::try_from(eligible - executed)
+                    .map_err(|_| Overflow)?,
                 residual_fuel_nmol: inlet_fuel_nmol - executed * fuel_coefficient * 1000,
             });
         }
-        let effluent = self.reactions.apply_to_stream(layout, feed, &extents).map_err(StreamReaction)?;
+        let effluent = self
+            .reactions
+            .apply_to_stream(layout, feed, &extents)
+            .map_err(StreamReaction)?;
         let inlet_sulfur_nmol = nmol(feed, self.species.hydrogen_sulfide)?
-            + nmol(feed, self.species.sulfur)? + nmol(feed, self.species.sulfur_dioxide)?;
+            + nmol(feed, self.species.sulfur)?
+            + nmol(feed, self.species.sulfur_dioxide)?;
         let report = OxidationReport {
             oxygen_available_nmol,
             oxygen_demand_nmol,
             oxygen_consumed_nmol: oxygen_available_nmol - nmol(&effluent, self.species.oxygen)?,
-            oxygen_limited: fuels.iter().any(|fuel| fuel.oxygen_shortfall_extent_umol > 0),
+            oxygen_limited: fuels
+                .iter()
+                .any(|fuel| fuel.oxygen_shortfall_extent_umol > 0),
             grain_limited: fuels.iter().any(|fuel| fuel.quantization_residual_nmol > 0),
             ammonia_temperature_limited,
             inlet_sulfur_nmol,
             outlet_sulfur_dioxide_nmol: nmol(&effluent, self.species.sulfur_dioxide)?,
-            residual_sulfur_nmol: nmol(&effluent, self.species.hydrogen_sulfide)? + nmol(&effluent, self.species.sulfur)?,
+            residual_sulfur_nmol: nmol(&effluent, self.species.hydrogen_sulfide)?
+                + nmol(&effluent, self.species.sulfur)?,
             fuels,
         };
-        Ok(OxidationProducts { effluent, extents, report })
+        Ok(OxidationProducts {
+            effluent,
+            extents,
+            report,
+        })
     }
 }
