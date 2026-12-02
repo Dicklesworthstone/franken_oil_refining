@@ -261,6 +261,41 @@ new suite remains pending on an authorized RCH worker or DSR build host:
 
     cargo test --locked -p forl-unitops --test oxidation
 
+## Staged Claus conversion and sulfur recovery
+
+sru::ClausTrainCard supplies a provisional BD-117.3 train of one to 32 evaluated
+Claus stages. Each stage executes the admitted column 2 H2S + SO2 -> 3 S + 2 H2O.
+Its conversion target is the characterized maximum minus a quadratic penalty
+for deviation of the actual H2S/SO2 ratio from 2, clamped to zero and to the
+limiting-reactant ceiling. Missing reactants bypass ratio formation; an air
+upset therefore gives real slip or lower recovery, not negative species.
+
+The shared conversion quantizer settles the stage extent inside the exact
+integer stock limit, including signed molecular carries. Reports distinguish
+target and actual conversion, expose the grain discrepancy, and name the
+active bound. Actual stage conversions give the recovery product rule up to
+floating evaluation of that report; the material boundary itself closes in
+exact integer amounts. The same admitted reaction matrix replays the summed
+stage extents against the combined tail-gas and sulfur products.
+
+An existing CutCard with exclusive exact routing draws elemental sulfur before
+the first stage and between subsequent stages. Incoming elemental sulfur is
+reported separately and is never counted as newly generated recovery. No other
+material disappears in the condensers. The capacity limit counts every actual
+inlet sulfur atom, including carries and incoming elemental sulfur. All other
+admitted components must be explicitly declared sulfur-free defined species;
+COS, CS2 and sulfur allotropes are outside this model.
+
+Each evaluated stage temperature must be at or above its supplied sulfur dew point plus
+the declared margin. Those card points and complete sulfur draws are supplied
+characterization, not inferred equilibrium, kinetics or calibrated condenser
+performance. Native regressions cover the plan's ratio-upset witnesses, absent
+reactants, staged recovery, carries, sulfur capacity, representation limits and
+independent molecular replay. Native execution remains pending on an authorized
+RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test sru
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard
