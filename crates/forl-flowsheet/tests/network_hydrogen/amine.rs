@@ -12,10 +12,18 @@ fn check_boundary(result: &FlowsheetResult, makeup: i64, amine: Option<i64>) {
     let product = &result.units[&id("SEP")].outlets[0];
     let rich = amine.map(|_| &result.units[&id("AMINE")].outlets[1]);
     // Lean-solvent H2S is an actual external feed, not refinery sulfur removed.
-    assert_eq!(species_nmol(purge, H2), 1000 * i128::from(makeup - 2 * removed));
-    assert_eq!(species_nmol(purge, N2), 1000 * i128::from(fixture::MAKEUP_N2_UMOL));
-    assert_eq!(species_nmol(purge, H2S) + rich.map_or(0, |s| species_nmol(s, H2S)),
-        1000 * i128::from(removed) + amine.map_or(0, lean_h2s_nmol));
+    assert_eq!(
+        species_nmol(purge, H2),
+        1000 * i128::from(makeup - 2 * removed)
+    );
+    assert_eq!(
+        species_nmol(purge, N2),
+        1000 * i128::from(fixture::MAKEUP_N2_UMOL)
+    );
+    assert_eq!(
+        species_nmol(purge, H2S) + rich.map_or(0, |s| species_nmol(s, H2S)),
+        1000 * i128::from(removed) + amine.map_or(0, lean_h2s_nmol)
+    );
     assert_eq!(species_nmol(purge, MEA), 0);
     assert_eq!(species_nmol(product, MEA), 0);
     if let (Some(amount), Some(rich)) = (amine, rich) {
@@ -57,11 +65,20 @@ fn solvent_circulation_moves_acid_slip_hydrogen_purity_and_hds_conversion_togeth
     let untreated = run_case(50, 512).unwrap();
     let limited = run_configured_case(50, 512, fixture::MAKEUP_H2_UMOL, Some(1_000_000)).unwrap();
     let treated = run_configured_case(50, 512, fixture::MAKEUP_H2_UMOL, Some(8_000_000)).unwrap();
-    for (result, amine) in [(&untreated, None), (&limited, Some(1_000_000)), (&treated, Some(8_000_000))] {
+    for (result, amine) in [
+        (&untreated, None),
+        (&limited, Some(1_000_000)),
+        (&treated, Some(8_000_000)),
+    ] {
         check_boundary(result, fixture::MAKEUP_H2_UMOL, amine);
     }
-    assert!(fixture::reactor_hydrogen_pressure(&limited) > fixture::reactor_hydrogen_pressure(&untreated));
-    assert!(fixture::reactor_hydrogen_pressure(&treated) > fixture::reactor_hydrogen_pressure(&limited));
+    assert!(
+        fixture::reactor_hydrogen_pressure(&limited)
+            > fixture::reactor_hydrogen_pressure(&untreated)
+    );
+    assert!(
+        fixture::reactor_hydrogen_pressure(&treated) > fixture::reactor_hydrogen_pressure(&limited)
+    );
     assert!(extent(&limited) > extent(&untreated));
     assert!(extent(&treated) > extent(&limited));
     let purged_acid = |r: &FlowsheetResult| species_nmol(&r.units[&id("PURGE")].outlets[1], H2S);
@@ -104,6 +121,9 @@ fn treated_recycle_replays_and_rejects_incomplete_or_negative_feed_cases() {
     assert_eq!(short.refusal_code(), Some(107));
     for (makeup, amine) in [(-1, None), (1, Some(-1))] {
         let error = run_configured_case(50, 512, makeup, amine).unwrap_err();
-        assert_eq!(error.refusal_code_with(fixture::ExampleError::refusal_code), Some(110));
+        assert_eq!(
+            error.refusal_code_with(fixture::ExampleError::refusal_code),
+            Some(110)
+        );
     }
 }

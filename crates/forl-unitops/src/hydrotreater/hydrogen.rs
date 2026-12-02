@@ -91,17 +91,22 @@ pub(super) fn allocate(
         identity.field(&available_nmol.to_le_bytes());
         identity.field(&per_sulfur.to_le_bytes());
         let identity = identity.into_bytes();
-        let recipients: Vec<_> = cuts.iter().map(|cut| {
-            Ok(RecipientWeight {
-                component: cut.component,
-                weight: u64::try_from(cut.requested_sulfur_removed.0).map_err(|_| Overflow)?,
+        let recipients: Vec<_> = cuts
+            .iter()
+            .map(|cut| {
+                Ok(RecipientWeight {
+                    component: cut.component,
+                    weight: u64::try_from(cut.requested_sulfur_removed.0).map_err(|_| Overflow)?,
+                })
             })
-        }).collect::<Result<_, HydrotreaterError>>()?;
-        let split = IntegerApportioner.apportion(
-            Digest32::of("forl.hds-hydrogen-cut-allocation.provisional.v1", &identity),
-            executed_sulfur,
-            &recipients,
-        ).map_err(Apportionment)?;
+            .collect::<Result<_, HydrotreaterError>>()?;
+        let split = IntegerApportioner
+            .apportion(
+                Digest32::of("forl.hds-hydrogen-cut-allocation.provisional.v1", &identity),
+                executed_sulfur,
+                &recipients,
+            )
+            .map_err(Apportionment)?;
         receipts.push(split.receipt);
         for (cut, &executed) in cuts.iter_mut().zip(split.amounts.iter()) {
             let executed = i64::try_from(executed).map_err(|_| Overflow)?;
@@ -118,23 +123,36 @@ pub(super) fn allocate(
             // Ordinary sulfur is recipient 0 and wins exact ties. Both weights
             // are actual requested amounts, so no part can be over-consumed.
             let parts = [
-                RecipientWeight { component: ComponentIx(0),
+                RecipientWeight {
+                    component: ComponentIx(0),
                     weight: u64::try_from(requested - cut.refractory_removed_umol)
-                        .map_err(|_| Overflow)? },
-                RecipientWeight { component: ComponentIx(1),
-                    weight: u64::try_from(cut.refractory_removed_umol).map_err(|_| Overflow)? },
+                        .map_err(|_| Overflow)?,
+                },
+                RecipientWeight {
+                    component: ComponentIx(1),
+                    weight: u64::try_from(cut.refractory_removed_umol).map_err(|_| Overflow)?,
+                },
             ];
-            let subaccounts = IntegerApportioner.apportion(
-                Digest32::of("forl.hds-hydrogen-subaccounts.provisional.v1",
-                    &subaccount_identity.into_bytes()),
-                i128::from(executed),
-                &parts,
-            ).map_err(Apportionment)?;
-            let executed_refractory = i64::try_from(subaccounts.amounts[1]).map_err(|_| Overflow)?;
-            cut.sulfur_retained_umol = cut.sulfur_retained_umol
-                .checked_add(requested - executed).ok_or(Overflow)?;
-            cut.refractory_retained_umol = cut.refractory_retained_umol
-                .checked_add(cut.refractory_removed_umol - executed_refractory).ok_or(Overflow)?;
+            let subaccounts = IntegerApportioner
+                .apportion(
+                    Digest32::of(
+                        "forl.hds-hydrogen-subaccounts.provisional.v1",
+                        &subaccount_identity.into_bytes(),
+                    ),
+                    i128::from(executed),
+                    &parts,
+                )
+                .map_err(Apportionment)?;
+            let executed_refractory =
+                i64::try_from(subaccounts.amounts[1]).map_err(|_| Overflow)?;
+            cut.sulfur_retained_umol = cut
+                .sulfur_retained_umol
+                .checked_add(requested - executed)
+                .ok_or(Overflow)?;
+            cut.refractory_retained_umol = cut
+                .refractory_retained_umol
+                .checked_add(cut.refractory_removed_umol - executed_refractory)
+                .ok_or(Overflow)?;
             cut.sulfur_removed = ReactionExtent(executed);
             cut.refractory_removed_umol = executed_refractory;
             receipts.push(subaccounts.receipt);
@@ -146,8 +164,12 @@ pub(super) fn allocate(
         kinetic_demand_umol: (!no_hydrogen).then_some(kinetic_demand),
         requested_sulfur_removal_umol: (!no_hydrogen).then_some(requested_sulfur),
         consumed_umol: executed_sulfur.checked_mul(per_sulfur).ok_or(Overflow)?,
-        status: if no_hydrogen { HydrogenSupplyStatus::NoHydrogen }
-            else if limited { HydrogenSupplyStatus::Limited }
-            else { HydrogenSupplyStatus::Sufficient },
+        status: if no_hydrogen {
+            HydrogenSupplyStatus::NoHydrogen
+        } else if limited {
+            HydrogenSupplyStatus::Limited
+        } else {
+            HydrogenSupplyStatus::Sufficient
+        },
     })
 }

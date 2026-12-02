@@ -12,20 +12,25 @@ pub const WATER: ComponentIx = ComponentIx(5);
 
 pub fn layout() -> ComponentLayout {
     let species = |name, atoms: Vec<_>| ComponentKind::DefinedSpecies {
-        species: SpeciesToken::parse(name).unwrap(), atoms: atoms.into(),
+        species: SpeciesToken::parse(name).unwrap(),
+        atoms: atoms.into(),
         standard_state: ReferenceKind::parse("synthetic-amine-state").unwrap(),
     };
-    ComponentLayout::new(DependencyRef {
-        kind: ReferenceKind::parse("synthetic-amine-layout").unwrap(),
-        digest: Digest32::of("amine-fixture", b"molecular-v1"),
-    }, vec![
-        (H2, species("H2", vec![(1, 2)])),
-        (N2, species("N2", vec![(7, 2)])),
-        (H2S, species("H2S", vec![(1, 2), (16, 1)])),
-        (CO2, species("CO2", vec![(6, 1), (8, 2)])),
-        (MEA, species("C2H7NO", vec![(1, 7), (6, 2), (7, 1), (8, 1)])),
-        (WATER, species("H2O", vec![(1, 2), (8, 1)])),
-    ]).unwrap()
+    ComponentLayout::new(
+        DependencyRef {
+            kind: ReferenceKind::parse("synthetic-amine-layout").unwrap(),
+            digest: Digest32::of("amine-fixture", b"molecular-v1"),
+        },
+        vec![
+            (H2, species("H2", vec![(1, 2)])),
+            (N2, species("N2", vec![(7, 2)])),
+            (H2S, species("H2S", vec![(1, 2), (16, 1)])),
+            (CO2, species("CO2", vec![(6, 1), (8, 2)])),
+            (MEA, species("C2H7NO", vec![(1, 7), (6, 2), (7, 1), (8, 1)])),
+            (WATER, species("H2O", vec![(1, 2), (8, 1)])),
+        ],
+    )
+    .unwrap()
 }
 
 pub fn specification(capacity: LoadingLimit) -> AmineSpecification {
@@ -45,11 +50,14 @@ pub fn species(umol: i64, carry_nmol: i16) -> MaterialAmount {
     MaterialAmount::Species { umol, carry_nmol }
 }
 
-pub fn mol(moles: i64) -> MaterialAmount { species(moles * 1_000_000, 0) }
+pub fn mol(moles: i64) -> MaterialAmount {
+    species(moles * 1_000_000, 0)
+}
 
-pub fn inventory(layout: &ComponentLayout, rows: impl IntoIterator<Item = (ComponentIx, MaterialAmount)>)
-    -> StreamInventory
-{
+pub fn inventory(
+    layout: &ComponentLayout,
+    rows: impl IntoIterator<Item = (ComponentIx, MaterialAmount)>,
+) -> StreamInventory {
     StreamInventory::new(layout, rows, []).unwrap()
 }
 
@@ -63,11 +71,21 @@ pub fn nmol(inventory: &StreamInventory, component: ComponentIx) -> i128 {
     }
 }
 
-pub fn assert_closed(layout: &ComponentLayout, gas: &StreamInventory, lean: &StreamInventory,
-    sweet: &StreamInventory, rich: &StreamInventory)
-{
+pub fn assert_closed(
+    layout: &ComponentLayout,
+    gas: &StreamInventory,
+    lean: &StreamInventory,
+    sweet: &StreamInventory,
+    rich: &StreamInventory,
+) {
     let input = StreamInventory::mix(layout, &[gas.clone(), lean.clone()]).unwrap();
     let output = StreamInventory::mix(layout, &[sweet.clone(), rich.clone()]).unwrap();
-    assert_eq!(input, output, "complete species, signed carries and traces must recombine");
-    assert_eq!(input.elements(layout).unwrap(), output.elements(layout).unwrap());
+    assert_eq!(
+        input, output,
+        "complete species, signed carries and traces must recombine"
+    );
+    assert_eq!(
+        input.elements(layout).unwrap(),
+        output.elements(layout).unwrap()
+    );
 }

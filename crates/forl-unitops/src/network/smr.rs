@@ -8,9 +8,9 @@
 //! furnace fuel, combustion products, tail-gas firing or steam export.
 
 use super::{
-    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
-    FlowEnthalpyPort, KernelOutput, KernelSpec, MolecularModel, NetworkKernelError,
-    ProcessHoldup, ProcessStream, Rung, UnitKernel, bind_card, check_inputs,
+    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
+    KernelOutput, KernelSpec, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream,
+    Rung, UnitKernel, bind_card, check_inputs,
 };
 use crate::smr::{SmrCard, SmrConditions, SmrError, SmrProducts};
 use forl_thermo_bridge::EnthalpyError;
@@ -28,7 +28,10 @@ pub enum SmrKernelError {
     InvalidOperation,
     SourceCardMismatch,
     EmptyInletEnergy,
-    DutyOutsideRange { required_j: i64, allowed_j: [i64; 2] },
+    DutyOutsideRange {
+        required_j: i64,
+        allowed_j: [i64; 2],
+    },
     Overflow,
     Reference(EnergyReferenceMismatch),
     Network(NetworkKernelError),
@@ -51,7 +54,8 @@ impl SmrKernelError {
 
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
-            Self::Reference(_) | Self::Caloric(CaloricError::Reference(_))
+            Self::Reference(_)
+            | Self::Caloric(CaloricError::Reference(_))
             | Self::Caloric(CaloricError::Enthalpy(EnthalpyError::Reference(_))) => {
                 Some(EnergyReferenceMismatch::SUBCASE)
             }
@@ -109,12 +113,16 @@ impl<'a> SmrKernel<'a> {
         }
         if source_card.reference() != caloric.reference() {
             return Err(Reference(EnergyReferenceMismatch {
-                expected: source_card.reference(), actual: caloric.reference(),
+                expected: source_card.reference(),
+                actual: caloric.reference(),
             }));
         }
         let c = operation.conditions;
-        if ![c.temperature_k, c.pressure_pa].into_iter().all(|v| v.is_finite() && v > 0.0)
-            || !c.approach_temperature_k.is_finite() || c.approach_temperature_k < 0.0
+        if ![c.temperature_k, c.pressure_pa]
+            .into_iter()
+            .all(|v| v.is_finite() && v > 0.0)
+            || !c.approach_temperature_k.is_finite()
+            || c.approach_temperature_k < 0.0
             || operation.heat_duty_j[0] > operation.heat_duty_j[1]
         {
             return Err(InvalidOperation);
@@ -126,16 +134,34 @@ impl<'a> SmrKernel<'a> {
         for value in [c.temperature_k, c.pressure_pa, c.approach_temperature_k] {
             parameters.field(&value.to_bits().to_le_bytes());
         }
-        for value in operation.heat_duty_j { parameters.field(&value.to_le_bytes()); }
-        let card = bind_card(&source_card, "forl.network.smr-card.provisional.v1",
-            &parameters.into_bytes()).map_err(Network)?;
-        let reactor = reactor.rebind(layout, card.unit_card().clone()).map_err(Reactor)?;
+        for value in operation.heat_duty_j {
+            parameters.field(&value.to_le_bytes());
+        }
+        let card = bind_card(
+            &source_card,
+            "forl.network.smr-card.provisional.v1",
+            &parameters.into_bytes(),
+        )
+        .map_err(Network)?;
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
+            .map_err(Reactor)?;
         let spec = KernelSpec {
-            card, rung: Rung::L1, inlet_count: 1, outlet_count: 1,
-            holdup_count: 0, sink_count: 0,
+            card,
+            rung: Rung::L1,
+            inlet_count: 1,
+            outlet_count: 1,
+            holdup_count: 0,
+            sink_count: 0,
         };
         spec.validate().map_err(Network)?;
-        Ok(Self { spec, reactor, weights, caloric, operation })
+        Ok(Self {
+            spec,
+            reactor,
+            weights,
+            caloric,
+            operation,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -152,17 +178,35 @@ impl<'a> SmrKernel<'a> {
         if feed.inventory.rows().is_empty() && feed.inventory.traces().is_empty() && inlet_j != 0 {
             return Err(EmptyInletEnergy);
         }
-        let products = self.reactor.run(layout, &feed.inventory, self.operation.conditions).map_err(Reactor)?;
+        let products = self
+            .reactor
+            .run(layout, &feed.inventory, self.operation.conditions)
+            .map_err(Reactor)?;
         let c = self.operation.conditions;
-        let enthalpy = self.caloric.evaluate(layout, &products.effluent, self.weights,
-            c.temperature_k, c.pressure_pa, CaloricPhase::Vapor).map_err(Caloric)?.enthalpy;
+        let enthalpy = self
+            .caloric
+            .evaluate(
+                layout,
+                &products.effluent,
+                self.weights,
+                c.temperature_k,
+                c.pressure_pa,
+                CaloricPhase::Vapor,
+            )
+            .map_err(Caloric)?
+            .enthalpy;
         let outlet_j = enthalpy.flow_enthalpy_on(reference).map_err(Reference)?;
-        let duty_j = i64::try_from(i128::from(outlet_j) - i128::from(inlet_j)).map_err(|_| Overflow)?;
+        let duty_j =
+            i64::try_from(i128::from(outlet_j) - i128::from(inlet_j)).map_err(|_| Overflow)?;
         if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange { required_j: duty_j, allowed_j: self.operation.heat_duty_j });
+            return Err(DutyOutsideRange {
+                required_j: duty_j,
+                allowed_j: self.operation.heat_duty_j,
+            });
         }
         let mut output = KernelOutput::transfer(vec![ProcessStream {
-            inventory: products.effluent.clone(), enthalpy,
+            inventory: products.effluent.clone(),
+            enthalpy,
         }]);
         output.heat_into_unit_j = duty_j;
         output.reaction_extents = products.extents.to_vec();
@@ -173,7 +217,9 @@ impl<'a> SmrKernel<'a> {
 impl UnitKernel for SmrKernel<'_> {
     type Error = SmrKernelError;
 
-    fn spec(&self) -> &KernelSpec { &self.spec }
+    fn spec(&self) -> &KernelSpec {
+        &self.spec
+    }
 
     fn evaluate(
         &self,
@@ -181,12 +227,14 @@ impl UnitKernel for SmrKernel<'_> {
         inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.evaluate_with_report(layout, inputs, opening_holdup).map(|run| run.output)
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
     }
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
         MolecularModel::Reactions {
-            matrix: self.reactor.reactions(), extents: &output.reaction_extents,
+            matrix: self.reactor.reactions(),
+            extents: &output.reaction_extents,
         }
     }
 }

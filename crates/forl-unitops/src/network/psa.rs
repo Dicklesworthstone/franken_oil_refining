@@ -5,9 +5,9 @@
 //! thermodynamic or kinetic model.
 
 use super::{
-    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
-    FlowEnthalpyPort, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup,
-    ProcessStream, Rung, UnitKernel, bind_card, check_inputs,
+    AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
+    KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream, Rung, UnitKernel,
+    bind_card, check_inputs,
 };
 use crate::psa::{PsaCard, PsaConditions, PsaError, PsaProducts};
 use forl_stream::InventoryError;
@@ -30,7 +30,10 @@ pub struct PsaOperation {
 #[derive(Debug, PartialEq, Eq)]
 pub enum PsaKernelError {
     InvalidOperation,
-    DutyOutsideRange { required_j: i64, allowed_j: [i64; 2] },
+    DutyOutsideRange {
+        required_j: i64,
+        allowed_j: [i64; 2],
+    },
     EnergyOnEmptyInlet(i64),
     Overflow,
     Reference(EnergyReferenceMismatch),
@@ -77,7 +80,9 @@ impl PsaKernelError {
 }
 
 impl std::fmt::Display for PsaKernelError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{self:?}") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
 }
 impl std::error::Error for PsaKernelError {}
 
@@ -114,8 +119,13 @@ impl<'a> PsaKernel<'a> {
                 actual: caloric.reference(),
             }));
         }
-        if ![operation.temperature_k, operation.product_pressure_pa, operation.tail_gas_pressure_pa]
-            .into_iter().all(|v| v.is_finite() && v > 0.0)
+        if ![
+            operation.temperature_k,
+            operation.product_pressure_pa,
+            operation.tail_gas_pressure_pa,
+        ]
+        .into_iter()
+        .all(|v| v.is_finite() && v > 0.0)
             || operation.product_pressure_pa > operation.conditions.feed_pressure_pa
             || operation.tail_gas_pressure_pa >= operation.product_pressure_pa
             || operation.heat_duty_j[0] > operation.heat_duty_j[1]
@@ -128,20 +138,37 @@ impl<'a> PsaKernel<'a> {
         parameters.field(weights.digest().as_bytes());
         parameters.field(&caloric.identity_bytes());
         for value in [
-            operation.temperature_k, operation.conditions.feed_pressure_pa,
-            operation.product_pressure_pa, operation.tail_gas_pressure_pa,
+            operation.temperature_k,
+            operation.conditions.feed_pressure_pa,
+            operation.product_pressure_pa,
+            operation.tail_gas_pressure_pa,
         ] {
             parameters.field(&value.to_bits().to_le_bytes());
         }
-        parameters.field(&operation.conditions.requested_purity.numerator().to_le_bytes());
-        parameters.field(&operation.conditions.requested_purity.denominator().to_le_bytes());
+        parameters.field(
+            &operation
+                .conditions
+                .requested_purity
+                .numerator()
+                .to_le_bytes(),
+        );
+        parameters.field(
+            &operation
+                .conditions
+                .requested_purity
+                .denominator()
+                .to_le_bytes(),
+        );
         for duty in operation.heat_duty_j {
             parameters.field(&duty.to_le_bytes());
         }
         let spec = KernelSpec {
             card: bind_card(
-                &source_card, "forl.network.psa-card.provisional.v1", &parameters.into_bytes(),
-            ).map_err(Network)?,
+                &source_card,
+                "forl.network.psa-card.provisional.v1",
+                &parameters.into_bytes(),
+            )
+            .map_err(Network)?,
             rung: Rung::L1,
             inlet_count: 1,
             outlet_count: 2,
@@ -149,11 +176,19 @@ impl<'a> PsaKernel<'a> {
             sink_count: 0,
         };
         spec.validate().map_err(Network)?;
-        Ok(Self { spec, card, weights, caloric, operation })
+        Ok(Self {
+            spec,
+            card,
+            weights,
+            caloric,
+            operation,
+        })
     }
 
     pub fn evaluate_with_report(
-        &self, layout: &ComponentLayout, inputs: &[ProcessStream],
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<PsaKernelRun, PsaKernelError> {
         use PsaKernelError::*;
@@ -161,15 +196,25 @@ impl<'a> PsaKernel<'a> {
         let feed = &inputs[0];
         let reference = self.spec.card.reference();
         let inlet_j = feed.flow_enthalpy_on(reference).map_err(Reference)?;
-        let products = self.card.run(layout, &feed.inventory, self.operation.conditions).map_err(Psa)?;
+        let products = self
+            .card
+            .run(layout, &feed.inventory, self.operation.conditions)
+            .map_err(Psa)?;
         if products.feed_total_nmol == 0 && inlet_j != 0 {
             return Err(EnergyOnEmptyInlet(inlet_j));
         }
         let enthalpy = |inventory, pressure| {
-            self.caloric.evaluate(
-                layout, inventory, self.weights, self.operation.temperature_k,
-                pressure, CaloricPhase::Vapor,
-            ).map(|value| value.enthalpy).map_err(Caloric)
+            self.caloric
+                .evaluate(
+                    layout,
+                    inventory,
+                    self.weights,
+                    self.operation.temperature_k,
+                    pressure,
+                    CaloricPhase::Vapor,
+                )
+                .map(|value| value.enthalpy)
+                .map_err(Caloric)
         };
         let product = ProcessStream {
             inventory: products.product.clone(),
@@ -184,7 +229,8 @@ impl<'a> PsaKernel<'a> {
         let duty = i64::try_from(total_out - i128::from(inlet_j)).map_err(|_| Overflow)?;
         if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty) {
             return Err(DutyOutsideRange {
-                required_j: duty, allowed_j: self.operation.heat_duty_j,
+                required_j: duty,
+                allowed_j: self.operation.heat_duty_j,
             });
         }
         let mut output = KernelOutput::transfer(vec![product, tail_gas]);
@@ -197,12 +243,17 @@ impl<'a> PsaKernel<'a> {
 impl UnitKernel for PsaKernel<'_> {
     type Error = PsaKernelError;
 
-    fn spec(&self) -> &KernelSpec { &self.spec }
+    fn spec(&self) -> &KernelSpec {
+        &self.spec
+    }
 
     fn evaluate(
-        &self, layout: &ComponentLayout, inputs: &[ProcessStream],
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.evaluate_with_report(layout, inputs, opening_holdup).map(|run| run.output)
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
     }
 }

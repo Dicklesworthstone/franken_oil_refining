@@ -26,9 +26,7 @@ impl FlowsheetGraph {
     /// after ordering/index construction, each unit and link is visited once.
     /// This selects a valid tear set, not necessarily the smallest one. The
     /// resulting links, including all cuts, enter the normal graph digest.
-    pub fn with_automatic_tears(
-        mut spec: GraphSpec,
-    ) -> Result<(Self, TearSelection), GraphError> {
+    pub fn with_automatic_tears(mut spec: GraphSpec) -> Result<(Self, TearSelection), GraphError> {
         let mut ids = BTreeSet::new();
         for node in &spec.units {
             if !ids.insert(node.id.clone()) {

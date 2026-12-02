@@ -19,9 +19,8 @@ use super::{
     TotalEnthalpy, UnitKernel, bind_card, check_inputs,
 };
 use crate::hydrotreater::{
-    HydrogenPolicy,
-    HydrotreaterCard, HydrotreaterComponent, HydrotreaterConditions, HydrotreaterError,
-    HydrotreaterProducts, RefractorySulfur,
+    HydrogenPolicy, HydrotreaterCard, HydrotreaterComponent, HydrotreaterConditions,
+    HydrotreaterError, HydrotreaterProducts, RefractorySulfur,
 };
 use forl_stream::InventoryError;
 use forl_thermo_bridge::EnthalpyError;
@@ -52,8 +51,14 @@ pub enum HydrotreaterKernelError {
     GasContainsTrace,
     OilContainsGas(ComponentIx),
     UndefinedHydrogenPartialPressure,
-    EmptyMaterialEnergy { inlet: usize, joules: i64 },
-    DutyOutsideRange { required_j: i64, allowed_j: [i64; 2] },
+    EmptyMaterialEnergy {
+        inlet: usize,
+        joules: i64,
+    },
+    DutyOutsideRange {
+        required_j: i64,
+        allowed_j: [i64; 2],
+    },
     Overflow,
     Reference(EnergyReferenceMismatch),
     Network(NetworkKernelError),
@@ -78,7 +83,8 @@ impl HydrotreaterKernelError {
             | Self::UndefinedHydrogenPartialPressure
             | Self::DutyOutsideRange { .. } => Some(106),
             Self::EmptyMaterialEnergy { .. } => Some(103),
-            Self::Overflow | Self::Inventory(InventoryError::Overflow)
+            Self::Overflow
+            | Self::Inventory(InventoryError::Overflow)
             | Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
             Self::Reference(_) | Self::Enthalpy(EnthalpyError::Reference(_)) => Some(924),
             Self::Network(error) => error.refusal_code(),
@@ -162,8 +168,15 @@ impl<'a> HydrotreaterKernel<'a> {
         operation: HydrotreaterOperation,
     ) -> Result<Self, HydrotreaterKernelError> {
         Self::new_with_hydrogen_policy(
-            layout, source_card, reactor, refractory, weights, caloric,
-            gas_components, operation, HydrogenPolicy::LimitToAvailable,
+            layout,
+            source_card,
+            reactor,
+            refractory,
+            weights,
+            caloric,
+            gas_components,
+            operation,
+            HydrogenPolicy::LimitToAvailable,
         )
     }
 
@@ -274,9 +287,15 @@ impl<'a> HydrotreaterKernel<'a> {
             parameters.field(&value.to_le_bytes());
         }
         parameters.field(&[hydrogen_policy.tag()]);
-        let card = bind_card(&source_card, "forl.network.hydrotreater-card.provisional.v2",
-            &parameters.into_bytes()).map_err(Network)?;
-        let reactor = reactor.rebind(layout, card.unit_card().clone()).map_err(Hydrotreater)?;
+        let card = bind_card(
+            &source_card,
+            "forl.network.hydrotreater-card.provisional.v2",
+            &parameters.into_bytes(),
+        )
+        .map_err(Network)?;
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
+            .map_err(Hydrotreater)?;
         let spec = KernelSpec {
             card,
             rung: Rung::L1,
@@ -286,8 +305,16 @@ impl<'a> HydrotreaterKernel<'a> {
             sink_count: 0,
         };
         spec.validate().map_err(Network)?;
-        Ok(Self { spec, reactor, refractory, weights, caloric,
-            gas_components: gases, operation, hydrogen_policy })
+        Ok(Self {
+            spec,
+            reactor,
+            refractory,
+            weights,
+            caloric,
+            gas_components: gases,
+            operation,
+            hydrogen_policy,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -326,17 +353,16 @@ impl<'a> HydrotreaterKernel<'a> {
                 hydrogen_nmol = nmol;
             }
         }
-        let hydrogen_partial_pressure_pa = if hydrogen_nmol == 0
-            && self.hydrogen_policy == HydrogenPolicy::LimitToAvailable
-        {
-            // Exactly absent H2 has zero partial pressure, including an empty
-            // gas inlet. No arbitrary pressure is supplied to the kinetic law.
-            0.0
-        } else if gas_nmol > 0 && hydrogen_nmol > 0 {
-            self.operation.pressure_pa * (hydrogen_nmol as f64 / gas_nmol as f64)
-        } else {
-            return Err(UndefinedHydrogenPartialPressure);
-        };
+        let hydrogen_partial_pressure_pa =
+            if hydrogen_nmol == 0 && self.hydrogen_policy == HydrogenPolicy::LimitToAvailable {
+                // Exactly absent H2 has zero partial pressure, including an empty
+                // gas inlet. No arbitrary pressure is supplied to the kinetic law.
+                0.0
+            } else if gas_nmol > 0 && hydrogen_nmol > 0 {
+                self.operation.pressure_pa * (hydrogen_nmol as f64 / gas_nmol as f64)
+            } else {
+                return Err(UndefinedHydrogenPartialPressure);
+            };
         if !hydrogen_partial_pressure_pa.is_finite() {
             return Err(UndefinedHydrogenPartialPressure);
         }
@@ -345,9 +371,7 @@ impl<'a> HydrotreaterKernel<'a> {
         for (inlet, input) in inputs.iter().enumerate() {
             let joules = input.flow_enthalpy_on(reference).map_err(Reference)?;
             let elements = input.inventory.elements(layout).map_err(Inventory)?;
-            if elements.ash_ug == 0 && elements.atoms_nmol.iter().all(|n| *n == 0)
-                && joules != 0
-            {
+            if elements.ash_ug == 0 && elements.atoms_nmol.iter().all(|n| *n == 0) && joules != 0 {
                 return Err(EmptyMaterialEnergy { inlet, joules });
             }
             inlet_j = inlet_j.checked_add(i128::from(joules)).ok_or(Overflow)?;
@@ -363,13 +387,22 @@ impl<'a> HydrotreaterKernel<'a> {
                 .map(|(&ix, &amount)| (ix, amount)),
         )
         .map_err(Hydrotreater)?;
-        let products = self.reactor.run_with_hydrogen_policy(layout, &mixed, &refractory, self.weights,
-            HydrotreaterConditions {
-                temperature_k: self.operation.temperature_k,
-                hydrogen_partial_pressure_pa,
-                lhsv_per_hour: self.operation.lhsv_per_hour,
-                activity: self.operation.activity,
-            }, self.hydrogen_policy).map_err(Hydrotreater)?;
+        let products = self
+            .reactor
+            .run_with_hydrogen_policy(
+                layout,
+                &mixed,
+                &refractory,
+                self.weights,
+                HydrotreaterConditions {
+                    temperature_k: self.operation.temperature_k,
+                    hydrogen_partial_pressure_pa,
+                    lhsv_per_hour: self.operation.lhsv_per_hour,
+                    activity: self.operation.activity,
+                },
+                self.hydrogen_policy,
+            )
+            .map_err(Hydrotreater)?;
         // This is a caloric accounting partition of one complete effluent,
         // not a gas/liquid equilibrium or separation calculation.
         let vapor = StreamInventory::new(

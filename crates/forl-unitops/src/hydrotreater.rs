@@ -324,13 +324,16 @@ impl HydrotreaterCard {
             total_refractory as f64 / total_sulfur as f64
         };
         let available_hydrogen_nmol = hydrogen::available_nmol(feed, self.stoichiometry.hydrogen)?;
-        let no_hydrogen = hydrogen_policy == HydrogenPolicy::LimitToAvailable
-            && available_hydrogen_nmol == 0;
+        let no_hydrogen =
+            hydrogen_policy == HydrogenPolicy::LimitToAvailable && available_hydrogen_nmol == 0;
         let kinetics = if no_hydrogen {
-            self.kinetics.without_hydrogen(inlet_sulfur_ppmw, refractory_share, conditions)
+            self.kinetics
+                .without_hydrogen(inlet_sulfur_ppmw, refractory_share, conditions)
         } else {
-            self.kinetics.evaluate(inlet_sulfur_ppmw, refractory_share, conditions)
-        }.map_err(Kinetics)?;
+            self.kinetics
+                .evaluate(inlet_sulfur_ppmw, refractory_share, conditions)
+        }
+        .map_err(Kinetics)?;
         let removal_parts = quantize_fraction(kinetics.removed_fraction, self.denominator);
         let recipients = [
             RecipientWeight {
@@ -392,12 +395,16 @@ impl HydrotreaterCard {
             &mut extents,
             &mut receipts,
         )?;
-        let sulfur_removed = hydrogen_supply.consumed_umol
-            / i128::from(self.stoichiometry.hydrogen_per_sulfur);
-        let reaction_extents: Vec<_> = extents.iter()
-            .map(|cut| (cut.component.0, cut.sulfur_removed)).collect();
-        let remaining_refractory: BTreeMap<_, _> = extents.iter()
-            .map(|cut| (cut.component, cut.refractory_retained_umol)).collect();
+        let sulfur_removed =
+            hydrogen_supply.consumed_umol / i128::from(self.stoichiometry.hydrogen_per_sulfur);
+        let reaction_extents: Vec<_> = extents
+            .iter()
+            .map(|cut| (cut.component.0, cut.sulfur_removed))
+            .collect();
+        let remaining_refractory: BTreeMap<_, _> = extents
+            .iter()
+            .map(|cut| (cut.component, cut.refractory_retained_umol))
+            .collect();
         let effluent = self
             .reactions
             .apply_to_stream(layout, feed, &reaction_extents)
@@ -427,17 +434,28 @@ impl HydrotreaterCard {
         let sulfur_retained = total_sulfur.checked_sub(sulfur_removed).ok_or(Overflow)?;
         let sulfur_retained_mass = sulfur_mass(sulfur_retained)?;
         let product_sulfur_ppmw = ppmw(sulfur_retained_mass, oil_mass_out_fg);
-        let requested_retained = total_sulfur.checked_sub(requested_sulfur_removed).ok_or(Overflow)?;
-        let sulfur_quantization_residual_ppmw = ppmw(sulfur_mass(requested_retained)?, oil_mass_in_fg)
-            - kinetics.outlet_sulfur_ppmw;
+        let requested_retained = total_sulfur
+            .checked_sub(requested_sulfur_removed)
+            .ok_or(Overflow)?;
+        let sulfur_quantization_residual_ppmw =
+            ppmw(sulfur_mass(requested_retained)?, oil_mass_in_fg) - kinetics.outlet_sulfur_ppmw;
         let sulfur_supply_shortfall_ppmw = ppmw(
-            sulfur_mass(requested_sulfur_removed.checked_sub(sulfur_removed).ok_or(Overflow)?)?,
+            sulfur_mass(
+                requested_sulfur_removed
+                    .checked_sub(sulfur_removed)
+                    .ok_or(Overflow)?,
+            )?,
             oil_mass_in_fg,
         );
-        let achieved_removed_fraction = if total_sulfur == 0 { 0.0 }
-            else { sulfur_removed as f64 / total_sulfur as f64 };
-        if !product_sulfur_ppmw.is_finite() || !sulfur_quantization_residual_ppmw.is_finite()
-            || !sulfur_supply_shortfall_ppmw.is_finite() || !achieved_removed_fraction.is_finite()
+        let achieved_removed_fraction = if total_sulfur == 0 {
+            0.0
+        } else {
+            sulfur_removed as f64 / total_sulfur as f64
+        };
+        if !product_sulfur_ppmw.is_finite()
+            || !sulfur_quantization_residual_ppmw.is_finite()
+            || !sulfur_supply_shortfall_ppmw.is_finite()
+            || !achieved_removed_fraction.is_finite()
         {
             return Err(NumericalRange);
         }

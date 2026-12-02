@@ -8,9 +8,9 @@ use forl_thermo_bridge::caloric::{
     CaloricCard, CaloricCoefficients, CaloricDomain, CaloricPackage, CaloricPhase,
 };
 use forl_unitops::hydrotreater::{
-    HydrogenPolicy, HydrogenSupplyStatus,
-    HdsCoefficients, HdsDomain, HdsKinetics, HdsStoichiometry, HydrotreaterCard,
-    HydrotreaterComponent, HydrotreaterError, RefractorySulfur,
+    HdsCoefficients, HdsDomain, HdsKinetics, HdsStoichiometry, HydrogenPolicy,
+    HydrogenSupplyStatus, HydrotreaterCard, HydrotreaterComponent, HydrotreaterError,
+    RefractorySulfur,
 };
 use forl_unitops::network::hydrotreater::{
     HydrotreaterKernel, HydrotreaterKernelError, HydrotreaterOperation,
@@ -251,12 +251,23 @@ impl Fixture {
         .unwrap()
     }
 
-    fn kernel_with_policy(&self, operation: HydrotreaterOperation, policy: HydrogenPolicy)
-        -> HydrotreaterKernel<'_>
-    {
-        HydrotreaterKernel::new_with_hydrogen_policy(&self.layout, energy_card(),
-            reactor(&self.layout, coefficients()), self.refractory(), &self.weights,
-            &self.caloric, [H2, H2S, N2], operation, policy).unwrap()
+    fn kernel_with_policy(
+        &self,
+        operation: HydrotreaterOperation,
+        policy: HydrogenPolicy,
+    ) -> HydrotreaterKernel<'_> {
+        HydrotreaterKernel::new_with_hydrogen_policy(
+            &self.layout,
+            energy_card(),
+            reactor(&self.layout, coefficients()),
+            self.refractory(),
+            &self.weights,
+            &self.caloric,
+            [H2, H2S, N2],
+            operation,
+            policy,
+        )
+        .unwrap()
     }
 
     fn inputs(&self) -> [ProcessStream; 2] {
@@ -486,19 +497,35 @@ fn insufficient_hydrogen_keeps_native_reaction_refusal_and_inputs() {
 fn default_network_policy_turns_hydrogen_shortage_into_audited_sulfur_slip() {
     let f = Fixture::new();
     let kernel = f.kernel(operation());
-    let plentiful = kernel.evaluate_with_report(&f.layout, &f.inputs(), &[]).unwrap();
+    let plentiful = kernel
+        .evaluate_with_report(&f.layout, &f.inputs(), &[])
+        .unwrap();
     let inputs = [f.oil.clone(), f.gas([(H2, species(50_000, -1))], [])];
     let snapshot = inputs.clone();
-    let limited = kernel.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
+    let limited = kernel
+        .evaluate_with_report(&f.layout, &inputs, &[])
+        .unwrap();
     assert_eq!(inputs, snapshot);
     assert_eq!(limited.hydrogen_partial_pressure_pa, 5_000_000.0);
-    assert_eq!(limited.products.hydrogen_supply.policy, HydrogenPolicy::LimitToAvailable);
-    assert_eq!(limited.products.hydrogen_supply.status, HydrogenSupplyStatus::Limited);
+    assert_eq!(
+        limited.products.hydrogen_supply.policy,
+        HydrogenPolicy::LimitToAvailable
+    );
+    assert_eq!(
+        limited.products.hydrogen_supply.status,
+        HydrogenSupplyStatus::Limited
+    );
     assert_eq!(limited.products.hydrogen_supply.available_nmol, 49_999_999);
-    assert_eq!(limited.products.hydrogen_supply.kinetic_demand_umol, Some(100_000));
+    assert_eq!(
+        limited.products.hydrogen_supply.kinetic_demand_umol,
+        Some(100_000)
+    );
     assert_eq!(limited.products.hydrogen_consumed_umol, 49_998);
     assert_eq!(limited.products.hydrogen_sulfide_produced_umol, 24_999);
-    assert_eq!(limited.output.reaction_extents, vec![(OIL.0, ReactionExtent(24_999))]);
+    assert_eq!(
+        limited.output.reaction_extents,
+        vec![(OIL.0, ReactionExtent(24_999))]
+    );
     assert_eq!(limited.products.refractory.amounts_umol()[&OIL], 45_001);
     assert!(limited.products.product_sulfur_ppmw > plentiful.products.product_sulfur_ppmw);
     assert!(limited.products.sulfur_supply_shortfall_ppmw > 0.0);
@@ -567,19 +594,38 @@ fn empty_or_hydrogen_free_gas_is_an_explicit_no_conversion_branch() {
     let kernel = f.kernel(operation());
     for gas in [f.gas([], []), f.gas([(N2, species(1_000_000, 0))], [])] {
         let inputs = [f.oil.clone(), gas];
-        let out = kernel.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
+        let out = kernel
+            .evaluate_with_report(&f.layout, &inputs, &[])
+            .unwrap();
         assert_eq!(out.hydrogen_partial_pressure_pa, 0.0);
-        assert_eq!(out.products.hydrogen_supply.status, HydrogenSupplyStatus::NoHydrogen);
+        assert_eq!(
+            out.products.hydrogen_supply.status,
+            HydrogenSupplyStatus::NoHydrogen
+        );
         assert_eq!(out.products.hydrogen_supply.kinetic_demand_umol, None);
         assert_eq!(out.products.hydrogen_consumed_umol, 0);
-        assert_eq!(out.output.reaction_extents, vec![(OIL.0, ReactionExtent(0))]);
-        assert_eq!(out.output.outlets[0].inventory,
-            StreamInventory::mix(&f.layout, &[inputs[0].inventory.clone(), inputs[1].inventory.clone()]).unwrap());
-        assert_eq!(out.products.refractory.amounts_umol(), f.refractory().amounts_umol());
+        assert_eq!(
+            out.output.reaction_extents,
+            vec![(OIL.0, ReactionExtent(0))]
+        );
+        assert_eq!(
+            out.output.outlets[0].inventory,
+            StreamInventory::mix(
+                &f.layout,
+                &[inputs[0].inventory.clone(), inputs[1].inventory.clone()]
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            out.products.refractory.amounts_umol(),
+            f.refractory().amounts_umol()
+        );
         audit(&f, &kernel, &inputs, &out.output).unwrap();
         let strict = f.kernel_with_policy(operation(), HydrogenPolicy::RequireKineticConversion);
-        assert_eq!(strict.evaluate(&f.layout, &inputs, &[]).unwrap_err(),
-            HydrotreaterKernelError::UndefinedHydrogenPartialPressure);
+        assert_eq!(
+            strict.evaluate(&f.layout, &inputs, &[]).unwrap_err(),
+            HydrotreaterKernelError::UndefinedHydrogenPartialPressure
+        );
     }
 }
 
@@ -587,19 +633,41 @@ fn empty_or_hydrogen_free_gas_is_an_explicit_no_conversion_branch() {
 fn absent_hydrogen_never_bypasses_other_domains_or_admits_phantom_energy() {
     let f = Fixture::new();
     let inputs = [f.oil.clone(), f.gas([], [])];
-    for op in [HydrotreaterOperation { temperature_k: 500.0, ..operation() },
-        HydrotreaterOperation { lhsv_per_hour: 100.0, ..operation() }]
-    {
+    for op in [
+        HydrotreaterOperation {
+            temperature_k: 500.0,
+            ..operation()
+        },
+        HydrotreaterOperation {
+            lhsv_per_hour: 100.0,
+            ..operation()
+        },
+    ] {
         let error = f.kernel(op).evaluate(&f.layout, &inputs, &[]).unwrap_err();
         assert_eq!(error.refusal_code(), Some(106));
     }
     let mut empty_with_heat = inputs.clone();
     empty_with_heat[1].enthalpy = total(reference(), 1);
-    let error = f.kernel(operation()).evaluate(&f.layout, &empty_with_heat, &[]).unwrap_err();
-    assert_eq!(error, HydrotreaterKernelError::EmptyMaterialEnergy { inlet: 1, joules: 1 });
+    let error = f
+        .kernel(operation())
+        .evaluate(&f.layout, &empty_with_heat, &[])
+        .unwrap_err();
+    assert_eq!(
+        error,
+        HydrotreaterKernelError::EmptyMaterialEnergy {
+            inlet: 1,
+            joules: 1
+        }
+    );
     assert_eq!(error.refusal_code(), Some(103));
-    let dilute = [f.oil.clone(), f.gas([(H2, species(1, 0)), (N2, species(1_000_000, 0))], [])];
-    let error = f.kernel(operation()).evaluate(&f.layout, &dilute, &[]).unwrap_err();
+    let dilute = [
+        f.oil.clone(),
+        f.gas([(H2, species(1, 0)), (N2, species(1_000_000, 0))], []),
+    ];
+    let error = f
+        .kernel(operation())
+        .evaluate(&f.layout, &dilute, &[])
+        .unwrap_err();
     assert_eq!(error.refusal_code(), Some(106));
 }
 

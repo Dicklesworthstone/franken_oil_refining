@@ -16,47 +16,69 @@ pub(super) struct Solution {
 }
 
 fn total(inlet: &Inlet) -> Result<i128, SmrError> {
-    inlet.nmol.into_iter().try_fold(inlet.inert_nmol, |sum, value| {
-        sum.checked_add(value).ok_or(SmrError::Overflow)
-    })
+    inlet
+        .nmol
+        .into_iter()
+        .try_fold(inlet.inert_nmol, |sum, value| {
+            sum.checked_add(value).ok_or(SmrError::Overflow)
+        })
 }
 
-fn residual(amounts: [f64; 5], inert: f64, log_k: [f64; 2], log_pressure: f64)
-    -> Result<[f64; 2], SmrError>
-{
+fn residual(
+    amounts: [f64; 5],
+    inert: f64,
+    log_k: [f64; 2],
+    log_pressure: f64,
+) -> Result<[f64; 2], SmrError> {
     if !amounts.into_iter().all(|n| n.is_finite() && n > 0.0) {
         return Err(SmrError::NumericalResolution);
     }
     let ntotal = amounts.into_iter().sum::<f64>() + inert;
-    if !ntotal.is_finite() || ntotal <= 0.0 { return Err(SmrError::NumericalResolution); }
+    if !ntotal.is_finite() || ntotal <= 0.0 {
+        return Err(SmrError::NumericalResolution);
+    }
     let ln = amounts.map(det::ln);
     let result = [
-        ln[2] + 3.0 * ln[4] - ln[0] - ln[1] - 2.0 * det::ln(ntotal)
-            + 2.0 * log_pressure - log_k[0],
+        ln[2] + 3.0 * ln[4] - ln[0] - ln[1] - 2.0 * det::ln(ntotal) + 2.0 * log_pressure - log_k[0],
         ln[3] + ln[4] - ln[2] - ln[1] - log_k[1],
     ];
-    if result.into_iter().all(f64::is_finite) { Ok(result) }
-    else { Err(SmrError::NumericalResolution) }
+    if result.into_iter().all(f64::is_finite) {
+        Ok(result)
+    } else {
+        Err(SmrError::NumericalResolution)
+    }
 }
 
 fn state(feed: [f64; 5], x: f64, y: f64) -> [f64; 5] {
-    [feed[0] - x, feed[1] - x - y, feed[2] + x - y,
-        feed[3] + y, feed[4] + 3.0 * x + y]
+    [
+        feed[0] - x,
+        feed[1] - x - y,
+        feed[2] + x - y,
+        feed[3] + y,
+        feed[4] + 3.0 * x + y,
+    ]
 }
 
-fn next_point(lo: f64, hi: f64, point: f64, value: f64, derivative: f64)
-    -> Result<f64, SmrError>
-{
+fn next_point(lo: f64, hi: f64, point: f64, value: f64, derivative: f64) -> Result<f64, SmrError> {
     let width = hi - lo;
     let newton = point - value / derivative;
     // An accepted Newton step still removes at least 1/16 of the live
     // bracket. Unreliable or nearly cancelling curvature falls back to bisect.
-    let candidate = if derivative.is_finite() && derivative > 0.0
-        && newton.is_finite() && newton > lo + width / 16.0 && newton < hi - width / 16.0
-    { newton } else { lo + width / 2.0 };
+    let candidate = if derivative.is_finite()
+        && derivative > 0.0
+        && newton.is_finite()
+        && newton > lo + width / 16.0
+        && newton < hi - width / 16.0
+    {
+        newton
+    } else {
+        lo + width / 2.0
+    };
     if candidate <= lo || candidate >= hi || candidate == point {
         Err(SmrError::NumericalResolution)
-    } else { Ok(candidate) }
+    } else {
+        Ok(candidate)
+    }
 }
 
 struct SolveState {
@@ -71,24 +93,35 @@ struct SolveState {
 impl SolveState {
     fn evaluate(&mut self, x: f64, y: f64) -> Result<([f64; 5], [f64; 2]), SmrError> {
         if self.evaluations >= self.settings.max_evaluations {
-            return Err(SmrError::BudgetExceeded { evaluations: self.evaluations });
+            return Err(SmrError::BudgetExceeded {
+                evaluations: self.evaluations,
+            });
         }
         self.evaluations += 1;
         let amounts = state(self.feed, x, y);
-        Ok((amounts, residual(amounts, self.inert, self.log_k, self.log_pressure)?))
+        Ok((
+            amounts,
+            residual(amounts, self.inert, self.log_k, self.log_pressure)?,
+        ))
     }
 
     fn shift(&mut self, x: f64) -> Result<(f64, [f64; 5], [f64; 2]), SmrError> {
         let mut lo = (-self.feed[3]).max(-self.feed[4] - 3.0 * x);
         let mut hi = (self.feed[1] - x).min(self.feed[2] + x);
         let mut y = lo + (hi - lo) / 2.0;
-        if lo >= hi || y <= lo || y >= hi { return Err(SmrError::NumericalResolution); }
+        if lo >= hi || y <= lo || y >= hi {
+            return Err(SmrError::NumericalResolution);
+        }
         loop {
             let (n, r) = self.evaluate(x, y)?;
             if r[1].abs() <= self.settings.log_equilibrium_tolerance / 8.0 {
                 return Ok((y, n, r));
             }
-            if r[1] < 0.0 { lo = y; } else { hi = y; }
+            if r[1] < 0.0 {
+                lo = y;
+            } else {
+                hi = y;
+            }
             let slope = 1.0 / n[1] + 1.0 / n[2] + 1.0 / n[3] + 1.0 / n[4];
             y = next_point(lo, hi, y, r[1], slope)?;
         }
@@ -102,35 +135,56 @@ pub(super) fn equilibrate(
     settings: SmrSolve,
 ) -> Result<Option<Solution>, SmrError> {
     let ntotal = total(inlet)?;
-    if ntotal == 0 { return Ok(None); }
+    if ntotal == 0 {
+        return Ok(None);
+    }
     let [a, b, c, d, e] = inlet.nmol;
     // Four times the continuous feasible x interval. This exact check must
     // precede binary64 conversion: loss of a narrow bracket is a numerical
     // refusal, never a false declaration that the chemistry cannot react.
     let lower_four = (-4 * (c + d)).max(-2 * (b + e)).max(-(c + e));
     let upper_four = 4 * a.min(b + d);
-    if lower_four == upper_four { return Ok(None); }
-    if lower_four > upper_four { return Err(SmrError::NumericalResolution); }
+    if lower_four == upper_four {
+        return Ok(None);
+    }
+    if lower_four > upper_four {
+        return Err(SmrError::NumericalResolution);
+    }
     let scale = ntotal as f64;
     let mut lo = lower_four as f64 / (4.0 * scale);
     let mut hi = upper_four as f64 / (4.0 * scale);
     let mut x = lo + (hi - lo) / 2.0;
-    if lo >= hi || x <= lo || x >= hi { return Err(SmrError::NumericalResolution); }
+    if lo >= hi || x <= lo || x >= hi {
+        return Err(SmrError::NumericalResolution);
+    }
     let mut solver = SolveState {
         feed: inlet.nmol.map(|amount| amount as f64 / scale),
         inert: inlet.inert_nmol as f64 / scale,
-        log_k, log_pressure, settings, evaluations: 0,
+        log_k,
+        log_pressure,
+        settings,
+        evaluations: 0,
     };
     loop {
         let (y, n, r) = solver.shift(x)?;
-        if r.into_iter().all(|value| value.abs() <= settings.log_equilibrium_tolerance) {
+        if r.into_iter()
+            .all(|value| value.abs() <= settings.log_equilibrium_tolerance)
+        {
             let extents_umol = [x * scale / 1000.0, y * scale / 1000.0];
             if !extents_umol.into_iter().all(f64::is_finite) {
                 return Err(SmrError::NumericalResolution);
             }
-            return Ok(Some(Solution { extents_umol, residual: r, evaluations: solver.evaluations }));
+            return Ok(Some(Solution {
+                extents_umol,
+                residual: r,
+                evaluations: solver.evaluations,
+            }));
         }
-        if r[0] < 0.0 { lo = x; } else { hi = x; }
+        if r[0] < 0.0 {
+            lo = x;
+        } else {
+            hi = x;
+        }
         let ntotal = n.into_iter().sum::<f64>() + solver.inert;
         let h11 = 1.0 / n[0] + 1.0 / n[1] + 1.0 / n[2] + 9.0 / n[4] - 4.0 / ntotal;
         let h12 = 1.0 / n[1] - 1.0 / n[2] + 3.0 / n[4];
@@ -139,20 +193,34 @@ pub(super) fn equilibrate(
     }
 }
 
-pub(super) fn actual_residual(inlet: &Inlet, log_k: [f64; 2], log_pressure: f64)
-    -> Result<[f64; 2], SmrError>
-{
+pub(super) fn actual_residual(
+    inlet: &Inlet,
+    log_k: [f64; 2],
+    log_pressure: f64,
+) -> Result<[f64; 2], SmrError> {
     let ntotal = total(inlet)?;
-    if ntotal <= 0 { return Err(SmrError::QuantizationInfeasible); }
+    if ntotal <= 0 {
+        return Err(SmrError::QuantizationInfeasible);
+    }
     let scale = ntotal as f64;
-    residual(inlet.nmol.map(|n| n as f64 / scale), inlet.inert_nmol as f64 / scale, log_k, log_pressure)
+    residual(
+        inlet.nmol.map(|n| n as f64 / scale),
+        inlet.inert_nmol as f64 / scale,
+        log_k,
+        log_pressure,
+    )
 }
 
 #[derive(Clone, Copy)]
-struct Line { constant: i128, slope: i128 }
+struct Line {
+    constant: i128,
+    slope: i128,
+}
 
 impl Line {
-    fn at(self, x: i128) -> i128 { self.constant + self.slope * x }
+    fn at(self, x: i128) -> i128 {
+        self.constant + self.slope * x
+    }
 }
 
 /// Project the two extents together. Integer bounds preserve the original
@@ -172,18 +240,48 @@ pub(super) fn quantize(
     let max = i128::from(i64::MAX);
     let min = i128::from(i64::MIN);
     let lower = [
-        Line { constant: -free[3], slope: 0 },
-        Line { constant: -free[4], slope: -3 },
-        Line { constant: q[1] - max, slope: -1 },
-        Line { constant: q[2] - max, slope: 1 },
-        Line { constant: min, slope: 0 },
+        Line {
+            constant: -free[3],
+            slope: 0,
+        },
+        Line {
+            constant: -free[4],
+            slope: -3,
+        },
+        Line {
+            constant: q[1] - max,
+            slope: -1,
+        },
+        Line {
+            constant: q[2] - max,
+            slope: 1,
+        },
+        Line {
+            constant: min,
+            slope: 0,
+        },
     ];
     let upper = [
-        Line { constant: free[1], slope: -1 },
-        Line { constant: free[2], slope: 1 },
-        Line { constant: max - q[3], slope: 0 },
-        Line { constant: max - q[4], slope: -3 },
-        Line { constant: max, slope: 0 },
+        Line {
+            constant: free[1],
+            slope: -1,
+        },
+        Line {
+            constant: free[2],
+            slope: 1,
+        },
+        Line {
+            constant: max - q[3],
+            slope: 0,
+        },
+        Line {
+            constant: max - q[4],
+            slope: -3,
+        },
+        Line {
+            constant: max,
+            slope: 0,
+        },
     ];
     let mut xmin = (q[0] - max).max(min);
     let mut xmax = free[0].min(max);
@@ -204,7 +302,9 @@ pub(super) fn quantize(
             }
         }
     }
-    if xmin > xmax { return Err(SmrError::QuantizationInfeasible); }
+    if xmin > xmax {
+        return Err(SmrError::QuantizationInfeasible);
+    }
     let target = solution.extents_umol;
     let xf = target[0].floor() as i128;
     let yf = target[1].floor() as i128;
@@ -214,19 +314,40 @@ pub(super) fn quantize(
     // still mandatory; this is not a promise of a globally best lattice fit.
     for raw_x in [xf - 1, xf, xf + 1, xf + 2] {
         let x = raw_x.clamp(xmin, xmax);
-        let ymin = lower.into_iter().map(|line| line.at(x)).max().expect("nonempty bounds");
-        let ymax = upper.into_iter().map(|line| line.at(x)).min().expect("nonempty bounds");
-        if ymin > ymax { continue; }
+        let ymin = lower
+            .into_iter()
+            .map(|line| line.at(x))
+            .max()
+            .expect("nonempty bounds");
+        let ymax = upper
+            .into_iter()
+            .map(|line| line.at(x))
+            .min()
+            .expect("nonempty bounds");
+        if ymin > ymax {
+            continue;
+        }
         for raw_y in [yf, yf + 1] {
             let y = raw_y.clamp(ymin, ymax);
-            let amounts = [q[0] - x, q[1] - x - y, q[2] + x - y, q[3] + y, q[4] + 3 * x + y];
-            if amounts.iter().enumerate().any(|(i, &n)| n < minimum[i] || n > max) {
+            let amounts = [
+                q[0] - x,
+                q[1] - x - y,
+                q[2] + x - y,
+                q[3] + y,
+                q[4] + 3 * x + y,
+            ];
+            if amounts
+                .iter()
+                .enumerate()
+                .any(|(i, &n)| n < minimum[i] || n > max)
+            {
                 return Err(SmrError::QuantizationInfeasible);
             }
             let projected = Inlet {
                 nmol: std::array::from_fn(|i| amounts[i] * 1000 + i128::from(inlet.carries[i])),
                 whole: amounts.map(|amount| amount as i64),
-                carries: inlet.carries, inert_nmol: inlet.inert_nmol,
+                carries: inlet.carries,
+                inert_nmol: inlet.inert_nmol,
             };
             let r = actual_residual(&projected, log_k, log_pressure)?;
             let score = r[0].abs().max(r[1].abs());
@@ -235,12 +356,17 @@ pub(super) fn quantize(
             let replace = match &best {
                 None => true,
                 Some((previous, _, old_score, old_distance)) => {
-                    score < *old_score || (score == *old_score && (distance < *old_distance
-                        || (distance == *old_distance && extents < *previous)))
+                    score < *old_score
+                        || (score == *old_score
+                            && (distance < *old_distance
+                                || (distance == *old_distance && extents < *previous)))
                 }
             };
-            if replace { best = Some((extents, r, score, distance)); }
+            if replace {
+                best = Some((extents, r, score, distance));
+            }
         }
     }
-    best.map(|(extents, residual, _, _)| (extents, residual)).ok_or(SmrError::QuantizationInfeasible)
+    best.map(|(extents, residual, _, _)| (extents, residual))
+        .ok_or(SmrError::QuantizationInfeasible)
 }
