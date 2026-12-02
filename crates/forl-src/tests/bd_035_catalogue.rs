@@ -5,12 +5,15 @@
 //! The planted fixtures (`tests/fixtures/bd_035/`, written by its `make_fixtures.py`) each break one rule.
 
 use forl_src::{
-    CatalogueError, DerivationKind, GrantBasis, Grantee, Lane, LicenceObligation, LicenceTier,
-    Priority, RedistributionRight, RightsOps, RightsRefusal, SourceCatalog, SourceFamily,
-    SourceHealth, UseAction, UseDecision, UsePurpose, UseRefusal, VerificationMethod, use_decision,
+    CATALOGUE_TIERS, CatalogueError, Consumer, DerivationKind, GrantBasis, Grantee, KeyRef, Lane,
+    LicenceId, LicenceObligation, LicenceTier, NoticeId, OwnerId, Priority, RIGHT_CODES,
+    RedistributionRight, RightsOps, RightsRefusal, SourceCatalog, SourceFamily, SourceHealth,
+    StatuteRef, UseAction, UseDecision, UsePurpose, UseRefusal, VerificationMethod, use_decision,
 };
-use forl_store::{Milestone, installed_phase};
-use forl_types::{Digest32, RightsLabel, SourceId, TenantId, UtcInstant, VintageId};
+use forl_store::{Milestone, installed_phase, source_tokens as registry};
+use forl_types::{
+    Digest32, LicenceObligationId, RightsLabel, SourceId, TenantId, UtcInstant, VintageId,
+};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -441,4 +444,130 @@ fn tu_rows_get_the_quarantine_capture_default() {
         decide(&principal, &known, UseAction::Fetch),
         UseDecision::Refuse(UseRefusal::GrantMissing { .. })
     ));
+}
+
+/// One obligation of every variant. The match has no wildcard arm, so a new variant does not compile here until it
+/// is given an index, and the index check then fails until a sample of it is in the list.
+fn one_of_each_obligation() -> Vec<LicenceObligation> {
+    let all = vec![
+        LicenceObligation::Attribution(NoticeId::parse("SRC:EIA-01").unwrap()),
+        LicenceObligation::ShareAlike(LicenceId::parse("CC-BY-NC-SA-4.0-IGO").unwrap()),
+        LicenceObligation::NonCommercial,
+        LicenceObligation::NoRawRedistribution,
+        LicenceObligation::NoDerivedRedistribution,
+        LicenceObligation::NoFit,
+        LicenceObligation::ThirdPartyValues(OwnerId::parse("SRC:EIA-15").unwrap()),
+        LicenceObligation::CopyrightNoOpenLicence,
+        LicenceObligation::TermsUnverified,
+        LicenceObligation::StatutoryAccessLimit(StatuteRef::parse("SRC:EPA-31").unwrap()),
+        LicenceObligation::KeyRequired(KeyRef::parse("SRC:EIA-01").unwrap()),
+    ];
+    let index = |o: &LicenceObligation| match o {
+        LicenceObligation::Attribution(_) => 0,
+        LicenceObligation::ShareAlike(_) => 1,
+        LicenceObligation::NonCommercial => 2,
+        LicenceObligation::NoRawRedistribution => 3,
+        LicenceObligation::NoDerivedRedistribution => 4,
+        LicenceObligation::NoFit => 5,
+        LicenceObligation::ThirdPartyValues(_) => 6,
+        LicenceObligation::CopyrightNoOpenLicence => 7,
+        LicenceObligation::TermsUnverified => 8,
+        LicenceObligation::StatutoryAccessLimit(_) => 9,
+        LicenceObligation::KeyRequired(_) => 10,
+    };
+    let covered: BTreeSet<usize> = all.iter().map(index).collect();
+    assert_eq!(covered, (0..=10).collect(), "one sample per variant");
+    all
+}
+
+#[test]
+fn sources_parser_token_parity() {
+    // P3 C02: the tokens forl-registry's `sources` parser accepts are the ones forl-src's decode maps, so a token added
+    // to one side only fails here. Sets, because neither side's order means anything.
+    fn set<'a>(tokens: impl IntoIterator<Item = &'a str>) -> BTreeSet<&'a str> {
+        tokens.into_iter().collect()
+    }
+    let tiers = set(CATALOGUE_TIERS.iter().map(|t| t.code()).chain(["none"]));
+    assert_eq!(
+        tiers,
+        set(registry::TIERS),
+        "tiers (Appendix I's `none` is no tier)"
+    );
+    assert!(
+        !CATALOGUE_TIERS.contains(&LicenceTier::TierD),
+        "TierD is a tenant's, never a catalogue row's"
+    );
+    assert_eq!(
+        set(RIGHT_CODES.map(|(code, _)| code)),
+        set(registry::RIGHTS)
+    );
+    let rights: BTreeSet<RedistributionRight> = RIGHT_CODES.map(|(_, right)| right).into();
+    assert_eq!(rights.len(), RIGHT_CODES.len(), "one right per code");
+    assert!(!rights.contains(&RedistributionRight::PrivateNoEgress));
+
+    let families: BTreeSet<(&str, &str)> = SourceFamily::ALL.map(|f| (f.name(), f.prefix())).into();
+    assert_eq!(
+        families,
+        BTreeSet::from(registry::FAMILIES),
+        "families and their id prefixes"
+    );
+    assert_eq!(
+        set(SourceHealth::ALL.map(|h| h.name())),
+        set(registry::HEALTH)
+    );
+    assert_eq!(
+        set(VerificationMethod::ALL.map(|m| m.name())),
+        set(registry::METHODS)
+    );
+    assert_eq!(
+        set(Consumer::ALL.map(|c| c.code())),
+        set(registry::CONSUMERS)
+    );
+
+    // Obligation ids: every variant's id is one the registry accepts, under the code list its payload puts it in ...
+    let mut codes = BTreeSet::new();
+    for obligation in one_of_each_obligation() {
+        let id = obligation.id();
+        assert!(registry::obligation_id_ok(id.as_str()), "{id}");
+        let list = if id.as_str().contains(':') {
+            registry::PAYLOAD_CODES.as_slice()
+        } else {
+            registry::BARE_CODES.as_slice()
+        };
+        assert!(list.contains(&obligation.code()), "{id}");
+        codes.insert(obligation.code());
+    }
+    let registry_codes = set(registry::PAYLOAD_CODES
+        .into_iter()
+        .chain(registry::BARE_CODES));
+    assert_eq!(codes, registry_codes);
+    // ... and the two grammars agree on every probe: each code bare, with a token payload, with an empty or non-token
+    // payload, and codes neither side knows.
+    let mut probes = 0;
+    for code in registry_codes
+        .iter()
+        .copied()
+        .chain(["zz", "AT", "", "at ", "tu2"])
+    {
+        for payload in [
+            None,
+            Some("SRC:EIA-01"),
+            Some("CC-BY-NC-SA-4.0-IGO"),
+            Some(""),
+            Some("-x"),
+            Some("x-"),
+            Some("a b"),
+            Some("x/y"),
+        ] {
+            let probe = match payload {
+                None => code.to_owned(),
+                Some(payload) => format!("{code}:{payload}"),
+            };
+            let decodes = LicenceObligationId::parse(&probe)
+                .is_ok_and(|id| LicenceObligation::resolve(&id).is_ok());
+            assert_eq!(decodes, registry::obligation_id_ok(&probe), "{probe:?}");
+            probes += 1;
+        }
+    }
+    assert_eq!(probes, 16 * 8);
 }

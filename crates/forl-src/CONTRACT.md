@@ -52,6 +52,9 @@ Not delivered, so BD-035 stays open:
   row (72 today): a `QuarantineCapture` grant of `Fetch` and `Retain` to the quarantine store's rights-review principal
   (lead decision P3-L4), with id `quarantine:<source id>` (a naming choice of this crate; the plan gives none). Rows
   with known terms get none.
+- The decode maps exactly the tokens forl-registry's parser accepts (P3 C02): `CATALOGUE_TIERS` (Appendix I's five
+  tiers; `TierD` is a tenant's licensed data, LANE-PILOT, M2+, never a catalogue row) plus `none`, `RIGHT_CODES` (no
+  `PrivateNoEgress`), and every `SourceFamily`, `SourceHealth`, `VerificationMethod`, `Consumer` and obligation code.
 
 `src/archive.rs`: the WK0 archive (§49.7).
 
@@ -194,7 +197,12 @@ Refusals (`registries/refusals.toml`, raised by forl-src at WK0, exit 7):
   ASY-12, transcribed from the plan) are exactly the catalogue's P0 `tu` rows, and each permits the principal's
   `Fetch` and `Retain` and refuses 508 for the principal's `Analyze` and `Fit` (`use_action_not_granted`) and for an
   analysis tenant (`use_grant_missing`); a known-terms row gets no default;
-- the relayed 902 for an unknown field, a bare id, schema version 2 and a duplicate row, and 506 for a missing file.
+- the relayed 902 for an unknown field, a bare id, schema version 2 and a duplicate row, and 506 for a missing file;
+- `sources_parser_token_parity`: the tier, right, family (with its id prefix), health, verification-method and
+  consumer tokens the decode maps equal forl-registry's lists (re-exported by forl-store as `source_tokens`); every
+  `LicenceObligation` variant's id passes forl-registry's `obligation_id_ok` under the right code list, and the two
+  obligation grammars agree on 128 probes (each code bare, with token, empty and non-token payloads, and unknown
+  codes).
 
 `cargo test -p forl-src --test bd_035_archive` covers the live archive register and the synthetic `archive_*`
 fixtures in `tests/fixtures/bd_035/`. The live register grows as BD-002's captures land, so its tests check rules and

@@ -28,6 +28,16 @@ pub use registry::{
 pub use forl_registry::Milestone;
 pub use forl_registry::schemas::{SourceRecord, Sources, SourcesRows};
 
+/// The tokens `forl-registry`'s `sources` parser accepts, and its obligation-id check. forl-src decodes the same sets;
+/// BD-035's `sources_parser_token_parity` test holds the two halves of the decode together (P3 C02). A module,
+/// because the names are generic.
+pub mod source_tokens {
+    pub use forl_registry::schemas::{
+        BARE_CODES, CONSUMERS, FAMILIES, HEALTH, METHODS, PAYLOAD_CODES, RIGHTS, TIERS,
+        obligation_id_ok,
+    };
+}
+
 /// The WK0 archive register's schema and parsed rows (`registries/archive_snapshots.toml`; BD-002 owns the schema),
 /// which forl-src types as `ArchiveSnapshot`s (BD-035). A module, because the row types' names are generic.
 pub mod archive_rows {

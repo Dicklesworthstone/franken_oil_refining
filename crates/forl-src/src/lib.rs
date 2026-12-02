@@ -20,8 +20,8 @@ pub use archive::{
     ArchivedFile, PartStatus, SnapshotStatus, StoreLocator, parse_utc_instant,
 };
 pub use catalogue::{
-    CatalogueError, Consumer, Priority, SourceCatalog, SourceCatalogRow, SourceFamily,
-    SourceHealth, VerificationMethod, VerificationStamp,
+    CATALOGUE_TIERS, CatalogueError, Consumer, Priority, RIGHT_CODES, SourceCatalog,
+    SourceCatalogRow, SourceFamily, SourceHealth, VerificationMethod, VerificationStamp,
 };
 pub use grant::{
     ArtifactScope, ArtifactType, GrantBasis, GrantContext, GrantError, GrantSpec, Grantee,

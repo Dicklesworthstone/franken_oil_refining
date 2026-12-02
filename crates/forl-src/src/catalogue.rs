@@ -235,8 +235,19 @@ impl Consumer {
     }
 }
 
-/// The Appendix I right codes.
-const RIGHT_CODES: [(&str, RedistributionRight); 5] = [
+/// The tiers a catalogue row can carry: Appendix I's. `TierD` is a tenant's own licensed data (LANE-PILOT, M2+), never
+/// a catalogue row, and Appendix I's `none` (no data) decodes to no tier. `forl-registry`'s `sources` parser accepts
+/// exactly these codes and `none`; BD-035's `sources_parser_token_parity` holds the two to the same set (P3 C02).
+pub const CATALOGUE_TIERS: [LicenceTier; 5] = [
+    LicenceTier::TierA,
+    LicenceTier::TierBAttribution,
+    LicenceTier::TierBShareAlike,
+    LicenceTier::TierCInternalCalibrationOnly,
+    LicenceTier::ReferenceOnlyNoDerivedFit,
+];
+
+/// The Appendix I right codes the catalogue decodes. `PrivateNoEgress` belongs to `TierD`, so no catalogue row has it.
+pub const RIGHT_CODES: [(&str, RedistributionRight); 5] = [
     ("RA", RedistributionRight::RedistributableWithAttribution),
     ("FR", RedistributionRight::FetchAtRunOnlyNoBundle),
     ("SA", RedistributionRight::ShareAlikeIsolatedStore),
@@ -408,7 +419,7 @@ fn decode(record: &SourceRecord) -> Result<SourceCatalogRow, CatalogueError> {
             record,
             "tier",
             code,
-            LicenceTier::ALL.map(|t| (t.code(), t)),
+            CATALOGUE_TIERS.map(|t| (t.code(), t)),
         )?),
     };
     let redistribution = match &record.redistribution {
