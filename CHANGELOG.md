@@ -1,22 +1,24 @@
 # Changelog
 
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
-from the first research brief through the WK0 work of 2026-12-01. Sections 1–8 are planning milestones. Sections 9 on are
+from the first research brief through the WK0 work of 2026-12-02. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
 with the workspace-lint roster (section 26), the registry parsers with the compiled owner-ruling lint (section 27),
 the parallel stream's network executor and hydrogen chain with their first compile (section 28), `forl-store`'s
 registry file loading (section 29), the rights layer of `forl-src` (section 30), the source catalogue (section 31), the
-parallel stream's sulfur recovery (section 32), and the WK0 archive types and quarantine defaults (section 33). Each
-entry gives its measured result.
+parallel stream's sulfur recovery (section 32), the WK0 archive types and quarantine defaults (section 33), source
+vintages, the migration lock and the rest of BD-035's named tests (section 34), and the parallel stream's sulfur
+treatment and fuel utilities with their first run (section 35). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
 and x86-64 receipts, the BD-025 dependency check, the BD-024 milestone closure lint, the BD-032 registry parsers, the
 parallel stream's network and hydrogen-chain commits (compiled and tested here for the first time), BD-034.2's
 registry loading and BD-035's rights layer on 2026-12-01, the source catalogue and the parallel stream's sulfur
-recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02.
+recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02, followed the same day by
+source vintages, the migration lock and the parallel stream's sulfur-treatment and fuel-utility commits.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -168,6 +170,8 @@ There are no tags or releases. Every row is a planning milestone.
 | Source catalogue | Milestone (untagged) | 2026-12-01 | BD-035, partial: `registries/sources.toml`, 242 RR5 rows imported mechanically with Appendix I's D10-v2 rights; its strict `forl-registry` schema, its load through `forl-store` and `SourceCatalog` in `forl-src`, with 508 `UncataloguedSource` |
 | Claus sulfur recovery and oxidation | Milestone (untagged) | 2026-12-01 | 3 parallel commits, pushed uncompiled: oxygen-limited oxidation, staged Claus recovery and a five-unit sulfur flowsheet; merged, rustfmt-ed and run for the first time here, 42 tests passing and the nominal 96.85% recovery reproduced exactly |
 | WK0 archive types and quarantine defaults | Milestone (untagged) | 2026-12-02 | BD-035, partial: §49.7's `ArchiveSnapshot` types decoded from `registries/archive_snapshots.toml`, every archived source checked against the catalogue, and the quarantine-capture default grant for the 72 unknown-terms rows |
+| Vintages and the migration lock | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-035, partial: append-only source vintages in `forl-store`, recorded through the catalogue with their rights; §62.1's migration lock with 304 `freeze_without_ruling` and 502 `schema_change_without_migration`; the parser-token parity test and the last plan-named BD-035 tests. 925 workspace tests pass |
+| Sulfur treatment and fuel utilities | Milestone (untagged) | 2026-12-02 | 7 parallel commits, pushed uncompiled: tail-gas hydrogenation, sour-water stripping and amine regeneration, a 13-unit sulfur-treatment network with acid-gas return, fuel-gas combustion, fuel dispatch with fired heating, and PSA tail gas to heating and flaring. All 115 of their tests passed on the first build, and the example runs reproduced every value derived beforehand |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -1863,6 +1867,177 @@ adds §49.7's types to `forl-src` and decodes the file into them through `forl-s
 
 ---
 
+## 34) Source vintages, the migration lock, the parser-token parity and the rest of BD-035's named tests (BD-034.2 and BD-035, partial, 2026-12-02)
+
+Publishers revise their data, and §49.6 and §49.9 require a revision to be a new vintage. It must never overwrite the
+old one, so that an as-of read still sees the vintage that was current at that time. Until now `forl-store` had the
+log, CAS and as-of replay of BD-034.1 but no vintage record, and nothing held a durable schema's layout still once
+records depended on it. `forl-src` had a catalogue but no path from it to stored bytes. Five commits add the archive
+cases BD-035 names, the token-parity test that keeps the catalogue's two decode halves in step, vintages in both
+crates, the last plan-named BD-035 test and BD-034.2's migration lock with its §60.9 refusal rows.
+
+**Delivered capability**
+
+- **The named archive cases.** [`42602b4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/42602b4d4a19b2a978f8e5df73616959de987d27)
+  extends `tests/fixtures/bd_035/make_fixtures.py` from two honest rows to ten, one for each of WK0-01 to WK0-10.
+  WK0-01 and WK0-02 are written by hand. WK0-03 to WK0-10 are generated with statuses derived as the registry derives
+  them: WK0-09 has four sources and a `Partial` part, and WK0-10 is `SourceGone` with its last-seen date and mirror.
+  Four planted files cover the plan's remaining cases:
+  - a two-part WK0-05 with one part `Partial`, which decodes as `Partial`;
+  - a row marked `Captured` while a part is `SourceGone`;
+  - a second WK0-09 row;
+  - a file in an unlisted part.
+
+  The last three each relay `forl-registry`'s 902, naming the row. `bd_035_archive` now has 10 tests.
+- **Parser-token parity** (`sources_parser_token_parity`, P3 C02; [`c2f33a7`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c2f33a7f211cb1bf9964c00ae199220abfffae20)). The `sources.toml` decode has
+  two halves: the tokens `forl-registry`'s parser accepts, and the variants `forl-src` maps them to. `forl-store`
+  re-exports the parser's token lists as `source_tokens`, so `forl-src` can compare them without a new dependency
+  edge. The comparison covers:
+  - tiers (the catalogue's five, now `CATALOGUE_TIERS`, without the tenant-only `TierD`);
+  - redistribution rights (`RIGHT_CODES`, without `PrivateNoEgress`);
+  - families with their id prefixes;
+  - health states, verification methods and consumers.
+
+  For obligations, each of the 11 variants' ids passes the parser's grammar under the right code list, and the two
+  grammars agree on 128 probes: every code bare, with a token payload, and with a malformed payload, plus codes neither
+  side knows. A token added to one side only fails the test.
+- **Vintages in `forl-store`** (BD-034.2; [`3d39b54`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3d39b548335d16cbf4cf75b0f11e37f89ae05ca6)). `Journal::append_vintage` appends a
+  `forl.store.vintage.v1` record naming the source, the vintage id and the CAS blob that holds the bytes.
+  - It reads the blob back first. A missing blob refuses 506, a damaged one 505 and a stale anchor 502, and in each
+    case nothing is appended.
+  - A second vintage of one period, or the same vintage with identical bytes, is a new record. Nothing is overwritten.
+  - `Journal::vintages_as_of` replays the log prefix through BD-034.1's `project_as_of` into a `VintageIndex`, keyed
+    by source and vintage with log order kept. A vintage body that does not decode refuses 902.
+
+  The schema name is this crate's provisional choice, and the vintage schema is not yet declared in the migration
+  lock below.
+- **Vintages through the catalogue** (BD-035, INV-DATA-06; [`613c799`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/613c7998a1ab276e391954333fe0571a01ce8bf4)). `SourceCatalog::append_vintage`
+  records a vintage only for a catalogued source:
+  - an uncatalogued source refuses 508 `UncataloguedSource`;
+  - a no-data row is refused as a defect with no code, `vintage_without_rights`;
+  - store refusals are relayed unchanged.
+
+  Every recorded vintage carries its row's `SourceRights::label()`. A `tu` row's vintage therefore carries `tu`, and
+  `use_decision` keeps it in quarantine.
+- **`publishable_public_s0_closure`** (X2 #38, in the same commit). The test coerces `publishable_public` to a function
+  pointer over forl-types' `LaneTag` and `GuardCheck`, so it compiles only while the signature stays S0. It also checks
+  that `cargo tree -p forl-src -e normal` reaches neither `forl-claim` nor `forl-public`. Every test the BD-035 bead
+  names now exists, although they are spread over four test files where the plan names one entry point
+  (`--test bd_035`).
+- **The migration lock** (BD-034.2, §62.1's registry lock, ADR-017; [`e9ae734`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e9ae7345b47e3973bbbd14959504253c85804b33)). The lock's state is itself
+  in the log, as `forl.store.migration.v1` records that `Journal::migration_lock` replays. A durable schema enters it
+  `Provisional`, and its layout may change freely until the freeze; each change is a new version.
+  - `Journal::freeze_schema` must cite OPEN-OWN-18 and OPEN-R1-04, each `Ruled` with its ADR in the owner-ruling
+    rows. Otherwise it refuses 304 `freeze_without_ruling` (exit 7, fix `HumanAct(owner ruling)`), naming each ruling
+    still pending. Both are `Default` today, so nothing can freeze, and records under provisional schemas keep
+    appending: the fixture lane keeps running.
+  - After a freeze, a changed layout without a migration record refuses 502 `schema_change_without_migration`
+    (exit 6). With one, a CAS blob read back first, the change is admitted as a new version, and no version is ever
+    dropped.
+  - A lock decision taken at a stale anchor refuses 502 even when it would append nothing. A lock record that does
+    not decode refuses 902, and one that contradicts the lock is rejected on replay with no code.
+
+  `registries/refusals.toml` gains §60.9's 304 `no_grant` row and its WK0 subcase, and `aliases.toml` gains the plan's
+  two exact spellings, `registry_lock_unratified` and `migration_lock_held`. The Rust catalogue is regenerated (23
+  rows, 42 subcases, 14 aliases). The base row's remedy, `ObtainGrant`, is this change's choice; the plan's other
+  301–313 codes arrive with G-WAR-01. The subcase's `HumanAct` remedy was the registry's first, and `forl-registry`'s
+  fix table read only `field` and `why`, so `xtask lint registries` rejected it. The table now reads the four
+  argument pairs the catalogue generator reads (`field`, `act`, `class` and `why`), requires a variant's own argument
+  and refuses another's. BD-032's parity test compares each fix and its argument with the generated catalogue.
+- **Tests.** The new tests and their results:
+  - `bd_034_2_vintage`, 5 tests: append-only with as-of at an earlier sequence and at an earlier recorded time, two
+    records for identical bytes, replay after reopen, the 506, 505 and 502 refusals leaving the head unchanged, and a
+    planted malformed record refusing 902;
+  - `bd_034_2_migration`, 6 tests: the provisional lifecycle with the 304 under the live rulings, partial and
+    ADR-less rulings, a fixture ruling that admits the freeze, the post-freeze 502 and the migrated version with old
+    records still decoding per version, the alias spellings, replay after reopen, an undeclared freeze, and two
+    planted lock records;
+  - `bd_035_vintage`, 4 tests;
+  - `bd_035_catalogue`, 11 tests;
+  - `bd_035`, `publishable_public_s0_closure` (18 tests);
+  - `xtask`'s `bd_032`, `fix_arguments_follow_their_kind`, with three planted mismatches.
+
+  The full workspace gate at `e9ae734` passed on the x86-64 worker ovh-a. `fmt`, the generator's freshness check,
+  `check`, all 925 tests in 122 binaries, clippy (warn mode, with no site in the new files), the fifteen documented
+  example runs and every `xtask` lint exited 0. The commits were split from that tested tree afterwards, so only the
+  top one was tested as a whole. The first attempt failed: the new migration test had four borrow errors, and the
+  registries lint refused the `HumanAct` row. Both are fixed in `e9ae734`.
+
+**Closed workstreams**
+
+- None. BD-034.2 still lacks the projection trait and its in-memory index and fsqlite backends, rebuild parity, the
+  read-after-commit watermark and the vintage schema's declaration in the lock. As-of here is a replay, not a
+  projection read. BD-035 still lacks §49.2's typed cadence fields, the e2e script, its evidence and the aarch64 run.
+  BD-031 stays open: its refusal rows remain a provisional slice of §60.9.
+
+---
+
+## 35) Sulfur treatment and fuel utilities, from the parallel stream, and their first run (2026-12-02)
+
+The parallel stream pushed seven commits early on 2026-12-02:
+[`426ec7e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/426ec7ec9bedbd55345388054377315a7cdd6977),
+[`507ae1d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/507ae1da2c47e9636439080c165d35eaa4463796),
+[`aa98d34`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/aa98d3487341c32f1c09bc68c4128f9fe3221bf9),
+[`547162b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/547162b1e79a90b3a9627e3f5acf79968b66bcf4),
+[`4fa6e18`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4fa6e182c39378d9834c48239ddd797a52740fd8),
+[`2260cb4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2260cb48d96bd7c82fe94c5807155975fbae19b9) and
+[`3c1c6ff`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3c1c6ff537f221371e11dbfd930783aed6941fcb).
+As with sections 28 and 32, each message says the code had source review, independent arithmetic and a rustfmt parse,
+but that "Cargo execution remains pending on an authorized RCH/DSR host". This session merged them in
+[`87fb35d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/87fb35dee46a65f517c6fab01af3c7207c48eb03)
+and built and ran them for the first time in the gate for `e9ae734`. They were rustfmt-clean, and no code change was
+needed: all 115 of their new tests passed, and the three example runs the flowsheet contract documents reproduced
+every value the stream had derived beforehand. The stream updated no bead.
+
+**Delivered capability**
+
+- **Tail-gas hydrogenation and hydrolysis** (`forl-unitops/src/tgtu.rs`, `426ec7e`; test `tgtu`, 17 tests, and three
+  more in `network_sulfur`). SO₂, elemental sulfur, COS and CS₂ are converted through admitted reaction columns. The
+  conversions are limited by the actual hydrogen and water stocks under declared resource priorities, and
+  `TgtuKernel` reports the real residual sulfur with an independent molecular and energy replay. The commit calls it
+  "a provisional BD-117.3 slice, not process qualification".
+- **Sour-water stripping and amine regeneration** (`sws.rs`, `amine_regenerator.rs` and `network/stripping.rs`,
+  `507ae1d`; tests `bd_117_sws`, 10, `amine_regenerator`, 11, and `network_stripping`, 7). Characterized sour water is
+  stripped with actual steam, and rich amine is regenerated up to its loading limit. Both are bounded thermal kernels
+  for the flowsheet, and the regenerator uses direct stripping steam, not an inferred reboiler.
+- **The sulfur-treatment network** (`examples/sulfur_treatment.rs`, `aa98d34`, extended by `3c1c6ff`; test
+  `network_sulfur_treatment`, 8 tests and then 13). It has 13 units: sour-water stripping, the furnace and Claus
+  train, hydrogen-limited tail-gas treatment, a water knockout, amine absorption and regeneration, lean-solvent
+  recycle with a half purge, and incineration. `3c1c6ff` adds an optional return of the wet acid gas to the furnace
+  through a second recycle tear (15 units), with the furnace air supplied separately and never inferred.
+- **Fuel-gas combustion** (`combustion.rs`, `547162b`; test `combustion`, 13 tests). H₂, CO, H₂S and generic
+  hydrocarbon fuels burn in the actual oxygen, allocated by declared priority. Unburned fuel and sulfur stay in the
+  products.
+- **Fuel dispatch and fired heating** (`fuel_gas.rs`, `network/fired_heater.rs` and `network/utilities.rs`,
+  `4fa6e18`; tests `fuel_gas`, 15, `network_fired_heater`, 8, and `network_utilities`, 10). Fuel is dispatched by
+  tagged heating value from the actual primary and makeup stocks, with served fuel, surplus, unused supply and unmet
+  energy each explicit. The fired heater's useful heat is bounded by the actual formation-enthalpy release, recovery,
+  capacity and temperature.
+- **Fuel utilities** (`examples/fuel_utilities.rs`, `2260cb4`; test `network_fuel_utilities`, 8 tests). PSA tail gas
+  and methane makeup feed a fuel header, a process heater burns the delivered fuel in real air, and the surplus
+  joins explicit relief gas in a flare.
+- **The first runs** (the gate for `e9ae734`, on ovh-a):
+  - `fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100` gives 3 mol of hydrogen product, 951,840 J of
+    delivered fuel, no makeup methane, and 284,000 J of process heat raising the stream from 300 to 500 K. The net
+    heat into the plant is −979,931 J and the energy residual 0 J. Each is the value derived in the README and the
+    flowsheet contract.
+  - `sulfur_treatment 300000 1000000 200000 6000000 256` accounts for all 6,000,000 µmol of feed sulfur: 5,811,000
+    µmol elemental, 176,000 µmol in the exported acid gas, 2,000 µmol in the solvent purge and 11,000 µmol of stack
+    SO₂. Net heat is 263,314 J after 22 recycle passes, again exactly as derived.
+  - With full acid return and 3,178,000 µmol of furnace O₂, elemental sulfur rises to 5,981,457 µmol, and the stack
+    carries 16,542 µmol of SO₂ and 1 µmol of unoxidized sulfur, as derived.
+  - The README's other command lines (each example's scarcity cases, and full return at the original air rate) were
+    not run.
+- **Not qualified:** the examples report `lane=synthetic gate_eligible=false`. Their conversion, steam, solvent and
+  caloric cards are synthetic, and the commits claim no flame, NOx, electrolyte, boiler or permit-compliance
+  behaviour.
+
+**Closed workstreams**
+
+- None.
+
+---
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
@@ -1924,6 +2099,11 @@ adds §49.7's types to `forl-src` and decodes the file into them through `forl-s
   the merge of the parallel stream's sulfur-recovery commits and their rustfmt.
 - [`4451c50`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4451c505b6d33cf6774e4fd7ba82ea54a93ed73f) and [`d2e2588`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d2e25885490a285cf4edcc26020d3c600a0ab1fc): the WK0 archive types and the
   quarantine-capture defaults (BD-035, partial).
+- [`c2f33a7`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/c2f33a7f211cb1bf9964c00ae199220abfffae20), [`3d39b54`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/3d39b548335d16cbf4cf75b0f11e37f89ae05ca6), [`613c799`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/613c7998a1ab276e391954333fe0571a01ce8bf4) and [`e9ae734`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e9ae7345b47e3973bbbd14959504253c85804b33):
+  the parser-token parity test, source vintages in `forl-store` and through the catalogue, and the migration lock with
+  its 304 rows (BD-034.2 and BD-035, partial).
+- [`87fb35d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/87fb35dee46a65f517c6fab01af3c7207c48eb03): the merge of the parallel stream's
+  sulfur-treatment and fuel-utility commits, first built and run in the gate for `e9ae734`.
 
 ## Notes for agents
 
@@ -1946,6 +2126,12 @@ adds §49.7's types to `forl-src` and decodes the file into them through `forl-s
 - **Compile and test on rch before pushing.** On 2026-12-01, 14 commits reached `main` uncompiled, and it did not
   build from `3e92db6` to `522829d` (section 28). `cargo fmt --check` passed on a test file rustc could not parse,
   so a clean fmt run is no syntax check.
+- **Editing `registries/refusals.toml` or `aliases.toml`:** two parsers read them, forl-types' generator and
+  `forl-registry`. Run `scripts/registry/generate_refusals.py` (then `--check`) and `xtask lint registries`; in section
+  34 the generator accepted a `HumanAct` row that `forl-registry` refused.
+- **No durable schema can freeze yet.** `Journal::freeze_schema` refuses 304 `freeze_without_ruling` until OPEN-OWN-18
+  and OPEN-R1-04 are `Ruled` with their ADRs in `registries/owner_rulings.toml`. Records under a provisional schema
+  keep appending, so fixture work is not blocked.
 - **Builds go through rch.** The cargo shim is fail-closed. Workers get no `.git`, so pass `FORL_SOURCE_COMMIT` and
   check the receipt's source digest against the commit locally.
 - **An OPEN-OWN-15 ruling** needs `adr_blake3` on its row and a `Confirms:` line in its ADR (see

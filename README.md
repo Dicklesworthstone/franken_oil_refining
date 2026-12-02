@@ -43,24 +43,32 @@ forks them.
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
 >   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
 >   half of the split (BD-034.2, partial). It is not closed: BD-031, BD-023 and BD-002 block it;
+> - `forl-store`'s source vintages and migration lock (BD-034.2, partial). A vintage is an append-only record over CAS
+>   bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
+>   ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
+>   and OPEN-R1-04 are ruled, and after a freeze a layout change needs a migration record (502
+>   `schema_change_without_migration`). The projection trait, its in-memory and fsqlite backends, rebuild parity and
+>   the read-after-commit watermark are not built yet;
 > - the rights layer, source catalogue and WK0 archive types of `forl-src` (BD-035, partial). It implements §49.3's
 >   licence obligations, lane admission, the
 >   monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a
 >   redistributed derivative), rule 5's publication check with the guard's 513, and affirmative use grants
->   (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 17 tests
->   include a 10⁴-case monotonicity property and both quarantine-grantee cases. `registries/sources.toml` holds the
+>   (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 18 tests
+>   include a 10⁴-case monotonicity property, both quarantine-grantee cases and the S0 closure of
+>   `publishable_public`. `registries/sources.toml` holds the
 >   242 RR5 sources with Appendix I's D10-v2 rights, imported mechanically and checked against Appendix I's count
 >   table. A source with no row is 508 `UncataloguedSource`, and each of the 72 unknown-terms rows gets the
 >   quarantine-capture default grant. BD-002's WK0 captures (`registries/archive_snapshots.toml`) decode into typed
->   `ArchiveSnapshot`s, and every archived source is checked against the catalogue. Vintages, §49.2's typed cadence
->   and access fields and the e2e script are not built yet, so the bead stays open;
+>   `ArchiveSnapshot`s, and every archived source is checked against the catalogue. A test holds the catalogue decode
+>   and forl-registry's parser to the same tokens. Source vintages are recorded through `forl-store` only for
+>   catalogued sources, each labelled with its row's rights, so an unknown-terms row's vintage stays in quarantine.
+>   §49.2's typed cadence and access fields and the e2e script are not built yet, so the bead stays open;
 > - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
 >   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
 >   recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
 >   and PSA, oxygen-limited combustion, fuel-gas dispatch and fired heating, Claus sulfur recovery, and tail-gas
->   hydrogenation/hydrolysis, composed into audited networks. At `d2e2588` the workspace compiles and all 790 of
->   its tests pass on an x86-64 rch worker. The newer treatment and fuel-utility models and integrated networks
->   still require authorized test execution.
+>   hydrogenation/hydrolysis, composed into audited networks. At `e9ae734` the workspace compiles and all 925 of
+>   its tests pass on an x86-64 rch worker, including the treatment and fuel-utility networks on their first run.
 >   The unit-operation beads stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
@@ -121,9 +129,9 @@ cargo run --locked -p forl-flowsheet --example fuel_utilities -- 99 100 1000000 
 The nominal synthetic fixture independently expects 3 mol hydrogen in the PSA
 product, 951,840 J of delivered fuel heating value, no methane makeup draw,
 and 284,000 J of process heating, raising the process stream from 300 to 500 K.
-The two scarcity examples expect 60,000 J and 174,000 J of process heat.
-These are arithmetic expectations; Cargo execution remains pending. Eight
-integration regressions specify material and energy closure, the PSA purity
+The first run, on an x86-64 rch worker at `e9ae734`, gave exactly these values.
+The two scarcity examples expect 60,000 J and 174,000 J of process heat; they
+have not been run yet. Eight integration regressions specify material and energy closure, the PSA purity
 tradeoff, actual makeup use, oxygen shortage, relief routing, signed carries
 and repeatable receipts.
 
@@ -190,8 +198,9 @@ Thirteen integration regressions cover those known answers, scarce and absent
 reagents, partial and full wet-acid return, independent furnace air, quench
 water drainage, SRU capacity, signed carries, bounded nonconvergence, invalid
 controls, exact external material/energy closure and repeatable receipts.
-Source review and Rust formatting/parsing are complete; Cargo execution
-remains pending on an authorized worker.
+They pass on an x86-64 rch worker at `e9ae734`, where the nominal run and the
+full-return run with 3,178,000 micromoles of furnace O2 reproduced the values
+above exactly. The other three command lines have not been run yet.
 
 The example uses supplied synthetic conversion, equilibrium and caloric data,
 prescribed water routing, H2S-only absorption, and direct stripping steam in
