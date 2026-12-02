@@ -154,6 +154,31 @@ the original strict native reaction refusal can select RequireKineticConversion
 through new_with_hydrogen_policy. The policy enters the operation-card identity.
 Source-capacity limits and heat-duty limits still bind independently.
 
+## Characterized amine contact adapter
+
+network::amine::AmineKernel accepts gas and an actual loaded lean-solvent feed,
+then returns sweet gas and rich solvent as separate physical ports. Its
+finite-stage transfer model permits both absorption and desorption. H2S and
+CO2 compete for one exact rational loading ceiling, and actual output species
+determine both loadings and outlet mole fractions. The model's evaluated
+temperature/pressure, equilibrium law, capacity, stages, rosters, atomic weights
+and caloric data are bound into the derived kernel identity. A thermal operating
+point different from the characterized equilibrium point refuses 106.
+
+The adapter's independent molecular model is Transfer: acid moves between real
+inventories without a fictitious reaction, disappearance or extra stock. Actual
+gas/liquid caloric outputs determine bounded signed duty; direct calls reject
+wrong enthalpy references and energy on empty material. The whole-micromole
+transfer grain preserves existing signed nanomole carries.
+
+Native and graph fixtures encode independent absorption/desorption balances,
+the shared capacity and its relief, operation identity, exact references and
+planted missing-rich-solvent acid. Their synthetic latent-energy witness is
+50 mol H2S transferring between phases at a 100 kJ/kg offset, yielding opposite
+170 kJ duties for absorption and stripping. This is characterized accounting,
+not an inferred heat of chemical absorption or a regenerator model. Test
+execution remains pending on a configured RCH worker or DSR build host.
+
 ## Reacting hydrogen integration fixture
 
 hydrogen_recycle connects the actual header, HDS, PT separator and exact splitter

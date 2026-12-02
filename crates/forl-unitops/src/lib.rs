@@ -1,6 +1,7 @@
 //! Conservative distillation, gas-plant and conversion material kernels.
 #![forbid(unsafe_code)]
 
+pub mod amine;
 pub mod cdu;
 pub mod column;
 pub mod desalter;

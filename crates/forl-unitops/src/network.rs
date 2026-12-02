@@ -5,6 +5,7 @@
 //! required to close BD-111 or BD-119. A flowsheet must audit every returned
 //! material and energy leg before publishing its next state.
 
+pub mod amine;
 pub mod thermal;
 pub mod hydrotreater;
 pub mod psa;

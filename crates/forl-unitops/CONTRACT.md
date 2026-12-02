@@ -184,6 +184,50 @@ This provisional BD-117.1 slice accepts supplied characterization. No calibrated
 SMR performance, furnace efficiency, cross-ISA qualification or bead closure is
 claimed by the implementation.
 
+## Loaded-solvent amine contact
+
+amine::AmineCard provides a provisional BD-117.2 molecular H2S/CO2 absorber.
+It takes actual gas and lean-solvent inventories and returns actual sweet gas
+and rich solvent. The active amine and each nonabsorbing gas/nonvolatile liquid
+carrier have explicit component roles. Unsupported components refuse; admitted
+free traces stay in their inlet phase.
+
+The characterized equilibrium is Y_i = m_i * alpha_i, where Y is acid moles
+per mole of non-acid carrier gas and alpha is acid moles per mole of active
+amine. Y is not a gas mole fraction. The finite-stage loaded-solvent Kremser
+law determines a signed transfer, with both end pinches and available-stock
+bounds. A loaded solvent can desorb into clean carrier gas. The exact shared
+H2S + CO2 capacity is an acid/amine rational ratio: actual desorption frees
+capacity before positive uptake is apportioned over the competing requests.
+
+Transfers settle in complete micromoles through the existing material splitter;
+pre-existing signed nanomole carries remain in the source phase. Final gas mole
+fractions and solvent loadings come from the returned inventories. A cap cannot
+silently reduce pickup while retaining an incompatible low gas-slip result.
+The report distinguishes finite-stage, pinch, stock, shared-capacity and
+no-contact limits and includes the actual split receipts.
+
+The model binds one exact characterized temperature and pressure to its
+equilibrium slopes and capacity. network::amine::AmineKernel requires matching
+operating settings; reuse at another point refuses 106 until a new card is
+supplied. Its ports are [gas, lean solvent] -> [sweet gas, rich solvent]. Actual
+outlet calorics on one reference determine signed duty, which must fit explicit
+utility limits. Both material outputs remain available for independent transfer
+and plant-energy auditing. No chemical absorption heat is inferred.
+
+The plan's synthetic capacity witness is encoded directly: 1,000 kmol gas with
+20 kmol H2S, 40 kmol amine, 0.4 kmol lean acid and a maximum loading of 0.45
+produces 17.6 kmol uptake and 2.4 kmol slip; the outlet mole fraction is
+2.4 / 982.4. Other regressions cover independent one-stage absorption and
+stripping, competing acids, capacity released by desorption, saturated/hot
+cards, signed carries, utility bounds, stale thermodynamic data and planted
+hidden-material/energy defects. Native and graph-level suites are source-reviewed
+and syntax-parsed, but have not been compiled or run on an authorized worker.
+
+This is a fixed-state, nonvolatile-solvent model. Electrolyte speciation, solvent
+degradation, regenerator steam, the SWS/SRU/TGTU chain and qualified chemical
+absorption heats remain outside this slice. Full BD-117.2 remains open.
+
 ## Run a draw calculation
 
 The example reads component indices, feed rates and evaluated odds from standard
