@@ -1,15 +1,15 @@
 //! Real PH adapters must satisfy the independent plant numerical budget even
 //! when every unit is individually within its card's declared acceptance band.
 use forl_balance::plant_energy::{PlantEnergyBudget, PlantEnergyError};
-use forl_flowsheet::{
-    FlowsheetGraph, FlowsheetState, GraphSpec, Link, Port, RunError, StepContext, UnitNode,
-    network::*,
-};
 use forl_flowsheet::network::caloric::{
     CaloricCard, CaloricCoefficients, CaloricDomain, CaloricPackage, CaloricPhase,
 };
 use forl_flowsheet::network::thermal::{
     PhFlashSettings, ThermalFlashKernel, ThermalFlashModel, ThermalKernelError,
+};
+use forl_flowsheet::{
+    FlowsheetGraph, FlowsheetState, GraphSpec, Link, Port, RunError, StepContext, UnitNode,
+    network::*,
 };
 use forl_unitops::separation::{FlashBinding, PhaseOutlet};
 use std::collections::BTreeMap;
@@ -54,8 +54,7 @@ fn composed_ph_residuals_require_an_independent_plant_allowance() {
         )],
     )
     .unwrap();
-    let weights =
-        AtomicWeights::new(source.digest, &[(1, 1_000_000), (6, 12_000_000)]).unwrap();
+    let weights = AtomicWeights::new(source.digest, &[(1, 1_000_000), (6, 12_000_000)]).unwrap();
     let reference = EnthalpyReferenceId(Digest32::of("fixture", b"thermal-network-reference"));
     let caloric = CaloricPackage::new(
         &layout,
@@ -122,10 +121,7 @@ fn composed_ph_residuals_require_an_independent_plant_allowance() {
     let model = || ThermalFlashModel {
         weights: &weights,
         caloric: &caloric,
-        bindings: BTreeMap::from([(
-            component,
-            FlashBinding::Bypass(PhaseOutlet::Liquid),
-        )]),
+        bindings: BTreeMap::from([(component, FlashBinding::Bypass(PhaseOutlet::Liquid))]),
         free_traces: BTreeMap::new(),
     };
     let settings = PhFlashSettings {
@@ -171,11 +167,13 @@ fn composed_ph_residuals_require_an_independent_plant_allowance() {
         products: vec![port(1, 1), port(2, 0), port(2, 1)],
     })
     .unwrap();
-    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ThermalKernelError>> =
-        BTreeMap::from([
-            (id(1), &first as &dyn UnitKernel<Error = ThermalKernelError>),
-            (id(2), &second as &dyn UnitKernel<Error = ThermalKernelError>),
-        ]);
+    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ThermalKernelError>> = BTreeMap::from([
+        (id(1), &first as &dyn UnitKernel<Error = ThermalKernelError>),
+        (
+            id(2),
+            &second as &dyn UnitKernel<Error = ThermalKernelError>,
+        ),
+    ]);
     let feeds = BTreeMap::from([(port(1, 0), inlet.clone())]);
     let state = FlowsheetState::default();
     let before = state.clone();

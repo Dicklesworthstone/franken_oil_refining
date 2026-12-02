@@ -37,7 +37,11 @@ impl LeeKeslerCard {
     pub fn identity_bytes(&self) -> Vec<u8> {
         let mut bytes = b"forl.lee-kesler-card.provisional.v1".to_vec();
         for value in [
-            self.critical_k, self.critical_pa, self.omega, self.lower_k, self.upper_k,
+            self.critical_k,
+            self.critical_pa,
+            self.omega,
+            self.lower_k,
+            self.upper_k,
         ] {
             bytes.extend_from_slice(&value.to_bits().to_le_bytes());
         }

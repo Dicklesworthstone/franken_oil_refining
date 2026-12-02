@@ -92,9 +92,15 @@ impl TotalEnthalpy {
     /// total is relabelled. A caller with work or storage terms must account
     /// for those separately in its first-law equation.
     pub fn add_heat(self, heat_into_stream_j: i64) -> Result<Self, EnthalpyError> {
-        let joules = self.0.joules.checked_add(heat_into_stream_j)
+        let joules = self
+            .0
+            .joules
+            .checked_add(heat_into_stream_j)
             .ok_or(EnthalpyError::Overflow)?;
-        Ok(Self(Term { reference: self.0.reference, joules }))
+        Ok(Self(Term {
+            reference: self.0.reference,
+            joules,
+        }))
     }
 
     /// Partition an already-complete extensive value using externally computed
@@ -120,10 +126,12 @@ impl TotalEnthalpy {
         }
         Ok(shares_j
             .iter()
-            .map(|&joules| Self(Term {
-                reference: self.0.reference,
-                joules,
-            }))
+            .map(|&joules| {
+                Self(Term {
+                    reference: self.0.reference,
+                    joules,
+                })
+            })
             .collect())
     }
 

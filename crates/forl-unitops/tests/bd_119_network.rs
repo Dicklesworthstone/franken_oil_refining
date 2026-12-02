@@ -1,8 +1,8 @@
+use forl_balance::ApportionmentError;
 use forl_balance::closure::StepMaterials;
 use forl_balance::energy::EnergyStep;
 use forl_balance::guard::ScheduledStep;
 use forl_balance::unit_step::{UnitStep, audit_unit_step};
-use forl_balance::ApportionmentError;
 use forl_thermo_bridge::{EnthalpyError, EnthalpyPartitionError};
 use forl_unitops::network::*;
 
@@ -114,11 +114,7 @@ fn audit<K: UnitKernel>(
     output: &KernelOutput,
 ) {
     let in_material: Vec<_> = inputs.iter().map(|s| s.inventory.clone()).collect();
-    let out_material: Vec<_> = output
-        .outlets
-        .iter()
-        .map(|s| s.inventory.clone())
-        .collect();
+    let out_material: Vec<_> = output.outlets.iter().map(|s| s.inventory.clone()).collect();
     let in_energy: Vec<&dyn FlowEnthalpyPort> =
         inputs.iter().map(|s| s as &dyn FlowEnthalpyPort).collect();
     let out_energy: Vec<&dyn FlowEnthalpyPort> = output
@@ -207,9 +203,7 @@ fn signed_energy_limits_and_zero_weight_outlet_recombine_exactly() {
         let mixer = Mixer::new(card(r), 3).unwrap();
         let rejoined = mixer.evaluate(&layout, &output.outlets, &[]).unwrap();
         assert_eq!(rejoined.outlets, vec![input]);
-        audit(&layout, &splitter, &[
-            feed(&layout, r, joules),
-        ], &output);
+        audit(&layout, &splitter, &[feed(&layout, r, joules)], &output);
     }
 }
 
@@ -266,19 +260,32 @@ fn coarse_material_split_refuses_phantom_enthalpy_on_empty_leg() {
     let input = ProcessStream {
         inventory: StreamInventory::new(
             &layout,
-            [(ComponentIx(0), MaterialAmount::Species { umol: 1, carry_nmol: 0 })],
+            [(
+                ComponentIx(0),
+                MaterialAmount::Species {
+                    umol: 1,
+                    carry_nmol: 0,
+                },
+            )],
             [],
-        ).unwrap(),
+        )
+        .unwrap(),
         enthalpy: total(r, 4),
     };
     let splitter = ExactSplitter::new(card(r), vec![1, 1]).unwrap();
-    let error = splitter.evaluate(&layout, &[input.clone()], &[]).unwrap_err();
+    let error = splitter
+        .evaluate(&layout, &[input.clone()], &[])
+        .unwrap_err();
     assert_eq!(error, NetworkKernelError::EnergyOnEmptyOutlet(1));
     assert_eq!(error.refusal_code(), Some(106));
     assert_eq!(input.flow_enthalpy_on(r).unwrap(), 4);
-    assert_eq!(input.inventory.rows()[&ComponentIx(0)], MaterialAmount::Species {
-        umol: 1, carry_nmol: 0,
-    });
+    assert_eq!(
+        input.inventory.rows()[&ComponentIx(0)],
+        MaterialAmount::Species {
+            umol: 1,
+            carry_nmol: 0,
+        }
+    );
 }
 
 #[test]
@@ -304,7 +311,11 @@ fn adapters_reject_unexpected_ports_holdup_layout_and_rung() {
     let splitter = ExactSplitter::new(card(r), vec![1, 1]).unwrap();
     assert!(matches!(
         splitter.evaluate(&layout, &[], &[]),
-        Err(NetworkKernelError::InputCount { role: InputRole::Inlet, expected: 1, actual: 0 })
+        Err(NetworkKernelError::InputCount {
+            role: InputRole::Inlet,
+            expected: 1,
+            actual: 0
+        })
     ));
     let input = feed(&layout, r, 0);
     let holdup = ProcessHoldup {
@@ -314,7 +325,9 @@ fn adapters_reject_unexpected_ports_holdup_layout_and_rung() {
     assert!(matches!(
         splitter.evaluate(&layout, std::slice::from_ref(&input), &[holdup]),
         Err(NetworkKernelError::InputCount {
-            role: InputRole::OpeningHoldup, expected: 0, actual: 1
+            role: InputRole::OpeningHoldup,
+            expected: 0,
+            actual: 1
         })
     ));
     let foreign = feed(&self::layout(b"other"), r, 0);
@@ -326,10 +339,14 @@ fn adapters_reject_unexpected_ports_holdup_layout_and_rung() {
         UnitCardRef {
             id: UnitCardId::parse("card:header:l1:network-fixture@1.0.0").unwrap(),
             digest: Digest32::of("network-test-card", b"l1"),
-        }, r, 0
-    ).unwrap();
+        },
+        r,
+        0,
+    )
+    .unwrap();
     assert!(matches!(
-        Mixer::new(bad, 1), Err(NetworkKernelError::RungMismatch)
+        Mixer::new(bad, 1),
+        Err(NetworkKernelError::RungMismatch)
     ));
 }
 
@@ -340,7 +357,9 @@ fn mixing_checks_extensive_energy_overflow_without_wrapping() {
     let mixer = Mixer::new(card(r), 2).unwrap();
     let input = feed(&layout, r, i64::MAX);
     assert_eq!(
-        mixer.evaluate(&layout, &[input.clone(), input], &[]).unwrap_err(),
+        mixer
+            .evaluate(&layout, &[input.clone(), input], &[])
+            .unwrap_err(),
         NetworkKernelError::Enthalpy(EnthalpyError::Overflow)
     );
 }
@@ -348,13 +367,18 @@ fn mixing_checks_extensive_energy_overflow_without_wrapping() {
 #[test]
 fn function_adapter_keeps_original_error_type() {
     #[derive(Debug, Eq, PartialEq)]
-    enum ExistingError { NoAdmittedPoint }
+    enum ExistingError {
+        NoAdmittedPoint,
+    }
     let r = reference(b"one");
     let kernel = FnKernel::new(
         Mixer::new(card(r), 1).unwrap().spec().clone(),
-        |_: &ComponentLayout, _: &[ProcessStream], _: &[ProcessHoldup]|
-            -> Result<KernelOutput, ExistingError> { Err(ExistingError::NoAdmittedPoint) }
-    ).unwrap();
+        |_: &ComponentLayout,
+         _: &[ProcessStream],
+         _: &[ProcessHoldup]|
+         -> Result<KernelOutput, ExistingError> { Err(ExistingError::NoAdmittedPoint) },
+    )
+    .unwrap();
     let layout = layout(b"base");
     assert_eq!(
         kernel.evaluate(&layout, &[feed(&layout, r, 0)], &[]),
@@ -375,14 +399,23 @@ fn complete_enthalpy_partition_preserves_reference_and_rejects_new_energy() {
     }
     assert_eq!(
         total(r, 7).partition(&[3, 3]),
-        Err(EnthalpyPartitionError::NonConserving { expected_j: 7, actual_j: 6 })
+        Err(EnthalpyPartitionError::NonConserving {
+            expected_j: 7,
+            actual_j: 6
+        })
     );
     assert_eq!(
         total(r, 7).partition(&[8, -1]),
-        Err(EnthalpyPartitionError::OppositeSign { index: 1, joules: -1 })
+        Err(EnthalpyPartitionError::OppositeSign {
+            index: 1,
+            joules: -1
+        })
     );
     assert_eq!(
         total(r, 0).partition(&[1, -1]),
-        Err(EnthalpyPartitionError::OppositeSign { index: 0, joules: 1 })
+        Err(EnthalpyPartitionError::OppositeSign {
+            index: 0,
+            joules: 1
+        })
     );
 }

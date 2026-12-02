@@ -29,9 +29,15 @@ fn reacting_recycle_closes_hydrogen_sulfur_inerts_and_total_energy() {
     let purge = &result.units[&id("PURGE")].outlets[1];
     // Independent external-boundary stoichiometry, not a repeat of adapter
     // generation: fresh H2 is either consumed at 2/S or leaves as purge.
-    assert_eq!(species_nmol(purge, H2), 1000 * i128::from(fixture::MAKEUP_H2_UMOL - 2 * extent));
+    assert_eq!(
+        species_nmol(purge, H2),
+        1000 * i128::from(fixture::MAKEUP_H2_UMOL - 2 * extent)
+    );
     assert_eq!(species_nmol(purge, H2S), 1000 * i128::from(extent));
-    assert_eq!(species_nmol(purge, N2), 1000 * i128::from(fixture::MAKEUP_N2_UMOL));
+    assert_eq!(
+        species_nmol(purge, N2),
+        1000 * i128::from(fixture::MAKEUP_N2_UMOL)
+    );
     assert_eq!(result.receipt.energy.residual_j, 0);
     assert!(reactor.heat_into_unit_j > 0);
     assert!(result.units[&id("SEP")].heat_into_unit_j < 0);
@@ -44,9 +50,8 @@ fn purge_changes_recycle_purity_reactor_pressure_and_product_sulfur() {
     let low = run_case(20, 256).unwrap();
     let high = run_case(60, 256).unwrap();
     assert!(fixture::reactor_hydrogen_pressure(&high) > fixture::reactor_hydrogen_pressure(&low));
-    let removal = |result: &forl_flowsheet::FlowsheetResult| {
-        result.units[&id("HT")].reaction_extents[0].1.0
-    };
+    let removal =
+        |result: &forl_flowsheet::FlowsheetResult| result.units[&id("HT")].reaction_extents[0].1.0;
     assert!(removal(&high) > removal(&low));
     assert_eq!(low.receipt.graph, high.receipt.graph);
     assert_ne!(low.receipt.kernels, high.receipt.kernels);
@@ -60,7 +65,10 @@ fn insufficient_passes_and_invalid_purge_have_explicit_refusals() {
     assert!(matches!(error, RunError::Nonconverged { passes: 1, .. }));
     assert_eq!(error.refusal_code(), Some(107));
     let error = run_case(0, 256).unwrap_err();
-    assert_eq!(error.refusal_code_with(fixture::ExampleError::refusal_code), Some(110));
+    assert_eq!(
+        error.refusal_code_with(fixture::ExampleError::refusal_code),
+        Some(110)
+    );
 }
 
 #[test]

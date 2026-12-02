@@ -205,7 +205,10 @@ impl HydrotreaterCard {
             }
         }
         record.field(&self.denominator.to_le_bytes());
-        Digest32::of("forl.hydrotreater.configuration.provisional.v1", &record.into_bytes())
+        Digest32::of(
+            "forl.hydrotreater.configuration.provisional.v1",
+            &record.into_bytes(),
+        )
     }
 
     /// Re-admit the same material law under an explicitly derived operation

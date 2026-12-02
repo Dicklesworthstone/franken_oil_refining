@@ -1,7 +1,7 @@
 use crate::network::{
-    AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, HostScope, FlowEnthalpyPort,
-    InventoryError, KernelOutput, ProcessHoldup, ProcessStream, SimTimeNs, Stop, StoredEnergyPort,
-    UnitId, UnitKernel, WorkMeter, WorkUnits,
+    AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, FlowEnthalpyPort,
+    HostScope, InventoryError, KernelOutput, ProcessHoldup, ProcessStream, SimTimeNs, Stop,
+    StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
 };
 use crate::{FlowsheetGraph, Port, Source, audit};
 use forl_balance::{
@@ -110,7 +110,11 @@ impl<E> RunError<E> {
             Self::UnitAudit { source, .. } => source.refusal_code(),
             Self::SiteMaterial(source) => source.refusal_code(),
             Self::PlantEnergy(source) => source.refusal_code(),
-            Self::ArithmeticOverflow | Self::Inventory { source: InventoryError::Overflow, .. } => Some(102),
+            Self::ArithmeticOverflow
+            | Self::Inventory {
+                source: InventoryError::Overflow,
+                ..
+            } => Some(102),
             _ => None,
         }
     }
@@ -362,12 +366,26 @@ impl FlowsheetGraph {
         stream: &ProcessStream,
         layout: &ComponentLayout,
     ) -> Result<(), RunError<E>> {
-        let material = stream.inventory.elements(layout)
-            .map_err(|source| RunError::Inventory { unit: id.clone(), source })?;
-        let joules = stream.enthalpy.flow_enthalpy_on(self.reference)
-            .map_err(|source| RunError::Reference { unit: id.clone(), source })?;
+        let material = stream
+            .inventory
+            .elements(layout)
+            .map_err(|source| RunError::Inventory {
+                unit: id.clone(),
+                source,
+            })?;
+        let joules = stream
+            .enthalpy
+            .flow_enthalpy_on(self.reference)
+            .map_err(|source| RunError::Reference {
+                unit: id.clone(),
+                source,
+            })?;
         if material.ash_ug == 0 && material.atoms_nmol.iter().all(|v| *v == 0) && joules != 0 {
-            return Err(RunError::EmptyMaterialEnergy { unit: id.clone(), role: "flow", joules });
+            return Err(RunError::EmptyMaterialEnergy {
+                unit: id.clone(),
+                role: "flow",
+                joules,
+            });
         }
         Ok(())
     }
@@ -378,12 +396,26 @@ impl FlowsheetGraph {
         holdup: &ProcessHoldup,
         layout: &ComponentLayout,
     ) -> Result<(), RunError<E>> {
-        let material = holdup.inventory.elements(layout)
-            .map_err(|source| RunError::Inventory { unit: id.clone(), source })?;
-        let joules = holdup.energy.stored_energy_on(self.reference)
-            .map_err(|source| RunError::Reference { unit: id.clone(), source })?;
+        let material = holdup
+            .inventory
+            .elements(layout)
+            .map_err(|source| RunError::Inventory {
+                unit: id.clone(),
+                source,
+            })?;
+        let joules = holdup
+            .energy
+            .stored_energy_on(self.reference)
+            .map_err(|source| RunError::Reference {
+                unit: id.clone(),
+                source,
+            })?;
         if material.ash_ug == 0 && material.atoms_nmol.iter().all(|v| *v == 0) && joules != 0 {
-            return Err(RunError::EmptyMaterialEnergy { unit: id.clone(), role: "holdup", joules });
+            return Err(RunError::EmptyMaterialEnergy {
+                unit: id.clone(),
+                role: "holdup",
+                joules,
+            });
         }
         Ok(())
     }

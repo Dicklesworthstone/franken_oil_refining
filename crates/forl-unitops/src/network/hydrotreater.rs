@@ -15,8 +15,8 @@
 use super::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount,
-    MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream, Rung,
-    StreamInventory, TotalEnthalpy, UnitKernel, bind_card, check_inputs,
+    MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream, Rung, StreamInventory,
+    TotalEnthalpy, UnitKernel, bind_card, check_inputs,
 };
 use crate::hydrotreater::{
     HydrotreaterCard, HydrotreaterComponent, HydrotreaterConditions, HydrotreaterError,
@@ -51,7 +51,10 @@ pub enum HydrotreaterKernelError {
     GasContainsTrace,
     OilContainsGas(ComponentIx),
     UndefinedHydrogenPartialPressure,
-    DutyOutsideRange { required_j: i64, allowed_j: [i64; 2] },
+    DutyOutsideRange {
+        required_j: i64,
+        allowed_j: [i64; 2],
+    },
     Overflow,
     Reference(EnergyReferenceMismatch),
     Network(NetworkKernelError),
@@ -75,7 +78,8 @@ impl HydrotreaterKernelError {
             | Self::OilContainsGas(_)
             | Self::UndefinedHydrogenPartialPressure
             | Self::DutyOutsideRange { .. } => Some(106),
-            Self::Overflow | Self::Inventory(InventoryError::Overflow)
+            Self::Overflow
+            | Self::Inventory(InventoryError::Overflow)
             | Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
             Self::Reference(_) | Self::Enthalpy(EnthalpyError::Reference(_)) => Some(924),
             Self::Network(error) => error.refusal_code(),
@@ -167,9 +171,13 @@ impl<'a> HydrotreaterKernel<'a> {
                 actual: caloric.reference(),
             }));
         }
-        if ![operation.temperature_k, operation.pressure_pa, operation.lhsv_per_hour]
-            .into_iter()
-            .all(|value| value.is_finite() && value > 0.0)
+        if ![
+            operation.temperature_k,
+            operation.pressure_pa,
+            operation.lhsv_per_hour,
+        ]
+        .into_iter()
+        .all(|value| value.is_finite() && value > 0.0)
             || !operation.activity.is_finite()
             || !(0.0..=1.0).contains(&operation.activity)
             || operation.heat_duty_j[0] > operation.heat_duty_j[1]
@@ -206,12 +214,16 @@ impl<'a> HydrotreaterKernel<'a> {
             if *role == HydrotreaterComponent::Oil
                 && !refractory.amounts_umol().contains_key(&component)
             {
-                return Err(Hydrotreater(HydrotreaterError::MissingRefractorySulfur(component)));
+                return Err(Hydrotreater(HydrotreaterError::MissingRefractorySulfur(
+                    component,
+                )));
             }
         }
         for &component in refractory.amounts_umol().keys() {
             if reactor.components().get(&component) != Some(&HydrotreaterComponent::Oil) {
-                return Err(Hydrotreater(HydrotreaterError::UnexpectedRefractorySulfur(component)));
+                return Err(Hydrotreater(HydrotreaterError::UnexpectedRefractorySulfur(
+                    component,
+                )));
             }
         }
         let mut parameters = Encoder::new();
@@ -228,24 +240,44 @@ impl<'a> HydrotreaterKernel<'a> {
         for component in &gases {
             parameters.field(&component.0.to_le_bytes());
         }
-        for value in [operation.temperature_k, operation.pressure_pa,
-            operation.lhsv_per_hour, operation.activity]
-        {
+        for value in [
+            operation.temperature_k,
+            operation.pressure_pa,
+            operation.lhsv_per_hour,
+            operation.activity,
+        ] {
             parameters.field(&value.to_bits().to_le_bytes());
         }
         for value in operation.heat_duty_j {
             parameters.field(&value.to_le_bytes());
         }
-        let card = bind_card(&source_card, "forl.network.hydrotreater-card.provisional.v1",
-            &parameters.into_bytes()).map_err(Network)?;
-        let reactor = reactor.rebind(layout, card.unit_card().clone()).map_err(Hydrotreater)?;
+        let card = bind_card(
+            &source_card,
+            "forl.network.hydrotreater-card.provisional.v1",
+            &parameters.into_bytes(),
+        )
+        .map_err(Network)?;
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
+            .map_err(Hydrotreater)?;
         let spec = KernelSpec {
-            card, rung: Rung::L1, inlet_count: 2, outlet_count: 1,
-            holdup_count: 0, sink_count: 0,
+            card,
+            rung: Rung::L1,
+            inlet_count: 2,
+            outlet_count: 1,
+            holdup_count: 0,
+            sink_count: 0,
         };
         spec.validate().map_err(Network)?;
-        Ok(Self { spec, reactor, refractory, weights, caloric,
-            gas_components: gases, operation })
+        Ok(Self {
+            spec,
+            reactor,
+            refractory,
+            weights,
+            caloric,
+            gas_components: gases,
+            operation,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -287,8 +319,8 @@ impl<'a> HydrotreaterKernel<'a> {
         if gas_nmol <= 0 || hydrogen_nmol <= 0 {
             return Err(UndefinedHydrogenPartialPressure);
         }
-        let hydrogen_partial_pressure_pa = self.operation.pressure_pa
-            * (hydrogen_nmol as f64 / gas_nmol as f64);
+        let hydrogen_partial_pressure_pa =
+            self.operation.pressure_pa * (hydrogen_nmol as f64 / gas_nmol as f64);
         if !hydrogen_partial_pressure_pa.is_finite() || hydrogen_partial_pressure_pa <= 0.0 {
             return Err(UndefinedHydrogenPartialPressure);
         }
@@ -300,51 +332,104 @@ impl<'a> HydrotreaterKernel<'a> {
         }
         let mixed = StreamInventory::mix(layout, &[oil.inventory.clone(), gas.inventory.clone()])
             .map_err(Inventory)?;
-        let refractory = RefractorySulfur::new(layout, &mixed,
-            self.refractory.amounts_umol().iter().map(|(&ix, &amount)| (ix, amount)))
+        let refractory = RefractorySulfur::new(
+            layout,
+            &mixed,
+            self.refractory
+                .amounts_umol()
+                .iter()
+                .map(|(&ix, &amount)| (ix, amount)),
+        )
+        .map_err(Hydrotreater)?;
+        let products = self
+            .reactor
+            .run(
+                layout,
+                &mixed,
+                &refractory,
+                self.weights,
+                HydrotreaterConditions {
+                    temperature_k: self.operation.temperature_k,
+                    hydrogen_partial_pressure_pa,
+                    lhsv_per_hour: self.operation.lhsv_per_hour,
+                    activity: self.operation.activity,
+                },
+            )
             .map_err(Hydrotreater)?;
-        let products = self.reactor.run(layout, &mixed, &refractory, self.weights,
-            HydrotreaterConditions {
-                temperature_k: self.operation.temperature_k,
-                hydrogen_partial_pressure_pa,
-                lhsv_per_hour: self.operation.lhsv_per_hour,
-                activity: self.operation.activity,
-            }).map_err(Hydrotreater)?;
         // This is a caloric accounting partition of one complete effluent,
         // not a gas/liquid equilibrium or separation calculation.
-        let vapor = StreamInventory::new(layout,
-            products.effluent.rows().iter()
+        let vapor = StreamInventory::new(
+            layout,
+            products
+                .effluent
+                .rows()
+                .iter()
                 .filter(|(ix, _)| self.gas_components.contains(*ix))
-                .map(|(&ix, &amount)| (ix, amount)), []).map_err(Inventory)?;
-        let liquid = StreamInventory::new(layout,
-            products.effluent.rows().iter()
+                .map(|(&ix, &amount)| (ix, amount)),
+            [],
+        )
+        .map_err(Inventory)?;
+        let liquid = StreamInventory::new(
+            layout,
+            products
+                .effluent
+                .rows()
+                .iter()
                 .filter(|(ix, _)| !self.gas_components.contains(*ix))
                 .map(|(&ix, &amount)| (ix, amount)),
-            products.effluent.traces().iter().map(|(&account, &amount)| (account, amount)))
-            .map_err(Inventory)?;
+            products
+                .effluent
+                .traces()
+                .iter()
+                .map(|(&account, &amount)| (account, amount)),
+        )
+        .map_err(Inventory)?;
         let phase_enthalpy = |inventory: &StreamInventory, phase| {
-            self.caloric.evaluate(layout, inventory, self.weights,
-                self.operation.temperature_k, self.operation.pressure_pa, phase)
-                .map(|value| value.enthalpy).map_err(Caloric)
+            self.caloric
+                .evaluate(
+                    layout,
+                    inventory,
+                    self.weights,
+                    self.operation.temperature_k,
+                    self.operation.pressure_pa,
+                    phase,
+                )
+                .map(|value| value.enthalpy)
+                .map_err(Caloric)
         };
-        let enthalpy = TotalEnthalpy::sum(reference, &[
-            phase_enthalpy(&liquid, CaloricPhase::Liquid)?,
-            phase_enthalpy(&vapor, CaloricPhase::Vapor)?,
-        ]).map_err(Enthalpy)?;
+        let enthalpy = TotalEnthalpy::sum(
+            reference,
+            &[
+                phase_enthalpy(&liquid, CaloricPhase::Liquid)?,
+                phase_enthalpy(&vapor, CaloricPhase::Vapor)?,
+            ],
+        )
+        .map_err(Enthalpy)?;
         let outlet_j = i128::from(enthalpy.flow_enthalpy_on(reference).map_err(Reference)?);
-        let duty_j = i64::try_from(outlet_j.checked_sub(inlet_j).ok_or(Overflow)?)
-            .map_err(|_| Overflow)?;
+        let duty_j =
+            i64::try_from(outlet_j.checked_sub(inlet_j).ok_or(Overflow)?).map_err(|_| Overflow)?;
         if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange { required_j: duty_j, allowed_j: self.operation.heat_duty_j });
+            return Err(DutyOutsideRange {
+                required_j: duty_j,
+                allowed_j: self.operation.heat_duty_j,
+            });
         }
         let mut output = KernelOutput::transfer(vec![ProcessStream {
-            inventory: products.effluent.clone(), enthalpy,
+            inventory: products.effluent.clone(),
+            enthalpy,
         }]);
         output.heat_into_unit_j = duty_j;
         output.apportionment_receipts = products.receipts.clone();
-        output.reaction_extents = products.extents.iter()
-            .map(|extent| (extent.component.0, extent.sulfur_removed)).collect();
-        Ok(HydrotreaterKernelRun { output, products, hydrogen_partial_pressure_pa })
+        output.reaction_extents = products
+            .extents
+            .iter()
+            .map(|extent| (extent.component.0, extent.sulfur_removed))
+            .collect();
+        Ok(HydrotreaterKernelRun {
+            output,
+            products,
+            hydrogen_partial_pressure_pa,
+        })
     }
 }
 
@@ -355,15 +440,20 @@ impl UnitKernel for HydrotreaterKernel<'_> {
         &self.spec
     }
 
-    fn evaluate(&self, layout: &ComponentLayout, inputs: &[ProcessStream],
-        opening_holdup: &[ProcessHoldup]) -> Result<KernelOutput, Self::Error>
-    {
-        self.evaluate_with_report(layout, inputs, opening_holdup).map(|run| run.output)
+    fn evaluate(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelOutput, Self::Error> {
+        self.evaluate_with_report(layout, inputs, opening_holdup)
+            .map(|run| run.output)
     }
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
         MolecularModel::AttributedReactions {
-            card: self.reactor.reactions(), extents: &output.reaction_extents,
+            card: self.reactor.reactions(),
+            extents: &output.reaction_extents,
         }
     }
 }

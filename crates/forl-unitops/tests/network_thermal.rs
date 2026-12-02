@@ -89,7 +89,13 @@ impl Fixture {
         let inventory = StreamInventory::new(
             &layout,
             [LIGHT, HEAVY].map(|ix| {
-                (ix, MaterialAmount::Species { umol: 1_000_000, carry_nmol: 0 })
+                (
+                    ix,
+                    MaterialAmount::Species {
+                        umol: 1_000_000,
+                        carry_nmol: 0,
+                    },
+                )
             }),
             [],
         )
@@ -105,14 +111,24 @@ impl Fixture {
         )
         .unwrap();
         let bindings = BTreeMap::from([
-            (LIGHT, FlashBinding::Defined(
-                LeeKeslerCard::new(510.0, 3e6, 0.3, 300.0, 495.0).unwrap(),
-            )),
-            (HEAVY, FlashBinding::Defined(
-                LeeKeslerCard::new(620.0, 2.1e6, 0.49, 300.0, 495.0).unwrap(),
-            )),
+            (
+                LIGHT,
+                FlashBinding::Defined(LeeKeslerCard::new(510.0, 3e6, 0.3, 300.0, 495.0).unwrap()),
+            ),
+            (
+                HEAVY,
+                FlashBinding::Defined(
+                    LeeKeslerCard::new(620.0, 2.1e6, 0.49, 300.0, 495.0).unwrap(),
+                ),
+            ),
         ]);
-        Self { layout, weights, inventory, caloric, bindings }
+        Self {
+            layout,
+            weights,
+            inventory,
+            caloric,
+            bindings,
+        }
     }
 
     fn model(&self) -> ThermalFlashModel<'_> {
@@ -127,18 +143,30 @@ impl Fixture {
     fn input(&self, temperature: f64, phase: CaloricPhase) -> ProcessStream {
         ProcessStream {
             inventory: self.inventory.clone(),
-            enthalpy: self.caloric.evaluate(
-                &self.layout, &self.inventory, &self.weights, temperature, 100_000.0, phase,
-            )
-            .unwrap()
-            .enthalpy,
+            enthalpy: self
+                .caloric
+                .evaluate(
+                    &self.layout,
+                    &self.inventory,
+                    &self.weights,
+                    temperature,
+                    100_000.0,
+                    phase,
+                )
+                .unwrap()
+                .enthalpy,
         }
     }
 
     fn expected(&self) -> ThermalFlash {
         flash_inventory_with_energy(
-            &self.layout, &self.inventory, &self.weights, &self.bindings, &BTreeMap::new(),
-            &self.caloric, pt().conditions,
+            &self.layout,
+            &self.inventory,
+            &self.weights,
+            &self.bindings,
+            &BTreeMap::new(),
+            &self.caloric,
+            pt().conditions,
         )
         .unwrap()
     }
@@ -193,23 +221,39 @@ fn pt_uses_characterized_phase_energy_and_stable_liquid_vapor_ports() {
     let inlet = f.input(300.0, CaloricPhase::Liquid);
     let expected = f.expected();
     let kernel = ThermalFlashKernel::pt(source_card(0), &f.layout, f.model(), pt()).unwrap();
-    let out = kernel.evaluate(&f.layout, std::slice::from_ref(&inlet), &[]).unwrap();
+    let out = kernel
+        .evaluate(&f.layout, std::slice::from_ref(&inlet), &[])
+        .unwrap();
     assert_eq!(kernel.spec().rung, Rung::L1);
-    assert_eq!((kernel.spec().inlet_count, kernel.spec().outlet_count), (1, 2));
-    assert_eq!((kernel.spec().holdup_count, kernel.spec().sink_count), (0, 0));
+    assert_eq!(
+        (kernel.spec().inlet_count, kernel.spec().outlet_count),
+        (1, 2)
+    );
+    assert_eq!(
+        (kernel.spec().holdup_count, kernel.spec().sink_count),
+        (0, 0)
+    );
     assert_eq!(out.outlets[0].inventory, expected.material.liquid);
     assert_eq!(out.outlets[1].inventory, expected.material.vapor);
     assert_eq!(out.outlets[0].enthalpy, expected.liquid_energy.enthalpy);
     assert_eq!(out.outlets[1].enthalpy, expected.vapor_energy.enthalpy);
-    assert_eq!(out.heat_into_unit_j, expected.required_heat_from(&inlet).unwrap());
+    assert_eq!(
+        out.heat_into_unit_j,
+        expected.required_heat_from(&inlet).unwrap()
+    );
     assert!(out.heat_into_unit_j > 0);
     assert_eq!(out.apportionment_receipts, expected.material.receipts);
     assert!(out.closing_holdup.is_empty() && out.sinks.is_empty());
     assert!(out.reaction_extents.is_empty() && out.trace_extents_nmol.is_empty());
     assert_eq!(
-        StreamInventory::mix(&f.layout, &[
-            out.outlets[0].inventory.clone(), out.outlets[1].inventory.clone(),
-        ]).unwrap(),
+        StreamInventory::mix(
+            &f.layout,
+            &[
+                out.outlets[0].inventory.clone(),
+                out.outlets[1].inventory.clone(),
+            ]
+        )
+        .unwrap(),
         f.inventory,
     );
     assert_eq!(residual(&kernel, &inlet, &out), 0);
@@ -224,12 +268,16 @@ fn pt_refuses_insufficient_utility_and_preserves_cooling_sign() {
     settings.maximum_heat_into_unit_j = required - 1;
     let kernel = ThermalFlashKernel::pt(source_card(0), &f.layout, f.model(), settings).unwrap();
     let error = kernel.evaluate(&f.layout, &[inlet], &[]).unwrap_err();
-    assert!(matches!(error, ThermalKernelError::DutyOutsideLimits { required_j, .. } if required_j == required));
+    assert!(
+        matches!(error, ThermalKernelError::DutyOutsideLimits { required_j, .. } if required_j == required)
+    );
     assert_eq!(error.refusal_code(), Some(110));
 
     let hot = f.input(450.0, CaloricPhase::Vapor);
     let cooling = ThermalFlashKernel::pt(source_card(0), &f.layout, f.model(), pt()).unwrap();
-    let out = cooling.evaluate(&f.layout, std::slice::from_ref(&hot), &[]).unwrap();
+    let out = cooling
+        .evaluate(&f.layout, std::slice::from_ref(&hot), &[])
+        .unwrap();
     assert!(out.heat_into_unit_j < 0);
     assert_eq!(residual(&cooling, &hot, &out), 0);
 }
@@ -240,13 +288,20 @@ fn ph_solves_actual_inlet_plus_prescribed_heat_and_closes_material() {
     let inlet = f.input(300.0, CaloricPhase::Liquid);
     let heat = f.expected().required_heat_from(&inlet).unwrap();
     let kernel = ThermalFlashKernel::ph(source_card(0), &f.layout, f.model(), ph(heat)).unwrap();
-    let out = kernel.evaluate(&f.layout, std::slice::from_ref(&inlet), &[]).unwrap();
+    let out = kernel
+        .evaluate(&f.layout, std::slice::from_ref(&inlet), &[])
+        .unwrap();
     assert_eq!(out.heat_into_unit_j, heat);
     assert_eq!(residual(&kernel, &inlet, &out), 0);
     assert_eq!(
-        StreamInventory::mix(&f.layout, &[
-            out.outlets[0].inventory.clone(), out.outlets[1].inventory.clone(),
-        ]).unwrap(),
+        StreamInventory::mix(
+            &f.layout,
+            &[
+                out.outlets[0].inventory.clone(),
+                out.outlets[1].inventory.clone(),
+            ]
+        )
+        .unwrap(),
         f.inventory,
     );
     let again = kernel.evaluate(&f.layout, &[inlet], &[]).unwrap();
@@ -258,11 +313,15 @@ fn ph_keeps_numerical_residual_visible_instead_of_adjusting_prescribed_duty() {
     let f = Fixture::new();
     let inlet = f.input(300.0, CaloricPhase::Liquid);
     let mut model = f.model();
-    model.bindings = [LIGHT, HEAVY].map(|ix| (ix, FlashBinding::Bypass(PhaseOutlet::Liquid))).into();
+    model.bindings = [LIGHT, HEAVY]
+        .map(|ix| (ix, FlashBinding::Bypass(PhaseOutlet::Liquid)))
+        .into();
     let mut settings = ph(1);
     settings.enthalpy_tolerance_j = 3;
     let kernel = ThermalFlashKernel::ph(source_card(3), &f.layout, model, settings).unwrap();
-    let out = kernel.evaluate(&f.layout, std::slice::from_ref(&inlet), &[]).unwrap();
+    let out = kernel
+        .evaluate(&f.layout, std::slice::from_ref(&inlet), &[])
+        .unwrap();
     // The lower endpoint is within 3 J of target; its physical energy is retained.
     assert_eq!(out.outlets[0].enthalpy, inlet.enthalpy);
     assert_eq!(out.outlets[1].flow_enthalpy_on(reference()).unwrap(), 0);
@@ -277,13 +336,22 @@ fn ph_relays_solver_budget_and_bracket_refusals() {
     let mut settings = ph(f.expected().required_heat_from(&inlet).unwrap());
     settings.iterations = 0;
     let kernel = ThermalFlashKernel::ph(source_card(0), &f.layout, f.model(), settings).unwrap();
-    let error = kernel.evaluate(&f.layout, std::slice::from_ref(&inlet), &[]).unwrap_err();
-    assert!(matches!(error, ThermalKernelError::Ph(PhFlashError::IterationBudget)));
+    let error = kernel
+        .evaluate(&f.layout, std::slice::from_ref(&inlet), &[])
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        ThermalKernelError::Ph(PhFlashError::IterationBudget)
+    ));
     assert_eq!(error.refusal_code(), Some(107));
 
-    let outside = ThermalFlashKernel::ph(source_card(0), &f.layout, f.model(), ph(1_000_000_000)).unwrap();
+    let outside =
+        ThermalFlashKernel::ph(source_card(0), &f.layout, f.model(), ph(1_000_000_000)).unwrap();
     let error = outside.evaluate(&f.layout, &[inlet], &[]).unwrap_err();
-    assert!(matches!(error, ThermalKernelError::Ph(PhFlashError::OutsideBracket { .. })));
+    assert!(matches!(
+        error,
+        ThermalKernelError::Ph(PhFlashError::OutsideBracket { .. })
+    ));
     assert_eq!(error.refusal_code(), Some(923));
 }
 
@@ -292,7 +360,11 @@ fn configuration_pins_actual_property_tables_routes_and_operating_point() {
     let f = Fixture::new();
     let fingerprint = |model, settings| {
         ThermalFlashKernel::pt(source_card(0), &f.layout, model, settings)
-            .unwrap().spec().card.unit_card().digest
+            .unwrap()
+            .spec()
+            .card
+            .unit_card()
+            .digest
     };
     let base = fingerprint(f.model(), pt());
     assert_eq!(base, fingerprint(f.model(), pt()));
@@ -307,32 +379,38 @@ fn configuration_pins_actual_property_tables_routes_and_operating_point() {
     assert_ne!(base, fingerprint(f.model(), settings));
 
     let mut model = f.model();
-    model.bindings.insert(LIGHT, FlashBinding::Bypass(PhaseOutlet::Liquid));
+    model
+        .bindings
+        .insert(LIGHT, FlashBinding::Bypass(PhaseOutlet::Liquid));
     assert_ne!(base, fingerprint(model, pt()));
     let mut model = f.model();
-    model.bindings.insert(LIGHT, FlashBinding::Defined(
-        LeeKeslerCard::new(511.0, 3e6, 0.3, 300.0, 495.0).unwrap(),
-    ));
+    model.bindings.insert(
+        LIGHT,
+        FlashBinding::Defined(LeeKeslerCard::new(511.0, 3e6, 0.3, 300.0, 495.0).unwrap()),
+    );
     assert_ne!(base, fingerprint(model, pt()));
     let mut model = f.model();
-    model.free_traces.insert(TraceAccount::SodiumChloride, PhaseOutlet::Liquid);
+    model
+        .free_traces
+        .insert(TraceAccount::SodiumChloride, PhaseOutlet::Liquid);
     assert_ne!(base, fingerprint(model, pt()));
 
-    let changed_weights = AtomicWeights::new(
-        f.weights.revision, &[(1, 1_000_001), (6, 12_000_000)],
-    ).unwrap();
+    let changed_weights =
+        AtomicWeights::new(f.weights.revision, &[(1, 1_000_001), (6, 12_000_000)]).unwrap();
     let mut model = f.model();
     model.weights = &changed_weights;
     assert_ne!(base, fingerprint(model, pt()));
 
     let changed_caloric = CaloricPackage::new(
-        &f.layout, reference(),
+        &f.layout,
+        reference(),
         BTreeMap::from([
             (LIGHT, caloric_card(-2_000_001.0)),
             (HEAVY, caloric_card(-2_000_000.0)),
         ]),
         BTreeMap::new(),
-    ).unwrap();
+    )
+    .unwrap();
     let mut model = f.model();
     model.caloric = &changed_caloric;
     assert_ne!(base, fingerprint(model, pt()));
@@ -348,7 +426,9 @@ fn inputs_enforce_shape_reference_layout_and_no_holdups() {
     let kernel = ThermalFlashKernel::pt(source_card(0), &f.layout, f.model(), pt()).unwrap();
     assert!(matches!(
         kernel.evaluate(&f.layout, &[], &[]),
-        Err(ThermalKernelError::Network(NetworkKernelError::InputCount { .. })),
+        Err(ThermalKernelError::Network(
+            NetworkKernelError::InputCount { .. }
+        )),
     ));
     let inlet = f.input(300.0, CaloricPhase::Liquid);
     let holdup = ProcessHoldup {
@@ -357,7 +437,9 @@ fn inputs_enforce_shape_reference_layout_and_no_holdups() {
     };
     assert!(matches!(
         kernel.evaluate(&f.layout, std::slice::from_ref(&inlet), &[holdup]),
-        Err(ThermalKernelError::Network(NetworkKernelError::InputCount { .. })),
+        Err(ThermalKernelError::Network(
+            NetworkKernelError::InputCount { .. }
+        )),
     ));
     let other_layout = ComponentLayout::new(
         DependencyRef {
@@ -365,10 +447,13 @@ fn inputs_enforce_shape_reference_layout_and_no_holdups() {
             digest: Digest32::of("fixture", b"other-layout"),
         },
         f.layout.slots().to_vec(),
-    ).unwrap();
+    )
+    .unwrap();
     assert!(matches!(
         kernel.evaluate(&other_layout, std::slice::from_ref(&inlet), &[]),
-        Err(ThermalKernelError::Network(NetworkKernelError::Inventory(InventoryError::LayoutMismatch))),
+        Err(ThermalKernelError::Network(NetworkKernelError::Inventory(
+            InventoryError::LayoutMismatch
+        ))),
     ));
     let foreign = EnthalpyReferenceId(Digest32::of("fixture", b"foreign"));
     let mut bad = inlet;
@@ -389,7 +474,9 @@ fn empty_streams_need_zero_energy_and_zero_prescribed_heat() {
         ThermalFlashKernel::pt(source_card(0), &f.layout, f.model(), pt()).unwrap(),
         ThermalFlashKernel::ph(source_card(0), &f.layout, f.model(), ph(0)).unwrap(),
     ] {
-        let out = mode.evaluate(&f.layout, std::slice::from_ref(&empty), &[]).unwrap();
+        let out = mode
+            .evaluate(&f.layout, std::slice::from_ref(&empty), &[])
+            .unwrap();
         assert!(out.outlets.iter().all(|s| s.inventory.rows().is_empty()));
         assert_eq!(out.heat_into_unit_j, 0);
         assert_eq!(residual(&mode, &empty, &out), 0);
@@ -426,7 +513,8 @@ fn admission_checks_numerical_allowance_and_finite_settings() {
         source_card(0).unit_card().clone(),
         EnthalpyReferenceId(Digest32::of("fixture", b"foreign-card")),
         0,
-    ).unwrap();
+    )
+    .unwrap();
     assert!(matches!(
         ThermalFlashKernel::pt(foreign, &f.layout, f.model(), pt()),
         Err(ThermalKernelError::Reference(_)),

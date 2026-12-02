@@ -4,10 +4,9 @@
 //! the fixed-duty mode retains its solver residual for independent energy audits.
 
 use super::{
-    AtomicWeights, ComponentIx, ComponentLayout, EnergyCard, EnergyReferenceMismatch,
-    Encoder, FlowEnthalpyPort, InventoryError, KernelOutput, KernelSpec, NetworkKernelError,
-    ProcessHoldup, ProcessStream, Rung, StreamInventory, TraceAccount, UnitKernel,
-    bind_card, check_inputs,
+    AtomicWeights, ComponentIx, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
+    FlowEnthalpyPort, InventoryError, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup,
+    ProcessStream, Rung, StreamInventory, TraceAccount, UnitKernel, bind_card, check_inputs,
 };
 use crate::cdu::CutError;
 use crate::separation::{FlashBinding, FlashConditions, MaterialFlashError, PhaseOutlet};
@@ -237,7 +236,11 @@ impl<'a> ThermalFlashKernel<'a> {
         parameters.field(&model.caloric.identity_bytes());
         parameters.field(&(model.bindings.len() as u64).to_le_bytes());
         for (&ix, &binding) in &model.bindings {
-            if layout.slots().binary_search_by_key(&ix, |slot| slot.0).is_err() {
+            if layout
+                .slots()
+                .binary_search_by_key(&ix, |slot| slot.0)
+                .is_err()
+            {
                 return Err(ThermalKernelError::Network(NetworkKernelError::Inventory(
                     InventoryError::UnknownComponent(ix),
                 )));
@@ -248,7 +251,10 @@ impl<'a> ThermalFlashKernel<'a> {
                     parameters.field(b"defined");
                     parameters.field(&card.identity_bytes());
                 }
-                FlashBinding::Attributed { pressure, molar_mass_fg_per_nmol } => {
+                FlashBinding::Attributed {
+                    pressure,
+                    molar_mass_fg_per_nmol,
+                } => {
                     if molar_mass_fg_per_nmol == 0 {
                         return Err(ThermalKernelError::InvalidSettings);
                     }
@@ -270,8 +276,9 @@ impl<'a> ThermalFlashKernel<'a> {
                 )));
             }
             // Reuse the stream owner's canonical chemical identity encoding.
-            let identity = StreamInventory::new(layout, [], [(trace, 1)])
-                .map_err(|error| ThermalKernelError::Network(NetworkKernelError::Inventory(error)))?;
+            let identity = StreamInventory::new(layout, [], [(trace, 1)]).map_err(|error| {
+                ThermalKernelError::Network(NetworkKernelError::Inventory(error))
+            })?;
             parameters.field(identity.digest().as_bytes());
             encode_phase(&mut parameters, phase);
         }
@@ -322,7 +329,12 @@ impl<'a> ThermalFlashKernel<'a> {
             sink_count: 0,
         };
         spec.validate().map_err(ThermalKernelError::Network)?;
-        Ok(Self { spec, layout: layout.digest(), model, mode })
+        Ok(Self {
+            spec,
+            layout: layout.digest(),
+            model,
+            mode,
+        })
     }
 
     fn output(
@@ -331,7 +343,8 @@ impl<'a> ThermalFlashKernel<'a> {
         inlet: &ProcessStream,
         heat_into_unit_j: i64,
     ) -> Result<KernelOutput, ThermalKernelError> {
-        flash.audit_heat(&self.spec.card, inlet, heat_into_unit_j)
+        flash
+            .audit_heat(&self.spec.card, inlet, heat_into_unit_j)
             .map_err(ThermalKernelError::Thermal)?;
         let mut output = KernelOutput::transfer(vec![
             ProcessStream {
@@ -385,7 +398,8 @@ impl UnitKernel for ThermalFlashKernel<'_> {
             )));
         }
         let feed = &inputs[0];
-        let inlet_j = feed.flow_enthalpy_on(self.spec.card.reference())
+        let inlet_j = feed
+            .flow_enthalpy_on(self.spec.card.reference())
             .map_err(ThermalKernelError::Reference)?;
         let empty = feed.inventory.rows().is_empty() && feed.inventory.traces().is_empty();
         if empty && inlet_j != 0 {
@@ -394,11 +408,18 @@ impl UnitKernel for ThermalFlashKernel<'_> {
         match self.mode {
             Mode::Pt(c) => {
                 let flash = flash_inventory_with_energy(
-                    layout, &feed.inventory, self.model.weights, &self.model.bindings,
-                    &self.model.free_traces, self.model.caloric, c.conditions,
+                    layout,
+                    &feed.inventory,
+                    self.model.weights,
+                    &self.model.bindings,
+                    &self.model.free_traces,
+                    self.model.caloric,
+                    c.conditions,
                 )
                 .map_err(ThermalKernelError::Thermal)?;
-                let heat = flash.required_heat_from(feed).map_err(ThermalKernelError::Thermal)?;
+                let heat = flash
+                    .required_heat_from(feed)
+                    .map_err(ThermalKernelError::Thermal)?;
                 if !(c.minimum_heat_into_unit_j..=c.maximum_heat_into_unit_j).contains(&heat) {
                     return Err(ThermalKernelError::DutyOutsideLimits {
                         required_j: heat,
@@ -412,11 +433,17 @@ impl UnitKernel for ThermalFlashKernel<'_> {
                 if empty && c.heat_into_unit_j != 0 {
                     return Err(ThermalKernelError::HeatWithoutMaterial(c.heat_into_unit_j));
                 }
-                let target = feed.enthalpy.add_heat(c.heat_into_unit_j)
+                let target = feed
+                    .enthalpy
+                    .add_heat(c.heat_into_unit_j)
                     .map_err(ThermalKernelError::Enthalpy)?;
                 let result = flash_inventory_ph(
-                    layout, &feed.inventory, self.model.weights, &self.model.bindings,
-                    &self.model.free_traces, self.model.caloric,
+                    layout,
+                    &feed.inventory,
+                    self.model.weights,
+                    &self.model.bindings,
+                    &self.model.free_traces,
+                    self.model.caloric,
                     PhConditions {
                         target,
                         pressure_pa: c.pressure_pa,

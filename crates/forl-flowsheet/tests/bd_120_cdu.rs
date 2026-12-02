@@ -29,11 +29,17 @@ fn existing_cdu_closes_its_recycle_on_exact_inventory_and_energy() {
     let recycle = result.state.tears.values().next().unwrap();
     assert_eq!(
         recycle.inventory.rows()[&ComponentIx(0)],
-        MaterialAmount::Species { umol: 2500, carry_nmol: 0 }
+        MaterialAmount::Species {
+            umol: 2500,
+            carry_nmol: 0
+        }
     );
     assert_eq!(
         recycle.inventory.rows()[&ComponentIx(1)],
-        MaterialAmount::Species { umol: 39998, carry_nmol: 0 }
+        MaterialAmount::Species {
+            umol: 39998,
+            carry_nmol: 0
+        }
     );
     assert_eq!(result.receipt.energy.residual_j, 0);
     assert_eq!(result.receipt.energy.boundary_inlet_j, 50_000);

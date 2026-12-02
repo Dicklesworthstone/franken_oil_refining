@@ -5,8 +5,8 @@
 //! required to close BD-111 or BD-119. A flowsheet must audit every returned
 //! material and energy leg before publishing its next state.
 
-pub mod thermal;
 pub mod hydrotreater;
+pub mod thermal;
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
@@ -167,11 +167,7 @@ impl<F> FnKernel<F> {
 
 impl<F, E> UnitKernel for FnKernel<F>
 where
-    F: Fn(
-            &ComponentLayout,
-            &[ProcessStream],
-            &[ProcessHoldup],
-        ) -> Result<KernelOutput, E>
+    F: Fn(&ComponentLayout, &[ProcessStream], &[ProcessHoldup]) -> Result<KernelOutput, E>
         + Send
         + Sync,
 {
@@ -238,9 +234,7 @@ impl NetworkKernelError {
             Self::Apportionment(_) | Self::Split(SplitError::Apportionment(_)) => {
                 Some(ApportionmentError::SUBCASE)
             }
-            Self::Enthalpy(EnthalpyError::Reference(_)) => {
-                Some(EnergyReferenceMismatch::SUBCASE)
-            }
+            Self::Enthalpy(EnthalpyError::Reference(_)) => Some(EnergyReferenceMismatch::SUBCASE),
             _ => None,
         }
     }
@@ -484,11 +478,8 @@ impl UnitKernel for ExactSplitter {
         let mut output = KernelOutput::transfer(Vec::with_capacity(material.children.len()));
         output.apportionment_receipts = material.receipts;
         output.apportionment_receipts.push(energy.receipt);
-        for (index, ((_, inventory), enthalpy)) in material
-            .children
-            .into_iter()
-            .zip(enthalpies)
-            .enumerate()
+        for (index, ((_, inventory), enthalpy)) in
+            material.children.into_iter().zip(enthalpies).enumerate()
         {
             if inventory.rows().is_empty() && inventory.traces().is_empty() && shares[index] != 0 {
                 return Err(NetworkKernelError::EnergyOnEmptyOutlet(index));
@@ -501,7 +492,6 @@ impl UnitKernel for ExactSplitter {
         Ok(output)
     }
 }
-
 
 /// Adapt different native error types to one flowsheet error without losing
 /// a reacting kernel's molecular model. The physical card and evaluation are
@@ -538,7 +528,9 @@ where
         inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.inner.evaluate(layout, inputs, opening_holdup).map_err(&self.map_error)
+        self.inner
+            .evaluate(layout, inputs, opening_holdup)
+            .map_err(&self.map_error)
     }
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
