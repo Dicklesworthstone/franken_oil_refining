@@ -1,56 +1,7 @@
 # command: cargo test -p xtask --test bd_022
-# flags: --locked -j 2 (rch worker, x86_64-unknown-linux-gnu)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
-     Running tests/bd_022.rs (.rch-target/debug/build/xtask/dd466ad4257abfbf/out/bd_022-dd466ad4257abfbf)
+# flags: --locked -q (dsr native, aarch64-apple-darwin)
 
 running 47 tests
-test check_not_passing_planted ... ok
-test archive_route_unverified_planted ... ok
-test every_case_has_a_test ... ok
-test every_rule_key_is_planted ... ok
-test archive_route_honest ... ok
-test default_target_missing_planted ... ok
-test close_receipt_mismatch_planted ... ok
-test close_then_blocker_reopened_honest ... ok
-test crate_not_owner_planted ... ok
-test fixture_policy_shares_live_rules ... ok
-test evidence_unresolved_planted ... ok
-test digest_from_other_command_planted ... ok
-test gate_bearing_close_listed_apart ... ok
-test close_receipt_missing_planted ... ok
-test human_route_honest ... ok
-test honest_close ... ok
-test missing_digest_planted ... ok
-test missing_test_name_planted ... ok
-test missing_evidence_path_planted ... ok
-test ledger_chain_broken_planted ... ok
-test no_prefix_planted ... ok
-test human_route_unverified_planted ... ok
-test generic_done_planted ... ok
-test exit_codes_69_7 ... ok
-test other_bead_path_planted ... ok
-test open_blocker_planted ... ok
-test not_triggered_unconditional_planted ... ok
-test not_triggered_conditional_honest ... ok
-test open_close_then_blocker_closed_planted ... ok
-test override_target_honest ... ok
-test pre_lint_close_digest_drift_planted ... ok
-test person_named_planted ... ok
-test pre_lint_unverified_planted ... ok
-test pre_lint_close_reverified ... ok
-test pre_lint_unregistered_planted ... ok
-test receipt_after_close_planted ... ok
-test short_reason_planted ... ok
-test refusal_as_capability_planted ... ok
-test refusal_specified_honest ... ok
-test report_is_deterministic ... ok
-test test_not_passing_planted ... ok
-test shared_rules_with_rgr ... ok
-test unscoped_run_checks_every_close ... ok
-test stale_digest_planted ... ok
-test test_target_missing_planted ... ok
-test property_generic_reasons_always_fail ... ok
-test property_record_order_does_not_change_verdict ... ok
-
-test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+...............................................
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.57s
 

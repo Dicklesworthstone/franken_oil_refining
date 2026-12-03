@@ -85,7 +85,8 @@ run_case() {
   fgit "$repo" 2026-06-30T12:00:00Z init -q -b main && fgit "$repo" 2026-06-30T12:00:00Z add -A &&
     fgit "$repo" 2026-06-30T12:00:00Z commit -q -m "fixture: tree" || return 1
   if [ "$later" = True ]; then
-    cp -R "$FIX/$dir/later/." "$repo/" && fgit "$repo" 2026-07-01T08:59:00Z add -A &&
+    cp -R "$FIX/$dir/later/." "$repo/" && fgit "$repo" 2026-07-01T08:59:00Z rm -r --cached -q . &&
+      fgit "$repo" 2026-07-01T08:59:00Z add -A &&
       fgit "$repo" 2026-07-01T08:59:00Z commit -q -m "fixture: later" || return 1
   fi
   env -u GIT_DIR -u GIT_WORK_TREE "$XTASK" lint close-reasons --root "$repo" --issues "$FIX/$dir/issues.jsonl" \

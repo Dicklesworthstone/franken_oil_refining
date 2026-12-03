@@ -62,7 +62,8 @@ fn copy_tree(from: &Path, to: &Path) {
         if e.file_type().expect("file type").is_dir() {
             copy_tree(&e.path(), &dst);
         } else {
-            std::fs::copy(e.path(), &dst).expect("copy fixture file");
+            let bytes = std::fs::read(e.path()).expect("read fixture file");
+            std::fs::write(&dst, bytes).expect("write fixture file");
         }
     }
 }
@@ -171,6 +172,13 @@ fn build_repo(c: &Case) -> PathBuf {
     );
     if c.later {
         copy_tree(&c.dir.join("later"), &repo);
+        // Clear the index stat cache before re-adding so same-size/same-mtime fixture overwrites
+        // (e.g., macOS APFS fast commits or preserved mtimes) always re-hash from disk.
+        git(
+            &repo,
+            &["rm", "-r", "--cached", "-q", "."],
+            "2026-07-01T08:59:00Z",
+        );
         git(&repo, &["add", "-A"], "2026-07-01T08:59:00Z");
         git(
             &repo,

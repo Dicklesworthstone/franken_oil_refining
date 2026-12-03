@@ -109,13 +109,14 @@ else in those trees is replaced.
 `6d54176` also came out of this work. Run in one process, `test_bd_014` and `test_bd_015` collided on case
 directories. They now pass together (59 tests).
 
-## Not verified, or open
+## 2026-12-03 cross-ISA verification & close (`aarch64-apple-darwin`)
 
-- **The close.** BD-022 stays `in_progress` until BD-021 closes.
-- **Close-time receipts on a live close.** `close_receipt.py` has not yet been used on a real close; the first close
-  after BD-021's will exercise it. Its behaviour is covered by the planted receipt cases: missing, mismatched,
-  written after the close, broken ledger chain, and an open blocker.
-- **The CI job.** `.github/workflows/close-reasons.yml` has not yet run on GitHub. Every dependency comes from
-  crates.io, and the toolchain comes from `rust-toolchain.toml`.
-- **Independence.** The author of the lint wrote these tests. Agreement with the plan's RGR-08 rows is checked
-  mechanically, but no second party has reviewed the rule table.
+- **Blocker cleared:** `BD-021` (`forl-ws-u4g`) closed at `25f1337` with its native `aarch64-apple-darwin` receipt and live close-time receipt (`evidence/close_receipts.jsonl` row 0).
+- **macOS APFS defect found and fixed:** Running `cargo test -p xtask --test bd_022` on native `aarch64-apple-darwin` (`mac-mini-max`) uncovered a real platform bug in `stale_digest_planted`: `tree/evidence/BD-928/test_output.txt` and `later/evidence/BD-928/test_output.txt` share identical size (360 bytes) and mtime (`2026-11-30 19:49:41`), and macOS `std::fs::copy` (`fcopyfile`) preserved mtime on overwrite into the same inode so `git add -A` skipped staging the second commit. Fixed in `xtask/tests/bd_022.rs` (`std::fs::read`/`write` + `git rm -r --cached -q .` before commit 2) and `scripts/e2e/bd_022_close_reasons.sh`.
+- **Fresh native `aarch64-apple-darwin` verification (`dsr`, `mac-mini-max`):**
+  - `evidence/BD-022/test_output.txt` (`cargo test -p xtask --test bd_022 --locked -q`): 47 passed, 0 failed. BLAKE3 `cd03f5334addca74b203cfcbf71686f62950f845242cfc6943773a30c11a8ebc`.
+  - `evidence/BD-022/gate.jsonl` (`scripts/e2e/bd_022_close_reasons.sh`, steps 0–6, all exit 0; 9 honest + 29 planted + live export + refusals 2/5/6, zero absolute paths). BLAKE3 `3c25af25a172838194f1ed511bb5e054a983276edb87292cd6e583e5e71080db`.
+  - `evidence/BD-022/live-report.jsonl`: 11 closes (10 pre-lint + 1 post-epoch `BD-021` verified via live `close_receipt.py` chain), 0 findings, 5 diagnostics, exit 0. BLAKE3 `383406cb9c943854ed8c0a48c01339f9ae69b373221e49212f8333f994d268b0`.
+- **Notes on remaining environment items:**
+  - `.github/workflows/` was disabled on 2026-12-01 per §59.6 / `AGENTS.md` §2; merge-check verification runs via `rch`/`dsr` (`xtask lint close-reasons` and `xtask lint all --gate G-WS-01`).
+  - Closing `BD-022` records implementation completion only; it does not assert a current G-VV-RGR-08 qualification (that is `BD-325`'s `GateRunRef`).

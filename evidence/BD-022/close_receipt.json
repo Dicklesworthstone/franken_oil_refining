@@ -1,0 +1,15 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-022",
+ "blockers": [
+  {
+   "bead": "BD-021",
+   "issue": "forl-ws-u4g",
+   "status": "closed"
+  }
+ ],
+ "head": "8b6142573e06d1d3af6270b2c1284eb4d6eb8b39",
+ "issue": "forl-beadpol-gug",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-03T08:00:57.674617Z"
+}
