@@ -123,6 +123,51 @@ digests into its independently audited evidence. The native movement digest
 does **not** claim to include arbitrary allocator proof identities or to be an
 independent material-closure proof.
 
+## Atomic blends with exact final-stock quality
+
+`TankFarm::blend` takes distinct source tanks and exact `DrawFraction` requests,
+one destination, one event time and an `ElementQualitySpec`. It sorts sources
+canonically, stages every actual withdrawal, and performs one simultaneous
+destination receipt. The final complete stock, including its opening heel,
+must satisfy every supplied element mass-fraction limit before any state is
+published. Quality is computed from physical atoms and actual weights through
+`forl-stream`; nominal recipe percentages and rounded ppm values are not used.
+
+All existing movement constraints still apply: source heel, destination mass
+capacity, segregation, origin-service policy, chronology and exact allocator
+errors. Any failure, including a final quality violation or overflow, leaves
+every source, destination, generation and release-coverage quantity unchanged.
+An `OffSpecification` error retains the prospective complete-stock report and
+its failing named checks. It is not a successful movement receipt.
+
+A successful nonzero blend advances destination quality generation once for
+the batch and preserves source-draw coverage semantics. An earlier destination
+release becomes stale; passing composition does not grant a new release. This
+operator does not issue a CoA or manufacture the authority layer's 403 refusal.
+
+`BlendOutcome` preserves each actual withdrawal, movement receipt and the
+injected allocator's full material/origin evidence in canonical source order.
+Its `BlendReceipt` binds event time, destination, each exact fraction, the
+complete before/after farm, native withdrawal/receipt identities, specification
+and final quality report. Generic allocator proof identities remain separate,
+as they do for existing movements. The returned withdrawal contents are already
+in the destination and are evidence, not extra external product.
+
+Ten regression sources cover independently calculated blends, a contaminated
+heel and corrective stock, finite-grain quality changes, late capacity,
+segregation and source-heel rollback, canonical source order, malformed recipes,
+empty stock, coverage invalidation and complete identity. The nominal synthetic
+mixture contains 24 µmol carbon and 1 µmol sulfur: with the supplied integer
+weights it is 320,000,000,000 fg, including 32,000,000,000 fg sulfur, and passes
+an exact 1/10 maximum. Adding the contaminated heel makes the actual fraction
+64/448 and refuses; extra clean stock restores 64/640 at the boundary.
+
+    cargo test --locked -p forl-tankage --test blending
+
+Native execution remains pending on an authorized RCH worker or DSR build host.
+This is the exact physical prerequisite of §20.6, not a complete BD-341
+certification implementation or a nonlinear blending optimizer.
+
 ## Validation and remaining work
 
 Independent regression sources cover heterogeneous integer material, FX-EDR-02,

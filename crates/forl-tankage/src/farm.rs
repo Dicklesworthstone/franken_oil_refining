@@ -15,8 +15,8 @@ use std::collections::BTreeMap;
 /// Immutable layout and atomic-weight references cannot change while borrowed.
 #[derive(Clone)]
 pub struct TankFarm<'a> {
-    layout: &'a ComponentLayout,
-    weights: &'a AtomicWeights,
+    pub(crate) layout: &'a ComponentLayout,
+    pub(crate) weights: &'a AtomicWeights,
     segregation: SegregationRegistry,
     origin_policy: OriginPolicy,
     tau: TauRet,

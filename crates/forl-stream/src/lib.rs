@@ -2,6 +2,11 @@
 #![forbid(unsafe_code)]
 
 pub mod origin;
+mod quality;
+pub use quality::{
+    ElementMassFractionCheck, ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec,
+    QualityError,
+};
 mod tbp;
 pub use tbp::{TbpProjection, TbpProjectionError};
 mod transfer;

@@ -7,6 +7,7 @@
 //! masses. Product tanks have no admitted origin cohorts.
 #![forbid(unsafe_code)]
 
+mod blend;
 mod coverage;
 mod error;
 mod farm;
@@ -14,6 +15,7 @@ mod model;
 mod segregation;
 
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
+pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
 pub use error::{MovementError, TankError};
 pub use farm::TankFarm;
 pub use model::{
@@ -26,7 +28,8 @@ pub use forl_stream::origin::{
     OriginBudget, OriginError, OriginId, OriginInflow, OriginVec, TauRet,
 };
 pub use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, InventoryError,
-    MaterialAmount, RecipientWeight, StreamInventory, TraceAccount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementMassFractionCheck,
+    ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec, ExactApportioner,
+    InventoryError, MaterialAmount, QualityError, RecipientWeight, StreamInventory, TraceAccount,
 };
 pub use forl_types::{Digest32, ReferenceKind, SegClassId, SimTimeNs, TankId};
