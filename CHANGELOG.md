@@ -11,10 +11,10 @@ registry file loading (section 29), the rights layer of `forl-src` (section 30),
 parallel stream's sulfur recovery (section 32), the WK0 archive types and quarantine defaults (section 33), source
 vintages, the migration lock and the rest of BD-035's named tests (section 34), and the parallel stream's sulfur
 treatment and fuel utilities with their first run (section 35), and the in-memory projection with rebuild parity and
-the read-after-commit watermark (section 36). Sections 37 to 50 add the refusal lint and payload, the registry
+the read-after-commit watermark (section 36). Sections 37 to 51 add the refusal lint and payload, the registry
 lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
 with L-GATE, the archive verifier, the WIP lint, BD-028's closures on both ISAs, and the FrankenSim pin move with the
-first closes on independent verification. Each entry gives its measured result.
+first closes on independent verification (BD-004 and BD-029 in section 51). Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
@@ -88,8 +88,8 @@ snapshots.
   consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
   `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never
   rewrites the WK0-10 row.
-- **ICR docket documents (BD-004): done.** The 2026-12-03 resume captured the last five with `DEMO_KEY`, so WK0-01
-  is `Captured` and no API key is needed (section 44). BD-004 stays open for an independent verifier.
+- **ICR docket documents (BD-004): done, and BD-004 closed** on independent verification (sections 44 and 51). The
+  verifier's notes on docket -0074's filing and the unlisted exclusions are on the bead for the owner.
 - **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page, CSB
   has 6 objects its own server blocks, and the 2023 NEI has 4 TSD objects that return 404 with no Wayback copy (see
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
@@ -208,6 +208,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The WIP lint | Milestone (untagged) | 2026-12-03 | BD-037, partial: `xtask lint wip` measures the rolling 7-day allocation share two or more phases ahead, with the BET-18 signal and the M0/M1 deadlock record; no allocation source is declared yet |
 | FrankenSim leaf closures on both ISAs | Milestone (untagged) | 2026-12-03 | BD-028: aarch64 receipts for B, C and P from the dsr host `mmax`; C's closure passes, and B's and P's fail on the same upstream tests as on x86-64. Also §60.3 erratum E-WK0-01 for `forl-emissions` and G-WS-01's `GateRunRef` with its registered digest |
 | Independent verification closes, and G-WS-01 passes | Milestone (untagged) | 2026-12-03 | FrankenSim pinned at C; BD-023, BD-025, BD-028, BD-040 (NotTriggered) and BD-024 closed on fresh-context verifiers' re-runs; three G-WS-01 defects they found fixed; G-WS-01 reads pass at WK0 for the first time |
+| The ICR and forl-types close | Milestone (untagged) | 2026-12-03 | BD-004 closed on an independent re-hash of the intake (the ICR check's fail-open fixed first); BD-029 closed after its verifier's gaps were filled (typed `GradeTokenError`, non-exhaustive `IdError`, 93 golden codec vectors identical on both ISAs, decoder fuzz, an e2e script on both ISAs); BD-030 and BD-031 become ready |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2881,6 +2882,57 @@ planted their own defects. Their checks closed five beads, and their findings fi
 - [`e203fff`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e203fff9d0e59dc8fe770cad633bcab8086d5131) `--only` for shared commands
 - [`1054eef`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1054eefd9372776cded3993f354242ff614d155f) BD-024's verification, GateRunRef and receipt
 - [`5dc31ec`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5dc31ec4f06dc0cfade85fa290ec2584f8e67c14) G-WS-01's first pass at WK0
+
+---
+
+## 51) The ICR and `forl-types` close on independent verification (BD-004, BD-029, 2026-12-03)
+
+The same verifier method as in section 50 reached two more beads. BD-004, the 2011 Refinery ICR capture, closed. BD-029,
+`forl-types` from the parallel stream and the next bead on the M0 critical path, was first found NOT CLOSABLE. Its gaps
+were filled, and it closed.
+
+**Delivered capability**
+
+- **BD-004 closed.** The verifier tried to refute each criterion against the intake bytes:
+  - it re-hashed all 268 distinct objects (1,532,331,700 bytes) and found no mismatch;
+  - it rebuilt the 58-object source index from the archived page and the docket API records;
+  - it re-tokenized all 211 CSVs (UTF-8, header order, sorted rows, number formats) and confirmed the two extractors
+    agree on every table;
+  - its re-run of the named check was byte-identical to the committed record.
+- **The ICR check fails closed.** The verifier found that `icr_capture.py check` failed open: with no WK0-01 row it
+  printed a 506 refusal and still exited 0 with `arm_00a: pass`. It now fails, and a regression test plants the
+  missing row (the old code fails it). `registries/close_policy.toml` registers the check (`icr-archive`), because its
+  record named a check string the archive route did not know.
+- **BD-029's gaps.**
+  - `GradeToken::parse` returns a typed `GradeTokenError`: code 112, subcase `grade_token_bare_name`, raiser
+    `forl-types`, exit 3, and the offending text, with conversions into `IdError`, `Refusal` and `RefusalPayload`
+    (P3R-R3 ruling 24).
+  - `IdError` is `#[non_exhaustive]`, so a crate outside `forl-types` can no longer assemble a 511 by struct literal
+    and slip past the refusal lint, as the verifier's plant did.
+  - `tests/bd_029_golden.rs` pins the canonical bytes of all 93 codec types and enum variants, with a table digest
+    computed independently. Run on both ISAs, it is the "golden codec vectors identical on both ISAs" check.
+  - The same file runs 10⁴ seeded structure-aware mutations per type: no decoder panics, and all 20,607 accepted
+    mutants are canonical.
+  - BD-031's planted fixture now raises `forl-types`' 511, 902 and 505 subcases from `forl-store`, and each is
+    reported.
+- **BD-029 closed.** At `904aa20` the verifier found every criterion met on both ISAs: the six `bd_029*` targets
+  pass on `mmax` (aarch64) and rch (x86-64), and the golden table's digest is identical on both. Three defects it
+  planted in decoders were each caught by the fuzz. `scripts/e2e/bd_029_types_id.sh` runs the bead's seven
+  end-to-end steps and passes on both ISAs; on x86-64 it checked that its golden digest is byte-identical to the
+  aarch64 run's. BD-030 and BD-031 are now ready; the close-reason lint passes 19 closes with 0 findings.
+
+**Closed workstreams**
+
+- BD-004 and BD-029.
+
+**Representative commits**
+
+- [`9bb9f32`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9bb9f320519502034d8620abc001900ce19725b9) the ICR check fails closed; `icr-archive` registered
+- [`e77f854`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e77f854896e2514c110170325b855ccaf32b85af) BD-004's receipt
+- [`904aa20`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/904aa206b3b8c75e169f2a2f62873a4b7bb2a403) BD-029's gaps: `GradeTokenError`, `IdError`, golden vectors, fuzz, plants
+- [`d230ec4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d230ec416966c0e97e15c0a5a1c8b3baf7aedfc6) `scripts/e2e/bd_029_types_id.sh`
+- [`9b2f3a1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9b2f3a1218600e0f079db0763dd0169a75647a32) BD-029's evidence on both ISAs
+- [`2cd8b46`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2cd8b4699d7e2657751f0f01cdf877d5176dea7e) BD-029's receipt
 
 ---
 
