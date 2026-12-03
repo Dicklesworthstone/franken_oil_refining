@@ -79,6 +79,42 @@ Read-only `links`, `feed_ports` and `product_ports` expose the validated graph
 boundary for independent composers, including the physical-emissions consumer.
 Declared unit sinks remain additional external ports in the unit specification.
 
+## Hydrogen allocation coupled to two reactors (BD-117.1 partial)
+
+The `hydrogen_dispatch` example routes two real, supplied gas inventories through
+`HydrogenHeaderKernel` to two `HydrotreaterKernel` instances. The common header
+mixes admitted sources before serving the configured priority; source pressure,
+delivered gas purity and actual H2 scarcity determine the gas that each reactor
+receives. Low-pressure source material exits unchanged, and surplus gas remains
+an explicit plant product. A failed delivery leaves oil sulfur in the affected
+reactor rather than fabricating conversion or hydrogen.
+
+The two actual reactor heat duties share a `UtilityCapacity` passport. The graph
+publishes no result above that limit even when either duty separately fits.
+Default synthetic inputs independently give 1,000,000 µmol H2 and 50,000 µmol N2
+to each reactor, 500,000 µmol sulfur removed per reactor, 838,270 J heat per unit,
+and 1,676,540 J total heating. These quantities are integrated over the same
+accounting interval; the capacities are not rates. Both oil feeds, the two gas
+feeds, two reactor effluents, surplus and unused-source outlets participate in
+the actual plant balance.
+
+Eight integration regressions cover the default physical calculation, supply
+loss and priority reversal, pressure rejection, purity rejection, a hydrogen
+outage, exact shared-heat boundaries, arbitrary finite-grain supply, independent
+external C/H/S/N accounting and receipt repeatability. The diagnostic header
+evaluation uses the same inputs/card as the graph and is returned only after
+the graph's own evaluation and audits succeed. The synthetic fixture is not a
+calibrated refinery; pressure propagation, compression and optimized header
+allocation remain outside its scope. Header allocation policy is documented in
+the unitops contract.
+
+Source/API review, independent physical calculations and Rust syntax checks
+are complete. Native execution remains pending on an authorized RCH worker or
+DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test network_hydrogen_dispatch
+    cargo run --locked -p forl-flowsheet --example hydrogen_dispatch
+
 ## Final-stack physical emissions composition (BD-121)
 
 The `emissions` example first runs the existing fuel-utility network and its
@@ -97,9 +133,18 @@ layout, weight contents, route disposition and final inventory digests.
 Each source has exact records for CO2, CO, CH4, SO2 and H2S and an explicit
 inventory of all other atoms, including unburned ethane in this fixture.
 
-Five integration regressions cover independent nominal amounts and masses,
+The fixture declares its supplied amounts over one complete synthetic hour.
+`Case::interval` binds the physical projection to that hour and the actual
+converged flowsheet receipt. `Case::period` requires complete interval coverage;
+the CSV retains its existing fields and quantities, now read from the complete
+period. Stderr includes the interval bounds and both interval and period
+receipts. Missing time, a boundary cutting through the physical step, or a
+repeated step refuses instead of publishing a complete-period total.
+
+Eight integration regressions cover independent nominal amounts and masses,
 non-air/internal exclusion, two separate oxygen shortages, exact C/S identities,
-half-open windows and complete repeatability. Nominal derived expectations are
+half-open windows, complete interval coverage, actual execution-receipt binding
+and repeatability. Nominal derived expectations are
 91.17064 g CO2 at the two exhausts together and 0.06272 g SO2 at the flare.
 These synthetic expectations do not qualify emission factors, legal methods,
 biogenic splits, CEMS observations or compliance.

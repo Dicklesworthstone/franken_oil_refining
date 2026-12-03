@@ -2,8 +2,8 @@
 #[path = "../examples/emissions.rs"]
 mod fixture;
 
-use fixture::{Settings, id, port, run_case, source};
-use forl_emissions::{EmissionWindow, Pollutant, SourceClass};
+use fixture::{ACCOUNTING_INTERVAL_NS, Settings, id, port, run_case, source};
+use forl_emissions::{EmissionPeriod, EmissionWindow, PeriodError, Pollutant, SimTimeNs, SourceClass};
 
 #[test]
 fn actual_burner_and_flare_species_have_independent_exact_emission_masses() {
@@ -127,7 +127,6 @@ fn burner_air_shortage_changes_actual_species_and_retains_total_stack_carbon() {
 
 #[test]
 fn exact_amounts_repeat_and_window_boundary_is_half_open() {
-    use forl_emissions::SimTimeNs;
     let a = run_case(Settings::default()).unwrap();
     let b = run_case(Settings::default()).unwrap();
     assert_eq!(a.emissions, b.emissions);
@@ -162,4 +161,81 @@ fn exact_amounts_repeat_and_window_boundary_is_half_open() {
         .is_err()
     );
     assert!(a.plant.products.contains_key(&port("FLARE", 0)));
+}
+
+#[test]
+fn complete_period_uses_actual_stacks_and_the_converged_execution_receipt() {
+    let case = run_case(Settings::default()).unwrap();
+    assert_eq!(case.interval.start(), case.plant.receipt.step);
+    assert_eq!(
+        case.interval.end(),
+        SimTimeNs(case.plant.receipt.step.0 + ACCOUNTING_INTERVAL_NS)
+    );
+    assert_eq!(case.interval.execution_digest(), case.plant.receipt.digest());
+    assert_eq!(case.interval.physical(), &case.emissions);
+    assert_eq!(case.period.interval_digests(), &[case.interval.digest()]);
+    assert_eq!(case.period.steps(), 1);
+    assert_eq!(case.period.sources(), case.emissions.sources());
+    assert_eq!(case.period.total(), case.emissions.total());
+    assert_eq!(
+        case.period.total().pollutant(Pollutant::Co2).unwrap().mass_fg(),
+        91_170_640_000_000_000
+    );
+    assert_eq!(case.period.total().elements().atoms_nmol[6], 2_080_000_000);
+    assert_eq!(case.period.total().elements().atoms_nmol[16], 1_000_000);
+    assert_eq!(case.plant.receipt.energy.residual_j, 0);
+}
+
+#[test]
+fn actual_physical_interval_requires_complete_time_coverage() {
+    let case = run_case(Settings::default()).unwrap();
+    let start = case.interval.start();
+    let end = case.interval.end();
+    let later = SimTimeNs(end.0 + ACCOUNTING_INTERVAL_NS);
+    assert_eq!(
+        EmissionPeriod::integrate(start, later, [&case.interval]),
+        Err(PeriodError::Gap { start: end, end: later })
+    );
+    assert_eq!(
+        EmissionPeriod::integrate(start, end, []),
+        Err(PeriodError::Gap { start, end })
+    );
+    assert_eq!(
+        EmissionPeriod::integrate(SimTimeNs(start.0 + 1), end, [&case.interval]),
+        Err(PeriodError::PartialInterval { start, end })
+    );
+    // The preceding physical interval cannot provide the next hour's coverage.
+    assert_eq!(
+        EmissionPeriod::integrate(end, later, [&case.interval]),
+        Err(PeriodError::Gap { start: end, end: later })
+    );
+    // An immediate close needs no next-hour observation to include this hour.
+    assert_eq!(
+        EmissionPeriod::integrate(start, end, [&case.interval]).unwrap(),
+        case.period
+    );
+}
+
+#[test]
+fn repeated_actual_runs_keep_period_identity_and_refuse_double_counting() {
+    let a = run_case(Settings::default()).unwrap();
+    let b = run_case(Settings::default()).unwrap();
+    assert_eq!(a.interval, b.interval);
+    assert_eq!(a.period, b.period);
+    assert_eq!(
+        EmissionPeriod::integrate(a.interval.start(), a.interval.end(), [&a.interval, &b.interval]),
+        Err(PeriodError::Overlap {
+            previous_end: a.interval.end(),
+            next_start: a.interval.start(),
+        })
+    );
+    let changed = run_case(Settings {
+        flare_oxygen_umol: 0,
+        ..Settings::default()
+    })
+    .unwrap();
+    assert_eq!(changed.interval.execution_digest(), changed.plant.receipt.digest());
+    assert_ne!(a.plant.receipt.digest(), changed.plant.receipt.digest());
+    assert_ne!(a.interval.digest(), changed.interval.digest());
+    assert_ne!(a.period.digest(), changed.period.digest());
 }

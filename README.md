@@ -218,6 +218,13 @@ formatted. Cargo execution remains pending on an authorized build host. This
 is a partial BD-121 delivery; regulatory methods, reported-lane observations,
 durable admission and qualification gates remain open.
 
+Complete accounting periods now use `EmissionInterval` and `EmissionPeriod`.
+The emissions example declares one synthetic hour and binds its actual final
+stack inventories to the converged plant receipt. Missing intervals, overlaps
+and boundary cuts through a physical step refuse; an explicitly recorded
+zero-flow interval remains valid. The existing `EmissionWindow` timestamp query
+retains its original semantics.
+
 ## Enforce minimum stable feed on a converged flowsheet
 
 `FlowsheetGraph::with_feed_floors` attaches named physical `FeedFloor` passports
@@ -384,6 +391,58 @@ and the nominal run gives exactly the 5,811,000 and 189,000 micromoles above. Th
 example uses supplied conversion and caloric data, fixed stage temperatures
 and explicit sulfur draws. TGTU recycle, amine regeneration, SWS, flame kinetics,
 NOx chemistry and permit compliance remain outside this fixture.
+
+## Allocate scarce hydrogen and shared heat across two reactors
+
+The `hydrogen_dispatch` example connects two physical gas supplies to a common
+hydrogen header and two hydrotreater models. The header mixes admitted gas,
+serves the declared consumer priority, and checks the actual delivered H2 mole
+fraction. A source below header pressure remains on its unused outlet. Surplus,
+unmet demand and the binding pressure, purity or availability passport are
+explicit. No compressor or purification operation is assumed.
+
+Both reactors draw from one named heating capacity. The general
+`FlowsheetGraph::with_utility_capacities` API also supports separate cooling,
+shaft-work input and shaft-work output capacities for selected unit groups.
+It checks actual audited demand after recycle convergence and returns refusal
+111 on an overloaded service; cooling and generation cannot cancel gross
+heating or drive demand. Successful receipts record usage and availability.
+
+Run on an authorized RCH worker or DSR build host:
+
+```sh
+# Default: enough H2 for both requested deliveries.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch
+# Lose the backup supply; give reactor B first priority.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 0 3000000 B 80 2000000
+# Backup pressure below the 2.5 MPa header: preserve that unused gas.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 1000000 2000000 A 80 2000000
+# Combined heating demand exceeds the available 1.6 MJ service.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 1000000 3000000 A 80 1600000
+cargo test --locked -p forl-unitops --test hydrogen_header
+cargo test --locked -p forl-flowsheet --test network_hydrogen_dispatch
+cargo test --locked -p forl-flowsheet --test bd_120_graph utilities
+```
+
+Arguments are primary H2 µmol, backup H2 µmol, backup pressure Pa, priority
+(`A` or `B`), minimum H2 percent, and available reactor heat J. The primary gas
+also contains 100,000 µmol N2. CSV output reports actual H2 delivery, unmet
+request, dispatch status and remaining oil sulfur for each reactor; stderr
+reports shared heat and the complete plant receipt.
+
+Independent synthetic calculations give 500,000 µmol sulfur removal per reactor
+and 1,676,540 J combined heat in the default case. Losing one supply leaves all
+1,000,000 µmol sulfur in the lower-priority reactor's oil. Requiring 100% H2
+purity rejects the mixed header gas and retains the hydrogen as surplus. Eight
+composed regression cases cover those effects, independent external atom
+balances, integer rounding, utility boundaries and repeatability. Source/API,
+Rust syntax and numerical witness checks are complete; native execution is
+pending on the authorized build route.
+
+These are supplied synthetic kinetics and caloric data. Pressure is declared
+metadata; the header does not solve hydraulics, compression or an optimal blend.
+Its finite-grid policy may reject a minimum-request draw without searching
+larger draws. This partial BD-117.1 implementation is not process qualification.
 
 ## Produce hydrogen and treat oil in one audited flowsheet
 
