@@ -179,7 +179,7 @@ struct Checkpoint {
     stocks: Vec<StreamInventory>,
 }
 
-fn checkpoint(world: &OperationalSimulation<'_, GeneratingDriver<'_>>) -> Checkpoint {
+fn checkpoint<'a>(world: &OperationalSimulation<'a, GeneratingDriver<'a>>) -> Checkpoint {
     Checkpoint {
         simulation: world.digest(),
         history: world.head(),
