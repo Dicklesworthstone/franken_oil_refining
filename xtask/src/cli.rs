@@ -4,8 +4,8 @@
 mod fsleaf_cmd;
 
 use crate::{
-    check_deps, close_lint, deps_lint, milestone, one_id, receipt, refusal_lint, roster,
-    target_dir, tree, unsafe_lint, wip,
+    budget_parity, check_claims, check_deps, close_lint, deps_lint, milestone, one_id, receipt,
+    refusal_lint, roster, target_dir, tree, unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -33,6 +33,12 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       L-5 crate and feature bans, chrono/time (direct, transitive,
                                                       public API), L-10 one package id per closure, FE-17 allow-list
                                                       (deny.toml, registries/deps_allowlist.toml; BD-025)
+  xtask check-claims [--root DIR] [--registry FILE] [--only L-6|INV-RET-01]... [--crate NAME]
+                                                      L-6 (INV-QTY-05: no bare f64 for money/inventory in public K/E
+                                                      signatures; BD-043.3) and INV-RET-01 (no bare Quantity return
+                                                      outside Claim/ClaimRef/Refusal; BD-046)
+  xtask check-budget-parity [--root DIR]              JobBudgetDecl S0/S1 AST field parity between forl-wire and
+                                                      forl-runtime (P1 S1 G02-44; BD-045)
   xtask lint milestone [--root DIR] [--registry FILE] [--milestones FILE] [--build]
                                                       per-milestone closure (registries/milestones.toml against
                                                       crates.toml and the workspace manifests); --build adds the WK0
@@ -117,6 +123,8 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "registries"], "registries"),
     (&["archive", "verify"], "archive verify"),
     (&["lint", "wip"], "WIP"),
+    (&["check-claims"], "L-6"),
+    (&["check-claims"], "INV-RET-01"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -171,6 +179,8 @@ pub fn run(args: &[String]) -> i32 {
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
+        ["check-claims", ..] => check_claims_cmd(&args[1..]),
+        ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
             Ok(p) => {
                 println!("{}", p.display());
@@ -1444,4 +1454,74 @@ fn receipt_validate(file: &Path) -> i32 {
         &json!({"file": file.display().to_string(), "records": n, "problems": problems.len()}),
     );
     if problems.is_empty() { 0 } else { 8 }
+}
+
+fn check_claims_cmd(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let registry = opt(args, "--registry")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let filter_crate = opt(args, "--crate");
+    let mut only = Vec::new();
+    for raw in multi(args, "--only") {
+        let Some(r) = check_claims::Rule::parse(&raw) else {
+            return err(&format!(
+                "check-claims: unknown rule `{raw}` (expected L-6 or INV-RET-01)"
+            ));
+        };
+        only.push(r);
+    }
+    match check_claims::check_workspace(&root, &registry, &only, filter_crate.as_deref()) {
+        Ok(rep) => {
+            print_json(&json!({
+                "kind": "header",
+                "schema": check_claims::SCHEMA,
+                "rules": rep.rules,
+                "crates": rep.crates_checked,
+                "files": rep.files_checked,
+            }));
+            for f in &rep.findings {
+                eprintln!(
+                    "{} {} {}: {} ({})",
+                    f.rule, f.file, f.item, f.detail, f.signature
+                );
+                print_json(&f.to_json());
+            }
+            let exit = if rep.findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "findings": rep.findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-claims: {msg}");
+            code
+        }
+    }
+}
+
+fn check_budget_parity_cmd(args: &[String]) -> i32 {
+    let root = root_of(args);
+    match budget_parity::check_workspace(&root) {
+        Ok(findings) => {
+            for f in &findings {
+                eprintln!("{} {}: {}", f.pair, f.field, f.detail);
+                print_json(&f.to_json());
+            }
+            let exit = if findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "schema": budget_parity::SCHEMA,
+                "findings": findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-budget-parity: {msg}");
+            code
+        }
+    }
 }

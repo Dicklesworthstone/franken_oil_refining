@@ -36,6 +36,8 @@
 #![forbid(unsafe_code)]
 
 pub mod archive_verify;
+pub mod budget_parity;
+pub mod check_claims;
 pub mod check_deps;
 pub mod cli;
 pub mod close_lint;

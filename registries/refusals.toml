@@ -165,6 +165,17 @@ fix = { kind = "AttachAdmissibleClaimOrRemoveDecisiveness" }
 plan_text = "§60.9: | **208** | **evidence_class_caller_set** (also an unreviewed `Assertion` used as a decisive input) | Evidence | 3 | forl-claim | §8.1, GRD-RET-IMPORT |\nImplementation mapping (provisional): A caller-set class, or an unreviewed Assertion used as a decisive input, needs an admissible claim or must stop being decisive (the §12.6 remedy). Allocated as the parent of the P1 subcase lane_set_empty."
 
 [[refusal]]
+code = 209
+key = "custody_grade_without_licensed_table"
+class = "Evidence"
+exit = 3
+owner = "forl-qty"
+raised_by = [{ crate = "forl-qty", phase = "M0" }, { crate = "forl-tankage", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "licensed_table_hook" }
+plan_text = "§60.9: | **209** | **custody_grade_without_licensed_table** (the result is still delivered as `NonCustody`) | Evidence | 3 | forl-tankage, forl-qty | §20; OPEN-OWN-04 |\nImplementation mapping (provisional): Supply a user-owned LicensedTableHook resolving licensed API MPMS 11.1 bytes; no default table is ever substituted."
+
+[[refusal]]
 code = 211
 key = "optimality_bound_unproved"
 class = "Evidence"

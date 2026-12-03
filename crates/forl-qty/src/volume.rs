@@ -2,7 +2,7 @@
 //! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
 
 use crate::unit::{BasisTag, QtyError, QtyLaw, canonical_f64};
-use forl_types::{Encoder, SimTimeNs};
+use forl_types::{Digest32, Encoder, Refusal, SimTimeNs};
 
 /// Observed liquid temperature in millikelvin (`t_mk > 0`); unit enters digest (DR-X2-11).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -602,6 +602,12 @@ impl ShrinkageCard {
         heavy_vol_bbl: f64,
         heavy_api: f64,
     ) -> Result<(f64, f64, VolumeBasis), QtyError> {
+        if self.card_id.trim().is_empty() {
+            return Err(QtyError::InvalidDomain {
+                field: "ShrinkageCard.card_id",
+                detail: "card_id must be non-empty",
+            });
+        }
         let ideal_sum = canonical_f64(light_vol_bbl + heavy_vol_bbl, "ideal_sum")?;
         let frac = self.shrinkage_fraction(light_vol_bbl, light_api, heavy_vol_bbl, heavy_api)?;
         let loss = canonical_f64(ideal_sum * frac, "shrinkage_loss")?;
@@ -613,5 +619,222 @@ impl ShrinkageCard {
             },
         );
         Ok((actual, loss, basis))
+    }
+}
+
+/// Non-conserved extensive ideal 60 °F volume account (§14.9, FE-01, BD-044).
+///
+/// Ideal volumes are additive under mixing (`mix`), because they are ideal, but may NEVER
+/// enter a closed conservation balance (`assert_conserved_closure` always refuses INV-QTY-02).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IdealVol60Account {
+    bbl: f64,
+}
+
+impl IdealVol60Account {
+    pub fn new(bbl: f64) -> Result<Self, QtyError> {
+        let bbl = canonical_f64(bbl, "IdealVol60Account.bbl")?;
+        if bbl < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "IdealVol60Account.bbl",
+                detail: "ideal volume must be non-negative",
+            });
+        }
+        Ok(Self { bbl })
+    }
+
+    #[must_use]
+    pub const fn bbl(self) -> f64 {
+        self.bbl
+    }
+
+    #[must_use]
+    pub fn basis(&self) -> VolumeBasis {
+        VolumeBasis::new(
+            VolumeStage::Gsv {
+                std: StdTemp::Std60F,
+            },
+            Ideality::IdealVol60,
+        )
+    }
+
+    /// Additive ideal mixing (explicitly NOT a conserved standard-volume blend).
+    pub fn mix(self, other: Self) -> Result<Self, QtyError> {
+        Self::new(self.bbl + other.bbl)
+    }
+
+    /// Refuses INV-QTY-02 unconditionally: `IdealVol60` is never reconciled as conserved.
+    pub fn assert_conserved_closure(&self) -> Result<(), QtyError> {
+        Err(QtyError::IdealVolumeNotConserved)
+    }
+}
+
+/// Origin of a licensed API MPMS table hook (OPEN-OWN-04, BD-044).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LicensedTableSource {
+    /// Bytes supplied by the operator/site under their own licence.
+    UserSupplied,
+    /// A bundled/default table — NEVER admitted for custody grade (OPEN-OWN-04).
+    BundledDefault,
+}
+
+/// Pure S0 representation of a resolved API MPMS 11.1 table hook (no IO in S0; BD-044).
+///
+/// The S1/V host verifies the bytes' CAS digest before passing the evaluated `(ctl, cpl)`
+/// factors and content digest across the S0 boundary.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LicensedTableHook {
+    pub hook_id: String,
+    pub source: LicensedTableSource,
+    pub table_digest: Digest32,
+    pub ctl_factor: f64,
+    pub cpl_factor: f64,
+}
+
+impl LicensedTableHook {
+    pub fn user_supplied(
+        hook_id: impl Into<String>,
+        table_digest: Digest32,
+        ctl_factor: f64,
+        cpl_factor: f64,
+    ) -> Result<Self, QtyError> {
+        let hook = Self {
+            hook_id: hook_id.into(),
+            source: LicensedTableSource::UserSupplied,
+            table_digest,
+            ctl_factor,
+            cpl_factor,
+        };
+        hook.validate_factors()?;
+        Ok(hook)
+    }
+
+    pub fn validate_factors(&self) -> Result<(), QtyError> {
+        if self.hook_id.trim().is_empty() {
+            return Err(QtyError::InvalidDomain {
+                field: "LicensedTableHook.hook_id",
+                detail: "hook_id must be non-empty",
+            });
+        }
+        let ctl = canonical_f64(self.ctl_factor, "LicensedTableHook.ctl_factor")?;
+        let cpl = canonical_f64(self.cpl_factor, "LicensedTableHook.cpl_factor")?;
+        if ctl <= 0.0 || cpl <= 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "LicensedTableHook",
+                detail: "licensed CTL and CPL factors must be strictly positive",
+            });
+        }
+        Ok(())
+    }
+}
+
+/// Custody provenance label carried on every BD-044 `VcfDelivery`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CustodyStatus {
+    CustodyGrade {
+        hook_id: String,
+        table_digest: Digest32,
+    },
+    NonCustody {
+        reason: &'static str,
+    },
+}
+
+/// Result of a BD-044 `GOV -> GSV` VCF evaluation under OPEN-OWN-04.
+///
+/// When custody grade is requested without a user-supplied licensed table hook, the open-equation
+/// GSV is still delivered labelled [`CustodyStatus::NonCustody`] alongside the registered
+/// `209 custody_grade_without_licensed_table` refusal (§60.9).
+#[derive(Clone, Debug, PartialEq)]
+pub struct VcfDelivery {
+    pub gsv_bbl: f64,
+    pub basis: VolumeBasis,
+    pub custody: CustodyStatus,
+    pub refusal: Option<Refusal>,
+}
+
+impl VcfRuleCard {
+    /// Advance `GOV -> GSV` with optional user-supplied licensed API MPMS 11.1 table hook (BD-044).
+    ///
+    /// - A `BundledDefault` hook is ALWAYS refused (no default table is ever substituted).
+    /// - A `UserSupplied` hook delivers [`CustodyStatus::CustodyGrade`] with `refusal: None`.
+    /// - Missing hook (`None`) computes the open equation, labels the result
+    ///   [`CustodyStatus::NonCustody`], and attaches registered refusal `209`
+    ///   (`custody_grade_without_licensed_table`, exit 3) whenever `convention` is
+    ///   [`ReportingConvention::CustodyTicket`].
+    pub fn gov_to_gsv_with_hook(
+        &self,
+        gov_bbl: f64,
+        basis: &VolumeBasis,
+        gauge_pressure_psi: f64,
+        convention: &ReportingConvention,
+        hook: Option<&LicensedTableHook>,
+    ) -> Result<VcfDelivery, QtyError> {
+        let VolumeStage::Gov { t_obs } = basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: basis.stage.name(),
+                to: "GSV",
+            });
+        };
+        let gov = canonical_f64(gov_bbl, "gov_bbl")?;
+        if gov < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "gov_bbl",
+                detail: "GOV must be non-negative",
+            });
+        }
+        let gsv_basis =
+            VolumeBasis::new(VolumeStage::Gsv { std: self.std_temp }, basis.ideal.clone());
+
+        if let Some(h) = hook {
+            h.validate_factors()?;
+            if h.source == LicensedTableSource::BundledDefault {
+                return Err(QtyError::CustodyCardRequired {
+                    detail: format!(
+                        "hook {:?} is BundledDefault; a default table is never substituted for custody grade (OPEN-OWN-04)",
+                        h.hook_id
+                    ),
+                });
+            }
+            let gsv = canonical_f64(gov * h.ctl_factor * h.cpl_factor, "gsv_bbl")?;
+            return Ok(VcfDelivery {
+                gsv_bbl: gsv,
+                basis: gsv_basis,
+                custody: CustodyStatus::CustodyGrade {
+                    hook_id: h.hook_id.clone(),
+                    table_digest: h.table_digest,
+                },
+                refusal: None,
+            });
+        }
+
+        let ctl = self.ctl(t_obs)?;
+        let cpl = self.cpl(gauge_pressure_psi)?;
+        let gsv = canonical_f64(gov * ctl * cpl, "gsv_bbl")?;
+        let refusal = if matches!(convention, ReportingConvention::CustodyTicket { .. }) {
+            let r = Refusal::new(
+                209,
+                None,
+                "forl-qty",
+                format!(
+                    "card {:?}: custody grade requested without a user-supplied API MPMS 11.1 hook; result delivered as NonCustody",
+                    self.card_id
+                ),
+            )
+            .map_err(|e| QtyError::CustodyCardRequired {
+                detail: e.to_string(),
+            })?;
+            Some(r)
+        } else {
+            None
+        };
+        Ok(VcfDelivery {
+            gsv_bbl: gsv,
+            basis: gsv_basis,
+            custody: CustodyStatus::NonCustody {
+                reason: "no user-supplied API MPMS 11.1 licensed table hook (OPEN-OWN-04)",
+            },
+            refusal,
+        })
     }
 }
