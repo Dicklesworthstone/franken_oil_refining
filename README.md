@@ -159,6 +159,44 @@ not claim a combined tank-plus-process thermal model. It also does not complete
 the sealed actor-facing world, event scheduler, custody or money settlement.
 See [the operational settlement contract](crates/forl-world/CONTRACT.md).
 
+## Choose corrective blend recipes from available stock
+
+`forl-world::blend_search` searches a declared finite grid of source-tank draw
+fractions against actual opening inventories and the destination heel. Every
+candidate runs the native tankage transaction, exact elemental quality checks
+and, when supplied, the nonlinear Refutas viscosity check. Source heels,
+segregation and destination capacity remain binding. Search leaves stocks
+unchanged; executing the selected immutable proposal checks the current farm
+and all quality evidence again before publishing the native blend.
+
+The objective minimizes a supplied dimensionless preference times actual
+withdrawn mass, then total moved mass and canonical fractions. Candidate
+budgets are mandatory. Results distinguish an exhaustive grid from an
+incomplete search; a partial search without a passing recipe is not a proof
+of infeasibility. This is a bounded operational explorer, not a general LP or
+pooling solver, monetary valuation or Slate `PlanCertificate`.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example blend_recipe -- 40 7
+cargo run --locked -p forl-world --example blend_recipe -- 32 7
+cargo test --locked -p forl-world --test blend_search
+```
+
+The synthetic example has 400 g existing product containing 40 g sulfur and
+600 g sulfur-free clean stock. It searches seven fractions from zero to a full
+draw. A nominal two-thirds draw actually delivers 399.999996 g after exact
+integer allocation, so the 5% sulfur limit still fails. The next fraction
+delivers 500.000004 g and produces 900.000004 g at an estimated 34.855373514 cSt.
+A tighter 32 cSt ceiling requires all 600 g, giving 1000 g at 30.121417189 cSt.
+
+Thirteen regression sources cover actual-stock feasibility, exact grain effects,
+nonlinear quality, canonical ties, bounded search, fatal evidence errors and
+stale-proposal refusal. Source/API, syntax and independent integer/Refutas
+calculations are checked; native execution remains pending. See
+[`BLEND_SEARCH.md`](crates/forl-world/BLEND_SEARCH.md) for API and scope.
+
 ## Blend actual stocks against nonlinear viscosity and exact composition
 
 `forl-stream::blend` supplies inventory-bound homogeneous-oil characterization

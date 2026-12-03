@@ -31,6 +31,9 @@ pub use segregation::SegregationRegistry;
 pub use forl_stream::origin::{
     OriginBudget, OriginError, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
 };
+pub use forl_stream::blend::{
+    BlendGrade, BlendQuality, CharacterizedStock, GradeAssessment, RefutasCard,
+};
 pub use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementMassFractionCheck,
     ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec, ExactApportioner,

@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 mod settlement;
+pub mod blend_search;
 
 pub use settlement::{
     ChargeReceipt, IntervalOperation, OperatingTransition, OperatingTransitionError,
