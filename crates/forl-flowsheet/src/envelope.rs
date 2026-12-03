@@ -36,10 +36,14 @@ pub enum FeedFloorError {
 impl FlowsheetGraph {
     /// Replace the complete floor set after validating and canonicalizing it.
     /// The same set in any order has the same identity. Reapplying it is
-    /// idempotent; passing an empty set restores the structural graph identity.
+    /// idempotent; passing an empty set removes only the floors from identity.
     /// Floors do not change any kernel's reaction-card identity or port roster.
     pub fn with_feed_floors(mut self, mut floors: Vec<FeedFloor>) -> Result<Self, FeedFloorError> {
-        let mut passports = BTreeSet::new();
+        let mut passports: BTreeSet<_> = self
+            .utility_capacities
+            .iter()
+            .map(|capacity| capacity.passport.clone())
+            .collect();
         for floor in &mut floors {
             let node = self
                 .units
@@ -77,10 +81,16 @@ impl FlowsheetGraph {
             }
         }
         floors.sort_by(|a, b| a.passport.cmp(&b.passport));
+        self.feed_floors = floors;
+        self.refresh_constraint_digest();
+        Ok(self)
+    }
+
+    pub(crate) fn feed_floor_digest(&self) -> Digest32 {
         let mut bytes = Encoder::new();
         bytes.field(self.structure_digest.as_bytes());
-        bytes.field(&(floors.len() as u64).to_le_bytes());
-        for floor in &floors {
+        bytes.field(&(self.feed_floors.len() as u64).to_le_bytes());
+        for floor in &self.feed_floors {
             bytes.field(floor.unit.as_str().as_bytes());
             bytes.field(floor.passport.as_str().as_bytes());
             bytes.field(&floor.minimum_mass_fg.to_le_bytes());
@@ -89,16 +99,14 @@ impl FlowsheetGraph {
                 bytes.field(&(*inlet as u64).to_le_bytes());
             }
         }
-        self.digest = if floors.is_empty() {
+        if self.feed_floors.is_empty() {
             self.structure_digest
         } else {
             Digest32::of(
                 "forl.flowsheet.feed-floors.provisional.v1",
                 &bytes.into_bytes(),
             )
-        };
-        self.feed_floors = floors;
-        Ok(self)
+        }
     }
 
     pub fn feed_floors(&self) -> &[FeedFloor] {

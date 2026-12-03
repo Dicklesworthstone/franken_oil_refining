@@ -3,7 +3,7 @@ use crate::network::{
     HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs,
     Stop, StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
 };
-use crate::{FlowsheetGraph, Port, Source, audit};
+use crate::{FlowsheetGraph, Port, Source, UtilityKind, UtilityUsage, audit};
 use forl_balance::{
     closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
     plant_energy::{
@@ -79,6 +79,13 @@ pub enum RunError<E> {
         mass_fg: i128,
         minimum_fg: i128,
     },
+    /// Combined converged demand exceeds a named shared offsite service.
+    UtilityCapacity {
+        passport: PassportId,
+        kind: UtilityKind,
+        used_j: i128,
+        maximum_j: i128,
+    },
     Stopped(Stop),
     Kernel {
         unit: UnitId,
@@ -113,6 +120,7 @@ impl<E> RunError<E> {
             Self::Reference { .. } => Some(924),
             Self::EmptyMaterialEnergy { .. } => Some(103),
             Self::Capacity { .. } => Some(111),
+            Self::UtilityCapacity { .. } => Some(111),
             Self::UnstableFeed { .. } => Some(108),
             Self::Nonconverged { .. } => Some(107),
             Self::Stopped(Stop::Budget) => Some(903),
@@ -140,6 +148,7 @@ pub struct FlowsheetReceipt {
     pub units: BTreeMap<UnitId, UnitStepReceipt>,
     pub material: MaterialClosure,
     pub energy: PlantEnergyReceipt,
+    pub utilities: Vec<UtilityUsage>,
     digest: Digest32,
 }
 
@@ -443,6 +452,9 @@ impl FlowsheetGraph {
         receipts: BTreeMap<UnitId, UnitStepReceipt>,
         tears: BTreeMap<Port, ProcessStream>,
     ) -> Result<FlowsheetResult, RunError<E>> {
+        // Only a converged pass is a physical operating point. Trial duties
+        // can exceed the service while an initial recycle guess warms up.
+        let utilities = self.check_utility_capacities(&outputs)?;
         let products: BTreeMap<_, _> = self
             .products
             .iter()
@@ -584,6 +596,16 @@ impl FlowsheetGraph {
                 bytes.field(&joules.to_le_bytes());
             }
         }
+        if !utilities.is_empty() {
+            bytes.field(b"utility-usage-v1");
+            bytes.field(&(utilities.len() as u64).to_le_bytes());
+            for usage in &utilities {
+                bytes.field(usage.passport.as_str().as_bytes());
+                bytes.field(usage.kind.tag());
+                bytes.field(&usage.used_j.to_le_bytes());
+                bytes.field(&usage.maximum_j.to_le_bytes());
+            }
+        }
         let digest = Digest32::of("forl.flowsheet.step.provisional.v1", &bytes.into_bytes());
         let holdups = outputs
             .iter()
@@ -603,6 +625,7 @@ impl FlowsheetGraph {
                 units: receipts,
                 material,
                 energy,
+                utilities,
                 digest,
             },
         })

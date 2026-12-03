@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 mod envelopes;
 #[path = "bd_120_graph/tears.rs"]
 mod tears;
+#[path = "bd_120_graph/utilities.rs"]
+mod utilities;
 
 fn id(name: &str) -> UnitId {
     UnitId::parse(&format!("test/{name}-1")).unwrap()

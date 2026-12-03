@@ -8,11 +8,13 @@ mod audit;
 mod envelope;
 mod run;
 mod tears;
+mod utilities;
 
 pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use tears::TearSelection;
+pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
 
 use network::{
     Digest32, Encoder, EnthalpyReferenceId, KernelSpec, NetworkKernelError, UnitCardRef, UnitId,
@@ -132,6 +134,7 @@ pub struct FlowsheetGraph {
     pub(crate) tears: BTreeSet<Port>,
     pub(crate) order: Vec<UnitId>,
     pub(crate) feed_floors: Vec<FeedFloor>,
+    pub(crate) utility_capacities: Vec<UtilityCapacity>,
     structure_digest: Digest32,
     digest: Digest32,
 }
@@ -319,6 +322,7 @@ impl FlowsheetGraph {
             tears,
             order,
             feed_floors: Vec::new(),
+            utility_capacities: Vec::new(),
             structure_digest,
             digest: structure_digest,
         })
@@ -334,6 +338,22 @@ impl FlowsheetGraph {
 
     pub fn units(&self) -> &BTreeMap<UnitId, UnitNode> {
         &self.units
+    }
+
+    /// Validated internal transfers, including the declared recycle tears.
+    pub fn links(&self) -> &[Link] {
+        &self.links
+    }
+
+    /// Complete external feed boundary in canonical port order.
+    pub fn feed_ports(&self) -> &BTreeSet<Port> {
+        &self.feeds
+    }
+
+    /// Complete external product boundary in canonical port order. Declared
+    /// unit sinks are additional boundary ports, counted by each kernel spec.
+    pub fn product_ports(&self) -> &BTreeSet<Port> {
+        &self.products
     }
 
     /// Explicitly repin a card with the same ports/reference. The caller is

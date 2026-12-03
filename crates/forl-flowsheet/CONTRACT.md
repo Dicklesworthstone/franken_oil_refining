@@ -25,13 +25,59 @@ minimum firing or compressor surge model is supplied by this slice.
 
 Every floor parameter is bound into the graph digest, which the complete
 receipt carries. Set order and inlet order are immaterial; replacement is
-idempotent, and an empty set restores the unchanged structural identity.
+idempotent, and an empty set removes only the floors from identity; any shared
+utility capacities remain bound.
 Underlying kernel and reaction-card identities are not rebound.
 
 Seven regression cases are source-reviewed and Rust syntax-checked. Compile
 and execution evidence remains pending on an authorized RCH/DSR host:
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
+
+## Shared utility capacities (BD-120)
+
+`with_utility_capacities` attaches named `UtilityCapacity` passports to selected
+units. Each row declares an available amount in joules for the complete
+accounting interval and one direction: `Heating`, `Cooling`, `ShaftWorkInput`
+or `ShaftWorkOutput`. Zero availability represents an outage. The caller
+supplies the service grade and membership and integrates rate limits over the
+same interval as the material streams. No service availability is inferred.
+
+The graph sums actual audited unit duties in checked i128 after exact recycle
+convergence. Heating and cooling are summed separately, as are shaft-work
+input and output. Thus a cooling duty cannot conceal an overloaded steam
+service, and generation cannot erase gross drive demand. Heat recovery requires
+an explicit physical unit or service model; shaft work is electrical demand
+only if a supplying card models that conversion. The present kernel interface
+exposes one signed net heat and work term per unit, so simultaneous services
+inside one unit require a more detailed unit/service representation.
+
+A shared demand above its capacity returns `RunError::UtilityCapacity`, refusal
+111, with its passport, direction, actual usage and maximum. No products,
+closing holdups or successful receipt are published. Numerical recycle warmup
+passes do not count as physical service demand. Equality passes, and every
+successful receipt includes canonical `utilities` usage rows.
+
+Empty groups, unknown or repeated units, negative capacities and duplicate
+passport identities (including conflicts with feed-floor passports) refuse
+configuration. Groups may overlap to enforce a branch and its parent service
+simultaneously. Input order and builder order do not affect graph identity;
+replacing or clearing one constraint set preserves the other. Capacity, kind,
+passport and complete membership are bound into the graph and receipt digests;
+underlying kernel and reaction-card identities are unchanged.
+
+Ten regression cases cover shared overload, exact boundaries, separate
+heat/work directions, i64 extrema and i128 totals, outages, numerical recycle
+warmup, invalid configurations, canonical identities, receipt binding and
+validated external-port projections. Independent integer arithmetic and
+source/API review are complete. Native compilation and execution remain
+pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph utilities
+
+Read-only `links`, `feed_ports` and `product_ports` expose the validated graph
+boundary for independent composers, including the physical-emissions consumer.
+Declared unit sinks remain additional external ports in the unit specification.
 
 ## Final-stack physical emissions composition (BD-121)
 
