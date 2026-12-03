@@ -1,0 +1,416 @@
+use crate::{
+    Digest32, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage, SegClassId, SimTimeNs,
+    StreamInventory, TankError, TankId, TauRet,
+};
+use forl_types::Encoder;
+
+/// Only Crude and Slop admit origin attribution. A product certificate is a
+/// release against tank state; it is not an in-tank product cohort.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TankService {
+    Crude,
+    Slop,
+    Intermediate,
+    Blend,
+    Product,
+}
+
+impl TankService {
+    pub fn tracks_origins(self) -> bool {
+        matches!(self, Self::Crude | Self::Slop)
+    }
+
+    pub(crate) fn tag(self) -> u8 {
+        match self {
+            Self::Crude => 0,
+            Self::Slop => 1,
+            Self::Intermediate => 2,
+            Self::Blend => 3,
+            Self::Product => 4,
+        }
+    }
+}
+
+/// Explicit mass limits in femtograms, including all carries, salts and ash.
+/// Neither a fill level nor a volume/density relationship is inferred. Empty
+/// commissioning and partial fills are allowed below the withdrawal floor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MassEnvelope {
+    pub heel_fg: u128,
+    pub minimum_stock_fg: u128,
+    pub maximum_fg: u128,
+}
+
+impl MassEnvelope {
+    pub fn withdrawal_floor_fg(self) -> u128 {
+        self.heel_fg.max(self.minimum_stock_fg)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TankSpec {
+    pub id: TankId,
+    pub service: TankService,
+    pub segregation: SegClassId,
+    pub envelope: MassEnvelope,
+}
+
+impl TankSpec {
+    pub(crate) fn digest(&self) -> Digest32 {
+        let mut bytes = Encoder::new();
+        bytes.field(self.id.as_str().as_bytes());
+        bytes.field(&[self.service.tag()]);
+        bytes.field(self.segregation.as_str().as_bytes());
+        bytes.field(&self.envelope.heel_fg.to_le_bytes());
+        bytes.field(&self.envelope.minimum_stock_fg.to_le_bytes());
+        bytes.field(&self.envelope.maximum_fg.to_le_bytes());
+        Digest32::of(
+            "forl.tankage.specification.provisional.v1",
+            &bytes.into_bytes(),
+        )
+    }
+}
+
+/// The prospective stock is validated against the immutable tank service at
+/// admission. Its fields are private: an admitted product cannot gain origins.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TankContents {
+    pub(crate) inventory: StreamInventory,
+    pub(crate) origins: Option<OriginVec>,
+}
+
+impl TankContents {
+    pub fn plain(inventory: StreamInventory) -> Self {
+        Self {
+            inventory,
+            origins: None,
+        }
+    }
+
+    pub fn tracked(inventory: StreamInventory, origins: OriginVec) -> Self {
+        Self {
+            inventory,
+            origins: Some(origins),
+        }
+    }
+
+    pub fn inventory(&self) -> &StreamInventory {
+        &self.inventory
+    }
+
+    pub fn origins(&self) -> Option<&OriginVec> {
+        self.origins.as_ref()
+    }
+
+    /// An explicit material boundary, for example a process-unit feed. A caller
+    /// needing attribution downstream must also retain the supplied origin map.
+    pub fn into_inventory(self) -> StreamInventory {
+        self.inventory
+    }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut bytes = Encoder::new();
+        bytes.field(self.inventory.digest().as_bytes());
+        match &self.origins {
+            None => bytes.field(&[0]),
+            Some(origins) => {
+                bytes.field(&[1]);
+                bytes.field(origins.digest().as_bytes());
+            }
+        }
+        Digest32::of("forl.tankage.contents.provisional.v1", &bytes.into_bytes())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TankSeed {
+    pub spec: TankSpec,
+    pub contents: TankContents,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OriginPolicy {
+    pub retention_numerator: u32,
+    pub retention_denominator: u32,
+    pub max_entries: usize,
+}
+
+impl OriginPolicy {
+    pub(crate) fn admit(self) -> Result<(Self, TauRet, OriginBudget), TankError> {
+        let tau = TauRet::new(self.retention_numerator, self.retention_denominator)
+            .map_err(TankError::Origin)?;
+        if self.max_entries == 0 {
+            return Err(TankError::Origin(crate::OriginError::RetentionBudget));
+        }
+        let divisor = gcd(
+            u64::from(self.retention_numerator),
+            u64::from(self.retention_denominator),
+        ) as u32;
+        let policy = Self {
+            retention_numerator: self.retention_numerator / divisor,
+            retention_denominator: self.retention_denominator / divisor,
+            max_entries: self.max_entries,
+        };
+        Ok((
+            policy,
+            tau,
+            OriginBudget {
+                max_entries: self.max_entries,
+            },
+        ))
+    }
+
+    pub(crate) fn encode(self, bytes: &mut Encoder) {
+        bytes.field(&self.retention_numerator.to_le_bytes());
+        bytes.field(&self.retention_denominator.to_le_bytes());
+        bytes.field(&(self.max_entries as u64).to_le_bytes());
+    }
+}
+
+/// A supplied receipt identity and segregation class bind each incoming stock.
+/// Within one receive call, all entries have the call's timestamp. IDs must be
+/// unique and are sorted canonically before one n-ary merge and retention pass.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReceiptInput {
+    pub id: ReferenceKind,
+    pub segregation: SegClassId,
+    pub contents: TankContents,
+}
+
+impl ReceiptInput {
+    pub(crate) fn encode(&self, bytes: &mut Encoder) {
+        bytes.field(self.id.as_str().as_bytes());
+        bytes.field(self.segregation.as_str().as_bytes());
+        bytes.field(self.contents.digest().as_bytes());
+    }
+}
+
+/// A ratio, not a promise of an exact withdrawn mass. Actual column allocation
+/// determines achieved mass and therefore all limits and coverage consumption.
+/// Recipient zero retains stock; recipient one withdraws it. Retention wins
+/// exact allocation ties. Equivalent weights share one canonical identity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DrawFraction {
+    withdraw_weight: u64,
+    retained_weight: u64,
+}
+
+pub(crate) fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
+impl DrawFraction {
+    pub fn new(withdraw_weight: u64, retained_weight: u64) -> Result<Self, TankError> {
+        let divisor = gcd(withdraw_weight, retained_weight);
+        if divisor == 0 {
+            return Err(TankError::InvalidFraction);
+        }
+        let withdraw_weight = withdraw_weight / divisor;
+        let retained_weight = retained_weight / divisor;
+        Ok(Self {
+            withdraw_weight,
+            retained_weight,
+        })
+    }
+
+    pub fn withdraw_weight(self) -> u64 {
+        self.withdraw_weight
+    }
+
+    pub fn retained_weight(self) -> u64 {
+        self.retained_weight
+    }
+
+    pub(crate) fn encode(self, bytes: &mut Encoder) {
+        bytes.field(&self.withdraw_weight.to_le_bytes());
+        bytes.field(&self.retained_weight.to_le_bytes());
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Tank {
+    pub(crate) spec: TankSpec,
+    pub(crate) contents: TankContents,
+    pub(crate) mass_fg: u128,
+    pub(crate) generation: u64,
+    pub(crate) coverage: Option<ReleaseCoverage>,
+    pub(crate) last_changed_at: Option<SimTimeNs>,
+}
+
+impl Tank {
+    pub fn spec(&self) -> &TankSpec {
+        &self.spec
+    }
+
+    pub fn contents(&self) -> &TankContents {
+        &self.contents
+    }
+
+    pub fn inventory(&self) -> &StreamInventory {
+        self.contents.inventory()
+    }
+
+    pub fn origins(&self) -> Option<&OriginVec> {
+        self.contents.origins()
+    }
+
+    pub fn mass_fg(&self) -> u128 {
+        self.mass_fg
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    pub fn coverage(&self) -> Option<&ReleaseCoverage> {
+        self.coverage.as_ref()
+    }
+
+    pub fn last_changed_at(&self) -> Option<SimTimeNs> {
+        self.last_changed_at
+    }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut bytes = Encoder::new();
+        bytes.field(self.spec.digest().as_bytes());
+        bytes.field(self.contents.digest().as_bytes());
+        bytes.field(&self.mass_fg.to_le_bytes());
+        bytes.field(&self.generation.to_le_bytes());
+        match &self.coverage {
+            None => bytes.field(&[0]),
+            Some(coverage) => {
+                bytes.field(&[1]);
+                bytes.field(coverage.digest().as_bytes());
+            }
+        }
+        match self.last_changed_at {
+            None => bytes.field(&[0]),
+            Some(at) => {
+                bytes.field(&[1]);
+                bytes.field(&at.0.to_le_bytes());
+            }
+        }
+        Digest32::of(
+            "forl.tankage.tank-state.provisional.v1",
+            &bytes.into_bytes(),
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MovementKind {
+    Receive,
+    Withdraw,
+    Transfer,
+}
+
+/// An immutable development witness of the request and actual state transition.
+/// Generic allocator receipts accompany a draw separately; this digest does
+/// not purport to certify or encode their implementation-specific proof format.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MovementReceipt {
+    pub(crate) kind: MovementKind,
+    pub(crate) at: SimTimeNs,
+    pub(crate) source: Option<TankId>,
+    pub(crate) destination: Option<TankId>,
+    pub(crate) before_farm_digest: Digest32,
+    pub(crate) after_farm_digest: Digest32,
+    pub(crate) request_digest: Digest32,
+    pub(crate) material_digest: Digest32,
+    pub(crate) moved_contents_digest: Option<Digest32>,
+    pub(crate) input_digests: Vec<Digest32>,
+    pub(crate) moved_mass_fg: u128,
+}
+
+impl MovementReceipt {
+    pub fn kind(&self) -> MovementKind {
+        self.kind
+    }
+    pub fn at(&self) -> SimTimeNs {
+        self.at
+    }
+    pub fn source(&self) -> Option<&TankId> {
+        self.source.as_ref()
+    }
+    pub fn destination(&self) -> Option<&TankId> {
+        self.destination.as_ref()
+    }
+    pub fn before_farm_digest(&self) -> Digest32 {
+        self.before_farm_digest
+    }
+    pub fn after_farm_digest(&self) -> Digest32 {
+        self.after_farm_digest
+    }
+    pub fn request_digest(&self) -> Digest32 {
+        self.request_digest
+    }
+    pub fn material_digest(&self) -> Digest32 {
+        self.material_digest
+    }
+    /// The exact returned material and origin attribution for a draw/transfer.
+    /// A receive binds each incoming contents value in its request instead.
+    pub fn moved_contents_digest(&self) -> Option<Digest32> {
+        self.moved_contents_digest
+    }
+    pub fn input_digests(&self) -> &[Digest32] {
+        &self.input_digests
+    }
+    pub fn moved_mass_fg(&self) -> u128 {
+        self.moved_mass_fg
+    }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut bytes = Encoder::new();
+        bytes.field(&[match self.kind {
+            MovementKind::Receive => 0,
+            MovementKind::Withdraw => 1,
+            MovementKind::Transfer => 2,
+        }]);
+        bytes.field(&self.at.0.to_le_bytes());
+        for tank in [&self.source, &self.destination] {
+            match tank {
+                None => bytes.field(&[0]),
+                Some(tank) => {
+                    bytes.field(&[1]);
+                    bytes.field(tank.as_str().as_bytes());
+                }
+            }
+        }
+        for digest in [
+            self.before_farm_digest,
+            self.after_farm_digest,
+            self.request_digest,
+            self.material_digest,
+        ] {
+            bytes.field(digest.as_bytes());
+        }
+        match self.moved_contents_digest {
+            None => bytes.field(&[0]),
+            Some(digest) => {
+                bytes.field(&[1]);
+                bytes.field(digest.as_bytes());
+            }
+        }
+        bytes.field(&(self.input_digests.len() as u64).to_le_bytes());
+        for digest in &self.input_digests {
+            bytes.field(digest.as_bytes());
+        }
+        bytes.field(&self.moved_mass_fg.to_le_bytes());
+        Digest32::of("forl.tankage.movement.provisional.v1", &bytes.into_bytes())
+    }
+}
+
+#[derive(Debug)]
+pub struct Withdrawal<R> {
+    pub contents: TankContents,
+    pub receipt: MovementReceipt,
+    pub material_receipts: Vec<R>,
+    pub origin_receipts: Vec<R>,
+}
+
+/// A farm transfer returns the same actual moved-stock and allocator evidence
+/// as a withdrawal, with a Transfer receipt and both stocks already committed.
+pub type Transfer<R> = Withdrawal<R>;

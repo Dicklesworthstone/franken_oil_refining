@@ -602,6 +602,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-tankage"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-basis",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-thermo-bridge"
 version = "0.0.0"
 dependencies = [

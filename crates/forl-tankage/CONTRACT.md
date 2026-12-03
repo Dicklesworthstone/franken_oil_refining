@@ -1,0 +1,144 @@
+# forl-tankage
+
+## Well-mixed physical storage (BD-123.1, partial)
+
+`TankFarm` holds actual `StreamInventory` stocks across accounting intervals.
+Each tank has a typed `TankId`, immutable service and segregation class, a
+declared mass envelope, a quality generation and optional release coverage.
+Every occupied element, defined species, signed nanomole carry, ash account,
+free salt and bound organic-chlorine account remains in the physical stock.
+Mass is derived from complete inventories using pinned atomic-weight contents.
+
+This is a pure in-memory development model. It performs no IO, samples no
+clock or random number, and creates no durable conserved-column table or
+admitted regulatory certificate. It does not close BD-123 or BD-123.1.
+
+## Physical limits and segregation
+
+`MassEnvelope` declares heel, minimum retained stock and maximum stock in
+femtograms. The withdrawal floor is the greater of heel and minimum stock.
+Initial empty tanks and receipts below the floor are admitted; a nonzero
+physical withdrawal must leave at least the floor. Exact equality is admitted.
+Both withdrawal and destination capacity checks use actual allocated material
+mass, rather than multiplying opening mass by an unrounded requested fraction.
+An indivisible ash or elemental grain can therefore change which limit binds.
+
+These are explicitly mass limits. No strapping table, geometric fill level,
+density conversion, conserved volume, pump hydraulics or tank thermal model is
+inferred. The maximum may be zero to declare a tank with no admitted stock.
+
+`SegregationRegistry` contains explicit classes and directed admission pairs.
+Unknown classes refuse, and even a same-class transfer requires its declared
+pair. Empty destination tanks do not waive their service restrictions. The
+registry is supplied characterization, not a chemical compatibility prediction.
+Capacity/floor refusals use 111 and forbidden commingling uses 116; these are
+rejected physical actions rather than accounting faults. A gym consumer owns
+the conversion of a rejected forbidden action into its requirement verdict.
+
+## Exact movements and atomic publication
+
+`receive` accepts a simultaneous batch with explicit input identities and
+segregation classes. Duplicate identities within the batch refuse. Sorting by
+identity precedes one n-ary material merge and one origin-retention pass, so
+permuting a simultaneous batch changes neither its stock nor its witness.
+Distinct calls are distinct declared events, even at an equal timestamp.
+Material-changing events cannot precede an affected tank's last recorded event.
+The API is not an idempotency ledger for external carrier messages; that is
+separate movement-ledger work.
+
+`withdraw` and `transfer` call `StreamInventory::split` or
+`OriginInflow::split_stream` with the caller's `ExactApportioner`. There is no
+apportionment implementation or production `forl-balance`/`forl-basis` edge in
+this crate. `forl-stream` reexports the interface. Composition and tests inject
+`forl-balance::IntegerApportioner` through a dev dependency.
+
+`DrawFraction` expresses a scalar ratio and reduces it by GCD. It rejects the
+undefined `(0, 0)` ratio; the injected allocator retains ownership of checked
+denominator and product-domain errors. Retained stock is recipient zero and
+withdrawn stock recipient one, so retained stock wins exact ties. The result
+reports the actual withdrawn inventory and mass, not an asserted nominal mass.
+
+Every operation prepares its complete new state before publishing it. A farm
+transfer stages source withdrawal, actual destination receipt, source coverage
+reduction and destination generation together. Unknown tanks, self-transfers,
+bad dates, missing attribution, segregation, capacity, heel, allocator or origin
+failures change neither endpoint. `TankFarm` is cloneable so a composition can
+stage a larger receive/process/product-storage interval and publish the clone
+only when the entire interval succeeds.
+
+## Origins and product state
+
+Crude and slop stocks require `OriginVec`; intermediate, blend and product
+stocks forbid it. A product release is associated with tank state and never
+creates product cohorts. Both initial stock and every receipt must have origin
+mass exactly equal to their complete physical mass. Initial retention budgets
+are enforced, and all inflows in a batch reach retention together.
+
+Attributed draws use the stream layer's physical-child-mass allocation. A
+separate nominal fraction of parent origin mass is not substituted. Full
+material and origin apportionment receipts accompany every draw. Opaque origin
+residuals that require unprovided movement history propagate
+`ResidualHistoryRequired`; this slice does not reconstruct missing origins.
+Moving a tracked stock directly into an untracked tank refuses. A process
+composition must explicitly cross its material boundary before admitting
+untracked product inventories.
+
+## Quality generation and released quantity
+
+A nonzero top-up increments the destination generation once per batch, even
+when its composition matches the opening stock. A homogeneous draw keeps the
+generation. Physically zero changes neither alter generation nor consume
+coverage. Existing coverage survives a top-up as an explicitly stale release;
+it is not silently renewed or converted to a missing-release diagnosis.
+
+`release` binds a supplied quantity to the tank, current generation, effective
+specification digest and present physical stock. It cannot exceed that stock.
+It does not assert a laboratory result or confer authority to lift material.
+`withdraw_covered` checks and consumes coverage for the actual integer draw as
+part of the same staged physical operation. Missing coverage, stale generation,
+wrong specification and exhausted quantity leave stock and coverage untouched.
+Ordinary homogeneous draws also reduce remaining coverage by actual withdrawn
+mass, floored at zero. A covered draw debits exactly once. No 403 refusal is
+minted here; the CoA/authority consumer owns that refusal.
+
+## Identities and evidence
+
+Farm configuration identity binds layout, actual atomic-weight contents, the
+full supplied segregation registry, origin policy and every tank specification.
+State identity additionally binds complete stocks, origin maps, generation,
+release coverage and last physical event time. Input/farm order is canonical.
+
+`MovementReceipt` binds the request, timestamp, endpoints, before/after farm
+identities, actual moved inventory and actual input inventory identities. The
+request binds receipt identities and origin contents for a batch, or the exact
+canonical ratio and any required specification for a draw.
+For withdrawals and transfers, `moved_contents_digest` additionally binds the
+exact returned origin attribution together with the material. It is absent on
+receipts, whose request already binds each incoming contents value separately.
+
+The generic allocator's receipt type cannot be encoded by this crate.
+`Withdrawal`/`Transfer` preserve its complete material and origin receipt
+vectors separately. A composition with the concrete allocator binds their
+digests into its independently audited evidence. The native movement digest
+does **not** claim to include arbitrary allocator proof identities or to be an
+independent material-closure proof.
+
+## Validation and remaining work
+
+Independent regression sources cover heterogeneous integer material, FX-EDR-02,
+more than eight retained origins, actual-grain limits, failure rollback after
+late injected allocator errors, canonical simultaneous receipts, chronology,
+quality/coverage, unknown routes and complete stock identity. No Rust execution
+is claimed in this environment. Source review, formatting and Rust syntax
+parsing are available; the native tests require an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-tankage
+
+The separate unitops composition feeds the existing physical cut kernel from
+real withdrawals across multiple intervals and accumulates its actual products
+in tanks. It adds its own external-boundary conservation checks and allocation
+receipt identities; the native tank layer itself makes no energy claim.
+
+Layered withdrawal, geometry, outages, ordered incompatible mixing and deposit
+kinetics, thermal storage, custody/title, external-message replay protection,
+carrier linefill, CoA authority and durable qualification remain separate work.

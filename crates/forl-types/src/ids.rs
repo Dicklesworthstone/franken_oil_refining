@@ -181,6 +181,14 @@ text_id!(SourceId, |s: &str| s
         && family.bytes().all(|b| b.is_ascii_uppercase())
         && digits(number)));
 text_id!(UnitId, unit_id);
+// Tank identities are distinct from process-unit identities even where the
+// text is legal in both namespaces. Original tank numbering is preserved.
+text_id!(TankId, |s: &str| s.split_once('/').is_some_and(
+    |(site, local)| { registry_token(site) && local.strip_prefix("TK-").is_some_and(digits) }
+));
+// The grammar admits a registry key; a tankage segregation registry separately
+// determines whether that key and the requested transfer pairing are known.
+text_id!(SegClassId, registry_token);
 
 // The external-system grammars in plan §50.2. Variable-width numeric IDs
 // retain leading zeros exactly as supplied by the source.
