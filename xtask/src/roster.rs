@@ -702,8 +702,11 @@ pub struct RowResult {
 }
 
 impl RowResult {
+    /// A row runs when its command exists and either its phase has started or its owner has closed: a lint whose owner
+    /// lands early joins the gate at once and never sits outside it until its phase (BD-024's binding reading, P3R-R1
+    /// ruling 5: "every §60.5 lint whose owner bead has landed runs").
     pub fn online(&self) -> bool {
-        self.phase_started && self.implemented
+        self.implemented && (self.phase_started || self.owner_status == "closed")
     }
 
     pub fn to_json(&self) -> Value {
@@ -1074,7 +1077,12 @@ pub fn lint_all(o: &AllOptions, present: &[(&[&str], &str)]) -> Result<AllReport
     for res in &mut results {
         if !res.online() {
             res.verdict = "pending".into();
-            res.why = if !res.phase_started {
+            res.why = if res.implemented {
+                format!(
+                    "phase {} has not started (current {}) and owner {} is {}; it joins when either changes",
+                    res.row.online, ms.current, res.row.owner, res.owner_status
+                )
+            } else if !res.phase_started {
                 format!(
                     "phase {} has not started (current {})",
                     res.row.online, ms.current

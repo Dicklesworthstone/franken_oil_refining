@@ -595,6 +595,52 @@ fn gate_verdict_follows_online_owners() {
         }
         assert_gate_verdict(&lines, g, tag);
     }
+    // A later lint whose owner closes early joins the gate at once and runs (P3R-R1 ruling 5): with BD-042 closed at
+    // WK0, L-3 (`check-caps`, phase M0) is online and ran, and it is not parked in not_due_rows. A pass would then rest
+    // on its run, never on its absence.
+    let mut early = owners.to_vec();
+    early.push(("BD-042", "closed"));
+    let issues_s = tracker_with(&w, "bd042-closed", &early)
+        .display()
+        .to_string();
+    let o = xtask_env(
+        &[
+            "lint", "all", "--gate", "G-WS-01", "--root", &ws_s, "--issues", &issues_s,
+        ],
+        &w,
+        Some(&w.join("target")),
+    );
+    let lines = jsonl(&o);
+    let rows = of_kind(&lines, "row");
+    let l3 = rows.iter().find(|r| r["id"] == "L-3").expect("an L-3 row");
+    log(
+        "gate_verdict_follows_online_owners",
+        "bd042-closed",
+        o.status.code(),
+        json!({"l3": l3, "stderr": stderr(&o)}),
+    );
+    assert_eq!(l3["implemented"], true, "check-caps exists in this binary");
+    assert_eq!(l3["online"], true, "BD-042 closed: L-3 joins before M0");
+    assert_eq!(l3["ran"], true, "an online row runs");
+    let gr = of_kind(&lines, "gate_run_ref");
+    assert_eq!(gr.len(), 1, "bd042-closed: one GateRunRef");
+    let not_due: Vec<String> = gr[0]["not_due_rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(s)
+        .collect();
+    assert!(
+        !not_due.contains(&"L-3".to_string()),
+        "a landed lint is never parked as not due: {not_due:?}"
+    );
+    match o.status.code() {
+        Some(0) => assert_gate_verdict(&lines, gr[0], "bd042-closed"),
+        _ => assert_ne!(
+            gr[0]["verdict"], "pass",
+            "a failing or erroring landed lint never passes the gate"
+        ),
+    }
 }
 
 macro_rules! gate_cases {
@@ -789,6 +835,17 @@ fn g_ws_01_online_set_wk0() {
         .unwrap()
         .iter()
         .map(s)
+        .collect();
+    // A later lint whose owner has already closed, and whose command exists, joins at once (P3R-R1 ruling 5).
+    let want: Vec<String> = of_kind(&lines, "row")
+        .iter()
+        .filter(|r| {
+            want.contains(&s(&r["id"]).as_str())
+                || (r["implemented"] == true
+                    && r["phase_started"] == false
+                    && r["owner_status"] == "closed")
+        })
+        .map(|r| s(&r["id"]))
         .collect();
     assert_eq!(online, want, "at WK0 G-WS-01 runs exactly these rows");
     for row in of_kind(&lines, "row") {
