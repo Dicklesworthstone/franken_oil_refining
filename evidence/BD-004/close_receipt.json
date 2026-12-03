@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-004",
+ "blockers": [],
+ "head": "9bb9f320519502034d8620abc001900ce19725b9",
+ "issue": "forl-a-icr-xm5",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-03T22:22:17.676403Z"
+}
