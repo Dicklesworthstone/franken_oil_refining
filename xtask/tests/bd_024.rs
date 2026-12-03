@@ -1045,6 +1045,8 @@ fn lint_roster_one_owner() {
 #[test]
 fn lint_roster_owner_closed_without_command() {
     let mut status = live_status();
+    // The premise is set here, not read from the tracker: BD-025 has since closed for real.
+    status.insert("BD-025".into(), "open".into());
     let no_check_deps: Vec<(&[&str], &str)> = IMPLEMENTED
         .iter()
         .filter(|(a, _)| *a != ["check-deps"])

@@ -675,6 +675,24 @@ fn finding_ids(line: &Value) -> Vec<String> {
 
 /// The row a finding belongs to among the rows a command serves: the only row, or the row whose `claims` prefix
 /// matches the finding's rule id. `None` when no row claims it.
+/// Commands that take `--only <rule>` and serve more than one roster row.
+const SELECTABLE: &[&[&str]] = &[&["check-claims"], &["lint", "deps"]];
+
+/// When only some of the roster rows a selectable command serves are run (another gate owns the rest, or they are not
+/// online yet), restrict the command to the selected rows' rules. Otherwise a finding of an unselected rule (for
+/// example INV-RET-01, which feeds G-RET-01) would be credited to the one selected row (L-6) and fail the wrong gate.
+pub fn only_args(argv: &[&str], selected: &[&Row]) -> Vec<String> {
+    let serving = ROSTER.iter().filter(|r| r.argv == Some(argv)).count();
+    if !SELECTABLE.contains(&argv) || selected.is_empty() || selected.len() >= serving {
+        return Vec::new();
+    }
+    selected
+        .iter()
+        .flat_map(|r| r.claims.iter())
+        .flat_map(|c| ["--only".to_string(), (*c).to_string()])
+        .collect()
+}
+
 fn attribute(rule: &str, rows: &[&Row]) -> Option<String> {
     if rows.len() == 1 {
         return Some(rows[0].id.to_string());
@@ -1061,14 +1079,15 @@ pub fn lint_all(o: &AllOptions, present: &[(&[&str], &str)]) -> Result<AllReport
             continue;
         }
         seen.push(argv);
-        let extra = extra_args(argv, o.inputs.as_deref(), &o.issues);
-        let extra: Vec<&str> = extra.iter().map(String::as_str).collect();
-        let mut run = run_command(&o.exe, argv, &o.root, &extra);
         let rows_here: Vec<&Row> = results
             .iter()
             .filter(|x| x.online() && x.row.argv == Some(argv))
             .map(|x| &x.row)
             .collect();
+        let mut extra = extra_args(argv, o.inputs.as_deref(), &o.issues);
+        extra.extend(only_args(argv, &rows_here));
+        let extra: Vec<&str> = extra.iter().map(String::as_str).collect();
+        let mut run = run_command(&o.exe, argv, &o.root, &extra);
         for f in &mut run.findings {
             f.1 = attribute(&f.0, &rows_here);
         }
@@ -1316,6 +1335,36 @@ mod tests {
         assert!(
             !reg.feeds_gate("G-WS-01"),
             "§60.5 does not list the registry lint"
+        );
+    }
+
+    #[test]
+    fn only_args_restrict_a_shared_command_to_the_selected_rows() {
+        let row = |id: &str| ROSTER.iter().find(|r| r.id == id).unwrap();
+        let (l6, ret) = (row("L-6"), row("INV-RET-01"));
+        assert_eq!(only_args(&["check-claims"], &[l6]), ["--only", "L-6"]);
+        assert_eq!(
+            only_args(&["check-claims"], &[ret]),
+            ["--only", "INV-RET-01"]
+        );
+        assert!(only_args(&["check-claims"], &[l6, ret]).is_empty());
+        let deps: Vec<&Row> = ROSTER
+            .iter()
+            .filter(|r| r.argv == Some(&["lint", "deps"][..]))
+            .collect();
+        assert!(deps.len() > 1, "lint deps serves several rows");
+        assert!(only_args(&["lint", "deps"], &deps).is_empty());
+        assert_eq!(
+            only_args(&["lint", "deps"], &deps[..1]),
+            ["--only", deps[0].claims[0]]
+        );
+        let cd: Vec<&Row> = ROSTER
+            .iter()
+            .filter(|r| r.argv == Some(&["check-deps"][..]))
+            .collect();
+        assert!(
+            only_args(&["check-deps"], &cd[..1]).is_empty(),
+            "check-deps takes no --only"
         );
     }
 
