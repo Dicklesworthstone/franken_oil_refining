@@ -11,10 +11,10 @@ registry file loading (section 29), the rights layer of `forl-src` (section 30),
 parallel stream's sulfur recovery (section 32), the WK0 archive types and quarantine defaults (section 33), source
 vintages, the migration lock and the rest of BD-035's named tests (section 34), and the parallel stream's sulfur
 treatment and fuel utilities with their first run (section 35), and the in-memory projection with rebuild parity and
-the read-after-commit watermark (section 36). Sections 37 to 49 add the refusal lint and payload, the registry
+the read-after-commit watermark (section 36). Sections 37 to 50 add the refusal lint and payload, the registry
 lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
-with L-GATE, the archive verifier, the WIP lint, and BD-028's closures on both ISAs. Each entry gives its measured
-result.
+with L-GATE, the archive verifier, the WIP lint, BD-028's closures on both ISAs, and the FrankenSim pin move with the
+first closes on independent verification. Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
@@ -24,8 +24,9 @@ registry loading and BD-035's rights layer on 2026-12-01, the source catalogue a
 recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02, followed the same day by
 source vintages, the migration lock, the parallel stream's sulfur-treatment and fuel-utility commits, and the store's
 in-memory projection, then the refusal lint and payload, BD-013's arm 00a record and BD-289's durable copies; and
-on 2026-12-03 the ICR's completion, the gate register, the archive verifier, the WIP lint and BD-028's aarch64
-receipts and closures.
+on 2026-12-03 the ICR's completion, the gate register, the archive verifier, the WIP lint, BD-028's aarch64
+receipts and closures, the FrankenSim pin move, and five closes on independent verification with G-WS-01's first
+pass.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -96,10 +97,9 @@ snapshots.
 - **BD-021 closed on 2026-12-03.** Its paired native week-1 receipts are x86-64 on rch `hz4` and aarch64 on the dsr
   build host `mmax`, at the same `Cargo.lock` BLAKE3 (`2636411b…`) and `nightly-2026-08-31` (`evidence/BD-021/`).
   Per owner direction, native aarch64 work runs on `mmax` through dsr. FORL still builds and tests only on rch workers
-  and dsr build hosts, and all six repository workflows stay disabled. BD-022 closed the same day. BD-023, BD-025 and
-  BD-024 are implemented, with their evidence committed (sections 19, 25 and 26). Each close now waits on an
-  independent verifier, and BD-024's also on BD-023 and BD-025. BD-032's (section 27) also waits on BD-031, BD-023
-  and BD-002.
+  and dsr build hosts, and all six repository workflows stay disabled. BD-022 closed the same day, and BD-023, BD-025, BD-028,
+  BD-040 and BD-024 closed later that day on independent verification (section 50). BD-032's close (section 27)
+  still waits on BD-031 and BD-002.
 - **BD-032's open items** (section 27):
   - BD-002 has not published its standalone-check fixtures, which the byte-for-byte archive replay (X2 #33) needs;
   - the owner should choose between keeping the acceptance tests in `xtask`, where L-2 allows their file and process
@@ -112,20 +112,12 @@ snapshots.
   per-crate clippy gates are run in warn mode and the new code's own sites are counted. At `7c6106d`, xtask's
   `-D warnings` run stops first in its dependency `forl-store` (two `large_enum_variant` errors), so xtask's own
   gate runs with `--no-deps`.
-- **G-WS-01's predicate digest: registered.** Since BD-086's gate register (section 45), `lint all --gate G-WS-01`
-  writes a `GateRunRef` with the registered digest `f925e612…51a0`, and `lint gate-ref` exits 0 on it (section 49).
-  The verdict stays `pending` until the lints' owner beads close.
-- **BD-028 leaf closures.** Every candidate now has receipts on both ISAs and a closure (sections 22 and 49,
-  `evidence/BD-028/`):
-  - C, `3a08c11013`, passes all 13 crates on both ISAs, and its closure passes;
-  - B, `fe92bd766a` (FrankenSim HEAD when the runs were made), fails `dev_pins` on both ISAs on an upstream gap: a
-    data file committed without its ledger row fails `fs-vvreg`'s own test;
-  - P, `9864034`, the pin `forl-types` and `forl-qty` use, fails `transitive_core` on both ISAs on an `fs-thermochem`
-    test that FrankenSim fixed after P.
-
-  BD-028 has no open blocker. Its close waits on an independent verifier, because the same agent wrote the tooling
-  and ran every leg. Whether to move the `forl-types` and `forl-qty` pins from P to C is the owner's decision
-  (INT-cc3-14).
+- **G-WS-01 passes at WK0** (section 50). At `main` `2e5d49c` every WK0 row passes with its owner closed, under the
+  registered digest `f925e612…51a0`. Each later §60.5 lint joins when its owner closes or its phase starts.
+- **FrankenSim is pinned at C** (`3a08c11013`, section 50). BD-028 closed: C passes on both ISAs, while B (FS HEAD
+  at the time) fails `dev_pins` and P (the previous pin) fails `transitive_core`, both on upstream gaps. BD-040's
+  F-TOOL fallback closed NotTriggered for C. Adopting B, P or a later revision opens a new BD-040 scope with its own
+  receipt.
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
@@ -215,6 +207,7 @@ There are no tags or releases. Every row is a planning milestone.
 | The archive verifier | Milestone (untagged) | 2026-12-03 | BD-038, partial: `xtask archive verify` re-hashes every WK0 object in every designated store from a second machine and writes arm 00b's receipt only when all ten rows pass; the live register is refused, because no store is designated |
 | The WIP lint | Milestone (untagged) | 2026-12-03 | BD-037, partial: `xtask lint wip` measures the rolling 7-day allocation share two or more phases ahead, with the BET-18 signal and the M0/M1 deadlock record; no allocation source is declared yet |
 | FrankenSim leaf closures on both ISAs | Milestone (untagged) | 2026-12-03 | BD-028: aarch64 receipts for B, C and P from the dsr host `mmax`; C's closure passes, and B's and P's fail on the same upstream tests as on x86-64. Also §60.3 erratum E-WK0-01 for `forl-emissions` and G-WS-01's `GateRunRef` with its registered digest |
+| Independent verification closes, and G-WS-01 passes | Milestone (untagged) | 2026-12-03 | FrankenSim pinned at C; BD-023, BD-025, BD-028, BD-040 (NotTriggered) and BD-024 closed on fresh-context verifiers' re-runs; three G-WS-01 defects they found fixed; G-WS-01 reads pass at WK0 for the first time |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2805,6 +2798,89 @@ the predicate digest that BD-086 registered.
 - [`4a44983`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4a44983a9bb3b42779d3ede1d8c11b69b544b879) `lint all` passes `--issues` on; `.rchignore` skips `.DS_Store`
 - [`26d435b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/26d435b988bae55615d604caee970d639bf8dbc1) the G-WS-01 `GateRunRef` at `25f1337`
 - [`809ac11`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/809ac1137c96a259019909d9d42c9df937e378aa) BD-028's aarch64 receipts and closures
+
+---
+
+## 50) FrankenSim pinned at C, and the first closes on independent verification (BD-023, BD-025, BD-028, BD-040, BD-024; G-WS-01 passes at WK0, 2026-12-03)
+
+BD-023, BD-024, BD-025 and BD-028 had been implemented and left open, each waiting on BD-021 and on an independent
+verifier, and the conditional BD-040 waited on BD-028's verdict. BD-021 closed on 2026-12-03. Fresh-context verifiers, which had not written the code, then checked each bead's acceptance
+criteria against the code at a named revision. They re-ran its tests from a clean clone on the dsr host `mmax` and
+planted their own defects. Their checks closed five beads, and their findings fixed three defects in BD-024's gate before it closed.
+
+**Delivered capability**
+
+- **FrankenSim pinned at C.** `forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) now pin FrankenSim
+  `3a08c11013`, the one candidate whose BD-028 leaf closure passes on both ISAs. P (`9864034548`), the previous pin,
+  fails `transitive_core`. Plan §59.2 admits a revision only on a passing closure, and §59.3 (INT-cc3-14) admits one
+  revision for every `fs` crate. `fs-blake3` and `fs-math` are byte-identical at P and C, and `Cargo.lock` changes in
+  its two `fs` source lines only.
+  - On `mmax`, from a clean clone plus the patch: the workspace check passes, `forl-types` and `forl-qty` pass 94/94,
+    and `check-deps` reports 0 findings.
+- **BD-023 closed.** The verifier met every criterion:
+  - `bd_023` passes 45/45;
+  - the live `lint deps` run has 0 findings over 75 rows, and the transcription has 0 differences;
+  - its own K→E, M0→M1, L-4 and L-2 plants on copies of the live tree each fail with the named lint id.
+- **BD-025 closed.** Every criterion was met, and `bd_025` passes 50/50.
+- **BD-028 closed.** The verifier checked every acceptance line against the committed manifest and receipt JSON:
+  - `verify-fsleaf` reports no problems on all three closures, and `receipt validate` passes all six receipts;
+  - re-combining each candidate's manifests gives a byte-identical closure;
+  - eleven tampered copies of the evidence were each refused;
+  - its own aarch64 re-run of C matches the committed manifest on all 13 rows.
+
+  One gap is noted: B's and C's manifests record no pinned prefix.
+- **BD-040 closed NotTriggered** for the selected candidate C. `evidence/BD-040/disposition.jsonl` records C's scope
+  as NotTriggered. B (FS HEAD, `dev_pins`) and P (`transitive_core`) are Fail scopes that FORL does not pin,
+  recorded NotActivated. Adopting either, or any later revision, opens a new scope. The close cites BD-028's test
+  through a `[[target_override]]` row in `registries/close_policy.toml`.
+- **`forl-registry` reads `[[target_override]]`.** Its typed close policy refused unknown keys and did not know the
+  table, so the new row would have broken `lint registries` and the store's registry load: two parsers of one file
+  disagreed. It now parses the table and refuses a malformed or duplicate row, and `bd_032` tests both.
+- **G-WS-01, from the BD-024 verifier's findings:**
+  - The gate's verdict now counts only rows online at the milestone. Before, L-3, L-6, L-7, L-8 and L-9 held it at
+    `pending` forever at WK0. Rows that are not online go to `not_due_rows`.
+  - A lint whose owner closes before its phase starts joins the gate at once (P3R-R1 ruling 5). Before, it sat in
+    `not_due_rows` unrun while the gate could pass.
+  - A command that serves rows of several gates (`check-claims`: L-6 for G-WS-01, INV-RET-01 for G-RET-01) runs with
+    `--only` for the selected rows, so one gate's finding cannot fail the other.
+  - `bd_024` now checks the GateRunRef's predicate digest against `registries/gates.toml`, includes a pass/pending
+    pair, and covers the early-landing case.
+- **BD-024 closed, and G-WS-01 passes at WK0.** After the three fixes, the verifier found every criterion met at
+  `e203fff` (`bd_024` 45/45), and BD-024 closed. With every owner of a WK0 row closed, `lint all --gate G-WS-01` at
+  `main` `2e5d49c` reads `pass`, exit 0:
+  - L-1, L-2, L-4, L-5, L-10, the L-11 unsafe clause and the milestone closure pass;
+  - L-3, L-6, L-7, L-8 and L-9 are not due;
+  - the predicate digest is the registered one, and `lint gate-ref` matches it
+    (`evidence/BD-024/gate_run_ref-2e5d49c.json`).
+
+  Every earlier G-WS-01 record read `pending`.
+- **The close-reason lint over `main`.** It needs git history, which rch workers never get, so it ran on `mmax` from
+  a public clone. At `0bd2afb` it reports 16 closes and 0 findings.
+
+**Checks**
+
+- Every code change above was checked before its push on `mmax`, from a fresh clone of `main` plus only that change.
+  The commit messages give the exact commands and counts.
+- The rch x86-64 confirmation run of the pin move was still queued when this section was written. The rch fleet was
+  saturated.
+
+**Closed workstreams**
+
+- [BD-023](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/.beads/issues.jsonl),
+  BD-025, BD-028, BD-040 and BD-024. BD-029 is unblocked and under independent review; the M0 critical path runs through it.
+
+**Representative commits**
+
+- [`1465499`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1465499789059328b6476b9e5d3dd929f5b4182b) FrankenSim pinned at C
+- [`b5feb18`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/b5feb18c691f041059e2a10faa1a1dc4a9e2161f) BD-023's verification record and receipt
+- [`9df736d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9df736d240fb481fff5ea48e9ada6fe2e6b1ca1c) BD-025's receipt
+- [`8e7e67f`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8e7e67f7a2da49951773f7b633405fbcf3ab658a) BD-028's verification, records and receipt
+- [`fceb72b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fceb72b0603ce9130c6782596f52dcd52b553300) BD-040's disposition; `[[target_override]]` in `forl-registry`
+- [`cc40044`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/cc4004495cddfe767c88ba65528b417a63177d82) G-WS-01 counts only online rows
+- [`0bd2afb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/0bd2afb43f6c63269f6f438f4bae212e0f47452d) early-landed lints join G-WS-01
+- [`e203fff`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/e203fff9d0e59dc8fe770cad633bcab8086d5131) `--only` for shared commands
+- [`1054eef`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/1054eefd9372776cded3993f354242ff614d155f) BD-024's verification, GateRunRef and receipt
+- [`5dc31ec`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5dc31ec4f06dc0cfade85fa290ec2584f8e67c14) G-WS-01's first pass at WK0
 
 ---
 
