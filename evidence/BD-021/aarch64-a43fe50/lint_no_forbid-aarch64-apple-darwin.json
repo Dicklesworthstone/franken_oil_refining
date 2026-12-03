@@ -1,0 +1,1 @@
+{"crates":["forl-noforbid"],"exit":8,"findings":[{"crate":"forl-noforbid","detail":"the crate root does not declare `#![forbid(unsafe_code)]`","file":"src/lib.rs","line":1,"rule":"forbid_unsafe_code_missing"}],"lint":"unsafe (L-11)","unparseable":[],"unreadable":[],"workspaces":["Cargo.toml"]}

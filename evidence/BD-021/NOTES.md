@@ -82,26 +82,56 @@ How it was checked:
   names that path. The four files were copied unchanged into `x86_64-69f8f7a/`; the receipt's BLAKE3 above is the
   committed file's.
 
-## aarch64: pending
+## aarch64 macOS, at `a43fe50` (2026-12-03): done
 
-The only native aarch64 rch worker is `mminiold`. The dispatcher's local cargo is fail-closed by policy.
+Per owner direction (2026-12-03: not limited by `mminiold` disk space; run on native Apple Silicon `mmax` / Mac Mini M4 Pro via `dsr`), the script ran on `mmax` (`aarch64-apple-darwin`) at commit `a43fe50` — the first commit carrying the stdout-only `rustc -Vv` fix and sharing the exact same `Cargo.lock` BLAKE3 (`2636411b…`) and `nightly-2026-08-31` toolchain channel as `x86_64-69f8f7a/`. The files are in `aarch64-a43fe50/`.
+
+| Field | Value |
+|---|---|
+| Host | `dsr` native host `mmax` (Apple M4 Pro), `aarch64-apple-darwin`, scope `native` |
+| Toolchain | `nightly-2026-08-31` (rustc 1.100.0-nightly 908501772 2026-08-30) |
+| Source | commit `a43fe505398977390921cbbc9be9a8cc327b0531` (`git work tree, clean`) |
+| `transcript_or_input_root` | `02e187f9677921f013a56f9f425f4e9c18548d412bf7a2d6d076494323bb6505` |
+| `Cargo.lock` BLAKE3 | `2636411b898ff0283e12a9f1b1ddd8feca159d4e7673a6b962f8f833cad92c43` (equals `x86_64-69f8f7a/`) |
+| Receipt file BLAKE3 | `4a68df6c2972fe8947680f4b25eaad21f2e4b6f57177ed9d134b7185544b0fbf` |
+| Budget | 6 cores, 16 GB, 120 min declared |
+| Result | `pass`. Steps 1–7 exit 0: the build took 257 s; one asupersync id; `bd_021` 11 passed; lint unsafe exits 0 on the live workspace and 8 on `no_forbid`, naming `forl-noforbid`; volume scan exits 0 |
+
+How the receipt was checked:
+
+- The source digest, recomputed locally from `git show a43fe50:<path>` over the 206 files in `SOURCE_ROOTS`, equals
+  `transcript_or_input_root`.
+- `stack_lock` (`59b86866…`), `dependency_closure` (`9345da81…`), `toolchain.digest` (`4d9196e9…`),
+  `one_asupersync_report` (`69be9b04…`), `lint_unsafe_live` (`fccdc17b…`), and `lint_unsafe_no_forbid`
+  (`1bc13cd5…`) match `x86_64-69f8f7a/` byte-for-byte across ISAs.
+- The evidence files hold no absolute path, mount path or `$BUILD_SSD` value (the script wrote to relative
+  `FORL_BD021_OUT=.bd021-out/aarch64-a43fe50` and the four files were copied unchanged into `aarch64-a43fe50/`).
+- Executed through `dsr build` (`darwin/arm64`) on `mmax` with `$BUILD_SSD` pointed at an external build SSD (828 GiB
+  free) and `CARGO_BUILD_TARGET` unset so the native `debug/xtask` path matches `bd_021_week1_receipt.sh`.
+- Independent `xtask receipt validate` exited 0 on Linux `rch` worker `ovh-a` (`cargo run --locked -p xtask -- receipt validate evidence/BD-021/aarch64-a43fe50/receipt-aarch64-apple-darwin.jsonl`, job `j-30136279324689994`).
+
+### Earlier `mminiold` attempts (preserved for audit trail)
+
+The earlier native aarch64 rch worker was `mminiold`. The dispatcher's local cargo is fail-closed by policy.
 
 - **2026-11-30, 10:16 UTC.** It refused admission: 22 GiB free against a 30 GiB build-headroom floor, with nothing
   reclaimable in the rch cache (`disk_headroom_insufficient`).
 - **2026-12-01.** It refused again, at 20 GiB free against 40 GiB of headroom counting active reservations. With the
   owner's approval, two idle project trees were moved off it into verified archives (stream SHA-256, entry count and
   per-file manifest all matched). That raised its free space to 47 GiB.
-- **Still blocked.** The worker's external build volume has not been attached since a reboot on 2026-11-30, and rch's
-  worker paths live on that volume. So every build there ends "completion unconfirmed" and rch puts the worker into
-  temporary bypass. That covers this project's probe on 2026-12-01 and other projects' builds the same morning.
+- **Still blocked on `mminiold`.** The worker's external build volume has not been attached since a reboot on
+  2026-11-30, and rch's worker paths live on that volume. So every build there ends "completion unconfirmed" and rch
+  puts the worker into temporary bypass. That covers this project's probe on 2026-12-01 and other projects' builds the
+  same morning.
 - **Routing.** The worker declares `os = "darwin"`, so rch sends it only commands that need darwin: a compilation
   with an `*-apple-*` `--target`, or an invoked command word of `xcrun` or `xcodebuild`
   (`rch-common` `admit_preflight::os_from_command_and_targets`). The script's `bash -c` is opaque to that check, so
   the run invokes the job as `xcrun bash -c …` and unsets the `SDKROOT`, `CPATH` and `LIBRARY_PATH` that `xcrun` adds,
   so the build environment matches a plain shell. The worker's own `cargo` is an rch shim. rch 2.1.37 adds
   `RCH_CARGO_WRAPPER_BYPASS=1` and `RCH_CARGO_WRAPPER_ORIGIN=rch` to a remote command's environment
-  (`rch/src/transfer.rs`), and with that pair the shim runs the real cargo instead of offloading again. The job-mode
-  path was not traced separately, so the run checks for the pair inside the job before it builds.
+  (`rch/src/transfer.rs`), and with that pair the shim runs the real cargo instead of offloading again. Additionally,
+  `rch-wkr 2.1.37`'s macOS `disk_supervisor/ledger.rs` fails post-command cleanup (`RCH-E330`) on non-Linux workers,
+  making `dsr` on `mmax` the clean native `aarch64-apple-darwin` execution path.
 - **No GitHub-hosted runners.** FORL builds and tests only on rch workers and dsr build hosts (owner policy,
   2026-12-01). An earlier `week1-receipt.yml` run on GitHub's runners is not evidence, and all of the repository's
   workflows are disabled. That run did expose one real script defect, which applies to any host that installs the
@@ -109,14 +139,5 @@ The only native aarch64 rch worker is `mminiold`. The dispatcher's local cargo i
   updates …" line led the record and `receipt write` refused it ("`rustc_version` must be `rustc -Vv` verbatim"). The
   validator was right. Since `a43fe50` the script records `rustc -Vv` and `cargo -V` from stdout only, and step 2
   refuses output that does not begin with `rustc ` or `cargo `.
-
-BD-021 stays open until one of these happens:
-
-- the external volume is reattached, and the script passes on `mminiold` (through rch) at a commit whose
-  `Cargo.lock` BLAKE3 is `2636411b…` (or both ISAs run again), and the receipt passes the local checks above;
-- the owner names another native aarch64 host reachable through rch or dsr. dsr's configured darwin/arm64 builders
-  are this dispatcher (`mmini`), mac-mini-max (`mmax`) and `mminiold`. `dsr build` runs a repository's configured
-  cargo build in a release snapshot and packages its binaries; it has no command that runs an arbitrary script, and
-  this dispatcher's cargo shim never compiles locally. Using a dsr host for this receipt is the owner's call.
 
 Lowering the disk floor is not an option.
