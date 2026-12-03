@@ -767,3 +767,59 @@ authorized RCH worker or DSR build host:
 Boiler generation, turbine work, active desuperheating, pressure hydraulics,
 IF97 state evaluation/admission and an independently qualified datum transform
 remain separate work. This physical header slice does not close BD-118.2.
+
+## Actual-fuel steam generation (BD-118.2 partial)
+
+`network::fired_boiler::FiredBoilerKernel` consumes real pure-H2O feedwater,
+fuel and oxidant. Its three outlets are generated steam, unused feedwater and
+actual combustion flue gas. The combustion card consumes only actual oxygen;
+unburned fuel remains in the flue. Fuel/air inlet enthalpy minus the evaluated
+flue enthalpy supplies the available release. The declared recovery fraction
+bounds useful heat and supplies no separate HHV/LHV energy credit.
+
+The caloric package supplies a liquid feedwater state and a delivered vapor
+state at the declared steam pressure on one plant datum. Feedwater must carry
+the declared liquid-state enthalpy. Each selected material draw comes from the
+native exact splitter, and its share of original feedwater enthalpy follows
+actual apportioned water. Generated vapor pays its actual enthalpy increase.
+All remaining release is explicit rejected heat subject to its own capacity.
+The independent material/reaction audit includes boiler water, combustion
+water, residual fuel and every flue species. The independent first law is
+H_steam + H_unused_water + H_flue = H_water + H_fuel + H_air - Q_rejected.
+
+Requests, steam nameplate, feedwater admission capacity and absorbed-duty
+limits are interval quantities. Actual water allocation must satisfy each
+material bound even on coarse fraction grids; no rounding oversupply is
+accepted. A bounded binary search finds the largest allowed material draw.
+That complete draw is tried against its actual duty first. On a heat shortage,
+a second bounded search uses a monotone integer reservation instead of
+assuming the difference of independently rounded caloric ports is monotone:
+ceil((full-draw duty + 2 J) × actual draw / available water) + 2 J. Zero draw
+reserves zero. The accepted candidate is re-evaluated and must fit the
+reservation. This can conservatively retain a few joules plus one grid step;
+it never spends additional heat to conceal a rounding gap. The report exposes
+the reserve, generated and unserved steam, unused water, actual duty/rejection
+and the independent fuel, water, nameplate, heat-capacity and grid limits.
+
+With the synthetic regression data, one mol CH4 releases 779,200 J at the
+declared flue state; 75% recovery makes 584,400 J available. Eight mol liquid
+water gains 432,000 J to reach the supplied 400 K vapor state. Half the fuel
+produces 5.408 mol steam at a 1/1000 fraction grid, leaving 2.592 mol unused
+water. Zero fuel or zero oxygen at the supplied cold inlet/flue states produces
+no steam. Empty feedwater and zero steam demand preserve combustion products
+and reject all actual release. Negative formation-reference enthalpies and
+signed material carries remain supported.
+
+Seventeen regressions cover these independent witnesses, heat and material
+limits, requests on coarse grids, incomplete combustion, supplied-state and
+reference rejection, complete receipt identity and planted audit defects.
+Source/API review, Rust syntax parsing and independent integer arithmetic are
+complete; native execution remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test network_fired_boiler
+
+This is a provided-state physical service. The phase and pressure states are
+inputs, not an IF97 or saturation-equilibrium prediction. Boiler drums,
+blowdown/dissolved salts, pump work, burner dynamics and steam-property
+qualification remain separate work. No bead or operational qualification is
+closed by this slice.
