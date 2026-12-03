@@ -271,10 +271,10 @@ constraints inside the unit cards.
 history. Its constructor takes an explicit initial time, physical checkpoint
 and nonnegative lifetime cumulative energy-residual budget. It validates the
 initial holdup roster, declared tear guesses, material and energy references,
-and refuses extensive energy on empty material. Graph, kernel/card/rung,
-component-layout and complete atomic-weight identities are fixed for the
-sequence. A changed operating model requires a separately identified sequence;
-actual feed inventories and enthalpies may vary at every interval.
+and refuses extensive energy on empty material. Graph, rung, component-layout
+and complete atomic-weight identities are fixed for the sequence. Kernel/card
+identities remain pinned unless an explicit compatible boundary transition is
+accepted; actual feed inventories and enthalpies may vary at every interval.
 
 `advance(graph, end, StepContext { step: start, ... }, kernels)` requires
 `start == previous_end` and `end > start`. Gaps, overlaps, duplicate settlement,
@@ -309,10 +309,30 @@ actual `FlowsheetResult` and cumulative totals. Cloning the sequence is an exact
 checkpoint/fork, not durable storage, external transaction authorization or a
 global deduplication service.
 
-Ten focused regression cases cover unequal intervals and holdup telescoping,
+`transition_kernels(current_graph, replacement_graph, KernelTransition)` accepts
+an explicit caller-admitted operating change at the current settled boundary.
+The request must match the exact sequence history and old kernel digest; the
+current graph must match the accepted graph and kernel pins. The replacement
+must retain the graph's physical topology and envelopes, closure definition,
+energy reference, port counts, rung and numerical tolerances. Only changed
+kernel specifications are recorded, in canonical unit order, and the transition
+chains its decision identity into the existing history.
+
+A transition changes no physical state, time, accepted-interval count,
+cumulative material/energy total or lifetime budget. Recycle guesses remain
+numerical checkpoints and are reconverged by the next interval as usual.
+Ordinary advance continues to refuse an unannounced kernel change; a stale
+transition also refuses after a same-boundary operating-mode cycle. This API
+does not authorize a model, perform a rung promotion, or provide an event/seat
+scheduler. A different topology, capacity policy or reference remains outside
+this operation.
+
+Fourteen focused regression cases cover unequal intervals and holdup telescoping,
 chronology, atomic failures, cumulative error cancellation, real recycle trials,
 explicit sinks, totals beyond i64 and genuine i128 overflow, repeatable receipt
-chains, context changes and invalid initial checkpoints. Source/API, Rust syntax
+chains, context changes, invalid initial checkpoints, preserved holdup through
+an explicit change, lifetime-budget spending across changes, same-boundary
+replay, and incompatible control changes. Source/API, Rust syntax
 and independent integer witnesses are checked. Native compilation/execution
 remain pending on an authorized RCH worker or DSR host:
 

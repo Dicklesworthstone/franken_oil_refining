@@ -3,6 +3,11 @@
 //! Amounts and duties are already integrated over each interval. This executor
 //! samples no clock and infers no rates, events, or continuous dynamics. Only an
 //! audited converged interval can advance its checkpoint or cumulative totals.
+//! Compatible operating kernels may change through an explicit history-bound
+//! transition at the current boundary; ordinary advancement remains strict.
+
+mod transition;
+pub use transition::{KernelChange, KernelTransition, KernelTransitionError, KernelTransitionReceipt};
 
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder,

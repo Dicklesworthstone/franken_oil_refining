@@ -9,7 +9,8 @@
 mod settlement;
 
 pub use settlement::{
-    ChargeReceipt, IntervalOperation, OperationalState, ProductDestination, ProductRoute,
+    ChargeReceipt, IntervalOperation, OperatingTransition, OperatingTransitionError,
+    OperatingTransitionReceipt, OperationalState, ProductDestination, ProductRoute,
     RundownReceipt, SettlementContext, SettlementError, SettlementReceipt, SettlementResult,
     StateError, TankCharge,
 };

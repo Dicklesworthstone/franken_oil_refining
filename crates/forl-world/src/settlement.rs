@@ -19,6 +19,8 @@ use std::collections::BTreeMap;
 pub mod boundary;
 mod execute;
 mod identity;
+mod transition;
+pub use transition::{OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt};
 
 /// One exact draw from opening tank stock into a declared flowsheet feed.
 /// A source tank can appear only once per interval; use a process splitter for
@@ -180,7 +182,7 @@ impl StateError {
 /// Owns tank stocks and an admitted flowsheet sequence. Mutable access is
 /// deliberately absent: only a fully accepted settlement advances either.
 /// The process sequence supplies time, numerical state, lifetime totals and
-/// immutable graph/card/layout/atomic-weight pins.
+/// pinned graph/layout/atomic weights and explicitly admitted kernel transitions.
 #[derive(Clone, Debug)]
 pub struct OperationalState<'a> {
     farm: TankFarm<'a>,

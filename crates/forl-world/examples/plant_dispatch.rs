@@ -21,8 +21,9 @@ use forl_tankage::{
 };
 use forl_unitops::cdu::{CutCard, CutError, Draw, FeedAccount};
 use forl_world::{
-    IntervalOperation, OperationalState, ProductDestination, ProductRoute, SettlementContext,
-    SettlementError, SettlementResult, TankCharge,
+    IntervalOperation, OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt,
+    OperationalState, ProductDestination, ProductRoute, SettlementContext, SettlementError,
+    SettlementResult, TankCharge,
 };
 pub use material::{DISTILLATE, H2, HEAVY, Materials, N2, NAPHTHA, PRESSURE_PA, TEMPERATURE_K};
 use std::collections::BTreeMap;
@@ -80,6 +81,12 @@ pub enum ExampleError {
     Inventory(InventoryError),
     Reference(EnergyReferenceMismatch),
 }
+
+#[derive(Debug)]
+pub enum ExampleTransitionError {
+    Setup(SettlementError<ExampleError>),
+    Transition(OperatingTransitionError),
+}
 impl ExampleError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
@@ -105,7 +112,10 @@ pub fn tank(number: u8) -> TankId {
     TankId::parse(&format!("plant-dispatch/TK-{number}")).unwrap()
 }
 pub fn feed_spec() -> Digest32 {
-    Digest32::of("forl.plant-dispatch.feed-spec", b"synthetic-quality-generation-v1")
+    Digest32::of(
+        "forl.plant-dispatch.feed-spec",
+        b"synthetic-quality-generation-v1",
+    )
 }
 fn class(name: &str) -> SegClassId {
     SegClassId::parse(name).unwrap()
@@ -124,14 +134,27 @@ pub fn load(m: &Materials, limits: StorageLimits) -> OperationalState<'_> {
     load_controlled(m, limits, Controls::default())
 }
 
-pub fn load_controlled(m: &Materials, limits: StorageLimits, control: Controls) -> OperationalState<'_> {
+pub fn load_controlled(
+    m: &Materials,
+    limits: StorageLimits,
+    control: Controls,
+) -> OperationalState<'_> {
     let empty = StreamInventory::new(&m.layout, [], []).unwrap();
-    let initial = [m.oil(8_000_000), m.gas(limits.hydrogen_umol), empty.clone(), empty.clone()];
+    let initial = [
+        m.oil(8_000_000),
+        m.gas(limits.hydrogen_umol),
+        empty.clone(),
+        empty.clone(),
+    ];
     let names = ["feed", "hydrogen", "products", "residue"];
     let classes: Vec<_> = names.into_iter().map(class).collect();
     let registry = SegregationRegistry::new(
         classes.clone(),
-        classes.iter().cloned().map(|key| (key.clone(), key)).collect::<Vec<_>>(),
+        classes
+            .iter()
+            .cloned()
+            .map(|key| (key.clone(), key))
+            .collect::<Vec<_>>(),
     )
     .unwrap();
     let capacities = [
@@ -184,14 +207,19 @@ pub fn load_controlled(m: &Materials, limits: StorageLimits, control: Controls) 
         tears: BTreeMap::new(),
     };
     with_plant(m, control, |graph, _| {
-        let sequence = FlowsheetSequence::new(graph, &m.layout, &m.weights, SimTimeNs(0), process, 0)
-            .map_err(SettlementError::Sequence)?;
+        let sequence =
+            FlowsheetSequence::new(graph, &m.layout, &m.weights, SimTimeNs(0), process, 0)
+                .map_err(SettlementError::Sequence)?;
         OperationalState::new(farm, sequence).map_err(SettlementError::State)
-    }).unwrap()
+    })
+    .unwrap()
 }
 
 fn failure(unit: &str, source: ExampleError) -> SettlementError<ExampleError> {
-    SettlementError::Flowsheet(RunError::Kernel { unit: id(unit), source })
+    SettlementError::Flowsheet(RunError::Kernel {
+        unit: id(unit),
+        source,
+    })
 }
 fn cut_error(error: CutError) -> ExampleError {
     match error {
@@ -249,7 +277,10 @@ pub fn settle(
 fn with_plant<T>(
     m: &Materials,
     control: Controls,
-    apply: impl FnOnce(&FlowsheetGraph, &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>) -> Result<T, SettlementError<ExampleError>>,
+    apply: impl FnOnce(
+        &FlowsheetGraph,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+    ) -> Result<T, SettlementError<ExampleError>>,
 ) -> Result<T, SettlementError<ExampleError>> {
     if control.heating_capacity_j < 0 {
         return Err(failure("HCU", ExampleError::InvalidOperation));
@@ -262,7 +293,10 @@ fn with_plant<T>(
         &m.weights,
         &m.caloric,
         2,
-        L0PhaseAssignment { vapor_components: vec![H2, N2], vapor_traces: vec![] },
+        L0PhaseAssignment {
+            vapor_components: vec![H2, N2],
+            vapor_traces: vec![],
+        },
         L0Operation {
             mode: control.mode.into(),
             attributes: BTreeMap::from([("severity".into(), control.severity)]),
@@ -276,11 +310,20 @@ fn with_plant<T>(
     let routes = [
         (FeedAccount::Component(H2), Draw::OffGas.exclusive()),
         (FeedAccount::Component(N2), Draw::OffGas.exclusive()),
-        (FeedAccount::Component(HEAVY), Draw::AtmosphericResidue.exclusive()),
+        (
+            FeedAccount::Component(HEAVY),
+            Draw::AtmosphericResidue.exclusive(),
+        ),
         (FeedAccount::Component(NAPHTHA), Draw::Naphtha.exclusive()),
         (FeedAccount::Component(DISTILLATE), Draw::Diesel.exclusive()),
-        (FeedAccount::FreeTrace(TraceAccount::SodiumChloride), Draw::AtmosphericResidue.exclusive()),
-        (FeedAccount::FreeTrace(TraceAccount::Mercury), Draw::AtmosphericResidue.exclusive()),
+        (
+            FeedAccount::FreeTrace(TraceAccount::SodiumChloride),
+            Draw::AtmosphericResidue.exclusive(),
+        ),
+        (
+            FeedAccount::FreeTrace(TraceAccount::Mercury),
+            Draw::AtmosphericResidue.exclusive(),
+        ),
     ];
     let cut = CutCard::new(&m.layout, routes).map_err(|e| failure("CUT", cut_error(e)))?;
     let mut binding = Encoder::new();
@@ -297,10 +340,17 @@ fn with_plant<T>(
             }
             FeedAccount::FreeTrace(trace) => {
                 binding.field(&[1]);
-                binding.field(StreamInventory::new(&m.layout, [], [(trace, 1)]).unwrap().digest().as_bytes());
+                binding.field(
+                    StreamInventory::new(&m.layout, [], [(trace, 1)])
+                        .unwrap()
+                        .digest()
+                        .as_bytes(),
+                );
             }
         }
-        for weight in weights { binding.field(&weight.to_le_bytes()); }
+        for weight in weights {
+            binding.field(&weight.to_le_bytes());
+        }
     }
     let separator_card = EnergyCard::new(
         UnitCardRef {
@@ -312,29 +362,59 @@ fn with_plant<T>(
     )
     .unwrap();
     let phase_h = |inventory: &StreamInventory, phase| {
-        m.caloric.evaluate(&m.layout, inventory, &m.weights, TEMPERATURE_K, PRESSURE_PA, phase)
+        m.caloric
+            .evaluate(
+                &m.layout,
+                inventory,
+                &m.weights,
+                TEMPERATURE_K,
+                PRESSURE_PA,
+                phase,
+            )
             .map(|result| result.enthalpy)
             .map_err(ExampleError::Caloric)
     };
     let separator = FnKernel::new(
         KernelSpec {
-            card: separator_card, rung: Rung::L0, inlet_count: 1,
-            outlet_count: 7, holdup_count: 0, sink_count: 0,
+            card: separator_card,
+            rung: Rung::L0,
+            inlet_count: 1,
+            outlet_count: 7,
+            holdup_count: 0,
+            sink_count: 0,
         },
         |layout: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
-            if inputs.len() != 1 || !opening.is_empty() { return Err(ExampleError::InvalidOperation); }
+            if inputs.len() != 1 || !opening.is_empty() {
+                return Err(ExampleError::InvalidOperation);
+            }
             let cuts = cut.run(layout, &inputs[0].inventory).map_err(cut_error)?;
             let mut output = KernelOutput::transfer(Vec::with_capacity(7));
             output.apportionment_receipts = cuts.receipts;
             let mut outlet_j = 0i128;
             for (index, inventory) in cuts.streams.into_iter().enumerate() {
-                let phase = if index == Draw::OffGas as usize { CaloricPhase::Vapor } else { CaloricPhase::Liquid };
+                let phase = if index == Draw::OffGas as usize {
+                    CaloricPhase::Vapor
+                } else {
+                    CaloricPhase::Liquid
+                };
                 let enthalpy = phase_h(&inventory, phase)?;
-                outlet_j += i128::from(enthalpy.flow_enthalpy_on(m.reference).map_err(ExampleError::Reference)?);
-                output.outlets.push(ProcessStream { inventory, enthalpy });
+                outlet_j += i128::from(
+                    enthalpy
+                        .flow_enthalpy_on(m.reference)
+                        .map_err(ExampleError::Reference)?,
+                );
+                output.outlets.push(ProcessStream {
+                    inventory,
+                    enthalpy,
+                });
             }
-            let inlet_j = i128::from(inputs[0].flow_enthalpy_on(m.reference).map_err(ExampleError::Reference)?);
-            output.heat_into_unit_j = i64::try_from(outlet_j - inlet_j).map_err(|_| ExampleError::Overflow)?;
+            let inlet_j = i128::from(
+                inputs[0]
+                    .flow_enthalpy_on(m.reference)
+                    .map_err(ExampleError::Reference)?,
+            );
+            output.heat_into_unit_j =
+                i64::try_from(outlet_j - inlet_j).map_err(|_| ExampleError::Overflow)?;
             Ok(output)
         },
     )
@@ -352,33 +432,66 @@ fn with_plant<T>(
             card: EnergyCard::new(
                 UnitCardRef {
                     id: UnitCardId::parse("card:header:l0:plant-dispatch-buffer@0.1.0").unwrap(),
-                    digest: Digest32::of("forl.plant-dispatch.gas-buffer", &buffer_binding.into_bytes()),
+                    digest: Digest32::of(
+                        "forl.plant-dispatch.gas-buffer",
+                        &buffer_binding.into_bytes(),
+                    ),
                 },
-                m.reference, 0,
-            ).unwrap(),
-            rung: Rung::L0, inlet_count: 1, outlet_count: 1, holdup_count: 1, sink_count: 0,
+                m.reference,
+                0,
+            )
+            .unwrap(),
+            rung: Rung::L0,
+            inlet_count: 1,
+            outlet_count: 1,
+            holdup_count: 1,
+            sink_count: 0,
         },
         |_: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
-            if inputs.len() != 1 || opening.len() != 1 { return Err(ExampleError::InvalidOperation); }
+            if inputs.len() != 1 || opening.len() != 1 {
+                return Err(ExampleError::InvalidOperation);
+            }
             let previous_h = phase_h(&opening[0].inventory, CaloricPhase::Vapor)?;
             let previous_pv = pv_j(&opening[0].inventory)?;
             let previous_u = StoredInternalEnergy::from_total_enthalpy(previous_h, previous_pv)
                 .map_err(|e| ExampleError::Network(NetworkKernelError::Enthalpy(e)))?;
-            if opening[0].energy != previous_u { return Err(ExampleError::BufferStateMismatch); }
+            if opening[0].energy != previous_u {
+                return Err(ExampleError::BufferStateMismatch);
+            }
             let closing_h = phase_h(&inputs[0].inventory, CaloricPhase::Vapor)?;
             let closing_pv = pv_j(&inputs[0].inventory)?;
             let closing_u = StoredInternalEnergy::from_total_enthalpy(closing_h, closing_pv)
                 .map_err(|e| ExampleError::Network(NetworkKernelError::Enthalpy(e)))?;
             let work = i128::from(closing_pv) - i128::from(previous_pv);
-            let du = i128::from(closing_u.stored_energy_on(m.reference).map_err(ExampleError::Reference)?)
-                - i128::from(previous_u.stored_energy_on(m.reference).map_err(ExampleError::Reference)?);
-            let heat = du + i128::from(previous_h.flow_enthalpy_on(m.reference).map_err(ExampleError::Reference)?)
-                - i128::from(inputs[0].flow_enthalpy_on(m.reference).map_err(ExampleError::Reference)?) + work;
+            let du = i128::from(
+                closing_u
+                    .stored_energy_on(m.reference)
+                    .map_err(ExampleError::Reference)?,
+            ) - i128::from(
+                previous_u
+                    .stored_energy_on(m.reference)
+                    .map_err(ExampleError::Reference)?,
+            );
+            let heat =
+                du + i128::from(
+                    previous_h
+                        .flow_enthalpy_on(m.reference)
+                        .map_err(ExampleError::Reference)?,
+                ) - i128::from(
+                    inputs[0]
+                        .flow_enthalpy_on(m.reference)
+                        .map_err(ExampleError::Reference)?,
+                ) + work;
             let mut output = KernelOutput::transfer(vec![ProcessStream {
-                inventory: opening[0].inventory.clone(), enthalpy: previous_h,
+                inventory: opening[0].inventory.clone(),
+                enthalpy: previous_h,
             }]);
-            output.closing_holdup.push(ProcessHoldup { inventory: inputs[0].inventory.clone(), energy: closing_u });
-            output.shaft_work_by_unit_j = i64::try_from(work).map_err(|_| ExampleError::Overflow)?;
+            output.closing_holdup.push(ProcessHoldup {
+                inventory: inputs[0].inventory.clone(),
+                energy: closing_u,
+            });
+            output.shaft_work_by_unit_j =
+                i64::try_from(work).map_err(|_| ExampleError::Overflow)?;
             output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ExampleError::Overflow)?;
             Ok(output)
         },
@@ -386,27 +499,58 @@ fn with_plant<T>(
     .map_err(|e| failure("BUFFER", ExampleError::Network(e)))?;
     let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
         (id("HCU"), &reactor as &dyn UnitKernel<Error = ExampleError>),
-        (id("CUT"), &separator as &dyn UnitKernel<Error = ExampleError>),
-        (id("BUFFER"), &buffer as &dyn UnitKernel<Error = ExampleError>),
+        (
+            id("CUT"),
+            &separator as &dyn UnitKernel<Error = ExampleError>,
+        ),
+        (
+            id("BUFFER"),
+            &buffer as &dyn UnitKernel<Error = ExampleError>,
+        ),
     ]);
-    let products: Vec<_> = (0..7).filter(|&i| i != Draw::OffGas as usize)
-        .map(|i| port("CUT", i)).chain(std::iter::once(port("BUFFER", 0))).collect();
+    let products: Vec<_> = (0..7)
+        .filter(|&i| i != Draw::OffGas as usize)
+        .map(|i| port("CUT", i))
+        .chain(std::iter::once(port("BUFFER", 0)))
+        .collect();
     let graph = FlowsheetGraph::new(GraphSpec {
-        site: id("SITE"), reference: m.reference,
-        closure_card: m.card("card:site:l0:plant-dispatch@0.1.0").unit_card().clone(),
-        units: kernels.iter().map(|(id, kernel)| UnitNode {
-            id: id.clone(), spec: kernel.spec().clone(), max_feed_mass_fg: None,
-        }).collect(),
+        site: id("SITE"),
+        reference: m.reference,
+        closure_card: m
+            .card("card:site:l0:plant-dispatch@0.1.0")
+            .unit_card()
+            .clone(),
+        units: kernels
+            .iter()
+            .map(|(id, kernel)| UnitNode {
+                id: id.clone(),
+                spec: kernel.spec().clone(),
+                max_feed_mass_fg: None,
+            })
+            .collect(),
         links: vec![
-            Link { outlet: port("HCU",0), inlet: port("CUT",0), tear: false },
-            Link { outlet: port("CUT",Draw::OffGas as usize), inlet: port("BUFFER",0), tear: false },
+            Link {
+                outlet: port("HCU", 0),
+                inlet: port("CUT", 0),
+                tear: false,
+            },
+            Link {
+                outlet: port("CUT", Draw::OffGas as usize),
+                inlet: port("BUFFER", 0),
+                tear: false,
+            },
         ],
-        feeds: vec![port("HCU",0), port("HCU",1)], products: products.clone(),
-    }).unwrap().with_utility_capacities(vec![UtilityCapacity {
+        feeds: vec![port("HCU", 0), port("HCU", 1)],
+        products: products.clone(),
+    })
+    .unwrap()
+    .with_utility_capacities(vec![UtilityCapacity {
         passport: PassportId::parse("PP-SITE-000001-HCU-1-heat").unwrap(),
-        kind: UtilityKind::Heating, units: kernels.keys().cloned().collect(),
+        kind: UtilityKind::Heating,
+        units: kernels.keys().cloned().collect(),
         maximum_j: control.heating_capacity_j,
-    }]).unwrap();
+    }])
+    .unwrap();
     apply(&graph, &kernels)
 }
 
@@ -420,47 +564,128 @@ pub fn settle_edited(
     edit: impl FnOnce(&mut IntervalOperation),
 ) -> Result<SettlementResult, SettlementError<ExampleError>> {
     with_plant(m, control, |graph, kernels| {
-    let products: Vec<_> = (0..7).filter(|&i| i != Draw::OffGas as usize)
-        .map(|i| port("CUT", i)).chain(std::iter::once(port("BUFFER", 0))).collect();
-    let mut operation = IntervalOperation {
-        start, end,
-        enthalpy_model: Digest32::of("forl.plant-dispatch.charge-enthalpy-at300K", &m.caloric.identity_bytes()),
-        charges: vec![
-            TankCharge { feed: port("HCU",0), tank: tank(1), fraction, required_spec: Some(feed_spec()) },
-            TankCharge { feed: port("HCU",1), tank: tank(2), fraction, required_spec: None },
-        ],
-        external_feeds: BTreeMap::new(),
-        product_routes: products.into_iter().map(|product| {
-            let destination = if product.unit == id("CUT")
-                && (product.index == Draw::Naphtha as usize || product.index == Draw::Diesel as usize)
-            {
-                ProductDestination::Tank { tank: tank(3), segregation: class("products") }
-            } else if product == port("CUT",Draw::AtmosphericResidue as usize) {
-                ProductDestination::Tank { tank: tank(4), segregation: class("residue") }
-            } else { ProductDestination::Export };
-            ProductRoute { product, destination }
-        }).collect(),
-    };
-    if control.reverse_records {
-        operation.charges.reverse();
-        operation.product_routes.reverse();
-    }
-    edit(&mut operation);
-    state.settle(
-        SettlementContext {
-            graph, layout: &m.layout, weights: &m.weights, max_passes: 1,
-            meter: &mut Meter(control.budget),
-            energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
-        },
-        operation,
-        kernels,
-        |charge, inventory| {
-            let phase = if charge.feed.index == 1 { CaloricPhase::Vapor } else { CaloricPhase::Liquid };
-            m.caloric.evaluate(&m.layout, inventory, &m.weights, 300.0, PRESSURE_PA, phase)
-                .map(|result| result.enthalpy).map_err(ExampleError::Caloric)
-        },
-    )
+        let products: Vec<_> = (0..7)
+            .filter(|&i| i != Draw::OffGas as usize)
+            .map(|i| port("CUT", i))
+            .chain(std::iter::once(port("BUFFER", 0)))
+            .collect();
+        let mut operation = IntervalOperation {
+            start,
+            end,
+            enthalpy_model: Digest32::of(
+                "forl.plant-dispatch.charge-enthalpy-at300K",
+                &m.caloric.identity_bytes(),
+            ),
+            charges: vec![
+                TankCharge {
+                    feed: port("HCU", 0),
+                    tank: tank(1),
+                    fraction,
+                    required_spec: Some(feed_spec()),
+                },
+                TankCharge {
+                    feed: port("HCU", 1),
+                    tank: tank(2),
+                    fraction,
+                    required_spec: None,
+                },
+            ],
+            external_feeds: BTreeMap::new(),
+            product_routes: products
+                .into_iter()
+                .map(|product| {
+                    let destination = if product.unit == id("CUT")
+                        && (product.index == Draw::Naphtha as usize
+                            || product.index == Draw::Diesel as usize)
+                    {
+                        ProductDestination::Tank {
+                            tank: tank(3),
+                            segregation: class("products"),
+                        }
+                    } else if product == port("CUT", Draw::AtmosphericResidue as usize) {
+                        ProductDestination::Tank {
+                            tank: tank(4),
+                            segregation: class("residue"),
+                        }
+                    } else {
+                        ProductDestination::Export
+                    };
+                    ProductRoute {
+                        product,
+                        destination,
+                    }
+                })
+                .collect(),
+        };
+        if control.reverse_records {
+            operation.charges.reverse();
+            operation.product_routes.reverse();
+        }
+        edit(&mut operation);
+        state.settle(
+            SettlementContext {
+                graph,
+                layout: &m.layout,
+                weights: &m.weights,
+                max_passes: 1,
+                meter: &mut Meter(control.budget),
+                energy_budget: PlantEnergyBudget {
+                    max_abs_residual_j: 0,
+                    max_cumulative_abs_residual_j: 0,
+                },
+            },
+            operation,
+            kernels,
+            |charge, inventory| {
+                let phase = if charge.feed.index == 1 {
+                    CaloricPhase::Vapor
+                } else {
+                    CaloricPhase::Liquid
+                };
+                m.caloric
+                    .evaluate(&m.layout, inventory, &m.weights, 300.0, PRESSURE_PA, phase)
+                    .map(|result| result.enthalpy)
+                    .map_err(ExampleError::Caloric)
+            },
+        )
     })
+}
+
+/// Build both complete operating points, then explicitly change the running
+/// checkpoint at its settled boundary. A fresh decision preserves the existing
+/// physical stocks, process holdup and cumulative budget; it does not reopen them.
+pub fn transition(
+    state: &mut OperationalState<'_>,
+    m: &Materials,
+    current: Controls,
+    replacement: Controls,
+    decision: Digest32,
+) -> Result<OperatingTransitionReceipt, ExampleTransitionError> {
+    transition_edited(state, m, current, replacement, decision, |_| {})
+}
+
+pub fn transition_edited(
+    state: &mut OperationalState<'_>,
+    m: &Materials,
+    current: Controls,
+    replacement: Controls,
+    decision: Digest32,
+    edit: impl FnOnce(&mut OperatingTransition),
+) -> Result<OperatingTransitionReceipt, ExampleTransitionError> {
+    let mut operation = OperatingTransition {
+        at: state.now(),
+        expected_head: state.head(),
+        expected_kernels: state.process_sequence().kernel_digest(),
+        decision,
+    };
+    edit(&mut operation);
+    with_plant(m, current, |current_graph, _| {
+        with_plant(m, replacement, |replacement_graph, _| {
+            Ok(state.transition_kernels(current_graph, replacement_graph, operation))
+        })
+    })
+    .map_err(ExampleTransitionError::Setup)?
+    .map_err(ExampleTransitionError::Transition)
 }
 
 fn main() -> Result<(), String> {
@@ -469,25 +694,94 @@ fn main() -> Result<(), String> {
         return Err("expected [product_capacity_g] [residue_capacity_g] [hydrogen_umol]".into());
     }
     let mut limits = StorageLimits::default();
-    if let Some(value) = args.first() { limits.product_capacity_fg = value.parse::<u64>().map_err(|e|e.to_string())? as u128 * FG_PER_GRAM; }
-    if let Some(value) = args.get(1) { limits.residue_capacity_fg = value.parse::<u64>().map_err(|e|e.to_string())? as u128 * FG_PER_GRAM; }
-    if let Some(value) = args.get(2) { limits.hydrogen_umol = value.parse::<i64>().map_err(|e|e.to_string())?; }
-    if !(0..=100_000_000).contains(&limits.hydrogen_umol) { return Err("hydrogen_umol must be in [0,100000000]".into()); }
+    if let Some(value) = args.first() {
+        limits.product_capacity_fg =
+            value.parse::<u64>().map_err(|e| e.to_string())? as u128 * FG_PER_GRAM;
+    }
+    if let Some(value) = args.get(1) {
+        limits.residue_capacity_fg =
+            value.parse::<u64>().map_err(|e| e.to_string())? as u128 * FG_PER_GRAM;
+    }
+    if let Some(value) = args.get(2) {
+        limits.hydrogen_umol = value.parse::<i64>().map_err(|e| e.to_string())?;
+    }
+    if !(0..=100_000_000).contains(&limits.hydrogen_umol) {
+        return Err("hydrogen_umol must be in [0,100000000]".into());
+    }
     let m = Materials::new();
     let mut state = load(&m, limits);
-    println!("lane=synthetic scope=material-settlement process_energy=audited tank_thermal_state=unmodelled gate_eligible=false");
-    println!("interval,start_ns,end_ns,product_stock_fg,residue_stock_fg,export_mass_fg,process_energy_residual_j");
-    for (index, retained) in [3,2,1].into_iter().enumerate() {
+    println!(
+        "lane=synthetic scope=material-settlement process_energy=audited tank_thermal_state=unmodelled gate_eligible=false"
+    );
+    println!(
+        "interval,mode,start_ns,end_ns,product_stock_fg,residue_stock_fg,export_mass_fg,process_energy_residual_j"
+    );
+    let mut control = Controls::default();
+    for (index, retained) in [3, 2, 1].into_iter().enumerate() {
         let start = SimTimeNs(index as i64 * HOUR_NS);
         let end = SimTimeNs(start.0 + HOUR_NS);
-        let result = settle(&mut state, &m, start, end, DrawFraction::new(1,retained).unwrap(),
-            Controls::default())
-            .map_err(|error| format!("refusal {:?}: {error:?}", error.refusal_code_with(ExampleError::refusal_code)))?;
-        let exports: i128 = result.exports.values().map(|s| m.weights.mass_fg(&s.inventory.elements(&m.layout).unwrap()).unwrap()).sum();
-        println!("{},{},{},{},{},{},{}", index+1,start.0,end.0,
-            state.farm().tank(&tank(3)).unwrap().mass_fg(),state.farm().tank(&tank(4)).unwrap().mass_fg(),
-            exports,result.flowsheet.receipt.energy.residual_j);
+        if index == 2 {
+            let replacement = Controls {
+                mode: "distillate",
+                ..control
+            };
+            let changed = transition(
+                &mut state,
+                &m,
+                control,
+                replacement,
+                Digest32::of("forl.plant-dispatch.decision", b"third-interval-distillate"),
+            )
+            .map_err(|error| format!("operating transition refused: {error:?}"))?;
+            eprintln!(
+                "operating_change_at_ns={} mode={} decision={} receipt={}",
+                changed.at().0,
+                replacement.mode,
+                changed.decision(),
+                changed.digest()
+            );
+            control = replacement;
+        }
+        let result = settle(
+            &mut state,
+            &m,
+            start,
+            end,
+            DrawFraction::new(1, retained).unwrap(),
+            control,
+        )
+        .map_err(|error| {
+            format!(
+                "refusal {:?}: {error:?}",
+                error.refusal_code_with(ExampleError::refusal_code)
+            )
+        })?;
+        let exports: i128 = result
+            .exports
+            .values()
+            .map(|s| {
+                m.weights
+                    .mass_fg(&s.inventory.elements(&m.layout).unwrap())
+                    .unwrap()
+            })
+            .sum();
+        println!(
+            "{},{},{},{},{},{},{},{}",
+            index + 1,
+            control.mode,
+            start.0,
+            end.0,
+            state.farm().tank(&tank(3)).unwrap().mass_fg(),
+            state.farm().tank(&tank(4)).unwrap().mass_fg(),
+            exports,
+            result.flowsheet.receipt.energy.residual_j
+        );
     }
-    eprintln!("settled_intervals={} state={:?} chain={:?}",state.settled_intervals(),state.digest(),state.head());
+    eprintln!(
+        "settled_intervals={} state={:?} chain={:?}",
+        state.settled_intervals(),
+        state.digest(),
+        state.head()
+    );
     Ok(())
 }

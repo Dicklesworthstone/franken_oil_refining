@@ -24,9 +24,36 @@ dynamics, invent startup/shutdown behavior, or schedule boundary events.
 The admitted process sequence retains strict graph, kernel/card, layout and
 atomic-weight pins across intervals. Its existing cumulative material and energy
 accounting, telescoping process holdups, exact recycle convergence and lifetime
-residual budget are reused. An operating-mode/card change is not silently
-repinned. Explicit control/event ownership and qualified checkpoint transitions
-remain outside this slice.
+residual budget are reused. An operating-mode/card change is never silently
+repinned. The explicit boundary operation described below changes compatible
+kernels while retaining the entire accepted physical and accounting history.
+
+## Explicit operating decisions
+
+`transition_kernels(current_graph, replacement_graph, OperatingTransition)`
+accepts a caller-admitted decision only at the current settled boundary. The
+request identifies the expected world head, expected old kernel set and decision.
+The sequence additionally checks its exact prior history identity, so replay
+cannot succeed after a same-boundary mode change and explicit reversal.
+
+The current graph must match the accepted sequence, and the replacement must
+retain its topology, material/energy port rosters, utility and feed envelopes,
+closure definition, energy reference, rungs and numerical tolerances. This
+operation cannot relax a capacity limit or promote fidelity. Replacement cards
+remain subject to caller admission; the operation itself is no qualification or
+authority grant.
+
+An accepted decision changes only the kernel pin and chained identities. It
+preserves all tank stocks and release coverage, process holdups and recycle
+guesses, time, accepted-interval count, cumulative material and energy totals,
+and the original lifetime residual budget. Its receipt retains the native
+kernel-change evidence and becomes the predecessor of the next interval
+receipt. A failed subsequent interval preserves the accepted decision and all
+prior physical totals; reverting the decision requires another explicit change.
+
+This is a pure boundary operation. It does not implement the Class-9 role/seat
+ordering, ActorPort, observation availability, control authorization, event
+queue, model-admission registry or complete WorldRunner in the plan.
 
 ## Complete physical routing
 
@@ -216,20 +243,29 @@ three contiguous intervals, sends two actual liquid products to one tank,
 stores residue separately, and carries off-gas through a physical accumulator.
 The accumulator stores internal energy as H minus its explicit ideal-gas PV;
 its expansion/compression work enters the process first law.
+After two naphtha-mode intervals, the example explicitly switches to distillate
+mode before its third interval. The declared synthetic stoichiometry predicts
+514 g product in each naphtha interval and 512 g in the distillate interval,
+for 1540 g stored product, without restarting the process checkpoint.
 
-Ten native regression cases independently project atoms and ash from the
+Fourteen native regression cases independently project atoms and ash from the
 fixture formulas, check total material across stocks/exports, calculate the
 process energy balance, and exercise late capacity, actual H2 shortage, utility,
 work, mapping, chronology and pinned-context refusals. Full operational
 checkpoints, including the accepted sequence and release coverage, are compared
 before and after refusals. Smaller accepted retries demonstrate that failed
 intervals neither consume stock nor advance history.
+The added cases exercise actual product changes after an explicit decision,
+unchanged cumulative accounting, rejected stale/time-mismatched decisions,
+same-boundary mode-cycle replay, a forbidden utility-envelope change and a late
+capacity failure after an accepted mode change. The smaller distillate retry
+predicts 898 g total stored product against a 1000 g capacity.
 
 On an authorized RCH worker or DSR build host:
 
     cargo test --locked -p forl-world --test settlement
     cargo run --locked -p forl-world --example plant_dispatch
 
-Source/API review and independent arithmetic checks were completed. The
-execution workspace was unavailable; these native tests and the executable
-fixture have not been compiled or run in this session.
+Source/API review, WASM formatting, Rust syntax parsing and independent arithmetic
+checks were completed. These native tests and the executable fixture require an
+authorized Rust build worker; they have not been compiled or run in this session.

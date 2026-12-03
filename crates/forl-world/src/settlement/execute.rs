@@ -23,7 +23,7 @@ impl OperationalState<'_> {
     ///
     /// Process cards, graph structure, layout and weights remain pinned by the
     /// admitted FlowsheetSequence. A different operating mode requires an
-    /// explicitly admitted new process checkpoint; no automatic repinning occurs.
+    /// explicit accepted boundary transition; no automatic repinning occurs.
     pub fn settle<E, F>(
         &mut self,
         context: SettlementContext<'_>,
