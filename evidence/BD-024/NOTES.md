@@ -1,11 +1,12 @@
 # BD-024: milestone manifests, `xtask lint milestone`, the workspace-lint roster and G-WS-01
 
 Bead `forl-milest-npx`. The work is implemented and its evidence is below, but the bead is **not closed**. BD-023
-(`forl-cratesreg-e50`) and BD-025 (`forl-deny-fdz`) block it, and both wait on BD-021's aarch64 week-1 receipt. `br`
-refuses to claim BD-024 while they are open, and the bead stays open until they clear (§72.2 rule 3). One acceptance
-criterion also cannot be met yet: the G-WS-01 `GateRunRef` has no predicate digest, because the registered gate row
-lives in `registries/gates.toml`, which BD-086 (M0) creates. The record therefore says `pending`, and it does not
-claim a pass.
+(`forl-cratesreg-e50`) and BD-025 (`forl-deny-fdz`) block it. They first waited on BD-021's aarch64 week-1 receipt;
+BD-021 closed on 2026-12-03, and both are still open. `br` refuses to claim BD-024 while they are open, and the bead
+stays open until they clear (§72.2 rule 3). The first `GateRunRef` (2026-12-01) had no predicate digest, because the
+registered gate row did not exist yet. The second, at `25f1337` (2026-12-03, below), carries the digest registered in
+`registries/gates.toml`, and `xtask lint gate-ref` accepts it. Its verdict is still `pending`, because the owners of
+six of its seven rows are not closed. It does not claim a pass.
 
 ## What was built
 
@@ -82,6 +83,33 @@ What the live run shows:
 - **The WK0 isolated build** (e2e step 3, a fresh target directory) ran `cargo build --locked -p forl-types -p forl-registry -p forl-runtime -p forl-store -p forl-src -p xtask`. It finished in 127 s with exit 0 and compiled 149 packages, among them exactly the six WK0 crates from FORL. The copy of that receipt inside the `GateRunRef` comes from the `lint all` run later in the same job: it reused the built artifacts, so it reports 0 s. It is the same command over the same lockfile, not a second cold build.
 - **G-WS-01 at WK0** ran seven lints: L-1, L-2 and L-4 (`lint deps`), L-5 and L-10 (`check-deps`), the L-11 unsafe clause (`lint unsafe`) and the milestone closure. Each exited 0 with no findings. Every row's verdict is `pending`, not `pass`, because no owner bead (BD-021, 023, 024, 025) is closed. The record's `pending_rows` also lists L-3, L-6, L-7, L-8 and L-9, whose commands do not exist yet.
 
+## G-WS-01 again, at `25f1337` (2026-12-03): the predicate digest is registered
+
+BD-086 registered G-WS-01's predicate row in `registries/gates.toml` (digest `f925e612…51a0`, `bebc9b1`). The gate ran
+again at `main`'s head so that the record carries that digest.
+
+| Field | Value |
+|---|---|
+| Source | commit `25f1337924b117e18dae8896336d808dfcbd3c65`, the head of `main`. The tracked tree was clean (the job's script checks `git diff --quiet HEAD`) |
+| Host | rch worker `ts1`, `x86_64-unknown-linux-gnu`, `rustc 1.100.0-nightly (908501772 2026-08-30)` |
+| Tracker export | `.forl-rch-inputs/issues-head-25f1337.jsonl`, byte-identical to `25f1337`'s `.beads/issues.jsonl`, BLAKE3 `0d73d120…d330` (the record's `tracker_export`) |
+| Predicate digest | `f925e61211bc59a77da171afef8e6b3cc58af363fba105e99b1e193d39b951a0`, equal to the registered row. `xtask lint gate-ref` on the record exits 0 (`"predicate_digest":"matches"`). On the 2026-12-01 record it exits 8, as it should for a `null` digest |
+| Scope | source digest `db23fca0…87db` over 499 files. Recomputed locally from `git show 25f1337:<path>` over the 498 tracked files under `SOURCE_ROOTS`, the digest is `7d0b63c8…6b15`. Adding the untracked `crates/.DS_Store` (macOS Finder metadata, gitignored, which rch synced) gives exactly `db23fca0…87db`. So the run saw `25f1337` plus that one file. `.rchignore` now excludes `.DS_Store` |
+| Rows | L-1, L-2 and L-4 (owner BD-023, in progress), L-5 and L-10 (BD-025, open) and the milestone closure (BD-024, open): exit 0, 0 findings, `pending`. The L-11 unsafe clause: exit 0, 0 findings, `pass` (BD-021 closed). L-3, L-6, L-7 and L-8 are not online (their phases have not started); L-9's command does not exist yet |
+| Result | exit 0, verdict `pending` |
+| `gate_run_ref-25f1337.json` | the `GateRunRef`. BLAKE3 `137b5b56a81a340f2778bf62c7b9b5a4a3cdac44c9b2b4fcd0f72ba7306f67a4` |
+| `lint_all-25f1337.jsonl` | `xtask lint all --gate G-WS-01`'s rows and summary. BLAKE3 `0761c1383fb114c54d437f24845b1336a7b91c8c40d383e27e6605fa6d145105` |
+
+The same job ran `cargo check --workspace --all-targets --locked` (exit 0) and `cargo test -p xtask` (319 passed,
+2 failed). Neither failure is BD-024's:
+
+- BD-023's `deps_transcription_complete` failed because the parallel stream's `72db014` gave `forl-emissions` a
+  `forl-types` edge that its §60.3 cell does not list. §60.3 erratum E-WK0-01 now covers it.
+- BD-031's `live_tree_registration_is_clean` failed on refusal codes raised in the parallel stream's crates without a
+  row in `registries/refusals.toml`.
+
+`cargo fmt --all --check` reported 69 files, none of them in `xtask` or `forl-registry`.
+
 ## Acceptance criteria
 
 - [x] `registries/milestones.toml` lists WK0, M0, M1, M2-PILOT, M2-PUBLIC and M3–M6, with crate and feature sets. It
@@ -101,8 +129,8 @@ What the live run shows:
   - [x] an unreadable `crates.toml` reports errors and exit 5, not a pass;
   - [x] the honest current graph passes;
   - [x] the run is recorded as a `GateRunRef`;
-  - [ ] the predicate digest is not yet hashed from `registries/gates.toml`, which BD-086 creates. The record says
-    `pending`.
+  - [x] the predicate digest is hashed from `registries/gates.toml`: the `25f1337` record carries the registered
+    digest, and `lint gate-ref` accepts it. The 2026-12-01 record, made before the row existed, says `null`.
 - [x] The roster lists every §60.5 lint L-1…L-11 and every named `xtask` lint, each with one owner bead, command,
       phase, gates fed and exit mapping. `lint_roster_one_owner` fails on a duplicate owner and on a missing §60.5 id.
       `lint_roster_owner_closed_without_command` fails on an owner closed while its command is absent.
@@ -116,13 +144,12 @@ What the live run shows:
 
 ## Not verified, or open
 
-- **Not closed, and not closable yet.** BD-023 and BD-025 block BD-024, and both wait on BD-021's aarch64 week-1
-  receipt. That receipt waits on `mminiold`'s build volume, or on another native aarch64 host the owner names
-  through rch or dsr.
-- **The G-WS-01 predicate digest is `null`.** The registered predicate row is BD-086's (M0), in
-  `registries/gates.toml`. Until it exists, `lint all` writes `predicate_digest: null` with the reason, and the
-  verdict is `pending`. `xtask lint gate-ref` checks a record against the row once it exists. It is tested against a
-  test-local `gates.toml` (stale digest → 8, current → 0, absent → 5).
+- **Not closed, and not closable yet.** BD-023 and BD-025 block BD-024. BD-021's aarch64 week-1 receipt, which they
+  waited on, landed on 2026-12-03 (native `mmax`, via dsr), and BD-021 is closed. Both blockers are still open, and
+  G-WS-01's verdict stays `pending` until their owners close them.
+- **The G-WS-01 predicate digest was `null` until 2026-12-03.** The 2026-12-01 record predates the registered row.
+  The `25f1337` record carries it (above). `xtask lint gate-ref` is also tested against a test-local `gates.toml`
+  (stale digest → 8, current → 0, absent → 5).
 - **"Every merge" has no trigger.** The repository's GitHub workflows are disabled, and FORL builds only on rch and
   dsr (owner policy, 2026-12-01). So `lint all --gate G-WS-01` runs when someone runs it on a worker. Nothing yet
   blocks a merge on it.
