@@ -112,6 +112,51 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run production and scheduled cargo on one clock
+
+`forl-clock` now supplies exact fixed clocks, pinned civil-boundary tables and
+a deterministic event queue. `forl-world::scheduling::OperationalSimulation`
+uses that queue to advance the existing audited tank/process world to the next
+clock boundary, event or requested stop. It settles the preceding interval
+before applying events at its end: a cargo arriving at time `t` cannot fund
+production ending at `t`.
+
+A complete boundary is staged atomically, including native physical state,
+control state, pending events and history. A late failure retains earlier
+accepted boundaries and returns their receipts, while preserving the failed
+boundary for retry. Work remains charged. Each successful receipt retains the
+scheduled event identities and their actual native effects. Current-time
+events run without a zero-length process interval; acknowledged event identities
+cannot be reused. Same-tick children must follow the complete ordering frontier.
+
+The `scheduled_dispatch` example combines real synthetic feed withdrawals,
+half-hour event splits, cargo replenishment, an intermediate lift, an explicit
+operating-mode change and a final observation. Its independently calculated
+known answer is 514 + 257 + 257 + 512 = **1540 g** of product, a **771 g**
+lift at 1.5 hours and **769 g** of remaining product at 3 hours. With the lift
+disabled, the next interval would take the actual receiving stock to **1028 g**,
+above its **800 g** limit; the world stops at 1.5 hours and keeps the
+unexecuted mode change pending.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example scheduled_dispatch -- lift
+cargo run --locked -p forl-world --example scheduled_dispatch -- hold
+cargo test --locked -p forl-clock
+cargo test --locked -p forl-world --test scheduling
+```
+
+Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.
+Registered clocks split integration intervals; recurring control actions must
+be supplied as explicit events. Drivers must own isolated, deterministic state
+and integrate quantities for the actual interval. This example's fixed
+per-interval heat allowance and one-interval gas buffer do not establish full
+physical invariance under timestep changes. The scheduler is a bounded physical
+development slice, with whole-boundary rollback; it does not complete the
+sealed gym or its per-move rejection semantics. BD-060 and BD-149.2 remain open.
+
+
 ## Keep operating through cargo arrivals and storage congestion
 
 `OperationalState::settle_boundary` receives real cargo, transfers opening

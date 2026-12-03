@@ -40,6 +40,17 @@ snapshots.
 
 ## Unreleased
 
+- **Deterministic physical scheduling (BD-060 / BD-149.2, development slice).**
+  Exact fixed/civil-boundary clocks and a replay-resistant, explicitly ordered
+  event queue now drive native tank/process intervals. The operational runner
+  settles physics before boundary events, keeps failed work charged, rolls back
+  a failed complete boundary and returns earlier accepted receipts. The new
+  scheduled_dispatch example integrates actual feed quantities around a 1.5 h
+  cargo/lift and 2 h mode change; its independent synthetic witness is 1540 g
+  generated, 771 g lifted and 769 g retained. Source/API review and Rust
+  formatting checks are complete; native builds/tests remain pending on
+  an authorized RCH/DSR host. These beads and their qualification gates stay open.
+
 - **Owner rulings pending:** OPEN-OWN-02, 04, 15, 17, 18 and 19, and OPEN-DATA-02. See
   [`OWNER_QUESTIONS.md`](https://github.com/Dicklesworthstone/franken_oil_refining/blob/main/planning/beads_conversion/OWNER_QUESTIONS.md).
 - **Archive durable stores (BD-002, OPEN-DATA-03), owner action by 2026-12-15.** The WK0 archive runbook is
