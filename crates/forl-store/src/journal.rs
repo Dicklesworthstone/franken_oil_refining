@@ -100,6 +100,49 @@ impl Journal {
         Ok(expected)
     }
 
+    /// Build the MMR accumulator over all acknowledged record digests in this journal.
+    pub fn mmr(&self) -> crate::MmrAccumulator {
+        let digests: Vec<Digest32> = self.records.iter().map(|r| r.digest).collect();
+        crate::MmrAccumulator::from_digests(&digests)
+    }
+
+    /// Current bagged MMR root digest over all acknowledged records (§62.3, §62.7 step 5).
+    pub fn mmr_root(&self) -> Digest32 {
+        self.mmr().root()
+    }
+
+    /// Produce an MMR inclusion proof for 1-based sequence `seq` against the current root.
+    pub fn inclusion_proof(&self, seq: u64) -> Result<crate::MmrProof, StoreError> {
+        let idx = seq
+            .checked_sub(1)
+            .and_then(|n| usize::try_from(n).ok())
+            .filter(|&i| i < self.records.len())
+            .ok_or(StoreError::Invalid("MMR proof sequence out of range"))?;
+        self.mmr().prove(seq, self.records[idx].digest)
+    }
+
+    /// Build a §62.3 [`Checkpoint`] anchoring the current head, MMR root, and optional projection digest.
+    pub fn checkpoint(&self, projection: Option<Digest32>) -> crate::Checkpoint {
+        let head = self.head();
+        crate::Checkpoint {
+            seq: head.seq,
+            head: head.head,
+            mmr_root: self.mmr_root(),
+            projection,
+            signature: None,
+        }
+    }
+
+    /// Segment header describing this provisional segment (segment 0, first_seq 1, genesis prev).
+    pub fn segment_header(&self) -> crate::SegmentHeader {
+        crate::SegmentHeader {
+            segment: 0,
+            first_seq: 1,
+            prev_last: Anchor::genesis().head,
+            codec: crate::SegmentHeader::PROVISIONAL_CODEC_V1,
+        }
+    }
+
     pub fn append(
         &mut self,
         expected: Anchor,

@@ -14,6 +14,7 @@ resolver = "3"
 members = [
     "crates/forl-balance",
     "crates/forl-basis",
+    "crates/forl-claim",
     "crates/forl-emissions",
     "crates/forl-flowsheet",
     "crates/forl-qty",
@@ -21,6 +22,7 @@ members = [
     "crates/forl-tankage",
     "crates/forl-thermo-bridge",
     "crates/forl-unitops",
+    "crates/forl-wire",
     "crates/forl-world",
     "crates/forl-types",
     "crates/forl-registry",
@@ -41,6 +43,8 @@ repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
 [workspace.dependencies]
 asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
+forl-claim = { path = "crates/forl-claim" }
+forl-wire = { path = "crates/forl-wire" }
 forl-thermo-bridge = { path = "crates/forl-thermo-bridge" }
 forl-basis = { path = "crates/forl-basis" }
 forl-emissions = { path = "crates/forl-emissions" }

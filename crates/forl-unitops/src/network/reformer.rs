@@ -293,7 +293,10 @@ impl<'a> ReformerKernel<'a> {
         let opening_j = opening.stored_energy_on(reference).map_err(Reference)?;
         let opening_elements = opening.inventory.elements(layout).map_err(Inventory)?;
         if opening_elements.ash_ug == 0
-            && opening_elements.atoms_nmol.iter().all(|&amount| amount == 0)
+            && opening_elements
+                .atoms_nmol
+                .iter()
+                .all(|&amount| amount == 0)
             && opening_j != 0
         {
             return Err(EmptyCokeEnergy(opening_j));

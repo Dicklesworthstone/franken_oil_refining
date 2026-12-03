@@ -7,8 +7,8 @@
 
 pub mod amine;
 pub mod cooling_water;
-pub mod fired_heater;
 pub mod fired_boiler;
+pub mod fired_heater;
 pub mod hydrogen;
 pub mod hydrotreater;
 pub mod l0;
@@ -31,8 +31,8 @@ pub use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
 pub use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, InventoryError, MaterialAmount,
-    StreamInventory, TraceAccount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, InventoryError,
+    MaterialAmount, StreamInventory, TraceAccount,
 };
 pub use forl_thermo_bridge::{
     FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy, TotalEnthalpy,

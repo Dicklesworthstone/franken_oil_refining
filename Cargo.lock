@@ -537,6 +537,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-claim"
+version = "0.0.0"
+dependencies = [
+ "forl-qty",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-emissions"
 version = "0.0.0"
 dependencies = [
@@ -560,6 +568,7 @@ dependencies = [
 name = "forl-qty"
 version = "0.0.0"
 dependencies = [
+ "forl-types",
  "fs-math",
 ]
 
@@ -599,7 +608,6 @@ dependencies = [
 name = "forl-stream"
 version = "0.0.0"
 dependencies = [
- "forl-balance",
  "forl-basis",
  "forl-qty",
  "forl-types",
@@ -643,6 +651,13 @@ dependencies = [
  "forl-stream",
  "forl-tankage",
  "forl-thermo-bridge",
+ "forl-types",
+]
+
+[[package]]
+name = "forl-wire"
+version = "0.0.0"
+dependencies = [
  "forl-types",
 ]
 
@@ -1893,6 +1908,7 @@ version = "0.0.0"
 dependencies = [
  "blake3",
  "forl-registry",
+ "forl-src",
  "forl-store",
  "forl-types",
  "proc-macro2",

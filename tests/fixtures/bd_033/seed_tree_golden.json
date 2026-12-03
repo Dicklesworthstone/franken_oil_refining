@@ -1,0 +1,31 @@
+{
+  "schema": "forl.bd033.seed_tree_golden.v1",
+  "root_label": "forl-bd-033-golden-root",
+  "root_digest": "d96f8084f68153408ab57c5a8589277f52962156724c6a3c145ad4b14e5a8ab0",
+  "design_id": "DESIGN-WK0-01",
+  "seed_block_id": "block-0",
+  "purpose": "market_shock",
+  "world_axes": [
+    [
+      "market",
+      17
+    ],
+    [
+      "outage",
+      3
+    ],
+    [
+      "weather",
+      -2
+    ]
+  ],
+  "stream_id": "04286c1e19f69f72feda4b8bdf71fba242c5f8d097c18085ca82f1433851836d",
+  "count_u64": 64,
+  "first_four_u64": [
+    279454484113313107,
+    11115740523140028100,
+    15139367539532698147,
+    9673813042891470084
+  ],
+  "stream_digest": "2565d8d540c7f32e11bd421f50cc86afd3e7d07c86b12ae506830ea18637874b"
+}

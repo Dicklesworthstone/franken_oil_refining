@@ -1,0 +1,14 @@
+[package]
+name = "forl-wire"
+description = "FORL Flange (S0): WorkRequest, CheckedReceipt, QualifiedOutcome, RunnerNeutralRun, stack_lock_preflight, and forl.receipt.v1"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-types = { workspace = true }
+
+[lints]
+workspace = true

@@ -12,19 +12,17 @@ implementing it; this file names the charter, the API, the invariants and the bu
 
 Delivered: the rights layer of §49.3 and the affirmative-use layer (FE-37), with refusals 508, 509, 513 and 514;
 the source catalogue: `registries/sources.toml` (242 rows, D10-v2), its typed parse in `forl-registry`, its load
-through `forl-store`, `SourceCatalogRow`, and 508 `UncataloguedSource`; and the WK0 archive types of §49.7, decoded from
-`registries/archive_snapshots.toml`, with 508 `UncataloguedSource` for a capture of an uncatalogued source; and source
-vintages, recorded through forl-store only for catalogued sources and labelled with their catalogue rights.
+through `forl-store`, `SourceCatalogRow`, §49.2 typed `cadence`, `publication_lag`, `history_start`, and `access`
+declarations (`src/schedule.rs`, lossless over all 242 CSV rows), and 508 `UncataloguedSource`; the WK0 archive types
+of §49.7, decoded from `registries/archive_snapshots.toml`, with 508 `UncataloguedSource` for a capture of an
+uncatalogued source; source vintages with `VintageKind` (`ObservedPayload` vs `ReconstructedLatest`), recorded through
+`forl-store` only for catalogued sources and labelled with their catalogue rights; and `scripts/e2e/bd_035_rights.sh`.
 
 Not delivered, so BD-035 stays open:
 
-- §49.2's typed `cadence`, `publication_lag`, `history_start` and `access` declarations (the CSV text is carried
-  verbatim until they are derived), and the fields the CSV and Appendix I do not hold: `terms_snapshot`, `archive`,
-  `m0_core`, `licensed_standard` and `essential_for`;
-- the `UseGrant` records §49.3 keeps beside each row in `registries/sources.toml`;
-- the vintage semantics `ObservedPayload` against `ReconstructedLatest` and `as_known_at` (with BD-062);
-- the e2e script `scripts/e2e/bd_035_rights.sh` and `evidence/BD-035/`;
-- an aarch64 run.
+- the fields the CSV and Appendix I do not hold (`terms_snapshot`, `archive`, `m0_core`, `licensed_standard`,
+  `essential_for`) and the per-row `UseGrant` records §49.3 keeps beside each row in `registries/sources.toml`;
+- `evidence/BD-035/` and cross-ISA aarch64 verification (blocked upstream by BD-021 / BD-002 / BD-031).
 
 ## API
 

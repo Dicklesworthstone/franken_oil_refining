@@ -1,0 +1,565 @@
+//! §57.4 volume stages, `VolumeBasis`, `MassMedium`, `CapacityBasis`, `HeatingValueBasis`,
+//! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
+
+use crate::unit::{BasisTag, QtyError, QtyLaw, canonical_f64};
+use forl_types::{Encoder, SimTimeNs};
+
+/// Observed liquid temperature in millikelvin (`t_mk > 0`); unit enters digest (DR-X2-11).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ObservedTemp {
+    t_mk: i64,
+}
+
+impl ObservedTemp {
+    pub fn from_millikelvin(t_mk: i64) -> Result<Self, QtyError> {
+        if t_mk <= 0 {
+            return Err(QtyError::InvalidDomain {
+                field: "ObservedTemp.t_mk",
+                detail: "temperature in millikelvin must be strictly positive",
+            });
+        }
+        Ok(Self { t_mk })
+    }
+
+    pub fn from_fahrenheit(temp_f: f64) -> Result<Self, QtyError> {
+        let temp_f = canonical_f64(temp_f, "temp_f")?;
+        let kelvin = (temp_f - 32.0) * (5.0 / 9.0) + 273.15;
+        let mk = (kelvin * 1000.0).round() as i64;
+        Self::from_millikelvin(mk)
+    }
+
+    #[must_use]
+    pub const fn millikelvin(self) -> i64 {
+        self.t_mk
+    }
+
+    #[must_use]
+    pub fn fahrenheit(self) -> f64 {
+        let k = (self.t_mk as f64) / 1000.0;
+        (k - 273.15) * 1.8 + 32.0
+    }
+}
+
+/// Standard reference temperature (§57.4). No constructor defaults silently.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StdTemp {
+    Std60F,
+    Std15C,
+}
+
+impl StdTemp {
+    #[must_use]
+    pub const fn fahrenheit(self) -> f64 {
+        match self {
+            Self::Std60F => 60.0,
+            Self::Std15C => 59.0,
+        }
+    }
+}
+
+/// Derived water-inclusion view of a [`VolumeStage`]. Never stored separately.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WaterBasis {
+    IncludesFreeWater,
+    ExcludesFreeWater,
+    ExcludesFreeWaterAndSw,
+}
+
+/// Derived temperature view of a [`VolumeStage`]. Never stored separately.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TempBasis {
+    Observed(ObservedTemp),
+    Standard(StdTemp),
+}
+
+/// The ONLY four legal volume states (§57.4, EDR C07).
+///
+/// Contradictory combinations (e.g., standard-temperature TOV or observed-temperature GSV)
+/// are unrepresentable by construction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum VolumeStage {
+    /// Total Observed Volume at observed temperature (includes free water and S&W).
+    Tov { t_obs: ObservedTemp },
+    /// Gross Observed Volume at observed temperature (free water deducted).
+    Gov { t_obs: ObservedTemp },
+    /// Gross Standard Volume at standard temperature (VCF applied to GOV).
+    Gsv { std: StdTemp },
+    /// Net Standard Volume at standard temperature (S&W deducted from GSV).
+    Nsv { std: StdTemp },
+}
+
+impl VolumeStage {
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Tov { .. } => "TOV",
+            Self::Gov { .. } => "GOV",
+            Self::Gsv { .. } => "GSV",
+            Self::Nsv { .. } => "NSV",
+        }
+    }
+
+    #[must_use]
+    pub const fn water(self) -> WaterBasis {
+        match self {
+            Self::Tov { .. } => WaterBasis::IncludesFreeWater,
+            Self::Gov { .. } | Self::Gsv { .. } => WaterBasis::ExcludesFreeWater,
+            Self::Nsv { .. } => WaterBasis::ExcludesFreeWaterAndSw,
+        }
+    }
+
+    #[must_use]
+    pub const fn temp(self) -> TempBasis {
+        match self {
+            Self::Tov { t_obs } | Self::Gov { t_obs } => TempBasis::Observed(t_obs),
+            Self::Gsv { std } | Self::Nsv { std } => TempBasis::Standard(std),
+        }
+    }
+}
+
+/// Volume ideality (§57.4, BD-044).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Ideality {
+    /// Component-sum ideal volume at 60 °F: explicitly non-conserved (INV-QTY-02).
+    IdealVol60,
+    /// Directly metered or tank-gauged physical volume.
+    Measured,
+    /// Blend volume adjusted by an explicit shrinkage card.
+    ShrinkageCorrected { card: String },
+}
+
+/// Complete basis tag for a liquid volume (§57.4).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct VolumeBasis {
+    pub stage: VolumeStage,
+    pub ideal: Ideality,
+}
+
+impl VolumeBasis {
+    #[must_use]
+    pub const fn new(stage: VolumeStage, ideal: Ideality) -> Self {
+        Self { stage, ideal }
+    }
+
+    /// Enforce INV-QTY-02: `IdealVol60` is never admitted to a conserved volume reconciliation.
+    pub fn require_conserved_account(&self) -> Result<(), QtyError> {
+        if matches!(self.ideal, Ideality::IdealVol60) {
+            return Err(QtyError::IdealVolumeNotConserved);
+        }
+        Ok(())
+    }
+}
+
+impl BasisTag for VolumeBasis {
+    fn encode_basis(&self) -> Vec<u8> {
+        let mut enc = Encoder::new();
+        enc.field(self.stage.name().as_bytes());
+        match self.stage.temp() {
+            TempBasis::Observed(t) => {
+                enc.field(b"obs_mk");
+                enc.field(&t.millikelvin().to_le_bytes());
+            }
+            TempBasis::Standard(StdTemp::Std60F) => enc.field(b"std60f"),
+            TempBasis::Standard(StdTemp::Std15C) => enc.field(b"std15c"),
+        }
+        match &self.ideal {
+            Ideality::IdealVol60 => enc.field(b"ideal_vol_60"),
+            Ideality::Measured => enc.field(b"measured"),
+            Ideality::ShrinkageCorrected { card } => {
+                enc.field(b"shrinkage_corrected");
+                enc.field(card.as_bytes());
+            }
+        }
+        enc.into_bytes()
+    }
+}
+
+/// Meter class — a measurement method, NEVER a unit (§57.4, §57.7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum MeterClass {
+    Strapped,
+    Atg,
+    Coriolis,
+    Turbine,
+    Ultrasonic,
+    Orifice,
+    Inferred,
+}
+
+/// Measurement metadata paired with a volume reading (§57.4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MeasurementMethod {
+    pub meter: MeterClass,
+    pub calibration_ref: Option<String>,
+    pub bias_group: Option<String>,
+}
+
+/// Reporting convention governing custody/regulatory rounding (§57.4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ReportingConvention {
+    CustodyTicket { rule_name: String },
+    Regulatory { form_id: String },
+    Internal,
+}
+
+/// Mass buoyancy medium (§57.4, INV-QTY-08). Vacuum and InAir masses never mix implicitly.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MassMedium {
+    Vacuum,
+    InAir {
+        rho_air_kg_m3: f64,
+        rho_weights_kg_m3: f64,
+    },
+}
+
+/// Convert apparent mass in air to mass in vacuum (INV-QTY-08, W-QTY-3).
+///
+/// `m_vac = m_air * (1 - rho_air / rho_weights) / (1 - rho_air / rho_liq)`.
+/// With `rho_air = 1.2`, `rho_weights = 8000`, `rho_liq = 850` kg/m³, ratio ≈ `1.00126`.
+pub fn mass_in_air_to_vacuum(
+    mass_air: f64,
+    medium: MassMedium,
+    rho_liq_kg_m3: f64,
+) -> Result<f64, QtyError> {
+    let mass_air = canonical_f64(mass_air, "mass_air")?;
+    let rho_liq = canonical_f64(rho_liq_kg_m3, "rho_liq_kg_m3")?;
+    if rho_liq <= 0.0 {
+        return Err(QtyError::InvalidDomain {
+            field: "rho_liq_kg_m3",
+            detail: "liquid density must be positive",
+        });
+    }
+    match medium {
+        MassMedium::Vacuum => Err(QtyError::BasisMismatch {
+            law: QtyLaw::InvQty08,
+            detail: "input mass is already in vacuum; refusing duplicate buoyancy conversion"
+                .into(),
+        }),
+        MassMedium::InAir {
+            rho_air_kg_m3,
+            rho_weights_kg_m3,
+        } => {
+            let rho_air = canonical_f64(rho_air_kg_m3, "rho_air_kg_m3")?;
+            let rho_w = canonical_f64(rho_weights_kg_m3, "rho_weights_kg_m3")?;
+            if rho_air < 0.0 || rho_w <= rho_air || rho_liq <= rho_air {
+                return Err(QtyError::InvalidDomain {
+                    field: "MassMedium",
+                    detail: "densities must satisfy 0 <= rho_air < min(rho_weights, rho_liq)",
+                });
+            }
+            let ratio = (1.0 - rho_air / rho_w) / (1.0 - rho_air / rho_liq);
+            canonical_f64(mass_air * ratio, "mass_vac")
+        }
+    }
+}
+
+/// Capacity denominator (§57.4): stream-day vs calendar-day.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CapacityDenominator {
+    StreamDay,
+    CalendarDay,
+}
+
+/// Capacity status (§57.4).
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum CapacityStatus {
+    Nameplate,
+    Permitted { permit: String },
+    Operable,
+    Demonstrated,
+}
+
+/// Unit capacity basis (§57.4). `Demonstrated` requires an explicit valid `(start, end)` window.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CapacityBasis {
+    pub per: CapacityDenominator,
+    pub status: CapacityStatus,
+    pub window: Option<(SimTimeNs, SimTimeNs)>,
+}
+
+impl CapacityBasis {
+    pub fn new(
+        per: CapacityDenominator,
+        status: CapacityStatus,
+        window: Option<(SimTimeNs, SimTimeNs)>,
+    ) -> Result<Self, QtyError> {
+        if matches!(status, CapacityStatus::Demonstrated) && window.is_none() {
+            return Err(QtyError::InvalidDomain {
+                field: "CapacityBasis.window",
+                detail: "Demonstrated capacity must carry an explicit time window",
+            });
+        }
+        if let Some((start, end)) = window
+            && end <= start
+        {
+            return Err(QtyError::InvalidDomain {
+                field: "CapacityBasis.window",
+                detail: "window end must be strictly after start",
+            });
+        }
+        Ok(Self {
+            per,
+            status,
+            window,
+        })
+    }
+}
+
+/// Heating-value basis (§57.4, P1 ruling S1 G02-41): HHV and LHV never mix.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum HeatingValueBasis {
+    Hhv,
+    Lhv,
+}
+
+impl BasisTag for HeatingValueBasis {
+    fn encode_basis(&self) -> Vec<u8> {
+        match self {
+            Self::Hhv => b"hhv".to_vec(),
+            Self::Lhv => b"lhv".to_vec(),
+        }
+    }
+}
+
+/// Provenance grade of a [`VcfRuleCard`] (FE-01, BD-044).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VcfCardGrade {
+    /// Open thermal-expansion equation (internal/planning/model use; NOT custody-ticket grade).
+    OpenEquation,
+    /// User-supplied licensed custody table (e.g., site-owned API MPMS Ch. 11.1 table).
+    LicensedCustodyTable,
+}
+
+/// Volume Correction Factor (VCF) rule card (FE-01, BD-044).
+///
+/// Strictly advances volumes along `TOV -> GOV -> GSV -> NSV`; refuses backwards or
+/// duplicate transitions (e.g. `GSV -> GSV`) and refuses custody-ticket settlement on
+/// an [`VcfCardGrade::OpenEquation`] card (INV-QTY-04).
+#[derive(Clone, Debug, PartialEq)]
+pub struct VcfRuleCard {
+    pub card_id: String,
+    pub grade: VcfCardGrade,
+    pub std_temp: StdTemp,
+    /// Thermal expansion coefficient alpha_60 (1 / °F).
+    pub alpha_per_f: f64,
+    /// Compressibility factor F (1 / psi).
+    pub compressibility_per_psi: f64,
+}
+
+impl VcfRuleCard {
+    pub fn new(
+        card_id: impl Into<String>,
+        grade: VcfCardGrade,
+        std_temp: StdTemp,
+        alpha_per_f: f64,
+        compressibility_per_psi: f64,
+    ) -> Result<Self, QtyError> {
+        let alpha_per_f = canonical_f64(alpha_per_f, "alpha_per_f")?;
+        let compressibility_per_psi =
+            canonical_f64(compressibility_per_psi, "compressibility_per_psi")?;
+        if alpha_per_f <= 0.0 || compressibility_per_psi < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "VcfRuleCard",
+                detail: "alpha_per_f must be positive and compressibility non-negative",
+            });
+        }
+        Ok(Self {
+            card_id: card_id.into(),
+            grade,
+            std_temp,
+            alpha_per_f,
+            compressibility_per_psi,
+        })
+    }
+
+    /// Open thermal correction factor `CTL = exp(-alpha * dT * (1 + 0.8 * alpha * dT))`.
+    pub fn ctl(&self, t_obs: ObservedTemp) -> Result<f64, QtyError> {
+        let dt = t_obs.fahrenheit() - self.std_temp.fahrenheit();
+        let exponent = -self.alpha_per_f * dt * (1.0 + 0.8 * self.alpha_per_f * dt);
+        canonical_f64(fs_math::det::exp(exponent), "ctl")
+    }
+
+    /// Pressure correction factor `CPL = 1 / (1 - F * dP_psi)`.
+    pub fn cpl(&self, gauge_pressure_psi: f64) -> Result<f64, QtyError> {
+        let dp = canonical_f64(gauge_pressure_psi, "gauge_pressure_psi")?;
+        if dp < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "gauge_pressure_psi",
+                detail: "gauge pressure delta must be non-negative",
+            });
+        }
+        let denom = 1.0 - self.compressibility_per_psi * dp;
+        if denom <= 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "gauge_pressure_psi",
+                detail: "compressibility denominator must remain positive",
+            });
+        }
+        canonical_f64(1.0 / denom, "cpl")
+    }
+
+    /// Advance `TOV -> GOV` by deducting free water at the same observed temperature.
+    pub fn tov_to_gov(
+        tov_bbl: f64,
+        basis: &VolumeBasis,
+        free_water_bbl: f64,
+    ) -> Result<(f64, VolumeBasis), QtyError> {
+        let VolumeStage::Tov { t_obs } = basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: basis.stage.name(),
+                to: "GOV",
+            });
+        };
+        let tov = canonical_f64(tov_bbl, "tov_bbl")?;
+        let fw = canonical_f64(free_water_bbl, "free_water_bbl")?;
+        if fw < 0.0 || fw > tov {
+            return Err(QtyError::InvalidDomain {
+                field: "free_water_bbl",
+                detail: "free water must lie in [0, TOV]",
+            });
+        }
+        Ok((
+            canonical_f64(tov - fw, "gov_bbl")?,
+            VolumeBasis::new(VolumeStage::Gov { t_obs }, basis.ideal.clone()),
+        ))
+    }
+
+    /// Advance `GOV -> GSV` using explicit `(ctl, cpl)` factors (or card-computed factors).
+    /// Refuses duplicate VCF (`GSV -> GSV`, `NSV -> GSV`) and refuses custody tickets on open equations.
+    pub fn gov_to_gsv_with_factors(
+        &self,
+        gov_bbl: f64,
+        basis: &VolumeBasis,
+        ctl: f64,
+        cpl: f64,
+        convention: &ReportingConvention,
+    ) -> Result<(f64, VolumeBasis), QtyError> {
+        let VolumeStage::Gov { .. } = basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: basis.stage.name(),
+                to: "GSV",
+            });
+        };
+        if matches!(convention, ReportingConvention::CustodyTicket { .. })
+            && self.grade != VcfCardGrade::LicensedCustodyTable
+        {
+            return Err(QtyError::CustodyCardRequired {
+                detail: format!(
+                    "card {:?} is OpenEquation; custody ticket requires LicensedCustodyTable",
+                    self.card_id
+                ),
+            });
+        }
+        let gov = canonical_f64(gov_bbl, "gov_bbl")?;
+        let ctl = canonical_f64(ctl, "ctl")?;
+        let cpl = canonical_f64(cpl, "cpl")?;
+        if gov < 0.0 || ctl <= 0.0 || cpl <= 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "gov_to_gsv",
+                detail: "GOV must be >= 0 and CTL/CPL must be > 0",
+            });
+        }
+        let gsv = canonical_f64(gov * ctl * cpl, "gsv_bbl")?;
+        Ok((
+            gsv,
+            VolumeBasis::new(VolumeStage::Gsv { std: self.std_temp }, basis.ideal.clone()),
+        ))
+    }
+
+    /// Advance `GSV -> NSV` by deducting sediment & water fraction (`sw_fraction` in `[0, 1)`).
+    pub fn gsv_to_nsv(
+        gsv_bbl: f64,
+        basis: &VolumeBasis,
+        sw_fraction: f64,
+    ) -> Result<(f64, VolumeBasis), QtyError> {
+        let VolumeStage::Gsv { std } = basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: basis.stage.name(),
+                to: "NSV",
+            });
+        };
+        let gsv = canonical_f64(gsv_bbl, "gsv_bbl")?;
+        let sw = canonical_f64(sw_fraction, "sw_fraction")?;
+        if !(0.0..1.0).contains(&sw) || gsv < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "sw_fraction",
+                detail: "S&W fraction must lie in [0, 1) and GSV >= 0",
+            });
+        }
+        let nsv = canonical_f64(gsv * (1.0 - sw), "nsv_bbl")?;
+        Ok((
+            nsv,
+            VolumeBasis::new(VolumeStage::Nsv { std }, basis.ideal.clone()),
+        ))
+    }
+}
+
+/// Shrinkage rule card for light/heavy hydrocarbon blending (BD-044, API MPMS Ch. 12.3 form).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ShrinkageCard {
+    pub card_id: String,
+    /// Open correlation coefficients `S_pct = coeff * c * (100 - c)^0.819 * (delta_api)^2.28`
+    /// where `c` is light-component volume percent (`0..=100`).
+    pub coeff: f64,
+}
+
+impl ShrinkageCard {
+    /// Standard open API MPMS Ch. 12.3 correlation coefficient (`4.86e-8` for percent shrinkage).
+    pub fn open_default(card_id: impl Into<String>) -> Self {
+        Self {
+            card_id: card_id.into(),
+            coeff: 4.86e-8,
+        }
+    }
+
+    /// Compute shrinkage fraction (dimensionless, in `[0, 0.2)`) for mixing light and heavy streams.
+    pub fn shrinkage_fraction(
+        &self,
+        light_vol_bbl: f64,
+        light_api: f64,
+        heavy_vol_bbl: f64,
+        heavy_api: f64,
+    ) -> Result<f64, QtyError> {
+        let vl = canonical_f64(light_vol_bbl, "light_vol_bbl")?;
+        let vh = canonical_f64(heavy_vol_bbl, "heavy_vol_bbl")?;
+        let al = canonical_f64(light_api, "light_api")?;
+        let ah = canonical_f64(heavy_api, "heavy_api")?;
+        if vl < 0.0 || vh < 0.0 || (vl + vh) <= 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "volumes",
+                detail: "blend volumes must be non-negative with positive total",
+            });
+        }
+        let c = 100.0 * vl / (vl + vh);
+        let d_api = (al - ah).abs();
+        if c == 0.0 || c == 100.0 || d_api == 0.0 {
+            return Ok(0.0);
+        }
+        // Compute x^p cleanly via fs_math::det::exp(p * ln(x)).
+        let pow_det = |base: f64, exp: f64| fs_math::det::exp(exp * fs_math::det::ln(base));
+        let s_pct = self.coeff * c * pow_det(100.0 - c, 0.819) * pow_det(d_api, 2.28);
+        canonical_f64(s_pct / 100.0, "shrinkage_fraction")
+    }
+
+    /// Blend two standard-volume streams, returning `(shrinkage_corrected_bbl, shrinkage_loss_bbl, VolumeBasis)`.
+    pub fn blend(
+        &self,
+        std: StdTemp,
+        light_vol_bbl: f64,
+        light_api: f64,
+        heavy_vol_bbl: f64,
+        heavy_api: f64,
+    ) -> Result<(f64, f64, VolumeBasis), QtyError> {
+        let ideal_sum = canonical_f64(light_vol_bbl + heavy_vol_bbl, "ideal_sum")?;
+        let frac = self.shrinkage_fraction(light_vol_bbl, light_api, heavy_vol_bbl, heavy_api)?;
+        let loss = canonical_f64(ideal_sum * frac, "shrinkage_loss")?;
+        let actual = canonical_f64(ideal_sum - loss, "shrinkage_corrected_vol")?;
+        let basis = VolumeBasis::new(
+            VolumeStage::Gsv { std },
+            Ideality::ShrinkageCorrected {
+                card: self.card_id.clone(),
+            },
+        );
+        Ok((actual, loss, basis))
+    }
+}

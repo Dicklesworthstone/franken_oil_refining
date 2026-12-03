@@ -126,14 +126,14 @@ pub enum BudgetError {
         reason: &'static str,
     },
     MissingBudget {
-        refusal: Refusal,
+        refusal: Box<Refusal>,
     },
     Exhausted {
         resource: BudgetResource,
         limit: u64,
         spent: u64,
         requested: u64,
-        refusal: Refusal,
+        refusal: Box<Refusal>,
     },
     Cancelled {
         reason: CancellationReason,
@@ -152,7 +152,9 @@ pub enum BudgetError {
 impl BudgetError {
     pub fn refusal(&self) -> Option<&Refusal> {
         match self {
-            Self::MissingBudget { refusal } | Self::Exhausted { refusal, .. } => Some(refusal),
+            Self::MissingBudget { refusal } | Self::Exhausted { refusal, .. } => {
+                Some(refusal.as_ref())
+            }
             _ => None,
         }
     }
@@ -193,7 +195,9 @@ impl fmt::Display for BudgetError {
 impl std::error::Error for BudgetError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::MissingBudget { refusal } | Self::Exhausted { refusal, .. } => Some(refusal),
+            Self::MissingBudget { refusal } | Self::Exhausted { refusal, .. } => {
+                Some(refusal.as_ref())
+            }
             Self::Registry(error) => Some(error),
             _ => None,
         }
@@ -229,7 +233,9 @@ impl BudgetLedger {
                     "the job did not declare a JobBudget".into(),
                 )
                 .map_err(BudgetError::Registry)?;
-                return Err(BudgetError::MissingBudget { refusal });
+                return Err(BudgetError::MissingBudget {
+                    refusal: Box::new(refusal),
+                });
             }
         };
         if poll_every == 0 {
@@ -253,13 +259,8 @@ impl BudgetLedger {
         })
     }
 
-    pub fn begin_attempt<'a>(
-        &'a mut self,
-        probe: &'a mut dyn FnMut() -> bool,
-    ) -> Result<BudgetAttempt<'a>, BudgetError> {
+    pub(crate) fn begin_raw_attempt(&mut self) -> Result<(), BudgetError> {
         self.ready()?;
-        // A forgotten guard does not run Drop. Keep the lease state here too,
-        // so forgetting it cannot bypass completion/time accounting.
         if self.active {
             return Err(self.stop(BudgetError::Cancelled {
                 reason: CancellationReason::AbandonedAttempt,
@@ -274,9 +275,48 @@ impl BudgetLedger {
                 1,
             ));
         }
-        // The comparison above guarantees this cannot overflow, even at u32::MAX.
         self.attempts_started += 1;
         self.active = true;
+        Ok(())
+    }
+
+    pub(crate) fn finish_raw_attempt(
+        &mut self,
+        cumulative_elapsed_ns: u64,
+    ) -> Result<(), BudgetError> {
+        let result = self.report_elapsed(cumulative_elapsed_ns);
+        self.active = false;
+        result
+    }
+
+    pub(crate) fn abandon_raw_attempt(&mut self) {
+        self.active = false;
+        self.stop(BudgetError::Cancelled {
+            reason: CancellationReason::AbandonedAttempt,
+        });
+    }
+
+    pub(crate) fn charge_work_with_probe(
+        &mut self,
+        units: WorkUnits,
+        probe: &mut dyn FnMut() -> bool,
+    ) -> Result<(), Stop> {
+        self.charge_work(units, probe)
+    }
+
+    pub(crate) fn charge_scratch_public(
+        &mut self,
+        root: ScratchRoot,
+        bytes: u64,
+    ) -> Result<(), BudgetError> {
+        self.charge_scratch(root, bytes)
+    }
+
+    pub fn begin_attempt<'a>(
+        &'a mut self,
+        probe: &'a mut dyn FnMut() -> bool,
+    ) -> Result<BudgetAttempt<'a>, BudgetError> {
+        self.begin_raw_attempt()?;
         Ok(BudgetAttempt {
             ledger: self,
             probe,
@@ -388,7 +428,7 @@ impl BudgetLedger {
                 limit,
                 spent,
                 requested,
-                refusal,
+                refusal: Box::new(refusal),
             },
             Err(error) => BudgetError::Registry(error),
         };

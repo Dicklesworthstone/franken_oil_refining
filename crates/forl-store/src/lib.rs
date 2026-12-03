@@ -7,6 +7,7 @@ mod error;
 mod frame;
 mod journal;
 mod migration;
+mod mmr;
 mod projection;
 mod record;
 mod refusal;
@@ -21,6 +22,11 @@ pub use error::StoreError;
 pub use journal::Journal;
 pub use migration::{
     LockEvent, LockedSchema, MIGRATION_SCHEMA, MigrationLock, REGISTRY_LOCK_RULINGS, SchemaStatus,
+};
+pub use mmr::{
+    CHECKPOINT_DOMAIN, Checkpoint, MMR_LEAF_DOMAIN, MMR_NODE_DOMAIN, MMR_ROOT_DOMAIN,
+    MmrAccumulator, MmrProof, ProofStep, SEGMENT_HEADER_DOMAIN, SegmentHeader, SiblingSide,
+    contains_secret_marker,
 };
 pub use projection::{IndexedRecord, MEMINDEX_DIGEST, MemIndex, Projection, ProjectionMismatch};
 pub use record::{Anchor, Body, Entry, INLINE_LIMIT, LogRecord, Metadata};

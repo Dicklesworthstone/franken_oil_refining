@@ -1,0 +1,19 @@
+[package]
+name = "forl-claim"
+description = "FORL Retain core (K0): Claim<T>, EvidenceFloor antichains, FE-23 lanes, ClaimState/KnowledgeState, TransferValidation, and NL-1..8 no-laundering laws"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-types = { workspace = true }
+forl-qty = { workspace = true }
+
+[features]
+default = []
+data-fitness = []
+
+[lints]
+workspace = true

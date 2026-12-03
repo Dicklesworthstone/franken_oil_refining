@@ -245,7 +245,11 @@ impl HydrogenHeaderCard {
             return Err(InvalidSpecification);
         }
         let sources: BTreeSet<_> = spec.sources.iter().map(|source| &source.unit).collect();
-        let consumers: BTreeSet<_> = spec.consumers.iter().map(|consumer| &consumer.unit).collect();
+        let consumers: BTreeSet<_> = spec
+            .consumers
+            .iter()
+            .map(|consumer| &consumer.unit)
+            .collect();
         if sources.len() != spec.sources.len() || consumers.len() != spec.consumers.len() {
             return Err(InvalidSpecification);
         }

@@ -1,0 +1,24 @@
+# `forl-basis` contract
+
+Layer K (tier K0, pure kernel), codename Assay / Piperack (§60.3, BD-376.1). Subject to OPEN-OWN-09 local-first policy until ruled.
+
+## Charter
+
+Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `ComponentIx`, `FormulaColumn`), TBP grids/curves/bindings, structural projections, realizability checks, and the `ExactApportioner` trait boundary that keeps material-balance apportionment one-way from lower-layer consumers.
+
+## API
+
+- `ComponentLayout`, `ComponentKind`, `FormulaColumn`, `ComponentIx`, `LayoutError`
+- `TbpGrid`, `TbpBasisPair`, `TbpCurveError`, `TbpKnot`, `TbpShape`, `TbpLump`, `TbpSpecies`, `TbpSpeciesBinding`
+- `StructuralInventory`, `StructuralProjection`, `realizability`
+- `ExactApportioner`, `RecipientWeight`, `ColumnSplit`
+
+## Invariants
+
+- `#![forbid(unsafe_code)]` (L-11).
+- K0 Cx-free kernel: no clock, no RNG, no IO, no `asupersync` (INV-RT-03).
+- Depends only on `forl-types` (S0).
+
+## Determinism
+
+C0 exact integer / canonical ordering for layouts and apportionments; TBP projections are pure functions of declared knots.

@@ -13,8 +13,5 @@ forl-basis.workspace = true
 forl-qty.workspace = true
 forl-types.workspace = true
 
-[dev-dependencies]
-forl-balance = { path = "../forl-balance" }
-
 [lints]
 workspace = true

@@ -1,4 +1,13 @@
-//! Deterministic elementary functions used by FORL physical-property models (§61.5).
+//! FORL quantities, volume/capacity bases, exact amounts, money, rounding, VCF/shrinkage cards,
+//! and deterministic elementary math (§57, §61.5; BD-043.1..3, BD-044).
 #![forbid(unsafe_code)]
 
 pub use fs_math::det;
+
+mod exact;
+mod unit;
+mod volume;
+
+pub use exact::*;
+pub use unit::*;
+pub use volume::*;

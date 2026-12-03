@@ -9,6 +9,24 @@ use forl_store::{Anchor, Journal, StoreError, Vintage};
 use forl_types::{AxisStamp, Refusal, RefusalAdapterError, SourceId};
 use std::fmt;
 
+/// Epistemic provenance of a source vintage payload (§49.6; BD-035/BD-062).
+///
+/// - [`VintageKind::ObservedPayload`]: exact raw bytes captured at the vintage's real publication instant.
+/// - [`VintageKind::ReconstructedLatest`]: a historical series reconstructed from a later revision table
+///   where point-in-time releases were not preserved; never silently promoted to point-in-time observed.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum VintageKind {
+    ObservedPayload,
+    ReconstructedLatest,
+}
+
+impl VintageKind {
+    #[must_use]
+    pub const fn is_point_in_time_observed(self) -> bool {
+        matches!(self, Self::ObservedPayload)
+    }
+}
+
 /// Why a vintage was not recorded.
 #[derive(Debug)]
 pub enum VintageError {

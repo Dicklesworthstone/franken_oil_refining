@@ -15,6 +15,7 @@ mod grant;
 mod ids;
 mod licence;
 mod rights;
+mod schedule;
 mod vintage;
 
 pub use archive::{
@@ -41,7 +42,10 @@ pub use rights::{
     Audience, Confidentiality, DerivationKind, PublicRelease, PublicationVerdict, RightsOps,
     RightsRefusal,
 };
-pub use vintage::VintageError;
+pub use schedule::{
+    AccessDeclaration, AccessProtocol, Cadence, CadenceKind, HistoryStart, LagBound, PublicationLag,
+};
+pub use vintage::{VintageError, VintageKind};
 
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).
 pub(crate) const RAISED_BY: &str = "forl-src";
