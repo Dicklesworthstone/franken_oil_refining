@@ -14,6 +14,12 @@ Subcommands:
             non-scratch stores on different media, one off-site);
   dryrun    copy one small file into every counted store, read it back and re-hash it (BD-002's dry run). Every
             store must be mounted; it refuses before copying if the designation does not pass `stores`.
+  record    the G-DATA-SNAP-00 arm 00a record (BD-013, "the G-DATA-SNAP-00 evidence check"): all ten rows through
+            `check`, one row per WK0 #, at least two counted stores per row (BD-289's copies), no archived byte in a
+            file git tracks; then the two counts (accounted for, archived outside git) with denominators, the
+            SOURCE_GONE, Partial and lost lists, the EP 724 deadline line, the verdict (Pass, or Fail under the
+            scoped disposition "SOURCE_GONE plus mirror; never fabricate") and the GateRunRef. It appends the record
+            and logs and writes the generated view; a refusal writes nothing and prints the census with each problem.
 
 Standalone on purpose: the workspace and `xtask` do not exist on day one. It needs Python 3.11+ (stdlib only) and
 the `b3sum` CLI for BLAKE3; both versions are recorded in every capture.
@@ -21,8 +27,9 @@ the `b3sum` CLI for BLAKE3; both versions are recorded in every capture.
 Exit codes: 0 pass | 2 refused before any work (919 job_budget_undeclared, or a scratch or temporary intake) |
 5 incomplete (SourceGone, Partial, a missing blob, a count mismatch, a missing terms snapshot or rights link, or a
 missing escalation record; or a store designation refused with 506 `scratch_store_designated` or
-`store_designation_insufficient`, or 902 for a malformed one) | 8 integrity (505 digest_mismatch, or a replay whose
-objects differ from the committed row).
+`store_designation_insufficient`, or 902 for a malformed one; in `record`, a missing or second WK0 row) | 8
+integrity (505 digest_mismatch, or a replay whose objects differ from the committed row; in `record`, a corpus with
+fewer than two counted copies, an archived byte in a tracked file, or a planted control that passed).
 
 Rules kept from the plan: no bytes in git (the repository keeps URL, UTC and BLAKE3 locators only); a scratch path is
 never the intake (DR-X1-18); a dead URL is logged SOURCE_GONE with the mirror tried and nothing is substituted; the row
@@ -957,6 +964,383 @@ def cmd_merge(a):
     return 8 if bad else 0
 
 
+# ── the G-DATA-SNAP-00 arm 00a record (BD-013) ──────────────────────────────────────────────────────────────────
+WK0_IDS = [f"WK0-{n:02d}" for n in range(1, 11)]
+EP724_ID, EP724_TARGET, EP724_END = "WK0-10", "2026-12-20", "2026-12-31"
+# Direct consumers of each corpus (BD-013's table); forl-src computes the full degradation set at M0 (§48.17).
+CONSUMERS = {
+    "WK0-01": ["BD-065 (ICR ingest)", "BD-345 (ICR 20% sealed partition)"],
+    "WK0-02": ["BD-065 (GHGRP Y/C/P/MM)", "BD-345 (RY2022-2023 sealed)"],
+    "WK0-03": ["the TRI census check (§50.4), as declared to forl-src"],
+    "WK0-04": ["BD-065 (NEI)", "BD-345 (20% of states sealed)"],
+    "WK0-05": ["the HIFLD and EIA Atlas geometry consumers, as declared to forl-src"],
+    "WK0-06": ["BD-069 (CSB index FED-14)"],
+    "WK0-07": ["the DOE CESER trail consumers, as declared to forl-src"],
+    "WK0-08": ["the CEC Fuels Watch consumers, as declared to forl-src"],
+    "WK0-09": ["BD-067 (StatCan, ECCC)", "BD-345 (open assays 20% sealed; ASY-15 attribution)"],
+    "WK0-10": ["EP 724 Netback freight (§20.9), as declared to forl-src"],
+}
+DISPOSITION = "SOURCE_GONE plus mirror; never fabricate"
+
+
+def _status_gap_text(r):
+    """The status line inspect_snapshot adds for a Partial or SourceGone row: a scoped result here, not a refusal."""
+    return f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"
+
+
+def tracked_blake3(root):
+    """BLAKE3 of every non-empty file git tracks under `root`, as {hex: path}; None when git cannot list them."""
+    try:
+        out = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    paths = [os.path.join(root, p) for p in out.decode("utf-8", "replace").split("\0") if p]
+    paths = [p for p in paths if os.path.isfile(p) and not os.path.islink(p) and os.path.getsize(p) > 0]
+    return {h: os.path.relpath(p, root) for p, h in b3_files(paths).items()}
+
+
+def part_verdicts(r, contents_ok):
+    """Each part's arm-00a result: pass (Captured), source_gone (SourceGone with its mirror's bytes held), lost
+    (SourceGone with no mirror) or partial. A row's top-level mirror stands for a one-part row's part."""
+    out = []
+    for p in r.get("parts", []):
+        st = p.get("status")
+        mirror = p.get("mirror", r.get("mirror") if len(r.get("parts", [])) == 1 else None)
+        held = [f for f in r.get("files", []) if f.get("part") == p.get("part")]
+        e = {"part": p.get("part"), "status": st, "files": len(held), "bytes": sum(f["byte_len"] for f in held)}
+        if st == "Captured":
+            e["arm_00a"] = "pass"
+        elif st == "SourceGone":
+            e["mirror"] = mirror
+            e["mirror_bytes_held"] = bool(mirror) and bool(held) and contents_ok
+            e["arm_00a"] = "source_gone" if e["mirror_bytes_held"] else "lost"
+        else:
+            e["missing"] = list(p.get("missing", []))
+            e["arm_00a"] = "partial"
+        out.append(e)
+    return out
+
+
+def canonical_rows(rows):
+    """The scope serialization: rows by snapshot id, parts by name, files by (path, blake3); the same census always
+    has one scope, whatever the file's row order (X2 #14)."""
+    def norm(r):
+        r = dict(r)
+        r["files"] = sorted(r.get("files", []), key=lambda f: (f["path"], f["blake3"]))
+        r["parts"] = sorted(r.get("parts", []), key=lambda p: p.get("part", ""))
+        return r
+    rows = sorted((norm(r) for r in rows), key=lambda r: r["snapshot_id"])
+    return json.dumps(rows, sort_keys=True, separators=(",", ":"), default=str, ensure_ascii=True)
+
+
+def toml_value(v):
+    """`tstr` with null keys dropped (TOML has no null) and nested tables kept inline."""
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{json.dumps(k)} = {toml_value(x)}" for k, x in v.items() if x is not None) + " }"
+    if isinstance(v, list):
+        return "[" + ", ".join(toml_value(x) for x in v if x is not None) + "]"
+    return tstr(v)
+
+
+def render_view(rec):
+    """docs/delivery/gates/G-DATA-SNAP-00.md: a generated view of the record, never the record (§70.2 rule 5)."""
+    m = rec["measured"]
+    lines = [
+        "# G-DATA-SNAP-00 (alias GATE-DATA-SNAP-00)",
+        "",
+        "Generated by `scripts/archive/forl_archive.py record` from the arm 00a record; edit the record's inputs, never "
+        "this file.",
+        "",
+        f"- Arm 00a verdict: **{rec['verdict']}** ({rec['verdict_rule']})",
+        f"- Record digest: `{rec['record_digest']}`; scope `{rec['gate_run_ref']['scope']}`",
+        f"- Accounted for: {m['accounted_for']['n']}/{m['accounted_for']['of']}",
+        f"- Archived outside git: {m['archived']['n']}/{m['archived']['of']} ({m['archived']['bytes']} bytes)",
+        f"- SOURCE_GONE: {len(m['source_gone'])} part(s); Partial: {len(m['partial'])} row(s); lost: "
+        f"{len(m['lost'])} part(s)",
+        f"- EP 724 deadline: {rec['deadline']['line']}",
+        f"- Arm 00b: {rec['arm_00b']['verdict']}",
+        "",
+        "| Snapshot | Status | Arm 00a | Files | Bytes | Counted stores |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c in rec["corpora"]:
+        lines.append(f"| {c['snapshot_id']} | {c['status']} | {c['arm_00a']} | {c['files']} | {c['bytes']} | "
+                     f"{len(c['stores'])} |")
+    if rec["exclusions"]:
+        lines += ["", "## Exclusions (consumers of corpora that do not pass)", ""]
+        lines += [f"- {e['snapshot_id']} ({e['arm_00a']}): {'; '.join(e['consumers'])}" for e in rec["exclusions"]]
+    return "\n".join(lines) + "\n"
+
+
+def census(a):
+    """Arm 00a over the register: every check result, the refusal problems in the e2e step order, and the counts."""
+    reg_path = a.registry
+    try:
+        with open(reg_path, "rb") as fh:
+            reg_bytes = fh.read()
+        parsed = tomllib.loads(reg_bytes.decode("utf-8"))
+    except FileNotFoundError:
+        refuse(506, "input_missing_or_unreadable", 5, registry=reg_path)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        refuse(902, "registry_load_rejected", 5, registry=reg_path, reason=str(e))
+    rows = parsed.get("snapshot", [])
+    designation = parsed.get("designation")
+    intake = valid_intake(a.intake, create=False)
+    steps = {"ids": [], "rows": [], "copies": [], "git": []}  # e2e steps 2, 3, 4 and condition 7
+    seen = {}
+    for i, r in enumerate(rows):
+        sid = r.get("snapshot_id")
+        if sid not in WK0_IDS:
+            steps["ids"].append((5, sid, f"902 registry_load_rejected: row {i} has snapshot id {sid!r}, not one of "
+                                         "WK0-01..WK0-10"))
+            continue
+        if sid in seen:
+            steps["ids"].append((5, sid, f"902 registry_load_rejected: a second {sid} row (rows {seen[sid]} and {i}); "
+                                         "one row per WK0 # (P1 ruling S1 G01-9)"))
+            continue
+        seen[sid] = i
+    for sid in WK0_IDS:
+        if sid not in seen:
+            steps["ids"].append((5, sid, f"506 input_missing_or_unreadable: no {sid} row; the corpus has no status "
+                                         "(Pending), and the check refuses rather than assume"))
+    d_report, d_problems = check_designation(designation)
+    listed = {s.get("store_id") for s in (designation or {}).get("stores", []) if isinstance(s, dict)}
+    for c, k, t in d_problems:  # copies count only under a designation that passes BD-002's predicate
+        steps["copies"].append((8 if c == 505 else 5, None, f"{c} {k}: {t}"))
+    designated = set() if d_problems else listed
+    corpora = []
+    for sid in WK0_IDS:
+        if sid not in seen:
+            continue
+        r = rows[seen[sid]]
+        # a row holds its bytes in the intake it names (WK0-08's FE-37 quarantine intake); a row naming none uses
+        # --intake. The named intake must be a file:// path outside scratch storage that exists (DR-X1-18).
+        row_intake = intake
+        if r.get("intake"):
+            p = locator_path(r["intake"])
+            if p is None:
+                steps["rows"].append((5, sid, f"902 registry_load_rejected: intake {r['intake']!r} is not a file:// "
+                                              "locator with an absolute path"))
+            else:
+                row_intake, hits = scratch_hits(p)
+                if hits:
+                    steps["rows"].append((5, sid, f"506 scratch_store_designated: the intake {r['intake']} lies under "
+                                                  f"scratch storage ({', '.join(hits)})"))
+                elif not os.path.isdir(row_intake):
+                    steps["rows"].append((5, sid, f"506 input_missing_or_unreadable: the intake {r['intake']} is not "
+                                                  "reachable"))
+        res = inspect_snapshot(r, row_intake)
+        gap = _status_gap_text(r)
+        problems = [t for t in res["problems"] if t != gap]
+        # conditions 3, 5 and 6 with their registered codes: a count that differs from the index is 505 (exit 8); a
+        # missing terms snapshot or rights link is 506 (exit 5). A crawl's archived index is its frozen denominator of
+        # investigations, compared with `investigations`; the other kinds list objects, compared with `index_count`.
+        rederived = res.get("index_count_rederived")
+        field = "investigations" if r.get("index_kind") == "crawl" else "index_count"
+        if rederived is not None and rederived != r.get(field):
+            steps["rows"].append((8, sid, f"505 digest_mismatch: count: the archived index lists {rederived} "
+                                          f"item(s); the row records {field} {r.get(field)}"))
+        if len(r.get("files", [])) != r.get("file_count"):
+            steps["rows"].append((8, sid, f"505 digest_mismatch: count: the manifest lists {len(r.get('files', []))} "
+                                          f"file(s); the row records file_count {r.get('file_count')}"))
+        for key, text in (("terms_snapshot", "terms_snapshot missing"), ("rights_link", "rights link missing")):
+            if not r.get(key):
+                steps["rows"].append((5, sid, f"506 input_missing_or_unreadable: {sid} has no {key}; each corpus "
+                                              "needs its terms snapshot (BLAKE3) and a source-rights row"))
+        for t in problems:
+            if t not in ("terms_snapshot missing", "rights link missing"):
+                steps["rows"].append((8 if t.startswith("505") else 5, sid, t))
+        contents_ok = not problems
+        parts = part_verdicts(r, contents_ok)
+        for p in parts:
+            if p["status"] == "SourceGone" and not p.get("mirror") and p["files"]:
+                steps["rows"].append((5, sid, f"902 registry_load_rejected: archive/source-gone-substitute: part "
+                                              f"{p['part']} is SourceGone with no mirror yet lists {p['files']} "
+                                              "file(s); nothing is put in a gone source's place"))
+        if r.get("status") == "Captured" and (r.get("mirror") or r.get("last_seen")
+                                              or any(q.get("mirror") for q in r.get("parts", []))):
+            steps["rows"].append((5, sid, "902 registry_load_rejected: a mirror capture labelled Captured; a "
+                                          "SOURCE_GONE corpus is never counted as archived"))
+        stores = list(r.get("stores", []))
+        counted = [s for s in stores if s in designated]
+        if len(counted) < 2:
+            steps["copies"].append((8, sid, f"single copy: {sid} has {len(counted)} counted store(s) "
+                                            f"({', '.join(counted) or 'none'}); arm 00b's copy evidence needs at "
+                                            "least two (BD-289)"))
+        uncounted = [s for s in stores if s not in listed]
+        if uncounted:
+            steps["copies"].append((5, sid, f"902 registry_load_rejected: {sid} names stores the designation does "
+                                            f"not list: {', '.join(map(str, uncounted))}"))
+        verdicts = {p["arm_00a"] for p in parts} or {"partial"}
+        row_00a = ("pass" if verdicts == {"pass"} else "source_gone" if verdicts <= {"pass", "source_gone"}
+                   else "lost" if "lost" in verdicts and "partial" not in verdicts else "partial")
+        archived = r.get("status") == "Captured" and verdicts == {"pass"} and contents_ok
+        corpora.append({"snapshot_id": sid, "source_ids": r.get("source_ids", []), "status": r.get("status"),
+                        "arm_00a": row_00a, "archived": archived, "parts": parts,
+                        "files": len(r.get("files", [])), "bytes": sum(f["byte_len"] for f in r.get("files", [])),
+                        "manifest": r.get("manifest"), "url": r.get("url"), "retrieved_utc": r.get("retrieved_utc"),
+                        "terms_snapshot": r.get("terms_snapshot"), "rights_link": r.get("rights_link"),
+                        "intake": r.get("intake"), "stores": stores, "counted_stores": counted,
+                        "missing": list(r.get("missing", [])), "mirror": r.get("mirror"),
+                        "check": {k: res[k] for k in ("files", "bytes", "objects_rehashed", "index_count",
+                                                      "index_count_rederived", "contents_verified", "exit")}})
+    objects = {f["blake3"]: (c["snapshot_id"], f["path"]) for c in corpora
+               for f in rows[seen[c["snapshot_id"]]].get("files", []) if f.get("byte_len", 0) > 0}
+    tracked = tracked_blake3(a.root)
+    if tracked is None:
+        steps["git"].append((5, None, f"506 input_missing_or_unreadable: git cannot list {a.root}; the no-bytes-in-git "
+                                      "condition is unchecked"))
+    else:
+        for h, (sid, path) in sorted(objects.items()):
+            if h in tracked:
+                steps["git"].append((8, sid, f"bytes in git: {tracked[h]} is {sid}'s object {path} (blake3:{h})"))
+    return reg_bytes, rows, designation, d_report, d_problems, corpora, steps
+
+
+def deadline_line(corpora):
+    c = next((x for x in corpora if x["snapshot_id"] == EP724_ID), None)
+    if c is None or not c.get("retrieved_utc"):
+        return {"snapshot_id": EP724_ID, "retrieved_utc": None, "target": EP724_TARGET, "end": EP724_END,
+                "state": "no capture", "line": f"EP 724 ({EP724_ID}) has no capture"}
+    day = str(c["retrieved_utc"])[:10]
+    state = ("target met" if day <= EP724_TARGET else "target missed, before end" if day <= EP724_END
+             else "end missed")
+    return {"snapshot_id": EP724_ID, "retrieved_utc": c["retrieved_utc"], "target": EP724_TARGET, "end": EP724_END,
+            "state": state, "line": f"EP 724 retrieved {c['retrieved_utc']}: {state} (DESIGN target {EP724_TARGET}, "
+                                    f"end {EP724_END})"}
+
+
+def cmd_record(a):
+    budget = declared_budget(a)
+    run_utc = a.utc or utcnow()
+    reg_bytes, rows, designation, d_report, d_problems, corpora, steps = census(a)
+    dl = deadline_line(corpora)
+    if dl["state"] == "end missed":
+        for c in corpora:
+            if c["snapshot_id"] == EP724_ID:
+                c["arm_00a"], c["archived"] = "lost", False
+    measured = {
+        "accounted_for": {"n": len(corpora), "of": 10},
+        "archived": {"n": sum(c["archived"] for c in corpora), "of": 10,
+                     "bytes": sum(c["bytes"] for c in corpora if c["archived"])},
+        "source_gone": [{"snapshot_id": c["snapshot_id"], "part": p["part"], "mirror": p.get("mirror"),
+                         "mirror_bytes_held": p["mirror_bytes_held"]}
+                        for c in corpora for p in c["parts"] if p["status"] == "SourceGone"],
+        "partial": [{"snapshot_id": c["snapshot_id"],
+                     "parts": [{"part": p["part"], "missing": p["missing"]} for p in c["parts"]
+                               if p["arm_00a"] == "partial"],
+                     "missing": c["missing"]} for c in corpora if c["arm_00a"] == "partial"],
+        "lost": [{"snapshot_id": c["snapshot_id"], "part": p["part"], "mirror_tried": p.get("mirror")}
+                 for c in corpora for p in c["parts"] if p["arm_00a"] == "lost"]
+                + ([{"snapshot_id": EP724_ID, "part": None, "mirror_tried": None, "why": "captured after the end"}]
+                   if dl["state"] == "end missed" else []),
+    }
+    problems = []
+    exit_code = 0
+    for step in ("ids", "rows", "copies", "git"):
+        if steps[step] and not exit_code:
+            exit_code = max(code for code, _, _ in steps[step])
+        problems += [{"step": step, "exit": code, "snapshot_id": sid, "detail": t} for code, sid, t in steps[step]]
+    controls = None
+    if a.controls:
+        try:
+            with open(a.controls, "rb") as fh:
+                cbytes = fh.read()
+            controls = json.loads(cbytes)
+        except (OSError, ValueError) as e:
+            refuse(506, "input_missing_or_unreadable", 5, controls=a.controls, reason=str(e))
+        passed = [c.get("name") for c in controls.get("planted", []) if not c.get("refused")]
+        if passed or not controls.get("planted") or not controls.get("honest", {}).get("passed"):
+            problems.append({"step": "controls", "exit": 8, "snapshot_id": None,
+                             "detail": f"INC0: planted control(s) passed: {passed}" if passed
+                             else "the controls file has no planted results or its honest control did not pass"})
+            exit_code = exit_code or 8
+        controls = {"file_blake3": "blake3:" + b3_bytes(cbytes), **controls}
+    base = {"gate": "G-DATA-SNAP-00", "arm": "00a", "phase": "WK0", "kind": "DataAcquisition",
+            "measured": measured, "deadline": dl, "corpora": corpora, "run_utc": run_utc}
+    if exit_code:
+        out = {"refused": True, "exit": exit_code, "record_written": False, "problems": problems,
+               "designation": {"report": d_report,
+                               "problems": [{"code": c, "subcase": k, "detail": t} for c, k, t in d_problems]},
+               **base}
+        emit(out, a.output)
+        return exit_code
+    passing = all(c["arm_00a"] in ("pass", "source_gone") for c in corpora) and dl["state"] != "end missed"
+    not_passing = [c for c in corpora if c["arm_00a"] not in ("pass", "source_gone")]
+    links = []
+    if a.links and os.path.exists(a.links):
+        with open(a.links, encoding="utf-8") as fh:
+            links = [json.loads(line) for line in fh if line.strip()]
+    links_00b = [x for x in links if x.get("arm") == "00b"]
+    first = min((str(c["retrieved_utc"]) for c in corpora if c.get("retrieved_utc")), default=None)
+    designation_canon = json.dumps(designation, sort_keys=True, separators=(",", ":"), default=str)
+    tool = tool_versions()
+    rec = {
+        **base,
+        "verdict": "Pass" if passing else "Fail",
+        "verdict_rule": "every corpus, and every part, Captured or SourceGone with mirror bytes held; EP 724 before "
+                        f"{EP724_END} (P1 ruling S1 G01-18)" if passing else f"scoped disposition: {DISPOSITION}",
+        "disposition": None if passing else {
+            "fallback": DISPOSITION,
+            "lost": measured["lost"],
+            "partial": [x["snapshot_id"] for x in measured["partial"]],
+            "claims_withheld": "the consumers below refuse 506 (reason SourceGone) for what the corpus lacks; "
+                               "forl-src computes the degradation sets for the M0 report (§48.17)"},
+        "exclusions": [{"snapshot_id": c["snapshot_id"], "arm_00a": c["arm_00a"],
+                        "consumers": CONSUMERS[c["snapshot_id"]]} for c in not_passing],
+        "arm_00b": {"verdict": "linked" if links_00b else "awaiting BD-038's second-machine re-hash",
+                    "links": links_00b, "open_data_03": (designation or {}).get("open_data_03"),
+                    "copy_evidence": [{"snapshot_id": c["snapshot_id"], "counted_stores": c["counted_stores"]}
+                                      for c in corpora],
+                    "note": "BD-013 records BD-289's copies; the 00b verdict is BD-038's, appended as a link row"},
+        "gate_run_ref": {
+            "kind": "gate_run_ref", "schema": "forl.gate_run_ref.v1", "gate": "G-DATA-SNAP-00", "arm": "00a",
+            "predicate_digest": None,
+            "predicate_source": "pending: registries/gates.toml is BD-086's (M0); an inline predicate text is never "
+                                "hashed",
+            "scope": "blake3:" + b3_bytes(canonical_rows([rows[i] for i in range(len(rows))]).encode()),
+            "configuration": "blake3:" + b3_bytes((tool["tool_blake3"] + "\n" + designation_canon).encode()),
+            "inputs": [{"name": "registry_file", "blake3": "blake3:" + b3_bytes(reg_bytes)}]
+                      + ([{"name": "controls", "blake3": controls["file_blake3"]}] if controls else []),
+            "window": {"first_capture_utc": first, "run_utc": run_utc},
+            "revision": a.revision},
+        "verified_by": {"check": "G-DATA-SNAP-00 evidence check", "tool": tool["tool"],
+                        "tool_blake3": tool["tool_blake3"], "trust_root": "the committed manifest digests at revision"},
+        "environment": {"host_scope": f"{sys.platform}", "python": tool["python"], "b3sum": tool["b3sum"]},
+        "budget": budget,
+        "controls": controls,
+    }
+    rec["record_digest"] = "blake3:" + b3_bytes(json.dumps(rec, sort_keys=True, separators=(",", ":"),
+                                                           default=str).encode())
+    for path in (a.out_run, a.archive_log, a.gate_log):
+        if path:
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    if a.out_run:
+        with open(a.out_run, "a", encoding="utf-8") as fh:  # append-only: a run is never rewritten
+            fh.write("[[gate_run]]\n" + "".join(f"{json.dumps(k)} = {toml_value(v)}\n"
+                                                for k, v in rec.items() if v is not None) + "\n")
+    if a.archive_log:
+        with open(a.archive_log, "a", encoding="utf-8") as fh:
+            for c in corpora:
+                fh.write(json.dumps({"profile": "archive", "run_utc": run_utc, "corpus": c["snapshot_id"],
+                                     "url": c["url"], "retrieved_utc": c["retrieved_utc"], "bytes": c["bytes"],
+                                     "manifest": c["manifest"], "copies": [c["intake"]] + c["stores"],
+                                     "status": c["status"], "arm_00a": c["arm_00a"],
+                                     "source_gone": [p for p in c["parts"] if p["status"] == "SourceGone"]},
+                                    sort_keys=True) + "\n")
+    if a.gate_log:
+        with open(a.gate_log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"profile": "gate", "gate": "G-DATA-SNAP-00:00a", "run_utc": run_utc,
+                                 "verdict": rec["verdict"], "record_digest": rec["record_digest"],
+                                 "controls": controls, "verifier": rec["verified_by"],
+                                 "host_scope": rec["environment"]["host_scope"], "record": a.out_run},
+                                sort_keys=True) + "\n")
+    if a.view:
+        write_text_atomic(a.view, render_view(rec))
+    emit(rec, a.output)
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -992,10 +1376,25 @@ def main(argv=None):
     dr.add_argument("--output")
     for k in ("--cores", "--mem-gb", "--wall-min"):
         dr.add_argument(k)
+    rc = sub.add_parser("record", help="the G-DATA-SNAP-00 arm 00a record over all ten WK0 rows (BD-013)")
+    rc.add_argument("--registry", required=True)
+    rc.add_argument("--intake", required=True)
+    rc.add_argument("--root", default=".", help="the repository whose tracked files may hold no archived bytes")
+    rc.add_argument("--revision", help="the git revision holding the committed manifests")
+    rc.add_argument("--controls", help="JSON results of the planted controls and the honest control")
+    rc.add_argument("--links", help="the append-only link rows (BD-038 appends its 00b receipt)")
+    rc.add_argument("--out-run", help="append the record as a [[gate_run]] table (never rewritten)")
+    rc.add_argument("--archive-log", help="append one archive-profile line per corpus")
+    rc.add_argument("--gate-log", help="append one gate-profile line per run")
+    rc.add_argument("--view", help="write the generated docs/delivery/gates/G-DATA-SNAP-00.md view")
+    rc.add_argument("--output")
+    rc.add_argument("--utc", help=argparse.SUPPRESS)  # fixed run time for test fixtures only
+    for k in ("--cores", "--mem-gb", "--wall-min"):
+        rc.add_argument(k)
     a = p.parse_args(argv)
     try:
         return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate, "merge": cmd_merge,
-                "stores": cmd_stores, "dryrun": cmd_dryrun}[a.cmd](a)
+                "stores": cmd_stores, "dryrun": cmd_dryrun, "record": cmd_record}[a.cmd](a)
     except Refusal as r:
         return r.code
 
