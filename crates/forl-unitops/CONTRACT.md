@@ -719,3 +719,51 @@ pending on an authorized RCH worker or DSR build host:
 Registry admission, calibrated pressure/flow envelopes, compression work,
 optimized allocation and consumer recycle-light-ends behavior remain separate
 work. This provisional common-header slice does not close BD-117.1.
+
+## Steam pressure headers and quality-qualified delivery (BD-118.2 partial)
+
+`network::steam::SteamHeaderKernel` mixes actual pure-H2O supplies on one declared
+plant enthalpy reference and serves interval demands in a bound priority order.
+Source and consumer pressures, source nameplates, request amounts, quality
+envelopes and constraint passports are explicit operating data. Sources below
+header pressure remain unchanged on separate unused outlets. Higher-pressure
+admitted sources undergo isenthalpic letdown: no work, heat, water or pressure
+boost is inferred. The fixed outlet roster is consumers, surplus/vent, then one
+unused outlet per source. A composer can connect the surplus or a declared draw
+to a lower-pressure header and conserve the actual water and enthalpy.
+
+A consumer requires a supplied inclusive specific-enthalpy band in J/kg on the
+same plant datum, characterized at the header pressure. Comparisons use actual
+signed extensive joules, exact H2O mass from the pinned atomic-weight table and
+checked integer cross-products. A missing band returns `QualityUnspecified`
+with no delivery. Cold or overheated water outside a supplied band returns
+`QualityLimited`; pressure deficits and actual supply shortages similarly
+report unmet demand and the named binding passport. Negative plant-datum
+enthalpies are valid. The band is caller-supplied characterization, not a phase
+certificate; this slice does not evaluate IF97 or convert an IF97 datum.
+
+Requests beyond summed nameplate or source amounts above nameplate refuse 111.
+Actual scarcity within nameplate returns only the existing stock. Native exact
+stream splitting chooses the minimum grid fraction meeting a request, or all
+remaining material on shortage; native exact apportionment partitions its
+signed enthalpy. The actual finite-grain child must satisfy its quality band.
+A failed child is rejected without consuming stock; this policy does not search
+for a larger acceptable draw. Empty material carries zero extensive energy,
+and unused supplies preserve their inlet enthalpy. Additional species or trace
+pools refuse instead of being silently treated as water.
+
+Seventeen synthetic regression cases cover independent water and energy
+witnesses, source pressure screening, consumer pressure requirements, high/low
+pressure cascades, shortage and priority, exact quality boundaries, missing
+quality, finite grains, signed carries, reference mismatches, source capacities,
+and configuration identity. The nominal witness mixes two 1 mol H2O supplies
+at 54,000 J each, delivers 1 and 0.5 mol at 54,000 and 27,000 J, and retains
+0.5 mol at 27,000 J. Unit-step audits independently check material, molecular
+and energy closure. Native compilation and execution remain pending on an
+authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test steam_header
+
+Boiler generation, turbine work, active desuperheating, pressure hydraulics,
+IF97 state evaluation/admission and an independently qualified datum transform
+remain separate work. This physical header slice does not close BD-118.2.

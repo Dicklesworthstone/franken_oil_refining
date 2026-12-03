@@ -13,6 +13,7 @@ pub mod hydrotreater;
 pub mod l0;
 pub mod psa;
 pub mod smr;
+pub mod steam;
 pub mod stripping;
 pub mod sulfur;
 pub mod thermal;
@@ -28,7 +29,7 @@ pub use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
 pub use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, InventoryError, MaterialAmount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, InventoryError, MaterialAmount,
     StreamInventory, TraceAccount,
 };
 pub use forl_thermo_bridge::{
