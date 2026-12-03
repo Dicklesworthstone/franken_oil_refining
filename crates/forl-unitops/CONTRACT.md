@@ -1,5 +1,49 @@
 # forl-unitops
 
+## Reacting L0 conversion vectors (BD-119, partial)
+
+`l0::L0ConversionCard` evaluates supplied, named operating modes with bounded
+delta-base conversion fractions. Each reaction channel names an actual
+reactant coordinate from an admitted `AttributedReactionCard`; the negative
+stoichiometric coefficient and actual available inventory determine the maximum
+whole-micromole extent. Molecular drivers include their signed nanomole carries.
+Fractions use the shared quantizer and exact apportioner, with ties retaining
+reactant. No floating-point material quotas or second allocator are introduced.
+
+All channel extents are evaluated from the same inlet, then applied together by
+the balance owner's reaction engine. A shortage of a co-reactant or a shared
+feed refuses the complete result with the native refusal intact. The card does
+not silently scale competing channels, borrow products from a future step, or
+create hydrogen. Defined species change only by the admitted reaction columns;
+unchanged material, trace and ash accounts pass through. Every attributed
+component whose carbon or hydrogen is changed requires a declared H/C band,
+checked on the actual integer product. Inputs outside their declared DOE box
+or evaluated fractions outside [0,1] refuse instead of extrapolating.
+
+The declared basis is `ReactantConversionFraction`: these are stoichiometric
+conversion vectors, not calibrated mass- or volume-yield tables. Reports carry
+L0 and decision-only credit. The card identity binds its admitted reactions,
+variables and domains, modes and slopes, drivers, H/C bands, basis and
+quantization denominator. No fitted refinery coefficients are supplied by this
+API, and it does not confer truth-rung or model-form admission.
+
+`network::l0::L0VectorKernel` mixes actual feed and co-reactant streams and emits
+the complete reacting effluent. A declared fixed phase roster determines the
+caloric evaluation; bound chlorine follows its pseudocomponent, and free trace
+phases are explicit. This partition is not a flash or separator. The required
+signed utility duty is total outlet enthalpy minus all actual inlet enthalpies
+on one reference, checked against the operation's allowed range. Reaction heat
+is not added again. A downstream separator consumes this actual effluent.
+The adapter binds every operating and caloric parameter, re-admits the reaction
+card under that identity, and supplies the executed extents for independent
+molecular and energy audits.
+
+This first BD-119 slice supports physically declared conversion scenarios. The
+full family card roster, calibrated mass/volume yield vectors, density and
+`IdealVol60`, heteroatom-specific families, catalyst holdups, economic planner
+fitting and qualification remain open. Native Rust execution is required on an
+authorized RCH worker or DSR build host.
+
 ## Weather-sensitive cooling with actual water (BD-118.2, partial)
 
 `CoolingWaterCard` supplies a bounded sensible-cooling characterization using
