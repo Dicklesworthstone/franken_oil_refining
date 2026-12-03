@@ -16,33 +16,33 @@ stores = [
 snapshot_id = "WK0-01"
 source_ids = ["EPA-21", "EPA-22"]
 url = "https://www.epa.gov/stationary-sources-air-pollution/comprehensive-data-collected-petroleum-refining-sector"
-retrieved_utc = "2026-12-01T17:09:02Z"
-status = "Partial"
-missing = ["https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0085?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments"]
-index_snapshot = "blake3:e4df35e7b6464cfaa85d30836263a413e7ffa4355feec9cbf3f496eaac92884e"
-index_count = 43
-file_count = 249
-byte_total = 1530795773
-manifest = "blake3:014473205ea144f51dfa48cfb036391ead563896de28e2d049cfb82a869f707f"
+retrieved_utc = "2026-12-03T05:42:07Z"
+status = "Captured"
+missing = []
+index_snapshot = "blake3:8cef4b6232476514e35ce25742578172d2d623c52853d2e0bdd97263b9d0a1a9"
+index_count = 58
+file_count = 269
+byte_total = 1532331700
+manifest = "blake3:449ad967fd0bf3b794942a5429204ed7e5164ff64cd0a09266e1b479ec95e1db"
 terms_url = "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
 terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
 rights_link = "Appendix I SRC:EPA-21 (P0 API A/RA), SRC:EPA-22 (P1 PAGE A/RA); D10-v2 Rights A/RA; sources.toml rows pending BD-035"
 intake = "file:///Users/Shared/forl-archive/intake"
 stores = []
 budget = { cores = 2, mem_gb = 16.0, wall_min = 120.0 }
-tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "753f85422731d11675f1700f53a11b153c9df5742bed9fb87b58eaceaa888513", capturer = "scripts/archive/icr_capture.py", capturer_blake3 = "b5dda9c2720d25357a455154489e2a87120a788cec1a99dc4c5e1949da4b27d3" }
+tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "849a7c80624a9ebb99973780b5205bec651f5fe4230df095db12b1ad3a10210c", capturer = "scripts/archive/icr_capture.py", capturer_blake3 = "b5dda9c2720d25357a455154489e2a87120a788cec1a99dc4c5e1949da4b27d3" }
 agreement_digest = "blake3:7ed22c564ebdd4666200ff189393862ba6a99d080cee74220c184278d86c613c"
 disagreements = "blake3:61902d483e1dec69293f6ce2eb2f67e63dd6f3cc1023a5eaaf420062202bf849"
-extraction = "blake3:6fa02f0d510bd44575b335de2f8b42df2f9a83a0f33b37662b08f7efed098da7"
+extraction = "blake3:fada3df2a5bea84930177c36426fdc678c397245c1bd706decdfe1ed4081357c"
 extraction_budget = { cores = 2, mem_gb = 16.0, wall_min = 120.0 }
-extractions = ["blake3:6fa02f0d510bd44575b335de2f8b42df2f9a83a0f33b37662b08f7efed098da7"]
+extractions = ["blake3:fada3df2a5bea84930177c36426fdc678c397245c1bd706decdfe1ed4081357c"]
 extractors = "{\"A\": {\"name\": \"mdb-reader\", \"version\": \"3.2.1\"}, \"B\": {\"name\": \"jackcess\", \"version\": \"5.0.4\"}, \"C_crosscheck\": {\"name\": \"mdbtools\", \"version\": \"mdbtools v1.0.1\"}}"
 generated_count = 211
 index_kind = "explicit"
 index_page = "blake3:17fb5468a0be731f0f416b30098b387cb3d566458e403a9e41c2d3fb9584fb28"
 page_last_updated = "September 21, 2026"
-raw_capture = "blake3:eb66f1a47f846cb5f14cab2e4d7071b3bf9ecaf91d00086e1f40b4214a6e1c9f"
-raw_manifest = "blake3:cfd5ac06e148ea80447ba4c4ca7841c5a922e7acdf8cb3e3fe9c62078c0e9951"
+raw_capture = "blake3:91451cc0b193221512df6058b6420376f0182b85e0efba9e47c81d5520eadd29"
+raw_manifest = "blake3:8d427c705ba6eb84584d6ed07161caffec2a2cf6586feee39770ef41a1ed944b"
 tables_extracted = 211
 tables_listed = 0
 tables_qualified = 211
@@ -55,6 +55,11 @@ files = [
   { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0079?include=attachments", byte_len = 4831, blake3 = "36ca89c8749ef52cec7025734341e86ee8b5be2a8ba35264abc3831ced0750cd", part = "EPA-22" },
   { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0080?include=attachments", byte_len = 4851, blake3 = "41feef698d2c0a7a5c1448a33ce6e36f1d8c5e19c330b4a8ef6824eaafd6859e", part = "EPA-22" },
   { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0081?include=attachments", byte_len = 4799, blake3 = "17c81eb7e2845f05d117c7f214689775b17697586de6bced9a3bec125d9541b5", part = "EPA-22" },
+  { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments", byte_len = 4872, blake3 = "687ab9f29e6e6add33cd6eaf0ad257d1802bfd1342abff9c522c0a434fc237d9", part = "EPA-22" },
+  { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments", byte_len = 4877, blake3 = "fd2918708077aaabb825bc8229d3dde53ff4d7d0bc705a8d7d93e1dbcd2edda9", part = "EPA-22" },
+  { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments", byte_len = 4925, blake3 = "e342fafef2c63b3af97de135cd2f36a0b3dedb42b902542f1ad10352b10a9f62", part = "EPA-22" },
+  { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0085?include=attachments", byte_len = 4921, blake3 = "21031f4ad2a8d6d74c67334459703274fc91a29141c4aa67461813138185e5d1", part = "EPA-22" },
+  { path = "api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments", byte_len = 4969, blake3 = "3b57f1eece514977af5a94e4c4da7c82204bfd6d94af4df24dd5998e5e61b2c4", part = "EPA-22" },
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0074/content.pdf", byte_len = 123191, blake3 = "a35419420a1612cb7501ef12b21d61bb6f311ccb93e2762d8a42eb274d3e22a5", part = "EPA-22" },
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0076/content.pdf", byte_len = 8255130, blake3 = "3e1471b971fbc96bf4e203bc5a1655e0c991f4727b50706562c96a6869c7f295", part = "EPA-22" },
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0078/attachment_1.pdf", byte_len = 505088, blake3 = "e4a566ef20fa911eb870bfcdfe2fc3b82814a9ca6645337a67c489c5b0e6328c", part = "EPA-22" },
@@ -69,6 +74,21 @@ files = [
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/attachment_1.pdf", byte_len = 340431, blake3 = "f212af6c82f626e36915f6f6fb0b59ab13efa7c5cf5ab1c4ef8120744a283c5a", part = "EPA-22" },
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/attachment_1.xlsx", byte_len = 124642, blake3 = "0f8abfef3bd17fecd03a45150e39e159fca14ed5407dadb16e216932be37318a", part = "EPA-22" },
   { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0081/content.pdf", byte_len = 33042, blake3 = "66d03ebcb91dc35c58d90424065b772efd6b00eebb9ded37c679c698aaa52cdd", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0082/attachment_1.pdf", byte_len = 83906, blake3 = "5620af24a46ac87ee4e70f4e3db0047a62ab4c97844b34756d00e8bb2e09a6ec", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0082/attachment_1.xlsx", byte_len = 21749, blake3 = "402b3355672b74fb4312cb8522d2e9eaf730d54cf2abe6b0baf374b271186d37", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0082/content.pdf", byte_len = 99300, blake3 = "8c6cff1f24a880a7bcf4a935650c9722b172135c56c0a151de9028345250775b", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0083/attachment_1.pdf", byte_len = 65525, blake3 = "3536e20d40a29263431d2ffc41a0f28f467cda96ab4ead624eeeb8405a6bcffd", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0083/attachment_1.xlsx", byte_len = 45630, blake3 = "e4d49522cdabf5b238c2763463c83faeb7587ac635ae9e5521f1bd95f3d6199a", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0083/content.pdf", byte_len = 174144, blake3 = "6aa8c9186746bbefaefb5a7d46f9c9b589ff206a72e77bd97acb94b819048a19", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0084/attachment_1.pdf", byte_len = 100300, blake3 = "f0ad70add3621ac88880817f44e71fb61d6d6d60e792abb78b07eee8baffd629", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0084/attachment_1.xlsx", byte_len = 51409, blake3 = "e0fc36d37a71a13e65e0c821f219085682e7f0c8964ce9733ef54ba370462fd5", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0084/content.pdf", byte_len = 104140, blake3 = "1883ce94c47cadaa40186f82b0dd957cc1ace6dbca8d1ce8328fc906e8b1ea93", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0085/attachment_1.pdf", byte_len = 132242, blake3 = "670d0167504e3e8fdc428ca6b29bb43170754e77044bac2580048eed374f5e7e", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0085/attachment_1.xlsx", byte_len = 43059, blake3 = "c43561169f796956245bf66da3e1851250d009e53434c3725b8528b680e54b95", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0085/content.pdf", byte_len = 156515, blake3 = "3a3a39c48a6b26f9af46f62072b5edd6476e34f788c0ed24063027d710be7f11", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0086/attachment_1.pdf", byte_len = 155804, blake3 = "b0131da567bc16d4bd122af72d301a10b2a03b380e621f9e04f1c44cb7934d1b", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0086/attachment_1.xlsx", byte_len = 59390, blake3 = "8fc9630114cec13db64bad46f317de0c0bef3fd78339fe1658e1fefde5105108", part = "EPA-22" },
+  { path = "downloads.regulations.gov/EPA-HQ-OAR-2010-0682-0086/content.pdf", byte_len = 218250, blake3 = "2e91aa4986a659682c5d1ab085fa0a2568d2e82db76739624dae72604199c9c9", part = "EPA-22" },
   { path = "forl-extract/WK0-01/petref_modeling_file_actual_emissions_thru20140131addedhemid.accdb/Final NEI-HEM Emission Inventory Crosswalk.csv", byte_len = 126542017, blake3 = "bb5227e461f811b5318457facb3514cd706ba1ab89b18fc34f1cd7f6ce1213af", part = "EPA-22" },
   { path = "forl-extract/WK0-01/petrefactualemissionshapcapotherthru20140131.accdb/Actual_HAPs+CAPs+Other.csv", byte_len = 289143380, blake3 = "08633cbcff99678db9e359ebc695d744c3e9155812860d28d913c63ab75cdb47", part = "EPA-22" },
   { path = "forl-extract/WK0-01/petroleumrefineryicr_component1_non-cbi_master_copy_to_post.accdb/AAA_Link_Tables.csv", byte_len = 15853, blake3 = "01fe57b75d84eaa020ef5e6d304da5227d4c34704a4306db1e4ae0dd850ddec9", part = "EPA-21" },
@@ -312,14 +332,14 @@ csv_count = 209
 
 [[snapshot.parts]]
 part = "EPA-22"
-manifest = "blake3:3cc8708439b62ecc9a41a34a317e24cc7e15f05d512ae4353a6b5a9e3cd57670"
-raw_manifest = "blake3:7eb92d5d65bdafa37c4050224043a80654c995637e5102b9ec45e9e6a60e6ae9"
+manifest = "blake3:000b219a8c335f6f90bf270b08c931ec9946be88a2243ea0385844422368ab51"
+raw_manifest = "blake3:6cbe08ec48d464676964c5a90e94fb466be7ba1c8876c879317aaf75693b45e8"
 terms_snapshot = "blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2"
-status = "Partial"
-missing = ["https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0082?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0083?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0084?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0085?include=attachments", "https://api.regulations.gov/v4/documents/EPA-HQ-OAR-2010-0682-0086?include=attachments"]
-index_count = 42
-file_count = 39
-byte_total = 1458936845
+status = "Captured"
+missing = []
+index_count = 57
+file_count = 59
+byte_total = 1460472772
 csv_count = 2
 
 [[snapshot]]

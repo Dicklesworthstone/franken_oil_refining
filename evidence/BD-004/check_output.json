@@ -1,10 +1,10 @@
 {
- "arm_00a": "fail",
+ "arm_00a": "pass",
  "arm_00b_gap": true,
- "bytes": 1530795773,
+ "bytes": 1532331700,
  "check": "archive manifest and extraction evidence check",
  "contents_verified": true,
- "exit": 5,
+ "exit": 0,
  "extraction": {
   "agreement_digest": "blake3:7ed22c564ebdd4666200ff189393862ba6a99d080cee74220c184278d86c613c",
   "extractors": {
@@ -16,15 +16,13 @@
   "tables_listed": 0,
   "tables_qualified": 211
  },
- "files": 249,
- "index_count": 43,
- "index_count_rederived": 43,
- "manifest": "blake3:014473205ea144f51dfa48cfb036391ead563896de28e2d049cfb82a869f707f",
- "objects_rehashed": 243,
- "objects_type_verified": 249,
- "problems": [
-  "status Partial: missing 5 object(s)"
- ],
- "row_status": "Partial",
+ "files": 269,
+ "index_count": 58,
+ "index_count_rederived": 58,
+ "manifest": "blake3:449ad967fd0bf3b794942a5429204ed7e5164ff64cd0a09266e1b479ec95e1db",
+ "objects_rehashed": 263,
+ "objects_type_verified": 269,
+ "problems": [],
+ "row_status": "Captured",
  "snapshot_id": "WK0-01"
 }
