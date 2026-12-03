@@ -1,0 +1,62 @@
+# command: cargo test -p xtask --test bd_023
+# redaction: the absolute build volume is written $BUILD_SSD and the host name is shortened; the raw file's BLAKE3 is 1ef8665b417427e4eaf68376f71f9159adf6c30aaeb06dd7a56b6817df0abfa7
+# argv: cargo test -p xtask --test bd_023 -j 6 --locked
+# revision: 1465499789059328b6476b9e5d3dd929f5b4182b (fresh clone of origin; git status --porcelain lines: 0)
+# host: mmax arm64-Darwin mmax; rustc 1.100.0-nightly (908501772 2026-08-30); cargo 1.100.0-nightly (e8cb624d5 2026-08-22)
+# env: RCH_DISABLED=1 RCH_CARGO_WRAPPER_BYPASS=1 RCH_CARGO_WRAPPER_ORIGIN=rch BUILD_SSD=$BUILD_SSD CARGO_TARGET_DIR=$BUILD_SSD/scratch/forl-verify-verify-lints-20261203/target CARGO_BUILD_JOBS=6
+# verifier: independent verifier (verify-lints), not the implementer
+# started_utc: 2026-12-03T20:44:39Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running tests/bd_023.rs ($BUILD_SSD/scratch/forl-verify-verify-lints-20261203/target/debug/build/xtask/f195206e1890c52e/out/bd_023-f195206e1890c52e)
+
+running 45 tests
+test confinement_table_complete ... ok
+test deps_transcription_complete ... ok
+test codec_impl_honest ... ok
+test every_case_has_a_test ... ok
+test dev_only_fs_qty_planted ... ok
+test contract_to_lab_planted ... ok
+test dev_edges_section_is_separate ... ok
+test confinement_planted ... ok
+test dev_edge_cycle_planted ... ok
+test dev_only_asupersync_planted ... ok
+test dev_edge_allowed_honest ... ok
+test confinement_honest ... ok
+test dev_edge_forbidden_planted ... ok
+test dev_edge_honest ... ok
+test dev_edges_listed_separately ... ok
+test edge_not_in_crate_table_planted ... ok
+test fs_qty_confinement_planted ... ok
+test k_to_e_planted ... ok
+test island_member_planted ... ok
+test fs_qty_confinement_honest ... ok
+test l2_env_var_planted ... ok
+test l2_process_planted ... ok
+test l2_std_net_planted ... ok
+test l2_closure_io_planted ... ok
+test registry_late_edges_match_section_60_4 ... ok
+test registry_row_count_and_wk0_members ... ok
+test m0_to_m1_with_feature_honest ... ok
+test l2_second_digest32_planted ... ok
+test l2_include_bytes_honest ... ok
+test l2_second_codec_trait_planted ... ok
+test late_edge_with_feature_honest ... ok
+test l2_use_alias_planted ... ok
+test late_edge_without_feature_planted ... ok
+test same_layer_cycle_planted ... ok
+test m0_to_m1_without_feature_planted ... ok
+test exit_codes_and_registry_schema ... ok
+test s0_honest ... ok
+test surface_to_gym_contract_honest ... ok
+test undeclared_same_layer_planted ... ok
+test source_only_mutation_planted ... ok
+test source_only_mutation_changes_the_snapshot_digest ... ok
+test checkout_root_invariance ... ok
+test only_l2_on_one_crate ... ok
+test property_layered_dags ... ok
+test honest_current_graph ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.29s
+
+# finished_utc: 2026-12-03T20:44:44Z
+# exit: 0

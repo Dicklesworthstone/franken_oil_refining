@@ -1,0 +1,68 @@
+# command: cargo test -p xtask --test bd_025
+# redaction: the absolute build volume is written $BUILD_SSD and the host name is shortened; the raw file's BLAKE3 is d1be0a61f10a9b5237964eba60c6fd69d8670a5445ab6fa927182417613ec612
+# argv: cargo test -p xtask --test bd_025 -j 6 --locked
+# revision: 1465499789059328b6476b9e5d3dd929f5b4182b (fresh clone of origin; git status --porcelain lines: 0)
+# host: mmax arm64-Darwin mmax; rustc 1.100.0-nightly (908501772 2026-08-30); cargo 1.100.0-nightly (e8cb624d5 2026-08-22)
+# env: RCH_DISABLED=1 RCH_CARGO_WRAPPER_BYPASS=1 RCH_CARGO_WRAPPER_ORIGIN=rch BUILD_SSD=$BUILD_SSD CARGO_TARGET_DIR=$BUILD_SSD/scratch/forl-verify-verify-lints-20261203/target CARGO_BUILD_JOBS=6
+# verifier: independent verifier (verify-lints), not the implementer
+# started_utc: 2026-12-03T20:46:23Z
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running tests/bd_025.rs ($BUILD_SSD/scratch/forl-verify-verify-lints-20261203/target/debug/build/xtask/720fd0f24bfd6486/out/bd_025-720fd0f24bfd6486)
+
+running 50 tests
+test allowlist_missing_reason_planted ... ok
+test ambiguous_allowlist_planted ... ok
+test banned_deep_planted ... ok
+test banned_deep_inverted_path ... ok
+test every_case_has_a_test ... ok
+test chrono_transitive_unlisted_planted ... ok
+test chrono_direct_planted ... ok
+test banned_dev_only_honest ... ok
+test arrow_planted ... ok
+test chrono_private_use_same_graph_honest ... ok
+test chrono_transitive_allowlisted_honest ... ok
+test clarabel_unadmitted_planted ... ok
+test clarabel_sdp_planted ... ok
+test asupersync_sqlite_feature_planted ... ok
+test chrono_public_signature_via_foundation_planted ... ok
+test axum_planted ... ok
+test fs_mixed_revs_planted ... ok
+test empty_reason_planted ... ok
+test fs_one_rev_honest ... ok
+test fnx_runtime_asupersync_integration_planted ... ok
+test fastembed_planted ... ok
+test honest_basic ... ok
+test hyper_planted ... ok
+test highs_planted ... ok
+test opcua_planted ... ok
+test dev_and_t_reported_separately ... ok
+test property_one_banned_crate_one_finding ... ok
+test open_own_17_allowlisted_pin_honest ... ok
+test ort_planted ... ok
+test petgraph_planted ... ok
+test parquet_planted ... ok
+test pin_mismatch_planted ... ok
+test polars_planted ... ok
+test exit_codes ... ok
+test island_is_its_own_closure ... ok
+test island_separate_closure_honest ... ok
+test reqwest_planted ... ok
+test renamed_tokio_planted ... ok
+test sqlx_planted ... ok
+test tokio_modbus_planted ... ok
+test rusqlite_planted ... ok
+test two_asupersync_ids_planted ... ok
+test scratch_clarabel_honest ... ok
+test tokio_planted ... ok
+test honest_workspace ... ok
+test unadmitted_non_suite_planted ... ok
+test two_fnx_classes_ids_planted ... ok
+test public_api_finding_names_file_line_and_resolved_path ... ok
+test two_fs_qty_revs_planted ... ok
+test reports_are_deterministic_and_root_independent ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.42s
+
+# finished_utc: 2026-12-03T20:46:27Z
+# exit: 0
