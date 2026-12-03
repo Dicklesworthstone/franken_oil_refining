@@ -79,6 +79,42 @@ Read-only `links`, `feed_ports` and `product_ports` expose the validated graph
 boundary for independent composers, including the physical-emissions consumer.
 Declared unit sinks remain additional external ports in the unit specification.
 
+## Pressure-cascaded steam drives sour-water treatment (BD-118.2 partial)
+
+The `steam_stripping` example connects a declared 2.5 MPa HP header's actual
+surplus outlet to a 0.5 MPa LP header, whose actual delivery feeds `SwsKernel`.
+A separate HP service has priority over the LP surplus. Every HP delivery,
+unused source, LP surplus/vent, stripped-water product and wet acid-gas product
+is an explicit external outlet. Only the real boiler-supply inventory and sour
+water enter the plant; internal transfers are not additional supplies.
+
+The default synthetic supply is 8,000,000 µmol H2O at 3,000,000 J/kg on a
+declared caloric datum, yielding 432,000 J. The HP service takes 2,000,000 µmol
+and 108,000 J; the SWS receives the remaining 6,000,000 µmol and 324,000 J.
+Its supplied steam/water recovery curve removes 900,000 µmol H2S and 300,000
+µmol NH3 from a feed containing 30,000,000 µmol H2O, 1,000,000 µmol H2S and
+400,000 µmol NH3. Independently calculated stripping heat is 234,450 J, counted
+against a named shared-service capacity. Steam's inlet enthalpy is included
+once; header letdown creates no work or heat.
+
+Reducing actual supply to 5,000,000 µmol while retaining the HP demand leaves
+3,000,000 µmol for SWS and 500,000 µmol H2S / 300,000 µmol NH3 in the stripped
+water. Increasing HP demand has the same competition effect. A source below
+HP pressure remains unused. Cold water or absent quality characterization
+cannot satisfy steam delivery; all feed contaminants remain in the water.
+Excess LP supply remains an explicit vent product with its enthalpy.
+
+Nine integration regressions cover those operating consequences, independent
+external H2O/H2S/NH3 closure, exact heat and energy witnesses, shared-heat limits,
+outages, finite-grain feed amounts and repeatability. All source, temperature,
+phase-routing and recovery data are synthetic. No IF97 evaluation, water phase
+qualification, boiler fuel generation, turbine model or hydraulic pressure
+solve is supplied. Source/API and numerical witness checks are complete; native
+execution remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test network_steam_stripping
+    cargo run --locked -p forl-flowsheet --example steam_stripping
+
 ## Hydrogen allocation coupled to two reactors (BD-117.1 partial)
 
 The `hydrogen_dispatch` example routes two real, supplied gas inventories through
