@@ -94,4 +94,43 @@ fn planted_top_level_and_nested_drifts_are_detected() {
     let o8 = xtask(&["check-budget-parity", "--root", w.to_str().unwrap()]);
     assert_eq!(o8.status.code(), Some(8));
     assert!(!String::from_utf8_lossy(&o8.stderr).contains("FORL-REF"));
+
+    // Unknown CLI flag -> exit 2.
+    let bad_flag = xtask(&["check-budget-parity", "--bogus"]);
+    assert_eq!(bad_flag.status.code(), Some(2));
+}
+
+#[test]
+fn parity_handles_cfg_test_shadow_qualified_paths_duplicates_and_array_lengths() {
+    let wire_live = std::fs::read_to_string(repo_root().join(WIRE_BUDGET_REL)).unwrap();
+    let rt_live = std::fs::read_to_string(repo_root().join(RUNTIME_BUDGET_REL)).unwrap();
+
+    // 1. A #[cfg(test)] shadow struct must be ignored, not overwrite the real struct.
+    let wire_with_test =
+        format!("{wire_live}\n#[cfg(test)]\nstruct JobBudgetDecl {{ bogus: u8 }}\n");
+    assert!(check_sources(&wire_with_test, &rt_live).unwrap().is_empty());
+
+    // 2. Duplicate non-test struct must error with exit 2.
+    let wire_dup = format!("{wire_live}\nstruct JobBudgetDecl {{ bogus: u8 }}\n");
+    assert_eq!(check_sources(&wire_dup, &rt_live).unwrap_err().0, 2);
+
+    // 3. Qualified module path on one side (e.g. `crate::budget::RetryPolicyDecl`) matches.
+    let wire_qual = wire_live.replace(
+        "pub retry: RetryPolicyDecl,",
+        "pub retry: crate::budget::RetryPolicyDecl,",
+    );
+    assert!(check_sources(&wire_qual, &rt_live).unwrap().is_empty());
+
+    // 4. Array length drift ([u8; 32] vs [u8; 16]) is caught instead of erased as `[u8; _]`.
+    let w_arr = "pub struct JobBudgetDecl { pub tag: [u8; 32] }\n\
+                 pub struct RetryPolicyDecl { pub a: u8 }\n\
+                 pub struct ScratchQuotaDecl { pub b: u8 }\n";
+    let r_arr = "pub struct JobBudgetDecl { pub tag: [u8; 16] }\n\
+                 pub struct RetryPolicy { pub a: u8 }\n\
+                 pub struct ScratchQuota { pub b: u8 }\n";
+    let f_arr = check_sources(w_arr, r_arr).unwrap();
+    assert_eq!(f_arr.len(), 1);
+    assert_eq!(f_arr[0].field, "tag");
+    assert_eq!(f_arr[0].wire, "[u8; 32]");
+    assert_eq!(f_arr[0].runtime, "[u8; 16]");
 }

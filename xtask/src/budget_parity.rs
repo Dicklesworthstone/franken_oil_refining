@@ -12,10 +12,12 @@
 //! - `2`: malformed Rust source file;
 //! - `5`: unreadable source file.
 
+use crate::check_claims::fmt_expr_compact;
+use crate::deps_source::attrs_mark_test;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
-use syn::{Fields, Item};
+use syn::{Fields, GenericArgument, Item, PathArguments, ReturnType, Type};
 
 pub const SCHEMA: &str = "forl.budget_parity.v1";
 pub const WIRE_BUDGET_REL: &str = "crates/forl-wire/src/budget.rs";
@@ -44,14 +46,98 @@ impl DriftFinding {
     }
 }
 
-fn compact_ty(ty: &syn::Type) -> String {
-    crate::check_claims::fmt_type(ty)
+/// Format a field type normalized for cross-crate mirror comparison:
+/// strips qualifying module prefixes (e.g. `forl_types::WorkUnits` -> `WorkUnits`),
+/// preserves exact array lengths and generic arguments, and on the wire side normalizes
+/// mirror struct names (`RetryPolicyDecl` -> `RetryPolicy`, `ScratchQuotaDecl` -> `ScratchQuota`).
+fn normalize_ty(ty: &Type, is_wire: bool) -> String {
+    match ty {
+        Type::Path(tp) => {
+            let Some(last) = tp.path.segments.last() else {
+                return "_".into();
+            };
+            let raw_name = last.ident.to_string();
+            let mut s = if is_wire {
+                match raw_name.as_str() {
+                    "RetryPolicyDecl" => "RetryPolicy".to_string(),
+                    "ScratchQuotaDecl" => "ScratchQuota".to_string(),
+                    _ => raw_name,
+                }
+            } else {
+                raw_name
+            };
+            match &last.arguments {
+                PathArguments::AngleBracketed(ab) => {
+                    let args: Vec<String> = ab
+                        .args
+                        .iter()
+                        .map(|a| match a {
+                            GenericArgument::Type(t) => normalize_ty(t, is_wire),
+                            GenericArgument::Lifetime(l) => format!("'{}", l.ident),
+                            GenericArgument::Const(e) => fmt_expr_compact(e),
+                            GenericArgument::AssocType(at) => {
+                                format!("{} = {}", at.ident, normalize_ty(&at.ty, is_wire))
+                            }
+                            _ => "_".into(),
+                        })
+                        .collect();
+                    s.push('<');
+                    s.push_str(&args.join(", "));
+                    s.push('>');
+                }
+                PathArguments::Parenthesized(p) => {
+                    let ins: Vec<String> =
+                        p.inputs.iter().map(|t| normalize_ty(t, is_wire)).collect();
+                    s.push('(');
+                    s.push_str(&ins.join(", "));
+                    s.push(')');
+                    if let ReturnType::Type(_, out_ty) = &p.output {
+                        s.push_str(" -> ");
+                        s.push_str(&normalize_ty(out_ty, is_wire));
+                    }
+                }
+                PathArguments::None => {}
+            }
+            s
+        }
+        Type::Reference(r) => {
+            let mut s = String::from("&");
+            if let Some(lt) = &r.lifetime {
+                s.push('\'');
+                s.push_str(&lt.ident.to_string());
+                s.push(' ');
+            }
+            if r.mutability.is_some() {
+                s.push_str("mut ");
+            }
+            s.push_str(&normalize_ty(&r.elem, is_wire));
+            s
+        }
+        Type::Slice(s) => format!("[{}]", normalize_ty(&s.elem, is_wire)),
+        Type::Array(a) => format!(
+            "[{}; {}]",
+            normalize_ty(&a.elem, is_wire),
+            fmt_expr_compact(&a.len)
+        ),
+        Type::Tuple(t) => {
+            let elems: Vec<String> = t.elems.iter().map(|e| normalize_ty(e, is_wire)).collect();
+            format!("({})", elems.join(", "))
+        }
+        Type::Group(g) => normalize_ty(&g.elem, is_wire),
+        Type::Paren(p) => format!("({})", normalize_ty(&p.elem, is_wire)),
+        Type::Never(_) => "!".into(),
+        _ => "_".into(),
+    }
 }
 
 type StructFieldsMap = BTreeMap<String, Vec<(String, String)>>;
 
-/// Extract `struct Name { field: Type, ... }` definitions from a Rust source file.
-fn extract_structs(source: &str, label: &str) -> Result<StructFieldsMap, (i32, String)> {
+/// Extract non-test `struct Name { field: Type, ... }` definitions from a Rust source file.
+fn extract_structs(
+    source: &str,
+    label: &str,
+    is_wire: bool,
+) -> Result<StructFieldsMap, (i32, String)> {
     let ast =
         syn::parse_file(source).map_err(|e| (2, format!("malformed Rust source {label}: {e}")))?;
     let mut structs = BTreeMap::new();
@@ -59,30 +145,31 @@ fn extract_structs(source: &str, label: &str) -> Result<StructFieldsMap, (i32, S
         let Item::Struct(st) = item else {
             continue;
         };
+        if attrs_mark_test(&st.attrs) {
+            continue;
+        }
         let Fields::Named(named) = st.fields else {
             continue;
         };
+        let name = st.ident.to_string();
+        if structs.contains_key(&name) {
+            return Err((
+                2,
+                format!("malformed Rust source {label}: duplicate struct `{name}`"),
+            ));
+        }
         let fields = named
             .named
             .into_iter()
             .filter_map(|f| {
-                let name = f.ident?.to_string();
-                let ty = compact_ty(&f.ty);
-                Some((name, ty))
+                let field_name = f.ident?.to_string();
+                let ty = normalize_ty(&f.ty, is_wire);
+                Some((field_name, ty))
             })
             .collect();
-        structs.insert(st.ident.to_string(), fields);
+        structs.insert(name, fields);
     }
     Ok(structs)
-}
-
-/// Normalize mirror type names between S0 `forl-wire` and S1 `forl-runtime`.
-fn normalize_wire_ty(ty: &str) -> &str {
-    match ty {
-        "RetryPolicyDecl" => "RetryPolicy",
-        "ScratchQuotaDecl" => "ScratchQuota",
-        other => other,
-    }
 }
 
 /// Compare parsed `forl-wire` and `forl-runtime` budget source texts.
@@ -90,8 +177,8 @@ pub fn check_sources(
     wire_src: &str,
     runtime_src: &str,
 ) -> Result<Vec<DriftFinding>, (i32, String)> {
-    let wire = extract_structs(wire_src, WIRE_BUDGET_REL)?;
-    let runtime = extract_structs(runtime_src, RUNTIME_BUDGET_REL)?;
+    let wire = extract_structs(wire_src, WIRE_BUDGET_REL, true)?;
+    let runtime = extract_structs(runtime_src, RUNTIME_BUDGET_REL, false)?;
     let mut findings = Vec::new();
 
     let pairs = [
@@ -125,7 +212,7 @@ pub fn check_sources(
 
         let w_map: BTreeMap<&str, &str> = w_fields
             .iter()
-            .map(|(k, v)| (k.as_str(), normalize_wire_ty(v.as_str())))
+            .map(|(k, v)| (k.as_str(), v.as_str()))
             .collect();
         let r_map: BTreeMap<&str, &str> = r_fields
             .iter()

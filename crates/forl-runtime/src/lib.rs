@@ -15,7 +15,7 @@ mod lab;
 mod regions;
 mod seed_tree;
 
-pub use asupersync::cx::{CapSet, Cx, cap};
+pub use asupersync::cx::{CapSet, CpuCx, Cx, ScopedCpu, ScopedCpuError, cap};
 pub use asupersync::lab::{LabConfig, LabRuntime};
 pub use asupersync::record::{ObligationKind, region::RegionState};
 pub use asupersync::types::{Budget as AsupersyncBudget, CancelKind, CancelReason, Outcome, Time};

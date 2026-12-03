@@ -4,8 +4,8 @@
 mod fsleaf_cmd;
 
 use crate::{
-    budget_parity, check_claims, check_deps, close_lint, deps_lint, milestone, one_id, receipt,
-    refusal_lint, roster, target_dir, tree, unsafe_lint, wip,
+    budget_parity, check_caps, check_claims, check_deps, check_libm, close_lint, deps_lint,
+    milestone, one_id, receipt, refusal_lint, roster, target_dir, tree, unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -33,6 +33,14 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       L-5 crate and feature bans, chrono/time (direct, transitive,
                                                       public API), L-10 one package id per closure, FE-17 allow-list
                                                       (deny.toml, registries/deps_allowlist.toml; BD-025)
+  xtask check-caps [--root DIR] [--registry FILE] [--tags FILE] [--metadata FILE] [--target TRIPLE]...
+                   [--only L-3|L-3-E|INV-TIME-06]... [--crate NAME] [--json]
+                                                      L-3 (INV-RT-03: K closures have no asupersync or Cx),
+                                                      L-3-E (E direct spawn/IO), and INV-TIME-06 (no wall time
+                                                      in K, forl-clock, or C0/C1 modules; BD-042)
+  xtask check-libm [--root DIR] [--registry FILE] [--tags FILE] [--crate NAME] [--json]
+                                                      L-8: no platform transcendentals / powi and no HashMap or
+                                                      HashSet in K or C0/C1-tagged modules (BD-090)
   xtask check-claims [--root DIR] [--registry FILE] [--only L-6|INV-RET-01]... [--crate NAME]
                                                       L-6 (INV-QTY-05: no bare f64 for money/inventory in public K/E
                                                       signatures; BD-043.3) and INV-RET-01 (no bare Quantity return
@@ -123,8 +131,10 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "registries"], "registries"),
     (&["archive", "verify"], "archive verify"),
     (&["lint", "wip"], "WIP"),
+    (&["check-caps"], "L-3"),
     (&["check-claims"], "L-6"),
     (&["check-claims"], "INV-RET-01"),
+    (&["check-libm"], "L-8"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -179,6 +189,8 @@ pub fn run(args: &[String]) -> i32 {
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
+        ["check-caps", ..] => check_caps_cmd(&args[1..]),
+        ["check-libm", ..] => check_libm_cmd(&args[1..]),
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
@@ -1456,7 +1468,40 @@ fn receipt_validate(file: &Path) -> i32 {
     if problems.is_empty() { 0 } else { 8 }
 }
 
+fn validate_flags(
+    cmd: &str,
+    args: &[String],
+    value_flags: &[&str],
+    bool_flags: &[&str],
+) -> Result<(), i32> {
+    let mut i = 0;
+    while i < args.len() {
+        let flag = args[i].as_str();
+        if value_flags.contains(&flag) {
+            match args.get(i + 1) {
+                Some(v) if !v.starts_with("--") => i += 2,
+                _ => {
+                    return Err(err(&format!("{cmd}: `{flag}` requires a value")));
+                }
+            }
+        } else if bool_flags.contains(&flag) {
+            i += 1;
+        } else {
+            return Err(err(&format!("{cmd}: unknown argument `{flag}`")));
+        }
+    }
+    Ok(())
+}
+
 fn check_claims_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags(
+        "check-claims",
+        args,
+        &["--root", "--registry", "--only", "--crate"],
+        &[],
+    ) {
+        return code;
+    }
     let root = root_of(args);
     let registry = opt(args, "--registry")
         .map(PathBuf::from)
@@ -1503,6 +1548,9 @@ fn check_claims_cmd(args: &[String]) -> i32 {
 }
 
 fn check_budget_parity_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags("check-budget-parity", args, &["--root"], &[]) {
+        return code;
+    }
     let root = root_of(args);
     match budget_parity::check_workspace(&root) {
         Ok(findings) => {
@@ -1521,6 +1569,130 @@ fn check_budget_parity_cmd(args: &[String]) -> i32 {
         }
         Err((code, msg)) => {
             eprintln!("xtask: check-budget-parity: {msg}");
+            code
+        }
+    }
+}
+
+fn check_caps_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags(
+        "check-caps",
+        args,
+        &[
+            "--root",
+            "--registry",
+            "--tags",
+            "--metadata",
+            "--target",
+            "--only",
+            "--crate",
+        ],
+        &["--json"],
+    ) {
+        return code;
+    }
+    let root = root_of(args);
+    let registry = opt(args, "--registry")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let tags = opt(args, "--tags").map(PathBuf::from);
+    let metadata = opt(args, "--metadata").map(PathBuf::from);
+    let targets = multi(args, "--target");
+    let filter_crate = opt(args, "--crate");
+    let mut only = Vec::new();
+    for raw in multi(args, "--only") {
+        let Some(r) = check_caps::CapRule::parse(&raw) else {
+            return err(&format!(
+                "check-caps: unknown rule `{raw}` (expected L-3, L-3-E, or INV-TIME-06)"
+            ));
+        };
+        only.push(r);
+    }
+    match check_caps::check_workspace(
+        &root,
+        &registry,
+        tags.as_deref(),
+        metadata.as_deref(),
+        &targets,
+        &only,
+        filter_crate.as_deref(),
+    ) {
+        Ok(rep) => {
+            print_json(&json!({
+                "kind": "header",
+                "schema": check_caps::SCHEMA,
+                "k_crates": rep.k_crates_checked,
+                "e_crates": rep.e_crates_checked,
+                "targets": rep.targets_checked,
+                "dev_asupersync": rep.dev_asupersync,
+                "untagged_e_modules": rep.untagged_e_modules,
+            }));
+            for f in &rep.findings {
+                eprintln!(
+                    "{} {} {}:{} [{}]: {}",
+                    f.rule, f.file, f.symbol, f.line, f.scope, f.detail
+                );
+                print_json(&f.to_json());
+            }
+            let exit = if rep.findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "findings": rep.findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-caps: {msg}");
+            code
+        }
+    }
+}
+
+fn check_libm_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags(
+        "check-libm",
+        args,
+        &["--root", "--registry", "--tags", "--crate"],
+        &["--json"],
+    ) {
+        return code;
+    }
+    let root = root_of(args);
+    let registry = opt(args, "--registry")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let tags = opt(args, "--tags").map(PathBuf::from);
+    let filter_crate = opt(args, "--crate");
+    match check_libm::check_workspace(&root, &registry, tags.as_deref(), filter_crate.as_deref()) {
+        Ok(rep) => {
+            print_json(&json!({
+                "kind": "header",
+                "schema": check_libm::SCHEMA,
+                "crates": rep.crates_checked,
+                "tagged_modules": rep.tagged_modules.iter().map(|m| json!({
+                    "crate": m.krate,
+                    "file": m.file,
+                    "tag": m.tag,
+                })).collect::<Vec<_>>(),
+            }));
+            for f in &rep.findings {
+                eprintln!(
+                    "{} {}:{} [{}] {}: {}",
+                    f.rule, f.file, f.line, f.tag, f.symbol, f.detail
+                );
+                print_json(&f.to_json());
+            }
+            let exit = if rep.findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "findings": rep.findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-libm: {msg}");
             code
         }
     }

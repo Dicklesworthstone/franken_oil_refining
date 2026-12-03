@@ -37,12 +37,15 @@
 
 pub mod archive_verify;
 pub mod budget_parity;
+pub mod check_caps;
 pub mod check_claims;
 pub mod check_deps;
+pub mod check_libm;
 pub mod cli;
 pub mod close_lint;
 pub mod deps_lint;
 pub mod deps_source;
+pub mod det_tags;
 pub mod fsleaf;
 pub mod gate_lint;
 pub mod lexer;

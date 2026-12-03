@@ -186,3 +186,109 @@ fn bundled_default_table_is_refused_and_user_supplied_hook_resolves_custody_grad
         })
     ));
 }
+
+#[test]
+fn vcf_hook_and_shrinkage_edge_cases_refuse_invalid_domain_and_ideal_custody() {
+    // 1. All-zero placeholder digest is refused on LicensedTableHook.
+    assert!(matches!(
+        LicensedTableHook::user_supplied(
+            "site:zero-digest",
+            Digest32::from_bytes([0u8; 32]),
+            0.99,
+            1.00,
+        ),
+        Err(QtyError::InvalidDomain {
+            field: "LicensedTableHook.table_digest",
+            ..
+        })
+    ));
+
+    let open = VcfRuleCard::new(
+        "vcf:edge-check",
+        VcfCardGrade::OpenEquation,
+        StdTemp::Std60F,
+        0.00048,
+        4.5e-6,
+    )
+    .unwrap();
+    let digest = Digest32::of("forl.test.user-mpms.v1", b"valid-table");
+    let hook = LicensedTableHook::user_supplied("site:licensed", digest, 0.99, 1.00).unwrap();
+    let measured_gov = VolumeBasis::new(
+        VolumeStage::Gov {
+            t_obs: ObservedTemp::from_fahrenheit(80.0).unwrap(),
+        },
+        Ideality::Measured,
+    );
+    let ideal_gov = VolumeBasis::new(
+        VolumeStage::Gov {
+            t_obs: ObservedTemp::from_fahrenheit(80.0).unwrap(),
+        },
+        Ideality::IdealVol60,
+    );
+    let custody = ReportingConvention::CustodyTicket {
+        rule_name: "TKT-EDGE-01".into(),
+    };
+
+    // 2. Negative / NaN gauge pressure is rejected even when a licensed hook is supplied.
+    assert!(matches!(
+        open.gov_to_gsv_with_hook(10_000.0, &measured_gov, -5.0, &custody, Some(&hook)),
+        Err(QtyError::InvalidDomain {
+            field: "gauge_pressure_psi",
+            ..
+        })
+    ));
+    assert!(matches!(
+        open.gov_to_gsv_with_hook(10_000.0, &measured_gov, f64::NAN, &custody, Some(&hook)),
+        Err(QtyError::NonFiniteFloat {
+            field: "gauge_pressure_psi"
+        })
+    ));
+
+    // 3. IdealVol60 basis cannot produce a CustodyTicket or CustodyGrade delivery (INV-QTY-02).
+    assert_eq!(
+        open.gov_to_gsv_with_hook(10_000.0, &ideal_gov, 50.0, &custody, Some(&hook)),
+        Err(QtyError::IdealVolumeNotConserved)
+    );
+    assert_eq!(
+        open.gov_to_gsv_with_hook(10_000.0, &ideal_gov, 50.0, &custody, None),
+        Err(QtyError::IdealVolumeNotConserved)
+    );
+    assert_eq!(
+        open.gov_to_gsv_with_hook(
+            10_000.0,
+            &ideal_gov,
+            50.0,
+            &ReportingConvention::Internal,
+            Some(&hook)
+        ),
+        Err(QtyError::IdealVolumeNotConserved)
+    );
+    let licensed_card = VcfRuleCard::new(
+        "vcf:licensed-card",
+        VcfCardGrade::LicensedCustodyTable,
+        StdTemp::Std60F,
+        0.00048,
+        4.5e-6,
+    )
+    .unwrap();
+    assert_eq!(
+        licensed_card.gov_to_gsv_with_factors(10_000.0, &ideal_gov, 0.99, 1.00, &custody),
+        Err(QtyError::IdealVolumeNotConserved)
+    );
+
+    // 4. ShrinkageCard rejects negative volumes and f64::MAX sum overflow cleanly.
+    let shrink = ShrinkageCard::open_default("shrink:edge");
+    assert!(matches!(
+        shrink.blend(StdTemp::Std60F, -10.0, 80.0, 100.0, 30.0),
+        Err(QtyError::InvalidDomain {
+            field: "volumes",
+            ..
+        })
+    ));
+    assert!(matches!(
+        shrink.shrinkage_fraction(f64::MAX, 80.0, f64::MAX, 30.0),
+        Err(QtyError::NonFiniteFloat {
+            field: "total_vol_bbl"
+        })
+    ));
+}

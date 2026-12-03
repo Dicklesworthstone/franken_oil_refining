@@ -3,7 +3,7 @@
 
 use crate::budget::{BudgetError, BudgetLedger, JobBudget, ScratchRoot};
 use crate::regions::RegionRow;
-use asupersync::cx::Cx;
+use asupersync::cx::{CpuCx, Cx, ScopedCpuError};
 use asupersync::runtime::{RootDrainOutcome, Runtime, RuntimeBuilder};
 use asupersync::types::{Budget, CancelKind, Time};
 use asupersync::util::{DetEntropy, EntropySource, OsEntropy, StrictEntropyGuard};
@@ -105,6 +105,155 @@ impl<Caps> Drop for CxMeter<'_, Caps> {
         if !self.finished {
             self.ledger.abandon_raw_attempt();
         }
+    }
+}
+
+/// [`WorkMeter`] implementation bound to a borrowed `asupersync::cx::CpuCx` inside
+/// [`Cx::scoped_cpu`] (§58.2, §58.3; BD-042).
+///
+/// Identical deterministic charge-count polling discipline to [`CxMeter`]:
+/// `cpu_cx.checkpoint()` is polled strictly every `poll_every` charge calls, never on wall time.
+pub struct CpuCxMeter<'a, Caps> {
+    ledger: &'a mut BudgetLedger,
+    cx: &'a CpuCx<Caps>,
+    finished: bool,
+}
+
+impl<'a, Caps> CpuCxMeter<'a, Caps> {
+    /// Start an exclusive metered attempt bound to a [`CpuCx`] worker.
+    pub fn begin(ledger: &'a mut BudgetLedger, cx: &'a CpuCx<Caps>) -> Result<Self, BudgetError> {
+        ledger.begin_raw_attempt()?;
+        Ok(Self {
+            ledger,
+            cx,
+            finished: false,
+        })
+    }
+
+    pub fn report_elapsed(&mut self, elapsed_ns: u64) -> Result<(), BudgetError> {
+        self.ledger.report_elapsed(elapsed_ns)
+    }
+
+    #[must_use]
+    pub fn work_spent(&self) -> WorkUnits {
+        self.ledger.work_spent()
+    }
+
+    #[must_use]
+    pub fn polls_used(&self) -> u32 {
+        self.ledger.polls_used()
+    }
+
+    #[must_use]
+    pub fn terminal_error(&self) -> Option<&BudgetError> {
+        self.ledger.terminal_error()
+    }
+
+    pub fn finish(mut self, cumulative_elapsed_ns: u64) -> Result<(), BudgetError> {
+        self.finished = true;
+        self.ledger.finish_raw_attempt(cumulative_elapsed_ns)
+    }
+}
+
+impl<Caps> WorkMeter for CpuCxMeter<'_, Caps> {
+    fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
+        let cx = self.cx;
+        let mut probe = || cx.checkpoint().is_err();
+        self.ledger.charge_work_with_probe(units, &mut probe)
+    }
+
+    fn remaining(&self) -> WorkUnits {
+        self.ledger.remaining()
+    }
+}
+
+impl<Caps> Drop for CpuCxMeter<'_, Caps> {
+    fn drop(&mut self) {
+        if !self.finished {
+            self.ledger.abandon_raw_attempt();
+        }
+    }
+}
+
+/// Outcome of running a Cx-free K-layer kernel from an E caller via [`run_kernel_in_scoped_cpu`].
+///
+/// Guarantees that a cancelled or panicked scope NEVER leaks a partial `Ok(T)` result (§58.3; BD-042).
+#[derive(Debug)]
+pub enum ScopedKernelOutcome<T, E> {
+    /// The kernel completed cleanly and the `scoped_cpu` region exited without cancellation.
+    Ok(T),
+    /// The kernel stopped cleanly (e.g. on `Stop::Cancelled` or `Stop::Budget`) and mapped the
+    /// stop to its own typed refusal with partial state discarded.
+    KernelErr(E),
+    /// `BudgetLedger` refused to start or finalize the metered attempt (e.g. 903/919).
+    Budget(BudgetError),
+    /// The `asupersync::Cx::scoped_cpu` region itself refused entry, exceeded `worker_cap`,
+    /// caught a child panic, or observed cancellation before/after the kernel returned `Ok`.
+    Runtime(ScopedCpuError),
+}
+
+/// Invoke a Cx-free K kernel from an E caller inside `cx.scoped_cpu(worker_cap, ...)` backed by
+/// [`CpuCxMeter`] (§58.2, §58.3, INV-RT-03; BD-042).
+///
+/// The kernel receives only `&mut dyn WorkMeter` — never a `Cx`, `CpuCx`, clock, or IO handle.
+/// All worker threads join before this function returns; on cancellation no partial `Ok(T)` escapes.
+pub fn run_kernel_in_scoped_cpu<Caps, T, E, K>(
+    cx: &Cx<Caps>,
+    ledger: &mut BudgetLedger,
+    worker_cap: usize,
+    kernel: K,
+) -> ScopedKernelOutcome<T, E>
+where
+    Caps: Send + Sync + 'static,
+    T: Send,
+    E: Send,
+    K: FnOnce(&mut dyn WorkMeter) -> Result<T, E> + Send,
+{
+    let mut slot: Option<Result<Result<T, E>, BudgetError>> = None;
+    let mut spawn_err: Option<ScopedCpuError> = None;
+
+    let scope_res = {
+        let slot_ref = &mut slot;
+        let spawn_err_ref = &mut spawn_err;
+        cx.scoped_cpu(worker_cap, move |scope| {
+            if let Err(err) = scope.spawn(move |cpu_cx| {
+                let outcome = match CpuCxMeter::begin(ledger, cpu_cx) {
+                    Ok(mut meter) => {
+                        let res = kernel(&mut meter);
+                        let elapsed = meter.ledger.elapsed_ns();
+                        let _ = meter.finish(elapsed);
+                        Ok(res)
+                    }
+                    Err(budget_err) => Err(budget_err),
+                };
+                *slot_ref = Some(outcome);
+            }) {
+                *spawn_err_ref = Some(err);
+            }
+        })
+    };
+
+    if let Some(err) = spawn_err {
+        return ScopedKernelOutcome::Runtime(err);
+    }
+
+    match scope_res {
+        Ok(()) => match slot {
+            Some(Ok(Ok(val))) => ScopedKernelOutcome::Ok(val),
+            Some(Ok(Err(kernel_err))) => ScopedKernelOutcome::KernelErr(kernel_err),
+            Some(Err(budget_err)) => ScopedKernelOutcome::Budget(budget_err),
+            None => {
+                ScopedKernelOutcome::Runtime(ScopedCpuError::WorkerCapExceeded { cap: worker_cap })
+            }
+        },
+        Err(ScopedCpuError::Cancelled(err)) => match slot {
+            // Preserve the kernel's typed refusal when it cleanly observed Stop::Cancelled at a
+            // step boundary and discarded partial state. Never leak Ok(val) on a cancelled scope!
+            Some(Ok(Err(kernel_err))) => ScopedKernelOutcome::KernelErr(kernel_err),
+            Some(Err(budget_err)) => ScopedKernelOutcome::Budget(budget_err),
+            _ => ScopedKernelOutcome::Runtime(ScopedCpuError::Cancelled(err)),
+        },
+        Err(other) => ScopedKernelOutcome::Runtime(other),
     }
 }
 

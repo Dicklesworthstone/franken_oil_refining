@@ -472,15 +472,16 @@ impl VcfRuleCard {
                 to: "GSV",
             });
         };
-        if matches!(convention, ReportingConvention::CustodyTicket { .. })
-            && self.grade != VcfCardGrade::LicensedCustodyTable
-        {
-            return Err(QtyError::CustodyCardRequired {
-                detail: format!(
-                    "card {:?} is OpenEquation; custody ticket requires LicensedCustodyTable",
-                    self.card_id
-                ),
-            });
+        if matches!(convention, ReportingConvention::CustodyTicket { .. }) {
+            basis.require_conserved_account()?;
+            if self.grade != VcfCardGrade::LicensedCustodyTable {
+                return Err(QtyError::CustodyCardRequired {
+                    detail: format!(
+                        "card {:?} is OpenEquation; custody ticket requires LicensedCustodyTable",
+                        self.card_id
+                    ),
+                });
+            }
         }
         let gov = canonical_f64(gov_bbl, "gov_bbl")?;
         let ctl = canonical_f64(ctl, "ctl")?;
@@ -563,7 +564,14 @@ impl ShrinkageCard {
         let vh = canonical_f64(heavy_vol_bbl, "heavy_vol_bbl")?;
         let al = canonical_f64(light_api, "light_api")?;
         let ah = canonical_f64(heavy_api, "heavy_api")?;
-        if vl < 0.0 || vh < 0.0 || (vl + vh) <= 0.0 {
+        if vl < 0.0 || vh < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "volumes",
+                detail: "blend volumes must be non-negative with positive total",
+            });
+        }
+        let total = canonical_f64(vl + vh, "total_vol_bbl")?;
+        if total <= 0.0 {
             return Err(QtyError::InvalidDomain {
                 field: "volumes",
                 detail: "blend volumes must be non-negative with positive total",
@@ -575,7 +583,7 @@ impl ShrinkageCard {
                 detail: "API gravity must exceed -131.5",
             });
         }
-        let c = 100.0 * vl / (vl + vh);
+        let c = 100.0 * vl / total;
         let d_api = (al - ah).abs();
         if c == 0.0 || c == 100.0 || d_api == 0.0 || coeff == 0.0 {
             return Ok(0.0);
@@ -608,8 +616,8 @@ impl ShrinkageCard {
                 detail: "card_id must be non-empty",
             });
         }
-        let ideal_sum = canonical_f64(light_vol_bbl + heavy_vol_bbl, "ideal_sum")?;
         let frac = self.shrinkage_fraction(light_vol_bbl, light_api, heavy_vol_bbl, heavy_api)?;
+        let ideal_sum = canonical_f64(light_vol_bbl + heavy_vol_bbl, "ideal_sum")?;
         let loss = canonical_f64(ideal_sum * frac, "shrinkage_loss")?;
         let actual = canonical_f64(ideal_sum - loss, "shrinkage_corrected_vol")?;
         let basis = VolumeBasis::new(
@@ -716,6 +724,12 @@ impl LicensedTableHook {
                 detail: "hook_id must be non-empty",
             });
         }
+        if self.table_digest.as_bytes() == &[0u8; 32] {
+            return Err(QtyError::InvalidDomain {
+                field: "LicensedTableHook.table_digest",
+                detail: "table_digest must be a non-zero content digest",
+            });
+        }
         let ctl = canonical_f64(self.ctl_factor, "LicensedTableHook.ctl_factor")?;
         let cpl = canonical_f64(self.cpl_factor, "LicensedTableHook.cpl_factor")?;
         if ctl <= 0.0 || cpl <= 0.0 {
@@ -783,10 +797,21 @@ impl VcfRuleCard {
                 detail: "GOV must be non-negative",
             });
         }
+        let p_gauge = canonical_f64(gauge_pressure_psi, "gauge_pressure_psi")?;
+        if p_gauge < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "gauge_pressure_psi",
+                detail: "gauge pressure must be non-negative",
+            });
+        }
+        if matches!(convention, ReportingConvention::CustodyTicket { .. }) {
+            basis.require_conserved_account()?;
+        }
         let gsv_basis =
             VolumeBasis::new(VolumeStage::Gsv { std: self.std_temp }, basis.ideal.clone());
 
         if let Some(h) = hook {
+            basis.require_conserved_account()?;
             h.validate_factors()?;
             if h.source == LicensedTableSource::BundledDefault {
                 return Err(QtyError::CustodyCardRequired {
@@ -809,7 +834,7 @@ impl VcfRuleCard {
         }
 
         let ctl = self.ctl(t_obs)?;
-        let cpl = self.cpl(gauge_pressure_psi)?;
+        let cpl = self.cpl(p_gauge)?;
         let gsv = canonical_f64(gov * ctl * cpl, "gsv_bbl")?;
         let refusal = if matches!(convention, ReportingConvention::CustodyTicket { .. }) {
             let r = Refusal::new(

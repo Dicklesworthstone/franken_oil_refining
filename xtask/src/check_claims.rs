@@ -15,14 +15,13 @@
 
 use crate::deps_lint::{self, Registry};
 use crate::deps_source::attrs_mark_test;
-use crate::unsafe_lint::rust_files;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use syn::visit::{self, Visit};
 use syn::{
-    FnArg, GenericArgument, ImplItemFn, ItemFn, ItemImpl, ItemMod, Pat, PathArguments, ReturnType,
-    Signature, Type, Visibility,
+    Expr, FnArg, GenericArgument, ImplItemFn, ItemFn, ItemImpl, ItemMod, ItemTrait, Lit, Pat,
+    PathArguments, ReturnType, Signature, TraitItem, Type, TypeParamBound, Visibility,
 };
 
 pub const SCHEMA: &str = "forl.check_claims.v1";
@@ -159,6 +158,23 @@ fn is_safe_l6_wrapper(ident: &str) -> bool {
     )
 }
 
+fn is_generic_value_param(ident: &str) -> bool {
+    matches!(
+        ident.to_ascii_lowercase().as_str(),
+        "" | "v"
+            | "x"
+            | "n"
+            | "val"
+            | "value"
+            | "amount"
+            | "amt"
+            | "qty"
+            | "quantity"
+            | "delta"
+            | "raw"
+    )
+}
+
 /// True if `ty` contains a bare `f64` or `f32` outside safe typed wrappers.
 fn contains_bare_float(ty: &Type) -> bool {
     match ty {
@@ -173,16 +189,7 @@ fn contains_bare_float(ty: &Type) -> bool {
             if is_safe_l6_wrapper(&name) {
                 return false;
             }
-            if let PathArguments::AngleBracketed(args) = &last.arguments {
-                for arg in &args.args {
-                    if let GenericArgument::Type(inner) = arg
-                        && contains_bare_float(inner)
-                    {
-                        return true;
-                    }
-                }
-            }
-            false
+            path_args_match(&last.arguments, contains_bare_float)
         }
         Type::Reference(r) => contains_bare_float(&r.elem),
         Type::Slice(s) => contains_bare_float(&s.elem),
@@ -190,6 +197,8 @@ fn contains_bare_float(ty: &Type) -> bool {
         Type::Tuple(t) => t.elems.iter().any(contains_bare_float),
         Type::Group(g) => contains_bare_float(&g.elem),
         Type::Paren(p) => contains_bare_float(&p.elem),
+        Type::ImplTrait(it) => bounds_match(&it.bounds, contains_bare_float),
+        Type::TraitObject(to) => bounds_match(&to.bounds, contains_bare_float),
         _ => false,
     }
 }
@@ -208,16 +217,7 @@ fn contains_bare_quantity(ty: &Type) -> bool {
             if name == "Quantity" {
                 return true;
             }
-            if let PathArguments::AngleBracketed(args) = &last.arguments {
-                for arg in &args.args {
-                    if let GenericArgument::Type(inner) = arg
-                        && contains_bare_quantity(inner)
-                    {
-                        return true;
-                    }
-                }
-            }
-            false
+            path_args_match(&last.arguments, contains_bare_quantity)
         }
         Type::Reference(r) => contains_bare_quantity(&r.elem),
         Type::Slice(s) => contains_bare_quantity(&s.elem),
@@ -225,7 +225,59 @@ fn contains_bare_quantity(ty: &Type) -> bool {
         Type::Tuple(t) => t.elems.iter().any(contains_bare_quantity),
         Type::Group(g) => contains_bare_quantity(&g.elem),
         Type::Paren(p) => contains_bare_quantity(&p.elem),
+        Type::ImplTrait(it) => bounds_match(&it.bounds, contains_bare_quantity),
+        Type::TraitObject(to) => bounds_match(&to.bounds, contains_bare_quantity),
         _ => false,
+    }
+}
+
+fn path_args_match(args: &PathArguments, pred: fn(&Type) -> bool) -> bool {
+    match args {
+        PathArguments::AngleBracketed(ab) => ab.args.iter().any(|arg| match arg {
+            GenericArgument::Type(t) => pred(t),
+            GenericArgument::AssocType(a) => pred(&a.ty),
+            _ => false,
+        }),
+        PathArguments::Parenthesized(p) => {
+            p.inputs.iter().any(pred)
+                || matches!(&p.output, ReturnType::Type(_, out_ty) if pred(out_ty))
+        }
+        PathArguments::None => false,
+    }
+}
+
+fn bounds_match(
+    bounds: &syn::punctuated::Punctuated<TypeParamBound, syn::token::Plus>,
+    pred: fn(&Type) -> bool,
+) -> bool {
+    bounds.iter().any(|b| match b {
+        TypeParamBound::Trait(tb) => tb
+            .path
+            .segments
+            .iter()
+            .any(|seg| path_args_match(&seg.arguments, pred)),
+        _ => false,
+    })
+}
+
+pub(crate) fn fmt_expr_compact(expr: &Expr) -> String {
+    match expr {
+        Expr::Lit(el) => match &el.lit {
+            Lit::Int(i) => i.base10_digits().to_string(),
+            Lit::Bool(b) => b.value.to_string(),
+            Lit::Char(c) => format!("{:?}", c.value()),
+            _ => "_".into(),
+        },
+        Expr::Path(ep) => ep
+            .path
+            .segments
+            .iter()
+            .map(|s| s.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::"),
+        Expr::Group(g) => fmt_expr_compact(&g.expr),
+        Expr::Paren(p) => fmt_expr_compact(&p.expr),
+        _ => "_".into(),
     }
 }
 
@@ -237,19 +289,36 @@ pub(crate) fn fmt_type(ty: &Type) -> String {
             .iter()
             .map(|seg| {
                 let mut s = seg.ident.to_string();
-                if let PathArguments::AngleBracketed(ab) = &seg.arguments {
-                    let args: Vec<String> = ab
-                        .args
-                        .iter()
-                        .map(|a| match a {
-                            GenericArgument::Type(t) => fmt_type(t),
-                            GenericArgument::Lifetime(l) => format!("'{}", l.ident),
-                            _ => "_".into(),
-                        })
-                        .collect();
-                    s.push('<');
-                    s.push_str(&args.join(", "));
-                    s.push('>');
+                match &seg.arguments {
+                    PathArguments::AngleBracketed(ab) => {
+                        let args: Vec<String> = ab
+                            .args
+                            .iter()
+                            .map(|a| match a {
+                                GenericArgument::Type(t) => fmt_type(t),
+                                GenericArgument::Lifetime(l) => format!("'{}", l.ident),
+                                GenericArgument::Const(e) => fmt_expr_compact(e),
+                                GenericArgument::AssocType(at) => {
+                                    format!("{} = {}", at.ident, fmt_type(&at.ty))
+                                }
+                                _ => "_".into(),
+                            })
+                            .collect();
+                        s.push('<');
+                        s.push_str(&args.join(", "));
+                        s.push('>');
+                    }
+                    PathArguments::Parenthesized(p) => {
+                        let ins: Vec<String> = p.inputs.iter().map(fmt_type).collect();
+                        s.push('(');
+                        s.push_str(&ins.join(", "));
+                        s.push(')');
+                        if let ReturnType::Type(_, out_ty) = &p.output {
+                            s.push_str(" -> ");
+                            s.push_str(&fmt_type(out_ty));
+                        }
+                    }
+                    PathArguments::None => {}
                 }
                 s
             })
@@ -269,7 +338,7 @@ pub(crate) fn fmt_type(ty: &Type) -> String {
             s
         }
         Type::Slice(s) => format!("[{}]", fmt_type(&s.elem)),
-        Type::Array(a) => format!("[{}; _]", fmt_type(&a.elem)),
+        Type::Array(a) => format!("[{}; {}]", fmt_type(&a.elem), fmt_expr_compact(&a.len)),
         Type::Tuple(t) => {
             let elems: Vec<String> = t.elems.iter().map(fmt_type).collect();
             format!("({})", elems.join(", "))
@@ -277,6 +346,8 @@ pub(crate) fn fmt_type(ty: &Type) -> String {
         Type::Group(g) => fmt_type(&g.elem),
         Type::Paren(p) => format!("({})", fmt_type(&p.elem)),
         Type::Never(_) => "!".into(),
+        Type::ImplTrait(_) => "impl _".into(),
+        Type::TraitObject(_) => "dyn _".into(),
         _ => "_".into(),
     }
 }
@@ -341,7 +412,14 @@ impl FileScanner<'_> {
                     continue;
                 }
                 let p_name = pat_name(&pt.pat).unwrap_or_default();
-                if let Some(kind) = has_money_or_inventory_token(&p_name) {
+                let kind = has_money_or_inventory_token(&p_name).or_else(|| {
+                    if is_generic_value_param(&p_name) {
+                        fn_kind
+                    } else {
+                        None
+                    }
+                });
+                if let Some(kind) = kind {
                     self.findings.push(Finding {
                         rule: Rule::L6.id().to_string(),
                         krate: self.krate.to_string(),
@@ -421,6 +499,24 @@ impl<'ast> Visit<'ast> for FileScanner<'_> {
         self.impl_type = prev;
     }
 
+    fn visit_item_trait(&mut self, node: &'ast ItemTrait) {
+        if attrs_mark_test(&node.attrs) {
+            return;
+        }
+        if !matches!(node.vis, Visibility::Public(_)) {
+            return;
+        }
+        let prev = self.impl_type.replace(node.ident.to_string());
+        for item in &node.items {
+            if let TraitItem::Fn(m) = item
+                && !attrs_mark_test(&m.attrs)
+            {
+                self.check_pub_fn(&m.sig);
+            }
+        }
+        self.impl_type = prev;
+    }
+
     fn visit_impl_item_fn(&mut self, node: &'ast ImplItemFn) {
         if attrs_mark_test(&node.attrs) {
             return;
@@ -431,9 +527,36 @@ impl<'ast> Visit<'ast> for FileScanner<'_> {
     }
 }
 
+/// Strictly walk `dir` collecting all `.rs` files, returning exit 5 if any directory cannot be read.
+pub(crate) fn collect_rust_files_strict(dir: &Path) -> Result<Vec<PathBuf>, (i32, String)> {
+    let mut stack = vec![dir.to_path_buf()];
+    let mut out = Vec::new();
+    while let Some(d) = stack.pop() {
+        let rd =
+            std::fs::read_dir(&d).map_err(|e| (5, format!("unreadable {}: {e}", d.display())))?;
+        for entry in rd {
+            let entry =
+                entry.map_err(|e| (5, format!("unreadable entry in {}: {e}", d.display())))?;
+            let p = entry.path();
+            let ft = entry
+                .file_type()
+                .map_err(|e| (5, format!("unreadable {}: {e}", p.display())))?;
+            if ft.is_dir() {
+                stack.push(p);
+            } else if ft.is_file() && p.extension().and_then(|e| e.to_str()) == Some("rs") {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
 /// Discover crate manifests under `<root>/crates/*/Cargo.toml`.
 /// Returns `(package_name, crate_dir)` entries, refusing exit 6 on duplicate package names.
-fn discover_crates(root: &Path) -> Result<BTreeMap<String, Vec<PathBuf>>, (i32, String)> {
+pub(crate) fn discover_crates(
+    root: &Path,
+) -> Result<BTreeMap<String, Vec<PathBuf>>, (i32, String)> {
     let crates_dir = root.join("crates");
     let rd = std::fs::read_dir(&crates_dir)
         .map_err(|e| (5, format!("unreadable {}: {e}", crates_dir.display())))?;
@@ -575,8 +698,7 @@ pub fn check_workspace(
         if !src_dir.is_dir() {
             return Err((5, format!("unreadable source dir {}", src_dir.display())));
         }
-        let mut files = rust_files(&src_dir);
-        files.sort();
+        let files = collect_rust_files_strict(&src_dir)?;
         for f in files {
             let rel = f
                 .strip_prefix(root)

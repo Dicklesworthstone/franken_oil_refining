@@ -206,4 +206,57 @@ fn check_claims_exits_69_7_and_live_workspace_is_clean() {
         String::from_utf8_lossy(&live.stdout),
         String::from_utf8_lossy(&live.stderr)
     );
+
+    // Unknown flag or missing flag value -> exit 2 (zero FORL-REF).
+    let bad_flag = xtask(&["check-claims", "--only-rule", "L-6"]);
+    assert_eq!(bad_flag.status.code(), Some(2));
+    assert!(!String::from_utf8_lossy(&bad_flag.stderr).contains("FORL-REF"));
+
+    let missing_val = xtask(&["check-claims", "--root"]);
+    assert_eq!(missing_val.status.code(), Some(2));
+}
+
+#[test]
+fn l6_and_inv_ret_01_catch_pub_trait_impl_trait_and_generic_value_params() {
+    let w = work_dir("trait_and_generic_params");
+    make_fixture_ws(
+        &w,
+        "forl-balance",
+        r#"
+pub struct Quantity<D, B>(pub f64, pub core::marker::PhantomData<(D, B)>);
+
+pub trait LedgerApi {
+    fn set_price_usd(&mut self, amount: f64);
+    fn stream_yields(&self) -> impl Iterator<Item = Quantity<(), ()>>;
+    fn dynamic_cost(&self) -> Box<dyn Fn() -> Quantity<(), ()>>;
+}
+
+pub fn add_barrels(qty: f64) -> bool {
+    qty > 0.0
+}
+"#,
+    );
+    let out = xtask(&["check-claims", "--root", w.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(8));
+    let rows = parse_jsonl(&out);
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "L-6" && r["item"] == "LedgerApi::set_price_usd"),
+        "expected pub trait L-6 finding: {rows:?}"
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "INV-RET-01" && r["item"] == "LedgerApi::stream_yields"),
+        "expected impl Iterator<Item = Quantity> finding: {rows:?}"
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "INV-RET-01" && r["item"] == "LedgerApi::dynamic_cost"),
+        "expected dyn Fn() -> Quantity finding: {rows:?}"
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "L-6" && r["item"] == "add_barrels"),
+        "expected generic value param `qty: f64` on `add_barrels` finding: {rows:?}"
+    );
 }
