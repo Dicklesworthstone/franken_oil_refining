@@ -4,6 +4,9 @@ use forl_stream::TraceAccount;
 use forl_types::{DependencyRef, SpeciesToken};
 use std::collections::BTreeMap;
 
+#[path = "bd_121/periods.rs"]
+mod periods;
+
 const CO2: ComponentIx = ComponentIx(0);
 const CO: ComponentIx = ComponentIx(1);
 const CH4: ComponentIx = ComponentIx(2);

@@ -7,10 +7,12 @@
 //! not a regulatory method, a permit verdict or a durable C0 schema.
 #![forbid(unsafe_code)]
 
+mod period;
 mod physical;
 mod routes;
 mod window;
 
+pub use period::{EmissionInterval, EmissionPeriod, PeriodError};
 pub use physical::{EmissionRecord, PhysicalEmissions, SourceEmissions};
 pub use routes::{AttributionPlan, OutletDestination, OutletId, OutletRoute};
 pub use window::EmissionWindow;

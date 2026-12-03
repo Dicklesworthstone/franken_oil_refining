@@ -83,6 +83,46 @@ context change. Flare and SRU totals remain distinct sources. Sums use checked
 and occurs once from the requested aggregate. Exact threshold comparison uses
 `mass_fg`; no per-step gram rounding enters a sum.
 
+## Complete physical periods
+
+`EmissionInterval::new(start, end, physical, execution)` binds a physical
+projection to its actual half-open accounting interval and the composer's
+converged execution receipt. Bounds must be increasing, and the physical
+projection's accounting timestamp must equal the interval's opening boundary.
+The amount is already integrated over that interval; its duration is never
+multiplied into the amount. The supplied execution digest and interval are
+provenance declarations, not authentication of the producing simulation.
+
+`EmissionPeriod::integrate(start, end, intervals)` requires complete contiguous
+coverage of the requested period. Missing time returns `PeriodError::Gap`,
+including an empty input. An explicitly empty physical inventory over a
+declared interval is valid zero flow. Duplicate or overlapping intervals fail.
+A step straddling either requested boundary returns `PartialInterval`; its
+within-step distribution is unknown, so the caller must refine the physical
+step instead of proportionally allocating its mass.
+
+Intervals ending at the requested start or starting at its end are excluded.
+An interval ending exactly at period close belongs to that closing period;
+immediate termination at the boundary needs no next-period entry. Nonuniform
+step durations are valid. The integration orders intervals canonically, checks
+the same graph/routes/layout/weight identities as `EmissionWindow`, and reuses
+its checked element and femtogram sums. Source attribution, unreported atoms,
+and ties-even rounding are preserved. The period digest also binds each
+interval and execution receipt, exposed in chronological order by
+`interval_digests`.
+
+`EmissionWindow` remains the accounting-timestamp query described above and
+does not assert temporal completeness. Callers needing a complete physical
+period use `EmissionPeriod`; neither type is a regulatory compliance verdict.
+The ten added regressions in `tests/bd_121/periods.rs` cover missing time, explicit
+zero flow, overlap, partial steps, adjacent closes, nonuniform durations,
+provenance, context changes and arithmetic overflow. Run them on an authorized
+RCH worker or DSR build host:
+
+```sh
+cargo test --locked -p forl-emissions --test bd_121 periods
+```
+
 ## Identity and validation scope
 
 Private result fields prevent mutation of a receipt's inputs or sums. Digests
