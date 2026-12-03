@@ -7,6 +7,7 @@
 
 mod order;
 mod queue;
+mod rate;
 mod schedule;
 
 pub use forl_types::{
@@ -15,4 +16,5 @@ pub use forl_types::{
 };
 pub use order::{PriorityError, PriorityOrder, WithinClass};
 pub use queue::{EventQueue, QueueError, ScheduledEvent};
+pub use rate::{IntegralRate, RateError};
 pub use schedule::{ClockBoundary, ClockError, ClockSchedule, ClockSet};

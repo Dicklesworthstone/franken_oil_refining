@@ -6,6 +6,71 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Deterministic operational scheduling
+
+`scheduling::OperationalSimulation` composes the native transactions with the
+`forl-clock` queue. The next boundary is the minimum of the requested stop,
+pending event time and the next explicitly admitted clock boundary. Civil
+coverage is finite and missing coverage refuses. A stop is inclusive for events:
+all events at that instant are processed after physics on the half-open interval
+ending there. An already-due event uses no zero-length process settlement.
+
+The scheduler stages a clone of the complete native world, driver and queue.
+It settles exactly one native interval, validates its before/after states,
+history, time and process-step increment, then applies the queued events in
+canonical order. Each event must return a native logistics, operating-transition
+or blend receipt matching the actual mutation, or an observation that leaves
+both physical state and native history unchanged. Returned receipts retain
+event keys, full scheduled-event digests and native effect digests so the
+accepted boundary digest can be reconstructed after queue consumption.
+
+A failure discards the complete tentative boundary, including its interval and
+all earlier events at that same boundary. Earlier accepted boundaries remain
+committed and are returned with the halt cause. This is deliberately a bounded
+operational transaction policy; the full gym's Class-9 semantics, where a later
+refused move preserves prior accepted moves, are not implemented here.
+Boundary/event caps apply cumulatively over the entire advance call. Failed
+work stays charged to the supplied meter. Same-time generated events must
+follow the full acknowledged order; consumed logical identities remain reserved.
+
+The driver is trusted. Its clone must isolate all mutable state, and event
+payloads must contain no shared mutable/interior state. Callbacks perform no IO,
+wall-clock sampling or external effects. The driver digest binds every control
+and model parameter; event payload digests bind actual immutable payloads.
+The generic scheduler cannot authenticate arbitrary callback code or enforce
+deep-copy semantics for user-defined types. Native states are exposed read-only.
+
+Clocks subdivide physical integration and are named in receipts; recurring
+actions/wakes require explicit scheduled events, which may generate subsequent
+occurrences. No default physics, calendar, rates or quantities are invented.
+Each driver integrates actual quantities for [start,end), including event-shortened
+intervals. The scheduled example uses `forl-clock::IntegralRate` with a fixed
+anchor: independently querying or subdividing an interval cannot discard its
+fractional count. The domain still owns units, material allocation and physical
+admission. Simultaneous cargo/lifts must be batched into one native logistics
+action to preserve the existing n-ary tank-fill law.
+
+The scheduled_dispatch example and regression sources cover real native tank
+and process transactions, mode changes, boundary timing, stock limits, budgets,
+retry and truthful receipt binding. Additional generated-event cases exercise a
+future mode change, full-key ordering rejection, consumed-ID replay, a bounded
+same-tick loop and rejected physical mutations disguised as observations. Each
+refusal preserves native state/history, control state and queue while retaining
+attempted work charges. Its synthetic product witness is 1540 g generated, 771 g lifted and 769 g retained; the hold
+variant refuses the 1028 g receiving stock against an 800 g capacity. Feed
+quantity integration is exact; the inherited one-interval gas accumulator and
+fixed per-interval utility allowance are not a clock-refinement qualification.
+
+Formatting and independent source/arithmetic reviews are checked. Native
+Rust compilation and tests remain pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-clock
+    cargo test --locked -p forl-world --test scheduling --test scheduled_events
+
+This slice neither closes BD-060/BD-149.2 nor adds sealed actors, durable replay,
+control authority, custody/title, observation-channel admission or a scored gym.
+
+
 ## Accepted state and time
 
 An OperationalState owns a TankFarm and a FlowsheetSequence. The sequence is
@@ -17,9 +82,10 @@ the sequence cursor.
 
 Every operation covers exactly [state.now(), operation.end), with end strictly
 greater than start. The caller supplies complete integrated material amounts,
-duties, capacities and operating-card data for that interval. This crate does
-not turn rates into quantities, sample wall time, interpolate continuous
-dynamics, invent startup/shutdown behavior, or schedule boundary events.
+duties, capacities and operating-card data for that interval. Native settlement
+does not infer rates, sample wall time, interpolate continuous dynamics or
+invent startup/shutdown behavior. The separate scheduling module selects these
+intervals and applies explicit boundary events as described above.
 
 The admitted process sequence retains strict graph, kernel/card, layout and
 atomic-weight pins across intervals. Its existing cumulative material and energy
