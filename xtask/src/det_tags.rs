@@ -82,6 +82,16 @@ impl TagManifest {
         let doc: toml::Table = text.parse().map_err(|e: toml::de::Error| {
             (2, format!("malformed tags file {label}: {}", e.message()))
         })?;
+        for k in doc.keys() {
+            if k != "module" {
+                return Err((
+                    2,
+                    format!(
+                        "malformed tags file {label}: unknown top-level key `{k}` (expected `module`)"
+                    ),
+                ));
+            }
+        }
         let mut by_path = BTreeMap::new();
         let Some(rows) = doc.get("module") else {
             return Ok(Self { by_path });
@@ -99,6 +109,16 @@ impl TagManifest {
                     format!("malformed tags file {label}: module[{idx}] must be a table"),
                 )
             })?;
+            for k in tbl.keys() {
+                if !matches!(k.as_str(), "path" | "class" | "note") {
+                    return Err((
+                        2,
+                        format!(
+                            "malformed tags file {label}: module[{idx}] unknown key `{k}` (expected path, class, or note)"
+                        ),
+                    ));
+                }
+            }
             let rel = tbl
                 .get("path")
                 .and_then(toml::Value::as_str)
@@ -227,14 +247,32 @@ pub fn resolve_file_tag(
 ) -> Result<Option<DetClassTag>, (i32, String)> {
     let mut found = tag_from_attrs(&ast.attrs, rel_file)?;
 
-    // Also allow leading non-doc `// @forl-determinism: C0` header lines before the first item.
+    // Also allow leading non-doc `// @forl-determinism: C0` header lines before the first item
+    // (skipping `//!`, `///`, and single- or multi-line `#![...]` inner attributes).
+    let mut inner_attr_depth: usize = 0;
     for line in source.lines() {
         let t = line.trim();
-        if t.is_empty() {
+        if inner_attr_depth > 0 {
+            for ch in t.chars() {
+                if ch == '[' {
+                    inner_attr_depth += 1;
+                } else if ch == ']' {
+                    inner_attr_depth = inner_attr_depth.saturating_sub(1);
+                }
+            }
             continue;
         }
-        if t.starts_with("//!") || t.starts_with("///") {
-            // Already handled through `ast.attrs`.
+        if t.is_empty() || t.starts_with("//!") || t.starts_with("///") {
+            continue;
+        }
+        if t.starts_with("#![") {
+            for ch in t[2..].chars() {
+                if ch == '[' {
+                    inner_attr_depth += 1;
+                } else if ch == ']' {
+                    inner_attr_depth = inner_attr_depth.saturating_sub(1);
+                }
+            }
             continue;
         }
         if let Some(comment) = t.strip_prefix("//") {
@@ -295,6 +333,84 @@ pub fn flatten_use_tree(
             }
         }
     }
+}
+
+/// Pre-collect all non-test `use` aliases declared directly inside a module or file item list,
+/// resolving chained module aliases (e.g. `use std as s; use s::fs as f;`) so `use` statements
+/// appearing after `fn` definitions still resolve accurately.
+pub fn collect_scope_aliases(items: &[syn::Item], aliases: &mut BTreeMap<String, Vec<String>>) {
+    let mut raw_entries: Vec<(Vec<String>, String)> = Vec::new();
+    for item in items {
+        let syn::Item::Use(u) = item else {
+            continue;
+        };
+        if crate::deps_source::attrs_mark_test(&u.attrs) {
+            continue;
+        }
+        let mut prefix = Vec::new();
+        let mut entries = Vec::new();
+        flatten_use_tree(&u.tree, &mut prefix, &mut entries);
+        for (full, bind, _) in entries {
+            if let Some(b) = bind {
+                raw_entries.push((full, b));
+            }
+        }
+    }
+    for (full, bind) in &raw_entries {
+        aliases.insert(bind.clone(), full.clone());
+    }
+    // Expand chained aliases (bounded depth 4 prevents any self-referential loop).
+    for _ in 0..4 {
+        let snapshot = aliases.clone();
+        let mut changed = false;
+        for target in aliases.values_mut() {
+            if let Some(first) = target.first()
+                && let Some(expanded) = snapshot.get(first)
+                && expanded != target
+                && expanded.first() != Some(first)
+            {
+                let mut next = expanded.clone();
+                next.extend(target.iter().skip(1).cloned());
+                *target = next;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
+/// Resolve a `syn::Path` (with optional `QSelf`, such as `<f64>::exp` or `<SystemTime>::now`)
+/// through active `use` aliases into full segments + line number.
+///
+/// Associated-item segments (`path.segments[qs.position..]`) are kept raw so local `use` aliases
+/// (e.g. `use helper::exp;`) cannot corrupt `<f64>::exp` resolution.
+pub fn resolve_qself_path(
+    qself: Option<&syn::QSelf>,
+    path: &syn::Path,
+    aliases: &BTreeMap<String, Vec<String>>,
+) -> (Vec<String>, usize) {
+    let Some(qs) = qself else {
+        return resolve_syn_path(path, aliases);
+    };
+    let line = path
+        .segments
+        .first()
+        .map(|s| s.ident.span().start().line)
+        .unwrap_or(0);
+    let raw_tail: Vec<String> = path
+        .segments
+        .iter()
+        .skip(qs.position)
+        .map(|s| s.ident.to_string())
+        .collect();
+    if let syn::Type::Path(tp) = &*qs.ty {
+        let (mut head, head_line) = resolve_syn_path(&tp.path, aliases);
+        head.extend(raw_tail);
+        return (head, if head_line > 0 { head_line } else { line });
+    }
+    (raw_tail, line)
 }
 
 /// Resolve a `syn::Path` through active `use` aliases into full segments + line number.

@@ -1,6 +1,7 @@
 //! Single-home `forl.receipt.v1` (`ReproducibilityReceipt`) and EDR C12 `RunnerNeutralRun` (§62.6; BD-045).
 
 use crate::budget::{JobBudgetDecl, WireError};
+pub use forl_types::HostScope;
 use forl_types::{DecodeErrorKind, Decoder, Digest32, Encoder};
 use std::collections::BTreeMap;
 
@@ -37,29 +38,12 @@ impl BuildProfile {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum HostScope {
-    OneHost,
-    SameIsa,
-    CrossIsa,
-}
-
-impl HostScope {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::OneHost => "OneHost",
-            Self::SameIsa => "SameIsa",
-            Self::CrossIsa => "CrossIsa",
-        }
-    }
-
-    fn parse(s: &str) -> Result<Self, WireError> {
-        match s {
-            "OneHost" => Ok(Self::OneHost),
-            "SameIsa" => Ok(Self::SameIsa),
-            "CrossIsa" => Ok(Self::CrossIsa),
-            other => Err(WireError::Decode(format!("unknown HostScope {other:?}"))),
-        }
+fn parse_host_scope(s: &str) -> Result<HostScope, WireError> {
+    match s {
+        "OneHost" => Ok(HostScope::OneHost),
+        "SameIsa" => Ok(HostScope::SameIsa),
+        "CrossIsa" => Ok(HostScope::CrossIsa),
+        other => Err(WireError::Decode(format!("unknown HostScope {other:?}"))),
     }
 }
 
@@ -162,7 +146,7 @@ impl RunnerNeutralRun {
             Digest32::from_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
         let toolchain =
             Digest32::from_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let host = HostScope::parse(d.text().map_err(|e| WireError::Decode(e.to_string()))?)?;
+        let host = parse_host_scope(d.text().map_err(|e| WireError::Decode(e.to_string()))?)?;
         let result = RunResult::parse(d.text().map_err(|e| WireError::Decode(e.to_string()))?)?;
         let arts_bytes = d.field().map_err(|e| WireError::Decode(e.to_string()))?;
         let mut ad = Decoder::new(RUNNER_NEUTRAL_DOMAIN, arts_bytes);

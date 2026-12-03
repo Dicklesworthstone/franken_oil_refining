@@ -169,6 +169,17 @@ plain_enum!(EncodingDeterminism, "forl.encoding-determinism.v1", { CanonicalByte
 plain_enum!(LaneTag, "forl.lane-tag.v1", { PublicObserved = 0, ArchetypeSimulated = 1, SyntheticTruth = 2, PilotObserved = 3 });
 plain_enum!(KeyClass, "forl.key-class.v1", { NonDurableDev = 0, Durable = 1 });
 
+impl HostScope {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OneHost => "OneHost",
+            Self::SameIsa => "SameIsa",
+            Self::CrossIsa => "CrossIsa",
+        }
+    }
+}
+
 impl Ord for HostScope {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let rank = |scope: &Self| match scope {

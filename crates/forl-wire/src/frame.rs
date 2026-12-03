@@ -2,10 +2,13 @@
 //! `stack_lock_preflight` (X2 #126; §56, §58.6, §62.6; BD-045).
 
 use crate::budget::{JobBudgetDecl, WireError};
-use forl_types::{DecodeErrorKind, Decoder, Digest32, Encoder};
+use forl_types::{DecodeErrorKind, Decoder, Digest32, Encoder, Refusal, RegistryError};
 
 pub const WORK_REQUEST_SCHEMA: &str = "forl.wire.work-request.v1";
 pub const CHECKED_RECEIPT_SCHEMA: &str = "forl.wire.checked-receipt.v1";
+
+/// Crate raiser identity registered in `registries/refusals.toml` (INV-OWN-07).
+pub const RAISED_BY: &str = "forl-wire";
 
 /// Pure S0 preflight verdict before allocating worker state (X2 #126).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -21,6 +24,37 @@ pub enum PreflightVerdict {
         admitted: Digest32,
         presented: Digest32,
     },
+}
+
+impl PreflightVerdict {
+    /// Convert a rejected preflight verdict into its registered §60.9 [`Refusal`] raised by
+    /// `forl-wire` (`901 stack_lock_mismatch` exit 8 or `915 forl_catalogue_changed` exit 6).
+    /// Returns `Ok(None)` when admitted.
+    pub fn into_refusal(self) -> Result<Option<Refusal>, RegistryError> {
+        match self {
+            Self::Admitted => Ok(None),
+            Self::StackLockMismatch {
+                admitted,
+                presented,
+            } => Refusal::new(
+                901,
+                None,
+                RAISED_BY,
+                format!("stack lock mismatch: admitted {admitted}, presented {presented}"),
+            )
+            .map(Some),
+            Self::CatalogueChanged {
+                admitted,
+                presented,
+            } => Refusal::new(
+                915,
+                None,
+                RAISED_BY,
+                format!("catalogue digest changed: admitted {admitted}, presented {presented}"),
+            )
+            .map(Some),
+        }
+    }
 }
 
 /// Single pure S0 digest preflight shared by runtime, workers, and islands (X2 #126).

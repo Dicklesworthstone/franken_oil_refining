@@ -1498,7 +1498,7 @@ fn check_claims_cmd(args: &[String]) -> i32 {
         "check-claims",
         args,
         &["--root", "--registry", "--only", "--crate"],
-        &[],
+        &["--json"],
     ) {
         return code;
     }
@@ -1548,7 +1548,7 @@ fn check_claims_cmd(args: &[String]) -> i32 {
 }
 
 fn check_budget_parity_cmd(args: &[String]) -> i32 {
-    if let Err(code) = validate_flags("check-budget-parity", args, &["--root"], &[]) {
+    if let Err(code) = validate_flags("check-budget-parity", args, &["--root"], &["--json"]) {
         return code;
     }
     let root = root_of(args);

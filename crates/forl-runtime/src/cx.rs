@@ -221,8 +221,14 @@ where
                     Ok(mut meter) => {
                         let res = kernel(&mut meter);
                         let elapsed = meter.ledger.elapsed_ns();
-                        let _ = meter.finish(elapsed);
-                        Ok(res)
+                        let finish_res = meter.finish(elapsed);
+                        match res {
+                            Ok(val) => match finish_res {
+                                Ok(()) => Ok(Ok(val)),
+                                Err(budget_err) => Err(budget_err),
+                            },
+                            Err(kernel_err) => Ok(Err(kernel_err)),
+                        }
                     }
                     Err(budget_err) => Err(budget_err),
                 };

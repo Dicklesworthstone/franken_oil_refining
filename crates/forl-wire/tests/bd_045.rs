@@ -42,20 +42,44 @@ fn stack_lock_preflight_distinguishes_901_and_915_before_allocation() {
         stack_lock_preflight(lock_a, lock_a, cat_a, cat_a),
         PreflightVerdict::Admitted
     );
+    assert!(
+        stack_lock_preflight(lock_a, lock_a, cat_a, cat_a)
+            .into_refusal()
+            .unwrap()
+            .is_none()
+    );
+
+    let v901 = stack_lock_preflight(lock_a, lock_b, cat_a, cat_a);
     assert_eq!(
-        stack_lock_preflight(lock_a, lock_b, cat_a, cat_a),
+        v901,
         PreflightVerdict::StackLockMismatch {
             admitted: lock_a,
             presented: lock_b,
         }
     );
+    let r901 = v901.into_refusal().unwrap().unwrap();
+    assert_eq!(r901.code().value(), 901);
+    assert_eq!(r901.key(), "stack_lock_mismatch");
+    assert_eq!(r901.exit().value(), 8);
+    assert_eq!(r901.raised_by(), "forl-wire");
+
+    let v915 = stack_lock_preflight(lock_a, lock_a, cat_a, cat_b);
     assert_eq!(
-        stack_lock_preflight(lock_a, lock_a, cat_a, cat_b),
+        v915,
         PreflightVerdict::CatalogueChanged {
             admitted: cat_a,
             presented: cat_b,
         }
     );
+    let r915 = v915.into_refusal().unwrap().unwrap();
+    assert_eq!(r915.code().value(), 915);
+    assert_eq!(r915.key(), "forl_catalogue_changed");
+    assert_eq!(r915.exit().value(), 6);
+    assert_eq!(r915.raised_by(), "forl-wire");
+
+    // R2-14 single-home guarantee: forl_wire::HostScope is identical to forl_types::HostScope.
+    let s: forl_types::HostScope = HostScope::CrossIsa;
+    assert!(forl_types::HostScope::OneHost < s);
 }
 
 #[test]

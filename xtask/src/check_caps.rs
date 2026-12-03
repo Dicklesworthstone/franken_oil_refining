@@ -33,15 +33,16 @@ use crate::check_deps::{self, Graph, norm};
 use crate::deps_lint::{self, Registry};
 use crate::deps_source::attrs_mark_test;
 use crate::det_tags::{
-    DetClassTag, TagManifest, flatten_use_tree, resolve_file_tag, resolve_syn_path, tag_from_attrs,
+    DetClassTag, TagManifest, collect_scope_aliases, flatten_use_tree, resolve_file_tag,
+    resolve_qself_path, tag_from_attrs,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 use syn::visit::{self, Visit};
 use syn::{
-    ExprMethodCall, ExprPath, ItemEnum, ItemFn, ItemImpl, ItemMod, ItemStruct, ItemTrait, ItemType,
-    ItemUse, TypePath, Visibility,
+    Block, ExprMethodCall, ExprPath, File, ItemConst, ItemEnum, ItemFn, ItemImpl, ItemMod,
+    ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUse, TypePath, Visibility,
 };
 
 pub const SCHEMA: &str = "forl.check_caps.v1";
@@ -423,12 +424,24 @@ impl AstCapsScanner<'_> {
     }
 
     fn collect_cx_params(&mut self, sig: &syn::Signature) {
+        fn type_names_cx(ty: &syn::Type) -> bool {
+            match ty {
+                syn::Type::Path(tp) => tp
+                    .path
+                    .segments
+                    .iter()
+                    .any(|s| is_cx_ident(&s.ident.to_string())),
+                syn::Type::Reference(r) => type_names_cx(&r.elem),
+                syn::Type::Paren(p) => type_names_cx(&p.elem),
+                syn::Type::Group(g) => type_names_cx(&g.elem),
+                _ => false,
+            }
+        }
         for arg in &sig.inputs {
             let syn::FnArg::Typed(pt) = arg else {
                 continue;
             };
-            let ty_str = crate::check_claims::fmt_type(&pt.ty);
-            if ty_str.contains("Cx")
+            if type_names_cx(&pt.ty)
                 && let syn::Pat::Ident(pi) = &*pt.pat
             {
                 self.cx_locals.insert(pi.ident.to_string());
@@ -438,6 +451,17 @@ impl AstCapsScanner<'_> {
 }
 
 impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
+    fn visit_file(&mut self, node: &'ast File) {
+        collect_scope_aliases(&node.items, &mut self.aliases);
+        visit::visit_file(self, node);
+    }
+
+    fn visit_block(&mut self, node: &'ast Block) {
+        let prev_aliases = self.aliases.clone();
+        visit::visit_block(self, node);
+        self.aliases = prev_aliases;
+    }
+
     fn visit_item_mod(&mut self, node: &'ast ItemMod) {
         if self.error.is_some() || attrs_mark_test(&node.attrs) {
             return;
@@ -452,6 +476,9 @@ impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
         };
         let prev_scope = self.time_scope.clone();
         let prev_aliases = self.aliases.clone();
+        if let Some((_, items)) = &node.content {
+            collect_scope_aliases(items, &mut self.aliases);
+        }
         if let Some(tag) = mod_tag
             && tag.is_c0_or_c1()
             && self.time_scope.is_none()
@@ -472,10 +499,22 @@ impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
         flatten_use_tree(&node.tree, &mut prefix, &mut entries);
         for (full, bind, line) in entries {
             let is_glob = full.last().map(String::as_str) == Some("*");
+            // Resolve leading segment through already-known aliases (e.g. `use std as s; use s::fs;`).
+            let resolved = if node.leading_colon.is_none()
+                && let Some(first) = full.first()
+                && let Some(expanded) = self.aliases.get(first)
+                && expanded.first() != Some(first)
+            {
+                let mut next = expanded.clone();
+                next.extend(full.iter().skip(1).cloned());
+                next
+            } else {
+                full
+            };
             if let Some(b) = bind {
-                self.aliases.insert(b, full.clone());
+                self.aliases.insert(b, resolved.clone());
             }
-            self.check_resolved_path(&full, line, is_glob);
+            self.check_resolved_path(&resolved, line, is_glob);
         }
     }
 
@@ -556,11 +595,31 @@ impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
         self.in_pub_api = prev_pub;
     }
 
+    fn visit_item_const(&mut self, node: &'ast ItemConst) {
+        if self.error.is_some() || attrs_mark_test(&node.attrs) {
+            return;
+        }
+        let prev_pub = self.in_pub_api;
+        self.in_pub_api = matches!(node.vis, Visibility::Public(_));
+        visit::visit_item_const(self, node);
+        self.in_pub_api = prev_pub;
+    }
+
+    fn visit_item_static(&mut self, node: &'ast ItemStatic) {
+        if self.error.is_some() || attrs_mark_test(&node.attrs) {
+            return;
+        }
+        let prev_pub = self.in_pub_api;
+        self.in_pub_api = matches!(node.vis, Visibility::Public(_));
+        visit::visit_item_static(self, node);
+        self.in_pub_api = prev_pub;
+    }
+
     fn visit_type_path(&mut self, node: &'ast TypePath) {
         if self.error.is_some() {
             return;
         }
-        let (resolved, line) = resolve_syn_path(&node.path, &self.aliases);
+        let (resolved, line) = resolve_qself_path(node.qself.as_ref(), &node.path, &self.aliases);
         self.check_resolved_path(&resolved, line, false);
         visit::visit_type_path(self, node);
     }
@@ -569,7 +628,7 @@ impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
         if self.error.is_some() {
             return;
         }
-        let (resolved, line) = resolve_syn_path(&node.path, &self.aliases);
+        let (resolved, line) = resolve_qself_path(node.qself.as_ref(), &node.path, &self.aliases);
         self.check_resolved_path(&resolved, line, false);
         visit::visit_expr_path(self, node);
     }
@@ -582,24 +641,49 @@ impl<'ast> Visit<'ast> for AstCapsScanner<'_> {
             && node.method == "now"
             && let Some(scope) = self.time_scope.clone()
         {
-            // Flag `cx.now()` / `cpu_cx.now()` (or any local typed as Cx/CpuCx), without
-            // false-positiving on episode-clock `state.now()` / `self.now()`.
-            if let syn::Expr::Path(ep) = &*node.receiver
-                && let Some(ident) = ep.path.get_ident()
-            {
-                let name = ident.to_string();
-                let low = name.to_ascii_lowercase();
-                if self.cx_locals.contains(&name) || low == "cx" || low.ends_with("_cx") {
-                    self.push_finding(
-                        CapRule::InvTime06,
-                        node.method.span().start().line,
-                        format!("{name}.now()"),
-                        scope.clone(),
-                        format!(
-                            "wall-time call `{name}.now()` forbidden under INV-TIME-06 ({scope})"
-                        ),
-                    );
+            // Flag `cx.now()`, `(&cx).now()`, `cpu_cx.now()`, `self.cx.now()`, or any local typed
+            // as Cx/CpuCx, without false-positiving on episode-clock `state.now()` / `self.now()`.
+            let mut recv_expr = &*node.receiver;
+            loop {
+                match recv_expr {
+                    syn::Expr::Paren(ep) => recv_expr = &*ep.expr,
+                    syn::Expr::Group(eg) => recv_expr = &*eg.expr,
+                    syn::Expr::Reference(er) => recv_expr = &*er.expr,
+                    _ => break,
                 }
+            }
+            let receiver_hit: Option<String> = match recv_expr {
+                syn::Expr::Path(ep) => ep.path.get_ident().and_then(|ident| {
+                    let name = ident.to_string();
+                    let low = name.to_ascii_lowercase();
+                    if self.cx_locals.contains(&name) || low == "cx" || low.ends_with("_cx") {
+                        Some(name)
+                    } else {
+                        None
+                    }
+                }),
+                syn::Expr::Field(ef) => match &ef.member {
+                    syn::Member::Named(ident) => {
+                        let name = ident.to_string();
+                        let low = name.to_ascii_lowercase();
+                        if low == "cx" || low.ends_with("_cx") {
+                            Some(format!("_.{name}"))
+                        } else {
+                            None
+                        }
+                    }
+                    syn::Member::Unnamed(_) => None,
+                },
+                _ => None,
+            };
+            if let Some(recv) = receiver_hit {
+                self.push_finding(
+                    CapRule::InvTime06,
+                    node.method.span().start().line,
+                    format!("{recv}.now()"),
+                    scope.clone(),
+                    format!("wall-time call `{recv}.now()` forbidden under INV-TIME-06 ({scope})"),
+                );
             }
         }
         visit::visit_expr_method_call(self, node);
@@ -705,6 +789,18 @@ pub fn check_workspace(
                 ));
             }
             Some(_) => {}
+        }
+    } else {
+        for (name, paths) in &discovered {
+            if paths.len() > 1 {
+                return Err((
+                    6,
+                    format!(
+                        "ambiguous crate `{name}` matched {} directories under crates/",
+                        paths.len()
+                    ),
+                ));
+            }
         }
     }
 

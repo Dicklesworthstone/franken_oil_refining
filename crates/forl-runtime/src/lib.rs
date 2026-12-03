@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 mod budget;
+mod clauses;
 mod cx;
 mod lab;
 mod regions;
@@ -24,6 +25,7 @@ pub use asupersync::util::{
 };
 
 pub use budget::*;
+pub use clauses::*;
 pub use cx::*;
 pub use lab::*;
 pub use regions::*;

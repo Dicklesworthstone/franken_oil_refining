@@ -264,3 +264,53 @@ fn check_libm_exit_codes_69_7_and_live_workspace_clean() {
     );
     assert!(!String::from_utf8_lossy(&live.stderr).contains("FORL-REF"));
 }
+
+#[test]
+fn check_libm_catches_qself_post_fn_alias_inner_attr_tag_and_typo_toml_key() {
+    // 1. `<f64>::exp(x)` QSelf (even when shadowed by `use dummy::exp;`) and post-fn
+    //    `use core::f64 as flt; flt::powi(...)` after a multi-line `#![allow(...)]` inner attr.
+    let w = work_dir("qself_and_post_fn_alias");
+    make_fixture(
+        &w,
+        "forl-world",
+        "#![forbid(unsafe_code)]\n\
+         #![allow(\n\
+             dead_code,\n\
+         )]\n\
+         // @forl-determinism: C0\n\
+         use dummy::exp;\n\
+         pub fn sneaky_qself(x: f64) -> f64 { <f64>::exp(x) }\n\
+         pub fn sneaky_alias(x: f64) -> f64 { flt::powi(x, 2) }\n\
+         use core::f64 as flt;\n",
+    );
+    let out = xtask(&["check-libm", "--root", w.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(8));
+    let rows = parse_jsonl(&out);
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "L-8/libm" && r["symbol"] == "f64::exp"),
+        "expected QSelf <f64>::exp finding: {rows:?}"
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "L-8/libm" && r["symbol"] == "core::f64::powi"),
+        "expected post-fn alias flt::powi finding: {rows:?}"
+    );
+
+    // 2. Typo top-level TOML key `[[modules]]` in `--tags` must fail exit 2 (not silently empty!).
+    let typo_tags = w.join("typo_tags.toml");
+    std::fs::write(
+        &typo_tags,
+        "[[modules]]\npath = \"crates/forl-world/src/lib.rs\"\nclass = \"C0\"\n",
+    )
+    .unwrap();
+    let o_typo = xtask(&[
+        "check-libm",
+        "--root",
+        w.to_str().unwrap(),
+        "--tags",
+        typo_tags.to_str().unwrap(),
+    ]);
+    assert_eq!(o_typo.status.code(), Some(2));
+    assert!(!String::from_utf8_lossy(&o_typo.stderr).contains("FORL-REF"));
+}

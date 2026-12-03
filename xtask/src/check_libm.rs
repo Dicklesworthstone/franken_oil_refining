@@ -22,13 +22,14 @@ use crate::check_claims::{collect_rust_files_strict, discover_crates};
 use crate::deps_lint::{self, Registry};
 use crate::deps_source::attrs_mark_test;
 use crate::det_tags::{
-    DetClassTag, TagManifest, flatten_use_tree, resolve_file_tag, resolve_syn_path, tag_from_attrs,
+    DetClassTag, TagManifest, collect_scope_aliases, flatten_use_tree, resolve_file_tag,
+    resolve_qself_path, tag_from_attrs,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
 use syn::visit::{self, Visit};
-use syn::{ExprCall, ExprMethodCall, ExprPath, ItemMod, ItemUse, TypePath};
+use syn::{Block, ExprCall, ExprMethodCall, ExprPath, File, ItemMod, ItemUse, TypePath};
 
 pub const SCHEMA: &str = "forl.check_libm.v1";
 
@@ -173,6 +174,17 @@ impl LibmScanner<'_> {
 }
 
 impl<'ast> Visit<'ast> for LibmScanner<'_> {
+    fn visit_file(&mut self, node: &'ast File) {
+        collect_scope_aliases(&node.items, &mut self.aliases);
+        visit::visit_file(self, node);
+    }
+
+    fn visit_block(&mut self, node: &'ast Block) {
+        let prev_aliases = self.aliases.clone();
+        visit::visit_block(self, node);
+        self.aliases = prev_aliases;
+    }
+
     fn visit_item_mod(&mut self, node: &'ast ItemMod) {
         if self.error.is_some() || attrs_mark_test(&node.attrs) {
             return;
@@ -187,6 +199,9 @@ impl<'ast> Visit<'ast> for LibmScanner<'_> {
         };
         let prev_tag = self.active_tag.clone();
         let prev_aliases = self.aliases.clone();
+        if let Some((_, items)) = &node.content {
+            collect_scope_aliases(items, &mut self.aliases);
+        }
         if let Some(tag) = mod_tag {
             if self.layer == "K" && !tag.is_c0_or_c1() {
                 self.error = Some((
@@ -223,10 +238,21 @@ impl<'ast> Visit<'ast> for LibmScanner<'_> {
         let mut entries = Vec::new();
         flatten_use_tree(&node.tree, &mut prefix, &mut entries);
         for (full, bind, line) in entries {
+            let resolved = if node.leading_colon.is_none()
+                && let Some(first) = full.first()
+                && let Some(expanded) = self.aliases.get(first)
+                && expanded.first() != Some(first)
+            {
+                let mut next = expanded.clone();
+                next.extend(full.iter().skip(1).cloned());
+                next
+            } else {
+                full
+            };
             if let Some(b) = bind {
-                self.aliases.insert(b, full.clone());
+                self.aliases.insert(b, resolved.clone());
             }
-            self.check_path_segments(&full, line);
+            self.check_path_segments(&resolved, line);
         }
     }
 
@@ -297,7 +323,7 @@ impl<'ast> Visit<'ast> for LibmScanner<'_> {
         if self.error.is_some() {
             return;
         }
-        let (resolved, line) = resolve_syn_path(&node.path, &self.aliases);
+        let (resolved, line) = resolve_qself_path(node.qself.as_ref(), &node.path, &self.aliases);
         self.check_path_segments(&resolved, line);
         visit::visit_type_path(self, node);
     }
@@ -306,7 +332,7 @@ impl<'ast> Visit<'ast> for LibmScanner<'_> {
         if self.error.is_some() {
             return;
         }
-        let (resolved, line) = resolve_syn_path(&node.path, &self.aliases);
+        let (resolved, line) = resolve_qself_path(node.qself.as_ref(), &node.path, &self.aliases);
         self.check_path_segments(&resolved, line);
         visit::visit_expr_path(self, node);
     }

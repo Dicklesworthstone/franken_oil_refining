@@ -325,3 +325,95 @@ fn honest_kernel_completes_cleanly_and_meter_polls_independent_of_wall_time() {
         }
     }
 }
+
+#[test]
+fn scoped_cpu_contains_child_panic_enforces_worker_cap_and_surfaces_finish_errors() {
+    // 1. Child panic is contained as ScopedCpuError::ChildPanicked, leaving LabRuntime quiescent
+    //    and marking the BudgetLedger attempt abandoned via CpuCxMeter::Drop.
+    let panic_outcome = Arc::new(Mutex::new(None));
+    let capture = Arc::clone(&panic_outcome);
+    let report = run_lab_scenario(ForlLabConfig::new(77), move |lab| {
+        let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
+        let (task, _) = lab
+            .state
+            .create_task(root, AsupersyncBudget::INFINITE, async move {
+                let cx = Cx::current().expect("lab task Cx");
+                let mut ledger = BudgetLedger::new(Some(budget_with_work(20)), 1).unwrap();
+                let out: ScopedKernelOutcome<u64, KernelRefusal> =
+                    run_kernel_in_scoped_cpu(&cx, &mut ledger, 1, |meter| {
+                        meter.charge(WorkUnits(1)).unwrap();
+                        panic!("planted kernel panic");
+                    });
+                *capture.lock().unwrap() = Some((out, ledger.terminal_error().is_some()));
+            })
+            .expect("spawn panic task");
+        lab.scheduler.lock().schedule(task, 0);
+    });
+    assert!(
+        report.is_clean(),
+        "contained panic must leave lab quiescent"
+    );
+    let (out, has_term) = panic_outcome.lock().unwrap().take().unwrap();
+    assert!(matches!(
+        out,
+        ScopedKernelOutcome::Runtime(ScopedCpuError::ChildPanicked { .. })
+    ));
+    assert!(has_term, "Drop on CpuCxMeter must abandon ledger on panic");
+
+    // 2. worker_cap = 0 refuses WorkerCapExceeded without running the kernel.
+    let cap_outcome = Arc::new(Mutex::new(None));
+    let cap_capture = Arc::clone(&cap_outcome);
+    let report2 = run_lab_scenario(ForlLabConfig::new(78), move |lab| {
+        let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
+        let (task, _) = lab
+            .state
+            .create_task(root, AsupersyncBudget::INFINITE, async move {
+                let cx = Cx::current().expect("lab task Cx");
+                let mut ledger = BudgetLedger::new(Some(budget_with_work(20)), 1).unwrap();
+                let out: ScopedKernelOutcome<u64, KernelRefusal> =
+                    run_kernel_in_scoped_cpu(&cx, &mut ledger, 0, |_| Ok(99));
+                *cap_capture.lock().unwrap() = Some(out);
+            })
+            .expect("spawn cap task");
+        lab.scheduler.lock().schedule(task, 0);
+    });
+    assert!(report2.is_clean());
+    assert!(matches!(
+        cap_outcome.lock().unwrap().take(),
+        Some(ScopedKernelOutcome::Runtime(
+            ScopedCpuError::WorkerCapExceeded { cap: 0 }
+        ))
+    ));
+
+    // 3. If the kernel ignores Stop::Budget and tries to return Ok(val), meter.finish() failure
+    //    surfaces ScopedKernelOutcome::Budget(...) and NEVER leaks Ok(val).
+    let mask_outcome = Arc::new(Mutex::new(None));
+    let mask_capture = Arc::clone(&mask_outcome);
+    let report3 = run_lab_scenario(ForlLabConfig::new(79), move |lab| {
+        let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
+        let (task, _) = lab
+            .state
+            .create_task(root, AsupersyncBudget::INFINITE, async move {
+                let cx = Cx::current().expect("lab task Cx");
+                let mut ledger = BudgetLedger::new(Some(budget_with_work(1)), 1).unwrap();
+                let out: ScopedKernelOutcome<u64, KernelRefusal> =
+                    run_kernel_in_scoped_cpu(&cx, &mut ledger, 1, |meter| {
+                        let _ = meter.charge(WorkUnits(1));
+                        let _ = meter.charge(WorkUnits(1)); // triggers 903 in ledger
+                        Ok(12345) // buggy kernel ignores Stop::Budget and returns Ok!
+                    });
+                *mask_capture.lock().unwrap() = Some(out);
+            })
+            .expect("spawn finish-mask task");
+        lab.scheduler.lock().schedule(task, 0);
+    });
+    assert!(report3.is_clean());
+    match mask_outcome.lock().unwrap().take() {
+        Some(ScopedKernelOutcome::Budget(err)) => {
+            assert_eq!(err.refusal().unwrap().code().value(), 903);
+        }
+        other => {
+            panic!("expected Budget(903) when buggy kernel ignored Stop::Budget, got {other:?}")
+        }
+    }
+}

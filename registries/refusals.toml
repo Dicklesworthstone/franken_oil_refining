@@ -449,6 +449,17 @@ fix = { kind = "RerunOnAdmittedCatalogue" }
 plan_text = "§60.9: | 601–603 | green_without_live_evidence, tolerance_loosened, live_dependency_failed | Verification | 8 | forl-vv | B7 |\nImplementation mapping (provisional): Re-run the check on live evidence, the remedy of 601's gate_run_scope_mismatch subcase. Allocated as the parent of the P1 subcases same_machine_rehash, close_reason_malformed, auditor_not_independent and receipt_transplanted; 602 to 607 and gate_run_scope_mismatch are BD-086's."
 
 [[refusal]]
+code = 605
+key = "determinism_class_unqualified"
+class = "Verification"
+exit = 8
+owner = "forl-vv"
+raised_by = [{ crate = "forl-vv", phase = "M0" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowClaim", class = "qualified_determinism_class" }
+plan_text = "§60.9: | 605 | determinism_class_unqualified (incl. a host scope wider than the weakest dependency) | Verification | 8 | forl-arena, forl-vv | B3; FE-08 |\nImplementation mapping (provisional): Narrow the claimed determinism class or host scope to at most the weakest dependency (BD-090)."
+
+[[refusal]]
 code = 702
 key = "move_precheck_failed"
 class = "StudyLaw"
@@ -562,6 +573,17 @@ fix = { kind = "OpenReconCase" }
 plan_text = "§60.9: | 821, 822, 831, 832, 841, 851 | contract_incomplete, credit_limit_exceeded, fa_lifo_law_on_refining_account, waterfall_residual, covenant_breach_without_cure, decomposition_residual | Commercial | 3 | contract, treasury, capital | `REF-CON/ACC/FIN/CAP` |\nImplementation mapping (provisional): The shared Owner cell gives 832 to forl-treasury (§31.2 INV-ACC-04). A residual is a finding to investigate, the remedy of the P1 subcase title_drift_at_close. Allocated as its parent."
 
 [[refusal]]
+code = 901
+key = "stack_lock_mismatch"
+class = "Substrate"
+exit = 8
+owner = "forl-runtime"
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "UseAdmittedPin" }
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Use the admitted stack lock and toolchain pin before allocation or replay (BD-045, BD-281.1)."
+
+[[refusal]]
 code = 902
 key = "input_schema_unsupported"
 class = "Substrate"
@@ -604,6 +626,17 @@ raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", p
 status = "Active"
 fix = { kind = "ResolveEffectFirst" }
 plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
+
+[[refusal]]
+code = 915
+key = "forl_catalogue_changed"
+class = "Substrate"
+exit = 6
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-src", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }]
+status = "Active"
+fix = { kind = "RerunOnAdmittedCatalogue" }
+plan_text = "§60.9: | 915 | forl_catalogue_changed (the request names a matdb manifest or a source catalogue other than the admitted one) | Substrate | **6** | forl-matdb, forl-src | Part VIII; Part VII §49.4; B3 `CORPUS_CHANGED`; FE-06 |\nImplementation mapping (provisional): Re-run the request against the admitted matdb/source catalogue digest; forl-wire raises 915 at the X2 #126 preflight boundary (BD-045)."
 
 [[refusal]]
 code = 917

@@ -405,4 +405,77 @@ fn check_caps_exit_codes_69_7_no_forl_ref() {
     let bad = xtask(&["check-caps", "--unknown-flag"]);
     assert_eq!(bad.status.code(), Some(2));
     assert!(!String::from_utf8_lossy(&bad.stderr).contains("FORL-REF"));
+
+    // Exit 6: duplicate crate name under crates/ detected BEFORE cargo metadata.
+    let w_dup = work_dir("dup_crate_dir");
+    make_workspace(&w_dup, &[("forl-balance", "", "pub fn ok() {}\n")]);
+    let dup = w_dup.join("crates/forl-balance-dup");
+    std::fs::create_dir_all(dup.join("src")).unwrap();
+    std::fs::write(
+        dup.join("Cargo.toml"),
+        "[package]\nname = \"forl-balance\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+    )
+    .unwrap();
+    std::fs::write(dup.join("src/lib.rs"), "pub fn ok() {}\n").unwrap();
+    let o_dup = xtask(&[
+        "check-caps",
+        "--root",
+        w_dup.to_str().unwrap(),
+        "--target",
+        "aarch64-apple-darwin",
+    ]);
+    assert_eq!(o_dup.status.code(), Some(6));
+    assert!(!String::from_utf8_lossy(&o_dup.stderr).contains("FORL-REF"));
+}
+
+#[test]
+fn check_caps_catches_post_fn_alias_qself_and_field_cx_now() {
+    // 1. Post-fn `use std as s;` trying to evade L-3-E `std::fs::read` + `#![forbid]` before `// @forl-determinism: C1` + `self.cx.now()` + `<std::time::SystemTime>::now()`.
+    let w = work_dir("evasion_hardening");
+    make_workspace(
+        &w,
+        &[(
+            "forl-world",
+            "",
+            "#![forbid(unsafe_code)]\n\
+             // @forl-determinism: C1\n\
+             pub fn rogue_fs() { let _ = s::fs::read(\"a\"); }\n\
+             pub fn qself_time() { let _ = <std::time::SystemTime>::now(); }\n\
+             pub struct Hold<T> { pub cx: T }\n\
+             impl<T> Hold<T> {\n\
+                 pub fn bad_field(&self) where T: FakeNow { let _ = (&self.cx).now(); }\n\
+             }\n\
+             pub trait FakeNow { fn now(&self) -> u64; }\n\
+             use std as s;\n",
+        )],
+    );
+    let out = xtask(&[
+        "check-caps",
+        "--root",
+        w.to_str().unwrap(),
+        "--target",
+        "aarch64-apple-darwin",
+    ]);
+    assert_eq!(out.status.code(), Some(8));
+    let rows = parse_jsonl(&out);
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "L-3-E" && r["symbol"].as_str().unwrap_or("").contains("std::fs")),
+        "post-fn `use std as s` must not evade L-3-E: {rows:?}"
+    );
+    assert!(
+        rows.iter().any(|r| {
+            r["rule"] == "INV-TIME-06"
+                && r["symbol"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("SystemTime::now")
+        }),
+        "QSelf `<std::time::SystemTime>::now()` must be caught: {rows:?}"
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r["rule"] == "INV-TIME-06" && r["symbol"] == "_.cx.now()"),
+        "field receiver `self.cx.now()` must be caught: {rows:?}"
+    );
 }
