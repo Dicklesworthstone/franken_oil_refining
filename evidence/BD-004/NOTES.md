@@ -1,14 +1,14 @@
 # BD-004 evidence: 2011 Petroleum Refinery ICR, Components 1–4 (`SRC:EPA-21`, `SRC:EPA-22`), snapshot WK0-01
 
-Captured and extracted on 2026-11-30 (UTC 06:35–06:40) by `scripts/e2e/bd_004_icr.sh`, and resumed on 2026-12-01
-(UTC 17:09–17:15) with `FORL_ICR_RESUME=1`. Declared budget, both runs: 2 cores, 16 GB, 120 minutes. Intake: `file:///Users/Shared/forl-archive/intake`, the general WK0 store. Neither source is `tu`.
+Captured and extracted on 2026-11-30 (UTC 06:35–06:40) by `scripts/e2e/bd_004_icr.sh`, and resumed with
+`FORL_ICR_RESUME=1` on 2026-12-01 (UTC 17:09–17:15) and 2026-12-03 (UTC 05:42–05:47). Declared budget, every run: 2
+cores, 16 GB, 120 minutes. Intake: `file:///Users/Shared/forl-archive/intake`, the general WK0 store. Neither source is `tu`.
 
 ## Result
 
-- **Status: `Partial`.**
+- **Status: `Captured`** (since the 2026-12-03 resume). Both parts are `Captured` and nothing is named missing.
   - Part **EPA-21** (Component 1) is `Captured`.
-  - Part **EPA-22** (Components 2–4) is `Partial`. Its 15 EPA objects and 6 of its 11 regulations.gov docket
-    documents are captured. Five are not: EPA-HQ-OAR-2010-0682-0082 through -0086.
+  - Part **EPA-22** (Components 2–4) is `Captured`: its 15 EPA objects and all 11 regulations.gov docket documents.
     - **2026-11-30:** the regulations.gov v4 API answered HTTP 429 on the first call, so all 11 documents
       (-0074, -0076, -0078 through -0086) were named missing. The public `DEMO_KEY` allows 10 calls a day
       (`x-ratelimit-limit: 10`), and `Retry-After` pointed at 00:00 UTC.
@@ -16,18 +16,17 @@ Captured and extracted on 2026-11-30 (UTC 06:35–06:40) by `scripts/e2e/bd_004_
       `/attachments` call) and -0078 through -0081. The ninth call, for -0082, answered HTTP 429. The six documents
       brought 14 files from `downloads.regulations.gov`, which needs no key: six `content.pdf` files, plus an
       `attachment_1.xlsx` and an `attachment_1.pdf` for each of -0078 through -0081.
+    - **2026-12-03 resume:** five API calls (`?include=attachments`, one per document) succeeded for -0082 through
+      -0086, with no 429. They brought 15 files from `downloads.regulations.gov`: a `content.pdf`, an
+      `attachment_1.pdf` and an `attachment_1.xlsx` for each. The 39 objects archived earlier were re-hashed and
+      reused, and the `Partial` row was superseded (`row_superseded` in `capture.jsonl`).
     - Each document needs one call (`?include=attachments`), sometimes a second (`/attachments`).
     - After the first 429 the capturer stops calling the API. Every uncalled document is named in `missing`, and
-      nothing is guessed. The capture log (`capture.jsonl`) is appended, so both runs' events are in it.
-  - The named check exits 5 only because the row is `Partial`. It reports no integrity problem.
-- **Resume:**
-  - Command: `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh`. It re-hashes and reuses the 16 archived EPA objects.
-  - With a free api.data.gov key in `FORL_REGULATIONS_API_KEY`, the remaining calls fit one run.
-  - With `DEMO_KEY`, one more day's quota should cover the five remaining documents (five to ten calls).
-  - The new capture supersedes this `Partial` row. The extraction then re-runs and appends the same CSV digests: it
-    is deterministic, and the replay test checks this.
-- **Files captured, raw:** 38 files, 1,102,758,136 bytes (2026-11-30: 16 files, 1,092,007,964 bytes; the resume
-  added the six docket documents' 8 API records and 14 downloads).
+      nothing is guessed. The capture log (`capture.jsonl`) is appended, so every run's events are in it.
+  - The named check exits 0 (`arm_00a: pass`). Its `arm_00b_gap` stays true: the row has one copy, in the intake,
+    until BD-289 copies it into the two durable stores.
+- **Files captured, raw:** 58 files, 1,104,294,063 bytes (2026-11-30: 16 files, 1,092,007,964 bytes; 2026-12-01: 38
+  files, 1,102,758,136 bytes; the 2026-12-03 resume added -0082 to -0086's 5 API records and 15 downloads).
   - EPA-21: `petroleumrefineryicr_component1_non-cbi_master_copy_to_post.accdb`, 59,506,688 bytes (ACE12 / Access 2007,
     209 tables).
   - EPA-22:
@@ -41,14 +40,15 @@ Captured and extracted on 2026-11-30 (UTC 06:35–06:40) by `scripts/e2e/bd_004_
       `source_test_report_coker_steam_vent.pdf`).
   - The ICR page ("Last updated on September 21, 2026") and the EPA disclaimers page are archived as the index page
     and the terms snapshot.
-- **Per-component counts:** EPA-21 has an index of 1 and 1 captured. EPA-22 has an index of 42, with 37 captured and
-  5 named missing (2026-11-30: an index of 26, 15 captured and 11 missing). The row's index count is 43. The explicit object index is in the intake (`index_snapshot`).
+- **Per-component counts:** EPA-21 has an index of 1 and 1 captured. EPA-22 has an index of 57, all captured and none
+  missing (2026-12-01: an index of 42, 37 captured and 5 missing; 2026-11-30: an index of 26, 15 captured and 11
+  missing). The row's index count is 58. The explicit object index is in the intake (`index_snapshot`).
 
 ## Extraction
 
-The 2026-12-01 resume re-ran the extraction over the same three Access databases. It appended the same 211 CSV
-digests and the same agreement digest. The new docket files (PDF and `.xlsx`) are archived raw. They are not Access
-databases, so this extraction does not cover them.
+The 2026-12-01 and 2026-12-03 resumes each re-ran the extraction over the same three Access databases. Each appended
+the same 211 CSV digests and the same agreement digest. The docket files (PDF and `.xlsx`) are archived raw. They are
+not Access databases, so this extraction does not cover them.
 
 - **Every table qualified: 211 of 211.**
   - That is 209 tables in Component 1, plus `Actual_HAPs+CAPs+Other` (350,743 rows × 66 columns) and
@@ -106,27 +106,29 @@ databases, so this extraction does not cover them.
 
 ## Digests
 
-These are the 2026-12-01 values. The superseded 2026-11-30 values are in this file's git history.
+These are the 2026-12-03 values. The superseded 2026-11-30 and 2026-12-01 values are in this file's git history.
 
 - Row manifest, raw files plus CSVs (`manifest.blake3`):
-  `blake3:014473205ea144f51dfa48cfb036391ead563896de28e2d049cfb82a869f707f`. 249 files, 1,530,795,773 bytes.
+  `blake3:449ad967fd0bf3b794942a5429204ed7e5164ff64cd0a09266e1b479ec95e1db`. 269 files (58 raw, 211 CSV),
+  1,532,331,700 bytes.
 - Raw manifest, which is also the raw capture receipt's manifest:
-  `blake3:cfd5ac06e148ea80447ba4c4ca7841c5a922e7acdf8cb3e3fe9c62078c0e9951`.
+  `blake3:8d427c705ba6eb84584d6ed07161caffec2a2cf6586feee39770ef41a1ed944b`.
 - Part sub-manifests:
   - EPA-21: `blake3:3ff4dd9ddb5b851d9719243e695dca47a780004d824ca695f2bf65d0a8c26f51`; raw
-    `blake3:881c0870e8ac3c01dca0af31fbb8d9a866f9853345965dd5f00693e9cfee7df9`. Unchanged.
-  - EPA-22: `blake3:3cc8708439b62ecc9a41a34a317e24cc7e15f05d512ae4353a6b5a9e3cd57670`; raw
-    `blake3:7eb92d5d65bdafa37c4050224043a80654c995637e5102b9ec45e9e6a60e6ae9`.
+    `blake3:881c0870e8ac3c01dca0af31fbb8d9a866f9853345965dd5f00693e9cfee7df9`. Unchanged since 2026-11-30.
+  - EPA-22: `blake3:000b219a8c335f6f90bf270b08c931ec9946be88a2243ea0385844422368ab51`; raw
+    `blake3:6cbe08ec48d464676964c5a90e94fb466be7ba1c8876c879317aaf75693b45e8`.
 - Raw capture receipt (`raw_capture.json`, also in the intake):
-  `blake3:eb66f1a47f846cb5f14cab2e4d7071b3bf9ecaf91d00086e1f40b4214a6e1c9f`.
+  `blake3:91451cc0b193221512df6058b6420376f0182b85e0efba9e47c81d5520eadd29`.
 - Extraction record (`extraction.json`, also in the intake):
-  `blake3:6fa02f0d510bd44575b335de2f8b42df2f9a83a0f33b37662b08f7efed098da7`.
-- Agreement digest: `blake3:7ed22c564ebdd4666200ff189393862ba6a99d080cee74220c184278d86c613c`.
+  `blake3:fada3df2a5bea84930177c36426fdc678c397245c1bd706decdfe1ed4081357c`. It differs from the 2026-12-01 record
+  only in the raw manifest it names, its start time and the extractors' run times.
+- Agreement digest: `blake3:7ed22c564ebdd4666200ff189393862ba6a99d080cee74220c184278d86c613c`. Unchanged.
 - Disagreement list, empty: `blake3:61902d483e1dec69293f6ce2eb2f67e63dd6f3cc1023a5eaaf420062202bf849`.
 - Terms snapshot: `blake3:5fa49d7697b372f101addb3f39a2f30a827348bf36b6c189f049d3d13dde29b2`.
-- Archive manifest and extraction evidence check (`check_output.json`, exit 5 for `Partial`):
-  `blake3:78a9b852664f734a951e8bc1dfb7576cccdc7e60520eb4e3f2d1712b602221b9`. It re-hashed 243 objects and
-  type-verified 249, and its only problem is "status Partial: missing 5 object(s)".
+- Archive manifest and extraction evidence check (`check_output.json`, exit 0):
+  `blake3:e7275cd8428c5bfeb049113ab34ef2051412c7de0127ce681654e4a5c64b6e02`. It re-hashed 263 objects,
+  type-verified 269, re-derived the index count (58) and reports no problem.
 
 ## Notes for consumers
 
