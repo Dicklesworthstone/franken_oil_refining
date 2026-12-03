@@ -737,12 +737,17 @@ pub struct AllReport {
     pub gate_run_ref: Option<Value>,
 }
 
-/// The arguments `lint all` adds to a row's command: `--build` for `lint milestone`, and for `lint registries` the
-/// `--inputs` directory when one was given.
-pub fn extra_args(argv: &[&str], inputs: Option<&Path>) -> Vec<String> {
+/// The arguments `lint all` adds to a row's command: `--build` for `lint milestone`, for `lint registries` the
+/// `--inputs` directory when one was given, and for the rows that read the tracker export (`lint close-reasons`,
+/// `lint wip`) the export `lint all` itself reads. Without it they read `.beads/issues.jsonl` under `--root`, which an
+/// rch worker never receives.
+pub fn extra_args(argv: &[&str], inputs: Option<&Path>, issues: &Path) -> Vec<String> {
     match (argv, inputs) {
         (["lint", "milestone"], _) => vec!["--build".into()],
         (["lint", "registries"], Some(dir)) => vec!["--inputs".into(), dir.display().to_string()],
+        (["lint", "close-reasons"] | ["lint", "wip"], _) => {
+            vec!["--issues".into(), issues.display().to_string()]
+        }
         _ => Vec::new(),
     }
 }
@@ -1053,7 +1058,7 @@ pub fn lint_all(o: &AllOptions, present: &[(&[&str], &str)]) -> Result<AllReport
             continue;
         }
         seen.push(argv);
-        let extra = extra_args(argv, o.inputs.as_deref());
+        let extra = extra_args(argv, o.inputs.as_deref(), &o.issues);
         let extra: Vec<&str> = extra.iter().map(String::as_str).collect();
         let mut run = run_command(&o.exe, argv, &o.root, &extra);
         let rows_here: Vec<&Row> = results
@@ -1300,12 +1305,23 @@ mod tests {
     #[test]
     fn extra_args_per_command() {
         let dir = Path::new("inputs/planning");
-        assert_eq!(extra_args(&["lint", "milestone"], Some(dir)), ["--build"]);
+        let issues = Path::new("inputs/issues.jsonl");
         assert_eq!(
-            extra_args(&["lint", "registries"], Some(dir)),
+            extra_args(&["lint", "milestone"], Some(dir), issues),
+            ["--build"]
+        );
+        assert_eq!(
+            extra_args(&["lint", "registries"], Some(dir), issues),
             ["--inputs", "inputs/planning"]
         );
-        assert!(extra_args(&["lint", "registries"], None).is_empty());
-        assert!(extra_args(&["lint", "deps"], Some(dir)).is_empty());
+        assert!(extra_args(&["lint", "registries"], None, issues).is_empty());
+        assert!(extra_args(&["lint", "deps"], Some(dir), issues).is_empty());
+        for argv in [["lint", "close-reasons"], ["lint", "wip"]] {
+            assert_eq!(
+                extra_args(&argv, None, issues),
+                ["--issues", "inputs/issues.jsonl"],
+                "{argv:?} reads the tracker export lint all was given"
+            );
+        }
     }
 }

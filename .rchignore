@@ -14,3 +14,6 @@ deep-research-result-chatgpt.md
 deep_research_prompt.md
 MOR_CASE.md
 MODES_OF_REASONING_REPORT_AND_ANALYSIS_OF_PROJECT.md
+# macOS Finder metadata is gitignored, but xtask's source digest walks the checkout, so a synced .DS_Store enters a
+# receipt's source digest and makes it unreproducible from git (the 2026-12-03 G-WS-01 GateRunRef counted crates/.DS_Store).
+.DS_Store
