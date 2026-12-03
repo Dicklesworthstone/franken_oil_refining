@@ -15,6 +15,7 @@ members = [
     "crates/forl-balance",
     "crates/forl-basis",
     "crates/forl-claim",
+    "crates/forl-clock",
     "crates/forl-emissions",
     "crates/forl-flowsheet",
     "crates/forl-qty",
@@ -47,6 +48,7 @@ forl-claim = { path = "crates/forl-claim" }
 forl-wire = { path = "crates/forl-wire" }
 forl-thermo-bridge = { path = "crates/forl-thermo-bridge" }
 forl-basis = { path = "crates/forl-basis" }
+forl-clock = { path = "crates/forl-clock" }
 forl-emissions = { path = "crates/forl-emissions" }
 forl-stream = { path = "crates/forl-stream" }
 forl-tankage = { path = "crates/forl-tankage" }

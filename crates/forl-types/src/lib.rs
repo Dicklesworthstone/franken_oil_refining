@@ -28,6 +28,11 @@ pub mod time;
 pub use time::*;
 
 #[cfg(feature = "domain-types")]
+mod event;
+#[cfg(feature = "domain-types")]
+pub use event::*;
+
+#[cfg(feature = "domain-types")]
 mod refusal;
 #[cfg(feature = "domain-types")]
 pub use refusal::*;

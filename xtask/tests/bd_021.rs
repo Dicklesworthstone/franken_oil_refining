@@ -23,6 +23,7 @@ const MATERIAL_CRATES: &[&str] = &[
     "forl-qty",
     "forl-wire",
     "forl-claim",
+    "forl-clock",
     "forl-basis",
     "forl-balance",
     "forl-stream",
