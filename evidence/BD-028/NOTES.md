@@ -2,11 +2,13 @@
 
 Bead `forl-fsleaf-eud`. The tooling is built and tested (commit
 [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90)),
-and x86-64 receipts exist for three candidates (B, C and P). The bead is **not closed**:
+and each of the three candidates (B, C and P) has receipts on both ISAs: x86-64 from rch workers and native aarch64
+from the dsr build host `mmax`. Each candidate also has a closure. C's closure passes. B's and P's closures are
+well-formed Fail closures, and each names its failing arm. The bead is **not closed**:
 
-- A closure needs a native aarch64 manifest and a native x86-64 manifest at the same FrankenSim revision,
-  constellation and `Cargo.lock`. No aarch64 manifest exists yet, so no candidate has a closure.
-- BD-021 (`forl-ws-u4g`) blocks the bead.
+- BD-021 (`forl-ws-u4g`), which blocked it, closed on 2026-12-03.
+- The agent that wrote the BD-028 tooling also ran every leg. The receipts, the closures and these notes need an
+  independent verifier before a close.
 
 ## What a receipt is
 
@@ -96,29 +98,65 @@ Run on rch worker vmi1152480, from FORL `01b7305` like B and C.
   manifest, because a scratch cleaner on the worker removed the xtask binary before the 13th row. The script now
   runs a private copy of xtask. That run's partial rows are not committed.
 
-## aarch64: not run yet
+## aarch64 receipts on `mmax`, through dsr (2026-12-03)
 
-FORL builds and tests only on rch workers and dsr build hosts (owner policy, 2026-12-01). `bd028-fsleaf.yml` targets
-GitHub-hosted runners, so it is not a route; it never completed a run, and all of the repository's workflows are
-disabled. C's aarch64 leaf therefore waits on:
+Per owner direction (2026-12-03, recorded in `evidence/BD-021/NOTES.md`), native aarch64 work runs on the dsr build
+host `mmax` (Apple M4 Pro, `aarch64-apple-darwin`). That avoids `mminiold`'s detached build volume. All three
+candidates ran there with the same script, and the files are under `dsr-aarch64/<candidate>-<revision>/`, mirroring
+the x86-64 layout. Every run used these settings:
 
-- **The native aarch64 rch worker `mminiold`.** Its free space is no longer the blocker (it is up from 20 to 47 GiB).
-  Its external build volume has not been attached since a reboot, so every rch build there ends "completion
-  unconfirmed". The details, and how a job is routed to that `os = "darwin"` worker, are in
-  `evidence/BD-021/NOTES.md`.
-- **Another native aarch64 host the owner names**, through rch or dsr (see `evidence/BD-021/NOTES.md`).
+| Field | Value |
+|---|---|
+| Host | dsr build host `mmax`, `aarch64-apple-darwin`, scope `native` |
+| FORL tree | the tracked tree of [`24f05b9`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/24f05b9752e7ede81d9ec12e31d9a970038b92cd), sent with `git archive` (so no `.git`; the commit was passed as `FORL_SOURCE_COMMIT`). The x86-64 runs used `01b7305`. Between the two commits, `bd_028_fetch.sh` and `xtask/src/fsleaf.rs` did not change, and `bd_028_fsleaf.sh` changed only in step 3: since `a43fe50` it records `rustc -Vv` from stdout alone and checks that the output begins with `rustc ` |
+| FrankenSim | each candidate's revision, fetched read-only by `scripts/e2e/bd_028_fetch.sh` with its seven constellation siblings at their `constellation.lock` pins. The trees were clean and read-only before and after the runs. The candidate records (label, revision, reason, pin prefix) are those of the x86-64 runs |
+| Toolchain | rustc 1.100.0-nightly (908501772 2026-08-30), `nightly-2026-08-31` |
+| Execution | cargo ran on `mmax` itself, in the environment dsr's native builds use (`RCH_DISABLED=1`, `RCH_CARGO_WRAPPER_BYPASS=1`, `RCH_CARGO_WRAPPER_ORIGIN=rch`; dsr `act_runner.sh`). `mmax`'s `cargo` is the rch shim, and with that pair it runs the real cargo instead of offloading. No `[RCH]` line appears in the run logs or in any crate log |
+| Budget | 6 cores, 16 GiB memory, 300 minutes, 40 GiB scratch, with `$BUILD_SSD` on `mmax`'s external build volume |
+| `verified_by` | `LocalSelfVerified` |
 
-Since `a43fe50`, `bd_028_fsleaf.sh` records `rustc -Vv` from stdout only, the fix for the defect BD-021's script showed
-on a host that installs the toolchain on first use.
+On `mmax`, `verify-fsleaf` accepted each manifest and receipt (exit 0). Every per-crate count below equals the
+x86-64 count: test passes and failures, exit codes, and the number of test binaries run.
 
-The pairing does not depend on the FORL commit. `xtask receipt fsleaf-combine` requires one manifest per ISA with the
-same FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. An aarch64 manifest of
-C from `mminiold` would be combined with the rch x86-64 manifest above by naming both files deliberately, because the
-rch files sit outside the directory that `bd_028_fsleaf.sh combine` reads.
+| Candidate | Verdict | Arms | Tests | Manifest BLAKE3 | Receipt BLAKE3 |
+|---|---|---|---|---|---|
+| C `3a08c11013` | **pass** | all five pass | 2,118 passed, 0 failed; `fs-blake3` 77 (2 vector tests), `fs-thermochem` 906, `fs-vvreg` 189 in 22 binaries. The crate runs took 340 s, against 1,978 s on the x86-64 worker | `7c15653e58a3565f011807e865148ad0ae1eec271b56c46787075009cba60e49` | `ac03f92dec065df0616e790d7d86d38078dd3e124cbc4408b97f4ac4a9efa788` |
+| B `fe92bd766a` | fail | `dev_pins` fails | 2,039 passed, 1 failed: `fs-vvreg`'s `committed_ledger_has_no_orphan_instrument_data_files` ("orphan instrument file: data/instruments/percussion-reference-ranges.json"), after 12 binaries and 102 passes, as on x86-64 | `251201b75d76704a4d777800e4320eefb657646803596fabd76faa397a1400fe` | `7074034ebdf7980a0f794594afb6c4075172345ac449330bb8842d3f9efaefb7` |
+| P `9864034548` | fail | `transitive_core` fails | 2,063 passed, 1 failed: `fs-thermochem`'s `g3_search_is_deterministic_and_budget_exhaustion_is_explicit`, after 880 passes in its first binary, as on x86-64 | `b8579e4c8f7d24a18125451db63c36258cff77a4899a859c68f2f1887c2daeb3` | `4993f0fb7098403feacb9fee5d94c944584a8b5a645e3ccabfacba2e702cc6d1` |
+
+The first launch of C never started cargo. Its driver hung in bash 5.3 while writing a here-document to a pipe on
+macOS (`heredoc_write` blocked in `write`). The driver was stopped and relaunched with the job script sent as a file.
+Nothing from the hung launch is in the evidence.
+
+## The closures (2026-12-03)
+
+For each candidate, `xtask receipt fsleaf-combine` joined its two manifests by naming them (the rch x86-64 one and
+the dsr aarch64 one). `verify-fsleaf` then checked the closure with both manifests and both receipts, and
+`receipt validate` checked each receipt. These ran as rch jobs on Linux workers that produced none of the manifests.
+The outputs were written in a scratch directory (`.bd028-out/`) and copied unchanged into `closure-<candidate>-<revision>/`, so
+the paths inside the reports name that directory.
+
+| Candidate | Closure verdict | Closure BLAKE3 | Checks |
+|---|---|---|---|
+| C | **pass** | `763cd560a280466df5074d173eed47611eb236628afd3ac7db260a0cc180fa10` | combine 0, `verify-fsleaf` 0 with no problems, `receipt validate` 0 on both receipts. The job ran on `ovh-a` and again on `vmi1153651`, and both runs produced a byte-identical `closure.json` |
+| B | fail: `dev_pins` | `4c6421ac125fcd0bdf340c077e6b80c9aa638e6710e99420516ea2af99f9d59b` | combine 0, `verify-fsleaf` 0 with no problems, `receipt validate` 0 on both receipts. Run on `ts1` at `main` `b5e6287`. The checkout then held the parallel session's uncommitted edits to forl-runtime, forl-wire, forl-types' generated catalogue, `registries/refusals.toml` and four xtask lint files (tree diff BLAKE3 `2efc3e1f…0136`); none of them touches xtask's receipt or fsleaf code. `bd_028` passed 10 of 10 in the same job |
+| P | fail: `transitive_core` | `1e4432eecc97c5c95267329a893a2a8ad769d2cb7e322a83ec0d78f897c7c6f9` | the same checks, all 0, in the same job |
+
+Each closure binds its candidate's two manifest digests, FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, the
+seven constellation pins and the toolchain channel. B and P are well-formed Fail closures with the failing arm named
+(P1 ruling S1 G02-18). Their failures are FrankenSim's own and the same on both ISAs.
+
+The pairing does not depend on the FORL commit. `fsleaf-combine` requires one manifest per ISA with the same
+FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. `bd028-fsleaf.yml` was never
+a route: it targets GitHub-hosted runners, it never completed a run, and the repository's workflows are disabled.
+
+**Not independently verified.** The agent that wrote the BD-028 tooling also ran every leg. The closures, the
+receipts and these notes still need an independent verifier, who should re-run `cargo test -p xtask --test bd_028`
+and `verify-fsleaf` over these files at a named revision.
 
 ## What this means for FORL's pin
 
-`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's leaf fails on x86-64
-(`transitive_core`), while C's passes. INT-cc3-14 admits one FrankenSim revision for every `fs` crate, so moving the
-pins from P to C is the natural next step if C's aarch64 run passes. That is an integration decision for the owner,
-not a change made here.
+`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's closure fails
+(`transitive_core`, on both ISAs), while C's passes on both. INT-cc3-14 admits one FrankenSim revision for every `fs`
+crate, so moving both pins from P to C is now open. That is an integration decision for the owner, not a change made
+here.

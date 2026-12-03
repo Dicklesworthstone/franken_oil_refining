@@ -1,0 +1,88 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling fs-surrogate v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-surrogate)
+   Compiling fs-eproc v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-eproc)
+warning: missing documentation for the crate
+   --> crates/fs-eproc/tests/bernoulli_mixture.rs:1:1
+    |
+  1 | / use fs_eproc::bernoulli::{BernoulliCsError, BernoulliMixtureCs};
+  2 | | use fs_eproc::GaussianMixtureCs;
+  3 | | use fs_math::det;
+...   |
+106 | |     assert!(narrow_alpha.lo < 1e-20); // bounded inversion may conservatively keep zero
+107 | | }
+    | |_^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: `fs-eproc` (test "bernoulli_mixture") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/6b8ab56a35b66e44/out/fs_eproc-6b8ab56a35b66e44)
+
+running 12 tests
+test bernoulli::tests::numerical_envelope_refuses_without_mutating_the_checkpoint ... ok
+test tests::e_value_arithmetic_laws ... ok
+test tests::pairwise_scale_is_checked_before_wealth_changes ... ok
+test tests::bounded_input_contract_is_enforced ... ok
+test tests::malformed_statistical_inputs_fail_before_minting_evidence ... ok
+test tests::skew_equal_mean_losses_cannot_be_clipped_into_evidence ... ok
+test tests::racing_decides_and_is_bit_replayable ... ok
+test tests::version_is_stamped ... ok
+test tests::power_detects_true_effects_and_scales_with_size ... ok
+test tests::cs_time_uniform_coverage_and_shrinkage ... ok
+test tests::e_bh_controls_fdr_and_finds_signals ... ok
+test tests::ville_validity_under_adversarial_stopping ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+     Running tests/adversarial_rotation.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/0d09ca6c29c7db62/out/adversarial_rotation-0d09ca6c29c7db62)
+
+running 1 test
+test adversarial_null_rotation_preserves_anytime_validity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/bernoulli_mixture.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/a93f2f7ab7476c44/out/bernoulli_mixture-a93f2f7ab7476c44)
+
+running 6 tests
+test clone_resume_and_endpoint_nulls_preserve_the_original_process ... ok
+test invalid_inputs_refuse_and_tiny_alpha_does_not_overflow_a_reciprocal ... ok
+test asymmetric_bounds_retain_probability_endpoints_and_nonzero_uncertainty ... ok
+test mixed_bounds_bracket_the_likelihood_threshold_on_both_sides ... ok
+test likelihood_matches_independent_half_integer_beta_identity ... ok
+test finite_horizon_crossing_probability_sums_all_binary_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/betting_eprocess_study_replay.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/8ad15261e55b7dd7/out/betting_eprocess_study_replay-8ad15261e55b7dd7)
+
+running 1 test
+test betting_eprocess_full_trajectory_replays_and_seeded_failure_is_refused ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/ebh_dependence.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/ce24380210b6a6c6/out/ebh_dependence-ce24380210b6a6c6)
+
+running 1 test
+test e_bh_controls_exact_fdr_under_strong_dependence_and_catches_mutant ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/gaussian_mixture_cs_replay.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-eproc/35df52bfdefc165d/out/gaussian_mixture_cs_replay-35df52bfdefc165d)
+
+running 1 test
+test gaussian_mixture_cs_full_trajectory_replays_and_seeded_failure_is_refused ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_eproc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

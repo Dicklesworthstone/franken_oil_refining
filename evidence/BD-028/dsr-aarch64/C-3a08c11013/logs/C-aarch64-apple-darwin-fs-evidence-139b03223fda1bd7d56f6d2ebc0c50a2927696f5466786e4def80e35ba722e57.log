@@ -1,0 +1,456 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: `fs-couple` (manifest) generated 2 warnings
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling fs-propcheck v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-propcheck)
+   Compiling fs-evidence v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-evidence)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.86s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/1b8844cd8dfceb05/out/fs_evidence-1b8844cd8dfceb05)
+
+running 36 tests
+test admitted::tests::deny_all_default_refuses_a_well_formed_candidate ... ok
+test admitted::tests::an_accepting_verifier_mints_and_the_value_reports_its_lineage ... ok
+test admitted::tests::local_gates_fire_before_the_capability_even_for_a_lying_verifier ... ok
+test admitted::tests::accepting_decision_must_match_the_receipt_policy ... ok
+test cards::tests::card_rows_escape_metadata_and_tag_non_finite_numbers ... ok
+test cards::tests::solver_without_a_card_cannot_register ... ok
+test cards::tests::card_rows_canonicalize_public_set_fields ... ok
+test cards::tests::card_rows_are_canonical_and_sorted ... ok
+test discrepancy::tests::bracket_allocation_refusals_are_typed_and_atomic ... ok
+test discrepancy::tests::bracket_evidence_does_not_forge_an_in_domain_verdict_f85xj_2_10 ... ok
+test discrepancy::tests::brackets_enclose_every_member_and_report_the_spread ... ok
+test discrepancy::tests::bracket_refuses_non_finite_duplicate_and_invalid_members ... ok
+test discrepancy::tests::finite_extreme_bracket_keeps_finite_numerical_evidence ... ok
+test discrepancy::tests::discrepancy_evidence_refuses_unsupported_box_corners_f85xj_2_7 ... ok
+test discrepancy::tests::fit_mean_is_bounded_by_max_even_when_naive_sum_would_overflow ... ok
+test discrepancy::tests::fit_refuses_empty_and_non_finite_training_sets ... ok
+test discrepancy::tests::fit_requires_one_exact_bounded_parameter_schema ... ok
+test identity::tests::color_buffer_allocation_refusal_is_typed ... ok
+test discrepancy::tests::in_domain_queries_report_the_band_and_out_of_domain_refuses ... ok
+test identity::tests::model_card_legacy_crosswalk_matches_public_fnv_and_cancels_by_stride ... ok
+test identity::tests::ordered_card_field_arithmetic_straddles_the_hard_cap_exactly ... ok
+test tests::certified_discipline_refuses_estimates_and_out_of_domain_models ... ok
+test tests::dominant_source_ties_break_to_model_form ... ok
+test tests::ledger_row_canonicalizes_public_model_sets ... ok
+test tests::g0_typed_validity_axes_preserve_meaning_and_refuse_legacy_membership ... ok
+test tests::ledger_row_is_canonical_and_single_line ... ok
+test tests::ledger_row_escapes_all_evidence_metadata_and_keeps_missing_slices ... ok
+test tests::numerical_composition_is_outward_and_never_exact_after_floats ... ok
+test tests::provenance_chains_are_order_sensitive_and_deterministic ... ok
+test tests::validity_intersection_and_containment_laws ... ok
+test tests::version_is_stamped ... ok
+test vv::codec::tests::blind_release_refuses_zero_authority_fields_in_constructors_and_raw_transport ... ok
+test vv::codec::tests::collection_and_nested_aggregate_limits_refuse_before_allocation ... ok
+test vv::codec::tests::validation_selection_refuses_zero_split_capabilities_in_raw_transport ... ok
+test vv::codec::tests::blind_selection_decoder_rejects_crosswired_release_and_binds_release_identity ... ok
+test vv::codec::tests::canonical_transport_byte_limit_is_exact_for_encoder_and_decoder ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/ad1c382aabde364a/out/action-ad1c382aabde364a)
+
+running 14 tests
+test cross_currency_and_cross_unit_sums_refuse ... ok
+test canonical_roundtrip_preserves_identity_and_every_field ... ok
+test duplicate_proposal_identity_is_idempotent_and_refuses ... ok
+test expiry_is_enforced_on_the_admission_clock ... ok
+test dependency_cycles_and_missing_dependencies_refuse ... ok
+test kind_taxonomy_is_complete_and_physicality_is_pinned ... ok
+test exclusive_actions_refuse_and_correlated_actions_carry_their_group ... ok
+test malformed_budgets_and_responses_refuse_by_name ... ok
+test migration_golden_v1_header_and_identity_stay_decodable ... ok
+test transport_refuses_trailing_truncation_bad_magic_and_unknown_version ... ok
+test portfolios_with_mixed_currencies_are_incomparable_not_summed ... ok
+test unknown_costs_stay_explicit_and_never_read_as_zero ... ok
+test planned_physical_tests_cannot_raise_evidence_until_executed ... ok
+test corrupt_mutations_never_alias_the_original_identity ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/balance.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/bc7cb53b36eaa343/out/balance-bc7cb53b36eaa343)
+
+running 23 tests
+test composed_intervals_contain_the_exact_sums ... ok
+test defect_states_stay_distinct_through_composition ... ok
+test chart_reference_binds_exact_account_set ... ok
+test entropy_refuses_negative_production_terms ... ok
+test extensive_amounts_refuse_instant_supports ... ok
+test canonical_roundtrip_preserves_identity ... ok
+test identifier_bounds_and_alphabet_refuse_by_name ... ok
+test interval_refuses_nonfinite_inverted_and_signed_zero ... ok
+test evidence_rank_is_weakest_wins_and_termless_receipts_stay_estimated ... ok
+test missing_chart_account_and_duplicate_owner_refuse ... ok
+test header_mismatches_refuse_by_name ... ok
+test migration_golden_v1_bytes_and_identity_stay_decodable ... ok
+test orientation_reversal_is_a_bitwise_involution ... ok
+test quantity_kinds_pin_units_and_accounting_rules ... ok
+test overlapping_or_foreign_supports_refuse_double_counting ... ok
+test transport_refuses_trailing_bytes_truncation_and_bad_magic ... ok
+test uncertainty_refuses_negative_and_nonfinite_components ... ok
+test partition_composition_sums_terms_and_unions_support ... ok
+test unknown_schema_version_refuses ... ok
+test window_order_and_support_shape_refuse ... ok
+test spatial_then_time_recomposition_matches_time_then_spatial_states ... ok
+test window_composition_needs_adjacency_and_extensive_semantics ... ok
+test corrupt_mutations_never_alias_the_original_identity ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cinematic_authority.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/d6443e450cb1820c/out/cinematic_authority-d6443e450cb1820c)
+
+running 10 tests
+test canonical_deliverable_freezes_4k_av_masters_and_exact_timeline ... ok
+test clocks_refuse_undefined_rates_ranges_and_noncanonical_timeless_values ... ok
+test canonical_mutations_cannot_strip_source_or_required_disclosure ... ok
+test frozen_terminology_keeps_aesthetic_and_scientific_claims_separate ... ok
+test canonical_decoder_refuses_truncation_trailing_data_and_tag_mutations ... ok
+test legal_pipeline_derivations_preserve_sources_and_refuse_promotion ... ok
+test acoustic_calibration_is_explicit_and_cannot_be_laundered ... ok
+test structural_admission_refuses_ambiguous_or_incomplete_records ... ok
+test machine_manifest_and_human_disclosure_share_every_no_claim ... ok
+test all_authority_classes_are_distinct_admitted_canonical_records ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cinematic_brief.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/40bad7218d05fc83/out/cinematic_brief-40bad7218d05fc83)
+
+running 12 tests
+test av_duration_trajectory_shutter_and_audio_only_meaning_fail_closed ... ok
+test camera_singularities_missing_focus_and_keyframe_order_refuse ... ok
+test apparent_rotation_detects_reversal_frozen_markings_and_shutter_smear ... ok
+test brief_admission_bounds_identity_table_cardinality ... ok
+test censored_hold_bounds_order_and_audio_offset_fail_closed ... ok
+test explicit_censored_hold_is_mapped_and_labeled_visualization_only ... ok
+test reference_brief_freezes_four_contiguous_readable_shots ... ok
+test shot_gaps_overlaps_and_uncovered_tail_refuse ... ok
+test shutter_support_clips_at_master_and_cut_boundaries ... ok
+test brief_identity_is_deterministic_and_binds_every_retained_semantic ... ok
+test storyboard_proxy_covers_every_frame_and_is_useful_when_muted ... ok
+test golden_frame_sample_and_simulation_timestamps_are_exact ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/cinematic_budget.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/66f7d3def7516ba6/out/cinematic_budget-66f7d3def7516ba6)
+
+running 9 tests
+test checked_estimate_accounts_for_film_aovs_checkpoints_audio_and_mux ... ok
+test exact_resource_boundary_admits_and_max_plus_one_refuses ... ok
+test exact_structural_maxima_remain_valid_before_resource_admission ... ok
+test final_profile_cannot_inherit_preview_quality_or_overwrite_raw_master ... ok
+test missing_measurement_and_each_host_shortage_fail_closed_with_ranked_repairs ... ok
+test preview_shortage_may_suggest_explicit_quality_changes_without_applying_them ... ok
+test all_four_frozen_profiles_are_explicit_and_admit_with_abundant_resources ... ok
+test zero_and_max_plus_one_scalar_boundaries_refuse_before_estimation ... ok
+test profile_identity_binds_every_budget_and_quality_field ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cinematic_config.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/177a7353c311f616/out/cinematic_config-177a7353c311f616)
+
+running 9 tests
+test equivalent_asset_order_and_relocated_paths_have_identical_composition ... ok
+test composition_identity_known_answer_vector_is_stable ... ok
+test artifact_root_and_mux_changes_only_invalidate_their_downstream_products ... ok
+test one_field_invalidation_matrix_is_minimal_and_never_under_invalidates ... ok
+test five_explicits_unknown_versions_and_role_cross_wiring_refuse ... ok
+test shared_explicits_invalidate_image_and_audio_but_partitioned_budgets_do_not_crosswire ... ok
+test zero_versions_unknown_capabilities_and_zero_identities_refuse_at_the_leaf ... ok
+test unused_mux_capability_does_not_invalidate_image_audio_or_composition ... ok
+test stale_asset_bytes_duplicate_bindings_and_mux_without_capability_refuse ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cinematic_config_codec.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/74195d6322944f61/out/cinematic_config_codec-74195d6322944f61)
+
+running 9 tests
+test asset_byte_envelope_is_enforced_before_hashing_and_composition_admission ... ok
+test complete_document_round_trips_and_reenters_authoritative_config ... ok
+test closed_grammar_reports_stable_non_disclosing_field_paths ... ok
+test mux_request_requires_an_explicit_mux_capability ... ok
+test comments_declaration_order_and_locator_relocation_do_not_change_composition ... ok
+test named_profile_must_match_both_versioned_budget_references ... ok
+test stale_or_unavailable_asset_bytes_refuse_at_the_canonical_asset_index ... ok
+test asset_identity_hashing_observes_bounded_cancellation_checkpoints ... ok
+test byte_and_line_ceilings_fail_before_unbounded_parsing ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cinematic_sound.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/b782d457ecf7dccb/out/cinematic_sound-b782d457ecf7dccb)
+
+running 11 tests
+test excitation_channel_units_are_exhaustive_and_dimensionally_explicit ... ok
+test admits_physically_informed_reference_and_metadata_matches ... ok
+test exact_rational_av_endpoints_are_required ... ok
+test calibrated_authority_requires_both_pressure_reference_and_receipt ... ok
+test lower_tiers_cannot_smuggle_calibration_or_pressure_scale ... ok
+test informed_source_requires_channels_modes_and_complete_assumptions ... ok
+test stereo_and_camera_relative_orthonormal_listener_are_mandatory ... ok
+test terminal_censor_and_numerical_refusal_policies_are_distinct ... ok
+test wrong_roles_and_missing_algorithm_versions_refuse ... ok
+test modal_frequency_damping_mass_participation_radiation_and_order_are_checked ... ok
+test identity_is_deterministic_and_every_modal_physics_field_invalidates_it ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/847a09f852f582fb/out/conformance-847a09f852f582fb)
+
+running 23 tests
+test claim_integrity_f85xj_2_8_evalue_declares_an_unstated_statistical_width ... ok
+test claim_integrity_f85xj_2_9_decision_grade_carries_its_numerical_rigor ... ok
+test evd_002_model_card_registration_lint ... ok
+test claim_integrity_f85xj_2_5_rigorous_operands_are_charged_their_own_width ... ok
+test claim_integrity_f85xj_2_6_verified_refuses_the_point_at_infinity ... ok
+test evd_003_worked_example_model_discrepancy_dominates ... ok
+test evd_004_discrepancy_model_flags_out_of_distribution_queries ... ok
+test evd_005_bracketing_reports_spread_and_rows_are_deterministic ... ok
+test evd_006_certified_discipline_composes ... ok
+test evd_007_disjoint_validated_regimes_demote_not_launder ... ok
+test evd_008_verified_compose_stays_a_true_enclosure ... ok
+test evd_010_verified_gate_refuses_nan_and_inverted_bounds ... ok
+test evd_011_color_canonical_identity_is_versioned_and_bit_exact ... ok
+test evd_009_non_finite_regimes_fail_closed_and_payloads_escape ... ok
+test evd_012_certified_is_unforgeable_and_validated ... ok
+test evd_013_malformed_uncertainty_and_indeterminate_arithmetic_fail_closed ... ok
+test evd_015_malformed_bridge_inputs_fail_closed ... ok
+test evd_015c_empty_regime_demotion_has_a_valid_bounded_identity ... ok
+test evd_015c_malformed_card_diagnostics_remain_derived ... ok
+test evd_015b_malformed_color_payloads_fail_closed ... ok
+test evd_016_g0_color_composition_rank_never_launders ... ok
+test evd_014_color_provenance_composition_is_bounded_without_laundering ... ok
+test evd_001_g0_composition_conservativeness_battery ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/falsify.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/0bc001df40702e2b/out/falsify-0bc001df40702e2b)
+
+running 8 tests
+test fp_001_registration_requires_a_falsifier ... ok
+test fp_003_hit_wiring_creates_tombstone_and_bug_report ... ok
+test fp_004_catalog_lint_is_not_release_authority ... ok
+test fp_006_subthreshold_review_cannot_erase_the_window ... ok
+test fp_008_attempt_identity_is_atomic_and_full_width ... ok
+test fp_007_rent_windows_are_review_schedule_invariant ... ok
+test fp_002_budget_allocator_monotone_with_honest_boundaries ... ok
+test fp_005_rent_review_decays_yieldless_falsifiers ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/identity.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/9d97c669f9d1a3ad/out/identity-9d97c669f9d1a3ad)
+
+running 47 tests
+test certified_f64_decision_assessment_refuses_thresholds_resources_and_cancellation ... ok
+test card_bound_model_evidence_replays_manual_frame_and_retains_children ... ok
+test certified_f64_decision_assessment_binds_child_threshold_and_derived_state ... ok
+test certified_f64_identity_refuses_noncanonical_sets_resources_and_cancellation ... ok
+test certified_f64_decision_assessment_replays_and_covers_every_advice_lane ... ok
+test certified_f64_identity_replays_and_excludes_legacy_correlation_values ... ok
+test certified_f64_identity_binds_every_strong_semantic_field ... ok
+test certified_f64_lineage_low_level_frames_do_not_gain_helper_invariants ... ok
+test certified_f64_source_identity_binds_descriptor_bytes_and_retains_inputs ... ok
+test certified_f64_lineage_enforces_exact_resources_and_cancellation ... ok
+test certified_f64_lineage_helpers_match_manual_typed_frames_and_legacy_crosswalks ... ok
+test card_bound_model_evidence_binds_card_content_and_refuses_name_mismatch ... ok
+test composition_helper_matches_descriptor_bound_parent_construction ... ok
+test card_bound_model_evidence_enforces_exact_resources_and_cancellation ... ok
+test discrepancy_band_identity_binds_bits_and_refuses_malformed_bands ... ok
+test commutative_multisets_normalize_order_but_preserve_multiplicity ... ok
+test composition_recomputes_the_current_color_algebra ... ok
+test malformed_output_and_cancellation_publish_no_identity ... ok
+test fidelity_pair_and_discrepancy_band_identities_replay_and_retain_inputs ... ok
+test every_available_semantic_mutation_moves_the_typed_root ... ok
+test fidelity_pair_identity_binds_every_field_and_refuses_malformed_observations ... ok
+test fidelity_pair_and_discrepancy_band_identities_enforce_resources_and_cancellation ... ok
+test model_bracket_identity_normalizes_construction_order_and_binds_every_member ... ok
+test certified_f64_lineage_preserves_order_multiplicity_tree_shape_and_strong_sources ... ok
+test model_evidence_identity_enforces_exact_resources_and_cancellation ... ok
+test model_card_identity_replays_exact_children_and_retains_inputs ... ok
+test model_card_identity_enforces_exact_resources_and_cancellation ... ok
+test raw_validity_domain_receipt_is_only_schema_shaped ... ok
+test source_child_role_and_schema_are_bound_by_the_node_schema ... ok
+test source_domain_version_and_payload_are_all_identity_bearing ... ok
+test numerical_certificate_identity_binds_bits_and_refuses_malformed_shapes ... ok
+test model_evidence_identity_replays_manual_frame_and_retains_input ... ok
+test model_evidence_identity_binds_every_field_and_refuses_malformed_claims ... ok
+test model_bracket_identity_enforces_admission_resources_and_cancellation ... ok
+test source_node_helper_matches_every_color_canonical_encoding ... ok
+test model_card_identity_binds_every_field_and_refuses_legacy_laundering ... ok
+test sourced_certified_f64_identity_refuses_shape_and_correlation_mismatch ... ok
+test typed_receipts_are_replay_stable_and_explicitly_unanchored ... ok
+test standalone_certificate_identities_enforce_resources_cancellation_and_no_transitivity ... ok
+test validity_domain_helper_matches_independent_canonical_rows ... ok
+test validity_domain_identity_binds_arbitrary_utf8_axis_bytes ... ok
+test statistical_certificate_identity_binds_bits_and_refuses_invalid_parameters ... ok
+test validity_domain_identity_normalizes_order_and_binds_every_bound_bit ... ok
+test validity_domain_identity_refuses_invalid_bounds_resources_and_cancellation ... ok
+test standalone_certificate_identities_replay_manual_frames_and_retain_inputs ... ok
+test sourced_certified_f64_identity_crosswalks_exact_sources_and_separates_fnv_collisions ... ok
+test sourced_certified_f64_identity_enforces_resources_and_cancellation ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/prediction_bundle.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/e707e2133eaf2c83/out/prediction_bundle-e707e2133eaf2c83)
+
+running 17 tests
+test declaration_order_never_reaches_identity ... ok
+test canonical_round_trip_preserves_identity ... ok
+test empty_and_duplicate_declarations_refuse ... ok
+test every_output_field_moves_the_identity ... ok
+test identity_is_domain_separated_from_raw_hashing ... ok
+test input_before_output_ordering_is_checkable ... ok
+test output_round_trip_and_identity ... ok
+test boundary_counts_admit_exactly_the_cap ... ok
+test sample_partition_must_be_total ... ok
+test trailing_bytes_refuse_as_target_smuggling ... ok
+test truncated_and_foreign_transports_refuse ... ok
+test wrong_reference_kinds_refuse ... ok
+test every_semantic_field_moves_the_identity ... ok
+test crash_residue_at_the_partial_path_is_never_a_sealed_bundle ... ok
+test seal_is_atomic_immutable_and_independently_verifiable ... ok
+test output_seal_tamper_and_swap_refuse ... ok
+test tampered_swapped_and_stale_bundles_refuse_at_verification ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/uncertainty.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/365ccc2d8ec1f11c/out/uncertainty-365ccc2d8ec1f11c)
+
+running 20 tests
+test empty_unknown_and_negligible_content_refuses ... ok
+test all_term_representations_round_trip_with_stable_identity ... ok
+test composition_provenance_binds_exact_parent_budgets ... ok
+test covariance_attribution_is_joint_and_never_double_counted ... ok
+test equal_attribution_scores_use_stable_group_labels ... ok
+test explicit_covariance_block_matches_analytic_total ... ok
+test incomplete_or_invalid_covariance_authority_refuses ... ok
+test legacy_projection_accounts_for_every_source_without_silent_zero ... ok
+test legacy_projection_requires_a_physical_reference_scale ... ok
+test numerical_updates_cannot_name_or_rewrite_model_or_measurement_sources ... ok
+test plausibility_authority_cannot_be_attached_to_the_wrong_term ... ok
+test finite_overflow_never_masquerades_as_a_bounded_total ... ok
+test requirement_verdicts_cover_compliant_noncompliant_and_known_overlap ... ok
+test sourced_plausibility_below_margin_decides_but_touching_refuses ... ok
+test unknown_contact_resistance_names_the_flip_and_evidence_action ... ok
+test unknown_terms_poison_totals_and_dominance_without_erasing_known_work ... ok
+test replacing_a_bounded_unknown_with_evidence_never_weakens_compliance ... ok
+test tail_unknown_wins_the_decision_headline_without_receiving_a_fake_budget_share ... ok
+test replayed_decision_ranking_recovers_the_largest_synthetic_contributor ... ok
+test composition_is_monotone_and_never_launders_unknowns ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/useful_bound.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/41e9cb217aade49e/out/useful_bound-41e9cb217aade49e)
+
+running 5 tests
+test refusal_is_absorbing_and_never_invokes_the_combiner ... ok
+test explicit_semantic_failure_cannot_be_laundered_by_narrowness ... ok
+test constructors_and_context_mismatches_refuse ... ok
+test same_enclosure_is_contextually_useful_or_refused ... ok
+test requirement_gate_forces_indeterminate_with_cause ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vv.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/b2a44bfd6ef056d7/out/vv-b2a44bfd6ef056d7)
+
+running 66 tests
+test applicability_inputs_refuse_reversed_and_nonfinite_values ... ok
+test blind_holdout_identity_ignores_noncommitment_split_fields ... ok
+test blind_commitment_binds_source_identities ... ok
+test blind_holdout_identity_version_domain_and_fields_are_exact ... ok
+test blind_holdout_requires_exact_release_and_calibration_never_validates ... ok
+test artifact_header_accuracy_normalizes_signed_zero_before_wire_identity ... ok
+test calibration_split_refuses_missing_preregistration_in_model_and_transport ... ok
+test bound_and_probabilistic_waterfalls_recompute_declared_arithmetic ... ok
+test blind_row_repointed_at_seen_source_refuses ... ok
+test calibration_validation_and_blind_partitions_are_pairwise_disjoint ... ok
+test calibration_split_stale_experiment_hash_refuses_at_the_split_edge ... ok
+test canonical_artifact_transport_refuses_unknown_stable_kind_tag_at_exact_byte ... ok
+test canonical_experiment_decode_preserves_duplicate_raw_locator_refusal ... ok
+test categorical_evidence_axes_are_complete_categories_not_scores ... ok
+test canonical_transport_refuses_wrong_domain_and_trailing_bytes ... ok
+test clocks_repeatability_and_covariance_fail_closed ... ok
+test canonical_case_decode_refuses_forged_derived_applicability ... ok
+test covariance_canonical_axis_transport_refuses_an_order_sensitive_ldlt_fixed_point ... ok
+test context_qoi_without_prediction_is_not_a_closed_claim_graph ... ok
+test covariance_signed_zero_has_one_canonical_representation ... ok
+test diagnostic_failures_round_trip_as_evidence_instead_of_disappearing ... ok
+test admission_receipt_refuses_a_semantically_different_case ... ok
+test context_domain_exit_must_demote_instead_of_silently_extrapolating ... ok
+test experiment_authenticity_and_row_dataset_closure_refuse_sentinels_and_cross_wiring ... ok
+test experiment_codec_refuses_forged_authenticity_and_typed_row_sources ... ok
+test experiment_manifest_cross_wiring_refuses_at_admission ... ok
+test experiment_manifest_row_metadata_is_codec_and_identity_bearing ... ok
+test experiment_origin_and_traceability_remain_distinct ... ok
+test derived_applicability_refuses_signed_zero_aliases ... ok
+test all_eight_seed_rows_have_individual_semantic_tripwires ... ok
+test observation_manifest_bare_locator_hash_is_scoped_by_dataset_domain_and_version ... ok
+test failed_posterior_check_refuses ... ok
+test observation_manifest_identity_preimage_is_exact_and_independently_reproducible ... ok
+test observation_manifest_identity_version_and_domain_are_exact ... ok
+test observation_manifest_locator_injectivity_is_metadata_and_receipt_independent ... ok
+test observation_manifest_refuses_aliased_source_rows ... ok
+test observation_manifest_identity_fields_move_independently ... ok
+test every_adverse_diagnostic_has_its_exact_refusal_rule ... ok
+test prediction_constructor_refuses_cross_qoi_evidence ... ok
+test closed_case_is_a_canonical_fixed_point_with_a_bound_receipt ... ok
+test lineage_debug_surfaces_are_bounded_and_redact_authority_material ... ok
+test physical_dependency_cross_wired_to_another_planned_experiment_refuses_exactly ... ok
+test program_assumptions_seed_is_exact_and_operational ... ok
+test preregistered_metric_outcomes_are_derived_not_asserted ... ok
+test prediction_context_and_plan_stale_reference_matrix_refuses_exact_fields ... ok
+test repeatability_covariance_binds_explicit_qoi_axis_order_on_wire_and_identity ... ok
+test solution_verification_receipt_accounts_for_all_four_numerical_sources ... ok
+test process_conformance_cannot_substitute_for_uncertainty_or_validation ... ok
+test stale_blind_split_hash_roundtrips_standalone_but_all_case_consumers_refuse ... ok
+test validation_metric_specs_refuse_signed_zero_duplicates_and_noncanonical_order ... ok
+test validation_metrics_include_experimental_and_numerical_uncertainty ... ok
+test released_blind_selection_roundtrips_and_release_fields_move_artifact_identity ... ok
+test synthetic_or_second_implementation_data_cannot_validate_physics ... ok
+test vv_artifact_identity_fields_move_independently ... ok
+test validation_plan_stale_context_hash_refuses_before_prediction_consumption ... ok
+test validation_plan_stale_split_hash_refuses_at_the_plan_edge ... ok
+test vv_artifact_identity_version_and_domain_are_exact ... ok
+test vv_case_identity_version_domain_and_stage_separation_are_exact ... ok
+test vv_rule_slugs_are_stable_and_unique ... ok
+test waterfall_categories_and_dependence_are_mandatory ... ok
+test schema_admission_receipt_identity_version_domain_fields_and_verification_are_exact ... ok
+test weakened_posterior_threshold_refuses ... ok
+test vv_artifact_valid_semantic_mutations_cover_all_seven_variants_and_concrete_wrappers ... ok
+test every_seed_assumption_domain_exit_demotes_or_refuses_by_policy ... ok
+test vv_case_identity_preimage_fields_move_independently ... ok
+test observation_manifest_refuses_oversized_canonical_hash_preimage ... ok
+
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/witness.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-evidence/dcfbac109a25b617/out/witness-dcfbac109a25b617)
+
+running 7 tests
+test discrimination_same_colour_different_stage_different_witness ... ok
+test duplicate_witnesses_collapse ... ok
+test disjoint_validated_regimes_degrade_with_both_witnesses ... ok
+test detail_discriminant_changes_witness_at_constant_stage_and_colour ... ok
+test every_rank_pair_attributes_the_weakest_operand ... ok
+test multiway_ties_are_permutation_and_grouping_invariant ... ok
+test cardinality_and_empty_stage_refuse_by_name ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_evidence
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,111 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: `fs-couple` (manifest) generated 2 warnings
+   Compiling fs-blake3 v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs-B/frankensim/crates/fs-blake3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-blake3/dc8cfe035a272ec7/out/fs_blake3-dc8cfe035a272ec7)
+
+running 10 tests
+test tests::abc_matches_oracle ... ok
+test tests::g0_content_hash_display_and_debug_are_exact_lowercase_hex ... ok
+test tests::empty_input_matches_spec ... ok
+test tests::domain_separation_binds_the_tag_unambiguously ... ok
+test tests::pass6_optimization_micro_ab_formatted_domain_stream ... ignored, temporary optimization A/B
+test tests::hex_round_trip_and_rejection ... ok
+test tests::g0_formatted_domain_stream_matches_legacy_preimage_and_chunking ... ok
+test tests::derive_key_domain_matches_official_vectors ... ok
+test tests::streaming_equals_one_shot_across_block_and_chunk_edges ... ok
+test tests::streaming_domain_hasher_matches_one_shot_for_every_split ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/authority_promotion.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-blake3/563b2a72a962add8/out/authority_promotion-563b2a72a962add8)
+
+running 22 tests
+test exact_owner_ids_and_observations_cannot_impersonate_owner_execution ... ok
+test charter_v3_matches_independent_reference_and_configuration_axes_move ... ok
+test final_decision_identity_matches_independent_disposition_grammar ... ok
+test an_empty_context_never_configures_a_root ... ok
+test foreign_key_policy_refuses_even_with_the_trusted_verifier ... ok
+test over_depth_schema_collisions_refuse_before_charter_authority ... ok
+test equivalent_reconstruction_requires_an_owner_executed_crosswalk ... ok
+test decision_identity_binds_every_request_scope_axis ... ok
+test owner_execution_requires_nonzero_epoch_and_protocol_versions ... ok
+test same_id_different_bytes_refuses_with_both_observations_retained ... ok
+test permit_all_reaches_policy_relative_admission_but_never_promotion ... ok
+test legacy_v1_and_v2_replay_are_exact_and_nominally_quarantined ... ok
+test owner_capability_descriptors_epoch_and_mode_move_v3_charter ... ok
+test same_public_charter_with_foreign_code_cannot_bind_to_the_owner_root ... ok
+test schema_descriptor_axes_move_current_charter_under_reused_domains ... ok
+test swapped_capability_descriptors_and_wrong_contexts_refuse ... ok
+test stage_decision_identities_match_independent_complete_grammars ... ok
+test stale_replay_and_cancelled_attempts_are_burned_before_capability_calls ... ok
+test unscoped_policy_relative_admission_is_a_permanent_downgrade_boundary ... ok
+test the_owner_executed_root_mints_replay_evidence_and_binds_live_authority ... ok
+test wrong_anchor_epoch_and_decision_context_refuse_without_publication ... ok
+test verifier_and_admission_panics_poison_without_partial_witnesses ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/identity.rs ($BUILD_SSD/build/bd028-fsleaf/B/target/debug/build/fs-blake3/a6858c03a4d74c78/out/identity-a6858c03a4d74c78)
+
+running 38 tests
+test budgets_do_not_move_an_admitted_identity ... ok
+test bounded_audit_records_retain_metadata_without_payloads ... ok
+test authority_presence_verification_and_admission_are_distinct ... ok
+test canonical_collections_bind_order_and_refuse_ambiguity ... ok
+test canonical_v1_tags_are_explicit_and_exhaustive ... ok
+test child_bindings_are_schema_id_bearing_and_checked_when_empty ... ok
+test compatibility_content_hash_remains_source_compatible_and_untyped ... ok
+test display_and_debug_are_not_hash_inputs ... ok
+test empty_canonical_set_charges_count_prefix_to_field_budget_before_iteration ... ok
+test cancellation_at_every_checkpoint_publishes_no_partial_identity ... ok
+test field_bytes_limit_exceeded_is_reserved_for_payloads_after_schema_admission ... ok
+test field_schema_order_presence_and_variants_are_non_confusable ... ok
+test finite_float_preserves_signed_zero_and_refuses_nonfinite ... ok
+test hostile_lengths_counts_and_stream_mismatch_refuse_before_publication ... ok
+test cancellation_at_every_ordered_row_checkpoint_publishes_nothing ... ok
+test legacy_values_remain_exact_and_quarantined ... ok
+test invalid_parent_and_child_schema_descriptors_refuse_before_publication ... ok
+test official_and_independent_blake3_vectors_remain_foundational ... ok
+test manual_frame_parity_and_header_mutation_sensitivity ... ok
+test ordered_row_stream_chunk_partition_and_schedule_are_nonsemantic ... ok
+test ordered_row_stream_matches_eager_and_independent_frame ... ok
+test ordered_row_stream_limits_refuse_before_hostile_producers ... ok
+test ordered_row_stream_preserves_length_and_payload_producer_errors ... ok
+test ordered_row_stream_refuses_incomplete_excess_and_wrong_counts ... ok
+test required_and_optional_byte_presence_have_distinct_schema_identities ... ok
+test same_source_bytes_across_domains_keep_content_but_move_semantic_id ... ok
+test over_depth_schema_poison_tag_is_identity_bearing ... ok
+test roles_domains_versions_and_raw_content_are_separate ... ok
+test schema_versions_are_nominal_and_digest_distinct ... ok
+test strict_typed_parsing_preserves_role_without_adding_trust ... ok
+test schema_descriptor_floor_is_typed_recursive_and_identity_neutral ... ok
+test structural_child_bindings_admit_equivalent_markers_and_refuse_nested_drift ... ok
+test stream_partition_and_non_cancelling_probes_are_invariant ... ok
+test synthetic_collision_adjudication_preserves_both_observations ... ok
+test typed_children_bind_role_schema_order_and_full_digest ... ok
+test every_semantic_field_is_mutation_sensitive ... ok
+test schema_descriptor_and_every_header_field_move_identity ... ok
+test cancellation_covers_schema_validation_and_long_set_comparisons ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests fs_blake3
+
+running 8 tests
+test crates/fs-blake3/src/identity.rs - identity::FieldSpec::required (line 450) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity (line 69) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity (line 43) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity::PromotionRootCharter (line 4134) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity (line 25) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity::FieldSpec::optional_bytes (line 502) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity::PromotionWitness (line 5944) - compile fail ... ok
+test crates/fs-blake3/src/identity.rs - identity::PromotionWitness (line 5983) - compile fail ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

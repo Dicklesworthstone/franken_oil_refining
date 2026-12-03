@@ -1,0 +1,262 @@
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-couple/examples/material_strings.rs` found to be present in multiple build targets:
+  * `bin` target `material_strings`
+  * `example` target `material_strings`
+warning: crates/fs-couple/Cargo.toml: file `$BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-couple/examples/finite_gas_string.rs` found to be present in multiple build targets:
+  * `bin` target `finite_gas_string`
+  * `example` target `finite_gas_string`
+warning: `fs-couple` (manifest) generated 2 warnings
+warning: `feature(generic_const_exprs)` is not supported with the next-generation trait solver
+  --> crates/fs-qty/src/lib.rs:20:12
+   |
+20 | #![feature(generic_const_exprs)]
+   |            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-Znext-solver=globally` is currently enabled by default for testing
+   = note: reverted the setting to `-Znext-solver=coherence` for this crate
+   = note: the currently stable trait solver will be used for this crate
+   = note: see issues #160895 <https://github.com/rust-lang/rust/issues/160895> for more information
+
+warning: `fs-qty` (lib) generated 1 warning
+   Compiling fs-ivl v0.0.1 ($BUILD_SSD/scratch/forl-bd028-C-aarch64-20261203/fs/frankensim/crates/fs-ivl)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
+     Running unittests src/lib.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/1126cfbff288b0e6/out/fs_ivl-1126cfbff288b0e6)
+
+running 52 tests
+test affine::tests::correlated_chain_is_tighter_than_intervals ... ok
+test affine::tests::independent_symbol_supplies_cannot_cancel ... ok
+test affine::tests::overflowed_forms_collapse_to_whole_instead_of_panicking ... ok
+test affine::tests::scale_and_constants ... ok
+test affine::tests::symbol_identity_is_correlation ... ok
+test affine::tests::x_minus_x_collapses ... ok
+test angle::tests::axes_and_origin_do_not_invent_a_direction ... ok
+test angle::tests::invalid_domain_refuses ... ok
+test angle::tests::rectangle_extrema_are_not_only_the_midpoint_angle ... ok
+test decay::tests::finite_positive_underflow_does_not_claim_exact_zero ... ok
+test angle::tests::independently_rounded_angles_and_quadrants_are_enclosed ... ok
+test angle::tests::tiny_ratios_and_extreme_scales_keep_positive_angle_support ... ok
+test decay::tests::zero_infinity_and_invalid_domain_are_distinct ... ok
+test expansion::tests::coordinate_difference_rejects_non_finite_operands - should panic ... ok
+test decay::tests::known_values_and_range_reduction_boundaries ... ok
+test decay::tests::interval_endpoints_and_split_path_contain_a_common_truth ... ok
+test expansion::tests::coordinate_difference_rejects_overflowing_finite_operands - should panic ... ok
+test expansion::tests::empty_expansion_is_exact_zero ... ok
+test expansion::tests::prod_diff_catches_catastrophic_cancellation ... ok
+test expansion::tests::scaled_expansion_rejects_overflow_instead_of_emitting_nan - should panic ... ok
+test expansion::tests::sign_rejects_nan_instead_of_misclassifying_it_as_zero - should panic ... ok
+test interval::tests::actual_extended_infinities_remain_distinct_from_finite_overflow ... ok
+test interval::tests::add_sub_opposing_infinities_are_whole_not_nan ... ok
+test interval::tests::division_by_zero_straddling_interval_is_whole_line ... ok
+test expansion::tests::sum_scale_product_satisfy_exact_residual_laws ... ok
+test interval::tests::exp_overflow_lower_bound_stays_finite_and_encloses ... ok
+test interval::tests::finite_basic_operation_overflow_is_one_sided_not_singleton_infinity ... ok
+test interval::tests::mixed_finite_and_infinite_endpoint_hulls_keep_every_limit_value ... ok
+test interval::tests::rumps_polynomial_contains_exact_value ... ok
+test interval::tests::set_operations_and_constructors ... ok
+test interval::tests::trig_extrema_are_captured ... ok
+test interval::tests::underflow_and_extreme_cancellation_still_enclose_the_real_result ... ok
+test power::tests::exact_limits_and_domain_refusal_are_separate ... ok
+test power::tests::binary_reduction_is_exact_at_normal_and_subnormal_boundaries ... ok
+test power::tests::fractional_powers_have_independent_exact_dyadic_references ... ok
+test power::tests::near_one_and_large_exponents_do_not_lose_logarithmic_significance ... ok
+test power::tests::positive_underflow_and_finite_overflow_keep_nonzero_ceilings ... ok
+test power::tests::monotone_endpoint_rule_and_split_products_retain_common_truth ... ok
+test predicates::tests::exact_degeneracies_are_zero ... ok
+test predicates::tests::kettner_class_breakdown_naive_float_disagrees_somewhere ... ok
+test predicates::tests::filter_rates_general_position_resolves_fast ... ok
+test predicates::tests::lattice_battery_3d_matches_i128_oracle ... ok
+test predicates::tests::one_ulp_perturbations_resolve_with_known_truth ... ok
+test predicates::tests::lattice_battery_matches_i128_oracle ... ok
+test predicates::tests::sos_is_total_antisymmetric_and_consistent ... ok
+test taylor::admission_tests::maximum_remainder_reciprocal_is_normal_and_outward ... ok
+test tests::version_is_stamped ... ok
+test predicates::tests::orient3d_sos_full_em_ladder_antisymmetric_total_consistent ... ok
+test affine::tests::affine_containment_vs_point_oracle ... ok
+test interval::tests::rewrite_pairs_both_contain_truth ... ok
+test interval::tests::arithmetic_containment_vs_dd_oracle ... ok
+test interval::tests::elementary_functions_contain_platform_oracle ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/conformance.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/28aa725d1b4ad622/out/conformance-28aa725d1b4ad622)
+
+running 3 tests
+test g0_interval_arithmetic_contains_the_pointwise_result ... ok
+test golden_hash_of_interval_endpoints ... ok
+test expression_tree_containment ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/containment_fuzz.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/20dafa52fcf3754a/out/containment_fuzz-20dafa52fcf3754a)
+
+running 7 tests
+test g0_persisted_minimal_fixtures_replay_green ... ok
+test g0_samplers_actually_hit_their_declared_neighborhoods ... ok
+test g3_unnudged_and_inward_mutant_ops_are_killed ... ok
+test g3_off_by_one_ulp_faults_are_found_in_every_boundary_class ... ok
+test g3_metamorphic_commutation_and_inclusion_monotonicity ... ok
+test g0_affine_boundary_class_containment_holds_for_add_sub_mul ... ok
+test g0_boundary_class_containment_holds_for_every_load_bearing_op ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/directed_rounding_audit.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/f4f99be2d1253cae/out/directed_rounding_audit-f4f99be2d1253cae)
+
+running 6 tests
+test g0_elementary_enclosures_widen_by_at_least_the_declared_budget ... ok
+test g0_next_up_down_match_the_bit_level_model_at_every_boundary_class ... ok
+test g0_every_outward_rounding_call_site_is_registered_and_classified ... ok
+test g3_ordering_involution_reflection_and_pow2_scaling_laws ... ok
+test g3_nudge_mutants_are_killed_by_the_model_battery ... ok
+test g0_f32_transitions_are_exhausted_for_the_model_construction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/eft_interval_bridge_casebook.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/c620697ffa1ce704/out/eft_interval_bridge_casebook-c620697ffa1ce704)
+
+running 2 tests
+test eft_and_interval_bridges_emit_replay_complete_green_records ... ok
+test disclosed_seeded_corruption_is_replay_identical_and_turns_the_bridge_red ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_corpus.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/5e00e1a713915a56/out/exact_corpus-5e00e1a713915a56)
+
+running 6 tests
+test dump_exact_corpus ... ignored, generator: writes the tracked corpus fixture
+test contradictory_absence_never_erases_certified_root ... ok
+test g0_tracked_corpus_matches_its_generator ... ok
+test g3_mutated_rows_fail_the_battery ... ok
+test g0_every_corpus_row_holds_exactly ... ok
+test g3_decoder_refuses_malformed_duplicate_truncated_and_oversized_loads ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/formal_binding.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/b1d55fa936689aba/out/formal_binding-b1d55fa936689aba)
+
+running 6 tests
+test f64_boundary_classes_match_formal_model_exactly ... ok
+test deliberate_divergence_caught_on_bad_interval_multiplication ... ok
+test deliberate_divergence_caught_on_bad_interval_addition ... ok
+test interval_add_enclosure_verified_on_test_pairs ... ok
+test interval_mul_enclosure_verified_on_test_pairs ... ok
+test model_bindings_inventory_is_complete_and_deterministic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/formal_manifest.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/0f00de7a146e1a02/out/formal_manifest-0f00de7a146e1a02)
+
+running 7 tests
+test manifest_validates_and_retains_required_minimum_theorems ... ok
+test boundary_test_enumerates_floating_point_classes ... ok
+test mutant_empty_symbol_refuses_validation ... ok
+test residual_no_claims_are_present_and_disclose_unproved_surfaces ... ok
+test mutant_dropped_theorem_refuses_validation ... ok
+test manifest_content_hash_is_deterministic_and_non_empty ... ok
+test tcb_specification_is_complete_and_names_ieee_model ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/formal_proofs.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/d8a6a3b419eab6ae/out/formal_proofs-d8a6a3b419eab6ae)
+
+running 5 tests
+test bad_toolchain_version_refuses_validation ... ok
+test empty_assumptions_refuse_validation ... ok
+test frozen_proof_receipt_validates_all_core_theorems ... ok
+test unverified_theorem_refuses_validation ... ok
+test receipt_fingerprint_is_deterministic_and_non_empty ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/multi_taylor_battery.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/1cc730f2e7444ed4/out/multi_taylor_battery-1cc730f2e7444ed4)
+
+running 29 tests
+test product_overflow_keeps_a_finite_polynomial_with_an_unbounded_remainder ... ok
+test derivative_coefficient_overflow_preserves_finite_polynomial_storage ... ok
+test arithmetic_overflow_keeps_finite_coefficients_and_an_unbounded_remainder ... ok
+test fixed_axes_preserve_signed_zero_and_adjacent_endpoint_subdivision ... ok
+test exact_polynomial_derivatives_keep_useful_extreme_scale_bounds ... ok
+test product_accounts_for_nonzero_remainders_once ... ok
+test product_retains_underflowed_coefficient_on_a_wide_domain ... ok
+test reciprocal_accepts_a_remainder_that_keeps_a_zero_polynomial_away_from_zero ... ok
+test reciprocal_retains_the_roundoff_of_its_constant_coefficient ... ok
+test scaling_retains_a_normal_value_after_coefficient_underflow ... ok
+test sums_and_differences_retain_roundoff_after_cancellation ... ok
+test sparse_constants_stay_bounded_when_unused_domain_powers_overflow ... ok
+test test_degenerate_fixed_axis_differentiation ... ok
+test test_binomial_and_term_counts ... ok
+test test_lipschitz_bound_and_integration ... ok
+test test_differentiation_and_gradient ... ok
+test test_multivariate_division_and_refusal ... ok
+test test_multivariate_composition ... ok
+test test_multi_index_graded_properties ... ok
+test test_multivariate_variable_construction_and_eval ... ok
+test test_multivariate_multiplication_and_truncation ... ok
+test test_tm1_conversion_round_trip ... ok
+test test_recentering_exact_invariance ... ok
+test test_variable_info_and_fixed_axes ... ok
+test test_truncation_order_reduction ... ok
+test test_subdivision_inclusion_preservation ... ok
+test truncated_product_uses_actual_offsets_about_a_rounded_center ... ok
+test value_remainders_do_not_certify_derivatives_even_at_order_zero ... ok
+test reciprocal_tail_preserves_sign_for_every_order_and_denominator_sign ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/predicates.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/2ebda5e339f38acd/out/predicates-2ebda5e339f38acd)
+
+running 7 tests
+test pd_003_sos_ties_break_deterministically ... ok
+test pd_002_one_ulp_class_perturbations_resolve_correctly ... ok
+test pd_006_stage_a_filter_threshold_is_load_bearing_on_inexact_determinants ... ok
+test pd_axis_coplanar_points_resolve_zero_at_the_filter ... ok
+test pd_005_invalid_numeric_domains_fail_closed ... ok
+test pd_001_adversarial_degeneracies_are_exact_zero ... ok
+test pd_004_filter_rate_measured_and_logged ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/structured_conformance_casebook.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/b44b64314b7ca609/out/structured_conformance_casebook-b44b64314b7ca609)
+
+running 2 tests
+test structured_casebook_emits_replay_complete_green_records ... ok
+test disclosed_seeded_corruption_is_replay_identical_and_turns_the_suite_red ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/taylor_battery.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/94800c8ab18bc7f5/out/taylor_battery-94800c8ab18bc7f5)
+
+running 17 tests
+test cancelled_root_search_preserves_domain_without_running_a_numerical_callback ... ok
+test krawczyk_agrees_with_newton ... ok
+test cancelled_subdivision_keeps_every_unexamined_interval_possible ... ok
+test lipschitz_bounds_are_certified_and_tight ... ok
+test double_root_is_never_falsely_certified ... ok
+test publication_cancellation_cannot_become_a_complete_no_root_result ... ok
+test root_search_budget_exhaustion_is_reported_as_possible ... ok
+test newton_certifies_simple_roots ... ok
+test root_search_rejects_non_finite_or_unbounded_requests ... ok
+test root_search_stops_when_midpoint_cannot_split_adjacent_floats ... ok
+test root_search_interruptions_at_every_boundary_retain_both_real_roots ... ok
+test functional_containment ... ok
+test taylor_golden_hash ... ok
+test wide_domain_coefficient_rounding_stays_contained ... ok
+test wide_domain_all_coefficient_emission_paths_contain_points ... ok
+test subdivision_convergence_beats_intervals ... ok
+test taylor_admission_is_bounded_fallible_and_non_mutating ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+
+     Running tests/useful_bound.rs ($BUILD_SSD/build/bd028-fsleaf/C/target/debug/build/fs-ivl/e1ca0e940d67cb0a/out/useful_bound-e1ca0e940d67cb0a)
+
+running 2 tests
+test budget_exhausted_root_driver_logs_width_trajectory_and_refuses ... ok
+test taylor_driver_classifies_finite_and_overflowed_enclosures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fs_ivl
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
