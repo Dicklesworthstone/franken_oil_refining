@@ -98,6 +98,48 @@ python3 scripts/archive/forl_archive.py dryrun --registry registries/archive_sna
 - **Budget.** The job declares its cores, memory and wall time. Without them it refuses with 919
   `job_budget_undeclared` (exit 2).
 
+### Copy and re-hash (BD-289)
+
+Once the designation passes `stores` and the dry run, with both stores mounted:
+
+```bash
+FORL_MACHINE_ID_SOURCE=macos-platform-uuid FORL_JOB_CORES=4 FORL_JOB_MEM_GB=2 FORL_JOB_WALL_MIN=240 \
+  scripts/e2e/bd_289_durable_copies.sh
+```
+
+The script runs the planted and honest controls (`scripts/archive/test_bd_289.py`), then
+`forl_archive.py copy` on the real register:
+
+- **Order.** Rows are copied in §49.7 capture order: EP 724 first, then CSB, CEC, GHGRP, HIFLD, ICR, TRI, NEI,
+  CESER, StatCan and the assays.
+- **Before any copy.**
+  - A second row for one WK0 number refuses with 902.
+  - The designation must pass, and every store must be mounted.
+  - Each row's intake is re-hashed against its committed manifest. A row that differs refuses with 505 and is
+    routed to its capture bead. Bytes are never repaired here.
+- **The copy.** Each object is written to `<store>/.staging/`, fsynced and verified, then published under
+  `<store>/blake3/<aa>/<digest>` without replacing any existing name. An existing object with other bytes refuses
+  with 505 and is never overwritten. An interrupted run leaves only staging files: they are never counted, the
+  rerun copies afresh, and the receipt lists them so the operator can remove them.
+- **Quarantine.** `tu` rows and parts (`quarantine = true`: WK0-08, WK0-02's FOIA part and WK0-09's ASY-12) go
+  under `<store>/quarantine/`, mode 0700, with files mode 0400. A store that cannot hold that boundary refuses
+  them with 506 `store_designation_insufficient`. That includes a symbolic link, another identity's ownership, a
+  filesystem without modes, an access-control list, or a volume mounted with ownership ignored. **On macOS an
+  external drive is mounted with "Ignore ownership on this volume" on by default.** Turn it off in the drive's Get
+  Info panel, or the quarantine rows are refused on that store.
+- **The re-hash.** Each copy is re-hashed from the store, never from the intake: every file's BLAKE3 and length,
+  each part's manifest, the row manifest and the file count.
+- **Recording.** Only a store whose copy re-hashes equal is appended to the row's `stores`. No other field of the
+  register changes, and the script checks that independently.
+- **Evidence.**
+  - `evidence/BD-289/copies.jsonl` gets one line per row and store.
+  - `evidence/BD-289/receipt_<store>.json` is written for each store, with the copy machine's identity digest
+    that BD-038 compares with its own.
+  - Their BLAKE3 digests are appended to `evidence/BD-289/digests.txt`.
+
+`forl_archive.py copy --rehash-only` re-hashes the stores each row already names without copying, for example
+after a store comes back from off-site.
+
 ### Who copies and verifies
 
 - **BD-289** copies every snapshot into both stores and re-hashes it, filling each row's `stores`.

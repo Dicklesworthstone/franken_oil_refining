@@ -14,6 +14,10 @@ Subcommands:
             non-scratch stores on different media, one off-site);
   dryrun    copy one small file into every counted store, read it back and re-hash it (BD-002's dry run). Every
             store must be mounted; it refuses before copying if the designation does not pass `stores`.
+  copy      copy every WK0 row from its intake into each counted durable store and re-hash it there (BD-289, the
+            "durable copies evidence check"): staged, verified, published without replacement; `tu` rows and parts
+            into each store's owner-only quarantine subtree; only `stores` is appended in the registry, and a receipt
+            per store records the copy machine's identity digest for BD-038. `--rehash-only` re-hashes and copies nothing.
   record    the G-DATA-SNAP-00 arm 00a record (BD-013, "the G-DATA-SNAP-00 evidence check"): all ten rows through
             `check`, one row per WK0 #, at least two counted stores per row (BD-289's copies), no archived byte in a
             file git tracks; then the two counts (accounted for, archived outside git) with denominators, the
@@ -27,9 +31,11 @@ the `b3sum` CLI for BLAKE3; both versions are recorded in every capture.
 Exit codes: 0 pass | 2 refused before any work (919 job_budget_undeclared, or a scratch or temporary intake) |
 5 incomplete (SourceGone, Partial, a missing blob, a count mismatch, a missing terms snapshot or rights link, or a
 missing escalation record; or a store designation refused with 506 `scratch_store_designated` or
-`store_designation_insufficient`, or 902 for a malformed one; in `record`, a missing or second WK0 row) | 8
-integrity (505 digest_mismatch, or a replay whose objects differ from the committed row; in `record`, a corpus with
-fewer than two counted copies, an archived byte in a tracked file, or a planted control that passed).
+`store_designation_insufficient`, or 902 for a malformed one; in `record`, a missing or second WK0 row; in `copy`, a
+missing row, a file missing from a store, or a store that cannot hold the quarantine boundary) | 8 integrity (505
+digest_mismatch, or a replay whose objects differ from the committed row; in `record`, a corpus with fewer than two
+counted copies, an archived byte in a tracked file, or a planted control that passed; in `copy`, an intake or store
+object that does not re-hash to the committed entry, which is never overwritten).
 
 Rules kept from the plan: no bytes in git (the repository keeps URL, UTC and BLAKE3 locators only); a scratch path is
 never the intake (DR-X1-18); a dead URL is logged SOURCE_GONE with the mirror tried and nothing is substituted; the row
@@ -964,6 +970,571 @@ def cmd_merge(a):
     return 8 if bad else 0
 
 
+# ── durable copies (BD-289; the work G-DATA-SNAP-00 arm 00b measures) ───────────────────────────────────────────
+# §49.7 capture order: EP 724 first, then CSB, CEC, GHGRP, HIFLD, ICR, TRI, NEI, CESER, StatCan and the assays.
+COPY_ORDER = ["WK0-10", "WK0-06", "WK0-08", "WK0-02", "WK0-05", "WK0-01", "WK0-03", "WK0-04", "WK0-07", "WK0-09"]
+CAPTURE_BEAD = {"WK0-01": "BD-004", "WK0-02": "BD-005", "WK0-03": "BD-006", "WK0-04": "BD-007", "WK0-05": "BD-008",
+                "WK0-06": "BD-009", "WK0-07": "BD-010", "WK0-08": "BD-011", "WK0-09": "BD-012", "WK0-10": "BD-003"}
+MACHINE_TAG = "forl.archive.machine.v1"  # `xtask archive verify` (BD-038) compares identity digests under this tag
+QUARANTINE_DIR = "quarantine"  # a store's subtree for `tu` rows and parts, owner-only (§49.3 rule 2; X2 #51)
+STAGING_DIR = ".staging"  # bytes not yet verified: never counted, never published (X2 #50)
+COPY_CHUNK = 1 << 20
+DIGEST_TEXT = re.compile(r"blake3:([0-9a-f]{64})")
+REQUIRED_OBJECTS = ("terms_snapshot", "index_snapshot", "table_inventory")  # the row objects `check` re-hashes
+
+
+def machine_digest(ident):
+    """BLAKE3 over the length-prefixed tag and the identifier: forl-types' `Digest32::of(MACHINE_TAG, id)`."""
+    tag, n, prefix = MACHINE_TAG.encode(), len(MACHINE_TAG), bytearray()
+    while True:
+        b, n = n & 0x7F, n >> 7
+        prefix.append(b | 0x80 if n else b)
+        if not n:
+            break
+    return "blake3:" + b3_bytes(bytes(prefix) + tag + ident.encode())
+
+
+def machine_identity(source):
+    """The copy machine's identity digest, from a declared source (never guessed; X2 #47): the same vocabulary as
+    `xtask archive verify --machine-id-source`."""
+    try:
+        if source == "macos-platform-uuid":
+            out = subprocess.run(["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True,
+                                 check=True).stdout
+            m = re.search(r'"IOPlatformUUID"\s*=\s*"([^"]+)"', out)
+            ident = m.group(1) if m else ""
+        elif source == "linux-machine-id":
+            with open("/etc/machine-id", encoding="utf-8") as fh:
+                ident = fh.read()
+        elif source.startswith("file:") and len(source) > len("file:"):
+            with open(source[len("file:"):], encoding="utf-8") as fh:
+                ident = fh.read()
+        else:
+            refuse(None, "machine_identity_source_unknown", 2, source=source,
+                   hint="declare --machine-id-source macos-platform-uuid | linux-machine-id | file:PATH")
+    except (OSError, subprocess.CalledProcessError) as e:
+        refuse(None, "machine_identity_unreadable", 2, source=source, error=str(e))
+    if not ident.strip():
+        refuse(None, "machine_identity_unreadable", 2, source=source, error="the identifier is empty")
+    return machine_digest(ident.strip())
+
+
+def _digests_in(value):
+    """Every `blake3:<hex>` text inside a value (nested tables and lists included)."""
+    if isinstance(value, str):
+        m = DIGEST_TEXT.fullmatch(value)
+        return [m.group(1)] if m else []
+    if isinstance(value, dict):
+        return [h for v in value.values() for h in _digests_in(v)]
+    if isinstance(value, list):
+        return [h for v in value for h in _digests_in(v)]
+    return []
+
+
+def resolve_intake(loc, default):
+    """(path, problem): a row's or part's own intake locator, else the default intake."""
+    if not loc:
+        return default, None
+    p = locator_path(loc)
+    if p is None:
+        return None, (5, f"902 registry_load_rejected: intake {loc!r} is not a file:// locator with an absolute path")
+    real, hits = scratch_hits(p)
+    if hits:
+        return None, (5, f"506 scratch_store_designated: the intake {loc} lies under scratch storage ({', '.join(hits)})")
+    if not os.path.isdir(real):
+        return None, (5, f"506 input_missing_or_unreadable: the intake {loc} is not reachable")
+    return real, None
+
+
+def row_objects(r, default_intake):
+    """Every content-addressed object of a row, keyed by (quarantine, hex): the files, and the metadata objects the
+    capture wrote that the row or a part names by digest (terms pages, index snapshots, inventories, mirror-attempt
+    logs). A digest with no object in its intake is a digest of canonical text, not an object, unless `check` requires
+    it. Each object records its intake path, its recorded byte length (files only), its part and what it is, and
+    whether it belongs in the quarantine subtree: every object of a row, or of a part, marked `quarantine` (FE-37)."""
+    parts = {p.get("part"): p for p in r.get("parts", [])}
+    row_q = r.get("quarantine") is True
+    objs, problems, intakes = {}, [], {}
+
+    def intake_of(part):
+        loc = (parts.get(part) or {}).get("intake") or r.get("intake")
+        if loc not in intakes:
+            intakes[loc], problem = resolve_intake(loc, default_intake)
+            if problem:
+                problems.append(problem)
+        return intakes[loc]
+
+    def add(hexd, part, what, byte_len, required):
+        src_dir = intake_of(part)
+        if src_dir is None:
+            return
+        q = row_q or (parts.get(part) or {}).get("quarantine") is True
+        src = blob_path(src_dir, hexd)
+        if not os.path.isfile(src):
+            if required:
+                problems.append((5, f"506 input_missing_or_unreadable: {what} ({hexd}) is not in the intake"))
+            return
+        objs.setdefault((q, hexd), {"hex": hexd, "src": src, "byte_len": byte_len, "part": part, "what": what,
+                                    "quarantine": q, "file": byte_len is not None})
+
+    for f in r.get("files", []):
+        add(f["blake3"], f["part"], f["path"], f["byte_len"], True)
+    for k, v in r.items():
+        if k in ("files", "parts", "manifest", "stores"):
+            continue
+        for h in _digests_in(v):
+            add(h, None, k, None, k in REQUIRED_OBJECTS and h == (v[7:] if isinstance(v, str) else None))
+    for name, p in parts.items():
+        for k, v in p.items():
+            if k == "manifest":
+                continue
+            for h in _digests_in(v):
+                add(h, name, f"{k} of part {name}", None, k == "terms_snapshot" and v != r.get("terms_snapshot"))
+    return objs, problems
+
+
+def part_manifests(files, parts):
+    """Each part's manifest under the capture tool's rule: a part holding every file shares the row manifest."""
+    md, out = manifest_digest(files), {}
+    for name in parts:
+        pf = [f for f in files if f["part"] == name]
+        out[name] = md if len(pf) == len(files) else manifest_digest(pf)
+    return out
+
+
+def intake_precheck(r, objs):
+    """Step 1 of the copy: the committed manifest, part manifests and file count recomputed from the row's files, and
+    every object re-hashed in the intake. A mismatch is 505 and the row is copied nowhere; bytes are never repaired."""
+    problems, files = [], r.get("files", [])
+    md = manifest_digest(files)
+    if md != r.get("manifest"):
+        problems.append((8, f"505 digest_mismatch: the files listed digest to {md}, not the committed manifest "
+                            f"{r.get('manifest')}"))
+    parts = [p.get("part") for p in r.get("parts", [])]
+    committed = {p.get("part"): p.get("manifest") for p in r.get("parts", [])}
+    for name, digest in part_manifests(files, parts).items():
+        if committed.get(name) != digest:
+            problems.append((8, f"505 digest_mismatch: part {name}'s files digest to {digest}, not its committed "
+                                f"manifest {committed.get(name)}"))
+    if r.get("file_count") != len(files):
+        problems.append((8, f"505 digest_mismatch: file_count {r.get('file_count')} != {len(files)} files listed"))
+    try:
+        got = b3_files([o["src"] for o in objs.values()])
+    except subprocess.CalledProcessError as e:
+        return problems + [(5, f"506 input_missing_or_unreadable: the intake could not be read ({e.stderr.strip()})")]
+    for o in sorted(objs.values(), key=lambda o: (o["what"], o["hex"])):
+        h = got.get(o["src"])
+        if h is None:
+            problems.append((5, f"506 input_missing_or_unreadable: {o['what']} is not in the intake"))
+        elif h != o["hex"]:
+            problems.append((8, f"505 digest_mismatch: intake object {o['what']}: expected blake3 {o['hex']}, "
+                                f"observed {h}"))
+        elif o["byte_len"] is not None and os.path.getsize(o["src"]) != o["byte_len"]:
+            problems.append((8, f"505 digest_mismatch: intake object {o['what']}: expected {o['byte_len']} bytes, "
+                                f"observed {os.path.getsize(o['src'])}"))
+    return problems
+
+
+def _mount_options(path):
+    """The mount options of the filesystem holding `path` (the longest mount point that contains it)."""
+    try:
+        if sys.platform == "darwin":
+            out = subprocess.run(["/sbin/mount"], capture_output=True, text=True, check=True).stdout
+            mounts = [(m.group(1), m.group(2).split(", ")) for m in
+                      (re.match(r".+? on (.+) \((.*)\)$", line) for line in out.splitlines()) if m]
+        else:
+            with open("/proc/self/mounts", encoding="utf-8") as fh:
+                mounts = [(f[1].replace("\\040", " "), f[3].split(",")) for f in (ln.split() for ln in fh) if len(f) > 3]
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    real = os.path.realpath(path)
+    best = max((m for m in mounts if _under(real, m[0])), key=lambda m: len(m[0]), default=None)
+    return best[1] if best else None
+
+
+def _extended_acl(path):
+    """Access-control entries on a directory beyond its mode bits: macOS ACLs (`ls -lde`), Linux POSIX ACLs."""
+    if sys.platform == "darwin":
+        out = subprocess.run(["/bin/ls", "-lde", path], capture_output=True, text=True).stdout.splitlines()
+        return [ln.strip() for ln in out[1:] if ln.strip()]
+    try:
+        return [n for n in os.listxattr(path) if n.startswith("system.posix_acl")]
+    except (AttributeError, OSError):
+        return []
+
+
+def quarantine_boundary(store_root, create):
+    """None when the store's quarantine subtree can be held readable only by the identity running the copy (the
+    rights-review principal under its QuarantineCapture grant); else why not. The probe sets the owner-only mode and
+    reads it back. It fails a symbolic link, another filesystem mounted there, a subtree owned by another identity, a
+    filesystem that keeps no modes or ignores ownership (`noowners`), and an access-control list."""
+    q = os.path.join(store_root, QUARANTINE_DIR)
+    if os.path.islink(q):
+        return f"{QUARANTINE_DIR}/ is a symbolic link"
+    if not os.path.isdir(q):
+        if not create:
+            return f"{QUARANTINE_DIR}/ does not exist"
+        try:
+            os.mkdir(q, 0o700)
+        except OSError as e:
+            return f"{QUARANTINE_DIR}/ cannot be created ({e.strerror})"
+    try:
+        if create:
+            os.chmod(q, 0o700)
+        st, root_st = os.lstat(q), os.stat(store_root)
+    except OSError as e:
+        return f"the owner-only mode cannot be set ({e.strerror})"
+    if st.st_dev != root_st.st_dev:
+        return f"another filesystem is mounted at {QUARANTINE_DIR}/"
+    if st.st_uid != os.geteuid():
+        return f"{QUARANTINE_DIR}/ is owned by another identity (uid {st.st_uid})"
+    if stat.S_IMODE(st.st_mode) & 0o077:
+        return f"{QUARANTINE_DIR}/ keeps mode {oct(stat.S_IMODE(st.st_mode))} after chmod 0700: the filesystem does " \
+               "not enforce modes"
+    opts = _mount_options(q)
+    if opts is None:
+        return "the mount options cannot be read, so ownership enforcement is unproven"
+    if "noowners" in opts:
+        return "the filesystem is mounted with ownership ignored (noowners)"
+    acl = _extended_acl(q)
+    if acl:
+        return f"an access-control list applies to {QUARANTINE_DIR}/: {acl[0]}"
+    return None
+
+
+def _rename_noreplace(src, dst):
+    """An atomic rename that fails with FileExistsError when `dst` exists."""
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == "darwin":
+        fn = libc.renamex_np
+        fn.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        rc = fn(os.fsencode(src), os.fsencode(dst), 0x00000004)  # RENAME_EXCL
+    elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        fn = libc.renameat2
+        fn.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rc = fn(-100, os.fsencode(src), -100, os.fsencode(dst), 1)  # AT_FDCWD, RENAME_NOREPLACE
+    else:
+        raise OSError(errno.ENOSYS, "no exclusive rename on this platform", dst)
+    if rc != 0:
+        e = ctypes.get_errno()
+        raise OSError(e, os.strerror(e), dst)
+
+
+def publish_no_replace(src, dst):
+    """Publish a verified staging file under its final name without ever replacing an existing name: an exclusive
+    rename, or where the filesystem has none, a hard link (which also refuses an existing name) whose staging name is
+    then dropped (the bytes stay under the final name)."""
+    try:
+        _rename_noreplace(src, dst)
+        return
+    except FileExistsError:
+        raise
+    except OSError as e:
+        if e.errno not in (errno.ENOTSUP, errno.EOPNOTSUPP, errno.EINVAL, errno.ENOSYS):
+            raise
+    os.link(src, dst)
+    os.unlink(src)
+
+
+def _fsync_dir(path):
+    if os.name != "nt":
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def copy_object(sub, o):
+    """Copy one object into a store subtree (X2 #50): bytes go to a uniquely named staging file on the store's own
+    medium, are fsynced and verified (length and BLAKE3), and only then published under the content-addressed name
+    without replacement. Returns (action, observed): copied; present (an equal object already there, not rewritten);
+    differs (an object with other bytes holds the name; never overwritten); staged_differs (nothing published)."""
+    final = blob_path(sub, o["hex"])
+    if os.path.lexists(final):
+        h = b3_files([final]).get(final)
+        return ("present" if h == o["hex"] else "differs"), h
+    stage_dir = os.path.join(sub, STAGING_DIR)
+    os.makedirs(stage_dir, exist_ok=True)
+    stage = os.path.join(stage_dir, f"{o['hex']}.{os.getpid()}.{uuid.uuid4().hex}")
+    with open(o["src"], "rb") as src, open(stage, "xb") as dst:
+        while chunk := src.read(COPY_CHUNK):
+            dst.write(chunk)
+        dst.flush()
+        os.fsync(dst.fileno())
+    h = b3_files([stage]).get(stage)
+    if h != o["hex"] or (o["byte_len"] is not None and os.path.getsize(stage) != o["byte_len"]):
+        return "staged_differs", h
+    os.chmod(stage, 0o400 if o["quarantine"] else 0o444)
+    os.makedirs(os.path.dirname(final), exist_ok=True)
+    try:
+        publish_no_replace(stage, final)
+    except FileExistsError:  # published meanwhile by another run: re-hash it, never replace it
+        h = b3_files([final]).get(final)
+        return ("present" if h == o["hex"] else "differs"), h
+    _fsync_dir(os.path.dirname(final))
+    return "copied", h
+
+
+def staging_left(store_root):
+    """Staging files an earlier run left (an interrupted copy). They are never counted or published; the copy writes
+    afresh, and the receipt lists them for the operator."""
+    out = []
+    for sub in (store_root, os.path.join(store_root, QUARANTINE_DIR)):
+        d = os.path.join(sub, STAGING_DIR)
+        if os.path.isdir(d) and not os.path.islink(d):
+            out += [os.path.relpath(os.path.join(d, n), store_root) for n in sorted(os.listdir(d))]
+    return out
+
+
+def rehash_store(r, objs, store_id, store_root, skip_quarantine):
+    """Step 4: re-hash a row's copy from the store, never from the intake. Every file's BLAKE3 and length, each part's
+    manifest and the row manifest recomputed in canonical form from the observed bytes, the file count, and every
+    metadata object. Returns (summary, problems): a missing file is 506, a differing one 505 naming the store, the
+    snapshot and the first differing file (canonical order) with the expected and observed digests."""
+    sid, files = r["snapshot_id"], r.get("files", [])
+    row_q = r.get("quarantine") is True
+    q_parts = {p.get("part") for p in r.get("parts", []) if p.get("quarantine") is True}
+
+    def where(hexd, q):
+        return blob_path(os.path.join(store_root, QUARANTINE_DIR) if q else store_root, hexd)
+    listed = [(f, where(f["blake3"], row_q or f["part"] in q_parts)) for f in files
+              if not (skip_quarantine and (row_q or f["part"] in q_parts))]
+    meta = [(o, where(o["hex"], o["quarantine"])) for o in objs.values()
+            if not o["file"] and not (skip_quarantine and o["quarantine"])]
+    got = b3_files([p for _, p in listed] + [p for _, p in meta])
+    observed, missing, differing, problems = [], [], [], []
+    for f, p in sorted(listed, key=lambda t: (t[0]["path"], t[0]["blake3"])):
+        h = got.get(p)
+        if h is None:
+            missing.append(f)
+            continue
+        n = os.path.getsize(p)
+        observed.append({"path": f["path"], "byte_len": n, "blake3": h, "part": f["part"]})
+        if h != f["blake3"] or n != f["byte_len"]:
+            differing.append((f, h, n))
+    md = manifest_digest(observed)
+    if missing:
+        f = missing[0]
+        problems.append((5, f"506 input_missing_or_unreadable: store {store_id}, snapshot {sid}: {len(missing)} "
+                            f"file(s) missing, first {f['path']} (part {f['part']})"))
+    if differing:
+        f, h, n = differing[0]
+        problems.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: {len(differing)} file(s) differ, "
+                            f"first {f['path']} (part {f['part']}): expected blake3 {f['blake3']} ({f['byte_len']} "
+                            f"bytes), observed {h} ({n} bytes)"))
+    if not missing and not differing and not skip_quarantine:
+        if md != r.get("manifest"):
+            problems.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: the manifest recomputed "
+                                f"from the store is {md}, not {r.get('manifest')}"))
+        committed = {p.get("part"): p.get("manifest") for p in r.get("parts", [])}
+        for name, digest in part_manifests(observed, list(committed)).items():
+            if digest != committed[name]:
+                problems.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: part {name}'s manifest "
+                                    f"recomputed from the store is {digest}, not {committed[name]}"))
+        if len(observed) != r.get("file_count"):
+            problems.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: {len(observed)} files in the "
+                                f"store, file_count {r.get('file_count')}"))
+    for o, p in sorted(meta, key=lambda t: t[0]["what"]):
+        h = got.get(p)
+        if h is None:
+            problems.append((5, f"506 input_missing_or_unreadable: store {store_id}, snapshot {sid}: {o['what']} "
+                                "missing"))
+        elif h != o["hex"]:
+            problems.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: {o['what']}: expected "
+                                f"blake3 {o['hex']}, observed {h}"))
+    return {"files": len(observed), "bytes": sum(f["byte_len"] for f in observed), "manifest": md,
+            "metadata_objects": len(meta)}, problems
+
+
+def _without_stores(r):
+    return {k: v for k, v in r.items() if k != "stores"}
+
+
+def cmd_copy(a):
+    """BD-289: copy every WK0 row from its intake into each counted durable store and re-hash it there; append the
+    counted store ids to the rows' `stores` (nothing else is edited); write the per-store receipts and the archive
+    log. `--rehash-only` re-hashes the stores each row already names and copies and writes nothing to the registry."""
+    budget = declared_budget(a)
+    if not a.machine_id_source:
+        refuse(None, "machine_identity_undeclared", 2, hint="declare --machine-id-source macos-platform-uuid | "
+               "linux-machine-id | file:PATH; BD-038 compares the copy machine's identity digest with its own")
+    machine = machine_identity(a.machine_id_source)
+    utc = a.utc or utcnow()
+    try:
+        with open(a.registry, "rb") as fh:
+            reg_bytes = fh.read()
+        parsed = tomllib.loads(reg_bytes.decode("utf-8"))
+    except FileNotFoundError:
+        refuse(506, "input_missing_or_unreadable", 5, registry=a.registry)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        refuse(902, "registry_load_rejected", 5, registry=a.registry, reason=str(e))
+    rows, d = parsed.get("snapshot", []), parsed.get("designation")
+    wanted = a.snapshot_id or WK0_IDS
+    unknown = [s for s in wanted if s not in WK0_IDS]
+    if unknown:
+        refuse(None, "snapshot_id_unknown", 2, snapshot_ids=unknown, hint="WK0-01..WK0-10")
+    # one row per WK0 # (P1 ruling S1 G01-9): an unknown id or a second row refuses before any byte moves
+    seen, bad = {}, []
+    for i, r in enumerate(rows):
+        sid = r.get("snapshot_id")
+        if sid not in WK0_IDS:
+            bad.append(f"row {i} has snapshot id {sid!r}, not one of WK0-01..WK0-10")
+        elif sid in seen:
+            bad.append(f"a second {sid} row (rows {seen[sid]} and {i}); one row per WK0 #")
+        else:
+            seen[sid] = i
+    if bad:
+        refuse(902, "registry_load_rejected", 5, registry=a.registry, problems=bad)
+    # step 2: BD-002's designation, and every counted store mounted, before any byte moves
+    report, rc = designation_result(*check_designation(d))
+    if rc:
+        emit(report, a.output)
+        return rc
+    absent = [e["store_id"] for e in report["stores"] if not e["reachable"]]
+    if absent:
+        refuse(506, "store_unreachable", 5, stores=absent, hint="mount every counted store, the off-site one "
+               "included, and designate it by its mount path as a file:// locator")
+    stores = {x["store_id"]: os.path.realpath(locator_path(x["locator"])) for x in d["stores"]}
+    meta = {x["store_id"]: x for x in d["stores"]}
+    default_intake, problem = resolve_intake(d.get("intake"), None)
+    if problem:
+        refuse(506, "intake_missing", 5, intake=d.get("intake"), reason=problem[1])
+    rehash_only = bool(a.rehash_only)
+    left = {s: staging_left(root) for s, root in stores.items()}
+    boundary = {}
+    log = Log(a.log) if a.log else None
+    entries, problems, counted = [], [], {}
+    receipts = {s: [] for s in stores}
+    for sid in [s for s in COPY_ORDER if s in wanted]:
+        if sid not in seen:
+            problems.append((5, sid, f"506 input_missing_or_unreadable: no {sid} row; nothing to copy until its "
+                                     f"capture ({CAPTURE_BEAD[sid]}) writes it"))
+            continue
+        r = rows[seen[sid]]
+        base = {"snapshot_id": sid, "source_ids": r.get("source_ids", []), "url": r.get("url"),
+                "parts": [p.get("part") for p in r.get("parts", [])], "capture_status": r.get("status"),
+                "http_status": "n/a", "last_seen": r.get("last_seen"), "mirror": r.get("mirror"),
+                "manifest_committed": r.get("manifest"), "file_count": r.get("file_count"),
+                "bytes": r.get("byte_total"), "intake": r.get("intake") or d.get("intake")}
+        objs, pre = row_objects(r, default_intake)
+        if not pre:
+            pre = intake_precheck(r, objs)
+        if pre:  # step 1: never copy a row whose intake does not match its committed manifest
+            texts = [t for _, t in pre]
+            problems += [(c, sid, f"{sid} intake: {t}") for c, t in pre]
+            entry = {**base, "store_id": None, "counted": False, "intake_precheck": "refused", "problems": texts,
+                     "route_to": CAPTURE_BEAD[sid]}
+            entries.append(entry)
+            if log:
+                log.write(**entry, mode="rehash" if rehash_only else "copy", machine_identity=machine)
+            continue
+        for store_id, root in stores.items():
+            if rehash_only and store_id not in r.get("stores", []):
+                continue
+            sp, actions, why = [], {}, None
+            q_names = sorted({o["part"] or "(row)" for o in objs.values() if o["quarantine"]})
+            if q_names:
+                if store_id not in boundary:
+                    boundary[store_id] = quarantine_boundary(root, create=not rehash_only)
+                why = boundary[store_id]
+                if why:
+                    sp.append((5, f"506 store_designation_insufficient: store {store_id} cannot hold the quarantine "
+                                  f"boundary ({why}); refused for {sid} {', '.join(q_names)}, nothing copied for it"))
+            if not rehash_only:
+                for o in sorted(objs.values(), key=lambda o: (o["what"], o["hex"])):
+                    if o["quarantine"] and why:
+                        continue
+                    sub = os.path.join(root, QUARANTINE_DIR) if o["quarantine"] else root
+                    try:
+                        act, h = copy_object(sub, o)
+                    except OSError as e:
+                        sp.append((5, f"506 store_unwritable: store {store_id}, snapshot {sid}: {o['what']}: {e}; a "
+                                      "partial copy is never counted"))
+                        break
+                    actions[act] = actions.get(act, 0) + 1
+                    if act == "differs":
+                        sp.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: {o['what']} already "
+                                      f"holds its content-addressed name with blake3 {h}, not {o['hex']}; never "
+                                      "overwritten"))
+                    elif act == "staged_differs":
+                        sp.append((8, f"505 digest_mismatch: store {store_id}, snapshot {sid}: the staged copy of "
+                                      f"{o['what']} re-hashed {h}, not {o['hex']}; nothing published"))
+            summary, rp = rehash_store(r, objs, store_id, root, skip_quarantine=bool(why))
+            sp += rp
+            ok = not sp
+            if ok and not rehash_only:
+                counted.setdefault(sid, []).append(store_id)
+            problems += [(c, sid, t) for c, t in sp]
+            entry = {**base, "store_id": store_id, "store_locator": meta[store_id]["locator"],
+                     "manifest_rehashed": summary["manifest"], "files_rehashed": summary["files"],
+                     "bytes_rehashed": summary["bytes"], "metadata_objects": summary["metadata_objects"],
+                     "actions": actions, "quarantine_parts": q_names, "rehash": "equal" if ok else "refused",
+                     "counted": ok and not rehash_only, "problems": [t for _, t in sp]}
+            entries.append(entry)
+            receipts[store_id].append({k: entry[k] for k in (
+                "snapshot_id", "capture_status", "manifest_committed", "manifest_rehashed", "file_count",
+                "files_rehashed", "bytes_rehashed", "metadata_objects", "actions", "quarantine_parts", "rehash",
+                "counted", "problems")})
+            if log:
+                log.write(**entry, mode="rehash" if rehash_only else "copy", machine_identity=machine)
+    # step 5: append the counted store ids; every other field must stay byte-identical
+    changes, written = {}, False
+    if counted and not rehash_only:
+        with registry_lock(a.registry):
+            now = load_registry(a.registry)
+            before = {r["snapshot_id"]: r for r in rows}
+            for r in now:
+                sid = r["snapshot_id"]
+                if sid not in counted:
+                    continue
+                if _without_stores(r) != _without_stores(before.get(sid, {})):
+                    problems.append((5, sid, f"902 registry_load_rejected: {sid} changed during the copy; its stores "
+                                             "are not recorded, rerun"))
+                    continue
+                add = [s for s in counted[sid] if s not in r.get("stores", [])]
+                if add:
+                    r["stores"] = list(r.get("stores", [])) + add
+                    changes[sid] = add
+            if changes:
+                text = dump_registry(now, load_designation(a.registry))
+                back = tomllib.loads(text)
+                old = {r["snapshot_id"]: _without_stores(r) for r in load_registry(a.registry)}
+                new = {r["snapshot_id"]: _without_stores(r) for r in back.get("snapshot", [])}
+                if old != new or back.get("designation") != load_designation(a.registry):
+                    refuse(902, "registry_load_rejected", 8, registry=a.registry,
+                           reason="the rewritten register differs outside `stores`; nothing written")
+                write_text_atomic(a.registry, text)
+                written = True
+    receipt_digests = {}
+    if a.receipts and not rehash_only:
+        for store_id, rows_done in receipts.items():
+            x = meta[store_id]
+            rec = {"receipt": "BD-289 copy and re-hash", "utc": utc, "store_id": store_id, "locator": x["locator"],
+                   "device_id": x["device_id"], "media": x["media"], "offsite": x["offsite"],
+                   "owner_role": x["owner_role"], "machine_identity": machine, "machine_tag": MACHINE_TAG,
+                   "machine_id_source": a.machine_id_source, "quarantine_boundary": boundary.get(store_id, "not needed")
+                   or "enforced", "staging_left_by_earlier_runs": left[store_id], "rows": rows_done,
+                   "registry_blake3": "blake3:" + b3_bytes(reg_bytes), "budget": budget, "tools": tool_versions()}
+            path = os.path.join(a.receipts, "receipt_" + re.sub(r"[^A-Za-z0-9._-]", "_", store_id) + ".json")
+            text = json.dumps(rec, sort_keys=True, indent=1) + "\n"
+            write_text_atomic(path, text)
+            receipt_digests[path] = "blake3:" + b3_bytes(text.encode())
+    code = max([c for c, _, _ in problems], default=0)
+    out = {"copy_ok": code == 0, "mode": "rehash" if rehash_only else "copy", "utc": utc,
+           "machine_identity": machine, "stores": list(stores), "counted": counted, "registry_written": written,
+           "stores_appended": changes, "receipts": receipt_digests, "staging_left_by_earlier_runs": left,
+           "quarantine_boundary": {s: (w or "enforced") for s, w in boundary.items()},
+           "rows": entries, "problems": [f"{t}" for _, _, t in problems], "budget": budget, "exit": code}
+    if code:
+        first = min(problems, key=lambda p: (-p[0], COPY_ORDER.index(p[1]) if p[1] in COPY_ORDER else 99))[2]
+        m = re.search(r"\b(\d{3}) ([a-z_]+)", first)
+        out.update(refused=True, code=int(m.group(1)) if m else None, name=m.group(2) if m else None)
+    emit(out, a.output)
+    return code
+
+
 # ── the G-DATA-SNAP-00 arm 00a record (BD-013) ──────────────────────────────────────────────────────────────────
 WK0_IDS = [f"WK0-{n:02d}" for n in range(1, 11)]
 EP724_ID, EP724_TARGET, EP724_END = "WK0-10", "2026-12-20", "2026-12-31"
@@ -1391,10 +1962,21 @@ def main(argv=None):
     rc.add_argument("--utc", help=argparse.SUPPRESS)  # fixed run time for test fixtures only
     for k in ("--cores", "--mem-gb", "--wall-min"):
         rc.add_argument(k)
+    cp = sub.add_parser("copy", help="copy every WK0 row into each counted durable store and re-hash it (BD-289)")
+    cp.add_argument("--registry", required=True)
+    cp.add_argument("--machine-id-source", help="macos-platform-uuid | linux-machine-id | file:PATH (as BD-038)")
+    cp.add_argument("--snapshot-id", action="append", help="copy only this row (repeatable); default all ten")
+    cp.add_argument("--rehash-only", action="store_true", help="re-hash the stores each row names; copy nothing")
+    cp.add_argument("--log", help="append one archive-profile line per row and store (evidence/BD-289/copies.jsonl)")
+    cp.add_argument("--receipts", help="write receipt_<store>.json for each store into this directory")
+    cp.add_argument("--output")
+    cp.add_argument("--utc", help=argparse.SUPPRESS)  # fixed run time for test fixtures only
+    for k in ("--cores", "--mem-gb", "--wall-min"):
+        cp.add_argument(k)
     a = p.parse_args(argv)
     try:
         return {"capture": cmd_capture, "check": cmd_check, "escalate": cmd_escalate, "merge": cmd_merge,
-                "stores": cmd_stores, "dryrun": cmd_dryrun, "record": cmd_record}[a.cmd](a)
+                "stores": cmd_stores, "dryrun": cmd_dryrun, "record": cmd_record, "copy": cmd_copy}[a.cmd](a)
     except Refusal as r:
         return r.code
 
