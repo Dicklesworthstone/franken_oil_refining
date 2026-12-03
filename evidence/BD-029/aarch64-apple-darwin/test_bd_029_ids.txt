@@ -1,0 +1,16 @@
+# command: cargo test -p forl-types --test bd_029_ids
+# argv: cargo test -p forl-types --test bd_029_ids --locked -j 6  (budget: 6 cores, 16 GB, 60 min)
+# revision: d230ec416966c0e97e15c0a5a1c8b3baf7aedfc6; host: aarch64-apple-darwin
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running tests/bd_029_ids.rs ($CARGO_TARGET_DIR/debug/build/forl-types/451b6edae0fc2c03/out/bd_029_ids-451b6edae0fc2c03)
+
+running 5 tests
+test strict_external_ids_preserve_zeroes_and_reject_cell_coercions ... ok
+test grade_and_string_refusals_survive_canonical_decoding_and_envelopes ... ok
+test content_references_bind_both_validated_name_and_digest ... ok
+test fs_tokens_and_unit_card_names_validate_without_repair ... ok
+test identity_codecs_preserve_current_api_and_bind_the_identity_type ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

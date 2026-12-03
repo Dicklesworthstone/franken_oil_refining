@@ -1,0 +1,21 @@
+# command: cargo test -p forl-types --test bd_029_descriptors
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is 4d8304dcd7bace2921f7ef9513f174325b19fda7103ff9ed6e87b47a56bd4a6b
+# argv: cargo test -j 6 --locked -p forl-types --test bd_029_descriptors
+# host: arm64 host: aarch64-apple-darwin toolchain nightly-2026-08-31-aarch64-apple-darwin
+# source: 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 clean=yes pwd=forl
+   Compiling forl-types v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/forl/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running tests/bd_029_descriptors.rs ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/target/debug/build/forl-types/905bda6f1916b669/out/bd_029_descriptors-905bda6f1916b669)
+
+running 7 tests
+test worker_evidence_rejects_zero_duplicate_and_unsorted_wire_counts ... ok
+test s0_guard_and_work_meter_remain_object_safe ... ok
+test no_authority_is_hard_false_in_memory_and_on_every_wire_field ... ok
+test all_lane_access_and_computation_variants_use_strict_records ... ok
+test deterministic_descriptors_retain_claim_and_regeneration_evidence ... ok
+test hostile_descriptor_bytes_never_panic_or_silently_canonicalize ... ok
+test ten_thousand_derived_rights_labels_never_drop_any_axis ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+# exit: 0

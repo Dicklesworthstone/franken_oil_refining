@@ -1,0 +1,29 @@
+# command: cargo test -p forl-types --test bd_029_golden
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is 217f80925cd74ef985480fabc9cc373250594182a05be24db60d94f00829ec0f
+# argv: cargo test -j 6 --locked -p forl-types --test bd_029_golden -- --show-output
+# host: arm64 host: aarch64-apple-darwin toolchain nightly-2026-08-31-aarch64-apple-darwin
+# source: 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 clean=yes pwd=forl
+   Compiling forl-types v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/forl/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running tests/bd_029_golden.rs ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/target/debug/build/forl-types/ac90a166f00baf99/out/bd_029_golden-ac90a166f00baf99)
+
+running 2 tests
+test golden_codec_vectors_are_pinned ... ok
+test decoders_survive_structure_aware_mutation ... ok
+
+successes:
+
+---- golden_codec_vectors_are_pinned stdout ----
+golden table digest f1803d3134d3340b072bc874187941d0af796aec009483a7deb1a96eed019faa over 93 rows
+
+---- decoders_survive_structure_aware_mutation stdout ----
+93 rows x 10000 mutations; 20607 mutants decoded, each canonical
+
+
+successes:
+    decoders_survive_structure_aware_mutation
+    golden_codec_vectors_are_pinned
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+# exit: 0

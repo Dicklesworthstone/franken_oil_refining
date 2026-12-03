@@ -1,0 +1,20 @@
+# command: cargo test -p forl-types --test bd_029
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is 31516efa225fa97f1250f7a79844b0162b41e1338cd6569f7ccbf0e5c9e89a50
+# argv: cargo test -j 6 --locked -p forl-types --test bd_029
+# host: arm64 host: aarch64-apple-darwin toolchain nightly-2026-08-31-aarch64-apple-darwin
+# source: 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 clean=yes pwd=forl
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/forl/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.75s
+     Running tests/bd_029.rs ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/target/debug/build/forl-types/47a02d18e6083478/out/bd_029-47a02d18e6083478)
+
+running 5 tests
+test lengths_are_minimal_and_untrusted_fields_are_bounded ... ok
+test c1_has_one_zero_and_nan ... ok
+test rights_are_commutative_and_decoding_cannot_silently_canonicalize ... ok
+test official_hash_vectors_and_domain_boundary ... ok
+test source_ids_preserve_text_and_reject_coercion ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# exit: 0

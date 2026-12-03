@@ -1,0 +1,20 @@
+# command: cargo test -p forl-types --doc
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is ac72b2e2d2947b9be445d75cabfc475991c3fc034f6ffe50f11f444d8fd88b27
+# argv: cargo test -j 1 --locked -p forl-types --doc
+# host: x86_64 host: x86_64-unknown-linux-gnu toolchain nightly-2026-08-31-x86_64-unknown-linux-gnu
+# source: git archive of 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 (clean-src)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+   Doc-tests forl_types
+
+running 7 tests
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 331) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AxisInstant (line 106) - compile fail ... ok
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 327) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 12) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 7) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 3) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AsOf (line 343) - compile fail ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+# exit: 0

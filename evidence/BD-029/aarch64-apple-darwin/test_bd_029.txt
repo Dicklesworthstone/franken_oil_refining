@@ -1,0 +1,17 @@
+# command: cargo test -p forl-types --test bd_029
+# argv: cargo test -p forl-types --test bd_029 --locked -j 6  (budget: 6 cores, 16 GB, 60 min)
+# revision: d230ec416966c0e97e15c0a5a1c8b3baf7aedfc6; host: aarch64-apple-darwin
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests/bd_029.rs ($CARGO_TARGET_DIR/debug/build/forl-types/47a02d18e6083478/out/bd_029-47a02d18e6083478)
+
+running 5 tests
+test c1_has_one_zero_and_nan ... ok
+test lengths_are_minimal_and_untrusted_fields_are_bounded ... ok
+test official_hash_vectors_and_domain_boundary ... ok
+test rights_are_commutative_and_decoding_cannot_silently_canonicalize ... ok
+test source_ids_preserve_text_and_reject_coercion ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

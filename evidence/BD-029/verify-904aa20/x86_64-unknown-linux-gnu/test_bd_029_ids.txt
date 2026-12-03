@@ -1,0 +1,19 @@
+# command: cargo test -p forl-types --test bd_029_ids
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is 69e598d59212e9b404c29e1ddcf7af053ff8a22caa39750bf20a38b24c7b8c5d
+# argv: cargo test -j 1 --locked -p forl-types --test bd_029_ids
+# host: x86_64 host: x86_64-unknown-linux-gnu toolchain nightly-2026-08-31-x86_64-unknown-linux-gnu
+# source: git archive of 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 (clean-src)
+   Compiling forl-types v0.0.0 ($RCH_WORKER_CHECKOUT/.bd028-out/verify-types2/clean-src/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+     Running tests/bd_029_ids.rs ($RCH_WORKER_CHECKOUT/.rch-target/debug/build/forl-types/182ea8d51a8b0951/out/bd_029_ids-182ea8d51a8b0951)
+
+running 5 tests
+test grade_and_string_refusals_survive_canonical_decoding_and_envelopes ... ok
+test identity_codecs_preserve_current_api_and_bind_the_identity_type ... ok
+test content_references_bind_both_validated_name_and_digest ... ok
+test strict_external_ids_preserve_zeroes_and_reject_cell_coercions ... ok
+test fs_tokens_and_unit_card_names_validate_without_repair ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# exit: 0

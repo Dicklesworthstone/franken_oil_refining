@@ -1,0 +1,16 @@
+# command: cargo test -p forl-types --test bd_029_hash_vectors
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is fea6499c05a970912d17082ab1b620b115c9e30f1fc8a34d4e23bd819c535534
+# argv: cargo test -j 1 --locked -p forl-types --test bd_029_hash_vectors
+# host: x86_64 host: x86_64-unknown-linux-gnu toolchain nightly-2026-08-31-x86_64-unknown-linux-gnu
+# source: git archive of 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 (clean-src)
+   Compiling forl-types v0.0.0 ($RCH_WORKER_CHECKOUT/.bd028-out/verify-types2/clean-src/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running tests/bd_029_hash_vectors.rs ($RCH_WORKER_CHECKOUT/.rch-target/debug/build/forl-types/f36c5e70ff393d87/out/bd_029_hash_vectors-f36c5e70ff393d87)
+
+running 2 tests
+test variable_length_domain_tags_are_unambiguous ... ok
+test all_official_unkeyed_blake3_vectors_and_streaming_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+# exit: 0

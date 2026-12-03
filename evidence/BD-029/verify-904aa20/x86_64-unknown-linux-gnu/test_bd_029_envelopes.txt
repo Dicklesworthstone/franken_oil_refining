@@ -1,0 +1,22 @@
+# command: cargo test -p forl-types --test bd_029_envelopes
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is e2ef549f2e4e5c4943ee8ff61d0e0dc9eff122ce94d5de883464bf061d914e13
+# argv: cargo test -j 1 --locked -p forl-types --test bd_029_envelopes
+# host: x86_64 host: x86_64-unknown-linux-gnu toolchain nightly-2026-08-31-x86_64-unknown-linux-gnu
+# source: git archive of 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 (clean-src)
+   Compiling forl-types v0.0.0 ($RCH_WORKER_CHECKOUT/.bd028-out/verify-types2/clean-src/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running tests/bd_029_envelopes.rs ($RCH_WORKER_CHECKOUT/.rch-target/debug/build/forl-types/0e7a7f794c3a17ef/out/bd_029_envelopes-0e7a7f794c3a17ef)
+
+running 8 tests
+test malformed_body_is_refused_before_digest_comparison ... ok
+test encoder_runs_once_when_snapshot_is_created ... ok
+test rights_use_the_existing_schema_and_keep_identifier_errors ... ok
+test honest_body_roundtrips_without_a_self_carried_id ... ok
+test a_normalizing_decoder_cannot_launder_noncanonical_bytes ... ok
+test changed_body_refuses_with_both_digests ... ok
+test snapshot_is_immune_to_interior_mutability ... ok
+test ten_thousand_record_snapshots_and_malformed_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+# exit: 0

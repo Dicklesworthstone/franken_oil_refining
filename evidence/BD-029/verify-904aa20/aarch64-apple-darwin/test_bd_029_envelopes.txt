@@ -1,0 +1,22 @@
+# command: cargo test -p forl-types --test bd_029_envelopes
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is aa18a75eb047945e3dc0be1440e0a93a325701b4f4efac3ad0bd39051fc06afb
+# argv: cargo test -j 6 --locked -p forl-types --test bd_029_envelopes
+# host: arm64 host: aarch64-apple-darwin toolchain nightly-2026-08-31-aarch64-apple-darwin
+# source: 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 clean=yes pwd=forl
+   Compiling forl-types v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/forl/crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests/bd_029_envelopes.rs ($BUILD_SSD/scratch/forl-verify-verify-types2-20261203/target/debug/build/forl-types/a6629069d554ca68/out/bd_029_envelopes-a6629069d554ca68)
+
+running 8 tests
+test encoder_runs_once_when_snapshot_is_created ... ok
+test malformed_body_is_refused_before_digest_comparison ... ok
+test a_normalizing_decoder_cannot_launder_noncanonical_bytes ... ok
+test changed_body_refuses_with_both_digests ... ok
+test honest_body_roundtrips_without_a_self_carried_id ... ok
+test snapshot_is_immune_to_interior_mutability ... ok
+test rights_use_the_existing_schema_and_keep_identifier_errors ... ok
+test ten_thousand_record_snapshots_and_malformed_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+# exit: 0

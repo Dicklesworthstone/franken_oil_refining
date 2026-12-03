@@ -1,0 +1,15 @@
+# command: cargo test -p forl-types --test bd_029
+# argv: cargo test -p forl-types --test bd_029 --locked -j 1  (budget: 1 cores, 8 GB, 120 min)
+# revision: d230ec416966c0e97e15c0a5a1c8b3baf7aedfc6; host: x86_64-unknown-linux-gnu
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/bd_029.rs (.rch-target/debug/build/forl-types/8a607205300b3bde/out/bd_029-8a607205300b3bde)
+
+running 5 tests
+test lengths_are_minimal_and_untrusted_fields_are_bounded ... ok
+test c1_has_one_zero_and_nan ... ok
+test rights_are_commutative_and_decoding_cannot_silently_canonicalize ... ok
+test official_hash_vectors_and_domain_boundary ... ok
+test source_ids_preserve_text_and_reject_coercion ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,20 @@
+# command: cargo test -p forl-types --doc
+# redaction: absolute build and worker-checkout paths are written $BUILD_SSD and $RCH_WORKER_CHECKOUT; the raw file's BLAKE3 is 3469780225709b91766dd284ef68f49c65b0227c536b6a8a7b53e86600d1b9c8
+# argv: cargo test -j 6 --locked -p forl-types --doc
+# host: arm64 host: aarch64-apple-darwin toolchain nightly-2026-08-31-aarch64-apple-darwin
+# source: 904aa206b3b8c75e169f2a2f62873a4b7bb2a403 clean=yes pwd=forl
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+   Doc-tests forl_types
+
+running 7 tests
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 327) - compile fail ... ok
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 331) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 7) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AxisInstant (line 106) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 12) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AsOf (line 343) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 3) - compile fail ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+# exit: 0
