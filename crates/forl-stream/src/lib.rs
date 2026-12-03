@@ -1,6 +1,7 @@
 //! The C0 material inventory of a process stream or a unit holdup (§13.3, §14.4).
 #![forbid(unsafe_code)]
 
+pub mod blend;
 pub mod origin;
 mod quality;
 pub use quality::{
