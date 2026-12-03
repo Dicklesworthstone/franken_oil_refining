@@ -872,3 +872,35 @@ compilation and execution remain pending on an authorized RCH/DSR worker:
 This is `SuppliedUnqualified` L1 development functionality. It does not close
 BD-115 or provide Smith L2 kinetics, octane FOPDT state, regeneration, refinery
 calibration, or independently verified truth-rung admission.
+
+### Reformer flowsheet ports and stored energy
+
+`network::reformer::ReformerKernel` binds the native admitted reaction matrix,
+response configuration, weights, both caloric laws, all routes and operating
+settings into one derived kernel identity. Its two inputs are naphtha and
+declared recycle gas; its three outputs are reformate, hydrogen-rich gas and
+LPG. Gas/LPG rosters must be disjoint defined species, H2 must enter the gas
+outlet, and every produced light species needs an explicit destination.
+P/N/A accounts and bound organic chlorine remain in reformate. This is a
+supplied whole-component separation rather than a phase-equilibrium prediction.
+
+One real coke holdup carries its native material inventory and stored internal
+energy across intervals. Fluid outlets and closing coke use the closing WAIT.
+The adapter preserves the actual opening U and derives
+`Q = H_out - H_in + U_close - U_open` on the common reference, with zero shaft
+work at its fixed external boundary. The separate `SolidCaloricCard` accounts
+for the coke's sensible heat and pressure-volume relation. Re-evaluating opening
+coke at the new WAIT would erase its warming duty; this adapter never does that.
+No independent reaction-heat credit is added to the formation-reference balance.
+
+Heat-duty, caloric-domain, catalyst and inventory refusals return no proposed
+state. The independent unit/plant audit receives the exact rebound reaction
+matrix, executed extents, all fluid products and actual closing coke. Supplied
+calorics, fixed routing and constant-severity compensation do not qualify
+reaction heat, wall/support thermal inertia or industrial circulation dynamics.
+
+Focused native adapter regressions check independent closure, retained opening
+U, reference and empty-stock energy guards, complete product routing, reaction
+matrix identity and atomic refusals:
+
+    cargo test --locked -p forl-unitops --test network_reformer
