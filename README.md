@@ -128,6 +128,15 @@ boundary for retry. Work remains charged. Each successful receipt retains the
 scheduled event identities and their actual native effects. Current-time
 events run without a zero-length process interval; acknowledged event identities
 cannot be reused. Same-tick children must follow the complete ordering frontier.
+Generated-event regressions also cover future control changes, retroactive
+children, consumed identities, same-tick event loops and false observation receipts.
+
+The reusable `forl-clock::IntegralRate` integrates integer counts over the actual
+interval with exact cumulative rounding. Splitting a seven-count hourly rate
+into halves yields three then four counts, preserving all seven. Its fixed
+anchor supports negative times and the complete signed 64-bit time axis without
+requiring absolute cumulative counts to fit. The scheduled driver uses this
+helper for its physical feed and hydrogen quantities.
 
 The `scheduled_dispatch` example combines real synthetic feed withdrawals,
 half-hour event splits, cargo replenishment, an intermediate lift, an explicit
@@ -144,7 +153,7 @@ On an authorized **RCH worker or DSR build host**:
 cargo run --locked -p forl-world --example scheduled_dispatch -- lift
 cargo run --locked -p forl-world --example scheduled_dispatch -- hold
 cargo test --locked -p forl-clock
-cargo test --locked -p forl-world --test scheduling
+cargo test --locked -p forl-world --test scheduling --test scheduled_events
 ```
 
 Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.

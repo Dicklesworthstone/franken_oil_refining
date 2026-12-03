@@ -40,6 +40,16 @@ snapshots.
 
 ## Unreleased
 
+- **Exact interval rates and generated-event guards.** `forl-clock::IntegralRate`
+  integrates counts over arbitrary signed-time intervals without losing grains
+  across subdivisions or overflowing absolute cumulative intermediates. The
+  scheduled refinery driver now uses that shared implementation. Seven rate
+  regression sources cover fractional/negative splits, extreme timestamps,
+  invalid periods, output overflow and declaration identity; five additional
+  native scheduling regressions cover dynamic control events, retroactive or
+  replayed children, same-tick event limits and dishonest observation effects.
+  Independent integer-oracle checks pass; native execution remains pending.
+
 - **Deterministic physical scheduling (BD-060 / BD-149.2, development slice).**
   Exact fixed/civil-boundary clocks and a replay-resistant, explicitly ordered
   event queue now drive native tank/process intervals. The operational runner

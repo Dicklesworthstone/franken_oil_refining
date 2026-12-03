@@ -96,6 +96,36 @@ i64 range cannot prevent stopping at an earlier representable time. Reversed
 windows refuse. Reaching the final supplied civil boundary is permitted;
 attempting to advance beyond exhausted civil coverage refuses.
 
+## Exact integer rate integration
+
+IntegralRate declares a nonnegative u64 count per positive SimDurationNs period
+and a fixed SimTimeNs anchor. The domain owner determines the count's units and
+performs all material allocation, capacity checks and physical admission. The
+helper supplies no default production rate or authorization to withdraw stock.
+
+For amount A, period P and anchor T, integration over [start,end) is exactly:
+
+    floor(A * (end - T) / P) - floor(A * (start - T) / P)
+
+The implementation reduces the starting phase and uses a u128 span product.
+It therefore handles the complete i64 time axis and extreme anchors without
+requiring either absolute cumulative quantity to fit i128. A result exceeding
+u64 returns CountOverflow; reversed intervals return ReversedInterval; an empty
+interval returns zero. A nonpositive declared period relays native time refusal
+109. Domain count overflow and reversed windows have no invented refusal code.
+
+The fixed anchor makes counts telescope across arbitrary subdivisions, including
+negative times: seven counts per hour divide into three then four counts across
+the two half-hours. No mutable remainder or query-order dependence exists.
+Drivers must preserve their anchor across retries and interval splits. Changing
+the anchor to each interval's start would discard fractional counts. The digest
+binds every declaration field, even a whole-period anchor shift that leaves all
+integrated counts numerically unchanged.
+
+The scheduled refinery example uses IntegralRate for its actual feed and
+hydrogen quantities. This exact count property does not qualify arbitrary
+physical kernels or utility/holdup models under changes in timestep.
+
 ## Refusals and scope
 
 Undeclared or ambiguous ordering returns the established 944
@@ -113,15 +143,22 @@ those owners can build without relying on insertion order.
 
 ## Regression coverage and validation status
 
-Seventeen regression sources exercise canonical event codecs and identity
-framing; insertion permutations; all ten declared class ranks; safety role,
-seat and move-index ordering with opposing event hashes; semantic tie refusal;
-invalid priority declarations; head/payload acknowledgement checks; lifetime
-replay rejection; cursor and same-tick watermark checks; payload/history
+Seventeen scheduling regression sources exercise canonical event codecs and
+identity framing; insertion permutations; all ten declared class ranks; safety
+role, seat and move-index ordering with opposing event hashes; semantic tie
+refusal; invalid priority declarations; head/payload acknowledgement checks;
+lifetime replay rejection; cursor and same-tick watermark checks; payload/history
 binding after consumption; the release-at-wake and release-plus-one-nanosecond
 trace; independent enumeration of fixed clock times on both sides of epoch
 zero; full-axis arithmetic and bounded stopping; finite civil coverage; tied
 clocks and empty sets; and malformed calendar input.
+
+Seven rate regression sources cover split and negative-time quantization, zero
+and reversed intervals, invalid periods, full-axis/extreme-anchor arithmetic,
+u64 overflow, query-order independence and declaration identity. Independent
+arbitrary-precision checks matched 20,000 full-axis samples and six extreme
+known answers. These are arithmetic/source checks, not execution of the Rust
+implementation.
 
 The source and API were reviewed independently. The execution environment
 became unavailable during this session, and no authorized RCH/DSR worker was

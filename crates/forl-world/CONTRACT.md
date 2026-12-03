@@ -44,13 +44,19 @@ Clocks subdivide physical integration and are named in receipts; recurring
 actions/wakes require explicit scheduled events, which may generate subsequent
 occurrences. No default physics, calendar, rates or quantities are invented.
 Each driver integrates actual quantities for [start,end), including event-shortened
-intervals. Simultaneous cargo/lifts must be batched into one native logistics
+intervals. The scheduled example uses `forl-clock::IntegralRate` with a fixed
+anchor: independently querying or subdividing an interval cannot discard its
+fractional count. The domain still owns units, material allocation and physical
+admission. Simultaneous cargo/lifts must be batched into one native logistics
 action to preserve the existing n-ary tank-fill law.
 
 The scheduled_dispatch example and regression sources cover real native tank
 and process transactions, mode changes, boundary timing, stock limits, budgets,
-retry and truthful receipt binding. Its synthetic
-product witness is 1540 g generated, 771 g lifted and 769 g retained; the hold
+retry and truthful receipt binding. Additional generated-event cases exercise a
+future mode change, full-key ordering rejection, consumed-ID replay, a bounded
+same-tick loop and rejected physical mutations disguised as observations. Each
+refusal preserves native state/history, control state and queue while retaining
+attempted work charges. Its synthetic product witness is 1540 g generated, 771 g lifted and 769 g retained; the hold
 variant refuses the 1028 g receiving stock against an 800 g capacity. Feed
 quantity integration is exact; the inherited one-interval gas accumulator and
 fixed per-interval utility allowance are not a clock-refinement qualification.
@@ -59,7 +65,7 @@ Formatting and independent source/arithmetic reviews are checked. Native
 Rust compilation and tests remain pending on an authorized RCH/DSR host:
 
     cargo test --locked -p forl-clock
-    cargo test --locked -p forl-world --test scheduling
+    cargo test --locked -p forl-world --test scheduling --test scheduled_events
 
 This slice neither closes BD-060/BD-149.2 nor adds sealed actors, durable replay,
 control authority, custody/title, observation-channel admission or a scored gym.

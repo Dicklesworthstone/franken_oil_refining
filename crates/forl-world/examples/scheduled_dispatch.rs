@@ -7,8 +7,8 @@
 mod plant;
 
 use forl_clock::{
-    ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, PriorityClass, PriorityOrder,
-    ScheduledEvent, SimDurationNs, StableId, WithinClass,
+    ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, IntegralRate, PriorityClass, PriorityOrder,
+    RateError, ScheduledEvent, SimDurationNs, StableId, WithinClass,
 };
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::{
@@ -118,16 +118,9 @@ pub fn integrated(rate: u64, start: SimTimeNs, end: SimTimeNs) -> Result<u64, Dr
     if end <= start {
         return Err(DriverError::InvalidInterval);
     }
-    let cumulative = |at: SimTimeNs| {
-        i128::from(rate)
-            .checked_mul(i128::from(at.0))
-            .map(|amount| amount.div_euclid(i128::from(HOUR_NS)))
-            .ok_or(DriverError::Overflow)
-    };
-    let amount = cumulative(end)?
-        .checked_sub(cumulative(start)?)
-        .ok_or(DriverError::Overflow)?;
-    u64::try_from(amount).map_err(|_| DriverError::Overflow)
+    IntegralRate::new(rate, SimDurationNs(HOUR_NS), SimTimeNs(0))
+        .and_then(|rate| rate.integrate(start, end))
+        .map_err(DriverError::Rate)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -155,6 +148,7 @@ pub enum DriverError {
     Overflow,
     InsufficientStock,
     UnsupportedStock,
+    Rate(RateError),
     Budget(Stop),
     Process(SettlementError<ExampleError>),
     Boundary(BoundaryError),
