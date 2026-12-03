@@ -712,12 +712,12 @@ dependencies = [
 [[package]]
 name = "fs-blake3"
 version = "0.0.1"
-source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
+source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 
 [[package]]
 name = "fs-math"
 version = "0.0.1"
-source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=986403454878a41ae315d4b88664c863264c00d8#986403454878a41ae315d4b88664c863264c00d8"
+source = "git+https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 
 [[package]]
 name = "futures-core"

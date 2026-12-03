@@ -156,7 +156,9 @@ and `verify-fsleaf` over these files at a named revision.
 
 ## What this means for FORL's pin
 
-`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) both pin FrankenSim at P. P's closure fails
-(`transitive_core`, on both ISAs), while C's passes on both. INT-cc3-14 admits one FrankenSim revision for every `fs`
-crate, so moving both pins from P to C is now open. That is an integration decision for the owner, not a change made
-here.
+`forl-types` (`fs-blake3`) and `forl-qty` (`fs-math`) pinned FrankenSim at P until 2026-12-03. P's closure fails
+(`transitive_core`, on both ISAs), while C's passes on both. Plan §59.2 admits a FrankenSim revision only on a passing
+build-and-test closure on both ISAs, and §59.3 (INT-cc3-14) admits one revision for every `fs` crate. So both pins
+moved to C on 2026-12-03, in the commit that changes `crates/forl-types/Cargo.toml`, `crates/forl-qty/Cargo.toml` and
+`Cargo.lock`. `fs-blake3` and `fs-math` are byte-identical at P and C (P is an ancestor of C). G-SUB-RESOLVE's
+verdict and the stack lock stay with BD-039 and BD-281.
