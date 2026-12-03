@@ -31,7 +31,7 @@
 use crate::refusal::snake_key;
 use crate::{
     CanonicalRecord, DecodeError, DecodeErrorKind, Decoder, DescriptorDecodeError, DigestMismatch,
-    Encoder, EnvelopeError, ExitCode, FixKind, IdDecodeError, IdError, Refusal,
+    Encoder, EnvelopeError, ExitCode, FixKind, GradeTokenError, IdDecodeError, IdError, Refusal,
     RefusalAdapterError, RefusalCatalogue, RefusalCode, RegistryError, RegistryErrorKind,
     RegistryRef, RightsDecodeError, TimeDecodeError, TimeRefusal,
 };
@@ -492,6 +492,7 @@ macro_rules! payload_from_typed_error {
 
 payload_from_typed_error!(
     IdError,
+    GradeTokenError,
     DecodeError,
     DigestMismatch,
     TimeRefusal,

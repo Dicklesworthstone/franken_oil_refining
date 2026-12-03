@@ -15,6 +15,10 @@ pub fn sites(code: u16) {
     let _ = Refusal::new(code, None, "forl-store", String::new()); // NOTE unresolved_code
     let _ = Refusal::new(304, Some("freeze_without_ruling"), "forl-store", String::new()); // CLEAN
     let _ = "FORL-REF-604 is back"; // FINDING reissued_code
+    // BD-029: forl-types' own subcases raised from a crate outside their owner set.
+    let _ = Refusal::new(511, Some("strict_string_parse"), "forl-store", String::new()); // FINDING unregistered_raiser
+    let _ = Refusal::new(902, Some("canonical_decode_rejected"), "forl-store", String::new()); // FINDING unregistered_raiser
+    let _ = Refusal::new(505, Some("derived_id_mismatch"), "forl-store", String::new()); // FINDING unregistered_raiser
     let _ = "FORL-REF-604"; // CLEAN: the exact alias spelling, read for compatibility
 }
 

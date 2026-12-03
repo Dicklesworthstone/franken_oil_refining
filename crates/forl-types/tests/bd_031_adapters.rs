@@ -50,7 +50,7 @@ fn malformed_grade_flows_through_an_envelope_without_losing_its_cause() {
 
 #[test]
 fn forged_public_identifier_metadata_is_rejected_without_panicking() {
-    let original = GradeToken::parse("WCS").unwrap_err();
+    let original = forl_types::IdError::from(GradeToken::parse("WCS").unwrap_err());
 
     let mut altered = original.clone();
     altered.exit_code = 0;

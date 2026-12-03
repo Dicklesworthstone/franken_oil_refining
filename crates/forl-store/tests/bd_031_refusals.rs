@@ -129,7 +129,7 @@ fn relayed_codec_errors_keep_the_type_crate_raise_site() {
     assert!(refusal.what().contains("44"));
     assert!(refusal.what().contains("forl.log.v1"));
 
-    let mut forged = forl_types::GradeToken::parse("WCS").unwrap_err();
+    let mut forged = forl_types::IdError::from(forl_types::GradeToken::parse("WCS").unwrap_err());
     forged.exit_code = 8;
     assert!(matches!(
         StoreError::Id(forged).to_refusal(),
@@ -165,7 +165,8 @@ fn the_code_table_states_what_to_refusal_emits() {
         field: 0,
         offset: 44,
     };
-    let bare_grade = || forl_types::GradeToken::parse("WCS").unwrap_err();
+    let bare_grade =
+        || forl_types::IdError::from(forl_types::GradeToken::parse("WCS").unwrap_err());
     let widget = || SchemaId::parse("forl.fixture.widget").unwrap();
     let digest = |b| Digest32::from_bytes([b; 32]);
     let anchor = |seq, b| Anchor {

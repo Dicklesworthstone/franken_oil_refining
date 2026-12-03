@@ -155,7 +155,8 @@ fn planted_sites_are_reported_exactly() {
     );
     assert_eq!(code, Some(8), "a planted finding exits 8; stderr {err}");
     assert_eq!(report["exit"], 8);
-    assert_eq!(want_findings.len(), 15, "the fixture's marked findings");
+    // 18 = the original 15 plus BD-029's three: forl-types' 511, 902 and 505 subcases raised from forl-store.
+    assert_eq!(want_findings.len(), 18, "the fixture's marked findings");
     assert_eq!(want_notes.len(), 2, "the fixture's marked notes");
     assert_eq!(got_findings, want_findings, "findings");
     assert_eq!(got_notes, want_notes, "notes");

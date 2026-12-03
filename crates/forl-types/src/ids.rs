@@ -12,7 +12,10 @@ pub enum IdCell<'a> {
     Missing,
 }
 
+/// A strict-identifier refusal. Only forl-types constructs one (`#[non_exhaustive]`): a crate outside the owner set
+/// cannot assemble a 511 or 112 by struct literal and have it credited to forl-types' raiser (BD-029; BD-031's lint).
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct IdError {
     pub kind: &'static str,
     pub input: String,
@@ -206,17 +209,73 @@ text_id!(EiaSiteId, digits);
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
 pub struct GradeToken(String);
 
+/// `GradeToken::parse`'s typed refusal (P3R-R3 ruling 24; X1 codex #1): code 112, subcase `grade_token_bare_name`,
+/// raiser forl-types, exit 3, and the offending text. Its metadata is fixed (only the text varies), and it is never
+/// BD-031's `RefusalPayload`; `From<GradeTokenError> for IdError` and the catalogue adapter handle the conversion.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GradeTokenError {
+    input: String,
+}
+
+impl GradeTokenError {
+    pub const CODE: u16 = 112;
+    pub const SUBCASE: &'static str = "grade_token_bare_name";
+    pub const RAISED_BY: &'static str = "forl-types";
+    pub const EXIT: u8 = 3;
+
+    pub const fn code(&self) -> u16 {
+        Self::CODE
+    }
+    pub const fn subcase(&self) -> &'static str {
+        Self::SUBCASE
+    }
+    pub const fn raised_by(&self) -> &'static str {
+        Self::RAISED_BY
+    }
+    pub const fn exit_code(&self) -> u8 {
+        Self::EXIT
+    }
+    pub fn input(&self) -> &str {
+        &self.input
+    }
+    pub const fn fix(&self) -> &'static str {
+        "name the grade as grade:<slug>"
+    }
+}
+
+impl fmt::Display for GradeTokenError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "FORL-REF-{:03} {}: invalid GradeToken {:?}",
+            Self::CODE,
+            Self::SUBCASE,
+            self.input
+        )
+    }
+}
+
+impl std::error::Error for GradeTokenError {}
+
+impl From<GradeTokenError> for IdError {
+    fn from(error: GradeTokenError) -> Self {
+        Self {
+            kind: "GradeToken",
+            input: error.input,
+            code: GradeTokenError::CODE,
+            subcase: GradeTokenError::SUBCASE,
+            exit_code: GradeTokenError::EXIT,
+        }
+    }
+}
+
 impl GradeToken {
-    pub fn parse(value: &str) -> Result<Self, IdError> {
+    pub fn parse(value: &str) -> Result<Self, GradeTokenError> {
         if value.strip_prefix("grade:").is_some_and(slug) {
             Ok(Self(value.to_owned()))
         } else {
-            Err(IdError {
-                kind: "GradeToken",
+            Err(GradeTokenError {
                 input: value.to_owned(),
-                code: 112,
-                subcase: "grade_token_bare_name",
-                exit_code: 3,
             })
         }
     }
@@ -227,7 +286,7 @@ impl GradeToken {
 }
 
 impl FromStr for GradeToken {
-    type Err = IdError;
+    type Err = GradeTokenError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Self::parse(s)
     }
@@ -244,7 +303,8 @@ impl GradeToken {
         encode_identifier("GradeToken", self.as_str())
     }
     pub fn decode(bytes: &[u8]) -> Result<Self, IdDecodeError> {
-        Self::parse(decode_identifier("GradeToken", bytes)?).map_err(IdDecodeError::Identifier)
+        Self::parse(decode_identifier("GradeToken", bytes)?)
+            .map_err(|e| IdDecodeError::Identifier(e.into()))
     }
 }
 

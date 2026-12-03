@@ -4,8 +4,9 @@
 //! relaying an error keeps its original raise site and subcase.
 
 use crate::{
-    DecodeError, DescriptorDecodeError, DigestMismatch, EnvelopeError, IdDecodeError, IdError,
-    Refusal, RegistryError, RightsDecodeError, TimeDecodeError, TimeRefusal,
+    DecodeError, DescriptorDecodeError, DigestMismatch, EnvelopeError, GradeTokenError,
+    IdDecodeError, IdError, Refusal, RegistryError, RightsDecodeError, TimeDecodeError,
+    TimeRefusal,
 };
 use std::fmt;
 
@@ -55,6 +56,14 @@ impl std::error::Error for RefusalAdapterError {
 impl From<RegistryError> for RefusalAdapterError {
     fn from(error: RegistryError) -> Self {
         Self::Registry(error)
+    }
+}
+
+impl TryFrom<&GradeTokenError> for Refusal {
+    type Error = RefusalAdapterError;
+
+    fn try_from(error: &GradeTokenError) -> Result<Self, Self::Error> {
+        Self::try_from(&IdError::from(error.clone()))
     }
 }
 

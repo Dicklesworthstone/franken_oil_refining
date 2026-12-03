@@ -114,7 +114,28 @@ fn source_ids_preserve_text_and_reject_coercion() {
     assert_eq!(PhmsaOpid::parse("00001").unwrap().as_str(), "00001");
     assert!(GradeToken::parse("grade:wcs-hardisty").is_ok());
     for invalid in ["wcs-hardisty", "grade:WCS", "grade:", "grade:wcs--hardisty"] {
-        assert_eq!(GradeToken::parse(invalid).unwrap_err().code, 112);
+        // The typed GradeTokenError (P3R-R3 ruling 24), never RefusalPayload: fixed metadata plus the offending text.
+        let e = GradeToken::parse(invalid).unwrap_err();
+        assert_eq!(
+            (
+                e.code(),
+                e.subcase(),
+                e.raised_by(),
+                e.exit_code(),
+                e.input()
+            ),
+            (112, "grade_token_bare_name", "forl-types", 3, invalid)
+        );
+        let as_id = forl_types::IdError::from(e.clone());
+        assert_eq!(
+            (as_id.code, as_id.exit_code, as_id.kind),
+            (112, 3, "GradeToken")
+        );
+        let r = forl_types::Refusal::try_from(&e).expect("the catalogue accepts a GradeTokenError");
+        assert_eq!(
+            (r.code().value(), r.subcase(), r.exit().value()),
+            (112, Some("grade_token_bare_name"), 3)
+        );
     }
 }
 
