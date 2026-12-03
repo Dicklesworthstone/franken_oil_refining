@@ -15,5 +15,8 @@ forl-balance = { path = "../forl-balance" }
 forl-stream.workspace = true
 forl-types.workspace = true
 
+[dev-dependencies]
+forl-tankage.workspace = true
+
 [lints]
 workspace = true

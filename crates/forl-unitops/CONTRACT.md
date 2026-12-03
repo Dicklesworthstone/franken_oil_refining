@@ -1,5 +1,147 @@
 # forl-unitops
 
+## Reacting L0 conversion vectors (BD-119, partial)
+
+`l0::L0ConversionCard` evaluates supplied, named operating modes with bounded
+delta-base conversion fractions. Each reaction channel names an actual
+reactant coordinate from an admitted `AttributedReactionCard`; the negative
+stoichiometric coefficient and actual available inventory determine the maximum
+whole-micromole extent. Molecular drivers include their signed nanomole carries.
+Fractions use the shared quantizer and exact apportioner, with ties retaining
+reactant. No floating-point material quotas or second allocator are introduced.
+
+All channel extents are evaluated from the same inlet, then applied together by
+the balance owner's reaction engine. A shortage of a co-reactant or a shared
+feed refuses the complete result with the native refusal intact. The card does
+not silently scale competing channels, borrow products from a future step, or
+create hydrogen. Defined species change only by the admitted reaction columns;
+unchanged material, trace and ash accounts pass through. Every attributed
+component whose carbon or hydrogen is changed requires a declared H/C band,
+checked on the actual integer product. Inputs outside their declared DOE box
+or evaluated fractions outside [0,1] refuse instead of extrapolating.
+
+The declared basis is `ReactantConversionFraction`: these are stoichiometric
+conversion vectors, not calibrated mass- or volume-yield tables. Reports carry
+L0 and decision-only credit. The card identity binds its admitted reactions,
+variables and domains, modes and slopes, drivers, H/C bands, basis and
+quantization denominator. No fitted refinery coefficients are supplied by this
+API, and it does not confer truth-rung or model-form admission.
+
+`network::l0::L0VectorKernel` mixes actual feed and co-reactant streams and emits
+the complete reacting effluent. A declared fixed phase roster determines the
+caloric evaluation; bound chlorine follows its pseudocomponent, and free trace
+phases are explicit. This partition is not a flash or separator. The required
+signed utility duty is total outlet enthalpy minus all actual inlet enthalpies
+on one reference, checked against the operation's allowed range. Reaction heat
+is not added again. A downstream separator consumes this actual effluent.
+The adapter binds every operating and caloric parameter, re-admits the reaction
+card under that identity, and supplies the executed extents for independent
+molecular and energy audits.
+
+This first BD-119 slice supports physically declared conversion scenarios. The
+full family card roster, calibrated mass/volume yield vectors, density and
+`IdealVol60`, heteroatom-specific families, catalyst holdups, economic planner
+fitting and qualification remain open. Native Rust execution is required on an
+authorized RCH worker or DSR build host.
+
+## Weather-sensitive cooling with actual water (BD-118.2, partial)
+
+`CoolingWaterCard` supplies a bounded sensible-cooling characterization using
+the existing countercurrent `ExchangerCard`. Weather arrives as an explicit
+wet-bulb temperature; supplied approach determines water supply temperature.
+Area, clean U, actual interval heat capacities, fouling, return-temperature
+ceiling, process-temperature floor and rated duty determine capacity. It
+performs no IO, clock sampling or random draw.
+
+`network::cooling_water::CoolingWaterKernel` takes real process and pure H2O
+streams, preserves both inventories exactly and transfers equal/opposite
+integer joules. External heat and shaft work are zero. Process temperature
+comes from the actual inlet enthalpy, and the actual water enthalpy must match
+its declared supply state; a recycled warm stream cannot become a free cold
+source. Absent process or water yields zero cooling with the actual unmet
+request. Mixed references, unsupported water constituents, out-of-domain
+states and unresolved caloric inversions refuse.
+
+After continuous heat-capacity limits, actual integer-joule endpoint limits
+bound the transfer again. Both resulting totals must have an exact caloric
+inverse within the specified temperature ranges and iteration budget. The
+report separates thermal limits from integer-grain limits, and records actual
+delivered/unserved heat and both temperatures. Identity binds layout, actual
+weights, caloric coefficients, geometry, weather, fouling, interval, demand and
+inversion budget. Card parameters are supplied characterization, not evidence
+of L1 qualification.
+
+The 17 regressions include independent unit material/energy audits, nominal and
+hot weather answers, fouling, scarce/zero water, empty process, return and duty
+caps, signed carries, foreign references, identity changes and a ties-to-even
+case where the continuous allowance is 1 J but actual endpoint totals allow 0.
+The native capacity prediction validates both real references before using
+private zero-offset thermal trial states; uncapped hypothetical transfer cannot
+overflow a real inlet offset before the smaller admitted transfer is selected.
+Zero and reverse temperature head bypass without an unused reverse transfer.
+The runnable `cooling_service` example audits its result before reporting it.
+Rust parsing/formatting, source review and independent arithmetic checks passed;
+native Cargo execution remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_water
+    cargo run --locked -p forl-unitops --example cooling_service -- 295 100 0 300000
+
+This slice excludes IF97, phase equilibrium and condenser latent duty, cooling
+tower evaporation, hydraulics and pump power. It does not close BD-118.2.
+
+## Wastewater recovery with explicit destinations (BD-118.2, partial)
+
+`WastewaterCard` mixes actual inlet inventories and uses the existing `CutCard`
+and balance apportioner to produce effluent, recovered oil and treatment
+residue. Every active component/free trace needs a supplied recovery row;
+organic chlorine follows its bound component, including trace-only carriers.
+Signed molecular carries, attributed elements, ash and salts remain accounted
+for. Removed ammonia and COD-bearing material are transfers to residue, not
+invented biological reactions or destruction efficiencies.
+
+The card binds supplied characterization provenance, layout, actual atomic
+weights, the characterized temperature/pressure, canonical recovery ratios and
+exact feed/removal capacities. Missing characterization, missing water in a
+nonempty feed, unknown recovery routes and exceeded capacity refuse; untreated
+mixing is not returned as successful treatment. Reports retain every inlet and
+outlet identity and actual per-account feed/product masses.
+
+`network::wastewater::WastewaterKernel` accepts a declared number of real source
+ports and returns all three inventories on a supplied caloric package. Actual
+outlet-minus-inlet enthalpy determines signed utility duty. Missing caloric
+accounts, inconsistent reference states, an operating point outside the native
+characterization, phantom input energy and duty outside its allowance refuse.
+Native refusal ownership is preserved across the adapter.
+
+Ten native and eight adapter regressions cover exact known product masses,
+42 signed-carry/grain combinations, trace-only carriers, dry feeds, both exact
+capacity boundaries, identity, missing data, overflow, caloric duty and
+independent rejection of forged material/energy. Source/API review, Rust
+parsing/formatting and independent arithmetic checks passed. Cargo execution
+remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test wastewater --test network_wastewater
+
+The `water_treatment` example composes actual `DesalterCard` brine and actual
+`SwsCard` stripped water as the two treatment inlets. Four external feeds and
+five complete external products pass independent molecular/material audits.
+Stage receipts bind characterization, material closure, actual input/output
+digests and apportionment digests; treatment also binds both upstream receipts.
+Six additional regression sources check independent full-boundary atoms and
+mass, actual inlet ancestry, salt-transfer controls, loss of stripping steam,
+downstream capacity overload and repeatable control-bound receipts. This
+composition is material-only; energy is covered separately by the network
+adapter and is not claimed by the example.
+
+    cargo test --locked -p forl-unitops --test water_treatment_train
+    cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 500000
+    cargo run --locked -p forl-unitops --example water_treatment -- 90 0 331000
+
+Biological chemistry, COD assays, treatment-power costs and permit compliance
+remain separate work. This supplied physical recovery model closes no bead.
+
+## Material and thermal kernels
+
 The first material kernel implements the VDU wash-zone carryover step in §16.6 (BD-112.2).
 A caller supplies exact rational entrainment weights for characterized wash rates in kg/h.
 The card requires entrainment to decrease or stay constant with increasing wash.
@@ -533,3 +675,232 @@ Cargo execution remains pending on an authorized RCH worker or DSR build host:
 
 These are supplied-characterization BD-117.2 slices. The full bead, process
 qualification and regulatory product specifications remain open.
+
+## Hydrogen header dispatch (BD-117.1 partial)
+
+hydrogen_header::HydrogenHeaderCard mixes explicitly admitted molecular gas
+supplies at one declared header pressure and serves consumer hydrogen requests
+in a bound priority order. Capacities and requests are H2 nanomoles per
+accounting interval, including signed carries. Source and request nameplate
+violations refuse 111. Actual shortages within nameplate, inadequate purity and
+inadequate pressure instead return real deliveries, unmet H2 amounts and named
+binding passports. Sources below header pressure remain unchanged on their own
+unused outlets; remaining mixed gas leaves as surplus. No source, compressor or
+purification operation is inferred.
+
+A requested draw uses the smallest fraction on the supplied grid whose actual
+apportioned H2 meets demand, or all remaining stock when supply is insufficient.
+The actual finite-grain product must meet the consumer's rational purity
+minimum; a failed candidate leaves the gas for the next consumer. This policy
+does not optimize alternative blends or fractions. Duplicate H2 coordinates,
+undeclared species and trace pools refuse. Source and consumer identities,
+pressures, capacities, purity limits, priority order, grid and passports bind
+the configuration digest.
+
+network::hydrogen::HydrogenHeaderKernel exposes consumer outlets in priority
+order, then surplus, then one unused-source outlet for each source. Admitted
+inlet enthalpies mix adiabatically; draws partition signed enthalpy using the
+common exact apportioner. Empty material carries zero energy, and low-pressure
+sources retain their own inlet enthalpy. Actual requests also bind the operation
+card. This is a pressure-aware routing model with declared pressure metadata,
+not a compressor, equilibrium flash or pressure-dependent caloric model.
+
+Seventeen synthetic regression sources cover actual mixing, shortage and
+priority, pressure, exact purity, nanomole and coarse-grid decisions, signed carries,
+source and request capacities, duplicate hydrogen coordinates, card identity,
+and independent material and energy accounting. A hand-calculated fixture
+mixes 170 micromoles H2 in 200 micromoles gas, delivers 85 and 34 micromoles H2,
+and retains 51; its -100 J total enthalpy partitions as -50, -20 and -30 J.
+Rust syntax parsing and source/API review have run. Native execution remains
+pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test hydrogen_header
+
+Registry admission, calibrated pressure/flow envelopes, compression work,
+optimized allocation and consumer recycle-light-ends behavior remain separate
+work. This provisional common-header slice does not close BD-117.1.
+
+## Steam pressure headers and quality-qualified delivery (BD-118.2 partial)
+
+`network::steam::SteamHeaderKernel` mixes actual pure-H2O supplies on one declared
+plant enthalpy reference and serves interval demands in a bound priority order.
+Source and consumer pressures, source nameplates, request amounts, quality
+envelopes and constraint passports are explicit operating data. Sources below
+header pressure remain unchanged on separate unused outlets. Higher-pressure
+admitted sources undergo isenthalpic letdown: no work, heat, water or pressure
+boost is inferred. The fixed outlet roster is consumers, surplus/vent, then one
+unused outlet per source. A composer can connect the surplus or a declared draw
+to a lower-pressure header and conserve the actual water and enthalpy.
+
+A consumer requires a supplied inclusive specific-enthalpy band in J/kg on the
+same plant datum, characterized at the header pressure. Comparisons use actual
+signed extensive joules, exact H2O mass from the pinned atomic-weight table and
+checked integer cross-products. A missing band returns `QualityUnspecified`
+with no delivery. Cold or overheated water outside a supplied band returns
+`QualityLimited`; pressure deficits and actual supply shortages similarly
+report unmet demand and the named binding passport. Negative plant-datum
+enthalpies are valid. The band is caller-supplied characterization, not a phase
+certificate; this slice does not evaluate IF97 or convert an IF97 datum.
+
+Requests beyond summed nameplate or source amounts above nameplate refuse 111.
+Actual scarcity within nameplate returns only the existing stock. Native exact
+stream splitting chooses the minimum grid fraction meeting a request, or all
+remaining material on shortage; native exact apportionment partitions its
+signed enthalpy. The actual finite-grain child must satisfy its quality band.
+A failed child is rejected without consuming stock; this policy does not search
+for a larger acceptable draw. Empty material carries zero extensive energy,
+and unused supplies preserve their inlet enthalpy. Additional species or trace
+pools refuse instead of being silently treated as water.
+
+Seventeen synthetic regression cases cover independent water and energy
+witnesses, source pressure screening, consumer pressure requirements, high/low
+pressure cascades, shortage and priority, exact quality boundaries, missing
+quality, finite grains, signed carries, reference mismatches, source capacities,
+and configuration identity. The nominal witness mixes two 1 mol H2O supplies
+at 54,000 J each, delivers 1 and 0.5 mol at 54,000 and 27,000 J, and retains
+0.5 mol at 27,000 J. Unit-step audits independently check material, molecular
+and energy closure. Native compilation and execution remain pending on an
+authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test steam_header
+
+Boiler generation, turbine work, active desuperheating, pressure hydraulics,
+IF97 state evaluation/admission and an independently qualified datum transform
+remain separate work. This physical header slice does not close BD-118.2.
+
+## Actual-fuel steam generation (BD-118.2 partial)
+
+`network::fired_boiler::FiredBoilerKernel` consumes real pure-H2O feedwater,
+fuel and oxidant. Its three outlets are generated steam, unused feedwater and
+actual combustion flue gas. The combustion card consumes only actual oxygen;
+unburned fuel remains in the flue. Fuel/air inlet enthalpy minus the evaluated
+flue enthalpy supplies the available release. The declared recovery fraction
+bounds useful heat and supplies no separate HHV/LHV energy credit.
+
+The caloric package supplies a liquid feedwater state and a delivered vapor
+state at the declared steam pressure on one plant datum. Feedwater must carry
+the declared liquid-state enthalpy. Each selected material draw comes from the
+native exact splitter, and its share of original feedwater enthalpy follows
+actual apportioned water. Generated vapor pays its actual enthalpy increase.
+All remaining release is explicit rejected heat subject to its own capacity.
+The independent material/reaction audit includes boiler water, combustion
+water, residual fuel and every flue species. The independent first law is
+H_steam + H_unused_water + H_flue = H_water + H_fuel + H_air - Q_rejected.
+
+Requests, steam nameplate, feedwater admission capacity and absorbed-duty
+limits are interval quantities. Actual water allocation must satisfy each
+material bound even on coarse fraction grids; no rounding oversupply is
+accepted. A bounded binary search finds the largest allowed material draw.
+That complete draw is tried against its actual duty first. On a heat shortage,
+a second bounded search uses a monotone integer reservation instead of
+assuming the difference of independently rounded caloric ports is monotone:
+ceil((full-draw duty + 2 J) × actual draw / available water) + 2 J. Zero draw
+reserves zero. The accepted candidate is re-evaluated and must fit the
+reservation. This can conservatively retain a few joules plus one grid step;
+it never spends additional heat to conceal a rounding gap. The report exposes
+the reserve, generated and unserved steam, unused water, actual duty/rejection
+and the independent fuel, water, nameplate, heat-capacity and grid limits.
+
+With the synthetic regression data, one mol CH4 releases 779,200 J at the
+declared flue state; 75% recovery makes 584,400 J available. Eight mol liquid
+water gains 432,000 J to reach the supplied 400 K vapor state. Half the fuel
+produces 5.408 mol steam at a 1/1000 fraction grid, leaving 2.592 mol unused
+water. Zero fuel or zero oxygen at the supplied cold inlet/flue states produces
+no steam. Empty feedwater and zero steam demand preserve combustion products
+and reject all actual release. Negative formation-reference enthalpies and
+signed material carries remain supported.
+
+Seventeen regressions cover these independent witnesses, heat and material
+limits, requests on coarse grids, incomplete combustion, supplied-state and
+reference rejection, complete receipt identity and planted audit defects.
+Source/API review, Rust syntax parsing and independent integer arithmetic are
+complete; native execution remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test network_fired_boiler
+
+This is a provided-state physical service. The phase and pressure states are
+inputs, not an IF97 or saturation-equilibrium prediction. Boiler drums,
+blowdown/dissolved salts, pump work, burner dynamics and steam-property
+qualification remain separate work. No bead or operational qualification is
+closed by this slice.
+
+## L1 catalytic reformer material model (BD-115 partial)
+
+`reformer::ReformerCard` supplies a bounded L1 response over requested RON and
+the actual carbon-basis feed index `(C_N + 2 C_A) / (C_P + C_N + C_A)`. Every
+naphtha row must be an explicitly classified attributed paraffin, naphthene or
+aromatic account; defined gases use a separate recycle inlet. Unclassified
+hydrocarbon cannot disappear from the index. The native exact quality owner
+checks the naphtha before recycle mixing and enforces sulfur strictly below
+0.5 ppm, along with any tighter supplied limits.
+
+The admitted RON/feed grids and bilinear surfaces specify conversion fractions,
+not independently rounded product yields. Each channel names actual driver
+carbon and one admitted dehydrogenation, dehydrocyclization, hydrocracking or
+coke-laydown reaction. All channels request extents against the same opening
+naphtha. Shared exact apportionment chooses whole-micromole extents, retaining
+reactant on an exact tie, and the native reaction owner applies the combined
+`Nξ` once. Insufficient hydrogen or competing channels that overdraw a driver
+refuse the complete evaluation. Actual H2 and light products follow those
+extents; requested yield never creates missing material. Rational H/C bands
+check actual P/N/A and coke accounts with integer cross-products.
+
+Coke has a real C/H inventory and accumulates between intervals. The supplied
+law `a = a_fresh exp(-beta m_coke / m_clean)` reduces catalyst activity, and
+`WAIT = WAIT_base(RON, feed_index) - k ln(a)` supplies constant-severity
+temperature compensation. Both opening and closing states must satisfy coke
+capacity, minimum activity and maximum WAIT. Crossing an end-of-run limit
+refuses without changing any supplied inventory. Clean catalyst mass is a
+fixed normalization; it is not introduced into the reactive material ledger.
+Feed heteroatoms, ash and trace pools remain in the actual fluid effluent.
+
+The report retains opening/closing activity, WAIT and coke mass, actual feed
+and aromatic carbon, native extents and allocation receipts, net hydrogen and
+the exact quality result. Request identity binds source reactions, all supplied
+configuration, actual opening inventories and requested severity. Requested RON
+is the card's severity coordinate; it is not a measured product-octane result.
+Per-channel monotonicity alone does not assert universal monotonic net H2 yield.
+
+Synthetic regression sources independently project atoms, mass and reaction
+extents; exercise feed/severity response, sulfur and H/C limits, real coke
+accumulation, shortages, shared-driver overdraw, signed carries and large exact
+ties; and reject invalid surface, role, layout and weight admission. Native
+compilation and execution remain pending on an authorized RCH/DSR worker:
+
+    cargo test --locked -p forl-unitops --test reformer
+
+This is `SuppliedUnqualified` L1 development functionality. It does not close
+BD-115 or provide Smith L2 kinetics, octane FOPDT state, regeneration, refinery
+calibration, or independently verified truth-rung admission.
+
+### Reformer flowsheet ports and stored energy
+
+`network::reformer::ReformerKernel` binds the native admitted reaction matrix,
+response configuration, weights, both caloric laws, all routes and operating
+settings into one derived kernel identity. Its two inputs are naphtha and
+declared recycle gas; its three outputs are reformate, hydrogen-rich gas and
+LPG. Gas/LPG rosters must be disjoint defined species, H2 must enter the gas
+outlet, and every produced light species needs an explicit destination.
+P/N/A accounts and bound organic chlorine remain in reformate. This is a
+supplied whole-component separation rather than a phase-equilibrium prediction.
+
+One real coke holdup carries its native material inventory and stored internal
+energy across intervals. Fluid outlets and closing coke use the closing WAIT.
+The adapter preserves the actual opening U and derives
+`Q = H_out - H_in + U_close - U_open` on the common reference, with zero shaft
+work at its fixed external boundary. The separate `SolidCaloricCard` accounts
+for the coke's sensible heat and pressure-volume relation. Re-evaluating opening
+coke at the new WAIT would erase its warming duty; this adapter never does that.
+No independent reaction-heat credit is added to the formation-reference balance.
+
+Heat-duty, caloric-domain, catalyst and inventory refusals return no proposed
+state. The independent unit/plant audit receives the exact rebound reaction
+matrix, executed extents, all fluid products and actual closing coke. Supplied
+calorics, fixed routing and constant-severity compensation do not qualify
+reaction heat, wall/support thermal inertia or industrial circulation dynamics.
+
+Focused native adapter regressions check independent closure, retained opening
+U, reference and empty-stock energy guards, complete product routing, reaction
+matrix identity and atomic refusals:
+
+    cargo test --locked -p forl-unitops --test network_reformer

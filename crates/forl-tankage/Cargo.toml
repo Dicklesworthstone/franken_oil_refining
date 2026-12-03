@@ -1,0 +1,19 @@
+[package]
+name = "forl-tankage"
+description = "Exact well-mixed tank inventories and atomic physical transfers"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-stream.workspace = true
+forl-types.workspace = true
+
+[dev-dependencies]
+forl-balance = { path = "../forl-balance" }
+forl-basis.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,340 @@
+# Operational interval settlement
+
+This crate implements a bounded physical integration slice of BD-149.2
+(for plan §25.3), joining exact tank stocks to an admitted flowsheet sequence.
+It is a reusable pure transaction over caller-supplied operating intervals.
+Physical boundary transactions also admit replenishment, transfers and lifts at
+the accepted process cursor, without rebuilding or mutably exposing the world.
+
+## Accepted state and time
+
+An OperationalState owns a TankFarm and a FlowsheetSequence. The sequence is
+admitted first against the graph, component layout, atomic weights, initial
+process holdups/recycle guesses, and a lifetime cumulative absolute energy
+residual budget. Construction requires the farm to use the same layout and
+atomic-weight identities. No tank may have a last-change timestamp later than
+the sequence cursor.
+
+Every operation covers exactly [state.now(), operation.end), with end strictly
+greater than start. The caller supplies complete integrated material amounts,
+duties, capacities and operating-card data for that interval. This crate does
+not turn rates into quantities, sample wall time, interpolate continuous
+dynamics, invent startup/shutdown behavior, or schedule boundary events.
+
+The admitted process sequence retains strict graph, kernel/card, layout and
+atomic-weight pins across intervals. Its existing cumulative material and energy
+accounting, telescoping process holdups, exact recycle convergence and lifetime
+residual budget are reused. An operating-mode/card change is never silently
+repinned. The explicit boundary operation described below changes compatible
+kernels while retaining the entire accepted physical and accounting history.
+
+## Explicit operating decisions
+
+`transition_kernels(current_graph, replacement_graph, OperatingTransition)`
+accepts a caller-admitted decision only at the current settled boundary. The
+request identifies the expected world head, expected old kernel set and decision.
+The sequence additionally checks its exact prior history identity, so replay
+cannot succeed after a same-boundary mode change and explicit reversal.
+
+The current graph must match the accepted sequence, and the replacement must
+retain its topology, material/energy port rosters, utility and feed envelopes,
+closure definition, energy reference, rungs and numerical tolerances. This
+operation cannot relax a capacity limit or promote fidelity. Replacement cards
+remain subject to caller admission; the operation itself is no qualification or
+authority grant.
+
+An accepted decision changes only the kernel pin and chained identities. It
+preserves all tank stocks and release coverage, process holdups and recycle
+guesses, time, accepted-interval count, cumulative material and energy totals,
+and the original lifetime residual budget. Its receipt retains the native
+kernel-change evidence and becomes the predecessor of the next interval
+receipt. A failed subsequent interval preserves the accepted decision and all
+prior physical totals; reverting the decision requires another explicit change.
+
+This is a pure boundary operation. It does not implement the Class-9 role/seat
+ordering, ActorPort, observation availability, control authorization, event
+queue, model-admission registry or complete WorldRunner in the plan.
+
+## Complete physical routing
+
+Charges and external feeds together must cover every graph feed exactly once.
+An unknown, duplicate, missing or multiply claimed feed refuses before physical
+evaluation. Every graph product must have exactly one destination: a named tank
+with a supplied segregation class, or an explicit export. An empty product also
+needs a route; a caller cannot omit an inconvenient nonempty product.
+
+A source tank can appear only once in an interval. Its DrawFraction is applied
+to its complete opening inventory by the existing exact integer apportioner,
+including signed sub-micromole carries, attributed element columns, traces and
+ash. Actual achieved material and mass govern heel, minimum-stock and release
+coverage checks. Use an admitted process splitter for several destinations from
+one tank draw. Multiple sequential fractional draws are not interpreted as
+simultaneous requests.
+
+If required_spec is present, withdrawal uses native covered-withdrawal admission.
+All native allocation, origin, coverage, segregation and capacity errors remain
+available in the returned error; the wrapper relays established refusal codes
+and invents no chronology code.
+
+The caloric callback receives the actual withdrawn StreamInventory and its
+TankCharge. It returns only TotalEnthalpy, so it cannot substitute a material
+quantity. It must use the supplied enthalpy_model identity, the declared common
+reference and a pure deterministic physical model. The actual result is bound
+into the settlement receipt. A foreign reference refuses; the flowsheet rejects
+nonzero enthalpy attached to empty material. The wrapper does not authenticate
+a callback's physical characterization or certify an arbitrary supplied model.
+
+Every destination tank receives all its products in one canonical native n-ary
+receive operation at the closing boundary. Product-route vector order therefore
+cannot cause extra tank generations or extra origin-retention passes. The
+native segregation rules and final complete-stock mass envelope govern the
+combined fill. A source tank can also be a destination; its end-of-interval
+rundown does not fund its opening draw.
+
+Withdrawals preserve their native TankContents, including any source crude/slop
+origin witness, in ChargeReceipt. Process products enter tankage as plain
+material. A Crude or Slop destination requiring origin attribution therefore
+refuses natively. This slice does not manufacture an origin-transfer law,
+reconstruct hidden residual history, or add product cohorts.
+
+## Atomic publication and independent closure
+
+The executor validates the complete maps, clones the farm and process sequence,
+draws feed from the candidate farm, evaluates the actual draw enthalpies, and
+advances the candidate flowsheet sequence. It then routes actual accepted
+products and performs one independent whole-material-boundary audit using the
+flowsheet layer's existing balance implementation.
+
+The audit boundary contains:
+
+- Opening: every tank inventory and every physical process holdup.
+- Closing: every candidate tank inventory and closing physical process holdup.
+- Inflows: explicit external process feeds only.
+- Outflows: explicitly exported process products only.
+- Sinks: every declared physical sink in the accepted kernel results.
+
+Tank charges, products received into tanks and internal graph connections stay
+inside this combined boundary. Numerical recycle tears are checkpoint state,
+not physical inventory. Actual reacting molecular closure is independently
+checked by the existing unit/flowsheet audits before the final material audit.
+
+Only after all checks and receipt construction succeed does the executor publish
+the complete farm, process sequence, cumulative totals, time cursor, composite
+checkpoint identity and settlement-chain head. A later receiving-tank capacity
+failure cannot publish earlier tank draws, partial rundowns, process holdups,
+release consumption, cumulative residual spending or a new cursor.
+
+Caller-owned work meters still charge failed/trial evaluations. Kernels and the
+caloric callback must be pure: IO or mutation of external state cannot be
+rolled back by this in-memory transaction. Cloning a checkpoint supports a
+separately tracked branch; it does not provide global deduplication or durability.
+
+## Physical arrivals, transfers and lifts at interval boundaries
+
+`OperationalState::settle_boundary` accepts an actual `BoundaryOperation`
+stamped exactly at `state.now()`. It therefore follows settlement of the previous
+half-open physical interval; it cannot backdate a cargo or make a future arrival
+available early. Its context must match the sequence's pinned graph, kernels,
+component layout and atomic weights. The transaction changes no process time,
+holdup, recycle checkpoint, cumulative physical totals or residual budget.
+
+An operation carries an expected settlement-chain head and stable logical IDs
+for every arrival and draw. A stale head refuses before any physical mutation,
+so replaying the same request cannot receive cargo or consume stock twice.
+The caller must explicitly bind the new head for a new intended transaction.
+IDs are unique across the complete batch and vectors are sorted by those IDs;
+there is no durable/global deduplication log or authenticated movement identity.
+
+Arrivals supply real `TankContents`, destination and segregation class. A draw
+names one source, exact native `DrawFraction`, optional required specification,
+and either an internal tank destination or explicit physical export. Each source
+may appear only once, preventing ambiguous sequential interpretation of several
+fractions. Self-transfers refuse. Internal transfer segregation is inherited
+from the actual source tank; an accompanying clean arrival cannot relabel it.
+Native origin-bearing contents and all material/origin split receipts survive.
+
+All draws use opening stocks. Only after every source withdrawal succeeds are
+the actual transferred stocks combined with external arrivals, sorted by ID and
+passed to one native n-ary receive per destination. This produces one destination
+generation increment and one origin-retention pass for the complete simultaneous
+fill. A cargo arriving at the same instant cannot fund that instant's draw;
+cyclic transfers likewise exchange only stock actually held at the opening.
+An outgoing draw can free capacity for a subsequent same-boundary receipt.
+
+Every export from a `Product`-service tank must supply `required_spec` and pass
+native `withdraw_covered`. Covered draws from any service enforce the same exact
+generation, specification and actual-mass allowance checks. Other tank services
+may make explicitly uncovered physical exports. Internal Product relocations
+remain native physical draws and reduce any existing coverage. An arrival
+invalidates old release generation normally; no boundary operation issues or
+renews coverage, asserts a quality result or confers authority to lift material.
+
+The whole batch stages on a cloned farm and independently audits the complete
+opening and closing tank stocks plus unchanged physical process holdups. Only
+actual external arrivals enter inflows and only actual lifts enter outflows;
+internal transfers are absent from both external columns. A later capacity,
+segregation, coverage, origin or accounting failure discards every earlier draw,
+fill, generation change and coverage debit. The returned export map contains
+actual `TankContents`, including any origin witness, rather than requested mass.
+
+The accepted boundary receipt binds the expected/previous head, before/after
+checkpoint identities, canonical operation, native movement and allocation
+proofs, actual exports and independent material closure. It advances the same
+chain consumed by the next process interval. It neither advances the process
+sequence nor manufactures interval production. This is a physical Class-3
+boundary slice; clock/event scheduling, period close, cargo title, custody
+tickets, product certification, release authority and money remain separate.
+
+Twelve regression sources cover actual replenishment, transfer and covered
+offtake, exact signed-carry/salt closure, one n-ary fill, permutation invariance,
+opening-stock-only cyclic movements, late rollback including coverage, stale
+retry, Product release enforcement, stale generation, inherited segregation,
+tracked-origin mass and the following process interval's real consumption and
+chain continuation. Rust syntax, source/API review and independent integer
+witnesses are checked; native execution remains pending on an authorized worker:
+
+    cargo test --locked -p forl-world --test boundary
+
+## Energy scope
+
+The actual flowsheet still audits common-reference inlet/outlet enthalpy,
+process holdup internal energy U, heat and work at every interval and cumulatively.
+A genuine process accumulator must supply U and any appropriate work; flow
+enthalpy H is not relabeled as stored energy.
+
+TankFarm in this slice stores material and coverage only. It has no admitted
+tank geometry, pressure-volume relation, heat capacity, mixing/stratification
+model, vapor losses or heat-loss model. Consequently the final independent
+combined boundary is a material audit, and no whole tank-plus-process first-law
+closure, storage temperature or heat-loss prediction is asserted. A thermal
+tank feature needs those physical laws and an admitted state representation.
+
+## Identities and evidence
+
+The composite checkpoint digest binds the native farm state and the process
+sequence's complete admitted history/checkpoint identity. The world settlement
+head is separate, avoiding a circular receipt/after-state hash.
+
+A receipt binds the previous settlement head; opening and closing checkpoint
+digests; interval; process sequence step; canonical operation; graph/kernel and
+numerical-budget inputs; actual caloric-model identity and inlet enthalpies;
+native tank movements; material and origin apportionment proofs; actual exports;
+the accepted flowsheet receipt; and the independent combined material closure.
+Each successful receipt's after_state equals state.digest(), and its digest
+equals state.head(). A rejected interval returns no accepted receipt.
+
+The full FlowsheetResult remains evidence in SettlementResult. Its product
+streams are execution outputs; streams routed to tanks are already in the
+accepted stock and must not be counted again as external exports. The exports
+map is the explicit outward material boundary. process_sequence() exposes the
+native process cumulative totals and history without mutable access.
+
+The new world receipt identity is provisional. This crate does not claim the
+sealed PlantWorld, ActorPort projection, addressed event scheduler, custody/title
+journal, money settlement, durable/checkpoint schema, authenticated provenance,
+cross-ISA equivalence or qualified refinery operating data required by the
+complete plan.
+
+## Corrective blend settlement at the accepted boundary
+
+`OperationalState::settle_blend` publishes an immutable `BlendProposal` through
+the accepted world. Its time must equal the process cursor, its caller-supplied
+expected head must still be current, and the physical context must match the
+accepted graph/kernel, component layout and atomic-weight pins. This protects
+against an intervening same-boundary decision even when tank stock is unchanged.
+
+The existing proposal executor stages the farm, checks complete opening-stock
+and quality/model identities, reruns the actual native blend, and verifies the
+projected farm and native evidence. An independent whole-material audit includes
+every opening/closing tank and every unchanged physical process holdup, with
+no external inflows, outflows or sinks. Recycle guesses remain numerical state.
+
+All fallible work precedes publication. Success changes only the farm, composite
+state identity and settlement-chain head. The process sequence, time cursor,
+accepted-interval count, cumulative material/energy totals and lifetime residual
+budget remain unchanged. Failure preserves the complete accepted checkpoint.
+The returned receipt binds the previous history head, before/after states,
+proposal, native execution and material closure; the next physical transaction
+continues that history. Characterized execution returns native updated profiles.
+
+This is physical execution of a bounded operational recipe, without issuing
+release coverage, custody/title, money settlement or planner qualification.
+The native tankage coverage and exact quality rules remain authoritative. The
+regression sources are checked statically; native validation remains pending:
+
+    cargo test --locked -p forl-world --test blend_search --test blend_settlement
+
+## Replenished operating-season composition
+
+The `replenished_dispatch` example preserves one OperationalState across
+production, a refused full-stock rundown, boundary logistics and renewed
+production. It reuses the actual L0 cracking, native tankage and explicit
+constant-TP gas accumulator in `plant_dispatch`. Its borrowed `with_plant`
+composer is public for that composition; no duplicate physical graph is built.
+
+The first one-hour interval produces 514 g into a 700 g intermediate tank.
+A subsequent two-mol charge would make 1028 g and refuses atomically. At the
+accepted boundary, an actual 514 g intermediate export and actual oil/H2
+arrivals permit the next explicitly supplied two-hour interval. The default
+next interval produces another 514 g. With the `hold` control, incoming cargo
+is accepted but the full-stock production refusal remains, without advancing
+the accepted cursor. Replaying the cargo/lift batch fails its expected-head
+check and leaves the accepted checkpoint unchanged.
+
+Whole-season accounting includes opening tanks and physical process holdup,
+actual incoming cargo, all explicit exports, and closing stocks/holdup. The
+independent default mass witness in grams is:
+
+    2764.390002437 + 691.390002437 = 514 + 8.070003482 + 2933.710001392
+
+The old gas-buffer contents are the next interval's actual export; its newly
+produced gas remains in the closing holdup. Seven regressions independently
+project every element, trace and ash account, verify process energy closure,
+stock/cursor/coverage rollback, deterministic history and nonuniform interval
+quantities. Missing oil cargo reduces the next product to 385.5 g rather than
+inventing the absent charge.
+
+All exported oil in this fixture is explicitly Intermediate service. The
+replenished internal feed is also Intermediate and omits the original
+fixture-only feed coverage requirement after its generation becomes stale.
+No Product release requirement is bypassed, no coverage is minted, and no
+custody, title or commercial sale is claimed. Source/API, Rust syntax and
+independent integer calculations are checked; native execution remains pending:
+
+    cargo test --locked -p forl-world --test replenished_dispatch
+    cargo run --locked -p forl-world --example replenished_dispatch -- lift
+
+## Executable fixture and regression sources
+
+The `plant_dispatch` example reuses the declared synthetic L0 reaction and
+caloric data in the existing flowsheet fixture. It draws stored oil and H2 over
+three contiguous intervals, sends two actual liquid products to one tank,
+stores residue separately, and carries off-gas through a physical accumulator.
+The accumulator stores internal energy as H minus its explicit ideal-gas PV;
+its expansion/compression work enters the process first law.
+After two naphtha-mode intervals, the example explicitly switches to distillate
+mode before its third interval. The declared synthetic stoichiometry predicts
+514 g product in each naphtha interval and 512 g in the distillate interval,
+for 1540 g stored product, without restarting the process checkpoint.
+
+Fourteen native regression cases independently project atoms and ash from the
+fixture formulas, check total material across stocks/exports, calculate the
+process energy balance, and exercise late capacity, actual H2 shortage, utility,
+work, mapping, chronology and pinned-context refusals. Full operational
+checkpoints, including the accepted sequence and release coverage, are compared
+before and after refusals. Smaller accepted retries demonstrate that failed
+intervals neither consume stock nor advance history.
+The added cases exercise actual product changes after an explicit decision,
+unchanged cumulative accounting, rejected stale/time-mismatched decisions,
+same-boundary mode-cycle replay, a forbidden utility-envelope change and a late
+capacity failure after an accepted mode change. The smaller distillate retry
+predicts 898 g total stored product against a 1000 g capacity.
+
+On an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-world --test settlement
+    cargo run --locked -p forl-world --example plant_dispatch
+
+Source/API review, WASM formatting, Rust syntax parsing and independent arithmetic
+checks were completed. These native tests and the executable fixture require an
+authorized Rust build worker; they have not been compiled or run in this session.

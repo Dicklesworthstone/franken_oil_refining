@@ -111,6 +111,482 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Keep operating through cargo arrivals and storage congestion
+
+`OperationalState::settle_boundary` receives real cargo, transfers opening
+stocks and lifts physical inventory at the accepted process cursor. All draws
+use opening stock; each destination gets one canonical n-ary fill afterward.
+An independent whole-material audit precedes atomic publication. A request
+binds the expected history head, so replaying an accepted cargo or lift refuses.
+Product-service exports require a supplied specification and native current
+coverage. This physical transaction does not issue custody or sale authority.
+
+The `replenished_dispatch` example keeps one world through production, a tank
+capacity refusal, an intermediate export, real oil/H2 arrivals and further
+production. Its 700 g intermediate tank receives 514 g in the first interval;
+a second charge would raise that stock to 1028 g and refuses with the entire
+checkpoint unchanged. Exporting the existing 514 g frees capacity. Actual
+cargo replenishes the feed and H2 tanks, and the next two-hour interval produces
+another 514 g from explicit integrated quantities. Holding the intermediate
+instead keeps the next interval blocked even after the new cargo arrives.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example replenished_dispatch -- lift
+cargo run --locked -p forl-world --example replenished_dispatch -- hold
+cargo test --locked -p forl-world --test boundary --test replenished_dispatch
+```
+
+The optional cargo arguments are oil-equivalent and hydrogen micromoles. Their
+actual synthetic inventories include trace/ash and nitrogen/carry accounts.
+The default independent mass witness is 2764.390002437 g opening inventory plus
+691.390002437 g arrivals, equal to 514 g intermediate export, 8.070003482 g
+process export and 2933.710001392 g closing stocks/holdup. Internal rundowns are
+not counted twice. Twelve boundary and seven composed regressions have source,
+syntax and independent arithmetic checks; native execution remains pending.
+
+## Settle stored feed and process state as one operating interval
+
+The new `forl-world::OperationalState` composes exact `TankFarm` stocks with
+the admitted `FlowsheetSequence`. A settlement consumes actual tank withdrawals,
+evaluates their inlet enthalpy, advances the audited process, receives actual
+products into storage and checks the complete material boundary before publishing
+the new checkpoint. Every feed and product has exactly one declared route.
+Products sharing a tank arrive in one simultaneous fill.
+
+A late receiving-tank capacity refusal leaves source withdrawals, release
+coverage, process holdups, cumulative balances, time and receipt history unchanged.
+The same interval can then be retried with a smaller physical charge. The
+process sequence retains strict graph/card pins between explicit boundary
+operating decisions and preserves its original lifetime energy-residual budget.
+A compatible mode change keeps stocks, holdups, time and cumulative accounting;
+ordinary settlement never silently accepts a changed model.
+
+The `plant_dispatch` example runs three contiguous intervals through the
+existing synthetic L0 cracking model and seven-draw separator. It combines
+naphtha and distillate in one storage tank, stores residue separately, and
+routes off-gas through an explicit constant-temperature/pressure accumulator.
+The accumulator stores `U = H - PV`, exports its previous physical stock,
+and accounts for expansion/compression work. After two naphtha-mode intervals,
+it explicitly switches to distillate mode before the third interval without
+restarting the accepted process or storage history.
+
+On an authorized **RCH worker or DSR build host**:
+
+```bash
+cargo test --locked -p forl-world --test settlement
+cargo run --locked -p forl-world --example plant_dispatch
+
+# Product capacity (g), residue capacity (g), available hydrogen (micromoles).
+cargo run --locked -p forl-world --example plant_dispatch -- 1100 600 30000000
+cargo run --locked -p forl-world --example plant_dispatch -- 2000 1 30000000
+cargo run --locked -p forl-world --example plant_dispatch -- 2000 600 10000000
+```
+
+The default fixture's independently calculated final mixed-product stock is
+**1540 g** after three equal oil charges: 514 g in each naphtha-mode interval
+and 512 g in the final distillate-mode interval. Its tests project atoms from explicit
+formulas independently of the production material-audit helper and check the
+process first law across real holdup changes. They also exercise canonical
+routing, late capacity, actual H2 and shared-heat shortages, work exhaustion,
+complete maps, replay/gap rejection, strict model pins and smaller retries.
+
+Fourteen native regression cases cover settlement and explicit mode changes,
+including stale decisions, same-boundary mode-cycle replay and a late capacity
+refusal after an accepted change. Source/API, syntax and independent arithmetic
+reviews are complete; native execution remains pending on an authorized build
+worker. Tankage remains material-only, so this slice does
+not claim a combined tank-plus-process thermal model. It also does not complete
+the sealed actor-facing world, event scheduler, custody or money settlement.
+See [the operational settlement contract](crates/forl-world/CONTRACT.md).
+
+## Choose corrective blend recipes from available stock
+
+`forl-world::blend_search` searches a declared finite grid of source-tank draw
+fractions against actual opening inventories and the destination heel. Every
+candidate runs the native tankage transaction, exact elemental quality checks
+and, when supplied, the nonlinear Refutas viscosity check. Source heels,
+segregation and destination capacity remain binding. Search leaves stocks
+unchanged; executing the selected immutable proposal checks the current farm
+and all quality evidence again before publishing the native blend.
+
+`OperationalState::settle_blend` applies that proposal to the accepted world at
+its current process boundary. It checks the expected history head and pinned
+physical context, reruns the proposal against staged stocks, and independently
+audits every tank plus unchanged process holdup before publishing. Its receipt
+joins the same history as production and cargo transactions. A stale head,
+stock, specification or model refuses without changing the checkpoint; an
+accepted blend advances neither process time nor cumulative process totals.
+Characterized execution returns updated profiles for subsequent decisions.
+
+The objective minimizes a supplied dimensionless preference times actual
+withdrawn mass, then total moved mass and canonical fractions. Candidate
+budgets are mandatory. Results distinguish an exhaustive grid from an
+incomplete search; a partial search without a passing recipe is not a proof
+of infeasibility. This is a bounded operational explorer, not a general LP or
+pooling solver, monetary valuation or Slate `PlanCertificate`.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example blend_recipe -- 40 7
+cargo run --locked -p forl-world --example blend_recipe -- 32 7
+cargo test --locked -p forl-world --test blend_search --test blend_settlement
+```
+
+The synthetic example has 400 g existing product containing 40 g sulfur and
+600 g sulfur-free clean stock. It searches seven fractions from zero to a full
+draw. A nominal two-thirds draw actually delivers 399.999996 g after exact
+integer allocation, so the 5% sulfur limit still fails. The next fraction
+delivers 500.000004 g and produces 900.000004 g at an estimated 34.855373514 cSt.
+A tighter 32 cSt ceiling requires all 600 g, giving 1000 g at 30.121417189 cSt.
+
+Thirteen regression sources cover actual-stock feasibility, exact grain effects,
+nonlinear quality, canonical ties, bounded search, fatal evidence errors and
+stale-proposal refusal. Seven additional world regressions cover conserved
+stock, unchanged process state, stale decisions, evidence/context rollback and
+continuation into later logistics and production. Source/API, syntax and independent integer/Refutas
+calculations are checked; native execution remains pending. See
+[`BLEND_SEARCH.md`](crates/forl-world/BLEND_SEARCH.md) for API and scope.
+
+## Blend actual stocks against nonlinear viscosity and exact composition
+
+`forl-stream::blend` supplies inventory-bound homogeneous-oil characterization
+and the plan's mass-weighted Refutas viscosity rule. Its property calculation
+uses actual complete inventory masses, including carries, traces, salts and ash.
+A 50/50 mass blend of 10 and 380 cSt oils predicts approximately **42.16165 cSt**;
+a linear average would give 195 cSt. Model and grade temperatures must match.
+
+`TankFarm::blend_characterized` composes this rule with native atomic tank
+blending and existing exact element specifications. It includes the destination's
+opening stock, verifies tank generations and actual inventory bindings, and
+returns derived profiles for the accepted destination and retained source stocks.
+A late viscosity or composition refusal publishes no tank movement. Passing
+physical constraints does not create or refresh product-release authority.
+
+On an authorized **RCH worker or DSR build host**:
+
+```bash
+cargo test --locked -p forl-stream --test blend
+cargo test --locked -p forl-tankage --test characterized_blending
+```
+
+The 27 added regression cases cover nonlinear numerical witnesses, actual
+integer draw weights, full-mass composition, stale stock and generation binding,
+successive blends, heel-induced refusal, temperature mismatch, deterministic
+replay and release invalidation. They have source/API and independent numerical
+review; native execution remains pending. These are supplied Newtonian-oil
+estimates at a declared temperature, with no inferred ASTM qualification,
+laboratory observation, RVP/RON/RT-70J model or certification authority.
+See the [stream](crates/forl-stream/CONTRACT.md) and
+[tankage](crates/forl-tankage/CONTRACT.md) contracts.
+
+## Convert actual feed with bounded L0 operating modes
+
+`forl-unitops::l0::L0ConversionCard` adds reacting conversion vectors with
+named modes and bounded delta-base controls. Each channel derives its maximum
+integer extent from an actual reactant account and an admitted reaction column.
+The existing exact apportioner settles the requested conversion, and the
+balance engine applies all extents together. Missing hydrogen or competing
+channels that overdraw feed refuse the complete operation. Product H/C limits
+are checked against the integer inventories, including quantities above the
+exact range of floating-point integers.
+
+The `l0_conversion` flowsheet example supplies actual heavy feed and hydrogen,
+runs two competing synthetic cracking routes, and sends the resulting material
+through a separately characterized product separator. Changing mode changes
+naphtha, distillate, hydrogen consumption and actual utility demand. The common
+heating capacity is enforced on the audited operating point, while every
+species, trace, ash account and energy leg remains on the plant boundary.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo test --locked -p forl-unitops --test l0_conversion
+cargo test --locked -p forl-flowsheet --test network_l0_conversion
+# Mode, severity, H2 supply in micromoles, shared heating capacity in joules.
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 2500000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- distillate 0 2500000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 1 2500000 300000
+# Deliberate refusals: actual H2 is 37 nmol short; heating is one joule short.
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 1750000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 2500000 225124
+```
+
+For the same synthetic 343.390002437 g total inlet, independent integer and
+caloric calculations give these regression expectations:
+
+| Mode | Severity | Naphtha | Distillate | H2 consumed | Shared heating |
+|---|---:|---:|---:|---:|---:|
+| Naphtha | 0 | 172 g | 85 g | 1.75 mol | 225,125 J |
+| Distillate | 0 | 86 g | 170 g | 1.25 mol | 233,675 J |
+| Naphtha | 1 | 206.4 g | 119 g | 2.15 mol | 216,625 J |
+
+Unconverted material and all remaining gas leave through explicit outlets.
+Native execution remains pending. These supplied stoichiometric proxies and
+caloric coefficients are synthetic; the declared vector basis is reactant
+conversion fraction, and reports explicitly carry L0 and decision-only credit.
+Calibrated mass/volume yield tables, the complete family roster, density and
+custody quantities, and full BD-119 qualification remain open.
+
+## Store and dispatch physical inventory across intervals
+
+`forl-tankage` adds a well-mixed tank farm with stock carried across intervals,
+canonical simultaneous receipts, exact proportional draws and atomic internal
+transfers. Declared mass envelopes enforce heel, minimum remaining stock and
+capacity on the actual apportioned material, including signed molecular carries,
+salts, bound chlorine and ash. A rejected destination leaves both tanks unchanged.
+The caller injects the existing exact apportioner through `forl-stream`; tankage
+implements no second allocator.
+
+Crude and slop retain origin attribution at the actual integer child masses.
+Product tanks admit no origin cohorts. Nonzero receipts advance the tank quality
+generation; homogeneous draws preserve it and debit any released quantity.
+Covered withdrawals check tank identity, generation, effective specification and
+remaining coverage in the same staged operation as the physical draw. Those
+checks supply typed verdicts, not a certificate or authority to lift product.
+
+The `tank_dispatch` example receives two cargos, transfers crude to a charge
+tank, runs three actual `CutCard` charges over successive intervals and stores
+the returned products in separately segregated tanks. Each complete charge is
+staged with every rundown and an independent molecular/material audit. If a
+product tank cannot accept its output, the charge consumes no feed and publishes
+no partial rundown.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo test --locked -p forl-tankage --test exact_movements --test coverage
+cargo test --locked -p forl-types --test tank_ids
+cargo test --locked -p forl-unitops --test tank_dispatch
+# Naphtha and sour-water tank capacities, in mg.
+cargo run --locked -p forl-unitops --example tank_dispatch -- 20000 5000
+# Deliberate downstream capacity refusals.
+cargo run --locked -p forl-unitops --example tank_dispatch -- 1 5000
+cargo run --locked -p forl-unitops --example tank_dispatch -- 20000 1
+```
+
+The supplied synthetic cargos total 48.02977592 g. Independently calculated
+charges are 12.00744398 g, 6.00372199 g and 12.00744398 g; complete stocks and
+products retain every molecular, elemental, trace and ash account. These are
+regression expectations; native execution remains pending. The example is
+material-only. This first tankage slice uses mass limits, not geometric fill
+levels, density or custody volumes; layered mixing, deposition, custody and
+full BD-123.1 qualification remain separate work.
+
+## Generate stripping steam from actual fuel, oxygen and feedwater
+
+The `boiler_stripping` example connects a fired boiler to HP and LP headers and
+then to the sour-water stripper. Steam is an actual draw from feedwater, whose
+enthalpy increase must fit the heat recovered from real fuel/air combustion.
+Fuel or oxygen shortage reduces delivered steam and contaminant removal.
+Combustion water stays in the separate flue outlet; it cannot replace missing
+boiler feedwater. Unused water, excess steam, flue and treatment products all
+remain explicit physical outlets.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example boiler_stripping
+cargo run --locked -p forl-flowsheet --example boiler_stripping -- 1000000 2000000 8000000 2000000
+cargo test --locked -p forl-unitops --test network_fired_boiler
+cargo test --locked -p forl-flowsheet --test network_boiler_stripping
+```
+
+Arguments are methane, oxygen, feedwater and HP demand, all in micromoles.
+The oxidant fixture includes four actual moles N2 per mole O2. In the supplied
+nominal calculation, 2 mol CH4 and 4 mol O2 fund 8 mol steam at 550 K. The boiler
+reports 610,400 J combustion release, 475,200 J absorbed steam duty and 135,200 J
+rejected heat. After the HP service takes 2 mol, the remaining 6 mol feeds the
+stripper. Its supplied sensible energy reduces the separate SWS heating demand
+to 202,050 J; the whole external energy boundary closes at 66,850 J net heat.
+
+The boiler enforces actual water/nameplate limits, supplied recovery and duty
+limits, and a conservative integer heat reservation with a final caloric
+recheck. It uses provided liquid/vapor states on one reference, with explicit
+cold standby and firing states in this fixture. It does not infer IF97 states,
+flame temperature, saturation, blowdown or boiler startup dynamics. Seventeen
+kernel and eight composed regression cases have source/API, syntax and
+independent arithmetic checks; native execution remains pending.
+
+## Deliver pressure-qualified steam to actual sour-water stripping
+
+The `steam_stripping` example connects a high-pressure header, its actual
+surplus, a low-pressure header and a sour-water stripper. The supplied source
+must meet the declared pressure and specific-enthalpy quality envelope before
+it can serve a consumer. Cold water, missing quality data and low-pressure
+supplies produce unmet demand; unused material and enthalpy remain explicit
+outlets. Higher-pressure delivery lets down isenthalpically without inferred
+heat or work.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example steam_stripping
+# A supply reduction leaves less real steam after the HP service's priority draw.
+cargo run --locked -p forl-flowsheet --example steam_stripping -- 5000000 3000000 hot 2000000
+# The same water quantity at the supplied cold state cannot qualify as steam.
+cargo run --locked -p forl-flowsheet --example steam_stripping -- 8000000 3000000 cold 2000000
+cargo test --locked -p forl-unitops --test steam_header
+cargo test --locked -p forl-flowsheet --test network_steam_stripping
+```
+
+Arguments are source water µmol, source pressure Pa, `hot` or `cold`, and HP
+demand µmol. In the default synthetic calculation, 8 mol source water serves
+2 mol HP demand and 6 mol stripping steam; the stripped liquid retains 0.1 mol
+H2S and 0.1 mol NH3. Reducing supply to 5 mol leaves 3 mol stripping steam and
+raises those residuals to 0.5 mol H2S and 0.3 mol NH3. All water, sulfur,
+nitrogen and extensive energy remain on the actual external plant boundary.
+
+The header uses supplied caloric states on one plant datum. It is not an IF97
+evaluator, boiler model, hydraulic solve or independent phase certificate.
+Seventeen header cases and nine composed cases are source/API and syntax
+checked with independent numeric witnesses; native execution remains pending
+on the authorized build route.
+
+## Treat actual desalter brine and stripped sour water
+
+The `water_treatment` example connects actual desalter brine and actual
+sour-water-stripper water to a three-product treatment model. Supplied physical
+recoveries return effluent, recovered oil and treatment residue; each molecular,
+elemental and trace account remains in one of those products. Treatment capacity
+is checked against the exact mixed feed mass. Independent material audits cover
+each stage and the complete external boundary, and the downstream receipt binds
+both upstream stage receipts.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# Maximum salt removal (%), actual SWS steam (umol), wastewater capacity (mg).
+cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 500000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 0 500000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 331000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 0 331000
+cargo test --locked -p forl-unitops --test wastewater --test network_wastewater --test water_treatment_train
+```
+
+The supplied synthetic fixture independently expects 330.6034499 g of treatment
+feed, split into 318.1237932 g of effluent, 11.3400567 g of recovered oil and
+1.1396 g of residue. Removing stripping steam retains more actual contaminants
+upstream and raises treatment feed to 335.0234499 g. The 331 g capacity therefore
+accepts the nominal case and refuses the zero-steam case with code 111. These
+are regression expectations; native execution remains pending.
+
+Ten native, eight network and six composition regressions cover exact material
+recovery, capacities, signed carries, real upstream coupling, receipt ancestry
+and independently audited enthalpy duties. The composition example is explicitly
+material-only; the reusable network adapter separately evaluates all three
+outlet enthalpies and the required signed utility heat. These supplied physical
+recoveries do not model biological destruction, COD assays or permit compliance.
+
+## Couple cooling duty to weather and actual water supply
+
+The `cooling_service` example runs a two-stream cooling-water kernel: actual
+process material loses exactly the heat gained by the actual water return.
+Weather supplies the wet-bulb temperature; a characterized approach, exchanger
+area and clean heat-transfer coefficient, fouling resistance, return-temperature
+ceiling and rated duty determine the usable capacity. The report exposes
+delivered and unmet cooling and the limiting constraints.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# Wet bulb (K), actual cooling water (%), fouling (m² K/W), requested cooling (J).
+cargo run --locked -p forl-unitops --example cooling_service -- 295 100 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 315 100 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 295 1 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 295 0 0 300000
+cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_water
+```
+
+The supplied synthetic fixture independently expects 255,600 J at the nominal
+weather, 230,040 J with the hotter wet bulb, 3,834 J with one percent of the
+actual water, and zero with no water. The first two cases return process and
+water temperatures of 400 K and 410 K respectively. These are regression
+expectations; native execution remains pending.
+
+The adapter checks the actual water inlet enthalpy against the declared supply
+temperature, so a warm return cannot be silently reset. Exact integer caloric
+limits also prevent a one-joule rounding error from exceeding an allowed outlet
+temperature. Seventeen regressions cover these cases, integer-boundary capacity
+calculations, foreign references, and independent material and energy audits.
+This supplied single-phase development model does not
+provide IF97, two-phase condenser duty, tower evaporation, or pump power.
+
+## Account for the actual final-stack emissions
+
+`forl-emissions` projects CO₂, CO, CH₄, SO₂ and H₂S from actual defined-species
+inventories at final air outlets. It carries exact molecular nanomoles and
+`i128` femtograms using the pinned atomic weights, and retains every other atom
+in an explicit unreported inventory. Unburned carbon and sulfur remain in their
+actual chemical forms. The physical projection supplies no reporting factors
+or permit verdicts.
+
+The `emissions` example runs the existing PSA, fuel-header, process-heater and
+flare flowsheet, then accounts for its two actual exhausts. It classifies all
+five external products and refuses an unexpected boundary change. Hydrogen
+product, heated oil and unused methane are non-air outputs; internal PSA tail
+gas and header flows are never counted as additional emissions.
+
+On a configured **RCH worker or DSR build host**:
+
+```sh
+# Actual burner and flare O2 supplies, in micromoles.
+cargo run --locked -p forl-flowsheet --example emissions -- 3000000 1000000
+# Oxygen scarcity preserves CO, CH4 and H2S instead of assuming complete burning.
+cargo run --locked -p forl-flowsheet --example emissions -- 500000 0
+cargo test --locked -p forl-emissions --test bd_121
+cargo test --locked -p forl-flowsheet --test network_emissions
+```
+
+The nominal synthetic fixture independently expects **91.17064 g CO₂** across
+the two stacks and **0.06272 g SO₂** at the flare, with the remaining flare
+sulfur retained as H₂S. These are regression expectations, not executed results.
+`EmissionWindow` sums exact per-step amounts over a half-open time window,
+keeps source classes separate, rejects duplicate included timestamps and
+changed accounting contexts, and rounds to grams only after aggregation.
+
+The native and composed regressions are source-reviewed, syntax-checked and
+formatted. Cargo execution remains pending on an authorized build host. This
+is a partial BD-121 delivery; regulatory methods, reported-lane observations,
+durable admission and qualification gates remain open.
+
+Complete accounting periods now use `EmissionInterval` and `EmissionPeriod`.
+The emissions example declares one synthetic hour and binds its actual final
+stack inventories to the converged plant receipt. Missing intervals, overlaps
+and boundary cuts through a physical step refuse; an explicitly recorded
+zero-flow interval remains valid. The existing `EmissionWindow` timestamp query
+retains its original semantics.
+
+## Enforce minimum stable feed on a converged flowsheet
+
+`FlowsheetGraph::with_feed_floors` attaches named physical `FeedFloor` passports
+to selected inlet ports. Each floor is an exact mass in femtograms for the
+accounting interval. A crude-charge floor can count the crude inlet alone;
+wash water, air and other utilities then cannot conceal insufficient feed.
+
+The solver checks floors after recycle convergence and before publishing a
+result. A converged point below a floor returns `RunError::UnstableFeed`
+(refusal 108), including the unit, passport, actual mass and minimum. An empty
+recycle guess may still converge to a stable circulation rate. Zero feed does
+not silently turn an operating unit into a shutdown model.
+
+The floor set is canonical and bound into the graph and complete receipt
+digests. It leaves the underlying reaction cards unchanged. This is the
+minimum-throughput slice of BD-111/BD-120; minimum firing, compressor surge and
+physical shutdown/startup transitions remain separate work.
+
+Seven new regressions cover a 40%-of-design charge against a 60% floor, exact
+thresholds including signed molecular carries and salts, selected inlet ports,
+recycle cold starts, configuration validation and receipt identity. They are
+source-reviewed and syntax-checked; native execution remains pending on an
+authorized RCH worker or DSR build host:
+
+```sh
+cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
+```
+
 ## Use PSA tail gas for process heat and account for surplus flaring
 
 The `fuel_utilities` example connects a PSA, fuel-gas header, fired process
@@ -249,6 +725,152 @@ and the nominal run gives exactly the 5,811,000 and 189,000 micromoles above. Th
 example uses supplied conversion and caloric data, fixed stage temperatures
 and explicit sulfur draws. TGTU recycle, amine regeneration, SWS, flame kinetics,
 NOx chemistry and permit compliance remain outside this fixture.
+
+## Carry hydrogen outages through product inventory and exact blend limits
+
+The `hydrogen_product_campaign` example connects the two-reactor hydrogen model
+to explicit oil/gas separation, interval execution, intermediate tanks and a
+product blend. It runs normal supply, loss of one source, a complete H2 outage,
+then recovery with an actual draw from existing clean blendstock.
+
+`FlowsheetSequence` advances only contiguous, audited physical intervals. It
+pins the physical model, carries accepted state, accumulates external atoms
+and energy in checked i128 and enforces one lifetime absolute energy-residual
+budget. Numerical recycle passes add no physical flow. Interval amounts are
+already integrated; the two-hour outage does not silently double its supplied
+feed. A failed interval leaves the sequence checkpoint unchanged.
+
+`TankFarm::blend` stages real source withdrawals and one destination fill,
+checks the complete final stock including its heel, and publishes only if every
+constraint passes. `ElementQualitySpec` calculates exact sulfur, nitrogen or
+metal mass fractions from physical inventories and actual atomic weights,
+including trace atoms and ash. Passing quality does not grant product-release
+authority. A refused blend preserves source stocks, destination stock,
+generations and release coverage.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example hydrogen_product_campaign -- 15000
+cargo test --locked -p forl-stream --test element_quality
+cargo test --locked -p forl-tankage --test blending
+cargo test --locked -p forl-flowsheet --test bd_120_sequence
+cargo test --locked -p forl-flowsheet --test network_hydrogen_product_campaign
+```
+
+The optional argument is the supplied sulfur maximum in mass ppm. With the
+synthetic 15,000 ppm limit, independently calculated blend decisions are:
+
+| Interval | Physical consequence | Product stock after blend attempt |
+|---|---|---:|
+| Normal H2 supply | Both reactors remove sulfur; blend passes | 2.834 kg |
+| One H2 source lost | Existing product stock dilutes the poorer new oil; blend passes | 5.683 kg |
+| Complete H2 outage | Prospective 144 g S / 8.547 kg fails; production stays in intermediate tanks | 5.683 kg |
+| Recovery and corrective draw | Actual 1.4 kg clean stock restores a passing blend | 12.781 kg |
+
+The final product contains 176 g sulfur. The other 80 g of the original feed
+sulfur leaves in separated H2S. The full external C/H/S/N balance includes all
+gas outlets and opening clean stock. Explicit separators cool oil to the common
+300 K zero-enthalpy datum before material-only tank receipt; no general tank
+thermal model is implied. Campaign receipts bind accepted physical history,
+oil receipts, attempted blends and final stocks. CSV exposes treatment, blend
+acceptance, exact prospective composition, product mass and held intermediates.
+
+Eight stream-quality, ten tank-blend, ten interval-executor and seven composed
+regression cases have source/API, Rust syntax and independent arithmetic checks.
+Native execution remains pending on the authorized build route. The kinetics,
+phase routes and sulfur limits are supplied synthetic data, not calibrated
+refinery behavior, ASTM results or product certification.
+
+## Allocate scarce hydrogen and shared heat across two reactors
+
+The `hydrogen_dispatch` example connects two physical gas supplies to a common
+hydrogen header and two hydrotreater models. The header mixes admitted gas,
+serves the declared consumer priority, and checks the actual delivered H2 mole
+fraction. A source below header pressure remains on its unused outlet. Surplus,
+unmet demand and the binding pressure, purity or availability passport are
+explicit. No compressor or purification operation is assumed.
+
+Both reactors draw from one named heating capacity. The general
+`FlowsheetGraph::with_utility_capacities` API also supports separate cooling,
+shaft-work input and shaft-work output capacities for selected unit groups.
+It checks actual audited demand after recycle convergence and returns refusal
+111 on an overloaded service; cooling and generation cannot cancel gross
+heating or drive demand. Successful receipts record usage and availability.
+
+Run on an authorized RCH worker or DSR build host:
+
+```sh
+# Default: enough H2 for both requested deliveries.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch
+# Lose the backup supply; give reactor B first priority.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 0 3000000 B 80 2000000
+# Backup pressure below the 2.5 MPa header: preserve that unused gas.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 1000000 2000000 A 80 2000000
+# Combined heating demand exceeds the available 1.6 MJ service.
+cargo run --locked -p forl-flowsheet --example hydrogen_dispatch -- 1000000 1000000 3000000 A 80 1600000
+cargo test --locked -p forl-unitops --test hydrogen_header
+cargo test --locked -p forl-flowsheet --test network_hydrogen_dispatch
+cargo test --locked -p forl-flowsheet --test bd_120_graph utilities
+```
+
+Arguments are primary H2 µmol, backup H2 µmol, backup pressure Pa, priority
+(`A` or `B`), minimum H2 percent, and available reactor heat J. The primary gas
+also contains 100,000 µmol N2. CSV output reports actual H2 delivery, unmet
+request, dispatch status and remaining oil sulfur for each reactor; stderr
+reports shared heat and the complete plant receipt.
+
+Independent synthetic calculations give 500,000 µmol sulfur removal per reactor
+and 1,676,540 J combined heat in the default case. Losing one supply leaves all
+1,000,000 µmol sulfur in the lower-priority reactor's oil. Requiring 100% H2
+purity rejects the mixed header gas and retains the hydrogen as surplus. Eight
+composed regression cases cover those effects, independent external atom
+balances, integer rounding, utility boundaries and repeatability. Source/API,
+Rust syntax and numerical witness checks are complete; native execution is
+pending on the authorized build route.
+
+These are supplied synthetic kinetics and caloric data. Pressure is declared
+metadata; the header does not solve hydraulics, compression or an optimal blend.
+Its finite-grid policy may reject a minimum-request draw without searching
+larger draws. This partial BD-117.1 implementation is not process qualification.
+
+## Produce catalytic-reformer hydrogen while catalyst coke accumulates
+
+The `reformer_hydrogen` example connects the new L1 catalytic reformer to an
+actual hydrogen header and HDS consumer. Real P/N/A naphtha drives the supplied
+conversion surfaces. Hydrogen comes from admitted reaction extents, and coke
+remains in an explicit material/energy holdup between intervals. Every liquid,
+light product, unused hydrogen quantity and sulfur product has a physical outlet.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# RON target, available shared heat per interval (J), number of intervals.
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 2
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 95 2000000 1
+# Expose catalyst end-of-run and a shared-heat limit in later intervals.
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 3
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 1177150 2
+cargo test --locked -p forl-unitops --test reformer --test network_reformer
+cargo test --locked -p forl-flowsheet --test network_reformer_hydrogen
+```
+
+The synthetic arithmetic predicts 2.235 mol net H2 at RON 100 and 1.660 mol at
+RON 95. Actual scarcity raises remaining oil sulfur from 135,335 to 170,000
+micromoles. In the two-interval campaign, retained coke rises from 4.3 to 8.6 g,
+required WAIT rises from 767.2 to 784.4 K, and shared reactor heat rises from
+1,177,150 to 1,185,589 J. A third interval would require 801.6 K, exceeding the
+790 K cap. Catalyst and late shared-heat refusals preserve the accepted physical
+checkpoint, cumulative balances and history. Opening coke retains its actual
+internal energy, so its subsequent warming is included in the duty.
+
+Five composed regression sources independently check external atoms, mass,
+energy, real H2 scarcity, retained catalyst state and atomic refusals. Source/API,
+Rust syntax and independent arithmetic checks are complete; native execution
+remains pending on an authorized worker. The response and caloric data are
+supplied synthetic fixtures. Requested RON is a severity coordinate, not a
+measured product-octane result. Smith kinetics, industrial H2/HC circulation,
+octane FOPDT dynamics, regeneration and truth-rung qualification remain open.
 
 ## Produce hydrogen and treat oil in one audited flowsheet
 

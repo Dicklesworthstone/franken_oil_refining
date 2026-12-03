@@ -14,11 +14,14 @@ resolver = "3"
 members = [
     "crates/forl-balance",
     "crates/forl-basis",
+    "crates/forl-emissions",
     "crates/forl-flowsheet",
     "crates/forl-qty",
     "crates/forl-stream",
+    "crates/forl-tankage",
     "crates/forl-thermo-bridge",
     "crates/forl-unitops",
+    "crates/forl-world",
     "crates/forl-types",
     "crates/forl-registry",
     "crates/forl-runtime",
@@ -40,7 +43,10 @@ asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
 forl-thermo-bridge = { path = "crates/forl-thermo-bridge" }
 forl-basis = { path = "crates/forl-basis" }
+forl-emissions = { path = "crates/forl-emissions" }
 forl-stream = { path = "crates/forl-stream" }
+forl-tankage = { path = "crates/forl-tankage" }
+forl-world = { path = "crates/forl-world" }
 forl-types = { path = "crates/forl-types" }
 forl-registry = { path = "crates/forl-registry" }
 forl-runtime = { path = "crates/forl-runtime" }

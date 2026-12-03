@@ -1,0 +1,15 @@
+[package]
+name = "forl-emissions"
+description = "Exact final-outlet physical emissions and source attribution"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-stream.workspace = true
+forl-types.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,42 @@
+//! Exact, well-mixed tank stocks and atomic physical movements (BD-123.1).
+//!
+//! Limits are declared mass envelopes over complete inventories, not geometric
+//! fill levels. All draws use the composition root's exact apportioner through
+//! `forl-stream`; this crate supplies no allocator, density law, phase model or
+//! regulatory release authority. Crude/slop attribution follows actual child
+//! masses. Product tanks have no admitted origin cohorts.
+#![forbid(unsafe_code)]
+
+mod blend;
+mod characterized;
+mod coverage;
+mod error;
+mod farm;
+mod model;
+mod segregation;
+
+pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
+pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
+pub use characterized::{
+    CharacterizedBlendError, CharacterizedBlendOutcome, TankBlendProfile, TankProfileError,
+};
+pub use error::{MovementError, TankError};
+pub use farm::TankFarm;
+pub use model::{
+    DrawFraction, MassEnvelope, MovementKind, MovementReceipt, OriginPolicy, ReceiptInput, Tank,
+    TankContents, TankSeed, TankService, TankSpec, Transfer, Withdrawal,
+};
+pub use segregation::SegregationRegistry;
+
+pub use forl_stream::origin::{
+    OriginBudget, OriginError, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
+};
+pub use forl_stream::blend::{
+    BlendGrade, BlendQuality, CharacterizedStock, GradeAssessment, RefutasCard,
+};
+pub use forl_stream::{
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementMassFractionCheck,
+    ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec, ExactApportioner,
+    InventoryError, MaterialAmount, QualityError, RecipientWeight, SplitError, StreamInventory, TraceAccount,
+};
+pub use forl_types::{Digest32, ReferenceKind, SegClassId, SimTimeNs, TankId};

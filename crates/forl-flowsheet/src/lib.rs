@@ -5,12 +5,23 @@
 #![forbid(unsafe_code)]
 
 mod audit;
+mod envelope;
 mod run;
+mod sequence;
+pub mod settlement;
 mod tears;
+mod utilities;
 
+pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
+pub use sequence::{
+    AdvanceError, FlowsheetSequence, KernelChange, KernelTransition, KernelTransitionError,
+    KernelTransitionReceipt, SequenceContextKind, SequenceEnergy, SequenceError,
+    SequenceMaterial, SequenceStep, SequenceTotals,
+};
 pub use tears::TearSelection;
+pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
 
 use network::{
     Digest32, Encoder, EnthalpyReferenceId, KernelSpec, NetworkKernelError, UnitCardRef, UnitId,
@@ -129,10 +140,16 @@ pub struct FlowsheetGraph {
     pub(crate) sources: BTreeMap<Port, Source>,
     pub(crate) tears: BTreeSet<Port>,
     pub(crate) order: Vec<UnitId>,
+    pub(crate) feed_floors: Vec<FeedFloor>,
+    pub(crate) utility_capacities: Vec<UtilityCapacity>,
+    structure_digest: Digest32,
     digest: Digest32,
 }
 
 impl FlowsheetGraph {
+    /// Common energy reference for every admitted unit and boundary stream.
+    pub fn reference(&self) -> EnthalpyReferenceId { self.reference }
+
     pub fn new(spec: GraphSpec) -> Result<Self, GraphError> {
         if spec.units.is_empty() {
             return Err(GraphError::Empty);
@@ -301,6 +318,8 @@ impl FlowsheetGraph {
                 port.encode_into(&mut bytes);
             }
         }
+        let structure_digest =
+            Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes());
         Ok(Self {
             site: spec.site,
             closure_card: spec.closure_card,
@@ -312,7 +331,10 @@ impl FlowsheetGraph {
             sources,
             tears,
             order,
-            digest: Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes()),
+            feed_floors: Vec::new(),
+            utility_capacities: Vec::new(),
+            structure_digest,
+            digest: structure_digest,
         })
     }
 
@@ -326,6 +348,22 @@ impl FlowsheetGraph {
 
     pub fn units(&self) -> &BTreeMap<UnitId, UnitNode> {
         &self.units
+    }
+
+    /// Validated internal transfers, including the declared recycle tears.
+    pub fn links(&self) -> &[Link] {
+        &self.links
+    }
+
+    /// Complete external feed boundary in canonical port order.
+    pub fn feed_ports(&self) -> &BTreeSet<Port> {
+        &self.feeds
+    }
+
+    /// Complete external product boundary in canonical port order. Declared
+    /// unit sinks are additional boundary ports, counted by each kernel spec.
+    pub fn product_ports(&self) -> &BTreeSet<Port> {
+        &self.products
     }
 
     /// Explicitly repin a card with the same ports/reference. The caller is

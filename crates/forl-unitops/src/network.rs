@@ -6,14 +6,21 @@
 //! material and energy leg before publishing its next state.
 
 pub mod amine;
+pub mod cooling_water;
 pub mod fired_heater;
+pub mod fired_boiler;
+pub mod hydrogen;
 pub mod hydrotreater;
+pub mod l0;
 pub mod psa;
+pub mod reformer;
 pub mod smr;
+pub mod steam;
 pub mod stripping;
 pub mod sulfur;
 pub mod thermal;
 pub mod utilities;
+pub mod wastewater;
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
@@ -24,15 +31,15 @@ pub use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
 pub use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, InventoryError, MaterialAmount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, InventoryError, MaterialAmount,
     StreamInventory, TraceAccount,
 };
 pub use forl_thermo_bridge::{
     FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy, TotalEnthalpy,
 };
 pub use forl_types::{
-    DependencyRef, Digest32, Encoder, HostScope, ReferenceKind, Rung, SimDurationNs, SimTimeNs,
-    SpeciesToken, Stop, UnitCardId, UnitCardRef, UnitId, WorkMeter, WorkUnits,
+    DependencyRef, Digest32, Encoder, HostScope, PassportId, ReferenceKind, Rung, SimDurationNs,
+    SimTimeNs, SpeciesToken, Stop, UnitCardId, UnitCardRef, UnitId, WorkMeter, WorkUnits,
 };
 
 use forl_balance::energy::EnergyError;

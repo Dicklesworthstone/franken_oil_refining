@@ -1,5 +1,318 @@
 # forl-flowsheet
 
+## Minimum stable feed passports (BD-111 / BD-120)
+
+`with_feed_floors` validates and canonically orders a complete replacement set
+of `FeedFloor` rows. A row names a unit, a typed `PassportId`, distinct inlet
+indices and a strictly positive minimum mass in femtograms for the complete
+accounting interval. Unknown units, duplicate passports or inlet indices,
+missing or out-of-range inlets, nonpositive floors and floors above the unit's
+existing gross capacity refuse configuration. The caller converts rate limits
+to interval amounts; the graph does not infer an operating interval.
+
+The runtime derives each selected inlet's mass from the actual element ledger
+and pinned atomic weights, including signed molecular carries, salts and ash.
+It uses checked i128 sums. A below-floor converged point returns
+`UnstableFeed { unit, passport, mass_fg, minimum_fg }`, refusal 108. It never
+publishes state, products or a successful receipt for that point. Inlets absent
+from a floor, such as wash water or air, cannot satisfy it.
+
+Floors apply after exact tear convergence and before the final site audit and
+publication. Numerical cold-start guesses are therefore not falsely treated
+as operating points. Existing maximum-capacity and per-unit material/energy
+audits still apply on every pass. No automatic shutdown, off-spec behavior,
+minimum firing or compressor surge model is supplied by this slice.
+
+Every floor parameter is bound into the graph digest, which the complete
+receipt carries. Set order and inlet order are immaterial; replacement is
+idempotent, and an empty set removes only the floors from identity; any shared
+utility capacities remain bound.
+Underlying kernel and reaction-card identities are not rebound.
+
+Seven regression cases are source-reviewed and Rust syntax-checked. Compile
+and execution evidence remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
+
+## Shared utility capacities (BD-120)
+
+`with_utility_capacities` attaches named `UtilityCapacity` passports to selected
+units. Each row declares an available amount in joules for the complete
+accounting interval and one direction: `Heating`, `Cooling`, `ShaftWorkInput`
+or `ShaftWorkOutput`. Zero availability represents an outage. The caller
+supplies the service grade and membership and integrates rate limits over the
+same interval as the material streams. No service availability is inferred.
+
+The graph sums actual audited unit duties in checked i128 after exact recycle
+convergence. Heating and cooling are summed separately, as are shaft-work
+input and output. Thus a cooling duty cannot conceal an overloaded steam
+service, and generation cannot erase gross drive demand. Heat recovery requires
+an explicit physical unit or service model; shaft work is electrical demand
+only if a supplying card models that conversion. The present kernel interface
+exposes one signed net heat and work term per unit, so simultaneous services
+inside one unit require a more detailed unit/service representation.
+
+A shared demand above its capacity returns `RunError::UtilityCapacity`, refusal
+111, with its passport, direction, actual usage and maximum. No products,
+closing holdups or successful receipt are published. Numerical recycle warmup
+passes do not count as physical service demand. Equality passes, and every
+successful receipt includes canonical `utilities` usage rows.
+
+Empty groups, unknown or repeated units, negative capacities and duplicate
+passport identities (including conflicts with feed-floor passports) refuse
+configuration. Groups may overlap to enforce a branch and its parent service
+simultaneously. Input order and builder order do not affect graph identity;
+replacing or clearing one constraint set preserves the other. Capacity, kind,
+passport and complete membership are bound into the graph and receipt digests;
+underlying kernel and reaction-card identities are unchanged.
+
+Ten regression cases cover shared overload, exact boundaries, separate
+heat/work directions, i64 extrema and i128 totals, outages, numerical recycle
+warmup, invalid configurations, canonical identities, receipt binding and
+validated external-port projections. Independent integer arithmetic and
+source/API review are complete. Native compilation and execution remain
+pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph utilities
+
+Read-only `links`, `feed_ports` and `product_ports` expose the validated graph
+boundary for independent composers, including the physical-emissions consumer.
+Declared unit sinks remain additional external ports in the unit specification.
+
+## Fuel-funded steam generation drives treatment (BD-118.2 partial)
+
+The `boiler_stripping` composition feeds actual liquid water, methane and
+oxidant to `FiredBoilerKernel`, routes generated steam through HP/LP headers,
+and uses the LP delivery as the real SWS steam inlet. It preserves every
+external outlet, including unused BFW and combustion water in the separate
+flue stream. The generated-steam connection is internal, never a new feed or
+an independent supplied heating-value amount.
+
+The supplied synthetic states give nominal boiler release 610,400 J, recovered
+allowance 488,320 J, steam enthalpy increase 475,200 J and rejected heat 135,200 J.
+Eight mol generated steam at 550 K serves 2 mol HP demand and 6 mol SWS demand.
+SWS requires 202,050 J independent heat; the complete plant has zero inlet
+enthalpy, 66,850 J external outlet enthalpy and 66,850 J net heat. Fuel shortage
+reduces generated water to 4.110384 mol, while the oxygen-shortage case gives
+4.088832 mol and retains real unburned methane in the flue.
+
+Eight regressions independently project all H/C/N/O/S atoms at the external
+boundary and test actual fuel, oxygen, water and nameplate limits, priority
+competition, independent SWS heating capacity and deterministic receipts.
+Cold standby at absent fuel or oxygen is an explicitly supplied fixture state,
+not an inferred flame or transient shutdown model. Source/API, syntax and
+integer/caloric witnesses are checked; native execution remains pending:
+
+    cargo test --locked -p forl-flowsheet --test network_boiler_stripping
+    cargo run --locked -p forl-flowsheet --example boiler_stripping
+
+## Pressure-cascaded steam drives sour-water treatment (BD-118.2 partial)
+
+The `steam_stripping` example connects a declared 2.5 MPa HP header's actual
+surplus outlet to a 0.5 MPa LP header, whose actual delivery feeds `SwsKernel`.
+A separate HP service has priority over the LP surplus. Every HP delivery,
+unused source, LP surplus/vent, stripped-water product and wet acid-gas product
+is an explicit external outlet. Only the real boiler-supply inventory and sour
+water enter the plant; internal transfers are not additional supplies.
+
+The default synthetic supply is 8,000,000 µmol H2O at 3,000,000 J/kg on a
+declared caloric datum, yielding 432,000 J. The HP service takes 2,000,000 µmol
+and 108,000 J; the SWS receives the remaining 6,000,000 µmol and 324,000 J.
+Its supplied steam/water recovery curve removes 900,000 µmol H2S and 300,000
+µmol NH3 from a feed containing 30,000,000 µmol H2O, 1,000,000 µmol H2S and
+400,000 µmol NH3. Independently calculated stripping heat is 234,450 J, counted
+against a named shared-service capacity. Steam's inlet enthalpy is included
+once; header letdown creates no work or heat.
+
+Reducing actual supply to 5,000,000 µmol while retaining the HP demand leaves
+3,000,000 µmol for SWS and 500,000 µmol H2S / 300,000 µmol NH3 in the stripped
+water. Increasing HP demand has the same competition effect. A source below
+HP pressure remains unused. Cold water or absent quality characterization
+cannot satisfy steam delivery; all feed contaminants remain in the water.
+Excess LP supply remains an explicit vent product with its enthalpy.
+
+Nine integration regressions cover those operating consequences, independent
+external H2O/H2S/NH3 closure, exact heat and energy witnesses, shared-heat limits,
+outages, finite-grain feed amounts and repeatability. All source, temperature,
+phase-routing and recovery data are synthetic. No IF97 evaluation, water phase
+qualification, boiler fuel generation, turbine model or hydraulic pressure
+solve is supplied. Source/API and numerical witness checks are complete; native
+execution remains pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test network_steam_stripping
+    cargo run --locked -p forl-flowsheet --example steam_stripping
+
+## Catalytic reformer hydrogen and retained coke
+
+`reformer_hydrogen` connects the L1 reformer, an actual supply-constrained H2
+header and an HDS reactor in a three-unit graph. Explicit P/N/A naphtha and sour
+oil are external feeds; the synthetic reformer recycle inlet is empty. Gas
+produced by the reformer is the header's only hydrogen source. Reformate, LPG,
+surplus/unused header gas and HDS effluent are separate physical products.
+No nameplate or demand manufactures hydrogen, and no coke escapes through a
+numerical sink. The single retained holdup contains actual catalyst coke and U.
+
+The example runs a contiguous `FlowsheetSequence` with one fixed kernel set and
+shared reactor-heating capacity. A separate pure diagnostic evaluation uses
+the same naphtha/recycle and exact opening coke to obtain the native report;
+the ordinary three-unit work meter covers the physical graph evaluation. The
+report is returned only after the actual graph audit succeeds, with an output
+comparison in debug builds. It does not change physical state or grant capacity.
+
+In the supplied C7 witness, a RON-100 request makes 2,235,000 micromoles H2.
+The header's smallest admitted grid fraction for its 2 mol request delivers
+2,000,001 micromoles; the remaining 234,999 micromoles stay on the surplus
+outlet. Actual HDS removal is 864,665 micromoles sulfur. RON 95 produces only
+1,660,000 micromoles H2 and physically limits removal to 830,000 micromoles.
+Both cases independently conserve every external C/H/S/N atom and total mass.
+
+Successive accepted intervals retain 4.3 and 8.6 g coke. The supplied activity
+law raises closing WAIT from 767.2 to 784.4 K. Actual coke U rises from 2,009 to
+4,165 J; this difference, including warming accumulated coke, enters the next
+interval's first law. Independent caloric arithmetic predicts reformer duties
+376,218 and 385,621 J, and HDS duties 800,932 and 799,968 J. Warmer delivered
+hydrogen lowers the HDS duty while the summed heating demand rises.
+
+The third interval's required 801.6 K exceeds the fixed 790 K cap. A shared
+heat capacity of 1,177,150 J accepts interval one but rejects interval two's
+1,185,589 J demand after the tentative units have evaluated. Both refusals
+preserve the complete accepted sequence: products/checkpoint, coke/U, time,
+interval count, cumulative material/energy totals and history. The five native
+integration regressions check these independent witnesses and retained state.
+Source/API review, WASM formatting, Rust syntax parsing and independent
+arithmetic are complete; native execution requires an authorized worker:
+
+    cargo test --locked -p forl-flowsheet --test network_reformer_hydrogen
+    cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 2
+
+This is a supplied L1 development composition, with explicit caloric and phase
+routing approximations. It does not qualify reaction heat, predict measured
+product RON, impose industrial H2/HC circulation, or implement Smith kinetics,
+FOPDT octane state, catalyst regeneration or complete BD-115 admission.
+
+## Physical hydrogen-to-product campaigns
+
+The `hydrogen_product_campaign` example composes actual hydrogen dispatch,
+two hydrotreater kernels, two explicit oil/gas separators, `FlowsheetSequence`
+and `TankFarm::blend`. The existing `hydrogen_dispatch` example exposes a
+borrowed `with_prepared_case` composer callback; its original three-unit
+single-step path remains available. The campaign selects the five-unit path.
+Supplied phase routes retain H2/H2S/N2 on gas outlets while cooling oil to its
+common 300 K zero-enthalpy datum before material-only tank admission.
+
+For each interval, a staged sequence advances the physical graph and a staged
+farm receives both actual oil products. Both receipts must succeed before those
+stages become the accepted physical history. The subsequent optional blend is
+a separate physical transaction: an off-specification result retains the
+already produced oil in intermediate tanks while preserving all pre-blend tank
+stocks and generations. No past production is rolled back to erase a quality
+failure. The full destination stock participates in the exact sulfur check.
+
+The four-interval outage schedule changes only actual supply feeds, preserving
+the pinned graph and kernel context. Its intervals are one, one, two and one
+hour; amounts are supplied interval totals and are never multiplied by duration.
+The declared 15,000 ppm synthetic sulfur limit yields pass/pass/refuse/pass.
+The third proposed blend contains 144 g sulfur in 8.547 kg and is refused.
+Recovery plus a real 1.4 kg draw from existing clean stock gives 176 g sulfur in
+12.781 kg and passes. No clean material is generated by the quality checker.
+
+Seven composed regressions independently check these stock/quality outcomes,
+the full external C/H/S/N boundary including opening clean stock and separated
+gas, retained production after a refused blend, physical corrective draws,
+nonuniform intervals, repeatable receipts and context/chronology refusal.
+The cumulative physical energy witness is 7,560 J inlet, -84,860 J outlet,
+-92,420 J net heat including separator cooling, zero work and zero residual.
+Gross reactor heating remains separately reported as 6,769,300 J. The campaign
+receipt binds the sequence history, both oil-receipt identities, blend request,
+accepted or prospective quality result, and complete tank state.
+
+This is a pure synthetic physical composer. It does not implement the world
+event queue, infer rates, solve general tank thermal dynamics, issue a product
+certificate or grant release authority. Source/API, Rust syntax and independent
+integer witnesses are checked; native execution remains pending on an
+authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test network_hydrogen_product_campaign
+    cargo run --locked -p forl-flowsheet --example hydrogen_product_campaign -- 15000
+
+## Hydrogen allocation coupled to two reactors (BD-117.1 partial)
+
+The `hydrogen_dispatch` example routes two real, supplied gas inventories through
+`HydrogenHeaderKernel` to two `HydrotreaterKernel` instances. The common header
+mixes admitted sources before serving the configured priority; source pressure,
+delivered gas purity and actual H2 scarcity determine the gas that each reactor
+receives. Low-pressure source material exits unchanged, and surplus gas remains
+an explicit plant product. A failed delivery leaves oil sulfur in the affected
+reactor rather than fabricating conversion or hydrogen.
+
+The two actual reactor heat duties share a `UtilityCapacity` passport. The graph
+publishes no result above that limit even when either duty separately fits.
+Default synthetic inputs independently give 1,000,000 µmol H2 and 50,000 µmol N2
+to each reactor, 500,000 µmol sulfur removed per reactor, 838,270 J heat per unit,
+and 1,676,540 J total heating. These quantities are integrated over the same
+accounting interval; the capacities are not rates. Both oil feeds, the two gas
+feeds, two reactor effluents, surplus and unused-source outlets participate in
+the actual plant balance.
+
+Eight integration regressions cover the default physical calculation, supply
+loss and priority reversal, pressure rejection, purity rejection, a hydrogen
+outage, exact shared-heat boundaries, arbitrary finite-grain supply, independent
+external C/H/S/N accounting and receipt repeatability. The diagnostic header
+evaluation uses the same inputs/card as the graph and is returned only after
+the graph's own evaluation and audits succeed. The synthetic fixture is not a
+calibrated refinery; pressure propagation, compression and optimized header
+allocation remain outside its scope. Header allocation policy is documented in
+the unitops contract.
+
+Source/API review, independent physical calculations and Rust syntax checks
+are complete. Native execution remains pending on an authorized RCH worker or
+DSR build host:
+
+    cargo test --locked -p forl-flowsheet --test network_hydrogen_dispatch
+    cargo run --locked -p forl-flowsheet --example hydrogen_dispatch
+
+## Final-stack physical emissions composition (BD-121)
+
+The `emissions` example first runs the existing fuel-utility network and its
+independent material and energy audits. It then declares the exact five-product
+boundary: heater flue and flare exhaust to air, hydrogen product, heated oil
+and unused makeup to non-air destinations. A changed product roster refuses.
+Only the two actual final-air inventories enter `PhysicalEmissions`; no
+internal fuel, tail gas, intermediate products or nominal carbon factor enters
+the sum. The PSA tail gas branches physically, so no single final owner is
+fabricated for that unsplit upstream stream.
+
+The emissions crate is a dev dependency used by this composition and its
+regressions. The two K4 library crates have no production dependency on one
+another. The projection is bound to the actual graph, timestamp, material
+layout, weight contents, route disposition and final inventory digests.
+Each source has exact records for CO2, CO, CH4, SO2 and H2S and an explicit
+inventory of all other atoms, including unburned ethane in this fixture.
+
+The fixture declares its supplied amounts over one complete synthetic hour.
+`Case::interval` binds the physical projection to that hour and the actual
+converged flowsheet receipt. `Case::period` requires complete interval coverage;
+the CSV retains its existing fields and quantities, now read from the complete
+period. Stderr includes the interval bounds and both interval and period
+receipts. Missing time, a boundary cutting through the physical step, or a
+repeated step refuses instead of publishing a complete-period total.
+
+Eight integration regressions cover independent nominal amounts and masses,
+non-air/internal exclusion, two separate oxygen shortages, exact C/S identities,
+half-open windows, complete interval coverage, actual execution-receipt binding
+and repeatability. Nominal derived expectations are
+91.17064 g CO2 at the two exhausts together and 0.06272 g SO2 at the flare.
+These synthetic expectations do not qualify emission factors, legal methods,
+biogenic splits, CEMS observations or compliance.
+
+Rust formatting/parsing and source/API review are complete. Execution is
+pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-emissions --test bd_121
+    cargo test --locked -p forl-flowsheet --test network_emissions
+    cargo run --locked -p forl-flowsheet --example emissions -- 3000000 1000000
+
+
 This is a provisional development slice of BD-120, using the BD-111/BD-119
 kernel interface in forl-unitops. It composes existing material models into a
 refinery network and verifies each accepted accounting interval. It does not
@@ -26,6 +339,79 @@ same accounting interval as the input inventories. Exceeding it returns 111.
 A rate must first be integrated over that interval by the caller. These limits
 do not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
 constraints inside the unit cards.
+
+## Atomic physical interval sequences (BD-120 partial; §25.3)
+
+`FlowsheetSequence` advances one pinned graph through a contiguous physical
+history. Its constructor takes an explicit initial time, physical checkpoint
+and nonnegative lifetime cumulative energy-residual budget. It validates the
+initial holdup roster, declared tear guesses, material and energy references,
+and refuses extensive energy on empty material. Graph, rung, component-layout
+and complete atomic-weight identities are fixed for the sequence. Kernel/card
+identities remain pinned unless an explicit compatible boundary transition is
+accepted; actual feed inventories and enthalpies may vary at every interval.
+
+`advance(graph, end, StepContext { step: start, ... }, kernels)` requires
+`start == previous_end` and `end > start`. Gaps, overlaps, duplicate settlement,
+backwards time and changed context refuse before any kernel work. Inputs,
+outputs and heat/work are supplied amounts already integrated over `[start,
+end)`; elapsed time never multiplies them. The API is a pure deterministic
+executor, not an event queue, rate integrator, continuous-dynamics model or
+trusted `WorldRunner`.
+
+Each interval calls the existing exactly audited flowsheet execution against
+the accepted opening checkpoint. Only its converged physical output is added
+to the history. Checked i128 totals include all external input/product/sink
+element inventories, ash and boundary energy, plus actual heat and work.
+Physical holdups telescope from the initial stock to the latest closing stock;
+numerical tear guesses and rejected recycle passes add no inventory or physical
+consumption. Independent cumulative element, ash and first-law equations are
+checked before publication. An interval ending at a period close is settled
+once, including when no later interval is executed.
+
+The lifetime numerical budget sums each accepted interval's absolute unit
+energy residuals. Opposite signs across units or intervals cannot cancel that
+budget, and giving a fresh per-step `PlantEnergyBudget` cannot reset it.
+Exceeding the cumulative allowance refuses 103. Failed kernel execution,
+convergence, utility limits, arithmetic or cumulative audits preserve the entire
+prior sequence: time, state, totals and history digest. Work already consumed
+remains charged to the caller's meter.
+
+The immutable history chain binds interval bounds, prior history, the exact
+native step receipt, opening/closing checkpoints and cumulative quantities.
+The initial receipt also binds the lifetime budget. `SequenceStep` returns the
+actual `FlowsheetResult` and cumulative totals. Cloning the sequence is an exact
+checkpoint/fork, not durable storage, external transaction authorization or a
+global deduplication service.
+
+`transition_kernels(current_graph, replacement_graph, KernelTransition)` accepts
+an explicit caller-admitted operating change at the current settled boundary.
+The request must match the exact sequence history and old kernel digest; the
+current graph must match the accepted graph and kernel pins. The replacement
+must retain the graph's physical topology and envelopes, closure definition,
+energy reference, port counts, rung and numerical tolerances. Only changed
+kernel specifications are recorded, in canonical unit order, and the transition
+chains its decision identity into the existing history.
+
+A transition changes no physical state, time, accepted-interval count,
+cumulative material/energy total or lifetime budget. Recycle guesses remain
+numerical checkpoints and are reconverged by the next interval as usual.
+Ordinary advance continues to refuse an unannounced kernel change; a stale
+transition also refuses after a same-boundary operating-mode cycle. This API
+does not authorize a model, perform a rung promotion, or provide an event/seat
+scheduler. A different topology, capacity policy or reference remains outside
+this operation.
+
+Fourteen focused regression cases cover unequal intervals and holdup telescoping,
+chronology, atomic failures, cumulative error cancellation, real recycle trials,
+explicit sinks, totals beyond i64 and genuine i128 overflow, repeatable receipt
+chains, context changes, invalid initial checkpoints, preserved holdup through
+an explicit change, lifetime-budget spending across changes, same-boundary
+replay, and incompatible control changes. Source/API, Rust syntax
+and independent integer witnesses are checked. Native compilation/execution
+remain pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_sequence
 
 ## Recycles, holdups and work
 

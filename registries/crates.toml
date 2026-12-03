@@ -443,7 +443,8 @@ tier = "K4"
 codename = "Pipestill"
 first = "M1"
 kloc_m6 = "6-10"
-deps = ["forl-stream", "forl-qty", "forl-claim", "forl-basis", "forl-unitops"]
+# Direct S0 edge for canonical digests, timestamps and validated source ids.
+deps = ["forl-types", "forl-stream", "forl-qty", "forl-claim", "forl-basis", "forl-unitops"]
 same_layer = [
     { to = "forl-stream", declared = "K4->K1" },
     { to = "forl-claim", declared = "K4->K0" },
