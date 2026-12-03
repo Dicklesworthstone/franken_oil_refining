@@ -10,6 +10,7 @@ mod settlement;
 pub mod blend_search;
 
 pub use settlement::{
+    BlendSettlementError, BlendSettlementReceipt, BlendSettlementResult,
     ChargeReceipt, IntervalOperation, OperatingTransition, OperatingTransitionError,
     OperatingTransitionReceipt, OperationalState, ProductDestination, ProductRoute,
     RundownReceipt, SettlementContext, SettlementError, SettlementReceipt, SettlementResult,

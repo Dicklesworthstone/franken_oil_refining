@@ -57,6 +57,28 @@ destination profiles for subsequent actions. Existing generation and release
 coverage semantics remain native tankage's responsibility; the search creates
 no product release.
 
+## Settlement into an accepted operating world
+
+`OperationalState::settle_blend(context, expected_head, proposal, requirements)`
+executes the selected proposal without exposing mutable access to the accepted
+farm. The proposal time must equal the world cursor, the expected history head
+must still be current, and the context must retain the accepted graph, kernel,
+layout and atomic-weight identities. The native proposal executor rechecks the
+complete farm and all quality/model evidence on staged stock.
+
+An independent material-boundary audit then includes every opening and closing
+tank and every unchanged physical process holdup, with no external inflows,
+outflows or sinks. Numerical recycle guesses are not physical inventory. Only
+after all checks pass does the world publish its new farm, state digest and
+history head. The process sequence, time, interval count, cumulative totals and
+residual budget remain unchanged. A failed check preserves the full checkpoint.
+
+`BlendSettlementResult` returns the native execution, material closure and a
+receipt binding the previous head, before/after states, proposal, execution and
+audit. Characterized execution retains updated source/destination profiles.
+Subsequent process, logistics or operating-mode actions chain from that receipt.
+The operation issues no release coverage, custody or commercial authorization.
+
 ## Runnable corrective-stock example
 
 Only on an authorized RCH worker or DSR build host:
@@ -65,7 +87,7 @@ Only on an authorized RCH worker or DSR build host:
 cargo run --locked -p forl-world --example blend_recipe -- 40 7
 cargo run --locked -p forl-world --example blend_recipe -- 32 7
 cargo run --locked -p forl-world --example blend_recipe -- 40 5
-cargo test --locked -p forl-world --test blend_search
+cargo test --locked -p forl-world --test blend_search --test blend_settlement
 ```
 
 Arguments are maximum estimated viscosity in cSt and candidate budget. The
@@ -99,5 +121,10 @@ Thirteen regressions cover actual-grain selection, physical limits, nonlinear
 grade changes, atom and coverage behavior, canonical ties, penalties, budget
 status, zero stock and zero draws, stale execution, evidence/model changes and
 checked cardinality/score failures. Source/API review, Rust syntax parsing and
-independent arithmetic checks were performed. Native compilation and execution
+independent arithmetic checks were performed. Seven accepted-world regressions
+also cover independent atom closure with nonzero process holdup, exact coverage
+changes, unchanged sequence/energy state, stale head after an operating-mode
+change, intervening cargo, changed specifications and model grades, pinned
+physical contexts, retained profiles and subsequent logistics/process history.
+Native compilation and execution
 remain pending on the repository's authorized RCH/DSR build route.

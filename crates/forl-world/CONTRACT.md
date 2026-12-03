@@ -235,6 +235,35 @@ journal, money settlement, durable/checkpoint schema, authenticated provenance,
 cross-ISA equivalence or qualified refinery operating data required by the
 complete plan.
 
+## Corrective blend settlement at the accepted boundary
+
+`OperationalState::settle_blend` publishes an immutable `BlendProposal` through
+the accepted world. Its time must equal the process cursor, its caller-supplied
+expected head must still be current, and the physical context must match the
+accepted graph/kernel, component layout and atomic-weight pins. This protects
+against an intervening same-boundary decision even when tank stock is unchanged.
+
+The existing proposal executor stages the farm, checks complete opening-stock
+and quality/model identities, reruns the actual native blend, and verifies the
+projected farm and native evidence. An independent whole-material audit includes
+every opening/closing tank and every unchanged physical process holdup, with
+no external inflows, outflows or sinks. Recycle guesses remain numerical state.
+
+All fallible work precedes publication. Success changes only the farm, composite
+state identity and settlement-chain head. The process sequence, time cursor,
+accepted-interval count, cumulative material/energy totals and lifetime residual
+budget remain unchanged. Failure preserves the complete accepted checkpoint.
+The returned receipt binds the previous history head, before/after states,
+proposal, native execution and material closure; the next physical transaction
+continues that history. Characterized execution returns native updated profiles.
+
+This is physical execution of a bounded operational recipe, without issuing
+release coverage, custody/title, money settlement or planner qualification.
+The native tankage coverage and exact quality rules remain authoritative. The
+regression sources are checked statically; native validation remains pending:
+
+    cargo test --locked -p forl-world --test blend_search --test blend_settlement
+
 ## Replenished operating-season composition
 
 The `replenished_dispatch` example preserves one OperationalState across

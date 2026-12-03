@@ -204,6 +204,15 @@ segregation and destination capacity remain binding. Search leaves stocks
 unchanged; executing the selected immutable proposal checks the current farm
 and all quality evidence again before publishing the native blend.
 
+`OperationalState::settle_blend` applies that proposal to the accepted world at
+its current process boundary. It checks the expected history head and pinned
+physical context, reruns the proposal against staged stocks, and independently
+audits every tank plus unchanged process holdup before publishing. Its receipt
+joins the same history as production and cargo transactions. A stale head,
+stock, specification or model refuses without changing the checkpoint; an
+accepted blend advances neither process time nor cumulative process totals.
+Characterized execution returns updated profiles for subsequent decisions.
+
 The objective minimizes a supplied dimensionless preference times actual
 withdrawn mass, then total moved mass and canonical fractions. Candidate
 budgets are mandatory. Results distinguish an exhaustive grid from an
@@ -216,7 +225,7 @@ On an authorized **RCH worker or DSR build host**:
 ```sh
 cargo run --locked -p forl-world --example blend_recipe -- 40 7
 cargo run --locked -p forl-world --example blend_recipe -- 32 7
-cargo test --locked -p forl-world --test blend_search
+cargo test --locked -p forl-world --test blend_search --test blend_settlement
 ```
 
 The synthetic example has 400 g existing product containing 40 g sulfur and
@@ -228,7 +237,9 @@ A tighter 32 cSt ceiling requires all 600 g, giving 1000 g at 30.121417189 cSt.
 
 Thirteen regression sources cover actual-stock feasibility, exact grain effects,
 nonlinear quality, canonical ties, bounded search, fatal evidence errors and
-stale-proposal refusal. Source/API, syntax and independent integer/Refutas
+stale-proposal refusal. Seven additional world regressions cover conserved
+stock, unchanged process state, stale decisions, evidence/context rollback and
+continuation into later logistics and production. Source/API, syntax and independent integer/Refutas
 calculations are checked; native execution remains pending. See
 [`BLEND_SEARCH.md`](crates/forl-world/BLEND_SEARCH.md) for API and scope.
 

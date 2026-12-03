@@ -7,8 +7,10 @@
 
 use forl_flowsheet::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, DependencyRef, Digest32,
-    MaterialAmount, PassportId, ReferenceKind, SimTimeNs, StreamInventory,
+    EnergyCard, EnthalpyReferenceId, MaterialAmount, Mixer, PassportId, ReferenceKind,
+    SimTimeNs, StreamInventory, UnitCardId, UnitCardRef, UnitId, UnitKernel,
 };
+use forl_flowsheet::{FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpec, Port, UnitNode};
 use forl_tankage::{
     BlendGrade, CharacterizedStock, DrawFraction, ElementMassFractionLimit, ElementQualitySpec,
     MassEnvelope, OriginPolicy, RefutasCard, SegClassId, SegregationRegistry, TankBlendProfile,
@@ -16,8 +18,9 @@ use forl_tankage::{
 };
 use forl_world::blend_search::{
     BlendRequirements, BlendSearchRequest, BlendSourceOptions, CharacterizedBlendRequirements,
-    execute_blend_proposal, search_blend,
+    search_blend,
 };
+use forl_world::{BoundaryContext, OperationalState};
 use std::collections::BTreeMap;
 
 pub const OIL: ComponentIx = ComponentIx(1);
@@ -133,7 +136,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let maximum_cst = args.first().map(|s| s.parse()).transpose()?.unwrap_or(40.0);
     let budget = args.get(1).map(|s| s.parse()).transpose()?.unwrap_or(7);
     let materials = Materials::new();
-    let mut farm = opening_farm(&materials);
+    let farm = opening_farm(&materials);
     let before = farm.digest();
     let profiles = BTreeMap::from([(tank(1), profile(&materials, &farm, 1, 10.0))]);
     let heel = profile(&materials, &farm, 3, 380.0);
@@ -146,8 +149,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             source_profiles: &profiles, heel_profile: Some(&heel), card: &card, grade: &grade,
         }),
     };
-    let report = search_blend(&farm, request(budget), requirements)?;
-    assert_eq!(farm.digest(), before);
+    // Attach the opening stock to an accepted process checkpoint. The graph
+    // supplies the independently audited material boundary; no process interval
+    // is run or advanced by the instantaneous corrective blend.
+    let reference = EnthalpyReferenceId(digest("operating-datum"));
+    let energy_card = EnergyCard::new(UnitCardRef {
+        id: UnitCardId::parse("card:blend:l0:transfer@0.1.0").unwrap(),
+        digest: digest("transfer-card"),
+    }, reference, 0).map_err(|error| format!("{error:?}"))?;
+    let closure_card = energy_card.unit_card().clone();
+    let mixer = Mixer::new(energy_card, 1)?;
+    let unit = UnitId::parse("blend-recipe/MIX-1").unwrap();
+    let port = Port::new(unit.clone(), 0);
+    let graph = FlowsheetGraph::new(GraphSpec {
+        site: UnitId::parse("blend-recipe/SITE-1").unwrap(), reference, closure_card,
+        units: vec![UnitNode { id: unit, spec: mixer.spec().clone(), max_feed_mass_fg: None }],
+        links: vec![], feeds: vec![port.clone()], products: vec![port],
+    }).map_err(|error| format!("{error:?}"))?;
+    let process = FlowsheetSequence::new(
+        &graph, &materials.layout, &materials.weights, SimTimeNs(1), FlowsheetState::default(), 0,
+    ).map_err(|error| format!("{error:?}"))?;
+    let mut world = OperationalState::new(farm, process)?;
+    let report = search_blend(world.farm(), request(budget), requirements)?;
+    assert_eq!(world.farm().digest(), before);
     eprintln!("lane=synthetic gate_eligible=false completeness={:?} examined={} total={} feasible={} report={}",
         report.completeness(), report.examined(), report.total_candidates(), report.feasible(), report.digest());
     let Some(proposal) = report.best() else {
@@ -155,7 +179,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             report.rejected(), report.first_rejection());
         return Ok(());
     };
-    let execution = execute_blend_proposal(&mut farm, proposal, requirements)?;
+    let expected_head = world.head();
+    let settled = world.settle_blend(BoundaryContext {
+        graph: &graph, layout: &materials.layout, weights: &materials.weights,
+    }, expected_head, proposal, requirements)?;
+    let execution = &settled.execution;
     println!("tank,draw_weight,retained_weight,moved_mass_fg");
     for (draw, moved) in execution.physical().receipt.draws().iter().zip(&execution.physical().withdrawals) {
         println!("{},{},{},{}", draw.source.as_str(), draw.fraction.withdraw_weight(),
@@ -164,8 +192,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("product_mass_fg,sulfur_mass_fg,estimated_viscosity_cst,remaining_clean_stock_fg");
     println!("{},{},{:.12},{}", proposal.final_mass_fg(),
         proposal.element_quality().checks()[0].element_mass_fg,
-        proposal.viscosity_quality().unwrap().viscosity_cst(), farm.tank(&tank(1)).unwrap().mass_fg());
-    eprintln!("proposal={} execution={} final_farm={} product_release_authorized=false",
-        proposal.digest(), execution.digest(), farm.digest());
+        proposal.viscosity_quality().unwrap().viscosity_cst(), world.farm().tank(&tank(1)).unwrap().mass_fg());
+    eprintln!("proposal={} execution={} final_farm={} world_head={} boundary={} process_time_ns={} product_release_authorized=false",
+        proposal.digest(), execution.digest(), world.farm().digest(), world.head(),
+        settled.boundary.digest, world.now().0);
     Ok(())
 }
