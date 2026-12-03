@@ -111,6 +111,86 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Settle stored feed and process state as one operating interval
+
+The new `forl-world::OperationalState` composes exact `TankFarm` stocks with
+the admitted `FlowsheetSequence`. A settlement consumes actual tank withdrawals,
+evaluates their inlet enthalpy, advances the audited process, receives actual
+products into storage and checks the complete material boundary before publishing
+the new checkpoint. Every feed and product has exactly one declared route.
+Products sharing a tank arrive in one simultaneous fill.
+
+A late receiving-tank capacity refusal leaves source withdrawals, release
+coverage, process holdups, cumulative balances, time and receipt history unchanged.
+The same interval can then be retried with a smaller physical charge. The
+process sequence retains its existing graph/card pins and lifetime energy-residual
+budget; the wrapper does not reset or duplicate that accounting.
+
+The `plant_dispatch` example runs three contiguous intervals through the
+existing synthetic L0 cracking model and seven-draw separator. It combines
+naphtha and distillate in one storage tank, stores residue separately, and
+routes off-gas through an explicit constant-temperature/pressure accumulator.
+The accumulator stores `U = H - PV`, exports its previous physical stock,
+and accounts for expansion/compression work.
+
+On an authorized **RCH worker or DSR build host**:
+
+```bash
+cargo test --locked -p forl-world --test settlement
+cargo run --locked -p forl-world --example plant_dispatch
+
+# Product capacity (g), residue capacity (g), available hydrogen (micromoles).
+cargo run --locked -p forl-world --example plant_dispatch -- 1100 600 30000000
+cargo run --locked -p forl-world --example plant_dispatch -- 2000 1 30000000
+cargo run --locked -p forl-world --example plant_dispatch -- 2000 600 10000000
+```
+
+The default fixture's independently calculated final mixed-product stock is
+**1542 g** after three equal oil charges. Its tests project atoms from explicit
+formulas independently of the production material-audit helper and check the
+process first law across real holdup changes. They also exercise canonical
+routing, late capacity, actual H2 and shared-heat shortages, work exhaustion,
+complete maps, replay/gap rejection, strict model pins and smaller retries.
+
+Ten native regression cases are added. Source/API and independent arithmetic
+reviews are complete; native execution is pending because the execution
+workspace was unavailable. Tankage remains material-only, so this slice does
+not claim a combined tank-plus-process thermal model. It also does not complete
+the sealed actor-facing world, event scheduler, custody or money settlement.
+See [the operational settlement contract](crates/forl-world/CONTRACT.md).
+
+## Blend actual stocks against nonlinear viscosity and exact composition
+
+`forl-stream::blend` supplies inventory-bound homogeneous-oil characterization
+and the plan's mass-weighted Refutas viscosity rule. Its property calculation
+uses actual complete inventory masses, including carries, traces, salts and ash.
+A 50/50 mass blend of 10 and 380 cSt oils predicts approximately **42.16165 cSt**;
+a linear average would give 195 cSt. Model and grade temperatures must match.
+
+`TankFarm::blend_characterized` composes this rule with native atomic tank
+blending and existing exact element specifications. It includes the destination's
+opening stock, verifies tank generations and actual inventory bindings, and
+returns derived profiles for the accepted destination and retained source stocks.
+A late viscosity or composition refusal publishes no tank movement. Passing
+physical constraints does not create or refresh product-release authority.
+
+On an authorized **RCH worker or DSR build host**:
+
+```bash
+cargo test --locked -p forl-stream --test blend
+cargo test --locked -p forl-tankage --test characterized_blending
+```
+
+The 27 added regression cases cover nonlinear numerical witnesses, actual
+integer draw weights, full-mass composition, stale stock and generation binding,
+successive blends, heel-induced refusal, temperature mismatch, deterministic
+replay and release invalidation. They have source/API and independent numerical
+review; native execution remains pending. These are supplied Newtonian-oil
+estimates at a declared temperature, with no inferred ASTM qualification,
+laboratory observation, RVP/RON/RT-70J model or certification authority.
+See the [stream](crates/forl-stream/CONTRACT.md) and
+[tankage](crates/forl-tankage/CONTRACT.md) contracts.
+
 ## Convert actual feed with bounded L0 operating modes
 
 `forl-unitops::l0::L0ConversionCard` adds reacting conversion vectors with

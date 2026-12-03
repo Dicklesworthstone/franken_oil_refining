@@ -1,0 +1,19 @@
+[package]
+name = "forl-world"
+description = "Atomic operational settlement of physical storage and audited refinery intervals"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-flowsheet = { path = "../forl-flowsheet" }
+forl-tankage.workspace = true
+
+[dev-dependencies]
+forl-unitops = { path = "../forl-unitops" }
+forl-balance = { path = "../forl-balance" }
+
+[lints]
+workspace = true

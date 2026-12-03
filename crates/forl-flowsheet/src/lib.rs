@@ -8,6 +8,7 @@ mod audit;
 mod envelope;
 mod run;
 mod sequence;
+pub mod settlement;
 mod tears;
 mod utilities;
 
@@ -145,6 +146,9 @@ pub struct FlowsheetGraph {
 }
 
 impl FlowsheetGraph {
+    /// Common energy reference for every admitted unit and boundary stream.
+    pub fn reference(&self) -> EnthalpyReferenceId { self.reference }
+
     pub fn new(spec: GraphSpec) -> Result<Self, GraphError> {
         if spec.units.is_empty() {
             return Err(GraphError::Empty);

@@ -294,6 +294,12 @@ impl FlowsheetSequence {
         })
     }
 
+    /// Pinned energy basis for every accepted physical interval.
+    pub fn reference(&self) -> EnthalpyReferenceId { self.pins.reference }
+    /// Material context shared with storage around this process boundary.
+    pub fn layout_digest(&self) -> Digest32 { self.pins.layout }
+    pub fn weights_digest(&self) -> Digest32 { self.pins.weights }
+
     pub fn start(&self) -> SimTimeNs { self.start }
     pub fn end(&self) -> SimTimeNs { self.end }
     pub fn steps(&self) -> u64 { self.steps }

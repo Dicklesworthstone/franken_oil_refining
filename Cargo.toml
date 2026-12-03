@@ -21,6 +21,7 @@ members = [
     "crates/forl-tankage",
     "crates/forl-thermo-bridge",
     "crates/forl-unitops",
+    "crates/forl-world",
     "crates/forl-types",
     "crates/forl-registry",
     "crates/forl-runtime",
@@ -45,6 +46,7 @@ forl-basis = { path = "crates/forl-basis" }
 forl-emissions = { path = "crates/forl-emissions" }
 forl-stream = { path = "crates/forl-stream" }
 forl-tankage = { path = "crates/forl-tankage" }
+forl-world = { path = "crates/forl-world" }
 forl-types = { path = "crates/forl-types" }
 forl-registry = { path = "crates/forl-registry" }
 forl-runtime = { path = "crates/forl-runtime" }
