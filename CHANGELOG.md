@@ -1,7 +1,7 @@
 # Changelog
 
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
-from the first research brief through the WK0 work of 2026-12-02. Sections 1–8 are planning milestones. Sections 9 on are
+from the first research brief through the WK0 work of 2026-12-03. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
@@ -11,7 +11,10 @@ registry file loading (section 29), the rights layer of `forl-src` (section 30),
 parallel stream's sulfur recovery (section 32), the WK0 archive types and quarantine defaults (section 33), source
 vintages, the migration lock and the rest of BD-035's named tests (section 34), and the parallel stream's sulfur
 treatment and fuel utilities with their first run (section 35), and the in-memory projection with rebuild parity and
-the read-after-commit watermark (section 36). Each entry gives its measured result.
+the read-after-commit watermark (section 36). Sections 37 to 49 add the refusal lint and payload, the registry
+lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
+with L-GATE, the archive verifier, the WIP lint, and BD-028's closures on both ISAs. Each entry gives its measured
+result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
@@ -20,7 +23,9 @@ parallel stream's network and hydrogen-chain commits (compiled and tested here f
 registry loading and BD-035's rights layer on 2026-12-01, the source catalogue and the parallel stream's sulfur
 recovery the same day, and the WK0 archive types and quarantine defaults on 2026-12-02, followed the same day by
 source vintages, the migration lock, the parallel stream's sulfur-treatment and fuel-utility commits, and the store's
-in-memory projection.
+in-memory projection, then the refusal lint and payload, BD-013's arm 00a record and BD-289's durable copies; and
+on 2026-12-03 the ICR's completion, the gate register, the archive verifier, the WIP lint and BD-028's aarch64
+receipts and closures.
 The first public commit was
 [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0).
 
@@ -82,62 +87,62 @@ snapshots.
   consolidated workbook through 2026-11-18. STB discontinues that spreadsheet after 2026-12-31, so run
   `scripts/e2e/bd_003_ep724.sh` once more just before then for its final edition. A rerun is a replay: it never
   rewrites the WK0-10 row.
-- **ICR docket documents (BD-004).** WK0-01 waits on 5 regulations.gov docket documents, EPA-HQ-OAR-2010-0682-0082
-  through -0086. The 2026-12-01 resume captured the other six, with their 14 files. The public `DEMO_KEY` allows
-  about 10 API calls a day. Rerun `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` with a free api.data.gov key in
-  `FORL_REGULATIONS_API_KEY`, or with `DEMO_KEY` on one more day.
+- **ICR docket documents (BD-004): done.** The 2026-12-03 resume captured the last five with `DEMO_KEY`, so WK0-01
+  is `Captured` and no API key is needed (section 44). BD-004 stays open for an independent verifier.
 - **Owner decision on publisher-gone files** (decide by 2026-12-24). EP 724 has 20 dead links on STB's own page, CSB
   has 6 objects its own server blocks, and the 2023 NEI has 4 TSD objects that return 404 with no Wayback copy (see
   section 13). Until you rule, all three rows stay `Partial`. See the decision calendar in
   `OWNER_QUESTIONS.md`.
-- **BD-021 week-1 receipts.** Commit 1 is pushed (section 14). Its closing evidence needs one receipt per declared
-  native host, with identical `Cargo.lock` BLAKE3 and toolchain channel.
-  - x86-64 passed on 2026-11-30. After E-M1-01 changed the lockfile, it passed again on 2026-12-01 at `69f8f7a`
-    (lockfile `2636411b…`); see `evidence/BD-021/x86_64-69f8f7a/`.
-  - aarch64 is still missing. The only native aarch64 rch worker refused builds for lack of disk. With the owner's
-    approval, two idle trees were moved off it into verified archives, raising its free space from 20 to 47 GiB. Its
-    external build volume has not been attached since a reboot, though, so every rch build there ends "completion
-    unconfirmed".
-  - FORL builds and tests only on rch workers and dsr build hosts (owner policy, 2026-12-01), so GitHub-hosted runners
-    are not a route. All six repository workflows are disabled. A run of `week1-receipt.yml` on them still exposed a
-    real defect for any host that installs the pinned toolchain on first use: the script captured `rustc -Vv` with
-    `2>&1`, so rustup's install progress led the record, which must begin with `rustc `. The validator was right to
-    refuse it. Since `a43fe50` both e2e scripts record `rustc -Vv` from stdout only and check it before building.
-
-  BD-021 stays open until an aarch64 receipt at lockfile `2636411b…` passes on `mminiold` once its volume is back, or
-  on another native aarch64 host the owner names through rch or dsr. BD-022, BD-023, BD-025 and BD-024 are
-  implemented, with their evidence committed (sections 18, 19, 25 and 26); their closes wait on BD-021 (BD-024's and
-  BD-025's through BD-023). So does BD-032's (section 27), which also waits on BD-031 and BD-002.
+- **BD-021 closed on 2026-12-03.** Its paired native week-1 receipts are x86-64 on rch `hz4` and aarch64 on the dsr
+  build host `mmax`, at the same `Cargo.lock` BLAKE3 (`2636411b…`) and `nightly-2026-08-31` (`evidence/BD-021/`).
+  Per owner direction, native aarch64 work runs on `mmax` through dsr. FORL still builds and tests only on rch workers
+  and dsr build hosts, and all six repository workflows stay disabled. BD-022 closed the same day. BD-023, BD-025 and
+  BD-024 are implemented, with their evidence committed (sections 19, 25 and 26). Each close now waits on an
+  independent verifier, and BD-024's also on BD-023 and BD-025. BD-032's (section 27) also waits on BD-031, BD-023
+  and BD-002.
 - **BD-032's open items** (section 27):
   - BD-002 has not published its standalone-check fixtures, which the byte-for-byte archive replay (X2 #33) needs;
   - the owner should choose between keeping the acceptance tests in `xtask`, where L-2 allows their file and process
     access, and narrowing L-2's test-code rule so they can run as the bead's `cargo test -p forl-registry`;
-  - `lint registries` needs a roster row before G-WS-01's `lint all` runs it;
   - `forl-store`'s loader (section 29) is the first S1 caller of `forl_registry`, but xtask's `lint deps` and
     `lint milestone` still parse their registries with their own code.
 - **Workspace clippy under `-D warnings` fails.** In warn mode it exits 0 with 136 warning sites at `2369d17`: 67
   were added by the parallel stream's network commits (section 28), two more by `73f002d`, and none by `forl-src`. A
   `-D warnings` run stops at forl-runtime's 12 `result_large_err` errors and forl-stream's `too_many_arguments`, so
-  per-crate clippy gates are run in warn mode and the new code's own sites are counted.
-- **G-WS-01's predicate digest.** `xtask lint all --gate G-WS-01` writes the gate's `GateRunRef`, but its predicate
-  digest is `null` and its verdict `pending` until BD-086 (M0) creates `registries/gates.toml` with the registered
-  G-WS-01 row (section 26).
-- **BD-028 leaf receipts.** x86-64 receipts now exist (section 22, `evidence/BD-028/`):
-  - FrankenSim HEAD `fe92bd766a` fails one arm, `dev_pins`, on an upstream gap: a data file committed without its
-    ledger row fails `fs-vvreg`'s own test;
-  - P, `9864034`, the pin `forl-types` and `forl-qty` use, fails `transitive_core` on an `fs-thermochem` test that
-    FrankenSim fixed after P;
-  - candidate C, `3a08c11013`, passes all 13 crates.
+  per-crate clippy gates are run in warn mode and the new code's own sites are counted. At `7c6106d`, xtask's
+  `-D warnings` run stops first in its dependency `forl-store` (two `large_enum_variant` errors), so xtask's own
+  gate runs with `--no-deps`.
+- **G-WS-01's predicate digest: registered.** Since BD-086's gate register (section 45), `lint all --gate G-WS-01`
+  writes a `GateRunRef` with the registered digest `f925e612…51a0`, and `lint gate-ref` exits 0 on it (section 49).
+  The verdict stays `pending` until the lints' owner beads close.
+- **BD-028 leaf closures.** Every candidate now has receipts on both ISAs and a closure (sections 22 and 49,
+  `evidence/BD-028/`):
+  - C, `3a08c11013`, passes all 13 crates on both ISAs, and its closure passes;
+  - B, `fe92bd766a` (FrankenSim HEAD when the runs were made), fails `dev_pins` on both ISAs on an upstream gap: a
+    data file committed without its ledger row fails `fs-vvreg`'s own test;
+  - P, `9864034`, the pin `forl-types` and `forl-qty` use, fails `transitive_core` on both ISAs on an `fs-thermochem`
+    test that FrankenSim fixed after P.
 
-  All three still verify at `69f8f7a`. No aarch64 receipt exists, so no candidate has a closure. C's aarch64 run
-  waits on the same host as BD-021's: `mminiold` once its volume is back, or another host the owner names through
-  rch or dsr. `bd028-fsleaf.yml` is not a route (no GitHub-hosted runners).
-  If C closes on both ISAs, whether to move those pins from P to C is the owner's decision (INT-cc3-14).
+  BD-028 has no open blocker. Its close waits on an independent verifier, because the same agent wrote the tooling
+  and ran every leg. Whether to move the `forl-types` and `forl-qty` pins from P to C is the owner's decision
+  (INT-cc3-14).
 - **C125 and C126 (BD-015.1).** The WK0 long-horizon F9 entries need a resolver before they can be registered. No
   source in the plan's registry resolves them, and the forecast body requires an `SRC:` id. Two ways forward: classify
   a source row (vendor GA release notes for C126; operator or regulator disclosures for C125), or rule a schema
   extension for protocol-resolved questions. C126 also needs its qualifying-release rule and one point probability
   frozen; the plan's bound is p ≥ 0.70. BD-015.1 blocks the WK0 exit review.
+- **What binds an acceptance to its gate predicate (L-PRED).** Of the 317 label-to-predicate pairs on the tracker,
+  161 bead texts quote the registered predicate verbatim and 156 do not. The owner should rule whether an acceptance
+  binds by verbatim quote or by digest citation. Until then L-PRED checks only a `GateRunRef`'s digest and arm
+  (section 46).
+- **The WIP lint's allocation source (BD-037).** The plan leaves the allocation log's source open ([U]). The owner
+  or lead declares it, for example `br` claim intervals for agent-hours and runner-neutral job receipts for compute.
+  Until then no real week can be measured (section 48).
+- **The refusal lint fails on the live tree (BD-031).** At `7c6106d`, `lint refusals` (INV-OWN-07) reports 155
+  findings: the parallel stream's crates raise codes they are not registered for, and `forl-clock` raises 944, which
+  has no row in the plan's §60.9 catalogue. BD-031's `live_tree_registration_is_clean` therefore fails on `main`.
+  Registering those raisers and adding a 944 row are plan-level decisions.
+- **`cargo fmt --check` fails on the workspace** at `25f1337`, on 69 files from the parallel stream. xtask's files pass.
 - **The first forecasts resolve soon** (section 16). F1 and F2 resolve on the WPSR of 2026-12-16. F3 resolves on
   the first CER update containing the week ending 2026-12-15. If CER updates before the declared cutoff, record it
   with `wk0_registrations.py first-availability`. Each new weekly round must be registered and stamped before its
@@ -204,6 +209,12 @@ There are no tags or releases. Every row is a planning milestone.
 | Refinery world operations | Milestone (untagged) | 2026-12-02 | 30 parallel commits from [`bac8b91`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bac8b915f815d5f78960d355ed813228a71b5d80) to [`ee1c86e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ee1c86e42d4b6cc370c4cd18f16c0259462c4fcc): a new `forl-world` crate that settles cargo, stock transfers, blends and operating-mode changes atomically; exact tankage stock and blends; steam, cooling, wastewater and sour-water units coupled to plant streams; hydrogen dispatch, L1 reformer hydrogen and coke; emissions periods. Recorded from the commit subjects; these notes did not build them |
 | The G-DATA-SNAP-00 arm 00a record | Milestone (untagged) | 2026-12-02 | BD-013, partial: `forl_archive.py record` judges the ten WK0 rows together and writes the arm 00a record (two counts with denominators, the SOURCE_GONE, Partial and lost lists, the EP 724 deadline, the scoped verdict). The live census is refused: 9/10 accounted for, 4/10 archived, no store designated |
 | Durable copies of the WK0 captures | Milestone (untagged) | 2026-12-03 | BD-289, partial: `forl_archive.py copy` copies each capture into the designated stores through a verified, no-replace publish, with `tu` parts in an owner-only subtree, re-hashes from each store and appends only `stores`. No store is designated yet, so the live run refuses before any copy |
+| The ICR is captured | Milestone (untagged) | 2026-12-03 | BD-004: the third resume brings the last five docket documents with `DEMO_KEY`, so WK0-01 is `Captured` with 269 files; BD-013's census now counts 5 of 10 rows archived |
+| The gate register | Milestone (untagged) | 2026-12-03 | BD-086, partial: `registries/gates.toml`, 252 rows generated from §64.5, §66 and §70.17 with one predicate digest per gate and 126 arms; its typed `forl-registry` schema; the registered digests in BD-013's and BD-038's records |
+| L-GATE | Milestone (untagged) | 2026-12-03 | BD-086, partial: `xtask lint gates` checks every gate and arm against the tracker's `gate:` labels (0 findings over 323 targets), and `lint gate-ref` checks a `GateRunRef`'s arm |
+| The archive verifier | Milestone (untagged) | 2026-12-03 | BD-038, partial: `xtask archive verify` re-hashes every WK0 object in every designated store from a second machine and writes arm 00b's receipt only when all ten rows pass; the live register is refused, because no store is designated |
+| The WIP lint | Milestone (untagged) | 2026-12-03 | BD-037, partial: `xtask lint wip` measures the rolling 7-day allocation share two or more phases ahead, with the BET-18 signal and the M0/M1 deadlock record; no allocation source is declared yet |
+| FrankenSim leaf closures on both ISAs | Milestone (untagged) | 2026-12-03 | BD-028: aarch64 receipts for B, C and P from the dsr host `mmax`; C's closure passes, and B's and P's fail on the same upstream tests as on x86-64. Also §60.3 erratum E-WK0-01 for `forl-emissions` and G-WS-01's `GateRunRef` with its registered digest |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2434,6 +2445,366 @@ the bead's "durable copies evidence check".
 
 - None. No store is designated yet (OPEN-DATA-03, decide_by 2026-12-15), so the real copy has not run, and the e2e
   on the real register refuses before any copy. BD-038's verifier must also learn to read the `quarantine/` subtree.
+
+---
+
+## 44) The 2011 Refinery ICR is `Captured` (BD-004, 2026-12-03)
+
+WK0-01 was `Partial` on five regulations.gov docket documents, EPA-HQ-OAR-2010-0682-0082 through -0086. The public
+`DEMO_KEY` allows 10 API calls a day, and the 2026-12-01 resume used its quota on the six before them (section 9
+records the first capture). [`8847e79`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/8847e791cb7d8cc434dfdb1c70261dc5e0af3957)
+records the third resume, `FORL_ICR_RESUME=1 scripts/e2e/bd_004_icr.sh` on 2026-12-03, still with `DEMO_KEY`.
+
+**Delivered capability**
+
+- **WK0-01 is `Captured`.** Both parts are `Captured`, and nothing is named missing.
+  - Five API calls (`?include=attachments`, one per document) succeeded with no 429. They brought 15 files from
+    `downloads.regulations.gov`: a `content.pdf`, an `attachment_1.pdf` and an `attachment_1.xlsx` for each document.
+  - The 39 objects archived earlier were re-hashed and reused. The `Partial` row was superseded, and the capture log
+    records a `row_superseded` event.
+  - The row now holds 269 files (58 raw and 211 CSV), 1,532,331,700 bytes, manifest
+    `blake3:449ad967…`. EPA-22's index count is 57, all captured; the row's is 58.
+- **Extraction.** The resume re-ran both extractors over the three Access databases. They gave the same 211 CSV
+  digests and the same agreement digest (`blake3:7ed22c56…`). The docket PDFs and workbooks are archived raw.
+- **Checks.**
+  - The registry diff touches only WK0-01, which gains 20 files.
+  - `test_bd_004.py` passes 17 of 17.
+  - The named check (`icr_capture.py check`) exits 0 with `arm_00a: pass`. It was re-run in a clean checkout of
+    `8847e79` and gave byte-identical output. Its `arm_00b_gap` stays true: the row has one copy, in the intake.
+  - `evidence/BD-004/NOTES.md` has the new digests and counts.
+- **BD-013's arm 00a record, re-run at `8847e79`.** WK0-01 now counts as archived: 5 of 10 archived (WK0-01, -02,
+  -03, -07 and -08) and 9 of 10 accounted for. WK0-04, -06, -09 and -10 are `Partial`, and WK0-05 has no row. The
+  record is still refused, as before (exit 5):
+  - no WK0-05 row (506);
+  - no durable store designated (506), so every archived row has a single copy;
+  - `evidence/BD-010/sitreps.jsonl` is a byte copy of WK0-07's object in git.
+
+**Closed workstreams**
+
+- None. BD-004's acceptance is met on the capture side. The bead stays open for an independent verifier to re-run
+  the named check.
+
+---
+
+## 45) The gate register (BD-086, partial, 2026-12-03)
+
+A gate run cites the predicate it was judged under by digest (§66.1, FE-41). G-WS-01's runs and BD-013's arm 00a
+record had nothing to cite: no `registries/gates.toml` existed, so `lint all` wrote a null `predicate_digest` and
+the 00a record said "pending". [`5bffe38`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5bffe3857ac0dc329fd9155da5b42a9985ff1f12) adds the register and its generator
+and wires both consumers to it; [`bebc9b1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bebc9b1a98c01ca5ee33e4e065d5719269db9102) adds its typed schema and §70.7's prose arm.
+
+**Delivered capability**
+
+- **`registries/gates.toml`**, generated by `scripts/gates/gen_gates.py` from the plan:
+  - one row per canonical gate id: the 240 ids of §64.5 and §66, the same set the plan's own `check_gates.py`
+    reads, plus 12 keys that only §70.17's index names. The index-only keys register no predicate and fail closed;
+  - per row: section, phase, kind letter and claim kind, the predicate text, its digest, the owner, the fail-to
+    and the arms with their phase, producer beads and disposition. There are 126 arms: the 125 in the index table,
+    plus G-GYM-01:M2. §70.7 registers that one in prose, since its producer (BD-344.1) is a `br` child the
+    generated index does not list. The generator reads it only while those sentences are still in the plan;
+  - the digest is the BLAKE3 of the predicate text's UTF-8 bytes, as `b3sum` prints it. The text is the plan cell
+    with `\|` unescaped, NFC, whitespace runs collapsed and trimmed. G-WS-01's digest equals the one BD-024's tests
+    computed independently;
+  - the 87 §66.9 rows are marked `predicate_authority = "summary"` with the Part that holds the authoritative
+    predicate. 13 rows the plan only cites (G-DISC, PD-01 to PD-08 and four others) carry a note and no digest;
+  - aliases (`GATE-Q001`, `G-GYM-09`, `G-SUB-*` and the rest), §66.7's splits, the retired id and five id-less
+    rows are recorded beside the rows;
+  - the header names the two plan parts and their BLAKE3, never a path. `--check` exits 8 with 505
+    `digest_mismatch` and names each drifted row; malformed plan input is 902 (exit 5).
+- **The schema.** `forl-registry` loads the register like every other registry file (`schemas::Gates`). Each row's
+  digest is recomputed in Rust, so the Python generator and `forl-types` agree on all 239 digests or the load is
+  refused. Every refusal is a 902 `registry_load_rejected` with its own lint id: `gates/predicate-digest`,
+  `gates/duplicate-id`, `gates/duplicate-arm`, `gates/claim-kind`, `gates/predicate`, `gates/summary-home`,
+  `gates/alias`, `gates/gate-count`, `gates/split`, `gates/pointer`, `gates/index-arm`, `gates/index-only`, plus the
+  generic bad-value, bad-id and unknown-field ids.
+- **The consumers.** `xtask lint gate-ref` and `lint all --gate G-WS-01` now bind the registered digest.
+  `forl_archive.py record` puts the registered G-DATA-SNAP-00 digest into its `GateRunRef`, after checking arm 00a
+  is registered and recomputing the digest. A hand-edited digest is 505 (exit 8); a missing arm or text is 902.
+- **Tests.**
+  - `scripts/gates/test_gen_gates.py`: 27 cases (14 honest, 13 planted). They check the ids against
+    `check_gates.py`, recompute digests independently, pin a literal BLAKE3 vector, and cover phases, kinds, arms,
+    cited-only and summary rows, aliases and splits, rerun determinism and `--check` on the committed file. The
+    planted cases are drift naming exactly one row, a hand-edited digest, a deleted, duplicated or ghost row, kind
+    Q, an empty predicate, a doubled arm, a missing plan file, the prose arm's sentence edited away, and the table
+    listing the prose arm too. A mutation check broke ten pieces of the generator one at a time, and the tests
+    caught all ten.
+  - `scripts/archive/test_bd_013.py` gains 5 register cases: no register, an edited digest, arm 00a dropped, the
+    text dropped, and two rows.
+  - `xtask/tests/bd_086.rs`: the live load with every digest recomputed; xtask's reader against the typed row;
+    `lint gate-ref` 0 on the registered digest and 8 on a stale one; one planted register per lint id, through the
+    library and through `lint registries`.
+  - `bd_032` now loads, canonically round-trips and fuzzes the register like the other registry files.
+  - At `main` `25f1337` (rch `ts1`): `bd_086` passes 8 of 8 and `bd_032` 18 of 18, `cargo check --workspace
+    --all-targets` exits 0, and clippy reports no site in these files. At `26d435b` (rch `vmi1153651`) the same two
+    suites pass again, and `cargo clippy -p xtask --no-deps -- -D warnings` exits 0.
+
+- **Found on the way.** Every producer binding in the register matches the bead graph: each producer bead exists,
+  carries the `gate:` label and is phase-eligible. The one bead label with no registered arm was BD-344.1's
+  `gate:G-GYM-01:M2`, which exposed the prose arm the first generator missed.
+- **A regression of ours, fixed.** `bd_032`'s `archive_row_rules` had failed since
+  [`4cf7880`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4cf7880287e887f6d77995d5e8b2a677eeec2fbb) (section 42). The test pins
+  the BLAKE3 of the Python checker its fixture verdicts came from (`tests/fixtures/bd_032/bd002_crosscheck.jsonl`),
+  and that commit changed `forl_archive.py` without re-deriving them. Its check ran only the Python suites, so the
+  failure went unseen until this slice's Rust run. The five fixtures' 902 verdicts were re-derived with the checker
+  as `bebc9b1` ships it, the way `make_fixtures.py` derives them. All five are unchanged, so only the pinned
+  digest moves.
+
+**Closed workstreams**
+
+- None. BD-086 stays open for the forl-vv types, `gate_runs.toml`, L-GATE and L-PRED. One deviation is recorded on
+  the bead: the register keeps one digest per gate, which all of its arms share.
+
+---
+
+## 46) L-GATE over the gate register, and the GateRunRef arm check (BD-086, partial, 2026-12-03)
+
+§71.2 rule 4 requires every canonical gate and phase arm to have exactly one phase-eligible producer bead carrying
+its `gate:` label. Until now that was checked by a one-off script. [`bebc9b1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bebc9b1a98c01ca5ee33e4e065d5719269db9102) makes it a lint over
+`registries/gates.toml` and the `br` export. It also adds the half of L-PRED that a `GateRunRef` can be checked
+against: the arm.
+
+**Delivered capability**
+
+- **`xtask lint gates [--root DIR] [--gates FILE] [--issues FILE] [--installed PHASE] [--all-phases]`**
+  (`xtask/src/gate_lint.rs`):
+  - a row with no arms, or with an arm-less index binding, is a target, and so is each arm;
+  - a label resolves through a row id, an exact alias, or `GATE-<X>` read as `G-<X>`. A label naming no row is
+    `gate/unresolved-label`, and an arm the row does not register is `gate/unregistered-arm`;
+  - for each target: `gate/no-producer` (no carrier), `gate/late-producer` (every carrier starts after the
+    target's phase), `gate/one-producer` (more than one phase-eligible carrier), `gate/producer-label` (§70.17 names
+    a producer that does not carry the label) and `gate/bead-phase` (a carrier with no readable `phase:` label);
+  - a pointer row (§66.9's "Pointer to G-…") is covered through its target. An epic that carries the same label
+    as its own child is folded into the child (§71.2 rule 5);
+  - label findings are always due. A coverage finding is due when its target's phase is at or before the
+    installed milestone (`registries/milestones.toml`, or `--installed`), and `--all-phases` makes every finding
+    due. Exit 0 clean, 8 on a due finding, 5 on an unreadable input or a refused register (its 902 summary names
+    the lint id and row), 2 on bad usage.
+- **L-PRED's `GateRunRef` half.** `xtask lint gate-ref` now also checks the arm. It must be null or an arm
+  registered on the row; any other arm exits 8 and names the registered arms. Per-ISA and per-path detail goes in
+  `configuration` or `scope` (P2R ruling R1-13). The digest check is unchanged.
+- **Live result.** At `main` `25f1337`, `xtask lint gates` on the live tracker covers 323 targets with 0
+  findings and exits 0: 14 epics fold into their last child, and 5 targets are reached through pointer rows.
+  `--all-phases` gives the same.
+- **Tests.** `xtask/tests/bd_086_lgate.rs`, 10 tests: the live tracker, with every target at exactly one producer
+  under `--all-phases`; an honest graph built from the register; and planted faults. The faults are a deleted
+  §70.17 key row (INV-RT-03, naming BD-042), a removed M0 producer label (not due at WK0, due at M0), a late
+  producer, a second producer, an epic folded into its child, labels through aliases and `GATE-`, an unregistered
+  arm and an unknown key, a pointer row whose target loses its producers, a carrier with no phase label, and the CLI
+  exits (8 on a due finding, 5 with `gates/predicate-digest` on a planted register). The last test covers the
+  `gate-ref` arm check: registered arms and null pass; an unregistered arm, an ISA in the arm and a stale digest
+  fail with 8, and a non-string arm with 2. All 10 pass at `25f1337` and again at `26d435b`.
+
+**Not done**
+
+- L-PRED's acceptance-text half. Of the 317 label-to-predicate pairs on the live tracker, 161 bead texts quote
+  the registered predicate verbatim and 156 do not. Before a lint can tell drift from paraphrase, the owner has to
+  rule what binds an acceptance to its predicate: a verbatim quote, or a digest citation.
+- §65.4 lint 6, `forl-claims.json`, `xtask check-forl-claims`, `gate_runs.toml` and the forl-vv types. The roster row
+  "L-GATE, L-PRED, §65.4 lint 6" stays out of `IMPLEMENTED`.
+- A scoped disposition in place of a producer. The register records none (every binding names producers), so
+  L-GATE accepts none.
+
+---
+
+## 47) `xtask archive verify`: the second-machine re-hash of the WK0 archive (BD-038, partial, 2026-12-03)
+
+The ten WK0 corpora are disappearing public data. G-DATA-SNAP-00's arm 00b asks that every capture re-hash, from a
+second machine, in at least two independent durable stores. Before this change the lint roster named
+`xtask archive verify` (BD-038) and no command existed. [`bebc9b1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bebc9b1a98c01ca5ee33e4e065d5719269db9102) builds it.
+
+**Delivered capability**
+
+- **`xtask archive verify`.** It runs in the order the bead fixes, and each step refuses before the next.
+  1. **Job inputs.** The machine-identity source (`macos-platform-uuid`, `linux-machine-id` or `file:PATH`) and the
+     copy machine's identity digest must both be declared. Without them the run is not a 00b receipt (exit 2).
+  2. **Decode.** The rows are read only through forl-src's decode, which relays the store's 506 and the registry's
+     902 (exit 5).
+  3. **Second machine.** Equal identity digests, under the domain tag `forl.archive.machine.v1`, are 601
+     `same_machine_rehash` (exit 8).
+  4. **Designation.** BD-002's store-designation predicate runs on the resolved mounts: no intake or store on scratch
+     storage; at least two stores, on distinct devices and filesystems, on two media, one of them off-site, all
+     operator-owned; sentinels that re-hash. A failure stops the run before a byte is read.
+  5. **Re-hash.** Every file of every row is re-hashed in every store the row names, at `blake3/<hh>/<hex>`. Each
+     part's manifest and the row's union manifest are then recomputed from the observed bytes, in the capture tool's
+     canonical form. A missing object is 506 (exit 5) and a mismatch is 505 (exit 8), each naming snapshot, store and
+     path.
+  6. **Counts and receipt.** "Accounted for" and "archived" stay two separate counts. Only a run where all ten pass
+     yields the 00b receipt (a `GateRunRef`) and its link row for BD-013's record (`--out`, `--append-to`).
+     The receipt carries the registered G-DATA-SNAP-00 predicate digest from the gate register (section 45). It
+     must pass the check `lint gate-ref` runs before anything is written, and without the register nothing is
+     written.
+- **The live register** is refused with 506 `store_designation_insufficient`, because no durable store is designated
+  until OPEN-DATA-03 is ruled (BD-002). That is the correct fail-closed result.
+- **forl-registry** refuses a file listed for a `SourceGone` part that has no captured mirror
+  (`archive/source-gone-substitute`, 902), so nothing is put in a gone source's place.
+- **The refusal catalogue** adds xtask as a raiser of rows 505 and 506. BD-038's acceptance and the roster row's
+  "exception: 505, 506, 601" ask for this; it is marked provisional.
+- **Tests:** `tests/fixtures/bd_038/make_fixtures.py` writes two content-addressed stores with real bytes, the
+  planted stores (a flipped byte, a missing object) and the planted registries. xtask `bd_038` checks:
+  - the canonical form against every live committed manifest (9 rows, 70+ parts);
+  - the honest pass, with the two counts kept apart;
+  - the flipped byte found and named (505, `xtask`, exit 8);
+  - the missing object (506) outranking a mismatch;
+  - an edited file list;
+  - nine rows that do not pass;
+  - the substituted file refused at decode;
+  - the designation's one-filesystem, scratch and too-few-stores refusals, with scratch roots seen through a
+    symlink;
+  - a quarantine row and part, read from each store's `quarantine/` subtree and only there;
+  - the machine-identity digest against the copy tool's pinned vector;
+  - the 00b receipt: with the registered digest it passes the GateRunRef check, and with a stale one it fails
+    with 8;
+  - the CLI's job-input, same-machine and designation refusals.
+- **Quarantine.** BD-289's copy writes `tu` rows and parts into each store's owner-only `quarantine/` subtree, and
+  the verifier re-hashes them at `<store>/quarantine/blake3/<hh>/<hex>`.
+- **Found on the way.** On rch's ts1, which reaches its checkouts through a symlink, the designation test's scratch
+  case failed: the store side was compared canonically and the root side as written. Both sides are now
+  canonical. The CLI was not affected, because it canonicalizes its scratch roots when it builds them.
+- **The check.** `bd_038` passes 16 of 16 at `main` `25f1337` (rch `ts1`) and at `26d435b` (rch `vmi1153651`).
+  At `26d435b`, `cargo check --workspace --all-targets` and `cargo clippy -p xtask --no-deps -- -D warnings` exit 0.
+  At `25f1337`, a live `archive verify` exits 5, as it must while no store is designated.
+
+**Closed workstreams**
+
+- None. BD-038 stays open. The real 00b run needs:
+  - BD-002's stores and the OPEN-DATA-03 ruling (by 2026-12-15);
+  - BD-289's copy receipt;
+  - BD-013's record for the link row.
+
+---
+
+## 48) `xtask lint wip`: the WIP budget on active allocation (BD-037, partial, 2026-12-03)
+
+The plan retired the hard phase lock (refusal 507) and replaced it with a soft budget: no more than 15% of active
+allocation on work two or more phases ahead of the current phase (§70.2 rule 2; FE-04, FE-41). It is the guard against
+E030's drift, where late-phase crates closed while the M0/M1 gates stayed red. The lint roster named
+`xtask lint wip` (BD-037) and no command existed. [`bebc9b1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bebc9b1a98c01ca5ee33e4e065d5719269db9102) builds it.
+
+**Delivered capability**
+
+- **`xtask lint wip`** reads an append-only allocation log (`{ts_utc, bead, kind, amount, source}`, kind `AgentHours`
+  or `Compute`) and the tracker, and computes the share over the rolling 7 days ending at `--at`.
+  - **Phases** come from crate ownership: a bead's phase is the highest first phase in `registries/crates.toml` among
+    its `crate:` labels, else its `phase:` label. The current phase is the lowest phase whose exit bead is open
+    (`exit:WK0` … `exit:M6`; the M2-PILOT exit never holds M3 back).
+  - **Declared sources.** Each kind's source is declared before the run (`--source KIND=NAME`). An undeclared kind,
+    or a charge from another source, refuses with exit 2. No share is computed, and none reads 0%.
+  - **Units.** Shares are per kind. The combined share needs a conversion declared before the run
+    (`--conversion`); without one it reads `[U]`. The 15% and 25% thresholds apply to each kind and to the combined
+    share when it exists.
+  - **Thresholds.** Above 15% the record warns and names each ahead allocation (bead, kind, amount, phase, how far
+    ahead). Above 25% it writes the BET-18 signal and records whether the M0 gate is open. Both exit 0; the budget
+    never refuses (FE-29; §69.7).
+  - **Deadlock.** When no bead in the open M0/M1 blocker closure has closed for more than 14 days, the BET-18 kill
+    record is written. It carries the closure's digest and the fallback "owner ADR that re-scopes the blocked gate".
+  - **Beside the share:** the allocation to the active critical path (the current exit and what it blocks on), each
+    declared research allocation with its rationale and charged allocation, the aged blockers, and the window's close
+    count as a diagnostic column only.
+  - Amounts are integer milli-units; each share is an exact rational with a rounded percentage. `--record` appends
+    the weekly record to a JSONL file.
+- **Tests:** `xtask/tests/bd_037.rs` over synthetic trackers and logs, plus the committed fixture week in
+  `tests/fixtures/bd_037/`. The cases are the bead's test plan:
+  - a 16% week warns and names the allocation;
+  - the honest 20% control is a warning, not a refusal;
+  - a 26% week writes the signal with the M0-gate flag;
+  - exactly 15% does not warn, and exactly 25% warns without a signal;
+  - an undeclared source refuses, and per-kind shares need no conversion;
+  - splitting one ahead task across 1 to 10 beads, closing an exempt task, reclassifying a mis-tagged archive task
+    and deferring a close all leave the share bit-identical, while two planted close-count measures are each caught;
+  - a week of effort on an open ahead blocker shows before it closes;
+  - a 15-day deadlock writes the kill record, and 14 days does not;
+  - exempt allocation stays out of the numerator;
+  - phase derivation (an M2 crate is three phases ahead of WK0);
+  - the CLI on the fixture week.
+- **The check.** `bd_037` passes 15 of 15 at `main` `25f1337` (rch `ts1`) and at `26d435b` (rch `vmi1153651`),
+  with the same workspace check and `xtask` clippy as section 47.
+
+**Closed workstreams**
+
+- None. BD-037 stays open:
+  - the allocation log's real source is not fixed by the plan ([U]; the owner declares it);
+  - the §72.2 rule 8 job budget is not declared by the command;
+  - `lint all` passes the tracker export on (section 49) but has no passthrough for the allocation inputs, so a
+    bare run reports the row as an error (exit 2);
+  - BD-101's `forl doctor` warning surface is M0 work;
+  - closing evidence under `evidence/BD-037/` comes from an independent verifier.
+
+---
+
+## 49) FrankenSim leaf closures on both ISAs, E-WK0-01 for forl-emissions, and G-WS-01's predicate digest (BD-028, BD-023 and BD-024, partial, 2026-12-03)
+
+BD-021 closed on 2026-12-03, which removed the wait on a native aarch64 host. Per owner direction, aarch64 work
+runs on the dsr build host `mmax` (Apple M4 Pro). BD-028's candidates ran there, so every candidate now has receipts
+on both ISAs. The same day, `main` went red on BD-023's own transcription guard, and G-WS-01's `GateRunRef` gained
+the predicate digest that BD-086 registered.
+
+**Delivered capability**
+
+- **BD-028 on aarch64.** `scripts/e2e/bd_028_fsleaf.sh` ran unchanged on `mmax` (`aarch64-apple-darwin`, native)
+  from FORL `24f05b9`'s tracked tree. FrankenSim and its seven constellation siblings were fetched read-only by
+  `bd_028_fetch.sh`, and the budget was 6 cores, 16 GiB, 300 minutes and 40 GiB. cargo ran on `mmax` itself, in the
+  environment dsr's native builds use (`RCH_DISABLED=1`, `RCH_CARGO_WRAPPER_BYPASS=1`,
+  `RCH_CARGO_WRAPPER_ORIGIN=rch`); no `[RCH]` line appears in any log.
+  - C (`3a08c11013`): **pass**. All five arms pass. All 13 crates pass: 2,118 tests, 0 failed, with the same
+    per-crate counts as on x86-64. The crate runs took 340 s, against 1,978 s on the x86-64 worker.
+  - B (`fe92bd766a`, FrankenSim HEAD when the x86-64 runs were made): fail. `dev_pins` fails on `fs-vvreg`'s
+    `committed_ledger_has_no_orphan_instrument_data_files`, the same upstream ledger gap as on x86-64; 2,039 passed
+    and 1 failed.
+  - P (`9864034548`, the pin `forl-types` and `forl-qty` use): fail. `transitive_core` fails on `fs-thermochem`'s
+    `g3_search_is_deterministic_and_budget_exhaustion_is_explicit`, as on x86-64; 2,063 passed and 1 failed.
+  - Every per-crate count equals the x86-64 count, and `verify-fsleaf` accepted each manifest and receipt on `mmax`.
+- **The closures.** `xtask receipt fsleaf-combine` joins one manifest per ISA, naming the files.
+  `verify-fsleaf` checks each closure with its manifests and receipts, and `receipt validate` checks each receipt.
+  These ran on Linux rch workers that produced none of the manifests.
+  - C's closure is **pass** (`closure-C-3a08c11013/closure.json`, BLAKE3 `763cd560…fa10`). It binds both manifests,
+    FrankenSim `Cargo.lock` `01f7e883…0b85` and the seven constellation pins. The job ran on `ovh-a` and again on
+    `vmi1153651`, and both produced a byte-identical closure.
+  - B's and P's closures are well-formed Fail closures that name the failing arm, `dev_pins` and `transitive_core`
+    (`4c6421ac…d59b` and `1e4432ee…c6f9`). Their combine, `verify-fsleaf` and both `receipt validate` runs exit 0, and
+    `bd_028` passes 10 of 10, in one job on `ts1` at `main` `b5e6287`. That checkout held the parallel session's
+    uncommitted edits, none in xtask's receipt or fsleaf code; `NOTES.md` records the tree diff's digest.
+  - BD-028 has no open blocker. Its close waits on an independent verifier, because the same agent wrote the tooling
+    and ran every leg. Moving the `forl-types` and `forl-qty` pins from P to C (INT-cc3-14) is the owner's decision.
+- **§60.3 erratum E-WK0-01 for `forl-emissions`.** The parallel stream's `72db014` gave `forl-emissions` a direct
+  `forl-types` edge (it names `Digest32`, `Encoder`, `ReferenceKind`, `SimTimeNs` and `UnitId`) in its manifest and
+  in `registries/crates.toml`. It did not change the crate's §60.3 cell, so BD-023's `deps_transcription_complete`
+  failed on `main` from then on. E-WK0-01 prescribes the fix ("each is corrected when its crate lands"). The plan
+  part, the reassembled plan (one line), the regenerated transcription, the integration log and the registry comment
+  changed together. `bd_023` passes 45 of 45 again.
+- **`lint all` passes its tracker export on.** It took `--issues` but did not pass it to the rows that read the
+  tracker. On an rch worker, which never receives `.beads/`, close-reasons therefore exited 5. Both close-reasons
+  and wip now get `--issues`. On a worker, close-reasons then reports BD-021's and BD-022's `close_commit` records as
+  unresolvable without git: it fails closed, never open. The wip row still exits 2 without an allocation log, and
+  archive verify exits 2 without a designated copy machine.
+- **G-WS-01's `GateRunRef` with its digest.** At `main` `25f1337` (rch `ts1`, clean tracked tree), `lint all --gate
+  G-WS-01` wrote a record carrying the registered digest `f925e612…51a0`, and `lint gate-ref` exits 0 on it. L-1,
+  L-2, L-4, L-5, L-10 and the milestone closure exit 0 with no findings. Each is pending, because its owner bead is
+  not closed. The L-11 unsafe clause passes, since BD-021 is closed. The verdict is pending, never a pass. The scope's
+  source digest was recomputed from git: the 498 tracked files plus `crates/.DS_Store`, a gitignored Finder file
+  that rch had synced. `.rchignore` now excludes `.DS_Store`.
+
+**Checks**
+
+- At `main` `7c6106d` plus these changes, on rch `vmi1153651`:
+  - `cargo check --workspace --all-targets --locked`, `cargo fmt -p xtask --check` and
+    `cargo clippy -p xtask --all-targets --no-deps -- -D warnings` all exit 0;
+  - `cargo test -p xtask`: 325 passed, 1 failed;
+  - `xtask lint deps` and `check-deps` exit 0.
+- The one failure is BD-031's `live_tree_registration_is_clean`. The parallel stream's crates raise codes they are
+  not registered for, and `forl-clock` raises 944, which has no row in the plan's §60.9 catalogue. Those are
+  plan-level decisions, and this work did not touch them.
+
+**Closed workstreams**
+
+- None. BD-028 and BD-023 stay in progress, and BD-024 stays open. Each close needs an independent verifier, because
+  these were implemented and checked here. BD-024 also waits on BD-023 and BD-025.
+
+**Representative commits**
+
+- [`47ee427`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/47ee427d42062bf41db47659eb5d1123ecd8e2de) E-WK0-01 for `forl-emissions`
+- [`4a44983`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4a44983a9bb3b42779d3ede1d8c11b69b544b879) `lint all` passes `--issues` on; `.rchignore` skips `.DS_Store`
+- [`26d435b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/26d435b988bae55615d604caee970d639bf8dbc1) the G-WS-01 `GateRunRef` at `25f1337`
+- [`809ac11`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/809ac1137c96a259019909d9d42c9df937e378aa) BD-028's aarch64 receipts and closures
 
 ---
 
