@@ -92,7 +92,10 @@ impl FlowsheetGraph {
         self.digest = if floors.is_empty() {
             self.structure_digest
         } else {
-            Digest32::of("forl.flowsheet.feed-floors.provisional.v1", &bytes.into_bytes())
+            Digest32::of(
+                "forl.flowsheet.feed-floors.provisional.v1",
+                &bytes.into_bytes(),
+            )
         };
         self.feed_floors = floors;
         Ok(self)
@@ -118,11 +121,15 @@ impl FlowsheetGraph {
                         unit: floor.unit.clone(),
                         source,
                     })?;
-                let mass = weights.mass_fg(&elements).map_err(|source| RunError::Inventory {
-                    unit: floor.unit.clone(),
-                    source,
-                })?;
-                mass_fg = mass_fg.checked_add(mass).ok_or(RunError::ArithmeticOverflow)?;
+                let mass = weights
+                    .mass_fg(&elements)
+                    .map_err(|source| RunError::Inventory {
+                        unit: floor.unit.clone(),
+                        source,
+                    })?;
+                mass_fg = mass_fg
+                    .checked_add(mass)
+                    .ok_or(RunError::ArithmeticOverflow)?;
             }
             if mass_fg < floor.minimum_mass_fg {
                 return Err(RunError::UnstableFeed {

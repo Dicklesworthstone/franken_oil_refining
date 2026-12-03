@@ -33,6 +33,38 @@ and execution evidence remains pending on an authorized RCH/DSR host:
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
 
+## Final-stack physical emissions composition (BD-121)
+
+The `emissions` example first runs the existing fuel-utility network and its
+independent material and energy audits. It then declares the exact five-product
+boundary: heater flue and flare exhaust to air, hydrogen product, heated oil
+and unused makeup to non-air destinations. A changed product roster refuses.
+Only the two actual final-air inventories enter `PhysicalEmissions`; no
+internal fuel, tail gas, intermediate products or nominal carbon factor enters
+the sum. The PSA tail gas branches physically, so no single final owner is
+fabricated for that unsplit upstream stream.
+
+The emissions crate is a dev dependency used by this composition and its
+regressions. The two K4 library crates have no production dependency on one
+another. The projection is bound to the actual graph, timestamp, material
+layout, weight contents, route disposition and final inventory digests.
+Each source has exact records for CO2, CO, CH4, SO2 and H2S and an explicit
+inventory of all other atoms, including unburned ethane in this fixture.
+
+Five integration regressions cover independent nominal amounts and masses,
+non-air/internal exclusion, two separate oxygen shortages, exact C/S identities,
+half-open windows and complete repeatability. Nominal derived expectations are
+91.17064 g CO2 at the two exhausts together and 0.06272 g SO2 at the flare.
+These synthetic expectations do not qualify emission factors, legal methods,
+biogenic splits, CEMS observations or compliance.
+
+Rust formatting/parsing and source/API review are complete. Execution is
+pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-emissions --test bd_121
+    cargo test --locked -p forl-flowsheet --test network_emissions
+    cargo run --locked -p forl-flowsheet --example emissions -- 3000000 1000000
+
 
 This is a provisional development slice of BD-120, using the BD-111/BD-119
 kernel interface in forl-unitops. It composes existing material models into a

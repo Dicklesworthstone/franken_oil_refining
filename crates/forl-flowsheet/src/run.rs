@@ -1,7 +1,7 @@
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, FlowEnthalpyPort,
-    HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs, Stop,
-    StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
+    HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs,
+    Stop, StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
 };
 use crate::{FlowsheetGraph, Port, Source, audit};
 use forl_balance::{

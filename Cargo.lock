@@ -537,10 +537,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-emissions"
+version = "0.0.0"
+dependencies = [
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-flowsheet"
 version = "0.0.0"
 dependencies = [
  "forl-balance",
+ "forl-emissions",
  "forl-unitops",
 ]
 

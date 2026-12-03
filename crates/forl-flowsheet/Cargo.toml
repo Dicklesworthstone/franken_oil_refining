@@ -11,5 +11,10 @@ repository.workspace = true
 forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
 
+[dev-dependencies]
+# Composition-only projection of converged air outlets. Neither K4 library
+# imports the other; this edge serves the example and its integration tests.
+forl-emissions.workspace = true
+
 [lints]
 workspace = true

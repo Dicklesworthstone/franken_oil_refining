@@ -9,8 +9,8 @@ mod envelope;
 mod run;
 mod tears;
 
-pub use forl_unitops::network;
 pub use envelope::{FeedFloor, FeedFloorError};
+pub use forl_unitops::network;
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use tears::TearSelection;
 
@@ -305,7 +305,8 @@ impl FlowsheetGraph {
                 port.encode_into(&mut bytes);
             }
         }
-        let structure_digest = Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes());
+        let structure_digest =
+            Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes());
         Ok(Self {
             site: spec.site,
             closure_card: spec.closure_card,

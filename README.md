@@ -111,6 +111,44 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Account for the actual final-stack emissions
+
+`forl-emissions` projects CO₂, CO, CH₄, SO₂ and H₂S from actual defined-species
+inventories at final air outlets. It carries exact molecular nanomoles and
+`i128` femtograms using the pinned atomic weights, and retains every other atom
+in an explicit unreported inventory. Unburned carbon and sulfur remain in their
+actual chemical forms. The physical projection supplies no reporting factors
+or permit verdicts.
+
+The `emissions` example runs the existing PSA, fuel-header, process-heater and
+flare flowsheet, then accounts for its two actual exhausts. It classifies all
+five external products and refuses an unexpected boundary change. Hydrogen
+product, heated oil and unused methane are non-air outputs; internal PSA tail
+gas and header flows are never counted as additional emissions.
+
+On a configured **RCH worker or DSR build host**:
+
+```sh
+# Actual burner and flare O2 supplies, in micromoles.
+cargo run --locked -p forl-flowsheet --example emissions -- 3000000 1000000
+# Oxygen scarcity preserves CO, CH4 and H2S instead of assuming complete burning.
+cargo run --locked -p forl-flowsheet --example emissions -- 500000 0
+cargo test --locked -p forl-emissions --test bd_121
+cargo test --locked -p forl-flowsheet --test network_emissions
+```
+
+The nominal synthetic fixture independently expects **91.17064 g CO₂** across
+the two stacks and **0.06272 g SO₂** at the flare, with the remaining flare
+sulfur retained as H₂S. These are regression expectations, not executed results.
+`EmissionWindow` sums exact per-step amounts over a half-open time window,
+keeps source classes separate, rejects duplicate included timestamps and
+changed accounting contexts, and rounds to grams only after aggregation.
+
+The native and composed regressions are source-reviewed, syntax-checked and
+formatted. Cargo execution remains pending on an authorized build host. This
+is a partial BD-121 delivery; regulatory methods, reported-lane observations,
+durable admission and qualification gates remain open.
+
 ## Enforce minimum stable feed on a converged flowsheet
 
 `FlowsheetGraph::with_feed_floors` attaches named physical `FeedFloor` passports
