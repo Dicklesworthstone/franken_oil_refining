@@ -631,3 +631,47 @@ Cargo execution remains pending on an authorized RCH worker or DSR build host:
 
 These are supplied-characterization BD-117.2 slices. The full bead, process
 qualification and regulatory product specifications remain open.
+
+## Hydrogen header dispatch (BD-117.1 partial)
+
+hydrogen_header::HydrogenHeaderCard mixes explicitly admitted molecular gas
+supplies at one declared header pressure and serves consumer hydrogen requests
+in a bound priority order. Capacities and requests are H2 nanomoles per
+accounting interval, including signed carries. Source and request nameplate
+violations refuse 111. Actual shortages within nameplate, inadequate purity and
+inadequate pressure instead return real deliveries, unmet H2 amounts and named
+binding passports. Sources below header pressure remain unchanged on their own
+unused outlets; remaining mixed gas leaves as surplus. No source, compressor or
+purification operation is inferred.
+
+A requested draw uses the smallest fraction on the supplied grid whose actual
+apportioned H2 meets demand, or all remaining stock when supply is insufficient.
+The actual finite-grain product must meet the consumer's rational purity
+minimum; a failed candidate leaves the gas for the next consumer. This policy
+does not optimize alternative blends or fractions. Duplicate H2 coordinates,
+undeclared species and trace pools refuse. Source and consumer identities,
+pressures, capacities, purity limits, priority order, grid and passports bind
+the configuration digest.
+
+network::hydrogen::HydrogenHeaderKernel exposes consumer outlets in priority
+order, then surplus, then one unused-source outlet for each source. Admitted
+inlet enthalpies mix adiabatically; draws partition signed enthalpy using the
+common exact apportioner. Empty material carries zero energy, and low-pressure
+sources retain their own inlet enthalpy. Actual requests also bind the operation
+card. This is a pressure-aware routing model with declared pressure metadata,
+not a compressor, equilibrium flash or pressure-dependent caloric model.
+
+Seventeen synthetic regression sources cover actual mixing, shortage and
+priority, pressure, exact purity, nanomole and coarse-grid decisions, signed carries,
+source and request capacities, duplicate hydrogen coordinates, card identity,
+and independent material and energy accounting. A hand-calculated fixture
+mixes 170 micromoles H2 in 200 micromoles gas, delivers 85 and 34 micromoles H2,
+and retains 51; its -100 J total enthalpy partitions as -50, -20 and -30 J.
+Rust syntax parsing and source/API review have run. Native execution remains
+pending on an authorized RCH worker or DSR build host:
+
+    cargo test --locked -p forl-unitops --test hydrogen_header
+
+Registry admission, calibrated pressure/flow envelopes, compression work,
+optimized allocation and consumer recycle-light-ends behavior remain separate
+work. This provisional common-header slice does not close BD-117.1.
