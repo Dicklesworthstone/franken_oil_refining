@@ -235,6 +235,46 @@ journal, money settlement, durable/checkpoint schema, authenticated provenance,
 cross-ISA equivalence or qualified refinery operating data required by the
 complete plan.
 
+## Replenished operating-season composition
+
+The `replenished_dispatch` example preserves one OperationalState across
+production, a refused full-stock rundown, boundary logistics and renewed
+production. It reuses the actual L0 cracking, native tankage and explicit
+constant-TP gas accumulator in `plant_dispatch`. Its borrowed `with_plant`
+composer is public for that composition; no duplicate physical graph is built.
+
+The first one-hour interval produces 514 g into a 700 g intermediate tank.
+A subsequent two-mol charge would make 1028 g and refuses atomically. At the
+accepted boundary, an actual 514 g intermediate export and actual oil/H2
+arrivals permit the next explicitly supplied two-hour interval. The default
+next interval produces another 514 g. With the `hold` control, incoming cargo
+is accepted but the full-stock production refusal remains, without advancing
+the accepted cursor. Replaying the cargo/lift batch fails its expected-head
+check and leaves the accepted checkpoint unchanged.
+
+Whole-season accounting includes opening tanks and physical process holdup,
+actual incoming cargo, all explicit exports, and closing stocks/holdup. The
+independent default mass witness in grams is:
+
+    2764.390002437 + 691.390002437 = 514 + 8.070003482 + 2933.710001392
+
+The old gas-buffer contents are the next interval's actual export; its newly
+produced gas remains in the closing holdup. Seven regressions independently
+project every element, trace and ash account, verify process energy closure,
+stock/cursor/coverage rollback, deterministic history and nonuniform interval
+quantities. Missing oil cargo reduces the next product to 385.5 g rather than
+inventing the absent charge.
+
+All exported oil in this fixture is explicitly Intermediate service. The
+replenished internal feed is also Intermediate and omits the original
+fixture-only feed coverage requirement after its generation becomes stale.
+No Product release requirement is bypassed, no coverage is minted, and no
+custody, title or commercial sale is claimed. Source/API, Rust syntax and
+independent integer calculations are checked; native execution remains pending:
+
+    cargo test --locked -p forl-world --test replenished_dispatch
+    cargo run --locked -p forl-world --example replenished_dispatch -- lift
+
 ## Executable fixture and regression sources
 
 The `plant_dispatch` example reuses the declared synthetic L0 reaction and

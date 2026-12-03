@@ -111,6 +111,41 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Keep operating through cargo arrivals and storage congestion
+
+`OperationalState::settle_boundary` receives real cargo, transfers opening
+stocks and lifts physical inventory at the accepted process cursor. All draws
+use opening stock; each destination gets one canonical n-ary fill afterward.
+An independent whole-material audit precedes atomic publication. A request
+binds the expected history head, so replaying an accepted cargo or lift refuses.
+Product-service exports require a supplied specification and native current
+coverage. This physical transaction does not issue custody or sale authority.
+
+The `replenished_dispatch` example keeps one world through production, a tank
+capacity refusal, an intermediate export, real oil/H2 arrivals and further
+production. Its 700 g intermediate tank receives 514 g in the first interval;
+a second charge would raise that stock to 1028 g and refuses with the entire
+checkpoint unchanged. Exporting the existing 514 g frees capacity. Actual
+cargo replenishes the feed and H2 tanks, and the next two-hour interval produces
+another 514 g from explicit integrated quantities. Holding the intermediate
+instead keeps the next interval blocked even after the new cargo arrives.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example replenished_dispatch -- lift
+cargo run --locked -p forl-world --example replenished_dispatch -- hold
+cargo test --locked -p forl-world --test boundary --test replenished_dispatch
+```
+
+The optional cargo arguments are oil-equivalent and hydrogen micromoles. Their
+actual synthetic inventories include trace/ash and nitrogen/carry accounts.
+The default independent mass witness is 2764.390002437 g opening inventory plus
+691.390002437 g arrivals, equal to 514 g intermediate export, 8.070003482 g
+process export and 2933.710001392 g closing stocks/holdup. Internal rundowns are
+not counted twice. Twelve boundary and seven composed regressions have source,
+syntax and independent arithmetic checks; native execution remains pending.
+
 ## Settle stored feed and process state as one operating interval
 
 The new `forl-world::OperationalState` composes exact `TankFarm` stocks with

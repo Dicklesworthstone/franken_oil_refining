@@ -274,7 +274,7 @@ pub fn settle(
     settle_edited(state, m, start, end, fraction, control, |_| {})
 }
 
-fn with_plant<T>(
+pub fn with_plant<T>(
     m: &Materials,
     control: Controls,
     apply: impl FnOnce(
