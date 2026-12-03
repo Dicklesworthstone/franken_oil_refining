@@ -878,15 +878,22 @@ def cmd_check(a):
     ns = argparse.Namespace(snapshot_id=a.snapshot_id, intake=a.intake, registry=a.registry, output=None, today=None,
                             escalate_on=None, committed=os.path.join(a.evidence, "manifest.blake3"))
     buf = io.StringIO()
+    refused_exit = 0
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
         try:
             fa.cmd_check(ns)
-        except fa.Refusal:
-            pass
+        except fa.Refusal as e:
+            refused_exit = int(e.code or 5)
     text = buf.getvalue()
     base = json.loads(text) if text.strip().startswith("{") else {"problems": [text.strip()], "exit": 5}
     problems = [(base.get("exit", 0) or 0, t) for t in base.get("problems", [])]
+    if base.get("refused"):
+        # A refusal from the manifest check is a failure of this check, never a pass. It once printed the 506 and
+        # still exited 0 with arm_00a "pass" (found by the BD-004 verifier, 2026-12-03).
+        problems.append((refused_exit or 5, f"{base.get('code')} {base.get('name')}: the manifest check refused"))
     r = next((x for x in fa.load_registry(a.registry) if x["snapshot_id"] == a.snapshot_id), None)
+    if r is None and not base.get("refused"):
+        problems.append((5, f"506 snapshot_row_missing: no {a.snapshot_id} row in {a.registry}"))
     ext = {}
     if r is not None and r.get("status") != "SourceGone":
         files = r.get("files", [])

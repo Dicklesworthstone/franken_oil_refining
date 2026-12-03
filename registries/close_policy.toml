@@ -71,6 +71,13 @@ route = "archive"
 record_check = "CESER SitRep manifest and published-stamp evidence check"
 labels = ["exempt:archive"]
 
+# BD-004's named check (`icr_capture.py check`): the archive manifest plus the two-extractor table evidence.
+[[check]]
+name = "icr-archive"
+route = "archive"
+record_check = "archive manifest and extraction evidence check"
+labels = ["exempt:archive"]
+
 [[check]]
 name = "forecast-receipt-verifier"
 route = "receipt"

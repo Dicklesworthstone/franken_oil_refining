@@ -256,6 +256,22 @@ class Pipeline(Case):
                 if not n.endswith(".accdb"):
                     self.assertNotIn(KEY.encode(), self.read(os.path.join(root, n)), os.path.join(root, n))
 
+    def test_check_fails_closed_without_the_row(self):
+        # The named check never passes when the WK0-01 row is absent: the manifest check's 506 refusal is a failure.
+        self.captured_and_extracted()
+        # Re-key the only row (an emptied list would make tampered() keep the original rows).
+        planted = self.tampered(lambda rows: [{**r, "snapshot_id": "WK0-05"} if r["snapshot_id"] == "WK0-01" else r
+                                              for r in rows])
+        self.assertFalse(any(r["snapshot_id"] == "WK0-01" for r in fa.load_registry(planted)))
+        p, out = self.run_chk(registry=planted)
+        self.assertNotEqual(p.returncode, 0, out)
+        self.assertNotEqual(out["exit"], 0, out)
+        self.assertEqual(out["arm_00a"], "fail", out)
+        self.assertTrue(any("506" in x for x in out["problems"]), out["problems"])
+        p, out = self.run_chk()
+        self.assertEqual(p.returncode, 0, out["problems"])  # the honest registry still passes
+        self.assertEqual(out["arm_00a"], "pass")
+
     def test_budget_undeclared_refused(self):
         self.assertEqual(self.run_cap(budget=False).returncode, 2)
         self.assertEqual(self.run_cap().returncode, 0)
