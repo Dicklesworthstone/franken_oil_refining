@@ -111,6 +111,75 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Treat actual desalter brine and stripped sour water
+
+The `water_treatment` example connects actual desalter brine and actual
+sour-water-stripper water to a three-product treatment model. Supplied physical
+recoveries return effluent, recovered oil and treatment residue; each molecular,
+elemental and trace account remains in one of those products. Treatment capacity
+is checked against the exact mixed feed mass. Independent material audits cover
+each stage and the complete external boundary, and the downstream receipt binds
+both upstream stage receipts.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# Maximum salt removal (%), actual SWS steam (umol), wastewater capacity (mg).
+cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 500000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 0 500000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 331000
+cargo run --locked -p forl-unitops --example water_treatment -- 90 0 331000
+cargo test --locked -p forl-unitops --test wastewater --test network_wastewater --test water_treatment_train
+```
+
+The supplied synthetic fixture independently expects 330.6034499 g of treatment
+feed, split into 318.1237932 g of effluent, 11.3400567 g of recovered oil and
+1.1396 g of residue. Removing stripping steam retains more actual contaminants
+upstream and raises treatment feed to 335.0234499 g. The 331 g capacity therefore
+accepts the nominal case and refuses the zero-steam case with code 111. These
+are regression expectations; native execution remains pending.
+
+Ten native, eight network and six composition regressions cover exact material
+recovery, capacities, signed carries, real upstream coupling, receipt ancestry
+and independently audited enthalpy duties. The composition example is explicitly
+material-only; the reusable network adapter separately evaluates all three
+outlet enthalpies and the required signed utility heat. These supplied physical
+recoveries do not model biological destruction, COD assays or permit compliance.
+
+## Couple cooling duty to weather and actual water supply
+
+The `cooling_service` example runs a two-stream cooling-water kernel: actual
+process material loses exactly the heat gained by the actual water return.
+Weather supplies the wet-bulb temperature; a characterized approach, exchanger
+area and clean heat-transfer coefficient, fouling resistance, return-temperature
+ceiling and rated duty determine the usable capacity. The report exposes
+delivered and unmet cooling and the limiting constraints.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# Wet bulb (K), actual cooling water (%), fouling (m² K/W), requested cooling (J).
+cargo run --locked -p forl-unitops --example cooling_service -- 295 100 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 315 100 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 295 1 0 300000
+cargo run --locked -p forl-unitops --example cooling_service -- 295 0 0 300000
+cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_water
+```
+
+The supplied synthetic fixture independently expects 255,600 J at the nominal
+weather, 230,040 J with the hotter wet bulb, 3,834 J with one percent of the
+actual water, and zero with no water. The first two cases return process and
+water temperatures of 400 K and 410 K respectively. These are regression
+expectations; native execution remains pending.
+
+The adapter checks the actual water inlet enthalpy against the declared supply
+temperature, so a warm return cannot be silently reset. Exact integer caloric
+limits also prevent a one-joule rounding error from exceeding an allowed outlet
+temperature. Seventeen regressions cover these cases, integer-boundary capacity
+calculations, foreign references, and independent material and energy audits.
+This supplied single-phase development model does not
+provide IF97, two-phase condenser duty, tower evaporation, or pump power.
+
 ## Account for the actual final-stack emissions
 
 `forl-emissions` projects CO₂, CO, CH₄, SO₂ and H₂S from actual defined-species

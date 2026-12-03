@@ -6,6 +6,7 @@ pub mod amine_regenerator;
 pub mod cdu;
 pub mod column;
 pub mod combustion;
+pub mod cooling_water;
 pub mod desalter;
 pub mod draw;
 pub mod fouling;
@@ -29,6 +30,7 @@ pub mod tgtu;
 pub mod thermal_flash;
 pub mod vacuum;
 pub mod wash;
+pub mod wastewater;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{

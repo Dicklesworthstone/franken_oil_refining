@@ -6,6 +6,7 @@
 //! material and energy leg before publishing its next state.
 
 pub mod amine;
+pub mod cooling_water;
 pub mod fired_heater;
 pub mod hydrotreater;
 pub mod psa;
@@ -14,6 +15,7 @@ pub mod stripping;
 pub mod sulfur;
 pub mod thermal;
 pub mod utilities;
+pub mod wastewater;
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;

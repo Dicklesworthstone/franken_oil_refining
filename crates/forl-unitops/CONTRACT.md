@@ -1,5 +1,103 @@
 # forl-unitops
 
+## Weather-sensitive cooling with actual water (BD-118.2, partial)
+
+`CoolingWaterCard` supplies a bounded sensible-cooling characterization using
+the existing countercurrent `ExchangerCard`. Weather arrives as an explicit
+wet-bulb temperature; supplied approach determines water supply temperature.
+Area, clean U, actual interval heat capacities, fouling, return-temperature
+ceiling, process-temperature floor and rated duty determine capacity. It
+performs no IO, clock sampling or random draw.
+
+`network::cooling_water::CoolingWaterKernel` takes real process and pure H2O
+streams, preserves both inventories exactly and transfers equal/opposite
+integer joules. External heat and shaft work are zero. Process temperature
+comes from the actual inlet enthalpy, and the actual water enthalpy must match
+its declared supply state; a recycled warm stream cannot become a free cold
+source. Absent process or water yields zero cooling with the actual unmet
+request. Mixed references, unsupported water constituents, out-of-domain
+states and unresolved caloric inversions refuse.
+
+After continuous heat-capacity limits, actual integer-joule endpoint limits
+bound the transfer again. Both resulting totals must have an exact caloric
+inverse within the specified temperature ranges and iteration budget. The
+report separates thermal limits from integer-grain limits, and records actual
+delivered/unserved heat and both temperatures. Identity binds layout, actual
+weights, caloric coefficients, geometry, weather, fouling, interval, demand and
+inversion budget. Card parameters are supplied characterization, not evidence
+of L1 qualification.
+
+The 17 regressions include independent unit material/energy audits, nominal and
+hot weather answers, fouling, scarce/zero water, empty process, return and duty
+caps, signed carries, foreign references, identity changes and a ties-to-even
+case where the continuous allowance is 1 J but actual endpoint totals allow 0.
+The native capacity prediction validates both real references before using
+private zero-offset thermal trial states; uncapped hypothetical transfer cannot
+overflow a real inlet offset before the smaller admitted transfer is selected.
+Zero and reverse temperature head bypass without an unused reverse transfer.
+The runnable `cooling_service` example audits its result before reporting it.
+Rust parsing/formatting, source review and independent arithmetic checks passed;
+native Cargo execution remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_water
+    cargo run --locked -p forl-unitops --example cooling_service -- 295 100 0 300000
+
+This slice excludes IF97, phase equilibrium and condenser latent duty, cooling
+tower evaporation, hydraulics and pump power. It does not close BD-118.2.
+
+## Wastewater recovery with explicit destinations (BD-118.2, partial)
+
+`WastewaterCard` mixes actual inlet inventories and uses the existing `CutCard`
+and balance apportioner to produce effluent, recovered oil and treatment
+residue. Every active component/free trace needs a supplied recovery row;
+organic chlorine follows its bound component, including trace-only carriers.
+Signed molecular carries, attributed elements, ash and salts remain accounted
+for. Removed ammonia and COD-bearing material are transfers to residue, not
+invented biological reactions or destruction efficiencies.
+
+The card binds supplied characterization provenance, layout, actual atomic
+weights, the characterized temperature/pressure, canonical recovery ratios and
+exact feed/removal capacities. Missing characterization, missing water in a
+nonempty feed, unknown recovery routes and exceeded capacity refuse; untreated
+mixing is not returned as successful treatment. Reports retain every inlet and
+outlet identity and actual per-account feed/product masses.
+
+`network::wastewater::WastewaterKernel` accepts a declared number of real source
+ports and returns all three inventories on a supplied caloric package. Actual
+outlet-minus-inlet enthalpy determines signed utility duty. Missing caloric
+accounts, inconsistent reference states, an operating point outside the native
+characterization, phantom input energy and duty outside its allowance refuse.
+Native refusal ownership is preserved across the adapter.
+
+Ten native and eight adapter regressions cover exact known product masses,
+42 signed-carry/grain combinations, trace-only carriers, dry feeds, both exact
+capacity boundaries, identity, missing data, overflow, caloric duty and
+independent rejection of forged material/energy. Source/API review, Rust
+parsing/formatting and independent arithmetic checks passed. Cargo execution
+remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-unitops --test wastewater --test network_wastewater
+
+The `water_treatment` example composes actual `DesalterCard` brine and actual
+`SwsCard` stripped water as the two treatment inlets. Four external feeds and
+five complete external products pass independent molecular/material audits.
+Stage receipts bind characterization, material closure, actual input/output
+digests and apportionment digests; treatment also binds both upstream receipts.
+Six additional regression sources check independent full-boundary atoms and
+mass, actual inlet ancestry, salt-transfer controls, loss of stripping steam,
+downstream capacity overload and repeatable control-bound receipts. This
+composition is material-only; energy is covered separately by the network
+adapter and is not claimed by the example.
+
+    cargo test --locked -p forl-unitops --test water_treatment_train
+    cargo run --locked -p forl-unitops --example water_treatment -- 90 5000000 500000
+    cargo run --locked -p forl-unitops --example water_treatment -- 90 0 331000
+
+Biological chemistry, COD assays, treatment-power costs and permit compliance
+remain separate work. This supplied physical recovery model closes no bead.
+
+## Material and thermal kernels
+
 The first material kernel implements the VDU wash-zone carryover step in §16.6 (BD-112.2).
 A caller supplies exact rational entrainment weights for characterized wash rates in kg/h.
 The card requires entrainment to decrease or stay constant with increasing wash.
