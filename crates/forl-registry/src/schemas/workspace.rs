@@ -706,6 +706,9 @@ pub struct ClosePolicyRows {
     pub evidence: CloseEvidence,
     pub reason: ReasonRule,
     pub checks: BTreeMap<String, CloseCheck>,
+    /// Rule 4 exceptions (`[[target_override]]`): a bead whose acceptance names a test target other than its
+    /// `bd_nnn`, mapped to the `<crate>/<target>` names it may cite. `xtask lint close-reasons` reads the same rows.
+    pub target_overrides: BTreeMap<String, Vec<String>>,
     pub pre_lint: Vec<PreLint>,
 }
 
@@ -775,6 +778,42 @@ impl RegistrySchema for ClosePolicy {
                 ));
             }
         }
+        let mut target_overrides = BTreeMap::new();
+        let overrides = if root.has("target_override") {
+            root.tables("target_override")?
+        } else {
+            Vec::new()
+        };
+        for mut o in overrides {
+            let bead = o.id("bead", IdKind::Bead)?;
+            o.set_row(bead.clone());
+            let tests = o.strs("tests")?;
+            if tests.is_empty()
+                || tests.iter().any(|t| {
+                    let mut parts = t.split('/');
+                    let (krate, target) = (parts.next(), parts.next());
+                    parts.next().is_some()
+                        || !krate.is_some_and(|k| !k.is_empty())
+                        || !target.is_some_and(|x| !x.is_empty())
+                })
+            {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "tests",
+                    format!("{tests:?} is not a non-empty list of <crate>/<target> names"),
+                );
+            }
+            o.finish()?;
+            if target_overrides.insert(bead.clone(), tests).is_some() {
+                return Err(invariant(
+                    CLOSE,
+                    "close_policy/duplicate-target-override",
+                    &bead,
+                    "bead",
+                    "a second target_override for this bead",
+                ));
+            }
+        }
         let mut pre_lint = Vec::new();
         for mut o in root.tables("pre_lint")? {
             let bead = o.id("bead", IdKind::Bead)?;
@@ -812,6 +851,7 @@ impl RegistrySchema for ClosePolicy {
             evidence,
             reason,
             checks,
+            target_overrides,
             pre_lint,
         })
     }

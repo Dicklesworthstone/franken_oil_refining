@@ -101,6 +101,12 @@ labels = ["log:human", "exempt:outreach"]
 # bead = "BD-nnn"
 # tests = ["<crate>/<target>"]
 
+# BD-040 is conditional (trigger leaf-closure-failed, producer BD-028). Its acceptance closes it NotTriggered "citing
+# BD-028's receipt digest" when BD-028 records Pass, so that close cites BD-028's own test record (§72.2 rule 6).
+[[target_override]]
+bead = "BD-040"
+tests = ["xtask/bd_028"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

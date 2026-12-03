@@ -846,6 +846,37 @@ fn unknown_missing_and_version_errors_are_typed() {
     assert!(e.path.ends_with("market"), "{e}");
 }
 
+/// `[[target_override]]` (close-reason rule 4 exceptions, which `xtask lint close-reasons` also reads) is part of the
+/// typed close policy: the live row parses, and a malformed or duplicated row is a typed rejection naming its bead.
+#[test]
+fn close_policy_target_overrides_are_typed() {
+    let live = read("registries/close_policy.toml");
+    let rows = ClosePolicy::parse(&live).expect("the live close policy parses");
+    assert_eq!(
+        rows.target_overrides.get("BD-040"),
+        Some(&vec!["xtask/bd_028".to_string()]),
+        "BD-040's NotTriggered close cites BD-028's test"
+    );
+    let text = String::from_utf8(live).unwrap();
+    let row = "[[target_override]]\nbead = \"BD-040\"\ntests = [\"xtask/bd_028\"]\n";
+    assert_eq!(
+        text.matches(row).count(),
+        1,
+        "the live row is where the test expects it"
+    );
+    let bad = text.replace(
+        row,
+        "[[target_override]]\nbead = \"BD-040\"\ntests = [\"bd_028\"]\n",
+    );
+    let e = err_of("close_policy", bad.as_bytes());
+    assert_eq!(e.kind, ErrorKind::BadValue, "{e}");
+    assert_eq!(e.row, "BD-040", "{e}");
+    let dup = text.replace(row, &format!("{row}\n{row}"));
+    let e = err_of("close_policy", dup.as_bytes());
+    assert_eq!(e.lint_id(), "close_policy/duplicate-target-override", "{e}");
+    assert_eq!(e.row, "BD-040", "{e}");
+}
+
 #[test]
 fn fix_arguments_follow_their_kind() {
     // The pairs forl-types' generator reads: SupplyInput `field`, HumanAct `act`, NarrowClaim `class`, None `why`, and
