@@ -187,3 +187,56 @@ receipt identities; the native tank layer itself makes no energy claim.
 Layered withdrawal, geometry, outages, ordered incompatible mixing and deposit
 kinetics, thermal storage, custody/title, external-message replay protection,
 carrier linefill, CoA authority and durable qualification remain separate work.
+
+## Nonlinear characterized blends
+
+`TankFarm::blend_characterized` composes the existing exact physical blend
+with the `forl-stream::blend` Refutas model. The request supplies one
+`TankBlendProfile` per distinct source, a destination profile when its opening
+stock is nonempty, exact `ElementQualitySpec` limits, a `RefutasCard`, and a
+temperature-qualified `BlendGrade`.
+
+A tank profile binds tank ID, quality generation and complete characterized
+inventory. Both generation and inventory must match: a homogeneous withdrawal
+changes inventory without changing generation; emptying and later refilling a
+tank with identical material changes generation even if its inventory digest
+matches the original snapshot. Neither case silently reactivates an old
+profile. Supplied profile admission remains explicit model evidence.
+
+The operation stages the native `TankFarm::blend` on a candidate farm. Thus
+actual draws, heel floors, segregation, destination capacity, origin handling,
+exact element constraints and release coverage retain their existing owner and
+behavior. It then propagates source profiles through native exact homogeneous
+splits, checking each moved profile against the actual withdrawal and every
+remaining profile against the staged source inventory. A custom allocator
+cannot silently substitute different material on its second invocation.
+
+The Refutas inputs are these actual moved stocks plus the complete opening
+destination stock. Zero draws carry zero weight. The destination's final
+inventory is independently checked against the derived profile, and viscosity
+bounds must pass at the requested temperature. Only then is the candidate farm
+published. Missing/stale profiles, exact composition failures, nonlinear model
+errors and final viscosity failures all leave source stocks, destination stock,
+coverage and generations unchanged.
+
+The result retains the native physical blend outcome, final estimated quality,
+grade assessment, updated destination profile, remaining source profiles and
+native profile-allocation evidence. Its digest binds physical movements, the
+model and grade, opening/derived profiles and final assessment. A successful
+receipt still invalidates prior destination release coverage; no new release
+is inferred from a passing physical constraint.
+
+Eleven native regression cases cover an actual equal-mass 10/380 cSt blend,
+heel-induced refusal, missing heel characterization, integer child-mass
+weighting, successive real blends using derived profiles, identical-stock
+generation reuse, exact sulfur refusal, temperature mismatch, canonical
+source ordering, release invalidation and wrong/extra profile inputs.
+Independent Refutas witnesses and source/API review were completed. The
+execution workspace was unavailable; native testing requires an authorized
+RCH/DSR worker:
+
+    cargo test --locked -p forl-tankage --test characterized_blending
+
+This is an estimated homogeneous Newtonian-oil model at a supplied temperature.
+No assay, method qualification, laboratory observation, temperature conversion,
+volume shrinkage or product-release authority is manufactured.

@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 mod blend;
+mod characterized;
 mod coverage;
 mod error;
 mod farm;
@@ -16,6 +17,9 @@ mod segregation;
 
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
+pub use characterized::{
+    CharacterizedBlendError, CharacterizedBlendOutcome, TankBlendProfile, TankProfileError,
+};
 pub use error::{MovementError, TankError};
 pub use farm::TankFarm;
 pub use model::{
