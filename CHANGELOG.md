@@ -180,6 +180,9 @@ There are no tags or releases. Every row is a planning milestone.
 | The registry lint through the loader | Milestone (untagged) | 2026-12-02 | BD-034.2 and BD-032: `lint registries` reads registry files through `forl-store`'s loader, so a missing file is the store's registered 506 instead of a code written out in xtask; the first binary-level test of the lint |
 | The §60.9 P1 refusal rows | Milestone (untagged) | 2026-12-02 | BD-031: the catalogue gains 21 rows and 46 subcases (every P1 row but one, the named main-table subcases, the out-of-cell raise sites); row 112's remedy follows its §41.8 payload; a plan-reading conformance test |
 | The registry lint in the roster | Milestone (untagged) | 2026-12-02 | BD-032: `lint registries` gets a roster row outside G-WS-01, so a bare `lint all` runs it; `lint all --inputs` passes the planning stand-in through |
+| Refinery world operations | Milestone (untagged) | 2026-12-02 | 30 parallel commits from [`bac8b91`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/bac8b915f815d5f78960d355ed813228a71b5d80) to [`ee1c86e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/ee1c86e42d4b6cc370c4cd18f16c0259462c4fcc): a new `forl-world` crate that settles cargo, stock transfers, blends and operating-mode changes atomically; exact tankage stock and blends; steam, cooling, wastewater and sour-water units coupled to plant streams; hydrogen dispatch, L1 reformer hydrogen and coke; emissions periods. Recorded from the commit subjects; these notes did not build them |
+| The G-DATA-SNAP-00 arm 00a record | Milestone (untagged) | 2026-12-02 | BD-013, partial: `forl_archive.py record` judges the ten WK0 rows together and writes the arm 00a record (two counts with denominators, the SOURCE_GONE, Partial and lost lists, the EP 724 deadline, the scoped verdict). The live census is refused: 9/10 accounted for, 4/10 archived, no store designated |
+| Durable copies of the WK0 captures | Milestone (untagged) | 2026-12-03 | BD-289, partial: `forl_archive.py copy` copies each capture into the designated stores through a verified, no-replace publish, with `tu` parts in an owner-only subtree, re-hashes from each store and appends only `stores`. No store is designated yet, so the live run refuses before any copy |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2303,6 +2306,113 @@ material crates already raised. [`65534ce`](https://github.com/Dicklesworthstone
 **Closed workstreams**
 
 - None. BD-032 stays open, blocked by BD-031, BD-023 and BD-002, with its test location awaiting a ruling.
+
+---
+
+## 42) The G-DATA-SNAP-00 arm 00a record (BD-013, 2026-12-02)
+
+G-DATA-SNAP-00 is FORL's proof that the ten vulnerable public corpora were preserved before they could disappear. Its
+arm 00a asks that each corpus be `Captured`, or `SourceGone` with its mirror's bytes held, in one operator-owned
+non-scratch copy with its manifest committed, and EP 724 before 2026-12-31. The archive runbook could check one row at
+a time; nothing judged the ten together or wrote the gate record. [`4cf7880`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/4cf7880287e887f6d77995d5e8b2a677eeec2fbb) adds `record` to
+`scripts/archive/forl_archive.py`, the bead's "G-DATA-SNAP-00 evidence check".
+
+**Delivered capability**
+
+- **`forl_archive.py record`** checks, in the e2e order of the bead:
+  - the budget (919);
+  - all ten WK0 ids, one row each: a missing row is Pending and refused (506), and a second row is 902;
+  - every row through the existing `check`, read from the intake the row names (WK0-08's FE-37 quarantine intake):
+    - a count that differs from the index is 505 (exit 8);
+    - a missing terms snapshot or rights link is 506;
+    - a file listed under a SourceGone part with no mirror is refused, and so is a mirror capture labelled Captured;
+  - at least two counted copies per row, counted only under a designation that passes BD-002's predicate;
+  - no archived byte in any file git tracks.
+- **The record.** It then reports:
+  - the two counts with their denominators (accounted for, and archived outside git with bytes), never summed;
+  - the SOURCE_GONE, Partial and lost lists and the EP 724 deadline line;
+  - the verdict: Pass, or Fail under "SOURCE_GONE plus mirror; never fabricate", with the exclusions from the
+    bead's consumer table;
+  - the 00b copy evidence with BD-038's appended link rows (never a 00b verdict);
+  - the `GateRunRef`. Its scope is the BLAKE3 of the canonical sorted rows, so row order does not change it, and
+    the raw registry file is a separate input receipt.
+
+  The record, the archive and gate logs and the controls are appended, never rewritten. The view
+  `docs/delivery/gates/G-DATA-SNAP-00.md` is generated. A refusal writes nothing and prints the census with each
+  problem on one line.
+- **Tests:** `scripts/archive/test_bd_013.py` runs 23 cases on real bytes in a fresh work directory, with nothing
+  mocked. Every planted defect in the bead is refused with its exit code, nothing is written, and a problem names
+  it:
+  - a single copy, a count mismatch, a missing terms snapshot or rights link, a scratch store;
+  - a substituted file under SourceGone, a duplicate row, a missing row;
+  - archived bytes in a tracked file.
+
+  The honest, scoped, held-mirror, multi-part, Partial, deadline and row-order cases each pass with the expected
+  counts. `scripts/e2e/bd_013_snap00.sh` runs the controls, then the record on the real register.
+- **The live census** (real register and intake, 9.3 GB re-hashed) is refused, exit 5:
+  - accounted for 9/10 (no WK0-05 row);
+  - archived outside git 4/10 (WK0-02, -03, -07 and -08; 5,247,769,659 bytes);
+  - 5 rows Partial;
+  - every object of all nine rows re-hashes;
+  - EP 724 met its DESIGN target.
+
+  No store is designated yet, so every row is a single copy. It also finds that `evidence/BD-010/sitreps.jsonl`
+  equals WK0-07's generated metadata object, against §49.7's "no file in git is part of a snapshot". That is left
+  for an owner decision; the check was not changed to pass it.
+
+**Closed workstreams**
+
+- None. BD-013 waits on BD-289's copies (OPEN-DATA-03 by 2026-12-15), BD-008.1's WK0-05 capture and the sitreps
+  decision. Its closing evidence comes from an e2e exit 0 and an independent verifier.
+
+---
+
+## 43) Durable copies of the WK0 captures (BD-289, partial, 2026-12-03)
+
+Each WK0 capture sits in one operator-owned intake: one copy, which is not yet durable. Arm 00b of G-DATA-SNAP-00
+asks for every capture in two independent durable stores, re-hashed from each, and BD-038 re-hashes those copies
+from a second machine. Nothing made the copies. [`74f9a51`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/74f9a516fc31515d80c29be6daa3bbcee1281a2d) adds `copy` to `scripts/archive/forl_archive.py`,
+the bead's "durable copies evidence check".
+
+**Delivered capability**
+
+- **`forl_archive.py copy`.** It runs in the bead's order, and every check before the copy refuses before a byte
+  moves:
+  - the budget (919) and a declared machine-identity source;
+  - one row per WK0 # (902);
+  - BD-002's designation, with every store mounted;
+  - each row's intake re-hashed against its committed manifest. A row that differs is refused with 505, nothing of
+    it is copied, and it is routed to its capture bead.
+- **The copy.** Rows are copied in §49.7 capture order. Each object is written to the store's `.staging/`, fsynced
+  and verified, then published at `blake3/<aa>/<hex>` by an exclusive rename, so a final name only ever holds
+  verified bytes. An object already there with other bytes is refused with 505 and never overwritten. A rerun
+  rewrites nothing.
+- **Quarantine.** `tu` rows and parts (WK0-08, WK0-02's FOIA part, WK0-09's ASY-12) go under an owner-only
+  `quarantine/` subtree. A store that cannot hold it is refused for those parts with 506 and copies nothing for
+  them: a symlink, another owner, no modes, an ACL, or a volume mounted with ownership ignored.
+- **The re-hash.** Each copy is re-hashed from the store, never from the intake. A differing copy is 505 naming the
+  store, the snapshot, the first differing file and its part.
+- **The record.** Only stores whose copy re-hashes equal are appended to the row's `stores`; no other field of the
+  register changes, and that is checked twice. It writes one JSONL line per row and store, and one receipt per store
+  carrying the copy machine's identity digest for BD-038.
+- **Tests:** `scripts/archive/test_bd_289.py` runs 21 cases on real bytes. The second store is on a second
+  filesystem, a mounted HFS+ image, because BD-002 refuses two stores on one filesystem. They cover:
+  - the honest copy, idempotence, a renamed store, SourceGone with and without a mirror, Partial, multi-part and
+    quarantine;
+  - planted defects, each refused and named: a flipped byte in a store, in a part or in the intake; a missing
+    file; scratch stores; four insufficient designations and one shared filesystem; an existing object with other
+    bytes; a copy SIGKILLed mid-write; a symlinked or `noowners` quarantine store; a duplicate or missing row; no
+    budget or machine identity.
+
+  A mutation check breaks eight pieces of the copy one at a time, and the tests catch all eight. The runbook (`docs/delivery/wk0_archive.md` §3) documents the run, and `scripts/e2e/bd_289_durable_copies.sh`
+  runs the controls, then the copy on the real register.
+- **Found on the way.** macOS mounts a user-attached volume with ownership ignored by default, so an external drive
+  as delivered cannot hold the quarantine copies. The runbook says to turn that setting off on both stores.
+
+**Closed workstreams**
+
+- None. No store is designated yet (OPEN-DATA-03, decide_by 2026-12-15), so the real copy has not run, and the e2e
+  on the real register refuses before any copy. BD-038's verifier must also learn to read the `quarantine/` subtree.
 
 ---
 
