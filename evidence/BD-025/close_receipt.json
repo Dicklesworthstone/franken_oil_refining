@@ -1,0 +1,15 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-025",
+ "blockers": [
+  {
+   "bead": "BD-023",
+   "issue": "forl-cratesreg-e50",
+   "status": "closed"
+  }
+ ],
+ "head": "b5feb18c691f041059e2a10faa1a1dc4a9e2161f",
+ "issue": "forl-deny-fdz",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-03T20:56:49.079063Z"
+}
