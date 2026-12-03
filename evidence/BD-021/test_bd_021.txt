@@ -1,0 +1,12 @@
+# command: cargo test -p xtask --test bd_021
+/bin/sh: _dsr_run_with_timeout: line 67: syntax error near unexpected token `}'
+/bin/sh: _dsr_run_with_timeout: line 67: ` };'
+/bin/sh: error importing function definition for `_dsr_run_with_timeout'
+/bin/sh: gh_release_asset_inventory: line 24: syntax error near unexpected token `;;'
+/bin/sh: gh_release_asset_inventory: line 24: `            ;;'
+/bin/sh: error importing function definition for `gh_release_asset_inventory'
+
+running 11 tests
+...........
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+

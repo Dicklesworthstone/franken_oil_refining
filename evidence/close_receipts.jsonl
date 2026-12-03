@@ -1,0 +1,1 @@
+{"bead": "BD-021", "issue": "forl-ws-u4g", "prev": "genesis", "receipt": "evidence/BD-021/close_receipt.json", "receipt_blake3": "e3c158b382921e6a16210d1ceb365f87176f02176fe146efb3b54abaf4c67913", "row_blake3": "6c93653d98c0eb769cbd1c1d866edb5d1cfc37e85e1170ec26393be941561aca", "schema": "forl.close_receipt_ledger.v1", "seq": 0, "utc": "2026-12-03T07:08:12.172685Z"}
