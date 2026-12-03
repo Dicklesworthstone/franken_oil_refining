@@ -1,33 +1,36 @@
-# `xtask` contract (stub)
+# `xtask` contract
 
 Layer T (verification and tools), codename Crosscheck. Created at WK0 by BD-021 (§60.4). Dev-only; never shipped.
 
 ## Charter
 
-Workspace lints and tools: the §60.5 lints (G-WS-01 from Commit 1), `archive` (WK0), the matdb-pack driver and `loc`
-(plan §60.3). At WK0 it carries:
+Workspace lints, registry checks, archive verification, and receipt tooling for FORL (plan §60.3, §60.5):
 
-- `xtask lint unsafe`: the L-11 unsafe clause (P1 ruling S1 G02-6). It covers every `forl-*` crate and `xtask`, in the
-  main workspace and in each island workspace that exists. BD-024's roster runs it in every G-WS-01 merge run.
-- `xtask check one-asupersync`: INV-RT-01/L-10. Exactly one `asupersync` package id (registry `=0.7.0`) in the main
-  closure, and only `forl-runtime` names it (L-4).
-- `xtask target-dir`: `CARGO_TARGET_DIR` derived from `$BUILD_SSD`, never hardcoded (§60.7). It must agree with
-  `scripts/env/forl_cargo_env.sh`.
-- `xtask digest`: BLAKE3 of a file (64 lowercase hex, §62.1).
-- `xtask receipt validate`: the WK0 `forl.receipt.v1` JSONL fields (§62.6, §72.3 `receipt` profile).
+- `xtask lint unsafe`: L-11 (`#![forbid(unsafe_code)]`, no `allow(unsafe_code)`, no `unsafe` in main workspace and islands; BD-021).
+- `xtask lint deps` and `xtask lint deps-transcription`: L-1 layer direction / declared same-layer edges / feature-gated late edges / §60.3 table parity, L-2 durable formats & S0 no-IO, L-4 sole-importer confinement (BD-023).
+- `xtask check-deps`: L-5 crate/feature bans and `chrono`/`time` isolation, L-10 one package id per closure, FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`; BD-025).
+- `xtask lint close-reasons`: typed bead close reasons, evidence triple resolution at close commit, close-time receipts, open-blocker refusal (BD-022).
+- `xtask lint milestone`: per-milestone closure against `registries/milestones.toml` and `registries/crates.toml`, optional `--build` isolated WK0 build (BD-024).
+- `xtask lint refusals`: INV-OWN-07 code, subcase, raiser, alias/tombstone, and generated-catalogue freshness verification (BD-031).
+- `xtask lint registries`: `forl-registry` typed load check via `forl-store` plus compiled Day-1 owner-ruling lint (BD-032).
+- `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
+- `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
+- `xtask lint wip`: rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (BD-037).
+- `xtask archive verify`: independent second-machine BLAKE3 re-hash of WK0 durable archive copies for `G-DATA-SNAP-00` arm `00b` (BD-038).
+- `xtask check one-asupersync`: INV-RT-01 / L-4 / L-5 one `asupersync =0.7.0` package id check (BD-021).
+- `xtask target-dir`, `xtask digest`, `xtask source-digest`, `xtask scan volume-paths`: `$BUILD_SSD` target derivation and source/path integrity tools (BD-021).
+- `xtask receipt write|validate` and `xtask receipt fsleaf-checkout|fsleaf-row|fsleaf-write|fsleaf-combine|verify-fsleaf`: `forl.receipt.v1` and FrankenSim leaf-closure receipts (BD-021, BD-028).
 
 ## API
 
-The `xtask` library (`unsafe_lint`, `one_id`, `target_dir`, `digest`, `receipt`) and the `xtask` binary. Exits follow
-§69.7: 0 clean, 2 refused or unparseable input, 5 unreadable input, 8 a finding. No `FORL-REF` code is emitted at WK0.
+The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `gate_lint`, `wip`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
 
 ## Invariants
 
-- `#![forbid(unsafe_code)]` at both crate roots (L-11).
-- No network or filesystem writes, except the files a subcommand is asked to write.
-- Dependencies: `blake3` (pure Rust, no C or assembly) and `serde_json`, at exact pins in the workspace.
+- `#![forbid(unsafe_code)]` at library and binary roots (L-11).
+- No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`).
+- `xtask` LOC is subject to `KILL-VV-CEREMONY` (15% cap of workspace Rust source LOC); avoid duplicating registry parsers already owned by `forl-registry` and `forl-store`.
 
 ## Budget
 
-Capped (§60.3 "cap"). The lint, the check and the tests declare cores 1, memory 512 MiB and wall 10 min in the BD-021
-e2e job budget (§72.2 rule 8).
+Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall time in their job manifests (§72.2 rule 8).

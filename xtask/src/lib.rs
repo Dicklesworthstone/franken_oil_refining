@@ -26,15 +26,23 @@
 //!
 //! BD-028 adds the FrankenSim leaf-closure receipt (`receipt fsleaf-*`, `receipt verify-fsleaf`): see [`fsleaf`].
 //!
+//! BD-038 adds `archive verify`: the independent second-machine re-hash of the WK0 archive's durable copies
+//! (G-DATA-SNAP-00 arm 00b): see [`archive_verify`].
+//!
+//! BD-037 adds `lint wip`: the share of active allocation two or more phases ahead of the current phase (the §70.2
+//! soft WIP budget), the BET-18 signal and the M0/M1 deadlock kill record: see [`wip`].
+//!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
+pub mod archive_verify;
 pub mod check_deps;
 pub mod cli;
 pub mod close_lint;
 pub mod deps_lint;
 pub mod deps_source;
 pub mod fsleaf;
+pub mod gate_lint;
 pub mod lexer;
 pub mod milestone;
 pub mod one_id;
@@ -44,3 +52,4 @@ pub mod roster;
 pub mod target_dir;
 pub mod tree;
 pub mod unsafe_lint;
+pub mod wip;

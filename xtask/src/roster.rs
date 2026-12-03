@@ -855,8 +855,36 @@ pub fn registered_predicate_digest(
     }
 }
 
-/// Check a `GateRunRef`'s predicate digest against the registered row. Exit 0 on a match, 8 on a digest mismatch
-/// (§69.7), 5 when the registry is absent or unreadable, 2 when either input is malformed.
+/// The arm ids registered on `gate`'s row of `registries/gates.toml` (its `arms` array; empty when it has none).
+pub fn registered_arms(gates: &Path, gate: &str) -> Result<Vec<String>, (i32, String)> {
+    let text = std::fs::read_to_string(gates)
+        .map_err(|e| (5, format!("unreadable {}: {e}", gates.display())))?;
+    let doc: toml::Table = text.parse().map_err(|e: toml::de::Error| {
+        (
+            2,
+            format!("{} is not TOML: {}", gates.display(), e.message()),
+        )
+    })?;
+    let row = doc
+        .get("gate")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+        .find(|r| r.get("id").and_then(|x| x.as_str()) == Some(gate))
+        .ok_or((2, format!("{} has no row for {gate}", gates.display())))?;
+    Ok(row
+        .get("arms")
+        .and_then(|a| a.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|a| a.get("arm").and_then(|x| x.as_str()).map(str::to_string))
+        .collect())
+}
+
+/// Check a `GateRunRef` against the registered row (with the arm check, L-PRED's GateRunRef half, BD-086): its
+/// predicate digest must match, and its `arm` must be null or an arm registered on the row (per-ISA and per-path detail
+/// goes in `configuration` or `scope`, never in the arm; P2R ruling R1-13). Exit 0 on a match, 8 on a digest mismatch
+/// or an unregistered arm (§69.7), 5 when the registry is absent or unreadable, 2 when either input is malformed.
 pub fn verify_gate_run_ref(rref: &Value, gates: &Path) -> Result<(), (i32, String)> {
     let gate = rref["gate"]
         .as_str()
@@ -868,6 +896,28 @@ pub fn verify_gate_run_ref(rref: &Value, gates: &Path) -> Result<(), (i32, Strin
             gates.display()
         ),
     ))?;
+    match &rref["arm"] {
+        Value::Null => {}
+        Value::String(arm) => {
+            let arms = registered_arms(gates, gate)?;
+            if !arms.contains(arm) {
+                return Err((
+                    8,
+                    format!(
+                        "arm {arm} is not registered on the {gate} row (registered: [{}]); per-ISA or per-path \
+                         detail goes in `configuration` or `scope`",
+                        arms.join(", ")
+                    ),
+                ));
+            }
+        }
+        other => {
+            return Err((
+                2,
+                format!("the GateRunRef's arm is {other}, not a string or null"),
+            ));
+        }
+    }
     match rref["predicate_digest"].as_str() {
         Some(d) if d == registered => Ok(()),
         Some(d) => Err((

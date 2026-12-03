@@ -50,6 +50,16 @@ CLAIM_KIND = {"P": "Parity", "K": "KnownAnswers", "R": "ReconciliationPlausibili
 KINDS = set("PKRFIADX")
 GID = r'(?:G|GATE|GRD|INV|INT|PK|PD)-[A-Z0-9][A-Z0-9-]*[A-Z0-9][a-z]?(?![A-Za-z])'
 SUB_ALIASES = ["RESOLVE", "PACK", "THERMO", "OPT", "FA", "REPLAY"]  # §66.1: G-RESOLVE ... G-REPLAY <-> G-SUB-*
+# Arms §70.17 registers in prose instead of in its generated index table. Each is read only while every `evidence`
+# sentence is still in the index part (whitespace collapsed); a missing sentence, or the table listing the same arm,
+# is 902, so this list cannot outlive the plan text it transcribes.
+PROSE_ARMS = [
+    {"gate": "G-GYM-01", "arm": "M2", "phase": "M2", "producers": ["BD-344.1"], "disposition": "Pass",
+     "source": "§70.7 Shared M2 branch, in prose: its producer is a br child, so the generated index does not list it",
+     "evidence": ["It also requires G-GYM-01:M2 (the `:m2_latency` arm,",
+                  "with permitted verdict Pass. Its producer is BD-344.1, a child of BD-344 held in `br` (§72.2), so "
+                  "the generated index does not list it."]},
+]
 
 
 class Refusal(Exception):
@@ -309,6 +319,17 @@ def build(plan_dir):
             arms[k["arm"]] = entry
         else:
             rows[g].setdefault("index", []).append(entry)
+    flat = re.sub(r"\s+", " ", idx_bytes.decode())
+    for p in PROSE_ARMS:
+        missing = [e for e in p["evidence"] if e not in flat]
+        if missing or p["gate"] not in rows:
+            raise refuse_902(f"{INDEX}: the prose arm {p['gate']}:{p['arm']} is no longer in the plan "
+                             f"({missing[0] if missing else 'no row'!r}); update PROSE_ARMS")
+        arms = rows[p["gate"]].setdefault("arms", {})
+        if p["arm"] in arms:
+            raise refuse_902(f"{INDEX}: arm {p['gate']}:{p['arm']} is in the index table and in PROSE_ARMS; drop the "
+                             "PROSE_ARMS entry")
+        arms[p["arm"]] = {k: p[k] for k in ("phase", "producers", "disposition", "source")}
     for a, canon_id in aliases.items():
         if canon_id in rows:
             rows[canon_id].setdefault("aliases", []).append(a)
@@ -347,6 +368,8 @@ def entry_toml(e):
     parts = [f"phase = {q(e['phase'])}", f"producers = {arr(e['producers'])}", f"disposition = {q(e['disposition'])}"]
     if "via_alias" in e:
         parts.append(f"via_alias = {q(e['via_alias'])}")
+    if "source" in e:
+        parts.append(f"source = {q(e['source'])}")
     return "{ " + ", ".join(parts) + " }"
 
 
@@ -361,7 +384,8 @@ def render(ordered, splits, retired, id_less, reg_digest, idx_digest):
         "# The FORL gate register (BD-086, partial): one row per canonical gate id, transcribed from the plan by",
         "# scripts/gates/gen_gates.py. Do not edit by hand: change the plan, then regenerate (`--check` names drift).",
         "# A row's predicate digest is the BLAKE3 of utf8(predicate_text), as b3sum prints it; a GateRunRef",
-        "# carries it (§66.1, FE-41). Arms exist only where §70.17's index registers them.",
+        "# carries it (§66.1, FE-41). Arms exist only where §70.17 registers them: in its index table, or in its prose",
+        "# (an arm with a `source`).",
         "schema_version = 1",
         'predicate_digest_rule = "BLAKE3 of the UTF-8 bytes of predicate_text (no tag): the digest b3sum prints"',
         "predicate_canonical_form = " + q("the plan's predicate cell; \\| unescaped; NFC; whitespace runs collapsed "

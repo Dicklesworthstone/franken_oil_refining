@@ -1,7 +1,8 @@
 # The FORL gate register (BD-086, partial): one row per canonical gate id, transcribed from the plan by
 # scripts/gates/gen_gates.py. Do not edit by hand: change the plan, then regenerate (`--check` names drift).
 # A row's predicate digest is the BLAKE3 of utf8(predicate_text), as b3sum prints it; a GateRunRef
-# carries it (§66.1, FE-41). Arms exist only where §70.17's index registers them.
+# carries it (§66.1, FE-41). Arms exist only where §70.17 registers them: in its index table, or in its prose
+# (an arm with a `source`).
 schema_version = 1
 predicate_digest_rule = "BLAKE3 of the UTF-8 bytes of predicate_text (no tag): the digest b3sum prints"
 predicate_canonical_form = "the plan's predicate cell; \\| unescaped; NFC; whitespace runs collapsed to one space; trimmed; markdown kept"
@@ -357,6 +358,9 @@ predicate_digest = "63bbfc3a4ac44c00c5ac854ec6df21e2a2276ed4a2c4900345d36f1edb66
 fail_to = "cached casts reused only in a pinned C2 configuration"
 owner = "forl-gym"
 index = [{ phase = "M1", producers = ["BD-170"], disposition = "Pass" }]
+arms = [
+  { arm = "M2", phase = "M2", producers = ["BD-344.1"], disposition = "Pass", source = "§70.7 Shared M2 branch, in prose: its producer is a br child, so the generated index does not list it" },
+]
 
 [[gate]]
 id = "G-GYM-02"

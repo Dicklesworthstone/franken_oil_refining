@@ -5,7 +5,7 @@ mod fsleaf_cmd;
 
 use crate::{
     check_deps, close_lint, deps_lint, milestone, one_id, receipt, refusal_lint, roster,
-    target_dir, tree, unsafe_lint,
+    target_dir, tree, unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -50,13 +50,32 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       registries/refusals.toml; alias and retired codes are never
                                                       reissued; the generated catalogue's recorded sha256s match the
                                                       registry files (BD-031)
+  xtask lint wip --alloc FILE --source KIND=NAME... [--conversion R] [--research FILE] [--issues FILE]
+                 [--registry FILE] [--at YYYY-MM-DDTHH:MM:SSZ] [--record FILE]
+                                                      the share of active allocation (KIND AgentHours | Compute) two
+                                                      or more phases ahead of the current phase over the rolling 7
+                                                      days; above 15% warns, above 25% writes the BET-18 signal; the
+                                                      M0/M1 deadlock kill record past 14 days without a close; exit 0
+                                                      either way, 2 undeclared source or bad input (BD-037)
   xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
                                                       the one-owner check (BD-024)
   xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
                  [--revision SHA] [--ref-out FILE] [--inputs DIR]
                                                       every online roster row, each command once; aggregate exit
                                                       5 > 2 > 6 > 8 > 0; --gate writes the GateRunRef (BD-024)
-  xtask lint gate-ref FILE [--gates FILE]             a GateRunRef's predicate digest against registries/gates.toml
+  xtask lint gate-ref FILE [--gates FILE]             a GateRunRef's predicate digest and arm (registries/gates.toml)
+  xtask lint gates [--root DIR] [--gates FILE] [--issues FILE] [--installed PHASE] [--all-phases]
+                                                      L-GATE, registry form: every gate and arm of
+                                                      registries/gates.toml has one phase-eligible producer bead
+                                                      carrying its gate: label, or is a pointer row; every gate:
+                                                      label resolves; cited-only rows are held (BD-086)
+  xtask archive verify --machine-id-source SRC --copy-machine DIGEST [--root DIR] [--registries DIR]
+                       [--mount STORE_ID=DIR ...] [--revision SHA] [--out FILE] [--append-to FILE] [--gates FILE]
+                                                      the second-machine re-hash of the WK0 archive's durable copies
+                                                      (G-DATA-SNAP-00 arm 00b; SRC: macos-platform-uuid |
+                                                      linux-machine-id | file:PATH); exit 0 only when all ten pass;
+                                                      2 undeclared job input, 5 missing or refused, 8 mismatch or same
+                                                      machine (BD-038)
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
   xtask target-dir                                    CARGO_TARGET_DIR derived from $BUILD_SSD (refuses when unset)
@@ -96,6 +115,8 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "close-reasons"], "close reasons"),
     (&["lint", "refusals"], "INV-OWN-07"),
     (&["lint", "registries"], "registries"),
+    (&["archive", "verify"], "archive verify"),
+    (&["lint", "wip"], "WIP"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -142,9 +163,12 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "milestone", ..] => lint_milestone(&args[2..]),
         ["lint", "registries", ..] => lint_registries(&args[2..]),
         ["lint", "refusals", ..] => lint_refusals(&args[2..]),
+        ["lint", "wip", ..] => lint_wip(&args[2..]),
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
+        ["lint", "gates", ..] => lint_gates(&args[2..]),
+        ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
@@ -398,6 +422,342 @@ fn lint_milestone(args: &[String]) -> i32 {
             code
         }
     }
+}
+
+/// `lint wip` (BD-037): the share of active allocation two or more phases ahead, BET-18 signal and M0/M1 deadlock.
+fn lint_wip(args: &[String]) -> i32 {
+    let root = root_of(args);
+    let Some(alloc) = opt(args, "--alloc").map(PathBuf::from) else {
+        return err(
+            "lint wip: no allocation log declared (--alloc FILE); no share is computed (P1 ruling S1 G02-Q7)",
+        );
+    };
+    let mut sources = BTreeMap::new();
+    for s in multi(args, "--source") {
+        match s.split_once('=') {
+            Some((k, n)) if wip::KINDS.contains(&k) && !n.is_empty() => {
+                if sources.insert(k.to_string(), n.to_string()).is_some() {
+                    return err(&format!("lint wip: --source {k} is declared twice"));
+                }
+            }
+            _ => {
+                return err(&format!(
+                    "lint wip: --source {s:?} is not KIND=NAME with KIND AgentHours or Compute"
+                ));
+            }
+        }
+    }
+    let conversion_milli = match opt(args, "--conversion") {
+        None => None,
+        Some(c) => match wip::milli(&c) {
+            Some(m) if m > 0 => Some(m),
+            _ => {
+                return err(&format!(
+                    "lint wip: --conversion {c:?} is not a positive decimal (agent-hours per compute unit)"
+                ));
+            }
+        },
+    };
+    let at = match opt(args, "--at") {
+        Some(t) => match wip::unix_secs(&t) {
+            Some(s) => s,
+            None => return err(&format!("lint wip: --at {t:?} is not YYYY-MM-DDTHH:MM:SSZ")),
+        },
+        None => std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0),
+    };
+    let path = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let mut files = vec![
+        alloc.clone(),
+        path("--issues", ".beads/issues.jsonl"),
+        path("--registry", "registries/crates.toml"),
+    ];
+    files.extend(opt(args, "--research").map(PathBuf::from));
+    let mut texts = Vec::new();
+    for f in &files {
+        match std::fs::read_to_string(f) {
+            Ok(t) => texts.push(t),
+            Err(e) => {
+                eprintln!("xtask: lint wip: unreadable {}: {e}", f.display());
+                return 5;
+            }
+        }
+    }
+    let reg = match deps_lint::parse_registry(&texts[2]) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("xtask: lint wip: {}: {}", files[2].display(), e.message());
+            return e.exit_code();
+        }
+    };
+    let crate_first: BTreeMap<String, String> = reg
+        .crates
+        .values()
+        .map(|c| (c.name.clone(), c.first.clone()))
+        .collect();
+    let charges = match wip::parse_log(&texts[0]) {
+        Ok(c) => c,
+        Err(e) => return err(&format!("lint wip: {}: {e}", alloc.display())),
+    };
+    let tracker = match wip::parse_issues(&texts[1]) {
+        Ok(b) => wip::Tracker::new(b),
+        Err(e) => return err(&format!("lint wip: {}: {e}", files[1].display())),
+    };
+    let research = match texts.get(3).map(|t| wip::parse_research(t)) {
+        None => Vec::new(),
+        Some(Ok(r)) => r,
+        Some(Err(e)) => return err(&format!("lint wip: {}: {e}", files[3].display())),
+    };
+    let record = match wip::measure(&wip::Run {
+        at,
+        charges: &charges,
+        sources: &sources,
+        conversion_milli,
+        research: &research,
+        tracker: &tracker,
+        crate_first: &crate_first,
+    }) {
+        Ok(v) => v,
+        Err((code, msg)) => {
+            eprintln!("xtask: lint wip: {msg}");
+            return code;
+        }
+    };
+    if let Some(p) = opt(args, "--record") {
+        let appended = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&p)
+            .and_then(|mut f| writeln!(f, "{record}"));
+        if let Err(e) = appended {
+            eprintln!("xtask: lint wip: cannot append to {p}: {e}");
+            return 5;
+        }
+    }
+    print_json(&record);
+    for k in wip::KINDS {
+        let s = &record["per_kind"][k];
+        eprintln!(
+            "lint wip: {k}: {} ({})",
+            s["percent"]
+                .as_str()
+                .map_or("no allocation".to_string(), |p| format!("{p}%")),
+            s["state"].as_str().unwrap_or("")
+        );
+    }
+    if record["warning"] == true {
+        eprintln!(
+            "lint wip: warning: more than 15% of active allocation is two or more phases ahead of {}; the record names it{}",
+            record["current_phase"].as_str().unwrap_or("?"),
+            if record["bet18_signal"] == true {
+                "; above 25%: BET-18 signal written"
+            } else {
+                ""
+            }
+        );
+    }
+    if !record["kill"].is_null() {
+        eprintln!(
+            "lint wip: BET-18 kill: no close in the open M0/M1 blocker closure for {} days; fallback: owner ADR that re-scopes the blocked gate",
+            record["kill"]["days"]
+        );
+    }
+    0
+}
+
+/// `archive verify` (BD-038): the steps and exits are in [`crate::archive_verify`].
+fn archive_verify_cmd(args: &[String]) -> i32 {
+    use crate::archive_verify as av;
+    let root = root_of(args);
+    let registries = opt(args, "--registries")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries"));
+    let Some(source_text) = opt(args, "--machine-id-source") else {
+        return err(
+            "archive verify: declare --machine-id-source (macos-platform-uuid | linux-machine-id | file:PATH) in the \
+             job input; without it the run is not a 00b receipt",
+        );
+    };
+    let Some(source) = av::MachineSource::parse(&source_text) else {
+        return err(&format!(
+            "archive verify: {source_text:?} is not a machine-identity source"
+        ));
+    };
+    let Some(copier_text) = opt(args, "--copy-machine") else {
+        return err(
+            "archive verify: give --copy-machine, the copy machine's identity digest from BD-289's copy receipt; \
+             without it a second machine cannot be shown",
+        );
+    };
+    let Ok(copier) = copier_text
+        .trim_start_matches("blake3:")
+        .parse::<forl_types::Digest32>()
+    else {
+        return err(&format!(
+            "archive verify: --copy-machine {copier_text:?} is not a BLAKE3 digest"
+        ));
+    };
+    let mut mounts = BTreeMap::new();
+    for m in multi(args, "--mount") {
+        match m.split_once('=') {
+            Some((id, dir)) if !id.is_empty() && !dir.is_empty() => {
+                mounts.insert(id.to_string(), PathBuf::from(dir));
+            }
+            _ => {
+                return err(&format!(
+                    "archive verify: --mount {m:?} is not STORE_ID=DIR"
+                ));
+            }
+        }
+    }
+    let now = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0)
+    };
+    let started = now();
+    let verifier = match source.read() {
+        Ok(id) => av::machine_digest(&id),
+        Err(e) => {
+            eprintln!("xtask: archive verify: the machine identity: {e}");
+            return 5;
+        }
+    };
+    let loaded = forl_store::installed_phase(&registries)
+        .map_err(|e| (e.to_string(), e.to_refusal().map(|r| refusal_record(&r))))
+        .and_then(|installed| {
+            forl_src::ArchiveRegister::load(&registries, installed)
+                .map_err(|e| (e.to_string(), e.to_refusal().map(|r| refusal_record(&r))))
+        });
+    let reg = match loaded {
+        Ok(r) => r,
+        Err((detail, refusal)) => {
+            let refusal = refusal.unwrap_or_else(|a| json!({"adapter_error": a.to_string()}));
+            print_json(
+                &json!({"kind": "registry", "verdict": "refused", "detail": detail, "refusal": refusal}),
+            );
+            eprintln!("archive verify: {detail}");
+            return 5;
+        }
+    };
+    let summary = |exit: i32, extra: Value| {
+        let mut s = json!({"kind": "summary", "tool": "xtask archive verify", "exit": exit,
+                           "verified_by": format!("blake3:{verifier}"), "copied_by": format!("blake3:{copier}"),
+                           "registry": format!("blake3:{}", reg.content())});
+        if let (Value::Object(m), Value::Object(e)) = (&mut s, extra) {
+            m.extend(e);
+        }
+        print_json(&s);
+        exit
+    };
+    if verifier == copier {
+        let p = av::Problem::new(
+            601,
+            Some("same_machine_rehash"),
+            format!(
+                "the verifier's identity digest equals the copy machine's (blake3:{verifier}); a re-hash on the \
+                 capture machine is never a 00b receipt"
+            ),
+        );
+        print_json(&p.to_json());
+        eprintln!("archive verify: {}", p.detail);
+        return summary(8, json!({"rehashed": false}));
+    }
+    let (stores, problems) = av::check_designation(&reg, &mounts, &av::scratch_roots());
+    for s in &stores {
+        let mut s = s.clone();
+        s["kind"] = json!("store");
+        print_json(&s);
+    }
+    if !problems.is_empty() {
+        for p in &problems {
+            print_json(&p.to_json());
+            eprintln!("archive verify: {}", p.detail);
+        }
+        let exit = if problems.iter().any(|p| p.exit() == 8) {
+            8
+        } else {
+            5
+        };
+        return summary(exit, json!({"rehashed": false, "designation": "refused"}));
+    }
+    let mut snaps: Vec<_> = reg.iter().collect();
+    snaps.sort_by(|a, b| a.snapshot_id.as_str().cmp(b.snapshot_id.as_str()));
+    let results: Vec<av::SnapshotResult> = snaps
+        .iter()
+        .map(|s| av::verify_snapshot(s, &mounts))
+        .collect();
+    for r in &results {
+        print_json(&r.to_json());
+        for p in &r.problems {
+            print_json(&p.to_json());
+            eprintln!("archive verify: {}", p.detail);
+        }
+    }
+    let t = av::totals(&results);
+    let mut extra = json!({"rehashed": true, "accounted_for": format!("{}/{}", t.accounted_for, av::SNAPSHOTS),
+                           "archived": t.archived, "archived_bytes": t.archived_bytes, "source_gone": t.source_gone,
+                           "passing": t.passing});
+    if t.exit == 0 {
+        let finished = now();
+        let revision = opt(args, "--revision");
+        let gates = opt(args, "--gates")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join("registries").join("gates.toml"));
+        let predicate = match av::registered_predicate(&gates) {
+            Ok(d) => d,
+            Err((code, msg)) => {
+                eprintln!("xtask: archive verify: no 00b receipt: {msg}");
+                return code;
+            }
+        };
+        let (receipt, digest) = av::receipt(
+            &reg,
+            &t,
+            verifier,
+            copier,
+            &predicate,
+            revision.as_deref(),
+            (started, finished),
+        );
+        if let Err((code, msg)) = crate::roster::verify_gate_run_ref(&receipt, &gates) {
+            eprintln!(
+                "xtask: archive verify: no 00b receipt: it fails the GateRunRef check: {msg}"
+            );
+            return code;
+        }
+        let link = json!({"arm": av::ARM, "receipt_digest": digest, "gate_run_ref": receipt,
+                          "appended_utc": crate::roster::utc(finished)});
+        if let Some(out) = opt(args, "--out") {
+            let text = serde_json::to_string_pretty(&receipt).unwrap_or_default() + "\n";
+            if let Err(e) = std::fs::write(&out, text) {
+                eprintln!("xtask: archive verify: cannot write {out}: {e}");
+                return 5;
+            }
+        }
+        if let Some(record) = opt(args, "--append-to") {
+            use std::io::Write as _;
+            let appended = std::fs::OpenOptions::new()
+                .append(true)
+                .create(true)
+                .open(&record)
+                .and_then(|mut f| writeln!(f, "{link}"));
+            if let Err(e) = appended {
+                eprintln!("xtask: archive verify: cannot append to {record}: {e}");
+                return 5;
+            }
+        }
+        extra["receipt_digest"] = json!(digest);
+        extra["link_row"] = link;
+    }
+    summary(t.exit, extra)
 }
 
 /// A registered refusal as `lint registries` records it.
@@ -735,6 +1095,90 @@ fn lint_gate_ref(file: &Path, args: &[String]) -> i32 {
             code
         }
     }
+}
+
+/// `lint gates`: L-GATE's registry form (BD-086, §71.2 rule 4) over `registries/gates.toml` and the `br` export. One
+/// JSON line per finding, then a summary. Exit 0 when no finding is due at the installed milestone (`--all-phases`:
+/// none at all), 8 when one is, 5 when an input cannot be read or the register is refused (its 902), 2 on bad usage.
+fn lint_gates(args: &[String]) -> i32 {
+    use forl_registry::{Milestone, RegistrySchema};
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join(default))
+    };
+    let (gates, issues) = (
+        at("--gates", "registries/gates.toml"),
+        at("--issues", ".beads/issues.jsonl"),
+    );
+    let installed = match opt(args, "--installed") {
+        Some(p) => match Milestone::parse(&p) {
+            Some(m) => m,
+            None => return err(&format!("lint gates: {p:?} is not a milestone")),
+        },
+        None => {
+            let path = root.join("registries/milestones.toml");
+            let parsed = std::fs::read(&path)
+                .map_err(|e| (5, format!("{}: {e}", path.display())))
+                .and_then(|b| {
+                    forl_registry::schemas::Milestones::parse(&b).map_err(|e| (2, e.to_string()))
+                });
+            match parsed {
+                Ok(m) => m.current,
+                Err((code, msg)) => {
+                    eprintln!("xtask: lint gates: the installed phase: {msg}");
+                    return code;
+                }
+            }
+        }
+    };
+    let rows = match forl_store::read_registry_file("gates", &gates) {
+        Ok(bytes) => match forl_registry::schemas::Gates::parse(&bytes) {
+            Ok(rows) => rows,
+            Err(e) => {
+                eprintln!("xtask: lint gates: {}", e.diagnostic());
+                print_json(
+                    &json!({"kind": "summary", "rule": "L-GATE", "file": gates.display().to_string(),
+                                   "verdict": "register_refused", "lint_id": e.lint_id(), "row": e.row,
+                                   "detail": e.detail, "exit": 5}),
+                );
+                return 5;
+            }
+        },
+        Err(e) => {
+            eprintln!("xtask: lint gates: {e}");
+            return 5;
+        }
+    };
+    let text = match std::fs::read_to_string(&issues) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("xtask: lint gates: unreadable {}: {e}", issues.display());
+            return 5;
+        }
+    };
+    let parsed = match crate::close_lint::parse_issues(&text) {
+        Ok(i) => i,
+        Err((code, msg)) => {
+            eprintln!("xtask: lint gates: {}: {msg}", issues.display());
+            return code;
+        }
+    };
+    let all_phases = args.iter().any(|a| a == "--all-phases");
+    let report = crate::gate_lint::check(&rows, &parsed, installed, all_phases);
+    for f in &report.findings {
+        print_json(&f.to_json());
+    }
+    let code = if report.due() > 0 { 8 } else { 0 };
+    print_json(
+        &json!({"kind": "summary", "rule": "L-GATE", "installed": installed.as_str(),
+                       "all_phases": all_phases, "gates": rows.gates.len(), "targets": report.targets,
+                       "covered": report.covered, "via_pointer": report.via_pointer,
+                       "folded_epics": report.folded_epics, "held": report.held,
+                       "findings": report.findings.len(), "due_findings": report.due(), "exit": code}),
+    );
+    code
 }
 
 fn lint_deps_transcription(args: &[String]) -> i32 {

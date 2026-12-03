@@ -100,6 +100,7 @@ registries!(
     schemas::ClosePolicy,
     schemas::Crates,
     schemas::DepsAllowlist,
+    schemas::Gates,
     schemas::HumanBudget,
     schemas::Milestones,
     schemas::OpenData02Rows,

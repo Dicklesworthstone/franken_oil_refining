@@ -1,0 +1,5 @@
+{"ts_utc": "2026-11-20T09:00:00Z", "bead": "x-m1", "kind": "AgentHours", "amount": 500, "source": "br-claims"}
+{"ts_utc": "2026-11-30T09:00:00Z", "bead": "x-wk0", "kind": "AgentHours", "amount": 40, "source": "br-claims"}
+{"ts_utc": "2026-12-01T09:00:00Z", "bead": "BD-901", "kind": "AgentHours", "amount": 44, "source": "br-claims"}
+{"ts_utc": "2026-12-01T15:00:00Z", "bead": "x-m1", "kind": "AgentHours", "amount": 16, "source": "br-claims"}
+{"ts_utc": "2026-12-01T16:00:00Z", "bead": "x-wk0", "kind": "Compute", "amount": "12.5", "source": "rch-receipts"}

@@ -1,0 +1,6 @@
+{"created_at": "2026-11-01T00:00:00Z", "dependencies": [], "id": "x-wk0exit", "labels": ["exit:WK0", "phase:WK0"], "status": "open", "title": "BD-280 fixture bead"}
+{"created_at": "2026-11-01T00:00:00Z", "dependencies": [{"depends_on_id": "x-m0", "issue_id": "x-m0exit", "type": "blocks"}], "id": "x-m0exit", "labels": ["exit:M0", "phase:M0"], "status": "open", "title": "BD-104 fixture bead"}
+{"created_at": "2026-11-01T00:00:00Z", "dependencies": [{"depends_on_id": "x-m1", "issue_id": "x-m1exit", "type": "blocks"}], "id": "x-m1exit", "labels": ["exit:M1", "phase:M1"], "status": "open", "title": "BD-213 fixture bead"}
+{"created_at": "2026-11-01T00:00:00Z", "dependencies": [], "id": "x-wk0", "labels": ["crate:xtask"], "status": "open", "title": "BD-901 fixture bead"}
+{"closed_at": "2026-11-29T00:00:00Z", "created_at": "2026-11-01T00:00:00Z", "dependencies": [], "id": "x-m0", "labels": ["crate:forl-claim"], "status": "closed", "title": "BD-902 fixture bead"}
+{"created_at": "2026-11-01T00:00:00Z", "dependencies": [], "id": "x-m1", "labels": ["crate:forl-arena"], "status": "open", "title": "BD-903 fixture bead"}

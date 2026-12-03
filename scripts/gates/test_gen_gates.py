@@ -166,7 +166,7 @@ class Honest(unittest.TestCase):
         self.assertEqual(self.rows["G-DATA-SNAP-00"]["kind"], "D")
         self.assertEqual(self.rows["G-WS-01"]["kind"], "I")
 
-    def test_arms_are_exactly_the_index_arms(self):
+    def test_arms_are_the_index_arms_plus_the_prose_arm(self):
         snap = self.rows["G-DATA-SNAP-00"]
         self.assertEqual([(a["arm"], a["producers"]) for a in snap["arms"]], [("00a", ["BD-013"]), ("00b", ["BD-038"])])
         self.assertEqual([a["arm"] for a in self.rows["G-RT-01"]["arms"]], ["M0", "M1"])
@@ -174,10 +174,17 @@ class Honest(unittest.TestCase):
         self.assertEqual(self.rows["G-WS-01"]["index"], [{"phase": "WK0", "producers": ["BD-024"],
                                                           "disposition": "Pass"}])
         index_text = read_text(os.path.join(PLAN, "14_partXI.md"))
-        registered = sum(len(r.get("arms", [])) for r in self.rows.values())
-        in_index = len(set(re.findall(r"\b((?:G|PD)-[A-Z0-9-]+[a-z]?):([A-Za-z0-9-]+)\b",
-                                      index_text.split("| First delivery or rerun |")[1].split("\n\n")[0])))
-        self.assertEqual(registered, in_index)
+        registered = {(g, a["arm"]) for g, r in self.rows.items() for a in r.get("arms", [])}
+        in_index = set(re.findall(r"\b((?:G|PD)-[A-Z0-9-]+[a-z]?):([A-Za-z0-9-]+)\b",
+                                  index_text.split("| First delivery or rerun |")[1].split("\n\n")[0]))
+        # §70.7 registers G-GYM-01:M2 in prose ("so the generated index does not list it"); it alone carries a source
+        self.assertEqual(registered - in_index, {("G-GYM-01", "M2")})
+        self.assertEqual(in_index - registered, set())
+        prose = [(g, a["arm"]) for g, r in self.rows.items() for a in r.get("arms", []) if "source" in a]
+        self.assertEqual(prose, [("G-GYM-01", "M2")])
+        gym = self.rows["G-GYM-01"]["arms"][0]
+        self.assertEqual((gym["phase"], gym["producers"], gym["disposition"]), ("M2", ["BD-344.1"], "Pass"))
+        self.assertIn("§70.7", gym["source"])
 
     def test_cited_only_rows_carry_no_predicate(self):
         cited = {k for k, r in self.rows.items() if r.get("cited_only")}
@@ -314,6 +321,21 @@ class Planted(unittest.TestCase):
         rc, _, so, se = generate("arm2-out", plan)
         self.assertEqual(rc, 5, so + se)
         self.assertIn("arm G-DATA-SNAP-00:00b listed twice", json.loads(se)["message"])
+
+    def test_a_prose_arm_gone_from_the_plan(self):
+        plan = plan_copy("prose-gone", edit_index=lambda t: t.replace(
+            "Its producer is BD-344.1, a child of BD-344 held in", "Its producer is BD-344.2, a child of BD-344 held in"))
+        rc, out, so, se = generate("prose-gone-out", plan)
+        self.assertEqual(rc, 5, so + se)
+        self.assertIn("the prose arm G-GYM-01:M2 is no longer in the plan", json.loads(se)["message"])
+        self.assertFalse(os.path.exists(out), "nothing is written on a refusal")
+
+    def test_a_prose_arm_the_table_also_lists(self):
+        plan = plan_copy("prose-twice", edit_index=lambda t: t.replace(
+            "| WK0 | G-WS-01 | BD-024 | Pass |", "| WK0 | G-WS-01 | BD-024 | Pass |\n| M2 | G-GYM-01:M2 | BD-344.1 | Pass |"))
+        rc, _, so, se = generate("prose-twice-out", plan)
+        self.assertEqual(rc, 5, so + se)
+        self.assertIn("is in the index table and in PROSE_ARMS", json.loads(se)["message"])
 
     def test_a_missing_plan_file(self):
         d = os.path.join(WORK, "missing", "plan")

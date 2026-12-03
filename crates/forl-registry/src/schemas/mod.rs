@@ -2,6 +2,7 @@
 
 mod archive;
 mod data;
+mod gates;
 mod owner_rulings;
 mod refusals;
 mod sources;
@@ -9,6 +10,7 @@ mod workspace;
 
 pub use archive::*;
 pub use data::*;
+pub use gates::*;
 pub use owner_rulings::*;
 pub use refusals::*;
 pub use sources::*;

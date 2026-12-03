@@ -325,10 +325,10 @@ key = "digest_mismatch"
 class = "Integrity"
 exit = 8
 owner = "forl-store"
-raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-matdb", phase = "M0" }]
+raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-matdb", phase = "M0" }, { crate = "xtask", phase = "WK0" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "canonical_body" }
-plan_text = "§60.9: | 505 | digest_mismatch (bytes do not hash to the expected digest) | Integrity | 8 | store, matdb | mining 505→8; bundle case → 607 |\nImplementation mapping (provisional): Supply the canonical body that matches the asserted digest; existing store errors distinguish missing input from a mismatch."
+plan_text = "§60.9: | 505 | digest_mismatch (bytes do not hash to the expected digest) | Integrity | 8 | store, matdb | mining 505→8; bundle case → 607 |\nImplementation mapping (provisional): Supply the canonical body that matches the asserted digest; existing store errors distinguish missing input from a mismatch. BD-038's archive verifier (`xtask archive verify`) also raises the base row: its acceptance requires a digest mismatch as 505 `digest_mismatch` and a missing file or unreadable store as 506 through the registered rows, and the lint roster's row for it names \"exception: 505, 506, 601\". Per §60.9's P1 note, a raiser outside the Owner cell names itself; the Owner cell stays as printed."
 
 [[refusal]]
 code = 506
@@ -336,10 +336,10 @@ key = "input_missing_or_unreadable"
 class = "Inputs"
 exit = 5
 owner = "forl-store"
-raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-ingest", phase = "M0" }]
+raised_by = [{ crate = "forl-store", phase = "WK0" }, { crate = "forl-ingest", phase = "M0" }, { crate = "xtask", phase = "WK0" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "input" }
-plan_text = "§60.9: | 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest | mining 506→5 |\nImplementation mapping (provisional): Name and supply the original missing or unreadable input; do not substitute empty content."
+plan_text = "§60.9: | 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest | mining 506→5 |\nImplementation mapping (provisional): Name and supply the original missing or unreadable input; do not substitute empty content. BD-038's archive verifier (`xtask archive verify`) also raises the base row: its acceptance requires a digest mismatch as 505 `digest_mismatch` and a missing file or unreadable store as 506 through the registered rows, and the lint roster's row for it names \"exception: 505, 506, 601\". Per §60.9's P1 note, a raiser outside the Owner cell names itself; the Owner cell stays as printed."
 exit_exception = "§60.9 explicitly assigns missing or unreadable input exit 5."
 
 [[refusal]]

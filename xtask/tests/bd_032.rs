@@ -18,7 +18,7 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, HumanBudget, Milestones,
+    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, Gates, HumanBudget, Milestones,
     OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
@@ -229,6 +229,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "close_policy" => same_rows::<ClosePolicy>(bytes, rev.as_bytes()),
             "crates" => same_rows::<Crates>(bytes, rev.as_bytes()),
             "deps_allowlist" => same_rows::<DepsAllowlist>(bytes, rev.as_bytes()),
+            "gates" => same_rows::<Gates>(bytes, rev.as_bytes()),
             "human_budget" => same_rows::<HumanBudget>(bytes, rev.as_bytes()),
             "milestones" => same_rows::<Milestones>(bytes, rev.as_bytes()),
             "open_data_02_rows" => same_rows::<OpenData02Rows>(bytes, rev.as_bytes()),
@@ -663,6 +664,30 @@ fn trimmed_sources(bytes: &[u8], n: usize) -> Vec<u8> {
     seed
 }
 
+/// The first `n` gate rows that point at no other row, with `gate_count` to match and the split, retired and id-less
+/// tables dropped: a seed small enough that each fuzz input mutates a row rather than one cell in 252.
+fn trimmed_gates(bytes: &[u8], n: usize) -> Vec<u8> {
+    let mut t = ftoml::parse(bytes).expect("gates.toml parses");
+    match t.get_mut("gate") {
+        Some(Value::Array(rows)) => {
+            rows.retain(|r| matches!(r, Value::Table(r) if !r.contains_key("pointer_to")));
+            rows.truncate(n);
+        }
+        _ => panic!("gates.toml has no [[gate]] rows"),
+    }
+    for k in ["split", "retired", "id_less_row"] {
+        t.remove(k);
+    }
+    t.insert("gate_count".into(), Value::Integer(n as i64));
+    let seed = ftoml::render(&t).into_bytes();
+    assert_eq!(
+        load("gates", Milestone::Wk0, &seed),
+        Ok(n),
+        "the trimmed seed parses"
+    );
+    seed
+}
+
 /// The fuzz seed for each schema: its registry file, a trimmed archive (two of its rows) or catalogue (three), or a
 /// fixture.
 fn fuzz_seeds() -> BTreeMap<&'static str, Vec<u8>> {
@@ -673,6 +698,7 @@ fn fuzz_seeds() -> BTreeMap<&'static str, Vec<u8>> {
             "tenants" => fixture("tenants_honest.toml"),
             "archive_snapshots" => fixture("archive_honest_two_part.toml"),
             "sources" => trimmed_sources(&files["sources"], 3),
+            "gates" => trimmed_gates(&files["gates"], 3),
             name => files
                 .get(name)
                 .cloned()

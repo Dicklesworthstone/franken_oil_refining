@@ -6,6 +6,8 @@
 //! - the row's status follows its parts (`archive/status-disagrees`): `Captured` only when every part is; otherwise
 //!   a multi-part row is `Partial { missing }` naming every part that is not `Captured`, and a one-part row takes its
 //!   part's status. A `Captured` row lists nothing missing (`archive/captured-with-missing`).
+//! - a `SourceGone` part with no captured mirror lists no files: nothing is put in a gone source's place
+//!   (`archive/source-gone-substitute`).
 //!
 //! `source_ids` holds `SRC:` ids and, per §49.7, a quarantine-only sub-manifest that has no source row yet, written
 //! `local:<NAME>` (WK0-02's `local:EIP-FOIA-RY2024`). A `local:` entry must also be one of the row's parts
@@ -329,6 +331,28 @@ fn snapshot(mut o: Obj<'_>) -> R<Snapshot> {
             "archive/captured-with-missing",
             "missing",
             format!("the row says Captured with {} missing", missing.len()),
+        ));
+    }
+    // A part whose source is gone and whose mirror was not captured holds no bytes, so a file listed for it was put in
+    // the gone source's place (§49.7: never substitute; BD-038's liveness case).
+    let substituted = parts
+        .iter()
+        .filter(|p| p.status == PartStatus::SourceGone && p.mirror.is_none())
+        .find_map(|p| {
+            let n = files
+                .iter()
+                .filter(|f: &&FileEntry| f.part == p.part)
+                .count();
+            (n > 0).then(|| (p.part.clone(), n))
+        });
+    if let Some((part, n)) = substituted {
+        return Err(o.invariant(
+            "archive/source-gone-substitute",
+            "files",
+            format!(
+                "part {part} is SourceGone with no captured mirror, yet the row lists {n} file(s) for it; a file is \
+                 never put in a gone source's place"
+            ),
         ));
     }
     let s = Snapshot {
