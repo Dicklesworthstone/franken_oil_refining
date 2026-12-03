@@ -203,3 +203,4 @@ pub mod vapor_pressure;
 pub mod flash;
 
 pub mod caloric;
+pub mod solid;
