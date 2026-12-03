@@ -111,6 +111,51 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Store and dispatch physical inventory across intervals
+
+`forl-tankage` adds a well-mixed tank farm with stock carried across intervals,
+canonical simultaneous receipts, exact proportional draws and atomic internal
+transfers. Declared mass envelopes enforce heel, minimum remaining stock and
+capacity on the actual apportioned material, including signed molecular carries,
+salts, bound chlorine and ash. A rejected destination leaves both tanks unchanged.
+The caller injects the existing exact apportioner through `forl-stream`; tankage
+implements no second allocator.
+
+Crude and slop retain origin attribution at the actual integer child masses.
+Product tanks admit no origin cohorts. Nonzero receipts advance the tank quality
+generation; homogeneous draws preserve it and debit any released quantity.
+Covered withdrawals check tank identity, generation, effective specification and
+remaining coverage in the same staged operation as the physical draw. Those
+checks supply typed verdicts, not a certificate or authority to lift product.
+
+The `tank_dispatch` example receives two cargos, transfers crude to a charge
+tank, runs three actual `CutCard` charges over successive intervals and stores
+the returned products in separately segregated tanks. Each complete charge is
+staged with every rundown and an independent molecular/material audit. If a
+product tank cannot accept its output, the charge consumes no feed and publishes
+no partial rundown.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo test --locked -p forl-tankage --test exact_movements --test coverage
+cargo test --locked -p forl-types --test tank_ids
+cargo test --locked -p forl-unitops --test tank_dispatch
+# Naphtha and sour-water tank capacities, in mg.
+cargo run --locked -p forl-unitops --example tank_dispatch -- 20000 5000
+# Deliberate downstream capacity refusals.
+cargo run --locked -p forl-unitops --example tank_dispatch -- 1 5000
+cargo run --locked -p forl-unitops --example tank_dispatch -- 20000 1
+```
+
+The supplied synthetic cargos total 48.02977592 g. Independently calculated
+charges are 12.00744398 g, 6.00372199 g and 12.00744398 g; complete stocks and
+products retain every molecular, elemental, trace and ash account. These are
+regression expectations; native execution remains pending. The example is
+material-only. This first tankage slice uses mass limits, not geometric fill
+levels, density or custody volumes; layered mixing, deposition, custody and
+full BD-123.1 qualification remain separate work.
+
 ## Treat actual desalter brine and stripped sour water
 
 The `water_treatment` example connects actual desalter brine and actual

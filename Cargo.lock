@@ -636,6 +636,7 @@ dependencies = [
  "forl-basis",
  "forl-qty",
  "forl-stream",
+ "forl-tankage",
  "forl-thermo-bridge",
  "forl-types",
 ]
