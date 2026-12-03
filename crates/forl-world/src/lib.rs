@@ -13,3 +13,9 @@ pub use settlement::{
     RundownReceipt, SettlementContext, SettlementError, SettlementReceipt, SettlementResult,
     StateError, TankCharge,
 };
+
+/// Physical logistics at an already settled process boundary.
+pub use settlement::boundary::{
+    BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryDrawReceipt, BoundaryError,
+    BoundaryFillReceipt, BoundaryOperation, BoundaryReceipt, BoundaryResult, TankArrival,
+};

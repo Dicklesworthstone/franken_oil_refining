@@ -296,6 +296,9 @@ impl FlowsheetSequence {
 
     /// Pinned energy basis for every accepted physical interval.
     pub fn reference(&self) -> EnthalpyReferenceId { self.pins.reference }
+    /// Admitted graph and kernel identities for surrounding physical transactions.
+    pub fn graph_digest(&self) -> Digest32 { self.pins.graph }
+    pub fn kernel_digest(&self) -> Digest32 { self.pins.kernels }
     /// Material context shared with storage around this process boundary.
     pub fn layout_digest(&self) -> Digest32 { self.pins.layout }
     pub fn weights_digest(&self) -> Digest32 { self.pins.weights }

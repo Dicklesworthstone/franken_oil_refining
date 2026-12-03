@@ -16,6 +16,7 @@ use forl_tankage::{
 };
 use std::collections::BTreeMap;
 
+pub mod boundary;
 mod execute;
 mod identity;
 

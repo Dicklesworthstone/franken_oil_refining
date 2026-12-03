@@ -3,6 +3,8 @@
 This crate implements a bounded physical integration slice of BD-149.2
 (for plan §25.3), joining exact tank stocks to an admitted flowsheet sequence.
 It is a reusable pure transaction over caller-supplied operating intervals.
+Physical boundary transactions also admit replenishment, transfers and lifts at
+the accepted process cursor, without rebuilding or mutably exposing the world.
 
 ## Accepted state and time
 
@@ -99,6 +101,72 @@ Caller-owned work meters still charge failed/trial evaluations. Kernels and the
 caloric callback must be pure: IO or mutation of external state cannot be
 rolled back by this in-memory transaction. Cloning a checkpoint supports a
 separately tracked branch; it does not provide global deduplication or durability.
+
+## Physical arrivals, transfers and lifts at interval boundaries
+
+`OperationalState::settle_boundary` accepts an actual `BoundaryOperation`
+stamped exactly at `state.now()`. It therefore follows settlement of the previous
+half-open physical interval; it cannot backdate a cargo or make a future arrival
+available early. Its context must match the sequence's pinned graph, kernels,
+component layout and atomic weights. The transaction changes no process time,
+holdup, recycle checkpoint, cumulative physical totals or residual budget.
+
+An operation carries an expected settlement-chain head and stable logical IDs
+for every arrival and draw. A stale head refuses before any physical mutation,
+so replaying the same request cannot receive cargo or consume stock twice.
+The caller must explicitly bind the new head for a new intended transaction.
+IDs are unique across the complete batch and vectors are sorted by those IDs;
+there is no durable/global deduplication log or authenticated movement identity.
+
+Arrivals supply real `TankContents`, destination and segregation class. A draw
+names one source, exact native `DrawFraction`, optional required specification,
+and either an internal tank destination or explicit physical export. Each source
+may appear only once, preventing ambiguous sequential interpretation of several
+fractions. Self-transfers refuse. Internal transfer segregation is inherited
+from the actual source tank; an accompanying clean arrival cannot relabel it.
+Native origin-bearing contents and all material/origin split receipts survive.
+
+All draws use opening stocks. Only after every source withdrawal succeeds are
+the actual transferred stocks combined with external arrivals, sorted by ID and
+passed to one native n-ary receive per destination. This produces one destination
+generation increment and one origin-retention pass for the complete simultaneous
+fill. A cargo arriving at the same instant cannot fund that instant's draw;
+cyclic transfers likewise exchange only stock actually held at the opening.
+An outgoing draw can free capacity for a subsequent same-boundary receipt.
+
+Every export from a `Product`-service tank must supply `required_spec` and pass
+native `withdraw_covered`. Covered draws from any service enforce the same exact
+generation, specification and actual-mass allowance checks. Other tank services
+may make explicitly uncovered physical exports. Internal Product relocations
+remain native physical draws and reduce any existing coverage. An arrival
+invalidates old release generation normally; no boundary operation issues or
+renews coverage, asserts a quality result or confers authority to lift material.
+
+The whole batch stages on a cloned farm and independently audits the complete
+opening and closing tank stocks plus unchanged physical process holdups. Only
+actual external arrivals enter inflows and only actual lifts enter outflows;
+internal transfers are absent from both external columns. A later capacity,
+segregation, coverage, origin or accounting failure discards every earlier draw,
+fill, generation change and coverage debit. The returned export map contains
+actual `TankContents`, including any origin witness, rather than requested mass.
+
+The accepted boundary receipt binds the expected/previous head, before/after
+checkpoint identities, canonical operation, native movement and allocation
+proofs, actual exports and independent material closure. It advances the same
+chain consumed by the next process interval. It neither advances the process
+sequence nor manufactures interval production. This is a physical Class-3
+boundary slice; clock/event scheduling, period close, cargo title, custody
+tickets, product certification, release authority and money remain separate.
+
+Twelve regression sources cover actual replenishment, transfer and covered
+offtake, exact signed-carry/salt closure, one n-ary fill, permutation invariance,
+opening-stock-only cyclic movements, late rollback including coverage, stale
+retry, Product release enforcement, stale generation, inherited segregation,
+tracked-origin mass and the following process interval's real consumption and
+chain continuation. Rust syntax, source/API review and independent integer
+witnesses are checked; native execution remains pending on an authorized worker:
+
+    cargo test --locked -p forl-world --test boundary
 
 ## Energy scope
 
