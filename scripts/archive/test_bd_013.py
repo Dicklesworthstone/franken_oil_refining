@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 import time
+import tomllib
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -28,6 +29,7 @@ import forl_archive as fa  # noqa: E402
 SOURCES = {1: ["EPA-21", "EPA-22"], 2: ["EPA-11"], 3: ["EPA-15"], 4: ["EPA-17"], 5: ["GEO-02", "EIA-25"],
            6: ["FED-14"], 7: ["FED-31"], 8: ["ST-01"], 9: ["CA-03", "CA-26", "ASY-12", "ASY-15"], 10: ["FED-25"]}
 RESULTS = {"planted": [], "honest": None}
+GATES = os.path.join(ROOT, "registries", "gates.toml")
 
 
 def env(**extra):
@@ -208,7 +210,13 @@ class Honest(unittest.TestCase):
         self.assertEqual(out["deadline"]["state"], "target met")
         ref = out["gate_run_ref"]
         self.assertEqual((ref["gate"], ref["arm"], ref["kind"]), ("G-DATA-SNAP-00", "00a", "gate_run_ref"))
-        self.assertIsNone(ref["predicate_digest"])
+        # the registered G-DATA-SNAP-00 row (registries/gates.toml, BD-086), its digest recomputed here independently
+        with open(GATES, "rb") as fh:
+            row = next(r for r in tomllib.load(fh)["gate"] if r["id"] == "G-DATA-SNAP-00")
+        self.assertIn("00a", [x["arm"] for x in row["arms"]])
+        self.assertEqual(row["predicate_digest"], fa.b3_bytes(row["predicate_text"].encode()))
+        self.assertEqual(ref["predicate_digest"], row["predicate_digest"])
+        self.assertIn("registered G-DATA-SNAP-00 row", ref["predicate_source"])
         self.assertEqual(ref["revision"], "0" * 40)
         self.assertEqual(out["arm_00b"]["verdict"], "awaiting BD-038's second-machine re-hash")
         self.assertTrue(all(x["counted_stores"] == ["store-a", "store-b"] for x in out["arm_00b"]["copy_evidence"]))
@@ -443,6 +451,68 @@ class Planted(unittest.TestCase):
         r["files"][0] = c.file("WK0-03", "EPA-15", 0, data)
         c.seal(r, [f["path"] for f in r["files"]])
         planted(self, c, 8, "bytes in git: LICENSE")
+
+
+class GateRegister(unittest.TestCase):
+    """The record's predicate digest comes only from the registered row in registries/gates.toml (BD-086)."""
+
+    def register(self, c, edit=None):
+        with open(GATES, encoding="utf-8") as fh:
+            text = fh.read()
+        if edit:
+            new = edit(text)
+            self.assertNotEqual(new, text, "the planted edit changed nothing")
+            text = new
+        path = os.path.join(c.dir, "gates.toml")
+        with open(path, "x", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def refused(self, name, edit, expect_exit, code, needle):
+        c = Case(name)
+        run_toml = os.path.join(c.dir, "gate_run_00a.toml")
+        rc, out = c.run("--gates", self.register(c, edit), "--out-run", run_toml)
+        RESULTS["planted"].append({"name": c.name, "exit": rc, "refused": rc != 0 and out.get("refused") is True})
+        self.assertEqual((rc, out.get("code")), (expect_exit, code), json.dumps(out)[:2000])
+        self.assertIn(needle, json.dumps(out))
+        self.assertFalse(os.path.exists(run_toml), "nothing is recorded on a refusal")
+
+    @staticmethod
+    def snap_block(text):
+        start = text.index('[[gate]]\nid = "G-DATA-SNAP-00"')
+        return start, text.index("\n[[", start)
+
+    def test_without_a_register_the_digest_stays_pending(self):
+        c = Case("no-gates-register")
+        rc, out = c.run("--gates", os.path.join(c.dir, "absent", "gates.toml"))
+        self.assertEqual(rc, 0, json.dumps(out)[:2000])
+        self.assertIsNone(out["gate_run_ref"]["predicate_digest"])
+        self.assertTrue(out["gate_run_ref"]["predicate_source"].startswith("pending:"))
+
+    def test_a_hand_edited_digest(self):
+        with open(GATES, "rb") as fh:
+            d = next(r for r in tomllib.load(fh)["gate"] if r["id"] == "G-DATA-SNAP-00")["predicate_digest"]
+        self.refused("gates-hand-edited", lambda t: t.replace(d, "f" * 64), 8, 505, "recomputed")
+
+    def test_an_unregistered_arm(self):
+        def drop_00a(t):
+            a, b = self.snap_block(t)
+            block = "\n".join(ln for ln in t[a:b].split("\n") if 'arm = "00a"' not in ln)
+            return t[:a] + block + t[b:]
+        self.refused("gates-no-arm-00a", drop_00a, 5, 902, "the arm is not registered")
+
+    def test_a_row_without_a_predicate(self):
+        def drop_text(t):
+            a, b = self.snap_block(t)
+            block = "\n".join(ln for ln in t[a:b].split("\n") if not ln.startswith("predicate_text = "))
+            return t[:a] + block + t[b:]
+        self.refused("gates-no-predicate", drop_text, 5, 902, "registers no predicate")
+
+    def test_two_rows_for_the_gate(self):
+        def dup(t):
+            a, b = self.snap_block(t)
+            return t + "\n" + t[a:b] + "\n"
+        self.refused("gates-two-rows", dup, 5, 902, '"rows": 2')
 
 
 def tearDownModule():

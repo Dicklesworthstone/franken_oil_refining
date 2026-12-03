@@ -1781,9 +1781,41 @@ def deadline_line(corpora):
                                     f"end {EP724_END})"}
 
 
+def registered_predicate(gates_path, gate, arm):
+    """The gate's predicate digest from its registered row in `registries/gates.toml` (BD-086; generated from the plan
+    by scripts/gates/gen_gates.py), or None while that registry does not exist. The row's digest is recomputed from
+    its own predicate text (the plain BLAKE3 of its UTF-8 bytes), so a hand-edited row refuses 505; a
+    missing row, a row with no predicate, or an arm the row does not register refuses 902 (an arm is never invented,
+    and an inline predicate text is never hashed)."""
+    try:
+        with open(gates_path, "rb") as fh:
+            doc = tomllib.load(fh)
+    except FileNotFoundError:
+        return None
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        refuse(902, "registry_load_rejected", 5, file=gates_path, error=str(e))
+    hits = [r for r in doc.get("gate", []) if r.get("id") == gate]
+    if len(hits) != 1:
+        refuse(902, "registry_load_rejected", 5, file=gates_path, gate=gate, rows=len(hits))
+    row = hits[0]
+    if arm is not None and arm not in [x.get("arm") for x in row.get("arms", [])]:
+        refuse(902, "registry_load_rejected", 5, file=gates_path, gate=gate, arm=arm,
+               reason="the arm is not registered on the gate's row")
+    text, digest = row.get("predicate_text"), row.get("predicate_digest")
+    if not isinstance(text, str) or not isinstance(digest, str):
+        refuse(902, "registry_load_rejected", 5, file=gates_path, gate=gate,
+               reason="the row registers no predicate (cited-only rows fail closed)")
+    recomputed = b3_bytes(text.encode())
+    if recomputed != digest:
+        refuse(505, "digest_mismatch", 8, file=gates_path, gate=gate, registered=digest, recomputed=recomputed)
+    return digest
+
+
 def cmd_record(a):
     budget = declared_budget(a)
     run_utc = a.utc or utcnow()
+    gates_path = a.gates or os.path.join(a.root, "registries", "gates.toml")
+    predicate = registered_predicate(gates_path, "G-DATA-SNAP-00", "00a")
     reg_bytes, rows, designation, d_report, d_problems, corpora, steps = census(a)
     dl = deadline_line(corpora)
     if dl["state"] == "end missed":
@@ -1866,8 +1898,9 @@ def cmd_record(a):
                     "note": "BD-013 records BD-289's copies; the 00b verdict is BD-038's, appended as a link row"},
         "gate_run_ref": {
             "kind": "gate_run_ref", "schema": "forl.gate_run_ref.v1", "gate": "G-DATA-SNAP-00", "arm": "00a",
-            "predicate_digest": None,
-            "predicate_source": "pending: registries/gates.toml is BD-086's (M0); an inline predicate text is never "
+            "predicate_digest": predicate,
+            "predicate_source": f"{gates_path}: the registered G-DATA-SNAP-00 row (arm 00a)" if predicate else
+                                f"pending: {gates_path} does not exist (BD-086); an inline predicate text is never "
                                 "hashed",
             "scope": "blake3:" + b3_bytes(canonical_rows([rows[i] for i in range(len(rows))]).encode()),
             "configuration": "blake3:" + b3_bytes((tool["tool_blake3"] + "\n" + designation_canon).encode()),
@@ -1952,6 +1985,7 @@ def main(argv=None):
     rc.add_argument("--intake", required=True)
     rc.add_argument("--root", default=".", help="the repository whose tracked files may hold no archived bytes")
     rc.add_argument("--revision", help="the git revision holding the committed manifests")
+    rc.add_argument("--gates", help="the gate register (default <root>/registries/gates.toml; BD-086)")
     rc.add_argument("--controls", help="JSON results of the planted controls and the honest control")
     rc.add_argument("--links", help="the append-only link rows (BD-038 appends its 00b receipt)")
     rc.add_argument("--out-run", help="append the record as a [[gate_run]] table (never rewritten)")
