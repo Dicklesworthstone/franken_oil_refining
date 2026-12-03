@@ -79,6 +79,33 @@ Read-only `links`, `feed_ports` and `product_ports` expose the validated graph
 boundary for independent composers, including the physical-emissions consumer.
 Declared unit sinks remain additional external ports in the unit specification.
 
+## Fuel-funded steam generation drives treatment (BD-118.2 partial)
+
+The `boiler_stripping` composition feeds actual liquid water, methane and
+oxidant to `FiredBoilerKernel`, routes generated steam through HP/LP headers,
+and uses the LP delivery as the real SWS steam inlet. It preserves every
+external outlet, including unused BFW and combustion water in the separate
+flue stream. The generated-steam connection is internal, never a new feed or
+an independent supplied heating-value amount.
+
+The supplied synthetic states give nominal boiler release 610,400 J, recovered
+allowance 488,320 J, steam enthalpy increase 475,200 J and rejected heat 135,200 J.
+Eight mol generated steam at 550 K serves 2 mol HP demand and 6 mol SWS demand.
+SWS requires 202,050 J independent heat; the complete plant has zero inlet
+enthalpy, 66,850 J external outlet enthalpy and 66,850 J net heat. Fuel shortage
+reduces generated water to 4.110384 mol, while the oxygen-shortage case gives
+4.088832 mol and retains real unburned methane in the flue.
+
+Eight regressions independently project all H/C/N/O/S atoms at the external
+boundary and test actual fuel, oxygen, water and nameplate limits, priority
+competition, independent SWS heating capacity and deterministic receipts.
+Cold standby at absent fuel or oxygen is an explicitly supplied fixture state,
+not an inferred flame or transient shutdown model. Source/API, syntax and
+integer/caloric witnesses are checked; native execution remains pending:
+
+    cargo test --locked -p forl-flowsheet --test network_boiler_stripping
+    cargo run --locked -p forl-flowsheet --example boiler_stripping
+
 ## Pressure-cascaded steam drives sour-water treatment (BD-118.2 partial)
 
 The `steam_stripping` example connects a declared 2.5 MPa HP header's actual

@@ -284,6 +284,41 @@ material-only. This first tankage slice uses mass limits, not geometric fill
 levels, density or custody volumes; layered mixing, deposition, custody and
 full BD-123.1 qualification remain separate work.
 
+## Generate stripping steam from actual fuel, oxygen and feedwater
+
+The `boiler_stripping` example connects a fired boiler to HP and LP headers and
+then to the sour-water stripper. Steam is an actual draw from feedwater, whose
+enthalpy increase must fit the heat recovered from real fuel/air combustion.
+Fuel or oxygen shortage reduces delivered steam and contaminant removal.
+Combustion water stays in the separate flue outlet; it cannot replace missing
+boiler feedwater. Unused water, excess steam, flue and treatment products all
+remain explicit physical outlets.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example boiler_stripping
+cargo run --locked -p forl-flowsheet --example boiler_stripping -- 1000000 2000000 8000000 2000000
+cargo test --locked -p forl-unitops --test network_fired_boiler
+cargo test --locked -p forl-flowsheet --test network_boiler_stripping
+```
+
+Arguments are methane, oxygen, feedwater and HP demand, all in micromoles.
+The oxidant fixture includes four actual moles N2 per mole O2. In the supplied
+nominal calculation, 2 mol CH4 and 4 mol O2 fund 8 mol steam at 550 K. The boiler
+reports 610,400 J combustion release, 475,200 J absorbed steam duty and 135,200 J
+rejected heat. After the HP service takes 2 mol, the remaining 6 mol feeds the
+stripper. Its supplied sensible energy reduces the separate SWS heating demand
+to 202,050 J; the whole external energy boundary closes at 66,850 J net heat.
+
+The boiler enforces actual water/nameplate limits, supplied recovery and duty
+limits, and a conservative integer heat reservation with a final caloric
+recheck. It uses provided liquid/vapor states on one reference, with explicit
+cold standby and firing states in this fixture. It does not infer IF97 states,
+flame temperature, saturation, blowdown or boiler startup dynamics. Seventeen
+kernel and eight composed regression cases have source/API, syntax and
+independent arithmetic checks; native execution remains pending.
+
 ## Deliver pressure-qualified steam to actual sour-water stripping
 
 The `steam_stripping` example connects a high-pressure header, its actual
