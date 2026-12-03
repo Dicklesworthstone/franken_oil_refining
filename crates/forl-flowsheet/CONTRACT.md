@@ -142,6 +142,54 @@ execution remains pending on an authorized RCH worker or DSR build host:
     cargo test --locked -p forl-flowsheet --test network_steam_stripping
     cargo run --locked -p forl-flowsheet --example steam_stripping
 
+## Catalytic reformer hydrogen and retained coke
+
+`reformer_hydrogen` connects the L1 reformer, an actual supply-constrained H2
+header and an HDS reactor in a three-unit graph. Explicit P/N/A naphtha and sour
+oil are external feeds; the synthetic reformer recycle inlet is empty. Gas
+produced by the reformer is the header's only hydrogen source. Reformate, LPG,
+surplus/unused header gas and HDS effluent are separate physical products.
+No nameplate or demand manufactures hydrogen, and no coke escapes through a
+numerical sink. The single retained holdup contains actual catalyst coke and U.
+
+The example runs a contiguous `FlowsheetSequence` with one fixed kernel set and
+shared reactor-heating capacity. A separate pure diagnostic evaluation uses
+the same naphtha/recycle and exact opening coke to obtain the native report;
+the ordinary three-unit work meter covers the physical graph evaluation. The
+report is returned only after the actual graph audit succeeds, with an output
+comparison in debug builds. It does not change physical state or grant capacity.
+
+In the supplied C7 witness, a RON-100 request makes 2,235,000 micromoles H2.
+The header's smallest admitted grid fraction for its 2 mol request delivers
+2,000,001 micromoles; the remaining 234,999 micromoles stay on the surplus
+outlet. Actual HDS removal is 864,665 micromoles sulfur. RON 95 produces only
+1,660,000 micromoles H2 and physically limits removal to 830,000 micromoles.
+Both cases independently conserve every external C/H/S/N atom and total mass.
+
+Successive accepted intervals retain 4.3 and 8.6 g coke. The supplied activity
+law raises closing WAIT from 767.2 to 784.4 K. Actual coke U rises from 2,009 to
+4,165 J; this difference, including warming accumulated coke, enters the next
+interval's first law. Independent caloric arithmetic predicts reformer duties
+376,218 and 385,621 J, and HDS duties 800,932 and 799,968 J. Warmer delivered
+hydrogen lowers the HDS duty while the summed heating demand rises.
+
+The third interval's required 801.6 K exceeds the fixed 790 K cap. A shared
+heat capacity of 1,177,150 J accepts interval one but rejects interval two's
+1,185,589 J demand after the tentative units have evaluated. Both refusals
+preserve the complete accepted sequence: products/checkpoint, coke/U, time,
+interval count, cumulative material/energy totals and history. The five native
+integration regressions check these independent witnesses and retained state.
+Source/API review, WASM formatting, Rust syntax parsing and independent
+arithmetic are complete; native execution requires an authorized worker:
+
+    cargo test --locked -p forl-flowsheet --test network_reformer_hydrogen
+    cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 2
+
+This is a supplied L1 development composition, with explicit caloric and phase
+routing approximations. It does not qualify reaction heat, predict measured
+product RON, impose industrial H2/HC circulation, or implement Smith kinetics,
+FOPDT octane state, catalyst regeneration or complete BD-115 admission.
+
 ## Physical hydrogen-to-product campaigns
 
 The `hydrogen_product_campaign` example composes actual hydrogen dispatch,

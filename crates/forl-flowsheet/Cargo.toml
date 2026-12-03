@@ -17,6 +17,9 @@ forl-balance = { path = "../forl-balance" }
 forl-emissions.workspace = true
 # Physical product-campaign composition; the flowsheet library has no tankage edge.
 forl-tankage.workspace = true
+# Supplied reformer feed-quality and solid-caloric data for composition fixtures.
+forl-stream.workspace = true
+forl-thermo-bridge.workspace = true
 
 [lints]
 workspace = true

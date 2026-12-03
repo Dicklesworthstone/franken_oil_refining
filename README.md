@@ -158,15 +158,19 @@ Products sharing a tank arrive in one simultaneous fill.
 A late receiving-tank capacity refusal leaves source withdrawals, release
 coverage, process holdups, cumulative balances, time and receipt history unchanged.
 The same interval can then be retried with a smaller physical charge. The
-process sequence retains its existing graph/card pins and lifetime energy-residual
-budget; the wrapper does not reset or duplicate that accounting.
+process sequence retains strict graph/card pins between explicit boundary
+operating decisions and preserves its original lifetime energy-residual budget.
+A compatible mode change keeps stocks, holdups, time and cumulative accounting;
+ordinary settlement never silently accepts a changed model.
 
 The `plant_dispatch` example runs three contiguous intervals through the
 existing synthetic L0 cracking model and seven-draw separator. It combines
 naphtha and distillate in one storage tank, stores residue separately, and
 routes off-gas through an explicit constant-temperature/pressure accumulator.
 The accumulator stores `U = H - PV`, exports its previous physical stock,
-and accounts for expansion/compression work.
+and accounts for expansion/compression work. After two naphtha-mode intervals,
+it explicitly switches to distillate mode before the third interval without
+restarting the accepted process or storage history.
 
 On an authorized **RCH worker or DSR build host**:
 
@@ -181,15 +185,18 @@ cargo run --locked -p forl-world --example plant_dispatch -- 2000 600 10000000
 ```
 
 The default fixture's independently calculated final mixed-product stock is
-**1542 g** after three equal oil charges. Its tests project atoms from explicit
+**1540 g** after three equal oil charges: 514 g in each naphtha-mode interval
+and 512 g in the final distillate-mode interval. Its tests project atoms from explicit
 formulas independently of the production material-audit helper and check the
 process first law across real holdup changes. They also exercise canonical
 routing, late capacity, actual H2 and shared-heat shortages, work exhaustion,
 complete maps, replay/gap rejection, strict model pins and smaller retries.
 
-Ten native regression cases are added. Source/API and independent arithmetic
-reviews are complete; native execution is pending because the execution
-workspace was unavailable. Tankage remains material-only, so this slice does
+Fourteen native regression cases cover settlement and explicit mode changes,
+including stale decisions, same-boundary mode-cycle replay and a late capacity
+refusal after an accepted change. Source/API, syntax and independent arithmetic
+reviews are complete; native execution remains pending on an authorized build
+worker. Tankage remains material-only, so this slice does
 not claim a combined tank-plus-process thermal model. It also does not complete
 the sealed actor-facing world, event scheduler, custody or money settlement.
 See [the operational settlement contract](crates/forl-world/CONTRACT.md).
@@ -826,6 +833,44 @@ These are supplied synthetic kinetics and caloric data. Pressure is declared
 metadata; the header does not solve hydraulics, compression or an optimal blend.
 Its finite-grid policy may reject a minimum-request draw without searching
 larger draws. This partial BD-117.1 implementation is not process qualification.
+
+## Produce catalytic-reformer hydrogen while catalyst coke accumulates
+
+The `reformer_hydrogen` example connects the new L1 catalytic reformer to an
+actual hydrogen header and HDS consumer. Real P/N/A naphtha drives the supplied
+conversion surfaces. Hydrogen comes from admitted reaction extents, and coke
+remains in an explicit material/energy holdup between intervals. Every liquid,
+light product, unused hydrogen quantity and sulfur product has a physical outlet.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+# RON target, available shared heat per interval (J), number of intervals.
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 2
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 95 2000000 1
+# Expose catalyst end-of-run and a shared-heat limit in later intervals.
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 2000000 3
+cargo run --locked -p forl-flowsheet --example reformer_hydrogen -- 100 1177150 2
+cargo test --locked -p forl-unitops --test reformer --test network_reformer
+cargo test --locked -p forl-flowsheet --test network_reformer_hydrogen
+```
+
+The synthetic arithmetic predicts 2.235 mol net H2 at RON 100 and 1.660 mol at
+RON 95. Actual scarcity raises remaining oil sulfur from 135,335 to 170,000
+micromoles. In the two-interval campaign, retained coke rises from 4.3 to 8.6 g,
+required WAIT rises from 767.2 to 784.4 K, and shared reactor heat rises from
+1,177,150 to 1,185,589 J. A third interval would require 801.6 K, exceeding the
+790 K cap. Catalyst and late shared-heat refusals preserve the accepted physical
+checkpoint, cumulative balances and history. Opening coke retains its actual
+internal energy, so its subsequent warming is included in the duty.
+
+Five composed regression sources independently check external atoms, mass,
+energy, real H2 scarcity, retained catalyst state and atomic refusals. Source/API,
+Rust syntax and independent arithmetic checks are complete; native execution
+remains pending on an authorized worker. The response and caloric data are
+supplied synthetic fixtures. Requested RON is a severity coordinate, not a
+measured product-octane result. Smith kinetics, industrial H2/HC circulation,
+octane FOPDT dynamics, regeneration and truth-rung qualification remain open.
 
 ## Produce hydrogen and treat oil in one audited flowsheet
 

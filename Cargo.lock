@@ -550,7 +550,9 @@ version = "0.0.0"
 dependencies = [
  "forl-balance",
  "forl-emissions",
+ "forl-stream",
  "forl-tankage",
+ "forl-thermo-bridge",
  "forl-unitops",
 ]
 
