@@ -7,12 +7,17 @@
 mod audit;
 mod envelope;
 mod run;
+mod sequence;
 mod tears;
 mod utilities;
 
 pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
+pub use sequence::{
+    AdvanceError, FlowsheetSequence, SequenceContextKind, SequenceEnergy, SequenceError,
+    SequenceMaterial, SequenceStep, SequenceTotals,
+};
 pub use tears::TearSelection;
 pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
 

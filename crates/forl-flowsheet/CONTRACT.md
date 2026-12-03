@@ -184,6 +184,59 @@ A rate must first be integrated over that interval by the caller. These limits
 do not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
 constraints inside the unit cards.
 
+## Atomic physical interval sequences (BD-120 partial; §25.3)
+
+`FlowsheetSequence` advances one pinned graph through a contiguous physical
+history. Its constructor takes an explicit initial time, physical checkpoint
+and nonnegative lifetime cumulative energy-residual budget. It validates the
+initial holdup roster, declared tear guesses, material and energy references,
+and refuses extensive energy on empty material. Graph, kernel/card/rung,
+component-layout and complete atomic-weight identities are fixed for the
+sequence. A changed operating model requires a separately identified sequence;
+actual feed inventories and enthalpies may vary at every interval.
+
+`advance(graph, end, StepContext { step: start, ... }, kernels)` requires
+`start == previous_end` and `end > start`. Gaps, overlaps, duplicate settlement,
+backwards time and changed context refuse before any kernel work. Inputs,
+outputs and heat/work are supplied amounts already integrated over `[start,
+end)`; elapsed time never multiplies them. The API is a pure deterministic
+executor, not an event queue, rate integrator, continuous-dynamics model or
+trusted `WorldRunner`.
+
+Each interval calls the existing exactly audited flowsheet execution against
+the accepted opening checkpoint. Only its converged physical output is added
+to the history. Checked i128 totals include all external input/product/sink
+element inventories, ash and boundary energy, plus actual heat and work.
+Physical holdups telescope from the initial stock to the latest closing stock;
+numerical tear guesses and rejected recycle passes add no inventory or physical
+consumption. Independent cumulative element, ash and first-law equations are
+checked before publication. An interval ending at a period close is settled
+once, including when no later interval is executed.
+
+The lifetime numerical budget sums each accepted interval's absolute unit
+energy residuals. Opposite signs across units or intervals cannot cancel that
+budget, and giving a fresh per-step `PlantEnergyBudget` cannot reset it.
+Exceeding the cumulative allowance refuses 103. Failed kernel execution,
+convergence, utility limits, arithmetic or cumulative audits preserve the entire
+prior sequence: time, state, totals and history digest. Work already consumed
+remains charged to the caller's meter.
+
+The immutable history chain binds interval bounds, prior history, the exact
+native step receipt, opening/closing checkpoints and cumulative quantities.
+The initial receipt also binds the lifetime budget. `SequenceStep` returns the
+actual `FlowsheetResult` and cumulative totals. Cloning the sequence is an exact
+checkpoint/fork, not durable storage, external transaction authorization or a
+global deduplication service.
+
+Ten focused regression cases cover unequal intervals and holdup telescoping,
+chronology, atomic failures, cumulative error cancellation, real recycle trials,
+explicit sinks, totals beyond i64 and genuine i128 overflow, repeatable receipt
+chains, context changes and invalid initial checkpoints. Source/API, Rust syntax
+and independent integer witnesses are checked. Native compilation/execution
+remain pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_sequence
+
 ## Recycles, holdups and work
 
 Links may be declared as tears. Removing the tears must leave a DAG; canonical
