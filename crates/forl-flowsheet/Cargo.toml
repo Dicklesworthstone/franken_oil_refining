@@ -15,6 +15,8 @@ forl-balance = { path = "../forl-balance" }
 # Composition-only projection of converged air outlets. Neither K4 library
 # imports the other; this edge serves the example and its integration tests.
 forl-emissions.workspace = true
+# Physical product-campaign composition; the flowsheet library has no tankage edge.
+forl-tankage.workspace = true
 
 [lints]
 workspace = true

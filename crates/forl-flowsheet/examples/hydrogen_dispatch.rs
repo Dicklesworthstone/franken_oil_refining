@@ -10,6 +10,9 @@ use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::hydrogen::{HydrogenHeaderKernel, HydrogenHeaderKernelError};
 use forl_flowsheet::network::hydrotreater::HydrotreaterKernelError;
+use forl_flowsheet::network::thermal::{
+    PtFlashSettings, ThermalFlashKernel, ThermalFlashModel, ThermalKernelError,
+};
 use forl_flowsheet::network::*;
 use forl_flowsheet::{
     FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError,
@@ -19,6 +22,7 @@ use forl_unitops::hydrogen_header::{
     HydrogenConsumer, HydrogenHeaderCard, HydrogenHeaderProducts, HydrogenHeaderSpecification,
     HydrogenPurity, HydrogenSource,
 };
+use forl_unitops::separation::{FlashBinding, FlashConditions, PhaseOutlet};
 pub use material::{H2, H2S, N2, OIL, OIL_SULFUR_UMOL, PRESSURE_PA};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -54,6 +58,7 @@ pub enum ExampleError {
     InvalidOperation,
     Header(HydrogenHeaderKernelError),
     Hydrotreater(HydrotreaterKernelError),
+    Thermal(ThermalKernelError),
 }
 
 impl ExampleError {
@@ -62,6 +67,7 @@ impl ExampleError {
             Self::InvalidOperation => Some(110),
             Self::Header(error) => error.refusal_code(),
             Self::Hydrotreater(error) => error.refusal_code(),
+            Self::Thermal(error) => error.refusal_code(),
         }
     }
 }
@@ -93,7 +99,22 @@ impl WorkMeter for Meter {
     fn remaining(&self) -> WorkUnits { WorkUnits(self.0) }
 }
 
-pub fn run_case(case: Case) -> Result<CaseResult, RunError<ExampleError>> {
+/// Prepare the same physical model for a single step or a sequential composer.
+/// The optional explicit product separators cool to 300 K and route the oil
+/// into liquid products while retaining H2/H2S/N2 in separate gas outlets.
+/// Their supplied phase routing is not a claim of rigorous phase equilibrium.
+pub fn with_prepared_case<R>(
+    case: Case,
+    separate_oil: bool,
+    execute: impl FnOnce(
+        &FlowsheetGraph,
+        &ComponentLayout,
+        &AtomicWeights,
+        &BTreeMap<Port, ProcessStream>,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        HydrogenHeaderProducts,
+    ) -> R,
+) -> Result<R, RunError<ExampleError>> {
     if !(0..=2_000_000).contains(&case.primary_hydrogen_umol)
         || !(0..=2_000_000).contains(&case.primary_nitrogen_umol)
         || !(0..=2_000_000).contains(&case.backup_hydrogen_umol)
@@ -144,11 +165,59 @@ pub fn run_case(case: Case) -> Result<CaseResult, RunError<ExampleError>> {
     let header = MapError::new(header, ExampleError::Header);
     let a = MapError::new(m.hydrotreater("card:ht:l1:dispatch-a@0.1.0"), ExampleError::Hydrotreater);
     let b = MapError::new(m.hydrotreater("card:ht:l1:dispatch-b@0.1.0"), ExampleError::Hydrotreater);
-    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
+    let separator = |name| {
+        MapError::new(
+            ThermalFlashKernel::pt(
+                m.card(name),
+                &m.layout,
+                ThermalFlashModel {
+                    weights: &m.weights,
+                    caloric: &m.caloric,
+                    bindings: [OIL, H2, H2S, N2].into_iter().map(|component| {
+                        (component, FlashBinding::Bypass(if component == OIL {
+                            PhaseOutlet::Liquid
+                        } else {
+                            PhaseOutlet::Vapor
+                        }))
+                    }).collect(),
+                    free_traces: BTreeMap::new(),
+                },
+                PtFlashSettings {
+                    conditions: FlashConditions {
+                        temperature_k: 300.0,
+                        pressure_pa: PRESSURE_PA as f64,
+                        beta_tolerance: 1e-12,
+                        iterations: 48,
+                        recovery_denominator: 1_000_000,
+                    },
+                    minimum_heat_into_unit_j: -100_000_000,
+                    maximum_heat_into_unit_j: 100_000_000,
+                },
+            ).unwrap(),
+            ExampleError::Thermal,
+        )
+    };
+    let separator_a = separator("card:gasplant:l1:dispatch-oil-a@0.1.0");
+    let separator_b = separator("card:gasplant:l1:dispatch-oil-b@0.1.0");
+    let mut kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
         (id("HEADER"), &header as &dyn UnitKernel<Error = ExampleError>),
         (id("HTA"), &a as &dyn UnitKernel<Error = ExampleError>),
         (id("HTB"), &b as &dyn UnitKernel<Error = ExampleError>),
     ]);
+    let mut links: Vec<_> = consumers.iter().enumerate().map(|(index, name)| Link {
+        outlet: port("HEADER", index), inlet: port(name, 1), tear: false,
+    }).collect();
+    let mut products = vec![port("HEADER", 2), port("HEADER", 3), port("HEADER", 4)];
+    if separate_oil {
+        kernels.insert(id("SEPA"), &separator_a);
+        kernels.insert(id("SEPB"), &separator_b);
+        for (reactor, separator) in [("HTA", "SEPA"), ("HTB", "SEPB")] {
+            links.push(Link { outlet: port(reactor, 0), inlet: port(separator, 0), tear: false });
+            products.extend([port(separator, 0), port(separator, 1)]);
+        }
+    } else {
+        products.extend([port("HTA", 0), port("HTB", 0)]);
+    }
     let graph = FlowsheetGraph::new(GraphSpec {
         site: id("SITE"),
         reference: m.reference,
@@ -156,11 +225,9 @@ pub fn run_case(case: Case) -> Result<CaseResult, RunError<ExampleError>> {
         units: kernels.iter().map(|(unit, kernel)| UnitNode {
             id: unit.clone(), spec: kernel.spec().clone(), max_feed_mass_fg: None,
         }).collect(),
-        links: consumers.iter().enumerate().map(|(index, name)| Link {
-            outlet: port("HEADER", index), inlet: port(name, 1), tear: false,
-        }).collect(),
+        links,
         feeds: vec![port("HEADER", 0), port("HEADER", 1), port("HTA", 0), port("HTB", 0)],
-        products: vec![port("HTA", 0), port("HTB", 0), port("HEADER", 2), port("HEADER", 3), port("HEADER", 4)],
+        products,
     }).unwrap().with_utility_capacities(vec![UtilityCapacity {
         passport: passport("reactor-heat"), kind: UtilityKind::Heating,
         units: vec![id("HTA"), id("HTB")], maximum_j: case.available_heat_j,
@@ -171,13 +238,19 @@ pub fn run_case(case: Case) -> Result<CaseResult, RunError<ExampleError>> {
         (port("HTA", 0), m.inlet(m.oil.clone(), 300.0, PRESSURE_PA, CaloricPhase::Liquid)),
         (port("HTB", 0), m.inlet(m.oil.clone(), 300.0, PRESSURE_PA, CaloricPhase::Liquid)),
     ]);
-    let mut meter = Meter(3);
-    let flowsheet = graph.run(StepContext {
-        step: SimTimeNs(0), layout: &m.layout, weights: &m.weights, feeds: &feeds,
-        max_passes: 1, meter: &mut meter,
-        energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
-    }, &FlowsheetState::default(), &kernels)?;
-    Ok(CaseResult { flowsheet, allocation })
+    Ok(execute(&graph, &m.layout, &m.weights, &feeds, &kernels, allocation))
+}
+
+pub fn run_case(case: Case) -> Result<CaseResult, RunError<ExampleError>> {
+    with_prepared_case(case, false, |graph, layout, weights, feeds, kernels, allocation| {
+        let mut meter = Meter(3);
+        let flowsheet = graph.run(StepContext {
+            step: SimTimeNs(0), layout, weights, feeds,
+            max_passes: 1, meter: &mut meter,
+            energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
+        }, &FlowsheetState::default(), kernels)?;
+        Ok(CaseResult { flowsheet, allocation })
+    })?
 }
 
 pub fn species_nmol(stream: &ProcessStream, component: ComponentIx) -> i128 {

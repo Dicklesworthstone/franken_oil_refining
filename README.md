@@ -204,6 +204,41 @@ material-only. This first tankage slice uses mass limits, not geometric fill
 levels, density or custody volumes; layered mixing, deposition, custody and
 full BD-123.1 qualification remain separate work.
 
+## Deliver pressure-qualified steam to actual sour-water stripping
+
+The `steam_stripping` example connects a high-pressure header, its actual
+surplus, a low-pressure header and a sour-water stripper. The supplied source
+must meet the declared pressure and specific-enthalpy quality envelope before
+it can serve a consumer. Cold water, missing quality data and low-pressure
+supplies produce unmet demand; unused material and enthalpy remain explicit
+outlets. Higher-pressure delivery lets down isenthalpically without inferred
+heat or work.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example steam_stripping
+# A supply reduction leaves less real steam after the HP service's priority draw.
+cargo run --locked -p forl-flowsheet --example steam_stripping -- 5000000 3000000 hot 2000000
+# The same water quantity at the supplied cold state cannot qualify as steam.
+cargo run --locked -p forl-flowsheet --example steam_stripping -- 8000000 3000000 cold 2000000
+cargo test --locked -p forl-unitops --test steam_header
+cargo test --locked -p forl-flowsheet --test network_steam_stripping
+```
+
+Arguments are source water µmol, source pressure Pa, `hot` or `cold`, and HP
+demand µmol. In the default synthetic calculation, 8 mol source water serves
+2 mol HP demand and 6 mol stripping steam; the stripped liquid retains 0.1 mol
+H2S and 0.1 mol NH3. Reducing supply to 5 mol leaves 3 mol stripping steam and
+raises those residuals to 0.5 mol H2S and 0.3 mol NH3. All water, sulfur,
+nitrogen and extensive energy remain on the actual external plant boundary.
+
+The header uses supplied caloric states on one plant datum. It is not an IF97
+evaluator, boiler model, hydraulic solve or independent phase certificate.
+Seventeen header cases and nine composed cases are source/API and syntax
+checked with independent numeric witnesses; native execution remains pending
+on the authorized build route.
+
 ## Treat actual desalter brine and stripped sour water
 
 The `water_treatment` example connects actual desalter brine and actual
@@ -484,6 +519,62 @@ and the nominal run gives exactly the 5,811,000 and 189,000 micromoles above. Th
 example uses supplied conversion and caloric data, fixed stage temperatures
 and explicit sulfur draws. TGTU recycle, amine regeneration, SWS, flame kinetics,
 NOx chemistry and permit compliance remain outside this fixture.
+
+## Carry hydrogen outages through product inventory and exact blend limits
+
+The `hydrogen_product_campaign` example connects the two-reactor hydrogen model
+to explicit oil/gas separation, interval execution, intermediate tanks and a
+product blend. It runs normal supply, loss of one source, a complete H2 outage,
+then recovery with an actual draw from existing clean blendstock.
+
+`FlowsheetSequence` advances only contiguous, audited physical intervals. It
+pins the physical model, carries accepted state, accumulates external atoms
+and energy in checked i128 and enforces one lifetime absolute energy-residual
+budget. Numerical recycle passes add no physical flow. Interval amounts are
+already integrated; the two-hour outage does not silently double its supplied
+feed. A failed interval leaves the sequence checkpoint unchanged.
+
+`TankFarm::blend` stages real source withdrawals and one destination fill,
+checks the complete final stock including its heel, and publishes only if every
+constraint passes. `ElementQualitySpec` calculates exact sulfur, nitrogen or
+metal mass fractions from physical inventories and actual atomic weights,
+including trace atoms and ash. Passing quality does not grant product-release
+authority. A refused blend preserves source stocks, destination stock,
+generations and release coverage.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-flowsheet --example hydrogen_product_campaign -- 15000
+cargo test --locked -p forl-stream --test element_quality
+cargo test --locked -p forl-tankage --test blending
+cargo test --locked -p forl-flowsheet --test bd_120_sequence
+cargo test --locked -p forl-flowsheet --test network_hydrogen_product_campaign
+```
+
+The optional argument is the supplied sulfur maximum in mass ppm. With the
+synthetic 15,000 ppm limit, independently calculated blend decisions are:
+
+| Interval | Physical consequence | Product stock after blend attempt |
+|---|---|---:|
+| Normal H2 supply | Both reactors remove sulfur; blend passes | 2.834 kg |
+| One H2 source lost | Existing product stock dilutes the poorer new oil; blend passes | 5.683 kg |
+| Complete H2 outage | Prospective 144 g S / 8.547 kg fails; production stays in intermediate tanks | 5.683 kg |
+| Recovery and corrective draw | Actual 1.4 kg clean stock restores a passing blend | 12.781 kg |
+
+The final product contains 176 g sulfur. The other 80 g of the original feed
+sulfur leaves in separated H2S. The full external C/H/S/N balance includes all
+gas outlets and opening clean stock. Explicit separators cool oil to the common
+300 K zero-enthalpy datum before material-only tank receipt; no general tank
+thermal model is implied. Campaign receipts bind accepted physical history,
+oil receipts, attempted blends and final stocks. CSV exposes treatment, blend
+acceptance, exact prospective composition, product mass and held intermediates.
+
+Eight stream-quality, ten tank-blend, ten interval-executor and seven composed
+regression cases have source/API, Rust syntax and independent arithmetic checks.
+Native execution remains pending on the authorized build route. The kinetics,
+phase routes and sulfur limits are supplied synthetic data, not calibrated
+refinery behavior, ASTM results or product certification.
 
 ## Allocate scarce hydrogen and shared heat across two reactors
 
