@@ -1,0 +1,227 @@
+# command: cargo test -p xtask --test bd_024
+# redaction: the absolute build volume is written $BUILD_SSD and the host name is shortened; the raw file's BLAKE3 is d22f0a13d57c3cd6d519bb94f8ddb60e70d68fb798e039f1c748927bab7b7277
+# argv: cargo test -p xtask --test bd_024 -j 6 --locked
+# tree: clean clone at e203fff
+# revision: e203fff9d0e59dc8fe770cad633bcab8086d5131; git status --porcelain: 
+# host: mmax arm64-Darwin mmax; rustc 1.100.0-nightly (908501772 2026-08-30); cargo 1.100.0-nightly (e8cb624d5 2026-08-22)
+# env: RCH_DISABLED=1 RCH_CARGO_WRAPPER_BYPASS=1 RCH_CARGO_WRAPPER_ORIGIN=rch BUILD_SSD=$BUILD_SSD CARGO_TARGET_DIR=$BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/target CARGO_BUILD_JOBS=6
+# verifier: independent verifier (verify-bd024d), not the implementer
+# started_utc: 2026-12-03T21:32:47Z
+   Compiling libc v0.2.191
+   Compiling unicode-ident v1.0.27
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.10.1
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.229
+   Compiling hybrid-array v0.4.15
+   Compiling cmov v0.5.4
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling ctutils v0.4.8
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.1
+   Compiling crypto-common v0.1.7
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.10.4
+   Compiling rustversion v1.0.23
+   Compiling digest v0.10.7
+   Compiling inout v0.2.6
+   Compiling objc2 v0.6.5
+   Compiling errno v0.3.15
+   Compiling cpufeatures v0.3.1
+   Compiling zerocopy v0.8.66
+   Compiling objc2-encode v4.1.0
+   Compiling base64ct v1.8.3
+   Compiling semver v1.0.28
+   Compiling pem-rfc7468 v0.7.0
+   Compiling rustc_version v0.4.1
+   Compiling universal-hash v0.6.1
+   Compiling getrandom v0.2.17
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling const-oid v0.9.6
+   Compiling rand_core v0.6.4
+   Compiling curve25519-dalek v4.1.3
+   Compiling signature v2.2.0
+   Compiling num-traits v0.2.19
+   Compiling serde_derive v1.0.229
+   Compiling cpubits v0.1.1
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling const-oid v0.10.3
+   Compiling equivalent v1.0.3
+   Compiling anyhow v1.0.105
+   Compiling hashbrown v0.17.2
+   Compiling zeroize_derive v1.5.0
+   Compiling zeroize v1.9.2
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block-buffer v0.12.1
+   Compiling cipher v0.5.2
+   Compiling der v0.7.10
+   Compiling digest v0.11.3
+   Compiling memoffset v0.9.1
+   Compiling cpufeatures v0.2.17
+   Compiling itoa v1.0.19
+   Compiling parking_lot_core v0.9.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling subtle v2.6.1
+   Compiling spki v0.7.3
+   Compiling either v1.19.0
+   Compiling cfg_aliases v0.2.2
+   Compiling nix v0.31.4
+   Compiling pkcs8 v0.10.2
+   Compiling itertools v0.15.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling sha2 v0.10.9
+   Compiling rand_chacha v0.3.1
+   Compiling polyval v0.7.3
+   Compiling objc2-foundation v0.3.2
+   Compiling ed25519 v2.2.3
+   Compiling aead v0.6.1
+   Compiling smallvec v1.16.6
+   Compiling thiserror v2.0.21
+   Compiling bincode-next v3.2.0
+   Compiling fastrand v2.5.0
+   Compiling portable-atomic v1.15.0
+   Compiling crc32fast v1.5.6
+   Compiling scopeguard v1.2.0
+   Compiling virtue-next v0.1.3
+   Compiling signal-hook v0.4.6
+   Compiling lock_api v0.4.14
+   Compiling bincode_derive-next v3.2.0
+   Compiling objc2-open-directory v0.3.2
+   Compiling prost-derive v0.14.6
+   Compiling ed25519-dalek v2.2.0
+   Compiling rmp v0.8.15
+   Compiling ghash v0.6.0
+   Compiling franken-evidence v0.7.0
+   Compiling rand v0.8.8
+   Compiling franken-kernel v0.7.0
+   Compiling signatory v0.27.1
+   Compiling aes v0.9.4
+   Compiling ctr v0.10.1
+   Compiling chacha20 v0.10.2
+   Compiling objc2-io-kit v0.3.2
+   Compiling pin-project-internal v1.2.0
+   Compiling thiserror-impl v2.0.21
+   Compiling poly1305 v0.9.1
+   Compiling rapidhash v4.5.1
+   Compiling signal-hook-registry v1.4.8
+   Compiling log v0.4.35
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling data-encoding v2.11.1
+   Compiling asupersync v0.7.0
+   Compiling pin-project-lite v0.2.18
+   Compiling futures-io v0.3.34
+   Compiling tinyvec v1.13.3
+   Compiling unty-next v0.1.2
+   Compiling once_cell v1.21.4
+   Compiling pastey v0.2.3
+   Compiling parking v2.2.1
+   Compiling bytes v1.12.2
+   Compiling futures-core v0.3.34
+   Compiling unicode-normalization v0.1.26
+   Compiling futures-lite v2.6.1
+   Compiling tempfile v3.27.0
+   Compiling prost v0.14.6
+   Compiling pin-project v1.2.0
+   Compiling forl-types v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/crates/forl-types)
+   Compiling nkeys v0.4.5
+   Compiling sysinfo v0.40.4
+   Compiling chacha20poly1305 v0.11.0
+   Compiling aes-gcm v0.11.1
+   Compiling franken-decision v0.7.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling rmp-serde v1.3.1
+   Compiling parking_lot v0.12.5
+   Compiling polling v3.11.0
+   Compiling xattr v1.7.0
+   Compiling sha1 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling sha2 v0.11.2
+   Compiling socket2 v0.6.5
+   Compiling hex v0.4.3
+   Compiling base64 v0.23.1
+   Compiling slab v0.4.12
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling constant_time_eq v0.6.2
+   Compiling forl-registry v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/crates/forl-registry)
+   Compiling serde_spanned v0.6.9
+   Compiling cc v1.12.0
+   Compiling toml_datetime v0.6.11
+   Compiling indexmap v2.14.2
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling arrayvec v0.7.9
+   Compiling blake3 v1.8.8
+   Compiling toml_edit v0.22.27
+   Compiling toml v0.8.23
+   Compiling forl-runtime v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/crates/forl-runtime)
+   Compiling forl-store v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/crates/forl-store)
+   Compiling forl-src v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/crates/forl-src)
+   Compiling xtask v0.0.0 ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/forl/xtask)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+     Running tests/bd_024.rs ($BUILD_SSD/scratch/forl-verify-verify-bd024d-20261203/target/debug/build/xtask/54c97e5767380f5f/out/bd_024-54c97e5767380f5f)
+
+running 45 tests
+test every_case_has_a_test ... ok
+test gate_ref_stale_predicate_digest_planted ... ok
+test lint_all_exit_aggregation ... ok
+test implemented_commands_dispatch ... ok
+test lint_list_prints_the_roster ... ok
+test lint_roster_one_owner ... ok
+test lint_roster_owner_closed_without_command ... ok
+test live_workspace_closure_is_clean ... ok
+test milestone_case::m2_branches_honest ... ok
+test milestone_case::m2_public_manifest_planted ... ok
+test milestone_case::m2_public_requests_pilot_feature_planted ... ok
+test milestone_case::m5_market_regional_honest ... ok
+test milestone_case::m5_market_regional_missing_planted ... ok
+test milestone_case::matdb_assay_default_planted ... ok
+test milestone_case::matdb_assay_with_feature_honest ... ok
+test milestone_case::matdb_assay_without_feature_planted ... ok
+test milestone_case::registry_crosscheck_planted ... ok
+test milestone_case::member_unknown_planted ... ok
+test milestone_case::vv_m0_honest ... ok
+test milestone_case::vv_implied_m1_planted ... ok
+test gate_case::gate_unreadable_crates_toml ... ok
+test milestone_case::vv_m1_default_planted ... ok
+test milestone_case::vv_m1_in_m0_planted ... ok
+test milestone_case::warrantd_m5_adapter_planted_cmms_req ... ok
+test milestone_case::warrantd_m5_adapter_planted_etrm_file ... ok
+test milestone_case::warrantd_m5_adapter_planted_lims_req ... ok
+test milestone_case::warrantd_m5_adapter_planted_nomination_file ... ok
+test milestone_case::warrantd_m5_feature_honest ... ok
+test milestone_input_errors ... ok
+test milestone_case::wk0_edge_to_m0_planted ... ok
+test property_closure_edges ... ok
+test milestone_case::wk0_isolated_build_stub_honest ... ok
+test roster_exceptions_named ... ok
+test gate_case::gate_same_layer_cycle_planted ... ok
+test gate_case::gate_honest_stub ... ok
+test gate_case::gate_l11_no_forbid_planted ... ok
+test gate_case::gate_l2_s0_fs_call_planted ... ok
+test gate_case::gate_m0_m1_edge_planted ... ok
+test gate_case::gate_l10_two_asupersync_planted ... ok
+test gate_case::gate_k_to_e_edge_planted ... ok
+test gate_case::gate_edge_not_in_table_planted ... ok
+test gate_case::gate_l5_banned_crate_planted ... ok
+test gate_verdict_follows_online_owners ... ok
+test g_ws_01_online_set_wk0 has been running for over 60 seconds
+test wk0_isolated_build_honest has been running for over 60 seconds
+test wk0_isolated_build_honest ... ok
+test g_ws_01_online_set_wk0 ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.04s
+
+# finished_utc: 2026-12-03T21:35:52Z
+# exit: 0

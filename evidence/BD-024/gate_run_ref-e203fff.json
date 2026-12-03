@@ -1,0 +1,125 @@
+{
+  "arm": null,
+  "configuration": {
+    "digest": "3f35b2dd53b7f6134a7e0486702ad57263c8be3fc27c4c459a010fdecca3af49",
+    "files": {
+      "Cargo.lock": "fc8b681ec9705f4e849ffc4b08918fe6f7c757177765825ce20b22f89659e166",
+      "deny.toml": "fca0e151e7f87f4de97b7f0b29cf30806f8778ab204b79322f117e45633324cf",
+      "registries/crates.toml": "34f2a1185304325efe2960fdd6f32e3d8dc62b51ab48d83282eb27fd10b49a30",
+      "registries/deps_allowlist.toml": "7dde4cc2f884ff57ee30531129b23585017ce6d17563826d2e9adac3b245e709",
+      "registries/milestones.toml": "18033e9841f3b55c1af710622dbb2cb3d6eb85bcc02588f2ee77d91a02f20047",
+      "rust-toolchain.toml": "65a3cff6ece2007af9dfb917ae394aae7b6000ea9d805f97ab4edf559ee24b79",
+      "tracker_export": "d29c248fd7f4deed753d97cfc241ef2826f2529acbe11ad837666c53e4e86d8a"
+    },
+    "milestone": "WK0",
+    "online": [
+      "L-1",
+      "L-2",
+      "L-4",
+      "L-5",
+      "L-10",
+      "L-11 unsafe",
+      "milestone"
+    ],
+    "roster_digest": "50d908a8ff7e230b531aac46b5ff4622bae695c8afe12f332b8caaaa5176a9e6",
+    "rustc": "rustc 1.100.0-nightly (908501772 2026-08-30)",
+    "rustc_vv_blake3": "600b59d143abbc244d4bd7d364e2747740670c093c285f56eb1006411d343edd"
+  },
+  "exit": 0,
+  "gate": "G-WS-01",
+  "inputs": [
+    {
+      "command": "lint deps --root . --only L-1 --only L-2 --only L-4",
+      "exit": 0,
+      "findings": 0,
+      "receipts": [],
+      "stdout_blake3": "a93bc50d6aaf9fea05fb384f2b3463f01ad45227d2943d2c1dccfe573bc4ea9d"
+    },
+    {
+      "command": "check-deps --root .",
+      "exit": 0,
+      "findings": 0,
+      "receipts": [],
+      "stdout_blake3": "d563c63079ab897894df86cc1c5bbd1a7b995338676a51a89787674d5f063d11"
+    },
+    {
+      "command": "lint unsafe --root .",
+      "exit": 0,
+      "findings": 0,
+      "receipts": [],
+      "stdout_blake3": "2850f0baaa89c7b6d9c0e675b9d243cd5e4e7471aa0552af6a8eab365d56ccf6"
+    },
+    {
+      "command": "lint milestone --root . --build",
+      "exit": 0,
+      "findings": 0,
+      "receipts": [
+        {
+          "absent": [],
+          "cargo_lock_blake3": "fc8b681ec9705f4e849ffc4b08918fe6f7c757177765825ce20b22f89659e166",
+          "command": "cargo build --locked -p forl-types -p forl-registry -p forl-runtime -p forl-store -p forl-src -p xtask",
+          "duration_s": 86,
+          "exit": 0,
+          "forl_crates_built": [
+            "forl-registry",
+            "forl-runtime",
+            "forl-src",
+            "forl-store",
+            "forl-types",
+            "xtask"
+          ],
+          "kind": "wk0_build",
+          "packages_built": 153,
+          "stderr_tail": []
+        }
+      ],
+      "stdout_blake3": "fb50aaff0f5a688065b10803b31f05d7c8a0b9bfadf4d40d8554f5b63bc9d88e"
+    }
+  ],
+  "kind": "gate_run_ref",
+  "not_due_rows": [
+    "L-3",
+    "L-6",
+    "L-7",
+    "L-8",
+    "L-9"
+  ],
+  "pending_rows": [
+    "milestone"
+  ],
+  "predicate_digest": "f925e61211bc59a77da171afef8e6b3cc58af363fba105e99b1e193d39b951a0",
+  "predicate_source": "./registries/gates.toml",
+  "revision": "e203fff9d0e59dc8fe770cad633bcab8086d5131",
+  "schema": "forl.gate_run_ref.v1",
+  "scope": {
+    "members": [
+      "forl-balance",
+      "forl-basis",
+      "forl-claim",
+      "forl-clock",
+      "forl-emissions",
+      "forl-flowsheet",
+      "forl-qty",
+      "forl-registry",
+      "forl-runtime",
+      "forl-src",
+      "forl-store",
+      "forl-stream",
+      "forl-tankage",
+      "forl-thermo-bridge",
+      "forl-types",
+      "forl-unitops",
+      "forl-wire",
+      "forl-world",
+      "xtask"
+    ],
+    "source_digest": "e2319ebceddadd2390757dcfd123e139df9cc2c4e6c440ce41aca4bebdc5c348",
+    "source_files": 518,
+    "workspace": "main"
+  },
+  "verdict": "pending",
+  "window": {
+    "finished_utc": "2026-12-03T21:37:27Z",
+    "started_utc": "2026-12-03T21:35:57Z"
+  }
+}
