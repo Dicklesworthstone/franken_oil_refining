@@ -142,11 +142,28 @@ The same job ran `cargo check --workspace --all-targets --locked` (exit 0) and `
 - [x] Closing evidence: this directory, `cargo test -p xtask --test bd_024`, the output digest above, and the G-WS-01
       `GateRunRef`.
 
+## Closed on independent verification, and G-WS-01's first pass (2026-12-03)
+
+- **The verifier.** It did not write the code. It checked BD-024's criteria four times, from fresh clones on the dsr
+  host `mmax`, and each finding was fixed before the close:
+  - a WK0 pass was unreachable, because rows not yet online held the verdict (`cc40044`);
+  - a lint whose owner closed before its phase was never run, though the gate could pass (`0bd2afb`);
+  - a shared command's findings for another gate were credited to the selected row (`e203fff`);
+  - a test read a bead's status from the live tracker (`e203fff`).
+
+  At `e203fff` every criterion is met, and BD-024 closed in `1054eef`. The record is `test_bd_024.txt` (45/45), and
+  the verifier's GateRunRef is `gate_run_ref-e203fff.json`.
+- **G-WS-01 at WK0 reads `pass`.** The run was `lint all --gate G-WS-01` at `main` `2e5d49c`, from a fresh clone on
+  `mmax`, with the committed tracker export. Every owner of a WK0 row is closed (BD-021, BD-023, BD-024 and BD-025).
+  - The seven online rows pass: L-1, L-2, L-4, L-5, L-10, the L-11 unsafe clause and the milestone closure.
+  - L-3, L-6, L-7, L-8 and L-9 are not due, because their phases have not started and their owners are open.
+  - The predicate digest is the registered `f925e612…51a0`, and `lint gate-ref` reports "matches".
+  - Files: `gate_run_ref-2e5d49c.json` and `lint_all-2e5d49c.jsonl`.
+
+  This is a WK0 record. Each later lint joins when its owner closes or its phase starts.
+
 ## Not verified, or open
 
-- **Not closed, and not closable yet.** BD-023 and BD-025 block BD-024. BD-021's aarch64 week-1 receipt, which they
-  waited on, landed on 2026-12-03 (native `mmax`, via dsr), and BD-021 is closed. Both blockers are still open, and
-  G-WS-01's verdict stays `pending` until their owners close them.
 - **The G-WS-01 predicate digest was `null` until 2026-12-03.** The 2026-12-01 record predates the registered row.
   The `25f1337` record carries it (above). `xtask lint gate-ref` is also tested against a test-local `gates.toml`
   (stale digest → 8, current → 0, absent → 5).
@@ -159,6 +176,5 @@ The same job ran `cargo check --workspace --all-targets --locked` (exit 0) and `
 - **The roster is my transcription of the bead's table**, 27 rows. The tests check its structure: one owner per id,
   every §60.5 id present, and the exceptions on the right owners. They cannot check that each cell matches the bead's
   wording, and no one else has compared them.
-- **Self-verified only.** I wrote the code, the fixtures, the tests and these notes. No independent verifier has
-  re-run them.
-- **Not run on aarch64.** Every result here is from x86-64.
+- **Verified on aarch64.** The independent checks and the G-WS-01 pass ran on `mmax` (aarch64). The earlier results
+  above are from x86-64 rch workers.
