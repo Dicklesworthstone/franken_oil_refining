@@ -443,7 +443,9 @@ tier = "K4"
 codename = "Pipestill"
 first = "M1"
 kloc_m6 = "6-10"
-# Direct S0 edge for canonical digests, timestamps and validated source ids.
+# §60.3 erratum E-WK0-01 applied as that row prescribes (2026-12-03): `types` added; the crate names forl-types'
+# Digest32, Encoder, ReferenceKind, SimTimeNs and UnitId for canonical digests, timestamps and validated source ids
+# (src/lib.rs, src/routes.rs, src/period.rs, src/physical.rs, src/window.rs).
 deps = ["forl-types", "forl-stream", "forl-qty", "forl-claim", "forl-basis", "forl-unitops"]
 same_layer = [
     { to = "forl-stream", declared = "K4->K1" },
