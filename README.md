@@ -111,6 +111,54 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Convert actual feed with bounded L0 operating modes
+
+`forl-unitops::l0::L0ConversionCard` adds reacting conversion vectors with
+named modes and bounded delta-base controls. Each channel derives its maximum
+integer extent from an actual reactant account and an admitted reaction column.
+The existing exact apportioner settles the requested conversion, and the
+balance engine applies all extents together. Missing hydrogen or competing
+channels that overdraw feed refuse the complete operation. Product H/C limits
+are checked against the integer inventories, including quantities above the
+exact range of floating-point integers.
+
+The `l0_conversion` flowsheet example supplies actual heavy feed and hydrogen,
+runs two competing synthetic cracking routes, and sends the resulting material
+through a separately characterized product separator. Changing mode changes
+naphtha, distillate, hydrogen consumption and actual utility demand. The common
+heating capacity is enforced on the audited operating point, while every
+species, trace, ash account and energy leg remains on the plant boundary.
+
+On an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo test --locked -p forl-unitops --test l0_conversion
+cargo test --locked -p forl-flowsheet --test network_l0_conversion
+# Mode, severity, H2 supply in micromoles, shared heating capacity in joules.
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 2500000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- distillate 0 2500000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 1 2500000 300000
+# Deliberate refusals: actual H2 is 37 nmol short; heating is one joule short.
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 1750000 300000
+cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 2500000 225124
+```
+
+For the same synthetic 343.390002437 g total inlet, independent integer and
+caloric calculations give these regression expectations:
+
+| Mode | Severity | Naphtha | Distillate | H2 consumed | Shared heating |
+|---|---:|---:|---:|---:|---:|
+| Naphtha | 0 | 172 g | 85 g | 1.75 mol | 225,125 J |
+| Distillate | 0 | 86 g | 170 g | 1.25 mol | 233,675 J |
+| Naphtha | 1 | 206.4 g | 119 g | 2.15 mol | 216,625 J |
+
+Unconverted material and all remaining gas leave through explicit outlets.
+Native execution remains pending. These supplied stoichiometric proxies and
+caloric coefficients are synthetic; the declared vector basis is reactant
+conversion fraction, and reports explicitly carry L0 and decision-only credit.
+Calibrated mass/volume yield tables, the complete family roster, density and
+custody quantities, and full BD-119 qualification remain open.
+
 ## Store and dispatch physical inventory across intervals
 
 `forl-tankage` adds a well-mixed tank farm with stock carried across intervals,
