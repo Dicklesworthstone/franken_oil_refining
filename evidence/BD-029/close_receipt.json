@@ -1,0 +1,20 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-029",
+ "blockers": [
+  {
+   "bead": "BD-023",
+   "issue": "forl-cratesreg-e50",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-028",
+   "issue": "forl-fsleaf-eud",
+   "status": "closed"
+  }
+ ],
+ "head": "9b2f3a1218600e0f079db0763dd0169a75647a32",
+ "issue": "forl-types-id-g8v",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-03T23:41:48.740249Z"
+}
