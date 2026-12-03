@@ -1196,9 +1196,17 @@ fn gate_run_ref(
         .filter(|r| r.online())
         .map(|r| r.row.id)
         .collect();
+    // The registered predicate is "every §60.5 lint online at the milestone": a row that is not online (its phase has
+    // not started, or its owner has not landed its command) is not due, so it never holds the verdict. An online row is
+    // pending while its owner is open ("each from its owner bead's close"), and that does hold it.
     let pending: Vec<&str> = rows
         .iter()
-        .filter(|r| r.verdict == "pending")
+        .filter(|r| r.online() && r.verdict == "pending")
+        .map(|r| r.row.id)
+        .collect();
+    let not_due: Vec<&str> = rows
+        .iter()
+        .filter(|r| !r.online())
         .map(|r| r.row.id)
         .collect();
     let rel = |p: &str| o.root.join(p);
@@ -1234,7 +1242,7 @@ fn gate_run_ref(
         .collect();
     let verdict = match exit {
         8 => "fail",
-        0 if predicate.is_some() && pending.is_empty() => "pass",
+        0 if predicate.is_some() && !online.is_empty() && pending.is_empty() => "pass",
         0 => "pending",
         _ => "error",
     };
@@ -1260,6 +1268,7 @@ fn gate_run_ref(
         "exit": exit,
         "verdict": verdict,
         "pending_rows": pending,
+        "not_due_rows": not_due,
     }))
 }
 

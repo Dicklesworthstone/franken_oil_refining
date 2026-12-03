@@ -341,6 +341,17 @@ fn run_gate_case(name: &str) {
     let c = &all["gate"][name];
     assert!(c.is_object(), "cases.json has gate case {name}");
     let w = work_dir(name);
+    let ws = gate_ws(name, c, &w);
+    let (ws_s, issues) = (
+        ws.display().to_string(),
+        issues_path().display().to_string(),
+    );
+    run_gate_case_with(name, c, &w, &ws_s, &issues);
+}
+
+/// The stub workspace of gate case `name` under `w`: its fixture tree, the live registries (crates.toml with the
+/// case's edits) and a generated lockfile.
+fn gate_ws(name: &str, c: &Value, w: &Path) -> PathBuf {
     let ws = w.join("ws");
     copy_tree(&fixtures().join("gate").join(name), &ws);
     std::fs::create_dir_all(ws.join("registries")).unwrap();
@@ -368,15 +379,15 @@ fn run_gate_case(name: &str) {
         std::fs::write(ws.join("registries/crates.toml"), text).unwrap();
     }
     generate_lockfile(&ws);
-    let (ws_s, issues) = (
-        ws.display().to_string(),
-        issues_path().display().to_string(),
-    );
+    ws
+}
+
+fn run_gate_case_with(name: &str, c: &Value, w: &Path, ws_s: &str, issues: &str) {
     let o = xtask_env(
         &[
-            "lint", "all", "--gate", "G-WS-01", "--root", &ws_s, "--issues", &issues,
+            "lint", "all", "--gate", "G-WS-01", "--root", ws_s, "--issues", issues,
         ],
-        &w,
+        w,
         Some(&w.join("target")),
     );
     let code = o.status.code();
@@ -434,15 +445,156 @@ fn run_gate_case(name: &str) {
     }
     let gr = of_kind(&lines, "gate_run_ref");
     assert_eq!(gr.len(), 1, "{name}: one GateRunRef");
-    let expect_verdict = match c["exit"].as_i64() {
-        Some(0) => "pending",
-        Some(8) => "fail",
-        _ => "error",
-    };
+    match c["exit"].as_i64() {
+        Some(0) => assert_gate_verdict(&lines, gr[0], name),
+        Some(8) => assert_eq!(gr[0]["verdict"], "fail", "{name}: GateRunRef verdict"),
+        _ => assert_eq!(gr[0]["verdict"], "error", "{name}: GateRunRef verdict"),
+    }
+}
+
+/// The G-WS-01 verdict of a clean (exit 0) run. The registered predicate is "every §60.5 lint online at the
+/// milestone (each from its owner bead's close)". An online row whose owner is open holds the verdict at `pending`.
+/// A row that is not online (its phase has not started, or its owner has not landed the command) is not due: it is
+/// listed in `not_due_rows` and does not hold the verdict. Without a registered predicate digest there is no pass.
+fn assert_gate_verdict(lines: &[Value], g: &Value, name: &str) {
+    let rows = of_kind(lines, "row");
+    let online_pending: Vec<String> = rows
+        .iter()
+        .filter(|r| r["online"] == true && r["verdict"] == "pending")
+        .map(|r| s(&r["id"]))
+        .collect();
+    let not_due: Vec<String> = rows
+        .iter()
+        .filter(|r| r["online"] == false)
+        .map(|r| s(&r["id"]))
+        .collect();
+    let ids = |v: &Value| -> Vec<String> { v.as_array().unwrap().iter().map(s).collect() };
     assert_eq!(
-        gr[0]["verdict"], expect_verdict,
-        "{name}: GateRunRef verdict"
+        ids(&g["pending_rows"]),
+        online_pending,
+        "{name}: pending_rows are the online rows still pending"
     );
+    assert_eq!(
+        ids(&g["not_due_rows"]),
+        not_due,
+        "{name}: not_due_rows are the rows not online"
+    );
+    let any_online = rows.iter().any(|r| r["online"] == true);
+    let want = if online_pending.is_empty() && any_online && !g["predicate_digest"].is_null() {
+        "pass"
+    } else {
+        "pending"
+    };
+    assert_eq!(g["verdict"], want, "{name}: GateRunRef verdict");
+}
+
+/// A copy of the tracker export with the named beads' statuses replaced; every named bead must be in the export.
+fn tracker_with(w: &Path, tag: &str, set: &[(&str, &str)]) -> PathBuf {
+    let text = std::fs::read_to_string(issues_path()).unwrap();
+    let mut seen = BTreeSet::new();
+    let mut out = String::new();
+    for l in text.lines().filter(|l| !l.trim().is_empty()) {
+        let mut v: Value = serde_json::from_str(l).unwrap();
+        let code = v["title"]
+            .as_str()
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .to_string();
+        if let Some((_, st)) = set.iter().find(|(b, _)| *b == code) {
+            v["status"] = json!(st);
+            seen.insert(code);
+        }
+        out.push_str(&v.to_string());
+        out.push('\n');
+    }
+    assert_eq!(
+        seen.len(),
+        set.len(),
+        "every named bead is in the tracker export"
+    );
+    let p = w.join(format!("issues-{tag}.jsonl"));
+    std::fs::write(&p, out).unwrap();
+    p
+}
+
+/// G-WS-01 at WK0 passes once every owner of an online row is closed, while the later-phase lints are not due yet;
+/// one open online owner holds it at pending. The honest stub with the registered gates.toml, and two trackers that
+/// differ only in BD-025's status.
+#[test]
+fn gate_verdict_follows_online_owners() {
+    let name = "gate_honest_stub";
+    let all = cases();
+    let c = &all["gate"][name];
+    let w = work_dir("gate_verdict_online_owners");
+    let ws = gate_ws(name, c, &w);
+    std::fs::copy(
+        live("registries/gates.toml"),
+        ws.join("registries/gates.toml"),
+    )
+    .unwrap();
+    let ws_s = ws.display().to_string();
+    let owners = [
+        ("BD-021", "closed"),
+        ("BD-023", "closed"),
+        ("BD-024", "closed"),
+        ("BD-025", "closed"),
+    ];
+    let closed = tracker_with(&w, "all-closed", &owners);
+    let mut one_open = owners;
+    one_open[3] = ("BD-025", "open");
+    let open = tracker_with(&w, "bd025-open", &one_open);
+    let runs: [(&str, &PathBuf, &str, Vec<&str>); 2] = [
+        ("all-closed", &closed, "pass", vec![]),
+        ("bd025-open", &open, "pending", vec!["L-5", "L-10"]),
+    ];
+    for (tag, issues, want, want_pending) in runs {
+        let issues_s = issues.display().to_string();
+        let o = xtask_env(
+            &[
+                "lint", "all", "--gate", "G-WS-01", "--root", &ws_s, "--issues", &issues_s,
+            ],
+            &w,
+            Some(&w.join("target")),
+        );
+        let lines = jsonl(&o);
+        assert_eq!(o.status.code(), Some(0), "{tag}: stderr {}", stderr(&o));
+        let gr = of_kind(&lines, "gate_run_ref");
+        assert_eq!(gr.len(), 1, "{tag}: one GateRunRef");
+        let g = gr[0];
+        log(
+            "gate_verdict_follows_online_owners",
+            tag,
+            o.status.code(),
+            json!({"verdict": g["verdict"], "pending_rows": g["pending_rows"], "not_due_rows": g["not_due_rows"]}),
+        );
+        assert!(
+            !g["predicate_digest"].is_null(),
+            "{tag}: the registered digest"
+        );
+        assert_eq!(g["verdict"], want, "{tag}: GateRunRef verdict");
+        let pending: Vec<String> = g["pending_rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(s)
+            .collect();
+        assert_eq!(pending, want_pending, "{tag}: pending_rows");
+        let not_due: BTreeSet<String> = g["not_due_rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(s)
+            .collect();
+        for id in ["L-3", "L-6", "L-7", "L-8"] {
+            assert!(
+                not_due.contains(id),
+                "{tag}: {id}, a later-phase lint, is not due at WK0: {not_due:?}"
+            );
+        }
+        assert_gate_verdict(&lines, g, tag);
+    }
 }
 
 macro_rules! gate_cases {
@@ -699,7 +851,25 @@ fn g_ws_01_online_set_wk0() {
             "with no registries/gates.toml the predicate digest is pending, never fabricated"
         );
         assert_eq!(g["verdict"], "pending");
+    } else {
+        // The register's own stored digest, read here rather than recomputed by the code under test.
+        let reg: toml::Table = std::fs::read_to_string(live("registries/gates.toml"))
+            .unwrap()
+            .parse()
+            .unwrap();
+        let row = reg["gate"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["id"].as_str() == Some("G-WS-01"))
+            .expect("registries/gates.toml has a G-WS-01 row");
+        assert_eq!(
+            s(&g["predicate_digest"]),
+            row["predicate_digest"].as_str().unwrap(),
+            "the GateRunRef carries the registered G-WS-01 predicate digest"
+        );
     }
+    assert_gate_verdict(&lines, g, "g_ws_01_online_set_wk0");
     let file: Value = serde_json::from_str(&std::fs::read_to_string(&refp).unwrap()).unwrap();
     assert_eq!(&file, g, "--ref-out writes the same GateRunRef");
     no_forl_ref(&o);
