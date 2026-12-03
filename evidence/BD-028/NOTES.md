@@ -4,11 +4,8 @@ Bead `forl-fsleaf-eud`. The tooling is built and tested (commit
 [`59b25cb`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/59b25cbb55a43480e4b9fe5a7ab6693570916e90)),
 and each of the three candidates (B, C and P) has receipts on both ISAs: x86-64 from rch workers and native aarch64
 from the dsr build host `mmax`. Each candidate also has a closure. C's closure passes. B's and P's closures are
-well-formed Fail closures, and each names its failing arm. The bead is **not closed**:
-
-- BD-021 (`forl-ws-u4g`), which blocked it, closed on 2026-12-03.
-- The agent that wrote the BD-028 tooling also ran every leg. The receipts, the closures and these notes need an
-  independent verifier before a close.
+well-formed Fail closures, and each names its failing arm. BD-021 (`forl-ws-u4g`), which blocked it, closed on 2026-12-03. An independent verifier checked every acceptance
+line on 2026-12-03 (see "Independent verification" below), and the bead closes on that check.
 
 ## What a receipt is
 
@@ -150,9 +147,19 @@ The pairing does not depend on the FORL commit. `fsleaf-combine` requires one ma
 FrankenSim revision, FrankenSim `Cargo.lock` BLAKE3, constellation pins and pinned prefix. `bd028-fsleaf.yml` was never
 a route: it targets GitHub-hosted runners, it never completed a run, and the repository's workflows are disabled.
 
-**Not independently verified.** The agent that wrote the BD-028 tooling also ran every leg. The closures, the
-receipts and these notes still need an independent verifier, who should re-run `cargo test -p xtask --test bd_028`
-and `verify-fsleaf` over these files at a named revision.
+**Independent verification (2026-12-03).** A verifier that did not write the tooling checked every acceptance line
+at `main` `1465499` on `mmax`, from a fresh clone:
+- `cargo test -p xtask --test bd_028` passed 10 of 10 (`test_bd_028.txt`, with absolute build paths written
+  `$BUILD_SSD`);
+- `verify-fsleaf` over each closure with both manifests and both receipts reported no problems
+  (`independent-verify-1465499/`);
+- `receipt validate` exited 0 on all six receipts;
+- re-combining each pair gave a byte-identical closure;
+- eleven tampered copies of the evidence were each refused with the expected key;
+- a re-run of C's aarch64 leaf closure matched the committed manifest on all 13 rows.
+
+One gap remains: B's and C's manifests record no pinned prefix (P's does), so the prefix refusal was never exercised
+for them. The verifier's re-run of C with `FSLEAF_PIN_PREFIX=3a08c11013` passed that check.
 
 ## What this means for FORL's pin
 
