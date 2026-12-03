@@ -391,3 +391,104 @@ fn fx_edr_10_hazard_frequency_distinct_from_probability_and_capacity_window() {
     .unwrap();
     assert_eq!(intw, 175.0);
 }
+
+#[test]
+fn audit_regressions_rational_i128_min_rounding_fx_and_temp_bounds() {
+    // Regression 1: Rational::new(i128::MIN, 1 << 127) must reduce to -1 / 1, NEVER +1 / 1.
+    let min_half = Rational::new(i128::MIN, NonZeroU128::new(1u128 << 127).unwrap());
+    assert_eq!(min_half.num(), -1);
+    assert_eq!(min_half.den().get(), 1);
+
+    // Regression 2: Rational::checked_add with large equal denominators uses GCD without overflowing.
+    let big_den = NonZeroU128::new(10u128.pow(24)).unwrap();
+    let r = Rational::new(1, big_den);
+    let sum = r.checked_add(r).unwrap();
+    assert_eq!(sum, Rational::new(2, big_den));
+
+    // Regression 3: RoundingMode::HalfUp rounds ties away from zero symmetrically (+0.5 -> +1, -0.5 -> -1).
+    let usd = CurrencyId::parse("USD").unwrap();
+    let half_up = RoundingRule {
+        mode: RoundingMode::HalfUp,
+        granularity_minor: 1,
+        at: RoundingPoint::Invoice,
+    };
+    let (pos_m, pos_ev) = round_money(
+        half_up,
+        usd.clone(),
+        Rational::new(1, NonZeroU128::new(2).unwrap()),
+    )
+    .unwrap();
+    let (neg_m, neg_ev) = round_money(
+        half_up,
+        usd.clone(),
+        Rational::new(-1, NonZeroU128::new(2).unwrap()),
+    )
+    .unwrap();
+    assert_eq!(pos_m.minor, 1);
+    assert_eq!(neg_m.minor, -1);
+    assert_eq!(
+        pos_ev.residual,
+        Rational::new(-1, NonZeroU128::new(2).unwrap())
+    );
+    assert_eq!(
+        neg_ev.residual,
+        Rational::new(1, NonZeroU128::new(2).unwrap())
+    );
+
+    // Regression 4: Non-positive FxRate refuses.
+    let bad_fx = FxRate {
+        num: 0,
+        den: NonZeroU64::new(1).unwrap(),
+        from: usd.clone(),
+        to: CurrencyId::parse("CAD").unwrap(),
+        stamp: utc_stamp(1_000),
+    };
+    assert!(matches!(
+        bad_fx.convert_exact(&usd, Rational::from_int(100), &utc_stamp(1_000)),
+        Err(QtyError::InvalidDomain {
+            field: "FxRate.num",
+            ..
+        })
+    ));
+
+    // Regression 5: Huge finite Fahrenheit refuses instead of saturating to i64::MAX.
+    assert!(ObservedTemp::from_fahrenheit(1e30).is_err());
+
+    // Regression 6: VcfRuleCard::gov_to_gsv computes CTL/CPL directly and refuses empty card_id.
+    assert!(
+        VcfRuleCard::new(
+            "   ",
+            VcfCardGrade::OpenEquation,
+            StdTemp::Std60F,
+            0.0005,
+            0.0
+        )
+        .is_err()
+    );
+    let card = VcfRuleCard::new(
+        "vcf:open:direct",
+        VcfCardGrade::OpenEquation,
+        StdTemp::Std60F,
+        0.00048,
+        5e-6,
+    )
+    .unwrap();
+    let gov_basis = VolumeBasis::new(
+        VolumeStage::Gov {
+            t_obs: ObservedTemp::from_fahrenheit(90.0).unwrap(),
+        },
+        Ideality::Measured,
+    );
+    let (gsv, gsv_basis) = card
+        .gov_to_gsv(100_000.0, &gov_basis, 100.0, &ReportingConvention::Internal)
+        .unwrap();
+    assert!(gsv < 100_000.0 && gsv > 97_000.0);
+    assert_eq!(gsv_basis.stage.name(), "GSV");
+
+    // Regression 7: ShrinkageCard refuses negative coeff or unphysical shrinkage >= 1.0.
+    let absurd = ShrinkageCard {
+        card_id: "bad".into(),
+        coeff: 1.0,
+    };
+    assert!(absurd.shrinkage_fraction(50.0, 70.0, 50.0, 20.0).is_err());
+}

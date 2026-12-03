@@ -124,4 +124,19 @@ fn pinned_oracles_o_10_and_o_27_and_rk4_monotonicity() {
     let y_low = integrate_four_lump_rk4(&kin, 780.0, 3.0, 0.008);
     let y_high = integrate_four_lump_rk4(&kin, 810.0, 3.0, 0.008);
     assert!(y_high.unconverted_vgo < y_low.unconverted_vgo);
+
+    // Regression: NaN inputs never bypass IOW/validation; 100% sulfur-to-coke leaves zero hc_s.
+    let card = FccL1Card::default();
+    let mut nan_rot = nominal_input();
+    nan_rot.rot_k = f64::NAN;
+    assert!(matches!(
+        card.solve(&nan_rot),
+        Err(FccError::InvalidCard { .. })
+    ));
+
+    let mut all_s_coke = nominal_input();
+    all_s_coke.s_to_coke_frac = 1.0;
+    let out = card.solve(&all_s_coke).unwrap();
+    assert_eq!(out.hydrocarbon_products.s, 0);
+    assert_eq!(out.burned_coke.s, all_s_coke.feed_s_umol);
 }

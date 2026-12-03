@@ -1,6 +1,8 @@
 //! Typed no-laundering checks NL-1..8 (§8.4; BD-047).
 
-use crate::evidence::{ClaimColor, ClaimError, EvidenceFloor, LaneSet, compose_color};
+use crate::evidence::{
+    ClaimColor, ClaimError, EvidenceFloor, LaneSet, compose_color, project_color,
+};
 use crate::state::{EpistemicTag, conjoin_epistemic};
 use forl_types::RightsLabel;
 
@@ -83,13 +85,14 @@ pub fn derive_epistemic(
         });
     }
 
-    // NL-1: weakest colour wins.
-    let colors: Vec<ClaimColor> = epistemic_parents.iter().map(|p| p.color).collect();
-    let color = compose_color(&colors);
-
     // NL-2: minimal antichain of parent floors, capped at Derived.
     let floors: Vec<EvidenceFloor> = epistemic_parents.iter().map(|p| p.floor.clone()).collect();
     let floor = EvidenceFloor::derive_transform(&floors)?;
+
+    // NL-1 + NL-4: weakest parent colour wins, further capped by uncalibrated floor projection
+    // (an Assertion floor is always Uncolored; an uncalibrated derivation never exceeds Estimated).
+    let colors: Vec<ClaimColor> = epistemic_parents.iter().map(|p| p.color).collect();
+    let color = compose_color(&colors).min(project_color(&floor, false));
 
     // NL-5: knowledge states never upgrade under conjunction.
     let tags: Vec<EpistemicTag> = epistemic_parents.iter().map(|p| p.epistemic).collect();

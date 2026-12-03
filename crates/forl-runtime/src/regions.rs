@@ -215,8 +215,39 @@ impl fmt::Display for RegionRowViolation {
 /// - `ForlProcessRegion` uses `RestForOne`; `ArenaRegion`/`EpisodeRegion` use `OneForOne`.
 pub fn validate_region_rows(rows: &[RegionSpec]) -> Result<(), Vec<RegionRowViolation>> {
     let mut violations = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     let mut vault_seen = false;
+    let mut root_seen = false;
     for spec in rows {
+        if !seen.insert(spec.row) {
+            violations.push(RegionRowViolation {
+                row: spec.row,
+                rule: "DUPLICATE-ROW",
+                detail: format!("{} declared more than once", spec.row.name()),
+            });
+        }
+        if spec.row == RegionRow::ForlProcess {
+            root_seen = true;
+            if spec.supervision != SupervisionPolicy::RestForOne {
+                violations.push(RegionRowViolation {
+                    row: spec.row,
+                    rule: "ROOT-SUPERVISION",
+                    detail: "ForlProcessRegion must use rest_for_one supervision".into(),
+                });
+            }
+        }
+        if matches!(spec.row, RegionRow::Arena | RegionRow::Episode)
+            && spec.supervision != SupervisionPolicy::OneForOne
+        {
+            violations.push(RegionRowViolation {
+                row: spec.row,
+                rule: "ARENA-EPISODE-SUPERVISION",
+                detail: format!(
+                    "{} must use one_for_one supervision (§58.4)",
+                    spec.row.name()
+                ),
+            });
+        }
         if spec.row == RegionRow::ScenarioVault {
             vault_seen = true;
             if !spec.caps.random {
@@ -250,13 +281,13 @@ pub fn validate_region_rows(rows: &[RegionSpec]) -> Result<(), Vec<RegionRowViol
                 detail: format!("{} must not carry REMOTE capability", spec.row.name()),
             });
         }
-        if spec.row == RegionRow::ForlProcess && spec.supervision != SupervisionPolicy::RestForOne {
-            violations.push(RegionRowViolation {
-                row: spec.row,
-                rule: "ROOT-SUPERVISION",
-                detail: "ForlProcessRegion must use rest_for_one supervision".into(),
-            });
-        }
+    }
+    if !root_seen {
+        violations.push(RegionRowViolation {
+            row: RegionRow::ForlProcess,
+            rule: "ROOT-MISSING",
+            detail: "ForlProcessRegion is missing from region table".into(),
+        });
     }
     if !vault_seen {
         violations.push(RegionRowViolation {

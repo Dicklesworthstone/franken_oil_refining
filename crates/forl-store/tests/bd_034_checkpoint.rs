@@ -165,4 +165,37 @@ fn secret_taint_detector_catches_planted_keys_and_accepts_honest_bytes() {
     assert!(contains_secret_marker(
         b"embedded forl.secret.arena-root seed"
     ));
+
+    // INV-STORE-03 wired directly into Journal::append: secret-bearing payloads refuse without advancing head.
+    let dir = Scratch::new();
+    let mut journal = Journal::create(&dir.0).expect("create journal");
+    let before = journal.head();
+    let err = journal
+        .append(
+            before,
+            meta(1),
+            b"leaked -----BEGIN OPENSSH PRIVATE KEY----- bytes",
+        )
+        .unwrap_err();
+    assert!(matches!(err, forl_store::StoreError::Invalid(_)));
+    assert_eq!(journal.head(), before);
+
+    // SegmentHeader with first_seq == 0 refuses decode.
+    let zero_seg = SegmentHeader {
+        segment: 0,
+        first_seq: 0,
+        prev_last: before.head,
+        codec: SegmentHeader::PROVISIONAL_CODEC_V1,
+    };
+    assert!(SegmentHeader::decode(&zero_seg.encode()).is_err());
+
+    // MmrProof with flipped sibling side refuses verify.
+    let h1 = journal.append(before, meta(2), b"clean-1").unwrap();
+    let h2 = journal.append(h1, meta(3), b"clean-2").unwrap();
+    let _h3 = journal.append(h2, meta(4), b"clean-3").unwrap();
+    let root = journal.mmr_root();
+    let mut proof = journal.inclusion_proof(1).unwrap();
+    assert!(proof.verify(root));
+    proof.path[0].side = forl_store::SiblingSide::Left;
+    assert!(!proof.verify(root));
 }

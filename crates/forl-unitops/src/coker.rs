@@ -375,7 +375,13 @@ pub fn subpart_y_decoking_ch4_tonnes(
     temp_rankine: f64,
     ch4_mol_frac: f64,
 ) -> Result<f64, CokerError> {
-    if drum_height_ft <= 0.0
+    if !drum_height_ft.is_finite()
+        || !drum_diameter_ft.is_finite()
+        || !void_fraction.is_finite()
+        || !pressure_psia.is_finite()
+        || !temp_rankine.is_finite()
+        || !ch4_mol_frac.is_finite()
+        || drum_height_ft <= 0.0
         || drum_diameter_ft <= 0.0
         || !(0.1..=0.9).contains(&void_fraction)
         || pressure_psia <= 0.0
@@ -464,7 +470,28 @@ impl CokerStepOutput {
 impl DelayedCokerL1Card {
     /// Solve delayed coker step using Volk et al. (2002) yields + exact `i128` element closure.
     pub fn solve(&self, input: &CokerStepInput) -> Result<CokerStepOutput, CokerError> {
-        if input.feed_kg_s <= 0.0
+        if !self.coke_composition.atomic_h_to_c.is_finite()
+            || !self.coke_composition.sulfur_to_coke_frac.is_finite()
+            || !self.coke_composition.nitrogen_to_coke_frac.is_finite()
+            || !self.coke_composition.metals_and_ash_wt_frac.is_finite()
+            || !self.max_coke_handling_kg_s.is_finite()
+            || !self.max_furnace_duty_kw.is_finite()
+            || !self.furnace_duty_kj_per_kg.is_finite()
+            || self.coke_composition.atomic_h_to_c < 0.0
+            || !(0.0..=1.0).contains(&self.coke_composition.sulfur_to_coke_frac)
+            || !(0.0..=1.0).contains(&self.coke_composition.nitrogen_to_coke_frac)
+            || !(0.0..=1.0).contains(&self.coke_composition.metals_and_ash_wt_frac)
+            || self.max_coke_handling_kg_s <= 0.0
+            || self.max_furnace_duty_kw <= 0.0
+            || self.furnace_duty_kj_per_kg <= 0.0
+        {
+            return Err(CokerError::InvalidCard {
+                detail: "coker card composition and capacity parameters must be finite and in bounds",
+            });
+        }
+        if !input.feed_kg_s.is_finite()
+            || !input.step_seconds.is_finite()
+            || input.feed_kg_s <= 0.0
             || input.step_seconds <= 0.0
             || input.feed_c_umol <= 0
             || input.feed_h_umol <= 0
@@ -472,7 +499,7 @@ impl DelayedCokerL1Card {
             || input.feed_n_umol < 0
         {
             return Err(CokerError::InvalidCard {
-                detail: "coker requires positive feed/step and non-negative element inventories",
+                detail: "coker requires finite positive feed/step and non-negative element inventories",
             });
         }
         let schedule = DrumCycleSchedule::new(input.drum_pairs, input.fill_hours)?;
@@ -559,7 +586,13 @@ impl DelayedCokerL1Card {
         let h_naph_raw = (naph_c as f64) * 2.0;
         let h_go_raw = (go_c as f64) * 1.65;
         let h_sum = h_gas_raw + h_naph_raw + h_go_raw;
-        let wh = |x: f64| -> u64 { ((x / h_sum) * (scale as f64)).round().max(1.0) as u64 };
+        let wh = |x: f64| -> u64 {
+            if h_sum > 0.0 {
+                ((x / h_sum) * (scale as f64)).round().max(1.0) as u64
+            } else {
+                1
+            }
+        };
         let col_h = Digest32::of(
             "forl.coker.apportion.h.v1",
             COKER_L1_VOLK_CARD_ID.as_bytes(),
@@ -592,12 +625,38 @@ impl DelayedCokerL1Card {
                 if total == 0 {
                     return Ok([0; 4]);
                 }
-                let rem = (1.0 - coke_frac).max(0.01);
-                let w0 = ((coke_frac * (scale as f64)).round() as u64).max(1);
+                if coke_frac >= 1.0 {
+                    return Ok([total, 0, 0, 0]);
+                }
+                let rem = 1.0 - coke_frac;
+                let w0 = (coke_frac * (scale as f64)).round() as u64;
                 let w1 = ((rem * 0.25 * (scale as f64)).round() as u64).max(1);
                 let w2 = ((rem * 0.15 * (scale as f64)).round() as u64).max(1);
                 let w3 = ((rem * 0.60 * (scale as f64)).round() as u64).max(1);
                 let col = Digest32::of(tag, COKER_L1_VOLK_CARD_ID.as_bytes());
+                if w0 == 0 {
+                    let s = apportioner
+                        .apportion(
+                            col,
+                            total,
+                            &[
+                                RecipientWeight {
+                                    component: ComponentIx(1),
+                                    weight: w1,
+                                },
+                                RecipientWeight {
+                                    component: ComponentIx(2),
+                                    weight: w2,
+                                },
+                                RecipientWeight {
+                                    component: ComponentIx(3),
+                                    weight: w3,
+                                },
+                            ],
+                        )
+                        .map_err(CokerError::Apportionment)?;
+                    return Ok([0, s.amounts[0], s.amounts[1], s.amounts[2]]);
+                }
                 let s = apportioner
                     .apportion(
                         col,

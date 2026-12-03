@@ -128,4 +128,19 @@ fn l1_coker_refuses_110_iow_and_111_capacity() {
     let err = small_pit.solve(&nominal_input()).unwrap_err();
     assert_eq!(err.refusal_code(), Some(111));
     assert!(matches!(err, CokerError::CapacityExceeded { .. }));
+
+    // Regression: NaN feed or geometry inputs refuse cleanly; zero sulfur_to_coke puts 0 S in coke.
+    let mut nan_feed = nominal_input();
+    nan_feed.feed_kg_s = f64::NAN;
+    assert!(matches!(
+        card.solve(&nan_feed),
+        Err(CokerError::InvalidCard { .. })
+    ));
+    assert!(subpart_y_decoking_ch4_tonnes(f64::NAN, 26.0, 0.5, 25.0, 750.0, 0.25).is_err());
+
+    let mut zero_s_card = card.clone();
+    zero_s_card.coke_composition.sulfur_to_coke_frac = 0.0;
+    let out = zero_s_card.solve(&nominal_input()).unwrap();
+    assert_eq!(out.coke_lump.s, 0);
+    assert_eq!(out.total_elements().s, nominal_input().feed_s_umol);
 }

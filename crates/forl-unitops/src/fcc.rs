@@ -424,7 +424,54 @@ impl FccL1Card {
     /// Coupled reactor–regenerator solve with exact integer element closure (§17.3, INV-PS-05).
     pub fn solve(&self, input: &FccStepInput) -> Result<FccStepOutput, FccError> {
         self.mode.validate()?;
-        if input.oil_feed_kg_s <= 0.0
+        if !self.cp_cat_kj_kg_k.is_finite()
+            || !self.cp_air_kj_kg_k.is_finite()
+            || !self.cp_steam_kj_kg_k.is_finite()
+            || !self.oil_heat_demand_kj_kg.is_finite()
+            || !self.coke_h_mass_frac.is_finite()
+            || !self.regen_heat_loss_kw.is_finite()
+            || !self.rot_min_k.is_finite()
+            || !self.rot_max_k.is_finite()
+            || !self.t_rg_min_k.is_finite()
+            || !self.t_rg_max_k.is_finite()
+            || !self.air_blower_max_kg_s.is_finite()
+            || !self.max_cat_to_oil.is_finite()
+            || !self.heat_balance_tol_rel.is_finite()
+            || self.cp_cat_kj_kg_k <= 0.0
+            || self.cp_air_kj_kg_k <= 0.0
+            || self.cp_steam_kj_kg_k <= 0.0
+            || self.oil_heat_demand_kj_kg <= 0.0
+            || !(0.0..0.5).contains(&self.coke_h_mass_frac)
+            || self.regen_heat_loss_kw < 0.0
+            || self.rot_min_k > self.rot_max_k
+            || self.t_rg_min_k > self.t_rg_max_k
+            || self.air_blower_max_kg_s <= 0.0
+            || self.max_cat_to_oil <= 0.0
+            || self.heat_balance_tol_rel <= 0.0
+            || !self.kinetics.activity.is_finite()
+            || self.kinetics.activity <= 0.0
+            || !self.kinetics.decay_kc.is_finite()
+            || self.kinetics.decay_kc < 0.0
+        {
+            return Err(FccError::InvalidCard {
+                detail: "FCC card parameters must be finite and within physical bounds",
+            });
+        }
+        if !input.oil_feed_kg_s.is_finite()
+            || !input.steam_kg_s.is_finite()
+            || !input.steam_inlet_k.is_finite()
+            || !input.rot_k.is_finite()
+            || !input.residence_s.is_finite()
+            || !input.air_inlet_k.is_finite()
+            || !input.cat_cooler_kw.is_finite()
+            || !input.step_seconds.is_finite()
+            || !input.s_to_coke_frac.is_finite()
+            || !input.n_to_coke_frac.is_finite()
+            || input.oil_feed_kg_s <= 0.0
+            || input.steam_kg_s < 0.0
+            || input.steam_inlet_k <= 0.0
+            || input.air_inlet_k <= 0.0
+            || input.cat_cooler_kw < 0.0
             || input.residence_s <= 0.0
             || input.step_seconds <= 0.0
             || input.feed_c_umol <= 0
@@ -435,10 +482,10 @@ impl FccL1Card {
             || !(0.0..=1.0).contains(&input.n_to_coke_frac)
         {
             return Err(FccError::InvalidCard {
-                detail: "non-positive feed/residence/step or invalid sulfur/nitrogen partition",
+                detail: "non-finite, non-positive feed/residence/step, or invalid sulfur/nitrogen partition",
             });
         }
-        if input.rot_k < self.rot_min_k || input.rot_k > self.rot_max_k {
+        if !(self.rot_min_k..=self.rot_max_k).contains(&input.rot_k) {
             return Err(FccError::OutsideEnvelopeOrIow {
                 detail: format!(
                     "ROT {:.2} K outside [{:.2}, {:.2}] K",
@@ -507,17 +554,23 @@ impl FccL1Card {
             )
         };
 
-        // Bracket and bisect T_rg over (ROT + 50 K ..= 1200 K) so we detect IOW excursions honestly!
+        // Bracket and bisect T_rg over (ROT + 50 K ..= 1250 K) so we detect IOW excursions honestly!
         let mut lo = input.rot_k + 50.0;
         let mut hi = 1_250.0;
-        let f_lo = eval_at_trg(lo).0;
+        if lo >= hi {
+            return Err(FccError::HeatBalanceUnconverged);
+        }
+        let mut f_lo = eval_at_trg(lo).0;
         let f_hi = eval_at_trg(hi).0;
-        if f_lo * f_hi > 0.0 {
+        if !f_lo.is_finite() || !f_hi.is_finite() || f_lo * f_hi > 0.0 {
             return Err(FccError::HeatBalanceUnconverged);
         }
         for _ in 0..80 {
             let mid = 0.5 * (lo + hi);
             let f_mid = eval_at_trg(mid).0;
+            if !f_mid.is_finite() {
+                return Err(FccError::HeatBalanceUnconverged);
+            }
             if f_mid == 0.0 || (hi - lo) < 1e-9 {
                 lo = mid;
                 hi = mid;
@@ -527,6 +580,7 @@ impl FccL1Card {
                 hi = mid;
             } else {
                 lo = mid;
+                f_lo = f_mid;
             }
         }
         let t_rg = 0.5 * (lo + hi);
@@ -597,6 +651,8 @@ impl FccL1Card {
         let s_coke_w = (input.s_to_coke_frac * (scale as f64)).round() as u64;
         let coke_s = if input.feed_s_umol == 0 || s_coke_w == 0 {
             0
+        } else if s_coke_w >= scale {
+            input.feed_s_umol
         } else {
             let col_s = Digest32::of("forl.fcc.apportion.s.v1", FCC_L1_CARD_ID.as_bytes());
             apportioner
@@ -606,7 +662,7 @@ impl FccL1Card {
                     &[
                         RecipientWeight {
                             component: ComponentIx(0),
-                            weight: scale.saturating_sub(s_coke_w).max(1),
+                            weight: scale - s_coke_w,
                         },
                         RecipientWeight {
                             component: ComponentIx(1),
@@ -623,6 +679,8 @@ impl FccL1Card {
         let n_coke_w = (input.n_to_coke_frac * (scale as f64)).round() as u64;
         let coke_n = if input.feed_n_umol < 2 || n_coke_w == 0 {
             0
+        } else if n_coke_w >= scale {
+            (input.feed_n_umol / 2) * 2
         } else {
             let col_n = Digest32::of("forl.fcc.apportion.n.v1", FCC_L1_CARD_ID.as_bytes());
             let pairs = input.feed_n_umol / 2;
@@ -633,7 +691,7 @@ impl FccL1Card {
                     &[
                         RecipientWeight {
                             component: ComponentIx(0),
-                            weight: scale.saturating_sub(n_coke_w).max(1),
+                            weight: scale - n_coke_w,
                         },
                         RecipientWeight {
                             component: ComponentIx(1),

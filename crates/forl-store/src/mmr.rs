@@ -84,12 +84,16 @@ impl MmrProof {
         if declared_height != self.mountain_height || self.path.len() != declared_height as usize {
             return false;
         }
-        // Check heights strictly descend and sum of 2^height equals leaf_count.
+        // Check heights strictly descend, sum of 2^height equals leaf_count, and `seq` falls inside `peak_index`'s interval.
         let mut total: u64 = 0;
+        let mut target_offset: u64 = 0;
         let mut prev_h: Option<u32> = None;
-        for &(h, _) in &self.peaks {
+        for (i, &(h, _)) in self.peaks.iter().enumerate() {
             if h >= 63 || prev_h.is_some_and(|p| h >= p) {
                 return false;
+            }
+            if i == self.peak_index {
+                target_offset = total;
             }
             prev_h = Some(h);
             total = match total.checked_add(1u64 << h) {
@@ -100,9 +104,22 @@ impl MmrProof {
         if total != self.leaf_count {
             return false;
         }
+        let target_size = 1u64 << declared_height;
+        if self.seq <= target_offset || self.seq > target_offset + target_size {
+            return false;
+        }
+        let local_index = self.seq - 1 - target_offset;
 
         let mut acc = hash_leaf(self.seq, self.record_digest);
-        for step in &self.path {
+        for (bit, step) in self.path.iter().enumerate() {
+            let expected_side = if ((local_index >> bit) & 1) == 1 {
+                SiblingSide::Left
+            } else {
+                SiblingSide::Right
+            };
+            if step.side != expected_side {
+                return false;
+            }
             acc = match step.side {
                 SiblingSide::Left => hash_node(step.sibling, acc),
                 SiblingSide::Right => hash_node(acc, step.sibling),
@@ -380,6 +397,9 @@ impl SegmentHeader {
         }
         let segment = u32::from_le_bytes(d.fixed()?);
         let first_seq = u64::from_le_bytes(d.fixed()?);
+        if first_seq == 0 {
+            return Err(d.error(DecodeErrorKind::InvalidValue).into());
+        }
         let prev_last = Digest32::from_bytes(d.fixed()?);
         let codec = u32::from_le_bytes(d.fixed()?);
         if codec == 0 {

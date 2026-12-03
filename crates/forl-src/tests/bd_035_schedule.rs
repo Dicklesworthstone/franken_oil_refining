@@ -82,4 +82,17 @@ fn spot_check_p0_sources_and_vintage_kind() {
 
     assert!(VintageKind::ObservedPayload.is_point_in_time_observed());
     assert!(!VintageKind::ReconstructedLatest.is_point_in_time_observed());
+
+    // Regression checks on tricky live catalogue lag strings (decimal, '+', quarters, multi-clause).
+    let st32 = cat.row(&SourceId::parse("SRC:ST-32").unwrap()).unwrap();
+    assert_eq!(st32.publication_lag().upper_bound, LagBound::Months(6));
+
+    let ca05 = cat.row(&SourceId::parse("SRC:CA-05").unwrap()).unwrap();
+    assert_eq!(ca05.publication_lag().upper_bound, LagBound::Months(2));
+
+    let ca25 = cat.row(&SourceId::parse("SRC:CA-25").unwrap()).unwrap();
+    assert_eq!(ca25.publication_lag().upper_bound, LagBound::Months(6));
+
+    let geo09 = cat.row(&SourceId::parse("SRC:GEO-09").unwrap()).unwrap();
+    assert_eq!(geo09.publication_lag().upper_bound, LagBound::Hours(3));
 }

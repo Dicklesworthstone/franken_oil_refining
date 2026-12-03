@@ -563,4 +563,73 @@ fn evidence_floor_antichains_and_nl_1_to_nl_8_no_laundering_rules() {
     let score = compute_calibration_score(true, true, 0.84, 0.10).unwrap();
     // |0.84 - 0.80| / 0.2 = 0.20, max(0.20, 0.10) = 0.20 -> score = 0.80.
     assert!((score - 0.80).abs() < 1e-12);
+
+    // Regression: Assertion floor forces Uncolored even if caller supplies higher parent color;
+    // uncalibrated derivation never exceeds Estimated (NL-1 + NL-4).
+    let bad_assert_parent = DerivedParent {
+        edge: EdgeKind::NumericDependency,
+        color: ClaimColor::Verified,
+        floor: EvidenceFloor::singleton(EvidenceClass::Assertion),
+        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
+        epistemic: EpistemicTag::Known,
+        rights: RightsLabel::default(),
+        refused: false,
+    };
+    let d_assert = derive_epistemic(&[bad_assert_parent], false).unwrap();
+    assert_eq!(d_assert.color, ClaimColor::Uncolored);
+
+    let verified_measured = DerivedParent {
+        edge: EdgeKind::NumericDependency,
+        color: ClaimColor::Verified,
+        floor: EvidenceFloor::singleton(EvidenceClass::Measured),
+        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
+        epistemic: EpistemicTag::Known,
+        rights: RightsLabel::default(),
+        refused: false,
+    };
+    let d_uncal = derive_epistemic(&[verified_measured], false).unwrap();
+    assert_eq!(d_uncal.color, ClaimColor::Estimated);
+    assert!(!d_uncal.calibrated);
+
+    // Regression: empty holdout / zero horizon / empty aoa are refused at construction.
+    let model = Digest32::of("forl.test.model.v1", b"m");
+    assert!(matches!(
+        TransferValidation::new(
+            model,
+            BTreeSet::new(),
+            "SITE-000001",
+            BTreeSet::from(["FCC-1".to_owned()]),
+            BTreeSet::new(),
+            "empty holdout",
+            3600,
+            utc(1000),
+            RightsLabel::default(),
+            "forl-calib",
+        ),
+        Err(ClaimError::WireMalformed { field: "holdout" })
+    ));
+    assert!(matches!(
+        Claim::from_origin(
+            ClaimOrigin::Analogue {
+                aoa: "   ".into(),
+                subject: SubjectWorld::Real("SITE-000001".into()),
+                lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
+                kind: ClaimKind::Forecast,
+                pilot_tenant: None,
+            },
+            "SITE-000001/FCC-1",
+            "yield",
+            "daily",
+            Additivity::Refuse,
+            1i64,
+            EpistemicTag::Estimated,
+            "box-1",
+            None,
+            RightsLabel::default(),
+            "agent",
+            utc(100),
+            None,
+        ),
+        Err(ClaimError::WireMalformed { field: "aoa" })
+    ));
 }

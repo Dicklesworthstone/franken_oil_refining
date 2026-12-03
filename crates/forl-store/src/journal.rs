@@ -162,6 +162,11 @@ impl Journal {
         {
             return Err(StoreError::Invalid("correction target is outside the log"));
         }
+        if crate::contains_secret_marker(bytes) {
+            return Err(StoreError::Invalid(
+                "INV-STORE-03: payload contains a forbidden secret/key marker",
+            ));
+        }
         let body = if bytes.len() <= INLINE_LIMIT {
             Body::Inline(bytes.to_vec())
         } else {

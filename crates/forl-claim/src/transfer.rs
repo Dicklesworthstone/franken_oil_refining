@@ -32,19 +32,22 @@ pub struct TransferCitation {
 }
 
 /// §8.6 versioned transfer-validation record (type in `forl-claim`, admitted by `forl-calib` from M2).
+///
+/// All fields are private after construction so the content-addressed `id` cannot be forged by
+/// post-hoc mutation of `max_horizon_ns`, `holdout`, `target`, or `review_by`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TransferValidation {
     id: Digest32,
-    pub model_digest: Digest32,
-    pub training_lineage: BTreeSet<Digest32>,
-    pub target: String,
-    pub domain_units: BTreeSet<String>,
-    pub holdout: BTreeSet<Digest32>,
-    pub discrepancy_summary: String,
-    pub max_horizon_ns: u64,
-    pub review_by: AxisStamp,
-    pub rights: RightsLabel,
-    pub authority: String,
+    model_digest: Digest32,
+    training_lineage: BTreeSet<Digest32>,
+    target: String,
+    domain_units: BTreeSet<String>,
+    holdout: BTreeSet<Digest32>,
+    discrepancy_summary: String,
+    max_horizon_ns: u64,
+    review_by: AxisStamp,
+    rights: RightsLabel,
+    authority: String,
 }
 
 impl TransferValidation {
@@ -61,6 +64,28 @@ impl TransferValidation {
         rights: RightsLabel,
         authority: impl Into<String>,
     ) -> Result<Self, ClaimError> {
+        let target = target.into();
+        let discrepancy_summary = discrepancy_summary.into();
+        let authority = authority.into();
+        if target.trim().is_empty() {
+            return Err(ClaimError::WireMalformed { field: "target" });
+        }
+        if domain_units.is_empty() || domain_units.iter().any(|u| u.trim().is_empty()) {
+            return Err(ClaimError::WireMalformed {
+                field: "domain_units",
+            });
+        }
+        if holdout.is_empty() {
+            return Err(ClaimError::WireMalformed { field: "holdout" });
+        }
+        if max_horizon_ns == 0 {
+            return Err(ClaimError::WireMalformed {
+                field: "max_horizon_ns",
+            });
+        }
+        if authority.trim().is_empty() {
+            return Err(ClaimError::WireMalformed { field: "authority" });
+        }
         // TV-2: holdout MUST be disjoint from training/tuning lineage.
         for claim in &holdout {
             if training_lineage.contains(claim) {
@@ -69,9 +94,6 @@ impl TransferValidation {
                 });
             }
         }
-        let target = target.into();
-        let discrepancy_summary = discrepancy_summary.into();
-        let authority = authority.into();
 
         let mut enc = Encoder::new();
         enc.field(TRANSFER_VALIDATION_DOMAIN.as_bytes());
@@ -117,6 +139,56 @@ impl TransferValidation {
     #[must_use]
     pub const fn id(&self) -> Digest32 {
         self.id
+    }
+
+    #[must_use]
+    pub const fn model_digest(&self) -> Digest32 {
+        self.model_digest
+    }
+
+    #[must_use]
+    pub fn training_lineage(&self) -> &BTreeSet<Digest32> {
+        &self.training_lineage
+    }
+
+    #[must_use]
+    pub fn target(&self) -> &str {
+        &self.target
+    }
+
+    #[must_use]
+    pub fn domain_units(&self) -> &BTreeSet<String> {
+        &self.domain_units
+    }
+
+    #[must_use]
+    pub fn holdout(&self) -> &BTreeSet<Digest32> {
+        &self.holdout
+    }
+
+    #[must_use]
+    pub fn discrepancy_summary(&self) -> &str {
+        &self.discrepancy_summary
+    }
+
+    #[must_use]
+    pub const fn max_horizon_ns(&self) -> u64 {
+        self.max_horizon_ns
+    }
+
+    #[must_use]
+    pub fn review_by(&self) -> &AxisStamp {
+        &self.review_by
+    }
+
+    #[must_use]
+    pub fn rights(&self) -> &RightsLabel {
+        &self.rights
+    }
+
+    #[must_use]
+    pub fn authority(&self) -> &str {
+        &self.authority
     }
 
     /// Pure current-in-scope check (TV-1, TV-3, TV-5): never mutates any existing claim.

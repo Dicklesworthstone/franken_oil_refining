@@ -667,3 +667,53 @@ fn no_wall_time_in_records() {
     assert!(!json.contains("wall_time"));
     assert!(!json.contains("elapsed_ns"));
 }
+
+#[test]
+fn lab_receipt_json_escapes_control_chars_and_region_validator_rejects_defects() {
+    // Regression: RFC 8259 control characters (< 0x20) must be escaped in LabCoverageReceipt::to_json().
+    let ctrl_receipt = LabCoverageReceipt {
+        scenario: "ctrl\x01\x08\x0c\x1f\"\\".into(),
+        asupersync_version: "0.7.0".into(),
+        explorer_config_digest: Digest32::of("forl.test.v1", b"ctrl"),
+        fixed_runs: 1,
+        fixed_unique_classes: 1,
+        rotating_runs: 0,
+        rotating_unique_classes: 0,
+        oracle_violations: 0,
+        top_unexplored_fixed: vec![],
+        adr_override: Some("ADR\t01\nline2".into()),
+    };
+    let json = ctrl_receipt.to_json();
+    assert!(json.contains("\\u0001"), "expected \\u0001 in {json}");
+    assert!(json.contains("\\u0008"), "expected \\u0008 in {json}");
+    assert!(json.contains("\\u000c"), "expected \\u000c in {json}");
+    assert!(json.contains("\\u001f"), "expected \\u001f in {json}");
+    assert!(json.contains("\\t") && json.contains("\\n"));
+    assert!(
+        !json.bytes().any(|b| b < 0x20),
+        "raw control byte leaked: {json}"
+    );
+
+    // Regression: validate_region_rows enforces Arena/Episode OneForOne, uniqueness, and ForlProcess presence.
+    let mut bad_supervision = REGION_ROWS.to_vec();
+    for spec in &mut bad_supervision {
+        if spec.row == RegionRow::Arena {
+            spec.supervision = SupervisionPolicy::Leaf;
+        }
+    }
+    let errs = validate_region_rows(&bad_supervision).unwrap_err();
+    assert!(errs.iter().any(|e| e.rule == "ARENA-EPISODE-SUPERVISION"));
+
+    let mut dup_rows = REGION_ROWS.to_vec();
+    dup_rows.push(REGION_ROWS[1]);
+    let errs = validate_region_rows(&dup_rows).unwrap_err();
+    assert!(errs.iter().any(|e| e.rule == "DUPLICATE-ROW"));
+
+    let no_root: Vec<RegionSpec> = REGION_ROWS
+        .iter()
+        .copied()
+        .filter(|s| s.row != RegionRow::ForlProcess)
+        .collect();
+    let errs = validate_region_rows(&no_root).unwrap_err();
+    assert!(errs.iter().any(|e| e.rule == "ROOT-MISSING"));
+}

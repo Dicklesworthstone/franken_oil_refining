@@ -103,6 +103,23 @@ pub enum EpistemicTag {
 }
 
 impl EpistemicTag {
+    /// Canonical stable string tag used in durable claim digests (never Rust `Debug`).
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Known => "Known",
+            Self::Estimated => "Estimated",
+            Self::Stale => "Stale",
+            Self::Pending => "Pending",
+            Self::Unknown => "Unknown",
+            Self::NotObservable => "NotObservable",
+            Self::Indeterminate => "Indeterminate",
+            Self::Conflicted => "Conflicted",
+            Self::Redacted => "Redacted",
+            Self::NotApplicable => "NotApplicable",
+        }
+    }
+
     /// Severity rank: higher severity dominates under NL-5 conjunction so knowledge
     /// states NEVER upgrade (`Pending ∧ Known = Pending`; `Redacted` stays redacted;
     /// `NotObservable` never becomes Known/false).

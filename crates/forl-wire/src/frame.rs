@@ -58,6 +58,14 @@ pub struct WorkRequest {
 }
 
 impl WorkRequest {
+    pub fn validate(&self) -> Result<(), WireError> {
+        self.budget.validate()?;
+        if self.operation.trim().is_empty() {
+            return Err(WireError::MissingRequired { field: "operation" });
+        }
+        Ok(())
+    }
+
     #[must_use]
     pub fn encode(&self) -> Vec<u8> {
         let mut enc = Encoder::new();
@@ -154,7 +162,13 @@ impl QualifiedOutcome {
             } => {
                 enc.field(&[2]);
                 enc.field(&code.to_le_bytes());
-                enc.field(subcase.as_deref().unwrap_or("").as_bytes());
+                match subcase {
+                    None => enc.field(&[0]),
+                    Some(s) => {
+                        enc.field(&[1]);
+                        enc.field(s.as_bytes());
+                    }
+                }
                 enc.field(detail.as_bytes());
             }
             Self::Indeterminate { query } => {
@@ -191,11 +205,21 @@ impl QualifiedOutcome {
             2 => {
                 let code =
                     u16::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-                let sub = d.text().map_err(|e| WireError::Decode(e.to_string()))?;
-                let subcase = if sub.is_empty() {
-                    None
-                } else {
-                    Some(sub.to_owned())
+                let subcase = match d
+                    .fixed::<1>()
+                    .map_err(|e| WireError::Decode(e.to_string()))?[0]
+                {
+                    0 => None,
+                    1 => {
+                        let sub = d.text().map_err(|e| WireError::Decode(e.to_string()))?;
+                        if sub.is_empty() {
+                            return Err(WireError::Decode(
+                                "empty subcase with Some presence tag".into(),
+                            ));
+                        }
+                        Some(sub.to_owned())
+                    }
+                    _ => return Err(WireError::Decode("invalid subcase presence tag".into())),
                 };
                 let detail = d
                     .text()

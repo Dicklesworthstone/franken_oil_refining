@@ -218,7 +218,16 @@ impl Rational {
             };
         }
         let g = gcd_u128(num.unsigned_abs(), den.get());
-        let r_num = num / (g as i128);
+        let mag = num.unsigned_abs() / g;
+        let r_num = if num < 0 {
+            if mag == (i128::MAX as u128) + 1 {
+                i128::MIN
+            } else {
+                -(mag as i128)
+            }
+        } else {
+            mag as i128
+        };
         let r_den = NonZeroU128::new(den.get() / g).expect("reduced den > 0");
         Self {
             num: r_num,
@@ -245,19 +254,21 @@ impl Rational {
     }
 
     pub fn checked_add(self, rhs: Self) -> Result<Self, QtyError> {
-        let d1 = i128::try_from(self.den.get()).map_err(|_| QtyError::Overflow {
+        // Reduce by g = gcd(d1, d2) before multiplying so equal/common denominators never overflow prematurely.
+        let g = gcd_u128(self.den.get(), rhs.den.get());
+        let d1_red = i128::try_from(self.den.get() / g).map_err(|_| QtyError::Overflow {
             law: QtyLaw::InvQty06,
             detail: "Rational::den i128",
         })?;
-        let d2 = i128::try_from(rhs.den.get()).map_err(|_| QtyError::Overflow {
+        let d2_red = i128::try_from(rhs.den.get() / g).map_err(|_| QtyError::Overflow {
             law: QtyLaw::InvQty06,
             detail: "Rational::den i128",
         })?;
-        let lhs_n = self.num.checked_mul(d2).ok_or(QtyError::Overflow {
+        let lhs_n = self.num.checked_mul(d2_red).ok_or(QtyError::Overflow {
             law: QtyLaw::InvQty06,
             detail: "Rational::checked_add lhs",
         })?;
-        let rhs_n = rhs.num.checked_mul(d1).ok_or(QtyError::Overflow {
+        let rhs_n = rhs.num.checked_mul(d1_red).ok_or(QtyError::Overflow {
             law: QtyLaw::InvQty06,
             detail: "Rational::checked_add rhs",
         })?;
@@ -265,15 +276,13 @@ impl Rational {
             law: QtyLaw::InvQty06,
             detail: "Rational::checked_add sum",
         })?;
-        let den_u = self
-            .den
-            .get()
+        let den_u = (self.den.get() / g)
             .checked_mul(rhs.den.get())
             .ok_or(QtyError::Overflow {
                 law: QtyLaw::InvQty06,
                 detail: "Rational::checked_add den",
             })?;
-        let den = NonZeroU128::new(den_u).expect("product of non-zero > 0");
+        let den = NonZeroU128::new(den_u).expect("lcm of non-zero > 0");
         Ok(Self::new(num, den))
     }
 
@@ -289,14 +298,20 @@ impl Rational {
     }
 
     pub fn checked_mul(self, rhs: Self) -> Result<Self, QtyError> {
-        let num = self.num.checked_mul(rhs.num).ok_or(QtyError::Overflow {
+        if self.num == 0 || rhs.num == 0 {
+            return Ok(Self::from_int(0));
+        }
+        // Cross-reduce before multiplying to avoid intermediate overflow.
+        let a = Self::new(self.num, rhs.den);
+        let b = Self::new(rhs.num, self.den);
+        let num = a.num.checked_mul(b.num).ok_or(QtyError::Overflow {
             law: QtyLaw::InvQty06,
             detail: "Rational::checked_mul num",
         })?;
-        let den_u = self
+        let den_u = a
             .den
             .get()
-            .checked_mul(rhs.den.get())
+            .checked_mul(b.den.get())
             .ok_or(QtyError::Overflow {
                 law: QtyLaw::InvQty06,
                 detail: "Rational::checked_mul den",
@@ -419,6 +434,12 @@ impl FxRate {
                 detail: "cannot apply a Utc-stamped FX rate to a Sim-stamped amount or vice versa",
             });
         }
+        if self.num <= 0 {
+            return Err(QtyError::InvalidDomain {
+                field: "FxRate.num",
+                detail: "FX rate must be strictly positive",
+            });
+        }
         let rate = Rational::new(
             self.num,
             NonZeroU128::new(u128::from(self.den.get())).expect("NonZeroU64 > 0"),
@@ -486,13 +507,11 @@ pub fn round_money(
     })?;
 
     // Compute quotient q and non-negative remainder r such that exact.num = q * scaled_den + r,
-    // with 0 <= r < scaled_den (Euclidean division).
+    // with 0 <= r < scaled_den (Euclidean division). Compare r vs (scaled_den - r) without
+    // doubling r so large denominators near i128::MAX never overflow unnecessarily.
     let q = exact.num().div_euclid(scaled_den);
     let r = exact.num().rem_euclid(scaled_den);
-    let twice_r = r.checked_mul(2).ok_or(QtyError::Overflow {
-        law: QtyLaw::InvQty06,
-        detail: "round_money twice_r",
-    })?;
+    let half_cmp = r.cmp(&(scaled_den - r));
 
     let rounded_steps = if r == 0 {
         q
@@ -503,17 +522,25 @@ pub fn round_money(
                 law: QtyLaw::InvQty06,
                 detail: "round_money Up",
             })?,
-            RoundingMode::HalfUp => {
-                if twice_r >= scaled_den {
-                    q.checked_add(1).ok_or(QtyError::Overflow {
-                        law: QtyLaw::InvQty06,
-                        detail: "round_money HalfUp",
-                    })?
-                } else {
-                    q
+            // Commercial ROUND_HALF_UP: nearest step, ties away from zero (+0.5 -> +1, -0.5 -> -1).
+            RoundingMode::HalfUp => match half_cmp {
+                std::cmp::Ordering::Less => q,
+                std::cmp::Ordering::Greater => q.checked_add(1).ok_or(QtyError::Overflow {
+                    law: QtyLaw::InvQty06,
+                    detail: "round_money HalfUp",
+                })?,
+                std::cmp::Ordering::Equal => {
+                    if exact.num() >= 0 {
+                        q.checked_add(1).ok_or(QtyError::Overflow {
+                            law: QtyLaw::InvQty06,
+                            detail: "round_money HalfUp tie",
+                        })?
+                    } else {
+                        q
+                    }
                 }
-            }
-            RoundingMode::HalfEven => match twice_r.cmp(&scaled_den) {
+            },
+            RoundingMode::HalfEven => match half_cmp {
                 std::cmp::Ordering::Less => q,
                 std::cmp::Ordering::Greater => q.checked_add(1).ok_or(QtyError::Overflow {
                     law: QtyLaw::InvQty06,

@@ -299,6 +299,12 @@ pub fn integrate_smith_pna_rk4(
         }
     }
 
+    if !y.iter().all(|v| v.is_finite()) {
+        return Err(ReformerError::InvalidCard {
+            detail: "Smith RK4 integration diverged to non-finite state",
+        });
+    }
+
     let out_p = y[0].max(0.0);
     let out_n = y[1].max(0.0);
     let out_a = y[2].max(0.0);
@@ -415,15 +421,44 @@ impl ReformerL1Card {
     /// Solve L1 severity-indexed reformer step with exact `i128` C/H closure and INV-PS-05 coke holdup.
     pub fn solve(&self, input: &ReformerStepInput) -> Result<ReformerStepOutput, ReformerError> {
         input.feed_pna.validate()?;
-        if input.feed_bbl_per_day <= 0.0
+        if !self.ron_min.is_finite()
+            || !self.ron_max.is_finite()
+            || !self.wait_min_k.is_finite()
+            || !self.wait_max_k.is_finite()
+            || !self.pressure_min_bar.is_finite()
+            || !self.pressure_max_bar.is_finite()
+            || !self.h2_hc_min.is_finite()
+            || !self.h2_hc_max.is_finite()
+            || !self.max_feed_sulfur_ppmw.is_finite()
+            || !self.max_furnace_duty_kw.is_finite()
+            || self.ron_min > self.ron_max
+            || self.wait_min_k > self.wait_max_k
+            || self.pressure_min_bar > self.pressure_max_bar
+            || self.h2_hc_min > self.h2_hc_max
+            || self.max_feed_sulfur_ppmw <= 0.0
+            || self.max_furnace_duty_kw <= 0.0
+            || self.max_coke_regen_umol_c_s <= 0
+        {
+            return Err(ReformerError::InvalidCard {
+                detail: "reformer card bounds must be finite and ordered",
+            });
+        }
+        if !input.feed_bbl_per_day.is_finite()
+            || !input.step_seconds.is_finite()
+            || !input.feed_sulfur_ppmw.is_finite()
+            || !input.ron_target.is_finite()
+            || !input.pressure_bar.is_finite()
+            || !input.h2_hc_ratio.is_finite()
+            || !input.catalyst_activity.is_finite()
+            || input.feed_bbl_per_day <= 0.0
             || input.step_seconds <= 0.0
+            || input.feed_sulfur_ppmw < 0.0
             || input.feed_c_umol <= 0
             || input.feed_h_umol <= 0
-            || !input.catalyst_activity.is_finite()
             || !(0.5..=1.1).contains(&input.catalyst_activity)
         {
             return Err(ReformerError::InvalidCard {
-                detail: "reformer requires positive feed/step/inventory and catalyst_activity in [0.5, 1.1]",
+                detail: "reformer requires finite positive feed/step/inventory, non-negative sulfur, and catalyst_activity in [0.5, 1.1]",
             });
         }
 

@@ -10,7 +10,7 @@ use super::{
     ApportionmentReceipt, AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder,
     EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec,
     MaterialAmount, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream, Rung,
-    StreamInventory, TotalEnthalpy, UnitKernel, bind_card, check_flow_inlets, check_inputs,
+    StreamInventory, UnitKernel, bind_card, check_flow_inlets, check_inputs,
 };
 use crate::combustion::{CombustionCard, CombustionError, CombustionProducts};
 use crate::network::fired_heater::HeatRecoveryFraction;

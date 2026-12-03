@@ -166,4 +166,52 @@ fn reproducibility_receipt_validates_budget_and_preserves_runner_neutrality() {
         rec_ci.validate(),
         Err(WireError::InvalidBudget { field: "cores", .. })
     ));
+
+    // Regression: uppercase hex in source_commit and empty determinism_class refuse validation.
+    let mut bad_run = run.clone();
+    bad_run.source_commit = "508BD303F53031D2F56257F38AEFEC0B2C59B7B0".into();
+    assert!(matches!(
+        bad_run.validate(),
+        Err(WireError::MissingRequired {
+            field: "source_commit"
+        })
+    ));
+
+    // Regression: non-canonical unsorted artifacts map bytes are refused on decode.
+    let mut enc = forl_types::Encoder::new();
+    enc.field(forl_wire::RUNNER_NEUTRAL_DOMAIN.as_bytes());
+    enc.field(run.source_commit.as_bytes());
+    enc.field(run.job_manifest.as_bytes());
+    enc.field(run.dependency_closure.as_bytes());
+    enc.field(run.toolchain.as_bytes());
+    enc.field(run.host.as_str().as_bytes());
+    enc.field(run.result.as_str().as_bytes());
+    let mut unsorted = forl_types::Encoder::new();
+    unsorted.field(b"z_second.log");
+    unsorted.field(d("z").as_bytes());
+    unsorted.field(b"a_first.log");
+    unsorted.field(d("a").as_bytes());
+    enc.field(&unsorted.into_bytes());
+    assert!(matches!(
+        RunnerNeutralRun::decode(&enc.into_bytes()),
+        Err(WireError::Decode(_))
+    ));
+
+    // Regression: Refused with Some("") does not silently round-trip as None.
+    let bad_refused = CheckedReceipt {
+        request_id: d("req"),
+        worker_generation: 1,
+        stack_lock: d("lock"),
+        catalogue: d("cat"),
+        budget: sample_budget(),
+        outcome: QualifiedOutcome::Refused {
+            code: 903,
+            subcase: Some(String::new()),
+            detail: "empty subcase".into(),
+        },
+    };
+    assert!(matches!(
+        CheckedReceipt::decode(&bad_refused.encode()),
+        Err(WireError::Decode(_))
+    ));
 }

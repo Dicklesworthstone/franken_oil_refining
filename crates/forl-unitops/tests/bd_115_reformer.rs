@@ -143,4 +143,18 @@ fn l1_reformer_refuses_110_iow_and_111_capacity() {
             .refusal_code(),
         Some(111)
     );
+
+    // Regression: NaN or negative feed sulfur never bypasses IOW check.
+    let mut nan_s = nominal_input();
+    nan_s.feed_sulfur_ppmw = f64::NAN;
+    assert!(matches!(
+        card.solve(&nan_s),
+        Err(ReformerError::InvalidCard { .. })
+    ));
+    let mut neg_s = nominal_input();
+    neg_s.feed_sulfur_ppmw = -0.1;
+    assert!(matches!(
+        card.solve(&neg_s),
+        Err(ReformerError::InvalidCard { .. })
+    ));
 }

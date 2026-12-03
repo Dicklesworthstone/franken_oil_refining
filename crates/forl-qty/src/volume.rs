@@ -24,8 +24,14 @@ impl ObservedTemp {
     pub fn from_fahrenheit(temp_f: f64) -> Result<Self, QtyError> {
         let temp_f = canonical_f64(temp_f, "temp_f")?;
         let kelvin = (temp_f - 32.0) * (5.0 / 9.0) + 273.15;
-        let mk = (kelvin * 1000.0).round() as i64;
-        Self::from_millikelvin(mk)
+        let scaled = (kelvin * 1000.0).round();
+        if !scaled.is_finite() || scaled <= 0.0 || scaled >= (i64::MAX as f64) {
+            return Err(QtyError::InvalidDomain {
+                field: "ObservedTemp.temp_f",
+                detail: "temperature out of representable positive millikelvin range",
+            });
+        }
+        Self::from_millikelvin(scaled as i64)
     }
 
     #[must_use]
@@ -354,6 +360,13 @@ impl VcfRuleCard {
         alpha_per_f: f64,
         compressibility_per_psi: f64,
     ) -> Result<Self, QtyError> {
+        let card_id = card_id.into();
+        if card_id.trim().is_empty() {
+            return Err(QtyError::InvalidDomain {
+                field: "VcfRuleCard.card_id",
+                detail: "card_id must be non-empty",
+            });
+        }
         let alpha_per_f = canonical_f64(alpha_per_f, "alpha_per_f")?;
         let compressibility_per_psi =
             canonical_f64(compressibility_per_psi, "compressibility_per_psi")?;
@@ -364,7 +377,7 @@ impl VcfRuleCard {
             });
         }
         Ok(Self {
-            card_id: card_id.into(),
+            card_id,
             grade,
             std_temp,
             alpha_per_f,
@@ -422,6 +435,25 @@ impl VcfRuleCard {
             canonical_f64(tov - fw, "gov_bbl")?,
             VolumeBasis::new(VolumeStage::Gov { t_obs }, basis.ideal.clone()),
         ))
+    }
+
+    /// Advance `GOV -> GSV` using this card's own `ctl(t_obs)` and `cpl(gauge_pressure_psi)`.
+    pub fn gov_to_gsv(
+        &self,
+        gov_bbl: f64,
+        basis: &VolumeBasis,
+        gauge_pressure_psi: f64,
+        convention: &ReportingConvention,
+    ) -> Result<(f64, VolumeBasis), QtyError> {
+        let VolumeStage::Gov { t_obs } = basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: basis.stage.name(),
+                to: "GSV",
+            });
+        };
+        let ctl = self.ctl(t_obs)?;
+        let cpl = self.cpl(gauge_pressure_psi)?;
+        self.gov_to_gsv_with_factors(gov_bbl, basis, ctl, cpl, convention)
     }
 
     /// Advance `GOV -> GSV` using explicit `(ctl, cpl)` factors (or card-computed factors).
@@ -520,6 +552,13 @@ impl ShrinkageCard {
         heavy_vol_bbl: f64,
         heavy_api: f64,
     ) -> Result<f64, QtyError> {
+        let coeff = canonical_f64(self.coeff, "ShrinkageCard.coeff")?;
+        if coeff < 0.0 {
+            return Err(QtyError::InvalidDomain {
+                field: "ShrinkageCard.coeff",
+                detail: "shrinkage coefficient must be non-negative",
+            });
+        }
         let vl = canonical_f64(light_vol_bbl, "light_vol_bbl")?;
         let vh = canonical_f64(heavy_vol_bbl, "heavy_vol_bbl")?;
         let al = canonical_f64(light_api, "light_api")?;
@@ -530,15 +569,28 @@ impl ShrinkageCard {
                 detail: "blend volumes must be non-negative with positive total",
             });
         }
+        if al <= -131.5 || ah <= -131.5 {
+            return Err(QtyError::InvalidDomain {
+                field: "api_gravity",
+                detail: "API gravity must exceed -131.5",
+            });
+        }
         let c = 100.0 * vl / (vl + vh);
         let d_api = (al - ah).abs();
-        if c == 0.0 || c == 100.0 || d_api == 0.0 {
+        if c == 0.0 || c == 100.0 || d_api == 0.0 || coeff == 0.0 {
             return Ok(0.0);
         }
         // Compute x^p cleanly via fs_math::det::exp(p * ln(x)).
         let pow_det = |base: f64, exp: f64| fs_math::det::exp(exp * fs_math::det::ln(base));
-        let s_pct = self.coeff * c * pow_det(100.0 - c, 0.819) * pow_det(d_api, 2.28);
-        canonical_f64(s_pct / 100.0, "shrinkage_fraction")
+        let s_pct = coeff * c * pow_det(100.0 - c, 0.819) * pow_det(d_api, 2.28);
+        let frac = canonical_f64(s_pct / 100.0, "shrinkage_fraction")?;
+        if !(0.0..1.0).contains(&frac) {
+            return Err(QtyError::InvalidDomain {
+                field: "shrinkage_fraction",
+                detail: "computed shrinkage fraction lies outside [0, 1)",
+            });
+        }
+        Ok(frac)
     }
 
     /// Blend two standard-volume streams, returning `(shrinkage_corrected_bbl, shrinkage_loss_bbl, VolumeBasis)`.

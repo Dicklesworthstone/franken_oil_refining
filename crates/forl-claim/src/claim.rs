@@ -7,7 +7,7 @@ use crate::evidence::{
 };
 use crate::state::EpistemicTag;
 use crate::transfer::TransferCitation;
-use forl_qty::Additivity;
+use forl_qty::{Additivity, ExtBy, WeightBasis};
 use forl_types::{AxisStamp, Digest32, Encoder, RightsLabel, TenantId};
 
 /// Domain tag for canonical `ClaimId` hashing (INV-RET-15).
@@ -124,6 +124,50 @@ pub struct ClaimBody<T: ClaimPayload> {
     pub supersedes: Option<ClaimId>,
 }
 
+fn encode_additivity(additivity: &Additivity, enc: &mut Encoder) {
+    match additivity {
+        Additivity::Extensive { by } => {
+            enc.field(b"Extensive");
+            enc.field(match by {
+                ExtBy::Mass => b"Mass",
+                ExtBy::Moles => b"Moles",
+                ExtBy::Energy => b"Energy",
+            });
+        }
+        Additivity::StdVolume { shrinkage } => {
+            enc.field(b"StdVolume");
+            match shrinkage {
+                None => enc.field(&[0]),
+                Some(card) => {
+                    enc.field(&[1]);
+                    enc.field(card.as_bytes());
+                }
+            }
+        }
+        Additivity::IntensiveWeighted { basis } => {
+            enc.field(b"IntensiveWeighted");
+            enc.field(match basis {
+                WeightBasis::MassFraction => b"MassFraction",
+                WeightBasis::MoleFraction => b"MoleFraction",
+                WeightBasis::VolumeFraction => b"VolumeFraction",
+            });
+        }
+        Additivity::NonAdditive { rule } => {
+            enc.field(b"NonAdditive");
+            match rule {
+                None => enc.field(&[0]),
+                Some(r) => {
+                    enc.field(&[1]);
+                    enc.field(r.as_bytes());
+                }
+            }
+        }
+        Additivity::Refuse => {
+            enc.field(b"Refuse");
+        }
+    }
+}
+
 impl<T: ClaimPayload> ClaimBody<T> {
     /// Canonical byte representation hashed into [`ClaimId`].
     #[must_use]
@@ -133,9 +177,11 @@ impl<T: ClaimPayload> ClaimBody<T> {
         enc.field(self.subject.as_bytes());
         enc.field(self.prop_key.as_bytes());
         enc.field(self.support.as_bytes());
-        enc.field(format!("{:?}", self.additivity).as_bytes());
+        let mut add_enc = Encoder::new();
+        encode_additivity(&self.additivity, &mut add_enc);
+        enc.field(&add_enc.into_bytes());
         enc.field(&self.value.encode_payload());
-        enc.field(format!("{:?}", self.epistemic).as_bytes());
+        enc.field(self.epistemic.as_str().as_bytes());
         self.evidence.encode_into(&mut enc);
         self.subject_world.encode_into(&mut enc);
         enc.field(self.kind.as_str().as_bytes());
@@ -253,14 +299,19 @@ impl<T: ClaimPayload> Claim<T> {
                 lanes,
                 kind,
                 pilot_tenant,
-            } => (
-                EvidenceFloor::singleton(EvidenceClass::Transferred { aoa }),
-                subject,
-                kind,
-                lanes,
-                None,
-                pilot_tenant,
-            ),
+            } => {
+                if aoa.trim().is_empty() {
+                    return Err(ClaimError::WireMalformed { field: "aoa" });
+                }
+                (
+                    EvidenceFloor::singleton(EvidenceClass::Transferred { aoa }),
+                    subject,
+                    kind,
+                    lanes,
+                    None,
+                    pilot_tenant,
+                )
+            }
             ClaimOrigin::Elicitation {
                 subject,
                 lanes,

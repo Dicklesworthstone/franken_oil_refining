@@ -109,7 +109,10 @@ pub struct RunnerNeutralRun {
 impl RunnerNeutralRun {
     pub fn validate(&self) -> Result<(), WireError> {
         if self.source_commit.len() != 40
-            || !self.source_commit.bytes().all(|b| b.is_ascii_hexdigit())
+            || !self
+                .source_commit
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         {
             return Err(WireError::MissingRequired {
                 field: "source_commit",
@@ -164,16 +167,21 @@ impl RunnerNeutralRun {
         let arts_bytes = d.field().map_err(|e| WireError::Decode(e.to_string()))?;
         let mut ad = Decoder::new(RUNNER_NEUTRAL_DOMAIN, arts_bytes);
         let mut artifacts = BTreeMap::new();
+        let mut prev_name: Option<String> = None;
         while !ad.is_empty() {
             let name = ad
                 .text()
                 .map_err(|e| WireError::Decode(e.to_string()))?
                 .to_owned();
+            if prev_name.as_deref().is_some_and(|p| name.as_str() <= p) {
+                return Err(WireError::Decode(
+                    "artifacts map keys must be strictly ascending and unique".into(),
+                ));
+            }
             let digest =
                 Digest32::from_bytes(ad.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-            if artifacts.insert(name, digest).is_some() {
-                return Err(WireError::Decode("duplicate artifact name".into()));
-            }
+            prev_name = Some(name.clone());
+            artifacts.insert(name, digest);
         }
         d.finish().map_err(|e| WireError::Decode(e.to_string()))?;
         let run = Self {
@@ -226,6 +234,37 @@ impl ReproducibilityReceipt {
         }
         if self.lane.trim().is_empty() {
             return Err(WireError::MissingRequired { field: "lane" });
+        }
+        if self.determinism_class.trim().is_empty() {
+            return Err(WireError::MissingRequired {
+                field: "determinism_class",
+            });
+        }
+        match &self.verified_by {
+            VerificationOrigin::CiRun { id, sha } => {
+                if id.trim().is_empty() {
+                    return Err(WireError::MissingRequired {
+                        field: "verified_by.id",
+                    });
+                }
+                if sha.len() != 40
+                    || !sha
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                {
+                    return Err(WireError::MissingRequired {
+                        field: "verified_by.sha",
+                    });
+                }
+            }
+            VerificationOrigin::LocalSelfVerified => {}
+            VerificationOrigin::IndependentAuditor { auditor_id } => {
+                if auditor_id.trim().is_empty() {
+                    return Err(WireError::MissingRequired {
+                        field: "verified_by.auditor_id",
+                    });
+                }
+            }
         }
         Ok(())
     }

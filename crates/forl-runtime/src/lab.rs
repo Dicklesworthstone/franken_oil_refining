@@ -220,6 +220,10 @@ fn escape_json(s: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                use std::fmt::Write;
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
             c => out.push(c),
         }
     }
@@ -327,7 +331,7 @@ where
     let mut extra_failed_runs = 0usize;
     let mut seen_failed = BTreeSet::new();
     for &seed in &cfg.failed_seeds {
-        if (seed as usize) < cfg.fixed_seed_count || !seen_failed.insert(seed) {
+        if seed < (cfg.fixed_seed_count as u64) || !seen_failed.insert(seed) {
             continue;
         }
         let mut single = DporExplorer::new(
