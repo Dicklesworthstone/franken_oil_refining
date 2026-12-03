@@ -823,3 +823,52 @@ inputs, not an IF97 or saturation-equilibrium prediction. Boiler drums,
 blowdown/dissolved salts, pump work, burner dynamics and steam-property
 qualification remain separate work. No bead or operational qualification is
 closed by this slice.
+
+## L1 catalytic reformer material model (BD-115 partial)
+
+`reformer::ReformerCard` supplies a bounded L1 response over requested RON and
+the actual carbon-basis feed index `(C_N + 2 C_A) / (C_P + C_N + C_A)`. Every
+naphtha row must be an explicitly classified attributed paraffin, naphthene or
+aromatic account; defined gases use a separate recycle inlet. Unclassified
+hydrocarbon cannot disappear from the index. The native exact quality owner
+checks the naphtha before recycle mixing and enforces sulfur strictly below
+0.5 ppm, along with any tighter supplied limits.
+
+The admitted RON/feed grids and bilinear surfaces specify conversion fractions,
+not independently rounded product yields. Each channel names actual driver
+carbon and one admitted dehydrogenation, dehydrocyclization, hydrocracking or
+coke-laydown reaction. All channels request extents against the same opening
+naphtha. Shared exact apportionment chooses whole-micromole extents, retaining
+reactant on an exact tie, and the native reaction owner applies the combined
+`Nξ` once. Insufficient hydrogen or competing channels that overdraw a driver
+refuse the complete evaluation. Actual H2 and light products follow those
+extents; requested yield never creates missing material. Rational H/C bands
+check actual P/N/A and coke accounts with integer cross-products.
+
+Coke has a real C/H inventory and accumulates between intervals. The supplied
+law `a = a_fresh exp(-beta m_coke / m_clean)` reduces catalyst activity, and
+`WAIT = WAIT_base(RON, feed_index) - k ln(a)` supplies constant-severity
+temperature compensation. Both opening and closing states must satisfy coke
+capacity, minimum activity and maximum WAIT. Crossing an end-of-run limit
+refuses without changing any supplied inventory. Clean catalyst mass is a
+fixed normalization; it is not introduced into the reactive material ledger.
+Feed heteroatoms, ash and trace pools remain in the actual fluid effluent.
+
+The report retains opening/closing activity, WAIT and coke mass, actual feed
+and aromatic carbon, native extents and allocation receipts, net hydrogen and
+the exact quality result. Request identity binds source reactions, all supplied
+configuration, actual opening inventories and requested severity. Requested RON
+is the card's severity coordinate; it is not a measured product-octane result.
+Per-channel monotonicity alone does not assert universal monotonic net H2 yield.
+
+Synthetic regression sources independently project atoms, mass and reaction
+extents; exercise feed/severity response, sulfur and H/C limits, real coke
+accumulation, shortages, shared-driver overdraw, signed carries and large exact
+ties; and reject invalid surface, role, layout and weight admission. Native
+compilation and execution remain pending on an authorized RCH/DSR worker:
+
+    cargo test --locked -p forl-unitops --test reformer
+
+This is `SuppliedUnqualified` L1 development functionality. It does not close
+BD-115 or provide Smith L2 kinetics, octane FOPDT state, regeneration, refinery
+calibration, or independently verified truth-rung admission.

@@ -23,6 +23,7 @@ pub mod oxidation;
 pub mod psa;
 pub mod pumparound;
 mod recovery;
+pub mod reformer;
 pub mod response;
 pub mod separation;
 pub mod smr;
