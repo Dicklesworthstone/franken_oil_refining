@@ -13,6 +13,7 @@ pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEven
 use crate::{
     BlendSettlementResult, BoundaryResult, ModeledReleaseReceipt,
     OperatingEnvelopeTransitionReceipt, OperatingTransitionReceipt, OperationalState,
+    OperatingTankAvailabilityReceipt,
     PhysicalPeriodReceipt, SettlementResult,
 };
 use forl_clock::{
@@ -71,6 +72,8 @@ pub enum OperationalEffect {
     Release(ModeledReleaseReceipt),
     /// History-bound capacity changes preserve all physical/accounting state.
     EnvelopeTransition(OperatingEnvelopeTransitionReceipt),
+    /// Explicit outage/recovery preserving the tank's physical stock and quality.
+    TankAvailability(OperatingTankAvailabilityReceipt),
     /// A native whole-world material close, with process-only energy evidence.
     /// Scheduled closes must use PriorityClass::Close.
     PeriodClose(PhysicalPeriodReceipt),

@@ -3,7 +3,7 @@ use crate::{
     ExactApportioner, InventoryError, MovementError, MovementKind, MovementReceipt, OriginBudget,
     OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReferenceKind, ReleaseCoverage,
     SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank, TankContents, TankError,
-    TankId, TankSeed, TankSpec, TauRet, Transfer, Withdrawal,
+    TankAvailability, TankId, TankSeed, TankSpec, TauRet, Transfer, Withdrawal,
 };
 use forl_stream::SplitError;
 use forl_stream::origin::OriginSplitError;
@@ -96,6 +96,10 @@ impl<'a> TankFarm<'a> {
                 "forl.tankage.quality-genesis.provisional.v1",
                 &quality.into_bytes(),
             );
+            let availability_history = Digest32::of(
+                "forl.tankage.availability-genesis.provisional.v1",
+                quality_history.as_bytes(),
+            );
             farm.tanks.insert(
                 spec.id.clone(),
                 Tank {
@@ -106,6 +110,8 @@ impl<'a> TankFarm<'a> {
                     quality_history,
                     coverage: None,
                     modeled_specification: None,
+                    availability: TankAvailability::InService,
+                    availability_history,
                     last_changed_at: None,
                 },
             );
@@ -216,7 +222,7 @@ impl<'a> TankFarm<'a> {
         }
     }
 
-    fn check_time(tank: &Tank, at: SimTimeNs) -> Result<(), TankError> {
+    pub(crate) fn check_time(tank: &Tank, at: SimTimeNs) -> Result<(), TankError> {
         if let Some(previous) = tank.last_changed_at
             && at < previous
         {
@@ -246,6 +252,9 @@ impl<'a> TankFarm<'a> {
         }
         if added_fg == 0 {
             return Ok(tank.clone());
+        }
+        if tank.availability != TankAvailability::InService {
+            return Err(TankError::OutOfService(tank.spec.id.clone()));
         }
         let expected_mass = tank
             .mass_fg
@@ -478,6 +487,11 @@ impl<'a> TankFarm<'a> {
         let withdrawn_fg = self.validate_contents(&tank.spec, &moved)?;
         if remaining_fg.checked_add(withdrawn_fg) != Some(tank.mass_fg) {
             return Err(MovementError::Split(SplitError::InvalidAllocation));
+        }
+        // The actual allocation decides whether this is physical flow. A
+        // positive requested ratio can round to an empty child exactly.
+        if withdrawn_fg > 0 && tank.availability != TankAvailability::InService {
+            return Err(TankError::OutOfService(tank.spec.id.clone()).into());
         }
         if withdrawn_fg > 0 && remaining_fg < tank.spec.envelope.withdrawal_floor_fg() {
             return Err(TankError::BelowWithdrawalFloor {

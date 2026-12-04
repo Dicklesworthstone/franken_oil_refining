@@ -23,6 +23,7 @@ mod identity;
 mod period;
 mod recipe;
 mod release;
+mod tank_availability;
 mod transition;
 pub use recipe::{BlendSettlementError, BlendSettlementReceipt, BlendSettlementResult};
 pub use envelope_transition::{
@@ -34,6 +35,10 @@ pub use period::{
     PhysicalCloseOperation, PhysicalPeriodMass, PhysicalPeriodMaterial, PhysicalPeriodReceipt,
 };
 pub use release::{ModeledReleaseError, ModeledReleaseOperation, ModeledReleaseReceipt};
+pub use tank_availability::{
+    OperatingTankAvailabilityError, OperatingTankAvailabilityReceipt,
+    OperatingTankAvailabilityTransition,
+};
 pub use transition::{OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt};
 
 /// One exact draw from opening tank stock into a declared flowsheet feed.

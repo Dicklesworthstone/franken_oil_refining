@@ -19,7 +19,7 @@ The scheduler stages a clone of the complete native world, driver and queue.
 It settles exactly one native interval, validates its before/after states,
 history, time and process-step increment, then applies the queued events in
 canonical order. Each event must return a native logistics, operating-transition,
-modeled quality-release, envelope-transition, physical-period close or blend
+modeled quality-release, envelope-transition, tank-availability, physical-period close or blend
 receipt matching the actual mutation, or an observation that leaves
 both physical state and native history unchanged. Returned receipts retain
 event keys, full scheduled-event digests and native effect digests so the
@@ -102,7 +102,7 @@ count a settled interval twice. Failed closes preserve state and history.
 
 A close covers the half-open period ending at the current time, before discrete
 effects at that timestamp. A successful interval opens this close opportunity;
-logistics, blends, modeled releases and operating/envelope decisions consume it.
+logistics, blends, modeled releases and operating/envelope/tank-availability decisions consume it.
 A late close refuses. The scheduler additionally requires
 `OperationalEffect::PeriodClose` to use `PriorityClass::Close`; returning a close
 as an observation or under another class rolls back the complete boundary.
@@ -214,6 +214,36 @@ model changes. Native validation remains pending:
 
     cargo test --locked -p forl-flowsheet --test envelope_transition
     cargo test --locked -p forl-world --test envelope_transition
+
+### Tank outages and recovery
+
+`transition_tank_availability(OperatingTankAvailabilityTransition)` stages a
+native tank availability decision at the accepted process cursor and expected
+world head. Its receipt binds the original and new tank/farm identities and
+explicit decision. Contents, origins, quality generation/history, modeled
+specification and remaining coverage stay unchanged. The process sequence, time,
+cumulative material/energy totals and period material projection also stay put.
+
+Out-of-service tanks refuse positive actual receive/draw quantities through the
+shared native primitives. This covers tank charges/rundowns, cargo, lifts,
+transfers, native blends and characterized blends. A late destination refusal
+publishes no earlier tentative withdrawals or process state. Zero actual flow is
+permitted, including a positive requested fraction rounded to an empty child.
+
+`OperationalEffect::TankAvailability` validates the native transition under the
+existing whole-boundary rollback policy. Once accepted, an outage remains in
+force after a subsequent failed interval; recovery needs another pinned decision.
+A successful availability decision consumes the same-time Class-0 close
+opportunity. This is explicit physical availability, not an outage calendar,
+maintenance authority, inferred repair or tank thermal model.
+
+Source regressions cover native state/quality preservation, replay and chronology,
+all movement directions, actual-zero allocations, late rundown refusal, recovery,
+and simultaneous-event or false-observation rollback. Native execution remains
+pending on authorized RCH/DSR hosts:
+
+    cargo test --locked -p forl-tankage --test availability
+    cargo test --locked -p forl-world --test tank_availability --test scheduled_availability
 
 ## Explicit operating decisions
 

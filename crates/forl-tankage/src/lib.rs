@@ -7,6 +7,7 @@
 //! masses. Product tanks have no admitted origin cohorts.
 #![forbid(unsafe_code)]
 
+mod availability;
 mod blend;
 mod characterized;
 mod coverage;
@@ -17,6 +18,10 @@ mod quality_release;
 mod segregation;
 
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
+pub use availability::{
+    TankAvailability, TankAvailabilityTransition, TankAvailabilityTransitionError,
+    TankAvailabilityTransitionReceipt,
+};
 pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
 pub use characterized::{
     CharacterizedBlendError, CharacterizedBlendOutcome, TankBlendProfile, TankProfileError,

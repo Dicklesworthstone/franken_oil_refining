@@ -37,6 +37,9 @@ pub enum TankError {
         remaining_fg: u128,
         minimum_fg: u128,
     },
+    /// Positive actual movement is unavailable until an explicit recovery.
+    /// No numeric refusal is assigned to this provisional physical condition.
+    OutOfService(TankId),
     TimeWentBackwards {
         tank: TankId,
         previous: SimTimeNs,

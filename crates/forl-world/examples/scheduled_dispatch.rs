@@ -19,7 +19,7 @@ use forl_flowsheet::network::{
 };
 use forl_flowsheet::settlement::PlantEnergyBudget;
 use forl_flowsheet::CapacityRate;
-use forl_tankage::{DrawFraction, ReferenceKind, SegClassId, TankContents};
+use forl_tankage::{DrawFraction, ReferenceKind, SegClassId, TankAvailability, TankContents, TankId};
 use forl_unitops::cdu::Draw;
 use forl_world::scheduling::{
     AdvanceBudget, EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
@@ -27,6 +27,7 @@ use forl_world::scheduling::{
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryError, BoundaryOperation,
     IntervalOperation, OperatingEnvelopeTransition, OperatingEnvelopeTransitionError,
+    OperatingTankAvailabilityError, OperatingTankAvailabilityTransition,
     OperationalState, PeriodAccountingError, PeriodContext, PhysicalCloseOperation,
     ProductDestination, ProductRoute, SettlementContext, SettlementError, SettlementResult,
     TankArrival, TankCharge,
@@ -53,6 +54,10 @@ pub enum Action {
     },
     HeatingCapacity {
         rate: CapacityRate,
+    },
+    TankAvailability {
+        tank: TankId,
+        availability: TankAvailability,
     },
     /// A deliberate failing handler, used by rollback regressions.
     Reject,
@@ -84,6 +89,11 @@ impl Action {
             Self::HeatingCapacity { rate } => {
                 out.field(&[5]);
                 out.field(rate.digest().as_bytes());
+            }
+            Self::TankAvailability { tank, availability } => {
+                out.field(&[6]);
+                out.field(tank.as_str().as_bytes());
+                out.field(&[u8::from(*availability == TankAvailability::OutOfService)]);
             }
         }
         Digest32::of("forl.scheduled-dispatch.action.v1", &out.into_bytes())
@@ -187,6 +197,7 @@ pub enum DriverError {
     Boundary(BoundaryError),
     Transition(ExampleTransitionError),
     Envelopes(OperatingEnvelopeTransitionError),
+    TankAvailability(OperatingTankAvailabilityError),
     Period(PeriodAccountingError),
     ScriptedRefusal,
 }
@@ -502,6 +513,16 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
                 .map_err(DriverError::Envelopes)?;
                 self.controls = replacement;
                 OperationalEffect::EnvelopeTransition(receipt)
+            }
+            Action::TankAvailability { tank, availability } => {
+                let receipt = state.transition_tank_availability(OperatingTankAvailabilityTransition {
+                    tank: tank.clone(),
+                    at: state.now(),
+                    expected_head: state.head(),
+                    availability: *availability,
+                    decision: event.payload_digest(),
+                }).map_err(DriverError::TankAvailability)?;
+                OperationalEffect::TankAvailability(receipt)
             }
             Action::Reject => {
                 self.controls.mode = "distillate";

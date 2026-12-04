@@ -291,11 +291,43 @@ This is an estimated homogeneous Newtonian-oil model at a supplied temperature.
 No assay, method qualification, laboratory observation, temperature conversion,
 volume shrinkage or product-release authority is manufactured.
 
+## Explicit tank availability
+
+Existing tank seeds enter `TankAvailability::InService`. The explicit
+`transition_availability(TankAvailabilityTransition)` operation requires the
+current farm digest, tank identity, a monotone timestamp, a changed availability
+state and caller decision evidence. No `TankSpec` or `TankSeed` field is added.
+The world wrapper additionally enforces its accepted process boundary.
+
+The transition changes only availability, its chained history and the last
+accepted tank timestamp. Contents, origins, quality generation/history, modeled
+specification and remaining release coverage survive unchanged. Its receipt
+retains before/after tank and farm identities. Availability history prevents a
+same-time outage/recovery cycle from recreating the original farm identity;
+stale requests cannot overwrite an intervening decision. The provisional tank
+state digest advances to v3 to bind this new state.
+
+Shared receive/draw primitives refuse `TankError::OutOfService` for positive
+actual movement. Transfers and both blend paths inherit these guards, as do
+world charges/rundowns, cargo and lifts. Exact zero flow is allowed even when a
+positive requested ratio apportions to zero; no phantom movement is assumed.
+All checks precede publication, so refused draws spend no coverage and a late
+receiving refusal cannot consume source stock. No numeric refusal is invented.
+
+Outages retain existing physical stock rather than deleting it or rewriting the
+declared geometric/mass envelope. Recovery is explicit; advancing time does not
+restore service. Outage calendars, maintenance authority and thermal consequences
+remain separate plan work. The source regressions cover preserved material and
+quality, all movement directions, chronology/replay, exact-zero draws and atomic
+blend refusal. Native validation remains pending on authorized RCH/DSR hosts:
+
+    cargo test --locked -p forl-tankage --test availability
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "tankage", paths = ["src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
+  { name = "tankage", paths = ["src/availability.rs", "src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
 ]
 ```

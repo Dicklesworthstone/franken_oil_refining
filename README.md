@@ -232,6 +232,14 @@ admit an outage; failed subsequent production retains that outage, and recovery
 requires another explicit transition. New receipts retain both old and new
 envelope declarations. Neither an outage nor a recovery reopens the world.
 
+`transition_tank_availability` separately admits tank outages and recovery.
+Out-of-service tanks retain their material, origin attribution, quality history
+and unspent coverage. Positive actual receipts and withdrawals refuse through
+the shared movement primitives, so charges, rundowns, lifts, transfers and blends
+cannot bypass an outage. Exact zero movement remains valid. Availability and
+decision history are pinned, including an outage/recovery at the same timestamp;
+time passing alone never restores service.
+
 The `period_dispatch` example composes two native closes, actual cargo and an
 intermediate lift at the first close, a heating derating, and an operating-mode
 change on the same running synthetic plant:
@@ -242,6 +250,8 @@ cargo run --locked -p forl-world --example period_dispatch
 cargo test --locked -p forl-world --test period_accounting --test scheduled_periods
 cargo test --locked -p forl-world --test envelope_transition
 cargo test --locked -p forl-flowsheet --test envelope_transition
+cargo test --locked -p forl-tankage --test availability
+cargo test --locked -p forl-world --test tank_availability --test scheduled_availability
 ```
 
 Material accounting covers the complete physical world. The energy close is

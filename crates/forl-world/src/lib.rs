@@ -17,6 +17,8 @@ pub use settlement::{
     ModeledReleaseError, ModeledReleaseOperation, ModeledReleaseReceipt,
     OperatingEnvelopeTransition, OperatingEnvelopeTransitionError,
     OperatingEnvelopeTransitionReceipt,
+    OperatingTankAvailabilityError, OperatingTankAvailabilityReceipt,
+    OperatingTankAvailabilityTransition,
     OperatingTransitionReceipt, OperationalState, ProductDestination, ProductRoute,
     RundownReceipt, SettlementContext, SettlementError, SettlementReceipt, SettlementResult,
     StateError, TankCharge,

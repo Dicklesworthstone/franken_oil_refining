@@ -1,6 +1,6 @@
 use crate::{
     Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage, SegClassId, SimTimeNs,
-    StreamInventory, TankError, TankId, TauRet,
+    StreamInventory, TankAvailability, TankError, TankId, TauRet,
 };
 use forl_types::Encoder;
 
@@ -239,6 +239,8 @@ pub struct Tank {
     pub(crate) quality_history: Digest32,
     pub(crate) coverage: Option<ReleaseCoverage>,
     pub(crate) modeled_specification: Option<ElementQualitySpec>,
+    pub(crate) availability: TankAvailability,
+    pub(crate) availability_history: Digest32,
     pub(crate) last_changed_at: Option<SimTimeNs>,
 }
 
@@ -278,6 +280,16 @@ impl Tank {
         self.coverage.as_ref()
     }
 
+    pub fn availability(&self) -> TankAvailability {
+        self.availability
+    }
+
+    /// Binds explicit outage and recovery decisions, including same-time cycles.
+    /// Availability does not change the material's quality generation.
+    pub fn availability_history_digest(&self) -> Digest32 {
+        self.availability_history
+    }
+
     pub fn last_changed_at(&self) -> Option<SimTimeNs> {
         self.last_changed_at
     }
@@ -289,6 +301,8 @@ impl Tank {
         bytes.field(&self.mass_fg.to_le_bytes());
         bytes.field(&self.generation.to_le_bytes());
         bytes.field(self.quality_history.as_bytes());
+        bytes.field(&[self.availability.tag()]);
+        bytes.field(self.availability_history.as_bytes());
         match &self.coverage {
             None => bytes.field(&[0]),
             Some(coverage) => {
@@ -311,7 +325,7 @@ impl Tank {
             }
         }
         Digest32::of(
-            "forl.tankage.tank-state.provisional.v2",
+            "forl.tankage.tank-state.provisional.v3",
             &bytes.into_bytes(),
         )
     }
