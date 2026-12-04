@@ -1,4 +1,6 @@
-//! BD-029: golden codec vectors and structure-aware decode fuzzing over every canonical codec type in `forl-types`.
+//! BD-029: golden codec vectors and structure-aware decode fuzzing over every canonical codec type BD-029 owns in
+//! `forl-types`. BD-030's time types (`AxisStamp`, `QuadTemporalStamp`, `ClockDecl` and the instants) have their own
+//! pinned golden stamp set in `tests/bd_030.rs`.
 //!
 //! `rows()` builds one fixed value per codec type (every variant of the small enums) and takes its canonical bytes.
 //! - `golden_codec_vectors_are_pinned` compares each row's bytes with the pinned table below, then the table's own

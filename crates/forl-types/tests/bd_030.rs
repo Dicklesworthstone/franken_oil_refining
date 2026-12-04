@@ -174,6 +174,252 @@ fn ten_thousand_generated_cases_per_axis_obey_stamp_laws() {
         }
     }
     assert!(accepted > 1_000 && accepted < 9_000);
+    println!("stamp laws (collected optional): 10000 cases per axis, {accepted} accepted");
+}
+
+/// The collected-ordering laws (`available >= collected >= valid start`) on 10^4 cases per axis, with `collected`
+/// always present: the generator above supplies it on only about half its draws.
+#[test]
+fn ten_thousand_cases_with_collected_present_obey_the_collected_laws() {
+    let mut seed = 911;
+    let (mut accepted, mut before_start, mut after_available) = (0, 0, 0);
+    for _ in 0..10_000 {
+        let (start, end) = (draw(&mut seed), draw(&mut seed));
+        let (available, recorded, sample) = (draw(&mut seed), draw(&mut seed), draw(&mut seed));
+        let expected = start <= end && start <= sample && sample <= available;
+        if start <= end && sample < start {
+            before_start += 1;
+        }
+        if start <= end && start <= sample && sample > available {
+            after_available += 1;
+        }
+        for utc in [false, true] {
+            let ok = if utc {
+                QuadTemporalStamp::new(
+                    TimeAxis::Utc,
+                    (UtcInstant(start), UtcInstant(end)),
+                    Some(UtcInstant(sample)),
+                    UtcInstant(available),
+                    UtcInstant(recorded),
+                    None,
+                )
+                .is_ok()
+            } else {
+                QuadTemporalStamp::new(
+                    world("refinery"),
+                    (SimTimeNs(start), SimTimeNs(end)),
+                    Some(SimTimeNs(sample)),
+                    SimTimeNs(available),
+                    SimTimeNs(recorded),
+                    None,
+                )
+                .is_ok()
+            };
+            assert_eq!(
+                ok, expected,
+                "utc={utc} {start} {end} {sample} {available} {recorded}"
+            );
+        }
+        if expected {
+            accepted += 1;
+        }
+    }
+    println!(
+        "stamp laws (collected present): 10000 cases per axis, {accepted} accepted, {before_start} collected before \
+         valid start, {after_available} available before collected"
+    );
+    assert!(accepted > 500 && before_start > 500 && after_available > 500);
+}
+
+struct XorShift(u64);
+
+impl XorShift {
+    fn next(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+    /// A full-width i64, or one within 2^20 of either end, where overflow lives.
+    fn edge(&mut self) -> i64 {
+        let near = (self.next() % (1 << 20)) as i64;
+        match self.next() % 4 {
+            0 => i64::MAX - near,
+            1 => i64::MIN + near,
+            _ => self.next() as i64,
+        }
+    }
+}
+
+/// The ±292.27-year range as a property: on 10^4 full-width draws, every checked operation equals i64's own checked
+/// arithmetic, overflow is 109 `sim_time_overflow`, and every instant round-trips its codec on both axes.
+#[test]
+fn full_width_i64_arithmetic_is_checked_and_round_trips() {
+    const DRAWS: usize = 10_000;
+    let mut rng = XorShift(0x2545_F491_4F6C_DD1D);
+    let (mut fit, mut overflowed) = (0, 0);
+    for _ in 0..DRAWS {
+        let (a, b) = (rng.edge(), rng.edge());
+        let want = |r: Option<i64>| r.ok_or(TimeRefusal::SimTimeOverflow);
+        assert_eq!(
+            SimTimeNs(a) + SimDurationNs(b),
+            want(a.checked_add(b)).map(SimTimeNs)
+        );
+        assert_eq!(
+            SimTimeNs(a) - SimDurationNs(b),
+            want(a.checked_sub(b)).map(SimTimeNs)
+        );
+        assert_eq!(
+            UtcInstant(a) + SimDurationNs(b),
+            want(a.checked_add(b)).map(UtcInstant)
+        );
+        assert_eq!(
+            UtcInstant(a) - SimDurationNs(b),
+            want(a.checked_sub(b)).map(UtcInstant)
+        );
+        assert_eq!(
+            SimTimeNs(a) - SimTimeNs(b),
+            want(a.checked_sub(b)).map(SimDurationNs)
+        );
+        assert_eq!(
+            UtcInstant(a) - UtcInstant(b),
+            want(a.checked_sub(b)).map(SimDurationNs)
+        );
+        assert_eq!(
+            SimDurationNs(a) + SimDurationNs(b),
+            want(a.checked_add(b)).map(SimDurationNs)
+        );
+        assert_eq!(
+            SimDurationNs(a) - SimDurationNs(b),
+            want(a.checked_sub(b)).map(SimDurationNs)
+        );
+        assert_eq!(SimTimeNs::decode(&SimTimeNs(a).encode()), Ok(SimTimeNs(a)));
+        assert_eq!(
+            UtcInstant::decode(&UtcInstant(a).encode()),
+            Ok(UtcInstant(a))
+        );
+        if a.checked_add(b).is_some() {
+            fit += 1;
+        } else {
+            overflowed += 1;
+        }
+    }
+    println!(
+        "full-width i64 laws: {DRAWS} draws, instant + duration fit {fit}, overflowed {overflowed}"
+    );
+    assert!(
+        fit > 1_000 && overflowed > 1_000,
+        "both outcomes are exercised"
+    );
+}
+
+#[test]
+fn the_range_is_plus_or_minus_292_27_years() {
+    const NS_PER_JULIAN_YEAR: i128 = 31_557_600_000_000_000;
+    assert_eq!(i128::from(i64::MAX) * 100 / NS_PER_JULIAN_YEAR, 29_227);
+    assert_eq!(i128::from(i64::MIN) * 100 / NS_PER_JULIAN_YEAR, -29_227);
+    assert_eq!(
+        SimTimeNs(i64::MAX) + SimDurationNs(1),
+        Err(TimeRefusal::SimTimeOverflow)
+    );
+    assert_eq!(
+        SimTimeNs(i64::MIN) - SimDurationNs(1),
+        Err(TimeRefusal::SimTimeOverflow)
+    );
+}
+
+/// Each `TimeRefusal` is its registered 109 row: code, exit, raiser, subcase and fix, here and through the catalogue.
+#[test]
+fn every_time_refusal_is_its_registered_109_row() {
+    for (error, subcase, fix) in [
+        (
+            TimeRefusal::SimTimeOverflow,
+            "sim_time_overflow",
+            TimeFix::NarrowDomain,
+        ),
+        (
+            TimeRefusal::NonIntegralPeriod,
+            "non_integral_period",
+            TimeFix::DeclareIntegralPeriod,
+        ),
+        (
+            TimeRefusal::NonPositivePeriod,
+            "non_positive_period",
+            TimeFix::DeclareIntegralPeriod,
+        ),
+        (
+            TimeRefusal::AsOfAxisMismatch,
+            "as_of_axis_mismatch",
+            TimeFix::SupplyInput { field: "as_of" },
+        ),
+        (
+            TimeRefusal::AsOfCrossWorld,
+            "as_of_cross_world",
+            TimeFix::SupplyInput { field: "as_of" },
+        ),
+    ] {
+        assert_eq!(
+            (
+                TimeRefusal::CODE,
+                TimeRefusal::EXIT,
+                TimeRefusal::RAISER,
+                error.subcase(),
+                error.fix()
+            ),
+            (109, 3, "forl-types", subcase, fix)
+        );
+        let row = Refusal::try_from(&error).expect("a registered 109 row");
+        assert_eq!(
+            (
+                row.code().value(),
+                row.subcase(),
+                row.exit().value(),
+                row.raised_by()
+            ),
+            (109, Some(subcase), 3, "forl-types")
+        );
+    }
+}
+
+/// The e2e's planted fixtures through the public API: an overflowing instant and a 1/3 s period refuse 109 with exit
+/// 3; a stamp whose axis tag disagrees with its type is a typed rejection, never a silent conversion.
+#[test]
+fn planted_overflow_third_second_and_mismatched_tag_refuse() {
+    let overflow = (SimTimeNs(i64::MAX) + SimDurationNs(1)).unwrap_err();
+    let third = ClockPeriod::rational_seconds(1, 3).unwrap_err();
+    for (error, subcase) in [
+        (overflow, "sim_time_overflow"),
+        (third, "non_integral_period"),
+    ] {
+        let row = Refusal::try_from(&error).unwrap();
+        assert_eq!(
+            (row.code().value(), row.subcase(), row.exit().value()),
+            (109, Some(subcase), 3)
+        );
+    }
+    let sim = AxisStamp::Sim(
+        QuadTemporalStamp::new(
+            world("w"),
+            (SimTimeNs(0), SimTimeNs(1)),
+            None,
+            SimTimeNs(1),
+            SimTimeNs(1),
+            None,
+        )
+        .unwrap(),
+    );
+    let bytes = sim.encode();
+    assert!(
+        QuadTemporalStamp::<UtcInstant>::decode(&bytes).is_err(),
+        "a Sim tag never decodes as Utc"
+    );
+    let utc = utc_stamp(5).encode();
+    assert!(
+        QuadTemporalStamp::<SimTimeNs>::decode(&utc).is_err(),
+        "a Utc tag never decodes as Sim"
+    );
 }
 
 #[test]
@@ -546,4 +792,183 @@ fn even_correctly_hashed_negative_clock_bytes_remain_a_domain_refusal() {
             .unwrap(),
         clock
     );
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// The golden stamp set: every stamp shape (both axes, with and without `collected` and vintage), the bare stamps,
+/// clock declarations of each period kind and the instants at the ends of the range.
+fn golden_stamp_rows() -> Vec<(String, Vec<u8>)> {
+    let mut rows = Vec::new();
+    for (collected, vintage) in [
+        (None, None),
+        (Some(0), None),
+        (None, Some("v")),
+        (Some(0), Some("2026-release")),
+    ] {
+        let utc = QuadTemporalStamp::new(
+            TimeAxis::Utc,
+            (UtcInstant(-11), UtcInstant(1)),
+            collected.map(UtcInstant),
+            UtcInstant(5),
+            UtcInstant(8),
+            vintage.map(|v| VintageId::parse(v).unwrap()),
+        )
+        .unwrap();
+        let sim = QuadTemporalStamp::new(
+            world("refinery-a"),
+            (SimTimeNs(-11), SimTimeNs(1)),
+            collected.map(SimTimeNs),
+            SimTimeNs(5),
+            SimTimeNs(8),
+            vintage.map(|v| VintageId::parse(v).unwrap()),
+        )
+        .unwrap();
+        let tag = format!("collected={collected:?},vintage={vintage:?}");
+        rows.push((
+            format!("QuadTemporalStamp<UtcInstant>[{tag}]"),
+            utc.encode(),
+        ));
+        rows.push((format!("QuadTemporalStamp<SimTimeNs>[{tag}]"), sim.encode()));
+        rows.push((
+            format!("AxisStamp::Utc[{tag}]"),
+            AxisStamp::Utc(utc).encode(),
+        ));
+        rows.push((
+            format!("AxisStamp::Sim[{tag}]"),
+            AxisStamp::Sim(sim).encode(),
+        ));
+    }
+    let name = ClockName::parse("plant-clock").unwrap();
+    for (label, period) in [
+        ("fixed", ClockPeriod::fixed(1_000_000_000).unwrap()),
+        ("rational", ClockPeriod::rational_seconds(3, 2).unwrap()),
+        (
+            "civil",
+            ClockPeriod::Civil(CalendarRuleId::parse("month").unwrap()),
+        ),
+    ] {
+        let clock = ClockDecl::new(name.clone(), period, SimDurationNs(-3)).unwrap();
+        rows.push((format!("ClockDecl[{label}]"), clock.encode()));
+    }
+    for n in [i64::MIN, -1, 0, 1, i64::MAX] {
+        rows.push((format!("SimTimeNs({n})"), SimTimeNs(n).encode()));
+        rows.push((format!("UtcInstant({n})"), UtcInstant(n).encode()));
+    }
+    rows
+}
+
+/// The golden stamp set's canonical bytes, in `golden_stamp_rows()` order. Generated once from this crate's encoders
+/// (2026-12-03) and pinned: a change is a wire-format change and needs a migration record, never a quiet re-pin.
+const GOLDEN_STAMPS: [(&str, &str); 29] = [
+    (
+        "QuadTemporalStamp<UtcInstant>[collected=None,vintage=None]",
+        "0101010108f5ffffffffffffff08010000000000000001000805000000000000000808000000000000000100",
+    ),
+    (
+        "QuadTemporalStamp<SimTimeNs>[collected=None,vintage=None]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff08010000000000000001000805000000000000000808000000000000000100",
+    ),
+    (
+        "AxisStamp::Utc[collected=None,vintage=None]",
+        "0101010108f5ffffffffffffff08010000000000000001000805000000000000000808000000000000000100",
+    ),
+    (
+        "AxisStamp::Sim[collected=None,vintage=None]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff08010000000000000001000805000000000000000808000000000000000100",
+    ),
+    (
+        "QuadTemporalStamp<UtcInstant>[collected=Some(0),vintage=None]",
+        "0101010108f5ffffffffffffff08010000000000000001010800000000000000000805000000000000000808000000000000000100",
+    ),
+    (
+        "QuadTemporalStamp<SimTimeNs>[collected=Some(0),vintage=None]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff08010000000000000001010800000000000000000805000000000000000808000000000000000100",
+    ),
+    (
+        "AxisStamp::Utc[collected=Some(0),vintage=None]",
+        "0101010108f5ffffffffffffff08010000000000000001010800000000000000000805000000000000000808000000000000000100",
+    ),
+    (
+        "AxisStamp::Sim[collected=Some(0),vintage=None]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff08010000000000000001010800000000000000000805000000000000000808000000000000000100",
+    ),
+    (
+        "QuadTemporalStamp<UtcInstant>[collected=None,vintage=Some(\"v\")]",
+        "0101010108f5ffffffffffffff080100000000000000010008050000000000000008080000000000000001010176",
+    ),
+    (
+        "QuadTemporalStamp<SimTimeNs>[collected=None,vintage=Some(\"v\")]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff080100000000000000010008050000000000000008080000000000000001010176",
+    ),
+    (
+        "AxisStamp::Utc[collected=None,vintage=Some(\"v\")]",
+        "0101010108f5ffffffffffffff080100000000000000010008050000000000000008080000000000000001010176",
+    ),
+    (
+        "AxisStamp::Sim[collected=None,vintage=Some(\"v\")]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff080100000000000000010008050000000000000008080000000000000001010176",
+    ),
+    (
+        "QuadTemporalStamp<UtcInstant>[collected=Some(0),vintage=Some(\"2026-release\")]",
+        "0101010108f5ffffffffffffff080100000000000000010108000000000000000008050000000000000008080000000000000001010c323032362d72656c65617365",
+    ),
+    (
+        "QuadTemporalStamp<SimTimeNs>[collected=Some(0),vintage=Some(\"2026-release\")]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff080100000000000000010108000000000000000008050000000000000008080000000000000001010c323032362d72656c65617365",
+    ),
+    (
+        "AxisStamp::Utc[collected=Some(0),vintage=Some(\"2026-release\")]",
+        "0101010108f5ffffffffffffff080100000000000000010108000000000000000008050000000000000008080000000000000001010c323032362d72656c65617365",
+    ),
+    (
+        "AxisStamp::Sim[collected=Some(0),vintage=Some(\"2026-release\")]",
+        "010101000a726566696e6572792d6108f5ffffffffffffff080100000000000000010108000000000000000008050000000000000008080000000000000001010c323032362d72656c65617365",
+    ),
+    (
+        "ClockDecl[fixed]",
+        "01010b706c616e742d636c6f636b01000800ca9a3b0000000008fdffffffffffffff",
+    ),
+    (
+        "ClockDecl[rational]",
+        "01010b706c616e742d636c6f636b010008002f68590000000008fdffffffffffffff",
+    ),
+    (
+        "ClockDecl[civil]",
+        "01010b706c616e742d636c6f636b0101056d6f6e746808fdffffffffffffff",
+    ),
+    ("SimTimeNs(-9223372036854775808)", "080000000000000080"),
+    ("UtcInstant(-9223372036854775808)", "080000000000000080"),
+    ("SimTimeNs(-1)", "08ffffffffffffffff"),
+    ("UtcInstant(-1)", "08ffffffffffffffff"),
+    ("SimTimeNs(0)", "080000000000000000"),
+    ("UtcInstant(0)", "080000000000000000"),
+    ("SimTimeNs(1)", "080100000000000000"),
+    ("UtcInstant(1)", "080100000000000000"),
+    ("SimTimeNs(9223372036854775807)", "08ffffffffffffff7f"),
+    ("UtcInstant(9223372036854775807)", "08ffffffffffffff7f"),
+];
+
+/// `Digest32::of(GOLDEN_STAMP_TAG, body)` over the rows framed as canonical fields; computed independently (Python,
+/// LEB128 framing and `b3sum`) when the set was pinned. The e2e compares it across ISAs.
+const GOLDEN_STAMP_TAG: &str = "forl.test.bd-030.golden-stamps.v1";
+const GOLDEN_STAMP_DIGEST: &str =
+    "7d1fdc3b2afc1a7146ae16f845433742ebb223facf8c3e0646a3e8b45dd01e3e";
+
+#[test]
+fn golden_stamp_vectors_are_pinned() {
+    let rows = golden_stamp_rows();
+    assert_eq!(rows.len(), GOLDEN_STAMPS.len(), "one pinned vector per row");
+    let mut body = Encoder::new();
+    for ((name, bytes), (want_name, want)) in rows.iter().zip(GOLDEN_STAMPS) {
+        assert_eq!(name, want_name, "row order");
+        assert_eq!(hex(bytes), want, "{name}: canonical bytes");
+        body.field(name.as_bytes());
+        body.field(bytes);
+    }
+    let digest = Digest32::of(GOLDEN_STAMP_TAG, &body.into_bytes()).to_string();
+    println!("golden stamp digest {digest} over {} rows", rows.len());
+    assert_eq!(digest, GOLDEN_STAMP_DIGEST, "the golden stamp set's digest");
 }

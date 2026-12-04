@@ -1,15 +1,32 @@
 //! Exact times, availability and recurrence declarations (ADR-024).
 //!
-//! ```compile_fail
+//! The compile-fail checks below pin rustc's error code, so each fails for its stated reason (BD-030).
+//!
+//! ```compile_fail,E0308
 //! use forl_types::{QuadTemporalStamp, SimTimeNs, UtcInstant};
 //! fn same(a: QuadTemporalStamp<SimTimeNs>, b: QuadTemporalStamp<UtcInstant>) -> bool { a == b }
 //! ```
-//! ```compile_fail
+//! ```compile_fail,E0308
 //! use forl_types::{QuadTemporalStamp, SimTimeNs, UtcInstant};
 //! fn publish(_: QuadTemporalStamp<UtcInstant>) {}
 //! fn wrong(stamp: QuadTemporalStamp<SimTimeNs>) { publish(stamp); }
 //! ```
-//! ```compile_fail
+//! ```compile_fail,E0308
+//! use forl_types::{QuadTemporalStamp, SimTimeNs, UtcInstant};
+//! fn record(_: QuadTemporalStamp<SimTimeNs>) {}
+//! fn wrong(stamp: QuadTemporalStamp<UtcInstant>) { record(stamp); }
+//! ```
+//! ```compile_fail,E0308
+//! use forl_types::{SimTimeNs, UtcInstant};
+//! fn needs_sim(_: SimTimeNs) {}
+//! needs_sim(UtcInstant(1));
+//! ```
+//! ```compile_fail,E0308
+//! use forl_types::{SimTimeNs, UtcInstant};
+//! fn needs_utc(_: UtcInstant) {}
+//! needs_utc(SimTimeNs(1));
+//! ```
+//! ```compile_fail,E0308
 //! use forl_types::{SimTimeNs, UtcInstant};
 //! let _ = SimTimeNs(0) + UtcInstant(1);
 //! ```
@@ -35,6 +52,10 @@ pub struct UtcInstant(pub i64);
 pub struct SimDurationNs(pub i64);
 
 pub type DurationNs = SimDurationNs;
+
+/// Retired names of the time types (ADR-024): `Tick` was the earlier name of `SimTimeNs`. It survives only in this
+/// record. xtask's `bd_030_tombstone` test fails on any Rust identifier `Tick` in the workspace.
+pub const RETIRED_TIME_ALIASES: &[(&str, &str)] = &[("Tick", "SimTimeNs")];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TimeFix {
@@ -103,7 +124,7 @@ mod sealed {
 
 /// An instant on the simulated or UTC axis.
 ///
-/// ```compile_fail
+/// ```compile_fail,E0277
 /// use forl_types::AxisInstant;
 /// #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
 /// struct OtherEpoch(i64);
