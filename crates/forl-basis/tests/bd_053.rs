@@ -456,7 +456,7 @@ fn grammar_r_st_1_10k_property_and_129_byte_refusal() {
     // 10,000 deterministic pseudo-random strings: accepted iff R-ST-1 regex matches!
     let alphabet: &[u8] =
         b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._- /+():[]@!#$";
-    let mut state: u64 = 0x53_BD_0053_9E37_79B9;
+    let mut state: u64 = 0x53BD_0053_9E37_79B9;
     let mut accepted = 0usize;
     let mut rejected = 0usize;
     for case in 0..10_000usize {
@@ -631,5 +631,153 @@ fn namespace_rename_preserves_lineage_digest() {
     assert_eq!(
         e_forl.source_lineage_digest(Some("forl-")),
         e_frefine.source_lineage_digest(Some("frefine-"))
+    );
+}
+
+#[test]
+fn round5_guard_bind_hardening_and_tbp_refinery_wiring() {
+    use forl_basis::{TbpBasisPair, TbpBindingError, TbpSpeciesBinding};
+    use forl_types::{DependencyRef, ReferenceKind};
+
+    let inv = load_fs_inventory();
+    let cat = ForlCatalogue::new();
+
+    // 1. Spoofed FsRead provenance (token not in FS corpus or mismatched origin.id) MUST fail closed!
+    let spoof_missing = CatalogueEntry {
+        id: SpeciesToken::parse("forl.sneaky").unwrap(),
+        slot: Some(TbpSpecies::Isobutane),
+        origin: SpeciesOrigin::FsRead {
+            id: FsSpeciesIdText::parse("forl.sneaky").unwrap(),
+            fs_rev: FS_REV_PINNED.into(),
+            pack: "fake".into(),
+        },
+        payload_bytes: b"spoofed".to_vec(),
+    };
+    assert!(matches!(
+        guard_bind(&spoof_missing, &inv, &cat),
+        Err(IsomerError::CrosswalkUnresolved { .. })
+    ));
+    let spoof_mismatch = CatalogueEntry {
+        id: SpeciesToken::parse("C4H10").unwrap(),
+        slot: Some(TbpSpecies::NormalButane),
+        origin: SpeciesOrigin::FsRead {
+            id: FsSpeciesIdText::parse("N2").unwrap(),
+            fs_rev: FS_REV_PINNED.into(),
+            pack: "seed-v1/n2".into(),
+        },
+        payload_bytes: b"fs_rev=819d36bd96;pack=kitchen-v1/lpg-n-butane;manifest=data/matdb/kitchen-v1/gases/lpg-n-butane-species/manifest.tsv;species=C4H10;name=n-butane;cas=106-97-8".to_vec(),
+    };
+    assert!(matches!(
+        guard_bind(&spoof_mismatch, &inv, &cat),
+        Err(IsomerError::CrosswalkUnresolved { .. })
+    ));
+
+    // 2. guard_bind refuses bare multi-isomer formulas, R1 hyphen/dot spellings, and invalid prefix grammar!
+    for bad_id in ["C5H12", "forl.i-C4H10", "forl-i-C4H10", "forl-C4H10"] {
+        let entry = CatalogueEntry {
+            id: SpeciesToken::parse(bad_id).unwrap(),
+            slot: Some(TbpSpecies::Isobutane),
+            origin: SpeciesOrigin::FixtureOnly {
+                store: FixtureStoreId::new("fixture-r5"),
+                prefix: "forl".into(),
+            },
+            payload_bytes: b"bad-formula".to_vec(),
+        };
+        let err = guard_bind(&entry, &inv, &cat).unwrap_err();
+        assert!(
+            matches!(err, IsomerError::ForbiddenFormulaMint { .. }),
+            "`{bad_id}` must fail R-ST-4 in guard_bind, got {err:?}"
+        );
+    }
+    assert!(!is_forbidden_multi_isomer_formula("C4He"));
+    assert!(is_rejected_r1_formula_spelling("forl-i-C4H10"));
+
+    let bad_px = CatalogueEntry {
+        id: SpeciesToken::parse("fixture.isobutane").unwrap(),
+        slot: Some(TbpSpecies::Isobutane),
+        origin: SpeciesOrigin::FixtureOnly {
+            store: FixtureStoreId::new("fixture-r5"),
+            prefix: "bad/prefix".into(),
+        },
+        payload_bytes: b"x".to_vec(),
+    };
+    let err_px = guard_bind(&bad_px, &inv, &cat).unwrap_err();
+    assert_eq!(err_px.to_refusal().unwrap().code().value(), 511);
+
+    // 3. source_lineage_digest uses word-boundary prefix stripping (doesn't corrupt `normal-butane` when prefix=`al`).
+    let e_mid = CatalogueEntry {
+        id: SpeciesToken::parse("al.isobutane").unwrap(),
+        slot: Some(TbpSpecies::Isobutane),
+        origin: SpeciesOrigin::FixtureOnly {
+            store: FixtureStoreId::new("fixture-r5"),
+            prefix: "al-".into(),
+        },
+        payload_bytes: b"kind=normal-butane;id=al.isobutane".to_vec(),
+    };
+    let e_other = CatalogueEntry {
+        id: SpeciesToken::parse("zz.isobutane").unwrap(),
+        slot: Some(TbpSpecies::Isobutane),
+        origin: SpeciesOrigin::FixtureOnly {
+            store: FixtureStoreId::new("fixture-r5"),
+            prefix: "zz-".into(),
+        },
+        payload_bytes: b"kind=normal-butane;id=zz.isobutane".to_vec(),
+    };
+    assert_eq!(
+        e_mid.source_lineage_digest(Some("al-")),
+        e_other.source_lineage_digest(Some("zz-"))
+    );
+
+    // 4. TbpBasisPair::refinery (BD-052) is wired to reject R1 spellings, C4+ formulas, and banned §54.1 prefixes!
+    let dep = |k: &str| DependencyRef {
+        kind: ReferenceKind::parse(k).unwrap(),
+        digest: Digest32::of_content(k.as_bytes()),
+    };
+    let std_ref = ReferenceKind::parse("std-gas-298k").unwrap();
+    let scope = fixture_scope("fixture-px");
+    for rejected in ["forl.i-C4H10", "C4H8", "fchem.isobutane", "foil.isobutane"] {
+        let res = TbpBasisPair::refinery(
+            &dep("tbp5c-v1"),
+            |slot| {
+                let tok = if slot == TbpSpecies::Isobutane {
+                    SpeciesToken::parse(rejected).unwrap()
+                } else if slot == TbpSpecies::ElementalSulfur {
+                    SpeciesToken::parse("S").unwrap()
+                } else {
+                    qualify(slot, &scope).unwrap().token
+                };
+                Some(TbpSpeciesBinding {
+                    token: tok,
+                    standard_state: std_ref.clone(),
+                })
+            },
+            |lump| Some(dep(&format!("lump-{lump:?}"))),
+        );
+        assert!(
+            matches!(res, Err(TbpBindingError::ReservedSpecies(ref t)) if t.as_str() == rejected),
+            "TbpBasisPair::refinery must reject `{rejected}` on Isobutane, got {:?}",
+            res.err()
+        );
+    }
+    // Honest control: qualifying every TbpSpecies through BD-053's qualify() admits TbpBasisPair::refinery cleanly!
+    let honest = TbpBasisPair::refinery(
+        &dep("tbp5c-v1"),
+        |slot| {
+            let tok = if slot == TbpSpecies::ElementalSulfur {
+                SpeciesToken::parse("S").unwrap()
+            } else {
+                qualify(slot, &scope).unwrap().token
+            };
+            Some(TbpSpeciesBinding {
+                token: tok,
+                standard_state: std_ref.clone(),
+            })
+        },
+        |lump| Some(dep(&format!("lump-{lump:?}"))),
+    );
+    assert!(
+        honest.is_ok(),
+        "BD-053 qualified species must admit TbpBasisPair::refinery cleanly: {:?}",
+        honest.err()
     );
 }

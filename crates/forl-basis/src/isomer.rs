@@ -516,7 +516,12 @@ fn replace_bytes(haystack: &[u8], needle: &[u8], replacement: &[u8]) -> Vec<u8> 
     let mut out = Vec::with_capacity(haystack.len());
     let mut i = 0;
     while i < haystack.len() {
-        if i + needle.len() <= haystack.len() && &haystack[i..i + needle.len()] == needle {
+        let at_word_start =
+            i == 0 || !(haystack[i - 1].is_ascii_alphanumeric() || haystack[i - 1] == b'_');
+        if at_word_start
+            && i + needle.len() <= haystack.len()
+            && &haystack[i..i + needle.len()] == needle
+        {
             out.extend_from_slice(replacement);
             i += needle.len();
         } else {
@@ -572,11 +577,13 @@ pub fn is_forbidden_multi_isomer_formula(s: &str) -> bool {
         return false;
     }
     while i < bytes.len() {
-        if !bytes[i].is_ascii_uppercase() {
+        let elem = bytes[i];
+        if !elem.is_ascii_uppercase() {
             return false;
         }
         i += 1;
-        if i < bytes.len() && bytes[i].is_ascii_lowercase() {
+        // Single-letter H never takes a lowercase suffix here (prevents matching `C4He`).
+        if elem != b'H' && i < bytes.len() && bytes[i].is_ascii_lowercase() {
             i += 1;
         }
         while i < bytes.len() && bytes[i].is_ascii_digit() {
@@ -587,19 +594,29 @@ pub fn is_forbidden_multi_isomer_formula(s: &str) -> bool {
 }
 
 /// True when `token` uses R1's rejected formula-qualified spelling (`<px>.i-C4H10`, `<px>.n-C4H10`,
-/// `<px>.C4H10`, `<px>.sub.i-C4H10`, etc.).
+/// `<px>.C4H10`, `<px>.sub.i-C4H10`, `<px>-i-C4H10`, `<px>-C4H10`, etc.).
 pub fn is_rejected_r1_formula_spelling(token: &str) -> bool {
-    let Some((_, tail)) = token.rsplit_once('.') else {
-        return false;
+    let check_tail = |tail: &str| {
+        let tail_core = tail
+            .strip_prefix("n-")
+            .or_else(|| tail.strip_prefix("i-"))
+            .or_else(|| tail.strip_prefix("iso-"))
+            .or_else(|| tail.strip_prefix("t-"))
+            .or_else(|| tail.strip_prefix("sec-"))
+            .unwrap_or(tail);
+        is_forbidden_multi_isomer_formula(tail_core)
     };
-    let tail_core = tail
-        .strip_prefix("n-")
-        .or_else(|| tail.strip_prefix("i-"))
-        .or_else(|| tail.strip_prefix("iso-"))
-        .or_else(|| tail.strip_prefix("t-"))
-        .or_else(|| tail.strip_prefix("sec-"))
-        .unwrap_or(tail);
-    is_forbidden_multi_isomer_formula(tail_core)
+    if let Some((_, tail)) = token.rsplit_once('.')
+        && check_tail(tail)
+    {
+        return true;
+    }
+    if let Some((_, tail)) = token.rsplit_once('-')
+        && is_forbidden_multi_isomer_formula(tail)
+    {
+        return true;
+    }
+    false
 }
 
 /// Prefix-independent lineage digest for a `tbp5c-v1` slot (§54.1).
@@ -1013,9 +1030,16 @@ pub fn guard_bind(
     corpus: &FsIdInventory,
     catalogue: &ForlCatalogue,
 ) -> Result<(), IsomerError> {
-    // 1. Check origin minting / prefix rules (914) before allowing any bind.
-    match &candidate.origin {
-        SpeciesOrigin::FsRead { .. } => {}
+    // 1. Check origin provenance & minting / prefix rules before allowing any bind.
+    let is_forl_origin = match &candidate.origin {
+        SpeciesOrigin::FsRead { id, .. } => {
+            if candidate.id != *id.as_token() || corpus.get(&candidate.id).is_none() {
+                return Err(IsomerError::CrosswalkUnresolved {
+                    slot: candidate.id.as_str().to_string(),
+                });
+            }
+            false
+        }
         SpeciesOrigin::UnratifiedShared { prefix, store } => {
             return Err(IsomerError::PrefixUnratified {
                 prefix: prefix.clone(),
@@ -1034,27 +1058,41 @@ pub fn guard_bind(
                     ),
                 });
             }
-            if is_banned_prefix(&ruling.prefix) || is_banned_prefix(candidate.id.as_str()) {
+            SpeciesToken::parse(&ruling.prefix)?;
+            if prefix_stem(&ruling.prefix).is_empty()
+                || is_banned_prefix(&ruling.prefix)
+                || is_banned_prefix(candidate.id.as_str())
+            {
                 return Err(IsomerError::PrefixUnratified {
                     prefix: ruling.prefix.clone(),
                     store: "shared".into(),
-                    reason: "prefix is banned by §54.1".into(),
+                    reason: "prefix is empty or banned by §54.1".into(),
                 });
             }
+            true
         }
         SpeciesOrigin::FixtureOnly { store, prefix } => {
-            if store.as_str().trim().is_empty()
+            if store.as_str().trim().is_empty() {
+                return Err(IsomerError::PrefixUnratified {
+                    prefix: prefix.clone(),
+                    store: "<empty>".into(),
+                    reason: "isolated fixture store id must be non-empty".into(),
+                });
+            }
+            SpeciesToken::parse(prefix)?;
+            if prefix_stem(prefix).is_empty()
                 || is_banned_prefix(prefix)
                 || is_banned_prefix(candidate.id.as_str())
             {
                 return Err(IsomerError::PrefixUnratified {
                     prefix: prefix.clone(),
                     store: store.as_str().to_string(),
-                    reason: "fixture store id empty or prefix banned by §54.1".into(),
+                    reason: "prefix is empty or banned by §54.1".into(),
                 });
             }
+            true
         }
-    }
+    };
 
     // 2. Exact byte-equality collision check against upstream FS corpus (no case folding).
     let candidate_digest = candidate.content_digest();
@@ -1079,6 +1117,24 @@ pub fn guard_bind(
             candidate_digest,
             source: CollisionSource::ForlCatalogue,
         });
+    }
+
+    // 4. For FORL-minted or fixture entries, enforce R-ST-4 (no bare multi-isomer formulas or R1
+    //    formula-qualified spellings) and §54.2 MaterialState guard (elemental S is never a gas species).
+    if is_forl_origin {
+        if candidate.slot == Some(TbpSpecies::ElementalSulfur) {
+            return Err(IsomerError::MaterialNotSpecies {
+                slot: TbpSpecies::ElementalSulfur,
+            });
+        }
+        if is_forbidden_multi_isomer_formula(candidate.id.as_str())
+            || is_rejected_r1_formula_spelling(candidate.id.as_str())
+        {
+            return Err(IsomerError::ForbiddenFormulaMint {
+                token: candidate.id.as_str().to_string(),
+                reason: "FORL catalogue entries must not bind bare multi-isomer formulas or R1 formula spellings (R-ST-4)".into(),
+            });
+        }
     }
 
     Ok(())

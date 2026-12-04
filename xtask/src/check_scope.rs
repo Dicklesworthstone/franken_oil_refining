@@ -552,9 +552,7 @@ impl ScopeAstCollector<'_> {
                     match expanded[idx].as_str() {
                         "self" => idx += 1,
                         "super" => {
-                            if base.pop().is_none() {
-                                return None;
-                            }
+                            base.pop()?;
                             idx += 1;
                         }
                         _ => break,

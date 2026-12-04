@@ -77,7 +77,11 @@ impl TbpSpecies {
             "SO2" => SulfurDioxide,
             "C3H6" | "C5H12" | "C6H6" | "C7H8" | "C5H12O" | "C2H6O" | "Ar" | "He" | "Ne"
             | "SF6" => return false,
-            _ => return true,
+            other => {
+                return !crate::isomer::is_forbidden_multi_isomer_formula(other)
+                    && !crate::isomer::is_rejected_r1_formula_spelling(other)
+                    && !crate::isomer::is_banned_prefix(other);
+            }
         };
         self == owner
     }

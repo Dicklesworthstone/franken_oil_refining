@@ -6,9 +6,9 @@
 //!
 //! Exits strictly per §69.7 with NO `FORL-REF` code printed:
 //! - `0`: clean (warnings allowed at 80%..100%);
-//! - `8`: finding (validation failure under P1 S1 G02-Q2, >= 100% without valid amendment,
-//!   >= ceiling without net-negative delta or covering amendment, program total freeze,
-//!   ceremony share > 15%, fixture bytes exceeded, or bead-size > 3 kLOC/bead);
+//! - `8`: finding (validation failure under P1 S1 G02-Q2, at or above 100% without valid
+//!   amendment, at or above ceiling without net-negative delta or covering amendment, program
+//!   total freeze, ceremony share over 15%, fixture bytes exceeded, or bead-size over 3 kLOC/bead);
 //! - `2`: malformed TOML/JSONL, missing `cap_cadence`, or bad CLI args;
 //! - `5`: unreadable root, registry, issues file, or source file;
 //! - `6`: ambiguous crate match or duplicate crate row.
