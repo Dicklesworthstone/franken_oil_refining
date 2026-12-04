@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use syn::visit::{self, Visit};
-use syn::{ExprPath, File, ItemMod, ItemUse, TypePath, Visibility};
+use syn::{Block, ExprPath, File, ItemMod, ItemTrait, ItemType, ItemUse, TypePath, Visibility};
 
 pub const SCHEMA: &str = "forl.check_scope.v1";
 
@@ -271,73 +271,72 @@ fn parse_charter_toml(text: &str, label: &str) -> Result<CrateCharter, (i32, Str
     Ok(CrateCharter { families })
 }
 
-/// Simple deterministic glob matcher supporting `*` (single segment), `?` (single non-`/` char),
-/// and `**` (zero or more path segments).
+/// Simple deterministic `O(|p| * |t|)` glob matcher supporting `*` (single segment), `?`
+/// (single non-`/` char), and `**` (zero or more path segments).
 pub fn glob_match(pattern: &str, text: &str) -> bool {
     let p: Vec<char> = pattern.trim_start_matches("./").chars().collect();
     let t: Vec<char> = text.trim_start_matches("./").chars().collect();
-    glob_rec(&p, &t)
+    let cols = t.len() + 1;
+    let mut memo = vec![0u8; (p.len() + 1) * cols];
+    glob_memo(&p, &t, 0, 0, cols, &mut memo)
 }
 
-fn glob_rec(p: &[char], t: &[char]) -> bool {
-    let (mut pi, mut ti) = (0usize, 0usize);
-    while pi < p.len() {
-        if pi + 1 < p.len() && p[pi] == '*' && p[pi + 1] == '*' {
-            // Collapse consecutive `*` and optional following `/`.
-            let mut next_pi = pi + 2;
-            while next_pi < p.len() && p[next_pi] == '*' {
-                next_pi += 1;
-            }
-            if next_pi < p.len() && p[next_pi] == '/' {
-                // `**/` matches zero or more directories.
-                if glob_rec(&p[next_pi + 1..], &t[ti..]) {
-                    return true;
-                }
+fn glob_memo(p: &[char], t: &[char], pi: usize, ti: usize, cols: usize, memo: &mut [u8]) -> bool {
+    let idx = pi * cols + ti;
+    if memo[idx] != 0 {
+        return memo[idx] == 2;
+    }
+    let res = if pi == p.len() {
+        ti == t.len()
+    } else if pi + 1 < p.len() && p[pi] == '*' && p[pi + 1] == '*' {
+        let mut next_pi = pi + 2;
+        while next_pi < p.len() && p[next_pi] == '*' {
+            next_pi += 1;
+        }
+        if next_pi < p.len() && p[next_pi] == '/' {
+            let mut ok = glob_memo(p, t, next_pi + 1, ti, cols, memo);
+            if !ok {
                 for k in ti..t.len() {
-                    if t[k] == '/' && glob_rec(&p[next_pi + 1..], &t[k + 1..]) {
-                        return true;
+                    if t[k] == '/' && glob_memo(p, t, next_pi + 1, k + 1, cols, memo) {
+                        ok = true;
+                        break;
                     }
                 }
-                return false;
             }
-            // Trailing `**` or `**suffix` matches any characters including `/`.
-            for k in ti..=t.len() {
-                if glob_rec(&p[next_pi..], &t[k..]) {
-                    return true;
-                }
-            }
-            return false;
-        }
-        if p[pi] == '*' {
-            let next_pi = pi + 1;
-            let mut k = ti;
-            loop {
-                if glob_rec(&p[next_pi..], &t[k..]) {
-                    return true;
-                }
-                if k >= t.len() || t[k] == '/' {
-                    return false;
-                }
-                k += 1;
-            }
-        }
-        if ti >= t.len() {
-            return false;
-        }
-        if p[pi] == '?' {
-            if t[ti] == '/' {
-                return false;
-            }
-            pi += 1;
-            ti += 1;
-        } else if p[pi] == t[ti] {
-            pi += 1;
-            ti += 1;
+            ok
         } else {
-            return false;
+            let mut ok = false;
+            for k in ti..=t.len() {
+                if glob_memo(p, t, next_pi, k, cols, memo) {
+                    ok = true;
+                    break;
+                }
+            }
+            ok
         }
-    }
-    ti == t.len()
+    } else if p[pi] == '*' {
+        let mut ok = false;
+        let mut k = ti;
+        loop {
+            if glob_memo(p, t, pi + 1, k, cols, memo) {
+                ok = true;
+                break;
+            }
+            if k >= t.len() || t[k] == '/' {
+                break;
+            }
+            k += 1;
+        }
+        ok
+    } else if ti >= t.len() {
+        false
+    } else if p[pi] == '?' {
+        t[ti] != '/' && glob_memo(p, t, pi + 1, ti + 1, cols, memo)
+    } else {
+        p[pi] == t[ti] && glob_memo(p, t, pi + 1, ti + 1, cols, memo)
+    };
+    memo[idx] = if res { 2 } else { 1 };
+    res
 }
 
 fn family_matches_path(fam: &CharterFamily, crate_rel_path: &str) -> bool {
@@ -369,10 +368,42 @@ fn file_to_mod_path(crate_rel_path: &str) -> Vec<String> {
     parts
 }
 
+/// Resolve a `#[path = "..."]` attribute value lexically relative to the declaring file's directory
+/// (plus any enclosing inline `mod` names) into an intra-crate module path under `src/`.
+fn resolve_attr_path(crate_rel: &str, inline_mods: &[String], raw: &str) -> Option<Vec<String>> {
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(parent) = Path::new(crate_rel).parent() {
+        for seg in parent.to_string_lossy().replace('\\', "/").split('/') {
+            if !seg.is_empty() && seg != "." {
+                parts.push(seg.to_string());
+            }
+        }
+    }
+    parts.extend(inline_mods.iter().cloned());
+    for seg in raw.replace('\\', "/").split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            other => parts.push(other.to_string()),
+        }
+    }
+    let norm = parts.join("/");
+    if !norm.starts_with("src/") {
+        return None;
+    }
+    let target = file_to_mod_path(&norm);
+    (!target.is_empty()).then_some(target)
+}
+
 /// Discover workspace crates under `crates/*` plus top-level `xtask/` (if present).
 pub fn discover_workspace_crates(
     root: &Path,
 ) -> Result<BTreeMap<String, Vec<PathBuf>>, (i32, String)> {
+    if !root.is_dir() {
+        return Err((5, format!("unreadable root {}", root.display())));
+    }
     let mut map: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
     let mut candidates = Vec::new();
     let crates_dir = root.join("crates");
@@ -433,8 +464,10 @@ struct RawRef {
 
 struct ScopeAstCollector<'a> {
     file: &'a str,
+    crate_rel: &'a str,
     src_family: &'a str,
     cur_mod: Vec<String>,
+    inline_mods: Vec<String>,
     top_mods: &'a BTreeSet<String>,
     aliases: BTreeMap<String, Vec<String>>,
     /// Top-level item names defined directly inside each module (for precise glob re-export resolution).
@@ -512,19 +545,20 @@ impl ScopeAstCollector<'_> {
             };
         match expanded[0].as_str() {
             "crate" => Some(expanded[1..].to_vec()),
-            "self" => {
-                let mut base = self.cur_mod.clone();
-                base.extend(expanded[1..].iter().cloned());
-                Some(base)
-            }
-            "super" => {
+            "self" | "super" => {
                 let mut base = self.cur_mod.clone();
                 let mut idx = 0;
-                while idx < expanded.len() && expanded[idx] == "super" {
-                    if base.pop().is_none() {
-                        return None;
+                while idx < expanded.len() {
+                    match expanded[idx].as_str() {
+                        "self" => idx += 1,
+                        "super" => {
+                            if base.pop().is_none() {
+                                return None;
+                            }
+                            idx += 1;
+                        }
+                        _ => break,
                     }
-                    idx += 1;
                 }
                 base.extend(expanded[idx..].iter().cloned());
                 Some(base)
@@ -563,19 +597,64 @@ impl<'ast> Visit<'ast> for ScopeAstCollector<'_> {
         visit::visit_file(self, node);
     }
 
+    fn visit_block(&mut self, node: &'ast Block) {
+        let prev_aliases = self.aliases.clone();
+        visit::visit_block(self, node);
+        self.aliases = prev_aliases;
+    }
+
     fn visit_item_mod(&mut self, node: &'ast ItemMod) {
         if attrs_mark_test(&node.attrs) {
             return;
         }
+        // Catch `#[path = "..."] mod sneaky;` smuggling another family's source file into this module.
+        if node.content.is_none() {
+            let is_reexport = !matches!(node.vis, Visibility::Inherited);
+            for attr in &node.attrs {
+                if attr.path().is_ident("path")
+                    && let syn::Meta::NameValue(nv) = &attr.meta
+                    && let syn::Expr::Lit(el) = &nv.value
+                    && let syn::Lit::Str(s) = &el.lit
+                    && let Some(target) =
+                        resolve_attr_path(self.crate_rel, &self.inline_mods, &s.value())
+                {
+                    if is_reexport {
+                        self.reexports
+                            .entry((self.cur_mod.clone(), node.ident.to_string()))
+                            .or_default()
+                            .push(target.clone());
+                    }
+                    self.record_ref(target, node.ident.span().start().line);
+                }
+            }
+            return;
+        }
         if let Some((_, items)) = &node.content {
             let prev_aliases = self.aliases.clone();
-            self.cur_mod.push(node.ident.to_string());
+            let mod_name = node.ident.to_string();
+            self.cur_mod.push(mod_name.clone());
+            self.inline_mods.push(mod_name);
             self.record_defined_items(items);
             collect_scope_aliases(items, &mut self.aliases);
             visit::visit_item_mod(self, node);
+            self.inline_mods.pop();
             self.cur_mod.pop();
             self.aliases = prev_aliases;
         }
+    }
+
+    fn visit_item_trait(&mut self, node: &'ast ItemTrait) {
+        if attrs_mark_test(&node.attrs) {
+            return;
+        }
+        visit::visit_item_trait(self, node);
+    }
+
+    fn visit_item_type(&mut self, node: &'ast ItemType) {
+        if attrs_mark_test(&node.attrs) {
+            return;
+        }
+        visit::visit_item_type(self, node);
     }
 
     fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
@@ -825,7 +904,7 @@ pub fn check_crate(
         .iter()
         .map(|f| (f.name.clone(), 0))
         .collect();
-    let mut family_forbid: BTreeMap<String, BTreeSet<String>> = charter
+    let family_forbid: BTreeMap<String, BTreeSet<String>> = charter
         .families
         .iter()
         .map(|f| (f.name.clone(), f.forbid_imports.clone()))
@@ -908,11 +987,13 @@ pub fn check_crate(
     let mut all_globs: BTreeMap<Vec<String>, Vec<Vec<String>>> = BTreeMap::new();
     let mut all_refs: Vec<RawRef> = Vec::new();
 
-    for (repo_rel, _crate_rel, mod_path, fam, ast) in &parsed_files {
+    for (repo_rel, crate_rel, mod_path, fam, ast) in &parsed_files {
         let mut col = ScopeAstCollector {
             file: repo_rel,
+            crate_rel,
             src_family: fam,
             cur_mod: mod_path.clone(),
+            inline_mods: Vec::new(),
             top_mods: &top_mods,
             aliases: BTreeMap::new(),
             defined_items: BTreeMap::new(),
@@ -934,7 +1015,7 @@ pub fn check_crate(
     }
 
     for r in all_refs {
-        let Some(forbids) = family_forbid.get_mut(&r.src_family) else {
+        let Some(forbids) = family_forbid.get(&r.src_family) else {
             continue;
         };
         if forbids.is_empty() {

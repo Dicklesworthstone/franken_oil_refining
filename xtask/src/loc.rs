@@ -80,19 +80,49 @@ pub fn count_rust_loc(src: &str) -> u64 {
         }
         // Any other non-whitespace token marks this line as code!
         line_has_code = true;
+        let at_word_start =
+            i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
 
-        // Skip raw string literal `r###"..."###` / `br###"..."###` so embedded `//` or `/*` is not a comment.
-        if (b == b'r' || (b == b'b' && i + 1 < bytes.len() && bytes[i + 1] == b'r'))
+        // Skip byte/char literals (`'"'`, `b'"'`, `'\''`, `'\u{...}'`) without breaking lifetimes (`'a`).
+        if at_word_start
+            && b == b'b'
+            && i + 1 < bytes.len()
+            && bytes[i + 1] == b'\''
+            && let Some(end_idx) = skip_char_literal(bytes, i + 1)
+        {
+            i = end_idx;
+            continue;
+        }
+        if b == b'\''
+            && let Some(end_idx) = skip_char_literal(bytes, i)
+        {
+            i = end_idx;
+            continue;
+        }
+
+        // Skip raw string literal `r###"..."###` / `br###"..."###` / `cr###"..."###` so embedded `//` or `/*` is not a comment.
+        if at_word_start
+            && (b == b'r'
+                || ((b == b'b' || b == b'c') && i + 1 < bytes.len() && bytes[i + 1] == b'r'))
             && let Some(end_idx) = skip_raw_string(bytes, i, &mut loc, &mut line_has_code)
         {
             i = end_idx;
             continue;
         }
-        // Skip normal string literal `"..."` (may span lines).
-        if b == b'"' {
-            i += 1;
+        // Skip normal / byte / C string literal (`"..."`, `b"..."`, `c"..."`; may span lines).
+        if b == b'"'
+            || (at_word_start
+                && (b == b'b' || b == b'c')
+                && i + 1 < bytes.len()
+                && bytes[i + 1] == b'"')
+        {
+            i += if b == b'"' { 1 } else { 2 };
             while i < bytes.len() {
                 if bytes[i] == b'\\' && i + 1 < bytes.len() {
+                    if bytes[i + 1] == b'\n' {
+                        loc += 1;
+                        line_has_code = true;
+                    }
                     i += 2;
                     continue;
                 }
@@ -118,6 +148,38 @@ pub fn count_rust_loc(src: &str) -> u64 {
     loc
 }
 
+/// Skip a Rust char literal starting at `bytes[start] == b'\''` (`'c'`, `'\''`, `'\x20'`, `'\u{1F600}'`),
+/// returning `None` for lifetimes (`'a`, `'static`).
+fn skip_char_literal(bytes: &[u8], start: usize) -> Option<usize> {
+    if start >= bytes.len() || bytes[start] != b'\'' {
+        return None;
+    }
+    if start + 2 < bytes.len() && bytes[start + 1] == b'\\' {
+        // Escaped char literal: scan past `\\.` until closing `'` on the same line (bounded; allows `\u{00_1F_600}`).
+        let mut j = start + 3;
+        let limit = (start + 64).min(bytes.len());
+        while j < limit && bytes[j] != b'\n' {
+            if bytes[j] == b'\'' {
+                return Some(j + 1);
+            }
+            j += 1;
+        }
+        return None;
+    }
+    // Single-codepoint char literal (ASCII or multi-byte UTF-8) closed by `'`.
+    let rest = std::str::from_utf8(&bytes[start + 1..]).ok()?;
+    let ch = rest.chars().next()?;
+    if ch == '\n' || ch == '\'' {
+        return None;
+    }
+    let after = start + 1 + ch.len_utf8();
+    if after < bytes.len() && bytes[after] == b'\'' {
+        Some(after + 1)
+    } else {
+        None
+    }
+}
+
 fn skip_raw_string(
     bytes: &[u8],
     start: usize,
@@ -125,7 +187,7 @@ fn skip_raw_string(
     line_has_code: &mut bool,
 ) -> Option<usize> {
     let mut j = start;
-    if bytes[j] == b'b' {
+    if bytes[j] == b'b' || bytes[j] == b'c' {
         j += 1;
     }
     if j >= bytes.len() || bytes[j] != b'r' {
@@ -200,8 +262,8 @@ impl CrateLocRow {
             "crate": self.krate,
             "counted_loc": self.counted_loc,
             "planned_kloc": self.planned_kloc,
-            "effective_planned_kloc": self.effective_planned_kloc,
-            "ceiling_kloc": self.ceiling_kloc,
+            "effective_planned_kloc": (self.effective_planned_kloc * 10000.0).round() / 10000.0,
+            "ceiling_kloc": (self.ceiling_kloc * 10000.0).round() / 10000.0,
             "usage": (self.usage * 10000.0).round() / 10000.0,
             "state": self.state,
             "amendment_id": self.amendment_id,
@@ -361,6 +423,14 @@ fn load_loc_budget(path: &Path) -> Result<Result<LocBudgetRows, Vec<LocFinding>>
 
 fn validate_against_crates(budget: &LocBudgetRows, crates: &CratesRows) -> Vec<LocFinding> {
     let mut findings = Vec::new();
+    let phase_idx = |p: &str| -> Option<usize> {
+        let norm = crates
+            .phase_branches
+            .get(p)
+            .map(String::as_str)
+            .unwrap_or(p);
+        crates.phase_order.iter().position(|x| x == norm)
+    };
     for (name, c_row) in &crates.crates {
         let Some(b_row) = budget.crates.get(name) else {
             findings.push(LocFinding {
@@ -372,6 +442,29 @@ fn validate_against_crates(budget: &LocBudgetRows, crates: &CratesRows) -> Vec<L
             });
             continue;
         };
+        let first_idx = phase_idx(&c_row.first);
+        for (phase, &alloc) in &b_row.by_phase {
+            match phase_idx(phase) {
+                None => findings.push(LocFinding {
+                    rule: "loc/by-phase-unknown-phase".into(),
+                    krate: name.clone(),
+                    detail: format!(
+                        "crate `{name}` by_phase names unknown phase `{phase}` (not in crates.toml phases)"
+                    ),
+                }),
+                Some(idx) if alloc > 0.0 && first_idx.is_some_and(|fi| idx < fi) => {
+                    findings.push(LocFinding {
+                        rule: "loc/by-phase-before-first".into(),
+                        krate: name.clone(),
+                        detail: format!(
+                            "crate `{name}` allocates {alloc:.1} kLOC to `{phase}` before its first slice `{}`",
+                            c_row.first
+                        ),
+                    });
+                }
+                Some(_) => {}
+            }
+        }
         match parse_kloc_range(&c_row.kloc_m6) {
             Ok(Some((lo, hi, open_lo))) => {
                 let in_range = if open_lo {
@@ -463,10 +556,8 @@ fn walk_fixture_bytes(
     seen: &mut BTreeSet<PathBuf>,
 ) -> Result<u64, (i32, String)> {
     let mut total = 0u64;
-    let entries = match std::fs::read_dir(dir) {
-        Ok(e) => e,
-        Err(_) => return Ok(0),
-    };
+    let entries =
+        std::fs::read_dir(dir).map_err(|e| (5, format!("unreadable {}: {e}", dir.display())))?;
     for e in entries {
         let p = e
             .map_err(|err| (5, format!("unreadable {}: {err}", dir.display())))?
@@ -511,7 +602,7 @@ fn check_bead_sizes(
 ) -> Result<(), (i32, String)> {
     let text = std::fs::read_to_string(issues_path)
         .map_err(|e| (5, format!("unreadable {}: {e}", issues_path.display())))?;
-    let mut counts: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+    let mut counts: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
     let norm_phase = |p: &str| -> String {
         crates
             .phase_branches
@@ -590,13 +681,13 @@ fn check_bead_sizes(
                     counts
                         .entry((m5.to_string(), ph.clone()))
                         .or_default()
-                        .push(bid.clone());
+                        .insert(bid.clone());
                 }
             } else {
                 counts
                     .entry((c.to_string(), ph.clone()))
                     .or_default()
-                    .push(bid.clone());
+                    .insert(bid.clone());
             }
         }
     }
@@ -608,7 +699,7 @@ fn check_bead_sizes(
             }
             let ph = norm_phase(phase);
             let owners = counts.get(&(name.clone(), ph.clone()));
-            let n = owners.map_or(0, Vec::len);
+            let n = owners.map_or(0, BTreeSet::len);
             if n == 0 {
                 findings.push(LocFinding {
                     rule: "loc/bead-size-zero-owners".into(),
@@ -786,7 +877,12 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
         }
     }
     let base_discovered = match &opts.base_root {
-        Some(base) => Some(discover_workspace_crates(base)?),
+        Some(base) => {
+            if !base.is_dir() {
+                return Err((5, format!("unreadable --base {}", base.display())));
+            }
+            Some(discover_workspace_crates(base)?)
+        }
         None => None,
     };
 
@@ -839,7 +935,7 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
         let orig_planned_lines = (row.planned_kloc * 1000.0).round() as u64;
         let orig_ceiling_lines = (row.ceiling_kloc * 1000.0).round() as u64;
         let eff_planned_kloc = amend
-            .map(|a| a.new_planned_kloc.max(row.planned_kloc))
+            .map(|a| a.new_planned_kloc)
             .unwrap_or(row.planned_kloc);
         let eff_ceiling_kloc = eff_planned_kloc * 1.15;
         let eff_planned_lines = (eff_planned_kloc * 1000.0).round() as u64;
@@ -849,11 +945,6 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
             0.0
         } else {
             counted as f64 / eff_planned_lines as f64
-        };
-        let orig_usage = if orig_planned_lines == 0 {
-            0.0
-        } else {
-            counted as f64 / orig_planned_lines as f64
         };
 
         let state = if counted >= eff_ceiling_lines {
@@ -880,8 +971,6 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
                 });
                 "ceiling_blocked".to_string()
             }
-        } else if counted >= orig_ceiling_lines && amend.is_some() {
-            "amended_above_original_ceiling".to_string()
         } else if counted >= eff_planned_lines {
             findings.push(LocFinding {
                 rule: "loc/over-100-without-amend".into(),
@@ -892,17 +981,22 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
                 ),
             });
             "over_100_blocked".to_string()
-        } else if counted >= orig_planned_lines && amend.is_some() {
-            "amended".to_string()
-        } else if counted >= warn_lines {
-            warnings.push(format!(
-                "crate `{name}` at {:.1}% of planned LOC ({counted}/{eff_planned_lines})",
-                usage * 100.0
-            ));
-            "warn_80".to_string()
         } else {
-            let _ = orig_usage;
-            "ok".to_string()
+            if counted >= warn_lines {
+                warnings.push(format!(
+                    "crate `{name}` at {:.1}% of planned LOC ({counted}/{eff_planned_lines})",
+                    usage * 100.0
+                ));
+            }
+            if counted >= orig_ceiling_lines && amend.is_some() {
+                "amended_above_original_ceiling".to_string()
+            } else if counted >= orig_planned_lines && amend.is_some() {
+                "amended".to_string()
+            } else if counted >= warn_lines {
+                "warn_80".to_string()
+            } else {
+                "ok".to_string()
+            }
         };
 
         crate_rows.push(CrateLocRow {
@@ -941,7 +1035,7 @@ pub fn run_loc(opts: &LocOptions) -> Result<LocReport, (i32, String)> {
             .values()
             .map(|r| {
                 latest_amendment(&budget.amendments, &r.name)
-                    .map(|a| a.new_planned_kloc.max(r.planned_kloc) * 1.15)
+                    .map(|a| a.new_planned_kloc * 1.15)
                     .unwrap_or(r.ceiling_kloc)
             })
             .sum()

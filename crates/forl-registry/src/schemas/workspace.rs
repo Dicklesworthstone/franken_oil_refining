@@ -927,14 +927,7 @@ impl RegistrySchema for LocBudget {
     fn parse(bytes: &[u8]) -> R<LocBudgetRows> {
         let doc = document(LOC_BUDGET, bytes)?;
         let mut root = Obj::root(LOC_BUDGET, &doc);
-        let schema = root.str("schema")?;
-        if schema != "forl.loc_budget.v1" {
-            return root.fail(
-                ErrorKind::BadValue,
-                "schema",
-                format!("expected forl.loc_budget.v1, got {schema:?}"),
-            );
-        }
+        root.schema("schema", "forl.loc_budget.v1")?;
         let counting_rule = root.text("counting_rule")?;
         let ceremony_cap_pct = root.float("ceremony_cap_pct")?;
         if !(ceremony_cap_pct > 0.0 && ceremony_cap_pct <= 100.0) {
@@ -1053,6 +1046,14 @@ impl RegistrySchema for LocBudget {
                     "duplicate crate budget row",
                 ));
             }
+        }
+
+        if crates.is_empty() {
+            return Err(root.invariant(
+                "loc_budget/empty",
+                "crate",
+                "loc_budget.toml must declare at least one crate row",
+            ));
         }
 
         let mut amendments = Vec::new();

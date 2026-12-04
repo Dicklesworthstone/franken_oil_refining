@@ -820,3 +820,262 @@ fn check_scope_l9_forbid_imports_reexport_unmapped_ambiguous_malformed_and_live_
     let parsed = LocBudget::parse(&live_bytes).expect("live registries/loc_budget.toml must parse");
     assert_eq!(parsed.crates.len(), 75);
 }
+
+#[test]
+fn round4_hardening_char_literals_amend_warn_by_phase_block_scope_path_attr_and_schema_errors() {
+    use forl_registry::ErrorKind;
+    use xtask::check_scope::glob_match;
+
+    // 1. count_rust_loc must NOT open a fake string literal on `'"'`, `b'"'`, `'\''`, lifetimes `'a`,
+    //    or identifier suffixes before `"`, so following comments & blank lines are excluded accurately!
+    let src_with_quote_char = concat!(
+        "pub fn lexer<'a>(s: &'a str) -> bool {\n",
+        "    let a = '\"';\n",
+        "    let b = b'\"';\n",
+        "    let c = '\\'';\n",
+        "    let d = '\\u{00_00_22}';\n",
+        "    // comment after char-quote must NOT be counted!\n",
+        "\n",
+        "    /* block comment after char-quote\n",
+        "       spanning two lines */\n",
+        "    let r = r#\"// not a comment\"#;\n",
+        "    a == '\"' && b == b'\"' && c == '\\'' && d == '\"' && !r.is_empty() && !s.is_empty()\n",
+        "}\n",
+    );
+    assert_eq!(
+        count_rust_loc(src_with_quote_char),
+        8,
+        "char literals containing quotes must not swallow subsequent comments/blank lines"
+    );
+
+    // 2. LocBudget::parse emits ErrorKind::SchemaVersion on bad schema & rejects empty `crate = []`.
+    let bad_schema = base_budget_header(100).replace("forl.loc_budget.v1", "forl.loc_budget.v99")
+        + "\n[[crate]]\nname = \"x\"\nplanned_kloc = 1.0\nceiling_kloc = 1.15\nby_phase = { WK0 = 1.0 }\ncharter = \"c\"\njustification = \"j\"\n";
+    let err_schema = LocBudget::parse(bad_schema.as_bytes()).unwrap_err();
+    assert!(
+        matches!(err_schema.kind, ErrorKind::SchemaVersion { .. }),
+        "expected SchemaVersion, got {:?}",
+        err_schema.kind
+    );
+    let missing_crates = base_budget_header(100);
+    let err_missing = LocBudget::parse(missing_crates.as_bytes()).unwrap_err();
+    assert!(
+        matches!(err_missing.kind, ErrorKind::MissingField),
+        "expected MissingField, got {:?}",
+        err_missing.kind
+    );
+    let empty_crates = format!("crate = []\n{}", base_budget_header(100));
+    let err_empty = LocBudget::parse(empty_crates.as_bytes()).unwrap_err();
+    assert!(
+        matches!(
+            err_empty.kind,
+            ErrorKind::Invariant {
+                rule: "loc_budget/empty"
+            }
+        ),
+        "expected loc_budget/empty, got {:?}",
+        err_empty.kind
+    );
+
+    // 3. `loc` validation: unknown phase in `by_phase`, allocation before `first`, duplicate `crate:*` label
+    //    on one bead not double-counting, amended crate still warning at >= 80% of new planned, and bad `--base` -> exit 5.
+    let w = work_dir("r4_loc");
+    write_min_crates_toml(
+        &w.join("registries/crates.toml"),
+        &[("forl-late", "K", "M2", "1.0-12.0")],
+    );
+    write_crate_src(&w, "forl-late", &rust_lines(100));
+
+    let bad_phase = format!(
+        "{}\n[[crate]]\nname = \"forl-late\"\nplanned_kloc = 2.0\nceiling_kloc = 2.3\nby_phase = {{ BOGUS = 2.0 }}\ncharter = \"c\"\njustification = \"j\"\n",
+        base_budget_header(1024)
+    );
+    std::fs::write(w.join("registries/loc_budget.toml"), bad_phase).unwrap();
+    let o_bp = run_xtask(&["loc", "--root", w.to_str().unwrap(), "--skip-bead-size"]);
+    assert_eq!(o_bp.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_bp)
+            .iter()
+            .any(|v| v["rule"] == "loc/by-phase-unknown-phase")
+    );
+
+    let early_phase = format!(
+        "{}\n[[crate]]\nname = \"forl-late\"\nplanned_kloc = 2.0\nceiling_kloc = 2.3\nby_phase = {{ M0 = 1.0, M2 = 1.0 }}\ncharter = \"c\"\njustification = \"j\"\n",
+        base_budget_header(1024)
+    );
+    std::fs::write(w.join("registries/loc_budget.toml"), early_phase).unwrap();
+    let o_ep = run_xtask(&["loc", "--root", w.to_str().unwrap(), "--skip-bead-size"]);
+    assert_eq!(o_ep.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_ep)
+            .iter()
+            .any(|v| v["rule"] == "loc/by-phase-before-first")
+    );
+
+    // Duplicate `crate:forl-late` label on one bead must count as 1 owner (6.0/1 = 6.0 > 3.0 -> exit 8).
+    let valid_6k = format!(
+        "{}\n[[crate]]\nname = \"forl-late\"\nplanned_kloc = 6.0\nceiling_kloc = 6.9\nby_phase = {{ M2 = 6.0 }}\ncharter = \"c\"\njustification = \"j\"\n",
+        base_budget_header(1024)
+    );
+    std::fs::write(w.join("registries/loc_budget.toml"), &valid_6k).unwrap();
+    let dup_label_iss = w.join("dup_label.jsonl");
+    std::fs::write(
+        &dup_label_iss,
+        "{\"id\":\"b1\",\"external_ref\":\"BD-700\",\"title\":\"dup labels\",\"issue_type\":\"task\",\"labels\":[\"crate:forl-late\",\"crate:forl-late\",\"phase:M2\"]}\n",
+    )
+    .unwrap();
+    let o_dl = run_xtask(&[
+        "loc",
+        "--root",
+        w.to_str().unwrap(),
+        "--issues",
+        dup_label_iss.to_str().unwrap(),
+    ]);
+    assert_eq!(o_dl.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_dl)
+            .iter()
+            .any(|v| v["rule"] == "loc/bead-size-exceeded")
+    );
+
+    // Amended crate at 85% of new planned (e.g. planned 1.0 -> amended 1.5, counted 1280 = 85.3%) MUST emit a warning!
+    let amended_budget = format!(
+        "{}\n[[crate]]\nname = \"forl-late\"\nplanned_kloc = 1.0\nceiling_kloc = 1.15\nby_phase = {{ M2 = 1.0 }}\ncharter = \"c\"\njustification = \"j\"\n\n[[amendment]]\nid = \"BUDGET-AMEND-001\"\ncrate = \"forl-late\"\nnew_scope = \"expanded scope\"\ngate_served = \"G-WS-01\"\nnew_planned_kloc = 1.5\nowner_approval_role = \"project_owner\"\n",
+        base_budget_header(1024)
+    );
+    std::fs::write(w.join("registries/loc_budget.toml"), amended_budget).unwrap();
+    write_crate_src(&w, "forl-late", &rust_lines(1280));
+    let o_aw = run_xtask(&["loc", "--root", w.to_str().unwrap(), "--skip-bead-size"]);
+    assert_eq!(o_aw.status.code(), Some(0));
+    assert!(
+        parse_jsonl(&o_aw).iter().any(|v| v["kind"] == "warning"),
+        "amended crate >= 80% of new planned must still emit warning"
+    );
+
+    // Non-existent `--base` must exit 5 (unreadable), never silently zero-delta.
+    let o_base = run_xtask(&[
+        "loc",
+        "--root",
+        w.to_str().unwrap(),
+        "--base",
+        w.join("does_not_exist").to_str().unwrap(),
+        "--skip-bead-size",
+    ]);
+    assert_eq!(o_base.status.code(), Some(5));
+
+    // 4. `check-scope`: `self::super::backend::scale`, `#[path = "../backend/mod.rs"] mod sneaky;`,
+    //    function-local alias scoping (no leak to sibling fn), and polynomial `glob_match` on repeated `**`.
+    assert!(!glob_match(
+        "**/**/**/**/**/**/**/nope.rs",
+        "a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u.rs"
+    ));
+
+    let ws = work_dir("r4_scope");
+    let opt = ws.join("crates/forl-opt");
+    std::fs::create_dir_all(opt.join("src/checker")).unwrap();
+    std::fs::create_dir_all(opt.join("src/backend")).unwrap();
+    std::fs::write(
+        opt.join("Cargo.toml"),
+        "[package]\nname = \"forl-opt\"\nversion = \"0.0.0\"\nedition = \"2024\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("CONTRACT.md"),
+        "# forl-opt\n\n```charter\nfamilies = [\n  { name = \"root\", paths = [\"src/lib.rs\"] },\n  { name = \"checker\", paths = [\"src/checker/**\"], forbid_imports = [\"backend\"] },\n  { name = \"backend\", paths = [\"src/backend/**\"] },\n  { name = \"neutral\", paths = [\"src/neutral.rs\"] },\n]\n```\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("src/lib.rs"),
+        "pub mod backend;\npub mod checker;\npub mod neutral;\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("src/backend/mod.rs"),
+        "pub fn scale(x: f64) -> f64 { x }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("src/neutral.rs"),
+        "pub fn id(x: f64) -> f64 { x }\n",
+    )
+    .unwrap();
+
+    // 4a. `self::super::backend::scale` must be caught!
+    std::fs::write(
+        opt.join("src/checker/mod.rs"),
+        "pub fn verify(x: f64) -> f64 { self::super::backend::scale(x) }\n",
+    )
+    .unwrap();
+    let o_ss = run_xtask(&["check-scope", "--root", ws.to_str().unwrap()]);
+    assert_eq!(o_ss.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_ss)
+            .iter()
+            .any(|v| v["rule"] == "L-9/forbidden-import" && v["to_family"] == "backend")
+    );
+
+    // 4b. `#[path = "../backend/mod.rs"] mod sneaky;` directly in checker must be caught!
+    std::fs::write(
+        opt.join("src/checker/mod.rs"),
+        "#[path = \"../backend/mod.rs\"]\nmod sneaky;\npub fn verify(x: f64) -> f64 { x }\n",
+    )
+    .unwrap();
+    let o_pa = run_xtask(&["check-scope", "--root", ws.to_str().unwrap()]);
+    assert_eq!(o_pa.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_pa)
+            .iter()
+            .any(|v| v["rule"] == "L-9/forbidden-import" && v["to_family"] == "backend")
+    );
+
+    // 4c. Transitive `#[path = "backend/mod.rs"] pub mod sneaky;` through neutral must also be caught!
+    std::fs::write(
+        opt.join("src/neutral.rs"),
+        "#[path = \"backend/mod.rs\"]\npub mod sneaky;\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("src/checker/mod.rs"),
+        "use crate::neutral::sneaky::scale;\npub fn verify(x: f64) -> f64 { scale(x) }\n",
+    )
+    .unwrap();
+    let o_pt = run_xtask(&["check-scope", "--root", ws.to_str().unwrap()]);
+    assert_eq!(o_pt.status.code(), Some(8));
+    assert!(
+        parse_jsonl(&o_pt)
+            .iter()
+            .any(|v| v["rule"] == "L-9/forbidden-import" && v["to_family"] == "backend")
+    );
+
+    // 4d. Function-local `use crate::neutral as s;` inside `fn f1` must NOT leak into `fn f2`
+    //     (where `s::scale` refers to local `mod s`, NOT `neutral::scale` which re-exports `backend::scale`!).
+    std::fs::write(
+        opt.join("src/neutral.rs"),
+        "pub fn id(x: f64) -> f64 { x }\npub use crate::backend::scale;\n",
+    )
+    .unwrap();
+    std::fs::write(
+        opt.join("src/checker/mod.rs"),
+        concat!(
+            "pub fn f1(x: f64) -> f64 {\n",
+            "    use crate::neutral as s;\n",
+            "    s::id(x)\n",
+            "}\n",
+            "pub mod s {\n",
+            "    pub fn scale(x: f64) -> f64 { x }\n",
+            "}\n",
+            "pub fn f2(x: f64) -> f64 {\n",
+            "    s::scale(x)\n",
+            "}\n",
+        ),
+    )
+    .unwrap();
+    let o_blk = run_xtask(&["check-scope", "--root", ws.to_str().unwrap()]);
+    assert_eq!(
+        o_blk.status.code(),
+        Some(0),
+        "function-local alias must not leak across sibling functions:\nstdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&o_blk.stdout),
+        String::from_utf8_lossy(&o_blk.stderr)
+    );
+}
