@@ -873,7 +873,9 @@ fn refusal_record(r: &forl_types::Refusal) -> Value {
 /// `lint registries`: the CI entry of the registry loader. Each file is read through `forl_store::read_registry_file`
 /// (so a missing file is the store's registered 506) and parsed by `forl_registry::load` (the function the S1 loader
 /// calls, so a planted file gets the same lint id from both). For owner_rulings it also runs BD-001's Day-1 lint with
-/// its file inputs. Exit 5 when a file or an input cannot be read, 8 on any rejection, 2 on bad usage, else 0.
+/// its file inputs. When decision_classes and human_acts both load, it loads them as a pair (BD-079's cross-file rules,
+/// `forl_registry::schemas::load_authority`). Exit 5 when a file or an input cannot be read, 8 on any rejection, 2 on
+/// bad usage, else 0.
 fn lint_registries(args: &[String]) -> i32 {
     use forl_registry::{ErrorKind, Milestone, owner_lint};
     let root = root_of(args);
@@ -914,6 +916,8 @@ fn lint_registries(args: &[String]) -> i32 {
         }
     }
     let (mut unreadable, mut rejected) = (false, false);
+    // BD-079's two registries also load as a pair: the acts a class names and the classes an act names must exist.
+    let mut authority: BTreeMap<String, (String, Vec<u8>)> = BTreeMap::new();
     for (name, path) in &files {
         let Some(info) = forl_registry::schema(name) else {
             return err(&format!("lint registries: no schema named {name:?}"));
@@ -947,6 +951,9 @@ fn lint_registries(args: &[String]) -> i32 {
             Ok(rows) => {
                 rec["verdict"] = json!("loaded");
                 rec["rows"] = json!(rows);
+                if matches!(name.as_str(), "decision_classes" | "human_acts") {
+                    authority.insert(name.clone(), (path.display().to_string(), bytes.clone()));
+                }
             }
             Err(e) if matches!(e.kind, ErrorKind::NotInstalled { .. }) => {
                 rec["verdict"] = json!("not_installed")
@@ -1041,6 +1048,36 @@ fn lint_registries(args: &[String]) -> i32 {
                 _ => rejected = true,
             }
         }
+    }
+    if let (Some((cf, cb)), Some((af, ab))) = (
+        authority.get("decision_classes"),
+        authority.get("human_acts"),
+    ) {
+        let mut rec = json!({"kind": "registry_pair", "registries": ["decision_classes", "human_acts"],
+                             "files": [cf, af], "owner": "BD-079", "installed": installed.as_str()});
+        match forl_registry::schemas::load_authority(cb, ab) {
+            Ok(a) => {
+                rec["verdict"] = json!("loaded");
+                rec["epochs"] = json!({"decision_classes": a.classes_epoch.to_string(),
+                                       "human_acts": a.acts_epoch.to_string()});
+            }
+            Err(e) => {
+                rejected = true;
+                rec["verdict"] = json!("rejected");
+                rec["registry"] = json!(e.registry);
+                rec["lint_id"] = json!(e.lint_id());
+                rec["row"] = json!(e.row);
+                rec["path"] = json!(e.path);
+                rec["detail"] = json!(e.detail);
+                rec["refusal"] = match e.refusal() {
+                    Some(Ok(r)) => refusal_record(&r),
+                    Some(Err(c)) => json!({"catalogue_error": c.detail}),
+                    None => Value::Null,
+                };
+                eprintln!("registries: {e}");
+            }
+        }
+        print_json(&rec);
     }
     if unreadable {
         5

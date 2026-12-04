@@ -18,9 +18,9 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, Gates, HumanBudget, LocBudget,
-    Milestones, OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus,
-    Sources, Tenants,
+    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DecisionClasses, DepsAllowlist, Gates,
+    HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, OwnerRulings,
+    PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -125,7 +125,8 @@ fn every_registry_file_has_a_schema_and_parses() {
     for (name, bytes) in &files {
         let info = forl_registry::schema(name)
             .unwrap_or_else(|| panic!("registries/{name}.toml has no schema in forl-registry"));
-        let rows = load(name, Milestone::Wk0, bytes).unwrap_or_else(|e| panic!("{e}"));
+        // Each file loads at its schema's phase (BD-079's two registries are M0's).
+        let rows = load(name, info.phase, bytes).unwrap_or_else(|e| panic!("{e}"));
         assert!(rows > 0, "{name} parsed to no rows");
         let canon = canonical(name, bytes).expect("canonical rendering");
         lines.push(format!(
@@ -229,8 +230,10 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "archive_snapshots" => same_rows::<ArchiveSnapshots>(bytes, rev.as_bytes()),
             "close_policy" => same_rows::<ClosePolicy>(bytes, rev.as_bytes()),
             "crates" => same_rows::<Crates>(bytes, rev.as_bytes()),
+            "decision_classes" => same_rows::<DecisionClasses>(bytes, rev.as_bytes()),
             "deps_allowlist" => same_rows::<DepsAllowlist>(bytes, rev.as_bytes()),
             "gates" => same_rows::<Gates>(bytes, rev.as_bytes()),
+            "human_acts" => same_rows::<HumanActs>(bytes, rev.as_bytes()),
             "human_budget" => same_rows::<HumanBudget>(bytes, rev.as_bytes()),
             "loc_budget" => same_rows::<LocBudget>(bytes, rev.as_bytes()),
             "milestones" => same_rows::<Milestones>(bytes, rev.as_bytes()),
@@ -250,9 +253,11 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
 }
 
 fn same_rows_any(name: &str, bytes: &[u8]) {
-    // Determinism: two parses of the same bytes give the same value.
-    let a = load(name, Milestone::Wk0, bytes);
-    let b = load(name, Milestone::Wk0, bytes);
+    // Determinism: two parses of the same bytes give the same value, at the schema's phase.
+    let at = forl_registry::schema(name).expect("a schema").phase;
+    let a = load(name, at, bytes);
+    let b = load(name, at, bytes);
+    assert!(a.is_ok(), "{name}: {a:?}");
     assert_eq!(a, b, "{name}: nondeterministic parse");
 }
 

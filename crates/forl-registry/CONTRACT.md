@@ -10,9 +10,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 ## API
 
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
-  thirteen schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, deps_allowlist, human_budget,
-  milestones, open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035) and
-  tenants. `SCHEMAS` lists them; adding
+  fifteen schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, decision_classes and
+  human_acts (M0; schema owner BD-079), deps_allowlist, human_budget, milestones, open_data_02_rows, owner_rulings,
+  premise_attribution, refusals, sources (schema owner BD-035) and tenants. `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
   the bytes (no placeholder rows, no empty set).
@@ -23,6 +23,19 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   `registry/bad-value`, `registry/bad-id`, `registry/schema-version`, or a registry's own invariant such as
   `archive/part-unlisted` or `owner_rulings/<rule>`) and `refusal()`: 902 `input_schema_unsupported`, subcase `registry_load_rejected`, exit 5,
   raised by forl-registry, its text naming the file, row and lint id. `NotInstalled` is not a 902.
+- `schemas::load_authority(classes, acts)` (BD-079; §44.5–§44.8, FE-14) parses `decision_classes.toml` and
+  `human_acts.toml`, runs the rules that need both (`human_acts/unknown-class`, `decision_classes/unknown-act`,
+  `decision_classes/act-outside-jurisdiction`) and returns `Authority { classes, acts, classes_epoch, acts_epoch }`.
+  Each epoch is `Digest32::of` over the file's canonical rendering: key order and formatting never move it, row order
+  does (the "registry epoch" BD-080's `CheckReceipt` binds). Each parse's own rules: `worst-case-unspecified` (a
+  `worst_case` severity without consequence horizon and reversal model), `canadian-above-a2p` (a CA-federal or
+  CA-provinces row above A2, or on lane E, until OPEN-OWN-21), `jurisdiction-out-of-grammar` and `jurisdiction-rows`
+  (exactly US-federal, US-CA, CA-federal, CA-provinces), `band-a-ceiling`, `delegation-forbidden` (HA-SEC-CERT,
+  HA-NI52109-CERT, HA-BOARD-RESOLUTION), `unknown-selector` and `duplicate-id`, each under its registry's prefix.
+  `Authority::acts_for(class, jurisdiction)` lists the acts in force for a class there (`per carrier` counts
+  everywhere, P1 S2 G03-I24). INV-WAR-12 and the Band A verb sets are forl-warrant's check (BD-080); the rows carry
+  `verbs_real`/`verbs_gym` for it. The plan's cells stay verbatim beside their typed reading;
+  `scripts/registry/import_authority.py` writes both files and `plant_authority.py` the BD-079 fixtures.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.
@@ -53,7 +66,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 `cargo test -p forl-registry` runs the IO-free unit tests. `cargo test -p xtask --test bd_032` runs the acceptance
 tests (inputs: `FORL_BD032_INPUTS` names a directory standing in for
 `planning/` on hosts without it; outputs: `FORL_BD032_OUT`). `scripts/e2e/bd_032_registry.sh` runs it and the CI
-entry and writes `evidence/BD-032/`.
+entry and writes `evidence/BD-032/`. `cargo test -p forl-registry --test bd_079` runs BD-079's tests over the shipped
+authority registries and `tests/fixtures/bd_079/` (all `include_bytes!`); `scripts/e2e/bd_079_decision_class_registries.sh`
+runs them with the loader (`xtask lint registries --installed M0`) and writes `evidence/BD-079/`.
 
 ## Budget
 

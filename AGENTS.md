@@ -37,6 +37,7 @@ Project-local agent instructions for `franken_oil_refining`. Machine-level safet
   - `#![forbid(unsafe_code)]` at every `forl-*` and `xtask` crate root (`xtask lint unsafe`).
 - **Adding a dependency:** Non-FrankenSuite production crates require a row in `registries/deps_allowlist.toml` with an exact `=` pin and reason; banned crates/features in `deny.toml` fail at any depth (`xtask check-deps`).
 - **Adding a crate, feature, or late edge:** Declare it in `registries/crates.toml` and schedule it in `registries/milestones.toml`, then run `xtask lint deps`, `xtask check-deps`, and `xtask lint milestone --build`.
+- **Editing `registries/decision_classes.toml` or `registries/human_acts.toml`:** they are written by `python3 scripts/registry/import_authority.py` from the plan (BD-079); re-run it, then `python3 scripts/registry/plant_authority.py` for the fixtures, verify both with `--check`, and run `xtask lint registries --installed M0`.
 - **Editing `registries/refusals.toml` or `registries/aliases.toml`:** Regenerate `crates/forl-types/src/refusal_catalogue_generated.rs` with `python3 scripts/registry/generate_refusals.py`, verify with `--check`, and run `xtask lint registries` and `xtask lint refusals`.
 - **Durable schema freeze lock (ADR-017):** No durable schema may freeze (`Journal::freeze_schema` refuses `304 freeze_without_ruling`) until `OPEN-OWN-18` and `OPEN-R1-04` are `Ruled` with ADRs in `registries/owner_rulings.toml`.
 

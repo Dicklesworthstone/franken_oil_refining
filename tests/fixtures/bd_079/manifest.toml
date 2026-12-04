@@ -1,0 +1,214 @@
+# BD-079 fixtures, written by scripts/registry/plant_authority.py (`--check` reports drift). Each fixture is
+# the shipped registry with one stated edit; a `decision_classes` fixture loads beside the shipped
+# `human_acts.toml` and a `human_acts` fixture beside the shipped `decision_classes.toml`.
+schema_version = 1
+
+[[fixture]]
+file = "planted/ca_federal_a3.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/canadian-above-a2p"
+row = "DC-SCHED"
+what = "DC-SCHED's CA-federal row at A3 (OPEN-OWN-21)"
+
+[[fixture]]
+file = "planted/ca_provinces_a4.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/canadian-above-a2p"
+row = "DC-LAB"
+what = "DC-LAB's CA-provinces row at A4 (OPEN-OWN-21)"
+
+[[fixture]]
+file = "planted/ca_federal_lane_e.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/canadian-above-a2p"
+row = "DC-FCST"
+what = "DC-FCST's CA-federal row at A2 on lane E (A2 + P only)"
+
+[[fixture]]
+file = "planted/spot_worstcase_no_horizon.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/worst-case-unspecified"
+row = "DC-SPOT"
+what = "DC-SPOT's worst_case severity without its consequence horizon (§44.5, EDR GA-19)"
+
+[[fixture]]
+file = "planted/spot_worstcase_no_reversal.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/worst-case-unspecified"
+row = "DC-SPOT"
+what = "DC-SPOT's worst_case severity without its reversal model (§44.5, EDR GA-19)"
+
+[[fixture]]
+file = "planted/class_duplicate_id.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/duplicate-id"
+row = "DC-LAB"
+what = "a second DC-LAB row"
+
+[[fixture]]
+file = "planted/class_jurisdiction_out_of_grammar.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/jurisdiction-out-of-grammar"
+row = "DC-OPS"
+what = "DC-OPS names jurisdiction CA-ON"
+
+[[fixture]]
+file = "planted/class_jurisdiction_missing.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/jurisdiction-rows"
+row = "DC-WO"
+what = "DC-WO without its CA-provinces row"
+
+[[fixture]]
+file = "planted/band_a_ceiling.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/band-a-ceiling"
+row = "DC-SIS"
+what = "DC-SIS (Band A) with an A1 ceiling (ADR-020)"
+
+[[fixture]]
+file = "planted/class_unknown_act.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/unknown-act"
+row = "DC-MOC"
+what = "DC-MOC names act HA-NOPE"
+
+[[fixture]]
+file = "planted/act_outside_jurisdiction.toml"
+registry = "decision_classes"
+expect = "registry_load_refusal"
+rule = "decision_classes/act-outside-jurisdiction"
+row = "DC-MOC"
+what = "DC-MOC's CA-federal row names HA-MOOC-CERT, a US-CA act"
+
+[[fixture]]
+file = "planted/sec_cert_site_policy.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-SEC-CERT"
+what = "HA-SEC-CERT with delegation site_policy (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/sec_cert_designee.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-SEC-CERT"
+what = "HA-SEC-CERT with delegation designee (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/ni52109_site_policy.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-NI52109-CERT"
+what = "HA-NI52109-CERT with delegation site_policy (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/ni52109_designee.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-NI52109-CERT"
+what = "HA-NI52109-CERT with delegation designee (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/board_resolution_site_policy.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-BOARD-RESOLUTION"
+what = "HA-BOARD-RESOLUTION with delegation site_policy (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/board_resolution_designee.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/delegation-forbidden"
+row = "HA-BOARD-RESOLUTION"
+what = "HA-BOARD-RESOLUTION with delegation designee (§44.7: no delegation)"
+
+[[fixture]]
+file = "planted/act_unknown_class.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/unknown-class"
+row = "HA-PSSR"
+what = "HA-PSSR names class DC-NOPE"
+
+[[fixture]]
+file = "planted/act_unknown_selector.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/unknown-selector"
+row = "HA-RATIFY"
+what = "HA-RATIFY names selector 'every A5 class' (P1 S2 G03-I25)"
+
+[[fixture]]
+file = "planted/act_jurisdiction_out_of_grammar.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/jurisdiction-out-of-grammar"
+row = "HA-PSSR"
+what = "HA-PSSR in jurisdiction EU (P1 S2 G03-I24)"
+
+[[fixture]]
+file = "planted/act_duplicate_id.toml"
+registry = "human_acts"
+expect = "registry_load_refusal"
+rule = "human_acts/duplicate-id"
+row = "HA-PSSR"
+what = "a second HA-PSSR row"
+
+[[fixture]]
+file = "planted/sis_gym_verb.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-SIS"
+what = "DC-SIS with a gym verb (BD-080's INV-WAR-12 refuses it; no agent path in either universe)"
+
+[[fixture]]
+file = "planted/sis_real_verb.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-SIS"
+what = "DC-SIS with a real-lane verb (BD-080's INV-WAR-12 refuses it)"
+
+[[fixture]]
+file = "planted/reg_real_verb.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-REG"
+what = "DC-REG with a real-lane verb (BD-080's INV-WAR-12 refuses it)"
+
+[[fixture]]
+file = "planted/b4_unamended_ceilings.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-NOM"
+what = "the B4 §6.3 ceilings without DR-X5-2 or OPEN-OWN-11: DC-NOM A3, DC-SPOT A4, DC-HEDGE A3, DC-RIN-TRADE A3 (BD-080's INV-WAR-12 refuses them)"
+
+[[fixture]]
+file = "honest/ca_federal_a2_p.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-APC"
+what = "DC-APC's CA-federal row at A2 on lane P (inside A2 + P)"
+
+[[fixture]]
+file = "honest/act_promotions.toml"
+registry = "human_acts"
+expect = "typed_parse_ok"
+row = "HA-PSSR"
+what = "HA-PSSR names the selector promotions (the honest twin of act_unknown_class)"

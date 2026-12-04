@@ -46,11 +46,14 @@ fn every_live_registry_loads_through_the_store() {
                     !phase.reached(installed),
                     "{name} is installed at {installed:?}"
                 );
-                assert_eq!(name, "tenants", "only the M2-PILOT tenant rows wait at WK0");
+                assert!(
+                    matches!(name, "tenants" | "decision_classes" | "human_acts"),
+                    "only the M2-PILOT tenant rows and BD-079's M0 authority registries wait at WK0, not {name}"
+                );
             }
         }
     }
-    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 1);
+    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 3);
 }
 
 #[test]

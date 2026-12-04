@@ -1,6 +1,7 @@
 //! The typed schema of every registry, one [`crate::RegistrySchema`] each.
 
 mod archive;
+mod authority;
 mod data;
 mod gates;
 mod owner_rulings;
@@ -9,6 +10,7 @@ mod sources;
 mod workspace;
 
 pub use archive::*;
+pub use authority::*;
 pub use data::*;
 pub use gates::*;
 pub use owner_rulings::*;

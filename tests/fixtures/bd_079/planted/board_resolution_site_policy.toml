@@ -1,0 +1,364 @@
+# BD-079 fixture (registry_load_refusal): HA-BOARD-RESOLUTION with delegation site_policy (§44.7: no delegation).
+# Written by scripts/registry/plant_authority.py from registries/human_acts.toml.
+# BD-079: the §44.7 never-delegable act registry (FE-14). Written by scripts/registry/import_authority.py from
+# the assembled plan: `cell`, `act`, `rule`, `jurisdiction_text`, `role_text` and `classes_text` are the plan's
+# cells verbatim; `jurisdiction`, `role`, `delegation` and `classes` are the script's stated readings. A role
+# cell without a delegation token is `none` (P1 ruling S2 G03-I26). Re-run the import; `--check` reports drift.
+schema_version = 1
+source = "plan §44.7 (09_partVI.md); P1 rulings S2 G03-I23..I26; BD-079"
+
+[[act]]
+id = "HA-COA-RELEASE"
+cell = "HA-COA-RELEASE"
+act = "product release on a certificate of analysis"
+rule = "B4 §6.1; product standards [U]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "QA/lab authority"
+role_text = "QA/lab authority (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-BLEND"]
+classes_text = "DC-BLEND"
+
+[[act]]
+id = "HA-CUSTODY-TICKET"
+cell = "HA-CUSTODY-TICKET"
+act = "custody ticket approval"
+rule = "B4 §6.1 names the act; ID from §20"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "measurement/custody role"
+role_text = "measurement/custody role (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-BLEND", "DC-CRUDE", "DC-NOM"]
+classes_text = "DC-BLEND, DC-CRUDE, DC-NOM"
+
+[[act]]
+id = "HA-MOC-APPROVE"
+cell = "HA-MOC-APPROVE"
+act = "MOC authorization"
+rule = "US-federal: 1910.119(l)(2)(v) requires procedures to address \"authorization requirements\"; no named human (C086 PART) → **DESIGN prudence floor**. California: 8 CCR 5189.1(n)(4)–(5) qualified personnel, methods, employee participation → **FACT legal floor**; Major Change adds DMR and HCA ((n)(3)) and HF ((s)(5))"
+jurisdiction = ["US", "US-CA"]
+jurisdiction_text = "US, US-CA"
+role = "MOC authority"
+role_text = "MOC authority (site_policy; CA: per (n))"
+delegation = { kind = "site_policy" }
+classes = ["DC-MOC", "DC-CAT-TA", "DC-APC", "promotions"]
+classes_text = "DC-MOC, DC-CAT-TA, DC-APC, promotions"
+
+[[act]]
+id = "HA-PSSR"
+cell = "HA-PSSR"
+act = "pre-startup safety review"
+rule = "1910.119(i) (X5 L24)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "PSSR team"
+role_text = "PSSR team (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-MOC", "DC-CAT-TA"]
+classes_text = "DC-MOC, DC-CAT-TA"
+
+[[act]]
+id = "HA-MOOC-CERT"
+cell = "HA-MOOC-CERT"
+act = "MOOC certification"
+rule = "8 CCR 5189.1(t)(2), (t)(5): refinery manager or designee (C099 VER); ID from §23"
+jurisdiction = ["US-CA"]
+jurisdiction_text = "US-CA"
+role = "refinery manager"
+role_text = "refinery manager (designee{(t)(5)})"
+delegation = { kind = "designee", rule = "(t)(5)", conditions = "refinery manager or designee (C099 VER)" }
+classes = ["DC-ROSTER", "promotions"]
+classes_text = "DC-ROSTER, promotions"
+
+[[act]]
+id = "HA-PTW-ISSUE"
+cell = "HA-PTW-ISSUE"
+act = "permit-to-work issue"
+rule = "site procedures; ID from §22"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "permit issuer"
+role_text = "permit issuer (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-WO", "DC-CAT-TA", "DC-TANK"]
+classes_text = "DC-WO, DC-CAT-TA, DC-TANK"
+
+[[act]]
+id = "HA-DEFER-APPROVE"
+cell = "HA-DEFER-APPROVE"
+act = "safety-critical deferral approval"
+rule = "1910.119(j)(5) \"safe and timely manner\"; ID from §21"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "MI authority"
+role_text = "MI authority (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-DEFER"]
+classes_text = "DC-DEFER"
+
+[[act]]
+id = "HA-MI-SIGNOFF"
+cell = "HA-MI-SIGNOFF"
+act = "mechanical-integrity acceptance (`mechanical_integrity_signoff` is false by type)"
+rule = "1910.119(j); ID from §21"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "inspector of record"
+role_text = "inspector of record (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-WO", "DC-DEFER"]
+classes_text = "DC-WO, DC-DEFER"
+
+[[act]]
+id = "HA-HOURS-EXCEPTION"
+cell = "HA-HOURS-EXCEPTION"
+act = "hours-limit exception with risk assessment"
+rule = "API RP 755 limits [U]; ID from §23"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "site manager"
+role_text = "site manager (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-ROSTER"]
+classes_text = "DC-ROSTER"
+
+[[act]]
+id = "HA-PSM-AUDIT-CERT"
+cell = "HA-PSM-AUDIT-CERT"
+act = "compliance-audit certification"
+rule = "1910.119(o)(1); ID from §22"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "employer certifier"
+role_text = "employer certifier (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-MOC"]
+classes_text = "DC-MOC"
+
+[[act]]
+id = "HA-RMP-CERT"
+cell = "HA-RMP-CERT"
+act = "RMP certification"
+rule = "40 CFR 68.15(b), 68.185(b)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "qualified person; signer"
+role_text = "qualified person; signer (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-ENV-REPORT"]
+classes_text = "DC-ENV-REPORT"
+
+[[act]]
+id = "HA-TITLEV-ACC"
+cell = "HA-TITLEV-ACC"
+act = "Title V annual compliance certification"
+rule = "40 CFR 70.5(d); responsible official per 70.2, designee only if > 250 persons or > $25M sales, or with advance approval (X5 L25; C085 VER)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "responsible official"
+role_text = "responsible official (designee{70.2})"
+delegation = { kind = "designee", rule = "70.2", conditions = "designee only if > 250 persons or > $25M sales, or with advance approval (X5 L25; C085 VER)" }
+classes = ["DC-ENV-REPORT"]
+classes_text = "DC-ENV-REPORT"
+
+[[act]]
+id = "HA-GHGRP-CERT"
+cell = "HA-GHGRP-CERT"
+act = "GHGRP report certification"
+rule = "rule text **[U]**"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "designated representative [U]"
+role_text = "designated representative [U]"
+delegation = { kind = "none" }
+classes = ["DC-ENV-REPORT"]
+classes_text = "DC-ENV-REPORT"
+
+[[act]]
+id = "HA-RFS-COMPLIANCE"
+cell = "HA-RFS-COMPLIANCE"
+act = "RFS report and annual compliance demonstration"
+rule = "40 CFR 80.1451, 80.1464 (C084, C097)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "responsible corporate officer"
+role_text = "responsible corporate officer (designee [U])"
+delegation = { kind = "none" }
+classes = ["DC-RIN-RETIRE"]
+classes_text = "DC-RIN-RETIRE"
+
+[[act]]
+id = "HA-LCFS-CFR-REPORT"
+cell = "HA-LCFS-CFR-REPORT"
+act = "LCFS / Clean Fuel Regulations reports"
+rule = "third-party verification [U]; CFR s. 131 (C103 PART)"
+jurisdiction = ["US-CA", "CA-federal"]
+jurisdiction_text = "US-CA, CA-federal"
+role = "reporting officer [U]"
+role_text = "reporting officer [U]"
+delegation = { kind = "none" }
+classes = ["DC-ENV-REPORT"]
+classes_text = "DC-ENV-REPORT"
+
+[[act]]
+id = "HA-SEC-CERT"
+cell = "HA-SEC-CERT"
+act = "periodic report certification"
+rule = "SEC Rule 13a-14(a), (c) (C085 VER)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "principal executive and financial officers"
+role_text = "principal executive and financial officers (**none**)"
+delegation = { kind = "none" }
+classes = ["DC-FIN-CLOSE"]
+classes_text = "DC-FIN-CLOSE"
+
+[[act]]
+id = "HA-NI52109-CERT"
+cell = "HA-NI52109-CERT"
+act = "annual and interim certification"
+rule = "NI 52-109 [U] (C085)"
+jurisdiction = ["CA"]
+jurisdiction_text = "CA"
+role = "certifying officers"
+role_text = "certifying officers (**none**)"
+delegation = { kind = "none" }
+classes = ["DC-FIN-CLOSE"]
+classes_text = "DC-FIN-CLOSE"
+
+[[act]]
+id = "HA-FA-PERIOD-LOCK"
+cell = "HA-FA-PERIOD-LOCK"
+act = "period lock and close"
+rule = "franken_accounting SoD (C102)"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "controller"
+role_text = "controller (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-FIN-CLOSE"]
+classes_text = "DC-FIN-CLOSE"
+
+[[act]]
+id = "HA-NOM-AFFIDAVIT"
+cell = "HA-NOM-AFFIDAVIT"
+act = "capability/verification affidavit"
+rule = "carrier tariff, e.g. Enbridge DVP (C084, C088, C107, C108)"
+jurisdiction = ["per carrier"]
+jurisdiction_text = "per carrier"
+role = "officer"
+role_text = "officer (designee{carrier rule})"
+delegation = { kind = "designee", rule = "carrier rule", conditions = "carrier tariff, e.g. Enbridge DVP (C084, C088, C107, C108)" }
+classes = ["DC-NOM-AFFIDAVIT"]
+classes_text = "DC-NOM-AFFIDAVIT"
+
+[[act]]
+id = "HA-ATS-OPERATOR"
+cell = "HA-ATS-OPERATOR"
+act = "responsible person/team for an automated trading system"
+rule = "CME Tag 50 (C098 VER)"
+jurisdiction = ["US"]
+jurisdiction_text = "US"
+role = "named ATS operator"
+role_text = "named ATS operator (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-HEDGE", "DC-SPOT"]
+classes_text = "DC-HEDGE, DC-SPOT"
+
+[[act]]
+id = "HA-GRANT-SIGN"
+cell = "HA-GRANT-SIGN"
+act = "sign a `DelegationGrant`"
+rule = "DoA; SoD (§45 step 6)"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "DoA holder + SoD witness"
+role_text = "DoA holder + SoD witness"
+delegation = { kind = "none" }
+classes = ["every E-lane class"]
+classes_text = "every E-lane class"
+
+[[act]]
+id = "HA-RATIFY"
+cell = "HA-RATIFY"
+act = "ratify a `PolicyArtifact` version"
+rule = "MOC/DoA (§45.5 P channel; §45.8)"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "MOC authority + class owner"
+role_text = "MOC authority + class owner"
+delegation = { kind = "none" }
+classes = ["every P-lane class"]
+classes_text = "every P-lane class"
+
+[[act]]
+id = "HA-APPROVER-BUDGET"
+cell = "HA-APPROVER-BUDGET (new)"
+act = "raise or reallocate an approver-class's A2 review budget (GB-B4-2)"
+rule = "DoA (§45.4)"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "budget owner"
+role_text = "budget owner (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["every A2 class"]
+classes_text = "every A2 class; `FORL-REF-311`"
+classes_note = "`FORL-REF-311`"
+refusals = [311]
+
+[[act]]
+id = "HA-WORK-DIRECTION"
+cell = "HA-WORK-DIRECTION (new)"
+act = "direct how people do safety-relevant work"
+rule = "Criminal Code s. 217.1 (C104 PART)"
+jurisdiction = ["CA"]
+jurisdiction_text = "CA"
+role = "the human with authority to direct"
+role_text = "the human with authority to direct (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-WO", "DC-ROSTER", "DC-CAT-TA"]
+classes_text = "DC-WO, DC-ROSTER, DC-CAT-TA"
+
+[[act]]
+id = "HA-STOP-WORK"
+cell = "HA-STOP-WORK (new; a right, not a request)"
+act = "operator shutdown and employee stop-work"
+rule = "8 CCR 5189.1(q)(5)(A) (C099, C100)"
+jurisdiction = ["US-CA"]
+jurisdiction_text = "US-CA (site policy elsewhere)"
+jurisdiction_note = "(site policy elsewhere)"
+role = "any employee"
+role_text = "any employee"
+delegation = { kind = "none" }
+classes = ["all"]
+classes_text = "all; INV-WAR-13"
+classes_note = "INV-WAR-13"
+
+[[act]]
+id = "HA-CAPEX-APPROVE"
+cell = "HA-CAPEX-APPROVE (R3-cc_B-10)"
+act = "capital appropriation inside a delegated tier"
+rule = "company DoA [U per company]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "DoA holder for the tier"
+role_text = "DoA holder for the tier (site_policy)"
+delegation = { kind = "site_policy" }
+classes = ["DC-CAPEX"]
+classes_text = "DC-CAPEX; `StageGate.human_act`"
+classes_note = "`StageGate.human_act`"
+
+[[act]]
+id = "HA-BOARD-RESOLUTION"
+cell = "HA-BOARD-RESOLUTION (R3-cc_B-10)"
+act = "board approval of appropriations above the DoA tier, acquisitions, divestitures, closures and conversions"
+rule = "corporate law and bylaws [U]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "board of directors"
+role_text = "board of directors (**none**)"
+delegation = { kind = "site_policy" }
+classes = ["DC-CAPEX"]
+classes_text = "DC-CAPEX"

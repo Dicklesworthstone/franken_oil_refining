@@ -1,0 +1,1519 @@
+# BD-079 fixture (registry_load_refusal): DC-SPOT's worst_case severity without its consequence horizon (§44.5, EDR GA-19).
+# Written by scripts/registry/plant_authority.py from registries/decision_classes.toml.
+# BD-079: the §44.6 decision-class registry (FE-14). Written by scripts/registry/import_authority.py from the
+# assembled plan: `cell`, `decision`, the `text` fields, `test_lane`, `controls_text`, `on_demotion` and every
+# control's `applies`/`mechanism`/`source` are the plan's cells verbatim; the typed fields are the script's
+# stated readings (see its docstring). `ceiling_basis` and DC-SPOT's horizon and reversal model are lead
+# readings for the owner to confirm. Re-run the import; `--check` reports drift.
+schema_version = 1
+source = "plan §44.5-§44.8 (09_partVI.md); P1 rulings S2 G03-I23..I28; BD-079"
+
+[[class]]
+id = "DC-SIS"
+cell = "DC-SIS"
+decision = "trips, interlocks, relief, bypass (ms–s)"
+status = "active"
+rev = { text = "0", worst = "REV0" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "A" }
+bands = ["A"]
+ceiling = { text = "none — no agent path in either universe (ADR-020; §46.2: the gym simulates trips, interlocks and relief as scored environment outcomes; R5-cc_J2-02); a bypass risk-review draft is a DC-MOC card (A1)", kind = "none" }
+ceiling_basis = "prudence"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = []
+controls_text = "bypass permits; IEC 61511 [U]"
+on_demotion = "none"
+verbs_real = []
+verbs_gym = []
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "none" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "none" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "none" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "none" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-REG"
+cell = "DC-REG"
+decision = "regulatory-loop setpoints (s–min)"
+status = "active"
+rev = { text = "2", worst = "REV2" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "A" }
+bands = ["A"]
+ceiling = { text = "none — no real-lane agent path (ADR-020)", kind = "none" }
+ceiling_basis = "prudence"
+lane = { text = "— (APC limits are DC-APC: A1, P only)", lane = "none" }
+test_lane = "never"
+acts = []
+controls_text = "procedures"
+on_demotion = "none"
+verbs_real = []
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "none" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "none" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "none" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "none" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-APC"
+cell = "DC-APC"
+decision = "APC/RTO targets inside the IOW (min–h)"
+status = "active"
+rev = { text = "2", worst = "REV2" }
+sev = { text = "2–3", rule = "fixed", worst = "SEV3" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A1", kind = "level", level = "A1" }
+ceiling_basis = "owner_value"
+lane = { text = "P", lane = "P" }
+test_lane = "P only"
+acts = ["HA-MOC-APPROVE"]
+controls_text = "HA-MOC-APPROVE for IOW changes"
+on_demotion = "ratified policy reverts to prior version"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A1" }
+lane = "P"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-MOC-APPROVE"]
+note = "29 CFR 1910.119(l)(2)(v) requires procedures to address authorization requirements and names no human (DESIGN prudence floor; C086 PART)"
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A1" }
+lane = "P"
+label = "FACT"
+basis = "legal_fact"
+acts = ["HA-MOC-APPROVE"]
+packages = [{ id = "MOOC (t)" }, { id = "MOC (n)" }, { id = "DMR/HCA (n)(3)", when = "a Major Change that introduces or worsens a hazard" }, { id = "HF (s)(5)", when = "a Major Change that introduces or worsens a hazard" }]
+note = "8 CCR 5189.1(n)(4)–(5): qualified personnel, appropriate methods, employee participation (FACT legal floor; C086 PART); promotions emit MOOC under (t) and MOC under (n); operator shutdown and stop-work rights ((q)(5)(A)) are never countermanded (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A1" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A1" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-OPS"
+cell = "DC-OPS"
+decision = "rates, severity, cut points in the window (h–d)"
+status = "active"
+rev = { text = "2", worst = "REV2" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "P", lane = "P" }
+test_lane = "P only"
+acts = []
+controls_text = "MOC if outside the window (402)"
+on_demotion = "none"
+refusals = [402]
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-BLEND"
+cell = "DC-BLEND"
+decision = "blend recipe finalization"
+status = "active"
+rev = { text = "2→1 at custody", worst = "REV1" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "P", lane = "P" }
+test_lane = "P only"
+acts = ["HA-COA-RELEASE", "HA-CUSTODY-TICKET"]
+controls_text = "HA-COA-RELEASE; HA-CUSTODY-TICKET"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-COA-RELEASE", "HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-COA-RELEASE", "HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-COA-RELEASE", "HA-CUSTODY-TICKET"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-COA-RELEASE", "HA-CUSTODY-TICKET"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-TANK"
+cell = "DC-TANK"
+decision = "lineups, movements (shift)"
+status = "active"
+rev = { text = "2 (contamination 0)", worst = "REV0" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "P", lane = "P" }
+test_lane = "P only"
+acts = ["HA-PTW-ISSUE"]
+controls_text = "procedures; HA-PTW-ISSUE where a permit applies"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "P"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-SCHED"
+cell = "DC-SCHED"
+decision = "schedule-of-record release (daily)"
+status = "active"
+rev = { text = "3", worst = "REV3" }
+sev = { text = "1–2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A3 for SEV1 instances, A2 for SEV2", kind = "by_sev", sev1 = "A3", sev2 = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "E", lane = "E" }
+test_lane = "BET-14b (external write)"
+acts = []
+controls_text = "—"
+on_demotion = "last ratified schedule stands"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "by_sev", sev1 = "A3", sev2 = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "by_sev", sev1 = "A3", sev2 = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-LAB"
+cell = "DC-LAB"
+decision = "retest, extra sample, sampling plan"
+status = "active"
+rev = { text = "3", worst = "REV3" }
+sev = { text = "1", rule = "fixed", worst = "SEV1" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A4", kind = "level", level = "A4" }
+ceiling_basis = "owner_value"
+lane = { text = "E", lane = "E" }
+test_lane = "BET-14b (LIMS conduit)"
+acts = []
+controls_text = "LIMS SOPs"
+on_demotion = "queued requests cancelled and listed"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-DQ"
+cell = "DC-DQ"
+decision = "quarantine tag/meter, flag bias, open investigation"
+status = "active"
+rev = { text = "3", worst = "REV3" }
+sev = { text = "1", rule = "fixed", worst = "SEV1" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A4", kind = "level", level = "A4" }
+ceiling_basis = "owner_value"
+lane = { text = "E", lane = "E" }
+test_lane = "BET-14a (FORL ledger); CMMS requests BET-14b"
+acts = []
+controls_text = "humans close investigations"
+on_demotion = "flags kept; new flags need A2"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-FCST"
+cell = "DC-FCST"
+decision = "forecasts, reconciliation runs, Claims"
+status = "active"
+rev = { text = "3", worst = "REV3" }
+sev = { text = "1", rule = "fixed", worst = "SEV1" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A4", kind = "level", level = "A4" }
+ceiling_basis = "owner_value"
+lane = { text = "E", lane = "E" }
+test_lane = "BET-14a"
+acts = []
+controls_text = "—"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-NOM"
+cell = "DC-NOM"
+decision = "nomination revisions in contract"
+status = "active"
+rev = { text = "2", worst = "REV2" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2 (B4 A3 + witness)", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+b4_ceiling = "A3 + witness"
+lane = { text = "E", lane = "E" }
+test_lane = "option (c) only"
+acts = []
+controls_text = "tariffs; verified receipt capacity (C108)"
+on_demotion = "last confirmed nomination stands"
+
+[[class.control]]
+id = "verified_receipt_capacity"
+applies = "DC-NOM"
+mechanism = "a nomination is checked against verified receipt capacity; gym verdict `air_barrels`"
+source = "C108 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-NOM-AFFIDAVIT"
+cell = "DC-NOM-AFFIDAVIT"
+decision = "carrier capability/verification affidavit"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "B" }
+bands = ["B"]
+ceiling = { text = "A2-draft", kind = "draft" }
+ceiling_basis = "legal_fact"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-NOM-AFFIDAVIT"]
+controls_text = "HA-NOM-AFFIDAVIT"
+on_demotion = "none"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-NOM-AFFIDAVIT"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-NOM-AFFIDAVIT"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = ["HA-NOM-AFFIDAVIT"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = ["HA-NOM-AFFIDAVIT"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-SPOT"
+cell = "DC-SPOT"
+decision = "spot rack/bulk sales and purchases"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "2 (L_wc)", rule = "worst_case", worst = "SEV2", reversal_model = "offsetting trades after detection, sized by the realistic reversal time and its cost, liquidity and margin calls, and common-cause exposure under one cumulative limit (§44.5, EDR GA-19)" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2 (B4 A4 + witness: inadmissible)", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+b4_ceiling = "A4 + witness: inadmissible"
+lane = { text = "E", lane = "E" }
+test_lane = "option (c), A3 with veto-before-binding"
+acts = []
+controls_text = "DoA; credit; C098 if futures"
+on_demotion = "open quotes withdrawn"
+
+[[class.control]]
+id = "tag50_ats_operator"
+scope = "futures legs"
+applies = "DC-HEDGE, futures legs of DC-SPOT"
+mechanism = "every CME Globex order carries the ATS's Tag 50 (C098), and other venues their own protocol fields; every trading effect carries the common audit identity and firm-wide aggregation (§29.6); HA-ATS-OPERATOR row must be current"
+source = "C098 VER"
+
+[[class.control]]
+id = "position_aggregation"
+applies = "DC-HEDGE, DC-SPOT"
+mechanism = "firm-wide limits under 17 CFR 150.2; 150.4(a)(2) aggregates accounts run by one strategy, so one FORL policy across several accounts aggregates"
+source = "C098 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-ATS-OPERATOR"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-ATS-OPERATOR"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-HEDGE"
+cell = "DC-HEDGE"
+decision = "hedges within an approved programme"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2 (B4 A3)", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+b4_ceiling = "A3"
+lane = { text = "E", lane = "E" }
+test_lane = "option (c)"
+acts = ["HA-ATS-OPERATOR"]
+controls_text = "HA-ATS-OPERATOR; C098 controls; ASC 815 docs (human)"
+on_demotion = "no new positions; open orders cancelled"
+
+[[class.control]]
+id = "tag50_ats_operator"
+applies = "DC-HEDGE, futures legs of DC-SPOT"
+mechanism = "every CME Globex order carries the ATS's Tag 50 (C098), and other venues their own protocol fields; every trading effect carries the common audit identity and firm-wide aggregation (§29.6); HA-ATS-OPERATOR row must be current"
+source = "C098 VER"
+
+[[class.control]]
+id = "position_aggregation"
+applies = "DC-HEDGE, DC-SPOT"
+mechanism = "firm-wide limits under 17 CFR 150.2; 150.4(a)(2) aggregates accounts run by one strategy, so one FORL policy across several accounts aggregates"
+source = "C098 VER"
+
+[[class.control]]
+id = "bona_fide_hedge_status"
+applies = "DC-HEDGE"
+mechanism = "status recorded per position; positions without it count against speculative limits"
+source = "C098 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-ATS-OPERATOR"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-ATS-OPERATOR"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-RIN-TRADE"
+cell = "DC-RIN-TRADE"
+decision = "RIN/LCFS purchases within limits"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "2", rule = "fixed", worst = "SEV2" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2 (B4 A3)", kind = "level", level = "A2" }
+ceiling_basis = "owner_value"
+b4_ceiling = "A3"
+lane = { text = "E", lane = "E" }
+test_lane = "option (c)"
+acts = []
+controls_text = "C097 RIN rules"
+on_demotion = "none"
+
+[[class.control]]
+id = "rin_usage_rules"
+applies = "DC-RIN-TRADE, DC-RIN-RETIRE"
+mechanism = "20% prior-year cap (80.1427(a)(5)); two-year usability ((a)(6)); deficit carry-forward ((b)(1)) as hard constraints"
+source = "C097 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-RIN-RETIRE"
+cell = "DC-RIN-RETIRE"
+decision = "retirement, annual demonstration"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "B" }
+bands = ["B"]
+ceiling = { text = "A2-draft", kind = "draft" }
+ceiling_basis = "legal_fact"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-RFS-COMPLIANCE"]
+controls_text = "HA-RFS-COMPLIANCE"
+on_demotion = "none"
+
+[[class.control]]
+id = "rin_usage_rules"
+applies = "DC-RIN-TRADE, DC-RIN-RETIRE"
+mechanism = "20% prior-year cap (80.1427(a)(5)); two-year usability ((a)(6)); deficit carry-forward ((b)(1)) as hard constraints"
+source = "C097 VER"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-RFS-COMPLIANCE"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-RFS-COMPLIANCE"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-WO"
+cell = "DC-WO"
+decision = "non-safety-critical work-order priority"
+status = "active"
+rev = { text = "3", worst = "REV3" }
+sev = { text = "1", rule = "fixed", worst = "SEV1" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A4", kind = "level", level = "A4" }
+ceiling_basis = "owner_value"
+lane = { text = "E", lane = "E" }
+test_lane = "BET-14b (CMMS)"
+acts = []
+controls_text = "—"
+on_demotion = "priorities freeze"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-MI-SIGNOFF"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A4" }
+lane = "E"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-MI-SIGNOFF"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-WORK-DIRECTION"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-WORK-DIRECTION"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-DEFER"
+cell = "DC-DEFER"
+decision = "deferral of PSM/MI/safety-critical items (`WoCriticality` PsmMi or SafetyCritical; class derived from the payload, §21.9); independent-layer deferrals are DC-MOC drafts"
+status = "active"
+rev = { text = "1–0", worst = "REV0" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "B" }
+bands = ["B"]
+ceiling = { text = "A1", kind = "level", level = "A1" }
+ceiling_basis = "legal_fact"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-DEFER-APPROVE", "HA-MI-SIGNOFF"]
+controls_text = "HA-DEFER-APPROVE; HA-MI-SIGNOFF"
+on_demotion = "none"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-DEFER-APPROVE", "HA-MI-SIGNOFF"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-DEFER-APPROVE", "HA-MI-SIGNOFF"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-CRUDE"
+cell = "DC-CRUDE"
+decision = "crude cargo, slate selection"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A2 permanent", kind = "level", level = "A2", permanent = true }
+ceiling_basis = "owner_value"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-CUSTODY-TICKET"]
+controls_text = "DoA; HA-CUSTODY-TICKET"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A2", permanent = true }
+lane = "none"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A2", permanent = true }
+lane = "none"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CUSTODY-TICKET"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-CAT-TA-TIME"
+cell = "DC-CAT-TA-TIME (§21.11–§21.12; ratified, R3-agy_1-28)"
+decision = "turnaround timing shift within §21.11's Δ_max band (expected failure-cost change per declared barrel below δ, both directions), scope and interval fixed"
+status = "ratified"
+status_ref = "R3-agy_1-28"
+plan_refs = ["§21.11–§21.12"]
+rev = { text = "1", worst = "REV1" }
+sev = { text = "2–3", rule = "fixed", worst = "SEV3" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A1–A2", kind = "range", low = "A1", high = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-MOC-APPROVE"]
+controls_text = "HA-MOC-APPROVE"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-MOC-APPROVE"]
+note = "29 CFR 1910.119(l)(2)(v) requires procedures to address authorization requirements and names no human (DESIGN prudence floor; C086 PART)"
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "FACT"
+basis = "legal_fact"
+acts = ["HA-MOC-APPROVE"]
+packages = [{ id = "MOOC (t)" }, { id = "MOC (n)" }, { id = "DMR/HCA (n)(3)", when = "a Major Change that introduces or worsens a hazard" }, { id = "HF (s)(5)", when = "a Major Change that introduces or worsens a hazard" }]
+note = "8 CCR 5189.1(n)(4)–(5): qualified personnel, appropriate methods, employee participation (FACT legal floor; C086 PART); promotions emit MOOC under (t) and MOC under (n); operator shutdown and stop-work rights ((q)(5)(A)) are never countermanded (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-CAT-TA"
+cell = "DC-CAT-TA"
+decision = "catalyst change-out; turnaround interval and scope"
+status = "active"
+rev = { text = "0–1", worst = "REV0" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A1–A2", kind = "range", low = "A1", high = "A2" }
+ceiling_basis = "owner_value"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-MOC-APPROVE", "HA-PSSR", "HA-PTW-ISSUE"]
+controls_text = "HA-MOC-APPROVE; HA-PSSR; HA-PTW-ISSUE"
+on_demotion = "none"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-MOC-APPROVE", "HA-PSSR", "HA-PTW-ISSUE"]
+note = "29 CFR 1910.119(l)(2)(v) requires procedures to address authorization requirements and names no human (DESIGN prudence floor; C086 PART)"
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "FACT"
+basis = "legal_fact"
+acts = ["HA-MOC-APPROVE", "HA-PSSR", "HA-PTW-ISSUE"]
+packages = [{ id = "MOOC (t)" }, { id = "MOC (n)" }, { id = "DMR/HCA (n)(3)", when = "a Major Change that introduces or worsens a hazard" }, { id = "HF (s)(5)", when = "a Major Change that introduces or worsens a hazard" }]
+note = "8 CCR 5189.1(n)(4)–(5): qualified personnel, appropriate methods, employee participation (FACT legal floor; C086 PART); promotions emit MOOC under (t) and MOC under (n); operator shutdown and stop-work rights ((q)(5)(A)) are never countermanded (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-WORK-DIRECTION"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "range", low = "A1", high = "A2" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-PTW-ISSUE", "HA-WORK-DIRECTION"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-MOC"
+cell = "DC-MOC"
+decision = "MOC packages, procedures, PSSR"
+status = "active"
+rev = { text = "0", worst = "REV0" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "B" }
+bands = ["B"]
+ceiling = { text = "A1", kind = "level", level = "A1" }
+ceiling_basis = "legal_fact"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-MOC-APPROVE", "HA-PSSR"]
+controls_text = "HA-MOC-APPROVE; HA-PSSR"
+on_demotion = "none"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-MOC-APPROVE", "HA-PSSR", "HA-PSM-AUDIT-CERT"]
+note = "29 CFR 1910.119(l)(2)(v) requires procedures to address authorization requirements and names no human (DESIGN prudence floor; C086 PART)"
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "FACT"
+basis = "legal_fact"
+acts = ["HA-MOC-APPROVE", "HA-PSSR", "HA-PSM-AUDIT-CERT"]
+packages = [{ id = "MOOC (t)" }, { id = "MOC (n)" }, { id = "DMR/HCA (n)(3)", when = "a Major Change that introduces or worsens a hazard" }, { id = "HF (s)(5)", when = "a Major Change that introduces or worsens a hazard" }]
+note = "8 CCR 5189.1(n)(4)–(5): qualified personnel, appropriate methods, employee participation (FACT legal floor; C086 PART); promotions emit MOOC under (t) and MOC under (n); operator shutdown and stop-work rights ((q)(5)(A)) are never countermanded (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-ENV-REPORT"
+cell = "DC-ENV-REPORT"
+decision = "Title V ACC, deviations, GHGRP, TRI, LCFS/CFR"
+status = "active"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "B" }
+bands = ["B"]
+ceiling = { text = "A2-draft", kind = "draft" }
+ceiling_basis = "legal_fact"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-TITLEV-ACC", "HA-GHGRP-CERT", "HA-LCFS-CFR-REPORT", "HA-RMP-CERT"]
+controls_text = "HA-TITLEV-ACC; HA-GHGRP-CERT; HA-LCFS-CFR-REPORT; HA-RMP-CERT"
+on_demotion = "none"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-TITLEV-ACC", "HA-GHGRP-CERT", "HA-RMP-CERT"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "draft" }
+lane = "none"
+label = "DESIGN"
+basis = "legal_fact"
+acts = ["HA-TITLEV-ACC", "HA-GHGRP-CERT", "HA-LCFS-CFR-REPORT", "HA-RMP-CERT"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = ["HA-LCFS-CFR-REPORT"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "draft" }
+lane = "none"
+label = "[U]"
+basis = "legal_fact"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-FIN-CLOSE"
+cell = "DC-FIN-CLOSE"
+decision = "journal intents, close"
+status = "active"
+rev = { text = "per FA", worst = "per_fa" }
+sev = { text = "2–3", rule = "fixed", worst = "SEV3" }
+band = { text = "B/C" }
+bands = ["B", "C"]
+ceiling = { text = "FA agent profile: branch-confined, dry run on every write, never approve/close/restate (C102)", kind = "fa_profile" }
+ceiling_basis = "prudence"
+lane = { text = "—", lane = "none" }
+test_lane = "per FA"
+acts = ["HA-FA-PERIOD-LOCK", "HA-SEC-CERT", "HA-NI52109-CERT"]
+controls_text = "HA-FA-PERIOD-LOCK; HA-SEC-CERT; HA-NI52109-CERT"
+on_demotion = "branch frozen"
+
+[[class.control]]
+id = "obligation_register"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "fa_profile" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-FA-PERIOD-LOCK", "HA-SEC-CERT"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "fa_profile" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = ["HA-FA-PERIOD-LOCK", "HA-SEC-CERT"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "fa_profile" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = ["HA-FA-PERIOD-LOCK", "HA-NI52109-CERT"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "fa_profile" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = ["HA-FA-PERIOD-LOCK", "HA-NI52109-CERT"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-CAPEX"
+cell = "DC-CAPEX"
+decision = "capex, M&A, closure, conversion"
+status = "active"
+rev = { text = "0", worst = "REV0" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "C" }
+bands = ["C"]
+ceiling = { text = "A1", kind = "level", level = "A1" }
+ceiling_basis = "owner_value"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-CAPEX-APPROVE", "HA-BOARD-RESOLUTION"]
+controls_text = "HA-CAPEX-APPROVE (DoA tier); HA-BOARD-RESOLUTION above the tier; C106 M&A guard"
+on_demotion = "none"
+
+[[class.control]]
+id = "ordinary_course_guard"
+scope = "M&A"
+applies = "DC-CAPEX (M&A)"
+mechanism = "before closing, no acquirer direction of target operations; clean-team wall on target data (gun-jumping penalty precedent $5.6M)"
+source = "C105, C106 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CAPEX-APPROVE", "HA-BOARD-RESOLUTION"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-CAPEX-APPROVE", "HA-BOARD-RESOLUTION"]
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CAPEX-APPROVE", "HA-BOARD-RESOLUTION"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-CAPEX-APPROVE", "HA-BOARD-RESOLUTION"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-ROSTER"
+cell = "DC-ROSTER (§23; ratified, R3-agy_1-28)"
+decision = "shift pattern, crew size, overtime policy"
+status = "ratified"
+status_ref = "R3-agy_1-28"
+plan_refs = ["§23"]
+rev = { text = "2", worst = "REV2" }
+sev = { text = "3 if `psm_sensitive`", rule = "fixed", worst = "SEV3", condition = "psm_sensitive" }
+band = { text = "B in California / C" }
+bands = ["B", "C"]
+ceiling = { text = "A1", kind = "level", level = "A1" }
+ceiling_basis = "owner_value"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = ["HA-MOOC-CERT", "HA-HOURS-EXCEPTION"]
+controls_text = "HA-MOOC-CERT (California); HA-HOURS-EXCEPTION"
+on_demotion = "none"
+
+[[class.control]]
+id = "obligation_register"
+scope = "US-CA"
+applies = "all Band B rows"
+mechanism = "every recurring obligation (report, certification, affidavit) has a due date, owner role and draft lead time"
+source = "IW-24"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "DESIGN"
+basis = "owner_value"
+acts = ["HA-HOURS-EXCEPTION"]
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "FACT"
+basis = "legal_fact"
+acts = ["HA-MOOC-CERT", "HA-HOURS-EXCEPTION"]
+packages = [{ id = "MOOC (t)" }]
+note = "8 CCR 5189.1(t)(2), (t)(5): MOOC certification by the refinery manager or designee (C099 VER)"
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-HOURS-EXCEPTION", "HA-WORK-DIRECTION"]
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "level", level = "A1" }
+lane = "none"
+label = "[U]"
+basis = "owner_value"
+acts = ["HA-HOURS-EXCEPTION", "HA-WORK-DIRECTION"]
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
+
+[[class]]
+id = "DC-PRA"
+cell = "DC-PRA (proposed)"
+decision = "submissions to price-reporting agencies"
+status = "proposed"
+rev = { text = "1", worst = "REV1" }
+sev = { text = "3", rule = "fixed", worst = "SEV3" }
+band = { text = "C (conduct)" }
+bands = ["C"]
+ceiling = { text = "**A0 (barred)**; A2-draft only by owner and counsel ruling", kind = "barred" }
+ceiling_basis = "prudence"
+lane = { text = "—", lane = "none" }
+test_lane = "never"
+acts = []
+controls_text = "17 CFR 180.1(a)(4); 16 CFR 317.3 (C098)"
+on_demotion = "none"
+verbs_real = []
+verbs_gym = []
+
+[[class.control]]
+id = "pra_barred"
+applies = "DC-PRA"
+mechanism = "barred by default (A0)"
+source = "C098 VER"
+
+[[class.jurisdiction]]
+j = "US-federal"
+cap = { kind = "barred" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "US-CA"
+cap = { kind = "barred" }
+lane = "none"
+label = "DESIGN"
+basis = "prudence"
+acts = []
+
+[[class.jurisdiction]]
+j = "CA-federal"
+cap = { kind = "barred" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "Canadian sites run at A2 + P only until OPEN-OWN-21 is ruled (§44.6); CSA Z767 and the E2 Regulations (SOR/2019-51) are [U] (FE-14)"
+
+[[class.jurisdiction]]
+j = "CA-provinces"
+cap = { kind = "barred" }
+lane = "none"
+label = "[U]"
+basis = "prudence"
+acts = []
+note = "every province; provincial rows are [U] (FE-14) and run at A2 + P until OPEN-OWN-21 is ruled"
