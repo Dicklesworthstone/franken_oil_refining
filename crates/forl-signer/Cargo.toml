@@ -1,0 +1,21 @@
+[package]
+name = "forl-signer"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "FORL Z-SIGNER M0 custody-proof binary: non-durable Ed25519 dev keys, interactive TTY presence stub, OPEN-OWN-19 production refusal (BD-083)"
+
+[features]
+default = ["custody-proof"]
+custody-proof = []
+
+[[bin]]
+name = "forl-signer"
+path = "src/main.rs"
+
+[dependencies]
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["fast"] }
+forl-types = { workspace = true }
+forl-wire = { workspace = true }

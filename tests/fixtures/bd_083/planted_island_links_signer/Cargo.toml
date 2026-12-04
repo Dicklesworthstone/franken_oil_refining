@@ -1,0 +1,10 @@
+[package]
+name = "forl-fsim-worker"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+forl-signer = { path = "signer_stub" }
+
+[workspace]

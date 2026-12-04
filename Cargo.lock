@@ -614,6 +614,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-signer"
+version = "0.0.0"
+dependencies = [
+ "ed25519-dalek",
+ "forl-types",
+ "forl-wire",
+]
+
+[[package]]
 name = "forl-src"
 version = "0.0.0"
 dependencies = [

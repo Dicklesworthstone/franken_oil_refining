@@ -22,3 +22,9 @@ name = "smallvec"
 pin = "=1.16.6"
 reason = "forl-stream's OriginVec keeps up to eight (OriginId, i128) origin entries inline (crates/forl-stream/src/origin.rs), so tracking a blend's crude origins does not allocate in the common case. Pure Rust, MIT OR Apache-2.0; no feature is enabled, so it resolves with no dependencies (all five are optional). Its internal unsafe is for BD-039's L-11 inventory."
 provenance = "f6ff347 (2026-11-30), BD-055 crude-origin tracking"
+
+[[allow]]
+name = "ed25519-dalek"
+pin = "=2.2.0"
+reason = "Provisional FD-21 Ed25519 signature candidate for M0 forl-signer custody-proof slice (non-durable dev keys only; production key creation, production ceremony, and signature-slot activation stay refused 304 custody_adr_missing until OPEN-OWN-19 is ruled). Pure Rust (default-features = false, features = [\"fast\"]), BSD-3-Clause, already locked in Cargo.lock."
+provenance = "BD-083 M0 custody-proof slice (OPEN-OWN-19 default: dev keys only, no durable signatures)"

@@ -1,0 +1,15 @@
+# Checked-in M0 agent-facing binary scope list (BD-083 / G-WAR-02 / G-SEC-01).
+# M1 (BD-200) appends forl-mcp; M3 appends forl-tui and forl-search-worker.
+schema_version = 1
+
+[[binary]]
+name = "forl-cli"
+manifest = "Cargo.toml"
+phase = "M0"
+island = false
+
+[[binary]]
+name = "forl-fsim-worker"
+manifest = "workers/fsim-worker/Cargo.toml"
+phase = "M0"
+island = true

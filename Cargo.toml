@@ -30,6 +30,7 @@ members = [
     "crates/forl-types",
     "crates/forl-registry",
     "crates/forl-runtime",
+    "crates/forl-signer",
     "crates/forl-store",
     "crates/forl-src",
     "crates/forl-ingest",
