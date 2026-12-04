@@ -48,6 +48,7 @@ Run via `cargo run --locked -p xtask -- ...` on an `rch` worker:
 - `xtask lint --list` — prints the full workspace-lint roster with owner bead status.
 - `xtask lint refusals` — INV-OWN-07 code, subcase, raiser, and generated-catalogue freshness check.
 - `xtask lint registries` — `forl-registry` typed load check plus compiled Day-1 owner-ruling lint.
+- `xtask lint fix-routes --verbs <table>` — every refusal remedy resolves to its §60.9 route for the phase it is raised in (BD-031; `registries/verbs.toml` arrives with BD-196, so pass a table until then).
 - `xtask lint close-reasons` — verifies every closed bead's typed reason, evidence triple, close-time receipt, and open-blocker invariant.
 - `xtask lint gates` — L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (`BD-086`).
 - `xtask lint wip` — rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (`BD-037`).

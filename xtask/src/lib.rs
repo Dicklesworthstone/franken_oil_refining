@@ -47,6 +47,7 @@ pub mod close_lint;
 pub mod deps_lint;
 pub mod deps_source;
 pub mod det_tags;
+pub mod fix_routes;
 pub mod fsleaf;
 pub mod gate_lint;
 pub mod lexer;

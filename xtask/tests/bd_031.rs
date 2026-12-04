@@ -179,6 +179,54 @@ fn planted_sites_are_reported_exactly() {
     assert!(err.contains("unregistered_code: 958 has no row"), "{err}");
 }
 
+/// BD-031: "The P3R raise sites are registered ...: 112 `grade_token_bare_name` (raiser `forl-types`) and xtask
+/// `check-licence` for the 508 `check_licence_taint`, 509 `check_licence_no_fit` and 512 `check_licence_pack_refused`
+/// subcases; a planted 112 from `forl-tankage` and a planted 508 from another xtask command fail INV-OWN-07". The live
+/// registry scopes the three `check_licence_*` subcases to xtask's `check-licence` command. In the fixture
+/// (`tests/fixtures/bd_031/commands`), forl-types raises 112, `check-licence` raises all three subcases (one from its
+/// submodule `check_licence/walk.rs`), and `archive-verify` raises 506 `scratch_store_designated`, which names xtask
+/// with no command: all pass. forl-tankage's 112 and `deps-lint`'s 508 are the two marked findings.
+#[test]
+fn p3r_raise_sites_admit_only_their_registered_raisers() {
+    let dir = fixture("commands");
+    let (code, report, err) = lint(&Inputs::at(dir.clone()));
+    let (want_findings, want_notes) = markers(&dir);
+    log(
+        "p3r_raise_sites_admit_only_their_registered_raisers",
+        "lint refusals (P3R raise sites)",
+        code,
+        json!({"findings": report["findings"], "notes": report["notes"], "stderr": err}),
+    );
+    assert_eq!(code, Some(8), "the planted sites exit 8; stderr {err}");
+    assert_eq!(want_findings.len(), 2, "the fixture's two marked findings");
+    assert!(want_notes.is_empty());
+    assert_eq!(sites(&report["findings"]), want_findings, "findings");
+    assert_eq!(report["notes"], json!([]));
+    assert_eq!(
+        report["crates"],
+        json!(["forl-tankage", "forl-types", "xtask"])
+    );
+    assert_eq!(
+        report["files"], 7,
+        "two crate roots, xtask's lib.rs and its four command modules"
+    );
+    assert_eq!(report["sites"], 7);
+    assert!(
+        err.contains(
+            "xtask (deps-lint) is not a registered raiser of 508/check_licence_taint \
+             (registered: [\"xtask (check-licence)\"])"
+        ),
+        "{err}"
+    );
+    assert!(
+        err.contains(
+            "forl-tankage is not a registered raiser of 112/grade_token_bare_name \
+             (registered: [\"forl-types\"])"
+        ),
+        "{err}"
+    );
+}
+
 #[test]
 fn honest_tree_is_clean() {
     let (code, report, err) = lint(&Inputs::at(fixture("honest")));
@@ -331,10 +379,9 @@ fn registry_rules_are_reported_exactly() {
     assert_eq!(report["unparseable"], json!([]));
 }
 
-/// The live tree: every code and subcase the crates use is registered, no alias or retired code is reissued, and
-/// the catalogue is fresh. The raiser findings stay open: the material crates raise codes from crates that §60.9's
-/// Owner cells do not list (BD-031 comment of 2026-12-02), and resolving them needs the lead's ruling (extend the
-/// Owner cells, or re-attribute in the crates). This test logs them and asserts that they are the only open kind.
+/// The live tree: every code and subcase the crates use is registered, every raise comes from a registered raiser
+/// (§60.9 erratum E-WK0-03 registered the domain crates that detect closure, basis, validity, schema and reference
+/// failures themselves), no alias or retired code is reissued, and the catalogue is fresh: INV-OWN-07 exits 0.
 #[test]
 fn live_tree_registration_is_clean() {
     let (code, report, err) = lint(&Inputs::at(root()));
@@ -348,14 +395,10 @@ fn live_tree_registration_is_clean() {
                "sites": report["sites"], "files": report["files"]}),
     );
     assert!(
-        rules.iter().all(|r| *r == "unregistered_raiser"),
-        "only raiser findings are open on the live tree: {rules:?}; stderr {err}"
+        findings.is_empty(),
+        "INV-OWN-07 findings on the live tree: {rules:?}; stderr {err}"
     );
-    assert_eq!(
-        code,
-        Some(if findings.is_empty() { 0 } else { 8 }),
-        "stderr {err}"
-    );
+    assert_eq!(code, Some(0), "stderr {err}");
     assert_eq!(report["catalogue"]["fresh"], true);
     assert_eq!(report["unparseable"], json!([]));
     assert_eq!(report["unreadable"], json!([]));
@@ -440,32 +483,57 @@ fn fix_matches(cell: &str, fix: &forl_types::FixKind, own: bool) -> bool {
     if span == "SupplyInput" || span == "NarrowClaim" {
         return debug.starts_with(span);
     }
+    // ReplanAfter and SourceBinaryInteraction are templates in the registry: their arguments (`{ winner, at }`,
+    // `{ pair }`) bind at the surface, never in refusals.toml (its header; FixKind carries none).
+    if let Some((name, _)) = span.split_once(" {")
+        && matches!(name, "ReplanAfter" | "SourceBinaryInteraction")
+    {
+        return debug == name;
+    }
     debug == span
 }
 
-/// BD-031: "Every other §60.9 P1 row is registered with its raisers, exit and fix". Reads §60.9's P1 table, from the
-/// `extent_drives_species_negative` row to the table's end, and requires each key under its code with the table's
-/// class and exit, every crate its Raised-by cell names among its raisers, and the remedy its Fix cell names. One row
-/// is not registered: `planner_fitted_at_truth_theta`, whose raiser ("the battery evaluator") names no crate.
-#[test]
-fn every_section_60_9_p1_row_is_registered() {
-    const UNREGISTERED: [&str; 1] = ["planner_fitted_at_truth_theta"];
-    let plan = plan_part_ix();
-    let lines: Vec<&str> = plan.lines().collect();
-    let start = lines
-        .iter()
-        .position(|l| l.starts_with("| `extent_drives_species_negative`"))
-        .expect("§60.9's P1 table");
+/// The crates a Raised-by cell names for the `i`th of a row's `keys`. Two scopings narrow a crate to one key: "A (B for
+/// the last)" gives B to the last key and A to the others, and "A; B for `k`" gives B to `k` and A to the others.
+fn key_crates(cell: &str, keys: &[&str], i: usize) -> BTreeSet<String> {
+    if let Some((base, scoped)) = cell.split_once(" (")
+        && let Some(last) = scoped.strip_suffix(" for the last)")
+    {
+        return cell_crates(if i + 1 == keys.len() { last } else { base });
+    }
+    if cell.contains(" for `") {
+        let (mut mine, mut rest) = (Vec::new(), Vec::new());
+        for part in cell.split("; ") {
+            match part.split_once(" for `") {
+                Some((who, k)) if k.trim_end_matches('`') == keys[i] => mine.push(who),
+                Some(_) => {}
+                None => rest.push(part),
+            }
+        }
+        return cell_crates(&if mine.is_empty() { rest } else { mine }.join(" "));
+    }
+    cell_crates(cell)
+}
+
+/// Check the rows of §60.9's subcase table (`Key (subcase) | Code (row key) | Class | Exit | Raised by | Home | Fix`):
+/// each key is registered under its code with the table's class and exit, every crate its Raised-by cell names for
+/// that key among its raisers, and the remedy its Fix cell names (one of them, where the cell offers "`A` or `B`").
+/// Returns the keys checked and the mismatches.
+fn check_subcase_rows(rows: &[&str], unregistered: &[&str]) -> (Vec<String>, Vec<String>) {
     let catalogue = forl_types::refusal_catalogue().expect("the generated catalogue validates");
     let (mut checked, mut wrong) = (Vec::new(), Vec::new());
-    for line in lines[start..].iter().take_while(|l| l.starts_with("| ")) {
+    for line in rows {
         let cells: Vec<&str> = line
             .trim()
             .trim_matches('|')
             .split('|')
             .map(str::trim)
             .collect();
-        assert_eq!(cells.len(), 7, "a P1 row has seven cells: {line}");
+        assert_eq!(
+            cells.len(),
+            7,
+            "a subcase-table row has seven cells: {line}"
+        );
         let keys: Vec<&str> = cells[0]
             .split(" (alias")
             .next()
@@ -475,8 +543,8 @@ fn every_section_60_9_p1_row_is_registered() {
             .step_by(2)
             .collect();
         let code: u16 = cells[1][..3].parse().expect("the row's code");
-        for key in keys {
-            if UNREGISTERED.contains(&key) {
+        for (i, key) in keys.iter().copied().enumerate() {
+            if unregistered.contains(&key) {
                 assert!(
                     catalogue
                         .row(code)
@@ -510,21 +578,53 @@ fn every_section_60_9_p1_row_is_registered() {
                 .iter()
                 .map(|s| s.to_string())
                 .collect();
-            let named = cell_crates(cells[4]);
+            let named = key_crates(cells[4], &keys, i);
             if !named.is_subset(&raisers) {
                 wrong.push(format!(
                     "{code}/{key}: §60.9 names {named:?}, registered {raisers:?}"
                 ));
             }
-            if !fix_matches(cells[6], &sub.fix.unwrap_or(row.fix), sub.fix.is_some()) {
-                wrong.push(format!(
-                    "{code}/{key}: fix {:?}, §60.9 {}",
-                    sub.fix.unwrap_or(row.fix),
-                    cells[6]
-                ));
+            let fix = sub.fix.unwrap_or(row.fix);
+            if !cells[6]
+                .split(" or ")
+                .any(|alternative| fix_matches(alternative, &fix, sub.fix.is_some()))
+            {
+                wrong.push(format!("{code}/{key}: fix {fix:?}, §60.9 {}", cells[6]));
             }
         }
     }
+    (checked, wrong)
+}
+
+/// §60.9's subcase table: (the EDR rows, before `extent_drives_species_negative`; the P1 rows, from it to the end).
+fn subcase_table(plan: &str) -> (Vec<&str>, Vec<&str>) {
+    let lines: Vec<&str> = plan.lines().collect();
+    let header = lines
+        .iter()
+        .position(|l| l.starts_with("| Key (subcase) | Code (row key) |"))
+        .expect("§60.9's subcase table");
+    let rows: Vec<&str> = lines[header + 2..]
+        .iter()
+        .copied()
+        .take_while(|l| l.starts_with("| "))
+        .collect();
+    let p1 = rows
+        .iter()
+        .position(|l| l.starts_with("| `extent_drives_species_negative`"))
+        .expect("§60.9's P1 rows");
+    (rows[..p1].to_vec(), rows[p1..].to_vec())
+}
+
+/// BD-031: "Every other §60.9 P1 row is registered with its raisers, exit and fix". Reads §60.9's P1 table, from the
+/// `extent_drives_species_negative` row to the table's end, and requires each key under its code with the table's
+/// class and exit, every crate its Raised-by cell names among its raisers, and the remedy its Fix cell names. One row
+/// is not registered: `planner_fitted_at_truth_theta`, whose raiser ("the battery evaluator") names no crate.
+#[test]
+fn every_section_60_9_p1_row_is_registered() {
+    const UNREGISTERED: [&str; 1] = ["planner_fitted_at_truth_theta"];
+    let plan = plan_part_ix();
+    let (_, p1) = subcase_table(&plan);
+    let (checked, wrong) = check_subcase_rows(&p1, &UNREGISTERED);
     log(
         "every_section_60_9_p1_row_is_registered",
         "plan",
@@ -534,4 +634,108 @@ fn every_section_60_9_p1_row_is_registered() {
     assert!(wrong.is_empty(), "{wrong:#?}");
     assert!(checked.len() >= 68, "{checked:?}");
     assert!(checked.iter().any(|k| k == "601/same_machine_rehash"));
+}
+
+/// BD-031 Scope: "the EDR subcase keys". The same checks over §60.9's EDR rows (the subcase table above the P1 rows).
+#[test]
+fn every_section_60_9_edr_key_is_registered() {
+    let plan = plan_part_ix();
+    let (edr, _) = subcase_table(&plan);
+    let (checked, wrong) = check_subcase_rows(&edr, &[]);
+    log(
+        "every_section_60_9_edr_key_is_registered",
+        "plan",
+        None,
+        json!({"rows": edr.len(), "checked": checked.len(), "wrong": wrong}),
+    );
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(edr.len() >= 28 && checked.len() >= 38, "{checked:?}");
+}
+
+/// BD-031 Scope: "every §60.9 row (codes 101–957 as listed …) expanded to one row per code". Reads §60.9's code table,
+/// expands each Code cell ("101–103", "107, 108", "701–707, 709–714"), and requires every code to be a registered row,
+/// a tombstone (503, 504, 507) or an alias source (`FORL-REF-604`, `-708`, `-811`). A registered row's key must appear
+/// in the Key cell, its class must equal the Class cell, and its exit must be the one the row states for its key
+/// ("key (N)" or "key (**N**)") or else the Exit cell's.
+#[test]
+fn every_section_60_9_code_is_registered() {
+    let plan = plan_part_ix();
+    let lines: Vec<&str> = plan.lines().collect();
+    let header = lines
+        .iter()
+        .position(|l| l.starts_with("| Code | Key | Class | Exit | Owner |"))
+        .expect("§60.9's code table");
+    let catalogue = forl_types::refusal_catalogue().expect("the generated catalogue validates");
+    let tombstones: BTreeSet<u16> = catalogue.tombstones().map(|t| t.code).collect();
+    let aliased: BTreeSet<u16> = catalogue
+        .aliases()
+        .filter_map(|a| a.source.strip_prefix("FORL-REF-")?.parse().ok())
+        .collect();
+    let (mut codes, mut wrong) = (BTreeSet::new(), Vec::new());
+    for line in lines[header + 2..]
+        .iter()
+        .take_while(|l| l.starts_with("| "))
+    {
+        // A cell may hold an escaped pipe (`\|corr\|` in 205's Key cell); it is text, not a separator.
+        let cells: Vec<String> = line
+            .replace("\\|", "¦")
+            .trim()
+            .trim_matches('|')
+            .split('|')
+            .map(|c| c.trim().replace('*', ""))
+            .collect();
+        let mut here = Vec::new();
+        for part in cells[0].split(", ") {
+            let (a, b) = part.split_once('–').unwrap_or((part, part));
+            let (a, b): (u16, u16) = (
+                a.trim()
+                    .parse()
+                    .unwrap_or_else(|_| panic!("code {part:?} in {line}")),
+                b.trim()
+                    .parse()
+                    .unwrap_or_else(|_| panic!("code {part:?} in {line}")),
+            );
+            here.extend(a..=b);
+        }
+        let default_exit = cells[3].chars().next().and_then(|c| c.to_digit(10));
+        for code in here {
+            codes.insert(code);
+            let Some(row) = catalogue.row(code) else {
+                if !tombstones.contains(&code) && !aliased.contains(&code) {
+                    wrong.push(format!("{code}: not registered, tombstoned or aliased"));
+                }
+                continue;
+            };
+            if !cells[1].contains(row.key) {
+                wrong.push(format!("{code}: key {} not in §60.9's Key cell", row.key));
+            }
+            if format!("{:?}", row.class) != cells[2] {
+                wrong.push(format!("{code}: class {:?}, §60.9 {}", row.class, cells[2]));
+            }
+            let stated = cells[1].find(&format!("{} (", row.key)).and_then(|at| {
+                let rest = &cells[1][at + row.key.len() + 2..];
+                let digit = rest.chars().next()?.to_digit(10)?;
+                matches!(rest.chars().nth(1), Some(')' | ';')).then_some(digit)
+            });
+            match stated.or(default_exit) {
+                Some(e) if u32::from(row.exit) != e => {
+                    wrong.push(format!("{code}: exit {}, §60.9 {e}", row.exit));
+                }
+                None => wrong.push(format!("{code}: §60.9 states no exit for {}", row.key)),
+                _ => {}
+            }
+        }
+    }
+    log(
+        "every_section_60_9_code_is_registered",
+        "plan",
+        None,
+        json!({"codes": codes.len(), "rows": catalogue.rows().count(), "wrong": wrong}),
+    );
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert_eq!(
+        codes.len(),
+        catalogue.rows().count() + tombstones.len() + aliased.len(),
+        "every registered row is a §60.9 code"
+    );
 }

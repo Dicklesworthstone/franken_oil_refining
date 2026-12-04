@@ -52,7 +52,7 @@ impl PlantedError {
 
     pub fn raised_by(&self) -> &'static str {
         match self {
-            Self::Foreign(_) => "forl-unitops", // FINDING unregistered_raiser
+            Self::Foreign(_) => "forl-recon", // FINDING unregistered_raiser
             Self::Relay(e) => e.raised_by(),
             _ => "forl-store",
         }
@@ -70,7 +70,7 @@ pub struct ForeignMismatch;
 impl ForeignMismatch {
     pub const CODE: u16 = 924;
     pub const SUBCASE: &'static str = "energy_reference_mismatch";
-    pub const RAISED_BY: &'static str = "forl-stream"; // NOTE relay_raiser_not_enclosing_crate FINDING unregistered_raiser
+    pub const RAISED_BY: &'static str = "forl-recon"; // NOTE relay_raiser_not_enclosing_crate FINDING unregistered_raiser
 }
 
 pub struct Unknown;

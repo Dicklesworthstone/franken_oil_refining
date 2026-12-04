@@ -1,0 +1,129 @@
+# PLANTED: the honest verbs.toml with `--training-cutoff` removed from `entrant_register`, so §60.9's preserved
+# route 713 → `entrant_register --training-cutoff` must not resolve.
+# Phase-tagged verb table for BD-031's WK0 route-resolution check. FIXTURE ONLY: the live verb registry
+# (registries/verbs.toml) arrives with BD-101/BD-196, and the check is re-run against it then.
+# Each phase is the plan's, cited per row; `investigate_open` has no stated phase and takes its owning crate's.
+
+# §40 phase table, M0: "registry-generated CLI ... `ingest_run` and `assure_public` (Admin, CLI only), `warrant
+# release` ..., `state_query --domain atlas` ..., `forecast_register` ..., `doctor`, `robot_docs`, `schema`".
+[[verb]]
+name = "ingest_run"
+phase = "M0"
+
+[[verb]]
+name = "assure_public"
+phase = "M0"
+
+[[verb]]
+name = "warrant release"
+phase = "M0"
+
+[[verb]]
+name = "state_query"
+phase = "M0"
+flags = ["--domain", "--kind"]
+
+[[verb]]
+name = "forecast_register"
+phase = "M0"
+
+[[verb]]
+name = "doctor"
+phase = "M0"
+
+[[verb]]
+name = "robot_docs"
+phase = "M0"
+
+[[verb]]
+name = "schema"
+phase = "M0"
+
+# §41 Admin row: "registered in `verbs.toml` with `projections = ["cli"]`, so INV-SG-1 holds from M0":
+# `ingest_run`, `assure_public`, `repair apply <digest>`, `grant sign`.
+[[verb]]
+name = "grant sign"
+phase = "M0"
+
+[[verb]]
+name = "repair apply"
+phase = "M0"
+
+# §40 phase table, M1: "full registry and CLI; ... explanation verbs; ... sitrep with wake deltas".
+[[verb]]
+name = "sitrep"
+phase = "M1"
+
+[[verb]]
+name = "why"
+phase = "M1"
+
+[[verb]]
+name = "what_binds"
+phase = "M1"
+
+# §41.7: "**`plan_solve`** (M1): `--kind slate|blend|schedule|cvc|capital`"; §60.9: "`plan_solve` from M1".
+[[verb]]
+name = "plan_solve"
+phase = "M1"
+flags = ["--kind", "--scope"]
+
+# §40 phase table, M1 Warrant ships `check()`, which `effect_prepare` re-runs (§60.9 405 row);
+# §60.9: "`AddMeasurement` → `effect_prepare --class DC-LAB` where that verb is installed".
+[[verb]]
+name = "effect_prepare"
+phase = "M1"
+flags = ["--class"]
+
+# The entrant-only `arena` cluster (§41.5; BD-343): `battery_list`, `entrant_register`, `study_declare`,
+# `season_run`, `confirm_commit`, `score_show`, `board_show`. §60.9: 705 "forl-arena (`confirm_commit`, M1)",
+# 715 "forl-arena (`study_declare`, M1)"; §60.9 preserves 713 → `entrant_register --training-cutoff`.
+[[verb]]
+name = "battery_list"
+phase = "M1"
+
+[[verb]]
+name = "entrant_register"
+phase = "M1"
+
+[[verb]]
+name = "study_declare"
+phase = "M1"
+
+[[verb]]
+name = "season_run"
+phase = "M1"
+
+[[verb]]
+name = "confirm_commit"
+phase = "M1"
+
+[[verb]]
+name = "score_show"
+phase = "M1"
+
+[[verb]]
+name = "board_show"
+phase = "M1"
+
+# No plan phase is stated for `investigate_open` (§60.9: `OpenReconCase` → `investigate_open`). It takes the first
+# phase of its owning crate, forl-recon (registries/crates.toml: first = "M1").
+[[verb]]
+name = "investigate_open"
+phase = "M1"
+
+# §40 phase table, M2 / M2': "`whatif`, `sandbox_*`".
+[[verb]]
+name = "whatif"
+phase = "M2"
+
+[[verb]]
+name = "sandbox_step"
+phase = "M2"
+
+# Human acts the fixture rows name. The live act registry is `human_acts.toml` (§40 M0, INV-WAR-12).
+[[act]]
+name = "owner ruling"
+
+[[act]]
+name = "HA-APPROVER-BUDGET"

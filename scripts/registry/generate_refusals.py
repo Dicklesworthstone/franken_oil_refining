@@ -33,6 +33,7 @@ PHASES = {"WK0", "M0", "M1", "M2", "M2-PILOT", "M2-PUBLIC", "M3", "M4", "M5", "M
 DEFAULT_EXIT = {1: 3, 2: 3, 3: 7, 4: 7, 5: 8, 6: 8, 7: 3, 8: 3}
 KEY = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*\Z")
 CRATE = re.compile(r"(?:forl-[a-z0-9]+(?:-[a-z0-9]+)*|xtask)\Z")
+COMMAND = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 CANONICAL_CODE = re.compile(r"FORL-REF-([0-9]{3})\Z")
 
 
@@ -74,9 +75,14 @@ def raisers(value: object, where: str, owner: str | None = None) -> list[dict]:
     require(isinstance(value, list) and bool(value), f"{where}: expected a nonempty ordered raise-site list")
     seen = set()
     for index, item in enumerate(value):
-        item = shape(item, {"crate", "phase"}, set(), f"{where}[{index}]")
+        item = shape(item, {"crate", "phase"}, {"command"}, f"{where}[{index}]")
         crate = text(item["crate"], where)
         require(bool(CRATE.fullmatch(crate)), f"{where}: invalid crate {crate!r}")
+        if "command" in item:
+            # An xtask raiser narrowed to one command (forl-registry's Raiser.command); the catalogue keeps the crate.
+            command = text(item["command"], where)
+            require(crate == "xtask", f"{where}: only an xtask raiser names a command; {crate} has {command!r}")
+            require(bool(COMMAND.fullmatch(command)), f"{where}: {command!r} is not a kebab-case command name")
         require(crate not in seen, f"{where}: duplicate crate {crate}")
         require(item["phase"] in PHASES, f"{where}: unknown first phase {item['phase']!r}")
         seen.add(crate)

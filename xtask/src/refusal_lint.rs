@@ -20,6 +20,10 @@
 //!     When the table states none, the raiser is the enclosing crate, unless a `Refusal::new(self.code(), ..)` in
 //!     the same file states the raiser for the table.
 //!
+//!   An xtask raiser may name a `command` (§60.9's "xtask (`check-licence`, BD-092)"). It then admits sites only
+//!   in that command's module (`src/check_licence.rs` or `src/check_licence/`), so the code raised from any other
+//!   xtask command fails (BD-031's planted 508).
+//!
 //! The lint reads sites with `syn` from each crate's `src/` (`crates/*` and `xtask`). It skips `#[cfg(test)]` and
 //! `#[test]` items and out-of-line test modules, and it excludes the generated catalogue. There are three kinds of
 //! site:
@@ -138,11 +142,36 @@ pub struct Registry {
     alias_sources: BTreeSet<String>,
 }
 
+/// A registered raiser: the crate and, for an xtask raiser narrowed to one command, that command.
+type Scope = (String, Option<String>);
+
 #[derive(Debug)]
 struct Row {
-    raisers: Vec<String>,
+    raisers: Vec<Scope>,
     /// Subcase key → its own raisers (empty: the row's raisers apply, as in `forl_types::Refusal::new`).
-    subcases: BTreeMap<String, Vec<String>>,
+    subcases: BTreeMap<String, Vec<Scope>>,
+}
+
+fn scopes(raisers: &[forl_registry::schemas::Raiser]) -> Vec<Scope> {
+    raisers
+        .iter()
+        .map(|x| (x.krate.clone(), x.command.clone()))
+        .collect()
+}
+
+fn show(scope: &Scope) -> String {
+    match scope {
+        (k, Some(c)) => format!("{k} ({c})"),
+        (k, None) => k.clone(),
+    }
+}
+
+/// The xtask command a file of the xtask crate belongs to: its top module under `src/`, with `-` for `_`
+/// (`xtask/src/check_licence.rs` and `xtask/src/check_licence/walk.rs` are `check-licence`).
+fn xtask_command(file: &str) -> Option<String> {
+    let rest = file.strip_prefix("xtask/src/")?;
+    let top = rest.split('/').next()?;
+    Some(top.trim_end_matches(".rs").replace('_', "-"))
 }
 
 impl Registry {
@@ -155,17 +184,14 @@ impl Registry {
             reg.rows.insert(
                 *code,
                 Row {
-                    raisers: row.raised_by.iter().map(|x| x.krate.clone()).collect(),
+                    raisers: scopes(&row.raised_by),
                     subcases: BTreeMap::new(),
                 },
             );
         }
         for ((code, key), sub) in &r.subcases {
             if let Some(row) = reg.rows.get_mut(code) {
-                row.subcases.insert(
-                    key.clone(),
-                    sub.raised_by.iter().map(|x| x.krate.clone()).collect(),
-                );
+                row.subcases.insert(key.clone(), scopes(&sub.raised_by));
             }
         }
         for (code, t) in &a.tombstones {
@@ -211,7 +237,7 @@ impl Registry {
     }
 
     /// The raisers registered for `code` and `subcase`: the subcase's own list when it has one, else the row's.
-    fn raisers(&self, code: u16, subcase: Option<&str>) -> Vec<String> {
+    fn raisers(&self, code: u16, subcase: Option<&str>) -> Vec<Scope> {
         let Some(row) = self.rows.get(&code) else {
             return Vec::new();
         };
@@ -871,14 +897,22 @@ impl<'a> Sites<'a> {
         }
     }
 
+    /// Whether `raiser` may raise `code` (and `sub`) from this file: a registered raiser names its crate and either no
+    /// command or, for a site in xtask, the command whose module the file is in.
     fn raiser_detail(&self, code: u16, sub: Option<&str>, raiser: &str) -> Option<String> {
         let allowed = self.reg.raisers(code, sub);
-        if allowed.iter().any(|r| r == raiser) {
+        let command = (raiser == "xtask" && self.krate == "xtask")
+            .then(|| xtask_command(self.file))
+            .flatten();
+        let admits = |(k, c): &Scope| k == raiser && (c.is_none() || *c == command);
+        if allowed.iter().any(admits) {
             return None;
         }
         let at = sub.map_or_else(|| code.to_string(), |k| format!("{code}/{k}"));
+        let site = show(&(raiser.to_owned(), command));
+        let allowed: Vec<String> = allowed.iter().map(show).collect();
         Some(format!(
-            "{raiser} is not a registered raiser of {at} (registered: {allowed:?})"
+            "{site} is not a registered raiser of {at} (registered: {allowed:?})"
         ))
     }
 

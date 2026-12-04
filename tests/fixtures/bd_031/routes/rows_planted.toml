@@ -1,0 +1,75 @@
+# PLANTED fixture rows for BD-031's route-resolution check. Against verbs.toml each of the four PLANTED entries must
+# fail with exactly the named rule, and the two CONTROL entries must resolve.
+schema_version = 1
+provisional = true
+scope = "BD-031 route-resolution fixture (planted)"
+source = "tests/fixtures/bd_031/routes"
+
+# PLANTED route_unresolved: an M0 row offers AddMeasurement, but effect_prepare is installed only from M1.
+[[refusal]]
+code = 201
+key = "unmeasured_inventory_change"
+class = "Evidence"
+exit = 3
+owner = "forl-recon"
+raised_by = [{ crate = "forl-recon", phase = "M0" }]
+status = "Active"
+fix = { kind = "AddMeasurement" }
+plan_text = "planted: an M1 verb for an M0 row"
+
+# PLANTED route_unresolved: an M0 row offers RunSimulation; plan_solve is M1, whatif and sandbox_step are M2.
+[[refusal]]
+code = 405
+key = "feasibility_witness_missing"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "RunSimulation" }
+plan_text = "planted: no simulate verb at M0"
+
+# PLANTED route_unresolved: the same RunSimulation remedy, now with a second raiser at M1. It still fails, because the
+# earliest raiser (forl-warrant, M0) decides the row's phase.
+[[refusal]]
+code = 406
+key = "irreversible_without_dry_run"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "RunSimulation" }
+plan_text = "planted: the earliest raiser decides"
+
+# CONTROL: ObtainGrant at M0 resolves to grant sign.
+[[refusal]]
+code = 304
+key = "no_grant"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "ObtainGrant" }
+plan_text = "control: resolves"
+
+# PLANTED act_unregistered: a human act the act table does not list.
+[[subcase]]
+code = 304
+key = "freeze_without_ruling"
+raised_by = [{ crate = "forl-store", phase = "WK0" }]
+fix = { kind = "HumanAct", act = "owner rulng" }
+plan_text = "planted: a misspelled human act"
+
+# CONTROL: 713's preserved route resolves against verbs.toml, and fails against verbs_planted.toml.
+[[refusal]]
+code = 713
+key = "hindcast_without_cutoff"
+class = "StudyLaw"
+exit = 3
+owner = "forl-gym"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "training_cutoff" }
+plan_text = "control: resolves only with --training-cutoff"

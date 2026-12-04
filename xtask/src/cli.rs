@@ -5,7 +5,7 @@ mod fsleaf_cmd;
 
 use crate::{
     budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
-    deps_lint, loc, milestone, one_id, receipt, refusal_lint, roster, target_dir, tree,
+    deps_lint, fix_routes, loc, milestone, one_id, receipt, refusal_lint, roster, target_dir, tree,
     unsafe_lint, wip,
 };
 use serde_json::{Value, json};
@@ -68,6 +68,13 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       with file, row and lint id; owner_rulings also gets BD-001's
                                                       Day-1 lint with the plan, ADRs and evidence links (BD-032);
                                                       --inputs DIR stands in for planning/ (rch workers lack it)
+  xtask lint fix-routes [--root DIR] [--refusals FILE] [--verbs FILE]
+                                                      §60.9 fix routes, phase-aware: every row's and subcase's remedy
+                                                      resolves to a verb installed by the earliest phase it can be
+                                                      raised in, a registered human act, a typed parameter retry or a
+                                                      host remedy; 705 and 713 keep their preserved routes. --verbs
+                                                      defaults to registries/verbs.toml (BD-196); until it exists,
+                                                      pass a phase-tagged table (BD-031)
   xtask lint refusals [--root DIR] [--refusals FILE] [--aliases FILE] [--catalogue FILE]
                                                       INV-OWN-07: every refusal code, subcase and stated raiser in
                                                       crates/*/src and xtask/src is registered in
@@ -193,6 +200,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "milestone", ..] => lint_milestone(&args[2..]),
         ["lint", "registries", ..] => lint_registries(&args[2..]),
         ["lint", "refusals", ..] => lint_refusals(&args[2..]),
+        ["lint", "fix-routes", ..] => lint_fix_routes(&args[2..]),
         ["lint", "wip", ..] => lint_wip(&args[2..]),
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
@@ -291,6 +299,66 @@ fn lint_refusals(args: &[String]) -> i32 {
     }
     print_json(&report.to_json());
     report.exit_code()
+}
+
+fn lint_fix_routes(args: &[String]) -> i32 {
+    use forl_registry::RegistrySchema;
+    let root = root_of(args);
+    let refusals = opt(args, "--refusals")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/refusals.toml"));
+    let verbs = opt(args, "--verbs")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/verbs.toml"));
+    let refuse = |exit: i32, why: String| {
+        eprintln!("xtask lint fix-routes: {why}");
+        print_json(
+            &json!({"kind": "refusal", "lint": "xtask lint fix-routes", "exit": exit, "why": why}),
+        );
+        exit
+    };
+    let read = |p: &Path| std::fs::read(p).map_err(|e| format!("{}: {e}", p.display()));
+    let (rows, table) = match (read(&refusals), read(&verbs)) {
+        (Err(e), _) | (_, Err(e)) => return refuse(5, e),
+        (Ok(r), Ok(v)) => (r, v),
+    };
+    let rows = match forl_registry::schemas::Refusals::parse(&rows) {
+        Ok(rows) => rows,
+        Err(e) => return refuse(2, format!("{}: {e}", refusals.display())),
+    };
+    let table = match std::str::from_utf8(&table)
+        .map_err(|e| e.to_string())
+        .and_then(fix_routes::VerbTable::parse)
+    {
+        Ok(t) => t,
+        Err(e) => return refuse(2, format!("{}: {e}", verbs.display())),
+    };
+    let (resolved, findings) = fix_routes::check(&rows, &table);
+    for r in &resolved {
+        print_json(
+            &json!({"kind": "route", "code": r.code, "subcase": r.subcase, "phase": r.phase, "route": r.route}),
+        );
+    }
+    for f in &findings {
+        let at = f
+            .subcase
+            .as_ref()
+            .map_or(String::new(), |s| format!(".{s}"));
+        eprintln!("{}{at} {}: {}", f.code, f.rule, f.detail);
+        print_json(
+            &json!({"kind": "finding", "code": f.code, "subcase": f.subcase, "rule": f.rule, "detail": f.detail}),
+        );
+    }
+    let mut by_rule: BTreeMap<&str, usize> = BTreeMap::new();
+    for f in &findings {
+        *by_rule.entry(f.rule).or_default() += 1;
+    }
+    print_json(&json!({
+        "kind": "summary", "lint": "xtask lint fix-routes", "refusals": refusals.display().to_string(),
+        "verbs": verbs.display().to_string(), "resolved": resolved.len(), "findings": findings.len(),
+        "by_rule": by_rule,
+    }));
+    if findings.is_empty() { 0 } else { 8 }
 }
 
 fn lint_deps(args: &[String]) -> i32 {

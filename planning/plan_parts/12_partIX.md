@@ -962,13 +962,13 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 
 | Code | Key | Class | Exit | Owner | Source / alias |
 |---|---|---|---|---|---|
-| 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance | B1 |
-| 104 | nonconservative_basis_map | Law | 3 | forl-basis | B1 |
-| 105 | attribute_inconsistency | Law | 3 | forl-basis | B1 (DR-I-C2) |
-| 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |
-| 107, 108 | nonconvergence_within_budget, unit_infeasible | Law | 3 | unitops, flowsheet | B1 |
+| 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102) | B1 |
+| 104 | nonconservative_basis_map | Law | 3 | forl-basis; also forl-unitops (E-WK0-03) | B1 |
+| 105 | attribute_inconsistency | Law | 3 | forl-basis; also forl-stream and forl-unitops (E-WK0-03) | B1 (DR-I-C2) |
+| 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |
+| 107, 108 | nonconvergence_within_budget, unit_infeasible | Law | 3 | unitops, flowsheet; 107 also thermo-bridge (E-WK0-03) | B1 |
 | 109 | clock_finer_than_physics (§13.11: a decision `ClockDecl` whose period is shorter than the physics clock it binds; fix `Fix::None { why: "declare a finer physics clock" }`); subcases `non_integral_period` (a non-integral `ClockDecl`), `non_positive_period` (a `FixedNs` period <= 0 ns), `sim_time_overflow`, `as_of_axis_mismatch` and `as_of_cross_world` (EDR keys table below) | Law | 3 | forl-clock; forl-types for the five subcases (WK0) | B1 `FORL-CLK-401` |
-| 110, 111 | mv_outside_envelope_or_iow, offsite_capacity_exceeded | Law | 3 | unitops, flowsheet | B1 `FORL-ACT-201/-202` |
+| 110, 111 | mv_outside_envelope_or_iow, offsite_capacity_exceeded | Law | 3 | unitops, flowsheet; 111 also forl-tankage (E-WK0-03) | B1 `FORL-ACT-201/-202` |
 | 112 | bare_grade_name | Law | 3 | forl-assay | B4:900 |
 | **113** | **support_or_additivity_mismatch** | Law | 3 | forl-claim, forl-qty | §8.5 GRD-RET-SUPPORT |
 | **114** | **property_reconciled_directly** (reconcile extensive quantities only) | Law | 3 | forl-recon | §27 |
@@ -999,7 +999,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | 503 | *unassigned* (mining: sibling_unavailable) | — | — | — | — |
 | 504 | *reserved* (aligns numbering with mining) | — | — | — | — |
 | 505 | digest_mismatch (bytes do not hash to the expected digest) | Integrity | 8 | store, matdb | mining 505→8; bundle case → 607 |
-| 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest | mining 506→5 |
+| 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest; also forl-clock (E-WK0-03) | mining 506→5 |
 | 507 | *retired* (phase_lock_violation); never reissued | — | — | — | FE-04, DR-23 |
 | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src | `FREF-REF-305/-306` |
 | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |
@@ -1025,13 +1025,13 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | **813** | **sanctions_screen_failed** | Commercial | **7** | forl-rulebook | §30.7 |
 | 821, 822, 831, 832, 841, 851 | contract_incomplete, credit_limit_exceeded, fa_lifo_law_on_refining_account, waterfall_residual, covenant_breach_without_cure, decomposition_residual | Commercial | 3 | contract, treasury, capital | `REF-CON/ACC/FIN/CAP` |
 | **852** | **pre_closing_control** (an acquirer-side effect directs target operations between signing and HSR closing; INV-CAP-02) | Commercial | **7** | forl-capital | Part IV §32.6; C105, C106 |
-| 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |
+| 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |
 | 911–914 | matdb_id_collision (8; fix `Fix::None { why: "supply identical bytes or a FORL-qualified id (R-ST-6)" }`), matdb_schema_unsupported (5), model_schema_unsupported (5), pack_prefix_unratified (7; fix `Fix::None { why: "prefix awaits OPEN-OWN-02" }`) | Substrate | per row | forl-matdb; forl-basis (911 and 914: K0 isomer-id guard, M0) | B3; INT-cc3-1 |
 | 915 | forl_catalogue_changed (the request names a matdb manifest or a source catalogue other than the admitted one) | Substrate | **6** | forl-matdb, forl-src | Part VIII; Part VII §49.4; B3 `CORPUS_CHANGED`; FE-06 |
 | 916, 917 | species_crosswalk_unresolved (5), pseudo_bound_as_species (5) | Substrate | 5 | forl-matdb, thermo-bridge; forl-basis (917 only: layout bind guard, M0) | §54 |
 | 918 | fs_store_parity_divergence | Substrate | 8 | forl-fsim-worker | §56 |
 | **919** | **job_budget_undeclared** | Substrate | **2** | forl-runtime | spine §6 machine envelope |
-| 921–926 | phase_outside_model (3), flash_ambiguous (3), flash_not_bracketed (3), reference_state_mismatch (5), assay_reduction_unqualified (3), thermo_region_uncertified_on_qualified_path (3); `FLASH_WORK_CAP` → 903 | Substrate | per row | thermo-bridge, assay | §55; B3 §4 |
+| 921–926 | phase_outside_model (3), flash_ambiguous (3), flash_not_bracketed (3), reference_state_mismatch (5), assay_reduction_unqualified (3), thermo_region_uncertified_on_qualified_path (3); `FLASH_WORK_CAP` → 903 | Substrate | per row | thermo-bridge, assay; 923 also forl-unitops; 924 also forl-balance, forl-flowsheet, forl-unitops and forl-world (E-WK0-03) | §55; B3 §4 |
 | **927** | **binary_interaction_unsourced**; fix `SourceBinaryInteraction { pair }` with a domain-valid source | Substrate | **5** | forl-thermo-bridge | §55.1 |
 | **931–934** | **opt_not_converged (3), opt_too_large (3), opt_primal_invalid (8), plan_stale (6)** | Substrate | per row | band owner forl-opt; each subcase emitted by the crate its row names | B3 `OPT_*`, `PLAN_STALE` |
 | **935** | **opt_backend_not_admitted** (an inequality-active reconciliation or QP is requested while no QP backend is admitted, or any solve is routed to a backend without an admission receipt, OPEN-OWN-17; the payload names the backend and the owner ruling it waits on) | Substrate | **4** | forl-opt | lead ruling, R1 (replaces 931 in OPEN-NUM-01; 931 is non-convergence only) |
@@ -1102,7 +1102,7 @@ its row's exit unless one is shown in **bold**. Each subcase has a planted fixtu
 | `reaction_matrix_not_conserving` | 102 element_closure | Law | 3 | forl-balance | §13.3 (FE-35): a stoichiometric matrix with A·N ≠ 0 (FX-EDR-20) | `FixBasisMap` |
 | `molecular_realizability_failed` | 105 attribute_inconsistency | Law | 3 | forl-stream | §14.13: defined-species columns with no nonnegative composition meeting the formula, element and sub-account constraints | `NarrowClaim` (keep an attributed lump) |
 | `lump_bound_as_molecule` | 917 pseudo_bound_as_species | Substrate | 5 | forl-matdb, thermo-bridge; forl-basis (layout bind guard, M0) | §14.3, §54.2: an `AttributedLump` reaching a molecular or Gibbs adapter | `NarrowClaim` |
-| `energy_reference_mismatch` | 924 reference_state_mismatch | Substrate | 5 | thermo-bridge | §55 (home), §19: an enthalpy on another `EnthalpyReference` without an admitted transform | `SupplyInput { field: transform }` |
+| `energy_reference_mismatch` | 924 reference_state_mismatch | Substrate | 5 | thermo-bridge; forl-stream and forl-unitops at `FlowEnthalpyPort` (E-WK0-03) | §55 (home), §19: an enthalpy on another `EnthalpyReference` without an admitted transform | `SupplyInput { field: transform }` |
 | `method_observable_mismatch` | 113 support_or_additivity_mismatch | Law | 3 | forl-lab | §14.10, §20 (EDR PH-07): a protocol observable compared with a spec defined on another `TestMethodId` (forl-claim) or edition | `NarrowClaim` |
 | `executable_arbitrage_in_world` | 606 exploit_found | Verification | 8 | forl-vv, forl-market | §28.5, (28.12) (FE-34; EDR CD-11): an executable riskless cycle over the battery's declared storage and transport capacities that the world fails to price (FX-EDR-11); checked in the M2 market kernel, generalized by A04's rights graph at M3; INC0 | `Fix::None { why }`: a world defect |
 | `regime_law_not_embeddable` | 804 path_outside_kernel_box | Commercial | 3 | forl-market | §28.5: a declared regime law with no admissible continuous-time embedding | `SupplyInput { field: regime_law }` |

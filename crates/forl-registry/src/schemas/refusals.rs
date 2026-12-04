@@ -57,10 +57,14 @@ fn key(o: &mut Obj<'_>, k: &str) -> R<String> {
 
 /// Who may raise a refusal, and from which phase: a milestone (`WK0`, `M0`, …, `M2-PILOT`, `M2-PUBLIC`, …) or `M2`,
 /// the step both M2 branches share (`milestones.toml`'s `branch_of`), for a crate that raises it on either branch.
+/// `command` narrows an `xtask` raiser to one command, the xtask module of that name with `_` for `-`
+/// (`check-licence` is `src/check_licence.rs`): §60.9 names xtask raisers by command ("xtask (`check-licence`,
+/// BD-092)"), and INV-OWN-07 must refuse the code from any other (BD-031). `None` admits every command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Raiser {
     pub krate: String,
     pub phase: String,
+    pub command: Option<String>,
 }
 
 /// A refusal's remedy template: the `FixKind` variant and, for the four variants that take one, its argument
@@ -178,8 +182,34 @@ fn raisers(o: &mut Obj<'_>) -> R<Vec<Raiser>> {
                 format!("{phase:?} is not a milestone or M2"),
             );
         }
+        let command = r.opt_str("command")?;
+        if let Some(c) = &command {
+            if krate != "xtask" {
+                return r.fail(
+                    ErrorKind::BadValue,
+                    "command",
+                    format!("only an xtask raiser names a command; {krate} has {c:?}"),
+                );
+            }
+            let word = c.split('-').all(|w| {
+                !w.is_empty()
+                    && w.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+            });
+            if !word {
+                return r.fail(
+                    ErrorKind::BadValue,
+                    "command",
+                    format!("{c:?} is not a kebab-case command name"),
+                );
+            }
+        }
         r.finish()?;
-        out.push(Raiser { krate, phase });
+        out.push(Raiser {
+            krate,
+            phase,
+            command,
+        });
     }
     Ok(out)
 }

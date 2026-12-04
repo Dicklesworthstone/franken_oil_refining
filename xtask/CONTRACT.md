@@ -12,6 +12,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint close-reasons`: typed bead close reasons, evidence triple resolution at close commit, close-time receipts, open-blocker refusal (BD-022).
 - `xtask lint milestone`: per-milestone closure against `registries/milestones.toml` and `registries/crates.toml`, optional `--build` isolated WK0 build (BD-024).
 - `xtask lint refusals`: INV-OWN-07 code, subcase, raiser, alias/tombstone, and generated-catalogue freshness verification (BD-031).
+- `xtask lint fix-routes [--root DIR] [--refusals FILE] [--verbs FILE]`: every refusal remedy resolves, for the earliest phase it is raised in, to its §60.9 route class (verb, registered human act, typed retry or host remedy) against a phase-tagged verb table. `registries/verbs.toml` arrives with BD-196; until then pass `--verbs` (BD-031).
 - `xtask lint registries`: `forl-registry` typed load check via `forl-store` plus compiled Day-1 owner-ruling lint (BD-032).
 - `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
 - `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
@@ -23,7 +24,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 
 ## API
 
-The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `gate_lint`, `wip`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
+The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `gate_lint`, `wip`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
 
 ## Invariants
 
@@ -41,7 +42,7 @@ Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall 
 families = [
   { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
   { name = "cli", paths = ["src/cli.rs", "src/cli/**/*.rs"] },
-  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
+  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
   { name = "infra", paths = ["src/archive_verify.rs", "src/fsleaf.rs", "src/receipt.rs", "src/target_dir.rs", "src/tree.rs"], forbid_imports = ["cli"] },
 ]
 ```

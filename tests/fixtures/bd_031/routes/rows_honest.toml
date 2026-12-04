@@ -1,0 +1,134 @@
+# HONEST fixture rows for BD-031's route-resolution check, in the refusals.toml format and parsed by forl-registry.
+# Every route resolves against verbs.toml. The rows mirror live §60.9 rows; their raisers and phases are chosen so
+# each route class and both preserved routes are exercised.
+schema_version = 1
+provisional = true
+scope = "BD-031 route-resolution fixture (honest)"
+source = "tests/fixtures/bd_031/routes"
+
+# Preserved route 705 → confirm_commit (M1) ahead of the row's SupplyInput.
+[[refusal]]
+code = 705
+key = "confirmation_without_precommit"
+class = "StudyLaw"
+exit = 3
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }, { crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "confirmation_precommit" }
+plan_text = "fixture: §60.9 preserves 705 → confirm_commit"
+
+# Preserved route 713 → entrant_register --training-cutoff (M1).
+[[refusal]]
+code = 713
+key = "hindcast_without_cutoff"
+class = "StudyLaw"
+exit = 3
+owner = "forl-gym"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "training_cutoff" }
+plan_text = "fixture: §60.9 preserves 713 → entrant_register --training-cutoff"
+
+# RunSimulation at M1 → plan_solve (M1).
+[[refusal]]
+code = 405
+key = "feasibility_witness_missing"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
+status = "Active"
+fix = { kind = "RunSimulation" }
+plan_text = "fixture: RunSimulation → the installed simulate verb"
+
+# ObtainGrant at M0 → grant sign (M0, Admin).
+[[refusal]]
+code = 304
+key = "no_grant"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "ObtainGrant" }
+plan_text = "fixture: ObtainGrant → grant sign"
+
+# OpenReconCase at M3 → investigate_open (M1).
+[[refusal]]
+code = 832
+key = "recon_case_required"
+class = "Commercial"
+exit = 3
+owner = "forl-treasury"
+raised_by = [{ crate = "forl-treasury", phase = "M3" }]
+status = "Active"
+fix = { kind = "OpenReconCase" }
+plan_text = "fixture: OpenReconCase → investigate_open"
+
+# AddMeasurement at M1 → effect_prepare --class (M1).
+[[refusal]]
+code = 201
+key = "unmeasured_inventory_change"
+class = "Evidence"
+exit = 3
+owner = "forl-recon"
+raised_by = [{ crate = "forl-recon", phase = "M1" }]
+status = "Active"
+fix = { kind = "AddMeasurement" }
+plan_text = "fixture: AddMeasurement → effect_prepare --class DC-LAB"
+
+# A parameter retry at M1, with a ReplanAfter subcase → sitrep (M1).
+[[refusal]]
+code = 702
+key = "move_precheck_failed"
+class = "StudyLaw"
+exit = 2
+owner = "forl-gym"
+raised_by = [{ crate = "forl-gym", phase = "M1" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "fixture: a parameter retry"
+
+# A host remedy with its text.
+[[refusal]]
+code = 101
+key = "mass_closure"
+class = "Law"
+exit = 3
+owner = "forl-balance"
+raised_by = [{ crate = "forl-balance", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "inspect the weight table and the other/ash column" }
+plan_text = "fixture: a host remedy"
+
+# A subcase with its own fix: RegisterStudy → study_declare (M1).
+[[subcase]]
+code = 705
+key = "studydecl_not_frozen"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+fix = { kind = "RegisterStudy" }
+plan_text = "fixture: a subcase's own fix replaces the preserved row route"
+
+# A subcase with no fix of its own inherits the preserved row route.
+[[subcase]]
+code = 705
+key = "lineage_mismatch"
+raised_by = [{ crate = "forl-arena", phase = "M1" }]
+plan_text = "fixture: inherits 705 → confirm_commit"
+
+# A human act from WK0.
+[[subcase]]
+code = 304
+key = "freeze_without_ruling"
+raised_by = [{ crate = "forl-store", phase = "WK0" }]
+fix = { kind = "HumanAct", act = "owner ruling" }
+plan_text = "fixture: a registered human act"
+
+# ReplanAfter → sitrep (M1).
+[[subcase]]
+code = 702
+key = "same_tick_conflict"
+fix = { kind = "ReplanAfter" }
+exit = 6
+plan_text = "fixture: inherits the row's M1 raiser"
