@@ -572,6 +572,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-ingest"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-src",
+ "forl-store",
+]
+
+[[package]]
 name = "forl-qty"
 version = "0.0.0"
 dependencies = [

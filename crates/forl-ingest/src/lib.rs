@@ -1,0 +1,36 @@
+//! `forl-ingest` (V, M0; Fenceline): the ingest framework every public-data family parser builds on (BD-062; §49.4,
+//! §49.6, §49.9; FE-02, FE-05, FE-06, FE-37).
+//!
+//! Implemented (BD-062, partial):
+//! - strict-string identifiers (511);
+//! - schema-versioned RFC 4180 tables (902), with no fallback parser;
+//! - payload vintages bound to release evidence by digest, with republication and correction;
+//! - the as-known confirmation and exploratory reads (510 `observation` and `vintage_not_observed`);
+//! - stamping with vintage, `QuadTemporalStamp<UtcInstant>`, lane, evidence class and rights label;
+//! - the admission pipeline over forl-src's catalogue and use grants (508, 514) and forl-store's CAS and journal
+//!   (505, 506), with the quarantine branch terminal.
+//!
+//! Not yet: the network fetch with keys and mirrors, the job budget (919), the Tier-B repository scan, durable
+//! vintage-ledger records and `IngestSchedule`. `CONTRACT.md` has the detail.
+#![forbid(unsafe_code)]
+
+mod admit;
+mod error;
+mod id;
+mod observe;
+mod table;
+mod vintage;
+
+pub use admit::{
+    Admitted, FetchPermit, Fetched, Gatekeeper, QuarantineReceipt, StoredPayload, Stores, UseScope,
+    read_input,
+};
+pub use error::IngestError;
+pub use id::{Cell, ExternalId, IdCharset, IdShape, IdWidth, StrictIdError};
+pub use observe::{ObservationSpec, PublicObservation, observe};
+pub use table::{Column, ColumnKind, ParserId, Record, Table, TableSchema};
+pub use vintage::{
+    AvailabilityBasis, AvailabilityEvidence, AvailabilityInterval, ExploratoryRead, FetchReceipt,
+    FetchSpec, IngestVintage, PayloadKind, ReceiptRef, Recorded, ReleaseBasis, ReleaseEvidence,
+    SelectionMode, VintageLedger,
+};

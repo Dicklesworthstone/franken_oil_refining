@@ -30,6 +30,7 @@ members = [
     "crates/forl-runtime",
     "crates/forl-store",
     "crates/forl-src",
+    "crates/forl-ingest",
     "xtask",
 ]
 exclude = ["tests/fixtures"]

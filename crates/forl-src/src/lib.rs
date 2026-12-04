@@ -47,5 +47,14 @@ pub use schedule::{
 };
 pub use vintage::{VintageError, VintageKind};
 
+/// The forl-types items this crate's public API takes and returns, for a caller whose §60.3 row has no edge of its
+/// own to forl-types. forl-ingest's row names only `src`, `store` and `claim`. forl-store re-exports forl-registry's
+/// items for the same reason. `QuadTemporalStamp`, `TimeAxis` and `StampError` build the `AxisStamp` that
+/// [`SourceCatalog::append_vintage`] takes.
+pub use forl_types::{
+    AxisStamp, Digest32, QuadTemporalStamp, Refusal, RefusalAdapterError, RightsLabel, SourceId,
+    StampError, TenantId, TimeAxis, UtcInstant, VintageId,
+};
+
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).
 pub(crate) const RAISED_BY: &str = "forl-src";
