@@ -50,6 +50,11 @@ pub enum IngestError {
     Misuse { detail: String },
     /// Not a refusal: an observation stamp the caller's period makes invalid.
     Stamp(StampError),
+    /// 506: a parser author's read outside the authoring view. The payload is withheld by the stratum-3b seal, or the
+    /// view does not hold that locator or blob (BD-345's leakage probe).
+    OutsideAuthoringView { asked: String },
+    /// Not a refusal: a seal that does not count, or whose unseal check failed. Its family is a stratum-3b gap.
+    SealInvalid { detail: String },
 }
 
 impl IngestError {
@@ -58,7 +63,9 @@ impl IngestError {
     pub fn to_refusal(&self) -> Result<Option<Refusal>, RefusalAdapterError> {
         let what = self.to_string();
         let refusal = match self {
-            Self::InputMissing { .. } => Refusal::new(506, None, "forl-ingest", what)?,
+            Self::InputMissing { .. } | Self::OutsideAuthoringView { .. } => {
+                Refusal::new(506, None, "forl-ingest", what)?
+            }
             Self::SchemaUnsupported { .. } => Refusal::new(902, None, "forl-ingest", what)?,
             Self::IdentifierNotStrict { .. } => Refusal::new(511, None, "forl-ingest", what)?,
             Self::Lookahead { .. } => Refusal::new(510, Some("observation"), "forl-ingest", what)?,
@@ -69,7 +76,12 @@ impl IngestError {
             Self::Use(error) => error.to_refusal()?,
             Self::Terms(error) => error.to_refusal()?,
             Self::Store(error) => return error.to_refusal(),
-            Self::NoData { .. } | Self::Misuse { .. } | Self::Stamp(_) => return Ok(None),
+            Self::NoData { .. }
+            | Self::Misuse { .. }
+            | Self::Stamp(_)
+            | Self::SealInvalid { .. } => {
+                return Ok(None);
+            }
         };
         Ok(Some(refusal))
     }
@@ -113,6 +125,11 @@ impl fmt::Display for IngestError {
             ),
             Self::Misuse { detail } => write!(f, "ingest misuse: {detail}"),
             Self::Stamp(error) => write!(f, "observation stamp: {error}"),
+            Self::OutsideAuthoringView { asked } => write!(
+                f,
+                "{asked} is outside the authoring view: the stratum-3b seal withholds it, or the view does not hold it"
+            ),
+            Self::SealInvalid { detail } => write!(f, "seal does not count: {detail}"),
         }
     }
 }

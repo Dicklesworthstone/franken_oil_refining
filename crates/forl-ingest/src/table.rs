@@ -103,9 +103,10 @@ impl TableSchema {
             ))
         })?;
         let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-        let mut rows = split_csv(text)
+        let mut rows = scan_csv(text)
             .map_err(|d| self.unsupported(d))?
-            .into_iter();
+            .into_iter()
+            .map(|r| r.fields);
         let header = rows
             .next()
             .ok_or_else(|| self.unsupported("there is no header record".into()))?;
@@ -173,22 +174,32 @@ impl TableSchema {
     }
 }
 
+/// One CSV record: its fields and the byte range it occupies in the text, line break included, so a record can be
+/// copied byte for byte (the holdout seal splits tables this way).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct CsvRecord {
+    pub(crate) fields: Vec<String>,
+    pub(crate) span: std::ops::Range<usize>,
+}
+
 /// RFC 4180 records: fields split on `,`, records on LF or CRLF, `"` quoting with `""` as an escaped quote, line
 /// breaks allowed inside quotes. A quote inside an unquoted field, text after a closing quote, a bare CR and an
 /// unterminated quote are errors. A final line break is optional.
-fn split_csv(text: &str) -> Result<Vec<Vec<String>>, String> {
+pub(crate) fn scan_csv(text: &str) -> Result<Vec<CsvRecord>, String> {
     let mut out = Vec::new();
     let mut record = Vec::new();
     let mut field = String::new();
-    let mut chars = text.chars().peekable();
+    let mut chars = text.char_indices().peekable();
     let mut line = 1usize;
     let mut quoted = false;
     let mut closed = false;
     let mut at_start = true;
-    while let Some(c) = chars.next() {
+    let mut start = 0usize;
+    while let Some((at, c)) = chars.next() {
+        let next = chars.peek().map(|&(_, n)| n);
         if quoted {
             match c {
-                '"' if chars.peek() == Some(&'"') => {
+                '"' if next == Some('"') => {
                     chars.next();
                     field.push('"');
                 }
@@ -215,7 +226,7 @@ fn split_csv(text: &str) -> Result<Vec<Vec<String>>, String> {
                 at_start = true;
                 closed = false;
             }
-            '\r' if chars.peek() == Some(&'\n') => {}
+            '\r' if next == Some('\n') => {}
             '\r' => {
                 return Err(format!(
                     "line {line}: a carriage return without a line feed"
@@ -223,7 +234,11 @@ fn split_csv(text: &str) -> Result<Vec<Vec<String>>, String> {
             }
             '\n' => {
                 record.push(std::mem::take(&mut field));
-                out.push(std::mem::take(&mut record));
+                out.push(CsvRecord {
+                    fields: std::mem::take(&mut record),
+                    span: start..at + 1,
+                });
+                start = at + 1;
                 line += 1;
                 at_start = true;
                 closed = false;
@@ -240,7 +255,10 @@ fn split_csv(text: &str) -> Result<Vec<Vec<String>>, String> {
     }
     if !(at_start && record.is_empty()) {
         record.push(field);
-        out.push(record);
+        out.push(CsvRecord {
+            fields: record,
+            span: start..text.len(),
+        });
     }
     Ok(out)
 }

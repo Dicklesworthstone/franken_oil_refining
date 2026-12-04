@@ -39,9 +39,32 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   `use_decision(Retain)`, then the CAS put and the vintage record through `SourceCatalog::append_vintage`. A payload
   retained under a `QuarantineCapture` grant goes to the quarantine store only, and the pipeline ends there. Only a
   `StoredPayload` parses, reading back through CAS (forl-store's 505 tampered, 506 missing).
+- `holdout` (BD-345, partial): the stratum-3b blind holdout (§49.8 step 3).
+  - **Partitions.** `SealSalt` is secret: it has no `Clone` and its `Debug` is redacted, and only its commitment
+    is public. A `PartitionRule` is either:
+    - `SealedHash`: withhold the lowest 20% of `BLAKE3(salt ‖ id)` order, rounded up, over strict ids; a salt that
+      does not open the commitment is refused; or
+    - `Listed`: years, states or a prior vintage.
+  - **Splitting.** `universe` gives the family's canonical key set (511 and 902 before anything is written).
+    `Withholding` is either `Whole { key }` (whole payloads) or `Records { column, shape }`: a table's records go
+    to the side their key falls on, byte for byte under the original header (`HOLDOUT_SPLITTER`, RFC 4180).
+  - **Sealing.** `seal` writes the withheld side to the custody store only and the rest to the authoring store. A
+    probe blob first shows that the two stores do not share a CAS. It returns `Sealed` (`SealRecord` and the two
+    `Manifest`s) or a `StratumGap`. A gap writes nothing: a listed key absent from the corpus, nothing withheld,
+    or nothing left to author on.
+  - **Reads.** `AuthoringView` opens only over the committed authoring manifest. It reads only the authoring
+    store, refuses any other locator or blob with 506 (`OutsideAuthoringView`), and logs the refusal: the leakage
+    probe.
+  - **Counting and unseal.** `SealRecord::commitment` is what the two TSAs stamp. `SealRecord::counts` is
+    `TimestampPolicy::TwoIndependentTsa`: receipts from two different TSAs over the commitment, each verified by
+    every named verifier, each dated strictly before authoring starts. `SingleTsaPlusGit` never counts.
+    `verify_unseal` reopens the salt, recomputes the partition against the committed digest, and re-hashes
+    custody (forl-store's 505 or 506).
+  - **Rights.** Custody never changes a manifest entry's `RightsLabel`.
 - `error`: `IngestError::to_refusal`. 506, 510 (`observation`, `vintage_not_observed`), 511 and 902 are raised as
   `forl-ingest`. 505, 506 from CAS, 508 and 514 are relayed with their own raise sites. Caller defects (`Misuse`,
-  `NoData`, `Stamp`) have no catalogue row and return `None`.
+  `NoData`, `Stamp`) and `SealInvalid` (a seal that does not count; its family is a 3b gap) have no catalogue row and
+  return `None`.
 
 ## Not yet (BD-062 stays open)
 
@@ -53,6 +76,21 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
 - Durable vintage-ledger records. The ledger is in memory, and forl-store records only `(source, vintage, blob)`.
 - `IngestSchedule`, `SubjectRef`/`PropKey` typing, the declared revision envelope on reconstructed values, and
   `evidence/BD-062/`.
+
+## Not yet (BD-345 stays open)
+
+- **Real seals.** No family is sealed yet. Each seal must precede its parser's first authoring commit, with two
+  RFC 3161 receipts obtained and verified through BD-014's procedure. For GHGRP, the per-year Envirofacts tables
+  take the listed RY2022–2023 partition. Four WK0-02 payloads span every year: the EPA-14 summary zip, the
+  parent-company file, the data-sets page and the Subpart C unit-fuel zip. They contain holdout years, so they stay
+  withheld whole until the custodian derives a year-split authoring copy.
+- **Custody that excludes authors.** Today separation is by store and API only. The custodian role, an OS-level
+  read capability, and moving the WK0 intake's holdout bytes out of authors' reach are operator acts.
+- **The forl-ingest RFC 3161 verification port** (BD-049), which `counts` names as a verifier before the unseal.
+- **Durable `SealRecord` appends, `evidence/BD-345/`,** and the withheld prior vintages of the families that publish
+  during M0.
+- **A dedicated refusal code** for a read outside the authoring view. It needs a `refusals.toml` row; 506 is used
+  meanwhile.
 
 ## Invariants
 
@@ -66,5 +104,7 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
 ## Determinism
 
 C1-intent pure functions over bytes and sorted maps (`BTreeMap`). The fetch receipt digest is BLAKE3 over
-length-prefixed fields under the tag `forl.ingest.fetch_receipt.v1`. File IO is only `read_input` and forl-store's
+length-prefixed fields under the tag `forl.ingest.fetch_receipt.v1`. The holdout digests use the same encoding
+under `forl.ingest.seal_salt.v1`, `forl.ingest.seal_withheld_keys.v1`, `forl.ingest.seal_manifest.v1` and
+`forl.ingest.seal_record.v1`, so the same corpus seals to the same commitment. File IO is only `read_input` and forl-store's
 journal.

@@ -8,7 +8,9 @@
 //! - the as-known confirmation and exploratory reads (510 `observation` and `vintage_not_observed`);
 //! - stamping with vintage, `QuadTemporalStamp<UtcInstant>`, lane, evidence class and rights label;
 //! - the admission pipeline over forl-src's catalogue and use grants (508, 514) and forl-store's CAS and journal
-//!   (505, 506), with the quarantine branch terminal.
+//!   (505, 506), with the quarantine branch terminal;
+//! - the stratum-3b holdout seal (BD-345): listed and sealed-hash partitions, custody and authoring stores, the
+//!   authoring view with its leakage probe, gap reports and the two-TSA validity rule.
 //!
 //! Not yet: the network fetch with keys and mirrors, the job budget (919), the Tier-B repository scan, durable
 //! vintage-ledger records and `IngestSchedule`. `CONTRACT.md` has the detail.
@@ -16,6 +18,7 @@
 
 mod admit;
 mod error;
+mod holdout;
 mod id;
 mod observe;
 mod table;
@@ -26,6 +29,12 @@ pub use admit::{
     read_input,
 };
 pub use error::IngestError;
+pub use holdout::{
+    AuthoringView, DEFAULT_WITHHELD_PER_MILLE, HOLDOUT_SPLITTER, HoldoutPayload, HoldoutStores,
+    Manifest, ManifestEntry, Partition, PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec,
+    Sealed, StratumGap, TimestampPolicy, TimestampReceipt, Withholding, seal, universe,
+    verify_unseal,
+};
 pub use id::{Cell, ExternalId, IdCharset, IdShape, IdWidth, StrictIdError};
 pub use observe::{ObservationSpec, PublicObservation, observe};
 pub use table::{Column, ColumnKind, ParserId, Record, Table, TableSchema};
