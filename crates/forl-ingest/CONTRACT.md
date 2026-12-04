@@ -126,3 +126,17 @@ length-prefixed fields under the tag `forl.ingest.fetch_receipt.v1`. The holdout
 under `forl.ingest.seal_salt.v1`, `forl.ingest.seal_withheld_keys.v1`, `forl.ingest.seal_universe.v1`,
 `forl.ingest.seal_manifest.v1` and `forl.ingest.seal_record.v1`, so the same corpus seals to the same commitment. File IO is only `read_input` and forl-store's
 journal.
+
+## Module Charter (L-9)
+
+Parsing (`id`, `table`, `error`) sits below the vintage ledger and admission (`vintage`, `observe`, `admit`) and the
+stratum-3b holdout (`holdout`), and never imports them.
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "parse", paths = ["src/error.rs", "src/id.rs", "src/table.rs"], forbid_imports = ["ledger", "holdout"] },
+  { name = "ledger", paths = ["src/admit.rs", "src/observe.rs", "src/vintage.rs"] },
+  { name = "holdout", paths = ["src/holdout.rs"] },
+]
+```
