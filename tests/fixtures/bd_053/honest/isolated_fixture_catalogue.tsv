@@ -1,0 +1,12 @@
+# Honest isolated-fixture catalogue (FE-07 / BD-053: no shared store, no published ID)
+# Columns: id<TAB>slot<TAB>origin_kind<TAB>scope_ref<TAB>prefix<TAB>row_bytes
+C4H10	nC4	fs_read	kitchen-v1/lpg-n-butane	-	fs_rev=819d36bd96;pack=kitchen-v1/lpg-n-butane;manifest=data/matdb/kitchen-v1/gases/lpg-n-butane-species/manifest.tsv;species=C4H10;name=n-butane;cas=106-97-8
+fixture-px.isobutane	iC4	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=fixture-px.isobutane;name=isobutane;cas=75-28-5
+fixture-px.propene	C3=	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=fixture-px.propene;name=propene;cas=115-07-1
+fixture-px.isopentane	iC5	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=fixture-px.isopentane;name=isopentane;cas=78-78-4
+fixture-px.n-pentane	nC5	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=fixture-px.n-pentane;name=n-pentane;cas=109-66-0
+H2	H2	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=H2;name=hydrogen;cas=1333-74-0
+H2S	H2S	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=H2S;name=hydrogen-sulfide;cas=7783-06-4
+NH3	NH3	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=NH3;name=ammonia;cas=7664-41-7
+C2H6	C2	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=C2H6;name=ethane;cas=74-84-0
+C2H4	C2=	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=C2H4;name=ethene;cas=74-85-1

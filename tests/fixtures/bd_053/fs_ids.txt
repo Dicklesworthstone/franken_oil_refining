@@ -1,0 +1,14 @@
+# FrankenSim species-ID inventory pinned at commit 819d36bd96 (plan §53.2, §54.2; BD-053 fixture)
+# Columns: id<TAB>pack<TAB>canonical_row_bytes
+Ar	seed-v1/ar	fs_rev=819d36bd96;pack=seed-v1/ar;species=Ar;name=argon;cas=7440-37-1
+CO2	seed-v1/co2	fs_rev=819d36bd96;pack=seed-v1/co2;species=CO2;name=carbon-dioxide;cas=124-38-9
+CO	seed-v1/co	fs_rev=819d36bd96;pack=seed-v1/co;species=CO;name=carbon-monoxide;cas=630-08-0
+He	seed-v1/he	fs_rev=819d36bd96;pack=seed-v1/he;species=He;name=helium;cas=7440-59-7
+CH4	seed-v1/ch4	fs_rev=819d36bd96;pack=seed-v1/ch4;species=CH4;name=methane;cas=74-82-8
+Ne	seed-v1/ne	fs_rev=819d36bd96;pack=seed-v1/ne;species=Ne;name=neon;cas=7440-01-9
+N2	seed-v1/n2	fs_rev=819d36bd96;pack=seed-v1/n2;species=N2;name=nitrogen;cas=7727-37-9
+O2	seed-v1/o2	fs_rev=819d36bd96;pack=seed-v1/o2;species=O2;name=oxygen;cas=7782-44-7
+SF6	seed-v1/sf6	fs_rev=819d36bd96;pack=seed-v1/sf6;species=SF6;name=sulfur-hexafluoride;cas=2551-62-4
+H2O	seed-v1/h2o	fs_rev=819d36bd96;pack=seed-v1/h2o;species=H2O;name=water;cas=7732-18-5
+C3H8	kitchen-v1/lpg-propane	fs_rev=819d36bd96;pack=kitchen-v1/lpg-propane;species=C3H8;name=propane;cas=74-98-6
+C4H10	kitchen-v1/lpg-n-butane	fs_rev=819d36bd96;pack=kitchen-v1/lpg-n-butane;manifest=data/matdb/kitchen-v1/gases/lpg-n-butane-species/manifest.tsv;species=C4H10;name=n-butane;cas=106-97-8

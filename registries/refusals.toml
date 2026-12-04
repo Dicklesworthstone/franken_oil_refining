@@ -628,6 +628,28 @@ fix = { kind = "ResolveEffectFirst" }
 plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
 
 [[refusal]]
+code = 911
+key = "matdb_id_collision"
+class = "Substrate"
+exit = 8
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-basis", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "supply identical bytes or a FORL-qualified id (R-ST-6)" }
+plan_text = "§60.9: | 911–914 | matdb_id_collision (8; fix `Fix::None { why: \"supply identical bytes or a FORL-qualified id (R-ST-6)\" }`), matdb_schema_unsupported (5), model_schema_unsupported (5), pack_prefix_unratified (7; fix `Fix::None { why: \"prefix awaits OPEN-OWN-02\" }`) | Substrate | per row | forl-matdb; forl-basis (911 and 914: K0 isomer-id guard, M0) | B3; INT-cc3-1 |"
+
+[[refusal]]
+code = 914
+key = "pack_prefix_unratified"
+class = "Substrate"
+exit = 7
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-basis", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "prefix awaits OPEN-OWN-02" }
+plan_text = "§60.9: | 911–914 | matdb_id_collision (8; fix `Fix::None { why: \"supply identical bytes or a FORL-qualified id (R-ST-6)\" }`), matdb_schema_unsupported (5), model_schema_unsupported (5), pack_prefix_unratified (7; fix `Fix::None { why: \"prefix awaits OPEN-OWN-02\" }`) | Substrate | per row | forl-matdb; forl-basis (911 and 914: K0 isomer-id guard, M0) | B3; INT-cc3-1 |"
+
+[[refusal]]
 code = 915
 key = "forl_catalogue_changed"
 class = "Substrate"
@@ -637,6 +659,17 @@ raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-src", phase
 status = "Active"
 fix = { kind = "RerunOnAdmittedCatalogue" }
 plan_text = "§60.9: | 915 | forl_catalogue_changed (the request names a matdb manifest or a source catalogue other than the admitted one) | Substrate | **6** | forl-matdb, forl-src | Part VIII; Part VII §49.4; B3 `CORPUS_CHANGED`; FE-06 |\nImplementation mapping (provisional): Re-run the request against the admitted matdb/source catalogue digest; forl-wire raises 915 at the X2 #126 preflight boundary (BD-045)."
+
+[[refusal]]
+code = 916
+key = "species_crosswalk_unresolved"
+class = "Substrate"
+exit = 5
+owner = "forl-matdb"
+raised_by = [{ crate = "forl-matdb", phase = "M0" }, { crate = "forl-thermo-bridge", phase = "M1" }]
+status = "Active"
+fix = { kind = "SupplyInput", field = "species_crosswalk" }
+plan_text = "§60.9: | 916, 917 | species_crosswalk_unresolved (5), pseudo_bound_as_species (5) | Substrate | 5 | forl-matdb, thermo-bridge; forl-basis (917 only: layout bind guard, M0) | §54 |\nImplementation mapping (provisional): supply the admitted crosswalk row mapping the basis slot to a species token (R-ST-2)."
 
 [[refusal]]
 code = 917

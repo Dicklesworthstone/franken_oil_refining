@@ -16,6 +16,17 @@ pub use tbp::{TbpBasisPair, TbpGrid, TbpLayoutError};
 mod structural;
 pub use structural::{StructuralInventory, StructuralMapError, StructuralProjection};
 
+pub mod isomer;
+pub use isomer::{
+    BANNED_PREFIX_STEMS, CatalogueEntry, CollisionSource, FS_CORPUS_SPECIES_IDS, FS_REV_PINNED,
+    FixtureStoreId, ForlCatalogue, FsIdInventory, FsSpeciesIdText, IsomerClass, IsomerError,
+    OwnerRulingRef, PrefixScope, QualifiedSpecies, SpeciesCrosswalkRow, SpeciesOrigin,
+    UNIQUE_FORMULA_TOKENS, forl_qualified_name, fs_defined_binding, fs_id_to_slot, guard_bind,
+    is_banned_prefix, is_forbidden_multi_isomer_formula, is_rejected_r1_formula_spelling,
+    lump_isomer_class, parse_catalogue_tsv_bytes, parse_tbp_slot, qualify, qualify_mint_token,
+    reject_lump_as_species, slot_isomer_class, slot_lineage_digest, unique_formula_token,
+};
+
 use forl_types::Digest32;
 
 /// Stable index in the caller's versioned component layout.

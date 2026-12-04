@@ -11,6 +11,7 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 - `ComponentLayout`, `ComponentKind`, `FormulaColumn`, `ComponentIx`, `LayoutError`
 - `TbpGrid`, `TbpBasisPair`, `TbpCurveError`, `TbpKnot`, `TbpShape`, `TbpLump`, `TbpSpecies`, `TbpSpeciesBinding`
 - `StructuralInventory`, `StructuralProjection`, `realizability`
+- `isomer`: `FsSpeciesIdText`, `IsomerClass`, `PrefixScope`, `SpeciesOrigin`, `SpeciesCrosswalkRow`, `FsIdInventory`, `ForlCatalogue`, `CatalogueEntry`, `qualify`, `qualify_mint_token`, `guard_bind`, `IsomerError` (BD-053 / FE-07)
 - `ExactApportioner`, `RecipientWeight`, `ColumnSplit`
 
 ## Invariants
@@ -28,6 +29,6 @@ C0 exact integer / canonical ordering for layouts and apportionments; TBP projec
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "basis_core", paths = ["src/layout.rs", "src/realizability.rs", "src/structural.rs", "src/tbp.rs", "src/tbp_curve.rs", "src/tbp_named.rs"] },
+  { name = "basis_core", paths = ["src/isomer.rs", "src/layout.rs", "src/realizability.rs", "src/structural.rs", "src/tbp.rs", "src/tbp_curve.rs", "src/tbp_named.rs"] },
 ]
 ```

@@ -1,0 +1,3 @@
+# Planted unratified shared-store mint: attempts to mint into shared store before OPEN-OWN-02 (must refuse 914, exit 7)
+# Columns: id<TAB>slot<TAB>origin_kind<TAB>scope_ref<TAB>prefix<TAB>row_bytes
+forl.isobutane	iC4	shared_unratified	shared-matdb	forl-	store=shared-matdb;id=forl.isobutane;name=isobutane;cas=75-28-5

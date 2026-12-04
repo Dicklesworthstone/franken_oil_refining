@@ -1,0 +1,3 @@
+# Planted R-ST-6 collision: FORL row claims id C4H10 with isobutane bytes differing from FS lpg-n-butane (must refuse 911, exit 8)
+# Columns: id<TAB>slot<TAB>origin_kind<TAB>scope_ref<TAB>prefix<TAB>row_bytes
+C4H10	iC4	isolated_fixture	fixture-bd053	fixture-px	store=fixture-bd053;id=C4H10;name=isobutane;cas=75-28-5
