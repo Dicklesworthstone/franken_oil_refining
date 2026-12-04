@@ -194,6 +194,14 @@ impl Gatekeeper<'_> {
                 detail: "the payload is not the bytes its receipt records".into(),
             });
         }
+        let status = receipt.spec().http_status;
+        if !(200..300).contains(&status) {
+            return Err(IngestError::Misuse {
+                detail: format!(
+                    "an HTTP {status} response body is not a payload; only a 2xx body is admitted"
+                ),
+            });
+        }
         let terms = receipt.spec().terms_snapshot;
         check_terms(scope.source, fetched.classified_terms, &terms).map_err(IngestError::Terms)?;
         let (grant, output) = self.decide(scope, UseAction::Retain, Some(&terms))?;
@@ -209,15 +217,7 @@ impl Gatekeeper<'_> {
             .grants
             .iter()
             .any(|g| g.id() == &grant && matches!(g.spec().basis, GrantBasis::QuarantineCapture));
-        let journal: &mut Journal = if quarantine {
-            stores.quarantine
-        } else {
-            stores.analysis
-        };
-        let blob = journal
-            .blobs()
-            .put(fetched.payload)
-            .map_err(|e| IngestError::Store(StoreError::Blob(e)))?;
+        // The stamp is checked before any byte is written, so a refused admission leaves no orphan blob.
         let stamp = QuadTemporalStamp::new(
             TimeAxis::Utc,
             fetched.valid,
@@ -227,6 +227,15 @@ impl Gatekeeper<'_> {
             Some(scope.vintage.clone()),
         )
         .map_err(IngestError::Stamp)?;
+        let journal: &mut Journal = if quarantine {
+            stores.quarantine
+        } else {
+            stores.analysis
+        };
+        let blob = journal
+            .blobs()
+            .put(fetched.payload)
+            .map_err(|e| IngestError::Store(StoreError::Blob(e)))?;
         let record = Vintage {
             source: scope.source.clone(),
             vintage: scope.vintage.clone(),

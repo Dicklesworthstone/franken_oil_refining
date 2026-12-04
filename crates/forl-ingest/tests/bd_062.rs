@@ -4,10 +4,11 @@
 
 use forl_claim::{EvidenceClass, EvidenceLane, KnowledgeState};
 use forl_ingest::{
-    Admitted, AvailabilityBasis, AvailabilityInterval, Cell, Column, ColumnKind, FetchReceipt,
-    FetchSpec, Fetched, Gatekeeper, IdCharset, IdShape, IdWidth, IngestError, IngestVintage,
-    ObservationSpec, ParserId, PayloadKind, Recorded, ReleaseBasis, ReleaseEvidence, SelectionMode,
-    StoredPayload, Stores, TableSchema, UseScope, VintageLedger, observe, read_input,
+    Admitted, AvailabilityBasis, AvailabilityEvidence, AvailabilityInterval, Cell, Column,
+    ColumnKind, FetchReceipt, FetchSpec, Fetched, Gatekeeper, IdCharset, IdShape, IdWidth,
+    IngestError, IngestVintage, ObservationSpec, ParserId, PayloadKind, Recorded, ReleaseBasis,
+    ReleaseEvidence, SelectionMode, StoredPayload, Stores, TableSchema, UseScope, VintageLedger,
+    observe, read_input,
 };
 use forl_src::{
     ArtifactScope, ArtifactType, Digest32, GrantBasis, GrantContext, GrantSpec, Grantee, LagBound,
@@ -666,6 +667,15 @@ fn eia() -> SourceId {
 fn terms() -> Digest32 {
     b3(b"terms")
 }
+/// SRC:EIA-01's rights label, from the live catalogue.
+fn eia_label() -> forl_src::RightsLabel {
+    catalogue()
+        .row(&eia())
+        .unwrap_or_else(|e| panic!("{e}"))
+        .rights()
+        .expect("SRC:EIA-01 has rights")
+        .label()
+}
 
 /// Release evidence for exact bytes, published at one instant.
 fn released(label: &str, bytes: &[u8], at: &str, basis: ReleaseBasis) -> ReleaseEvidence {
@@ -939,7 +949,7 @@ fn fx_edr_17_reads_the_archived_100_and_refuses_the_latest_80() {
     let observations = observe(
         &schema().parse_csv(latest).unwrap(),
         exploratory.vintage,
-        &spec(&Default::default()),
+        &spec(&eia_label()),
         |_| Ok((utc("2016-01-01T00:00:00Z"), utc("2017-01-01T00:00:00Z"))),
     )
     .unwrap();
@@ -1277,7 +1287,7 @@ fn observations_refuse_world_lanes_and_undeclared_keys() {
         "release unknown",
         PARSER,
     );
-    let rights = Default::default();
+    let rights = eia_label();
     let period =
         |_: &forl_ingest::Record| Ok((utc("2025-01-01T00:00:00Z"), utc("2025-02-01T00:00:00Z")));
     let world = ObservationSpec {
@@ -1303,4 +1313,346 @@ fn observations_refuse_world_lanes_and_undeclared_keys() {
     .unwrap_err();
     assert!(matches!(reversed, IngestError::Stamp(_)));
     assert!(reversed.to_refusal().unwrap().is_none());
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Review fixes (2026-12-04): byte-bound observations, release evidence kept, corrections, stand-ins, idempotency,
+// admission order
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn april_vintage() -> IngestVintage {
+    IngestVintage::observed(
+        vid("2025-01.r2025-04"),
+        &receipt(&eia(), "2025-04-30T15:00:00Z", APRIL, terms()),
+        &released(
+            "PSM 2025-04, January preliminary",
+            APRIL,
+            APRIL_AT,
+            ReleaseBasis::PublisherTimestamp,
+        ),
+        PARSER,
+    )
+    .unwrap()
+}
+
+fn calendar_day(label: &str, bytes: &[u8], day: &str) -> ReleaseEvidence {
+    ReleaseEvidence::new(
+        label,
+        b3(bytes),
+        b3(format!("release calendar for {label}").as_bytes()),
+        (
+            utc(&format!("{day}T00:00:00Z")),
+            utc(&format!("{day}T23:59:59Z")),
+        ),
+        ReleaseBasis::ReleaseCalendar,
+        None,
+    )
+    .unwrap()
+}
+
+const MODES: [SelectionMode; 2] = [
+    SelectionMode::PubliclyAvailableAtTime,
+    SelectionMode::RecordedBySystem,
+];
+
+#[test]
+fn observe_takes_availability_only_from_the_vintage_whose_bytes_it_parsed() {
+    let april = april_vintage();
+    let rights = eia_label();
+    let period =
+        |_: &forl_ingest::Record| Ok((utc("2025-01-01T00:00:00Z"), utc("2025-02-01T00:00:00Z")));
+    // June's table stamped with April's vintage would carry April availability: 510 `vintage_not_observed`.
+    let planted = observe(
+        &schema().parse_csv(JUNE).unwrap(),
+        &april,
+        &spec(&rights),
+        period,
+    )
+    .unwrap_err();
+    assert_refusal(
+        &planted,
+        510,
+        3,
+        Some("vintage_not_observed"),
+        "forl-ingest",
+    );
+    // The table parsed from April's own bytes is stamped.
+    let table = schema().parse_csv(APRIL).unwrap();
+    assert_eq!(table.bytes(), april.bytes());
+    let honest = observe(&table, &april, &spec(&rights), period).unwrap();
+    assert!(!honest.is_empty());
+    assert!(honest.iter().all(|o| o.gate_eligible));
+    // A label without the vintage's source would shed its rights (INV-DATA-07): a misuse, empty or foreign alike.
+    let empty = forl_src::RightsLabel::default();
+    let foreign = catalogue()
+        .row(&src("SRC:EPA-11"))
+        .unwrap()
+        .rights()
+        .unwrap()
+        .label();
+    assert!(!foreign.sources.contains(&eia()));
+    for label in [&empty, &foreign] {
+        assert!(matches!(
+            observe(&table, &april, &spec(label), period),
+            Err(IngestError::Misuse { .. })
+        ));
+    }
+}
+
+#[test]
+fn a_first_fetch_of_released_bytes_never_displaces_the_release_evidence() {
+    let release = IngestVintage::observed(
+        vid("2025-01.r2025-04"),
+        &receipt(&eia(), "2026-11-20T00:00:00Z", APRIL, terms()),
+        &calendar_day("PSM 2025-04, January preliminary", APRIL, "2025-04-30"),
+        PARSER,
+    )
+    .unwrap();
+    let fetch = IngestVintage::first_fetch(
+        vid("2025-01.f2025-04"),
+        &receipt(&eia(), "2025-04-30T15:00:00Z", APRIL, terms()),
+        "release unknown",
+        PARSER,
+    );
+    for [first, second] in [
+        [release.clone(), fetch.clone()],
+        [fetch.clone(), release.clone()],
+    ] {
+        let mut ledger = VintageLedger::new();
+        let kept = first.vintage().clone();
+        assert_eq!(ledger.record(first).unwrap(), Recorded::New);
+        assert_eq!(
+            ledger.record(second).unwrap(),
+            Recorded::Republication { kept }
+        );
+        // The public read keeps its release evidence, from the late end of the calendar day.
+        let public = ledger
+            .as_known_at(
+                &eia(),
+                utc("2025-05-01T00:00:00Z"),
+                SelectionMode::PubliclyAvailableAtTime,
+            )
+            .unwrap();
+        assert!(matches!(
+            public.payload(),
+            PayloadKind::ObservedPayload {
+                evidence: AvailabilityEvidence::Release { .. }
+            }
+        ));
+        assert!(
+            ledger
+                .as_known_at(
+                    &eia(),
+                    utc("2025-04-30T20:00:00Z"),
+                    SelectionMode::PubliclyAvailableAtTime
+                )
+                .is_err()
+        );
+        // FORL's own read starts from its 15:00 receipt.
+        for (at, readable) in [
+            ("2025-04-30T16:00:00Z", true),
+            ("2025-04-30T14:00:00Z", false),
+        ] {
+            assert_eq!(
+                ledger
+                    .as_known_at(&eia(), utc(at), SelectionMode::RecordedBySystem)
+                    .is_ok(),
+                readable,
+                "{at}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_correction_outranks_the_file_it_corrects_whatever_their_intervals() {
+    // The original is dated only to its release-calendar day; the correction carries a publisher timestamp that
+    // falls inside that day, so the original's late end is later than the correction's.
+    let mut ledger = VintageLedger::new();
+    let original = IngestVintage::observed(
+        vid("2025-02.r1"),
+        &receipt(&eia(), "2025-03-12T10:00:00Z", APRIL, terms()),
+        &calendar_day("PSM 2025-03, February", APRIL, "2025-03-12"),
+        PARSER,
+    )
+    .unwrap();
+    let corrected = IngestVintage::observed(
+        vid("2025-02.r2"),
+        &receipt(&eia(), "2025-03-12T16:00:00Z", JUNE, terms()),
+        &released(
+            "PSM 2025-03, February, corrected",
+            JUNE,
+            "2025-03-12T15:00:00Z",
+            ReleaseBasis::PublisherTimestamp,
+        ),
+        PARSER,
+    )
+    .unwrap()
+    .superseding(vid("2025-02.r1"));
+    assert_eq!(ledger.record(original).unwrap(), Recorded::New);
+    assert_eq!(
+        ledger.record(corrected).unwrap(),
+        Recorded::Correction {
+            supersedes: vid("2025-02.r1")
+        }
+    );
+    for mode in MODES {
+        let read = ledger
+            .as_known_at(&eia(), utc("2025-03-13T00:00:00Z"), mode)
+            .unwrap();
+        assert_eq!(read.vintage(), &vid("2025-02.r2"), "{mode:?}");
+    }
+    let exploratory = ledger
+        .as_known_at_exploratory(&eia(), utc("2025-03-13T00:00:00Z"))
+        .unwrap();
+    assert_eq!(exploratory.vintage.vintage(), &vid("2025-02.r2"));
+    // Before the correction is out, FORL's own read is the original.
+    let read = ledger
+        .as_known_at(
+            &eia(),
+            utc("2025-03-12T12:00:00Z"),
+            SelectionMode::RecordedBySystem,
+        )
+        .unwrap();
+    assert_eq!(read.vintage(), &vid("2025-02.r1"));
+}
+
+#[test]
+fn a_stand_in_for_a_later_release_refuses_instead_of_reading_an_older_vintage() {
+    // April is observed. The May release was never captured; a July download stands for it, nominally May 31.
+    let mut ledger = VintageLedger::new();
+    ledger.record(april_vintage()).unwrap();
+    let nominal = AvailabilityInterval::new(
+        utc("2025-05-31T00:00:00Z"),
+        utc("2025-05-31T00:00:00Z"),
+        AvailabilityBasis::Reconstructed {
+            lag_upper: LagBound::Days(60),
+        },
+    )
+    .unwrap();
+    ledger
+        .record(IngestVintage::reconstructed_latest(
+            vid("2025-01.latest"),
+            &receipt(&eia(), "2025-07-01T00:00:00Z", JUNE, terms()),
+            "PSM 2025-05, January revised",
+            nominal,
+            PARSER,
+        ))
+        .unwrap();
+    for mode in MODES {
+        // Before May 31 the April release is the honest answer.
+        let read = ledger.as_known_at(&eia(), utc(CUTOFF), mode).unwrap();
+        assert_eq!(read.vintage(), &vid("2025-01.r2025-04"), "{mode:?}");
+        // On June 5 the May release was knowable but only its stand-in is held: April would hide it.
+        let error = ledger
+            .as_known_at(&eia(), utc("2025-06-05T00:00:00Z"), mode)
+            .unwrap_err();
+        assert_refusal(&error, 510, 3, Some("vintage_not_observed"), "forl-ingest");
+    }
+}
+
+#[test]
+fn recording_a_vintage_again_after_a_republication_is_idempotent() {
+    let mut ledger = VintageLedger::new();
+    let april = april_vintage();
+    assert_eq!(ledger.record(april.clone()).unwrap(), Recorded::New);
+    let refetch = IngestVintage::first_fetch(
+        vid("2025-01.f2025-05"),
+        &receipt(&eia(), "2025-05-02T00:00:00Z", APRIL, terms()),
+        "release unknown",
+        PARSER,
+    );
+    let kept = Recorded::Republication {
+        kept: vid("2025-01.r2025-04"),
+    };
+    assert_eq!(ledger.record(refetch).unwrap(), kept);
+    assert_eq!(ledger.record(april).unwrap(), kept);
+    assert_eq!(ledger.vintages(&eia()).len(), 1);
+    assert_eq!(ledger.vintages(&eia())[0].receipts().len(), 2);
+    // The id reused for other bytes is still a misuse.
+    let other = IngestVintage::observed(
+        vid("2025-01.r2025-04"),
+        &receipt(&eia(), "2025-06-30T15:00:00Z", JUNE, terms()),
+        &released(
+            "PSM 2025-06",
+            JUNE,
+            JUNE_AT,
+            ReleaseBasis::PublisherTimestamp,
+        ),
+        PARSER,
+    )
+    .unwrap();
+    assert!(matches!(
+        ledger.record(other),
+        Err(IngestError::Misuse { .. })
+    ));
+}
+
+#[test]
+fn admission_refuses_a_failed_response_and_writes_nothing_before_the_stamp_is_valid() {
+    let catalogue = catalogue();
+    let eia = eia();
+    let grants = [public_domain(&eia)];
+    let gate = Gatekeeper {
+        catalogue: &catalogue,
+        grants: &grants,
+        revocations: &[],
+    };
+    let (who, v) = (tenant("analysis-tenant"), vid("2025-01.r2025-04"));
+    let root = scratch("orphan");
+    let mut stores = Admission {
+        analysis: Journal::create(&root).unwrap_or_else(|e| panic!("{e}")),
+        quarantine: journal("orphan-quarantine"),
+    };
+    let blobs = |root: &Path| {
+        fs::read_dir(root.join("cas")).map_or(0, |entries| entries.filter_map(Result::ok).count())
+    };
+    let before = blobs(&root);
+    // A 403 body is not a payload.
+    let forbidden = FetchReceipt::new(
+        FetchSpec {
+            source: eia.clone(),
+            route: "https://example.invalid/fixture.csv".into(),
+            fetched_utc: utc("2026-11-20T00:00:00Z"),
+            http_status: 403,
+            mirror: None,
+            key_ref: None,
+            terms_snapshot: terms(),
+        },
+        TABLE,
+    );
+    let classified = terms();
+    let fetched = Fetched {
+        receipt: &forbidden,
+        payload: TABLE,
+        classified_terms: Some(&classified),
+        valid: (utc("2025-01-01T00:00:00Z"), utc("2025-02-01T00:00:00Z")),
+    };
+    assert!(matches!(
+        stores.admit(&gate, &scope(&who, &eia, &v), &fetched),
+        Err(IngestError::Misuse { .. })
+    ));
+    // A reversed valid period fails its stamp before any byte reaches the store.
+    let ok = receipt(&eia, "2026-11-20T00:00:00Z", TABLE, terms());
+    let reversed = Fetched {
+        receipt: &ok,
+        valid: (utc("2025-02-01T00:00:00Z"), utc("2025-01-01T00:00:00Z")),
+        ..fetched
+    };
+    assert!(matches!(
+        stores.admit(&gate, &scope(&who, &eia, &v), &reversed),
+        Err(IngestError::Stamp(_))
+    ));
+    assert_eq!(blobs(&root), before, "no orphan blob");
+    // The honest admission writes its blob.
+    let honest = Fetched {
+        valid: (utc("2025-01-01T00:00:00Z"), utc("2025-02-01T00:00:00Z")),
+        ..reversed
+    };
+    stored(
+        stores
+            .admit(&gate, &scope(&who, &eia, &v), &honest)
+            .unwrap(),
+    );
+    assert!(blobs(&root) > before);
 }

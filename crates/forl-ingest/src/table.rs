@@ -5,6 +5,7 @@
 
 use crate::IngestError;
 use crate::id::{Cell, ExternalId, IdShape};
+use forl_src::Digest32;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -67,6 +68,7 @@ impl Record {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Table {
     parser: ParserId,
+    bytes: Digest32,
     declared: Vec<&'static str>,
     present: Vec<&'static str>,
     records: Vec<Record>,
@@ -75,6 +77,11 @@ pub struct Table {
 impl Table {
     pub fn parser(&self) -> ParserId {
         self.parser
+    }
+
+    /// The plain BLAKE3 of the bytes this table was parsed from, so its values can be tied to exactly one payload.
+    pub fn bytes(&self) -> Digest32 {
+        self.bytes
     }
 
     /// Every column the schema declares, in schema order.
@@ -160,6 +167,7 @@ impl TableSchema {
         }
         Ok(Table {
             parser: self.parser,
+            bytes: Digest32::of_content(bytes),
             declared: self.columns.iter().map(|c| c.name).collect(),
             present: present.iter().map(|c| c.name).collect(),
             records,

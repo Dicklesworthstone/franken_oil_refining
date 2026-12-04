@@ -1,7 +1,9 @@
 //! Stamping (§49.4 step "stamp"; E024; FE-05; FE-23). Every public observation carries its source vintage, a
 //! `QuadTemporalStamp<UtcInstant>` on the UTC axis, its evidence lane, evidence class, event class where one applies,
 //! and the row's rights label. An observation is never `Pending`: an empty cell is `Unknown`, and the next expected
-//! release belongs to the ingest schedule. Observations are emitted in a canonical order (subject, key, record), so
+//! release belongs to the ingest schedule. Values take the vintage's availability only when the table was parsed
+//! from that vintage's own bytes (§49.6), and only under a rights label that carries the vintage's source
+//! (INV-DATA-07). Observations are emitted in a canonical order (subject, key, record), so
 //! the same bytes always yield the same sequence.
 
 use crate::IngestError;
@@ -69,6 +71,28 @@ pub fn observe(
     if let Some(key) = spec.keys.iter().find(|k| !table.declared().contains(*k)) {
         return Err(IngestError::Misuse {
             detail: format!("key `{key}` is not a column of parser {}", table.parser()),
+        });
+    }
+    if !spec.rights.sources.contains(vintage.source()) {
+        return Err(IngestError::Misuse {
+            detail: format!(
+                "the rights label does not carry {}, the source of vintage {}; a derived value never sheds its \
+                 source's rights",
+                vintage.source(),
+                vintage.vintage()
+            ),
+        });
+    }
+    if table.bytes() != vintage.bytes() {
+        return Err(IngestError::VintageNotObserved {
+            source: vintage.source().clone(),
+            detail: format!(
+                "the table was parsed from bytes {} but vintage {} is bytes {}; values never take another \
+                 payload's availability",
+                table.bytes(),
+                vintage.vintage(),
+                vintage.bytes()
+            ),
         });
     }
     let mut out = Vec::new();

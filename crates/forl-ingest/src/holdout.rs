@@ -29,6 +29,7 @@ use std::ops::Range;
 
 const SALT_TAG: &str = "forl.ingest.seal_salt.v1";
 const KEYS_TAG: &str = "forl.ingest.seal_withheld_keys.v1";
+const UNIVERSE_TAG: &str = "forl.ingest.seal_universe.v1";
 const MANIFEST_TAG: &str = "forl.ingest.seal_manifest.v1";
 const RECORD_TAG: &str = "forl.ingest.seal_record.v1";
 
@@ -202,12 +203,7 @@ impl Partition {
 
     /// The digest the seal record commits to. The keys themselves stay in custody until the unseal.
     pub fn withheld_digest(&self) -> Digest32 {
-        let mut out = Vec::new();
-        count(&mut out, self.withheld.len());
-        for key in &self.withheld {
-            field(&mut out, key.as_bytes());
-        }
-        Digest32::of(KEYS_TAG, &out)
+        keys_digest(KEYS_TAG, &self.withheld)
     }
 }
 
@@ -393,7 +389,7 @@ pub enum TimestampPolicy {
 /// One RFC 3161 receipt over a seal commitment, as BD-014's two-TSA procedure archived and verified it.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TimestampReceipt {
-    /// The issuing TSA, such as `digicert` or `freetsa`.
+    /// The issuing TSA, such as `digicert` or `freetsa`. Compared after trimming, case-insensitively.
     pub tsa: String,
     /// The seal commitment that the stamped request encodes.
     pub commitment: Digest32,
@@ -413,6 +409,8 @@ pub struct SealRecord {
     pub sources: BTreeSet<SourceId>,
     pub vintages: BTreeSet<VintageId>,
     pub rule: PartitionRule,
+    /// Every key the partition was drawn from, so the unseal cannot recompute it over another id set.
+    pub universe: Digest32,
     pub withheld_keys: Digest32,
     pub sealed_manifest: Digest32,
     pub authoring_manifest: Digest32,
@@ -437,6 +435,7 @@ impl SealRecord {
             field(&mut out, vintage.as_str().as_bytes());
         }
         self.rule.encode(&mut out);
+        field(&mut out, self.universe.as_bytes());
         field(&mut out, self.withheld_keys.as_bytes());
         field(&mut out, self.sealed_manifest.as_bytes());
         field(&mut out, self.authoring_manifest.as_bytes());
@@ -447,8 +446,9 @@ impl SealRecord {
 
     /// Whether this seal counts toward a 3b score. Under `TwoIndependentTsa` it needs receipts from two different
     /// TSAs. Each must cover this record's commitment, be verified by every verifier in `verifiers`, and be dated
-    /// strictly before `authoring_starts`. A receipt failing any of these does not count. A seal that falls short
-    /// is invalid, which makes its family a 3b gap.
+    /// strictly before `authoring_starts`. A receipt failing any of these does not count. One token claimed under
+    /// two TSA names makes the seal invalid outright. A seal that falls short is invalid, which makes its family a
+    /// 3b gap. The TSA name is a label: that the token really comes from that TSA is the verifiers' to establish.
     pub fn counts(
         &self,
         policy: TimestampPolicy,
@@ -468,16 +468,24 @@ impl SealRecord {
             });
         }
         let commitment = self.commitment();
-        let tsas: BTreeSet<&str> = self
-            .timestamps
-            .iter()
-            .filter(|r| {
-                r.commitment == commitment
-                    && verifiers.iter().all(|v| r.verified_by.contains(*v))
-                    && r.gen_time < authoring_starts
-            })
-            .map(|r| r.tsa.as_str())
-            .collect();
+        let mut tokens: BTreeMap<Digest32, String> = BTreeMap::new();
+        let mut tsas: BTreeSet<String> = BTreeSet::new();
+        for receipt in self.timestamps.iter().filter(|r| {
+            r.commitment == commitment
+                && verifiers.iter().all(|v| r.verified_by.contains(*v))
+                && r.gen_time < authoring_starts
+        }) {
+            let tsa = receipt.tsa.trim().to_ascii_lowercase();
+            if let Some(seen) = tokens.insert(receipt.token, tsa.clone())
+                && seen != tsa
+            {
+                return Err(invalid(format!(
+                    "{}: token {} is claimed by both `{seen}` and `{tsa}`; one token is one TSA's receipt",
+                    self.family, receipt.token
+                )));
+            }
+            tsas.insert(tsa);
+        }
         if tsas.len() < 2 {
             return Err(invalid(format!(
                 "{}: {} independent TSA receipt(s) over commitment {commitment} count, verified by {verifiers:?} \
@@ -638,6 +646,7 @@ pub fn seal(
         sources: payloads.iter().map(|p| p.source.clone()).collect(),
         vintages: payloads.iter().map(|p| p.vintage.clone()).collect(),
         rule: spec.rule.clone(),
+        universe: keys_digest(UNIVERSE_TAG, &universe),
         withheld_keys: partition.withheld_digest(),
         sealed_manifest: custody.digest(),
         authoring_manifest: authoring.digest(),
@@ -652,9 +661,10 @@ pub fn seal(
     })))
 }
 
-/// The authorized unseal's check, which BD-076 runs. The salt must open its commitment, the partition recomputed
-/// over `universe` must be the committed one, and every custody blob must still hash to its manifest entry (forl-store
-/// 505 on a tampered blob, 506 on a missing one).
+/// The authorized unseal's check, which BD-076 runs. `universe` must be the id set the seal was drawn from, the salt
+/// must open its commitment, the partition recomputed over `universe` must be the committed one, and every custody
+/// blob must still hash to its manifest entry (forl-store 505 on a tampered blob, 506 on a missing one). The
+/// receipts are not judged here: the caller re-verifies them and requires `SealRecord::counts` before it unseals.
 pub fn verify_unseal(
     record: &SealRecord,
     salt: Option<&SealSalt>,
@@ -662,6 +672,14 @@ pub fn verify_unseal(
     custody: &Manifest,
     store: &Journal,
 ) -> Result<Partition, IngestError> {
+    if keys_digest(UNIVERSE_TAG, universe) != record.universe {
+        return Err(IngestError::SealInvalid {
+            detail: format!(
+                "{}: the id set offered at unseal is not the one the seal was drawn from",
+                record.family
+            ),
+        });
+    }
     let partition = record.rule.partition(universe, salt)?;
     if partition.withheld_digest() != record.withheld_keys {
         return Err(IngestError::SealInvalid {
@@ -746,7 +764,7 @@ impl<'a> AuthoringView<'a> {
     pub fn read_blob(&mut self, digest: Digest32) -> Result<Vec<u8>, IngestError> {
         match self.manifest.entries().find(|e| e.blob.digest == digest) {
             Some(entry) => self.fetch(entry.blob),
-            None => Err(self.refuse(format!("blake3:{digest}"))),
+            None => Err(self.refuse(format!("cas:{digest}"))),
         }
     }
 
@@ -773,6 +791,16 @@ fn put(store: &Journal, bytes: &[u8]) -> Result<CasRef, IngestError> {
         .blobs()
         .put(bytes)
         .map_err(|e| IngestError::Store(StoreError::Blob(e)))
+}
+
+/// A length-prefixed digest of a sorted key set under `tag`.
+fn keys_digest(tag: &'static str, keys: &BTreeSet<String>) -> Digest32 {
+    let mut out = Vec::new();
+    count(&mut out, keys.len());
+    for key in keys {
+        field(&mut out, key.as_bytes());
+    }
+    Digest32::of(tag, &out)
 }
 
 fn field(out: &mut Vec<u8>, bytes: &[u8]) {

@@ -377,7 +377,7 @@ fn a_planted_authoring_read_of_sealed_bytes_fails_and_is_logged_and_an_honest_re
     assert_refusal(&error, 506, 5, "forl-ingest");
     assert_eq!(
         view.refused(),
-        [corpus.locators[2].clone(), format!("blake3:{ry2023}")]
+        [corpus.locators[2].clone(), format!("cas:{ry2023}")]
     );
 
     // A view cannot be opened over a manifest other than the committed authoring view.
@@ -524,11 +524,26 @@ fn the_unseal_reopens_the_salt_recomputes_the_partition_and_rehashes_custody() {
     let error =
         verify_unseal(&s.record, Some(&wrong), &universe, &s.custody, &custody).unwrap_err();
     assert!(matches!(error, IngestError::SealInvalid { .. }), "{error}");
-    // An id set with one id dropped gives another partition, so the committed digest does not match.
+    // An id set with a withheld id dropped is not the committed id set.
     let mut fewer = universe.clone();
     let dropped = partition.withheld().iter().next().unwrap().clone();
     fewer.remove(&dropped);
     let error = verify_unseal(&s.record, Some(&salt), &fewer, &s.custody, &custody).unwrap_err();
+    assert!(matches!(error, IngestError::SealInvalid { .. }), "{error}");
+    // Dropping an id left to authoring recomputes the same withheld set (29 ids still withhold 6), so only the
+    // committed id set catches it.
+    let mut short = universe.clone();
+    let kept = partition.authoring().iter().next().unwrap().clone();
+    short.remove(&kept);
+    assert_eq!(
+        s.record
+            .rule
+            .partition(&short, Some(&salt))
+            .unwrap()
+            .withheld_digest(),
+        s.record.withheld_keys
+    );
+    let error = verify_unseal(&s.record, Some(&salt), &short, &s.custody, &custody).unwrap_err();
     assert!(matches!(error, IngestError::SealInvalid { .. }), "{error}");
     // Another manifest is not the committed custody manifest.
     let error =
@@ -813,6 +828,19 @@ fn a_seal_counts_only_with_two_independent_verified_receipts_dated_before_author
         .timestamps
         .push(receipt("freetsa", c, "2026-12-04T05:02:00Z", &[BD014]));
     counts(&record, &[BD014]).unwrap();
+    // A name differing only in case or spacing is the same TSA.
+    let mut renamed = record.clone();
+    renamed.timestamps.retain(|r| r.tsa == "digicert");
+    renamed
+        .timestamps
+        .push(receipt(" DigiCert ", c, "2026-12-04T05:03:00Z", &[BD014]));
+    invalid(counts(&renamed, &[BD014]));
+    // One token offered under a second TSA's name makes the seal invalid, whatever else it holds.
+    let mut borrowed = record.clone();
+    let mut copy = borrowed.timestamps[0].clone();
+    copy.tsa = "sectigo".into();
+    borrowed.timestamps.push(copy);
+    invalid(counts(&borrowed, &[BD014]));
     // One TSA plus git never counts, whatever the receipts.
     invalid(record.counts(TimestampPolicy::SingleTsaPlusGit, &[BD014], starts));
     // Before the unseal, both verifiers must return Verified for each receipt.

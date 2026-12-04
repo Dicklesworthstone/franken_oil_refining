@@ -25,20 +25,29 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     and refuses 510 `vintage_not_observed` for bytes that are not the release's;
   - `FetchReceipt`/`FetchSpec`;
   - `PayloadKind` (`ObservedPayload` or `ReconstructedLatest`), `IngestVintage` and `SelectionMode`;
-  - `VintageLedger`, covering republication (earliest evidenced release kept), correction (`supersedes`, new
-    bytes), `as_known_at` (confirmation: the latest observed payload with `availability.latest ≤ t_dec` that the
-    mode admits; 510 `observation` or `vintage_not_observed` otherwise) and `as_known_at_exploratory` (labelled,
-    never gate-eligible).
-- `observe`: `PublicObservation` and `ObservationSpec`. Every value carries its vintage, a
+  - `VintageLedger`, covering:
+    - republication: receipts accumulate; release evidence is never displaced by a first fetch, and the earliest
+      evidence of the same kind is kept; re-recording a vintage is idempotent;
+    - correction: `supersedes` plus new bytes, and a correction always outranks the file it corrects;
+    - `as_known_at` (confirmation): among the observed payloads the mode can read by `t_dec` and that nothing
+      readable supersedes, the one read from latest. `PubliclyAvailableAtTime` reads from the release evidence's
+      late end, and `RecordedBySystem` from FORL's earliest receipt. A `ReconstructedLatest` stand-in for a release
+      knowable at `t_dec` and later than the payload found refuses 510 `vintage_not_observed`. Otherwise the read
+      refuses 510 `observation` or `vintage_not_observed`;
+    - `as_known_at_exploratory`: labelled, and never gate-eligible.
+- `observe`: `PublicObservation` and `ObservationSpec`. A `Table` records the BLAKE3 of the bytes it was parsed
+  from. `observe` refuses 510 `vintage_not_observed` when those are not the vintage's bytes, and refuses a rights
+  label that does not carry the vintage's source (INV-DATA-07). Every value carries its vintage, a
   `QuadTemporalStamp<UtcInstant>` whose `available` is the vintage's, its lane, evidence class, optional event class
   and rights label. An observation is never `Pending`; an empty cell is `Unknown`. Output is in canonical order
   (subject, key, record). World lanes are refused.
 - `admit`: `Gatekeeper` (catalogue, grants, revocations), `UseScope`, `FetchPermit`, `Fetched`, `Stores`, and
   `Admitted` (`StoredPayload` or `QuarantineReceipt`), plus `read_input`. The order is: catalogue lookup (forl-src's
   508), `use_decision(Fetch)`, the fetch (the caller's), the terms compare (forl-src's 514), BLAKE3,
-  `use_decision(Retain)`, then the CAS put and the vintage record through `SourceCatalog::append_vintage`. A payload
+  `use_decision(Retain)`, the stamp check, then the CAS put and the vintage record through `SourceCatalog::append_vintage`. A payload
   retained under a `QuarantineCapture` grant goes to the quarantine store only, and the pipeline ends there. Only a
-  `StoredPayload` parses, reading back through CAS (forl-store's 505 tampered, 506 missing).
+  `StoredPayload` parses, reading back through CAS (forl-store's 505 tampered, 506 missing). Only a 2xx response
+  body is admitted.
 - `holdout` (BD-345, partial): the stratum-3b blind holdout (§49.8 step 3).
   - **Partitions.** `SealSalt` is secret: it has no `Clone` and its `Debug` is redacted, and only its commitment
     is public. A `PartitionRule` is either:
@@ -53,13 +62,15 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     `Manifest`s) or a `StratumGap`. A gap writes nothing: a listed key absent from the corpus, nothing withheld,
     or nothing left to author on.
   - **Reads.** `AuthoringView` opens only over the committed authoring manifest. It reads only the authoring
-    store, refuses any other locator or blob with 506 (`OutsideAuthoringView`), and logs the refusal: the leakage
-    probe.
+    store, refuses any other locator or blob with 506 (`OutsideAuthoringView`), and logs the refusal (a blob as
+    `cas:<hex>`, its domain-tagged CAS digest): the leakage probe.
   - **Counting and unseal.** `SealRecord::commitment` is what the two TSAs stamp. `SealRecord::counts` is
     `TimestampPolicy::TwoIndependentTsa`: receipts from two different TSAs over the commitment, each verified by
-    every named verifier, each dated strictly before authoring starts. `SingleTsaPlusGit` never counts.
-    `verify_unseal` reopens the salt, recomputes the partition against the committed digest, and re-hashes
-    custody (forl-store's 505 or 506).
+    every named verifier, each dated strictly before authoring starts. TSA names compare trimmed and
+    case-insensitively, and one token claimed under two names invalidates the seal. `SingleTsaPlusGit` never
+    counts. `verify_unseal` checks the offered id set against the committed universe digest, reopens the salt,
+    recomputes the partition against the committed digest, and re-hashes custody (forl-store's 505 or 506). It
+    does not judge the receipts: the caller re-verifies them and requires `counts` first.
   - **Rights.** Custody never changes a manifest entry's `RightsLabel`.
 - `error`: `IngestError::to_refusal`. 506, 510 (`observation`, `vintage_not_observed`), 511 and 902 are raised as
   `forl-ingest`. 505, 506 from CAS, 508 and 514 are relayed with their own raise sites. Caller defects (`Misuse`,
@@ -76,6 +87,10 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
 - Durable vintage-ledger records. The ledger is in memory, and forl-store records only `(source, vintage, blob)`.
 - `IngestSchedule`, `SubjectRef`/`PropKey` typing, the declared revision envelope on reconstructed values, and
   `evidence/BD-062/`.
+- The row-permutation metamorphic test. Each `PublicObservation` carries its record number, and ties break on it,
+  so the canonical digest must leave the record number out before row order can be shown not to matter.
+- `FetchPermit` is `Clone`, and forl-store accepts a second vintage record under the same id. Single-use permits
+  belong with the network fetch.
 
 ## Not yet (BD-345 stays open)
 
@@ -91,6 +106,9 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   during M0.
 - **A dedicated refusal code** for a read outside the authoring view. It needs a `refusals.toml` row; 506 is used
   meanwhile.
+- **Payload kind at seal time.** `HoldoutPayload` names its vintage but not its `PayloadKind`, so "a reconstructed
+  latest download is never sealed as an observed payload" is the caller's duty until the seal runner takes
+  `IngestVintage`s.
 
 ## Invariants
 
@@ -105,6 +123,6 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
 
 C1-intent pure functions over bytes and sorted maps (`BTreeMap`). The fetch receipt digest is BLAKE3 over
 length-prefixed fields under the tag `forl.ingest.fetch_receipt.v1`. The holdout digests use the same encoding
-under `forl.ingest.seal_salt.v1`, `forl.ingest.seal_withheld_keys.v1`, `forl.ingest.seal_manifest.v1` and
-`forl.ingest.seal_record.v1`, so the same corpus seals to the same commitment. File IO is only `read_input` and forl-store's
+under `forl.ingest.seal_salt.v1`, `forl.ingest.seal_withheld_keys.v1`, `forl.ingest.seal_universe.v1`,
+`forl.ingest.seal_manifest.v1` and `forl.ingest.seal_record.v1`, so the same corpus seals to the same commitment. File IO is only `read_input` and forl-store's
 journal.
