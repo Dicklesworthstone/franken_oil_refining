@@ -11,8 +11,9 @@ mod receipt;
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
 use crate::{
-    BlendSettlementResult, BoundaryResult, ModeledReleaseReceipt, OperatingTransitionReceipt, OperationalState,
-    SettlementResult,
+    BlendSettlementResult, BoundaryResult, ModeledReleaseReceipt,
+    OperatingEnvelopeTransitionReceipt, OperatingTransitionReceipt, OperationalState,
+    PhysicalPeriodReceipt, SettlementResult,
 };
 use forl_clock::{
     ClockError, ClockName, ClockSet, Digest32, EventKey, EventQueue, PriorityOrder, QueueError,
@@ -68,7 +69,12 @@ pub enum OperationalEffect {
     Blend(BlendSettlementResult),
     /// Actual checked modeled coverage; no CoA or human authority is granted.
     Release(ModeledReleaseReceipt),
-    /// Caller-owned evidence for a close or other control-only event.
+    /// History-bound capacity changes preserve all physical/accounting state.
+    EnvelopeTransition(OperatingEnvelopeTransitionReceipt),
+    /// A native whole-world material close, with process-only energy evidence.
+    /// Scheduled closes must use PriorityClass::Close.
+    PeriodClose(PhysicalPeriodReceipt),
+    /// Caller-owned evidence for a control-only event.
     /// Both native physical state and native history must remain unchanged.
     Observation(Digest32),
 }

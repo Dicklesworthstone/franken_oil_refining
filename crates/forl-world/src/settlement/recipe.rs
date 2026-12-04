@@ -148,6 +148,7 @@ impl OperationalState<'_> {
 
         // No fallible operation follows publication. The admitted process
         // sequence and all its time, stock, energy and residual totals stay put.
+        self.note_boundary_effect();
         self.farm = farm;
         self.digest = after_state;
         self.head = receipt.digest();

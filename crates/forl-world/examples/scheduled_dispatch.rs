@@ -26,8 +26,10 @@ use forl_world::scheduling::{
 };
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryError, BoundaryOperation,
-    IntervalOperation, OperationalState, ProductDestination, ProductRoute, SettlementContext,
-    SettlementError, SettlementResult, TankArrival, TankCharge,
+    IntervalOperation, OperatingEnvelopeTransition, OperatingEnvelopeTransitionError,
+    OperationalState, PeriodAccountingError, PeriodContext, PhysicalCloseOperation,
+    ProductDestination, ProductRoute, SettlementContext, SettlementError, SettlementResult,
+    TankArrival, TankCharge,
 };
 use plant::{ExampleError, ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
 pub use plant::{Controls, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank};
@@ -45,6 +47,12 @@ pub enum Action {
     },
     Observe {
         label: String,
+    },
+    ClosePeriod {
+        period_id: ReferenceKind,
+    },
+    HeatingCapacity {
+        rate: CapacityRate,
     },
     /// A deliberate failing handler, used by rollback regressions.
     Reject,
@@ -69,6 +77,14 @@ impl Action {
                 out.field(label.as_bytes());
             }
             Self::Reject => out.field(&[3]),
+            Self::ClosePeriod { period_id } => {
+                out.field(&[4]);
+                out.field(period_id.as_str().as_bytes());
+            }
+            Self::HeatingCapacity { rate } => {
+                out.field(&[5]);
+                out.field(rate.digest().as_bytes());
+            }
         }
         Digest32::of("forl.scheduled-dispatch.action.v1", &out.into_bytes())
     }
@@ -170,6 +186,8 @@ pub enum DriverError {
     Process(SettlementError<ExampleError>),
     Boundary(BoundaryError),
     Transition(ExampleTransitionError),
+    Envelopes(OperatingEnvelopeTransitionError),
+    Period(PeriodAccountingError),
     ScriptedRefusal,
 }
 
@@ -453,6 +471,38 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
                 self.observations.push(observation);
                 OperationalEffect::Observation(self.digest())
             }
+            Action::ClosePeriod { period_id } => {
+                let receipt = state.close_physical_period(
+                    PeriodContext { layout: &m.layout, weights: &m.weights },
+                    PhysicalCloseOperation {
+                        at: state.now(),
+                        expected_head: state.head(),
+                        period_id: period_id.clone(),
+                    },
+                ).map_err(DriverError::Period)?;
+                OperationalEffect::PeriodClose(receipt)
+            }
+            Action::HeatingCapacity { rate } => {
+                let replacement = Controls {
+                    heating_capacity_rate: Some(*rate),
+                    ..self.controls
+                };
+                let operation = OperatingEnvelopeTransition {
+                    at: state.now(),
+                    expected_head: state.head(),
+                    expected_graph: state.process_sequence().graph_digest(),
+                    decision: event.payload_digest(),
+                };
+                let receipt = plant::with_plant(m, self.controls, |current, _| {
+                    plant::with_plant(m, replacement, |next, _| {
+                        Ok(state.transition_envelopes(current, next, operation))
+                    })
+                })
+                .map_err(DriverError::Process)?
+                .map_err(DriverError::Envelopes)?;
+                self.controls = replacement;
+                OperationalEffect::EnvelopeTransition(receipt)
+            }
             Action::Reject => {
                 self.controls.mode = "distillate";
                 return Err(DriverError::ScriptedRefusal);
@@ -490,6 +540,27 @@ pub fn simulation_with_controls<'a>(
     controls: Controls,
     events: Vec<ScheduledEvent<Action>>,
 ) -> OperationalSimulation<'a, Driver<'a>> {
+    configured_simulation(materials, limits, controls, events, false)
+}
+
+/// Attach a whole-world material accounting baseline before any scheduled work.
+/// Period closes retain separate, explicitly process-only energy evidence.
+pub fn simulation_with_accounting<'a>(
+    materials: &'a Materials,
+    limits: StorageLimits,
+    controls: Controls,
+    events: Vec<ScheduledEvent<Action>>,
+) -> OperationalSimulation<'a, Driver<'a>> {
+    configured_simulation(materials, limits, controls, events, true)
+}
+
+fn configured_simulation<'a>(
+    materials: &'a Materials,
+    limits: StorageLimits,
+    controls: Controls,
+    events: Vec<ScheduledEvent<Action>>,
+    accounting: bool,
+) -> OperationalSimulation<'a, Driver<'a>> {
     let clocks = ClockSet::new(vec![
         ClockSchedule::fixed(
             ClockDecl::fixed(ClockName::parse("ops").unwrap(), HOUR_NS, SimDurationNs(0)).unwrap(),
@@ -497,8 +568,15 @@ pub fn simulation_with_controls<'a>(
         .unwrap(),
     ])
     .unwrap();
+    let mut state = plant::load_controlled(materials, limits, controls);
+    if accounting {
+        let head = state.head();
+        state.begin_physical_accounting(
+            PeriodContext { layout: &materials.layout, weights: &materials.weights }, head,
+        ).expect("synthetic opening inventories admit exact physical accounting");
+    }
     OperationalSimulation::new(
-        plant::load_controlled(materials, limits, controls),
+        state,
         Driver::with_controls(materials, controls),
         PriorityOrder::canonical(Vec::new()).unwrap(),
         clocks,

@@ -128,6 +128,7 @@ pub enum BoundaryError {
     Movement { id: ReferenceKind, source: MovementError<ApportionmentError> },
     Tank { tank: TankId, source: TankError },
     Boundary(MaterialBoundaryError),
+    Accounting(super::PeriodAccountingError),
 }
 
 impl BoundaryError {
@@ -143,6 +144,7 @@ impl BoundaryError {
             Self::Movement { source, .. } => super::movement_code(source),
             Self::Tank { source, .. } => source.refusal_code(),
             Self::Boundary(source) => source.refusal_code(),
+            Self::Accounting(source) => source.refusal_code(),
             Self::TimeMismatch { .. } | Self::StaleHead { .. }
             | Self::ProductReleaseRequired(_) => None,
         }

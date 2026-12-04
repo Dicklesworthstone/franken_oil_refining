@@ -1,9 +1,11 @@
 use super::{
     AdvanceBudget, AdvanceError, AdvanceReport, BudgetKind, EventKey, OperationalDriver,
+    OperationalEffect,
     OperationalSimulation, ScheduledBoundaryReceipt, ScheduledBoundaryResult, ScheduledEventResult,
     SimTimeNs, WorkMeter, effect::PhysicalSnapshot, receipt,
 };
 use forl_flowsheet::network::WorkUnits;
+use forl_clock::PriorityClass;
 
 impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
     /// Advance to a caller-supplied inclusive boundary horizon. Physics covers
@@ -145,7 +147,9 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
                     event: Some(event.key()),
                     source,
                 })?;
-            if !outcome.effect.validates(before, &state) {
+            let valid_class = !matches!(&outcome.effect, OperationalEffect::PeriodClose(_))
+                || event.key().class == PriorityClass::Close;
+            if !valid_class || !outcome.effect.validates(before, &state) {
                 return Err(AdvanceError::InvalidEventReceipt { event: event.key() });
             }
             // Acknowledge before inserting children, so the queue rejects any

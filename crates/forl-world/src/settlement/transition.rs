@@ -134,6 +134,7 @@ impl OperationalState<'_> {
             ),
         };
         // No tank write, time advance, cumulative reset or fallible work follows.
+        self.note_boundary_effect();
         self.process = process;
         self.digest = after_state;
         self.head = receipt.digest;

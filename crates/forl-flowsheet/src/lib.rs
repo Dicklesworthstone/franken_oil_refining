@@ -23,7 +23,8 @@ pub use rate_envelopes::{
 };
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use sequence::{
-    AdvanceError, FlowsheetSequence, KernelChange, KernelTransition, KernelTransitionError,
+    AdvanceError, EnvelopeSnapshot, EnvelopeTransition, EnvelopeTransitionError,
+    EnvelopeTransitionReceipt, FlowsheetSequence, KernelChange, KernelTransition, KernelTransitionError,
     KernelTransitionReceipt, SequenceContextKind, SequenceEnergy, SequenceError,
     SequenceMaterial, SequenceStep, SequenceTotals,
 };

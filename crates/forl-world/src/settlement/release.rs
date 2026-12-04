@@ -136,6 +136,7 @@ impl OperationalState<'_> {
 
         // Only modeled coverage and its spent-sample record changed. No fallible
         // work follows publication and the accepted process sequence stays put.
+        self.note_boundary_effect();
         self.farm = farm;
         self.digest = after_state;
         self.head = receipt.digest();

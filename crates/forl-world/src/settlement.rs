@@ -18,11 +18,21 @@ use std::collections::BTreeMap;
 
 pub mod boundary;
 mod execute;
+mod envelope_transition;
 mod identity;
+mod period;
 mod recipe;
 mod release;
 mod transition;
 pub use recipe::{BlendSettlementError, BlendSettlementReceipt, BlendSettlementResult};
+pub use envelope_transition::{
+    OperatingEnvelopeTransition, OperatingEnvelopeTransitionError,
+    OperatingEnvelopeTransitionReceipt,
+};
+pub use period::{
+    PeriodAccountingError, PeriodContext, PeriodEnergyScope, PhysicalAccountingStart,
+    PhysicalCloseOperation, PhysicalPeriodMass, PhysicalPeriodMaterial, PhysicalPeriodReceipt,
+};
 pub use release::{ModeledReleaseError, ModeledReleaseOperation, ModeledReleaseReceipt};
 pub use transition::{OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt};
 
@@ -194,6 +204,8 @@ pub struct OperationalState<'a> {
     /// Composite checkpoint identity, excluding this settlement-chain head.
     digest: Digest32,
     head: Digest32,
+    /// Optional physical-period projection, attached at an explicit checkpoint.
+    period_accounting: Option<period::PhysicalPeriodAccounting>,
 }
 
 impl<'a> OperationalState<'a> {
@@ -223,7 +235,7 @@ impl<'a> OperationalState<'a> {
             "forl.world.settlement-genesis.provisional.v1",
             digest.as_bytes(),
         );
-        Ok(Self { farm, process, digest, head })
+        Ok(Self { farm, process, digest, head, period_accounting: None })
     }
 
     pub fn now(&self) -> SimTimeNs {
@@ -289,6 +301,7 @@ pub enum SettlementError<E> {
     Flowsheet(RunError<E>),
     Sequence(SequenceError),
     Boundary(MaterialBoundaryError),
+    Accounting(PeriodAccountingError),
     State(StateError),
     ArithmeticOverflow,
 }
@@ -321,6 +334,7 @@ impl<E> SettlementError<E> {
             Self::Flowsheet(source) => source.refusal_code(),
             Self::Sequence(source) => source.refusal_code(),
             Self::Boundary(source) => source.refusal_code(),
+            Self::Accounting(source) => source.refusal_code(),
             Self::State(source) => source.refusal_code(),
             Self::ArithmeticOverflow => Some(102),
             Self::StartMismatch { .. }

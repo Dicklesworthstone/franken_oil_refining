@@ -953,6 +953,30 @@ On an authorized RCH worker or DSR build host:
 
     cargo run --locked -p forl-flowsheet --example recycle_cdu -- 128
 
+## Explicit envelope transitions on a running sequence
+
+`FlowsheetSequence::transition_envelopes` changes physical feed maxima,
+stable-feed floors, shared-service capacities and exact rate declarations at the
+accepted time. Requests pin the expected sequence, current graph and an explicit
+decision. The current graph/kernel pins must match; replacement site, reference,
+closure card, unit roster, complete kernel specs, connections and external port
+rosters must be identical. No-op or unannounced structural/model changes refuse.
+
+The native receipt retains both graph identities and canonical before/after
+`EnvelopeSnapshot` declarations. It chains the unchanged process state, accepted
+interval count, time, cumulative material/energy totals and lifetime residual
+budget. Only the graph pin and decision history advance. Normal intervals remain
+strict about the new graph; a later failed interval does not restore old limits.
+An explicit zero capacity models a hard stop, and restoring capacity requires
+another pinned transition. The API itself grants no repair or limit-relaxation
+authority and changes no kernel physics.
+
+Source regressions exercise utility outage/recovery, changed static feed maxima
+and floors, fixed-anchor rates, stale decisions and context/structure refusal.
+Native compilation and tests remain pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-flowsheet --test envelope_transition
+
 ## Development coverage and remaining scope
 
 The graph regression fixtures cover exact recycles with species carries and

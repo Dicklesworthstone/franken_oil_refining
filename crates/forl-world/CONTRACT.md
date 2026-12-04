@@ -19,7 +19,8 @@ The scheduler stages a clone of the complete native world, driver and queue.
 It settles exactly one native interval, validates its before/after states,
 history, time and process-step increment, then applies the queued events in
 canonical order. Each event must return a native logistics, operating-transition,
-modeled quality-release or blend receipt matching the actual mutation, or an observation that leaves
+modeled quality-release, envelope-transition, physical-period close or blend
+receipt matching the actual mutation, or an observation that leaves
 both physical state and native history unchanged. Returned receipts retain
 event keys, full scheduled-event digests and native effect digests so the
 accepted boundary digest can be reconstructed after queue consumption.
@@ -74,6 +75,53 @@ Rust compilation and tests remain pending on an authorized RCH/DSR host:
 This slice neither closes BD-060/BD-149.2 nor adds sealed actors, durable replay,
 control authority, custody/title, observation-channel admission or a scored gym.
 
+
+## Whole-world physical period accounting
+
+`begin_physical_accounting(PeriodContext, expected_head)` attaches an explicit
+baseline to the current accepted native checkpoint. The opening stock includes
+all tanks and physical process holdups; numerical recycle tear guesses are
+excluded. An already advanced process starts from its current stock and energy
+totals, so earlier throughput is not silently backfilled. Attachment chains a
+native receipt and occurs before scheduling begins.
+
+Each accepted interval and logistics transaction stages exact external imports,
+exports and explicit process sinks alongside its existing material audit.
+Internal tank charges, process rundowns, tank transfers and blends do not create
+external throughput. Every staged accumulation checks the whole-period element
+and ash equation and derived mass against the pinned layout and atomic weights.
+Overflow or stock mismatch refuses before any physical/accounting publication.
+
+`close_physical_period(PeriodContext, PhysicalCloseOperation)` requires the
+accepted time, expected world head, a positive contiguous period and an unused
+period identity. Its immutable receipt contains opening/closing stock, external
+crossings, process energy deltas, interval/logistics counts, and history anchors.
+Closing rolls the exact closing stock forward and resets period counters while
+preserving lifetime process totals and all physical stock. Repeated closes cannot
+count a settled interval twice. Failed closes preserve state and history.
+
+A close covers the half-open period ending at the current time, before discrete
+effects at that timestamp. A successful interval opens this close opportunity;
+logistics, blends, modeled releases and operating/envelope decisions consume it.
+A late close refuses. The scheduler additionally requires
+`OperationalEffect::PeriodClose` to use `PriorityClass::Close`; returning a close
+as an observation or under another class rolls back the complete boundary.
+Thus cargo at a closing timestamp belongs to the next period.
+
+`PeriodEnergyScope::ProcessOnly` is explicit: process inlet/outlet/sink enthalpy,
+heat, shaft work, internal-energy holdups and residual spending telescope from
+the attachment/previous-close baseline. Tank thermal stock and logistics energy
+are not modeled, so the receipt makes no whole-world first-law claim. It also
+grants no monetary, custody, journal or gym PeriodClose authority.
+
+The period_dispatch example combines two closes, cargo/lifting, heating derating
+and an operating-mode change. Regression sources exercise independent elemental
+oracles, physical holdups and sinks, attachment after historical intervals,
+excluded recycle guesses, one-versus-two closes, same-time cargo, rollback and
+native scheduler effect validation. Native execution remains pending:
+
+    cargo test --locked -p forl-world --test period_accounting --test scheduled_periods
+    cargo run --locked -p forl-world --example period_dispatch
 
 ## Accepted state and time
 
@@ -137,6 +185,35 @@ accounting, telescoping process holdups, exact recycle convergence and lifetime
 residual budget are reused. An operating-mode/card change is never silently
 repinned. The explicit boundary operation described below changes compatible
 kernels while retaining the entire accepted physical and accounting history.
+
+## Explicit capacity and availability decisions
+
+`transition_envelopes(current_graph, replacement_graph,
+OperatingEnvelopeTransition)` admits a changed physical envelope at the current
+settled boundary. It binds the expected world head, expected current graph and
+caller decision. The native sequence checks its exact current history and graph
+and kernel pins, then requires unchanged site, closure card, reference, unit
+roster, complete kernel specifications, connections and boundary ports.
+
+Only feed maxima, stable-feed floors, shared utility capacities and their exact
+rate declarations may differ. The receipt retains canonical before/after
+declarations and both graph identities. No-op, stale, future, structural or
+kernel changes refuse without publication. Model changes remain a separate
+kernel transition. No event/repair/authority evidence is inferred.
+
+Accepted transitions preserve tank stock and coverage, all physical holdups and
+recycle guesses, the time cursor, interval counts, lifetime balances and residual
+budgets. A rejected subsequent interval leaves the accepted capacity effective.
+Recovery requires a new pinned decision. `OperationalEffect::EnvelopeTransition`
+validates this receipt in a scheduled boundary; a failure later in that same
+boundary still follows the scheduler's complete rollback policy.
+
+Source regressions exercise utility outage/recovery, feed floors and maxima,
+fixed-rate changes, preserved history, stale decisions and forbidden topology or
+model changes. Native validation remains pending:
+
+    cargo test --locked -p forl-flowsheet --test envelope_transition
+    cargo test --locked -p forl-world --test envelope_transition
 
 ## Explicit operating decisions
 

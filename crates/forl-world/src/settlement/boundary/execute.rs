@@ -157,6 +157,10 @@ impl OperationalState<'_> {
                 inflows: &inflows, outflows: &outflows, sinks: &[],
             },
         ).map_err(Boundary)?;
+        let period_accounting = self.stage_period_material(
+            crate::settlement::PeriodContext { layout: context.layout, weights: context.weights },
+            &opening, &closing, &inflows, &outflows, &[], false,
+        ).map_err(Accounting)?;
         let after_state = state_identity::state(&farm, &self.process);
         let mut receipt = BoundaryReceipt {
             at: operation.at, previous: self.head,
@@ -169,6 +173,7 @@ impl OperationalState<'_> {
         // No fallible work follows publication. The unchanged process sequence
         // retains its cursor, holdups, numerical checkpoint and cumulative audit.
         self.farm = farm;
+        self.period_accounting = period_accounting;
         self.digest = after_state;
         self.head = receipt.digest();
         Ok(BoundaryResult { draws, receipts, exports, boundary, receipt })

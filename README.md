@@ -209,6 +209,47 @@ development slice, with whole-boundary rollback; it does not complete the
 sealed gym or its per-move rejection semantics. BD-060 and BD-149.2 remain open.
 
 
+## Close physical periods and change live utility availability
+
+`OperationalState::begin_physical_accounting` captures the actual opening tanks
+and process holdups. Accepted transactions accumulate only external arrivals,
+feeds, exports and explicit sinks. Internal charges, rundowns, transfers and
+blends stay inside the world boundary. `close_physical_period` returns an exact
+element, ash and derived-mass close, then rolls its closing stocks forward as
+the next period's opening stocks. Attaching to an existing process checkpoint
+starts at that checkpoint; historical throughput is not counted again.
+
+The scheduler accepts a native close only in `PriorityClass::Close`. The
+preceding half-open interval lands in the old period, and same-time cargo or
+lifts land in the new one. A late close after a discrete native action refuses.
+Duplicate identifiers, stale history and failed material checks leave the
+complete accounting and physical state unchanged.
+
+`transition_envelopes` changes declared feed limits or shared utility capacity
+at the accepted boundary. It preserves the exact network and kernel specs,
+stocks, process holdups, time and cumulative balances. A zero heating limit can
+admit an outage; failed subsequent production retains that outage, and recovery
+requires another explicit transition. New receipts retain both old and new
+envelope declarations. Neither an outage nor a recovery reopens the world.
+
+The `period_dispatch` example composes two native closes, actual cargo and an
+intermediate lift at the first close, a heating derating, and an operating-mode
+change on the same running synthetic plant:
+
+```sh
+# On an authorized RCH worker or DSR build host.
+cargo run --locked -p forl-world --example period_dispatch
+cargo test --locked -p forl-world --test period_accounting --test scheduled_periods
+cargo test --locked -p forl-world --test envelope_transition
+cargo test --locked -p forl-flowsheet --test envelope_transition
+```
+
+Material accounting covers the complete physical world. The energy close is
+explicitly **process-only** because tanks and logistics do not carry thermal
+state here. This is not a financial close, custody settlement or sealed gym
+`PeriodClose`. Source and independent arithmetic reviews are complete; native
+compilation and execution remain pending.
+
 ## Keep operating through cargo arrivals and storage congestion
 
 `OperationalState::settle_boundary` receives real cargo, transfers opening

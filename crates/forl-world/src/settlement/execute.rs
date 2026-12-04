@@ -295,6 +295,10 @@ impl OperationalState<'_> {
                 },
             )
             .map_err(Boundary)?;
+        let period_accounting = self.stage_period_material(
+            super::PeriodContext { layout, weights }, &opening, &closing,
+            &inflows, &outflows, &sinks, true,
+        ).map_err(Accounting)?;
 
         let after_state = identity::state(&farm, &process);
         let mut receipt = SettlementReceipt {
@@ -318,6 +322,7 @@ impl OperationalState<'_> {
         // No fallible work follows publication of the complete checkpoint.
         self.farm = farm;
         self.process = process;
+        self.period_accounting = period_accounting;
         self.digest = after_state;
         self.head = receipt.digest();
         Ok(SettlementResult {

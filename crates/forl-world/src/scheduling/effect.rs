@@ -45,6 +45,8 @@ impl OperationalEffect {
             Self::Transition(receipt) => receipt.digest(),
             Self::Blend(result) => result.receipt.digest(),
             Self::Release(receipt) => receipt.digest(),
+            Self::EnvelopeTransition(receipt) => receipt.digest(),
+            Self::PeriodClose(receipt) => receipt.digest(),
             Self::Observation(digest) => *digest,
         }
     }
@@ -71,6 +73,22 @@ impl OperationalEffect {
                 r.digest(),
             ),
             Self::Release(r) => before.matches(
+                after,
+                r.at(),
+                r.before_state(),
+                r.previous(),
+                r.after_state(),
+                r.digest(),
+            ),
+            Self::EnvelopeTransition(r) => before.matches(
+                after,
+                r.at(),
+                r.before_state(),
+                r.previous(),
+                r.after_state(),
+                r.digest(),
+            ),
+            Self::PeriodClose(r) => before.matches(
                 after,
                 r.at(),
                 r.before_state(),

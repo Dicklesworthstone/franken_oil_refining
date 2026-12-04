@@ -15,9 +15,13 @@ pub use settlement::{
     BlendSettlementError, BlendSettlementReceipt, BlendSettlementResult,
     ChargeReceipt, IntervalOperation, OperatingTransition, OperatingTransitionError,
     ModeledReleaseError, ModeledReleaseOperation, ModeledReleaseReceipt,
+    OperatingEnvelopeTransition, OperatingEnvelopeTransitionError,
+    OperatingEnvelopeTransitionReceipt,
     OperatingTransitionReceipt, OperationalState, ProductDestination, ProductRoute,
     RundownReceipt, SettlementContext, SettlementError, SettlementReceipt, SettlementResult,
     StateError, TankCharge,
+    PeriodAccountingError, PeriodContext, PeriodEnergyScope, PhysicalAccountingStart,
+    PhysicalCloseOperation, PhysicalPeriodMass, PhysicalPeriodMaterial, PhysicalPeriodReceipt,
 };
 
 /// Physical logistics at an already settled process boundary.

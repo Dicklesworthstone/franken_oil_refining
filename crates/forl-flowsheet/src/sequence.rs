@@ -4,10 +4,15 @@
 //! samples no clock and infers no rates, events, or continuous dynamics. Declared
 //! graph capacity rates are integrated over the explicit interval. Only an
 //! audited converged interval can advance its checkpoint or cumulative totals.
-//! Compatible operating kernels may change through an explicit history-bound
-//! transition at the current boundary; ordinary advancement remains strict.
+//! Compatible operating kernels and physical envelopes may change through
+//! separate history-bound transitions at the current accepted boundary;
+//! ordinary advancement remains strict.
 
+mod envelope_transition;
 mod transition;
+pub use envelope_transition::{
+    EnvelopeSnapshot, EnvelopeTransition, EnvelopeTransitionError, EnvelopeTransitionReceipt,
+};
 pub use transition::{KernelChange, KernelTransition, KernelTransitionError, KernelTransitionReceipt};
 
 use crate::network::{
