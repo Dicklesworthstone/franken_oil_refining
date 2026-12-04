@@ -1,0 +1,2 @@
+# command: cargo build -q --locked -j 10 -p xtask
+# revision: 9ce0a1e8a7cc8a33dd5f66c0dadb4e3da72d77eb; host: aarch64-apple-darwin; budget: 10 cores, 32 GB, 60 min

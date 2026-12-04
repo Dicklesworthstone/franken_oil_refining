@@ -1,0 +1,5 @@
+# BD-140 DesignId/BatteryId for the manifest fixtures (revision 9ce0a1e8a7cc8a33dd5f66c0dadb4e3da72d77eb, aarch64-apple-darwin)
+35112335d7c80680f50669bd671d1a172dcc3b291f6ed668a0c5c9323208879d  tests/fixtures/bd_140/m0.toml
+09e7b1230385b4e8b09aea7252f94de45152b1cb32f1cc469eca7074e9f008b7  tests/fixtures/bd_140/m0_reseed.toml
+{"manifest":"m0","design_id":"b3:451d4dcbec7cb92b625a84a1e0c3b085757780f6d7f4f65421a47df56c32e66c","battery_id":"e5da2325b98beb01970c2fea30ba81fe03e25dce0107fa16841fc497e7378a6c"}
+{"manifest":"m0_reseed","design_id":"b3:451d4dcbec7cb92b625a84a1e0c3b085757780f6d7f4f65421a47df56c32e66c","battery_id":"b85d66c76def1bf617df58b60d04ed0f993bfc42eae9bdd0f327ec023614cf9c"}

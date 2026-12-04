@@ -1,0 +1,32 @@
+# command: cargo test -p forl-gym-contract --test bd_140 --locked -j 10 -- --nocapture --test-threads 1
+# revision: 9ce0a1e8a7cc8a33dd5f66c0dadb4e3da72d77eb; host: aarch64-apple-darwin; budget: 10 cores, 32 GB, 60 min
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s
+     Running tests/bd_140.rs ($CARGO_TARGET_DIR/debug/build/forl-gym-contract/576eb2daaebeea26/out/bd_140-576eb2daaebeea26)
+
+running 18 tests
+test battery_id_changes_with_each_commitment ... ok
+test channel_value_wraps_claim_knowledge_state ... ok
+test coordination_protocol_slot_empty ... ok
+test decision_service_latency_explicit_zero_m1 ... ok
+test design_id_ignores_seed_commitments ... BD140-IDS {"manifest":"m0","design_id":"b3:451d4dcbec7cb92b625a84a1e0c3b085757780f6d7f4f65421a47df56c32e66c","battery_id":"e5da2325b98beb01970c2fea30ba81fe03e25dce0107fa16841fc497e7378a6c"}
+BD140-IDS {"manifest":"m0_reseed","design_id":"b3:451d4dcbec7cb92b625a84a1e0c3b085757780f6d7f4f65421a47df56c32e66c","battery_id":"b85d66c76def1bf617df58b60d04ed0f993bfc42eae9bdd0f327ec023614cf9c"}
+ok
+test guard_reads_delivered_values_only ... ok
+test gym_types_plan_fields ... ok
+test horizon_law_gamma_is_factor ... ok
+test identity_order_and_block_keys_use_design_id_only ... ok
+test impossible_author_trigger ... ok
+test impossible_trigger_undecidable_absent ... ok
+test manifest_field_change_mints_new_battery ... ok
+test move_batch_cap ... ok
+test policy_ir_bounds ... ok
+test receipt_idempotent ... ok
+test reserved_fields_share_one_grammar ... ok
+test season_and_obs_delta_shapes ... ok
+test single_home_in_this_crate ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+

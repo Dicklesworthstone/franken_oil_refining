@@ -1,0 +1,6 @@
+{"bead":"BD-023","crate":null,"kind":"header","lint":"xtask lint deps","lint_ids":["L-1","L-2","L-4"],"metadata_blake3":"7d813a95e5f21f2a6e8e15d7fa8353cfa0fdf9201cc65e3c72d7674cb686b335","only":[],"registry_blake3":"34f2a1185304325efe2960fdd6f32e3d8dc62b51ab48d83282eb27fd10b49a30","registry_rows":75,"source_files":2,"source_snapshot_blake3":"8af716f5427fccd0e377b6e27e804a0460c98068317784b84f88725c381b4fbd","workspace_members":["forl-gym-contract","forl-truth"]}
+{"dep_kind":"normal","enabled_by":[],"from":"forl-gym-contract","from_first":"M1","from_layer":"K","from_tier":"K1","kind":"edge","optional":false,"target":null,"to":"forl-truth","to_first":"M1","to_layer":"E","to_tier":null}
+{"count":0,"kind":"section","name":"dev_edges"}
+{"crate":"forl-gym-contract","detail":"forl-gym-contract (K K1 M1) -> forl-truth (E - M1): not in `forl-gym-contract`'s §60.3 \"FORL deps\" cell; deps = [\"forl-types\", \"forl-qty\", \"forl-claim\", \"forl-rulebook\"]","edge_to":"forl-truth","kind":"finding","lint":"L-1","subcase":"edge_not_in_crate_table"}
+{"crate":"forl-gym-contract","detail":"forl-gym-contract (K K1 M1) -> forl-truth (E - M1): layer K may depend only on [\"S0\", \"K\"] (§60.2)","edge_to":"forl-truth","kind":"finding","lint":"L-1","subcase":"layer_upward"}
+{"advisories":0,"dev_edges":0,"edges":1,"exit":8,"findings":2,"kind":"summary","upstream_edges":0}

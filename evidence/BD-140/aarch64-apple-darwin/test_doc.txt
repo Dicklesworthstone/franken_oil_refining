@@ -1,0 +1,10 @@
+# command: cargo test -p forl-gym-contract --doc --locked -j 10
+# revision: 9ce0a1e8a7cc8a33dd5f66c0dadb4e3da72d77eb; host: aarch64-apple-darwin; budget: 10 cores, 32 GB, 60 min
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+   Doc-tests forl_gym_contract
+
+running 1 test
+test crates/forl-gym-contract/src/battery.rs - battery::BlockKey::derive (line 273) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

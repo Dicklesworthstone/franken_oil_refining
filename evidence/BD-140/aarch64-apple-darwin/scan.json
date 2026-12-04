@@ -1,0 +1,11 @@
+{
+ "exempted": [
+  {
+   "path": "crates/forl-registry/src/schemas/data.rs",
+   "reason": "the workforce roles.toml row (\u00a723), not the seat role",
+   "type": "Role"
+  }
+ ],
+ "problems": [],
+ "types": 48
+}
