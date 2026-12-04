@@ -95,6 +95,14 @@ fn main() {
     // Reverse the direction: the actual light tank contents can safely enter
     // the larger heavy heel. Native allocation, both stocks and assay evidence
     // are bound together in the published transfer.
+    let mut partial = farm.clone();
+    let grain = partial.transfer_screened_crude(&tank(1), &tank(2), SimTimeNs(1),
+        DrawFraction::new(1, 1_499_999).unwrap(), &IntegerApportioner,
+        |heel, incoming| model.admit_fill(heel, incoming)).unwrap();
+    assert_eq!(grain.movement().receipt.moved_mass_fg(), MASS_FG_PER_EQ as u128);
+    println!("order=light-into-heavy small_transfer_fg={} actual_incoming_ul={} result={:?}",
+        grain.movement().receipt.moved_mass_fg(), grain.assessment().incoming_ul(),
+        grain.assessment().worst());
     let accepted = farm.transfer_screened_crude(&tank(1), &tank(2), SimTimeNs(1),
         DrawFraction::new(1, 0).unwrap(), &IntegerApportioner,
         |heel, incoming| model.admit_fill(heel, incoming)).unwrap();

@@ -36,9 +36,12 @@ durable schema is part of this measured-input path. BD-105 remains open.
 
 `compat::WieheScreen` takes declared, evidence-identified whole-oil point
 values in milli-SBN and milli-IN, plus the density in fg per ideal µL at 60°F.
-For each grade revision it converts actual mass to integral ideal volume.
-Missing cards, fractional volume at the declared grain and arithmetic overflow
-return typed errors. Same-grade mass is summed before conversion.
+For each grade revision it converts actual fg to a reduced rational ideal
+volume in µL. Heel and ingress share an exact arithmetic scale derived from
+their reduced denominators. Even sub-µL parcels remain present. Missing cards
+and overflow of the checked u128 scale or weighted totals return typed errors.
+Same-grade mass is summed before conversion. Reported amounts and margins
+expose their reduced numerator and denominator.
 
 A receipt compares `Σ(SBN × ideal volume)` to `max(IN) × total ideal volume`
 using integer arithmetic. The screen includes every positive identified grade

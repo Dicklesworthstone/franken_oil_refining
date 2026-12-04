@@ -15,8 +15,8 @@ fn same_bulk_properties_do_not_decide_compatibility() {
         card(1, 24, 0, 700), card(2, 62, 46, 900), card(3, 58, 28, 800),
     ], 1400).unwrap();
     let mixed = screen.assess_fill(&[], &[(id(1), 35000), (id(2), 45000)]).unwrap();
-    assert_eq!(mixed.closing().sbn_milli_times_ul, 43_000 * 100);
-    assert_eq!(mixed.closing().ideal_volume_ul, 100);
+    assert_eq!(mixed.closing().sbn_milli_times_ul, Fraction { numerator: 43_000 * 100, denominator: 1 });
+    assert_eq!(mixed.closing().ideal_volume_ul, Fraction { numerator: 100, denominator: 1 });
     assert_eq!(mixed.closing().max_in_milli, 46_000);
     assert_eq!(mixed.worst(), CompatVerdict::Incompatible);
     assert_eq!(screen.admit_fill(&[], &[(id(3), 80000)]).unwrap().0.worst(), CompatVerdict::Compatible);
@@ -34,7 +34,8 @@ fn twenty_percent_heavy_crossing_exposes_eleven_times_more_volume_after_light_fi
         assert_eq!(report.worst(), CompatVerdict::Incompatible);
         let span = report.incompatible_span().unwrap();
         assert_eq!(span.start, Fraction { numerator: 0, denominator: 1 });
-        assert_eq!(u128::from(report.incoming_ul()) * span.end.numerator, exposed_ul * span.end.denominator);
+        assert_eq!(report.incoming_ul().numerator * span.end.numerator,
+            exposed_ul * report.incoming_ul().denominator * span.end.denominator);
     }
 }
 
@@ -72,16 +73,51 @@ fn simultaneous_parts_combine_before_density_conversion_and_order_does_not_chang
 }
 
 #[test]
-fn missing_cards_fractional_grains_overflow_and_unsafe_paths_return_typed_errors() {
+fn missing_cards_overflow_and_unsafe_paths_return_typed_errors() {
     let screen = WieheScreen::new([card(1, 0, 0, 2), card(2, 60, 40, 1)], 1000).unwrap();
     assert_eq!(screen.assess_fill(&[], &[(id(3), 1)]), Err(CompatError::UnknownCard(id(3))));
-    assert_eq!(screen.assess_fill(&[], &[(id(1), 3)]), Err(CompatError::FractionalMicrolitre(id(1))));
     assert_eq!(screen.assess_fill(&[], &[(id(2), -1)]), Err(CompatError::NegativeMass(id(2))));
     assert_eq!(screen.assess_fill(&[], &[]), Err(CompatError::EmptyFill));
-    assert_eq!(screen.assess_fill(&[(id(2), i128::from(u64::MAX))], &[(id(2), 1)]), Err(CompatError::Overflow));
+    assert_eq!(screen.assess_fill(&[(id(2), i128::MAX)], &[(id(2), 1)]), Err(CompatError::Overflow));
     let rejected = screen.admit_fill(&[], &[(id(1), 4)]);
     assert!(matches!(rejected, Err(CompatError::PathRefused(report)) if report.closing().margin == CompatMargin::ZeroOverZero));
     assert!(matches!(WieheScreen::new([card(1, 10, 0, 1), card(1, 20, 0, 1)], 1000),
         Err(CompatError::DuplicateCard(_))));
     assert!(matches!(WieheScreen::new([card(1, 10, 0, 0)], 1000), Err(CompatError::InvalidDensity(_))));
+}
+
+
+#[test]
+fn heterogeneous_fractional_volumes_preserve_real_crossings_and_positive_admission() {
+    let screen = WieheScreen::new([card(1, 45, 20, 3), card(2, 95, 55, 7)], 1000).unwrap();
+    // 1 fg of light = 1/3 µL. 4 fg of heavy = 4/7 µL. The incoming heavy
+    // reaches equality at one quarter of the heel volume, i.e. 1/12 µL, or
+    // precisely 7/48 of its total. No quantity is rounded to an integer µL.
+    let report = screen.assess_fill(&[(id(1), 1)], &[(id(2), 4)]).unwrap();
+    assert_eq!(report.opening().unwrap().ideal_volume_ul, Fraction { numerator: 1, denominator: 3 });
+    assert_eq!(report.incoming_ul(), Fraction { numerator: 4, denominator: 7 });
+    assert_eq!(report.closing().ideal_volume_ul, Fraction { numerator: 19, denominator: 21 });
+    assert_eq!(report.closing().sbn_milli_times_ul, Fraction { numerator: 485_000, denominator: 7 });
+    assert_eq!(report.incompatible_span().unwrap().end, Fraction { numerator: 7, denominator: 48 });
+    assert_eq!(report.closing().verdict, CompatVerdict::Compatible);
+    assert_eq!(report.closing().margin, CompatMargin::Ratio(Fraction { numerator: 291, denominator: 209 }));
+    let safe = screen.admit_fill(&[(id(2), 4)], &[(id(1), 1)]).unwrap().0;
+    assert_eq!(safe.closing(), report.closing());
+    assert!(safe.incompatible_span().is_none());
+    let split = screen.assess_fill(&[(id(1), 1)], &[(id(2), 1), (id(2), 3)]).unwrap();
+    assert_eq!(report, split);
+}
+
+#[test]
+fn tiny_nonzero_arrivals_survive_and_large_margin_products_are_compared_exactly() {
+    let large = WieheCard { revision: id(2), evidence: id(9), method: WieheMethod::SyntheticFixture,
+        density_fg_per_ul: 1, sbn_milli: 2, in_milli: 1 };
+    let screen = WieheScreen::new([card(1, 45, 20, u64::MAX), large], 1999).unwrap();
+    let tiny = screen.assess_fill(&[], &[(id(1), 1)]).unwrap();
+    assert_eq!(tiny.incoming_ul(), Fraction { numerator: 1, denominator: u128::from(u64::MAX) });
+    // Naive comparison of SBN·V * 1000 against IN·V * 1999 overflows.
+    let at_large_scale = screen.admit_fill(&[], &[(id(2), i128::MAX)]).unwrap().0;
+    assert_eq!(at_large_scale.closing().margin, CompatMargin::Ratio(Fraction { numerator: 2, denominator: 1 }));
+    let equality = WieheScreen::new([large], 2000).unwrap().assess_fill(&[], &[(id(2), i128::MAX)]).unwrap();
+    assert_eq!(equality.closing().verdict, CompatVerdict::Marginal);
 }
