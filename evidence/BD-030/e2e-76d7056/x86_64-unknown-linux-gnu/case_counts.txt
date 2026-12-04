@@ -1,0 +1,3 @@
+stamp laws (collected present): 10000 cases per axis, 1249 accepted, 1688 collected before valid start, 2054 available before collected
+full-width i64 laws: 10000 draws, instant + duration fit 5636, overflowed 4364
+stamp laws (collected optional): 10000 cases per axis, 3191 accepted

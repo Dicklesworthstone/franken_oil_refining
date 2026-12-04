@@ -1,0 +1,11 @@
+# command: cargo test -p forl-types --test bd_030
+# argv: cargo test -p forl-types --test bd_030 --locked -j 1 planted_overflow_third_second_and_mismatched_tag_refuse -- --exact (budget: 1 cores, 8 GB, 120 min)
+# revision: 76d7056c08b16aa881cac0268141feaf4af07d23; host: x86_64-unknown-linux-gnu
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/bd_030.rs (/data/build/cargo/54/b4cec3da80d6ae/debug/build/forl-types/f24e22f9d89b13e2/out/bd_030-f24e22f9d89b13e2)
+
+running 1 test
+test planted_overflow_third_second_and_mismatched_tag_refuse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+

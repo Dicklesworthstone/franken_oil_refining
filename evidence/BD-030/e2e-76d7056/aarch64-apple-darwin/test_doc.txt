@@ -1,0 +1,20 @@
+# command: cargo test -p forl-types --doc
+# argv: cargo test -p forl-types --doc --locked -j 6 (budget: 6 cores, 16 GB, 60 min)
+# revision: 76d7056c08b16aa881cac0268141feaf4af07d23; host: aarch64-apple-darwin
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+   Doc-tests forl_types
+
+running 10 tests
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 327) - compile fail ... ok
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 331) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 29) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 24) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 5) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AxisInstant (line 127) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 14) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 9) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 19) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AsOf (line 364) - compile fail ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

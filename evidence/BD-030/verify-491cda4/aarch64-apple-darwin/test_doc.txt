@@ -1,0 +1,21 @@
+# command: cargo test -p forl-types --doc
+# redaction: absolute build, worker and dispatcher paths are written $BUILD_SSD, $RCH_WORKER_CHECKOUT and $DISPATCHER_CHECKOUT; the raw file's BLAKE3 is 076d4ab69065c227fcd3aac4a4a39068a3d4796f6613e95fef766c7e20eaec4a
+# invoked: cargo test -j 6 --locked -p forl-types --doc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+   Doc-tests forl_types
+
+running 10 tests
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 327) - compile fail ... ok
+test crates/forl-types/src/descriptors.rs - descriptors::NoAuthorityFlags (line 331) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AxisInstant (line 127) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 19) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 29) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 9) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 5) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 24) - compile fail ... ok
+test crates/forl-types/src/time.rs - time (line 14) - compile fail ... ok
+test crates/forl-types/src/time.rs - time::AsOf (line 364) - compile fail ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+# exit: 0

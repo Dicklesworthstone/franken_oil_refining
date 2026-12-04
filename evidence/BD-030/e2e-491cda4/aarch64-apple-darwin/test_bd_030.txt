@@ -1,0 +1,35 @@
+# command: cargo test -p forl-types --test bd_030
+# argv: cargo test -p forl-types --test bd_030 --locked -j 6 -- --nocapture (budget: 6 cores, 16 GB, 60 min)
+# revision: 491cda49d6947d3cf3768a5ceed4dbc7b0e456b3; host: aarch64-apple-darwin
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.58s
+     Running tests/bd_030.rs ($CARGO_TARGET_DIR/debug/build/forl-types/e1b1d0c298482e09/out/bd_030-e1b1d0c298482e09)
+
+running 19 tests
+test arithmetic_is_checked_and_axis_preserving ... ok
+test as_of_keeps_availability_and_ledger_cutoffs_independent ... ok
+test as_of_refuses_mixed_axes_and_worlds_even_if_cutoffs_would_hide_the_record ... ok
+test as_of_requires_matching_axis_and_world_and_uses_availability ... ok
+test duration_arithmetic_and_instant_subtraction_are_checked ... ok
+test even_correctly_hashed_negative_clock_bytes_remain_a_domain_refusal ... ok
+test periods_are_exact_and_positive_on_construction_and_decode ... ok
+golden stamp digest 7d1fdc3b2afc1a7146ae16f845433742ebb223facf8c3e0646a3e8b45dd01e3e over 29 rows
+test golden_stamp_vectors_are_pinned ... ok
+test recorded_time_remains_independent_at_signed_extremes ... ok
+test stamp_v1_has_stable_golden_bytes_on_each_axis ... ok
+test temporal_envelopes_preserve_existing_bytes_and_validate_identity ... ok
+test every_time_refusal_is_its_registered_109_row ... ok
+test the_range_is_plus_or_minus_292_27_years ... ok
+test wire_and_constructor_reject_invalid_axes_and_orderings ... ok
+test positive_clock_periods_compose_with_checked_signed_durations ... ok
+test planted_overflow_third_second_and_mismatched_tag_refuse ... ok
+stamp laws (collected present): 10000 cases per axis, 1249 accepted, 1688 collected before valid start, 2054 available before collected
+test ten_thousand_cases_with_collected_present_obey_the_collected_laws ... ok
+full-width i64 laws: 10000 draws, instant + duration fit 5636, overflowed 4364
+test full_width_i64_arithmetic_is_checked_and_round_trips ... ok
+stamp laws (collected optional): 10000 cases per axis, 3191 accepted
+test ten_thousand_generated_cases_per_axis_obey_stamp_laws ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
