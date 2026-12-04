@@ -922,6 +922,15 @@ column and checks that mixing its draws reconstructs every original account.
     cargo run --locked -p forl-unitops --example assay_distillation
     cargo test --locked -p forl-unitops --test assay_distillation
 
+`AssayedCharge::scale_to_cargo` uses a declared lot identity, atomic weights,
+requested mass in femtograms and an explicit mass tolerance. It scales whole
+sample equivalents and apportions the remainder at native inventory grains.
+It reweighs the resulting inventory before it becomes available for receipt or
+distillation. The resulting projection binds the source sample, reached mass
+and apportionment evidence.
+
+    cargo test --locked -p forl-unitops --test assay_cargo
+
 `AssaySlate::new` admits multiple lots onto one tank layout at a declared
 decision cutoff. Only lots on the same characterized basis, component roster,
 simulation world and evidence lane are admissible. A lot projected with later

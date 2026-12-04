@@ -504,11 +504,14 @@ the mass on each CDU draw. Its measured atmospheric curve accounts for 75% of
 the charge and a separately measured residue accounts for 25%. At a final cut
 of 250 °C all of that residue reaches bottoms. Lowering the final cut to 200 °C
 also sends the measured 200–250 °C material to bottoms. Both runs check that
-recombining all seven draws recovers the original charge.
+recombining all seven draws recovers the original charge. The optional cargo
+arguments set its requested mass in kilograms and the allowed rounding error
+in milligrams. The example reports the realized cargo mass before distilling it.
 
 ```sh
 cargo run --locked -p forl-unitops --example assay_distillation -- 250
 cargo run --locked -p forl-unitops --example assay_distillation -- 200
+cargo run --locked -p forl-unitops --example assay_distillation -- 250 5000000 5
 ```
 
 The `tank_dispatch` example receives two cargos, transfers crude to a charge

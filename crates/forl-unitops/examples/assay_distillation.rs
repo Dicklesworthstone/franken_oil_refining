@@ -1,4 +1,4 @@
-//! Distill a measured 75/25 synthetic TBP assay. Argument: final AET cut (°C).
+//! Distill a measured synthetic assay at sample size or a declared cargo mass.
 use forl_assay::{
     AsOf, AssayAmounts, AssayBook, AssayEvidence, AssayKnot, AssayRevision, AssayRights,
     DependencyRef, Digest32, EvidenceLane, GradeToken, QuadTemporalStamp, ReferenceKind,
@@ -56,18 +56,36 @@ fn main() -> Result<(), String> {
         Some(value) => checked(value.parse::<i16>())?,
         None => 250,
     };
-    if args.next().is_some() {
-        return Err("usage: assay_distillation [final-cut-degrees-C]".into());
-    }
+    let cargo_request = match (args.next(), args.next(), args.next()) {
+        (None, None, None) => None,
+        (Some(kg), Some(tolerance_mg), None) => Some((
+            i128::from(checked(kg.parse::<u64>())?) * 1_000_000_000_000_000_000,
+            u128::from(checked(tolerance_mg.parse::<u64>())?) * 1_000_000_000_000,
+        )),
+        _ => return Err("usage: assay_distillation [final-cut-degrees-C [cargo-kg tolerance-mg]]".into()),
+    };
     let (book, batch, basis, axis) = fixture();
     let cutoff = checked(AsOf::at(axis, SimTimeNs(7)))?;
     let revision = checked(book.select("grade:synthetic-medium", &batch, SimTimeNs(0), &cutoff))?;
     let cut = checked(revision.cut_at(SimTimeNs(0), &cutoff, &basis, &IntegerApportioner))?;
     let companions = checked(StreamInventory::new(cut.layout(), [], []))?;
-    let charge = checked(AssayedCharge::from_cut(&cut, &companions))?;
+    let sample = checked(AssayedCharge::from_cut(&cut, &companions))?;
+    let weights = checked(AtomicWeights::new(digest("integer-weights"), &[(6, 12_000_000), (1, 1_000_000)]))?;
+    let cargo = match cargo_request {
+        Some((mass, tolerance)) => Some(checked(sample.scale_to_cargo(
+            digest("synthetic-lift-001"), &weights, mass, tolerance,
+        ))?),
+        None => None,
+    };
+    let charge = match cargo.as_ref() {
+        Some(cargo) => {
+            println!("requested_cargo_fg={} realized_cargo_fg={}", cargo.requested_mass_fg(), cargo.realized_mass_fg());
+            cargo.charge()
+        }
+        None => &sample,
+    };
     let bounds = checked(AtmosphericCutpoints::new([-50, 150, 150, 200, final_cut]))?;
     let products = checked(charge.distill(bounds, []))?;
-    let weights = checked(AtomicWeights::new(digest("integer-weights"), &[(6, 12_000_000), (1, 1_000_000)]))?;
     println!("lane=synthetic measured_endpoint_c={} assay={} projection={}",
         cut.endpoint_c(), charge.revision_digest(), charge.projection_digest());
     println!("draw,mass_fg");

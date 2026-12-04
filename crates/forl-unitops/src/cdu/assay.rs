@@ -1,6 +1,8 @@
 //! Ideal atmospheric cuts on the measured TBP basis (§15.4). Boundaries and
 //! named-account recoveries are supplied by the operating point.
+mod cargo;
 mod slate;
+pub use cargo::{CargoError, CargoProjection};
 pub use slate::{AssaySlate, SlateError, SlateLot};
 
 use super::{CutCard, CutError, CutProducts, Draw, FeedAccount, Recoveries};
