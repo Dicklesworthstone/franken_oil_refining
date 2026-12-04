@@ -1,0 +1,3 @@
+# command: python3 scripts/registry/plant_authority.py --check
+# revision: b5f08a006d8e933c58680f7b245d09b3c4571dee+bd079c; host: aarch64-apple-darwin; budget: 10 cores, 32 GB, 120 min
+plant_authority: 27 fixtures and the manifest match

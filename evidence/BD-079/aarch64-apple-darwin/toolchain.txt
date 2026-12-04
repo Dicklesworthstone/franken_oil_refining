@@ -1,0 +1,9 @@
+# command: rustc -vV
+# revision: b5f08a006d8e933c58680f7b245d09b3c4571dee+bd079c; host: aarch64-apple-darwin; budget: 10 cores, 32 GB, 120 min
+rustc 1.100.0-nightly (908501772 2026-08-30)
+binary: rustc
+commit-hash: 90850177249efe0321573c569aec5d12b257f8d6
+commit-date: 2026-08-30
+host: aarch64-apple-darwin
+release: 1.100.0-nightly
+LLVM version: 23.1.0

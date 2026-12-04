@@ -1,0 +1,59 @@
+{
+ "authority_lines": 62,
+ "bead": "BD-079",
+ "exit_failed_step": 0,
+ "fixtures": {
+  "registry_load_refusal": 21,
+  "typed_parse_ok": 6
+ },
+ "fuzz": [
+  {
+   "inputs": 10000,
+   "outcomes": {
+    "decision_classes/act-outside-jurisdiction": 4,
+    "decision_classes/band-a-ceiling": 3,
+    "decision_classes/canadian-above-a2p": 2,
+    "decision_classes/jurisdiction-out-of-grammar": 31,
+    "decision_classes/jurisdiction-rows": 43,
+    "decision_classes/unknown-act": 21,
+    "decision_classes/worst-case-unspecified": 1,
+    "ok": 608,
+    "registry/bad-id": 41,
+    "registry/bad-value": 174,
+    "registry/missing-field": 766,
+    "registry/syntax": 8171,
+    "registry/unknown-field": 127,
+    "registry/wrong-type": 8
+   },
+   "panics": 0,
+   "registry": "decision_classes"
+  },
+  {
+   "inputs": 10000,
+   "outcomes": {
+    "decision_classes/act-outside-jurisdiction": 10,
+    "decision_classes/unknown-act": 12,
+    "human_acts/delegation-forbidden": 5,
+    "human_acts/jurisdiction-out-of-grammar": 17,
+    "human_acts/unknown-class": 10,
+    "human_acts/unknown-selector": 40,
+    "ok": 815,
+    "registry/bad-id": 44,
+    "registry/bad-value": 38,
+    "registry/missing-field": 461,
+    "registry/syntax": 8532,
+    "registry/unknown-field": 16
+   },
+   "panics": 0,
+   "registry": "human_acts"
+  }
+ ],
+ "host": "aarch64-apple-darwin",
+ "problems": [],
+ "refusal_lines": 21,
+ "registry_epochs": {
+  "decision_classes": "bd4aaaecac7003e2b52e441ba6d746010bc1eb9633cc1e7f1272457eeb512051",
+  "human_acts": "fe1fbd105a7b8fea91bd2acd60b1ee958fdad82dd0fa1240299e03b401ce200c"
+ },
+ "revision": "b5f08a006d8e933c58680f7b245d09b3c4571dee+bd079c"
+}
