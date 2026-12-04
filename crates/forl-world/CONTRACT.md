@@ -63,14 +63,25 @@ quantity integration is exact. Its graph now carries a fixed-anchor heating
 rate of 10,000,000 J/hour: the 1 h, 0.5 h, 0.5 h and 1 h intervals receive
 10M, 5M, 5M and 10M J. The native sequence evaluates the same pinned rate over
 each actual interval and retains the evaluated allowances in its receipt.
-Event subdivision cannot mint additional utility capacity. The inherited
-one-interval gas accumulator still prevents a clock-refinement qualification.
+Event subdivision cannot mint additional utility capacity.
+
+The default scheduled plant collects gas in one chamber and holds the previously
+sealed batch in a second chamber. A dedicated fixed clock registers every
+sealing edge, including a supplied phase different from the hourly ops clock.
+An edge discharges the previous sealed stock and seals the newly collected batch.
+Observations and stops between edges only accumulate incoming stock. Both chamber
+inventories and their stored internal energy are part of the process checkpoint.
+The native accumulator rejects a caller interval that skips a sealing edge.
+The regression compares the exact exported material and flow enthalpy of a
+common sealed batch, with and without an intervening observation and stop.
+The scheduled example's period and anchor are included in the driver identity.
+The original fixed-interval plant example retains its one-step gas buffer.
 
 Formatting and independent source/arithmetic reviews are checked. Native
 Rust compilation and tests remain pending on an authorized RCH/DSR host:
 
     cargo test --locked -p forl-clock
-    cargo test --locked -p forl-world --test scheduling --test scheduled_events
+    cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
 
 This slice neither closes BD-060/BD-149.2 nor adds sealed actors, durable replay,
 control authority, custody/title, observation-channel admission or a scored gym.

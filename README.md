@@ -196,15 +196,18 @@ cargo run --locked -p forl-world --example scheduled_dispatch -- lift
 cargo run --locked -p forl-world --example scheduled_dispatch -- hold
 cargo test --locked -p forl-clock
 cargo test --locked -p forl-flowsheet --test bd_120_graph rates
-cargo test --locked -p forl-world --test scheduling --test scheduled_events
+cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
 ```
 
 Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.
 Registered clocks split integration intervals; recurring control actions must
 be supplied as explicit events. Drivers must own isolated, deterministic state
 and integrate quantities for the actual interval. The heating allowance now
-follows elapsed time; the inherited one-interval gas buffer still prevents a
-claim of full physical invariance under timestep changes. The scheduler is a bounded physical
+follows elapsed time. The scheduled off-gas accumulator collects actual gas in
+one chamber and holds each sealed batch for an hourly cycle in the other.
+Intermediate events and early stops cannot discharge that batch; its material
+and energy leave at the next physical edge. Two native process holdups retain
+the exact inventories and internal energies across stops. The scheduler is a bounded physical
 development slice, with whole-boundary rollback; it does not complete the
 sealed gym or its per-move rejection semantics. BD-060 and BD-149.2 remain open.
 

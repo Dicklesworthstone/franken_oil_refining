@@ -8,6 +8,7 @@
 mod material;
 
 use forl_balance::plant_energy::PlantEnergyBudget;
+use forl_flowsheet::network::batch_accumulator::{BatchAccumulator, BatchCycle, BatchError, CycleError};
 use forl_flowsheet::network::caloric::{CaloricError, CaloricPhase};
 use forl_flowsheet::network::l0::{L0KernelError, L0Operation, L0PhaseAssignment, L0VectorKernel};
 use forl_flowsheet::network::*;
@@ -56,6 +57,9 @@ pub struct Controls {
     /// replaces this limit and stays pinned across every interval and mode.
     pub heating_capacity_j: i128,
     pub heating_capacity_rate: Option<CapacityRate>,
+    /// An anchored collection/sealing cycle used by scheduled dispatch.
+    /// Legacy one-step examples retain their single-holdup exchange model.
+    pub gas_batch_cycle: Option<BatchCycle>,
     pub budget: u64,
     pub reverse_records: bool,
 }
@@ -66,6 +70,7 @@ impl Default for Controls {
             severity: 0.0,
             heating_capacity_j: 10_000_000,
             heating_capacity_rate: None,
+            gas_batch_cycle: None,
             budget: 3,
             reverse_records: false,
         }
@@ -77,6 +82,7 @@ pub enum ExampleError {
     InvalidOperation,
     Overflow,
     BufferStateMismatch,
+    BatchCycle(CycleError),
     NonGasAccumulator,
     Reactor(L0KernelError),
     Cut(CutError),
@@ -203,10 +209,13 @@ pub fn load_controlled(
     let process = FlowsheetState {
         holdups: BTreeMap::from([(
             id("BUFFER"),
-            vec![ProcessHoldup {
-                inventory: empty,
-                energy: StoredInternalEnergy::from_total_enthalpy(zero_h, 0).unwrap(),
-            }],
+            vec![
+                ProcessHoldup {
+                    inventory: empty,
+                    energy: StoredInternalEnergy::from_total_enthalpy(zero_h, 0).unwrap(),
+                };
+                if control.gas_batch_cycle.is_some() { 2 } else { 1 }
+            ],
         )]),
         tears: BTreeMap::new(),
     };
@@ -225,6 +234,15 @@ fn failure(unit: &str, source: ExampleError) -> SettlementError<ExampleError> {
         source,
     })
 }
+fn batch_error(error: BatchError<ExampleError>) -> ExampleError {
+    match error {
+        BatchError::Network(source) => ExampleError::Network(source),
+        BatchError::Thermal(source) => source,
+        BatchError::Cycle(source) => ExampleError::BatchCycle(source),
+        BatchError::OpeningEnergy { .. } | BatchError::EnergyOnEmptyStock => ExampleError::BufferStateMismatch,
+    }
+}
+
 fn cut_error(error: CutError) -> ExampleError {
     match error {
         CutError::Inventory(error) => ExampleError::Inventory(error),
@@ -430,21 +448,22 @@ pub fn with_plant<T>(
     buffer_binding.field(&TEMPERATURE_K.to_bits().to_le_bytes());
     buffer_binding.field(&PRESSURE_PA.to_bits().to_le_bytes());
     buffer_binding.field(&GAS_CONSTANT_J_PER_MOL_K.to_bits().to_le_bytes());
-    buffer_binding.field(b"one-interval-constant-TP-piston-accumulator;PV-ties-even-J");
+    buffer_binding.field(if control.gas_batch_cycle.is_some() {
+        b"clocked-two-chamber-constant-TP-piston-accumulator;PV-ties-even-J"
+    } else {
+        b"one-interval-constant-TP-piston-accumulator;PV-ties-even-J"
+    });
+    let buffer_card = EnergyCard::new(
+        UnitCardRef {
+            id: UnitCardId::parse("card:header:l0:plant-dispatch-buffer@0.1.0").unwrap(),
+            digest: Digest32::of("forl.plant-dispatch.gas-buffer", &buffer_binding.into_bytes()),
+        },
+        m.reference,
+        0,
+    ).unwrap();
     let buffer = FnKernel::new(
         KernelSpec {
-            card: EnergyCard::new(
-                UnitCardRef {
-                    id: UnitCardId::parse("card:header:l0:plant-dispatch-buffer@0.1.0").unwrap(),
-                    digest: Digest32::of(
-                        "forl.plant-dispatch.gas-buffer",
-                        &buffer_binding.into_bytes(),
-                    ),
-                },
-                m.reference,
-                0,
-            )
-            .unwrap(),
+            card: buffer_card.clone(),
             rung: Rung::L0,
             inlet_count: 1,
             outlet_count: 1,
@@ -501,16 +520,25 @@ pub fn with_plant<T>(
         },
     )
     .map_err(|e| failure("BUFFER", ExampleError::Network(e)))?;
+    let gas_thermal = |stock: &StreamInventory| -> Result<_, ExampleError> {
+        Ok((phase_h(stock, CaloricPhase::Vapor)?, pv_j(stock)?))
+    };
+    let batch_buffer = control.gas_batch_cycle.map(|cycle| {
+        BatchAccumulator::new(buffer_card, cycle, gas_thermal)
+            .map(|kernel| MapError::new(kernel, batch_error))
+            .map_err(|error| failure("BUFFER", ExampleError::Network(error)))
+    }).transpose()?;
+    let buffer_kernel: &dyn UnitKernel<Error = ExampleError> = match &batch_buffer {
+        Some(clocked) => clocked,
+        None => &buffer,
+    };
     let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
         (id("HCU"), &reactor as &dyn UnitKernel<Error = ExampleError>),
         (
             id("CUT"),
             &separator as &dyn UnitKernel<Error = ExampleError>,
         ),
-        (
-            id("BUFFER"),
-            &buffer as &dyn UnitKernel<Error = ExampleError>,
-        ),
+        (id("BUFFER"), buffer_kernel),
     ]);
     let products: Vec<_> = (0..7)
         .filter(|&i| i != Draw::OffGas as usize)

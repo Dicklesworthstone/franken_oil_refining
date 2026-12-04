@@ -3,8 +3,8 @@
 //! This development example is material-conserving and process-energy-audited,
 //! but is not a sealed gym, a custody ledger or a calibrated refinery model.
 //! Heating capacity uses actual interval endpoints and a fixed hourly anchor.
-//! The gas accumulator still buffers one whole interval; this example does not
-//! establish that its physical dynamics are invariant under clock refinement.
+//! The gas accumulator collects and seals on its own physical cycle. Events
+//! inside the cycle leave the sealed gas in its chamber until the next edge.
 #[allow(dead_code)]
 #[path = "plant_dispatch.rs"]
 mod plant;
@@ -13,6 +13,7 @@ use forl_clock::{
     ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, IntegralRate, PriorityClass, PriorityOrder,
     RateError, ScheduledEvent, SimDurationNs, StableId, WithinClass,
 };
+use forl_flowsheet::network::batch_accumulator::BatchCycle;
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::{
     Digest32, Encoder, MaterialAmount, SimTimeNs, Stop, WorkMeter, WorkUnits,
@@ -162,6 +163,7 @@ pub fn scheduled_controls() -> Controls {
         heating_capacity_rate: Some(CapacityRate::new(
             controls.heating_capacity_j, HOUR_NS, SimTimeNs(0),
         ).unwrap()),
+        gas_batch_cycle: Some(BatchCycle::new(SimTimeNs(0), SimDurationNs(HOUR_NS)).unwrap()),
         ..controls
     }
 }
@@ -254,6 +256,14 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             }
             None => out.field(&[0]),
         }
+        match self.controls.gas_batch_cycle {
+            Some(cycle) => {
+                out.field(&[1]);
+                out.field(&cycle.anchor().0.to_le_bytes());
+                out.field(&cycle.period().0.to_le_bytes());
+            }
+            None => out.field(&[0]),
+        }
         out.field(&self.controls.budget.to_le_bytes());
         out.field(&[u8::from(self.controls.reverse_records)]);
         out.field(&self.oil_umol_per_hour.to_le_bytes());
@@ -269,7 +279,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             out.field(&observation.product_fg.to_le_bytes());
             out.field(&observation.intervals.to_le_bytes());
         }
-        Digest32::of("forl.scheduled-dispatch.driver.v2", &out.into_bytes())
+        Digest32::of("forl.scheduled-dispatch.driver.v3", &out.into_bytes())
     }
 
     fn settle_interval(
@@ -582,13 +592,15 @@ fn configured_simulation<'a>(
     events: Vec<ScheduledEvent<Action>>,
     accounting: bool,
 ) -> OperationalSimulation<'a, Driver<'a>> {
-    let clocks = ClockSet::new(vec![
-        ClockSchedule::fixed(
-            ClockDecl::fixed(ClockName::parse("ops").unwrap(), HOUR_NS, SimDurationNs(0)).unwrap(),
-        )
-        .unwrap(),
-    ])
-    .unwrap();
+    let mut clocks = vec![ClockSchedule::fixed(
+        ClockDecl::fixed(ClockName::parse("ops").unwrap(), HOUR_NS, SimDurationNs(0)).unwrap(),
+    ).unwrap()];
+    if let Some(cycle) = controls.gas_batch_cycle {
+        clocks.push(ClockSchedule::fixed(ClockDecl::fixed(
+            ClockName::parse("gas-batch").unwrap(), cycle.period().0, SimDurationNs(cycle.anchor().0),
+        ).unwrap()).unwrap());
+    }
+    let clocks = ClockSet::new(clocks).unwrap();
     let mut state = plant::load_controlled(materials, limits, controls);
     if accounting {
         let head = state.head();
