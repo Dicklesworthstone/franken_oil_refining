@@ -2999,6 +2999,68 @@ registry tests. This section fixes both.
 - [`39bfc19`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/39bfc1914c66acaeeff0e2f96c47594321c15809) the verifier's delta check (CLOSABLE) and its record fixes
 - [`256f3ed`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/256f3ed7b7a575322fc29c0aab872965a41d5dd0) BD-030's receipt and close
 
+## 53) `forl-ingest` exists: the ingest framework's first slice and the 3b holdout seal (BD-062 and BD-345 partial, 2026-12-03/04)
+
+Every public-data family parser builds on `forl-ingest`: EIA-820/814, FRS, GHGRP, NEI, ICR, EDGAR, the Canadian
+families and the assays. Before this section the crate did not exist. It now has the ingest framework's first slice
+and the mechanism every parser bead must clear before authoring: the stratum-3b holdout seal. Both beads stay open.
+Neither touches the network, and no real corpus has been sealed yet.
+
+**Delivered capability**
+
+- **Ingest framework, slice 1 (`24fe29e`).** The crate wires `forl-src`'s catalogue and use grants, `forl-store`'s
+  CAS and journal, and `forl-claim`'s lanes and evidence classes into one path. Each failure has its own refusal
+  (FE-06):
+  - Identifiers are read from original text cells only. Spreadsheet corruption, such as `1.10041E+11`, a decimal
+    point, digit grouping, a numeric cell or lost leading zeros, refuses 511.
+  - Tables are schema-versioned UTF-8 RFC 4180 (`ParserId` name@version). Unknown, duplicated or missing required
+    columns, ragged records and bad quoting refuse 902, with no fallback parser.
+  - §49.6 vintages. `ReleaseEvidence` binds a release's availability to its payload digest, so June bytes under the
+    April label refuse 510 `vintage_not_observed`. `VintageLedger` handles republication (the earliest evidenced
+    release is kept) and correction. `as_known_at` admits only an `ObservedPayload` with `availability.latest ≤
+    t_dec` that the `SelectionMode` admits. In FX-EDR-17 the archived 100 is read, the lag-reader's 80 refuses, and
+    the exploratory read returns the 80, labelled and never gate-eligible.
+  - FE-05 stamps carry vintage, `QuadTemporalStamp`, lane, evidence class and rights label on every observation.
+  - Admission runs catalogue (508), fetch grant, terms (514), retain grant, then CAS. A `QuarantineCapture`
+    retention goes to the quarantine store and stops there.
+
+  `forl-src` re-exports the `forl-types` items its API uses, because §60.3 gives `forl-ingest` no `forl-types` edge.
+  `bd_062` passes 16/16 on x86 (hz4) and aarch64 (`mmax`).
+- **Stratum-3b holdout seal (`fbdc382`).** §49.8 step 3 needs each M0-core family's blind holdout sealed by digest
+  before that family's parser is authored:
+  - **Partitions.** `PartitionRule::SealedHash` withholds the lowest 20% of `BLAKE3(salt ‖ id)` order, rounded up.
+    The salt is secret, and only its commitment is public. Using the commitment as the salt gives another partition
+    (X2 finding 162). `PartitionRule::Listed` takes years, states or vintages.
+  - **Sealing.** `seal` writes withheld payloads to a custody store, or a table's withheld records split byte for
+    byte under the original header, and the rest to an authoring store. A probe blob refuses stores that share a
+    CAS.
+  - **Reads and gaps.** `AuthoringView` refuses and logs any read outside the committed authoring manifest (506):
+    that log is the leakage probe. An unusable partition is a `StratumGap`, never waived.
+  - **Counting.** A `SealRecord` counts only under `TwoIndependentTsa`: receipts from two different TSAs over its
+    commitment, verified, and dated before authoring starts. `verify_unseal` reopens the salt, recomputes the
+    partition and re-hashes custody.
+
+  `bd_345` passes 13/13 on both ISAs.
+- **Parallel stream (`d63934b`).** The two xtask clippy findings reported on BD-027 were cleared, and BD-053's
+  `guard_bind` in `forl-basis` was hardened: it now checks provenance identity, prefix grammar and R-ST-4 at bind time.
+
+**Still open.**
+
+- **BD-062.** The network fetch, keys and mirrors; the 919 job budget, which `forl-runtime` raises at job
+  submission and which is outside this crate's §60.3 row; the Tier-B scan; durable ledger records; `IngestSchedule`;
+  and `evidence/BD-062/`.
+- **BD-345.** The real seals and their two RFC 3161 receipts: BD-014's tool stamps only forecast registrations. For
+  GHGRP, the 560 per-year tables take RY2022–2023 listed. Four all-year WK0-02 payloads (the summary-spreadsheet
+  zip, the parent-company file, the data-sets page and the Subpart C unit-fuel zip) stay withheld whole until a
+  year-split exists. Also open: custody that excludes authors at the OS level, the RFC 3161 port (BD-049), and
+  `evidence/BD-345/`.
+
+**Representative commits**
+
+- [`24fe29e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/24fe29eb02e1f7c976d4c9ac301e10945fe8be4a) `forl-ingest` slice 1: strict ids, schema tables, payload vintages, as-known reads, gated admission
+- [`fbdc382`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fbdc38266f75b2811b616eff7486dc21f1105a39) the stratum-3b holdout seal
+- [`d63934b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d63934b96dc61d29e068c689f948058ad64fe1c4) xtask clippy findings cleared; BD-053's `guard_bind` hardened (parallel stream)
+
 ---
 
 ## Representative commits
