@@ -514,6 +514,19 @@ cargo run --locked -p forl-unitops --example assay_distillation -- 200
 cargo run --locked -p forl-unitops --example assay_distillation -- 250 5000000 5
 ```
 
+The `crude_slate_dispatch` example runs two measured synthetic cargoes through
+compatibility screening, a receiving tank and the CDU. Both orders offer the
+same 21-tonne light cargo and 98-tonne heavy cargo. Loading the heavy cargo
+first admits both and supplies 119 tonnes of crude to the column. Loading the
+light cargo first makes the heavy arrival cross the incompatibility threshold
+during mixing, even though its proposed final mixture would pass. The tank
+keeps its 21 tonnes and only that stock reaches distillation.
+
+```sh
+cargo run --locked -p forl-unitops --example crude_slate_dispatch -- heavy-first
+cargo run --locked -p forl-unitops --example crude_slate_dispatch -- light-first
+```
+
 The `tank_dispatch` example receives two cargos, transfers crude to a charge
 tank, runs three actual `CutCard` charges over successive intervals and stores
 the returned products in separately segregated tanks. Each complete charge is
