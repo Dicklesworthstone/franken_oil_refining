@@ -4,11 +4,13 @@
 mod fixture;
 
 use fixture::{
-    Action, DriverError, FG_PER_GRAM, HOUR_NS, Materials, Meter, StorageLimits, default_events,
-    event, generous_budget, integrated, simulation, tank,
+    Action, Controls, DriverError, FG_PER_GRAM, HOUR_NS, Materials, Meter, StorageLimits,
+    default_events, event, generous_budget, integrated, scheduled_controls, simulation,
+    simulation_with_controls, tank,
 };
 use forl_clock::{PriorityClass, SimTimeNs};
 use forl_flowsheet::network::{ComponentIx, MaterialAmount, StreamInventory, TraceAccount};
+use forl_flowsheet::{CapacityRate, PhysicalInterval, RunError, UtilityKind};
 use forl_tankage::TankError;
 use forl_world::scheduling::{
     AdvanceBudget, AdvanceError, BudgetKind, OperationalDriver, OperationalEffect,
@@ -474,6 +476,135 @@ fn stopping_between_physics_ticks_integrates_only_the_elapsed_charge() {
         514 * FG_PER_GRAM
     );
     assert_eq!(world.state().settled_intervals(), 2);
+}
+
+#[test]
+fn heating_allowances_follow_event_splits_without_changing_graph_pins() {
+    let materials = Materials::new();
+    let mut world = simulation(&materials, StorageLimits::default(), default_events(true));
+    let graph = world.state().process_sequence().graph_digest();
+    let initial_kernels = world.state().process_sequence().kernel_digest();
+    let report = world.advance_until(SimTimeNs(3 * HOUR_NS), generous_budget(), &mut Meter(1000));
+    assert!(report.is_complete(), "{:?}", report.halt);
+    let expected = [10_000_000, 5_000_000, 5_000_000, 10_000_000];
+    assert_eq!(report.boundaries.len(), expected.len());
+    let mut total = 0;
+    let mut declaration = None;
+    for (boundary, maximum_j) in report.boundaries.iter().zip(expected) {
+        let interval = boundary.interval.as_ref().unwrap();
+        let receipt = &interval.flowsheet.receipt;
+        assert_eq!(receipt.graph, graph);
+        let expected_interval = PhysicalInterval {
+            start: interval.receipt.start(), end: interval.receipt.end(),
+        };
+        assert_eq!(receipt.interval, Some(expected_interval));
+        let allowances = receipt.rate_envelopes.as_ref().expect("rate evidence");
+        assert_eq!(allowances.interval(), expected_interval);
+        if let Some(pinned) = declaration {
+            assert_eq!(allowances.declarations_digest(), pinned);
+        } else {
+            declaration = Some(allowances.declarations_digest());
+        }
+        assert_eq!(allowances.utility_capacities().len(), 1);
+        assert_eq!(allowances.utility_capacities()[0].maximum_j, maximum_j);
+        assert_eq!(receipt.utilities.len(), 1);
+        let heating = &receipt.utilities[0];
+        assert_eq!(heating.kind, UtilityKind::Heating);
+        assert_eq!(heating.maximum_j, maximum_j);
+        assert!(heating.used_j > 0 && heating.used_j <= maximum_j);
+        total += heating.maximum_j;
+    }
+    assert_eq!(total, 30_000_000); // Three hours, including two half-hour intervals.
+    assert_eq!(world.state().process_sequence().graph_digest(), graph);
+    assert_ne!(world.state().process_sequence().kernel_digest(), initial_kernels);
+    assert_eq!(world.driver().mode(), "distillate");
+    // These assertions qualify only the fixed rate allowance. The fixture's
+    // one-interval gas buffer still does not have clock-independent dynamics.
+}
+
+#[test]
+fn short_interval_cannot_borrow_the_whole_hour_heating_allowance() {
+    let materials = Materials::new();
+    let end = SimTimeNs(HOUR_NS / 4);
+    let fixed = Controls {
+        heating_capacity_j: 300_000,
+        ..Controls::default()
+    };
+    let mut old_limit = simulation_with_controls(
+        &materials, StorageLimits::default(), fixed, vec![],
+    );
+    let accepted = old_limit.advance_until(end, generous_budget(), &mut Meter(1000));
+    assert!(accepted.is_complete(), "{:?}", accepted.halt);
+    let old_heating = &accepted.boundaries[0].interval.as_ref().unwrap()
+        .flowsheet.receipt.utilities[0];
+    assert_eq!(old_heating.maximum_j, 300_000);
+    // The declared synthetic feed needs more than 75 kJ in this quarter-hour,
+    // but less than the old 300 kJ allowance assigned to every interval.
+    assert!(old_heating.used_j > 75_000 && old_heating.used_j <= 300_000);
+
+    let rate = Controls {
+        heating_capacity_rate: Some(CapacityRate::new(
+            300_000, HOUR_NS, SimTimeNs(0),
+        ).unwrap()),
+        ..fixed
+    };
+    let mut limited = simulation_with_controls(
+        &materials, StorageLimits::default(), rate, vec![],
+    );
+    let before = (
+        limited.digest(), limited.head(), limited.state().head(),
+        limited.driver().digest(), stocks(limited.state()),
+    );
+    let mut meter = Meter(1000);
+    let refused = limited.advance_until(end, generous_budget(), &mut meter);
+    match refused.halt.as_ref() {
+        Some(AdvanceError::Driver {
+            event: None,
+            source: DriverError::Process(SettlementError::Flowsheet(
+                RunError::UtilityCapacity { kind, used_j, maximum_j, .. },
+            )),
+            ..
+        }) => {
+            assert_eq!(*kind, UtilityKind::Heating);
+            assert_eq!(*maximum_j, 75_000);
+            assert_eq!(*used_j, old_heating.used_j);
+        }
+        other => panic!("expected native rate-limited heating refusal, got {other:?}"),
+    }
+    assert!(refused.boundaries.is_empty());
+    assert_eq!(limited.now(), SimTimeNs(0));
+    assert_eq!(limited.state().settled_intervals(), 0);
+    assert_eq!((
+        limited.digest(), limited.head(), limited.state().head(),
+        limited.driver().digest(), stocks(limited.state()),
+    ), before);
+    assert!(meter.0 < 1000, "rejected rate-boundary work remains charged");
+}
+
+#[test]
+fn heating_rate_declaration_is_bound_to_driver_and_initial_graph() {
+    let materials = Materials::new();
+    let controls = scheduled_controls();
+    let base = simulation_with_controls(
+        &materials, StorageLimits::default(), controls, vec![],
+    );
+    for altered_rate in [
+        None,
+        Some(CapacityRate::new(9_000_000, HOUR_NS, SimTimeNs(0)).unwrap()),
+        Some(CapacityRate::new(10_000_000, HOUR_NS / 2, SimTimeNs(0)).unwrap()),
+        Some(CapacityRate::new(10_000_000, HOUR_NS, SimTimeNs(1)).unwrap()),
+    ] {
+        let altered = simulation_with_controls(
+            &materials, StorageLimits::default(),
+            Controls { heating_capacity_rate: altered_rate, ..controls }, vec![],
+        );
+        assert_ne!(base.driver().digest(), altered.driver().digest());
+        assert_ne!(
+            base.state().process_sequence().graph_digest(),
+            altered.state().process_sequence().graph_digest(),
+        );
+        assert_ne!(base.digest(), altered.digest());
+    }
 }
 
 #[test]

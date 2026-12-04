@@ -1,7 +1,8 @@
 //! Atomic advancement of a pinned physical flowsheet over explicit intervals.
 //!
 //! Amounts and duties are already integrated over each interval. This executor
-//! samples no clock and infers no rates, events, or continuous dynamics. Only an
+//! samples no clock and infers no rates, events, or continuous dynamics. Declared
+//! graph capacity rates are integrated over the explicit interval. Only an
 //! audited converged interval can advance its checkpoint or cumulative totals.
 //! Compatible operating kernels may change through an explicit history-bound
 //! transition at the current boundary; ordinary advancement remains strict.
@@ -343,7 +344,7 @@ impl FlowsheetSequence {
         }
         let layout = context.layout;
         let feeds = context.feeds;
-        let result = graph.run(context, &self.state, kernels).map_err(AdvanceError::Run)?;
+        let result = graph.run_interval(end, context, &self.state, kernels).map_err(AdvanceError::Run)?;
         let mut totals = self.totals.clone();
         accumulate(&mut totals.material.inflows,
             &sum_material(layout, feeds.values().map(|stream| &stream.inventory))?)?;

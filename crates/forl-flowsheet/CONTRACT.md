@@ -1,5 +1,63 @@
 # forl-flowsheet
 
+## Duration-aware feed and utility allowances (BD-120 / BD-154 partial)
+
+`with_rate_envelopes` adds explicit physical rates to the graph: maximum gross
+inlet mass per unit, minimum stable feed on selected process inlets, and named
+shared heating, cooling or directed shaft-work services. Feed quantities are
+femtograms and utility quantities are joules. Each `CapacityRate` declares a
+nonnegative i128 amount, a positive integral nanosecond period and a fixed
+simulation-time anchor. No time unit, service availability or rate is inferred.
+
+For amount A, period P and anchor T, the exact allowance over `[s,e)` is
+`floor(A*(e-T)/P) - floor(A*(s-T)/P)`. Allowances telescope under arbitrary
+interval subdivision, including odd nanosecond boundaries and negative times.
+Evaluation uses integer quotient/remainder arithmetic; it supports the complete
+i64 simulation-time axis and does not need either absolute cumulative product
+to fit i128. Only the final interval allowance must fit; overflow refuses 102.
+The anchor remains pinned across queries and retries. Unused interval allowance
+does not accumulate into a later interval.
+
+`run_interval(end, StepContext { step: start, ... }, ...)` requires `end > start`.
+`FlowsheetSequence::advance` supplies its actual validated `[start,end)` to this
+entry point. A start-only `run` refuses `MissingInterval` when rate constraints
+exist, preventing an omitted endpoint from disabling limits. Existing absolute
+`UnitNode`, `FeedFloor` and `UtilityCapacity` declarations retain their meanings
+and APIs: all still bind alongside rates. Maximum feed uses the tighter bound;
+both floor sets and every shared service must pass. No amount supplied to a
+kernel is multiplied by elapsed time, and no kernel parameter is silently
+repinned to make an interval fit.
+
+Rate-based maximum feed checks use actual inlet element mass on every pass;
+rate floors and utility services use the converged operating point. A positive
+declared minimum rate can integrate to zero on a sufficiently short interval.
+These exact discrete allowances do not assert continuous-time feasibility,
+shutdown behavior, or clock invariance of an independently supplied holdup or
+kinetic model. The full G-SP-06 clock qualification remains open.
+
+Rates, anchors, passports and memberships are canonical graph pins. Unknown or
+duplicate units, invalid/duplicate selected inlets, nonpositive minimum-rate
+amounts, empty groups and repeated passports across either rate or absolute
+constraints refuse configuration. Builder order is immaterial; replacing one
+constraint set preserves the others. A changed rate or anchor cannot enter an
+existing sequence or compatible kernel transition as an unannounced change.
+
+Successful receipts retain `interval` endpoints and `rate_envelopes`, including
+every evaluated allowance even for zero demand or a zero allowance. Directed
+rate-service usage is also retained in the canonical `utilities` rows. The
+receipt digest binds the endpoint, declarations and all evaluated amounts; a
+changed but nonbinding constraint or interval changes evidence identity even
+when the physical output is unchanged. A refusal publishes no physical state
+or successful receipt, and attempted kernel work remains charged.
+
+The regression source covers exact subdivisions, extreme/negative times,
+shared overload, rate feed bounds, missing/invalid intervals, zero-demand
+evidence, builder composition and sequence pinning. Native compilation and
+test execution remain pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph rates
+    cargo test --locked -p forl-flowsheet --test bd_120_sequence
+
 ## Minimum stable feed passports (BD-111 / BD-120)
 
 `with_feed_floors` validates and canonically orders a complete replacement set
@@ -7,8 +65,8 @@ of `FeedFloor` rows. A row names a unit, a typed `PassportId`, distinct inlet
 indices and a strictly positive minimum mass in femtograms for the complete
 accounting interval. Unknown units, duplicate passports or inlet indices,
 missing or out-of-range inlets, nonpositive floors and floors above the unit's
-existing gross capacity refuse configuration. The caller converts rate limits
-to interval amounts; the graph does not infer an operating interval.
+existing gross capacity refuse configuration. These legacy rows are absolute
+interval amounts. Declared rates use the separate rate envelopes above.
 
 The runtime derives each selected inlet's mass from the actual element ledger
 and pinned atomic weights, including signed molecular carries, salts and ash.
@@ -336,8 +394,9 @@ provide that authority separately.
 
 A node may carry a hard maximum for gross inlet mass, in femtograms over the
 same accounting interval as the input inventories. Exceeding it returns 111.
-A rate must first be integrated over that interval by the caller. These limits
-do not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
+A caller may supply that absolute interval limit or add an explicit
+`FeedCapacityRate` evaluated at the actual interval endpoints. These limits do
+not substitute for service-specific sulfur, hydrogen, pressure or heat-duty
 constraints inside the unit cards.
 
 ## Atomic physical interval sequences (BD-120 partial; §25.3)
@@ -355,9 +414,10 @@ accepted; actual feed inventories and enthalpies may vary at every interval.
 `start == previous_end` and `end > start`. Gaps, overlaps, duplicate settlement,
 backwards time and changed context refuse before any kernel work. Inputs,
 outputs and heat/work are supplied amounts already integrated over `[start,
-end)`; elapsed time never multiplies them. The API is a pure deterministic
-executor, not an event queue, rate integrator, continuous-dynamics model or
-trusted `WorldRunner`.
+end)`; elapsed time never multiplies them. Only separately declared graph
+capacity rates are integrated over these bounds. The API is a pure
+deterministic executor, not an event queue, continuous-dynamics model or trusted
+`WorldRunner`.
 
 Each interval calls the existing exactly audited flowsheet execution against
 the accepted opening checkpoint. Only its converged physical output is added
@@ -930,6 +990,6 @@ regression coverage to run, not claimed passing evidence.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "flowsheet", paths = ["src/audit.rs", "src/envelope.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
 ]
 ```

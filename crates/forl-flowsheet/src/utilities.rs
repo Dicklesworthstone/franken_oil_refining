@@ -86,6 +86,7 @@ impl FlowsheetGraph {
             .feed_floors
             .iter()
             .map(|floor| floor.passport.clone())
+            .chain(self.rate_envelopes.passports().cloned())
             .collect();
         for capacity in &mut capacities {
             if !passports.insert(capacity.passport.clone()) {
@@ -133,32 +134,41 @@ impl FlowsheetGraph {
         let base = self.feed_floor_digest();
         if self.utility_capacities.is_empty() {
             self.digest = base;
-            return;
-        }
-        let mut bytes = Encoder::new();
-        bytes.field(base.as_bytes());
-        bytes.field(&(self.utility_capacities.len() as u64).to_le_bytes());
-        for capacity in &self.utility_capacities {
-            bytes.field(capacity.passport.as_str().as_bytes());
-            bytes.field(capacity.kind.tag());
-            bytes.field(&capacity.maximum_j.to_le_bytes());
-            bytes.field(&(capacity.units.len() as u64).to_le_bytes());
-            for unit in &capacity.units {
-                bytes.field(unit.as_str().as_bytes());
+        } else {
+            let mut bytes = Encoder::new();
+            bytes.field(base.as_bytes());
+            bytes.field(&(self.utility_capacities.len() as u64).to_le_bytes());
+            for capacity in &self.utility_capacities {
+                bytes.field(capacity.passport.as_str().as_bytes());
+                bytes.field(capacity.kind.tag());
+                bytes.field(&capacity.maximum_j.to_le_bytes());
+                bytes.field(&(capacity.units.len() as u64).to_le_bytes());
+                for unit in &capacity.units {
+                    bytes.field(unit.as_str().as_bytes());
+                }
             }
+            self.digest = Digest32::of(
+                "forl.flowsheet.utility-capacities.provisional.v1",
+                &bytes.into_bytes(),
+            );
         }
-        self.digest = Digest32::of(
-            "forl.flowsheet.utility-capacities.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        if !self.rate_envelopes.is_empty() {
+            let mut bytes = Encoder::new();
+            bytes.field(self.digest.as_bytes());
+            bytes.field(self.rate_envelopes.digest().as_bytes());
+            self.digest = Digest32::of(
+                "forl.flowsheet.rate-constrained-graph.provisional.v1", &bytes.into_bytes(),
+            );
+        }
     }
 
     pub(crate) fn check_utility_capacities<E>(
         &self,
         outputs: &BTreeMap<UnitId, KernelOutput>,
+        rate_capacities: &[UtilityCapacity],
     ) -> Result<Vec<UtilityUsage>, RunError<E>> {
-        let mut usage = Vec::with_capacity(self.utility_capacities.len());
-        for capacity in &self.utility_capacities {
+        let mut usage = Vec::with_capacity(self.utility_capacities.len() + rate_capacities.len());
+        for capacity in self.utility_capacities.iter().chain(rate_capacities) {
             let mut used_j = 0i128;
             for unit in &capacity.units {
                 used_j = used_j
@@ -180,6 +190,7 @@ impl FlowsheetGraph {
                 maximum_j: capacity.maximum_j,
             });
         }
+        usage.sort_by(|a, b| a.passport.cmp(&b.passport));
         Ok(usage)
     }
 }

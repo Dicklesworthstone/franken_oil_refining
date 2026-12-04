@@ -2,6 +2,9 @@
 //!
 //! This development example is material-conserving and process-energy-audited,
 //! but is not a sealed gym, a custody ledger or a calibrated refinery model.
+//! Heating capacity uses actual interval endpoints and a fixed hourly anchor.
+//! The gas accumulator still buffers one whole interval; this example does not
+//! establish that its physical dynamics are invariant under clock refinement.
 #[allow(dead_code)]
 #[path = "plant_dispatch.rs"]
 mod plant;
@@ -15,6 +18,7 @@ use forl_flowsheet::network::{
     Digest32, Encoder, MaterialAmount, SimTimeNs, Stop, WorkMeter, WorkUnits,
 };
 use forl_flowsheet::settlement::PlantEnergyBudget;
+use forl_flowsheet::CapacityRate;
 use forl_tankage::{DrawFraction, ReferenceKind, SegClassId, TankContents};
 use forl_unitops::cdu::Draw;
 use forl_world::scheduling::{
@@ -25,8 +29,8 @@ use forl_world::{
     IntervalOperation, OperationalState, ProductDestination, ProductRoute, SettlementContext,
     SettlementError, SettlementResult, TankArrival, TankCharge,
 };
-use plant::{Controls, ExampleError, ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
-pub use plant::{FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank};
+use plant::{ExampleError, ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
+pub use plant::{Controls, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
@@ -123,6 +127,19 @@ pub fn integrated(rate: u64, start: SimTimeNs, end: SimTimeNs) -> Result<u64, Dr
         .map_err(DriverError::Rate)
 }
 
+/// One capacity declaration shared by initial admission, each process interval,
+/// logistics checks and explicit operating-mode transitions. Neither an event
+/// split nor a resumed run moves its anchor or creates a fresh hourly allowance.
+pub fn scheduled_controls() -> Controls {
+    let controls = Controls::default();
+    Controls {
+        heating_capacity_rate: Some(CapacityRate::new(
+            controls.heating_capacity_j, HOUR_NS, SimTimeNs(0),
+        ).unwrap()),
+        ..controls
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Observation {
     pub at: SimTimeNs,
@@ -158,9 +175,13 @@ pub enum DriverError {
 
 impl<'a> Driver<'a> {
     pub fn new(materials: &'a Materials) -> Self {
+        Self::with_controls(materials, scheduled_controls())
+    }
+
+    pub fn with_controls(materials: &'a Materials, controls: Controls) -> Self {
         Self {
             materials,
-            controls: Controls::default(),
+            controls,
             oil_umol_per_hour: 2_000_000,
             hydrogen_nmol_per_hour: 7_500_000_000,
             handled: Vec::new(),
@@ -197,6 +218,13 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         out.field(self.controls.mode.as_bytes());
         out.field(&self.controls.severity.to_bits().to_le_bytes());
         out.field(&self.controls.heating_capacity_j.to_le_bytes());
+        match self.controls.heating_capacity_rate {
+            Some(rate) => {
+                out.field(&[1]);
+                out.field(rate.digest().as_bytes());
+            }
+            None => out.field(&[0]),
+        }
         out.field(&self.controls.budget.to_le_bytes());
         out.field(&[u8::from(self.controls.reverse_records)]);
         out.field(&self.oil_umol_per_hour.to_le_bytes());
@@ -212,7 +240,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             out.field(&observation.product_fg.to_le_bytes());
             out.field(&observation.intervals.to_le_bytes());
         }
-        Digest32::of("forl.scheduled-dispatch.driver.v1", &out.into_bytes())
+        Digest32::of("forl.scheduled-dispatch.driver.v2", &out.into_bytes())
     }
 
     fn settle_interval(
@@ -453,6 +481,15 @@ pub fn simulation<'a>(
     limits: StorageLimits,
     events: Vec<ScheduledEvent<Action>>,
 ) -> OperationalSimulation<'a, Driver<'a>> {
+    simulation_with_controls(materials, limits, scheduled_controls(), events)
+}
+
+pub fn simulation_with_controls<'a>(
+    materials: &'a Materials,
+    limits: StorageLimits,
+    controls: Controls,
+    events: Vec<ScheduledEvent<Action>>,
+) -> OperationalSimulation<'a, Driver<'a>> {
     let clocks = ClockSet::new(vec![
         ClockSchedule::fixed(
             ClockDecl::fixed(ClockName::parse("ops").unwrap(), HOUR_NS, SimDurationNs(0)).unwrap(),
@@ -461,8 +498,8 @@ pub fn simulation<'a>(
     ])
     .unwrap();
     OperationalSimulation::new(
-        plant::load(materials, limits),
-        Driver::new(materials),
+        plant::load_controlled(materials, limits, controls),
+        Driver::with_controls(materials, controls),
         PriorityOrder::canonical(Vec::new()).unwrap(),
         clocks,
         events,

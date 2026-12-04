@@ -18,8 +18,8 @@ ending there. An already-due event uses no zero-length process settlement.
 The scheduler stages a clone of the complete native world, driver and queue.
 It settles exactly one native interval, validates its before/after states,
 history, time and process-step increment, then applies the queued events in
-canonical order. Each event must return a native logistics, operating-transition
-or blend receipt matching the actual mutation, or an observation that leaves
+canonical order. Each event must return a native logistics, operating-transition,
+modeled quality-release or blend receipt matching the actual mutation, or an observation that leaves
 both physical state and native history unchanged. Returned receipts retain
 event keys, full scheduled-event digests and native effect digests so the
 accepted boundary digest can be reconstructed after queue consumption.
@@ -58,8 +58,12 @@ same-tick loop and rejected physical mutations disguised as observations. Each
 refusal preserves native state/history, control state and queue while retaining
 attempted work charges. Its synthetic product witness is 1540 g generated, 771 g lifted and 769 g retained; the hold
 variant refuses the 1028 g receiving stock against an 800 g capacity. Feed
-quantity integration is exact; the inherited one-interval gas accumulator and
-fixed per-interval utility allowance are not a clock-refinement qualification.
+quantity integration is exact. Its graph now carries a fixed-anchor heating
+rate of 10,000,000 J/hour: the 1 h, 0.5 h, 0.5 h and 1 h intervals receive
+10M, 5M, 5M and 10M J. The native sequence evaluates the same pinned rate over
+each actual interval and retains the evaluated allowances in its receipt.
+Event subdivision cannot mint additional utility capacity. The inherited
+one-interval gas accumulator still prevents a clock-refinement qualification.
 
 Formatting and independent source/arithmetic reviews are checked. Native
 Rust compilation and tests remain pending on an authorized RCH/DSR host:
@@ -82,10 +86,50 @@ the sequence cursor.
 
 Every operation covers exactly [state.now(), operation.end), with end strictly
 greater than start. The caller supplies complete integrated material amounts,
-duties, capacities and operating-card data for that interval. Native settlement
+duties and operating-card data for that interval. Graph capacities may be
+explicit interval limits or pinned exact rates; the latter are integrated by
+the native sequence over those same endpoints. Native settlement
 does not infer rates, sample wall time, interpolate continuous dynamics or
 invent startup/shutdown behavior. The separate scheduling module selects these
 intervals and applies explicit boundary events as described above.
+
+## Modeled product sampling, release and lifting
+
+`sample_modeled_product` captures actual Product/Blend stock at `state.now()`
+with a caller-supplied element specification and availability time. The typed
+pending sample exposes no result until completion at or after that availability.
+Sampling changes neither material nor native history. The completed report is
+an exact modeled composition check, not a laboratory method observation.
+
+`release_modeled_product` requires the current process cursor and expected world
+history head. Native tankage validates the completed sample, its original
+generation/material history, effective specification, current stock quality and
+covered quantity. The world stages a farm clone and publishes coverage with one
+chained `ModeledReleaseReceipt`; process time, holdups, interval counts and
+cumulative physical totals remain unchanged. Old samples cannot regain spent
+coverage by being submitted under a fresh world head. Every covered lift checks
+actual apportioned material against its retained modeled element specification.
+
+The scheduler's `OperationalEffect::Release` validates this native mutation and
+retains the complete receipt. A release reported as an observation refuses and
+rolls back the boundary. Canonical Release events precede Execute events at the
+same time; a premature lift or a stale sample after a top-up cannot use future
+or obsolete coverage. All actions retain the scheduler's whole-boundary atomicity.
+
+The `product_release` example produces from actual stored synthetic feed, waits
+for results, releases and lifts Product inventory, then repeats after a top-up
+invalidates the first generation. The supplied model checks sulfur mass fraction
+only; it is not an industrial fuel specification. Every output states
+`lane=synthetic gate_eligible=false product_release_authorized=false`. Full CoA
+typestate, method-qualified tests, human/gym authority and sealed observations
+remain separate plan work. BD-341.1 and BD-149.2 remain open.
+
+Source regression cases cover production through release and lift, timing,
+stale/spec-mismatched samples, replay, event order and complete rollback. Native
+compilation and execution remain pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-world --test boundary
+    cargo run --locked -p forl-world --example product_release
 
 The admitted process sequence retains strict graph, kernel/card, layout and
 atomic-weight pins across intervals. Its existing cumulative material and energy
@@ -232,8 +276,9 @@ native `withdraw_covered`. Covered draws from any service enforce the same exact
 generation, specification and actual-mass allowance checks. Other tank services
 may make explicitly uncovered physical exports. Internal Product relocations
 remain native physical draws and reduce any existing coverage. An arrival
-invalidates old release generation normally; no boundary operation issues or
-renews coverage, asserts a quality result or confers authority to lift material.
+invalidates old release generation normally; a logistics operation does not
+renew coverage or assert a quality result. The separate modeled quality-release
+transaction above issues checked physical coverage without release authority.
 
 The whole batch stages on a cloned farm and independently audits the complete
 opening and closing tank stocks plus unchanged physical process holdups. Only

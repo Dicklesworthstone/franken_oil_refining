@@ -11,6 +11,8 @@ mod envelopes;
 mod tears;
 #[path = "bd_120_graph/utilities.rs"]
 mod utilities;
+#[path = "bd_120_graph/rates.rs"]
+mod rates;
 
 fn id(name: &str) -> UnitId {
     UnitId::parse(&format!("test/{name}-1")).unwrap()

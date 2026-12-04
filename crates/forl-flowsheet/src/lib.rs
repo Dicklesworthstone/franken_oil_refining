@@ -6,6 +6,8 @@
 
 mod audit;
 mod envelope;
+mod rate;
+mod rate_envelopes;
 mod run;
 mod sequence;
 pub mod settlement;
@@ -14,6 +16,11 @@ mod utilities;
 
 pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;
+pub use rate::{CapacityRate, CapacityRateError};
+pub use rate_envelopes::{
+    EvaluatedRateEnvelopes, FeedCapacityRate, FeedFloorRate, PhysicalInterval,
+    RateEnvelopeError, RateEnvelopes, UtilityCapacityRate,
+};
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use sequence::{
     AdvanceError, FlowsheetSequence, KernelChange, KernelTransition, KernelTransitionError,
@@ -63,7 +70,8 @@ pub struct UnitNode {
     pub id: UnitId,
     pub spec: KernelSpec,
     /// Hard capacity for the complete accounting interval, in femtograms.
-    /// A rate limit must be integrated over that same interval by the caller.
+    /// This remains an absolute amount; an explicit FeedCapacityRate may be
+    /// attached separately and integrated over the actual interval by the graph.
     pub max_feed_mass_fg: Option<i128>,
 }
 
@@ -142,6 +150,7 @@ pub struct FlowsheetGraph {
     pub(crate) order: Vec<UnitId>,
     pub(crate) feed_floors: Vec<FeedFloor>,
     pub(crate) utility_capacities: Vec<UtilityCapacity>,
+    pub(crate) rate_envelopes: RateEnvelopes,
     structure_digest: Digest32,
     digest: Digest32,
 }
@@ -333,6 +342,7 @@ impl FlowsheetGraph {
             order,
             feed_floors: Vec::new(),
             utility_capacities: Vec::new(),
+            rate_envelopes: RateEnvelopes::default(),
             structure_digest,
             digest: structure_digest,
         })

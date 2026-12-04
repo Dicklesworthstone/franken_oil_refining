@@ -3,7 +3,10 @@ use crate::network::{
     HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs,
     Stop, StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
 };
-use crate::{FlowsheetGraph, Port, Source, UtilityKind, UtilityUsage, audit};
+use crate::{
+    CapacityRateError, EvaluatedRateEnvelopes, FlowsheetGraph, PhysicalInterval, Port,
+    Source, UtilityKind, UtilityUsage, audit,
+};
 use forl_balance::{
     closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
     plant_energy::{
@@ -38,6 +41,10 @@ pub struct StepContext<'a> {
 #[derive(Debug)]
 pub enum RunError<E> {
     InvalidPassBudget,
+    /// A start-only run cannot evaluate a graph containing rate constraints.
+    MissingInterval,
+    InvalidInterval { start: SimTimeNs, end: SimTimeNs },
+    CapacityRate(CapacityRateError),
     MissingKernel(UnitId),
     UnexpectedKernel(UnitId),
     /// Includes an undeclared rung, card, parameter-digest or port-schema change.
@@ -128,6 +135,7 @@ impl<E> RunError<E> {
             Self::SiteMaterial(source) => source.refusal_code(),
             Self::PlantEnergy(source) => source.refusal_code(),
             Self::ArithmeticOverflow
+            | Self::CapacityRate(CapacityRateError::AmountOverflow)
             | Self::Inventory {
                 source: InventoryError::Overflow,
                 ..
@@ -144,6 +152,10 @@ pub struct FlowsheetReceipt {
     pub graph: Digest32,
     pub kernels: Digest32,
     pub step: SimTimeNs,
+    /// Present for explicit interval runs, including graphs with no rates.
+    pub interval: Option<PhysicalInterval>,
+    /// Evaluated allowances retain zero-demand rows and the fixed rate pins.
+    pub rate_envelopes: Option<EvaluatedRateEnvelopes>,
     pub passes: u32,
     pub units: BTreeMap<UnitId, UnitStepReceipt>,
     pub material: MaterialClosure,
@@ -194,13 +206,49 @@ impl FlowsheetGraph {
     /// Kernels must be pure functions of their inputs/opening holdups and pinned
     /// card data. Interior state mutation or IO during evaluate violates this
     /// contract; Rust's shared receiver does not itself prove purity.
+    /// Graphs with rate constraints require run_interval and refuse here.
     pub fn run<E>(
         &self,
         context: StepContext<'_>,
         state: &FlowsheetState,
         kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
     ) -> Result<FlowsheetResult, RunError<E>> {
+        if !self.rate_envelopes.is_empty() {
+            return Err(RunError::MissingInterval);
+        }
+        self.run_scoped(context, state, kernels, None)
+    }
+
+    /// Run exactly [context.step, end). All physical amounts and kernel duties
+    /// are supplied totals; only explicitly declared capacity rates are
+    /// integrated here. The graph pin and its fixed rate anchors are preserved.
+    pub fn run_interval<E>(
+        &self,
+        end: SimTimeNs,
+        context: StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+    ) -> Result<FlowsheetResult, RunError<E>> {
+        let start = context.step;
+        if end <= start {
+            return Err(RunError::InvalidInterval { start, end });
+        }
+        self.run_scoped(context, state, kernels, Some(PhysicalInterval { start, end }))
+    }
+
+    fn run_scoped<E>(
+        &self,
+        context: StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+        interval: Option<PhysicalInterval>,
+    ) -> Result<FlowsheetResult, RunError<E>> {
         use RunError::*;
+        let rate_envelopes = if self.rate_envelopes.is_empty() {
+            None
+        } else {
+            Some(self.rate_envelopes.evaluate(interval.ok_or(MissingInterval)?).map_err(CapacityRate)?)
+        };
         if context.max_passes == 0 {
             return Err(InvalidPassBudget);
         }
@@ -280,7 +328,13 @@ impl FlowsheetGraph {
                     };
                     inputs.push(stream.clone());
                 }
-                if let Some(maximum_fg) = node.max_feed_mass_fg {
+                let rate_maximum = rate_envelopes.as_ref()
+                    .and_then(|rates| rates.feed_capacities.get(id)).copied();
+                let maximum_fg = match (node.max_feed_mass_fg, rate_maximum) {
+                    (Some(absolute), Some(rate)) => Some(absolute.min(rate)),
+                    (absolute, rate) => absolute.or(rate),
+                };
+                if let Some(maximum_fg) = maximum_fg {
                     let mut mass_fg = 0i128;
                     for stream in &inputs {
                         let elements =
@@ -365,9 +419,11 @@ impl FlowsheetGraph {
             if unmatched.is_empty() {
                 // Recycle guesses are numerical trials, not physical operating
                 // points. Apply floors only to the converged inlet inventories.
-                self.check_feed_floors(context.layout, context.weights, &all_inputs)?;
+                self.check_feed_floors(context.layout, context.weights, &all_inputs,
+                    rate_envelopes.as_ref().map(|rates| rates.feed_floors.as_slice()).unwrap_or(&[]))?;
                 return self.finish(
                     &context, state, pass, all_inputs, outputs, receipts, next_tears,
+                    interval, rate_envelopes,
                 );
             }
             if pass == context.max_passes {
@@ -451,10 +507,13 @@ impl FlowsheetGraph {
         outputs: BTreeMap<UnitId, KernelOutput>,
         receipts: BTreeMap<UnitId, UnitStepReceipt>,
         tears: BTreeMap<Port, ProcessStream>,
+        interval: Option<PhysicalInterval>,
+        rate_envelopes: Option<EvaluatedRateEnvelopes>,
     ) -> Result<FlowsheetResult, RunError<E>> {
         // Only a converged pass is a physical operating point. Trial duties
         // can exceed the service while an initial recycle guess warms up.
-        let utilities = self.check_utility_capacities(&outputs)?;
+        let utilities = self.check_utility_capacities(&outputs,
+            rate_envelopes.as_ref().map(|rates| rates.utility_capacities.as_slice()).unwrap_or(&[]))?;
         let products: BTreeMap<_, _> = self
             .products
             .iter()
@@ -606,6 +665,15 @@ impl FlowsheetGraph {
                 bytes.field(&usage.maximum_j.to_le_bytes());
             }
         }
+        if let Some(interval) = interval {
+            bytes.field(b"physical-interval-v1");
+            bytes.field(&interval.start.0.to_le_bytes());
+            bytes.field(&interval.end.0.to_le_bytes());
+        }
+        if let Some(rates) = &rate_envelopes {
+            bytes.field(b"evaluated-rate-envelopes-v1");
+            bytes.field(rates.digest().as_bytes());
+        }
         let digest = Digest32::of("forl.flowsheet.step.provisional.v1", &bytes.into_bytes());
         let holdups = outputs
             .iter()
@@ -621,6 +689,8 @@ impl FlowsheetGraph {
                 graph: self.digest(),
                 kernels,
                 step: context.step,
+                interval,
+                rate_envelopes,
                 passes,
                 units: receipts,
                 material,

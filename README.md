@@ -112,6 +112,34 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Produce, sample, release and lift product in one world
+
+The native operational world now has a modeled quality-release transaction.
+Produce into a Product tank, capture its actual stock and supplied element
+limits, wait for the declared result availability, then install checked coverage
+and lift physical inventory without rebuilding the world. A top-up invalidates
+the sampled generation; an applied sample cannot be replayed to refill spent
+coverage. Covered draws also check the actual apportioned material, because
+integer grains can make a small child fail a limit that its parent stock passes.
+
+`product_release` demonstrates this cycle with real synthetic feed withdrawals
+through an audited L0 mixer. It first lifts one batch, produces into the remaining
+stock, rejects the stale release, then takes a new delayed sample and lifts the
+last two batches. The independent known answer is **14,000,032 µg per batch**,
+**42,000,096 µg total lifted**, and zero final feed and product stocks. Every line
+prints `lane=synthetic gate_eligible=false product_release_authorized=false`.
+
+The example checks a supplied sulfur mass-fraction limit. It does not represent
+an industrial product specification, a qualified laboratory CoA or human release
+authority. The full BD-341.1 and BD-149.2 gates remain open. Native compilation
+and execution are pending on an authorized **RCH worker or DSR build host**:
+
+```sh
+cargo run --locked -p forl-world --example product_release
+cargo test --locked -p forl-tankage --test quality_release --test exact_movements --test blending
+cargo test --locked -p forl-world --test boundary
+```
+
 ## Run production and scheduled cargo on one clock
 
 `forl-clock` now supplies exact fixed clocks, pinned civil-boundary tables and
@@ -138,6 +166,20 @@ anchor supports negative times and the complete signed 64-bit time axis without
 requiring absolute cumulative counts to fit. The scheduled driver uses this
 helper for its physical feed and hydrogen quantities.
 
+The flowsheet now also admits exact rate limits for unit feed capacity, minimum
+stable feed and shared directed utilities. `FlowsheetSequence::advance` evaluates
+those limits over the actual interval without changing the pinned graph. The
+receipt retains the interval and every evaluated allowance, including unused
+services. A start-only `run` refuses a graph with rate limits. Absolute interval
+constraints remain available and can apply alongside rates.
+
+The scheduled example supplies **10,000,000 J/hour** of heating capacity with a
+fixed time anchor. Its one-hour, half-hour, half-hour and one-hour intervals get
+**10M, 5M, 5M and 10M J**, respectively. Added lab, cargo or observation events
+therefore cannot multiply the heating allowance. A regression contrasts an old
+300,000 J fixed allowance with a 300,000 J/hour rate: a quarter-hour interval is
+limited to 75,000 J and must reject the same excessive heat demand atomically.
+
 The `scheduled_dispatch` example combines real synthetic feed withdrawals,
 half-hour event splits, cargo replenishment, an intermediate lift, an explicit
 operating-mode change and a final observation. Its independently calculated
@@ -153,15 +195,16 @@ On an authorized **RCH worker or DSR build host**:
 cargo run --locked -p forl-world --example scheduled_dispatch -- lift
 cargo run --locked -p forl-world --example scheduled_dispatch -- hold
 cargo test --locked -p forl-clock
+cargo test --locked -p forl-flowsheet --test bd_120_graph rates
 cargo test --locked -p forl-world --test scheduling --test scheduled_events
 ```
 
 Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.
 Registered clocks split integration intervals; recurring control actions must
 be supplied as explicit events. Drivers must own isolated, deterministic state
-and integrate quantities for the actual interval. This example's fixed
-per-interval heat allowance and one-interval gas buffer do not establish full
-physical invariance under timestep changes. The scheduler is a bounded physical
+and integrate quantities for the actual interval. The heating allowance now
+follows elapsed time; the inherited one-interval gas buffer still prevents a
+claim of full physical invariance under timestep changes. The scheduler is a bounded physical
 development slice, with whole-boundary rollback; it does not complete the
 sealed gym or its per-move rejection semantics. BD-060 and BD-149.2 remain open.
 

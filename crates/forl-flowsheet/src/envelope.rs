@@ -43,6 +43,7 @@ impl FlowsheetGraph {
             .utility_capacities
             .iter()
             .map(|capacity| capacity.passport.clone())
+            .chain(self.rate_envelopes.passports().cloned())
             .collect();
         for floor in &mut floors {
             let node = self
@@ -118,8 +119,9 @@ impl FlowsheetGraph {
         layout: &ComponentLayout,
         weights: &AtomicWeights,
         inputs: &BTreeMap<UnitId, Vec<ProcessStream>>,
+        rate_floors: &[FeedFloor],
     ) -> Result<(), RunError<E>> {
-        for floor in &self.feed_floors {
+        for floor in self.feed_floors.iter().chain(rate_floors) {
             let mut mass_fg = 0i128;
             for &index in &floor.inlets {
                 let elements = inputs[&floor.unit][index]

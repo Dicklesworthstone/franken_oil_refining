@@ -12,8 +12,8 @@ use forl_flowsheet::network::caloric::{CaloricError, CaloricPhase};
 use forl_flowsheet::network::l0::{L0KernelError, L0Operation, L0PhaseAssignment, L0VectorKernel};
 use forl_flowsheet::network::*;
 use forl_flowsheet::{
-    FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpec, Link, Port, RunError, UnitNode, UtilityCapacity,
-    UtilityKind,
+    CapacityRate, FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpec, Link, Port,
+    RateEnvelopes, RunError, UnitNode, UtilityCapacity, UtilityCapacityRate, UtilityKind,
 };
 use forl_tankage::{
     DrawFraction, MassEnvelope, OriginPolicy, SegClassId, SegregationRegistry, TankContents,
@@ -52,7 +52,10 @@ impl Default for StorageLimits {
 pub struct Controls {
     pub mode: &'static str,
     pub severity: f64,
+    /// Absolute allowance for legacy, fixed-interval examples. A supplied rate
+    /// replaces this limit and stays pinned across every interval and mode.
     pub heating_capacity_j: i128,
+    pub heating_capacity_rate: Option<CapacityRate>,
     pub budget: u64,
     pub reverse_records: bool,
 }
@@ -62,6 +65,7 @@ impl Default for Controls {
             mode: "naphtha",
             severity: 0.0,
             heating_capacity_j: 10_000_000,
+            heating_capacity_rate: None,
             budget: 3,
             reverse_records: false,
         }
@@ -282,7 +286,7 @@ pub fn with_plant<T>(
         &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
     ) -> Result<T, SettlementError<ExampleError>>,
 ) -> Result<T, SettlementError<ExampleError>> {
-    if control.heating_capacity_j < 0 {
+    if control.heating_capacity_rate.is_none() && control.heating_capacity_j < 0 {
         return Err(failure("HCU", ExampleError::InvalidOperation));
     }
     let source = m.card("card:hcu:l0:plant-dispatch@0.1.0");
@@ -543,14 +547,26 @@ pub fn with_plant<T>(
         feeds: vec![port("HCU", 0), port("HCU", 1)],
         products: products.clone(),
     })
-    .unwrap()
-    .with_utility_capacities(vec![UtilityCapacity {
-        passport: PassportId::parse("PP-SITE-000001-HCU-1-heat").unwrap(),
-        kind: UtilityKind::Heating,
-        units: kernels.keys().cloned().collect(),
-        maximum_j: control.heating_capacity_j,
-    }])
     .unwrap();
+    let passport = PassportId::parse("PP-SITE-000001-HCU-1-heat").unwrap();
+    let units = kernels.keys().cloned().collect();
+    let graph = match control.heating_capacity_rate {
+        Some(rate) => graph.with_rate_envelopes(RateEnvelopes {
+            utility_capacities: vec![UtilityCapacityRate {
+                passport,
+                kind: UtilityKind::Heating,
+                units,
+                maximum_energy: rate,
+            }],
+            ..RateEnvelopes::default()
+        }).unwrap(),
+        None => graph.with_utility_capacities(vec![UtilityCapacity {
+            passport,
+            kind: UtilityKind::Heating,
+            units,
+            maximum_j: control.heating_capacity_j,
+        }]).unwrap(),
+    };
     apply(&graph, &kernels)
 }
 
