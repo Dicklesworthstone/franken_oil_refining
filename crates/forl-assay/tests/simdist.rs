@@ -110,3 +110,31 @@ fn refuses_outside_supported_ranges_bad_measurement_coordinates_and_inadmissible
     evidence.rights = AssayRights::ReferenceOnly;
     assert_eq!(run(evidence, 150, rows, 2, &cutoff), Err(SimDistError::Evidence(DerivedEvidenceError::ReferenceOnly)));
 }
+
+#[test]
+fn missing_final_boiling_point_stops_at_95_and_retains_the_measured_tail() {
+    let truncated = D2887WeightTemperaturesF::through_95([300., 320., 370., 430., 485., 540., 570.])
+        .unwrap().to_tbp().unwrap();
+    let full = source().to_tbp().unwrap();
+    assert_eq!(truncated.source().weight_percent(), &[5, 10, 30, 50, 70, 90, 95]);
+    assert_eq!(truncated.volume_percent(), &[5, 10, 30, 50, 70, 90, 95]);
+    assert_eq!(&truncated.tbp_fahrenheit()[..], &full.tbp_fahrenheit()[..7]);
+    assert_eq!(&truncated.grid_celsius()[..], &full.grid_celsius()[..7]);
+    assert_ne!(truncated.digest(), full.digest());
+
+    let (evidence, cutoff) = evidence();
+    let basis = TbpBasisPair::new(&evidence.method, &[]).unwrap();
+    let measurements = measured(&full);
+    let observed = std::array::from_fn(|i| measurements[i]);
+    let revision = truncated.derive_revision(evidence.clone(), 150, observed,
+        Some(amount(9)), SimTimeNs(2), &cutoff).unwrap();
+    assert_eq!(revision.endpoint_c(), 293);
+    assert_eq!(revision.knots().len(), 8); // Observed IBP plus seven supported points.
+    assert_eq!(revision.totals(), amount(50));
+    let projected = revision.cut_at(SimTimeNs(2), &cutoff, &basis, &IntegerApportioner).unwrap();
+    assert_eq!(projected.rows()[&projected.residue_slot().unwrap()], amount(9));
+    // Unknown tail quantities cannot be manufactured from the 95% label.
+    let known = truncated.derive_revision(evidence, 150, observed, None, SimTimeNs(2), &cutoff).unwrap();
+    assert_eq!(known.totals(), amount(41));
+    assert_eq!(known.residue(), None);
+}

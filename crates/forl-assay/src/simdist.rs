@@ -39,9 +39,10 @@ impl SimDistError {
     }
 }
 
-/// Eight measured temperatures in °F ordered on the D2887 weight-recovery grid.
+/// Measured temperatures in °F on the D2887 weight-recovery grid. A run may
+/// end at 95 wt% or continue through its approximate final boiling point.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct D2887WeightTemperaturesF([f64; 8]);
+pub struct D2887WeightTemperaturesF<const N: usize = 8>([f64; N]);
 
 // Ascending segment (C, D, maximum observed SD gap in °F).
 const SEGMENTS: [(f64, f64, f64); 7] = [
@@ -50,8 +51,19 @@ const SEGMENTS: [(f64, f64, f64); 7] = [
     (0.02172, 1.9733, 30.0),
 ];
 
-impl D2887WeightTemperaturesF {
-    pub fn new(mut readings: [f64; 8]) -> Result<Self, SimDistError> {
+impl D2887WeightTemperaturesF<8> {
+    pub fn new(readings: [f64; 8]) -> Result<Self, SimDistError> { Self::admit(readings) }
+}
+
+impl D2887WeightTemperaturesF<7> {
+    /// Admit a run with no reported final boiling point. The highest observable
+    /// TBP coordinate from this experiment is its predicted 95% temperature.
+    pub fn through_95(readings: [f64; 7]) -> Result<Self, SimDistError> { Self::admit(readings) }
+}
+
+impl<const N: usize> D2887WeightTemperaturesF<N> {
+    // Only the two specialized constructors can create the private representation.
+    fn admit(mut readings: [f64; N]) -> Result<Self, SimDistError> {
         for (point, t) in readings.iter_mut().enumerate() {
             if !t.is_finite() { return Err(SimDistError::NonfiniteTemperature { point }); }
             if *t == 0.0 { *t = 0.0; }
@@ -66,26 +78,27 @@ impl D2887WeightTemperaturesF {
         Ok(Self(readings))
     }
 
-    pub fn fahrenheit(&self) -> &[f64; 8] { &self.0 }
+    pub fn fahrenheit(&self) -> &[f64; N] { &self.0 }
+    pub fn weight_percent(&self) -> &[u8] { &D2887_WEIGHT_PERCENT[..N] }
 
     /// Apply the empirical relationship within the published calibration range.
     /// The predicted 100% coordinate is the approximate final boiling point.
-    pub fn to_tbp(self) -> Result<SimDistToTbp, SimDistError> {
-        let mut tbp_f = [0.0; 8];
+    pub fn to_tbp(self) -> Result<SimDistToTbp<N>, SimDistError> {
+        let mut tbp_f = [0.0; N];
         tbp_f[3] = self.0[3];
         let gap = |i: usize| {
             let (c, d, _) = SEGMENTS[i];
             c * det::exp(d * det::ln(self.0[i + 1] - self.0[i]))
         };
         for i in (0..3).rev() { tbp_f[i] = tbp_f[i + 1] - gap(i); }
-        for i in 3..7 { tbp_f[i + 1] = tbp_f[i] + gap(i); }
-        let mut grid_c = [0; 8];
+        for i in 3..N - 1 { tbp_f[i + 1] = tbp_f[i] + gap(i); }
+        let mut grid_c = [0; N];
         let mut bytes = Encoder::new();
         bytes.field(b"D2887-wt%-F-to-atmospheric-TBP-vol%-F:grid-C-nearest-ties-even");
-        bytes.field(&D2887_WEIGHT_PERCENT);
-        bytes.field(&TBP_VOLUME_PERCENT);
+        bytes.field(self.weight_percent());
+        bytes.field(&TBP_VOLUME_PERCENT[..N]);
         bytes.field(&SimDistToTbp::determinism().encode());
-        for (c, d, max_f) in SEGMENTS {
+        for &(c, d, max_f) in &SEGMENTS[..N - 1] {
             for v in [c, d, max_f] { bytes.field(&v.to_bits().to_le_bytes()); }
         }
         for (point, t) in tbp_f.iter().copied().enumerate() {
@@ -106,29 +119,34 @@ impl D2887WeightTemperaturesF {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct SimDistToTbp {
-    source: D2887WeightTemperaturesF,
-    tbp_f: [f64; 8],
-    grid_c: [i16; 8],
+pub struct SimDistToTbp<const N: usize = 8> {
+    source: D2887WeightTemperaturesF<N>,
+    tbp_f: [f64; N],
+    grid_c: [i16; N],
     digest: Digest32,
 }
 
-impl SimDistToTbp {
-    pub fn source(&self) -> &D2887WeightTemperaturesF { &self.source }
-    pub fn tbp_fahrenheit(&self) -> &[f64; 8] { &self.tbp_f }
-    pub fn grid_celsius(&self) -> &[i16; 8] { &self.grid_c }
-    pub fn digest(&self) -> Digest32 { self.digest }
+impl SimDistToTbp<8> {
+    /// Computation class for both supported recovery grids.
     pub fn determinism() -> ComputationDeterminism {
         ComputationDeterminism::Float(DeterminismClass::C1SameIsaWorkerInv)
     }
+}
+
+impl<const N: usize> SimDistToTbp<N> {
+    pub fn source(&self) -> &D2887WeightTemperaturesF<N> { &self.source }
+    pub fn volume_percent(&self) -> &[u8] { &TBP_VOLUME_PERCENT[..N] }
+    pub fn tbp_fahrenheit(&self) -> &[f64; N] { &self.tbp_f }
+    pub fn grid_celsius(&self) -> &[i16; N] { &self.grid_c }
+    pub fn digest(&self) -> Digest32 { self.digest }
 
     /// Construct a cuttable revision from a measured atmospheric IBP and
-    /// independent cumulative measurements at all eight resulting TBP
+    /// independent cumulative measurements at every resulting TBP
     /// grid temperatures. These exact accounts include light ends recovered
     /// between the true IBP and the first predicted (5 vol%) point. A separate
     /// measured undistilled residue may accompany the analyzed distillate.
     pub fn derive_revision(
-        &self, evidence: AssayEvidence, measured_ibp_c: i16, measured: [AssayKnot; 8],
+        &self, evidence: AssayEvidence, measured_ibp_c: i16, measured: [AssayKnot; N],
         residue: Option<AssayAmounts>, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
     ) -> Result<AssayRevision, SimDistError> {
         let evidence = evidence.derived_method(valid_at, cutoff, "d2887-api94-to-atmospheric-tbp",
@@ -136,7 +154,7 @@ impl SimDistToTbp {
         if !(-50..self.grid_c[0]).contains(&measured_ibp_c) {
             return Err(SimDistError::InitialBoilingPointOutsideSupport);
         }
-        let mut knots = Vec::with_capacity(9);
+        let mut knots = Vec::with_capacity(N + 1);
         knots.push(AssayKnot { temperature_c: measured_ibp_c, cumulative: AssayAmounts::default() });
         for (point, knot) in measured.into_iter().enumerate() {
             let expected_c = self.grid_c[point];

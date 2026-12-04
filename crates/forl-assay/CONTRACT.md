@@ -96,7 +96,10 @@ distillation and vacuum observations have their own input types and methods. BD-
 ## D2887 simulated distillation
 
 `simdist::D2887WeightTemperaturesF` accepts eight laboratory temperatures
-in °F at 5, 10, 30, 50, 70, 90, 95 and 100 wt% recovered. The historical
+in °F at 5, 10, 30, 50, 70, 90, 95 and 100 wt% recovered. The
+`through_95` constructor admits a seven-point run when the final boiling
+point was unreported. It stops at the 95% coordinate and preserves any
+separately measured tail at that endpoint. The historical
 API 1994 procedure 3A3.1 predicts the corresponding atmospheric TBP
 temperatures on its volume-recovery grid. The median temperature passes
 through directly. Each segment applies its own power law in °F. The method
@@ -106,7 +109,7 @@ segment as 10% to 5% and omits the initial boiling point. See the
 [API Technical Data Book public ballot, historical 3A3.1, pp. 3-17–3-19](https://eballotprodstorage.blob.core.windows.net/eballotscontainer/TDB-3_e1%20ballot%20draft.pdf#page=18).
 
 For physical cutting, the caller supplies an independently measured atmospheric
-IBP, exact cumulative accounts at the eight resulting temperatures, and any
+IBP, exact cumulative accounts at each resulting temperature, and any
 measured undistilled residue. These accounts determine material yields.
 Physical volumes would require separate density information. The derived
 revision retains the sampling, custody, rights, original method and temporal
