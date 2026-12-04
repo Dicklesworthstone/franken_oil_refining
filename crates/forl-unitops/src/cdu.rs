@@ -1,4 +1,5 @@
 //! Material routing at a characterized atmospheric-column operating point (§16.5).
+pub mod assay;
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{
     ComponentIx, ComponentLayout, InventoryError, MaterialAmount, RecipientWeight, SplitError,

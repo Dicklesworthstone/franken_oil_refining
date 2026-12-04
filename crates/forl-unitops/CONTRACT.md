@@ -905,6 +905,23 @@ matrix identity and atomic refusals:
 
     cargo test --locked -p forl-unitops --test network_reformer
 
+## Feeding measured assays to the CDU
+
+`cdu::assay::AssayedCharge` takes the selected crude revision's 5 °C TBP
+inventory and any separately measured light ends, salts or free traces on the
+same component layout. The charge retains its revision and projection digests.
+Aligned operating cutpoints generate a native `CutCard` for all seven ports.
+Bound chlorine follows its cut, the measured endpoint residue goes to bottoms,
+and the deepest requested cut must lie within the measured endpoint. Named
+light ends and free traces require explicit draw recoveries. A card can also
+distill a tank withdrawal on the same layout.
+
+The synthetic example admits a 75/25 measured atmospheric assay, runs the
+column and checks that mixing its draws reconstructs every original account.
+
+    cargo run --locked -p forl-unitops --example assay_distillation
+    cargo test --locked -p forl-unitops --test assay_distillation
+
 ## Clocked batch accumulation
 
 `network::batch_accumulator::BatchAccumulator` models two physical chambers
@@ -931,6 +948,6 @@ quantities use the existing exact stream mixing law.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/coker.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

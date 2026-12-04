@@ -499,6 +499,18 @@ Covered withdrawals check tank identity, generation, effective specification and
 remaining coverage in the same staged operation as the physical draw. Those
 checks supply typed verdicts, not a certificate or authority to lift product.
 
+The `assay_distillation` example starts with a synthetic crude assay and shows
+the mass on each CDU draw. Its measured atmospheric curve accounts for 75% of
+the charge and a separately measured residue accounts for 25%. At a final cut
+of 250 °C all of that residue reaches bottoms. Lowering the final cut to 200 °C
+also sends the measured 200–250 °C material to bottoms. Both runs check that
+recombining all seven draws recovers the original charge.
+
+```sh
+cargo run --locked -p forl-unitops --example assay_distillation -- 250
+cargo run --locked -p forl-unitops --example assay_distillation -- 200
+```
+
 The `tank_dispatch` example receives two cargos, transfers crude to a charge
 tank, runs three actual `CutCard` charges over successive intervals and stores
 the returned products in separately segregated tanks. Each complete charge is
