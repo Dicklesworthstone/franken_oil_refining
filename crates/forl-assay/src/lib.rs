@@ -3,6 +3,7 @@
 
 pub mod compat;
 pub mod d86;
+pub mod simdist;
 pub mod vacuum;
 mod cut;
 mod revision;
@@ -10,7 +11,7 @@ mod revision;
 pub use cut::{AssayCut, AssayCutError, CutAllocation};
 pub use revision::{
     AssayAmounts, AssayBook, AssayEvidence, AssayKnot, AssayLookupError, AssayRevision,
-    AssayRevisionError, AssayRights,
+    AssayRevisionError, AssayRights, DerivedEvidenceError,
 };
 pub use forl_claim::EvidenceLane;
 pub use forl_types::{

@@ -1,8 +1,8 @@
 //! Maxwell–Bonnell normalization of observed vacuum TBP temperatures to their
 //! atmospheric equivalents (§15.4). Input temperatures are absolute millikelvin.
 use crate::{
-    AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError, AssayRights,
-    DependencyRef, Digest32, ReferenceKind, SimTimeNs,
+    AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError, DerivedEvidenceError,
+    Digest32, SimTimeNs,
 };
 use forl_qty::det;
 pub use forl_qty::ObservedTemp;
@@ -137,20 +137,16 @@ impl VacuumTbpCurve {
 
     /// Bind the measured TBP accounts and optional measured heavy residue to
     /// the original evidence, including its upstream pressure/Watson method.
-    pub fn derive_revision(&self, mut evidence: AssayEvidence, residue: Option<AssayAmounts>,
+    pub fn derive_revision(&self, evidence: AssayEvidence, residue: Option<AssayAmounts>,
         valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
     ) -> Result<AssayRevision, VacuumError> {
-        if !evidence.stamp.visible_as_of(cutoff).map_err(VacuumError::Time)? { return Err(VacuumError::Unavailable); }
-        let (start, end) = evidence.stamp.valid();
-        if valid_at < start || valid_at >= end { return Err(VacuumError::OutsideValidity { valid_at }); }
-        if evidence.rights == AssayRights::ReferenceOnly { return Err(VacuumError::ReferenceOnly); }
-        let mut method = Encoder::new();
-        method.field(&evidence.method.encode());
-        method.field(self.digest.as_bytes());
-        evidence.method = DependencyRef {
-            kind: ReferenceKind::parse("vacuum-tbp-to-atmospheric-tbp").expect("static reference"),
-            digest: Digest32::of("forl.assay.maxwell-bonnell-derived-method.provisional.v1", &method.into_bytes()),
-        };
+        let evidence = evidence.derived_method(valid_at, cutoff, "vacuum-tbp-to-atmospheric-tbp",
+            "forl.assay.maxwell-bonnell-derived-method.provisional.v1", self.digest).map_err(|error| match error {
+                DerivedEvidenceError::Time(source) => VacuumError::Time(source),
+                DerivedEvidenceError::Unavailable => VacuumError::Unavailable,
+                DerivedEvidenceError::OutsideValidity { valid_at } => VacuumError::OutsideValidity { valid_at },
+                DerivedEvidenceError::ReferenceOnly => VacuumError::ReferenceOnly,
+            })?;
         AssayRevision::new(evidence, self.points.iter().map(|p| p.2).collect(), residue).map_err(VacuumError::Revision)
     }
 }

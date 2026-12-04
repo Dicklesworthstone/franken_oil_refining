@@ -1,8 +1,8 @@
 //! API 1994 (Daubert) conversion of D86 volume-recovery temperatures to
 //! atmospheric TBP coordinates, following §15.4's seven-point convention.
 use crate::{
-    AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError, AssayRights,
-    DependencyRef, Digest32, ReferenceKind, SimTimeNs,
+    AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError, DerivedEvidenceError,
+    Digest32, SimTimeNs,
 };
 use forl_qty::det;
 use forl_types::{ComputationDeterminism, DeterminismClass, Encoder, TimeRefusal};
@@ -131,24 +131,16 @@ impl D86ToTbp {
     /// carries no composition. The revision retains source, custody and time,
     /// with a derived method identity linking the source method and conversion.
     pub fn derive_revision(
-        &self, mut evidence: AssayEvidence, cumulative: [AssayAmounts; 7],
+        &self, evidence: AssayEvidence, cumulative: [AssayAmounts; 7],
         residue: Option<AssayAmounts>, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
     ) -> Result<AssayRevision, D86Error> {
-        if !evidence.stamp.visible_as_of(cutoff).map_err(D86Error::Time)? {
-            return Err(D86Error::Unavailable);
-        }
-        let (start, end) = evidence.stamp.valid();
-        if valid_at < start || valid_at >= end {
-            return Err(D86Error::OutsideValidity { valid_at });
-        }
-        if evidence.rights == AssayRights::ReferenceOnly { return Err(D86Error::ReferenceOnly); }
-        let mut method = Encoder::new();
-        method.field(&evidence.method.encode());
-        method.field(self.digest.as_bytes());
-        evidence.method = DependencyRef {
-            kind: ReferenceKind::parse("d86-api94-to-atmospheric-tbp").expect("static reference"),
-            digest: Digest32::of("forl.assay.d86-derived-method.provisional.v1", &method.into_bytes()),
-        };
+        let evidence = evidence.derived_method(valid_at, cutoff, "d86-api94-to-atmospheric-tbp",
+            "forl.assay.d86-derived-method.provisional.v1", self.digest).map_err(|error| match error {
+                DerivedEvidenceError::Time(source) => D86Error::Time(source),
+                DerivedEvidenceError::Unavailable => D86Error::Unavailable,
+                DerivedEvidenceError::OutsideValidity { valid_at } => D86Error::OutsideValidity { valid_at },
+                DerivedEvidenceError::ReferenceOnly => D86Error::ReferenceOnly,
+            })?;
         let knots = self.grid_c.into_iter().zip(cumulative)
             .map(|(temperature_c, cumulative)| AssayKnot { temperature_c, cumulative }).collect();
         AssayRevision::new(evidence, knots, residue).map_err(D86Error::Revision)

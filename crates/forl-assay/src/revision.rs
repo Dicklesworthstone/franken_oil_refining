@@ -63,7 +63,47 @@ pub struct AssayEvidence {
     pub stamp: QuadTemporalStamp<SimTimeNs>,
 }
 
+/// Evidence admission shared by laboratory-to-TBP conversions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DerivedEvidenceError {
+    Time(TimeRefusal),
+    Unavailable,
+    OutsideValidity { valid_at: SimTimeNs },
+    ReferenceOnly,
+}
+
+impl DerivedEvidenceError {
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::Time(_) => Some(TimeRefusal::CODE),
+            _ => None,
+        }
+    }
+}
+
 impl AssayEvidence {
+    pub(crate) fn derived_method(
+        mut self, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
+        kind: &'static str, domain: &'static str, conversion: Digest32,
+    ) -> Result<Self, DerivedEvidenceError> {
+        if !self.stamp.visible_as_of(cutoff).map_err(DerivedEvidenceError::Time)? {
+            return Err(DerivedEvidenceError::Unavailable);
+        }
+        let (start, end) = self.stamp.valid();
+        if valid_at < start || valid_at >= end {
+            return Err(DerivedEvidenceError::OutsideValidity { valid_at });
+        }
+        if self.rights == AssayRights::ReferenceOnly { return Err(DerivedEvidenceError::ReferenceOnly); }
+        let mut method = Encoder::new();
+        method.field(&self.method.encode());
+        method.field(conversion.as_bytes());
+        self.method = DependencyRef {
+            kind: ReferenceKind::parse(kind).expect("static method reference"),
+            digest: Digest32::of(domain, &method.into_bytes()),
+        };
+        Ok(self)
+    }
+
     fn encode(&self, out: &mut Encoder) {
         out.field(&self.grade.encode());
         out.field(self.batch.as_str().as_bytes());
