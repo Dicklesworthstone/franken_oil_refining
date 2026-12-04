@@ -70,7 +70,13 @@ grep -E '^(stamp laws|full-width i64 laws)' "$OUT/test_bd_030.txt" > "$OUT/case_
 
 run 3 test_doc.txt "cargo test -p forl-types --doc" test -p forl-types --doc --locked -j "$JOBS" || exit 3
 cf=$(grep -cE 'src/time\.rs - .* - compile fail \.\.\. ok$' "$OUT/test_doc.txt")
-[ "$cf" -ge 7 ] || { echo "bd_030_types_time: step 3: $cf time.rs compile-fail cases passed, want 7" >&2; exit 3; }
+[ "$cf" -eq 8 ] || { echo "bd_030_types_time: step 3: $cf time.rs compile-fail cases passed, want 8" >&2; exit 3; }
+fences=$(grep -c '^//[/!] ```compile_fail' crates/forl-types/src/time.rs)
+pinned=$(grep -c '^//[/!] ```compile_fail,E[0-9]\{4\}$' crates/forl-types/src/time.rs)
+[ "$fences" -eq 8 ] && [ "$pinned" -eq 8 ] || {
+  echo "bd_030_types_time: step 3: $pinned of $fences time.rs compile-fail cases pin an error code, want 8 of 8" >&2
+  exit 3
+}
 echo "step 3: $cf time.rs compile-fail cases fail to compile with their pinned error codes"
 
 run 4 test_bd_030_golden_stamps.txt "cargo test -p forl-types --test bd_030" \

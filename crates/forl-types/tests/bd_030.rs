@@ -94,6 +94,9 @@ fn periods_are_exact_and_positive_on_construction_and_decode() {
     }
 
     for n in [0i64, -1, i64::MIN] {
+        // The period constructor refuses on its own; `ClockDecl::new` re-checks, so testing only through
+        // `ClockDecl` let a `ClockPeriod::fixed` that accepted negatives pass (BD-030 verifier, plant m9).
+        assert_eq!(ClockPeriod::fixed(n), Err(TimeRefusal::NonPositivePeriod));
         assert_eq!(
             ClockDecl::fixed(name.clone(), n, SimDurationNs(0)),
             Err(TimeRefusal::NonPositivePeriod)
@@ -380,6 +383,18 @@ fn every_time_refusal_is_its_registered_109_row() {
             ),
             (109, Some(subcase), 3, "forl-types")
         );
+        let registered = refusal_catalogue()
+            .expect("the generated catalogue validates")
+            .row(109)
+            .and_then(|r| r.subcases.iter().find(|s| s.key == subcase))
+            .and_then(|s| s.fix)
+            .unwrap_or_else(|| panic!("109/{subcase} registers its own fix"));
+        let expected = match fix {
+            TimeFix::NarrowDomain => FixKind::NarrowDomain,
+            TimeFix::DeclareIntegralPeriod => FixKind::DeclareIntegralPeriod,
+            TimeFix::SupplyInput { field } => FixKind::SupplyInput { field },
+        };
+        assert_eq!(registered, expected, "109/{subcase}: the catalogue's fix");
     }
 }
 

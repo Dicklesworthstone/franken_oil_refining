@@ -361,7 +361,7 @@ impl TimeAxis {
 /// with independent release evidence. These time values do not establish that
 /// evidence, ledger-anchor membership, vintage eligibility or access rights.
 ///
-/// ```compile_fail
+/// ```compile_fail,E0308
 /// use forl_types::{AsOf, QuadTemporalStamp, SimTimeNs, UtcInstant};
 /// fn wrong(stamp: QuadTemporalStamp<SimTimeNs>, cutoff: AsOf<UtcInstant>) {
 ///     let _ = stamp.visible_as_of(&cutoff);
