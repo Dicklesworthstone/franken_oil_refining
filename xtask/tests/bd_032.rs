@@ -18,8 +18,9 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, Gates, HumanBudget, Milestones,
-    OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
+    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DepsAllowlist, Gates, HumanBudget, LocBudget,
+    Milestones, OpenData02Rows, OwnerRulings, PremiseAttribution, Refusals, SnapshotStatus,
+    Sources, Tenants,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -231,6 +232,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "deps_allowlist" => same_rows::<DepsAllowlist>(bytes, rev.as_bytes()),
             "gates" => same_rows::<Gates>(bytes, rev.as_bytes()),
             "human_budget" => same_rows::<HumanBudget>(bytes, rev.as_bytes()),
+            "loc_budget" => same_rows::<LocBudget>(bytes, rev.as_bytes()),
             "milestones" => same_rows::<Milestones>(bytes, rev.as_bytes()),
             "open_data_02_rows" => same_rows::<OpenData02Rows>(bytes, rev.as_bytes()),
             "owner_rulings" => same_rows::<OwnerRulings>(bytes, rev.as_bytes()),
