@@ -113,7 +113,9 @@ pub struct ReservationLedger {
     pub quotas: BTreeMap<LimitId, LimitQuota>,
     pub spent_tokens: BTreeSet<String>,
     pub reservations: BTreeMap<String, Reservation>,
-    pub last_winner: Option<(String, UtcInstant)>,
+    /// Most recent committing winner per rolling limit (so `306 reservation_conflict` names the
+    /// contending winner for the exact limit, never an unrelated limit).
+    pub last_winner: BTreeMap<LimitId, (String, UtcInstant)>,
 }
 
 impl ReservationLedger {
@@ -123,7 +125,7 @@ impl ReservationLedger {
             quotas: BTreeMap::new(),
             spent_tokens: BTreeSet::new(),
             reservations: BTreeMap::new(),
-            last_winner: None,
+            last_winner: BTreeMap::new(),
         }
     }
 
@@ -152,9 +154,12 @@ impl ReservationLedger {
             crate::check::EpochCheckOutcome::ReevaluateCumulative
         );
 
-        if req.request_id.trim().is_empty() || self.reservations.contains_key(&req.request_id) {
+        if req.request_id.trim().is_empty()
+            || req.request_id != req.request_id.trim()
+            || self.reservations.contains_key(&req.request_id)
+        {
             let detail = format!(
-                "reservation request_id `{}` is empty or already exists",
+                "reservation request_id `{}` is empty, whitespace-padded, or already exists",
                 req.request_id
             );
             let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
@@ -176,10 +181,10 @@ impl ReservationLedger {
 
         // 2. Single-use token check (INV-WAR-14).
         if let Some(tid) = &req.token_id
-            && (tid.trim().is_empty() || self.spent_tokens.contains(tid))
+            && (tid.trim().is_empty() || tid != tid.trim() || self.spent_tokens.contains(tid))
         {
             let detail = format!(
-                "A2 token `{tid}` already spent or empty at AuthorizeAndReserve (INV-WAR-14)"
+                "A2 token `{tid}` already spent, empty, or whitespace-padded at AuthorizeAndReserve (INV-WAR-14)"
             );
             let primary = Refusal::new(303, None, "forl-warrant", detail.clone())
                 .expect("303 human_token_invalid is registered for forl-warrant");
@@ -245,13 +250,15 @@ impl ReservationLedger {
 
         let projected = quota
             .held_cents
-            .saturating_add(quota.consumed_cents)
-            .saturating_add(req.requested_cents);
-        if projected > quota.limit_cents {
+            .checked_add(quota.consumed_cents)
+            .and_then(|s| s.checked_add(req.requested_cents));
+        let over_limit = projected.is_none_or(|p| p > quota.limit_cents);
+        if over_limit {
             if cas_moved {
                 let (winner, at) = self
                     .last_winner
-                    .clone()
+                    .get(&req.limit_id)
+                    .cloned()
                     .unwrap_or_else(|| ("unknown-winner".into(), req.now));
                 return Err(Box::new(refuse_reservation_conflict(
                     &winner,
@@ -259,14 +266,16 @@ impl ReservationLedger {
                     self.epochs,
                 )));
             }
-            let detail = format!(
-                "cumulative exposure {}c (held={}c + consumed={}c + requested={}c) exceeds limit {}c",
-                projected,
-                quota.held_cents,
-                quota.consumed_cents,
-                req.requested_cents,
-                quota.limit_cents
-            );
+            let detail = match projected {
+                Some(p) => format!(
+                    "cumulative exposure {p}c (held={}c + consumed={}c + requested={}c) exceeds limit {}c",
+                    quota.held_cents, quota.consumed_cents, req.requested_cents, quota.limit_cents
+                ),
+                None => format!(
+                    "cumulative exposure arithmetic overflow (held={}c + consumed={}c + requested={}c)",
+                    quota.held_cents, quota.consumed_cents, req.requested_cents
+                ),
+            };
             let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
                 .expect("306 cumulative_envelope is registered for forl-warrant");
             return Err(Box::new(WarrantRefusal {
@@ -320,7 +329,10 @@ impl ReservationLedger {
             q.held_cents = q.held_cents.saturating_add(plan.reservation.amount_cents);
         }
         self.epochs.cumulative_rev = plan.next_cumulative_rev;
-        self.last_winner = Some((plan.reservation.id.clone(), plan.reservation.committed_at));
+        self.last_winner.insert(
+            plan.reservation.limit_id.clone(),
+            (plan.reservation.id.clone(), plan.reservation.committed_at),
+        );
         self.reservations
             .insert(plan.reservation.id.clone(), plan.reservation.clone());
         Ok(plan)

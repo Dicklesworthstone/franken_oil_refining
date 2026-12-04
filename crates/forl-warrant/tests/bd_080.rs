@@ -294,9 +294,11 @@ fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
 
 #[test]
 fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
-    // Honest control: OPEN-OWN-11 default loads cleanly and includes DC-REG gym setpoint verbs.
+    // Honest control: OPEN-OWN-11 default loads cleanly (all 27 classes) and includes DC-REG gym setpoint verbs.
     let reg = WarrantRegistry::open_own_11_default();
-    assert_eq!(reg.len(), 25);
+    assert_eq!(reg.len(), 27);
+    assert!(reg.get("DC-CAT-TA-TIME").is_some());
+    assert!(reg.get("DC-CAT-TA").is_some());
     let dc_reg = reg.get("DC-REG").unwrap();
     assert!(dc_reg.real_lane_verbs.is_empty());
     assert!(dc_reg.gym_lane_verbs.contains("gym_setpoint_step"));
@@ -491,6 +493,269 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
             DeploymentOption::C,
             Milestone::M5,
             true
+        )
+        .is_ok()
+    );
+
+    // Whitespace-padded verb entry must be rejected by INV-WAR-12.
+    let mut pad_verb = open_own_11_default_classes();
+    pad_verb
+        .iter_mut()
+        .find(|r| r.id == "DC-OPS")
+        .unwrap()
+        .real_lane_verbs
+        .insert(" ops_target ".into());
+    assert!(
+        validate_inv_war_12(
+            &pad_verb,
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
+    use forl_registry::schemas::PackageId;
+
+    const SHIPPED_CLASSES: &[u8] = include_bytes!("../../../registries/decision_classes.toml");
+    const SHIPPED_ACTS: &[u8] = include_bytes!("../../../registries/human_acts.toml");
+
+    // 1. Honest shipped BD-079 registries load cleanly through forl-registry + INV-WAR-12 (27 classes, 27 acts).
+    let reg1 = WarrantRegistry::load_from_toml(
+        SHIPPED_CLASSES,
+        SHIPPED_ACTS,
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .expect("shipped BD-079 decision_classes.toml + human_acts.toml must pass INV-WAR-12");
+    let reg2 = WarrantRegistry::load_from_toml(
+        SHIPPED_CLASSES,
+        SHIPPED_ACTS,
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap();
+    assert_eq!(reg1.len(), 27);
+    assert_eq!(reg1.authority().unwrap().acts.acts.len(), 27);
+    assert!(reg1.classes_epoch().is_some());
+    assert!(reg1.acts_epoch().is_some());
+    assert_eq!(
+        reg1.digest, reg2.digest,
+        "TOML-loaded registry digest must be deterministic"
+    );
+
+    // California 8 CCR 5189.1 packages & jurisdiction-aware human acts query cleanly.
+    let ca_pkgs: Vec<PackageId> = reg1
+        .required_ca_packages("DC-APC")
+        .into_iter()
+        .map(|p| p.id)
+        .collect();
+    assert!(ca_pkgs.contains(&PackageId::MoocT));
+    assert!(ca_pkgs.contains(&PackageId::MocN));
+    assert!(ca_pkgs.contains(&PackageId::DmrHcaN3));
+    assert!(ca_pkgs.contains(&PackageId::HfS5));
+    let apc_ca_acts: Vec<&str> = reg1
+        .required_human_acts("DC-APC", &Jurisdiction::UsCa)
+        .into_iter()
+        .map(|a| a.id.as_str())
+        .collect();
+    assert!(apc_ca_acts.contains(&"HA-MOC-APPROVE"));
+
+    // CaProvince("*") row from CA-provinces caps any Canadian province at A2 before OPEN-OWN-21.
+    let reg_c_m5 = WarrantRegistry::load_from_toml(
+        SHIPPED_CLASSES,
+        SHIPPED_ACTS,
+        "registries/decision_classes.toml",
+        DeploymentOption::C,
+        Milestone::M5,
+        false,
+    )
+    .unwrap();
+    let sched = reg_c_m5.get("DC-SCHED").unwrap();
+    assert_eq!(
+        reg_c_m5.effective_cap_for(sched, &Jurisdiction::UsFederal),
+        AutonomyLevel::A3
+    );
+    assert_eq!(
+        reg_c_m5.effective_cap_for(sched, &Jurisdiction::CaProvince("AB".into())),
+        AutonomyLevel::A2
+    );
+
+    // End-to-end check() against TOML-loaded registry: honest DC-OPS passes; DC-FIN-CLOSE requires dry_run (C102).
+    let now = base_now();
+    let cum = base_cumulative();
+    let payload = d("toml-e2e");
+    let intent_ops = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+    let effect_ops = base_effect(payload);
+    let tok_ops = valid_a2_token("DC-OPS", payload, now);
+    let receipt = check(
+        &intent_ops,
+        &effect_ops,
+        AuthorityRoot::HumanToken(&tok_ops),
+        &cum,
+        now,
+        &reg1,
+        &KillState::default(),
+        &StopWorkState::default(),
+    )
+    .expect("honest DC-OPS A2 must pass against shipped TOML registry");
+    assert_all_no_authority_false(&receipt.no_authority);
+
+    let intent_fa = base_intent("DC-FIN-CLOSE", "journal_draft", AutonomyLevel::A1, payload);
+    let mut effect_fa = base_effect(payload);
+    effect_fa.dry_run_digest = None;
+    let fa_err = check(
+        &intent_fa,
+        &effect_fa,
+        AuthorityRoot::None,
+        &cum,
+        now,
+        &reg1,
+        &KillState::default(),
+        &StopWorkState::default(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        fa_err.code(),
+        406,
+        "C102 requires a verified dry run on every DC-FIN-CLOSE write"
+    );
+    effect_fa.dry_run_digest = Some(d("fa-dry-run"));
+    assert!(
+        check(
+            &intent_fa,
+            &effect_fa,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg1,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+        .is_ok()
+    );
+
+    // 2. All 4 real BD-079 planted INV-WAR-12 TOML fixtures fail with 902 raised_by = forl-registry (exit 5).
+    const B4_UNAMENDED: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/b4_unamended_ceilings.toml");
+    const SIS_GYM_VERB: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/sis_gym_verb.toml");
+    const SIS_REAL_VERB: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/sis_real_verb.toml");
+    const REG_REAL_VERB: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/reg_real_verb.toml");
+
+    let b4_err = WarrantRegistry::load_from_toml(
+        B4_UNAMENDED,
+        SHIPPED_ACTS,
+        "tests/fixtures/bd_079/planted/b4_unamended_ceilings.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .expect_err("real BD-079 b4_unamended_ceilings.toml must fail INV-WAR-12");
+    let b4_ids = b4_err.violating_class_ids();
+    assert!(b4_ids.contains(&"DC-SPOT"));
+    assert!(b4_ids.contains(&"DC-HEDGE"));
+    assert!(b4_ids.contains(&"DC-RIN-TRADE"));
+    assert!(!b4_ids.contains(&"DC-NOM"));
+    let r = b4_err.refusal().unwrap();
+    assert_eq!(r.code().value(), 902);
+    assert_eq!(r.subcase(), Some("registry_load_rejected"));
+    assert_eq!(r.exit().value(), 5);
+    assert_eq!(r.raised_by(), "forl-registry");
+    assert!(r.what().contains("INV-WAR-12"));
+
+    for (name, bytes, expected_class) in [
+        ("sis_gym_verb.toml", SIS_GYM_VERB, "DC-SIS"),
+        ("sis_real_verb.toml", SIS_REAL_VERB, "DC-SIS"),
+        ("reg_real_verb.toml", REG_REAL_VERB, "DC-REG"),
+    ] {
+        let err = WarrantRegistry::load_from_toml(
+            bytes,
+            SHIPPED_ACTS,
+            name,
+            DeploymentOption::A,
+            Milestone::M0,
+            false,
+        )
+        .unwrap_err();
+        assert_eq!(err.violating_class_ids(), vec![expected_class], "{name}");
+        let r = err.refusal().unwrap();
+        assert_eq!(r.code().value(), 902, "{name}");
+        assert_eq!(r.exit().value(), 5, "{name}");
+        assert_eq!(r.raised_by(), "forl-registry", "{name}");
+        assert!(r.what().contains("INV-WAR-12"), "{name}");
+    }
+
+    // 3. BD-079 forl-registry schema/cross-file rejections relay unchanged as 902 raised_by = forl-registry.
+    const CA_FED_A3: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/ca_federal_a3.toml");
+    const SEC_CERT_SITE: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/sec_cert_site_policy.toml");
+
+    let ca_err = WarrantRegistry::load_from_toml(
+        CA_FED_A3,
+        SHIPPED_ACTS,
+        "ca_federal_a3.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap_err();
+    let ca_ref = ca_err.refusal().unwrap();
+    assert_eq!(ca_ref.code().value(), 902);
+    assert_eq!(ca_ref.exit().value(), 5);
+    assert_eq!(ca_ref.raised_by(), "forl-registry");
+    assert!(ca_ref.what().contains("canadian-above-a2p"));
+
+    let sec_err = WarrantRegistry::load_from_toml(
+        SHIPPED_CLASSES,
+        SEC_CERT_SITE,
+        "sec_cert_site_policy.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap_err();
+    let sec_ref = sec_err.refusal().unwrap();
+    assert_eq!(sec_ref.code().value(), 902);
+    assert_eq!(sec_ref.exit().value(), 5);
+    assert_eq!(sec_ref.raised_by(), "forl-registry");
+    assert!(sec_ref.what().contains("delegation-forbidden"));
+
+    // 4. Both honest BD-079 control fixtures load cleanly.
+    const HONEST_CA_A2P: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/honest/ca_federal_a2_p.toml");
+    const HONEST_PROMO: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/honest/act_promotions.toml");
+    assert!(
+        WarrantRegistry::load_from_toml(
+            HONEST_CA_A2P,
+            SHIPPED_ACTS,
+            "ca_federal_a2_p.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false,
+        )
+        .is_ok()
+    );
+    assert!(
+        WarrantRegistry::load_from_toml(
+            SHIPPED_CLASSES,
+            HONEST_PROMO,
+            "act_promotions.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false,
         )
         .is_ok()
     );
@@ -721,6 +986,24 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         None,
     );
 
+    // Step 6b: 310 empty agent or operator identity fails closed (prevents SoD evasion).
+    let mut i_empty_op = intent_a2.clone();
+    i_empty_op.prepared_by.operator = "   ".into();
+    assert_refusal(
+        check(
+            &i_empty_op,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        310,
+        None,
+    );
+
     // Step 7a: 302 empty verb bypass must be refused (on DC-PRA and DC-OPS).
     let i_empty = base_intent("DC-PRA", "", AutonomyLevel::A0, payload);
     assert_refusal(
@@ -834,6 +1117,25 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         Some("class_misdeclared"),
     );
     assert!(r_moc.primary.what().contains("DC-MOC"));
+
+    // Step 7e: whitespace-only moc_triggers must NOT misclassify a clean RoutineWorkOrder as DC-MOC.
+    let mut e_ws_moc = base_effect(payload);
+    e_ws_moc.kind = EffectKind::RoutineWorkOrder;
+    e_ws_moc.criticality = Some(WoCriticality::Routine);
+    e_ws_moc.moc_triggers = vec!["   ".into()];
+    assert!(
+        check(
+            &i_wo,
+            &e_ws_moc,
+            AuthorityRoot::HumanToken(&tok_wo),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        )
+        .is_ok()
+    );
 
     // Step 8: 312 deployment cap / ADR ceiling / Canadian A2+P cap (never clamps requested_level).
     assert_refusal(
@@ -1025,6 +1327,29 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
             &effect_a3,
             AuthorityRoot::Grant(&grant),
             &cum_high,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        306,
+        None,
+    );
+
+    // Step 11b: 306 cumulative arithmetic overflow (i128::MAX + 1) must refuse, never saturate and pass!
+    let mut grant_max = grant.clone();
+    grant_max.envelope.cumulative_cents = i128::MAX;
+    grant_max.envelope.per_action_cents = i128::MAX;
+    let mut cum_max = cum.clone();
+    cum_max.used_cents = i128::MAX;
+    let mut eff_one = effect_a3.clone();
+    eff_one.per_action_loss_cents = 1;
+    assert_refusal(
+        check(
+            &intent_a3,
+            &eff_one,
+            AuthorityRoot::Grant(&grant_max),
+            &cum_max,
             now,
             &reg_c_m5,
             &kill,
@@ -1293,6 +1618,14 @@ fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
         verify_commit_epochs(&receipt, &only_cum).unwrap(),
         EpochCheckOutcome::ReevaluateCumulative
     );
+
+    // Rollback / forged future cumulative_rev (current < receipt) MUST refuse 304 epoch_stale!
+    let mut rollback_cum = base_epochs();
+    rollback_cum.cumulative_rev -= 1;
+    let rb_err = verify_commit_epochs(&receipt, &rollback_cum).unwrap_err();
+    assert_eq!(rb_err.code(), 304);
+    assert_eq!(rb_err.subcase(), Some("epoch_stale"));
+    assert_eq!(rb_err.exit_code(), 7);
 
     // Each of the 7 bound epochs moving fires 304 epoch_stale (exit 7, FixKind::Reanchor).
     let mut bumps: Vec<(&str, EpochBindings)> = Vec::new();

@@ -35,7 +35,7 @@ pub fn classify_effect<T: AxisInstant>(
     let derived: Option<(&'static str, &'static str)> = match &effect.kind {
         EffectKind::RoutineWorkOrder | EffectKind::MaintenanceDeferral => {
             if effect.criticality == Some(WoCriticality::IndependentLayer)
-                || !effect.moc_triggers.is_empty()
+                || effect.moc_triggers.iter().any(|s| !s.trim().is_empty())
             {
                 Some(("DC-MOC", "card_draft (DC-MOC risk-review draft, A1)"))
             } else {

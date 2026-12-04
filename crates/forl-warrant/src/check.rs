@@ -207,11 +207,14 @@ pub fn check_with_verifier(
         },
     );
 
-    // Step 6: Principal digest binding (310 — INV-WAR-8).
-    let principal_ok = match root {
-        AuthorityRoot::Grant(g) => g.principal == intent.prepared_by,
-        AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
-    };
+    // Step 6: Principal digest binding & non-empty principal identity (310 — INV-WAR-8).
+    let principal_named = !intent.prepared_by.agent.trim().is_empty()
+        && !intent.prepared_by.operator.trim().is_empty();
+    let principal_ok = principal_named
+        && match root {
+            AuthorityRoot::Grant(g) => g.principal == intent.prepared_by,
+            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
+        };
     record(
         "principal_digest",
         310,
@@ -219,6 +222,8 @@ pub fn check_with_verifier(
         principal_ok,
         if principal_ok {
             "principal digests match".into()
+        } else if !principal_named {
+            "intent.prepared_by requires non-empty agent and operator names (INV-WAR-8)".into()
         } else {
             "grant principal digest/harness differs from intent.prepared_by (INV-WAR-8)".into()
         },
@@ -362,6 +367,7 @@ pub fn check_with_verifier(
                 let signer = g.signer.trim();
                 let witness = g.sod_witness.trim();
                 let op = intent.prepared_by.operator.trim();
+                let agent = intent.prepared_by.agent.trim();
                 let veto_ok = match class_row.map(|r| r.witness) {
                     Some(WitnessRule::VetoBeforeBinding { veto_window_secs }) => {
                         g.veto_window_secs.is_some_and(|w| w >= veto_window_secs)
@@ -369,6 +375,7 @@ pub fn check_with_verifier(
                     _ => true,
                 };
                 let valid_grant = !g.id.trim().is_empty()
+                    && g.id == g.id.trim()
                     && !g.sig.is_empty()
                     && !g.doa_ref.trim().is_empty()
                     && !signer.is_empty()
@@ -377,6 +384,8 @@ pub fn check_with_verifier(
                     && signer != witness
                     && signer != op
                     && witness != op
+                    && signer != agent
+                    && witness != agent
                     && veto_ok;
                 if valid_grant {
                     (304, true, format!("active DelegationGrant `{}`", g.id))
@@ -443,8 +452,8 @@ pub fn check_with_verifier(
                 g.envelope.window_secs > 0
                     && cumulative
                         .used_cents
-                        .saturating_add(effect.per_action_loss_cents)
-                        <= g.envelope.cumulative_cents
+                        .checked_add(effect.per_action_loss_cents)
+                        .is_some_and(|sum| sum <= g.envelope.cumulative_cents)
             }
             AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
         };
@@ -516,10 +525,14 @@ pub fn check_with_verifier(
     let is_moc_draft = intent.class == "DC-MOC"
         && intent.verb == "card_draft"
         && intent.requested_level <= AutonomyLevel::A1;
-    let moc_verified = effect
-        .moc_approval
-        .as_ref()
-        .is_some_and(|a| is_valid_moc_approval(a, effect.payload_digest, &intent.prepared_by));
+    let moc_act_registered = reg
+        .authority()
+        .is_none_or(|auth| auth.acts.get("HA-MOC-APPROVE").is_some());
+    let moc_verified = moc_act_registered
+        && effect
+            .moc_approval
+            .as_ref()
+            .is_some_and(|a| is_valid_moc_approval(a, effect.payload_digest, &intent.prepared_by));
     let moc_ok = is_moc_draft || derived_triggers.is_empty() || moc_verified;
     record(
         "moc_window",
@@ -555,14 +568,15 @@ pub fn check_with_verifier(
         },
     );
 
-    // Step 16: Irreversibility without dry run (406).
-    let is_draft_verb = class_row.is_some_and(|r| r.allow_a2_draft)
-        && matches!(intent.verb.as_str(), "card_draft" | "journal_draft");
+    // Step 16: Irreversibility without dry run (406; C102 requires dry run on every DC-FIN-CLOSE write).
+    let is_card_draft = class_row.is_some_and(|r| r.allow_a2_draft) && intent.verb == "card_draft";
+    let fa_write_requires_dry_run = intent.class == "DC-FIN-CLOSE";
     let dry_run_required = effect.requires_dry_run
+        || fa_write_requires_dry_run
         || (class_row.is_some_and(|r| r.rev.worst <= Rev::Rev1)
             && intent.requested_level >= AutonomyLevel::A2
             && !matches!(effect.kind, EffectKind::PolicyDraft)
-            && !is_draft_verb);
+            && !is_card_draft);
     let dry_run_ok = !dry_run_required || effect.dry_run_digest.is_some();
     record(
         "irreversible_dry_run",
@@ -642,11 +656,18 @@ fn verify_a2_token(
     now: UtcInstant,
     verifier: Option<&dyn PublicKeyVerifier>,
 ) -> (u16, bool, String) {
-    if tok.id.trim().is_empty() || tok.sig.is_empty() {
+    if tok.id.trim().is_empty()
+        || tok.id != tok.id.trim()
+        || tok.session_cert.trim().is_empty()
+        || tok.session_cert != tok.session_cert.trim()
+        || tok.class != tok.class.trim()
+        || tok.sig.is_empty()
+    {
         return (
             303,
             false,
-            "A2 human token lacks id or signature (INV-WAR-14)".into(),
+            "A2 human token lacks canonical id, session_cert, class, or signature (INV-WAR-14)"
+                .into(),
         );
     }
     if tok.nonce == [0u8; 32] {
@@ -728,12 +749,16 @@ fn verify_a2_token(
             .expires_utc
             .checked_duration_since(cert.issued_utc)
             .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_SESSION_CERT_TTL_NS);
-        if cert.id != tok.session_cert || cert.root_sig.is_empty() {
+        if cert.id != tok.session_cert
+            || cert.id != cert.id.trim()
+            || cert.role.trim().is_empty()
+            || cert.root_sig.is_empty()
+        {
             return (
                 303,
                 false,
                 format!(
-                    "session cert `{}` missing root signature or id mismatch",
+                    "session cert `{}` missing root signature, role, or canonical id mismatch",
                     tok.session_cert
                 ),
             );
@@ -876,7 +901,28 @@ pub fn verify_commit_epochs(
             alternatives: vec!["re-run check() against current epochs".into()],
         }));
     }
-    if receipt.epochs.cumulative_rev != current.cumulative_rev {
+    if current.cumulative_rev < receipt.epochs.cumulative_rev {
+        let detail = format!(
+            "cumulative_rev regressed from receipt {} to current {} (rollback/forged future revision)",
+            receipt.epochs.cumulative_rev, current.cumulative_rev
+        );
+        let primary = Refusal::new(304, Some("epoch_stale"), "forl-warrant", detail.clone())
+            .expect("304 epoch_stale is registered for forl-warrant");
+        return Err(Box::new(WarrantRefusal {
+            schema: WarrantRefusal::SCHEMA,
+            primary,
+            all_failures: vec![StepFailure {
+                step: "commit_epoch",
+                code: 304,
+                subcase: Some("epoch_stale"),
+                detail,
+            }],
+            epochs: *current,
+            no_authority: NoAuthorityFlags::new(),
+            alternatives: vec!["re-run check() against current epochs".into()],
+        }));
+    }
+    if current.cumulative_rev > receipt.epochs.cumulative_rev {
         Ok(EpochCheckOutcome::ReevaluateCumulative)
     } else {
         Ok(EpochCheckOutcome::Fresh)

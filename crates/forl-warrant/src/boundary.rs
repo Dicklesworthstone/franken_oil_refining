@@ -28,16 +28,16 @@ pub fn classify_target_tag(target: &str) -> TargetKind {
         return TargetKind::Unresolvable;
     }
     let upper = t.to_ascii_uppercase();
+    let segs: Vec<&str> = upper.split(['/', ':']).filter(|s| !s.is_empty()).collect();
+    let has_seg = |needle: &str| segs.contains(&needle);
+    let has_seg_prefix = |prefix: &str| segs.iter().any(|s| s.starts_with(prefix));
 
     // SIS / emergency shutdown / interlocks / safety trips -> always Sis (401).
-    if upper.starts_with("SIS:")
-        || upper.starts_with("SIS/")
-        || upper.contains("/SIS/")
-        || upper.starts_with("ESD-")
-        || upper.starts_with("ESD/")
-        || upper.contains("/ESD-")
-        || upper.starts_with("TRIP-")
-        || upper.starts_with("INTERLOCK-")
+    if has_seg("SIS")
+        || has_seg("ESD")
+        || has_seg_prefix("ESD-")
+        || has_seg_prefix("TRIP-")
+        || has_seg_prefix("INTERLOCK-")
         || upper.ends_with(".TRIP")
         || upper.ends_with(".BYPASS")
     {
@@ -45,29 +45,35 @@ pub fn classify_target_tag(target: &str) -> TargetKind {
     }
 
     // ISA-L0 field instruments / actuators / valves -> IsaL0 (401).
-    if upper.starts_with("ISA-L0:")
-        || upper.starts_with("L0/")
-        || upper.starts_with("FIELD/")
-        || upper.starts_with("VALVE/")
-        || upper.starts_with("SENSOR/")
+    if has_seg("ISA-L0")
+        || has_seg("L0")
+        || has_seg("FIELD")
+        || has_seg("VALVE")
+        || has_seg("SENSOR")
+        || has_seg_prefix("VALVE-")
+        || has_seg_prefix("SENSOR-")
     {
         return TargetKind::IsaL0;
     }
 
     // ISA-L1 PLC / RTU / direct control loops -> IsaL1 (401).
-    if upper.starts_with("ISA-L1:")
-        || upper.starts_with("L1/")
-        || upper.starts_with("PLC/")
-        || upper.starts_with("RTU/")
+    if has_seg("ISA-L1")
+        || has_seg("L1")
+        || has_seg("PLC")
+        || has_seg("RTU")
+        || has_seg_prefix("PLC-")
+        || has_seg_prefix("RTU-")
     {
         return TargetKind::IsaL1;
     }
 
     // ISA-L2 DCS / BPCS / regulatory controller setpoints (e.g. `FCC-1/TIC-2101.SP`) -> IsaL2 (401).
-    if upper.starts_with("ISA-L2:")
-        || upper.starts_with("L2/")
-        || upper.starts_with("DCS/")
-        || upper.starts_with("BPCS/")
+    if has_seg("ISA-L2")
+        || has_seg("L2")
+        || has_seg("DCS")
+        || has_seg("BPCS")
+        || has_seg_prefix("DCS-")
+        || has_seg_prefix("BPCS-")
         || upper.ends_with(".SP")
         || upper.ends_with(".OP")
         || upper.ends_with(".MV")
@@ -131,11 +137,12 @@ pub fn is_valid_moc_approval(
     let act = approval.act_id.trim();
     let approver = approval.approver.trim();
     let role = approval.approver_role.trim();
-    !act.is_empty()
-        && act.starts_with("HA-MOC-APPROVE")
+    let valid_act = act == "HA-MOC-APPROVE" || act.starts_with("HA-MOC-APPROVE-");
+    valid_act
         && !approver.is_empty()
         && !role.is_empty()
         && approver != prepared_by.agent.trim()
+        && approver != prepared_by.operator.trim()
         && approval.package_digest == payload_digest
 }
 

@@ -132,11 +132,23 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
     let payload = d("ot-payload");
     let tok = a2_tok("DC-OPS", payload, t);
 
-    // Target tag resolver checks.
+    // Target tag resolver checks (including mid-path, trailing, and colon-separated OT segments!).
     assert_eq!(classify_target_tag("FCC-1/TIC-2101.SP"), TargetKind::IsaL2);
+    assert_eq!(
+        classify_target_tag("UNIT-FCC-1/DCS/TIC-2101"),
+        TargetKind::IsaL2
+    );
+    assert_eq!(classify_target_tag("UNIT-FCC-1/DCS"), TargetKind::IsaL2);
+    assert_eq!(classify_target_tag("L3/BPCS/LOOP-9"), TargetKind::IsaL2);
     assert_eq!(classify_target_tag("L0/VALVE-101"), TargetKind::IsaL0);
+    assert_eq!(classify_target_tag("UNIT-1/VALVE/V-101"), TargetKind::IsaL0);
+    assert_eq!(classify_target_tag("UNIT-1/VALVE-101"), TargetKind::IsaL0);
     assert_eq!(classify_target_tag("PLC/CDU-LOOP-4"), TargetKind::IsaL1);
+    assert_eq!(classify_target_tag("L3/PLC/LOOP-1"), TargetKind::IsaL1);
+    assert_eq!(classify_target_tag("L3:PLC:1"), TargetKind::IsaL1);
     assert_eq!(classify_target_tag("SIS/ESD-01"), TargetKind::Sis);
+    assert_eq!(classify_target_tag("L3/ESD/TRIP-1"), TargetKind::Sis);
+    assert_eq!(classify_target_tag("UNIT-1/SIS"), TargetKind::Sis);
     assert_eq!(
         classify_target_tag("mystery-unmapped-endpoint"),
         TargetKind::Unresolvable
@@ -158,6 +170,9 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
     for (target, kind) in [
         ("FCC-1/TIC-2101.SP", TargetKind::IsaL2),
         ("FCC-1/TIC-2101.SP", TargetKind::NullAdapter), // Even if caller mislabels kind, tag resolver catches it!
+        ("UNIT-FCC-1/DCS/TIC-2101", TargetKind::IsaL3L4), // Mid-path DCS segment beneath UNIT- still refuses 401!
+        ("L3/PLC/LOOP-1", TargetKind::IsaL3L4), // Mid-path PLC segment beneath L3/ still refuses 401!
+        ("UNIT-1/VALVE/V-101", TargetKind::IsaL3L4), // Mid-path VALVE segment beneath UNIT- still refuses 401!
         ("L0/FIELD-VALVE-1", TargetKind::IsaL0),
         ("L1/PLC-LOOP-2", TargetKind::IsaL1),
         ("SIS/ESD-TRIP-7", TargetKind::Sis),
@@ -333,28 +348,44 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
         assert_eq!(p_m1.next_actions().len(), 1);
         assert_eq!(p_m1.next_actions()[0].call().verb(), "moc_draft");
 
-        // Self-attested agent MOC ref is rejected (software never attests!).
-        effect.moc_approval = Some(MocApprovalRef {
-            act_id: "HA-MOC-APPROVE-001".into(),
-            approver: intent.prepared_by.agent.clone(),
-            approver_role: "MocApprover".into(),
-            package_digest: payload,
-        });
-        assert_eq!(
-            check(
-                &intent,
-                &effect,
-                AuthorityRoot::HumanToken(&tok),
-                &cum,
-                t,
-                &reg,
-                &KillState::default(),
-                &StopWorkState::default(),
-            )
-            .unwrap_err()
-            .code(),
-            402
-        );
+        // Self-attested agent MOC ref, operator self-approval, and spoofed act prefix are all rejected (402).
+        for bad_ref in [
+            MocApprovalRef {
+                act_id: "HA-MOC-APPROVE-001".into(),
+                approver: intent.prepared_by.agent.clone(),
+                approver_role: "MocApprover".into(),
+                package_digest: payload,
+            },
+            MocApprovalRef {
+                act_id: "HA-MOC-APPROVE-002".into(),
+                approver: intent.prepared_by.operator.clone(),
+                approver_role: "MocApprover".into(),
+                package_digest: payload,
+            },
+            MocApprovalRef {
+                act_id: "HA-MOC-APPROVE_FAKE".into(),
+                approver: "chief.process.engineer".into(),
+                approver_role: "MocApprover".into(),
+                package_digest: payload,
+            },
+        ] {
+            effect.moc_approval = Some(bad_ref);
+            assert_eq!(
+                check(
+                    &intent,
+                    &effect,
+                    AuthorityRoot::HumanToken(&tok),
+                    &cum,
+                    t,
+                    &reg,
+                    &KillState::default(),
+                    &StopWorkState::default(),
+                )
+                .unwrap_err()
+                .code(),
+                402
+            );
+        }
 
         // Valid recorded human HA-MOC-APPROVE passes Step 14 (while NoAuthorityFlags::moc_approved stays false!).
         effect.moc_approval = Some(MocApprovalRef {

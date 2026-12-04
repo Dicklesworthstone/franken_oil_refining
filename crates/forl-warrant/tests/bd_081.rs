@@ -390,6 +390,27 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
         303
     );
 
+    // Whitespace-padded token id must fail 303 so spent_tokens cannot be evaded.
+    let mut tok_padded = tok.clone();
+    tok_padded.id = format!("{} ", tok.id);
+    tok_padded.sig = v.expected_tok_sig(&cert, &tok_padded);
+    assert_eq!(
+        check_with_verifier(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&tok_padded),
+            &cum,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            Some(&v),
+        )
+        .unwrap_err()
+        .code(),
+        303
+    );
+
     // 4. Revoked device key -> 307 grant_suspended (kill precedes root step, even with valid sig!).
     let mut kill = KillState::default();
     kill.revoked_devices.insert(cert.device_key);
@@ -591,6 +612,85 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     assert_eq!(err_dup.code(), 303);
     assert_eq!(err_dup.exit_code(), 7);
     assert_eq!(ledger.quota(&limit).unwrap().held_cents, 60);
+
+    // Whitespace-padded token_id or request_id cannot evade single-use or duplicate checks.
+    let r_pad_tok = ReserveRequest {
+        request_id: "R-PAD-TOK".into(),
+        receipt: make_receipt("card-R-PAD-TOK", ledger.epochs),
+        token_id: Some("tok-card-R3 ".into()),
+        limit_id: limit.clone(),
+        requested_cents: 10,
+        now: t3,
+    };
+    assert_eq!(
+        ledger.authorize_and_reserve(&r_pad_tok).unwrap_err().code(),
+        303
+    );
+    let r_pad_id = ReserveRequest {
+        request_id: " R3 ".into(),
+        receipt: make_receipt("card-R-PAD-ID", ledger.epochs),
+        token_id: Some("tok-fresh-pad".into()),
+        limit_id: limit.clone(),
+        requested_cents: 10,
+        now: t3,
+    };
+    assert_eq!(
+        ledger.authorize_and_reserve(&r_pad_id).unwrap_err().code(),
+        306
+    );
+
+    // Per-limit last_winner isolation: a commit on LIM-B must never be blamed for contention on LIM-A.
+    let limit_b = LimitId("LIM-OTHER-1H".into());
+    ledger.insert_quota(LimitQuota::new("LIM-OTHER-1H", 500));
+    let epochs_before_b = ledger.epochs;
+    let r_other = ReserveRequest {
+        request_id: "WIN-OTHER-B".into(),
+        receipt: make_receipt("card-other-b", epochs_before_b),
+        token_id: Some("tok-other-b".into()),
+        limit_id: limit_b,
+        requested_cents: 50,
+        now: t3,
+    };
+    ledger.authorize_and_reserve(&r_other).unwrap();
+    let r_over_a = ReserveRequest {
+        request_id: "LOSE-ON-A".into(),
+        receipt: make_receipt("card-lose-a", epochs_before_b),
+        token_id: Some("tok-lose-a".into()),
+        limit_id: limit.clone(),
+        requested_cents: 50,
+        now: t3,
+    };
+    let conflict_a = ledger.authorize_and_reserve(&r_over_a).unwrap_err();
+    assert_eq!(conflict_a.code(), 306);
+    assert_eq!(conflict_a.subcase(), Some("reservation_conflict"));
+    assert!(
+        conflict_a.primary.what().contains("R3"),
+        "LIM-A conflict must name LIM-A's winner R3, got: {}",
+        conflict_a.primary.what()
+    );
+    assert!(
+        !conflict_a.primary.what().contains("WIN-OTHER-B"),
+        "LIM-A conflict must NOT blame unrelated LIM-B winner"
+    );
+
+    // Overflow guard: held + requested overflowing i128::MAX refuses 306 even if limit_cents == i128::MAX.
+    let limit_ovf = LimitId("LIM-OVF".into());
+    let mut ovf_q = LimitQuota::new("LIM-OVF", i128::MAX);
+    ovf_q.held_cents = i128::MAX;
+    ledger.insert_quota(ovf_q);
+    let r_ovf = ReserveRequest {
+        request_id: "R-OVF".into(),
+        receipt: make_receipt("card-ovf", ledger.epochs),
+        token_id: None,
+        limit_id: limit_ovf,
+        requested_cents: 1,
+        now: t3,
+    };
+    assert_eq!(
+        ledger.decide_reservation(&r_ovf).unwrap_err().code(),
+        306,
+        "i128::MAX overflow must refuse 306, never saturate"
+    );
 
     // Every one of the seven bound epochs moving refuses 304 epoch_stale (exit 7, FixKind::Reanchor).
     let receipt_fresh = make_receipt("card-epoch", ledger.epochs);
