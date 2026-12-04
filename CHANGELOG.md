@@ -14,7 +14,8 @@ treatment and fuel utilities with their first run (section 35), and the in-memor
 the read-after-commit watermark (section 36). Sections 37 to 51 add the refusal lint and payload, the registry
 lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
 with L-GATE, the archive verifier, the WIP lint, BD-028's closures on both ISAs, and the FrankenSim pin move with the
-first closes on independent verification (BD-004 and BD-029 in section 51). Each entry gives its measured result.
+first closes on independent verification (BD-004 and BD-029 in section 51). Section 52 closes BD-030 and turns
+main's two red tests green. Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
 (BD-022, BD-023), the merges of the parallel substrate stream on 2026-11-30 and 2026-12-01, and the BD-028 tooling
@@ -130,10 +131,12 @@ snapshots.
 - **The WIP lint's allocation source (BD-037).** The plan leaves the allocation log's source open ([U]). The owner
   or lead declares it, for example `br` claim intervals for agent-hours and runner-neutral job receipts for compute.
   Until then no real week can be measured (section 48).
-- **The refusal lint fails on the live tree (BD-031).** At `7c6106d`, `lint refusals` (INV-OWN-07) reports 155
-  findings: the parallel stream's crates raise codes they are not registered for, and `forl-clock` raises 944, which
-  has no row in the plan's §60.9 catalogue. BD-031's `live_tree_registration_is_clean` therefore fails on `main`.
-  Registering those raisers and adding a 944 row are plan-level decisions.
+- **The refusal lint's raiser findings (BD-031).** Rows 116 and 941–944 are registered at `9572684`, so
+  `live_tree_registration_is_clean` passes again. Their fixes are provisional, because §60.9 names none. `lint
+  refusals` (INV-OWN-07) still reports 157 findings, in 32 (code, raiser) groups: the parallel stream's crates raise
+  codes registered to other owners. The BD-031 record asks for six rulings: 101–103 outside `forl-balance` (81
+  findings), 902 in domain crates (36), 924 outside the thermo bridge (24), 104/105 (5), 106 (6), and five singles.
+  For each group, the ruling is to register the crate as a raiser or to re-code the variant (section 52).
 - **`cargo fmt --check` fails on the workspace** at `25f1337`, on 69 files from the parallel stream. xtask's files pass.
 - **The first forecasts resolve soon** (section 16). F1 and F2 resolve on the WPSR of 2026-12-16. F3 resolves on
   the first CER update containing the week ending 2026-12-15. If CER updates before the declared cutoff, record it
@@ -209,6 +212,7 @@ There are no tags or releases. Every row is a planning milestone.
 | FrankenSim leaf closures on both ISAs | Milestone (untagged) | 2026-12-03 | BD-028: aarch64 receipts for B, C and P from the dsr host `mmax`; C's closure passes, and B's and P's fail on the same upstream tests as on x86-64. Also §60.3 erratum E-WK0-01 for `forl-emissions` and G-WS-01's `GateRunRef` with its registered digest |
 | Independent verification closes, and G-WS-01 passes | Milestone (untagged) | 2026-12-03 | FrankenSim pinned at C; BD-023, BD-025, BD-028, BD-040 (NotTriggered) and BD-024 closed on fresh-context verifiers' re-runs; three G-WS-01 defects they found fixed; G-WS-01 reads pass at WK0 for the first time |
 | The ICR and forl-types close | Milestone (untagged) | 2026-12-03 | BD-004 closed on an independent re-hash of the intake (the ICR check's fail-open fixed first); BD-029 closed after its verifier's gaps were filled (typed `GradeTokenError`, non-exhaustive `IdError`, 93 golden codec vectors identical on both ISAs, decoder fuzz, an e2e script on both ISAs); BD-030 and BD-031 become ready |
+| BD-030 closes; main's red tests turn green | Milestone (untagged) | 2026-12-03 | BD-030 closed on independent verification (range properties, `Tick` tombstone, pinned compile-fail codes, 29 golden stamps identical on both ISAs, a delta check at `9898121`); bd_032 covers `loc_budget`; refusal rows 116 and 941–944 make BD-031's live-tree test pass, leaving 157 raiser findings for six owner rulings |
 | First public commit | Commit | 2026-11-29 | [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0): the full plan, task graph and planning history |
 | X2 review commit | Commit | 2026-11-29 | [`5328cd3`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/5328cd39fbcabf1f06f1c37a7299b3403cc9344b): the X2 findings applied to 456 issues, 22 plan errata, 92 new edges |
 
@@ -2933,6 +2937,67 @@ were filled, and it closed.
 - [`d230ec4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d230ec416966c0e97e15c0a5a1c8b3baf7aedfc6) `scripts/e2e/bd_029_types_id.sh`
 - [`9b2f3a1`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9b2f3a1218600e0f079db0763dd0169a75647a32) BD-029's evidence on both ISAs
 - [`2cd8b46`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2cd8b4699d7e2657751f0f01cdf877d5176dea7e) BD-029's receipt
+
+## 52) `forl-types`' time types close on independent verification, and main's two red tests turn green (BD-030, BD-031 and BD-032 partial, 2026-12-03)
+
+BD-030 (`SimTimeNs`, `TimeAxis`, `QuadTemporalStamp`, `ClockDecl`, ADR-024) was written by the parallel stream. Its own
+tests passed on both ISAs, yet the verifier method used for BD-029 found it NOT CLOSABLE. Its gaps were filled, and
+it closed. A whole-workspace run on `mmax` at `491cda4` passed 1,541 tests and failed 2, both on main and both in
+registry tests. This section fixes both.
+
+**Delivered capability**
+
+- **BD-030's gaps (`491cda4`).** The verifier found that the code met the bead's laws but the tests did not prove
+  them:
+  - The ±292.27-year range is now a property. `full_width_i64_arithmetic_is_checked_and_round_trips` runs 10⁴
+    full-width and edge draws. Every instant and duration operation equals i64's checked arithmetic, and overflow
+    refuses with 109 `sim_time_overflow`. 5,636 draws fit and 4,364 overflowed. Every instant round-trips its codec
+    on both axes, and `the_range_is_plus_or_minus_292_27_years` checks the bound.
+  - `Tick`, the retired name of `SimTimeNs`, survives only in `forl_types::RETIRED_TIME_ALIASES`. xtask's
+    `bd_030_tombstone` lexes every Rust file in the workspace and fails on any `Tick` identifier. Strings and comments
+    are not hits.
+  - Compile-fail doctests cover a bare `UtcInstant` passed where `SimTimeNs` is expected, the reverse, and the reverse
+    stamp direction. Each case pins its rustc error code, so a case that fails to compile for another reason no
+    longer passes.
+  - The collected-ordering laws get their own 10⁴ cases per axis with `collected` present: 1,249 accepted; 1,688
+    refused because collected is before valid start, and 2,054 because available is before collected.
+  - Every `TimeRefusal` is checked against its registered 109 row: code, exit, raiser, subcase and fix.
+  - 29 golden stamp, clock and instant vectors are pinned. Their digest is `7d1fdc3b…1e3e` on both ISAs, and the
+    verifier recomputed it independently.
+  - `scripts/e2e/bd_030_types_time.sh` runs the bead's six steps.
+- **The verifier's follow-ups (`76d7056`).** At `491cda4` the verifier found every implementation criterion met. It
+  planted ten regressions in throwaway clones and nine were caught. The tenth, a `ClockPeriod::fixed` that accepted
+  negatives, survived because `ClockDecl` re-checks the period. That plant, a wrong registered fix and an unpinned
+  doctest are now caught, and the verifier's delta check at `9898121` re-planted all three.
+- **BD-030 closed.** The close cites the verifier's records at `491cda4` on both ISAs and the e2e at `76d7056` on
+  both ISAs. The x86 e2e ran from the canonical checkout, so its `sources.sha256` shows what it compiled. 58 of the 59
+  hashed sources match `76d7056`. The generated refusal catalogue came from `572d8e8`, which only adds rows
+  911/914/916. The verifier's delta check at `9898121` found BD-030 CLOSABLE. It also found four record flaws,
+  none blocking, which are fixed in `39bfc19`. The receipt is ledger row 9 (`256f3ed`), and `xtask lint close-reasons`
+  exits 0 at that commit on `mmax`: 20 closes, 0 findings.
+- **Red test 1 (`2b6b26b`).** BD-027 registered `loc_budget`, but bd_032's round-trip test had no typed comparison
+  for it. The test now compares `LocBudget`'s rows and passes 19/19.
+- **Red test 2: BD-031 rows 116 and 941–944 (`9572684`).** `forl-tankage` raises 116 `segregation_violation` and
+  `forl-clock` raises 944 `event_order_ambiguous`, and neither code had a row. So xtask's
+  `live_tree_registration_is_clean` failed. §60.9 gives the code, key, class, exit and owner of 116 and 944, and of
+  941–943, which share 944's plan row. All five are registered with those values. §60.9 names no remedies, so the
+  fixes are marked provisional for the owner. bd_031 now passes 7/7, and the lint's unregistered-code findings drop
+  from 4 to 0. 157 raiser findings remain, in 32 (code, raiser) groups. The BD-031 record asks the owner for six
+  rulings on them. Most are M0 domain crates raising closure codes (101–103), 902 or 924 directly.
+
+**Closed workstreams**
+
+- BD-030.
+
+**Representative commits**
+
+- [`491cda4`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/491cda49d6947d3cf3768a5ceed4dbc7b0e456b3) BD-030's gaps: full-width range properties, `Tick` tombstone, pinned compile-fail codes, golden stamps, e2e
+- [`76d7056`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/76d7056c08b16aa881cac0268141feaf4af07d23) the verifier's three follow-ups
+- [`9898121`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9898121f0e2431b49907384e8ef1dfe80e4cf1b3) BD-030's evidence on both ISAs
+- [`2b6b26b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/2b6b26bb3f5e180fb17bd33cd88299347becc9ca) bd_032 covers `loc_budget`
+- [`9572684`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/9572684e14a7c98b5256604e14f114c9316bdc53) refusal rows 116 and 941–944
+- [`39bfc19`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/39bfc1914c66acaeeff0e2f96c47594321c15809) the verifier's delta check (CLOSABLE) and its record fixes
+- [`256f3ed`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/256f3ed7b7a575322fc29c0aab872965a41d5dd0) BD-030's receipt and close
 
 ---
 
