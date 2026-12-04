@@ -220,7 +220,8 @@ impl FlowsheetGraph {
     }
 
     /// Run exactly [context.step, end). All physical amounts and kernel duties
-    /// are supplied totals; only explicitly declared capacity rates are
+    /// are supplied totals. Clocked kernels receive the exact endpoints, and
+    /// explicitly declared capacity rates are
     /// integrated here. The graph pin and its fixed rate anchors are preserved.
     pub fn run_interval<E>(
         &self,
@@ -365,13 +366,13 @@ impl FlowsheetGraph {
                 }
                 let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
                 context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
-                let output =
-                    kernel
-                        .evaluate(context.layout, &inputs, opening)
-                        .map_err(|source| Kernel {
-                            unit: id.clone(),
-                            source,
-                        })?;
+                let output = match interval {
+                    Some(span) => kernel.evaluate_interval(
+                        span.start, span.end, context.layout, &inputs, opening,
+                    ),
+                    None => kernel.evaluate(context.layout, &inputs, opening),
+                }
+                .map_err(|source| Kernel { unit: id.clone(), source })?;
                 if kernel.spec() != &node.spec {
                     return Err(KernelPinMismatch(id.clone()));
                 }

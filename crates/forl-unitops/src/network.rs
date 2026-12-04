@@ -6,6 +6,7 @@
 //! material and energy leg before publishing its next state.
 
 pub mod amine;
+pub mod batch_accumulator;
 pub mod cooling_water;
 pub mod fired_boiler;
 pub mod fired_heater;
@@ -157,6 +158,21 @@ pub trait UnitKernel: Send + Sync {
         inputs: &[ProcessStream],
         opening_holdup: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error>;
+
+    /// Evaluate one explicit half-open interval using its complete integrated
+    /// feed. Quasi-steady kernels can use the default. Stateful clocked kernels
+    /// must derive their behavior from these endpoints and the opening holdups.
+    fn evaluate_interval(
+        &self,
+        start: SimTimeNs,
+        end: SimTimeNs,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelOutput, Self::Error> {
+        let _ = (start, end);
+        self.evaluate(layout, inputs, opening_holdup)
+    }
 
     fn molecular_model<'a>(&'a self, _output: &'a KernelOutput) -> MolecularModel<'a> {
         MolecularModel::Transfer
@@ -575,6 +591,19 @@ where
     ) -> Result<KernelOutput, Self::Error> {
         self.inner
             .evaluate(layout, inputs, opening_holdup)
+            .map_err(&self.map_error)
+    }
+
+    fn evaluate_interval(
+        &self,
+        start: SimTimeNs,
+        end: SimTimeNs,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelOutput, E> {
+        self.inner
+            .evaluate_interval(start, end, layout, inputs, opening_holdup)
             .map_err(&self.map_error)
     }
 

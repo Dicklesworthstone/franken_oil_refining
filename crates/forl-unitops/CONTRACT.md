@@ -905,6 +905,26 @@ matrix identity and atomic refusals:
 
     cargo test --locked -p forl-unitops --test network_reformer
 
+## Clocked batch accumulation
+
+`network::batch_accumulator::BatchAccumulator` models two physical chambers
+under a supplied fixed-state enthalpy and pressure-volume law. The first
+chamber collects the actual inlet throughout an anchored time cycle. At each
+edge, the previously sealed chamber discharges, and the newly collected batch
+seals for the next complete period. Both chambers remain in native material
+and stored-energy accounting. Events inside a cycle only subdivide collection.
+
+The card pins the period, anchor and supplied thermal model. The kernel rejects
+a missing interval, a skipped internal edge, and an opening chamber whose
+stored internal energy conflicts with the model. A graph caller schedules
+physical edges explicitly; an integrated feed spanning an unobserved edge
+cannot determine the quantities on its two sides. At fixed pressure and
+temperature, the two chambers account for piston work via the total change in
+PV, for stored energy via U = H − PV, and for heat via the first law. Material
+quantities use the existing exact stream mixing law.
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
+
 ## Module Charter (L-9)
 
 ```charter

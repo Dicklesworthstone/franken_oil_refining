@@ -850,3 +850,6 @@ fn native_kernel_error_is_preserved_and_can_relay_its_code() {
         other => panic!("{other:?}"),
     }
 }
+
+#[path = "bd_120_graph/batch_accumulator.rs"]
+mod batch_accumulator;
