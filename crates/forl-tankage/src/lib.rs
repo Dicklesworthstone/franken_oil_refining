@@ -13,6 +13,7 @@ mod coverage;
 mod error;
 mod farm;
 mod model;
+mod quality_release;
 mod segregation;
 
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
@@ -25,6 +26,10 @@ pub use farm::TankFarm;
 pub use model::{
     DrawFraction, MassEnvelope, MovementKind, MovementReceipt, OriginPolicy, ReceiptInput, Tank,
     TankContents, TankSeed, TankService, TankSpec, Transfer, Withdrawal,
+};
+pub use quality_release::{
+    CompletedQualitySample, ModeledQualityReleaseReceipt, PendingQualitySample,
+    QualityReleaseError,
 };
 pub use segregation::SegregationRegistry;
 

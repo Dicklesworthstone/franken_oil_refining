@@ -1,5 +1,5 @@
 use crate::{
-    Digest32, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage, SegClassId, SimTimeNs,
+    Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage, SegClassId, SimTimeNs,
     StreamInventory, TankError, TankId, TauRet,
 };
 use forl_types::Encoder;
@@ -236,7 +236,9 @@ pub struct Tank {
     pub(crate) contents: TankContents,
     pub(crate) mass_fg: u128,
     pub(crate) generation: u64,
+    pub(crate) quality_history: Digest32,
     pub(crate) coverage: Option<ReleaseCoverage>,
+    pub(crate) modeled_specification: Option<ElementQualitySpec>,
     pub(crate) last_changed_at: Option<SimTimeNs>,
 }
 
@@ -265,6 +267,13 @@ impl Tank {
         self.generation
     }
 
+    /// Identifies the material history that established this quality generation.
+    /// Homogeneous draws retain it; receipts and reblends replace it. Equal
+    /// generation counters in unrelated initial stocks are not interchangeable.
+    pub fn quality_history_digest(&self) -> Digest32 {
+        self.quality_history
+    }
+
     pub fn coverage(&self) -> Option<&ReleaseCoverage> {
         self.coverage.as_ref()
     }
@@ -279,11 +288,19 @@ impl Tank {
         bytes.field(self.contents.digest().as_bytes());
         bytes.field(&self.mass_fg.to_le_bytes());
         bytes.field(&self.generation.to_le_bytes());
+        bytes.field(self.quality_history.as_bytes());
         match &self.coverage {
             None => bytes.field(&[0]),
             Some(coverage) => {
                 bytes.field(&[1]);
                 bytes.field(coverage.digest().as_bytes());
+            }
+        }
+        match &self.modeled_specification {
+            None => bytes.field(&[0]),
+            Some(specification) => {
+                bytes.field(&[1]);
+                bytes.field(specification.digest().as_bytes());
             }
         }
         match self.last_changed_at {
@@ -294,7 +311,7 @@ impl Tank {
             }
         }
         Digest32::of(
-            "forl.tankage.tank-state.provisional.v1",
+            "forl.tankage.tank-state.provisional.v2",
             &bytes.into_bytes(),
         )
     }

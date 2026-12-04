@@ -101,12 +101,62 @@ Ordinary homogeneous draws also reduce remaining coverage by actual withdrawn
 mass, floored at zero. A covered draw debits exactly once. No 403 refusal is
 minted here; the CoA/authority consumer owns that refusal.
 
+## Delayed modeled quality and product coverage (BD-341.1, partial)
+
+`sample_modeled_quality` captures the actual Product/Blend stock, its quality
+generation and material history, the complete supplied `ElementQualitySpec`,
+and explicit sample/availability times. `PendingQualitySample` has no public
+result accessor; its private report becomes available through `complete(at)`
+only at or after availability. The original report remains bound to sample-time
+stock even after a later fill. Empty stocks and availability before sampling
+refuse. This is non-destructive modeled sampling; it does not consume an aliquot
+or introduce instrument noise, a test method, or a sealed observation channel.
+Standalone callers own the chronological sampling frontier. The world wrapper
+always supplies its accepted process cursor.
+
+`release_modeled_quality` accepts only that private-construction completed
+witness. It checks completion time, configuration, material history, generation,
+the complete effective specification, passing sample results and current stock.
+The quality-history identity binds initial material and each subsequent n-ary
+fill, so unrelated stocks with equal generation counters cannot share a sample.
+Homogeneous draws preserve that identity, while limiting any later release to
+the remaining mass. The current stock is independently evaluated again: exact
+integer apportionment can alter a small remainder's elemental mass fractions.
+
+The accepted modeled specification remains attached to coverage. Every covered
+draw checks its actual apportioned child against those limits before publication;
+a passing parent cannot make a failing child export valid. An off-spec child
+leaves both stock and coverage unchanged. Zero draws retain their existing
+semantics and require no evaluation of an empty material. The legacy trusted
+`release` primitive clears this modeled specification because it asserts only
+caller-supplied coverage, not a model result.
+
+Applied sample IDs remain in farm state permanently. Replaying a sample after a
+partial lift, a new decision, a later completion time, another release or a
+quality-generation change cannot refill its allowance. A genuinely new sample
+may replace coverage; quantities are never added. Release stamps the tank's
+state-change time, preventing later consumption backdated before release.
+The receipt binds both quality reports, quantity, decision, time and before/after
+farm identities. Every refusal is atomic. `product_release_authorized()` is
+always false; this is neither a method-qualified CoA nor `HA-COA-RELEASE`, and
+does not close BD-341.1 or G-TANK-05.
+
+`tests/quality_release.rs` includes independent integer water and sulfur
+witnesses for delay, top-ups, two competing draws, replay, unrelated initial
+stocks, exact-grain failures, chronology and specification changes. Native Rust
+compilation and execution are pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-tankage --test quality_release --test exact_movements --test blending
+    cargo test --locked -p forl-tankage --doc
+
 ## Identities and evidence
 
 Farm configuration identity binds layout, actual atomic-weight contents, the
 full supplied segregation registry, origin policy and every tank specification.
 State identity additionally binds complete stocks, origin maps, generation,
-release coverage and last physical event time. Input/farm order is canonical.
+quality history, release coverage, optional modeled specification, consumed
+sample identities and last state-change time. The provisional tank/farm state
+digest domains are v2; no durable schema is frozen. Input/farm order is canonical.
 
 `MovementReceipt` binds the request, timestamp, endpoints, before/after farm
 identities, actual moved inventory and actual input inventory identities. The
@@ -246,6 +296,6 @@ volume shrinkage or product-release authority is manufactured.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "tankage", paths = ["src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/segregation.rs"] },
+  { name = "tankage", paths = ["src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
 ]
 ```

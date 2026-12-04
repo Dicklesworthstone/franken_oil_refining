@@ -1,7 +1,7 @@
 use crate::{
     AtomicWeights, ComponentIx, ComponentLayout, CoverageVerdict, Digest32, DrawFraction,
     ExactApportioner, InventoryError, MovementError, MovementKind, MovementReceipt, OriginBudget,
-    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReleaseCoverage,
+    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReferenceKind, ReleaseCoverage,
     SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank, TankContents, TankError,
     TankId, TankSeed, TankSpec, TauRet, Transfer, Withdrawal,
 };
@@ -21,7 +21,10 @@ pub struct TankFarm<'a> {
     origin_policy: OriginPolicy,
     tau: TauRet,
     origin_budget: OriginBudget,
-    tanks: BTreeMap<TankId, Tank>,
+    pub(crate) tanks: BTreeMap<TankId, Tank>,
+    // Applied sample identities are retained even after a later release or
+    // quality-generation change. Replaying evidence must not refill coverage.
+    pub(crate) quality_releases: BTreeMap<ReferenceKind, Digest32>,
     configuration: Digest32,
 }
 
@@ -59,6 +62,7 @@ impl<'a> TankFarm<'a> {
             tau,
             origin_budget,
             tanks: BTreeMap::new(),
+            quality_releases: BTreeMap::new(),
             // Replaced below before the admitted farm is returned.
             configuration: Digest32::of("forl.tankage.unadmitted", b""),
         };
@@ -85,6 +89,13 @@ impl<'a> TankFarm<'a> {
                     .map_err(TankError::Origin)?;
                 contents.origins = Some(retained);
             }
+            let mut quality = Encoder::new();
+            quality.field(spec.digest().as_bytes());
+            quality.field(contents.digest().as_bytes());
+            let quality_history = Digest32::of(
+                "forl.tankage.quality-genesis.provisional.v1",
+                &quality.into_bytes(),
+            );
             farm.tanks.insert(
                 spec.id.clone(),
                 Tank {
@@ -92,7 +103,9 @@ impl<'a> TankFarm<'a> {
                     contents,
                     mass_fg,
                     generation: 0,
+                    quality_history,
                     coverage: None,
+                    modeled_specification: None,
                     last_changed_at: None,
                 },
             );
@@ -124,8 +137,13 @@ impl<'a> TankFarm<'a> {
         for tank in self.tanks.values() {
             bytes.field(tank.digest().as_bytes());
         }
+        bytes.field(&(self.quality_releases.len() as u64).to_le_bytes());
+        for (sample, digest) in &self.quality_releases {
+            bytes.field(sample.as_str().as_bytes());
+            bytes.field(digest.as_bytes());
+        }
         Digest32::of(
-            "forl.tankage.farm-state.provisional.v1",
+            "forl.tankage.farm-state.provisional.v2",
             &bytes.into_bytes(),
         )
     }
@@ -278,6 +296,15 @@ impl<'a> TankFarm<'a> {
             .checked_add(1)
             .ok_or_else(|| TankError::GenerationOverflow(tank.spec.id.clone()))?;
         result.last_changed_at = Some(at);
+        let mut quality = Encoder::new();
+        quality.field(tank.quality_history.as_bytes());
+        quality.field(&result.generation.to_le_bytes());
+        quality.field(&at.0.to_le_bytes());
+        quality.field(result.contents.digest().as_bytes());
+        result.quality_history = Digest32::of(
+            "forl.tankage.quality-generation.provisional.v1",
+            &quality.into_bytes(),
+        );
         // Keep the old release so callers receive StaleGeneration, not a
         // misleading missing-release diagnosis. A fill never refreshes it.
         Ok(result)
@@ -356,10 +383,13 @@ impl<'a> TankFarm<'a> {
             tank.mass_fg,
         )
         .map_err(TankError::Coverage)?;
-        self.tanks
+        let stock = self.tanks
             .get_mut(id)
-            .ok_or_else(|| TankError::UnknownTank(id.clone()))?
-            .coverage = Some(coverage);
+            .ok_or_else(|| TankError::UnknownTank(id.clone()))?;
+        stock.coverage = Some(coverage);
+        // This legacy trusted allowance does not attest modeled quality. A
+        // checked modeled release installs its full immutable specification.
+        stock.modeled_specification = None;
         Ok(())
     }
 
@@ -467,6 +497,17 @@ impl<'a> TankFarm<'a> {
                 coverage.consume(&tank.spec.id, tank.generation, spec_digest, withdrawn_fg);
             if !matches!(verdict, CoverageVerdict::Covered { .. }) {
                 return Err(TankError::ReleaseRejected(verdict).into());
+            }
+            if withdrawn_fg > 0
+                && let Some(specification) = &remaining.modeled_specification
+            {
+                // Integer grain allocation can change the child's ratios. A
+                // passing parent sample cannot make an off-spec export valid.
+                let quality = specification.evaluate(self.layout, self.weights, moved.inventory())
+                    .map_err(TankError::ModeledQuality)?;
+                if !quality.passed() {
+                    return Err(TankError::ModeledOffSpecification(quality).into());
+                }
             }
         } else if let Some(coverage) = &mut remaining.coverage {
             coverage.reduce_for_draw(withdrawn_fg);

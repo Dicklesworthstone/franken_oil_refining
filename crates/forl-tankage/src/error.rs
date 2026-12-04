@@ -1,5 +1,5 @@
 use crate::{
-    CoverageError, CoverageVerdict, InventoryError, OriginError, ReferenceKind, SegClassId,
+    CoverageError, CoverageVerdict, ElementQualityReport, InventoryError, OriginError, QualityError, ReferenceKind, SegClassId,
     SimTimeNs, TankId,
 };
 use forl_stream::SplitError;
@@ -49,6 +49,8 @@ pub enum TankError {
     Coverage(CoverageError),
     NoRelease(TankId),
     ReleaseRejected(CoverageVerdict),
+    ModeledQuality(QualityError),
+    ModeledOffSpecification(ElementQualityReport),
 }
 
 impl TankError {
@@ -79,7 +81,7 @@ impl TankError {
 
     pub fn raised_by(&self) -> &'static str {
         match self {
-            Self::Inventory(_) | Self::Origin(_) => "forl-stream",
+            Self::Inventory(_) | Self::Origin(_) | Self::ModeledQuality(_) => "forl-stream",
             _ => "forl-tankage",
         }
     }
