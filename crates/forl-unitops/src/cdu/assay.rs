@@ -1,10 +1,14 @@
 //! Ideal atmospheric cuts on the measured TBP basis (§15.4). Boundaries and
 //! named-account recoveries are supplied by the operating point.
+mod slate;
+pub use slate::{AssaySlate, SlateError, SlateLot};
+
 use super::{CutCard, CutError, CutProducts, Draw, FeedAccount, Recoveries};
-use forl_assay::AssayCut;
+use forl_assay::{AsOf, AssayCut, EvidenceLane, SimTimeNs};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, TbpGrid};
 use forl_stream::{InventoryError, MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::Digest32;
+use std::ops::RangeInclusive;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AssayChargeError {
@@ -15,6 +19,16 @@ pub enum AssayChargeError {
     AssayAccountOverride(ComponentIx),
     Inventory(InventoryError),
     Cut(CutError),
+}
+
+impl AssayChargeError {
+    /// §15.4 refuses extrapolation beyond a measured potstill endpoint.
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::BeyondMeasuredEndpoint { .. } => Some(106),
+            _ => None,
+        }
+    }
 }
 
 /// Upper AET boundaries (°C) of off-gas, naphtha, kerosene, diesel and
@@ -52,6 +66,9 @@ pub struct AssayedCharge<'a> {
     inventory: StreamInventory,
     revision: Digest32,
     projection: Digest32,
+    base_layout: Digest32,
+    lane: EvidenceLane,
+    as_of: &'a AsOf<SimTimeNs>,
     endpoint_c: i16,
     residue: Option<ComponentIx>,
 }
@@ -89,6 +106,7 @@ impl<'a> AssayedCharge<'a> {
         ).map_err(AssayChargeError::Inventory)?;
         Ok(Self {
             layout, inventory, revision: cut.revision_digest(), projection: cut.digest(),
+            base_layout: cut.base_layout_digest(), lane: cut.lane(), as_of: cut.as_of(),
             endpoint_c: cut.endpoint_c(), residue: cut.residue_slot(),
         })
     }
@@ -106,34 +124,7 @@ impl<'a> AssayedCharge<'a> {
         cutpoints: AtmosphericCutpoints,
         companion_recoveries: impl IntoIterator<Item = (FeedAccount, Recoveries)>,
     ) -> Result<CutCard, AssayChargeError> {
-        if cutpoints.0[4] > self.endpoint_c {
-            return Err(AssayChargeError::BeyondMeasuredEndpoint {
-                requested_c: cutpoints.0[4], endpoint_c: self.endpoint_c,
-            });
-        }
-        let mut rows = Vec::new();
-        for &(ix, _) in self.layout.slots() {
-            if let Some((lower_c, _)) = TbpGrid::FiveDegrees.bounds_c(ix) {
-                if lower_c < self.endpoint_c {
-                    rows.push((FeedAccount::Component(ix), cutpoints.draw(lower_c).exclusive()));
-                }
-            }
-        }
-        if let Some(ix) = self.residue {
-            rows.push((FeedAccount::Component(ix), Draw::AtmosphericResidue.exclusive()));
-        }
-        for (account, recovery) in companion_recoveries {
-            match account {
-                FeedAccount::Component(ix) if !named_slot(self.layout, ix) => {
-                    return Err(AssayChargeError::AssayAccountOverride(ix));
-                }
-                FeedAccount::FreeTrace(TraceAccount::OrganicChlorine(ix)) => {
-                    return Err(AssayChargeError::AssayAccountOverride(ix));
-                }
-                _ => rows.push((account, recovery)),
-            }
-        }
-        CutCard::new(self.layout, rows).map_err(AssayChargeError::Cut)
+        atmospheric_card(self.layout, self.endpoint_c..=self.endpoint_c, self.residue, cutpoints, companion_recoveries)
     }
 
     /// Run the full supplied charge once. Named components and free traces
@@ -146,4 +137,42 @@ impl<'a> AssayedCharge<'a> {
         self.cut_card(cutpoints, companion_recoveries)?
             .run(self.layout, &self.inventory).map_err(AssayChargeError::Cut)
     }
+}
+
+fn atmospheric_card(
+    layout: &ComponentLayout,
+    measured_endpoints: RangeInclusive<i16>,
+    residues: impl IntoIterator<Item = ComponentIx>,
+    cutpoints: AtmosphericCutpoints,
+    companion_recoveries: impl IntoIterator<Item = (FeedAccount, Recoveries)>,
+) -> Result<CutCard, AssayChargeError> {
+    let shallowest = *measured_endpoints.start();
+    if cutpoints.0[4] > shallowest {
+        return Err(AssayChargeError::BeyondMeasuredEndpoint {
+            requested_c: cutpoints.0[4], endpoint_c: shallowest,
+        });
+    }
+    let mut rows = Vec::new();
+    for &(ix, _) in layout.slots() {
+        if let Some((lower_c, _)) = TbpGrid::FiveDegrees.bounds_c(ix)
+            && lower_c < *measured_endpoints.end()
+        {
+            rows.push((FeedAccount::Component(ix), cutpoints.draw(lower_c).exclusive()));
+        }
+    }
+    for ix in residues {
+        rows.push((FeedAccount::Component(ix), Draw::AtmosphericResidue.exclusive()));
+    }
+    for (account, recovery) in companion_recoveries {
+        match account {
+            FeedAccount::Component(ix) if !named_slot(layout, ix) => {
+                return Err(AssayChargeError::AssayAccountOverride(ix));
+            }
+            FeedAccount::FreeTrace(TraceAccount::OrganicChlorine(ix)) => {
+                return Err(AssayChargeError::AssayAccountOverride(ix));
+            }
+            _ => rows.push((account, recovery)),
+        }
+    }
+    CutCard::new(layout, rows).map_err(AssayChargeError::Cut)
 }

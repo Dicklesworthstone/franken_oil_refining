@@ -922,6 +922,17 @@ column and checks that mixing its draws reconstructs every original account.
     cargo run --locked -p forl-unitops --example assay_distillation
     cargo test --locked -p forl-unitops --test assay_distillation
 
+`AssaySlate::new` admits multiple lots onto one tank layout at a declared
+decision cutoff. Only lots on the same characterized basis, component roster,
+simulation world and evidence lane are admissible. A lot projected with later
+availability or ledger information refuses. The slate supplies both the native
+per-lot receipt inventories and their exact mixture. Distinct measured residue
+endpoints occupy separate slots, including bound chlorine, while equal
+endpoints share a slot. The shallowest measured endpoint limits the column's
+cut depth. Cargo origin attribution is supplied during tank receipt.
+
+    cargo test --locked -p forl-unitops --test assay_slate
+
 ## Clocked batch accumulation
 
 `network::batch_accumulator::BatchAccumulator` models two physical chambers

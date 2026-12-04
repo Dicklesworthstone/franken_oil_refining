@@ -1,4 +1,4 @@
-use crate::{AsOf, AssayAmounts, AssayRevision, AssayRights, DependencyRef, Digest32, ReferenceKind, SimTimeNs};
+use crate::{AsOf, AssayAmounts, AssayRevision, AssayRights, DependencyRef, Digest32, EvidenceLane, ReferenceKind, SimTimeNs};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, LayoutError, RecipientWeight, TbpBasisPair, TbpGrid};
 use forl_types::{Encoder, TimeRefusal};
 use std::collections::BTreeMap;
@@ -33,6 +33,9 @@ pub enum AssayCutError<E> {
 pub struct AssayCut<R> {
     layout: ComponentLayout,
     rows: BTreeMap<ComponentIx, AssayAmounts>,
+    base_layout: Digest32,
+    lane: EvidenceLane,
+    as_of: AsOf<SimTimeNs>,
     residue_slot: Option<ComponentIx>,
     endpoint_c: i16,
     revision: Digest32,
@@ -42,6 +45,10 @@ pub struct AssayCut<R> {
 
 impl<R> AssayCut<R> {
     pub fn layout(&self) -> &ComponentLayout { &self.layout }
+    /// Coarse TBP basis before any measured endpoint residue is appended.
+    pub fn base_layout_digest(&self) -> Digest32 { self.base_layout }
+    pub fn lane(&self) -> EvidenceLane { self.lane }
+    pub fn as_of(&self) -> &AsOf<SimTimeNs> { &self.as_of }
     pub fn rows(&self) -> &BTreeMap<ComponentIx, AssayAmounts> { &self.rows }
     pub fn residue_slot(&self) -> Option<ComponentIx> { self.residue_slot }
     pub fn endpoint_c(&self) -> i16 { self.endpoint_c }
@@ -169,6 +176,7 @@ impl AssayRevision {
             amount.encode(&mut out);
         }
         Ok(AssayCut {
+            base_layout: pair.coarse().digest(), lane: self.evidence().lane, as_of: cutoff.clone(),
             layout, rows, residue_slot, endpoint_c: self.endpoint_c(), revision: self.digest(),
             digest: Digest32::of("forl.assay.measured-cut.provisional.v1", &out.into_bytes()),
             receipts,
