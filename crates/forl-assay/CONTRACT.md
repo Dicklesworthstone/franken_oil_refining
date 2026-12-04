@@ -32,11 +32,47 @@ and emitted rows. Inputs and output rows use strict integer C0 semantics.
 No evaporation fit, inferred tail, REM completion, lot variability model or
 durable schema is part of this measured-input path. BD-105 remains open.
 
+## Whole-oil compatibility
+
+`compat::WieheScreen` takes declared, evidence-identified whole-oil point
+values in milli-SBN and milli-IN, plus the density in fg per ideal µL at 60°F.
+For each grade revision it converts actual mass to integral ideal volume.
+Missing cards, fractional volume at the declared grain and arithmetic overflow
+return typed errors. Same-grade mass is summed before conversion.
+
+A receipt compares `Σ(SBN × ideal volume)` to `max(IN) × total ideal volume`
+using integer arithmetic. The screen includes every positive identified grade
+throughout ingress. Its conservative presence rule requires fully resolved
+origins. The caller specifies a safety factor in thousandths and can distinguish
+a marginal path from an incompatible one. An all-zero IN roster with positive
+SBN has an explicit threshold-free margin.
+
+Under uniform mixing at fixed relative ingress rates, the difference between
+the weighted SBN sum and the IN threshold is affine in the fraction of the
+cargo admitted. Its zero gives the exact entry or exit fraction of an
+incompatible region. `assess_fill` returns this span, the opening and closing
+mixtures and the worst verdict. It treats equality at a real fill point as
+incompatible, and distinguishes an approached limiting value from a crossed
+threshold. `admit_fill` accepts only paths clearing the declared margin and
+retains the assessment on refusal. Separate chronological receipts use separate
+paths. Simultaneous parcel order does not affect the result.
+
+In the §20.3 synthetic example, loading the same heavy cargo into a light
+heel first exposes 7.5 volume units, or 82.5 after the light cargo arrives.
+This screen measures incompatible ingress. Deposited mass, residence-time
+kinetics, calibrated real-crude predictions, cracked-residue overrides and
+residual-card threshold reasoning require separate models. Native validation
+requires the authorized RCH/DSR hosts:
+
+    cargo test --locked -p forl-assay --test compat
+    cargo run --locked -p forl-unitops --example screened_crude
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "compatibility", paths = ["src/compat.rs"] },
   { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs"] },
 ]
 ```

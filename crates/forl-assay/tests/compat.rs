@@ -1,0 +1,87 @@
+//! Independent arithmetic for the TOY examples in §§15.6 and 20.3.
+use forl_assay::Digest32;
+use forl_assay::compat::{CompatError, CompatMargin, CompatVerdict, Fraction, WieheCard,
+    WieheMethod, WieheScreen};
+
+fn id(tag: u8) -> Digest32 { Digest32::from_bytes([tag; 32]) }
+fn card(tag: u8, sbn: u32, ins: u32, density: u64) -> WieheCard {
+    WieheCard { revision: id(tag), evidence: id(tag + 10), method: WieheMethod::SyntheticFixture,
+        density_fg_per_ul: density, sbn_milli: sbn * 1000, in_milli: ins * 1000 }
+}
+
+#[test]
+fn same_bulk_properties_do_not_decide_compatibility() {
+    let screen = WieheScreen::new([
+        card(1, 24, 0, 700), card(2, 62, 46, 900), card(3, 58, 28, 800),
+    ], 1400).unwrap();
+    let mixed = screen.assess_fill(&[], &[(id(1), 35000), (id(2), 45000)]).unwrap();
+    assert_eq!(mixed.closing().sbn_milli_times_ul, 43_000 * 100);
+    assert_eq!(mixed.closing().ideal_volume_ul, 100);
+    assert_eq!(mixed.closing().max_in_milli, 46_000);
+    assert_eq!(mixed.worst(), CompatVerdict::Incompatible);
+    assert_eq!(screen.admit_fill(&[], &[(id(3), 80000)]).unwrap().0.worst(), CompatVerdict::Compatible);
+}
+
+#[test]
+fn twenty_percent_heavy_crossing_exposes_eleven_times_more_volume_after_light_first() {
+    let screen = WieheScreen::new([card(1, 45, 20, 1), card(2, 95, 55, 1)], 1400).unwrap();
+    // Use 1000 µL per plan volume unit to keep the exact 7.5 and 82.5 visible.
+    let heavy_first = screen.assess_fill(&[(id(1), 30_000)], &[(id(2), 140_000)]).unwrap();
+    let light_first = screen.assess_fill(&[(id(1), 330_000)], &[(id(2), 140_000)]).unwrap();
+    assert_eq!(heavy_first.closing().verdict, CompatVerdict::Compatible);
+    assert_eq!(light_first.closing().verdict, CompatVerdict::Marginal);
+    for (report, exposed_ul) in [(heavy_first, 7_500), (light_first, 82_500)] {
+        assert_eq!(report.worst(), CompatVerdict::Incompatible);
+        let span = report.incompatible_span().unwrap();
+        assert_eq!(span.start, Fraction { numerator: 0, denominator: 1 });
+        assert_eq!(u128::from(report.incoming_ul()) * span.end.numerator, exposed_ul * span.end.denominator);
+    }
+}
+
+#[test]
+fn strict_equalities_distinguish_approached_limit_from_actual_crossing() {
+    let screen = WieheScreen::new([card(1, 40, 0, 1), card(2, 60, 40, 1), card(3, 20, 0, 1)], 1000).unwrap();
+    // The incoming heavy grade has IN=40. Every positive increment lifts the
+    // combined SBN strictly above 40, so the open right-hand limit is safe.
+    let safe = screen.admit_fill(&[(id(1), 1)], &[(id(2), 1)]).unwrap().0;
+    assert_eq!(safe.opening().unwrap().margin, CompatMargin::NoPositiveInsolubilityThreshold);
+    assert!(safe.incompatible_span().is_none());
+    // One unit heavy plus one unit paraffinic ends at exactly 40, which fails.
+    let equality = screen.assess_fill(&[(id(2), 1)], &[(id(3), 1)]).unwrap();
+    let end = equality.incompatible_span().unwrap();
+    assert_eq!(end.start, Fraction { numerator: 1, denominator: 1 });
+    assert_eq!(end.end, end.start);
+    assert_eq!(equality.worst(), CompatVerdict::Incompatible);
+    let patent = WieheScreen::new([card(2, 60, 40, 1), card(3, 20, 0, 1)], 1400).unwrap();
+    let at_margin = patent.assess_fill(&[(id(2), 9)], &[(id(3), 1)]).unwrap();
+    assert_eq!(at_margin.closing().margin, CompatMargin::Ratio(Fraction { numerator: 7, denominator: 5 }));
+    assert_eq!(at_margin.worst(), CompatVerdict::Marginal);
+}
+
+#[test]
+fn simultaneous_parts_combine_before_density_conversion_and_order_does_not_change_receipt() {
+    let screen = WieheScreen::new([card(1, 60, 40, 3), card(2, 20, 0, 2)], 1000).unwrap();
+    let combined = screen.assess_fill(&[], &[(id(1), 9), (id(2), 2)]).unwrap();
+    let permuted = screen.assess_fill(&[], &[(id(2), 2), (id(1), 4), (id(1), 5)]).unwrap();
+    assert_eq!(combined, permuted);
+    assert_eq!(combined.closing().margin, CompatMargin::Ratio(Fraction { numerator: 5, denominator: 4 }));
+    assert_eq!(combined.worst(), CompatVerdict::Compatible);
+    let sequential = screen.assess_fill(&[(id(2), 2)], &[(id(1), 9)]).unwrap();
+    assert_eq!(sequential.closing(), combined.closing());
+    assert_eq!(sequential.worst(), CompatVerdict::Incompatible);
+}
+
+#[test]
+fn missing_cards_fractional_grains_overflow_and_unsafe_paths_return_typed_errors() {
+    let screen = WieheScreen::new([card(1, 0, 0, 2), card(2, 60, 40, 1)], 1000).unwrap();
+    assert_eq!(screen.assess_fill(&[], &[(id(3), 1)]), Err(CompatError::UnknownCard(id(3))));
+    assert_eq!(screen.assess_fill(&[], &[(id(1), 3)]), Err(CompatError::FractionalMicrolitre(id(1))));
+    assert_eq!(screen.assess_fill(&[], &[(id(2), -1)]), Err(CompatError::NegativeMass(id(2))));
+    assert_eq!(screen.assess_fill(&[], &[]), Err(CompatError::EmptyFill));
+    assert_eq!(screen.assess_fill(&[(id(2), i128::from(u64::MAX))], &[(id(2), 1)]), Err(CompatError::Overflow));
+    let rejected = screen.admit_fill(&[], &[(id(1), 4)]);
+    assert!(matches!(rejected, Err(CompatError::PathRefused(report)) if report.closing().margin == CompatMargin::ZeroOverZero));
+    assert!(matches!(WieheScreen::new([card(1, 10, 0, 1), card(1, 20, 0, 1)], 1000),
+        Err(CompatError::DuplicateCard(_))));
+    assert!(matches!(WieheScreen::new([card(1, 10, 0, 0)], 1000), Err(CompatError::InvalidDensity(_))));
+}

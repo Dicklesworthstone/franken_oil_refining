@@ -1,6 +1,7 @@
 //! Crude assays resolved at a declared decision time and cut onto physical TBP slots.
 #![forbid(unsafe_code)]
 
+pub mod compat;
 mod cut;
 mod revision;
 

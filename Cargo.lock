@@ -690,6 +690,7 @@ dependencies = [
 name = "forl-unitops"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-balance",
  "forl-basis",
  "forl-qty",

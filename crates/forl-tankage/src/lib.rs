@@ -10,6 +10,7 @@
 mod availability;
 mod blend;
 mod characterized;
+mod compatibility;
 mod coverage;
 mod error;
 mod farm;
@@ -17,6 +18,7 @@ mod model;
 mod quality_release;
 mod segregation;
 
+pub use compatibility::{CrudeScreenError, ScreenedCrudeMovement};
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use availability::{
     TankAvailability, TankAvailabilityTransition, TankAvailabilityTransitionError,

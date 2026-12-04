@@ -323,11 +323,35 @@ blend refusal. Native validation remains pending on authorized RCH/DSR hosts:
 
     cargo test --locked -p forl-tankage --test availability
 
+## Screening whole-oil receivers
+
+`TankFarm::assess_crude_receipt` stages an ordinary native receipt and passes
+the complete opening stock and simultaneous inflow to a caller-supplied
+whole-oil screen. The two inputs are canonical grade-revision masses in fg.
+The opening stock includes its heel. Every positive origin must be identified.
+Opaque residuals and missing origin ledgers return a typed error before
+publication.
+
+`receive_screened_crude` stages the same native operation and publishes when
+the supplied admission screen passes. `transfer_screened_crude` stages the
+native two-tank movement first, then screens the actual apportioned child
+against the destination stock. Either failure leaves both endpoints intact.
+A successful receipt binds the native physical movement to the external
+screen's evidence digest. Ordinary physical receipts retain their original
+semantics. The composition root selects the screening policy for transactions
+that require compatibility admission.
+
+The `screened_crude` example in `forl-unitops` composes these operations
+with the assay crate's Wiehe rule. On authorized RCH/DSR hosts:
+
+    cargo test --locked -p forl-tankage --test screened_crude
+    cargo run --locked -p forl-unitops --example screened_crude
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "tankage", paths = ["src/availability.rs", "src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
+  { name = "tankage", paths = ["src/availability.rs", "src/blend.rs", "src/characterized.rs", "src/compatibility.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
 ]
 ```
