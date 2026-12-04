@@ -19,3 +19,12 @@ Provisional K1 bridge implementing declared-reference extensive enthalpy terms a
 ## Determinism
 
 C0 exact integer Joules for extensive enthalpy accounting on declared references.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/solid.rs", "src/vapor_pressure.rs"] },
+]
+```

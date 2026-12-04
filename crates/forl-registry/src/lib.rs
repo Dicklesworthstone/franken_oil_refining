@@ -102,6 +102,7 @@ registries!(
     schemas::DepsAllowlist,
     schemas::Gates,
     schemas::HumanBudget,
+    schemas::LocBudget,
     schemas::Milestones,
     schemas::OpenData02Rows,
     schemas::OwnerRulings,

@@ -26,3 +26,14 @@ C0 cross-ISA exact canonical length-delimited encoding (`forl_types::Encoder` / 
 ## Budget
 
 2–4 kLOC M6 target (§60.3).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "budget", paths = ["src/budget.rs"], forbid_imports = ["frame", "receipt"] },
+  { name = "frame", paths = ["src/frame.rs"], forbid_imports = ["receipt"] },
+  { name = "receipt", paths = ["src/receipt.rs"] },
+]
+```

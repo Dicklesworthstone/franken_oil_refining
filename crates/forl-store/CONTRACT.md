@@ -132,3 +132,13 @@ Not built:
 ## Budget and remaining scope
 
 This is a partial BD-034.1 delivery. Segment rotation, checkpoints and MMR proofs, orphan collection and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading, the vintage records with their as-of replay, the migration lock and the projection layer's in-memory index (with rebuild parity, as-of replay and the read-after-commit watermark) are delivered, while the fsqlite backend, checkpoint projection digests and projection encryption are not, and the vintage schema is not yet declared in the lock. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "log_core", paths = ["src/cas.rs", "src/cut.rs", "src/error.rs", "src/frame.rs", "src/journal.rs", "src/mmr.rs", "src/record.rs", "src/refusal.rs", "src/repair.rs", "src/snapshot.rs"], forbid_imports = ["projection"] },
+  { name = "projection", paths = ["src/migration.rs", "src/projection.rs", "src/registry.rs", "src/vintage.rs"] },
+]
+```

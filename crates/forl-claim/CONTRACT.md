@@ -32,3 +32,13 @@ C0/C1 pure deterministic functions over canonical bytes and sorted sets (`BTreeS
 ## Budget
 
 10–16 kLOC M6 target (§60.3).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "claim_core", paths = ["src/claim.rs", "src/evidence.rs", "src/state.rs"] },
+  { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
+]
+```

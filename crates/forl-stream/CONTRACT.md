@@ -101,3 +101,12 @@ native compilation/tests still require an authorized RCH/DSR worker:
 This slice does not supply RVP/ethanol, RON/MON, RT-70J distillation, density,
 volume shrinkage, temperature conversion, ASTM method passports, laboratory
 observations, certificates or lifting authority.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/tbp.rs", "src/transfer.rs"] },
+]
+```

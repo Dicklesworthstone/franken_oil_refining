@@ -169,3 +169,12 @@ On an authorized build host, run:
 
 The complete BD-060 bead remains open: these source checks do not substitute
 for its runtime, cross-ISA, calendar-registry or qualification requirements.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "des_clock", paths = ["src/order.rs", "src/queue.rs", "src/rate.rs", "src/schedule.rs"] },
+]
+```

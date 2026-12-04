@@ -21,3 +21,12 @@ Checked physical-accounting arithmetic: exact integer apportionment (`IntegerApp
 ## Determinism
 
 C0 exact cross-ISA integer conservation and stoichiometry checks.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "closure_and_audit", paths = ["src/attributed_reaction.rs", "src/attributed_reaction/**/*.rs", "src/closure.rs", "src/energy.rs", "src/guard.rs", "src/molecular_balance.rs", "src/plant_energy.rs", "src/reaction.rs", "src/realizability.rs", "src/realizability/**/*.rs", "src/trace.rs", "src/unit_step.rs"] },
+]
+```

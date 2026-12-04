@@ -30,3 +30,14 @@ The one `Cx`; typed §58.4 region rows and `Cx::restrict` narrowing; `JobBudget`
 ## Budget
 
 4–8 kLOC M6 target (§60.3). Every job declares cores, memory, and wall time (§72.2 rule 8).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "budget_and_seed", paths = ["src/budget.rs", "src/regions.rs", "src/seed_tree.rs"], forbid_imports = ["cx_and_clauses", "lab"] },
+  { name = "cx_and_clauses", paths = ["src/cx.rs", "src/clauses.rs"], forbid_imports = ["lab"] },
+  { name = "lab", paths = ["src/lab.rs"] },
+]
+```

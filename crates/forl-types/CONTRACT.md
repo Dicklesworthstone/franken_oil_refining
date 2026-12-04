@@ -145,3 +145,15 @@ registry/schema ratification are outstanding.
 ## Budget
 
 8–12 kLOC (§60.3).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
+  { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
+  { name = "time", paths = ["src/time.rs"], forbid_imports = ["refusals"] },
+  { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },
+]
+```

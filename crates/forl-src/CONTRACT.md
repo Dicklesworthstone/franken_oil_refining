@@ -248,3 +248,13 @@ and the `WK0-01`..`WK0-10` grammar.
 
 10–14 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
 (§72.2 rule 8).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "catalogue", paths = ["src/archive.rs", "src/catalogue.rs", "src/ids.rs", "src/schedule.rs", "src/vintage.rs"] },
+  { name = "rights", paths = ["src/grant.rs", "src/licence.rs", "src/rights.rs"] },
+]
+```

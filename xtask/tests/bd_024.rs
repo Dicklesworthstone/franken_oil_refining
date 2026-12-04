@@ -379,6 +379,20 @@ fn gate_ws(name: &str, c: &Value, w: &Path) -> PathBuf {
         std::fs::write(ws.join("registries/crates.toml"), text).unwrap();
     }
     generate_lockfile(&ws);
+    // Ensure stub crates carry a valid L-9 CONTRACT.md charter so G-WS-01's check-scope runs cleanly.
+    if let Ok(entries) = std::fs::read_dir(ws.join("crates")) {
+        for e in entries.flatten() {
+            let p = e.path();
+            let contract = p.join("CONTRACT.md");
+            if p.is_dir() && p.join("Cargo.toml").is_file() && !contract.exists() {
+                std::fs::write(
+                    &contract,
+                    "# stub contract\n\n```charter\nfamilies = [{ name = \"core\", paths = [\"src/**/*.rs\"] }]\n```\n",
+                )
+                .unwrap();
+            }
+        }
+    }
     ws
 }
 
@@ -540,6 +554,7 @@ fn gate_verdict_follows_online_owners() {
         ("BD-023", "closed"),
         ("BD-024", "closed"),
         ("BD-025", "closed"),
+        ("BD-027", "closed"),
     ];
     let closed = tracker_with(&w, "all-closed", &owners);
     let mut one_open = owners;
@@ -826,6 +841,7 @@ fn g_ws_01_online_set_wk0() {
         "L-2",
         "L-4",
         "L-5",
+        "L-9",
         "L-10",
         "L-11 unsafe",
         "milestone",

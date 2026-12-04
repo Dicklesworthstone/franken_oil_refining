@@ -1,0 +1,618 @@
+# FORL LOC budget registry (plan §60.3, §60.8; bead BD-027).
+# Read by `xtask loc` for per-crate 80%/100%/ceiling thresholds, ceremony cap (G-VV-RGR-09),
+# CapHit receipts (X2 #31), fixture-bytes budget, and bead-size lint (<= 3 kLOC/bead).
+
+schema = "forl.loc_budget.v1"
+counting_rule = "rust-nonblank-noncomment-v1"
+ceremony_cap_pct = 15.0
+ceremony_crates = ["forl-vv", "xtask"]
+bead_size_max_kloc = 3.0
+fixture_bytes_budget = 26214400
+fixture_globs = ["tests/fixtures/**", "**/generated_fixtures/**"]
+
+# Binding ceremony-cap measurement cadence per milestone (§60.8 item 7, X2 #31).
+# Repeat readings of the same (milestone, slot) emit at most one CapHit receipt.
+[cap_cadence]
+slots_per_milestone = 2
+slots = ["mid", "exit"]
+schedule = "mid-milestone and milestone-exit scheduled xtask loc readings"
+
+[[crate]]
+name = "forl-types"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { WK0 = 9.6, M0 = 0.4 }
+charter = "crates/forl-types/CONTRACT.md"
+justification = "Measured WK0 baseline (~5.7 kLOC with codec, descriptors, refusals, time) leaves room inside §60.3 8-12 kLOC for M0 calendars and event keys."
+
+[[crate]]
+name = "forl-qty"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M0 = 6.9, M2 = 1.1 }
+charter = "crates/forl-qty/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for S0-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-registry"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { WK0 = 4.3, M0 = 3.7 }
+charter = "crates/forl-registry/CONTRACT.md"
+justification = "Measured WK0 baseline (~7.7 kLOC including compiled Day-1 owner lint, TOML parser, and NFC tables) sits at the top of §60.3 5-8 kLOC."
+
+[[crate]]
+name = "forl-wire"
+planned_kloc = 3.0
+ceiling_kloc = 3.45
+by_phase = { M0 = 3.0 }
+charter = "crates/forl-wire/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 2-4 kLOC range for S0-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-runtime"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { WK0 = 4.5, M0 = 1.5 }
+charter = "crates/forl-runtime/CONTRACT.md"
+justification = "Measured WK0 baseline (~2.3 kLOC across budget, cx, lab, clauses) leaves headroom inside §60.3 4-8 kLOC for M0 supervision and DPOR campaigns."
+
+[[crate]]
+name = "forl-store"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { WK0 = 8.8, M0 = 0.4, M1 = 0.4, M2 = 0.4 }
+charter = "crates/forl-store/CONTRACT.md"
+justification = "Measured WK0 baseline (~2.9 kLOC log/CAS/projection) fits the §60.3 8-12 kLOC budget across WK0 and M0-M2 vintage/migration work."
+
+[[crate]]
+name = "forl-src"
+planned_kloc = 12.0
+ceiling_kloc = 13.8
+by_phase = { WK0 = 12.0 }
+charter = "crates/forl-src/CONTRACT.md"
+justification = "Measured WK0 baseline (~2.6 kLOC archive/catalogue/rights) fits §60.3 10-14 kLOC across WK0 archive and M0 rights derivation."
+
+[[crate]]
+name = "forl-signer"
+planned_kloc = 3.0
+ceiling_kloc = 3.45
+by_phase = { M0 = 1.0, M2 = 2.0 }
+charter = "crates/forl-signer/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 2-4 kLOC range for S1-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-claim"
+planned_kloc = 13.0
+ceiling_kloc = 14.95
+by_phase = { M0 = 5.3, M1 = 1.7, M2 = 1.7, M4 = 4.3 }
+charter = "crates/forl-claim/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 10-16 kLOC range for K-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-basis"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M0 = 7.5, M3 = 0.5 }
+charter = "crates/forl-basis/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-stream"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M0 = 8.0 }
+charter = "crates/forl-stream/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-balance"
+planned_kloc = 5.0
+ceiling_kloc = 5.75
+by_phase = { M0 = 4.7, M1 = 0.3 }
+charter = "crates/forl-balance/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-6 kLOC range for K-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-assay"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 10.0 }
+charter = "crates/forl-assay/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-thermo-bridge"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 7.1, M2 = 0.9 }
+charter = "crates/forl-thermo-bridge/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-unitops"
+planned_kloc = 32.0
+ceiling_kloc = 36.8
+by_phase = { M1 = 10.3, M2 = 9.5, M3 = 6.1, M6 = 6.1 }
+charter = "crates/forl-unitops/CONTRACT.md"
+justification = "Measured baseline (~22.3 kLOC across 25 UnitKinds) sits cleanly inside §60.3 25-40 kLOC across M1-M6 rungs."
+
+[[crate]]
+name = "forl-flowsheet"
+planned_kloc = 15.0
+ceiling_kloc = 17.25
+by_phase = { M1 = 12.9, M5 = 1.6, M6 = 0.5 }
+charter = "crates/forl-flowsheet/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 12-18 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-emissions"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 8.0 }
+charter = "crates/forl-emissions/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-tankage"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 10.0 }
+charter = "crates/forl-tankage/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-recon"
+planned_kloc = 14.0
+ceiling_kloc = 16.1
+by_phase = { M1 = 7.3, M2 = 6.7 }
+charter = "crates/forl-recon/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 12-16 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-plan"
+planned_kloc = 13.0
+ceiling_kloc = 14.95
+by_phase = { M1 = 5.4, M3 = 4.3, M4 = 2.2, M6 = 1.1 }
+charter = "crates/forl-plan/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 10-16 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-integrity"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M4 = 8.0 }
+charter = "crates/forl-integrity/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M4; to be refined from measured slices."
+
+[[crate]]
+name = "forl-contract"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 6.3, M2 = 0.6, M4 = 2.5, M5 = 0.6 }
+charter = "crates/forl-contract/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-rulebook"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 8.7, M2 = 1.3 }
+charter = "crates/forl-rulebook/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-ledger"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 6.9, M3 = 1.1 }
+charter = "crates/forl-ledger/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-warrant"
+planned_kloc = 5.0
+ceiling_kloc = 5.75
+by_phase = { M0 = 0.9, M1 = 3.7, M2 = 0.4 }
+charter = "crates/forl-warrant/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-6 kLOC range for K-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-gym-contract"
+planned_kloc = 6.5
+ceiling_kloc = 7.475
+by_phase = { M1 = 5.2, M2 = 1.3 }
+charter = "crates/forl-gym-contract/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 5-8 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-lab"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 1.2, M3 = 4.3, M4 = 2.5 }
+charter = "crates/forl-lab/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for K-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-clock"
+planned_kloc = 4.5
+ceiling_kloc = 5.175
+by_phase = { M0 = 4.2, M6 = 0.3 }
+charter = "crates/forl-clock/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 3-6 kLOC range for E-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-calib"
+planned_kloc = 6.5
+ceiling_kloc = 7.475
+by_phase = { M1 = 0.9, M2 = 1.4, M4 = 4.2 }
+charter = "crates/forl-calib/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 5-8 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-opt"
+planned_kloc = 11.0
+ceiling_kloc = 12.65
+by_phase = { M1 = 4.2, M3 = 5.8, M4 = 1.0 }
+charter = "crates/forl-opt/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-14 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-truth"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 7.8, M4 = 0.2 }
+charter = "crates/forl-truth/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-observe"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 8.0 }
+charter = "crates/forl-observe/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-events"
+planned_kloc = 6.5
+ceiling_kloc = 7.475
+by_phase = { M1 = 6.5 }
+charter = "crates/forl-events/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 5-8 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-plannermodel"
+planned_kloc = 6.5
+ceiling_kloc = 7.475
+by_phase = { M1 = 6.5 }
+charter = "crates/forl-plannermodel/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 5-8 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-archetype"
+planned_kloc = 16.0
+ceiling_kloc = 18.4
+by_phase = { M1 = 9.0, M2 = 6.3, M4 = 0.7 }
+charter = "crates/forl-archetype/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 14-18 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-market"
+planned_kloc = 15.0
+ceiling_kloc = 17.25
+by_phase = { M1 = 4.5, M2 = 0.8, M3 = 4.8, M5 = 4.9 }
+charter = "crates/forl-market/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 12-18 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-calib-market"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 8.0 }
+charter = "crates/forl-calib-market/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-world"
+planned_kloc = 11.0
+ceiling_kloc = 12.65
+by_phase = { M1 = 5.6, M2 = 0.2, M3 = 1.9, M4 = 1.2, M5 = 2.1 }
+charter = "crates/forl-world/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-14 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-whatif"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M2 = 6.0 }
+charter = "crates/forl-whatif/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for E-layer crate starting at M2; to be refined from measured slices."
+
+[[crate]]
+name = "forl-scenario"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 8.0 }
+charter = "crates/forl-scenario/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-gym"
+planned_kloc = 12.0
+ceiling_kloc = 13.8
+by_phase = { M1 = 10.2, M2 = 0.9, M3 = 0.2, M4 = 0.7 }
+charter = "crates/forl-gym/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 10-14 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-marks"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M1 = 5.6, M2 = 0.4 }
+charter = "crates/forl-marks/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-baselines"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M1 = 4.8, M3 = 1.2 }
+charter = "crates/forl-baselines/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for E-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-policy"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M2 = 6.0 }
+charter = "crates/forl-policy/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for E-layer crate starting at M2; to be refined from measured slices."
+
+[[crate]]
+name = "forl-treasury"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M3 = 7.9, M5 = 2.1 }
+charter = "crates/forl-treasury/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for E-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-capital"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M4 = 3.0, M5 = 5.0 }
+charter = "crates/forl-capital/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M4; to be refined from measured slices."
+
+[[crate]]
+name = "forl-workforce"
+planned_kloc = 6.5
+ceiling_kloc = 7.475
+by_phase = { M4 = 6.5 }
+charter = "crates/forl-workforce/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 5-8 kLOC range for E-layer crate starting at M4; to be refined from measured slices."
+
+[[crate]]
+name = "forl-compile"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M3 = 8.0 }
+charter = "crates/forl-compile/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-voi"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M3 = 3.8, M4 = 2.2 }
+charter = "crates/forl-voi/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for E-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-synth"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M5 = 8.0 }
+charter = "crates/forl-synth/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for E-layer crate starting at M5; to be refined from measured slices."
+
+[[crate]]
+name = "forl-ingest"
+planned_kloc = 19.0
+ceiling_kloc = 21.85
+by_phase = { M0 = 19.0 }
+charter = "crates/forl-ingest/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 16-22 kLOC range for V-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-crosswalk"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M0 = 10.0 }
+charter = "crates/forl-crosswalk/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for V-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-public"
+planned_kloc = 15.0
+ceiling_kloc = 17.25
+by_phase = { M0 = 5.4, M1 = 2.9, M2 = 6.7 }
+charter = "crates/forl-public/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 12-18 kLOC range for V-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-geo-sa"
+planned_kloc = 4.0
+ceiling_kloc = 4.6
+by_phase = { M2 = 4.0 }
+charter = "crates/forl-geo-sa/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 3-5 kLOC range for V-layer crate starting at M2; to be refined from measured slices."
+
+[[crate]]
+name = "forl-matdb"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M0 = 2.3, M1 = 1.5, M2 = 0.2, M3 = 2.0 }
+charter = "crates/forl-matdb/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for V-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-fa-bridge"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 3.7, M2 = 0.3, M3 = 4.0 }
+charter = "crates/forl-fa-bridge/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for V-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-warrantd"
+planned_kloc = 5.0
+ceiling_kloc = 5.75
+by_phase = { M2 = 3.8, M5 = 1.2 }
+charter = "crates/forl-warrantd/CONTRACT.md"
+justification = "Daemon surface under §60.3 <=6 kLOC split across M2 dormant core and M5 four dispatch features."
+
+[[crate]]
+name = "forl-dispatch-null"
+planned_kloc = 2.0
+ceiling_kloc = 2.3
+by_phase = { M2 = 2.0 }
+charter = "crates/forl-dispatch-null/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 1-3 kLOC range for V-layer crate starting at M2; to be refined from measured slices."
+
+[[crate]]
+name = "forl-dispatch-etrm-file"
+planned_kloc = 2.0
+ceiling_kloc = 2.3
+by_phase = { M5 = 2.0 }
+charter = "crates/forl-dispatch-etrm-file/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 1-3 kLOC range for V-layer crate starting at M5; to be refined from measured slices."
+
+[[crate]]
+name = "forl-dispatch-nomination-file"
+planned_kloc = 2.0
+ceiling_kloc = 2.3
+by_phase = { M5 = 2.0 }
+charter = "crates/forl-dispatch-nomination-file/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 1-3 kLOC range for V-layer crate starting at M5; to be refined from measured slices."
+
+[[crate]]
+name = "forl-dispatch-lims-req"
+planned_kloc = 2.0
+ceiling_kloc = 2.3
+by_phase = { M5 = 2.0 }
+charter = "crates/forl-dispatch-lims-req/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 1-3 kLOC range for V-layer crate starting at M5; to be refined from measured slices."
+
+[[crate]]
+name = "forl-dispatch-cmms-req"
+planned_kloc = 2.0
+ceiling_kloc = 2.3
+by_phase = { M5 = 2.0 }
+charter = "crates/forl-dispatch-cmms-req/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 1-3 kLOC range for V-layer crate starting at M5; to be refined from measured slices."
+
+[[crate]]
+name = "forl-arena"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 3.0, M2 = 4.6, M3 = 0.3, M4 = 1.5, M6 = 0.6 }
+charter = "crates/forl-arena/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 8-12 kLOC range for V-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-fsim-worker"
+planned_kloc = 4.5
+ceiling_kloc = 5.175
+by_phase = { M0 = 2.6, M4 = 0.1, M6 = 1.8 }
+charter = "workers/fsim-worker/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 3-6 kLOC range for V-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-search-worker"
+planned_kloc = 3.0
+ceiling_kloc = 3.45
+by_phase = { M3 = 3.0 }
+charter = "workers/search-worker/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 2-4 kLOC range for V-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-surface"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M1 = 6.6, M4 = 1.4 }
+charter = "crates/forl-surface/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for U-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-render"
+planned_kloc = 4.5
+ceiling_kloc = 5.175
+by_phase = { M1 = 3.7, M4 = 0.8 }
+charter = "crates/forl-render/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 3-6 kLOC range for U-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-cli"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M0 = 2.1, M1 = 3.9 }
+charter = "crates/forl-cli/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for U-layer crate starting at M0; to be refined from measured slices."
+
+[[crate]]
+name = "forl-tui"
+planned_kloc = 8.0
+ceiling_kloc = 9.2
+by_phase = { M3 = 8.0 }
+charter = "crates/forl-tui/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 6-10 kLOC range for U-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-mcp"
+planned_kloc = 6.0
+ceiling_kloc = 6.9
+by_phase = { M1 = 3.6, M2 = 2.4 }
+charter = "surfaces/mcp/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 4-8 kLOC range for U-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-gymnasium"
+planned_kloc = 3.0
+ceiling_kloc = 3.45
+by_phase = { M3 = 3.0 }
+charter = "annex/gymnasium/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 2-4 kLOC range for U-layer crate starting at M3; to be refined from measured slices."
+
+[[crate]]
+name = "forl-verify"
+planned_kloc = 10.0
+ceiling_kloc = 11.5
+by_phase = { M1 = 8.5, M2 = 0.4, M3 = 0.4, M6 = 0.7 }
+charter = "crates/forl-verify/CONTRACT.md"
+justification = "Offline verifier under §60.3 <=12 kLOC covering M1 verify-core through M6 confirmation receipts."
+
+[[crate]]
+name = "forl-conformance"
+planned_kloc = 4.5
+ceiling_kloc = 5.175
+by_phase = { M1 = 4.3, M5 = 0.2 }
+charter = "crates/forl-conformance/CONTRACT.md"
+justification = "Initial M6 target inside §60.3 3-6 kLOC range for T-layer crate starting at M1; to be refined from measured slices."
+
+[[crate]]
+name = "forl-vv"
+planned_kloc = 20.0
+ceiling_kloc = 23.0
+by_phase = { M0 = 3.0, M1 = 5.8, M2 = 1.9, M3 = 3.5, M4 = 2.6, M5 = 0.9, M6 = 2.3 }
+charter = "crates/forl-vv/CONTRACT.md"
+justification = "Ceremony-capped crate (§60.3 cap); provisional M0-M6 allocation subject to the binding 15% combined vv+xtask workspace cap (G-VV-RGR-09)."
+
+[[crate]]
+name = "xtask"
+planned_kloc = 20.0
+ceiling_kloc = 23.0
+by_phase = { WK0 = 14.0, M0 = 6.0 }
+charter = "xtask/CONTRACT.md"
+justification = "Ceremony-capped crate (§60.3 cap); measured WK0 workspace lint suite (~17.7 kLOC) subject to the binding 15% combined vv+xtask workspace cap (G-VV-RGR-09)."

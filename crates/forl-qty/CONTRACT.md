@@ -23,3 +23,14 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 ## Budget
 
 M6 target: 6–10 kLOC (§60.3).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "unit_core", paths = ["src/unit.rs"], forbid_imports = ["volume", "exact"] },
+  { name = "volume", paths = ["src/volume.rs"] },
+  { name = "exact", paths = ["src/exact.rs"] },
+]
+```

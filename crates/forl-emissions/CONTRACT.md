@@ -148,3 +148,12 @@ RCH worker or DSR build host:
 ```sh
 cargo test --locked -p forl-emissions --test bd_121
 ```
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "emissions", paths = ["src/period.rs", "src/physical.rs", "src/routes.rs", "src/window.rs"] },
+]
+```

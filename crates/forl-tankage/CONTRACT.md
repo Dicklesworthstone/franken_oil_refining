@@ -240,3 +240,12 @@ RCH/DSR worker:
 This is an estimated homogeneous Newtonian-oil model at a supplied temperature.
 No assay, method qualification, laboratory observation, temperature conversion,
 volume shrinkage or product-release authority is manufactured.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "tankage", paths = ["src/blend.rs", "src/characterized.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/segregation.rs"] },
+]
+```

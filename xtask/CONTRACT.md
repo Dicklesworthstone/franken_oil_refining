@@ -34,3 +34,14 @@ The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`,
 ## Budget
 
 Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall time in their job manifests (§72.2 rule 8).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
+  { name = "cli", paths = ["src/cli.rs", "src/cli/**/*.rs"] },
+  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
+  { name = "infra", paths = ["src/archive_verify.rs", "src/fsleaf.rs", "src/receipt.rs", "src/target_dir.rs", "src/tree.rs"], forbid_imports = ["cli"] },
+]
+```

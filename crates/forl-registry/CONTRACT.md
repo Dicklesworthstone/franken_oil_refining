@@ -59,3 +59,14 @@ entry and writes `evidence/BD-032/`.
 
 5–8 kLOC (§60.3; mining §28.4 overrun protocol, §60.8). Every job it runs declares cores, memory and wall time
 (§72.2 rule 8).
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "parser_core", paths = ["src/error.rs", "src/ids.rs", "src/nfc.rs", "src/nfc_tables.rs", "src/phase.rs", "src/read.rs", "src/toml.rs"], forbid_imports = ["schemas", "owner_lint"] },
+  { name = "schemas", paths = ["src/schemas/**/*.rs"] },
+  { name = "owner_lint", paths = ["src/owner_lint.rs"] },
+]
+```

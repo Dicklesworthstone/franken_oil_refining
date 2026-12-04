@@ -924,3 +924,12 @@ The implementation session performed source reviews and Rust parsing where the
 workspace remained available. Native compilation and test execution were not
 available because no authorized remote worker was configured; these tests are
 regression coverage to run, not claimed passing evidence.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/envelope.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
+]
+```

@@ -856,3 +856,261 @@ impl RegistrySchema for ClosePolicy {
         })
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// loc_budget.toml (BD-027; §60.8, G-VV-RGR-09, X2 #31, P1 ruling S1 G02-Q2)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The LOC budget registry schema (BD-027).
+pub struct LocBudget;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CapCadence {
+    pub slots_per_milestone: u32,
+    pub slots: Vec<String>,
+    pub schedule: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct LocCrateRow {
+    pub name: String,
+    pub planned_kloc: f64,
+    pub ceiling_kloc: f64,
+    pub by_phase: BTreeMap<String, f64>,
+    pub charter: String,
+    pub justification: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct BudgetAmendment {
+    pub id: String,
+    pub krate: String,
+    pub new_scope: String,
+    pub gate_served: String,
+    pub new_planned_kloc: f64,
+    pub owner_approval_role: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct LocBudgetRows {
+    pub counting_rule: String,
+    pub ceremony_cap_pct: f64,
+    pub ceremony_crates: Vec<String>,
+    pub bead_size_max_kloc: f64,
+    pub fixture_bytes_budget: u64,
+    pub fixture_globs: Vec<String>,
+    pub cap_cadence: CapCadence,
+    pub crates: BTreeMap<String, LocCrateRow>,
+    pub amendments: Vec<BudgetAmendment>,
+}
+
+const LOC_BUDGET: &str = "loc_budget";
+
+fn valid_amend_id(s: &str) -> bool {
+    let Some(num) = s.strip_prefix("BUDGET-AMEND-") else {
+        return false;
+    };
+    num.len() == 3 && num.bytes().all(|b| b.is_ascii_digit())
+}
+
+impl RegistrySchema for LocBudget {
+    const NAME: &'static str = LOC_BUDGET;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "BD-027";
+    type Rows = LocBudgetRows;
+
+    fn count(rows: &LocBudgetRows) -> usize {
+        rows.crates.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<LocBudgetRows> {
+        let doc = document(LOC_BUDGET, bytes)?;
+        let mut root = Obj::root(LOC_BUDGET, &doc);
+        let schema = root.str("schema")?;
+        if schema != "forl.loc_budget.v1" {
+            return root.fail(
+                ErrorKind::BadValue,
+                "schema",
+                format!("expected forl.loc_budget.v1, got {schema:?}"),
+            );
+        }
+        let counting_rule = root.text("counting_rule")?;
+        let ceremony_cap_pct = root.float("ceremony_cap_pct")?;
+        if !(ceremony_cap_pct > 0.0 && ceremony_cap_pct <= 100.0) {
+            return root.fail(
+                ErrorKind::BadValue,
+                "ceremony_cap_pct",
+                "ceremony_cap_pct must lie in (0, 100]",
+            );
+        }
+        let ceremony_crates = root.strs("ceremony_crates")?;
+        let bead_size_max_kloc = root.float("bead_size_max_kloc")?;
+        if bead_size_max_kloc <= 0.0 {
+            return root.fail(
+                ErrorKind::BadValue,
+                "bead_size_max_kloc",
+                "must be positive",
+            );
+        }
+        let fixture_bytes_budget: u64 = root.uint("fixture_bytes_budget")?;
+        let fixture_globs = root.strs("fixture_globs")?;
+
+        let mut cad = root.table("cap_cadence")?;
+        let slots_per_milestone: u32 = cad.uint("slots_per_milestone")?;
+        let slots = cad.strs("slots")?;
+        let schedule = cad.text("schedule")?;
+        if slots_per_milestone == 0 || slots.len() != slots_per_milestone as usize {
+            return Err(cad.invariant(
+                "loc_budget/cap-cadence-slots",
+                "slots",
+                "cap_cadence must declare a positive slots_per_milestone matching slots.len()",
+            ));
+        }
+        let unique_slots: BTreeSet<&str> = slots.iter().map(String::as_str).collect();
+        if unique_slots.len() != slots.len() || slots.iter().any(|s| s.trim().is_empty()) {
+            return Err(cad.invariant(
+                "loc_budget/cap-cadence-unique",
+                "slots",
+                "cap_cadence slots must be non-empty and unique",
+            ));
+        }
+        cad.finish()?;
+        let cap_cadence = CapCadence {
+            slots_per_milestone,
+            slots,
+            schedule,
+        };
+
+        let mut crates = BTreeMap::new();
+        for mut c in root.tables("crate")? {
+            let name = c.str("name")?;
+            if !crate_name(&name) {
+                return c.fail(
+                    ErrorKind::BadValue,
+                    "name",
+                    format!("bad crate name {name:?}"),
+                );
+            }
+            c.set_row(name.clone());
+            let planned_kloc = c.float("planned_kloc")?;
+            if planned_kloc <= 0.0 {
+                return c.fail(ErrorKind::BadValue, "planned_kloc", "must be positive");
+            }
+            let ceiling_kloc = c.float("ceiling_kloc")?;
+            if (ceiling_kloc - planned_kloc * 1.15).abs() > 1e-4 {
+                return Err(c.invariant(
+                    "loc_budget/ceiling-115",
+                    "ceiling_kloc",
+                    format!(
+                        "ceiling_kloc ({ceiling_kloc}) must equal 1.15 * planned_kloc ({})",
+                        planned_kloc * 1.15
+                    ),
+                ));
+            }
+            let mut bp_obj = c.table("by_phase")?;
+            let bp_keys: Vec<String> = bp_obj.raw().keys().cloned().collect();
+            let mut by_phase = BTreeMap::new();
+            let mut sum = 0.0;
+            for k in bp_keys {
+                let v = bp_obj.float(&k)?;
+                if v < 0.0 {
+                    return bp_obj.fail(ErrorKind::BadValue, &k, "phase allocation must be >= 0");
+                }
+                sum += v;
+                by_phase.insert(k, v);
+            }
+            bp_obj.finish()?;
+            if by_phase.is_empty() || (sum - planned_kloc).abs() > 1e-4 {
+                return Err(c.invariant(
+                    "loc_budget/by-phase-sum",
+                    "by_phase",
+                    format!("sum(by_phase)={sum:.4} must equal planned_kloc={planned_kloc:.4}"),
+                ));
+            }
+            let charter = c.text("charter")?;
+            let justification = c.text("justification")?;
+            c.finish()?;
+            if crates
+                .insert(
+                    name.clone(),
+                    LocCrateRow {
+                        name: name.clone(),
+                        planned_kloc,
+                        ceiling_kloc,
+                        by_phase,
+                        charter,
+                        justification,
+                    },
+                )
+                .is_some()
+            {
+                return Err(invariant(
+                    LOC_BUDGET,
+                    "loc_budget/duplicate-crate",
+                    &name,
+                    "name",
+                    "duplicate crate budget row",
+                ));
+            }
+        }
+
+        let mut amendments = Vec::new();
+        let mut seen_amends = BTreeSet::new();
+        for mut a in root.opt_tables("amendment")? {
+            let id = a.text("id")?;
+            a.set_row(id.clone());
+            if !valid_amend_id(&id) {
+                return a.fail(
+                    ErrorKind::BadValue,
+                    "id",
+                    format!("expected BUDGET-AMEND-nnn, got {id:?}"),
+                );
+            }
+            if !seen_amends.insert(id.clone()) {
+                return Err(a.invariant(
+                    "loc_budget/duplicate-amendment",
+                    "id",
+                    "BUDGET-AMEND-nnn number reused",
+                ));
+            }
+            let krate = a.str("crate")?;
+            if !crate_name(&krate) {
+                return a.fail(
+                    ErrorKind::BadValue,
+                    "crate",
+                    format!("bad crate name {krate:?}"),
+                );
+            }
+            let new_scope = a.text("new_scope")?;
+            let gate_served = a.text("gate_served")?;
+            let new_planned_kloc = a.float("new_planned_kloc")?;
+            if new_planned_kloc <= 0.0 {
+                return a.fail(ErrorKind::BadValue, "new_planned_kloc", "must be positive");
+            }
+            let owner_approval_role = a.text("owner_approval_role")?;
+            a.finish()?;
+            amendments.push(BudgetAmendment {
+                id,
+                krate,
+                new_scope,
+                gate_served,
+                new_planned_kloc,
+                owner_approval_role,
+            });
+        }
+
+        root.finish()?;
+        Ok(LocBudgetRows {
+            counting_rule,
+            ceremony_cap_pct,
+            ceremony_crates,
+            bead_size_max_kloc,
+            fixture_bytes_budget,
+            fixture_globs,
+            cap_cadence,
+            crates,
+            amendments,
+        })
+    }
+}

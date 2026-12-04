@@ -22,3 +22,12 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 ## Determinism
 
 C0 exact integer / canonical ordering for layouts and apportionments; TBP projections are pure functions of declared knots.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "basis_core", paths = ["src/layout.rs", "src/realizability.rs", "src/structural.rs", "src/tbp.rs", "src/tbp_curve.rs", "src/tbp_named.rs"] },
+]
+```

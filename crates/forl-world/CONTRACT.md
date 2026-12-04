@@ -404,3 +404,14 @@ On an authorized RCH worker or DSR build host:
 Source/API review, WASM formatting, Rust syntax parsing and independent arithmetic
 checks were completed. These native tests and the executable fixture require an
 authorized Rust build worker; they have not been compiled or run in this session.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
+  { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },
+  { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },
+]
+```

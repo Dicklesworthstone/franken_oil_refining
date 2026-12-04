@@ -4,8 +4,9 @@
 mod fsleaf_cmd;
 
 use crate::{
-    budget_parity, check_caps, check_claims, check_deps, check_libm, close_lint, deps_lint,
-    milestone, one_id, receipt, refusal_lint, roster, target_dir, tree, unsafe_lint, wip,
+    budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
+    deps_lint, loc, milestone, one_id, receipt, refusal_lint, roster, target_dir, tree,
+    unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -41,6 +42,15 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask check-libm [--root DIR] [--registry FILE] [--tags FILE] [--crate NAME] [--json]
                                                       L-8: no platform transcendentals / powi and no HashMap or
                                                       HashSet in K or C0/C1-tagged modules (BD-090)
+  xtask check-scope [--root DIR] [--crate NAME] [--json]
+                                                      L-9: map every module to its CONTRACT.md charter family and
+                                                      enforce forbid_imports including pub use re-exports (BD-027)
+  xtask loc [--root DIR] [--budget FILE] [--crates FILE] [--issues FILE] [--milestone PHASE] [--slot SLOT]
+            [--commit SHA] [--cap-hits FILE] [--ceiling-hits FILE] [--delta CRATE=N]... [--base DIR]
+            [--program-ceiling-kloc F] [--skip-bead-size] [--json]
+                                                      LOC budgets (80%/100%/115% ceiling + BUDGET-AMEND-nnn),
+                                                      vv+xtask <= 15% ceremony cap, CapHit receipts, fixture-bytes
+                                                      budget, and bead-size lint (<= 3 kLOC/bead; BD-027)
   xtask check-claims [--root DIR] [--registry FILE] [--only L-6|INV-RET-01]... [--crate NAME]
                                                       L-6 (INV-QTY-05: no bare f64 for money/inventory in public K/E
                                                       signatures; BD-043.3) and INV-RET-01 (no bare Quantity return
@@ -135,6 +145,8 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["check-claims"], "L-6"),
     (&["check-claims"], "INV-RET-01"),
     (&["check-libm"], "L-8"),
+    (&["check-scope"], "L-9"),
+    (&["loc"], "LOC"),
 ];
 
 fn err(msg: &str) -> i32 {
@@ -191,6 +203,8 @@ pub fn run(args: &[String]) -> i32 {
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
         ["check-caps", ..] => check_caps_cmd(&args[1..]),
         ["check-libm", ..] => check_libm_cmd(&args[1..]),
+        ["check-scope", ..] => check_scope_cmd(&args[1..]),
+        ["loc", ..] => loc_cmd(&args[1..]),
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
@@ -1693,6 +1707,180 @@ fn check_libm_cmd(args: &[String]) -> i32 {
         }
         Err((code, msg)) => {
             eprintln!("xtask: check-libm: {msg}");
+            code
+        }
+    }
+}
+
+fn check_scope_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags("check-scope", args, &["--root", "--crate"], &["--json"]) {
+        return code;
+    }
+    let root = root_of(args);
+    let filter_crate = opt(args, "--crate");
+    match check_scope::check_workspace(&root, filter_crate.as_deref()) {
+        Ok(rep) => {
+            print_json(&json!({
+                "kind": "header",
+                "schema": check_scope::SCHEMA,
+                "crates": rep.crates_checked,
+                "modules_checked": rep.modules_checked,
+            }));
+            for w in &rep.warnings {
+                eprintln!(
+                    "warning: {} [{}] {}: {}",
+                    w.rule, w.krate, w.family, w.detail
+                );
+                print_json(&w.to_json());
+            }
+            for f in &rep.findings {
+                eprintln!(
+                    "{} {}:{} [{} -> {}]: {}",
+                    f.rule, f.file, f.line, f.from_family, f.to_family, f.detail
+                );
+                print_json(&f.to_json());
+            }
+            let exit = if rep.findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "warnings": rep.warnings.len(),
+                "findings": rep.findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: check-scope: {msg}");
+            code
+        }
+    }
+}
+
+fn loc_cmd(args: &[String]) -> i32 {
+    if let Err(code) = validate_flags(
+        "loc",
+        args,
+        &[
+            "--root",
+            "--budget",
+            "--crates",
+            "--issues",
+            "--milestone",
+            "--slot",
+            "--commit",
+            "--cap-hits",
+            "--ceiling-hits",
+            "--delta",
+            "--base",
+            "--program-ceiling-kloc",
+        ],
+        &["--skip-bead-size", "--json"],
+    ) {
+        return code;
+    }
+    let root = root_of(args);
+    let budget_path = opt(args, "--budget")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/loc_budget.toml"));
+    let crates_path = opt(args, "--crates")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/crates.toml"));
+    let issues_path = match opt(args, "--issues") {
+        Some(p) => Some(PathBuf::from(p)),
+        None => {
+            let def = root.join(".beads/issues.jsonl");
+            def.is_file().then_some(def)
+        }
+    };
+    let milestone = opt(args, "--milestone").unwrap_or_else(|| "WK0".to_string());
+    let slot = opt(args, "--slot");
+    let commit = opt(args, "--commit").unwrap_or_else(|| "working-tree".to_string());
+    let cap_hits_path = opt(args, "--cap-hits").map(PathBuf::from);
+    let ceiling_hits_path = opt(args, "--ceiling-hits").map(PathBuf::from);
+    let base_root = opt(args, "--base").map(PathBuf::from);
+    let skip_bead_size = args.iter().any(|a| a == "--skip-bead-size");
+
+    let mut deltas = BTreeMap::new();
+    for raw in multi(args, "--delta") {
+        let Some((k, v)) = raw.split_once('=') else {
+            return err(&format!("loc: --delta `{raw}` must be CRATE=SIGNED_INT"));
+        };
+        let Ok(n) = v.parse::<i64>() else {
+            return err(&format!("loc: --delta `{raw}` has invalid integer `{v}`"));
+        };
+        deltas.insert(k.to_string(), n);
+    }
+    let program_ceiling_override_kloc = match opt(args, "--program-ceiling-kloc") {
+        Some(raw) => match raw.parse::<f64>() {
+            Ok(v) if v.is_finite() && v > 0.0 => Some(v),
+            _ => {
+                return err(&format!(
+                    "loc: --program-ceiling-kloc `{raw}` must be positive float"
+                ));
+            }
+        },
+        None => None,
+    };
+
+    let opts = loc::LocOptions {
+        root,
+        budget_path,
+        crates_path,
+        issues_path,
+        milestone,
+        slot,
+        commit,
+        cap_hits_path,
+        ceiling_hits_path,
+        deltas,
+        base_root,
+        program_ceiling_override_kloc,
+        skip_bead_size,
+    };
+    match loc::run_loc(&opts) {
+        Ok(rep) => {
+            print_json(&json!({
+                "kind": "header",
+                "schema": loc::SCHEMA,
+                "counting_rule": rep.counting_rule,
+                "total_loc": rep.total_loc,
+                "ceremony_loc": rep.ceremony_loc,
+                "ceremony_share": (rep.ceremony_share * 10000.0).round() / 10000.0,
+                "ceremony_cap_pct": rep.ceremony_cap_pct,
+                "program_ceiling_kloc": rep.program_ceiling_kloc,
+                "program_freeze": rep.program_freeze,
+                "fixture_bytes": rep.fixture_bytes,
+                "fixture_bytes_budget": rep.fixture_bytes_budget,
+                "cap_hits_in_milestone": rep.cap_hits_in_milestone,
+            }));
+            for row in &rep.crate_rows {
+                print_json(&row.to_json());
+            }
+            for hit in &rep.ceiling_hits {
+                print_json(&hit.to_json());
+            }
+            if let Some(hit) = &rep.cap_hit_emitted {
+                print_json(&hit.to_json());
+            }
+            for w in &rep.warnings {
+                eprintln!("warning: loc: {w}");
+                print_json(&json!({"kind": "warning", "rule": "loc/warn-80", "detail": w}));
+            }
+            for f in &rep.findings {
+                eprintln!("{} [{}]: {}", f.rule, f.krate, f.detail);
+                print_json(&f.to_json());
+            }
+            let exit = if rep.findings.is_empty() { 0 } else { 8 };
+            print_json(&json!({
+                "kind": "summary",
+                "warnings": rep.warnings.len(),
+                "findings": rep.findings.len(),
+                "exit": exit,
+            }));
+            exit
+        }
+        Err((code, msg)) => {
+            eprintln!("xtask: loc: {msg}");
             code
         }
     }
