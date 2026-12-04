@@ -142,12 +142,28 @@ pub fn validate_inv_war_12(
     let mut map = BTreeMap::new();
 
     for row in rows {
+        if row.id.trim().is_empty() {
+            violations.push(InvWar12Violation {
+                class_id: "<empty>".into(),
+                detail: "decision class id must be non-empty (INV-WAR-12)".into(),
+            });
+            continue;
+        }
         if map.contains_key(&row.id) {
             violations.push(InvWar12Violation {
                 class_id: row.id.clone(),
                 detail: "duplicate decision class id".into(),
             });
             continue;
+        }
+        if row.rev.worst > row.rev.best {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: format!(
+                    "inverted RevRange ({:?} > {:?}); worst must be <= best (INV-WAR-12)",
+                    row.rev.worst, row.rev.best
+                ),
+            });
         }
 
         // 1. DC-SIS: Band A, empty real-lane verb set AND empty gym verb set (§44.6, §46.2; E080).
@@ -194,7 +210,7 @@ pub fn validate_inv_war_12(
             });
         }
 
-        // 4. Band A and Band B classes never exceed A2 (Band A = A0, Band B <= A2-draft).
+        // 4. Band A and Band B classes never exceed A2 (Band A = A0 with empty real verbs, Band B <= A2-draft).
         if row.band == LegalBand::A && row.ceiling > AutonomyLevel::A0 {
             violations.push(InvWar12Violation {
                 class_id: row.id.clone(),
@@ -202,6 +218,17 @@ pub fn validate_inv_war_12(
                     "Band A class cannot have ceiling above A0 (found {})",
                     row.ceiling.as_str()
                 ),
+            });
+        }
+        if (row.band == LegalBand::A || row.ceiling == AutonomyLevel::A0)
+            && !row.real_lane_verbs.is_empty()
+            && row.id != "DC-SIS"
+            && row.id != "DC-REG"
+        {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: "Band A or A0 class must carry an empty real-lane verb set (INV-WAR-12)"
+                    .into(),
             });
         }
         if row.band == LegalBand::B && row.ceiling > AutonomyLevel::A2 {
@@ -215,7 +242,7 @@ pub fn validate_inv_war_12(
         }
 
         // 5. Ceiling above A2 admissibility for worst-case REV and witness rule (§44.4, §44.6).
-        let worst_rev = row.rev.worst;
+        let worst_rev = row.rev.worst.min(row.rev.best);
         match row.ceiling {
             AutonomyLevel::A3 => {
                 let admissible = match worst_rev {

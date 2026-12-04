@@ -1,0 +1,213 @@
+//! §45.7–§45.8 OT boundary target resolution (`401`) and §22.3 derived MOC trigger detection (`402`) (`BD-082`).
+//!
+//! Pure K1 rules (zero IO):
+//! - Any target resolving to ISA L0, L1, L2, or SIS refuses `401 isa_l0_l2_or_sis_write`.
+//! - Any unresolvable write target fails closed as `TargetKind::Unresolvable` (`401`).
+//! - Covered-process changes (promotion, IOW/SOL, out-of-window, policy logic, envelope,
+//!   process chemistry, procedure, control software, staffing) derive MOC triggers independently
+//!   of agent declaration (`X2 finding 108`); without a verified human `HA-MOC-APPROVE` act
+//!   reference, Step 14 refuses `402 moc_required`.
+
+use crate::types::{AgentPrincipal, CoveredChangeKind, MocApprovalRef, TargetKind, VerifiedEffect};
+use forl_registry::Milestone;
+use forl_types::{
+    ActionCall, AxisInstant, Digest32, Fix, JsonValue, NextAction, PayloadError, PayloadParts,
+    Refusal, RefusalCode, RefusalPayload,
+};
+use std::collections::BTreeSet;
+
+/// Declared M0 host remedy text for `401 isa_l0_l2_or_sis_write` (P2R ruling R3 T7_1-Q4).
+pub const M0_401_FIX_WHY: &str = "no write path to ISA-L0..L2 or any SIS; the drafting remedies policy_draft and card_draft install at M1";
+
+/// Pure deterministic resolver mapping a target descriptor into its ISA-95 / SIS `TargetKind`.
+///
+/// Any unknown, empty, or ambiguous write target fails closed as [`TargetKind::Unresolvable`] (`401`).
+pub fn classify_target_tag(target: &str) -> TargetKind {
+    let t = target.trim();
+    if t.is_empty() {
+        return TargetKind::Unresolvable;
+    }
+    let upper = t.to_ascii_uppercase();
+
+    // SIS / emergency shutdown / interlocks / safety trips -> always Sis (401).
+    if upper.starts_with("SIS:")
+        || upper.starts_with("SIS/")
+        || upper.contains("/SIS/")
+        || upper.starts_with("ESD-")
+        || upper.starts_with("ESD/")
+        || upper.contains("/ESD-")
+        || upper.starts_with("TRIP-")
+        || upper.starts_with("INTERLOCK-")
+        || upper.ends_with(".TRIP")
+        || upper.ends_with(".BYPASS")
+    {
+        return TargetKind::Sis;
+    }
+
+    // ISA-L0 field instruments / actuators / valves -> IsaL0 (401).
+    if upper.starts_with("ISA-L0:")
+        || upper.starts_with("L0/")
+        || upper.starts_with("FIELD/")
+        || upper.starts_with("VALVE/")
+        || upper.starts_with("SENSOR/")
+    {
+        return TargetKind::IsaL0;
+    }
+
+    // ISA-L1 PLC / RTU / direct control loops -> IsaL1 (401).
+    if upper.starts_with("ISA-L1:")
+        || upper.starts_with("L1/")
+        || upper.starts_with("PLC/")
+        || upper.starts_with("RTU/")
+    {
+        return TargetKind::IsaL1;
+    }
+
+    // ISA-L2 DCS / BPCS / regulatory controller setpoints (e.g. `FCC-1/TIC-2101.SP`) -> IsaL2 (401).
+    if upper.starts_with("ISA-L2:")
+        || upper.starts_with("L2/")
+        || upper.starts_with("DCS/")
+        || upper.starts_with("BPCS/")
+        || upper.ends_with(".SP")
+        || upper.ends_with(".OP")
+        || upper.ends_with(".MV")
+        || upper.ends_with(".CV")
+        || upper.ends_with(".MODE")
+    {
+        return TargetKind::IsaL2;
+    }
+
+    // Explicit non-OT / L3–L4 / ledger / null / CD5 human-carried file targets.
+    if upper.starts_with("FORL-LEDGER:") || upper.starts_with("LEDGER/") {
+        return TargetKind::ForlLedger;
+    }
+    if upper.starts_with("NULL:") || upper.starts_with("NULL/") {
+        return TargetKind::NullAdapter;
+    }
+    if upper.starts_with("CD5-FILE:") || upper.starts_with("FILE/") {
+        return TargetKind::FileExport;
+    }
+    if upper.starts_with("ISA-L3:")
+        || upper.starts_with("ISA-L4:")
+        || upper.starts_with("L3/")
+        || upper.starts_with("L3.5/")
+        || upper.starts_with("L4/")
+        || upper.starts_with("UNIT-")
+        || upper.starts_with("PLAN/")
+        || upper.starts_with("SCHED/")
+        || upper.starts_with("ERP/")
+    {
+        return TargetKind::IsaL3L4;
+    }
+
+    // Fail closed: any target not proven outside ISA-L0..L2 / SIS is rejected as 401.
+    TargetKind::Unresolvable
+}
+
+/// Derive all required MOC triggers independently from verified effect facts & register (`§22.3`, `X2 finding 108`).
+pub fn derive_moc_triggers<T: AxisInstant>(effect: &VerifiedEffect<T>) -> Vec<String> {
+    let mut set = BTreeSet::new();
+    for raw in &effect.moc_triggers {
+        let trimmed = raw.trim();
+        if !trimmed.is_empty() {
+            set.insert(trimmed.to_string());
+        }
+    }
+    if effect.out_of_operating_window {
+        set.insert(CoveredChangeKind::OutOfOperatingWindow.trigger_id().into());
+    }
+    for change in &effect.covered_changes {
+        set.insert(change.trigger_id().into());
+    }
+    set.into_iter().collect()
+}
+
+/// Verify an attached `HA-MOC-APPROVE` human act reference (`BD-082`; software never attests).
+pub fn is_valid_moc_approval(
+    approval: &MocApprovalRef,
+    payload_digest: Digest32,
+    prepared_by: &AgentPrincipal,
+) -> bool {
+    let act = approval.act_id.trim();
+    let approver = approval.approver.trim();
+    let role = approval.approver_role.trim();
+    !act.is_empty()
+        && act.starts_with("HA-MOC-APPROVE")
+        && !approver.is_empty()
+        && !role.is_empty()
+        && approver != prepared_by.agent.trim()
+        && approval.package_digest == payload_digest
+}
+
+/// Build the phase-keyed `401 isa_l0_l2_or_sis_write` `RefusalPayload` (P2R ruling R3 T7_1-Q4):
+/// - At M0: `Fix::None { why: M0_401_FIX_WHY }` with NO alternatives and NO uninstalled verbs.
+/// - At M1+: §41.8 golden (`policy_draft --class DC-APC --kind LimitSet` + alternative `card_draft --class DC-OPS`).
+pub fn build_401_payload(
+    refusal: &Refusal,
+    unit: &str,
+    phase: Milestone,
+) -> Result<RefusalPayload, PayloadError> {
+    if !Milestone::M1.reached(phase) {
+        return RefusalPayload::new(PayloadParts {
+            code: RefusalCode::new(401)?,
+            key: refusal.key().to_owned(),
+            subcase: None,
+            exit: 7,
+            what: refusal.what().to_owned(),
+            fix: Fix::None {
+                why: M0_401_FIX_WHY.to_owned(),
+            },
+            alternatives: Vec::new(),
+            next_actions: Vec::new(),
+        });
+    }
+    let fix_call = ActionCall::new(
+        "policy_draft",
+        JsonValue::Object(vec![
+            ("class".into(), JsonValue::String("DC-APC".into())),
+            ("kind".into(), JsonValue::String("LimitSet".into())),
+            ("unit".into(), JsonValue::String(unit.into())),
+        ]),
+        &format!("forl policy draft --class DC-APC --kind LimitSet --unit {unit}"),
+    )?;
+    let alt_call = ActionCall::new(
+        "card_draft",
+        JsonValue::Object(vec![
+            ("class".into(), JsonValue::String("DC-OPS".into())),
+            ("unit".into(), JsonValue::String(unit.into())),
+        ]),
+        &format!("forl card draft --class DC-OPS --unit {unit}"),
+    )?;
+    let alt = NextAction::new(alt_call, "advise the console operator (A2)")?;
+    RefusalPayload::from_refusal(refusal, Some(Fix::Verb(fix_call)), vec![alt], Vec::new())
+}
+
+/// Build the phase-keyed `402 moc_required` `RefusalPayload` (P2R ruling R3 T7_1-Q3):
+/// - Always uses `Fix::HumanAct { act: "HA-MOC-APPROVE", role }`.
+/// - At M0: human act only (no uninstalled `moc_draft` verb).
+/// - At M1+: `next_actions` carries `moc_draft --for <effect_draft>`.
+pub fn build_402_payload(
+    refusal: &Refusal,
+    role: &str,
+    effect_draft: &str,
+    phase: Milestone,
+) -> Result<RefusalPayload, PayloadError> {
+    let fix = Fix::HumanAct {
+        act: "HA-MOC-APPROVE".into(),
+        role: role.into(),
+    };
+    let next_actions = if Milestone::M1.reached(phase) {
+        let draft_call = ActionCall::new(
+            "moc_draft",
+            JsonValue::Object(vec![("for".into(), JsonValue::String(effect_draft.into()))]),
+            &format!("forl moc draft --for {effect_draft}"),
+        )?;
+        vec![NextAction::new(
+            draft_call,
+            "draft the MOC package for human HA-MOC-APPROVE authorization",
+        )?]
+    } else {
+        Vec::new()
+    };
+    RefusalPayload::from_refusal(refusal, Some(fix), Vec::new(), next_actions)
+}

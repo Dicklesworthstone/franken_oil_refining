@@ -1,5 +1,6 @@
 //! `forl-warrant` (K1, pure, C0): §44 authority checker, decision-class `INV-WAR-12` validation,
-//! and `NoAuthorityFlags` enforcement (`BD-080`, `invariants` feature).
+//! `NoAuthorityFlags` enforcement (`BD-080`), single-use A2 tokens & K-side `AuthorizeAndReserve`
+//! (`BD-081`), and OT boundary / derived MOC triggers (`BD-082`, `invariants` feature).
 //!
 //! # Compile-Time Authority & Time-Axis Isolation (`INV-WAR-3`, `INV-TIME-04`)
 //!
@@ -17,6 +18,30 @@
 //!     act: "HA-MOC-APPROVE".into(),
 //! };
 //! let _proof: AuthorityProof = gym.into();
+//! ```
+//!
+//! Positive companion (`BD-081`): a `HumanAuthorityToken` converts directly into `AuthorityProof`:
+//!
+//! ```
+//! use forl_types::{Digest32, SeatScope, SiteUid, UtcInstant};
+//! use forl_warrant::{AuthorityProof, HumanAuthorityToken};
+//!
+//! let token = HumanAuthorityToken {
+//!     id: "tok-1".into(),
+//!     human: "jane.ops".into(),
+//!     role: "OpsManager".into(),
+//!     scope: SeatScope::Site(SiteUid::parse("SITE-000412").unwrap()),
+//!     class: "DC-OPS".into(),
+//!     effect: Digest32::of("forl.doctest", b"effect-1"),
+//!     nonce: [1u8; 32],
+//!     issued_utc: UtcInstant(1_000),
+//!     expires_utc: UtcInstant(61_000),
+//!     session_cert: "cert-1".into(),
+//!     key: Digest32::of("forl.doctest", b"dev-key"),
+//!     sig: vec![1, 2, 3],
+//! };
+//! let proof: AuthorityProof = token.into();
+//! assert!(matches!(proof, AuthorityProof::HumanToken(_)));
 //! ```
 //!
 //! A `GymApproval` can never convert into an `EffectIntent`:
@@ -59,14 +84,21 @@
 //! ```
 #![forbid(unsafe_code)]
 
+pub mod boundary;
 pub mod check;
 pub mod classify;
 pub mod envelope;
 pub mod invariants;
+pub mod reserve;
 pub mod types;
 
+pub use boundary::{
+    M0_401_FIX_WHY, build_401_payload, build_402_payload, classify_target_tag, derive_moc_triggers,
+    is_valid_moc_approval,
+};
 pub use check::{
-    EpochCheckOutcome, MAX_A2_TOKEN_TTL_NS, check, refuse_reservation_conflict,
+    EpochCheckOutcome, MAX_A2_TOKEN_TTL_NS, MAX_SESSION_CERT_TTL_NS, check, check_with_verifier,
+    is_advisory_draft_verb, refuse_reservation_conflict, reject_gym_approval_on_real_dispatcher,
     verify_commit_epochs,
 };
 pub use classify::{ClassificationError, classify_effect};
@@ -76,11 +108,17 @@ pub use invariants::{
     b4_unamended_fixture_classes, check_flag_literal_source, check_sod_at_commit,
     open_own_11_default_classes, validate_inv_war_12,
 };
+pub use reserve::{
+    LimitId, LimitQuota, OutboxPlan, ReleaseBasis, Reservation, ReservationLedger, ReservationPlan,
+    ReservationState, ReserveRequest, build_303_payload, build_epoch_stale_payload,
+    build_reservation_conflict_payload,
+};
 pub use types::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
-    AutonomyLevel, CumulativeState, DecisionClass, DecisiveClaimRef, DelegationGrant,
-    DemotionAction, DeploymentOption, EffectIntent, EffectKind, EpochBindings, GymApproval,
-    HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, Lane, LegalBand, Ratification,
-    Rev, RevRange, ReviewCapacity, SevLevel, SevRule, StepFailure, StepRecord, StopWorkState,
-    TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    AutonomyLevel, CoveredChangeKind, CumulativeState, DecisionClass, DecisiveClaimRef,
+    DelegationGrant, DemotionAction, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
+    EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, Lane,
+    LegalBand, MocApprovalRef, PublicKeyVerifier, Ratification, Rev, RevRange, ReviewCapacity,
+    SevLevel, SevRule, StepFailure, StepRecord, StopWorkState, TargetKind, VerifiedEffect,
+    WarrantCheckReceipt, WarrantRefusal, WitnessRule,
 };

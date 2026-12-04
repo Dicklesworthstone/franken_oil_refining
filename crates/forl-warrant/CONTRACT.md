@@ -28,6 +28,6 @@ C0 pure integer and canonical BLAKE3 digest evaluation; identical inputs produce
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "model", paths = ["src/types.rs", "src/envelope.rs", "src/invariants.rs"], forbid_imports = ["checker"] },
-  { name = "checker", paths = ["src/classify.rs", "src/check.rs"] },
+  { name = "checker", paths = ["src/classify.rs", "src/boundary.rs", "src/check.rs", "src/reserve.rs"] },
 ]
 ```

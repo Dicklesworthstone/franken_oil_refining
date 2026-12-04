@@ -9,7 +9,7 @@ use forl_types::{
     AxisInstant, Digest32, NoAuthorityFlags, Refusal, SceFlags, SeatId, SeatScope, UtcInstant,
     WallId, WoCriticality,
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// §44.3 / §44.4 autonomy levels (`P` and `G` are lanes, never levels).
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
@@ -216,8 +216,15 @@ pub struct ApproverSessionCert {
     pub role: String,
     pub scope: SeatScope,
     pub device_key: Digest32,
+    pub issued_utc: UtcInstant,
     pub expires_utc: UtcInstant,
     pub root_sig: Vec<u8>,
+}
+
+/// Public-key-only verification hook (`INV-WAR-7`: no mint/sign/ratify/approve APIs exist in `forl-warrant`).
+pub trait PublicKeyVerifier {
+    fn verify_session_cert(&self, cert: &ApproverSessionCert) -> bool;
+    fn verify_token(&self, cert: &ApproverSessionCert, token: &HumanAuthorityToken) -> bool;
 }
 
 /// §44.3 single-use A2 human release token bound to one frozen `EffectIntent` digest (`INV-WAR-14`).
@@ -290,14 +297,70 @@ pub enum EffectKind {
     PolicyDraft,
 }
 
-/// K1 target classification (`IsaL0L2` and `Sis` always refuse `401`).
+/// K1 target classification (`IsaL0`, `IsaL1`, `IsaL2`, `Sis`, `Unresolvable` always refuse `401`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum TargetKind {
     ForlLedger,
     ExternalAdapter,
     NullAdapter,
-    IsaL0L2,
+    FileExport,
+    IsaL3L4,
+    IsaL0,
+    IsaL1,
+    IsaL2,
     Sis,
+    Unresolvable,
+}
+
+impl TargetKind {
+    /// True iff this target lies in ISA L0–L2 / SIS or cannot be proven outside it (`401`).
+    pub const fn is_ot_forbidden(self) -> bool {
+        matches!(
+            self,
+            Self::IsaL0 | Self::IsaL1 | Self::IsaL2 | Self::Sis | Self::Unresolvable
+        )
+    }
+}
+
+/// §22.3 / §45.8 covered-process changes that derive an MOC trigger independently of agent declaration (`BD-082`).
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
+pub enum CoveredChangeKind {
+    Promotion,
+    IowChange,
+    SolChange,
+    OutOfOperatingWindow,
+    RatifiedPolicyLogicChange,
+    EnvelopeChange,
+    ProcessChemistry,
+    Procedure,
+    ControlSoftware,
+    Staffing,
+}
+
+impl CoveredChangeKind {
+    pub const fn trigger_id(self) -> &'static str {
+        match self {
+            Self::Promotion => "MOC-TRG-PROMOTION",
+            Self::IowChange => "MOC-TRG-IOW",
+            Self::SolChange => "MOC-TRG-SOL",
+            Self::OutOfOperatingWindow => "MOC-TRG-OUT-OF-WINDOW",
+            Self::RatifiedPolicyLogicChange => "MOC-TRG-POLICY-LOGIC",
+            Self::EnvelopeChange => "MOC-TRG-ENVELOPE",
+            Self::ProcessChemistry => "MOC-TRG-PROCESS-CHEMISTRY",
+            Self::Procedure => "MOC-TRG-PROCEDURE",
+            Self::ControlSoftware => "MOC-TRG-CONTROL-SOFTWARE",
+            Self::Staffing => "MOC-TRG-STAFFING",
+        }
+    }
+}
+
+/// Recorded `HA-MOC-APPROVE` human act reference (`BD-082`; software never attests).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MocApprovalRef {
+    pub act_id: String,
+    pub approver: String,
+    pub approver_role: String,
+    pub package_digest: Digest32,
 }
 
 /// A decisive claim feeding an effect, carrying its `forl-claim` `EvidenceFloor` (`K1->K0`).
@@ -322,7 +385,8 @@ pub struct VerifiedEffect<T: AxisInstant> {
     pub target_kind: TargetKind,
     pub classification_verified: bool,
     pub out_of_operating_window: bool,
-    pub moc_cleared: bool,
+    pub covered_changes: BTreeSet<CoveredChangeKind>,
+    pub moc_approval: Option<MocApprovalRef>,
     pub requires_dry_run: bool,
     pub dry_run_digest: Option<Digest32>,
     pub per_action_loss_cents: i128,
@@ -363,6 +427,12 @@ pub enum AuthorityProof {
         policy_version: String,
         ratification: Ratification,
     },
+}
+
+impl From<HumanAuthorityToken> for AuthorityProof {
+    fn from(token: HumanAuthorityToken) -> Self {
+        Self::HumanToken(token)
+    }
 }
 
 /// §44.3 authority root presented to `check()`.
@@ -410,20 +480,27 @@ impl EpochBindings {
     }
 }
 
+/// §44.11 alias for the seven bound epochs plus cumulative revision.
+pub type EpochSet = EpochBindings;
+
 /// §44.3 cumulative exposure and spent single-use tokens observed at `check()` time.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CumulativeState {
     pub used_cents: i128,
     pub spent_tokens: BTreeSet<String>,
     pub valid_session_certs: BTreeSet<String>,
+    /// Full session certificates keyed by `cert.id` for chain verification (`BD-081`).
+    pub session_certs: BTreeMap<String, ApproverSessionCert>,
     pub epochs: EpochBindings,
 }
 
-/// §44.3 kill / suspension state.
+/// §44.3 kill / suspension / revoked-device state (`307 grant_suspended`).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct KillState {
     pub global_kill: bool,
     pub suspended_classes: BTreeSet<String>,
+    /// Revoked approver signing device keys (`BD-081`: refuses `307`, never `303`).
+    pub revoked_devices: BTreeSet<Digest32>,
     pub reason: Option<String>,
 }
 

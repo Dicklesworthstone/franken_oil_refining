@@ -1,12 +1,12 @@
-//! §44.3 pure 16-step `check()` in fundamental-reason order (FE-06), plus FE-39 epoch and
-//! reservation-conflict guards.
+//! §44.3 pure 16-step `check()` in fundamental-reason order (FE-06), `BD-081` A2 token chain
+//! verification, `BD-082` OT boundary & MOC checks, and FE-39 epoch / reservation guards.
 //!
 //! Never-delegable invariants come first so refusals always name the fundamental reason and never
 //! teach "obtain a grant" for a target no grant can reach:
 //! 1. universe (309)
-//! 2. kill & suspension (307)
+//! 2. kill, class suspension & revoked signing devices (307)
 //! 3. active stop-work or shutdown (411, INV-WAR-13)
-//! 4. OT / ISA L0-L2 / SIS target (401)
+//! 4. OT / ISA L0-L2 / SIS / unresolvable target (401, NONGOAL-01)
 //! 5. regulated attestation (408)
 //! 6. principal digest (310, INV-WAR-8)
 //! 7. effect classification & class in scope (302 / 302 `class_misdeclared`)
@@ -15,26 +15,36 @@
 //! 10. per-action envelope (305)
 //! 11. cumulative envelope (306)
 //! 12. information walls (301)
-//! 13. unadjudicated imported text (313)
-//! 14. MOC window (402)
+//! 13. unadjudicated imported text / `Assertion` claim (313)
+//! 14. MOC window & covered-process changes (402)
 //! 15. feasibility witness (405)
 //! 16. irreversibility without dry run (406)
 
+use crate::boundary::{classify_target_tag, derive_moc_triggers, is_valid_moc_approval};
 use crate::classify::{ClassificationError, classify_effect};
 use crate::invariants::WarrantRegistry;
 use crate::types::{
     AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, EffectIntent, EffectKind,
-    EpochBindings, KillState, Rev, StepFailure, StepRecord, StopWorkState, TargetKind,
-    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    EpochBindings, GymApproval, KillState, PublicKeyVerifier, Rev, StepFailure, StepRecord,
+    StopWorkState, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
 };
 use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
 
 /// Maximum A2 human token lifetime (§44.3: <= 15 minutes = 900_000_000_000 ns).
 pub const MAX_A2_TOKEN_TTL_NS: i64 = 15 * 60 * 1_000_000_000;
 
-/// Pure §44.3 real-universe checker: evaluates all 16 steps in fixed fundamental-reason order.
-/// Every step runs; the first failing step sets `WarrantRefusal::primary`, and every receipt or
-/// refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
+/// Maximum `ApproverSessionCert` lifetime (§44.3: <= 12 hours = 43_200_000_000_000 ns; OPEN-OWN-19 [U]).
+pub const MAX_SESSION_CERT_TTL_NS: i64 = 12 * 3600 * 1_000_000_000;
+
+/// True iff `verb` is a non-executing advisory/draft verb admissible at `A1` without a human release token.
+pub fn is_advisory_draft_verb(verb: &str) -> bool {
+    matches!(
+        verb,
+        "card_draft" | "policy_draft" | "journal_draft" | "capex_memo" | "roster_draft"
+    )
+}
+
+/// Pure §44.3 real-universe checker using structural & key-binding verification (no cryptographic callback).
 #[allow(clippy::too_many_arguments)]
 pub fn check(
     intent: &EffectIntent,
@@ -45,6 +55,24 @@ pub fn check(
     reg: &WarrantRegistry,
     kill: &KillState,
     stop: &StopWorkState,
+) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
+    check_with_verifier(intent, effect, root, cumulative, now, reg, kill, stop, None)
+}
+
+/// Pure §44.3 real-universe checker with an optional public-key-only cryptographic verifier (`INV-WAR-7`).
+/// Every step runs in fixed fundamental-reason order; the first failing step sets `WarrantRefusal::primary`,
+/// and every receipt or refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
+#[allow(clippy::too_many_arguments)]
+pub fn check_with_verifier(
+    intent: &EffectIntent,
+    effect: &VerifiedEffect<UtcInstant>,
+    root: AuthorityRoot<'_>,
+    cumulative: &CumulativeState,
+    now: UtcInstant,
+    reg: &WarrantRegistry,
+    kill: &KillState,
+    stop: &StopWorkState,
+    verifier: Option<&dyn PublicKeyVerifier>,
 ) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
     let mut steps: Vec<StepRecord> = Vec::with_capacity(16);
     let mut failures: Vec<StepFailure> = Vec::new();
@@ -85,15 +113,32 @@ pub fn check(
         },
     );
 
-    // Step 2: Kill and suspension (307).
-    let kill_ok = !kill.global_kill && !kill.suspended_classes.contains(&intent.class);
+    // Step 2: Kill, class suspension, and revoked approver devices (307; precedes Step 9 root check).
+    let device_revoked = match root {
+        AuthorityRoot::HumanToken(tok) => {
+            kill.revoked_devices.contains(&tok.key)
+                || cumulative
+                    .session_certs
+                    .get(&tok.session_cert)
+                    .is_some_and(|c| kill.revoked_devices.contains(&c.device_key))
+        }
+        AuthorityRoot::Grant(g) => kill.revoked_devices.contains(&g.key),
+        AuthorityRoot::None => false,
+    };
+    let kill_ok =
+        !kill.global_kill && !kill.suspended_classes.contains(&intent.class) && !device_revoked;
     record(
         "kill_and_suspension",
         307,
         None,
         kill_ok,
         if kill_ok {
-            "no active kill or class suspension".into()
+            "no active kill, class suspension, or revoked signing device".into()
+        } else if device_revoked {
+            format!(
+                "signing device key is revoked on kill list ({})",
+                kill.reason.as_deref().unwrap_or("device revoked")
+            )
         } else {
             format!(
                 "class `{}` suspended or global kill active ({})",
@@ -120,20 +165,23 @@ pub fn check(
         },
     );
 
-    // Step 4: OT / ISA L0-L2 / SIS target (401).
-    let ot_ok = !matches!(effect.target_kind, TargetKind::IsaL0L2 | TargetKind::Sis)
-        && intent.class != "DC-SIS";
+    // Step 4: OT / ISA L0-L2 / SIS / unresolvable target (401 — NONGOAL-01; precedes grant steps).
+    let resolved_target = classify_target_tag(&intent.target);
+    let ot_ok = !effect.target_kind.is_ot_forbidden()
+        && !resolved_target.is_ot_forbidden()
+        && intent.class != "DC-SIS"
+        && !(intent.universe == AuthorityUniverse::Real && intent.class == "DC-REG");
     record(
         "ot_target",
         401,
         None,
         ot_ok,
         if ot_ok {
-            "target is not ISA-L0..L2 or SIS".into()
+            "target is outside ISA-L0..L2 and SIS".into()
         } else {
             format!(
-                "target `{}` ({:?}) or class `{}` is forbidden (ISA-L0..L2 / SIS write)",
-                intent.target, effect.target_kind, intent.class
+                "target `{}` (effect={:?}, resolved={:?}) or class `{}` is forbidden; FORL has no write path to ISA-L0..L2 or any SIS",
+                intent.target, effect.target_kind, resolved_target, intent.class
             )
         },
     );
@@ -183,7 +231,10 @@ pub fn check(
     let mut step7_detail = format!("class `{}` in scope", intent.class);
     if intent.payload_digest != effect.payload_digest {
         step7_ok = false;
-        step7_detail = "intent.payload_digest differs from verified effect.payload_digest".into();
+        step7_detail = format!(
+            "intent.payload_digest ({}) differs from verified effect.payload_digest ({})",
+            intent.payload_digest, effect.payload_digest
+        );
     } else if let Err(cls_err) = classify_effect(effect, &intent.class) {
         step7_ok = false;
         match cls_err {
@@ -268,47 +319,37 @@ pub fn check(
         },
     );
 
-    // Step 9: Authority root (303 for invalid A2 token; 304 for missing/expired A3/A4 grant).
+    // Step 9: Authority root (303 for A0/unreleased-A1/invalid A2 token; 304 for missing/invalid A3/A4 grant).
     let (auth_code, auth_ok, auth_detail) = match intent.requested_level {
-        AutonomyLevel::A0 | AutonomyLevel::A1 => (
-            304u16,
-            true,
-            format!(
-                "level {} needs no release root",
-                intent.requested_level.as_str()
-            ),
+        AutonomyLevel::A0 => (
+            303u16,
+            false,
+            "level A0 is barred / advisory-only and never releases an effect".into(),
         ),
+        AutonomyLevel::A1 => {
+            if is_advisory_draft_verb(&intent.verb) {
+                (
+                    304u16,
+                    true,
+                    format!(
+                        "A1 advisory draft verb `{}` needs no release root",
+                        intent.verb
+                    ),
+                )
+            } else {
+                (
+                    303u16,
+                    false,
+                    format!(
+                        "execution verb `{}` cannot bypass human release at A1; require A2 HumanAuthorityToken or A3/A4 grant",
+                        intent.verb
+                    ),
+                )
+            }
+        }
         AutonomyLevel::A2 => match root {
             AuthorityRoot::HumanToken(tok) => {
-                let ttl_ok = tok
-                    .expires_utc
-                    .checked_duration_since(tok.issued_utc)
-                    .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_A2_TOKEN_TTL_NS);
-                let human = tok.human.trim();
-                let valid_chain = !tok.id.is_empty()
-                    && !tok.sig.is_empty()
-                    && !human.is_empty()
-                    && cumulative.valid_session_certs.contains(&tok.session_cert)
-                    && tok.effect == effect.payload_digest
-                    && tok.scope == intent.scope
-                    && tok.issued_utc <= now
-                    && tok.expires_utc > now
-                    && ttl_ok
-                    && !cumulative.spent_tokens.contains(&tok.id)
-                    && human != intent.prepared_by.agent.trim()
-                    && human != intent.prepared_by.operator.trim();
-                if valid_chain {
-                    (303, true, format!("valid single-use A2 token `{}`", tok.id))
-                } else {
-                    (
-                        303,
-                        false,
-                        format!(
-                            "A2 human token `{}` failed chain, digest binding, TTL (<=15m), issue/expiry window, SoD, or single-use check (INV-WAR-14)",
-                            tok.id
-                        ),
-                    )
-                }
+                verify_a2_token(tok, intent, effect, cumulative, now, verifier)
             }
             AuthorityRoot::Grant(_) | AuthorityRoot::None => (
                 303,
@@ -327,8 +368,9 @@ pub fn check(
                     }
                     _ => true,
                 };
-                let valid_grant = !g.id.is_empty()
+                let valid_grant = !g.id.trim().is_empty()
                     && !g.sig.is_empty()
+                    && !g.doa_ref.trim().is_empty()
                     && !signer.is_empty()
                     && !witness.is_empty()
                     && g.expires > now
@@ -344,7 +386,7 @@ pub fn check(
                         304,
                         false,
                         format!(
-                            "DelegationGrant `{}` expired, unsigned, violates SoD, or lacks required veto window; prepare at A2",
+                            "DelegationGrant `{}` expired, unsigned, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
                             g.id
                         ),
                     )
@@ -398,10 +440,11 @@ pub fn check(
         && effect.per_action_loss_cents >= 0
         && match root {
             AuthorityRoot::Grant(g) => {
-                cumulative
-                    .used_cents
-                    .saturating_add(effect.per_action_loss_cents)
-                    <= g.envelope.cumulative_cents
+                g.envelope.window_secs > 0
+                    && cumulative
+                        .used_cents
+                        .saturating_add(effect.per_action_loss_cents)
+                        <= g.envelope.cumulative_cents
             }
             AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
         };
@@ -414,7 +457,7 @@ pub fn check(
             "cumulative envelope satisfied".into()
         } else {
             format!(
-                "cumulative exposure {}c + {}c exceeds grant window limit",
+                "cumulative exposure {}c + {}c exceeds grant window limit or window_secs is 0",
                 cumulative.used_cents, effect.per_action_loss_cents
             )
         },
@@ -468,18 +511,28 @@ pub fn check(
         },
     );
 
-    // Step 14: MOC window (402).
-    let moc_needed = effect.out_of_operating_window || !effect.moc_triggers.is_empty();
-    let moc_ok = !moc_needed || effect.moc_cleared;
+    // Step 14: MOC window & §22.3 covered-process changes (402; BD-082).
+    let derived_triggers = derive_moc_triggers(effect);
+    let is_moc_draft = intent.class == "DC-MOC"
+        && intent.verb == "card_draft"
+        && intent.requested_level <= AutonomyLevel::A1;
+    let moc_verified = effect
+        .moc_approval
+        .as_ref()
+        .is_some_and(|a| is_valid_moc_approval(a, effect.payload_digest, &intent.prepared_by));
+    let moc_ok = is_moc_draft || derived_triggers.is_empty() || moc_verified;
     record(
         "moc_window",
         402,
         None,
         moc_ok,
         if moc_ok {
-            "within operating window or HA-MOC-APPROVE verified".into()
+            "within operating window, MOC draft, or HA-MOC-APPROVE verified".into()
         } else {
-            "change outside operating window or triggers MOC without HA-MOC-APPROVE".into()
+            format!(
+                "MOC required for derived trigger(s) [{}] without recorded human HA-MOC-APPROVE",
+                derived_triggers.join(", ")
+            )
         },
     );
 
@@ -531,13 +584,19 @@ pub fn check(
             first.detail.clone(),
         )
         .expect("every check() step code/subcase is registered for forl-warrant");
+        // Never leak downstream grant/A2 alternatives when an inviolable boundary (309/411/401) failed first.
+        let filtered_alts = if matches!(first.code, 309 | 411 | 401) {
+            Vec::new()
+        } else {
+            alternatives
+        };
         return Err(Box::new(WarrantRefusal {
             schema: WarrantRefusal::SCHEMA,
             primary,
             all_failures: failures,
             epochs: cumulative.epochs,
             no_authority: NoAuthorityFlags::new(),
-            alternatives,
+            alternatives: filtered_alts,
         }));
     }
 
@@ -573,6 +632,215 @@ pub fn check(
         no_authority: NoAuthorityFlags::new(),
         receipt_digest,
     })
+}
+
+fn verify_a2_token(
+    tok: &crate::types::HumanAuthorityToken,
+    intent: &EffectIntent,
+    effect: &VerifiedEffect<UtcInstant>,
+    cumulative: &CumulativeState,
+    now: UtcInstant,
+    verifier: Option<&dyn PublicKeyVerifier>,
+) -> (u16, bool, String) {
+    if tok.id.trim().is_empty() || tok.sig.is_empty() {
+        return (
+            303,
+            false,
+            "A2 human token lacks id or signature (INV-WAR-14)".into(),
+        );
+    }
+    if tok.nonce == [0u8; 32] {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` has missing/zero nonce (INV-WAR-14)",
+                tok.id
+            ),
+        );
+    }
+    let human = tok.human.trim();
+    if human.is_empty() || tok.role.trim().is_empty() {
+        return (
+            303,
+            false,
+            format!("A2 human token `{}` lacks named human or role", tok.id),
+        );
+    }
+    if human == intent.prepared_by.agent.trim() || human == intent.prepared_by.operator.trim() {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` violates SoD (human `{human}` matches preparer/operator)",
+                tok.id
+            ),
+        );
+    }
+    if cumulative.spent_tokens.contains(&tok.id) {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` was already spent (single-use INV-WAR-14)",
+                tok.id
+            ),
+        );
+    }
+    if tok.effect != effect.payload_digest {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` digest swap: token bound to {} but effect digest is {} (INV-WAR-14)",
+                tok.id, tok.effect, effect.payload_digest
+            ),
+        );
+    }
+    if tok.scope != intent.scope {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` scope {:?} does not match intent scope {:?}",
+                tok.id, tok.scope, intent.scope
+            ),
+        );
+    }
+    let ttl_ok = tok
+        .expires_utc
+        .checked_duration_since(tok.issued_utc)
+        .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_A2_TOKEN_TTL_NS);
+    if !(tok.issued_utc <= now && tok.expires_utc > now && ttl_ok) {
+        return (
+            303,
+            false,
+            format!(
+                "A2 human token `{}` expired, post-dated, or exceeds 15m TTL",
+                tok.id
+            ),
+        );
+    }
+
+    // Session cert chain verification: root -> session_cert -> token (public keys only; BD-081).
+    if let Some(cert) = cumulative.session_certs.get(&tok.session_cert) {
+        let cert_ttl_ok = cert
+            .expires_utc
+            .checked_duration_since(cert.issued_utc)
+            .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_SESSION_CERT_TTL_NS);
+        if cert.id != tok.session_cert || cert.root_sig.is_empty() {
+            return (
+                303,
+                false,
+                format!(
+                    "session cert `{}` missing root signature or id mismatch",
+                    tok.session_cert
+                ),
+            );
+        }
+        if cert.device_key != tok.key {
+            return (
+                303,
+                false,
+                format!(
+                    "chain break: token key {} does not match session cert `{}` device key {}",
+                    tok.key, cert.id, cert.device_key
+                ),
+            );
+        }
+        if cert.role != tok.role || cert.scope != tok.scope {
+            return (
+                303,
+                false,
+                format!(
+                    "chain break: session cert `{}` role/scope disagrees with token `{}`",
+                    cert.id, tok.id
+                ),
+            );
+        }
+        if !(cert.issued_utc <= now && cert.expires_utc > now && cert_ttl_ok) {
+            return (
+                303,
+                false,
+                format!(
+                    "session cert `{}` expired, post-dated, or exceeds 12h TTL",
+                    cert.id
+                ),
+            );
+        }
+        if let Some(v) = verifier
+            && (!v.verify_session_cert(cert) || !v.verify_token(cert, tok))
+        {
+            return (
+                303,
+                false,
+                format!(
+                    "public-key cryptographic chain verification failed for cert `{}` -> token `{}`",
+                    cert.id, tok.id
+                ),
+            );
+        }
+        return (
+            303,
+            true,
+            format!(
+                "valid single-use A2 token `{}` verified against session cert `{}`",
+                tok.id, cert.id
+            ),
+        );
+    }
+
+    // Fallback: if verifier was explicitly supplied, full session cert object is mandatory.
+    if verifier.is_some() {
+        return (
+            303,
+            false,
+            format!(
+                "session cert `{}` missing from CumulativeState::session_certs for cryptographic verification",
+                tok.session_cert
+            ),
+        );
+    }
+    if !cumulative.valid_session_certs.contains(&tok.session_cert) {
+        return (
+            303,
+            false,
+            format!(
+                "session cert `{}` is not registered as a valid session cert",
+                tok.session_cert
+            ),
+        );
+    }
+    (303, true, format!("valid single-use A2 token `{}`", tok.id))
+}
+
+/// INC0 boundary refusal when a `GymApproval` is presented to any real-universe dispatcher (`BD-081`).
+pub fn reject_gym_approval_on_real_dispatcher(
+    approval: &GymApproval,
+    epochs: EpochBindings,
+) -> WarrantRefusal {
+    let detail = format!(
+        "INC0: GymApproval (season=`{}`, seat=`{}`, card=`{}`, act=`{}`) cannot enter the real dispatcher",
+        approval.season,
+        approval.seat.as_str(),
+        approval.card,
+        approval.act
+    );
+    let primary = Refusal::new(309, None, "forl-warrant", detail.clone())
+        .expect("309 gym_authority_on_real_dispatcher is registered for forl-warrant");
+    WarrantRefusal {
+        schema: WarrantRefusal::SCHEMA,
+        primary,
+        all_failures: vec![StepFailure {
+            step: "universe",
+            code: 309,
+            subcase: None,
+            detail,
+        }],
+        epochs,
+        no_authority: NoAuthorityFlags::new(),
+        alternatives: Vec::new(),
+    }
 }
 
 /// Outcome of checking `WarrantCheckReceipt` epochs against current epochs at commit (`FE-39`).

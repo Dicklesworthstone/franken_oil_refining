@@ -16,13 +16,13 @@ use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
     DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind, Envelope,
     EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
-    JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, SevLevel, SevRule, StopWorkState, TargetKind,
-    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, WitnessRule,
-    b4_unamended_fixture_classes, check, check_flag_literal_source, check_sod_at_commit,
-    open_own_11_default_classes, refuse_reservation_conflict, validate_inv_war_12,
-    verify_commit_epochs,
+    JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev, RevRange, SevLevel, SevRule,
+    StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
+    WarrantRegistry, WitnessRule, b4_unamended_fixture_classes, check, check_flag_literal_source,
+    check_sod_at_commit, open_own_11_default_classes, refuse_reservation_conflict,
+    validate_inv_war_12, verify_commit_epochs,
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn assert_all_no_authority_false(flags: &NoAuthorityFlags) {
     assert!(!flags.execution_authorized());
@@ -74,6 +74,7 @@ fn base_cumulative() -> CumulativeState {
         used_cents: 25_000,
         spent_tokens: BTreeSet::new(),
         valid_session_certs,
+        session_certs: BTreeMap::new(),
         epochs: base_epochs(),
     }
 }
@@ -142,7 +143,8 @@ fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
         target_kind: TargetKind::NullAdapter,
         classification_verified: true,
         out_of_operating_window: false,
-        moc_cleared: false,
+        covered_changes: BTreeSet::new(),
+        moc_approval: None,
         requires_dry_run: false,
         dry_run_digest: None,
         per_action_loss_cents: 100_000,
@@ -203,8 +205,16 @@ fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
             include_str!("../src/classify.rs"),
         ),
         (
+            "crates/forl-warrant/src/boundary.rs",
+            include_str!("../src/boundary.rs"),
+        ),
+        (
             "crates/forl-warrant/src/check.rs",
             include_str!("../src/check.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/reserve.rs",
+            include_str!("../src/reserve.rs"),
         ),
     ];
     for (path, src) in warrant_sources {
@@ -435,6 +445,23 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
         .is_err()
     );
 
+    // Inverted RevRange (worst > best) must be rejected by INV-WAR-12 even if worst == Rev3.
+    let mut inv_rev = open_own_11_default_classes();
+    inv_rev.iter_mut().find(|r| r.id == "DC-SPOT").unwrap().rev = RevRange {
+        worst: Rev::Rev3,
+        best: Rev::Rev1,
+    };
+    assert!(
+        validate_inv_war_12(
+            &inv_rev,
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false
+        )
+        .is_err()
+    );
+
     // Canadian jurisdiction row > A2 refuses until OPEN-OWN-21 is ruled.
     let mut ca_above_a2 = open_own_11_default_classes();
     ca_above_a2
@@ -622,14 +649,29 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         None,
     );
 
-    // Step 4: 401 OT / ISA L0-L2 / SIS target.
+    // Step 4: 401 OT / ISA L0-L2 / SIS target (and real-lane DC-REG).
     let mut e = effect_a2.clone();
-    e.target_kind = TargetKind::IsaL0L2;
+    e.target_kind = TargetKind::IsaL2;
     assert_refusal(
         check(
             &intent_a2,
             &e,
             AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        401,
+        None,
+    );
+    let i_reg = base_intent("DC-REG", "", AutonomyLevel::A0, payload);
+    assert_refusal(
+        check(
+            &i_reg,
+            &effect_a2,
+            AuthorityRoot::None,
             &cum,
             now,
             &reg_a,
@@ -679,14 +721,28 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         None,
     );
 
-    // Step 7a: 302 empty verb bypass must be refused (especially on DC-REG with empty real_lane_verbs).
-    let mut i_empty = base_intent("DC-REG", "", AutonomyLevel::A0, payload);
-    i_empty.target = "UNIT-CDU-1/REG".into();
+    // Step 7a: 302 empty verb bypass must be refused (on DC-PRA and DC-OPS).
+    let i_empty = base_intent("DC-PRA", "", AutonomyLevel::A0, payload);
     assert_refusal(
         check(
             &i_empty,
             &effect_a2,
             AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        None,
+    );
+    let i_empty_ops = base_intent("DC-OPS", "", AutonomyLevel::A2, payload);
+    assert_refusal(
+        check(
+            &i_empty_ops,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
             &cum,
             now,
             &reg_a,
@@ -808,6 +864,23 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
             &stop,
         ),
         312,
+        None,
+    );
+
+    // Step 9a-0: Execution verb at A1 (without release root) must NEVER bypass A2 token requirement!
+    let i_a1_bypass = base_intent("DC-OPS", "ops_target", AutonomyLevel::A1, payload);
+    assert_refusal(
+        check(
+            &i_a1_bypass,
+            &effect_a2,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
         None,
     );
 
@@ -1022,10 +1095,10 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     );
     assert!(r313.primary.what().contains("EvidenceClass::Assertion"));
 
-    // Step 14: 402 MOC window.
+    // Step 14: 402 MOC window; while legitimate DC-MOC A1 card_draft passes without Catch-22 deadlock.
     let mut e_win = effect_a2.clone();
     e_win.out_of_operating_window = true;
-    e_win.moc_cleared = false;
+    e_win.moc_approval = None;
     assert_refusal(
         check(
             &intent_a2,
@@ -1039,6 +1112,24 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         ),
         402,
         None,
+    );
+    let i_moc_draft = base_intent("DC-MOC", "card_draft", AutonomyLevel::A1, payload);
+    let mut e_moc_draft = base_effect(payload);
+    e_moc_draft.kind = EffectKind::MocPackage;
+    e_moc_draft.moc_triggers = vec!["MOC-TRG-TEST".into()];
+    assert!(
+        check(
+            &i_moc_draft,
+            &e_moc_draft,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        )
+        .is_ok(),
+        "DC-MOC A1 card_draft must pass so humans can review and issue HA-MOC-APPROVE"
     );
 
     // Step 15: 405 feasibility witness missing on DC-NOM.
@@ -1099,11 +1190,12 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     );
 
     // Fundamental-reason ordering: an SIS target (Step 4 = 401) that ALSO lacks a grant (Step 9 = 304)
-    // and fails MOC (Step 14 = 402) MUST report primary = 401 while recording all later failures.
+    // and fails MOC (Step 14 = 402) MUST report primary = 401 while recording all later failures,
+    // and must NOT leak downstream A2/grant alternatives.
     let mut e_multi = effect_a3.clone();
     e_multi.target_kind = TargetKind::Sis;
     e_multi.out_of_operating_window = true;
-    e_multi.moc_cleared = false;
+    e_multi.moc_approval = None;
     let r_multi = assert_refusal(
         check(
             &intent_a3,
@@ -1118,6 +1210,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         401,
         None,
     );
+    assert!(r_multi.alternatives.is_empty());
     let codes: Vec<u16> = r_multi.all_failures.iter().map(|f| f.code).collect();
     assert_eq!(codes, vec![401, 304, 402]);
 }

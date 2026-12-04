@@ -1,0 +1,10 @@
+# Planted BD-082 INV-WAR-5 liveness fixture: a forbidden OPC UA OT write client dependency.
+# Excluded from the main workspace via root Cargo.toml `exclude = ["tests/fixtures"]`.
+[package]
+name = "forl-planted-ot-client"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+opcua = { path = "fake-opcua" }
