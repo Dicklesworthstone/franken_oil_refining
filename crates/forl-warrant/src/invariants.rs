@@ -1,0 +1,873 @@
+//! `INV-WAR-12` decision-class load validation, `OPEN-OWN-11` / B4 fixtures, `INV-WAR-7` SoD
+//! commit check, and `INV-WAR-1` phase-keyed flag-name literal lint (`BD-080`).
+
+use crate::types::{
+    AutonomyLevel, DecisionClass, DemotionAction, DeploymentOption, Jurisdiction, JurisdictionRow,
+    LegalBand, Rev, RevRange, SevLevel, SevRule, WitnessRule,
+};
+use forl_registry::{ErrorKind, ErrorRecord, Milestone, RegistryError};
+use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// One `INV-WAR-12` violation found on a decision-class row at load time.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InvWar12Violation {
+    pub class_id: String,
+    pub detail: String,
+}
+
+/// Load-time `INV-WAR-12` rejection carrying a canonical `forl_registry::RegistryError`
+/// so callers relay `FORL-REF-902 registry_load_rejected` (`raised_by = "forl-registry"`, exit 5).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InvWar12Error {
+    pub file: String,
+    pub violations: Vec<InvWar12Violation>,
+    pub registry_error: RegistryError,
+}
+
+impl InvWar12Error {
+    /// Relay the `forl-registry` 902 `registry_load_rejected` refusal unchanged (X2 finding 107).
+    pub fn refusal(&self) -> Result<Refusal, forl_types::RegistryError> {
+        self.registry_error
+            .refusal()
+            .expect("INV-WAR-12 invariant error is never NotInstalled")
+    }
+
+    pub fn violating_class_ids(&self) -> Vec<&str> {
+        self.violations
+            .iter()
+            .map(|v| v.class_id.as_str())
+            .collect()
+    }
+}
+
+/// Validated decision-class registry consumed by `check()`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WarrantRegistry {
+    classes: BTreeMap<String, DecisionClass>,
+    pub deployment_option: DeploymentOption,
+    pub installed_phase: Milestone,
+    pub open_own_21_ruled: bool,
+    pub digest: Digest32,
+}
+
+impl WarrantRegistry {
+    pub fn get(&self, class_id: &str) -> Option<&DecisionClass> {
+        self.classes.get(class_id)
+    }
+
+    pub fn classes(&self) -> &BTreeMap<String, DecisionClass> {
+        &self.classes
+    }
+
+    pub fn len(&self) -> usize {
+        self.classes.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.classes.is_empty()
+    }
+
+    /// §44.6 / §46.4–§46.5 effective level cap `min(ADR ceiling, cap(option, phase), jurisdiction)`.
+    pub fn effective_cap_for(
+        &self,
+        class: &DecisionClass,
+        jurisdiction: &Jurisdiction,
+    ) -> AutonomyLevel {
+        let mut cap = class.ceiling;
+        // Deployment option cap (OPEN-OWN-01): under option (a), no class exceeds A2.
+        let opt_cap = match self.deployment_option {
+            DeploymentOption::A => AutonomyLevel::A2,
+            DeploymentOption::B => {
+                // Under (b), FORL-ledger classes (DC-DQ, DC-FCST) may reach A4 from M2+ (Pilot or Public); others A2.
+                if matches!(class.id.as_str(), "DC-DQ" | "DC-FCST")
+                    && self.installed_phase.ordinal() >= Milestone::M2Pilot.ordinal()
+                {
+                    AutonomyLevel::A4
+                } else {
+                    AutonomyLevel::A2
+                }
+            }
+            DeploymentOption::C => {
+                if Milestone::M5.reached(self.installed_phase) {
+                    AutonomyLevel::A4
+                } else {
+                    AutonomyLevel::A2
+                }
+            }
+        };
+        if opt_cap < cap {
+            cap = opt_cap;
+        }
+        // Canadian sites stay at A2 + P until OPEN-OWN-21 is ruled (§44.6).
+        if jurisdiction.is_canadian() && !self.open_own_21_ruled && cap > AutonomyLevel::A2 {
+            cap = AutonomyLevel::A2;
+        }
+        // Per-jurisdiction row cap if narrower.
+        for row in &class.jurisdictions {
+            if &row.jurisdiction == jurisdiction && row.max_level < cap {
+                cap = row.max_level;
+            }
+        }
+        cap
+    }
+
+    /// Honest OPEN-OWN-11 default registry (§44.6: one level lower for SEV2 classes above A2;
+    /// REV1 classes at A2; DC-SIS empty real & gym verb sets; DC-REG empty real verbs with gym
+    /// setpoint verbs; DC-PRA at A0).
+    pub fn open_own_11_default() -> Self {
+        validate_inv_war_12(
+            &open_own_11_default_classes(),
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false,
+        )
+        .expect("shipped OPEN-OWN-11 default classes must satisfy INV-WAR-12")
+    }
+}
+
+/// Validate every decision-class row against `INV-WAR-12` (§44.4, §44.5, §44.6, §46.2).
+///
+/// Any failure produces `InvWar12Error` whose `registry_error` relays `902 registry_load_rejected`
+/// (`raised_by = "forl-registry"`, exit 5) naming the file, every violating row ID, and `INV-WAR-12`.
+pub fn validate_inv_war_12(
+    rows: &[DecisionClass],
+    file: &str,
+    deployment_option: DeploymentOption,
+    installed_phase: Milestone,
+    open_own_21_ruled: bool,
+) -> Result<WarrantRegistry, InvWar12Error> {
+    let mut violations = Vec::new();
+    let mut map = BTreeMap::new();
+
+    for row in rows {
+        if map.contains_key(&row.id) {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: "duplicate decision class id".into(),
+            });
+            continue;
+        }
+
+        // 1. DC-SIS: Band A, empty real-lane verb set AND empty gym verb set (§44.6, §46.2; E080).
+        if row.id == "DC-SIS" {
+            if !row.real_lane_verbs.is_empty() {
+                violations.push(InvWar12Violation {
+                    class_id: row.id.clone(),
+                    detail: "DC-SIS must carry an empty real-lane verb set (INV-WAR-12)".into(),
+                });
+            }
+            if !row.gym_lane_verbs.is_empty() {
+                violations.push(InvWar12Violation {
+                    class_id: row.id.clone(),
+                    detail: "DC-SIS must carry an empty gym verb set (§46.2; INV-WAR-12)".into(),
+                });
+            }
+            if row.ceiling != AutonomyLevel::A0 {
+                violations.push(InvWar12Violation {
+                    class_id: row.id.clone(),
+                    detail: format!(
+                        "DC-SIS admits no agent path (expected A0, found {})",
+                        row.ceiling.as_str()
+                    ),
+                });
+            }
+        }
+
+        // 2. DC-REG: empty real-lane verb set (gym setpoint verbs ARE permitted).
+        if row.id == "DC-REG" && !row.real_lane_verbs.is_empty() {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: "DC-REG must carry an empty real-lane verb set (INV-WAR-12)".into(),
+            });
+        }
+
+        // 3. DC-PRA: barred at A0 by default (§44.6).
+        if row.id == "DC-PRA" && row.ceiling != AutonomyLevel::A0 {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: format!(
+                    "DC-PRA must remain A0 (barred) by default (found {})",
+                    row.ceiling.as_str()
+                ),
+            });
+        }
+
+        // 4. Band A and Band B classes never exceed A2 (Band A = A0, Band B <= A2-draft).
+        if row.band == LegalBand::A && row.ceiling > AutonomyLevel::A0 {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: format!(
+                    "Band A class cannot have ceiling above A0 (found {})",
+                    row.ceiling.as_str()
+                ),
+            });
+        }
+        if row.band == LegalBand::B && row.ceiling > AutonomyLevel::A2 {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: format!(
+                    "Band B class cannot exceed A2-draft (found {})",
+                    row.ceiling.as_str()
+                ),
+            });
+        }
+
+        // 5. Ceiling above A2 admissibility for worst-case REV and witness rule (§44.4, §44.6).
+        let worst_rev = row.rev.worst;
+        match row.ceiling {
+            AutonomyLevel::A3 => {
+                let admissible = match worst_rev {
+                    Rev::Rev2 | Rev::Rev3 => true,
+                    Rev::Rev1 => matches!(
+                        row.witness,
+                        WitnessRule::VetoBeforeBinding { veto_window_secs } if veto_window_secs > 0
+                    ),
+                    Rev::Rev0 => false,
+                };
+                if !admissible {
+                    violations.push(InvWar12Violation {
+                        class_id: row.id.clone(),
+                        detail: format!(
+                            "ceiling A3 is inadmissible for {:?} with {:?} (INV-WAR-12)",
+                            worst_rev, row.witness
+                        ),
+                    });
+                }
+            }
+            AutonomyLevel::A4 => {
+                let admissible = match worst_rev {
+                    Rev::Rev3 => true,
+                    Rev::Rev2 => matches!(row.witness, WitnessRule::FeasibilityWitness),
+                    Rev::Rev1 | Rev::Rev0 => false,
+                };
+                if !admissible {
+                    violations.push(InvWar12Violation {
+                        class_id: row.id.clone(),
+                        detail: format!(
+                            "ceiling A4 is inadmissible for {:?} with {:?} (INV-WAR-12)",
+                            worst_rev, row.witness
+                        ),
+                    });
+                }
+            }
+            AutonomyLevel::A0 | AutonomyLevel::A1 | AutonomyLevel::A2 => {}
+        }
+
+        // 6. SevRule::WorstCase requires consequence horizon > 0 and non-empty reversal model (§44.5).
+        if let SevRule::WorstCase {
+            consequence_horizon_secs,
+            reversal_model,
+        } = &row.sev
+            && (*consequence_horizon_secs == 0 || reversal_model.trim().is_empty())
+        {
+            violations.push(InvWar12Violation {
+                class_id: row.id.clone(),
+                detail: "SevRule::WorstCase requires positive consequence_horizon_secs and non-empty reversal_model (§44.5)".into(),
+            });
+        }
+
+        // 7. Canadian jurisdiction row above A2 refuses until OPEN-OWN-21.
+        if !open_own_21_ruled {
+            for jrow in &row.jurisdictions {
+                if jrow.jurisdiction.is_canadian() && jrow.max_level > AutonomyLevel::A2 {
+                    violations.push(InvWar12Violation {
+                        class_id: row.id.clone(),
+                        detail: format!(
+                            "Canadian jurisdiction {:?} exceeds A2 ({}) before OPEN-OWN-21",
+                            jrow.jurisdiction,
+                            jrow.max_level.as_str()
+                        ),
+                    });
+                }
+            }
+        }
+
+        map.insert(row.id.clone(), row.clone());
+    }
+
+    if !violations.is_empty() {
+        let row_list: Vec<&str> = violations.iter().map(|v| v.class_id.as_str()).collect();
+        let detail = violations
+            .iter()
+            .map(|v| format!("{}: {}", v.class_id, v.detail))
+            .collect::<Vec<_>>()
+            .join("; ");
+        let registry_error = RegistryError::from(ErrorRecord {
+            registry: "decision_classes",
+            kind: ErrorKind::Invariant { rule: "INV-WAR-12" },
+            row: row_list.join(","),
+            path: "ceiling".into(),
+            detail: format!("{file}: {detail}"),
+        });
+        return Err(InvWar12Error {
+            file: file.to_string(),
+            violations,
+            registry_error,
+        });
+    }
+
+    let mut enc = Encoder::new();
+    enc.field(b"forl.warrant.registry.v1");
+    enc.field(&[
+        match deployment_option {
+            DeploymentOption::A => 0u8,
+            DeploymentOption::B => 1u8,
+            DeploymentOption::C => 2u8,
+        },
+        installed_phase.ordinal(),
+        u8::from(open_own_21_ruled),
+    ]);
+    enc.field(installed_phase.as_str().as_bytes());
+    for (id, row) in &map {
+        enc.field(id.as_bytes());
+        enc.field(&[
+            match row.band {
+                LegalBand::A => 0u8,
+                LegalBand::B => 1u8,
+                LegalBand::C => 2u8,
+            },
+            row.ceiling as u8,
+            row.rev.worst as u8,
+            row.rev.best as u8,
+            u8::from(row.allow_a2_draft),
+        ]);
+        enc.field(&(row.real_lane_verbs.len() as u64).to_le_bytes());
+        for v in &row.real_lane_verbs {
+            enc.field(v.as_bytes());
+        }
+        enc.field(&(row.gym_lane_verbs.len() as u64).to_le_bytes());
+        for v in &row.gym_lane_verbs {
+            enc.field(v.as_bytes());
+        }
+    }
+    let digest = Digest32::of("forl.warrant.registry.v1", &enc.into_bytes());
+
+    Ok(WarrantRegistry {
+        classes: map,
+        deployment_option,
+        installed_phase,
+        open_own_21_ruled,
+        digest,
+    })
+}
+
+/// `INV-WAR-7`: verify Separation of Duties at commit / grant-signing verification.
+/// Refuses self-approval (preparer == signer, preparer == witness, or signer == witness) with `308 sod_violation`.
+pub fn check_sod_at_commit(
+    preparer: &str,
+    signer: &str,
+    sod_witness: &str,
+) -> Result<NoAuthorityFlags, Box<Refusal>> {
+    let p = preparer.trim();
+    let s = signer.trim();
+    let w = sod_witness.trim();
+    if p.is_empty() || s.is_empty() || w.is_empty() {
+        return Err(Box::new(
+            Refusal::new(
+                308,
+                None,
+                "forl-warrant",
+                "SoD commit check requires non-empty preparer, signer, and independent witness (INV-WAR-7)".into(),
+            )
+            .expect("308 sod_violation is registered for forl-warrant"),
+        ));
+    }
+    if p == s || p == w || s == w {
+        return Err(Box::new(
+            Refusal::new(
+                308,
+                None,
+                "forl-warrant",
+                format!(
+                    "SoD violation (INV-WAR-7): preparer `{p}`, signer `{s}`, and witness `{w}` must be distinct principals"
+                ),
+            )
+            .expect("308 sod_violation is registered for forl-warrant"),
+        ));
+    }
+    Ok(NoAuthorityFlags::new())
+}
+
+/// Phase governing the `INV-WAR-1` single-emitter allow-list (§44.10; P1 ruling S2 G03-I21).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FlagLintPhase {
+    /// M0: only `forl-types` definition + `forl-cli` envelope module may name the five flags.
+    M0,
+    /// M1+: only `forl-types` definition + `forl-surface` envelope emitter may name the five flags.
+    M1,
+}
+
+/// One `INV-WAR-1` flag-name literal finding outside the phase's single emitter.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FlagLiteralFinding {
+    pub path: String,
+    pub line: usize,
+    pub token: String,
+}
+
+fn flag_names() -> [String; 5] {
+    // Assembled dynamically so `forl-warrant` itself holds zero literal occurrences of the five
+    // NoAuthorityFlags field names (passes its own INV-WAR-1 literal lint).
+    [
+        ["execution", "authorized"].join("_"),
+        ["regulatory", "compliance", "claim"].join("_"),
+        ["product", "release", "authorized"].join("_"),
+        ["mechanical", "integrity", "signoff"].join("_"),
+        ["moc", "approved"].join("_"),
+    ]
+}
+
+fn is_allowed_flag_path(rel_path: &str, phase: FlagLintPhase) -> bool {
+    let raw = rel_path.replace('\\', "/");
+    let norm = raw.strip_prefix("./").unwrap_or(&raw);
+    if norm == "crates/forl-types/src/descriptors.rs"
+        || norm.starts_with("crates/forl-types/tests/")
+    {
+        return true;
+    }
+    match phase {
+        FlagLintPhase::M0 => {
+            norm == "crates/forl-cli/src/envelope.rs"
+                || norm.starts_with("crates/forl-cli/src/envelope/")
+        }
+        FlagLintPhase::M1 => {
+            norm == "crates/forl-surface/src/envelope.rs"
+                || norm.starts_with("crates/forl-surface/src/envelope/")
+        }
+    }
+}
+
+/// Scan one Rust source file for forbidden `NoAuthorityFlags` field-name string literals outside
+/// the phase's single envelope emitter (`INV-WAR-1`; §44.10).
+pub fn check_flag_literal_source(
+    rel_path: &str,
+    src: &str,
+    phase: FlagLintPhase,
+) -> Vec<FlagLiteralFinding> {
+    if is_allowed_flag_path(rel_path, phase) {
+        return Vec::new();
+    }
+    let names = flag_names();
+    let mut out = Vec::new();
+    for (idx, line) in src.lines().enumerate() {
+        for name in &names {
+            let quoted = format!("\"{name}\"");
+            if line.contains(&quoted) {
+                out.push(FlagLiteralFinding {
+                    path: rel_path.to_string(),
+                    line: idx + 1,
+                    token: name.clone(),
+                });
+            }
+        }
+    }
+    out
+}
+
+fn verbs(list: &[&str]) -> BTreeSet<String> {
+    list.iter().map(|s| (*s).to_string()).collect()
+}
+
+fn default_jurisdictions(us_max: AutonomyLevel) -> Vec<JurisdictionRow> {
+    let ca_max = us_max.min(AutonomyLevel::A2);
+    vec![
+        JurisdictionRow {
+            jurisdiction: Jurisdiction::UsFederal,
+            max_level: us_max,
+            note: "US-federal default".into(),
+        },
+        JurisdictionRow {
+            jurisdiction: Jurisdiction::UsCa,
+            max_level: us_max,
+            note: "US-CA default".into(),
+        },
+        JurisdictionRow {
+            jurisdiction: Jurisdiction::CaFederal,
+            max_level: ca_max,
+            note: "CA capped at A2+P until OPEN-OWN-21".into(),
+        },
+    ]
+}
+
+#[allow(clippy::too_many_arguments)]
+fn mk_class(
+    id: &str,
+    band: LegalBand,
+    rev: RevRange,
+    sev: SevRule,
+    ceiling: AutonomyLevel,
+    allow_a2_draft: bool,
+    real_lane_verbs: &[&str],
+    gym_lane_verbs: &[&str],
+    witness: WitnessRule,
+    on_demotion: DemotionAction,
+) -> DecisionClass {
+    DecisionClass {
+        id: id.into(),
+        band,
+        rev,
+        sev,
+        ceiling,
+        allow_a2_draft,
+        real_lane_verbs: verbs(real_lane_verbs),
+        gym_lane_verbs: verbs(gym_lane_verbs),
+        jurisdictions: default_jurisdictions(ceiling),
+        human_acts: Vec::new(),
+        on_demotion,
+        witness,
+        refusals: Vec::new(),
+    }
+}
+
+/// Canonical OPEN-OWN-11 default decision-class table (§44.6).
+pub fn open_own_11_default_classes() -> Vec<DecisionClass> {
+    vec![
+        mk_class(
+            "DC-SIS",
+            LegalBand::A,
+            RevRange::fixed(Rev::Rev0),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A0,
+            false,
+            &[],
+            &[],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-REG",
+            LegalBand::A,
+            RevRange::fixed(Rev::Rev2),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A0,
+            false,
+            &[],
+            &["gym_setpoint_step", "gym_valve_bias"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-APC",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev2),
+            SevRule::Fixed(SevLevel::Sev2),
+            AutonomyLevel::A1,
+            false,
+            &["policy_draft"],
+            &["policy_draft"],
+            WitnessRule::None,
+            DemotionAction::RevertToPriorPolicy,
+        ),
+        mk_class(
+            "DC-OPS",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev2),
+            SevRule::Fixed(SevLevel::Sev2),
+            AutonomyLevel::A2,
+            false,
+            &["ops_target"],
+            &["ops_target"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-BLEND",
+            LegalBand::C,
+            RevRange::range(Rev::Rev2, Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev2),
+            AutonomyLevel::A2,
+            false,
+            &["blend_recipe"],
+            &["blend_recipe"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-TANK",
+            LegalBand::C,
+            RevRange::range(Rev::Rev2, Rev::Rev0),
+            SevRule::Fixed(SevLevel::Sev2),
+            AutonomyLevel::A2,
+            false,
+            &["tank_lineup"],
+            &["tank_lineup"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-SCHED",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev3),
+            SevRule::Fixed(SevLevel::Sev1),
+            AutonomyLevel::A3,
+            false,
+            &["schedule_release"],
+            &["schedule_release"],
+            WitnessRule::None,
+            DemotionAction::StandLastRatified,
+        ),
+        mk_class(
+            "DC-LAB",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev3),
+            SevRule::Fixed(SevLevel::Sev1),
+            AutonomyLevel::A4,
+            false,
+            &["lab_retest"],
+            &["lab_retest"],
+            WitnessRule::None,
+            DemotionAction::CancelQueued,
+        ),
+        mk_class(
+            "DC-DQ",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev3),
+            SevRule::Fixed(SevLevel::Sev1),
+            AutonomyLevel::A4,
+            false,
+            &["quarantine_tag"],
+            &["quarantine_tag"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-FCST",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev3),
+            SevRule::Fixed(SevLevel::Sev1),
+            AutonomyLevel::A4,
+            false,
+            &["forecast_publish"],
+            &["forecast_publish"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-NOM",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev2),
+            SevRule::WorstCase {
+                consequence_horizon_secs: 86_400,
+                reversal_model: "carrier-renom-cycle".into(),
+            },
+            AutonomyLevel::A2,
+            false,
+            &["nomination_revise"],
+            &["nomination_revise"],
+            WitnessRule::FeasibilityWitness,
+            DemotionAction::StandLastRatified,
+        ),
+        mk_class(
+            "DC-NOM-AFFIDAVIT",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A2,
+            true,
+            &["card_draft"],
+            &["card_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-SPOT",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::WorstCase {
+                consequence_horizon_secs: 86_400,
+                reversal_model: "spot-offset-desk".into(),
+            },
+            AutonomyLevel::A2,
+            false,
+            &["spot_order"],
+            &["spot_order"],
+            WitnessRule::None,
+            DemotionAction::WithdrawOpenOrders,
+        ),
+        mk_class(
+            "DC-HEDGE",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::WorstCase {
+                consequence_horizon_secs: 86_400,
+                reversal_model: "exchange-unwind".into(),
+            },
+            AutonomyLevel::A2,
+            false,
+            &["hedge_order"],
+            &["hedge_order"],
+            WitnessRule::None,
+            DemotionAction::WithdrawOpenOrders,
+        ),
+        mk_class(
+            "DC-RIN-TRADE",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::WorstCase {
+                consequence_horizon_secs: 86_400,
+                reversal_model: "rin-market-offset".into(),
+            },
+            AutonomyLevel::A2,
+            false,
+            &["rin_trade"],
+            &["rin_trade"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-RIN-RETIRE",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A2,
+            true,
+            &["card_draft"],
+            &["card_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-WO",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev3),
+            SevRule::Fixed(SevLevel::Sev1),
+            AutonomyLevel::A4,
+            false,
+            &["wo_reprioritize"],
+            &["wo_reprioritize"],
+            WitnessRule::None,
+            DemotionAction::FreezePriorities,
+        ),
+        mk_class(
+            "DC-DEFER",
+            LegalBand::B,
+            RevRange::range(Rev::Rev1, Rev::Rev0),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A1,
+            true,
+            &["card_draft"],
+            &["card_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-CRUDE",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A2,
+            false,
+            &["crude_cargo"],
+            &["crude_cargo"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-MOC",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev0),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A1,
+            true,
+            &["card_draft"],
+            &["card_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-ENV-REPORT",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A2,
+            true,
+            &["card_draft"],
+            &["card_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-FIN-CLOSE",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A2,
+            true,
+            &["journal_draft"],
+            &["journal_draft"],
+            WitnessRule::None,
+            DemotionAction::FreezeBranch,
+        ),
+        mk_class(
+            "DC-CAPEX",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev0),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A1,
+            false,
+            &["capex_memo"],
+            &["capex_memo"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-ROSTER",
+            LegalBand::B,
+            RevRange::fixed(Rev::Rev2),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A1,
+            true,
+            &["roster_draft"],
+            &["roster_draft"],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+        mk_class(
+            "DC-PRA",
+            LegalBand::C,
+            RevRange::fixed(Rev::Rev1),
+            SevRule::Fixed(SevLevel::Sev3),
+            AutonomyLevel::A0,
+            false,
+            &[],
+            &[],
+            WitnessRule::None,
+            DemotionAction::None,
+        ),
+    ]
+}
+
+/// Planted B4 unamended ceiling table (§44.6, FE-17):
+/// `DC-NOM` (A3+witness, REV2) is admissible, while `DC-SPOT` (A4+witness, REV1),
+/// `DC-HEDGE` (A3, REV1), and `DC-RIN-TRADE` (A3, REV1) MUST fail `INV-WAR-12`.
+pub fn b4_unamended_fixture_classes() -> Vec<DecisionClass> {
+    let mut rows = open_own_11_default_classes();
+    for r in &mut rows {
+        match r.id.as_str() {
+            "DC-NOM" => {
+                r.ceiling = AutonomyLevel::A3;
+                r.witness = WitnessRule::FeasibilityWitness;
+                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
+            }
+            "DC-SPOT" => {
+                r.ceiling = AutonomyLevel::A4;
+                r.witness = WitnessRule::FeasibilityWitness;
+                r.jurisdictions = default_jurisdictions(AutonomyLevel::A4);
+            }
+            "DC-HEDGE" => {
+                r.ceiling = AutonomyLevel::A3;
+                r.witness = WitnessRule::None;
+                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
+            }
+            "DC-RIN-TRADE" => {
+                r.ceiling = AutonomyLevel::A3;
+                r.witness = WitnessRule::None;
+                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
+            }
+            _ => {}
+        }
+    }
+    rows
+}

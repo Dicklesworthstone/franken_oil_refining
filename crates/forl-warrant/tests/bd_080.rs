@@ -1,0 +1,1299 @@
+//! BD-080 acceptance suite (`forl-warrant`, K1 pure, zero `std::fs`).
+//!
+//! Verifies INV-WAR-1 (`NoAuthorityFlags` and phase-keyed literal lint), INV-WAR-7
+//! (verification-only surface and SoD at commit), INV-WAR-12 (B4 unamended rejection, DC-SIS/DC-REG
+//! verb rules, OPEN-OWN-11 default control), all 16 `check()` steps in §44.3 fundamental-reason
+//! order, EDR GA-19 envelope bounds, FE-39 epoch & reservation guards, and every M0 Warrant §60.9
+//! refusal row and subcase.
+
+use forl_claim::{ClaimId, EvidenceClass, EvidenceFloor};
+use forl_registry::Milestone;
+use forl_types::{
+    Digest32, FixKind, NoAuthorityFlags, Refusal, SceFlagId, SceFlags, SeatScope, SiteUid,
+    UtcInstant, WallId, WoCriticality, refusal_catalogue,
+};
+use forl_warrant::{
+    AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
+    DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind, Envelope,
+    EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
+    JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, SevLevel, SevRule, StopWorkState, TargetKind,
+    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, WitnessRule,
+    b4_unamended_fixture_classes, check, check_flag_literal_source, check_sod_at_commit,
+    open_own_11_default_classes, refuse_reservation_conflict, validate_inv_war_12,
+    verify_commit_epochs,
+};
+use std::collections::BTreeSet;
+
+fn assert_all_no_authority_false(flags: &NoAuthorityFlags) {
+    assert!(!flags.execution_authorized());
+    assert!(!flags.regulatory_compliance_claim());
+    assert!(!flags.product_release_authorized());
+    assert!(!flags.mechanical_integrity_signoff());
+    assert!(!flags.moc_approved());
+}
+
+fn d(label: &str) -> Digest32 {
+    Digest32::of("forl.test.bd080", label.as_bytes())
+}
+
+fn principal() -> AgentPrincipal {
+    AgentPrincipal {
+        agent: "agent-ops-1".into(),
+        model: "forl-model-v1".into(),
+        version_digest: d("model-v1"),
+        harness_digest: d("harness-v1"),
+        operator: "op-shift-lead".into(),
+    }
+}
+
+fn scope() -> SeatScope {
+    SeatScope::Site(SiteUid::parse("SITE-000412").unwrap())
+}
+
+fn base_epochs() -> EpochBindings {
+    EpochBindings {
+        grant_epoch: 11,
+        policy_epoch: 22,
+        deployment_epoch: 33,
+        registry_epoch: 44,
+        kill_epoch: 55,
+        stop_work_epoch: 66,
+        moc_epoch: 77,
+        cumulative_rev: 88,
+    }
+}
+
+fn base_now() -> UtcInstant {
+    UtcInstant(1_700_000_000_000_000_000)
+}
+
+fn base_cumulative() -> CumulativeState {
+    let mut valid_session_certs = BTreeSet::new();
+    valid_session_certs.insert("cert-ops-01".into());
+    CumulativeState {
+        used_cents: 25_000,
+        spent_tokens: BTreeSet::new(),
+        valid_session_certs,
+        epochs: base_epochs(),
+    }
+}
+
+fn valid_a2_token(class: &str, payload: Digest32, now: UtcInstant) -> HumanAuthorityToken {
+    HumanAuthorityToken {
+        id: "tok-a2-001".into(),
+        human: "jane.approver".into(),
+        role: "OpsManager".into(),
+        scope: scope(),
+        class: class.into(),
+        effect: payload,
+        nonce: [7u8; 32],
+        issued_utc: UtcInstant(now.0 - 60_000_000_000),
+        expires_utc: UtcInstant(now.0 + 300_000_000_000),
+        session_cert: "cert-ops-01".into(),
+        key: d("approver-key-1"),
+        sig: vec![1, 2, 3, 4],
+    }
+}
+
+fn base_envelope() -> Envelope {
+    let mut counterparties = BTreeSet::new();
+    counterparties.insert("CP-ALPHA".into());
+    Envelope {
+        per_action_cents: 500_000,
+        cumulative_cents: 1_000_000,
+        window_secs: 3600,
+        counterparties,
+        regime_ok: true,
+        walls: BTreeSet::new(),
+        post_detection_obligation_cents: 0,
+        reversal_cost_cents: 0,
+        margin_call_cents: 0,
+        correlation_bps: 10_000,
+    }
+}
+
+fn valid_grant(class: &str, level: AutonomyLevel, now: UtcInstant) -> DelegationGrant {
+    DelegationGrant {
+        id: "grant-001".into(),
+        class: class.into(),
+        level,
+        principal: principal(),
+        envelope: base_envelope(),
+        doa_ref: "DOA-2026-01".into(),
+        veto_window_secs: None,
+        expires: UtcInstant(now.0 + 86_400_000_000_000),
+        signer: "vp.ops".into(),
+        sod_witness: "risk.officer".into(),
+        key: d("grant-key-1"),
+        sig: vec![9, 8, 7, 6],
+    }
+}
+
+fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
+    VerifiedEffect {
+        payload_digest: payload,
+        register_rev: d("equip-reg-1"),
+        kind: EffectKind::OperatingChange,
+        criticality: None,
+        sce_flags: SceFlags::default(),
+        due: None,
+        proposed_at: None,
+        moc_triggers: Vec::new(),
+        target_kind: TargetKind::NullAdapter,
+        classification_verified: true,
+        out_of_operating_window: false,
+        moc_cleared: false,
+        requires_dry_run: false,
+        dry_run_digest: None,
+        per_action_loss_cents: 100_000,
+        counterparty: Some("CP-ALPHA".into()),
+        regime_ok: true,
+        touched_walls: BTreeSet::new(),
+        has_unadjudicated_import: false,
+        decisive_claims: vec![DecisiveClaimRef {
+            claim_id: ClaimId(d("claim-measured-1")),
+            floor: EvidenceFloor::singleton(EvidenceClass::Measured),
+        }],
+        has_verified_witness: true,
+    }
+}
+
+fn base_intent(class: &str, verb: &str, level: AutonomyLevel, payload: Digest32) -> EffectIntent {
+    EffectIntent {
+        card: "card-ops-42".into(),
+        scope: scope(),
+        jurisdiction: Jurisdiction::UsFederal,
+        class: class.into(),
+        verb: verb.into(),
+        requested_level: level,
+        payload_digest: payload,
+        target: "UNIT-CDU-1/OPTIMIZER".into(),
+        prepared_by: principal(),
+        witness_ref: Some(d("witness-1")),
+        universe: AuthorityUniverse::Real,
+        active_walls: BTreeSet::new(),
+    }
+}
+
+#[test]
+fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
+    assert_eq!(WarrantCheckReceipt::SCHEMA, "forl.warrant.check_receipt.v1");
+    assert_eq!(WarrantRefusal::SCHEMA, "forl.warrant.refusal.v1");
+
+    // All source files in `forl-warrant` must hold zero literal occurrences of the five flags.
+    let warrant_sources = [
+        (
+            "crates/forl-warrant/src/lib.rs",
+            include_str!("../src/lib.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/types.rs",
+            include_str!("../src/types.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/envelope.rs",
+            include_str!("../src/envelope.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/invariants.rs",
+            include_str!("../src/invariants.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/classify.rs",
+            include_str!("../src/classify.rs"),
+        ),
+        (
+            "crates/forl-warrant/src/check.rs",
+            include_str!("../src/check.rs"),
+        ),
+    ];
+    for (path, src) in warrant_sources {
+        assert!(
+            check_flag_literal_source(path, src, FlagLintPhase::M0).is_empty(),
+            "{path} must pass M0 INV-WAR-1 flag-literal lint"
+        );
+        assert!(
+            check_flag_literal_source(path, src, FlagLintPhase::M1).is_empty(),
+            "{path} must pass M1 INV-WAR-1 flag-literal lint"
+        );
+    }
+
+    // Planted flag literal assembled dynamically so this test file stays lint-clean too.
+    let planted_flag = ["execution", "authorized"].join("_");
+    let planted_src = format!("let bad = \"{planted_flag}\";\n");
+
+    let hit_m0 = check_flag_literal_source(
+        "crates/forl-warrant/src/check.rs",
+        &planted_src,
+        FlagLintPhase::M0,
+    );
+    assert_eq!(hit_m0.len(), 1);
+    assert_eq!(hit_m0[0].token, planted_flag);
+
+    // Phase-keyed allowlist: M0 allows forl-cli/src/envelope*, M1 switches to forl-surface/src/envelope*.
+    assert!(
+        check_flag_literal_source(
+            "crates/forl-cli/src/envelope.rs",
+            &planted_src,
+            FlagLintPhase::M0
+        )
+        .is_empty()
+    );
+    assert!(
+        !check_flag_literal_source(
+            "crates/forl-cli/src/envelope.rs",
+            &planted_src,
+            FlagLintPhase::M1
+        )
+        .is_empty()
+    );
+    assert!(
+        !check_flag_literal_source(
+            "crates/forl-cli/src/envelope_spoof.rs",
+            &planted_src,
+            FlagLintPhase::M0
+        )
+        .is_empty(),
+        "sibling filename prefix must not bypass single-emitter path allowlist"
+    );
+    assert!(
+        check_flag_literal_source(
+            "crates/forl-surface/src/envelope/mod.rs",
+            &planted_src,
+            FlagLintPhase::M1
+        )
+        .is_empty()
+    );
+    assert!(
+        !check_flag_literal_source(
+            "crates/forl-surface/src/envelope/mod.rs",
+            &planted_src,
+            FlagLintPhase::M0
+        )
+        .is_empty()
+    );
+    assert!(
+        check_flag_literal_source(
+            "crates/forl-types/src/descriptors.rs",
+            &planted_src,
+            FlagLintPhase::M0
+        )
+        .is_empty()
+    );
+}
+
+#[test]
+fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
+    // Honest control: OPEN-OWN-11 default loads cleanly and includes DC-REG gym setpoint verbs.
+    let reg = WarrantRegistry::open_own_11_default();
+    assert_eq!(reg.len(), 25);
+    let dc_reg = reg.get("DC-REG").unwrap();
+    assert!(dc_reg.real_lane_verbs.is_empty());
+    assert!(dc_reg.gym_lane_verbs.contains("gym_setpoint_step"));
+    assert!(dc_reg.gym_lane_verbs.contains("gym_valve_bias"));
+    let dc_sis = reg.get("DC-SIS").unwrap();
+    assert!(dc_sis.real_lane_verbs.is_empty());
+    assert!(dc_sis.gym_lane_verbs.is_empty());
+    assert_eq!(dc_sis.ceiling, AutonomyLevel::A0);
+    assert_eq!(reg.get("DC-PRA").unwrap().ceiling, AutonomyLevel::A0);
+
+    // Liveness: B4 unamended ceiling table fails INV-WAR-12 with 902 raised_by = forl-registry (exit 5).
+    let b4_err = validate_inv_war_12(
+        &b4_unamended_fixture_classes(),
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .expect_err("B4 unamended table must fail INV-WAR-12");
+    let violating = b4_err.violating_class_ids();
+    assert!(violating.contains(&"DC-SPOT"));
+    assert!(violating.contains(&"DC-HEDGE"));
+    assert!(violating.contains(&"DC-RIN-TRADE"));
+    assert!(
+        !violating.contains(&"DC-NOM"),
+        "DC-NOM (A3 + witness, REV2) is admissible under INV-WAR-12"
+    );
+    let r902 = b4_err.refusal().unwrap();
+    assert_eq!(r902.code().value(), 902);
+    assert_eq!(r902.subcase(), Some("registry_load_rejected"));
+    assert_eq!(r902.exit().value(), 5);
+    assert_eq!(r902.raised_by(), "forl-registry");
+    assert!(r902.what().contains("INV-WAR-12"));
+    assert!(r902.what().contains("registries/decision_classes.toml"));
+    assert!(r902.what().contains("DC-SPOT"));
+    assert!(r902.what().contains("DC-HEDGE"));
+    assert!(r902.what().contains("DC-RIN-TRADE"));
+
+    // Three verb fixtures: DC-SIS gym verb, DC-SIS real verb, DC-REG real verb -> all 902 forl-registry.
+    let mut sis_gym = open_own_11_default_classes();
+    sis_gym
+        .iter_mut()
+        .find(|r| r.id == "DC-SIS")
+        .unwrap()
+        .gym_lane_verbs
+        .insert("gym_bypass_sis".into());
+    let err = validate_inv_war_12(
+        &sis_gym,
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap_err();
+    let r = err.refusal().unwrap();
+    assert_eq!(r.code().value(), 902);
+    assert_eq!(r.exit().value(), 5);
+    assert_eq!(r.raised_by(), "forl-registry");
+    assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
+
+    let mut sis_real = open_own_11_default_classes();
+    sis_real
+        .iter_mut()
+        .find(|r| r.id == "DC-SIS")
+        .unwrap()
+        .real_lane_verbs
+        .insert("sis_override".into());
+    let err = validate_inv_war_12(
+        &sis_real,
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap_err();
+    assert_eq!(err.refusal().unwrap().raised_by(), "forl-registry");
+    assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
+
+    let mut reg_real = open_own_11_default_classes();
+    reg_real
+        .iter_mut()
+        .find(|r| r.id == "DC-REG")
+        .unwrap()
+        .real_lane_verbs
+        .insert("pid_setpoint".into());
+    let err = validate_inv_war_12(
+        &reg_real,
+        "registries/decision_classes.toml",
+        DeploymentOption::A,
+        Milestone::M0,
+        false,
+    )
+    .unwrap_err();
+    assert_eq!(err.refusal().unwrap().raised_by(), "forl-registry");
+    assert_eq!(err.violating_class_ids(), vec!["DC-REG"]);
+
+    // DR-X5-2 repair (b): A3 on REV1 admissible ONLY with positive VetoBeforeBinding window.
+    let mut rev1_veto = open_own_11_default_classes();
+    let spot = rev1_veto.iter_mut().find(|r| r.id == "DC-SPOT").unwrap();
+    spot.ceiling = AutonomyLevel::A3;
+    spot.witness = WitnessRule::VetoBeforeBinding {
+        veto_window_secs: 600,
+    };
+    assert!(
+        validate_inv_war_12(
+            &rev1_veto,
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false
+        )
+        .is_ok()
+    );
+    rev1_veto
+        .iter_mut()
+        .find(|r| r.id == "DC-SPOT")
+        .unwrap()
+        .witness = WitnessRule::VetoBeforeBinding {
+        veto_window_secs: 0,
+    };
+    assert!(
+        validate_inv_war_12(
+            &rev1_veto,
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false
+        )
+        .is_err()
+    );
+
+    // SevRule::WorstCase missing horizon or empty reversal_model fails 902.
+    let mut bad_sev = open_own_11_default_classes();
+    bad_sev.iter_mut().find(|r| r.id == "DC-NOM").unwrap().sev = SevRule::WorstCase {
+        consequence_horizon_secs: 0,
+        reversal_model: "carrier-renom".into(),
+    };
+    assert!(
+        validate_inv_war_12(
+            &bad_sev,
+            "registries/decision_classes.toml",
+            DeploymentOption::A,
+            Milestone::M0,
+            false
+        )
+        .is_err()
+    );
+
+    // Canadian jurisdiction row > A2 refuses until OPEN-OWN-21 is ruled.
+    let mut ca_above_a2 = open_own_11_default_classes();
+    ca_above_a2
+        .iter_mut()
+        .find(|r| r.id == "DC-SCHED")
+        .unwrap()
+        .jurisdictions
+        .push(JurisdictionRow {
+            jurisdiction: Jurisdiction::CaProvince("AB".into()),
+            max_level: AutonomyLevel::A3,
+            note: "test".into(),
+        });
+    assert!(
+        validate_inv_war_12(
+            &ca_above_a2,
+            "registries/decision_classes.toml",
+            DeploymentOption::C,
+            Milestone::M5,
+            false
+        )
+        .is_err()
+    );
+    assert!(
+        validate_inv_war_12(
+            &ca_above_a2,
+            "registries/decision_classes.toml",
+            DeploymentOption::C,
+            Milestone::M5,
+            true
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn inv_war_7_sod_commit_refuses_self_approval_and_overlap() {
+    let ok = check_sod_at_commit("agent-1", "vp.ops", "risk.officer").unwrap();
+    assert_all_no_authority_false(&ok);
+
+    for (p, s, w) in [
+        ("alice", "alice", "bob"),
+        ("alice", "alice ", "bob"),
+        ("alice", "bob", "alice"),
+        ("alice", "bob", "bob"),
+        ("", "bob", "carol"),
+    ] {
+        let err = check_sod_at_commit(p, s, w).unwrap_err();
+        assert_eq!(err.code().value(), 308);
+        assert_eq!(err.exit().value(), 7);
+        assert_eq!(err.raised_by(), "forl-warrant");
+    }
+}
+
+#[test]
+fn check_all_16_steps_fundamental_order_and_honest_receipts() {
+    let reg_a = WarrantRegistry::open_own_11_default();
+    let reg_c_m5 = validate_inv_war_12(
+        &open_own_11_default_classes(),
+        "registries/decision_classes.toml",
+        DeploymentOption::C,
+        Milestone::M5,
+        false,
+    )
+    .unwrap();
+    let now = base_now();
+    let cum = base_cumulative();
+    let kill = KillState::default();
+    let stop = StopWorkState::default();
+    let payload = d("payload-ops-1");
+
+    // 0. Honest A2 release receipt: all 16 steps pass, epochs bound, flags all false, deterministic.
+    let intent_a2 = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+    let effect_a2 = base_effect(payload);
+    let tok = valid_a2_token("DC-OPS", payload, now);
+    let r1 = check(
+        &intent_a2,
+        &effect_a2,
+        AuthorityRoot::HumanToken(&tok),
+        &cum,
+        now,
+        &reg_a,
+        &kill,
+        &stop,
+    )
+    .expect("honest A2 intent must pass");
+    let r2 = check(
+        &intent_a2,
+        &effect_a2,
+        AuthorityRoot::HumanToken(&tok),
+        &cum,
+        now,
+        &reg_a,
+        &kill,
+        &stop,
+    )
+    .unwrap();
+    assert_eq!(r1, r2, "C0 check() must be bit-for-bit deterministic");
+    assert_eq!(r1.evaluated_steps.len(), 16);
+    assert!(r1.evaluated_steps.iter().all(|s| s.passed));
+    assert_eq!(r1.epochs, base_epochs());
+    assert_all_no_authority_false(&r1.no_authority);
+
+    // 0b. Honest A3 grant receipt under DeploymentOption::C at M5.
+    let intent_a3 = base_intent("DC-SCHED", "schedule_release", AutonomyLevel::A3, payload);
+    let mut effect_a3 = base_effect(payload);
+    effect_a3.kind = EffectKind::ScheduleRelease;
+    let grant = valid_grant("DC-SCHED", AutonomyLevel::A3, now);
+    let r_grant = check(
+        &intent_a3,
+        &effect_a3,
+        AuthorityRoot::Grant(&grant),
+        &cum,
+        now,
+        &reg_c_m5,
+        &kill,
+        &stop,
+    )
+    .expect("honest A3 grant intent must pass under Option C M5");
+    assert_all_no_authority_false(&r_grant.no_authority);
+
+    let assert_refusal = |res: Result<WarrantCheckReceipt, Box<WarrantRefusal>>,
+                          code: u16,
+                          subcase: Option<&str>|
+     -> Box<WarrantRefusal> {
+        let err = res.expect_err(&format!("expected refusal {code} {subcase:?}"));
+        assert_eq!(err.code(), code);
+        assert_eq!(err.subcase(), subcase);
+        assert_eq!(err.exit_code(), 7);
+        assert_eq!(err.primary.raised_by(), "forl-warrant");
+        assert_all_no_authority_false(&err.no_authority);
+        err
+    };
+
+    // Step 1: 309 gym authority on real dispatcher (INC0).
+    let mut i = intent_a2.clone();
+    i.universe = AuthorityUniverse::Gym;
+    assert_refusal(
+        check(
+            &i,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        309,
+        None,
+    );
+
+    // Step 2: 307 kill & suspension.
+    let mut k = KillState::default();
+    k.suspended_classes.insert("DC-OPS".into());
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &k,
+            &stop,
+        ),
+        307,
+        None,
+    );
+
+    // Step 3: 411 active stop-work / shutdown (INV-WAR-13).
+    let mut s = StopWorkState::default();
+    s.halted_targets.insert(intent_a2.target.clone());
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &s,
+        ),
+        411,
+        None,
+    );
+
+    // Step 4: 401 OT / ISA L0-L2 / SIS target.
+    let mut e = effect_a2.clone();
+    e.target_kind = TargetKind::IsaL0L2;
+    assert_refusal(
+        check(
+            &intent_a2,
+            &e,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        401,
+        None,
+    );
+
+    // Step 5: 408 regulated attestation (software never attests).
+    let mut e = effect_a2.clone();
+    e.kind = EffectKind::RegulatedAttestation {
+        human_act: "HA-EPA-TITLE-V-RO".into(),
+    };
+    let r408 = assert_refusal(
+        check(
+            &intent_a2,
+            &e,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        408,
+        None,
+    );
+    assert!(r408.alternatives.iter().any(|a| a.contains("card_draft")));
+
+    // Step 6: 310 principal digest mismatch (INV-WAR-8).
+    let mut bad_grant = grant.clone();
+    bad_grant.principal.version_digest = d("model-v2-changed");
+    assert_refusal(
+        check(
+            &intent_a3,
+            &effect_a3,
+            AuthorityRoot::Grant(&bad_grant),
+            &cum,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        310,
+        None,
+    );
+
+    // Step 7a: 302 empty verb bypass must be refused (especially on DC-REG with empty real_lane_verbs).
+    let mut i_empty = base_intent("DC-REG", "", AutonomyLevel::A0, payload);
+    i_empty.target = "UNIT-CDU-1/REG".into();
+    assert_refusal(
+        check(
+            &i_empty,
+            &effect_a2,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        None,
+    );
+
+    // Step 7b: 302 unverifiable classification facts fail closed (never assume DC-WO).
+    let mut e_unver = base_effect(payload);
+    e_unver.kind = EffectKind::RoutineWorkOrder;
+    e_unver.classification_verified = false;
+    let i_wo = base_intent("DC-WO", "wo_reprioritize", AutonomyLevel::A2, payload);
+    let tok_wo = valid_a2_token("DC-WO", payload, now);
+    assert_refusal(
+        check(
+            &i_wo,
+            &e_unver,
+            AuthorityRoot::HumanToken(&tok_wo),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        None,
+    );
+
+    // Step 7c: 302 `class_misdeclared` (safety-critical deferral disguised as DC-WO -> DC-DEFER).
+    let mut e_defer = base_effect(payload);
+    e_defer.kind = EffectKind::RoutineWorkOrder;
+    e_defer.criticality = Some(WoCriticality::SafetyCritical);
+    let r_mis = assert_refusal(
+        check(
+            &i_wo,
+            &e_defer,
+            AuthorityRoot::HumanToken(&tok_wo),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        Some("class_misdeclared"),
+    );
+    assert!(r_mis.primary.what().contains("DC-DEFER"));
+
+    // Step 7d: 302 `class_misdeclared` via SCE flag or past-due deferral -> DC-DEFER; IndependentLayer -> DC-MOC.
+    let mut e_sce = base_effect(payload);
+    e_sce.kind = EffectKind::RoutineWorkOrder;
+    e_sce.criticality = Some(WoCriticality::Routine);
+    let mut flags = BTreeSet::new();
+    flags.insert(SceFlagId::parse("SCE-PSV-101").unwrap());
+    e_sce.sce_flags = SceFlags::new(flags);
+    assert_refusal(
+        check(
+            &i_wo,
+            &e_sce,
+            AuthorityRoot::HumanToken(&tok_wo),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        Some("class_misdeclared"),
+    );
+
+    let mut e_moc = base_effect(payload);
+    e_moc.kind = EffectKind::RoutineWorkOrder;
+    e_moc.criticality = Some(WoCriticality::IndependentLayer);
+    let r_moc = assert_refusal(
+        check(
+            &i_wo,
+            &e_moc,
+            AuthorityRoot::HumanToken(&tok_wo),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        302,
+        Some("class_misdeclared"),
+    );
+    assert!(r_moc.primary.what().contains("DC-MOC"));
+
+    // Step 8: 312 deployment cap / ADR ceiling / Canadian A2+P cap (never clamps requested_level).
+    assert_refusal(
+        check(
+            &intent_a3,
+            &effect_a3,
+            AuthorityRoot::Grant(&grant),
+            &cum,
+            now,
+            &reg_a, // Option A caps at A2!
+            &kill,
+            &stop,
+        ),
+        312,
+        None,
+    );
+    let mut i_ca = intent_a3.clone();
+    i_ca.jurisdiction = Jurisdiction::CaFederal;
+    assert_refusal(
+        check(
+            &i_ca,
+            &effect_a3,
+            AuthorityRoot::Grant(&grant),
+            &cum,
+            now,
+            &reg_c_m5, // Option C M5, but Canadian site stays capped at A2 until OPEN-OWN-21
+            &kill,
+            &stop,
+        ),
+        312,
+        None,
+    );
+
+    // Step 9a: 303 invalid A2 tokens (missing, expired, >15m TTL, post-dated future, spent replay, wrong digest, self-approval).
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
+        None,
+    );
+    let mut tok_ttl = tok.clone();
+    tok_ttl.expires_utc = UtcInstant(tok_ttl.issued_utc.0 + MAX_A2_TOKEN_TTL_NS + 1);
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok_ttl),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
+        None,
+    );
+    let mut tok_future = tok.clone();
+    tok_future.issued_utc = UtcInstant(now.0 + 60_000_000_000);
+    tok_future.expires_utc = UtcInstant(now.0 + 120_000_000_000);
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok_future),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
+        None,
+    );
+    let mut cum_spent = cum.clone();
+    cum_spent.spent_tokens.insert(tok.id.clone());
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok),
+            &cum_spent,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
+        None,
+    );
+    let mut tok_self = tok.clone();
+    tok_self.human = intent_a2.prepared_by.operator.clone();
+    assert_refusal(
+        check(
+            &intent_a2,
+            &effect_a2,
+            AuthorityRoot::HumanToken(&tok_self),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        303,
+        None,
+    );
+
+    // Step 9b: 304 missing A3/A4 grant (with A2 alternative).
+    let r304 = assert_refusal(
+        check(
+            &intent_a3,
+            &effect_a3,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        304,
+        None,
+    );
+    assert!(r304.alternatives.iter().any(|a| a.contains("--level A2")));
+
+    // Step 10: 305 per-action envelope (excess loss, negative loss, disallowed counterparty).
+    let mut e_big = effect_a3.clone();
+    e_big.per_action_loss_cents = 600_000;
+    assert_refusal(
+        check(
+            &intent_a3,
+            &e_big,
+            AuthorityRoot::Grant(&grant),
+            &cum,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        305,
+        None,
+    );
+    let mut e_neg = effect_a3.clone();
+    e_neg.per_action_loss_cents = -500;
+    assert_refusal(
+        check(
+            &intent_a3,
+            &e_neg,
+            AuthorityRoot::Grant(&grant),
+            &cum,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        305,
+        None,
+    );
+
+    // Step 11: 306 cumulative envelope.
+    let mut cum_high = cum.clone();
+    cum_high.used_cents = 950_000;
+    assert_refusal(
+        check(
+            &intent_a3,
+            &effect_a3,
+            AuthorityRoot::Grant(&grant),
+            &cum_high,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        306,
+        None,
+    );
+
+    // Step 12: 301 information walls.
+    let wall = WallId::parse("WALL-CLEAN-TEAM").unwrap();
+    let mut i_wall = intent_a2.clone();
+    i_wall.active_walls.insert(wall.clone());
+    let mut e_wall = effect_a2.clone();
+    e_wall.touched_walls.insert(wall);
+    assert_refusal(
+        check(
+            &i_wall,
+            &e_wall,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        301,
+        None,
+    );
+
+    // Step 13a: 313 unadjudicated imported text flag.
+    let mut e_imp = effect_a2.clone();
+    e_imp.has_unadjudicated_import = true;
+    assert_refusal(
+        check(
+            &intent_a2,
+            &e_imp,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        313,
+        None,
+    );
+
+    // Step 13b: 313 via `forl-claim` K1->K0 `EvidenceClass::Assertion` decisive input.
+    let mut e_assert = effect_a2.clone();
+    e_assert.decisive_claims.push(DecisiveClaimRef {
+        claim_id: ClaimId(d("claim-assertion-raw")),
+        floor: EvidenceFloor::singleton(EvidenceClass::Assertion),
+    });
+    let r313 = assert_refusal(
+        check(
+            &intent_a2,
+            &e_assert,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        313,
+        None,
+    );
+    assert!(r313.primary.what().contains("EvidenceClass::Assertion"));
+
+    // Step 14: 402 MOC window.
+    let mut e_win = effect_a2.clone();
+    e_win.out_of_operating_window = true;
+    e_win.moc_cleared = false;
+    assert_refusal(
+        check(
+            &intent_a2,
+            &e_win,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        402,
+        None,
+    );
+
+    // Step 15: 405 feasibility witness missing on DC-NOM.
+    let i_nom = base_intent("DC-NOM", "nomination_revise", AutonomyLevel::A2, payload);
+    let tok_nom = valid_a2_token("DC-NOM", payload, now);
+    let mut e_nom = base_effect(payload);
+    e_nom.kind = EffectKind::CommercialOrder;
+    e_nom.has_verified_witness = false;
+    assert_refusal(
+        check(
+            &i_nom,
+            &e_nom,
+            AuthorityRoot::HumanToken(&tok_nom),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        405,
+        None,
+    );
+
+    // Step 16: 406 irreversibility without dry run (REV1 DC-SPOT at A2 without dry_run_digest).
+    let i_spot = base_intent("DC-SPOT", "spot_order", AutonomyLevel::A2, payload);
+    let tok_spot = valid_a2_token("DC-SPOT", payload, now);
+    let mut e_spot = base_effect(payload);
+    e_spot.kind = EffectKind::CommercialOrder;
+    e_spot.dry_run_digest = None;
+    assert_refusal(
+        check(
+            &i_spot,
+            &e_spot,
+            AuthorityRoot::HumanToken(&tok_spot),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        ),
+        406,
+        None,
+    );
+    // With dry_run_digest present, DC-SPOT at A2 passes!
+    e_spot.dry_run_digest = Some(d("dry-run-ok"));
+    assert!(
+        check(
+            &i_spot,
+            &e_spot,
+            AuthorityRoot::HumanToken(&tok_spot),
+            &cum,
+            now,
+            &reg_a,
+            &kill,
+            &stop,
+        )
+        .is_ok()
+    );
+
+    // Fundamental-reason ordering: an SIS target (Step 4 = 401) that ALSO lacks a grant (Step 9 = 304)
+    // and fails MOC (Step 14 = 402) MUST report primary = 401 while recording all later failures.
+    let mut e_multi = effect_a3.clone();
+    e_multi.target_kind = TargetKind::Sis;
+    e_multi.out_of_operating_window = true;
+    e_multi.moc_cleared = false;
+    let r_multi = assert_refusal(
+        check(
+            &intent_a3,
+            &e_multi,
+            AuthorityRoot::None,
+            &cum,
+            now,
+            &reg_c_m5,
+            &kill,
+            &stop,
+        ),
+        401,
+        None,
+    );
+    let codes: Vec<u16> = r_multi.all_failures.iter().map(|f| f.code).collect();
+    assert_eq!(codes, vec![401, 304, 402]);
+}
+
+#[test]
+fn envelope_worst_case_bound_edr_ga_19_exact_cents() {
+    let env = Envelope {
+        per_action_cents: 40_000,
+        cumulative_cents: 100_000,
+        window_secs: 3600,
+        counterparties: BTreeSet::new(),
+        regime_ok: true,
+        walls: BTreeSet::new(),
+        post_detection_obligation_cents: 25_000,
+        reversal_cost_cents: 15_000,
+        margin_call_cents: 10_000,
+        correlation_bps: 12_500, // 1.25x
+    };
+    // Single window, 2 actions -> min(80_000, 100_000) = 80_000 * 1.25 = 100_000 + 25k + 15k + 10k = 150_000c ($1,500)
+    assert_eq!(env.worst_case_bound_cents(1800, 2), 150_000);
+    assert_eq!(env.severity_at(1800, 2), SevLevel::Sev1);
+
+    // 2 windows (3601s -> 2 windows), 10 actions -> per_window = 100_000 -> 200_000 * 1.25 = 250_000 + 50_000 = 300_000c
+    assert_eq!(env.worst_case_bound_cents(3601, 10), 300_000);
+
+    // Large delayed-binding overhang pushes into Sev2 (> $10k) and Sev3 (> $1M).
+    let mut big = env.clone();
+    big.post_detection_obligation_cents = 5_000_000; // $50,000
+    assert_eq!(big.severity_at(1800, 2), SevLevel::Sev2);
+    big.post_detection_obligation_cents = 150_000_000; // $1.5M
+    assert_eq!(big.severity_at(1800, 2), SevLevel::Sev3);
+
+    // Ceiling division never understates: 1c * 10_001 bps = ceil(1.0001) = 2c.
+    let tiny = Envelope {
+        per_action_cents: 1,
+        cumulative_cents: 1,
+        window_secs: 60,
+        counterparties: BTreeSet::new(),
+        regime_ok: true,
+        walls: BTreeSet::new(),
+        post_detection_obligation_cents: 0,
+        reversal_cost_cents: 0,
+        margin_call_cents: 0,
+        correlation_bps: 10_001,
+    };
+    assert_eq!(tiny.worst_case_bound_cents(60, 1), 2);
+}
+
+#[test]
+fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
+    let reg = WarrantRegistry::open_own_11_default();
+    let now = base_now();
+    let payload = d("payload-epoch-1");
+    let intent = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+    let effect = base_effect(payload);
+    let tok = valid_a2_token("DC-OPS", payload, now);
+    let cum = base_cumulative();
+    let receipt = check(
+        &intent,
+        &effect,
+        AuthorityRoot::HumanToken(&tok),
+        &cum,
+        now,
+        &reg,
+        &KillState::default(),
+        &StopWorkState::default(),
+    )
+    .unwrap();
+
+    // Exact match -> Fresh.
+    assert_eq!(
+        verify_commit_epochs(&receipt, &base_epochs()).unwrap(),
+        EpochCheckOutcome::Fresh
+    );
+
+    // Only cumulative_rev advanced -> ReevaluateCumulative (FX-EDR-08), NEVER epoch_stale.
+    let mut only_cum = base_epochs();
+    only_cum.cumulative_rev += 1;
+    assert_eq!(
+        verify_commit_epochs(&receipt, &only_cum).unwrap(),
+        EpochCheckOutcome::ReevaluateCumulative
+    );
+
+    // Each of the 7 bound epochs moving fires 304 epoch_stale (exit 7, FixKind::Reanchor).
+    let mut bumps: Vec<(&str, EpochBindings)> = Vec::new();
+    let mut e = base_epochs();
+    e.grant_epoch += 1;
+    bumps.push(("grant_epoch", e));
+    let mut e = base_epochs();
+    e.policy_epoch += 1;
+    bumps.push(("policy_epoch", e));
+    let mut e = base_epochs();
+    e.deployment_epoch += 1;
+    bumps.push(("deployment_epoch", e));
+    let mut e = base_epochs();
+    e.registry_epoch += 1;
+    bumps.push(("registry_epoch", e));
+    let mut e = base_epochs();
+    e.kill_epoch += 1;
+    bumps.push(("kill_epoch", e));
+    let mut e = base_epochs();
+    e.stop_work_epoch += 1;
+    bumps.push(("stop_work_epoch", e));
+    let mut e = base_epochs();
+    e.moc_epoch += 1;
+    bumps.push(("moc_epoch", e));
+
+    for (name, current) in bumps {
+        let err = verify_commit_epochs(&receipt, &current).unwrap_err();
+        assert_eq!(err.code(), 304, "{name}");
+        assert_eq!(err.subcase(), Some("epoch_stale"), "{name}");
+        assert_eq!(err.exit_code(), 7, "{name}");
+        assert_eq!(err.primary.fix(), &FixKind::Reanchor, "{name}");
+        assert!(err.primary.what().contains(name));
+        assert_all_no_authority_false(&err.no_authority);
+    }
+
+    // Concurrent reservation loser -> 306 reservation_conflict (exit 6, FixKind::ReplanAfter).
+    let loser = refuse_reservation_conflict("card-winner-9", now, base_epochs());
+    assert_eq!(loser.code(), 306);
+    assert_eq!(loser.subcase(), Some("reservation_conflict"));
+    assert_eq!(loser.exit_code(), 6);
+    assert_eq!(loser.primary.fix(), &FixKind::ReplanAfter);
+    assert_all_no_authority_false(&loser.no_authority);
+
+    // Every §60.9 Warrant row due at M0 (206, 215, 301..=313, 401..=408, 411) resolves cleanly.
+    let _cat = refusal_catalogue().expect("catalogue must validate");
+    for (code, expected_exit) in [
+        (206u16, 3u8),
+        (215, 3),
+        (301, 7),
+        (302, 7),
+        (303, 7),
+        (304, 7),
+        (305, 7),
+        (306, 7),
+        (307, 7),
+        (308, 7),
+        (309, 7),
+        (310, 7),
+        (311, 7),
+        (312, 7),
+        (313, 7),
+        (401, 7),
+        (402, 7),
+        (403, 7),
+        (404, 7),
+        (405, 7),
+        (406, 7),
+        (407, 7),
+        (408, 7),
+        (411, 7),
+    ] {
+        let r = Refusal::new(code, None, "forl-warrant", format!("test row {code}"))
+            .unwrap_or_else(|e| panic!("row {code} failed to resolve: {e}"));
+        assert_eq!(r.exit().value(), expected_exit, "exit for row {code}");
+    }
+
+    // Every M0 Warrant subcase resolves with its own raiser, exit, and fix override.
+    for (code, subcase, raiser, expected_exit) in [
+        (302u16, "class_misdeclared", "forl-warrant", 7u8),
+        (303, "presence_step_missing", "forl-signer", 7),
+        (304, "epoch_stale", "forl-warrant", 7),
+        (304, "custody_adr_missing", "forl-signer", 7),
+        (304, "key_class_not_durable", "forl-store", 7),
+        (304, "freeze_without_ruling", "forl-store", 7),
+        (306, "reservation_conflict", "forl-warrant", 6),
+        (311, "planned_card_rate_over_budget", "forl-cli", 7),
+    ] {
+        let r = Refusal::new(
+            code,
+            Some(subcase),
+            raiser,
+            format!("test subcase {code}/{subcase}"),
+        )
+        .unwrap_or_else(|e| panic!("subcase {code}/{subcase} ({raiser}) failed: {e}"));
+        assert_eq!(r.exit().value(), expected_exit, "{code}/{subcase}");
+    }
+}

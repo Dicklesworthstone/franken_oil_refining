@@ -165,6 +165,17 @@ fix = { kind = "AddMeasurement" }
 plan_text = "§60.9: | **201** | **unmeasured_inventory_change** (a balance across a tank with no measured inventory change has no redundancy); subcase `zero_testable_redundancy` when rank(V) = 0 (§27.4), with no finite MDB and a typed measurement fix | Evidence | 3 | forl-recon | §27 |\nImplementation mapping (provisional): §60.9 gives a typed measurement fix for the zero_testable_redundancy subcase (§27.4); the row takes the same AddMeasurement remedy: measure the inventory change."
 
 [[refusal]]
+code = 206
+key = "promotion_underpowered"
+class = "Evidence"
+exit = 3
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "RegisterStudy" }
+plan_text = "§60.9: | 206 | promotion_underpowered | Evidence | 3 | forl-warrant | B4; FE-15 |"
+
+[[refusal]]
 code = 208
 key = "evidence_class_caller_set"
 class = "Evidence"
@@ -286,6 +297,72 @@ fix = { kind = "ObtainGrant" }
 plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): 304 was allocated first, as the parent of its WK0 subcase freeze_without_ruling (forl-store, §60.9 Phases); 301, 302, 303 and 311 follow as parents of their P1 subcases, and the other 3xx rows arrive with G-WAR-01 at M0. The base remedy is ObtainGrant, the grant the check found missing."
 
 [[refusal]]
+code = 305
+key = "per_action_envelope"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Narrow the proposed action within the per-action envelope limits or prepare at A2."
+
+[[refusal]]
+code = 306
+key = "cumulative_envelope"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Reduce exposure within the cumulative window limit or prepare at A2."
+
+[[refusal]]
+code = 307
+key = "grant_suspended"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "lift kill or suspension or obtain human release" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): A killed or suspended class requires explicit human restoration."
+
+[[refusal]]
+code = 308
+key = "sod_violation"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "present an independent SoD witness" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Raised at grant signing / SoD commit check when preparer, signer, or witness overlap (INV-WAR-7)."
+
+[[refusal]]
+code = 309
+key = "gym_authority_on_real_dispatcher"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "None", why = "gym authority never crosses into the real universe (INC0)" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): INC0 boundary check; gym and real universes never cross."
+
+[[refusal]]
+code = 310
+key = "principal_digest_mismatch"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "ObtainGrant" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Any principal version or harness digest change voids prior grants (INV-WAR-8)."
+
+[[refusal]]
 code = 311
 key = "approver_budget_exhausted"
 class = "Authority"
@@ -295,6 +372,28 @@ raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd"
 status = "Active"
 fix = { kind = "HumanAct", act = "HA-APPROVER-BUDGET" }
 plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): The act is the one §41.8's 311 payload names (`HA-APPROVER-BUDGET`, role OpsManager). Allocated for that payload and as the parent of the P1 subcase planned_card_rate_over_budget."
+
+[[refusal]]
+code = 312
+key = "grant_exceeds_doa"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): Step 312 enforces min(ADR ceiling, deployment cap, DoA/grant); never clamp a requested level."
+
+[[refusal]]
+code = 313
+key = "unadjudicated_imported_text"
+class = "Authority"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-claim", phase = "M0" }]
+status = "Active"
+fix = { kind = "OpenReconCase" }
+plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 scope_lacks_class, 303 human_token_invalid, 304 no_grant, 305 per_action_envelope, 306 cumulative_envelope, 307 grant_suspended, 308 sod_violation (raised at grant signing, §45.2 step 6; not a `check()` step), 309 gym_authority_on_real_dispatcher (INC0), 310 principal_digest_mismatch, 311 approver_budget_exhausted, 312 grant_exceeds_doa (§44.3 step 312: deployment cap, ceiling and DoA), 313 unadjudicated_imported_text; 302 (class in scope) includes `class_misdeclared` when the declared class differs from the effect-derived class (e.g. DC-WO on a safety-critical deferral, §21.9, §44.3). The typed fix names the derived class and its valid draft action or required human act | Authority | 7 | warrant, warrantd; forl-claim raises 301 (GRD-RET-WALL) and 313 (GRD-RET-IMPORT) at M0 | B4 |\nImplementation mapping (provisional): §44.8 routes unadjudicated imported text to investigate_open / OpenReconCase."
 
 [[refusal]]
 code = 401
@@ -308,6 +407,17 @@ fix = { kind = "NarrowDomain" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §41.8's 401 payload routes the fix to `policy_draft` at a class FORL may write (DC-APC LimitSet), never a write to ISA-L0..L2 or an SIS. NarrowDomain stands for that until BD-196.3's routes bind the verb. Allocated for that payload and as the parent of the P1 subcase gym_sis_move."
 
 [[refusal]]
+code = 402
+key = "moc_required"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "HA-MOC-APPROVE" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Change outside the operating window or triggering MOC requires HA-MOC-APPROVE (§44.6–§44.7)."
+
+[[refusal]]
 code = 403
 key = "release_without_coa"
 class = "Safety"
@@ -319,6 +429,17 @@ fix = { kind = "AddMeasurement" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §60.9: the fix routes to the applicable retest or off-spec remedy; §20.6 names the replacement-sample requirement. AddMeasurement (a retest, routed to `effect_prepare --class DC-LAB`) carries the retest; the off-spec remedy has no FixKind of its own."
 
 [[refusal]]
+code = 404
+key = "stale_mi_evidence"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "AddMeasurement" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Stale mechanical-integrity evidence requires fresh inspection or measurement."
+
+[[refusal]]
 code = 405
 key = "feasibility_witness_missing"
 class = "Safety"
@@ -328,6 +449,50 @@ raised_by = [{ crate = "forl-warrant", phase = "M0" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "feasibility_witness" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §43.4: an unverified plan offered as a feasibility witness is refused; the row asks for a verified witness. §41's 405 payload routes it to `abstain --wait-handoff` while the witness is pending."
+
+[[refusal]]
+code = 406
+key = "irreversible_without_dry_run"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "RunSimulation" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Irreversible actions require a verified dry run before release."
+
+[[refusal]]
+code = 407
+key = "whatif_outside_validity"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "NarrowDomain" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Narrow the what-if case inside its certified validity region."
+
+[[refusal]]
+code = 408
+key = "regulated_attestation"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "HumanAct", act = "named human signatory performs the regulated act" }
+plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Software never attests (§44.2, §44.8); the named human signatory performs the regulated act while software may only draft an A2-draft pack."
+
+[[refusal]]
+code = 411
+key = "stop_work_active"
+class = "Safety"
+exit = 7
+owner = "forl-warrant"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+status = "Active"
+fix = { kind = "None", why = "stop-work or shutdown is never countermanded (INV-WAR-13)" }
+plan_text = "§60.9: | **411** | **stop_work_active** (an effect whose target contradicts an active stop-work or shutdown; INV-WAR-13; checked third in `check()`, §44.3) | Safety | 7 | forl-warrant | Part VI §44.3, §44.7; minted in round 1 (G3), row added in the sweep |"
 
 [[refusal]]
 code = 502
@@ -989,6 +1154,22 @@ key = "authority_row_not_current"
 raised_by = [{ crate = "forl-warrant", phase = "M0" }]
 fix = { kind = "HumanAct", act = "re-attest the HA row" }
 plan_text = "§60.9: | `authority_row_not_current` | 304 no_grant | Authority | 7 | forl-warrant (`check()`) | §44.7, §44.8 (DC-PRA: §44.6): an effect relying on an `HA-ATS-OPERATOR` (or other HA) row that is not current at the check instant; a DC-PRA submission, A0-barred, refuses plain 304 because no grant can name an A0 class (P2R R2-44) | `HumanAct(re-attest the HA row)` |"
+
+[[subcase]]
+code = 304
+key = "epoch_stale"
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+fix = { kind = "Reanchor" }
+plan_text = "§60.9: | `epoch_stale` | 304 no_grant | Authority | 7 | forl-warrant (CLI path, M0; package loader); forl-warrantd (M2) | §44.11: a commit against a grant, policy, deployment, registry, kill, stop-work or MOC epoch later than its `CheckReceipt` (the cumulative revision is not an epoch: a CAS failure on it re-evaluates, FX-EDR-08, and refuses 306 `reservation_conflict` only over the limit); at the package loader, a package epoch below the current one for its (site, executor), or at or below a `Superseded` or `Revoked` record's (§44.11, §45.11) | `Reanchor` (re-run `check()`) |"
+
+[[subcase]]
+code = 306
+key = "reservation_conflict"
+exit = 6
+exit_exception = "§60.9 explicitly assigns reservation_conflict exit 6 (FE-39 concurrent loser)."
+raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+fix = { kind = "ReplanAfter" }
+plan_text = "§60.9: | `reservation_conflict` | 306 cumulative_envelope | Authority | **6** | forl-warrant (`AuthorizeAndReserve` on the CLI path, M0); forl-warrantd (M2) | §44.11 (FE-39): the loser of a concurrent reservation (FX-EDR-08) | `ReplanAfter { winner, at }` |"
 
 [[subcase]]
 code = 311

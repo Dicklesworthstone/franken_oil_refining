@@ -23,6 +23,7 @@ members = [
     "crates/forl-tankage",
     "crates/forl-thermo-bridge",
     "crates/forl-unitops",
+    "crates/forl-warrant",
     "crates/forl-wire",
     "crates/forl-world",
     "crates/forl-types",
@@ -46,6 +47,7 @@ repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
 asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
 forl-claim = { path = "crates/forl-claim" }
+forl-warrant = { path = "crates/forl-warrant" }
 forl-wire = { path = "crates/forl-wire" }
 forl-thermo-bridge = { path = "crates/forl-thermo-bridge" }
 forl-basis = { path = "crates/forl-basis" }

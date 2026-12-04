@@ -671,6 +671,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-warrant"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-registry",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-wire"
 version = "0.0.0"
 dependencies = [

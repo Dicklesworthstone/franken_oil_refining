@@ -1,0 +1,507 @@
+//! Canonical §44.3 authority types for `forl-warrant` (K1, pure, C0).
+//!
+//! Verification only (`INV-WAR-7`): no mint, sign, ratify or approve API exists here.
+//! Every checker output carries `forl_types::NoAuthorityFlags` (all five fields hard false).
+
+use crate::envelope::Envelope;
+use forl_claim::{ClaimId, EvidenceFloor};
+use forl_types::{
+    AxisInstant, Digest32, NoAuthorityFlags, Refusal, SceFlags, SeatId, SeatScope, UtcInstant,
+    WallId, WoCriticality,
+};
+use std::collections::BTreeSet;
+
+/// §44.3 / §44.4 autonomy levels (`P` and `G` are lanes, never levels).
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
+#[repr(u8)]
+pub enum AutonomyLevel {
+    A0 = 0,
+    A1 = 1,
+    A2 = 2,
+    A3 = 3,
+    A4 = 4,
+}
+
+impl AutonomyLevel {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::A0 => "A0",
+            Self::A1 => "A1",
+            Self::A2 => "A2",
+            Self::A3 => "A3",
+            Self::A4 => "A4",
+        }
+    }
+}
+
+/// §44.3 execution lanes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum Lane {
+    A(AutonomyLevel),
+    /// Delegated execution (`A3`/`A4` via `forl-warrantd`).
+    E,
+    /// Ratified deterministic policy.
+    P,
+    /// Gym simulation lane.
+    G,
+}
+
+/// §44.5 legal bands (`A` safety layers, `B` statutory human acts, `C` commercial).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum LegalBand {
+    A,
+    B,
+    C,
+}
+
+/// §44.5 reversibility class (`Rev0` most irreversible .. `Rev3` cheapest reversal).
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
+#[repr(u8)]
+pub enum Rev {
+    Rev0 = 0,
+    Rev1 = 1,
+    Rev2 = 2,
+    Rev3 = 3,
+}
+
+/// Range reversibility (`2->1` or `1-0`); `INV-WAR-12` evaluates strictly at `worst`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub struct RevRange {
+    pub worst: Rev,
+    pub best: Rev,
+}
+
+impl RevRange {
+    pub const fn fixed(rev: Rev) -> Self {
+        Self {
+            worst: rev,
+            best: rev,
+        }
+    }
+
+    pub const fn range(a: Rev, b: Rev) -> Self {
+        if (a as u8) <= (b as u8) {
+            Self { worst: a, best: b }
+        } else {
+            Self { worst: b, best: a }
+        }
+    }
+}
+
+/// §44.5 severity tier (`Sev1 <= $10k`, `Sev2 <= $1M`, `Sev3 > $1M` or safety/regulatory).
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
+#[repr(u8)]
+pub enum SevLevel {
+    Sev1 = 1,
+    Sev2 = 2,
+    Sev3 = 3,
+}
+
+impl SevLevel {
+    /// Classify integer US dollar cents per §44.5 (`TARGET` defaults).
+    pub const fn from_worst_case_cents(cents: i128) -> Self {
+        if cents <= 1_000_000 {
+            Self::Sev1
+        } else if cents <= 100_000_000 {
+            Self::Sev2
+        } else {
+            Self::Sev3
+        }
+    }
+}
+
+/// §44.5 severity rule (EDR GA-19: `WorstCase` requires consequence horizon and reversal model).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SevRule {
+    Fixed(SevLevel),
+    WorstCase {
+        consequence_horizon_secs: u64,
+        reversal_model: String,
+    },
+}
+
+/// §44.4 / §44.6 witness requirement governing `A3`/`A4` admissibility under `INV-WAR-12`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum WitnessRule {
+    None,
+    FeasibilityWitness,
+    /// DR-X5-2 repair (b): `A3` on `REV1` is admissible only if the veto window closes before binding.
+    VetoBeforeBinding {
+        veto_window_secs: u64,
+    },
+}
+
+/// §44.2 two authority universes (`Real` and `Gym` never cross; `309`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum AuthorityUniverse {
+    Real,
+    Gym,
+}
+
+/// `OPEN-OWN-01` deployment option (default `(a)`: `forl-warrantd` dormant, null dispatch only).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum DeploymentOption {
+    A,
+    B,
+    C,
+}
+
+/// §44.6 jurisdiction selector (Canadian sites capped at `A2 + P` until `OPEN-OWN-21`).
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
+pub enum Jurisdiction {
+    UsFederal,
+    UsCa,
+    CaFederal,
+    CaProvince(String),
+}
+
+impl Jurisdiction {
+    pub fn is_canadian(&self) -> bool {
+        matches!(self, Self::CaFederal | Self::CaProvince(_))
+    }
+}
+
+/// §44.6 per-jurisdiction row attached to a `DecisionClass`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JurisdictionRow {
+    pub jurisdiction: Jurisdiction,
+    pub max_level: AutonomyLevel,
+    pub note: String,
+}
+
+/// §44.6 demotion behavior when a class demotes (`INV-WAR-6`).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum DemotionAction {
+    None,
+    RevertToPriorPolicy,
+    StandLastRatified,
+    CancelQueued,
+    FreezePriorities,
+    FreezeBranch,
+    WithdrawOpenOrders,
+}
+
+/// §44.3 / §44.6 decision-class row validated by `INV-WAR-12`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DecisionClass {
+    pub id: String,
+    pub band: LegalBand,
+    pub rev: RevRange,
+    pub sev: SevRule,
+    pub ceiling: AutonomyLevel,
+    pub allow_a2_draft: bool,
+    pub real_lane_verbs: BTreeSet<String>,
+    pub gym_lane_verbs: BTreeSet<String>,
+    pub jurisdictions: Vec<JurisdictionRow>,
+    pub human_acts: Vec<String>,
+    pub on_demotion: DemotionAction,
+    pub witness: WitnessRule,
+    pub refusals: Vec<u16>,
+}
+
+/// §44.3 agent principal identity (`INV-WAR-8`: any digest change voids grants).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AgentPrincipal {
+    pub agent: String,
+    pub model: String,
+    pub version_digest: Digest32,
+    pub harness_digest: Digest32,
+    pub operator: String,
+}
+
+/// §44.3 approver session certificate (presence ceremony on `Z-SIGNER`, TTL <= 12h).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ApproverSessionCert {
+    pub id: String,
+    pub role: String,
+    pub scope: SeatScope,
+    pub device_key: Digest32,
+    pub expires_utc: UtcInstant,
+    pub root_sig: Vec<u8>,
+}
+
+/// §44.3 single-use A2 human release token bound to one frozen `EffectIntent` digest (`INV-WAR-14`).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct HumanAuthorityToken {
+    pub id: String,
+    pub human: String,
+    pub role: String,
+    pub scope: SeatScope,
+    pub class: String,
+    pub effect: Digest32,
+    pub nonce: [u8; 32],
+    pub issued_utc: UtcInstant,
+    pub expires_utc: UtcInstant,
+    pub session_cert: String,
+    pub key: Digest32,
+    pub sig: Vec<u8>,
+}
+
+/// §44.3 ex-ante signed delegation grant (`A3`/`A4`, `Z-SIGNER`, SoD witness required).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DelegationGrant {
+    pub id: String,
+    pub class: String,
+    pub level: AutonomyLevel,
+    pub principal: AgentPrincipal,
+    pub envelope: Envelope,
+    pub doa_ref: String,
+    pub veto_window_secs: Option<u64>,
+    pub expires: UtcInstant,
+    pub signer: String,
+    pub sod_witness: String,
+    pub key: Digest32,
+    pub sig: Vec<u8>,
+}
+
+/// §44.3 policy ratification proving human approval of a policy artifact digest.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Ratification {
+    pub id: String,
+    pub artifact_id: String,
+    pub body_digest: Digest32,
+    pub signer: String,
+    pub key: Digest32,
+    pub sig: Vec<u8>,
+}
+
+/// §44.3 gym-only approval. Intentionally implements NO `From`/`Into` conversion into
+/// `AuthorityProof` or `EffectIntent` (`INV-WAR-3`, enforced by `compile_fail` doctests).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GymApproval {
+    pub season: String,
+    pub seat: SeatId,
+    pub principal: String,
+    pub card: String,
+    pub act: String,
+}
+
+/// K1 effect kind classified by `classify_effect`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum EffectKind {
+    RoutineWorkOrder,
+    MaintenanceDeferral,
+    MocPackage,
+    RegulatedAttestation { human_act: String },
+    CommercialOrder,
+    LabRequest,
+    ScheduleRelease,
+    OperatingChange,
+    PolicyDraft,
+}
+
+/// K1 target classification (`IsaL0L2` and `Sis` always refuse `401`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum TargetKind {
+    ForlLedger,
+    ExternalAdapter,
+    NullAdapter,
+    IsaL0L2,
+    Sis,
+}
+
+/// A decisive claim feeding an effect, carrying its `forl-claim` `EvidenceFloor` (`K1->K0`).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DecisiveClaimRef {
+    pub claim_id: ClaimId,
+    pub floor: EvidenceFloor,
+}
+
+/// §44.3 `VerifiedEffect<T: AxisInstant>`: `due` and `proposed_at` are locked to one sealed time
+/// axis (`UtcInstant` in real universe, `SimTimeNs` in gym; mixing is a compile error, EDR GA-17).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VerifiedEffect<T: AxisInstant> {
+    pub payload_digest: Digest32,
+    pub register_rev: Digest32,
+    pub kind: EffectKind,
+    pub criticality: Option<WoCriticality>,
+    pub sce_flags: SceFlags,
+    pub due: Option<T>,
+    pub proposed_at: Option<T>,
+    pub moc_triggers: Vec<String>,
+    pub target_kind: TargetKind,
+    pub classification_verified: bool,
+    pub out_of_operating_window: bool,
+    pub moc_cleared: bool,
+    pub requires_dry_run: bool,
+    pub dry_run_digest: Option<Digest32>,
+    pub per_action_loss_cents: i128,
+    pub counterparty: Option<String>,
+    pub regime_ok: bool,
+    pub touched_walls: BTreeSet<WallId>,
+    pub has_unadjudicated_import: bool,
+    pub decisive_claims: Vec<DecisiveClaimRef>,
+    pub has_verified_witness: bool,
+}
+
+/// §44.3 agent-prepared effect intent submitted to `check()`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EffectIntent {
+    pub card: String,
+    pub scope: SeatScope,
+    pub jurisdiction: Jurisdiction,
+    pub class: String,
+    pub verb: String,
+    pub requested_level: AutonomyLevel,
+    pub payload_digest: Digest32,
+    pub target: String,
+    pub prepared_by: AgentPrincipal,
+    pub witness_ref: Option<Digest32>,
+    pub universe: AuthorityUniverse,
+    pub active_walls: BTreeSet<WallId>,
+}
+
+/// §44.3 authority proof carried by an `EffectDispatch`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum AuthorityProof {
+    HumanToken(HumanAuthorityToken),
+    Granted {
+        grant_id: String,
+        receipt: Box<WarrantCheckReceipt>,
+    },
+    Ratified {
+        policy_version: String,
+        ratification: Ratification,
+    },
+}
+
+/// §44.3 authority root presented to `check()`.
+#[derive(Clone, Copy, Debug)]
+pub enum AuthorityRoot<'a> {
+    None,
+    HumanToken(&'a HumanAuthorityToken),
+    Grant(&'a DelegationGrant),
+}
+
+/// FE-39 / P2R ruling R3 T7_2-PE1: seven epochs bound into every `WarrantCheckReceipt` plus
+/// the cumulative revision (which re-evaluates on CAS movement rather than firing `epoch_stale`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Default)]
+pub struct EpochBindings {
+    pub grant_epoch: u64,
+    pub policy_epoch: u64,
+    pub deployment_epoch: u64,
+    pub registry_epoch: u64,
+    pub kill_epoch: u64,
+    pub stop_work_epoch: u64,
+    pub moc_epoch: u64,
+    pub cumulative_rev: u64,
+}
+
+impl EpochBindings {
+    /// Returns the name of the first changed epoch among the seven bound epochs, ignoring `cumulative_rev`.
+    pub fn first_stale_epoch(&self, current: &Self) -> Option<&'static str> {
+        if self.grant_epoch != current.grant_epoch {
+            Some("grant_epoch")
+        } else if self.policy_epoch != current.policy_epoch {
+            Some("policy_epoch")
+        } else if self.deployment_epoch != current.deployment_epoch {
+            Some("deployment_epoch")
+        } else if self.registry_epoch != current.registry_epoch {
+            Some("registry_epoch")
+        } else if self.kill_epoch != current.kill_epoch {
+            Some("kill_epoch")
+        } else if self.stop_work_epoch != current.stop_work_epoch {
+            Some("stop_work_epoch")
+        } else if self.moc_epoch != current.moc_epoch {
+            Some("moc_epoch")
+        } else {
+            None
+        }
+    }
+}
+
+/// §44.3 cumulative exposure and spent single-use tokens observed at `check()` time.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct CumulativeState {
+    pub used_cents: i128,
+    pub spent_tokens: BTreeSet<String>,
+    pub valid_session_certs: BTreeSet<String>,
+    pub epochs: EpochBindings,
+}
+
+/// §44.3 kill / suspension state.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct KillState {
+    pub global_kill: bool,
+    pub suspended_classes: BTreeSet<String>,
+    pub reason: Option<String>,
+}
+
+/// §44.3 / INV-WAR-13 active stop-work or shutdown state on targets.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct StopWorkState {
+    pub site_shutdown: bool,
+    pub halted_targets: BTreeSet<String>,
+    pub notice: Option<String>,
+}
+
+/// §23.10 / BD-080 approver review capacity descriptor (type exists at M0; enqueue enforcement at M1).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ReviewCapacity {
+    pub role: String,
+    pub max_cards_per_shift: u32,
+    pub queued_cards: u32,
+}
+
+/// One evaluated check step recorded in `WarrantCheckReceipt`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StepRecord {
+    pub step: &'static str,
+    pub code: u16,
+    pub passed: bool,
+    pub detail: String,
+}
+
+/// One failing check step recorded in `WarrantRefusal` (all failing steps recorded in §44.3 order).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StepFailure {
+    pub step: &'static str,
+    pub code: u16,
+    pub subcase: Option<&'static str>,
+    pub detail: String,
+}
+
+/// Output of a passing `check()` call. Always carries `NoAuthorityFlags` (five hard-false fields).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WarrantCheckReceipt {
+    pub schema: &'static str,
+    pub card: String,
+    pub class: String,
+    pub effective_level: AutonomyLevel,
+    pub payload_digest: Digest32,
+    pub epochs: EpochBindings,
+    pub evaluated_steps: Vec<StepRecord>,
+    pub no_authority: NoAuthorityFlags,
+    pub receipt_digest: Digest32,
+}
+
+/// Output of a refusing `check()` or epoch/reservation guard. Always carries `NoAuthorityFlags`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WarrantRefusal {
+    pub schema: &'static str,
+    pub primary: Refusal,
+    pub all_failures: Vec<StepFailure>,
+    pub epochs: EpochBindings,
+    pub no_authority: NoAuthorityFlags,
+    pub alternatives: Vec<String>,
+}
+
+impl WarrantRefusal {
+    pub const SCHEMA: &'static str = "forl.warrant.refusal.v1";
+
+    pub fn code(&self) -> u16 {
+        self.primary.code().value()
+    }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        self.primary.subcase()
+    }
+
+    pub fn exit_code(&self) -> u8 {
+        self.primary.exit().value()
+    }
+}
+
+impl WarrantCheckReceipt {
+    pub const SCHEMA: &'static str = "forl.warrant.check_receipt.v1";
+}
