@@ -12,6 +12,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/forl-assay",
     "crates/forl-balance",
     "crates/forl-basis",
     "crates/forl-claim",
@@ -46,6 +47,7 @@ publish = false
 repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
 
 [workspace.dependencies]
+forl-assay = { path = "crates/forl-assay" }
 asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
 forl-claim = { path = "crates/forl-claim" }

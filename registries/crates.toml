@@ -379,7 +379,7 @@ tier = "K1"
 codename = "Cutpoint"
 first = "M1"
 kloc_m6 = "8-12"
-deps = ["forl-basis", "forl-claim"]
+deps = ["forl-types", "forl-basis", "forl-claim"]
 same_layer = [{ to = "forl-basis", declared = "K1->K0" }, { to = "forl-claim", declared = "K1->K0" }]
 
 [[crate]]
