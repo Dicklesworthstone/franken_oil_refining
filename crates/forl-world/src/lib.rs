@@ -29,5 +29,6 @@ pub use settlement::{
 /// Physical logistics at an already settled process boundary.
 pub use settlement::boundary::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryDrawReceipt, BoundaryError,
-    BoundaryFillReceipt, BoundaryOperation, BoundaryReceipt, BoundaryResult, TankArrival,
+    BoundaryFillReceipt, BoundaryOperation, BoundaryReceipt, BoundaryResult, ScreenedBoundaryError,
+    ScreenedBoundaryResult, TankArrival,
 };

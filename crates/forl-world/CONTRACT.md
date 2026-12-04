@@ -389,6 +389,16 @@ fill. A cargo arriving at the same instant cannot fund that instant's draw;
 cyclic transfers likewise exchange only stock actually held at the opening.
 An outgoing draw can free capacity for a subsequent same-boundary receipt.
 
+`settle_boundary_screened_crude` adds a caller-supplied whole-oil admission
+rule to the same transaction. For every positive crude or slop fill, it checks
+the destination stock remaining after all draws and the combined actual transfer
+children and arrivals before publishing. The callback receives exact identified
+grade-card masses in femtograms and returns the assessment and its digest.
+Unidentified or truncated mass refuses. A later refusal rolls back earlier
+draws, fills and accounting. Screened history binds each tank and its native
+movement-bound evidence in destination order. Sequential cargo parcels require
+separate boundary operations when their order changes the physical fill path.
+
 Every export from a `Product`-service tank must supply `required_spec` and pass
 native `withdraw_covered`. Covered draws from any service enforce the same exact
 generation, specification and actual-mass allowance checks. Other tank services

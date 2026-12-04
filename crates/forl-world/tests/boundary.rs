@@ -17,6 +17,8 @@ use std::collections::BTreeMap;
 
 #[path = "boundary/modeled_release.rs"]
 mod modeled_release;
+#[path = "boundary/screened_crude.rs"]
+mod screened_crude;
 
 const WATER: ComponentIx = ComponentIx(0);
 const MAX_MASS: u128 = 1_000_000_000_000_000;

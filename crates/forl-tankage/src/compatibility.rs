@@ -30,6 +30,8 @@ pub struct ScreenedCrudeMovement<M, T> {
 impl<M, T> ScreenedCrudeMovement<M, T> {
     pub fn movement(&self) -> &M { &self.movement }
     pub fn assessment(&self) -> &T { &self.assessment }
+    /// Split an admitted receipt for inclusion in a larger physical transaction.
+    pub fn into_parts(self) -> (M, T, Digest32) { (self.movement, self.assessment, self.digest) }
     pub fn digest(&self) -> Digest32 { self.digest }
 }
 
