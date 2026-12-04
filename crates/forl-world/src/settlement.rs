@@ -20,8 +20,10 @@ pub mod boundary;
 mod execute;
 mod identity;
 mod recipe;
+mod release;
 mod transition;
 pub use recipe::{BlendSettlementError, BlendSettlementReceipt, BlendSettlementResult};
+pub use release::{ModeledReleaseError, ModeledReleaseOperation, ModeledReleaseReceipt};
 pub use transition::{OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt};
 
 /// One exact draw from opening tank stock into a declared flowsheet feed.

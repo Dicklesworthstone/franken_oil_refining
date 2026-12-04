@@ -11,7 +11,7 @@ mod receipt;
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
 use crate::{
-    BlendSettlementResult, BoundaryResult, OperatingTransitionReceipt, OperationalState,
+    BlendSettlementResult, BoundaryResult, ModeledReleaseReceipt, OperatingTransitionReceipt, OperationalState,
     SettlementResult,
 };
 use forl_clock::{
@@ -66,7 +66,9 @@ pub enum OperationalEffect {
     Logistics(BoundaryResult),
     Transition(OperatingTransitionReceipt),
     Blend(BlendSettlementResult),
-    /// Caller-owned evidence for a close, release or other control-only event.
+    /// Actual checked modeled coverage; no CoA or human authority is granted.
+    Release(ModeledReleaseReceipt),
+    /// Caller-owned evidence for a close or other control-only event.
     /// Both native physical state and native history must remain unchanged.
     Observation(Digest32),
 }
