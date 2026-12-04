@@ -1,5 +1,5 @@
 # command: cargo test -p forl-types --test bd_030
-# redaction: absolute build, worker and dispatcher paths are written $BUILD_SSD, $RCH_WORKER_CHECKOUT and $DISPATCHER_CHECKOUT; the raw file's BLAKE3 is 1115f6672b7ce9c1aa9e0b66393994553f37fa83ddaa99331db1f89593ec5a9d
+# redaction: absolute build, worker and dispatcher paths are written $BUILD_SSD, $RCH_WORKER_CHECKOUT and $DISPATCHER_CHECKOUT, and the dsr host's name in the uname line is shortened to mmax; the raw file's BLAKE3 is 1115f6672b7ce9c1aa9e0b66393994553f37fa83ddaa99331db1f89593ec5a9d
 # invoked: cargo test -j 6 --locked -p forl-types --test bd_030 -- --nocapture
 # uname: Darwin mmax 25.2.0 Darwin Kernel Version 25.2.0: Tue Nov 18 21:09:56 PST 2025; root:xnu-12377.61.12~1/RELEASE_ARM64_T6041 arm64
 # clone HEAD: 491cda49d6947d3cf3768a5ceed4dbc7b0e456b3

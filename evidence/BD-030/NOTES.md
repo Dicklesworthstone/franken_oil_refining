@@ -17,11 +17,20 @@ An independent verifier, which did not write them, checked this bead's acceptanc
   - `every_time_refusal_is_its_registered_109_row` and the planted-inputs test;
   - 29 pinned golden stamp vectors with a digest;
   - `scripts/e2e/bd_030_types_time.sh`.
-- **At `491cda4`: every implementation criterion is met on both ISAs.** The verifier planted nine regressions in
-  throwaway clones. Eight were caught: a wrapping add, a `Tick` identifier, a wrong pinned code, each collected-law
-  check removed, swapped encode fields, a swapped subcase, an as-of mismatch accepted, and the tag check removed. The
-  ninth, a negative period accepted by `ClockPeriod::fixed`, survived because `ClockDecl::new` re-checks it. It also
-  recomputed all 29 golden vectors and their digest independently.
+- **At `491cda4`: every implementation criterion is met on both ISAs.** The verifier planted ten regressions in
+  throwaway clones. Nine were caught: a wrapping add, a `Tick` identifier, a wrong pinned code, each of the two
+  collected-law checks removed, swapped encode fields, a swapped subcase, an as-of mismatch accepted, and the tag
+  check removed. The tenth, a negative period accepted by `ClockPeriod::fixed`, survived because `ClockDecl::new`
+  re-checks it. The verifier also recomputed all 29 golden vectors and their digest independently.
+- **At `9898121`: CLOSABLE (delta check).** The verifier read `491cda4..76d7056`: in `forl-types`, only the `AsOf`
+  doc fence changed outside the tests. It re-planted each follow-up on `mmax` from a fresh clone:
+  - `fixed()` accepting negatives fails `bd_030.rs:99`;
+  - a broken `AsOf` import fails the doctest with "expected error codes were not found: E0308";
+  - `sim_time_overflow` registered as `RaiseWorkBudget` fails `bd_030.rs:397`;
+  - an unpinned fence makes the e2e exit 3.
+
+  Its honest runs: `bd_030` 19/19, doctests 10/10, the same golden digest and case counts, and the e2e passes. It
+  checked each `digests.txt` and the `sources.sha256` claim below against git.
 
 ## Evidence
 
@@ -50,8 +59,14 @@ The full-width i64 laws ran 10^4 draws: 5,636 fit and 4,364 overflowed.
     `i64::MIN`.
   - The refusal-row test's doc comment claimed a catalogue `fix()` comparison that the test did not make. The test
     now compares each 109 subcase's registered `FixKind`.
-  - On `mmax`, a plant of each was caught: `fixed()` accepting negatives, `sim_time_overflow` registered as
-    `RaiseWorkBudget`, and the `AsOf` import broken.
+  - A plant of each was caught, first in my run on `mmax` and then in the verifier's delta check above. Neither
+    run's logs are committed. The same is true of the e2e runs without a job budget, which exit 2. Both observations
+    rest on those runs, not on files here.
+- `e2e-76d7056/x86_64-unknown-linux-gnu/sources.sha256` was written by the job wrapper, not by the e2e, so that
+  directory's `digests.txt` does not list it. Its BLAKE3 is
+  `5b896e1cc62e7618dcef62d2b0164ba98d34d71cdea7ec64efb9d0c733e0a7f2`.
+- `verify-491cda4/aarch64-apple-darwin/test_bd_030.txt` also shortens the `mmax` host name in its `uname` line. Its
+  header now declares this, after the verifier noticed the substitution had been undeclared.
 - On x86, `sources.sha256` does not cover the other workspace crates that xtask links (`forl-registry`, `forl-runtime`,
   `forl-store`, `forl-src`, …). The tombstone step lexes whatever tree was synced: `572d8e8`, possibly with the other
   session's uncommitted edits. Both ISAs' `forl-types` results bind to `76d7056`, apart from the catalogue difference
