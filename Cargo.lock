@@ -527,6 +527,7 @@ dependencies = [
  "forl-balance",
  "forl-basis",
  "forl-claim",
+ "forl-qty",
  "forl-types",
 ]
 

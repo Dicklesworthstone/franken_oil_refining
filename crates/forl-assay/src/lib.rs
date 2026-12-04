@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod compat;
+pub mod d86;
 mod cut;
 mod revision;
 

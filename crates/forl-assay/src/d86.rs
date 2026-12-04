@@ -1,0 +1,156 @@
+//! API 1994 (Daubert) conversion of D86 volume-recovery temperatures to
+//! atmospheric TBP coordinates, following §15.4's seven-point convention.
+use crate::{
+    AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError, AssayRights,
+    DependencyRef, Digest32, ReferenceKind, SimTimeNs,
+};
+use forl_qty::det;
+use forl_types::{ComputationDeterminism, DeterminismClass, Encoder, TimeRefusal};
+
+/// D86 distillation recovery coordinates expressed in volume percent. Neither
+/// mass percentages nor volume recoveries are interpreted as elemental amounts.
+pub const D86_VOLUME_PERCENT: [u8; 7] = [0, 10, 30, 50, 70, 90, 100];
+
+/// A point's source temperature is in °F. Curve elements follow the fixed
+/// recovery grid in `D86_VOLUME_PERCENT`, including its IBP/FBP endpoints.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct D86VolumeTemperaturesF([f64; 7]);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum D86Error {
+    NonfiniteTemperature { point: usize },
+    UnorderedTemperature { point: usize },
+    NonpositiveMedian,
+    CorrelationDomain { point: usize },
+    UnorderedTbp { point: usize },
+    OutsideTbpGrid { point: usize },
+    CoincidentGridKnots { point: usize },
+    Time(TimeRefusal),
+    Unavailable,
+    OutsideValidity { valid_at: SimTimeNs },
+    ReferenceOnly,
+    Revision(AssayRevisionError),
+}
+
+impl D86Error {
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::UnorderedTemperature { .. } | Self::UnorderedTbp { .. } => Some(105),
+            Self::Time(_) => Some(TimeRefusal::CODE),
+            _ => None,
+        }
+    }
+}
+
+impl D86VolumeTemperaturesF {
+    pub fn new(mut fahrenheit: [f64; 7]) -> Result<Self, D86Error> {
+        for (point, value) in fahrenheit.iter_mut().enumerate() {
+            if !value.is_finite() { return Err(D86Error::NonfiniteTemperature { point }); }
+            // Canonicalize the two spellings of zero before hashing a witness.
+            if *value == 0.0 { *value = 0.0; }
+        }
+        if let Some(point) = fahrenheit.windows(2).position(|edge| edge[0] >= edge[1]) {
+            return Err(D86Error::UnorderedTemperature { point: point + 1 });
+        }
+        if fahrenheit[3] <= 0.0 { return Err(D86Error::NonpositiveMedian); }
+        Ok(Self(fahrenheit))
+    }
+
+    pub fn fahrenheit(&self) -> &[f64; 7] { &self.0 }
+
+    /// Transform temperatures and preserve both the unrounded correlation
+    /// result and the exact whole-degree coordinates used for material cutting.
+    pub fn to_tbp(self) -> Result<D86ToTbp, D86Error> {
+        // Ascending volume intervals 0–10, 10–30, 30–50, 50–70, 70–90, 90–100.
+        // The published Fahrenheit coefficients operate on temperature gaps.
+        const INTERVALS: [(f64, f64); 6] = [
+            (7.4012, 0.60244), (4.9004, 0.71644), (3.0305, 0.80076),
+            (2.5282, 0.82002), (3.0419, 0.75497), (0.11798, 1.6606),
+        ];
+        let power = |base, exponent| det::exp(exponent * det::ln(base));
+        let mut tbp_f = [0.0; 7];
+        tbp_f[3] = 0.87180 * power(self.0[3], 1.0258);
+        let gap = |i: usize| {
+            let (a, b) = INTERVALS[i];
+            a * power(self.0[i + 1] - self.0[i], b)
+        };
+        for i in (0..3).rev() { tbp_f[i] = tbp_f[i + 1] - gap(i); }
+        for i in 3..6 { tbp_f[i + 1] = tbp_f[i] + gap(i); }
+        let mut grid_c = [0; 7];
+        for (point, temperature) in tbp_f.iter().copied().enumerate() {
+            if !temperature.is_finite() { return Err(D86Error::CorrelationDomain { point }); }
+            if point > 0 && temperature <= tbp_f[point - 1] {
+                return Err(D86Error::UnorderedTbp { point });
+            }
+            let celsius = (temperature - 32.0) * (5.0 / 9.0);
+            if !(-50.0..=850.0).contains(&celsius) { return Err(D86Error::OutsideTbpGrid { point }); }
+            grid_c[point] = celsius.round_ties_even() as i16;
+            if point > 0 && grid_c[point] <= grid_c[point - 1] {
+                return Err(D86Error::CoincidentGridKnots { point });
+            }
+        }
+        let mut record = Encoder::new();
+        record.field(&D86_VOLUME_PERCENT);
+        record.field(b"D86-volpct-F-to-TBP-F:grid-C-nearest-ties-even");
+        record.field(&D86ToTbp::determinism().encode());
+        for (a, b) in INTERVALS {
+            record.field(&a.to_bits().to_le_bytes());
+            record.field(&b.to_bits().to_le_bytes());
+        }
+        for i in 0..7 {
+            record.field(&self.0[i].to_bits().to_le_bytes());
+            record.field(&tbp_f[i].to_bits().to_le_bytes());
+            record.field(&grid_c[i].to_le_bytes());
+        }
+        Ok(D86ToTbp {
+            source: self, tbp_f, grid_c,
+            digest: Digest32::of("forl.assay.d86-api94.provisional.v1", &record.into_bytes()),
+        })
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct D86ToTbp {
+    source: D86VolumeTemperaturesF,
+    tbp_f: [f64; 7],
+    grid_c: [i16; 7],
+    digest: Digest32,
+}
+
+impl D86ToTbp {
+    pub fn source(&self) -> &D86VolumeTemperaturesF { &self.source }
+    pub fn tbp_fahrenheit(&self) -> &[f64; 7] { &self.tbp_f }
+    pub fn grid_celsius(&self) -> &[i16; 7] { &self.grid_c }
+    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn determinism() -> ComputationDeterminism {
+        ComputationDeterminism::Float(DeterminismClass::C1SameIsaWorkerInv)
+    }
+
+    /// The caller supplies cumulative exact element, ash and organic-chlorine
+    /// measurements at the corresponding recovery points. The D86 curve alone
+    /// carries no composition. The revision retains source, custody and time,
+    /// with a derived method identity linking the source method and conversion.
+    pub fn derive_revision(
+        &self, mut evidence: AssayEvidence, cumulative: [AssayAmounts; 7],
+        residue: Option<AssayAmounts>, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
+    ) -> Result<AssayRevision, D86Error> {
+        if !evidence.stamp.visible_as_of(cutoff).map_err(D86Error::Time)? {
+            return Err(D86Error::Unavailable);
+        }
+        let (start, end) = evidence.stamp.valid();
+        if valid_at < start || valid_at >= end {
+            return Err(D86Error::OutsideValidity { valid_at });
+        }
+        if evidence.rights == AssayRights::ReferenceOnly { return Err(D86Error::ReferenceOnly); }
+        let mut method = Encoder::new();
+        method.field(&evidence.method.encode());
+        method.field(self.digest.as_bytes());
+        evidence.method = DependencyRef {
+            kind: ReferenceKind::parse("d86-api94-to-atmospheric-tbp").expect("static reference"),
+            digest: Digest32::of("forl.assay.d86-derived-method.provisional.v1", &method.into_bytes()),
+        };
+        let knots = self.grid_c.into_iter().zip(cumulative)
+            .map(|(temperature_c, cumulative)| AssayKnot { temperature_c, cumulative }).collect();
+        AssayRevision::new(evidence, knots, residue).map_err(D86Error::Revision)
+    }
+}

@@ -70,12 +70,36 @@ requires the authorized RCH/DSR hosts:
     cargo test --locked -p forl-assay --test compat
     cargo run --locked -p forl-unitops --example screened_crude
 
+## Atmospheric D86 volume-recovery curves
+
+`d86::D86VolumeTemperaturesF` accepts temperatures in degrees Fahrenheit at
+0, 10, 30, 50, 70, 90 and 100 volume percent recovery. The API 1994 (Daubert)
+correlation in §15.4 transforms the midpoint and the six adjacent temperature
+differences. `D86ToTbp` retains raw temperatures, calculated TBP temperatures,
+the nearest whole-degree Celsius TBP coordinates (ties to even), and the C1
+computation class. Its digest distinguishes different source measurements
+which round to the same grid. Input, correlation and quantized temperatures
+must increase strictly. Cutpoints outside the basis or collapsing to the same
+1 °C boundary refuse. The pinned deterministic logarithm and exponential come
+from the existing `forl-qty` S0 math implementation.
+
+`derive_revision` joins these coordinates with separately supplied cumulative
+bulk, ash and bound-chlorine amounts at the same recovery points and an optional
+measured residue. It checks rights, visibility and validity, links the retained
+source method and correlation digest, then uses the measured revision constructor
+and exact cutting path above. Volume percent alone supplies no elemental yield.
+This path covers the project's §15.4 atmospheric D86 convention. D2887 wt%,
+vacuum conversions and commercial qualification require their own inputs and
+method support. BD-093's formal ORC-05 registry-backed gate remains open.
+
+    cargo test --locked -p forl-assay --test d86
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs"] },
 ]
 ```
