@@ -3,6 +3,7 @@
 
 pub mod compat;
 pub mod d86;
+pub mod vacuum;
 mod cut;
 mod revision;
 

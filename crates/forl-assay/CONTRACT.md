@@ -94,12 +94,33 @@ method support. BD-093's formal ORC-05 registry-backed gate remains open.
 
     cargo test --locked -p forl-assay --test d86
 
+## Vacuum TBP normalization
+
+`vacuum::VacuumTbpCurve` takes observed cut temperatures in absolute
+millikelvin, absolute pressures of 2–760 mmHg, and the explicitly declared
+Watson factor 12. It converts vacuum TBP observations to atmospheric TBP
+using the Kelvin form of Maxwell–Bonnell (§15.4). The atmospheric endpoint
+at 760 mmHg is the identity. A different Watson factor refuses until its
+correction is qualified for sub-atmospheric distillation. Each observation
+may carry a different operating pressure. Increasing atmospheric temperatures
+and distinct nearest whole-degree Celsius slots are required in recovery order.
+The curve retains the measured temperatures, pressure and Watson covariates,
+unrounded atmospheric values, grid coordinates and exact cumulative accounts.
+
+Cutting the resulting revision retains the measured residue, custody, rights,
+source and upstream method. Actual D1160 distillation-to-TBP conversion is a
+separate step upstream of this vacuum-TBP pressure normalization. The ORC-06
+reference point from §15.4 is reproducible from the physical correlation;
+formal oracle admission requires the BD-093 registry row.
+
+    cargo test --locked -p forl-assay --test vacuum
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/vacuum.rs"] },
 ]
 ```
