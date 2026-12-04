@@ -1,0 +1,20 @@
+# BD-140 manifest fixture m0_reseed: m0 with fresh seeds in both blocks, nothing else changed. Each label's plain BLAKE3 stands in for the digest of the record it names; the test builds
+# the BatteryManifest from these and derives the commitments in the identity order (block key -> seeds -> commitment).
+grammar = 1
+prices = "kpi-prices:m0"
+mark_policy = "marks:m0"
+casts = ["cast:bl-lp", "cast:bl-hold"]
+emulator_pin = "emulator:m0"
+scenario = "scenario:m0"
+study = "study:m0"
+truth = "truth:m0"
+cast_runs = "cast-runs:m0"
+baseline_results = "baseline-results:m0"
+
+[[seed_block]]
+id = "B1"
+seeds = "seeds:m0-reseed:b1"
+
+[[seed_block]]
+id = "B2"
+seeds = "seeds:m0-reseed:b2"

@@ -1,0 +1,28 @@
+//! `forl-gym-contract` (K1, codename Shakedown): the single home of the actor contract between the trusted world and
+//! untrusted agents (§34.7, §34.5, §24.4, §35.3–§35.7, §10.4; BD-140).
+//!
+//! - [`contract`]: the trusted `WorldRunner`, the actor-side `ActorPort` and `SeatAgent` traits, `ChannelValue`, and
+//!   the move batch with its per-wake cap.
+//! - [`policy`]: `StandingOrder(PolicyIr)` and its admission (§35.4 bounds, mandatory expiry and escalation, the
+//!   registry's critical triggers, the exact satisfiability check over declared channel ranges) and the idempotent
+//!   order book.
+//! - [`battery`]: the `BatteryManifest` and its identity keys (FE-05): `DesignId` hashes the manifest without seed
+//!   commitments, `BatteryId = H(DesignId ‖ commitments)`.
+//! - [`gym`]: the gym types inventory (seats, moves, cards, authority, wakes, handoffs, slots, decision service).
+//!
+//! Layering (§60.2, §60.3): FORL deps are exactly `forl-types`, `forl-qty` and `forl-claim`; no clock, RNG or IO.
+//! This crate raises no refusal itself: admission and batch checks return typed reasons that `forl-gym` and
+//! `forl-arena` (the registered raisers) map to 702, 711 and 715.
+#![forbid(unsafe_code)]
+
+pub mod battery;
+pub mod canon;
+pub mod contract;
+mod feasible;
+pub mod gym;
+pub mod policy;
+
+pub use battery::*;
+pub use contract::*;
+pub use gym::*;
+pub use policy::*;

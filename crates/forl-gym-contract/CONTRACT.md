@@ -1,0 +1,77 @@
+# `forl-gym-contract` contract
+
+Layer K (tier K1, pure kernel), codename Shakedown. First slice scheduled at M1 (§34.5, §34.7, §24.4, §35.3–§35.7,
+§10.4, §37.6, §60.3; BD-140, FE-05).
+
+## Charter
+
+The single home of the actor contract between the trusted world and untrusted agents: the `WorldRunner`, `ActorPort`
+and `SeatAgent` traits; the actor-visible `ChannelValue`; the bounded standing-order language `StandingOrder(PolicyIr)`
+and its admission; the `BatteryManifest` and its identity keys (`DesignId` without seed commitments, `BatteryId =
+H(DesignId ‖ commitments)`); and the gym types (seats, moves, cards, authority, wakes, handoffs, fixed slots, the
+decision-service model and the reserved coordination slot). `PolicyIr` is defined only here (INV-OWN-05).
+
+## Inputs
+
+Canonical values only: manifests, seat specs, orders and the seat's declared channel domains. No clock, RNG or IO.
+
+## Outputs
+
+- `DesignId` (forl-types' token, written `b3:<hex>` of the design digest) and `BatteryId`, both C0.
+- `admit`: an `AdmittedOrder` with the registry's critical triggers attached, or an `AdmissionError`.
+- `MoveBatch::new`: a batch of 1..=`max_moves_per_wake` moves, or a `BatchError`.
+- `OrderBook`: idempotent receipt application and the book's digest.
+- Canonical bytes (`canon::Canon`) for every type; each record writes its type name and field names, so a reordered
+  field changes every digest over it.
+
+## Refusals
+
+This crate raises none; the registered raisers map its typed errors:
+
+- `AdmissionError::NoExpiry` and `NoEscalationTrigger`: 711 `standing_order_without_trigger_or_expiry` (forl-gym; the
+  payload names each absent trigger and its reason `unsatisfiable`, `range_undeclared` or `undecidable`).
+- The other `AdmissionError`s, `OpError` (Replace or Revoke of an order the seat does not own, unknown or duplicate
+  ids) and `BatchError::Empty`: 702 `move_precheck_failed`.
+- `BatchError::OverCap`: 702 subcase `move_batch_over_cap` (exit 2).
+- The traits document 510 (lookahead), 703 (read outside the access class) and 709 (battery mutated); the runner
+  raises them.
+
+## Invariants
+
+- `#![forbid(unsafe_code)]`; Cx-free: no clock, RNG, IO or `asupersync`.
+- FORL dependencies are exactly `forl-types`, `forl-qty`, `forl-claim` (§60.3); `forl-registry` is a dev-dependency
+  for the test fixtures only. No `forl-truth` or E-layer edge.
+- `KnowledgeState` is forl-claim's; `SeatId`, `SeatScope`, `AccessClass`, `ClockDecl`, `SimTimeNs` and `DesignId` are
+  forl-types'. None is re-declared here.
+- `DesignId` never depends on a commitment; `BatteryId` changes with each commitment; a change to prices, mark
+  policy, casts, emulator pin, scenario or the study declaration changes both (INV-GYM-07). An empty coordination slot
+  is not written, so it never moves `DesignId`.
+- Block keys derive from a `DesignId` only (DR-I-K2); the identity order is fixed by the constructors' signatures.
+- Admission: ≤ 64 rules, ≤ 8 comparisons per guard, cost within `cost_bound`, guards read only declared inputs,
+  mandatory expiry and author escalation trigger; the registry's critical triggers are attached whatever the author
+  wrote and never stand in for the author's trigger. Satisfiability is decided exactly (rational Fourier–Motzkin over
+  declared ranges) and fails closed.
+- Guard evaluation: `Pending`, `Unknown` and `Redacted` inputs make a guard false; `Stale` is read only within the
+  channel's declared age.
+- The M1 manifest writes `L ≡ 0` explicitly; an omitted or non-zero latency fails `validate_m1`.
+
+## Determinism
+
+C0: canonical bytes and BLAKE3 digests, exact rationals, sorted maps and sets.
+
+## Budget
+
+`registries/loc_budget.toml`: 6.5 kLOC planned (inside §60.3's 5–8 kLOC range), ceiling 7.475 kLOC; by phase M1 5.2,
+M2 1.3.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "encoding", paths = ["src/canon.rs"] },
+  { name = "contract", paths = ["src/contract.rs", "src/gym.rs"] },
+  { name = "identity", paths = ["src/battery.rs"] },
+  { name = "admission", paths = ["src/policy.rs", "src/feasible.rs"] },
+]
+```

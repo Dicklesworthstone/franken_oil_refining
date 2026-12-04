@@ -572,6 +572,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-gym-contract"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-qty",
+ "forl-registry",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-ingest"
 version = "0.0.0"
 dependencies = [

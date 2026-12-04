@@ -1,0 +1,12 @@
+[package]
+name = "forl-gym-contract"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Planted: a K1 contract crate reaching the E-layer truth crate (BD-140 e2e step 1 must see exit 8).
+forl-truth = { path = "../forl-truth" }

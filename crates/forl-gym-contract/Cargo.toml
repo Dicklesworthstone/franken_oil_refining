@@ -1,0 +1,20 @@
+[package]
+name = "forl-gym-contract"
+description = "FORL Shakedown actor contract (K1): WorldRunner/ActorPort/SeatAgent, ChannelValue, StandingOrder(PolicyIr) admission, BatteryManifest identity (FE-05) and the gym types"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-types = { workspace = true }
+forl-qty = { workspace = true }
+forl-claim = { workspace = true }
+
+[dev-dependencies]
+# Test-only: the bytes-in TOML reader for the bd_140 manifest fixtures (S0; never a normal edge of this K1 crate).
+forl-registry = { workspace = true }
+
+[lints]
+workspace = true
