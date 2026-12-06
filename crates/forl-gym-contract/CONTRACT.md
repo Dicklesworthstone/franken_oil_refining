@@ -53,6 +53,11 @@ This crate raises none; the registered raisers map its typed errors:
   declared ranges) and fails closed.
 - Guard evaluation: `Pending`, `Unknown` and `Redacted` inputs make a guard false; `Stale` is read only within the
   channel's declared age.
+- `eval_guard_checked` distinguishes an ordinary false comparison from unavailable inputs, expired/undeclared
+  stale evidence and arithmetic failure. A standing-order interpreter uses those errors to choose checked fallback,
+  preventing an undecidable rule from silently falling through to a later action. The existing boolean `eval_guard`
+  preserves its false-on-error behavior. Six regression sources exercise exact comparisons, missing evidence,
+  inclusive freshness, overflow and declared short-circuit order; native execution remains pending on RCH/DSR.
 - The M1 manifest writes `L ≡ 0` explicitly; an omitted or non-zero latency fails `validate_m1`.
 - `observation_types` reexports the existing K/S0 time, value and access definitions through the declared
   observation dependency edge. It contains no generation logic, hidden samples or mutable release state.
