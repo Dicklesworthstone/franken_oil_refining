@@ -54,6 +54,25 @@ complete `AgentMove` vocabulary, an authenticated RPC ActorPort, authority and
 obligation services, stochastic decision latency, or scored season orchestration.
 BD-149.2 and BD-159.2 remain open.
 
+`decided_dispatch` closes the supplied-observation loop with an actual native
+tank availability transition. Its pure policy sees a released 514 g sample and
+compares it with an explicit synthetic 500 g threshold; it cannot see the live
+1028 g inventory. The accepted outage blocks subsequent product receipt. A
+second same-tank recovery loses the claim and leaves the outage in force.
+Pending and Unknown readings produce explicit abstentions. No callback emits
+output before the scheduler accepts the boundary.
+
+Eight native integration regression sources cover the physical stop and losing
+conflict, later release requiring a new wake, batch preflight, an adapter that
+mutates and then normally refuses, fatal and work rollback after mutation,
+event-budget retry and insertion-order invariance. Their actor output remains
+synthetic and `gate_eligible=false`. Execution remains unrun:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_decisions
+```
+
 ## Actor observations at accepted native boundaries
 
 `observations::ObservationDriver` joins an owned `forl-observe` timeline to

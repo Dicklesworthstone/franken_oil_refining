@@ -112,6 +112,43 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Act on the observations delivered at the wake
+
+The native decision coordinator now connects released observation snapshots to
+checked Class-9 operations. The trusted runner retains each issued wake's seat,
+world, time and exact snapshot. A move can cite only a reading delivered in that
+wake, checked at the original availability and recording cutoffs. A result
+released later cannot retroactively justify an earlier decision.
+
+Each seat has an explicit batch cap. Admission rejects an oversized batch before
+queuing any of its effects. The trusted action adapter derives resource claims,
+and moves run in the declared `(Role, SeatId, MoveId)` order. The first successful
+claim wins; a later contender gets 702 `same_tick_conflict` naming the winning
+move and tick. An ordinary refusal preserves earlier accepted moves. An invalid
+native receipt, fatal adapter failure or exhausted budget still rolls back the
+tentative scheduler boundary, with attempted work charged.
+
+`decided_dispatch` exercises a concrete observation-to-action loop. Its actor
+policy receives the 514 g product sample collected at one hour and released at
+two hours. That exceeds the explicit synthetic 500 g threshold, so the policy
+requests an actual native tank outage that stops further receipt of product.
+A later same-tank recovery request loses the claim, leaving the outage in force.
+The one-nanosecond-late and undisclosed variants have no usable reading at the
+wake and explicitly abstain. Actor output contains permitted snapshots and safe
+move acknowledgements; live inventory and evaluator hashes stay private.
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- late
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- hidden
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test decision_admission --test scheduled_decisions
+```
+
+Native compilation and tests remain unrun pending an authorized RCH/DSR runner.
+This bounded in-process adapter does not complete the full `AgentMove` vocabulary,
+authority and obligation services, authenticated RPC ActorPort, stochastic
+decision service or scored seasons. BD-149.2 and BD-159.2 remain open.
+
 ## Read only the observations available at a decision
 
 The `forl-observe` engine now projects supplied readings into owned actor
