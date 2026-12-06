@@ -6,6 +6,86 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Native standing orders over released observations
+
+`orders::NativeOrderRuntime` is an in-memory execution adapter for a bounded
+subset of BD-161. It uses the canonical K-layer `StandingOrder`, `PolicyIr`,
+`admit` and `OrderBook`; raw install/replace operations must pass admission before
+entering the book. A frozen trusted catalog binds each scope to allowed seats,
+visible channel domains, exact permitted actions, an envelope, a fallback,
+a reference action and mandatory critical guards. Scope actuator sets are
+disjoint. The host authenticates seats and supplies the action adapter and
+explicit execution ticks; this adapter does not infer authority or a cadence.
+
+Install, atomic replacement and revocation execute at Class 9 in the declared
+role/seat/move order. A failed replacement preserves the current order. Each
+accepted installation requires a fresh lifetime order id, including after
+expiry or revocation, so canonical order-book replay cannot alias a new order.
+Counters and unsupported author-trigger forms refuse explicitly. The supported
+trigger subset is `MarketBand`, own-order `OrderExpiring` and own-order
+`OrderFallbackFired`; canonical expiry and escalation admission remains required.
+
+Expiry invalidates the order at Class 1 without reading an unsealed observation
+boundary, then schedules a checked Class-7 fallback. The old rule cannot execute
+at its expiry time. Renewal notices are scheduled at `expires - renew_lead_ns`,
+or emitted at installation when that point has already arrived. Replacement
+makes queued lifecycle events for the superseded order harmless. Explicit
+Class-7 ticks and generated expiry fallback events coalesce to one automatic
+action per scope and time. Revocation may apply its checked fallback at Class 9
+after that time's automatic execution.
+
+At execution, the observation cursor must equal the settled physical time.
+Rules read an actual owner-filtered snapshot with both cutoffs fixed to that
+time. `eval_guard_checked` distinguishes a normal false comparison from missing,
+Pending, Unknown, Redacted, disallowed Stale and indeterminate arithmetic.
+Normal false advances to the next rule; an evaluation failure selects fallback.
+The first matching rule wins. Declared evaluation allowance exhaustion also
+selects fallback, while the shared work meter remains charged and a global stop
+propagates to the native scheduler. Mandatory critical guards are retained
+alongside author escalation triggers.
+
+Every rule, fallback and reference action passes the same trusted adapter's
+current checks. An ordinary refusal discards that attempt's cloned native and
+adapter state. A refused fallback is never applied: the runtime attempts the
+declared checked reference action, blocks the scope and retains an owner notice.
+Notice acknowledgement and later ordinary ticks do not clear that block;
+blocked ticks hold only the checked reference action. A fresh admitted owner
+replacement, or owner installation after the old order is inactive, resolves the
+old block and binds the new policy. Its next action still requires current
+physical checks. Owner revocation can explicitly retry the retained pending
+fallback, including after expiry, and clears the block only when that check
+succeeds. At most one accepted native effect is returned for an event, and the
+existing receipt validator must confirm its actual state/history transition.
+A fatal adapter error, invalid
+effect, global work stop or full notice/receipt capacity discards the candidate.
+No notice is silently dropped to make a candidate fit.
+
+The runtime, native state and action adapter are staged as isolated owned clones
+and commit together. The outer scheduler can still discard the whole boundary
+after a later failure. Event replay returns an acknowledgement without applying
+an action twice; a later explicit occurrence can execute again. Public outcomes
+bind the owner's request without exposing physical, snapshot or other-seat
+policy commitments. Owner notice ids contain logical occurrence metadata only.
+Keep `evaluator_digest` in the trusted driver checkpoint, never in actor output.
+
+Direct regression sources cover canonical admission, first-match evaluation,
+stale and arithmetic failures, ownership, atomic replacement, recurring
+occurrences, exact expiry, checked fallback/reference actions, retained notices,
+clone isolation and private-policy isolation. Native compilation and execution
+remain unrun pending an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test checked_guards
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime
+```
+
+This does not complete BD-161, production gym authority, durable
+`ObligationQueue`, mandatory-wake delivery/deadlines, wake budgets, policy
+compilation or scored seasons. These in-memory notices are not durable delivery
+receipts and do not establish a qualification gate. Full gym integration remains
+separate from this native development adapter.
+
 ## Decisions bound to delivered observations
 
 `decisions::DecisionCoordinator` connects trusted issued wakes to queued
@@ -697,6 +777,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "decisions", paths = ["src/decisions.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
+  { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },
   { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },

@@ -1,0 +1,396 @@
+//! Bounded native standing orders over released, seat-filtered observations.
+//!
+//! This trusted in-memory adapter supplies an executable subset of BD-161.
+//! Existing PolicyIr, admission and OrderBook remain canonical in gym-contract.
+//! The host authenticates seats and supplies the frozen scope catalog and real
+//! action checks. No authority grant, durable ObligationQueue, full gym runtime
+//! or policy compilation is provided here.
+//!
+//! Every event stages the runtime, native state and action adapter together.
+//! Ordinary order refusals are observation effects; internal failures and stopped
+//! work propagate to the native scheduler. Mandatory owner notices are bounded
+//! and never dropped: a full notice queue refuses the whole candidate event,
+//! leaving its scheduled occurrence available for retry. Acknowledgment alone
+//! never clears a blocked scope.
+//!
+//! Execution ticks are supplied explicitly. Expiry invalidates at Class 1 and
+//! schedules a separate checked fallback at Class 7, after publication. A policy
+//! cannot run at its expiry instant. One automatic execution per scope/tick
+//! coalesces an explicit tick with the generated fallback. Class-9 revoke may
+//! apply its checked fallback after that tick's automatic action.
+//!
+//! Scope actuator ownership is disjoint. Every installation/replacement requires
+//! a fresh order id; same-id replacement and counters are unsupported rather than
+//! silently acquiring invented replay or counter semantics. Public notices carry
+//! logical occurrence identifiers only, never another seat's snapshot hashes.
+
+mod catalog;
+mod execute;
+mod runtime;
+
+use crate::OperationalState;
+use crate::decisions::MoveFailure;
+use crate::scheduling::OperationalEffect;
+use forl_clock::{EventKey, PriorityClass, PriorityOrder, ScheduledEvent, StableId, WithinClass};
+use forl_flowsheet::network::{Stop, WorkMeter};
+use forl_gym_contract::canon::Canon;
+use forl_gym_contract::gym::{ChannelRef, StandingOrderId, WakeTrigger};
+use forl_gym_contract::observation_types::{
+    ActorSnapshot, Digest32, Encoder, SeatId, SimTimeNs, WorldId,
+};
+use forl_gym_contract::policy::{
+    AdmissionError as PolicyAdmissionError, BoundedAction, ChannelDomains,
+    CriticalTriggerRef, EnvelopeRef, Guard, IrCost, OrderBook, OrderScope,
+    SafeFallbackRef, StandingOrder, StandingOrderOp,
+};
+use forl_observe::{ObservationTimeline, ObserveError};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OrderSeat {
+    pub seat: SeatId,
+    pub role: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CriticalGuard {
+    pub reference: CriticalTriggerRef,
+    pub guard: Guard,
+}
+
+/// Trusted scope configuration, frozen for this runtime. Actor-authored actions
+/// must equal one of actions; fallback/reference actions are supplied here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScopeDefinition {
+    pub scope: OrderScope,
+    pub seats: BTreeSet<SeatId>,
+    pub domains: ChannelDomains,
+    pub actions: Vec<BoundedAction>,
+    pub limits: EnvelopeRef,
+    pub fallback: SafeFallbackRef,
+    pub fallback_action: BoundedAction,
+    pub reference_action: BoundedAction,
+    pub critical: Vec<CriticalGuard>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OrderRuntimeLimits {
+    /// Lifetime unique order ids; ids are never recycled into old receipts.
+    pub max_orders: usize,
+    pub max_receipts: usize,
+    pub max_notices: usize,
+}
+
+impl Default for OrderRuntimeLimits {
+    fn default() -> Self {
+        Self { max_orders: 128, max_receipts: 4096, max_notices: 256 }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderActionKind {
+    Rule { index: u32 },
+    Fallback,
+    Reference,
+}
+
+/// Clone must isolate all mutable state. No external effects, wall time or
+/// output to actors may escape an attempt. Every action, including fallback and
+/// reference, must pass the adapter's real current checks before its native
+/// transaction is accepted. No action is exempt because the catalog names it.
+pub trait OrderAdapter<'world>: Clone {
+    type Error;
+    fn digest(&self) -> Digest32;
+    fn apply(
+        &mut self,
+        state: &mut OperationalState<'world>,
+        order: &StandingOrder,
+        action: &BoundedAction,
+        kind: OrderActionKind,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<OperationalEffect, MoveFailure<Self::Error>>;
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OrderAdmissionError {
+    InvalidConfiguration,
+    DuplicateSeat,
+    UnknownSeat,
+    UnknownRole,
+    DuplicateScope,
+    UnknownScope,
+    ActuatorOverlap,
+    UnknownChannel,
+    ScopeDenied,
+    ScopeOccupied,
+    MalformedOrder,
+    UnsupportedCounter,
+    UnsupportedTrigger,
+    UndeclaredAction,
+    WrongEnvelope,
+    WrongFallback,
+    OrderIdUsed,
+    UnknownOrder,
+    NotOwner,
+    OrderLimit,
+    TimeBeforeCursor,
+    Policy(PolicyAdmissionError),
+    Observation(ObserveError),
+}
+
+impl OrderAdmissionError {
+    pub fn code(&self) -> u16 {
+        match self {
+            Self::Policy(error) => error.refusal().0,
+            Self::Observation(error) => error.code(),
+            Self::UnknownRole => 944,
+            _ => 702,
+        }
+    }
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Policy(error) => error.refusal().1,
+            Self::Observation(error) => error.subcase(),
+            _ => None,
+        }
+    }
+    pub fn exit_code(&self) -> u8 {
+        match self {
+            Self::Observation(error) => error.exit_code(),
+            Self::Policy(error) if error.refusal().0 == 711 => 3,
+            Self::UnknownRole => 3,
+            _ => 2,
+        }
+    }
+    fn public_refusal(&self) -> OrderRefusal {
+        OrderRefusal { code: self.code(), subcase: self.subcase(), exit: self.exit_code() }
+    }
+}
+
+impl std::fmt::Display for OrderAdmissionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "native order admission refused: {self:?}")
+    }
+}
+impl std::error::Error for OrderAdmissionError {}
+
+#[derive(Debug)]
+pub enum OrderError<E> {
+    InvalidEvent,
+    WrongWorld,
+    UnalignedBoundary,
+    NonMonotonicTime,
+    InvalidEffect,
+    NoticeCapacity,
+    ReceiptCapacity,
+    WorkStopped(Stop),
+    Adapter(E),
+    CatalogInvariant,
+}
+impl<E: std::fmt::Debug> std::fmt::Display for OrderError<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "native order execution stopped: {self:?}")
+    }
+}
+impl<E: std::fmt::Debug> std::error::Error for OrderError<E> {}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OrderRefusal {
+    pub code: u16,
+    pub subcase: Option<&'static str>,
+    pub exit: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderStatus {
+    Installed,
+    Replaced,
+    Revoked,
+    Expired,
+    Expiring,
+    Executed,
+    Blocked,
+    Ignored,
+    Refused,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OrderOutcome {
+    seat: Option<SeatId>,
+    order: Option<StandingOrderId>,
+    request_digest: Digest32,
+    scope: Option<OrderScope>,
+    at: SimTimeNs,
+    status: OrderStatus,
+    action_kind: Option<OrderActionKind>,
+    refusal: Option<OrderRefusal>,
+    blocked: bool,
+    replay: bool,
+}
+
+impl OrderOutcome {
+    pub fn seat(&self) -> Option<&SeatId> { self.seat.as_ref() }
+    pub fn order(&self) -> Option<&StandingOrderId> { self.order.as_ref() }
+    pub fn request_digest(&self) -> Digest32 { self.request_digest }
+    pub fn scope(&self) -> Option<OrderScope> { self.scope }
+    pub fn at(&self) -> SimTimeNs { self.at }
+    pub fn status(&self) -> OrderStatus { self.status }
+    pub fn action_kind(&self) -> Option<OrderActionKind> { self.action_kind }
+    pub fn refusal(&self) -> Option<OrderRefusal> { self.refusal }
+    pub fn is_applied(&self) -> bool { self.action_kind.is_some() }
+    pub fn is_blocked(&self) -> bool { self.blocked }
+    pub fn is_replay(&self) -> bool { self.replay }
+    pub fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        self.seat.canon(&mut out);
+        self.order.canon(&mut out);
+        out.field(self.request_digest.as_bytes());
+        self.scope.canon(&mut out);
+        self.at.canon(&mut out);
+        out.field(&[self.status as u8]);
+        encode_action_kind(self.action_kind, &mut out);
+        match self.refusal {
+            None => out.field(&[0]),
+            Some(refusal) => {
+                out.field(&[1]);
+                out.field(&refusal.code.to_le_bytes());
+                out.field(refusal.subcase.unwrap_or("").as_bytes());
+                out.field(&[refusal.exit]);
+            }
+        }
+        out.field(&[u8::from(self.blocked), u8::from(self.replay)]);
+        Digest32::of("forl.native-order.outcome.provisional.v1", &out.into_bytes())
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderNoticeKind {
+    Expiring,
+    Expired,
+    Revoked,
+    Escalated,
+    Critical,
+    FallbackFired { infeasible: bool },
+}
+
+/// Owned notices are returned only to the authenticated owner. IDs do not bind
+/// snapshot values, rule results or physical/evaluator commitments.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OrderNotice {
+    id: Digest32,
+    seat: SeatId,
+    scope: OrderScope,
+    order: StandingOrderId,
+    at: SimTimeNs,
+    kind: OrderNoticeKind,
+}
+impl OrderNotice {
+    pub fn id(&self) -> Digest32 { self.id }
+    pub fn seat(&self) -> &SeatId { &self.seat }
+    pub fn scope(&self) -> OrderScope { self.scope }
+    pub fn order(&self) -> &StandingOrderId { &self.order }
+    pub fn at(&self) -> SimTimeNs { self.at }
+    pub fn kind(&self) -> OrderNoticeKind { self.kind }
+}
+
+#[derive(Clone)]
+enum EventKind {
+    Operation { seat: SeatId, role: String, move_index: u32, op: StandingOrderOp },
+    Tick { scope: OrderScope },
+    Renew { scope: OrderScope, seat: SeatId, order: StandingOrderId },
+    Expire { scope: OrderScope, seat: SeatId, order: StandingOrderId },
+    Fallback { scope: OrderScope, seat: SeatId, order: StandingOrderId },
+}
+
+/// Immutable trusted scheduler payload; wrap it in a host event enum while
+/// preserving the generated key and WithinClass ordering.
+#[derive(Clone)]
+pub struct OrderEvent {
+    world: WorldId,
+    at: SimTimeNs,
+    kind: EventKind,
+}
+
+impl OrderEvent {
+    pub fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        out.field(self.world.as_str().as_bytes());
+        self.at.canon(&mut out);
+        match &self.kind {
+            EventKind::Operation { seat, role, move_index, op } => {
+                out.field(&[0]);
+                seat.canon(&mut out);
+                role.canon(&mut out);
+                move_index.canon(&mut out);
+                op.canon(&mut out);
+            }
+            EventKind::Tick { scope } => {
+                out.field(&[1]);
+                scope.canon(&mut out);
+            }
+            EventKind::Renew { scope, seat, order }
+            | EventKind::Expire { scope, seat, order }
+            | EventKind::Fallback { scope, seat, order } => {
+                out.field(&[match &self.kind {
+                    EventKind::Renew { .. } => 2,
+                    EventKind::Expire { .. } => 3,
+                    _ => 4,
+                }]);
+                scope.canon(&mut out);
+                seat.canon(&mut out);
+                order.canon(&mut out);
+            }
+        }
+        Digest32::of("forl.native-order.event.provisional.v1", &out.into_bytes())
+    }
+}
+
+pub struct OrderDispatch {
+    pub effect: OperationalEffect,
+    pub generated: Vec<ScheduledEvent<OrderEvent>>,
+    pub outcome: OrderOutcome,
+}
+
+#[derive(Clone)]
+struct ScopeState {
+    definition: ScopeDefinition,
+    active: Option<StandingOrderId>,
+    pending_fallback: Option<StandingOrder>,
+    blocked: bool,
+    last_tick: Option<SimTimeNs>,
+}
+
+#[derive(Clone)]
+struct AppliedEvent {
+    payload: Digest32,
+    outcome: OrderOutcome,
+}
+
+/// Owned server state. Keep it in the native driver's isolated clone and bind
+/// evaluator_digest in the driver's trusted checkpoint, never actor output.
+#[derive(Clone)]
+pub struct NativeOrderRuntime {
+    world: WorldId,
+    cursor: SimTimeNs,
+    priority: PriorityOrder,
+    seats: BTreeMap<SeatId, String>,
+    scopes: BTreeMap<OrderScope, ScopeState>,
+    book: OrderBook,
+    used_ids: BTreeSet<StandingOrderId>,
+    applied: BTreeMap<StableId, AppliedEvent>,
+    notices: BTreeMap<Digest32, OrderNotice>,
+    limits: OrderRuntimeLimits,
+    history: Digest32,
+}
+
+fn encode_action_kind(kind: Option<OrderActionKind>, out: &mut Encoder) {
+    match kind {
+        None => out.field(&[0]),
+        Some(OrderActionKind::Rule { index }) => {
+            out.field(&[1]);
+            out.field(&index.to_le_bytes());
+        }
+        Some(OrderActionKind::Fallback) => out.field(&[2]),
+        Some(OrderActionKind::Reference) => out.field(&[3]),
+    }
+}

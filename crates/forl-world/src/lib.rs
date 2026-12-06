@@ -10,6 +10,7 @@
 
 pub mod decisions;
 pub mod observations;
+pub mod orders;
 pub mod scheduling;
 mod settlement;
 pub mod blend_search;
