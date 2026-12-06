@@ -86,6 +86,38 @@ compilation or scored seasons. These in-memory notices are not durable delivery
 receipts and do not establish a qualification gate. Full gym integration remains
 separate from this native development adapter.
 
+`ordered_dispatch` connects this runtime to the actual native product-tank
+availability transaction. The initial Class-8 wake queues one Class-9
+installation. Class-7 ticks then act before later wakes, using the same owned
+observation timeline and cloneable native driver. At one hour the sample is
+Pending and the checked fallback keeps receiving. The intended two-hour witness
+is a released 514 g sample exceeding the synthetic 500 g rule threshold, while
+live stock is 1028 g. The accepted native outage prevents the next receipt of
+product. No new actor operation is submitted to make that automatic change.
+
+The `late` and `hidden` modes use Pending and Unknown data respectively. `expires`
+invalidates the rule at the exact two-hour release boundary and coalesces the
+generated fallback with the explicit tick. `fallback-infeasible` declares a
+1000 g receiving limit: the native adapter refuses continued receiving at the
+current 1028 g stock, checks the reference outage instead, and retains an owner
+notice and blocked scope. The policy never receives that live inventory value;
+the trusted physical precheck enforces the envelope.
+
+Ten integration regression sources cover automatic timing, renewal/expiry,
+replacement/revocation, evaluation allowance, fallback/reference checks,
+insertion-order invariance, and complete native/observation/order/output rollback
+after fatal mutation, global work exhaustion or an event cap. Output is emitted
+only after an accepted boundary, remains synthetic and `gate_eligible=false`,
+and carries no evaluator hashes. These are source-reviewed expectations; native
+execution remains unrun:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- expires
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- fallback-infeasible
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_orders
+```
+
 ## Decisions bound to delivered observations
 
 `decisions::DecisionCoordinator` connects trusted issued wakes to queued

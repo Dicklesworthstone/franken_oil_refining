@@ -112,6 +112,54 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run standing orders between actor decisions
+
+The native standing-order runtime connects admitted `PolicyIr` rules to the
+physical world. A seat installs an order once at Class 9; subsequent explicit
+Class-7 execution ticks evaluate its first matching rule against the owner's
+released observation snapshot, before the next Class-8 wake. Replacement and
+revocation check ownership. Expiry invalidates the old rule at Class 1, including
+at the exact expiry instant, and schedules its checked fallback after publication.
+
+Unknown, Pending, disallowed Stale values, arithmetic failure and insufficient
+declared evaluation allowance select fallback. They cannot accidentally fall
+through to an unconditional later rule. Rule, fallback and reference actions all
+pass the same trusted adapter's current physical checks. If fallback is refused,
+the runtime tries the declared reference action, blocks the scope and retains an
+owner notice. Later ticks hold the checked reference action until an explicit
+owner response; acknowledging the notice alone cannot clear the block. Global
+work exhaustion or an invalid native effect discards the whole tentative boundary.
+
+`ordered_dispatch` exercises this path with actual native tank availability.
+One initial installation stops receiving when the delayed 514 g product sample
+is released at two hours, without another actor submission. The live stock is
+1028 g; the policy uses only the released sample. Its synthetic scenarios are:
+
+| Scenario | Expected behavior at two hours |
+|---|---|
+| `on-time` | The released sample exceeds the explicit 500 g threshold; the order stops native receiving before the wake. |
+| `late` / `hidden` | Pending / Unknown data selects the checked keep-receiving fallback. |
+| `expires` | Class-1 expiry prevents the old rule from acting; the coincident execution tick and generated fallback apply fallback once. |
+| `fallback-infeasible` | Live stock exceeds the declared 1000 g receiving limit. Fallback refuses; a checked reference action stops receiving, blocks the scope and retains an infeasible-fallback notice. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- expires
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- fallback-infeasible
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test checked_guards
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime --test scheduled_orders
+```
+
+Regression sources cover raw admission bypasses, ownership, first-match rules,
+replay, replacement, expiry, owner notice retention and whole-boundary rollback.
+Native compilation and execution remain unrun pending an authorized RCH/DSR
+runner; the table gives intended regression expectations, not measured results.
+This is a bounded in-memory development slice of BD-161. The host authenticates
+seats and supplies the frozen scope catalog, execution ticks and action checks.
+Counters and unsupported trigger forms refuse explicitly. Durable obligations,
+production authority, mandatory-wake delivery/deadlines and full gym orchestration
+remain separate work. Example output stays synthetic and `gate_eligible=false`.
+
 ## Act on the observations delivered at the wake
 
 The native decision coordinator now connects released observation snapshots to
