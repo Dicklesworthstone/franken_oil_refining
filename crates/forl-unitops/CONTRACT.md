@@ -1,5 +1,32 @@
 # forl-unitops
 
+## Gas-plant fractionation with actual reboiler and condenser service (BD-112.3)
+
+`network::gas_plant::FractionatorKernel` composes native Fenske–Underwood–Gilliland
+separation with exact material apportionment and caloric liquid distillate and
+bottoms ports. The total condenser evaluates the actual distillate inventory in
+both phases at the declared top temperature and pressure. Its gross cooling is
+`(R + 1) * (H_vapor(D) - H_liquid(D))`, rounded once to integer joules with the
+rounding residual retained. Reboiler demand equals that cooling plus the exact
+integer external enthalpy increase. Both gross loads have independent limits
+and remain visible to shared flowsheet services even when net heat is zero.
+
+The derived card binds all component/molar characterizations, trace routes,
+atomic weights, caloric data, native solver settings, key recoveries, reflux,
+installed stages, product states and utility limits. Every original material
+account and native apportionment receipt survives. Empty feed gives empty
+products and zero services; phantom inlet energy, inactive nonempty designs,
+noncondensing distillate and a required cooling reboiler refuse. Uncharacterized
+component or free-trace overhead bypasses are excluded from this total condenser;
+bound chlorine remains with its characterized component.
+
+Relative volatilities, Underwood feed quality and boiling product states are
+explicit supplied characterization. This shortcut model does not infer phase
+equilibrium, a partial condenser or a subcooler. L1 identifies the model form.
+Twelve native regressions cover the known binary FUG result, actual material and
+caloric states, reflux-dependent gross services, utility limits, carries/traces,
+large unsigned service totals, rejected domains, identity and detailed adapters.
+
 ## Gross utility service at the physical boundary (BD-111 / BD-120)
 
 `UnitKernel::evaluate_with_utilities` and
