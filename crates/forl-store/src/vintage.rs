@@ -24,6 +24,15 @@ pub struct Vintage {
     pub payload: CasRef,
 }
 
+impl Vintage {
+    /// Decode the existing provisional source-vintage body. This permits a
+    /// higher-layer provenance record to check its exact admission anchor
+    /// without duplicating this format or reading a whole as-of projection.
+    pub fn decode(bytes: &[u8]) -> Result<Self, StoreError> {
+        decode(bytes)
+    }
+}
+
 /// A vintage as the log recorded it.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VintageRecord {

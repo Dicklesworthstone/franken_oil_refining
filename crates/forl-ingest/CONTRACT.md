@@ -27,8 +27,12 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   - `PayloadKind` (`ObservedPayload` or `ReconstructedLatest`), `IngestVintage` and `SelectionMode`;
   - `VintageLedger`, covering:
     - republication: receipts accumulate; release evidence is never displaced by a first fetch, and the earliest
-      evidence of the same kind is kept; re-recording a vintage is idempotent;
-    - correction: `supersedes` plus new bytes, and a correction always outranks the file it corrects;
+      evidence of the same kind is kept; re-recording a vintage is idempotent. Folding requires the same parser,
+      every accepted source-scoped alias remains reserved, and its bytes, parser and lineage cannot be rebound;
+    - correction: `supersedes` plus new bytes, and a correction always outranks the file it corrects. Every folded
+      alias remains a valid correction target, with the selected ledger's links normalized to the retained row.
+      Ambiguous matching correction lineages require an explicit predecessor. Individual durable captures keep
+      the original caller's correction citation;
     - `as_known_at` (confirmation): among the observed payloads the mode can read by `t_dec` and that nothing
       readable supersedes, the one read from latest. `PubliclyAvailableAtTime` reads from the release evidence's
       late end, and `RecordedBySystem` from FORL's earliest receipt. A `ReconstructedLatest` stand-in for a release
@@ -77,6 +81,69 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   `NoData`, `Stamp`) and `SealInvalid` (a seal that does not count; its family is a 3b gap) have no catalogue row and
   return `None`.
 
+## Durable capture and replay (BD-062, provisional)
+
+`DurableVintageLedger` records complete individual captures over the existing
+provisional journal and CAS. Its `append` consumes an analysis `StoredPayload`
+and a `CaptureProof` of its exact `IngestVintage`, `FetchReceipt` and optional
+`ReleaseEvidence`. Quarantine receipts cannot enter this API. It retains parser
+identity, route, mirror, opaque key reference, terms snapshot, receipt digest,
+effective release bounds and basis, evidence digest, reconstructed-latest label,
+correction citation, admitted bytes, rights and the original admission anchor.
+Release evidence is caller-supplied evidence; persistence does not authenticate
+a publisher or perform a network fetch.
+
+The owned S0 `IngestCaptureRecord` is re-exported through the existing forl-src
+edge. The runtime reader resolves its parser name/version against an explicit
+installed registry; an unknown parser or capture schema refuses 902 without
+leaking strings into static identifiers. The format remains provisional and
+does not constitute the durable-schema freeze or migration qualification.
+
+`append` requires the exact expected journal head. It validates the original
+source-vintage admission, exact bytes, complete receipt, time stamp, rights and
+correction lineage, stages the projected ledger, then appends the capture. The
+projection becomes visible only after the journal acknowledges that append.
+Failure leaves the projection unchanged. An indeterminate journal write requires
+reopening the journal before another write. Admission and capture are two explicit
+steps: a crash can leave an admitted payload without a capture, and a legacy
+`(source, vintage, blob)` row alone never establishes historical availability.
+
+`rebuild(journal, through, parsers)` validates a retained journal prefix, including
+all capture proofs and correction ancestry. `captures()` retains individual
+events even when unchanged republications fold into one selected vintage.
+`catch_up` publishes no partial projection if any later entry refuses. Wrong or
+future admission anchors, a foreign journal anchor, altered receipt fields,
+missing rights, inconsistent time stamps and unsupported capture versions refuse.
+Unrelated schemas and journal tail-recovery records advance the watermark.
+
+The `through` anchor bounds journal knowledge by sequence and digest. The raw
+`ledger()` view retains `VintageLedger`'s publication/fetch-time semantics; it does
+not apply a recording-time cutoff by itself. `as_known_at(source, decision_at,
+recorded_through, mode)` rebuilds the source's view from captures recorded by the
+independent inclusive cutoff, then applies public-release or original-fetch-time
+selection. A fetch at time 30 recorded at time 60 cannot enter a view recorded
+through time 40. A correction whose parent is absent from that temporal view
+refuses. A reconstructed-latest stand-in still cannot satisfy confirmation reads.
+
+The self-contained capture deliberately duplicates raw bytes already in source
+CAS: this makes the payload reachable by the existing backup traversal, which
+does not recursively interpret legacy source-vintage bodies. This is an in-memory
+provisional capture implementation, not a streaming or production-scale fetch
+runner. `read_payload` revalidates the retained event, admission and receipt;
+cached success never hides a missing CAS body (506) or altered bytes (505). Reads
+continue to carry their rights and require the caller's ordinary use-grant checks.
+
+`tests/durable_vintages.rs` covers reopen equality, folded republication aliases,
+correction visibility, exact release evidence including embargo-transformed
+bounds, independent recording cutoffs, stale and invalid anchors, unsupported
+parsers, forged records, missing/corrupt CAS, backup reachability and torn-tail
+recovery. Native validation commands are:
+
+```text
+cargo test --locked -p forl-types --test ingest_capture
+cargo test --locked -p forl-ingest --test durable_vintages --test bd_062
+```
+
 ## Not yet (BD-062 stays open)
 
 - The network fetch through `AccessDecl` routes, the key store (`KeyRef` only, never in logs), mirror-on-block with
@@ -84,7 +151,7 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
 - The job budget (919 `job_budget_undeclared`). forl-runtime raises it and is not in this crate's §60.3 row; how it
   is wired here is open.
 - The Tier-B repository scan (Tier-B bytes are fetched at run time and never committed).
-- Durable vintage-ledger records. The ledger is in memory, and forl-store records only `(source, vintage, blob)`.
+- Automatic capture in the network runner, streaming capture bodies and migration qualification of the provisional schema.
 - `IngestSchedule`, `SubjectRef`/`PropKey` typing, the declared revision envelope on reconstructed values, and
   `evidence/BD-062/`.
 - The row-permutation metamorphic test. Each `PublicObservation` carries its record number, and ties break on it,
@@ -137,6 +204,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "parse", paths = ["src/error.rs", "src/id.rs", "src/table.rs"], forbid_imports = ["ledger", "holdout"] },
   { name = "ledger", paths = ["src/admit.rs", "src/observe.rs", "src/vintage.rs"] },
+  { name = "durable", paths = ["src/durable.rs", "src/durable/**/*.rs"] },
   { name = "holdout", paths = ["src/holdout.rs"] },
 ]
 ```

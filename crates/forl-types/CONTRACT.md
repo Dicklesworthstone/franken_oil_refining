@@ -78,6 +78,25 @@ Fixed clock periods must be positive and representable as an integral number of 
 Stamps and clock declarations implement `CanonicalRecord` without changing their existing bytes,
 so `Verified<T>` validates their domain constraints before accepting an asserted identity.
 
+## Provisional ingest capture records
+
+`IngestCaptureRecord` owns the versioned `forl.ingest.capture.v1` bytes for one
+admitted fetch. It preserves the source and vintage, installed parser identity,
+original admission anchor, complete fetch receipt fields, release evidence and
+availability bounds, reconstructed-latest provenance, correction citation and raw
+payload. The enclosing journal entry carries the temporal stamp and rights label.
+Keeping the payload inside that entry's body makes ordinary journal/CAS backup
+retain the provenance and bytes together.
+
+The S0 codec has no IO or ingest-policy dependency. It rejects unknown versions,
+malformed identities, reversed availability, a first-fetch basis presented as
+release evidence, failed HTTP responses, self-corrections, truncated fields and
+surplus bytes. Runtime readers still check the admission, installed parser, receipt
+digest and rights. Parser strings remain owned until resolved by the runtime;
+decoding does not manufacture static references. This is a provisional capture
+format, with no schema-freeze or publisher-authentication claim. The
+`ingest_capture` integration tests exercise exact roundtrips and decode failures.
+
 ## Registered refusal outcomes
 
 `RefusalCode`, `ExitCode` and `RegistryRef` have strict parsers. A validated
@@ -154,6 +173,7 @@ families = [
   { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
   { name = "time", paths = ["src/time.rs"], forbid_imports = ["refusals"] },
+  { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },
   { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },
 ]
 ```

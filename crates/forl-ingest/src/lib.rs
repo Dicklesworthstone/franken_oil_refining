@@ -9,14 +9,17 @@
 //! - stamping with vintage, `QuadTemporalStamp<UtcInstant>`, lane, evidence class and rights label;
 //! - the admission pipeline over forl-src's catalogue and use grants (508, 514) and forl-store's CAS and journal
 //!   (505, 506), with the quarantine branch terminal;
+//! - provisional, self-contained durable captures and vintage-ledger replay, with
+//!   independent decision-time and journal-recording cutoffs;
 //! - the stratum-3b holdout seal (BD-345): listed and sealed-hash partitions, custody and authoring stores, the
 //!   authoring view with its leakage probe, gap reports and the two-TSA validity rule.
 //!
-//! Not yet: the network fetch with keys and mirrors, the job budget (919), the Tier-B repository scan, durable
-//! vintage-ledger records and `IngestSchedule`. `CONTRACT.md` has the detail.
+//! Not yet: the network fetch with keys and mirrors, the job budget (919), the Tier-B repository scan,
+//! and `IngestSchedule`. `CONTRACT.md` has the detail.
 #![forbid(unsafe_code)]
 
 mod admit;
+mod durable;
 mod error;
 mod holdout;
 mod id;
@@ -29,6 +32,7 @@ pub use admit::{
     read_input,
 };
 pub use error::IngestError;
+pub use durable::{CaptureProof, DurableCapture, DurableRecorded, DurableVintageLedger};
 pub use holdout::{
     AuthoringView, DEFAULT_WITHHELD_PER_MILLE, HOLDOUT_SPLITTER, HoldoutPayload, HoldoutStores,
     Manifest, ManifestEntry, Partition, PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec,
