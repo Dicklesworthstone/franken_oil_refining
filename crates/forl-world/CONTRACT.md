@@ -6,6 +6,64 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Finite linefill arrivals through native receiving
+
+`OperationalState::settle_linefill_arrivals` connects a finite
+`forl-tankage::linefill::LinefillPosition` to actual receiving tanks. Requests
+name the expected world and carrier heads, one accepted process time, and an
+ordered list of delivery identities, destination tanks, expected FIFO fronts
+and exact draw fractions. The source supplies the actual grade, segregation,
+material and origins; the request cannot substitute a newly constructed cargo.
+
+The adapter stages both states. It withdraws each requested front in order,
+independently audits opening carrier stock = closing carrier stock + actual
+discharged parcels, then submits those same parcels to one native
+`settle_boundary` transaction. Multiple parcels into a tank share its existing
+n-ary receive law and one quality-generation change. Tank capacity, service,
+availability, segregation, origin policy and stale-release semantics remain
+owned by native tankage. A missing or ineligible front, source replay, failed
+allocation, either material audit or any destination refusal publishes neither
+state. An old carrier receipt cannot create a second plant import.
+
+The composite receipt binds the ordered delivery request, concrete graph and
+material basis, carrier state and receipt heads, actual parcel identities and
+contents, complete material/origin allocation proof digests, carrier closure
+and native plant boundary receipt. Carrier inventory is outside the plant's
+period baseline, so arrivals are imports to that baseline. Independent carrier
+closure does not turn the plant ledger into whole-company inventory accounting.
+
+An operational driver owns the line as ordinary cloned state, binds its full
+digest and receipt head, and retains the composite arrival evidence. It returns
+the native result as `OperationalEffect::Logistics`. The existing scheduler
+therefore also rolls back carrier depletion if any later event, event limit or
+work limit rejects the same tentative boundary. Accepted earlier boundaries
+and charged attempted work retain their ordinary semantics.
+
+`examples/linefill_dispatch.rs` supplies two tracked feed batches once. Its
+explicit synthetic material-interface card cuts one tenth of each adjoining
+batch, yielding A / transmix / B. Three Class-3 arrivals deliver those finite
+lots at hours 1, 2 and 3. The six-hour flow fixture combines them with the
+four-hour opening feed supply and closes the actual plant import ledger. Other
+modes attempt a fourth cargo from the empty line, place the receiving tank out
+of service before delivery, or fail a later event after transmix delivery was
+staged. Source tests compare full physical, source, queue, clock, accounting and
+driver checkpoints at these refusals, as well as actual trace/origin closure,
+partial fronts, replay, same-tank batches and event permutation.
+
+These are source-reviewed development fixtures; native compilation and test
+execution remain pending on an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-tankage --test linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- flow
+```
+
+The example reports `lane=synthetic gate_eligible=false`. Eligibility and
+interface shares are explicit inputs; no hydraulic or calibrated transit law,
+BBL60 conversion, nomination economics, compatibility approval, custody/title,
+authority or durable carrier ingestion is inferred. BD-123.3 remains open.
+
 ## Native standing orders over released observations
 
 `orders::NativeOrderRuntime` is an in-memory execution adapter for a bounded
@@ -808,6 +866,7 @@ authorized Rust build worker; they have not been compiled or run in this session
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "decisions", paths = ["src/decisions.rs"] },
+  { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
   { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },

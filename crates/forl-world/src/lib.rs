@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 pub mod decisions;
+pub mod linefill;
 pub mod observations;
 pub mod orders;
 pub mod scheduling;

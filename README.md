@@ -112,6 +112,62 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Replenish native production from finite FIFO linefill
+
+Carrier arrivals can now consume a finite `LinefillPosition` rather than
+constructing a fresh cargo for each event. The tankage model keeps actual batches
+in FIFO order, preserves partial fronts, enforces explicit eligibility times and
+refuses delivery from an empty source. Versioned grades identify supplied
+material; they do not manufacture its composition.
+
+Adjacent batches require an explicit material-interface card, including a
+declared zero-mix boundary. Nonzero cards use the existing exact allocator to
+cut both neighbors into retained-old / transmix / retained-new. The transmix is
+a distinct lot with real material, traces and origin cohorts. Its availability
+cannot precede either contributor. Integer allocation preserves every material
+account, including signed species carries and actual-child-mass origins.
+
+`OperationalState::settle_linefill_arrivals` stages source depletion and native
+tank receiving together. A failed FIFO request, unavailable or incompatible
+receiver, capacity failure or material audit preserves both states. Multiple
+parcels into one tank receive together and advance its quality generation once.
+An exact source-operation replay returns evidence without recreating cargo.
+Carrier discharge receipts, allocation proofs and independent material closure
+are bound to the actual plant boundary receipt.
+
+The new `linefill_dispatch` example supplies two finite tracked feed batches
+once, with an explicit synthetic 1:9 material cut from each adjoining batch.
+This creates A / transmix / B, delivered at hours 1, 2 and 3. The fixture adds
+two hours of feed to the opening four-hour supply and closes the plant's actual
+import ledger. The following are regression expectations; native execution is
+pending on an authorized RCH/DSR host:
+
+| Mode | Intended result |
+|---|---|
+| `flow` | Six hours of native production; both feed and carrier stock exhausted; three actual FIFO deliveries. |
+| `empty` | A fourth delivery from the empty line refuses; the accepted checkpoint remains at hour 3. |
+| `blocked` | A same-boundary receiving outage rejects the first delivery; source and plant remain at hour 0. |
+| `rollback` | A later event fails after the hour-2 transmix delivery is staged; source, plant, queue and histories return to hour 1. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- flow
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- empty
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- blocked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- rollback
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-tankage --test linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_linefill
+```
+
+Twelve direct material tests and nine native integration tests cover exact
+heterogeneous inventory and origins, large integer grain modes, partial
+deliveries, replay, finite capacity, same-tank fills and complete rollback.
+Source/API review and independent integer arithmetic checks were completed;
+Rust compilation and test execution are not claimed. This is a physical slice
+of BD-123.3, reported as `lane=synthetic gate_eligible=false`. Carrier stock is
+audited separately from the plant's import boundary. Hydraulics, a calibrated
+interface law, BBL60 conversion, nomination economics, custody/title, authority
+and durable carrier ingestion remain separate work.
+
 ## Run standing orders between actor decisions
 
 The native standing-order runtime connects admitted `PolicyIr` rules to the

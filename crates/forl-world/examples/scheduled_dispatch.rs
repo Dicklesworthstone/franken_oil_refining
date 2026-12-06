@@ -33,8 +33,8 @@ use forl_world::{
     ProductDestination, ProductRoute, SettlementContext, SettlementError, SettlementResult,
     TankArrival, TankCharge,
 };
-use plant::{ExampleError, ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
-pub use plant::{Controls, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank};
+use plant::{ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
+pub use plant::{Controls, ExampleError, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank, with_plant};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
