@@ -234,9 +234,70 @@ real withdrawals across multiple intervals and accumulates its actual products
 in tanks. It adds its own external-boundary conservation checks and allocation
 receipt identities; the native tank layer itself makes no energy claim.
 
-Layered withdrawal, geometry, outages, ordered incompatible mixing and deposit
-kinetics, thermal storage, custody/title, external-message replay protection,
-carrier linefill, CoA authority and durable qualification remain separate work.
+Layered withdrawal, geometry, ordered incompatible mixing and deposit kinetics,
+thermal storage, custody/title, durable external-message replay protection,
+carrier operations, CoA authority and durable qualification remain separate work.
+
+## Finite FIFO linefill and material interfaces (BD-123.3, partial)
+
+`linefill::LinefillPosition` holds a finite shipper-side material position as
+ordered lots. Each batch has a distinct identity, cycle reference, versioned
+`GradeToken`, exact `TankContents` and explicit exogenous eligibility time.
+Equal grades do not merge batches. A partial discharge keeps the front lot's
+identity; a later eligible lot cannot pass an ineligible front. Capacity is
+checked against complete actual mass in femtograms, including traces and ash.
+
+Every occupied old-tail/new-head grade pair requires a supplied
+`MaterialInterfaceCard`, including an explicit card for zero intermixing.
+Nonzero cards split each neighbor through the injected `ExactApportioner` and
+place retained-old / transmix / retained-new in that order. The transmix grade
+must admit both source classes under the declared segregation registry. Its
+eligibility is the later contributing eligibility time. Exact rounding may
+produce no transmix mass; no empty deliverable lot is created, and the supplied
+interface identity remains consumed. No other boundary is mixed by that event.
+
+The cut weights apply to physical material accounts, not nominal mass or
+volume. Tracked positions use `OriginInflow::split_stream`, which apportions
+origins to the actual physical child masses. Material checks compare complete
+normalized inventories, including species carries, attributed elements, ash,
+free salts and bound organic chlorine. Interface mixing applies the declared
+origin retention policy. Missing residual history continues to refuse rather
+than reconstructing unknown cohorts.
+
+Receive and discharge publish a complete candidate only after all checks pass.
+Invalid timing, capacity, FIFO identity, segregation, origin, exact-grain or
+allocator failures preserve stocks, time, replay history and receipt head.
+Positive requested cuts that move no physical grain refuse. Position limits
+bound active lots, retained operation records and lifetime lot identities;
+discharged identities cannot be reused after the position empties.
+
+An exact operation replay returns the original immutable receipt without
+calling the allocator, rewinding state or producing another parcel. Conflicting
+reuse of an operation identity refuses. This replay protection belongs to the
+in-memory position; restart persistence and external carrier-message ingestion
+are separate work. A destination consumer must stage the carrier position and
+its receiving tank together, then accept only a newly produced parcel.
+
+Receipt identity binds before/after physical and replay state, request, time,
+prior head, exact moved contents, actual mass and any interface lot. The trusted
+allocator adapter supplies `proof_digest`; it must hash the complete concrete
+receipt. Separate count- and domain-bound material and origin proof vectors
+are included in result and receipt identities. The physical position digest
+excludes replay state, while the full state digest includes it. The receipt
+head remains a separate chained identity to avoid hashing an after-state into
+itself.
+
+The source regressions cover true FIFO order, both-neighbor cuts, heterogeneous
+material, actual-child origins, single-grain rounding, integers beyond floating
+point precision, replay, identity exhaustion, late allocator failures and
+atomic rollback. Native execution remains pending on an authorized RCH/DSR host:
+
+    cargo test --locked -p forl-tankage --test linefill
+
+This is an in-memory physical slice using provisional native references and
+digest domains. It supplies no hydraulics, residence-time prediction, density
+or BBL60 law, nomination/allocation economics, custody ticket, title transfer,
+authority decision or frozen durable schema. The full BD-123.3 remains open.
 
 ## Nonlinear characterized blends
 
@@ -352,6 +413,7 @@ with the assay crate's Wiehe rule. On authorized RCH/DSR hosts:
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "tankage", paths = ["src/availability.rs", "src/blend.rs", "src/characterized.rs", "src/compatibility.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
 ]
 ```

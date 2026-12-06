@@ -14,6 +14,7 @@ mod compatibility;
 mod coverage;
 mod error;
 mod farm;
+pub mod linefill;
 mod model;
 mod quality_release;
 mod segregation;
