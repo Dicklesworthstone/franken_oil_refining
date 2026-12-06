@@ -112,6 +112,38 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run connected CDU and gas fractionation with real utility limits
+
+The native gas-plant adapters now join actual inventory routing to caloric
+products: Kremser absorption uses the supplied wet gas and lean oil, while FUG
+fractionation uses the actual apportioned distillate to calculate condenser
+and reboiler duties. Shared flowsheet limits see gross heating and cooling
+separately, including a column whose net heat is zero.
+
+The connected synthetic example feeds the CDU naphtha outlet directly into
+the fractionator, retains every other product, and audits the complete site:
+
+```bash
+cargo run --locked -p forl-flowsheet --example cdu_gas_plant
+cargo run --locked -p forl-flowsheet --example cdu_gas_plant -- 1.3 3000000
+```
+
+At reflux 1.65 the column needs 3,111,100 J of heating and the same cooling.
+Under a 3,000,000 J site heating limit that operating point refuses; reflux
+1.3 passes with the same specified products and 2,700,200 J per column service.
+The example's declared property data and saturated-liquid feed are synthetic;
+it prints its evidence lane, actual product amounts and accepted receipt.
+See the [flowsheet contract](crates/forl-flowsheet/CONTRACT.md) and
+[gas-plant adapter contract](crates/forl-unitops/CONTRACT.md) for model scope.
+
+Archived inputs also have a composed read path:
+`DurableVintageLedger::query_observations` revalidates retained evidence,
+selects historical vintages with separate decision and recording cutoffs,
+requires the exact parser and affirmative Analyze grants, and returns
+observations with original capture and correction provenance. See the
+[ingest contract](crates/forl-ingest/CONTRACT.md) and
+[reopen/query example](crates/forl-ingest/examples/archived_observations.rs).
+
 ## Replenish native production from finite FIFO linefill
 
 Carrier arrivals can now consume a finite `LinefillPosition` rather than

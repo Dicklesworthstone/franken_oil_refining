@@ -1,5 +1,32 @@
 # forl-flowsheet
 
+## Connected CDU and gas fractionation under shared utilities
+
+`examples/cdu_gas_plant.rs` connects the real seven-cut `CduKernel` naphtha
+outlet directly to `FractionatorKernel`. The other six CDU draws and both gas
+plant products remain site boundary outputs. Native unit and site audits
+check exact material and energy closure; the graph separately enforces gross
+heating and cooling across both units through the detailed interval interface.
+
+The fixture supplies 50 mol each of butane and pentane plus 1.4 kg attributed
+heavy oil. Its synthetic caloric law and declared product states give 706,000 J
+of CDU cooling. At reflux 1.65, the actual 2.935 kg distillate requires
+3,111,100 J of condenser cooling and the same reboiler heating; zero net column
+heat does not remove either service. A 3,000,000 J shared heating cap refuses
+111. Reflux 1.3 meets the same key recoveries with 30 installed stages and
+2,700,200 J per column service, so that operating point passes the heat limit.
+
+The declared 330 K saturated-liquid naphtha matches the supplied Underwood
+q=1 characterization. Relative volatility, saturation, recoveries and caloric
+data are fixture inputs, not inferred equilibrium or qualified refinery data.
+Six integration tests independently project boundary atoms and product energy,
+exercise heating and cooling limits, vary actual upstream feed, and cover empty
+light feed and inadequate stages. The example prints synthetic-lane labels,
+the accepted receipt, gross services and actual molecular products.
+
+    cargo test --locked -p forl-flowsheet --test network_cdu_gas_plant
+    cargo run --locked -p forl-flowsheet --example cdu_gas_plant -- 1.3 3000000
+
 ## Duration-aware feed and utility allowances (BD-120 / BD-154 partial)
 
 `with_rate_envelopes` adds explicit physical rates to the graph: maximum gross
