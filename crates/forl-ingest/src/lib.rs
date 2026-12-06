@@ -11,6 +11,8 @@
 //!   (505, 506), with the quarantine branch terminal;
 //! - provisional, self-contained durable captures and vintage-ledger replay, with
 //!   independent decision-time and journal-recording cutoffs;
+//! - verified historical table queries that compose those cutoffs, exact parser
+//!   identity, affirmative Analyze grants, retained rights and capture provenance;
 //! - the stratum-3b holdout seal (BD-345): listed and sealed-hash partitions, custody and authoring stores, the
 //!   authoring view with its leakage probe, gap reports and the two-TSA validity rule.
 //!
@@ -31,8 +33,12 @@ pub use admit::{
     Admitted, FetchPermit, Fetched, Gatekeeper, QuarantineReceipt, StoredPayload, Stores, UseScope,
     read_input,
 };
+pub use durable::{
+    AnalysisUse, AnalyzedCapture, CaptureProof, DurableCapture, DurableRecorded,
+    DurableVintageLedger, ObservationFields, ObservationQuery, ObservationRead,
+    ObservationReadContext,
+};
 pub use error::IngestError;
-pub use durable::{CaptureProof, DurableCapture, DurableRecorded, DurableVintageLedger};
 pub use holdout::{
     AuthoringView, DEFAULT_WITHHELD_PER_MILLE, HOLDOUT_SPLITTER, HoldoutPayload, HoldoutStores,
     Manifest, ManifestEntry, Partition, PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec,

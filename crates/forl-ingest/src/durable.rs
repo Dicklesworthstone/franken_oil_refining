@@ -5,6 +5,12 @@
 //! body. Append is acknowledged before the in-memory ledger is published.
 
 mod codec;
+mod query;
+
+pub use query::{
+    AnalysisUse, AnalyzedCapture, ObservationFields, ObservationQuery, ObservationRead,
+    ObservationReadContext,
+};
 
 use crate::{
     FetchReceipt, IngestError, IngestVintage, ParserId, Recorded, ReleaseEvidence, SelectionMode,
@@ -102,6 +108,9 @@ impl DurableVintageLedger {
     /// capture therefore cannot retroactively enter an earlier ledger view.
     /// `RecordedBySystem` still means the original fetch time inside that view.
     /// A correction whose parent is absent from the recorded view refuses.
+    /// This selects cached metadata only; [`Self::query_observations`] also
+    /// revalidates storage, requires affirmative Analyze grants and preserves
+    /// supporting capture rights when producing observations.
     pub fn as_known_at(
         &self,
         source: &SourceId,
@@ -220,6 +229,7 @@ impl DurableVintageLedger {
     /// admission, receipt and provenance; a replaced or missing CAS body is not
     /// hidden by this in-memory projection. The returned bytes still carry the
     /// capture's rights and require the caller's usual use-grant checks.
+    /// Prefer [`Self::query_observations`] at the analysis boundary.
     pub fn read_payload(
         &self,
         journal: &mut Journal,

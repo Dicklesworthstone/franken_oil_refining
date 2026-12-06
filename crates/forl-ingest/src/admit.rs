@@ -126,7 +126,9 @@ impl StoredPayload {
 
     /// Read the bytes back from the analysis journal's CAS, then parse them with `schema`. A tampered blob refuses
     /// 505 and a missing one 506 (forl-store's), a format outside the schema 902, and an identifier that is not
-    /// strict text 511.
+    /// strict text 511. This storage primitive does not authorize Analyze;
+    /// [`crate::DurableVintageLedger::query_observations`] performs the complete
+    /// tenant-facing historical read, including a separate Analyze decision.
     pub fn parse(&self, journal: &Journal, schema: &TableSchema) -> Result<Table, IngestError> {
         let bytes = journal
             .blobs()
@@ -270,7 +272,7 @@ impl Gatekeeper<'_> {
         }))
     }
 
-    fn decide(
+    pub(crate) fn decide(
         &self,
         scope: &UseScope<'_>,
         action: UseAction,

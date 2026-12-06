@@ -41,17 +41,19 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     - `as_known_at_exploratory`: labelled, and never gate-eligible.
 - `observe`: `PublicObservation` and `ObservationSpec`. A `Table` records the BLAKE3 of the bytes it was parsed
   from. `observe` refuses 510 `vintage_not_observed` when those are not the vintage's bytes, and refuses a rights
-  label that does not carry the vintage's source (INV-DATA-07). Every value carries its vintage, a
+  label that does not carry the vintage's source (INV-DATA-07). A table parsed under a different parser name or
+  version refuses 902 even if the raw bytes match. Every value carries its vintage, a
   `QuadTemporalStamp<UtcInstant>` whose `available` is the vintage's, its lane, evidence class, optional event class
   and rights label. An observation is never `Pending`; an empty cell is `Unknown`. Output is in canonical order
-  (subject, key, record). World lanes are refused.
+  (subject, key, record). World lanes are refused. This is a trusted stamping primitive: callers supply its rights
+  and recording time. The verified query below derives both and checks Analyze at the tenant-facing boundary.
 - `admit`: `Gatekeeper` (catalogue, grants, revocations), `UseScope`, `FetchPermit`, `Fetched`, `Stores`, and
   `Admitted` (`StoredPayload` or `QuarantineReceipt`), plus `read_input`. The order is: catalogue lookup (forl-src's
   508), `use_decision(Fetch)`, the fetch (the caller's), the terms compare (forl-src's 514), BLAKE3,
   `use_decision(Retain)`, the stamp check, then the CAS put and the vintage record through `SourceCatalog::append_vintage`. A payload
   retained under a `QuarantineCapture` grant goes to the quarantine store only, and the pipeline ends there. Only a
   `StoredPayload` parses, reading back through CAS (forl-store's 505 tampered, 506 missing). Only a 2xx response
-  body is admitted.
+  body is admitted. `StoredPayload::parse` verifies storage and syntax, but does not itself authorize Analyze.
 - `holdout` (BD-345, partial): the stratum-3b blind holdout (§49.8 step 3).
   - **Partitions.** `SealSalt` is secret: it has no `Clone` and its `Debug` is redacted, and only its commitment
     is public. A `PartitionRule` is either:
@@ -132,6 +134,75 @@ provisional capture implementation, not a streaming or production-scale fetch
 runner. `read_payload` revalidates the retained event, admission and receipt;
 cached success never hides a missing CAS body (506) or altered bytes (505). Reads
 continue to carry their rights and require the caller's ordinary use-grant checks.
+
+## Verified observation queries (BD-062, partial)
+
+`DurableVintageLedger::query_observations` composes the historical selection,
+affirmative-use and parser paths into one read. Its `ObservationQuery` names the
+source, decision time, independent inclusive recording cutoff, selection mode,
+exact `TableSchema`, and `ObservationFields`. The separate `AnalysisUse` names
+the tenant, purpose, use time, optional series/territory and explicitly observed
+current terms digest. Historical selection does not backdate the Analyze act or
+silently reuse a fetch's old terms snapshot.
+
+The read first revalidates the complete retained prefix through the ledger's
+watermark, including CAS bytes, admission proofs and correction ancestry. It
+resolves only parser identities already installed when the ledger was built.
+It then rebuilds the source's cutoff-filtered vintage view. The selected parser
+name and version must match the supplied schema exactly; an older parseable
+vintage or another schema is never used as a fallback. Reconstructed-latest
+payloads cannot satisfy this confirmation path.
+
+Supporting evidence consists of the selected canonical row, its transitive
+correction ancestry, and their folded captures within the recording cutoff.
+Each actual capture's original vintage identity must receive an affirmative
+Analyze decision. A grant for the retained canonical id is not substituted for
+a grant covering a folded alias. This conservative provenance closure preserves
+the rights of the evidence used to establish the correction. The current
+catalogue label, all supporting retained labels, and every Analyze grant's output
+are joined by set union. A later alias outside the recording cutoff contributes
+no rights, receipt or recording time; an unrelated vintage contributes nothing
+to the selected result. Current-use catalogue and grant restrictions still apply
+when querying historical data.
+
+An `ObservationRead` owns its immutable `ObservationReadContext`, selected
+`IngestVintage`, ordered `AnalyzedCapture` proofs, joined rights and observations.
+The context records the exact journal watermark, source, both historical cutoffs,
+selection mode and current-use scope. Each proof retains the original capture,
+including raw alias/correction citation, receipt, release evidence, admission
+anchor and retained rights, together with the grant id and its output label.
+The canonical selected row retains normalized correction links. Observation
+`recorded` is the latest recording stamp in that supporting evidence, including
+ancestors; caller-supplied journal stamps need not be monotone. The invocation's
+use time is recorded separately as `context().analyzed_at()` and cannot precede
+the required evidence. Observation availability remains the selected vintage's
+evidenced bound. This does not append a new observation event to the journal.
+
+All grants succeed before the exact table is parsed and the family period
+callback runs. Any denial, malformed input, parser mismatch, missing/corrupt
+blob, or invalid period returns no partial read and leaves journal/projection
+unchanged. Values remain exact text for family parsers to type; missing columns
+emit nothing and empty cells remain `Unknown`. Caller-supplied period, lane and
+evidence classification still require family qualification. This API neither
+authenticates a publisher nor implements a network runner, holdout authoring
+procedure, streaming query engine or durable observation schema.
+
+`as_known_at` remains a cached metadata selection primitive, and `read_payload`,
+`StoredPayload::parse` and `observe` remain lower-level trusted operations. Use
+`query_observations` to obtain authorized, verified historical observations.
+
+`tests/observation_queries.rs` exercises the complete admission/capture/reopen/read
+path, old and corrected answers, folded-id grants, monotone rights, late-alias
+isolation, exact parser binding, current-use revocation and terms changes,
+nonmonotone correction stamps, first-fetch selection, reconstructed refusal,
+cached-CAS corruption, strict identifiers, and failure without partial output.
+The runnable example uses openly labelled synthetic fixture assertions, not a
+sealed or qualified source-family corpus:
+
+```text
+cargo test --locked -p forl-ingest --test observation_queries
+cargo run --locked -p forl-ingest --example archived_observations -- /tmp/forl-observation-demo
+```
 
 `tests/durable_vintages.rs` covers reopen equality, folded republication aliases,
 correction visibility, exact release evidence including embargo-transformed
