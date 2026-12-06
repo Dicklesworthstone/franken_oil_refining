@@ -1,7 +1,7 @@
 use super::{Digest32, OperationalEffect, OperationalState, SimTimeNs};
 
 #[derive(Clone, Copy)]
-pub(super) struct PhysicalSnapshot {
+pub(crate) struct PhysicalSnapshot {
     pub time: SimTimeNs,
     pub state: Digest32,
     pub head: Digest32,
@@ -52,7 +52,7 @@ impl OperationalEffect {
         }
     }
 
-    pub(super) fn validates(&self, before: PhysicalSnapshot, after: &OperationalState<'_>) -> bool {
+    pub(crate) fn validates(&self, before: PhysicalSnapshot, after: &OperationalState<'_>) -> bool {
         match self {
             Self::Logistics(result) => {
                 let r = &result.receipt;

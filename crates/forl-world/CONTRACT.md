@@ -6,6 +6,54 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Decisions bound to delivered observations
+
+`decisions::DecisionCoordinator` connects trusted issued wakes to queued
+Class-9 native actions. Each wake pins the authenticated seat, world, original
+query and owned actor snapshot. A submitted snapshot digest is not accepted as
+proof: the coordinator retains the actual issued context. Evidence must name
+an exact citation delivered in that wake and pass the observation timeline's
+checks at the original cutoffs, even when application occurs later.
+
+The seat roster declares each role and maximum batch size. Empty, oversized,
+duplicate and mismatched submissions refuse before any move is queued. Each
+accepted batch creates one scheduled event per move, preserving its batch index
+and the declared priority table's `(Role, SeatId, MoveId)` order. The trusted
+adapter derives resource claims from the action; callers cannot bypass conflict
+checks by supplying empty claims.
+
+A successful native action reserves its claimed resources for that apply tick.
+A later contender gets 702 `same_tick_conflict`, exit 6, identifying the winning
+move and tick. Ordinary per-move refusals become committed control outcomes;
+earlier accepted moves and their receipts remain. Each action runs on isolated
+candidate physical and adapter state, so an adapter that mutates and then
+normally refuses cannot leak that mutation or reserve a resource.
+
+The existing native receipt validator checks each successful effect. Invalid
+effects, fatal adapter failures and work exhaustion remain errors to the outer
+scheduler and discard the whole tentative boundary. Attempted work stays
+charged. Public outcomes contain decision identity and acceptance/refusal only;
+physical effect and private checkpoint digests remain trusted evaluator data.
+Public wake identifiers bind only world, seat and wake time. The exact snapshot
+commitment stays private, so reporting a conflict cannot expose a hash of the
+winning seat's private channels. Outcome digests bind the submitting actor's
+command and citations without incorporating uncited private observations.
+
+Direct regression sources exercise frozen evidence, unavailable and forged
+citations, subsequent corrections, whole-batch admission, canonical conflicts,
+request binding and private-channel isolation. Native checks remain unrun pending
+an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test decision_admission
+```
+
+This is a bounded in-process native action adapter. It does not implement the
+complete `AgentMove` vocabulary, an authenticated RPC ActorPort, authority and
+obligation services, stochastic decision latency, or scored season orchestration.
+BD-149.2 and BD-159.2 remain open.
+
 ## Actor observations at accepted native boundaries
 
 `observations::ObservationDriver` joins an owned `forl-observe` timeline to
@@ -72,9 +120,9 @@ accepted boundary digest can be reconstructed after queue consumption.
 
 A failure discards the complete tentative boundary, including its interval and
 all earlier events at that same boundary. Earlier accepted boundaries remain
-committed and are returned with the halt cause. This is deliberately a bounded
-operational transaction policy; the full gym's Class-9 semantics, where a later
-refused move preserves prior accepted moves, are not implemented here.
+committed and are returned with the halt cause. The decision adapter represents
+ordinary move refusals as successful control-only outcomes, preserving earlier
+accepted moves; fatal errors still discard the tentative native boundary.
 Boundary/event caps apply cumulatively over the entire advance call. Failed
 work stays charged to the supplied meter. Same-time generated events must
 follow the full acknowledged order; consumed logical identities remain reserved.
@@ -628,6 +676,7 @@ authorized Rust build worker; they have not been compiled or run in this session
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "decisions", paths = ["src/decisions.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },

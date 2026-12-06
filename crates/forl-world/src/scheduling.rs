@@ -2,12 +2,14 @@
 //!
 //! This is a trusted, in-memory BD-060/BD-149.2 development slice. The complete
 //! boundary (its preceding interval and all events at its end) is atomic.
-//! It is not the sealed actor-facing WorldRunner or its Class-9 move policy.
+//! The decisions adapter adds per-move Class-9 admission and ordinary refusal
+//! outcomes inside this boundary. This is not the sealed actor-facing WorldRunner.
 
 mod advance;
 mod effect;
 mod receipt;
 
+pub(crate) use effect::PhysicalSnapshot;
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
 use crate::{
