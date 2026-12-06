@@ -942,6 +942,47 @@ cut depth. Cargo origin attribution is supplied during tank receipt.
 
     cargo test --locked -p forl-unitops --test assay_slate
 
+## Caloric CDU ports and an actual-fuel assay train (BD-112.1 / BD-120, partial)
+
+`network::cdu::CduKernel` connects the existing native `CutCard` to the process
+network. It consumes one or more actual flowing streams on the cut's layout,
+mixes them conservatively, and produces all seven native draws. Component rows,
+signed molecular carries, ash, bound chlorine, and free traces remain in their
+native material accounts; an active account without a supplied recovery refuses.
+
+The caller supplies a `CutOutletState` for every draw and a common
+`CaloricPackage`. Each outlet's enthalpy is evaluated on its actual apportioned
+inventory at that temperature, pressure, and phase. Required utility heat is
+`sum(Hout) - sum(Hin)`, accumulated in checked `i128` and narrowed only for the
+final signed `i64` duty. The operation admits an inclusive duty interval; negative
+heat denotes external cooling. No inlet-energy mass allocation, second latent
+heat term, hidden sink, or manufactured heating supply is introduced. The thermal
+report retains each product's property evaluation and rounding residual.
+
+The adapter validates the layout, energy reference, inlet roster and empty-stream
+energy, and accepts only a CDU card at L0. Its derived identity binds the full
+canonical `CutCard` configuration, atomic weights, complete caloric package,
+inlet count, seven product states and duty limits. Input ordering of recovery rows
+does not alter cut identity. Supplied fixed recoveries do not qualify as an L1
+fractionation response. The caller must independently audit the returned ports.
+
+`examples/assay_fired_distillation.rs` uses the measured synthetic assay fixture,
+scales it to 14 kg, fires actual methane and air through `FiredHeaterKernel`, and
+feeds its heated process outlet directly into this adapter. Independent unit-step
+audits cover the furnace, CDU and whole boundary, with the latter replaying the
+actual combustion extents and including the real flue outlet. The boundary
+identity includes assay/cargo evidence and the stage receipts. Inadequate firing
+refuses either the cooling-only column's required duty or the declared 600 K
+furnace outlet. All outputs identify the synthetic, non-qualified lane.
+
+`tests/network_cdu.rs` exercises exact material and energy closure, phase energy,
+heating/cooling boundaries, carriers and carries, large aggregate port totals,
+identity, domain refusals, and independent rejection of forged results.
+`tests/assay_fired_distillation.rs` exercises the complete fuel-to-products case,
+both insufficient-firing modes, fuel-dependent flue composition, and repeatability.
+These are development capabilities; the larger bead qualification gates remain
+open and no owner ruling or durable schema is changed.
+
 ## Clocked batch accumulation
 
 `network::batch_accumulator::BatchAccumulator` models two physical chambers

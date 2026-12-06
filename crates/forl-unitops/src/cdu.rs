@@ -5,6 +5,7 @@ use forl_stream::{
     ComponentIx, ComponentLayout, InventoryError, MaterialAmount, RecipientWeight, SplitError,
     StreamInventory, TraceAccount,
 };
+use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
 
 /// Canonical recovery-vector order. Earlier ports win exact apportionment ties.
@@ -61,6 +62,7 @@ pub enum CutError {
 pub struct CutCard {
     layout: [u8; 32],
     recoveries: BTreeMap<FeedAccount, Recoveries>,
+    digest: Digest32,
 }
 
 #[derive(Debug)]
@@ -117,10 +119,43 @@ impl CutCard {
                 return Err(CutError::DuplicateRecovery(account));
             }
         }
+        let mut record = Encoder::new();
+        record.field(layout.digest().as_bytes());
+        record.field(&(recoveries.len() as u64).to_le_bytes());
+        for (&account, weights) in &recoveries {
+            match account {
+                FeedAccount::Component(ix) => {
+                    record.field(b"component");
+                    record.field(&ix.0.to_le_bytes());
+                }
+                FeedAccount::FreeTrace(trace) => {
+                    record.field(b"free-trace");
+                    // Reuse the stream owner's canonical chemical identity.
+                    let identity = StreamInventory::new(layout, [], [(trace, 1)])
+                        .map_err(CutError::Inventory)?;
+                    record.field(identity.digest().as_bytes());
+                }
+            }
+            for weight in weights {
+                record.field(&weight.to_le_bytes());
+            }
+        }
+        let digest = Digest32::of("forl.unitops.cut-card.provisional.v1", &record.into_bytes());
         Ok(Self {
             layout: *layout.digest().as_bytes(),
             recoveries,
+            digest,
         })
+    }
+
+    pub fn layout_digest(&self) -> Digest32 {
+        Digest32::from_bytes(self.layout)
+    }
+
+    /// Bind the actual recovery table and layout, independent of row order.
+    /// This is a model identity, not evidence of operating-point qualification.
+    pub fn configuration_digest(&self) -> Digest32 {
+        self.digest
     }
 
     /// Execute one separation interval. These are pre-evaluated recoveries

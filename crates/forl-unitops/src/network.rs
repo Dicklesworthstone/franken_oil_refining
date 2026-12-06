@@ -7,6 +7,7 @@
 
 pub mod amine;
 pub mod batch_accumulator;
+pub mod cdu;
 pub mod cooling_water;
 pub mod fired_boiler;
 pub mod fired_heater;

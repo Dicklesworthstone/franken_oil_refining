@@ -632,6 +632,37 @@ material-only. This first tankage slice uses mass limits, not geometric fill
 levels, density or custody volumes; layered mixing, deposition, custody and
 full BD-123.1 qualification remain separate work.
 
+## Fire a measured crude charge and account for its distillation duty
+
+The `assay_fired_distillation` example connects an admitted synthetic assay,
+representative cargo scaling, actual fuel/air combustion, process heating, and
+seven caloric CDU products. Each stage and the complete fuel-to-products boundary
+are independently audited for material, molecular, and energy closure. The
+boundary includes the actual flue gas and all rejected heat.
+
+```bash
+cargo run --locked -p forl-unitops --example assay_fired_distillation -- 20
+cargo run --locked -p forl-unitops --example assay_fired_distillation -- 14
+```
+
+The declared 14 kg cargo produces 2.8 kg naphtha, 3.5 kg diesel, 4.2 kg atmospheric
+gas oil, and 3.5 kg residue. With 20 mol methane, actual combustion releases
+16 MJ, the furnace transfers 8.4 MJ into the crude and rejects 7.6 MJ, and the CDU
+requires 3.234 MJ of cooling at the supplied outlet states. Fourteen mol methane
+still supplies the declared heating duty, with different actual flue composition
+and rejected heat. Eight mol cannot support the product enthalpies without
+undeclared column heating; thirteen mol cannot reach the declared 600 K furnace
+outlet even though the final products' aggregate enthalpy is feasible. Both cases
+refuse the operating point.
+
+`network::cdu::CduKernel` supplies this connection for other flowsheets. It runs
+the native cut card on the actual mixed feed, evaluates every apportioned product
+with its own supplied caloric state, and enforces inclusive signed utility-duty
+bounds. Cut configuration, property data, atomic weights, inlet count, product
+states, and duty bounds enter its immutable identity. The example is explicitly
+synthetic and L0: it supplies fixed recoveries and temperatures, with no claim of
+calibrated fractionation response, equilibrium, or plant-performance qualification.
+
 ## Generate stripping steam from actual fuel, oxygen and feedwater
 
 The `boiler_stripping` example connects a fired boiler to HP and LP headers and
