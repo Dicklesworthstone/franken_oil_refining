@@ -112,6 +112,46 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Read only the observations available at a decision
+
+The `forl-observe` engine now projects supplied readings into owned actor
+snapshots. It enforces the requested seat, world, availability cutoff and
+recording cutoff before selecting a sample and revision. Readings retain their
+original stamps and exact immutable citations. Sealed history cannot be changed
+by a later correction or backfill.
+
+Unreleased data stays hidden. Unknown output reveals no private sample or
+schedule metadata; Pending requires a separate notice already published to that
+seat. Private histories with the same disclosed information produce identical
+actor bytes. Explicit freshness limits turn old readings into Stale values.
+
+The world adapter reads only after publication reaches the accepted physical
+boundary. Class-4 collection, Class-5 publication and Class-8 wakes participate
+in the native scheduler's existing clone-and-commit transaction. A later failure
+discards candidate observations and wakes along with physical changes and events;
+it does not leak a snapshot from a rejected boundary.
+
+`observed_dispatch` samples actual synthetic product stock at one hour and
+releases that sample at two hours. The declared witness is the original 514 g
+reading, while live inventory has reached 1028 g. Its `late` variant delays the
+result by one nanosecond and shows Pending from a public notice; `hidden` has
+the same private result without that notice and remains Unknown at the wake.
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- late
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- hidden
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-observe
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_observations
+```
+
+Regression sources cover private-history noninterference, historical queries,
+seat filtering, exact release timing, rollback, budget/retry and event-order
+permutations. Native compilation and tests remain unrun pending an authorized
+RCH/DSR runner. This supplied-reading slice keeps BD-144 and BD-149.2 open:
+sensor noise, qualified laboratory generation, full actor moves, authority,
+durable replay and scored-gym qualification remain separate work.
+
 ## Produce, sample, release and lift product in one world
 
 The native operational world now has a modeled quality-release transaction.

@@ -733,6 +733,8 @@ dependencies = [
  "forl-balance",
  "forl-clock",
  "forl-flowsheet",
+ "forl-gym-contract",
+ "forl-observe",
  "forl-tankage",
  "forl-unitops",
 ]

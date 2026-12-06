@@ -10,6 +10,8 @@ repository.workspace = true
 [dependencies]
 forl-clock.workspace = true
 forl-flowsheet = { path = "../forl-flowsheet" }
+forl-gym-contract.workspace = true
+forl-observe.workspace = true
 forl-tankage.workspace = true
 
 [dev-dependencies]

@@ -1,12 +1,14 @@
 //! Atomic physical operating intervals over tank stocks and an audited flowsheet.
 //!
 //! This is a provisional BD-149.2 integration slice. It does not implement the
-//! sealed PlantWorld, actor views, custody ledger or durable log. A separate
-//! scheduling module composes these transactions on an exact event clock.
+//! sealed PlantWorld, move-bearing ActorPort, custody ledger or durable log.
+//! Scheduling composes these transactions on an exact event clock; observations
+//! expose supplied readings through seat/time checks at accepted boundaries.
 //! Flow enthalpy and process internal energy remain audited by forl-flowsheet;
 //! material-only tankage does not imply a combined storage first-law claim.
 #![forbid(unsafe_code)]
 
+pub mod observations;
 pub mod scheduling;
 mod settlement;
 pub mod blend_search;

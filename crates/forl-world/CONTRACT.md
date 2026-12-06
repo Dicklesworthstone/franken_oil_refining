@@ -6,6 +6,51 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Actor observations at accepted native boundaries
+
+`observations::ObservationDriver` joins an owned `forl-observe` timeline to
+the trusted native driver. `OperationalSimulation::observe` returns only the
+K-layer actor snapshot; `observe_as_of` fixes both availability and recording
+cutoffs to the requested historical decision time. The caller authenticates
+the seat. These methods never expose native inventory references or the hidden
+timeline and do not grant authority to act.
+
+The observation cursor must match the accepted native time. A stop between
+publications refuses actor reads until a Class-5 event explicitly seals the
+current boundary. Reads have no release side effects. Future decisions refuse.
+Class-4 collection must finish before publication and the subsequent Class-8
+wake. The driver retains a deep, owned clone of readings, notices and release
+state so native rejection discards the entire candidate boundary.
+
+Actor snapshots include visible values, original stamps, public query metadata
+and exact citations. The evaluator-only timeline digest belongs in the trusted
+driver checkpoint, never the actor projection. A hidden queued result and an
+absent result produce identical actor bytes unless the runner separately
+publishes a notice. Pending derives solely from that visible notice.
+
+The `observed_dispatch` example samples actual product stock after one hour
+and releases the reading at two hours. Its declared synthetic witness is 514 g
+at collection versus 1028 g at release; the released reading preserves 514 g
+and the original sample stamp. A one-nanosecond delay is Pending only when its
+schedule was disclosed. Output occurs after accepted boundaries, not inside
+tentative callbacks, and remains `gate_eligible=false`.
+
+Seven integration regression sources cover collection/publication/wake order,
+private-history noninterference, full rollback and charged budget retry,
+failure after a staged wake, stops awaiting publication, wrong-class collection
+and insertion-order invariance. Native compilation and tests remain unrun
+pending an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-observe
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_observations
+```
+
+This is supplied-reading integration, not sensor noise, method-qualified
+laboratory generation, move admission, sealed PlantWorld, durable replay or a
+scored gym. BD-144 and BD-149.2 remain open.
+
 ## Deterministic operational scheduling
 
 `scheduling::OperationalSimulation` composes the native transactions with the
@@ -583,6 +628,7 @@ authorized Rust build worker; they have not been compiled or run in this session
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "observations", paths = ["src/observations.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },
   { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },
