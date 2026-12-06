@@ -27,6 +27,34 @@ Twelve native regressions cover the known binary FUG result, actual material and
 caloric states, reflux-dependent gross services, utility limits, carries/traces,
 large unsigned service totals, rejected domains, identity and detailed adapters.
 
+## Kremser gas recovery with actual lean oil and interval capacity (BD-112.3)
+
+`network::gas_plant::absorber::AbsorberKernel` accepts actual wet gas and
+solute-free lean liquid, derives the native molar L/V from those inventories,
+and emits residue vapor plus complete rich liquid at the declared contact T/P.
+Its bounded signed heat is `sum(Hout) - sum(Hin)` on one common reference.
+Carrier elements, ash, bound chlorine, free-trace routes and integer
+apportionment receipts remain in their original accounts. Zero stages or a
+missing phase preserve the native bypass routing; loaded solvent refuses.
+
+An optional mol/s capacity applies to the native characterized gas-component
+moles. Free trace accounts retain exact material and caloric treatment but
+have no separate gas-molar characterization in this shortcut. A supplied rate
+requires explicit start/end endpoints on every evaluation path, including
+error-mapped and detailed utility calls. Untimed calls refuse; timed calls
+widen endpoint subtraction to i128 nanoseconds before the native C1 rate
+check. Gas still counts toward handling capacity when contact is inactive.
+
+Derived cards bind every molar characterization, K value, trace route, contact
+state, stage and rounding setting, duty bound and rate cap. The report retains
+actual gas/lean amounts, component recoveries, product caloric evaluations,
+exact elapsed nanoseconds and the evaluated rate. This is a declared
+constant-flow, solute-free-solvent shortcut; solvent evaporation, loaded-lean
+desorption and heats of mixing require other characterized models. Ten native
+regressions exercise independent material/energy answers, actual lean-flow
+response, signed duties, capacity and interval boundaries, identity and
+no-contact/loaded-lean cases.
+
 ## Gross utility service at the physical boundary (BD-111 / BD-120)
 
 `UnitKernel::evaluate_with_utilities` and

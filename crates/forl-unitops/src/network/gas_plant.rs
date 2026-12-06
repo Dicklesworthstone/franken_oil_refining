@@ -15,6 +15,8 @@
 //! their component's characterization. L1 identifies the model form, not a
 //! qualification claim.
 
+pub mod absorber;
+
 use super::{
     AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, InventoryError, KernelEvaluation, KernelOutput,
