@@ -2,6 +2,7 @@
 use forl_balance::closure::StepMaterials;
 use forl_balance::energy::EnergyStep;
 use forl_balance::guard::ScheduledStep;
+use forl_balance::molecular_balance::MolecularAuditError;
 use forl_balance::unit_step::{UnitStep, UnitStepError, UnitStepReceipt, audit_unit_step};
 use forl_unitops::cdu::{CutCard, CutError, Draw, FeedAccount, Recoveries};
 use forl_unitops::network::caloric::{
@@ -1012,6 +1013,55 @@ fn invalid_operations_false_rungs_layouts_and_outside_domain_states_are_refused(
     assert_eq!(error, CduKernelError::Caloric(CaloricError::OutsideDomain));
     assert_eq!(error.refusal_code(), Some(106));
     assert_eq!(error.raised_by(), "forl-thermo-bridge");
+}
+
+#[test]
+fn cdu_audit_rejects_cut_relabeling_even_when_atoms_and_caloric_energy_are_unchanged() {
+    let f = Fixture::new();
+    let inputs = f.inputs();
+    let kernel = f.kernel(operation());
+    let mut output = kernel.evaluate(&f.layout, &inputs, &[]).unwrap();
+    let draw = Draw::Diesel as usize;
+    let original = &output.outlets[draw];
+    let mut rows = original.inventory.rows().clone();
+    for (component, delta) in [(LIGHT, -1), (HEAVY, 1)] {
+        let MaterialAmount::Attributed { bulk_umol, .. } = rows.get_mut(&component).unwrap()
+        else {
+            panic!("attributed CDU product");
+        };
+        bulk_umol[0] += delta;
+    }
+    let inventory =
+        StreamInventory::new(&f.layout, rows, original.inventory.traces().clone()).unwrap();
+    assert_eq!(
+        inventory.elements(&f.layout).unwrap(),
+        original.inventory.elements(&f.layout).unwrap()
+    );
+    // Both synthetic cuts have the same caloric law. Moving one carbon µmol
+    // changes neither global atoms nor even the independently evaluated H.
+    let state = operation().outlets[draw];
+    let enthalpy = f
+        .caloric
+        .evaluate(
+            &f.layout,
+            &inventory,
+            &f.weights,
+            state.temperature_k,
+            state.pressure_pa,
+            state.phase,
+        )
+        .unwrap()
+        .enthalpy;
+    assert_eq!(enthalpy, original.enthalpy);
+    output.outlets[draw] = ProcessStream { inventory, enthalpy };
+    assert_eq!(
+        f.audit(&kernel, &inputs, &output).unwrap_err(),
+        UnitStepError::Molecular(MolecularAuditError::AttributedElementResidual {
+            component: LIGHT,
+            atomic_number: 6,
+            umol: -1,
+        })
+    );
 }
 
 #[test]
