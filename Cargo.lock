@@ -602,6 +602,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-observe"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-clock",
+ "forl-gym-contract",
+]
+
+[[package]]
 name = "forl-qty"
 version = "0.0.0"
 dependencies = [

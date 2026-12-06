@@ -54,6 +54,11 @@ This crate raises none; the registered raisers map its typed errors:
 - Guard evaluation: `Pending`, `Unknown` and `Redacted` inputs make a guard false; `Stale` is read only within the
   channel's declared age.
 - The M1 manifest writes `L ≡ 0` explicitly; an omitted or non-zero latency fails `validate_m1`.
+- `observation_types` reexports the existing K/S0 time, value and access definitions through the declared
+  observation dependency edge. It contains no generation logic, hidden samples or mutable release state.
+- `ActorSnapshot` is an owned projection of visible channels and exact immutable `ObservationCitation`s.
+  Its provisional encoding and digest bind the visible values, seat, world and both query cutoffs. They confer
+  no authenticity, read authority or evidence qualification; the trusted producer enforces those checks.
 
 ## Determinism
 
@@ -70,7 +75,7 @@ M2 1.3.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "encoding", paths = ["src/canon.rs"] },
-  { name = "contract", paths = ["src/contract.rs", "src/gym.rs"] },
+  { name = "contract", paths = ["src/contract.rs", "src/gym.rs", "src/observation_types.rs", "src/observations.rs"] },
   { name = "identity", paths = ["src/battery.rs"] },
   { name = "admission", paths = ["src/policy.rs", "src/feasible.rs"] },
 ]

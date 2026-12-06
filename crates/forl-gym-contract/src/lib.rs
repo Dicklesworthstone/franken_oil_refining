@@ -20,9 +20,12 @@ pub mod canon;
 pub mod contract;
 mod feasible;
 pub mod gym;
+pub mod observation_types;
+pub mod observations;
 pub mod policy;
 
 pub use battery::*;
 pub use contract::*;
 pub use gym::*;
+pub use observations::{ActorSnapshot, ObservationCitation, ObservationKey};
 pub use policy::*;
