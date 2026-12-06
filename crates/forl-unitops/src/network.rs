@@ -23,6 +23,8 @@ pub mod sulfur;
 pub mod thermal;
 pub mod utilities;
 pub mod wastewater;
+mod utility;
+pub use utility::{KernelEvaluation, UnitUtilityDemand, UtilityBalanceError};
 pub use forl_thermo_bridge::caloric;
 
 pub use forl_balance::energy::EnergyCard;
@@ -173,6 +175,35 @@ pub trait UnitKernel: Send + Sync {
     ) -> Result<KernelOutput, Self::Error> {
         let _ = (start, end);
         self.evaluate(layout, inputs, opening_holdup)
+    }
+
+    /// Evaluate physical output and actual gross service demands together.
+    /// The default describes one direction per signed Q/W term. A unit with
+    /// simultaneous services, such as a reboiler and condenser, must override
+    /// both detailed methods and bind their model parameters into its card.
+    fn evaluate_with_utilities(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelEvaluation, Self::Error> {
+        self.evaluate(layout, inputs, opening_holdup)
+            .map(KernelEvaluation::from_output)
+    }
+
+    /// Preserve an existing clocked evaluator by default. This intentionally
+    /// calls evaluate_interval rather than the start-only detailed method;
+    /// a clocked kernel must never lose its explicit interval endpoints.
+    fn evaluate_interval_with_utilities(
+        &self,
+        start: SimTimeNs,
+        end: SimTimeNs,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelEvaluation, Self::Error> {
+        self.evaluate_interval(start, end, layout, inputs, opening_holdup)
+            .map(KernelEvaluation::from_output)
     }
 
     fn molecular_model<'a>(&'a self, _output: &'a KernelOutput) -> MolecularModel<'a> {
@@ -610,5 +641,29 @@ where
 
     fn molecular_model<'a>(&'a self, output: &'a KernelOutput) -> MolecularModel<'a> {
         self.inner.molecular_model(output)
+    }
+
+    fn evaluate_with_utilities(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelEvaluation, E> {
+        self.inner
+            .evaluate_with_utilities(layout, inputs, opening_holdup)
+            .map_err(&self.map_error)
+    }
+
+    fn evaluate_interval_with_utilities(
+        &self,
+        start: SimTimeNs,
+        end: SimTimeNs,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+    ) -> Result<KernelEvaluation, E> {
+        self.inner
+            .evaluate_interval_with_utilities(start, end, layout, inputs, opening_holdup)
+            .map_err(&self.map_error)
     }
 }

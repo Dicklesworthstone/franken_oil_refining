@@ -1,5 +1,28 @@
 # forl-unitops
 
+## Gross utility service at the physical boundary (BD-111 / BD-120)
+
+`UnitKernel::evaluate_with_utilities` and
+`evaluate_interval_with_utilities` return one `KernelEvaluation` containing
+the physical `KernelOutput` and `UnitUtilityDemand`. The latter carries separate
+nonnegative heating, cooling, shaft-work input and shaft-work output totals in
+joules for the same complete accounting interval. These are external services;
+internal heat recovery must not be counted again as an external utility.
+
+`UnitUtilityDemand::check` widens the four u64 amounts to i128 and requires
+heating minus cooling to equal `heat_into_unit_j`, and shaft-work output minus
+input to equal `shaft_work_by_unit_j`, exactly. A mismatch is an energy-account
+failure (103). The flowsheet performs this check independently before accepting
+a unit and applies shared capacities to the gross directions after convergence.
+
+Existing kernels default to one service direction per signed Q/W term,
+including i64::MIN without negation overflow. The interval default calls the
+existing interval evaluator, preserving clocked behavior. A unit that models
+simultaneous services overrides both detailed methods; `MapError` forwards
+them unchanged. Its complete service model and operating parameters belong in
+the derived card identity. Net-only convenience calls remain available for
+consumers that only need physical products and first-law terms.
+
 ## Reacting L0 conversion vectors (BD-119, partial)
 
 `l0::L0ConversionCard` evaluates supplied, named operating modes with bounded

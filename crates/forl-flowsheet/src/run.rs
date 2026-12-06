@@ -1,7 +1,8 @@
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, FlowEnthalpyPort,
     HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs,
-    Stop, StoredEnergyPort, UnitId, UnitKernel, WorkMeter, WorkUnits,
+    Stop, StoredEnergyPort, UnitId, UnitKernel, UnitUtilityDemand, UtilityBalanceError,
+    WorkMeter, WorkUnits,
 };
 use crate::{
     CapacityRateError, EvaluatedRateEnvelopes, FlowsheetGraph, PhysicalInterval, Port,
@@ -93,6 +94,11 @@ pub enum RunError<E> {
         used_j: i128,
         maximum_j: i128,
     },
+    /// Gross service directions must reproduce the unit's exact signed Q/W.
+    UtilityBalance {
+        unit: UnitId,
+        source: UtilityBalanceError,
+    },
     Stopped(Stop),
     Kernel {
         unit: UnitId,
@@ -128,6 +134,7 @@ impl<E> RunError<E> {
             Self::EmptyMaterialEnergy { .. } => Some(103),
             Self::Capacity { .. } => Some(111),
             Self::UtilityCapacity { .. } => Some(111),
+            Self::UtilityBalance { source, .. } => source.refusal_code(),
             Self::UnstableFeed { .. } => Some(108),
             Self::Nonconverged { .. } => Some(107),
             Self::Stopped(Stop::Budget) => Some(903),
@@ -161,6 +168,9 @@ pub struct FlowsheetReceipt {
     pub material: MaterialClosure,
     pub energy: PlantEnergyReceipt,
     pub utilities: Vec<UtilityUsage>,
+    /// Every accepted unit's actual gross demands, including services without
+    /// a capacity passport. They are reconciled against its first-law terms.
+    pub unit_utilities: BTreeMap<UnitId, UnitUtilityDemand>,
     digest: Digest32,
 }
 
@@ -310,6 +320,7 @@ impl FlowsheetGraph {
             let mut outputs: BTreeMap<UnitId, KernelOutput> = BTreeMap::new();
             let mut all_inputs = BTreeMap::new();
             let mut receipts = BTreeMap::new();
+            let mut unit_utilities = BTreeMap::new();
             for id in &self.order {
                 let node = &self.units[id];
                 let kernel = kernels[id];
@@ -366,13 +377,16 @@ impl FlowsheetGraph {
                 }
                 let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
                 context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
-                let output = match interval {
-                    Some(span) => kernel.evaluate_interval(
+                let evaluation = match interval {
+                    Some(span) => kernel.evaluate_interval_with_utilities(
                         span.start, span.end, context.layout, &inputs, opening,
                     ),
-                    None => kernel.evaluate(context.layout, &inputs, opening),
+                    None => kernel.evaluate_with_utilities(context.layout, &inputs, opening),
                 }
                 .map_err(|source| Kernel { unit: id.clone(), source })?;
+                evaluation.utilities.check(&evaluation.output)
+                    .map_err(|source| UtilityBalance { unit: id.clone(), source })?;
+                let output = evaluation.output;
                 if kernel.spec() != &node.spec {
                     return Err(KernelPinMismatch(id.clone()));
                 }
@@ -405,6 +419,7 @@ impl FlowsheetGraph {
                     source,
                 })?;
                 receipts.insert(id.clone(), receipt);
+                unit_utilities.insert(id.clone(), evaluation.utilities);
                 all_inputs.insert(id.clone(), inputs);
                 outputs.insert(id.clone(), output);
             }
@@ -423,7 +438,7 @@ impl FlowsheetGraph {
                 self.check_feed_floors(context.layout, context.weights, &all_inputs,
                     rate_envelopes.as_ref().map(|rates| rates.feed_floors.as_slice()).unwrap_or(&[]))?;
                 return self.finish(
-                    &context, state, pass, all_inputs, outputs, receipts, next_tears,
+                    &context, state, pass, all_inputs, outputs, receipts, unit_utilities, next_tears,
                     interval, rate_envelopes,
                 );
             }
@@ -507,13 +522,14 @@ impl FlowsheetGraph {
         inputs: BTreeMap<UnitId, Vec<ProcessStream>>,
         outputs: BTreeMap<UnitId, KernelOutput>,
         receipts: BTreeMap<UnitId, UnitStepReceipt>,
+        unit_utilities: BTreeMap<UnitId, UnitUtilityDemand>,
         tears: BTreeMap<Port, ProcessStream>,
         interval: Option<PhysicalInterval>,
         rate_envelopes: Option<EvaluatedRateEnvelopes>,
     ) -> Result<FlowsheetResult, RunError<E>> {
         // Only a converged pass is a physical operating point. Trial duties
         // can exceed the service while an initial recycle guess warms up.
-        let utilities = self.check_utility_capacities(&outputs,
+        let utilities = self.check_utility_capacities(&unit_utilities,
             rate_envelopes.as_ref().map(|rates| rates.utility_capacities.as_slice()).unwrap_or(&[]))?;
         let products: BTreeMap<_, _> = self
             .products
@@ -666,6 +682,23 @@ impl FlowsheetGraph {
                 bytes.field(&usage.maximum_j.to_le_bytes());
             }
         }
+        // Net-only demands are already fully bound by the audited Q/W and
+        // retain the existing receipt bytes. Bind every additional gross pair
+        // even when no shared service passport constrains that unit.
+        let gross: Vec<_> = unit_utilities.iter()
+            .filter(|(id, demand)| **demand != UnitUtilityDemand::from_output(&outputs[*id]))
+            .collect();
+        if !gross.is_empty() {
+            bytes.field(b"gross-unit-utilities-v1");
+            bytes.field(&(gross.len() as u64).to_le_bytes());
+            for (id, demand) in gross {
+                bytes.field(id.as_str().as_bytes());
+                bytes.field(&demand.heating_j.to_le_bytes());
+                bytes.field(&demand.cooling_j.to_le_bytes());
+                bytes.field(&demand.shaft_work_input_j.to_le_bytes());
+                bytes.field(&demand.shaft_work_output_j.to_le_bytes());
+            }
+        }
         if let Some(interval) = interval {
             bytes.field(b"physical-interval-v1");
             bytes.field(&interval.start.0.to_le_bytes());
@@ -697,6 +730,7 @@ impl FlowsheetGraph {
                 material,
                 energy,
                 utilities,
+                unit_utilities,
                 digest,
             },
         })

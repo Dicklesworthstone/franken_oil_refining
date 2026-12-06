@@ -107,8 +107,25 @@ input and output. Thus a cooling duty cannot conceal an overloaded steam
 service, and generation cannot erase gross drive demand. Heat recovery requires
 an explicit physical unit or service model; shaft work is electrical demand
 only if a supplying card models that conversion. The present kernel interface
-exposes one signed net heat and work term per unit, so simultaneous services
-inside one unit require a more detailed unit/service representation.
+retains signed net heat and work for first-law closure. Detailed kernel
+evaluations additionally supply nonnegative heating, cooling, shaft-work input
+and shaft-work output amounts. A reboiler and condenser inside one unit therefore
+consume their separate shared services even when the unit's net heat is zero.
+
+Every evaluation's gross differences must exactly reproduce its signed Q/W;
+an inconsistent declaration refuses 103 even when no capacity passport exists.
+Each direction uses u64 joules, signed differences use i128, and site service
+totals use checked i128 sums. Legacy evaluators default to the existing
+one-direction-per-signed-term interpretation. Clocked detailed evaluation keeps
+the actual interval endpoints, and error adapters preserve the complete service
+witness. Recycle trial demands remain numerical trials; only the accepted
+converged demand is tested against absolute and rate-based capacities.
+
+The complete per-unit demands are retained in `FlowsheetReceipt::unit_utilities`.
+Every simultaneous pair is bound into the receipt even for an unconstrained
+unit. Existing net-only receipt bytes remain unchanged: their signed Q/W is
+already bound by the independent energy audit. A refused service balance or
+capacity publishes no products, holdups, sequence totals or accepted history.
 
 A shared demand above its capacity returns `RunError::UtilityCapacity`, refusal
 111, with its passport, direction, actual usage and maximum. No products,
