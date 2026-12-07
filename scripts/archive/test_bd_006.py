@@ -396,6 +396,46 @@ class TestBD006(unittest.TestCase):
             self.assertEqual(fh.read(), before)  # a Captured row is never rewritten
         self.assertEqual(len(os.listdir(os.path.join(c.evidence, "supplementary"))), 2)
 
+    def test_reporting_trend_from_frozen_metadata_without_intake(self):
+        c = Case("trend")
+        self.assertEqual(c.capture()[0], 0)
+        args = ("reporting-trend", "--registry", c.registry, "--evidence", c.evidence)
+        os.rename(c.intake, c.intake + "-offline")
+        code, stdout, err = c.run(*args, "--from-year", "2024")
+        self.assertEqual(code, 0, stdout + err)
+        one, = json.loads(stdout)["series"]
+        self.assertEqual((one["national_records"], one["refinery_records"], one["refinery_share_percent"]), (5, 3, "60.0000"))
+        self.assertEqual(one["refinery_change_records"], 0)  # includes the prior year's comparison outside the range
+        self.assertEqual(one["payload"], "blake3:" + next(f["blake3"] for f in c.row()["files"]
+                                                         if "/2024_US/csv" in f["path"]))
+        self.assertEqual(c.run(*args, "--through-year", "2025")[0], 5)
+        with open(os.path.join(c.evidence, "capture.jsonl"), encoding="utf-8") as fh:
+            log = [json.loads(line) for line in fh]
+        next(e for e in log if e.get("kind") == "basic_data_file")["rows"] += 1
+        with open(os.path.join(c.evidence, "capture.jsonl"), "w", encoding="utf-8") as fh:
+            for e in log:
+                print(json.dumps(e), file=fh)
+        code, stdout, _ = c.run(*args)
+        self.assertEqual(code, 8, stdout)
+        self.assertNotIn("series", json.loads(stdout))
+
+    def test_reporting_trend_reports_missing_year_and_suppresses_change(self):
+        c = Case("trend_gap", fail_years={2023})
+        self.assertEqual(c.capture()[0], 5)
+        code, out, err = c.run("reporting-trend", "--registry", c.registry, "--evidence", c.evidence)
+        self.assertEqual(code, 0, out + err)
+        missing, reported = json.loads(out)["series"]
+        self.assertEqual(missing, {"year": 2023, "status": "missing"})
+        self.assertIsNone(reported["refinery_change_records"])
+
+    def test_committed_reporting_trend(self):
+        code, out, err = Case("committed_trend").run("reporting-trend")
+        self.assertEqual(code, 0, out + err)
+        rows = json.loads(out)["series"]
+        self.assertEqual((rows[0]["year"], rows[-1]["year"], len(rows)), (1987, 2024, 38))
+        self.assertEqual((rows[-1]["refinery_records"], rows[-1]["national_records"]), (3463, 77295))
+        self.assertEqual(sum(row["refinery_records"] for row in rows), 136313)
+
     def test_profile_on_fixtures(self):
         honest = tc.profile(fixture("honest", "basic_2024_US.csv"))
         self.assertEqual((honest["rows"], honest["naics_rows"], honest["trifd_nonconforming"]), (5, 3, 0))

@@ -17,6 +17,10 @@
            its index names, and recounts every archived Basic Data File's rows against the served count. It also
            re-applies the NAICS query to the archived bytes (same subset digests) and re-counts TRIFDs that are not
            15-character ids. A pre-filtered or id-coerced file is detected as not the served bytes.
+  reporting-trend [--from-year YEAR] [--through-year YEAR]
+           report annual refinery and national TRI filing-row counts, refinery share, and year-over-year changes.
+           Uses the recorded aggregate profiles and verifies them against the registry's original index and NAICS
+           query digests. The default inputs are checked into the repository; no national CSV or intake mount is needed.
   query    apply the recorded NAICS query to archived Basic Data Files and print each year's subset digest (the
            archive itself is never changed).
 
@@ -36,6 +40,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forl_archive as fa  # noqa: E402
+from tri_reporting import reporting_trend, snapshot_index  # noqa: E402
 
 BASIC_PAGE = "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present"
 PLUS_PAGE = "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-plus-data-files-calendar-years-1987-present"
@@ -270,14 +275,7 @@ def cmd_capture(a):
                         for y in sorted(stats)]}
     qtext = json.dumps(query, indent=1, sort_keys=True) + "\n"
     qhex = fa.store(intake, qtext.encode())
-    served = [{k: s[k] for k in ("year", "url", "blake3", "rows", "trifd_nonconforming", "naics_rows",
-                                 "naics_subset_blake3", "columns")} for _, s in sorted(stats.items())]
-    index_objs = sorted([{"url": o["url"], "part": o["part"], "kind": o["kind"], "ry": o["year"]} for o in objects]
-                        + [{"url": m["url"], "part": m["part"], "kind": m["kind"], "ry": m["year"], "unfetched": True}
-                           for m in missing], key=lambda o: (o["part"], o["kind"], o["url"]))
-    index = {"snapshot_id": a.snapshot_id, "pages": page_refs, "basic_years": years,
-             "basic_plus": [{"ry": y, "url": u} for y, u in plus], "template": template, "objects": index_objs,
-             "served": served}
+    index = snapshot_index(a.snapshot_id, page_refs, years, plus, template, objects, missing, stats)
     index_hex = fa.store(intake, (json.dumps(index, indent=1, sort_keys=True) + "\n").encode())
     files = [{"path": fa.path_of(o["url"]), "byte_len": o["byte_len"], "blake3": o["blake3"], "part": o["part"]}
              for o in objects]
@@ -290,7 +288,7 @@ def cmd_capture(a):
         got = sum(1 for o in objects if o["part"] == p and o["kind"] in ("basic_data_file", "basic_plus_zip"))
         parts.append({"part": p, "manifest": fa.manifest_digest(pf), "terms_snapshot": terms_ref,
                       "status": "Captured" if pf and not pm and terms_ref and got == listed else "Partial",
-                      "missing": pm, "index_count": sum(1 for o in index_objs if o["part"] == p),
+                      "missing": pm, "index_count": sum(1 for o in index["objects"] if o["part"] == p),
                       "listed_files": listed, "file_count": len(pf), "byte_total": sum(f["byte_len"] for f in pf),
                       "index_page": page_refs.get(p, "")})
         log.write(event="part_count", **common, part=p, listed=listed, captured=got, missing=pm)
@@ -310,7 +308,7 @@ def cmd_capture(a):
         return 0 if same else 8
     row = {"snapshot_id": a.snapshot_id, "source_ids": ["EPA-15"], "url": a.basic_page, "retrieved_utc": stamp,
            "status": status, "missing": all_missing, "index_snapshot": "blake3:" + index_hex,
-           "index_count": len(index_objs), "file_count": len(files), "byte_total": summary["bytes"], "manifest": md,
+           "index_count": len(index["objects"]), "file_count": len(files), "byte_total": summary["bytes"], "manifest": md,
            "terms_url": a.terms_url, "terms_snapshot": terms_ref, "rights_link": RIGHTS, "intake": "file://" + intake,
            "stores": [], "budget": bud, "tools": tools, "index_kind": "explicit",
            "named_gaps": [g["url"] for g in gaps], "naics_query": "blake3:" + qhex,
@@ -448,6 +446,13 @@ def cmd_query(a):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
+    trend = sub.add_parser("reporting-trend", help="compare annual TRI reporting coverage for petroleum refineries")
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    trend.add_argument("--snapshot-id", default="WK0-03")
+    trend.add_argument("--registry", default=os.path.join(root, "registries", "archive_snapshots.toml"))
+    trend.add_argument("--evidence", default=os.path.join(root, "evidence", "BD-006"))
+    trend.add_argument("--from-year", type=int)
+    trend.add_argument("--through-year", type=int)
     for name in ("capture", "check", "query"):
         x = sub.add_parser(name)
         x.add_argument("--snapshot-id", default="WK0-03")
@@ -473,6 +478,9 @@ def main(argv=None):
             x.add_argument("--output")
     a = p.parse_args(argv)
     try:
+        if a.cmd == "reporting-trend":
+            print(json.dumps(reporting_trend(a), sort_keys=True, indent=1))
+            return 0
         return {"capture": cmd_capture, "check": cmd_check, "query": cmd_query}[a.cmd](a)
     except fa.Refusal as r:
         return r.code
