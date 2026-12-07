@@ -1,5 +1,8 @@
 """Cutoff and denominator tests using real Harvey publisher pages and tables."""
 import contextlib
+import datetime as dt
+from decimal import Decimal
+from fractions import Fraction
 import io
 import json
 from pathlib import Path
@@ -9,6 +12,7 @@ from unittest import mock
 
 import forl_forecast as ff
 import test_wpsr_history as archive
+import wk0_registrations as wk0
 import wpsr_backtest as replay
 import wpsr_releases as wpsr
 
@@ -61,6 +65,31 @@ class Backtest(unittest.TestCase):
                         {"series": "unknown"}, {"last_week": "2017-08-25"}):
             with self.subTest(changes=changes), self.assertRaises(ff.Refused):
                 self.run_case(**changes)
+
+    def test_wk0_quantiles_use_the_production_fit_with_the_exact_visible_history(self):
+        start = dt.date(2014, 1, 3)
+        rows = [(start + dt.timedelta(weeks=i), Decimal(70 + (7 * i) % 17)) for i in range(180)]
+        target = rows[-1][0] + dt.timedelta(weeks=2)
+        fitted = replay.predictions(rows, target, 1)
+        expected = wk0.models(rows, rows[-1][0], target, 7, 1)
+        for name in replay.DISTRIBUTIONS:
+            self.assertEqual(fitted[name]["status"], "issued")
+            self.assertEqual(fitted[name]["historical_errors"], expected[name]["n"])
+            self.assertEqual(fitted[name]["quantiles"], expected[name]["values"])
+        gapped = replay.predictions(rows[:90] + rows[91:], target, 1)
+        self.assertEqual(gapped[replay.POINT]["status"], "issued")
+        self.assertEqual(gapped["Entrant"]["status"], "unavailable")
+        beyond = replay.predictions(rows, rows[-1][0] + dt.timedelta(weeks=53), 1)
+        self.assertEqual(beyond["SeasonalNaive"]["status"], "unavailable")
+        short = self.run_case()
+        self.assertEqual(short["models"]["Entrant"]["issued"], 0)
+        self.assertIsNone(short["entrant_vs_benchmark"][replay.POINT]["mean_entrant_minus_benchmark"])
+
+    def test_paired_summary_uses_identical_target_weeks(self):
+        result = replay.paired_summary({"a": Fraction(13, 2), "b": Fraction(500)},
+                                       {"a": Fraction(18), "c": Fraction(7)}, 4)
+        self.assertEqual(result, {"requested": 4, "paired": 1, "mean_entrant_crps": "6.5",
+                                  "mean_benchmark_crps": "18", "mean_entrant_minus_benchmark": "-11.5"})
 
     def test_cli_runs_offline_and_requires_budget(self):
         flags = ["--ledger", self.ledger, "--store", self.store, "--series", archive.UTILIZATION,
