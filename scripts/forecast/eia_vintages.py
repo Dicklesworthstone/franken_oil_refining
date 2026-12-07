@@ -38,6 +38,9 @@ padd-flows --source-id SRC:EIA-13 --period YYYY-MM --padd R30 --facet product EP
       For ptb (all modes), supply --net-receipts-url with a captured netr URL to
       compare the calculated regional balance with EIA's signed net receipts.
       Each receipt is selected independently at the same as-of instant.
+      Add repeatable --component-url captures (pipe, tb, rail) to ptb for each
+      counterparty's mode volumes and shares. Complete panels report the signed
+      difference between the all-mode volume and the sum of its three modes.
 
 All commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
 at response completion. Every revision remains in the archive. An older valid
@@ -468,6 +471,7 @@ def main(argv=None):
     parser.add_argument("--compare-period")
     parser.add_argument("--padd", choices=movements.DISTRICTS)
     parser.add_argument("--net-receipts-url")
+    parser.add_argument("--component-url", action="append", default=[])
     parser.add_argument("--facet", nargs=2, action="append", default=[])
     for name in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + name, type=float)
@@ -475,8 +479,8 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        if args.net_receipts_url and args.command != "padd-flows":
-            unsupported("--net-receipts-url applies only to padd-flows")
+        if (args.net_receipts_url or args.component_url) and args.command != "padd-flows":
+            unsupported("--net-receipts-url and --component-url apply only to padd-flows")
         if args.padd and args.command != "padd-flows":
             unsupported("--padd applies only to padd-flows")
         if args.compare_period is not None:
@@ -504,6 +508,26 @@ def main(argv=None):
                    "padd": args.padd, "product": product, **result}
             if args.compare_period is not None:
                 before = movements.month_balance(snapshot["rows"], args.compare_period, product, args.padd)
+            if args.component_url:
+                if table != "ptb":
+                    unsupported("mode attribution requires the all-mode ptb table as the primary capture")
+                component_urls = {}
+                for url in args.component_url:
+                    route, _, _ = query(url, args.source_id)
+                    key = route.path.rstrip("/").split("/")[-2]
+                    if key not in {"pipe", "tb", "rail"}:
+                        unsupported("component URLs must identify pipeline, tanker/barge, or rail movements")
+                    mode = movements.TABLES[key][1]
+                    if mode in component_urls:
+                        unsupported("only one capture URL per constituent mode is allowed")
+                    component_urls[mode] = url
+                components = {mode: as_of(url, args.source_id, args.ledger, args.store, args.as_of)
+                              for mode, url in component_urls.items()}
+                out["component_archives"] = {mode: capture["archive"] for mode, capture in components.items()}
+                movements.attribute_modes(result, components, product, args.padd)
+                if args.compare_period is not None:
+                    movements.attribute_modes(before, components, product, args.padd)
+            if args.compare_period is not None:
                 out["change"] = movements.balance_change(before, result)
             if args.net_receipts_url:
                 net_route, _, _ = query(args.net_receipts_url, args.source_id)

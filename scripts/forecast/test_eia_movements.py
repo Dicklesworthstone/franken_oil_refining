@@ -188,3 +188,48 @@ class MovementTests(unittest.TestCase):
         self.assertEqual(check["comparison_period"]["status"], "matched")
         self.assertEqual(out["change"]["regional_balance"]["net_received"]["quantity_kbbl"], "401")
         self.assertEqual(out["change"]["published_net_received"]["quantity_kbbl"], "400")
+
+    def test_monthly_transport_shifts_from_published_midwest_to_east_coast_receipts(self):
+        # Observed API-v2 monthly crude receipts (PADD 2 -> 1, August/September 2017).
+        # Each mode is an independently selected publisher capture.
+        urls = {}
+        for table, process, august, september in (("ptb", "TNR", "959", "763"), ("pipe", "LMV", "181", "190"),
+                ("tb", "BMV", "427", "329"), ("rail", "RAIL", "351", "244")):
+            self.url = BASE + table + QUERY
+            urls[table] = self.url
+            receipt = self.capture([row(value=august, process=process), row(value=september, process=process, period="2017-09")])
+        self.url = urls["ptb"]
+        args = ["padd-flows", "--as-of", receipt["utc"], "--period", "2017-09", "--compare-period", "2017-08",
+                "--facet", "product", "EPC0", "--padd", "R20"]
+        rc, out = self.cli(*args, "--component-url", urls["pipe"], "--component-url", urls["tb"],
+                           "--component-url", urls["rail"])
+        self.assertEqual(rc, 0, out)
+        point = out["counterparties"][0]["shipped"]
+        self.assertEqual(point["mode_reconciliation"], {"status": "matched", "published_minus_components_kbbl": "0"})
+        self.assertEqual(point["modes"]["rail"]["share_of_published_all_modes"], "244/763")
+        shift = out["change"]["counterparties"][0]["shipped"]
+        self.assertEqual(shift["quantity_kbbl"], "-196")
+        self.assertEqual({k: v["quantity_kbbl"] for k, v in shift["modes"].items()},
+                         {"pipeline": "9", "tanker_barge": "-98", "rail": "-107"})
+        rc, partial = self.cli(*args, "--component-url", urls["rail"])
+        self.assertEqual(rc, 0, partial)
+        point = partial["counterparties"][0]["shipped"]
+        self.assertEqual(point["mode_reconciliation"]["status"], "incomplete_modal_coverage")
+        self.assertEqual(point["modes"]["pipeline"]["status"], "table_not_selected")
+        self.assertEqual(self.cli(*args, "--component-url", urls["rail"], "--component-url", urls["rail"])[1]["code"], 902)
+
+    def test_modal_totals_preserve_zeros_missing_points_and_disagreement(self):
+        self.url = BASE + "ptb" + QUERY
+        self.capture([row("R30-R20", "0", period="2017-09")])
+        flags = []
+        for table, process, value in (("pipe", "LMV", "1"), ("tb", "BMV", "0"), ("rail", "RAIL", "0")):
+            self.url = BASE + table + QUERY
+            receipt = self.capture([row("R30-R20", value, process, period="2017-09")])
+            flags.extend(["--component-url", self.url])
+        self.url = BASE + "ptb" + QUERY
+        rc, out = self.flows(receipt, *flags)
+        self.assertEqual(rc, 0, out)
+        point = out["counterparties"][1]["received"]
+        self.assertEqual(point["mode_reconciliation"], {"status": "different", "published_minus_components_kbbl": "-1"})
+        self.assertIsNone(point["modes"]["pipeline"]["share_of_published_all_modes"])
+        self.assertEqual(out["counterparties"][1]["shipped"]["mode_reconciliation"]["status"], "all_modes_unavailable")

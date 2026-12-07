@@ -48,7 +48,7 @@ def amount(value, days):
             "daily_rate_kbbl_per_day": str(value / days) if value is not None else None}
 
 
-def month_balance(rows, period, product, padd):
+def month_balance(rows, period, product, padd, *, require_lanes=True):
     """Compare inbound and outbound reported flows to each peer on a single mode table."""
     year, month = map(int, period.split("-"))
     days = calendar.monthrange(year, month)[1]
@@ -63,7 +63,7 @@ def month_balance(rows, period, product, padd):
         if (origin, destination) in lanes:
             unsupported("multiple publisher series claim the same product, PADD pair and month")
         lanes[origin, destination] = row
-    if not lanes:
+    if not lanes and require_lanes:
         raise ff.Refused(506, "input_missing_or_unreadable", 5,
                          detail=f"no reported inter-PADD lanes for {padd}, {product}, {period}")
 
@@ -107,12 +107,21 @@ def balance_change(before, after):
     """Compare like directions; each rate uses the day count of its own month."""
     def changes(old, new):
         out = {}
-        for side in ("received", "shipped", "net_received"):
+        def deltas(current, prior, keys):
             values = {}
-            for key in ("quantity_kbbl", "daily_rate_kbbl_per_day"):
-                delta = difference(new[side], old[side], key)
+            for key in keys:
+                delta = difference(current, prior, key)
                 values[key] = str(delta) if delta is not None else None
-            out[side] = values
+            return values
+
+        keys = ("quantity_kbbl", "daily_rate_kbbl_per_day")
+        for side in ("received", "shipped", "net_received"):
+            out[side] = deltas(new[side], old[side], keys)
+            if "modes" in new[side]:
+                out[side]["modes"] = {
+                    mode: deltas(point, old[side]["modes"][mode], (*keys, "share_of_published_all_modes"))
+                    for mode, point in new[side]["modes"].items()}
+
         return out
 
     previous = {row["counterparty_padd"]: row for row in before["counterparties"]}
@@ -120,6 +129,42 @@ def balance_change(before, after):
             "counterparties": [{"counterparty_padd": row["counterparty_padd"],
                                 **changes(previous[row["counterparty_padd"]], row)} for row in after["counterparties"]],
             "regional_balance": changes(before["regional_balance"], after["regional_balance"])}
+
+
+def attribute_modes(result, components, product, padd):
+    """Compare constituent modes with the independently reported all-mode lane."""
+    modes = ("pipeline", "tanker_barge", "rail")
+    peers = {}
+    for mode, snapshot in components.items():
+        balance = month_balance(snapshot["rows"], result["period"], product, padd, require_lanes=False)
+        peers[mode] = {row["counterparty_padd"]: row for row in balance["counterparties"]}
+    for row in result["counterparties"]:
+        for side in ("received", "shipped"):
+            lane = row[side]
+            total = lane["quantity_kbbl"]
+            detail = {}
+            observed = []
+            for mode in modes:
+                if mode not in peers:
+                    point = dict(status="table_not_selected", series=None, **amount(None, result["days_in_month"]))
+                else:
+                    point = dict(peers[mode][row["counterparty_padd"]][side])
+                value = point["quantity_kbbl"]
+                if value is not None:
+                    observed.append(Fraction(value))
+                share = Fraction(value) / Fraction(total) if value is not None and total not in (None, "0") else None
+                detail[mode] = dict(point, share_of_published_all_modes=str(share) if share is not None else None)
+            residual = None
+            if total is None:
+                status = "all_modes_unavailable"
+            elif len(observed) != len(modes):
+                status = "incomplete_modal_coverage"
+            else:
+                residual = Fraction(total) - sum(observed)
+                status = "matched" if residual == 0 else "different"
+            lane["modes"] = detail
+            lane["mode_reconciliation"] = {"status": status,
+                                          "published_minus_components_kbbl": str(residual) if residual is not None else None}
 
 
 def net_check(rows, period, product, padd, balance):
