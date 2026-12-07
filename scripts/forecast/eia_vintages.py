@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EIA API-v2 petroleum and crude-import payload vintages (BD-312.1 / BD-062).
 
-fetch --url URL --source-id SRC:EIA-03|SRC:EIA-04|SRC:EIA-09 --ledger DIR --store DIR
+fetch --url URL --source-id SRC:EIA-03|SRC:EIA-04|SRC:EIA-09|SRC:EIA-13 --ledger DIR --store DIR
       reads EIA_API_KEY from the environment. URLs stored in questions and logs
       omit that key. Each complete response is retained under its BLAKE3 digest
       and indexed in the existing forecast inputs.jsonl. Incomplete paginated
@@ -10,7 +10,9 @@ as-of --url URL --source-id ID --ledger DIR --store DIR --as-of UTC
       emits the last complete payload captured by that instant. Optional --series,
       --period and repeated --facet FIELD VALUE select normalized observations.
       Monthly imports retain their origin/destination/grade keys and represent
-      imported receipts by customs month in thousand barrels.
+      imported receipts by customs month in thousand barrels. Monthly EIA-13
+      ptb/pipe/tb/rail rows identify both the origin and destination PADD;
+      netr rows give signed net receipts from other PADDs for one reporting PADD.
 
 history --url URL --source-id ID --ledger DIR --store DIR --period PERIOD --as-of UTC
       traces additions, revisions and disappearances for the selected period across
@@ -53,11 +55,12 @@ import urllib.request
 from decimal import Decimal, InvalidOperation
 
 import eia_import_mix as imports
+import eia_movements as movements
 import forl_forecast as ff
 
 FORMAT = "eia-api-v2"
 PARSER = "forl.eia-api-v2@1"
-SOURCES = {"SRC:EIA-03": "weekly", "SRC:EIA-04": "monthly", "SRC:EIA-09": "monthly"}
+SOURCES = {"SRC:EIA-03": "weekly", "SRC:EIA-04": "monthly", "SRC:EIA-09": "monthly", "SRC:EIA-13": "monthly"}
 PETROLEUM_KEYS = ("duoarea", "product", "process")
 IMPORT_KEYS = ("originId", "originType", "destinationId", "destinationType", "gradeId")
 MISSING = {None, "", "NA", "N/A", "--"}
@@ -80,8 +83,12 @@ def query(url, source_id):
     else:
         route = re.fullmatch(r"/v2/petroleum/([a-z0-9-]+/[a-z0-9-]+)/data", path)
         weekly_routes = {"sum/sndw", "pnp/wiup", "stoc/wstk", "move/wkly", "move/wimpc", "cons/wpsup"}
-        valid = bool(route) and (route[1] in weekly_routes if source_id == "SRC:EIA-03"
-                                 else route[1].split("/")[0] in {"pnp", "sum", "stoc"})
+        if source_id == "SRC:EIA-13":
+            valid = bool(route) and route[1] in {"move/" + table for table in movements.TABLES}
+        elif source_id == "SRC:EIA-03":
+            valid = bool(route) and route[1] in weekly_routes
+        else:
+            valid = bool(route) and route[1].split("/")[0] in {"pnp", "sum", "stoc"}
         measure = "value"
     if not valid:
         unsupported("route does not match the EIA source")
@@ -192,6 +199,8 @@ def parse_payload(data, url, source_id, credential=None):
         match = re.fullmatch(r"facets\[([A-Za-z0-9_-]+)\]\[\d*\]", key)
         if match:
             facets.setdefault(match[1], set()).update(allowed)
+    movement_table = parsed_url.path.rstrip("/").split("/")[-2] if source_id == "SRC:EIA-13" else None
+    missing = MISSING | movements.MISSING if movement_table else MISSING
     out, seen = [], set()
     for row in rows:
         if not isinstance(row, dict):
@@ -214,7 +223,7 @@ def parse_payload(data, url, source_id, credential=None):
         value = row[measure]
         if value is not None and not isinstance(value, str):
             unsupported("EIA values must preserve their string decimal representation")
-        if value not in MISSING:
+        if value not in missing:
             try:
                 finite = Decimal(value).is_finite()
             except InvalidOperation:
@@ -224,7 +233,10 @@ def parse_payload(data, url, source_id, credential=None):
         if any(row.get(field) not in allowed for field, allowed in facets.items()):
             unsupported("response contains a row outside the requested facets")
         kind = "PublisherReported"
-        if imports:
+        attributes = {}
+        if movement_table:
+            attributes, kind = movements.movement(movement_table, fields, None if value in missing else value, unit)
+        elif imports:
             kind = "ImportedReceiptsByCustomsMonth"
         elif "/stoc/" in parsed_url.path:
             kind = "PeriodEndStock"
@@ -233,8 +245,8 @@ def parse_payload(data, url, source_id, credential=None):
         elif unit == "%":
             kind = "ReportedPercent"
         out.append({"period": period, "frequency": frequency, "series": series, "dimensions": fields,
-                    "value": None if value in MISSING else value, "unit": unit,
-                    "observation_kind": kind, "publisher": row})
+                    "value": None if value in missing else value, "unit": unit,
+                    "observation_kind": kind, "publisher": row, **attributes})
     out.sort(key=lambda r: (r["period"], r["series"] or "", tuple(r["dimensions"].values())))
     return {"parser": PARSER, "api_version": body.get("apiVersion"), "source_id": source_id, "rows": out}
 
