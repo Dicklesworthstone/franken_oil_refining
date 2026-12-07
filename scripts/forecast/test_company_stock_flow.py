@@ -171,6 +171,111 @@ class CompanyStockFlow(unittest.TestCase):
         self.assertEqual(source["modeled_deliveries"][0]["modeled_delivered_imports"], "0")
         self.assertEqual(report["months"][0]["feasible_path"]["closing_stock"], "0")
 
+    def test_infer_one_share_from_cumulative_balance_and_verify_endpoint_paths(self):
+        import eia_import_coverage as coverage
+        case = self.case((AUG, SEP), share="infer", contributing=(AUG, SEP))
+        case["opening_stock"] = ["0", "3"]
+        first, last = case["months"]
+        first["domestic_receipts"] = ["0", "2"]
+        last.update(charge=["0", "5"], closing_stock=["27345.5", "82016.5"])
+        with mock.patch.object(coverage, "coverage", wraps=coverage.coverage) as reads:
+            report = self.solve(case)
+        self.assertEqual(reads.call_count, 2)  # No archive re-read to build either endpoint.
+        self.assertEqual(report["status"], "Feasible")
+        self.assertEqual(report["identification"], "PartiallyIdentified")
+        self.assertEqual(report["feasible_refinery_share"], {"min": "1/4", "max": "3/4"})
+        for side in ("min", "max"):
+            window = report["binding_constraints"][side]
+            self.assertEqual((window["first_month"], window["last_month"]), (AUG, SEP))
+        self.assertEqual(report["case_digest"], ff.b3(ff.canonical(case)))
+        evidence = report["company_import_source"]
+        self.assertEqual(evidence["full_share_deliveries"][1]["modeled_delivered_imports"], "51785")
+        self.assertNotIn("assumed_refinery_receipts", evidence)
+        self.assertNotIn("declared_refinery_share", evidence)
+        for witness in report["endpoint_witnesses"]:
+            candidate = copy.deepcopy(case)
+            candidate["company_import_source"]["refinery_share"] = witness["share"]
+            fixed = self.solve(candidate)
+            self.assertEqual(witness["physical_case_digest"], fixed["physical_case_digest"])
+            self.assertEqual(witness["months"],
+                             [{"period": m["period"], **m["feasible_path"]} for m in fixed["months"]])
+        for share in ("2499/10000", "7501/10000"):
+            candidate = copy.deepcopy(case)
+            candidate["company_import_source"]["refinery_share"] = share
+            self.assertEqual(self.solve(candidate)["status"], "Infeasible")
+
+    def test_shared_fraction_can_be_point_identified_or_conflict_across_months(self):
+        case = self.case((AUG, SEP), share="infer", contributing=(AUG, SEP))
+        first, last = case["months"]
+        first["closing_stock"] = str(Fraction(AUGUST_PADD3, 2))
+        last["closing_stock"] = str(Fraction(AUGUST_PADD3 + 51785, 2))
+        report = self.solve(case)
+        self.assertEqual(report["identification"], "PointIdentified")
+        self.assertEqual(report["feasible_refinery_share"], {"min": "1/2", "max": "1/2"})
+        self.assertEqual([w["share"] for w in report["endpoint_witnesses"]], ["1/2"])
+        # Either month has a solution on its own, but the two required shares differ.
+        last["closing_stock"] = str(Fraction(AUGUST_PADD3, 2) + Fraction(3 * 51785, 4))
+        conflict = self.solve(case)
+        self.assertEqual((conflict["status"], conflict["first_infeasible_month"]), ("Infeasible", SEP))
+        self.assertIsNone(conflict["feasible_refinery_share"])
+        self.assertEqual(conflict["binding_constraints"]["min"]["required_minimum_share"], "3/4")
+        self.assertEqual(conflict["binding_constraints"]["max"]["required_maximum_share"], "1/2")
+
+    def test_zero_imports_leave_share_unidentified_or_reveal_infeasible_stock_change(self):
+        case = self.case(share="infer")
+        unconstrained = self.solve(case)
+        self.assertEqual(unconstrained["identification"], "Unidentified")
+        self.assertEqual(unconstrained["feasible_refinery_share"], {"min": "0", "max": "1"})
+        del case["company_import_source"]
+        month = case["months"][0]
+        month.update(delivered_imports="0", domestic_receipts=["0", "5"], closing_stock="5")
+        report = stock.infer_common_share(case)
+        self.assertEqual(report["identification"], "Unidentified")
+        self.assertEqual(report["feasible_refinery_share"], {"min": "0", "max": "1"})
+        self.assertEqual([w["share"] for w in report["endpoint_witnesses"]], ["0", "1"])
+        month["closing_stock"] = "6"
+        failure = stock.infer_common_share(case)
+        self.assertEqual((failure["status"], failure["reason"], failure["first_infeasible_month"]),
+                         ("Infeasible", "NoDeliveriesInConflictingWindow", SEP))
+        self.assertEqual(failure["conflicting_window"]["required_import_volume"], {"min": "1", "max": "6"})
+
+    def test_lagged_carry_in_identifies_share_with_verified_pins(self):
+        case = self.case(weights=("1/3", "2/3"), share="infer", contributing=(AUG, SEP))
+        full_delivery = Fraction(51785 + 2 * AUGUST_PADD3, 3)
+        case["months"][0]["closing_stock"] = str(full_delivery * Fraction(2, 5))
+        report = self.solve(case)
+        self.assertEqual(report["feasible_refinery_share"], {"min": "2/5", "max": "2/5"})
+        self.assertEqual(report["endpoint_witnesses"][0]["months"][0]["delivered_imports"],
+                         str(full_delivery * Fraction(2, 5)))
+        case["company_import_source"]["company_digests"][AUG] = "blake3:" + "0" * 64
+        self.refused(case, 505)
+
+    def test_archived_refinery_stocks_and_charge_constrain_share_at_the_same_cutoff(self):
+        case = self.case(share="infer")
+        case["opening_stock"] = "from_refinery_stocks"
+        case["months"][0].update(closing_stock="from_refinery_stocks", charge="from_psm")
+        api = "https://api.eia.gov/v2/petroleum/"
+        for key, route in (("charge_source", "pnp/inpt2"), ("stock_source", "stoc/typ")):
+            case[key] = {"url": api + route + "/data/?frequency=monthly&data[0]=value",
+                         "blake3": "blake3:" + "f" * 64, "as_of": CUTOFF}
+
+        def selection(source, source_id, ledger, store):
+            if source is case["stock_source"]:
+                series, process, observations = "MCRRSP31", "SKR", [(AUG, "100"), (SEP, "160")]
+            else:
+                series, process, observations = "MCRRO_R30_1", "YIY", [(SEP, "10297")]
+            return {"archive": {"utc": CUTOFF, "blake3": source["blake3"]},
+                    "rows": [{"series": series, "dimensions": {"duoarea": "R30", "product": "EPC0", "process": process},
+                              "period": period, "value": volume, "unit": "MBBL"} for period, volume in observations]}
+
+        with mock.patch.object(stock, "pinned_capture", side_effect=selection) as select:
+            report = self.solve(case)
+        self.assertEqual(select.call_count, 2)
+        self.assertEqual(report["feasible_refinery_share"], {"min": "1/5", "max": "1/5"})
+        path = report["endpoint_witnesses"][0]["months"][0]
+        self.assertEqual((path["opening_stock"], path["closing_stock"], path["charge"], path["delivered_imports"]),
+                         ("100", "160", "10297", "10357"))
+
 
 if __name__ == "__main__":
     unittest.main()

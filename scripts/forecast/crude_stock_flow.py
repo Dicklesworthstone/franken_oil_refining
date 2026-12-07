@@ -24,7 +24,9 @@ district import total, use company_import_source and set delivered_imports
 to "from_company_coverage" in each month. Declare as_of, company_digests (a
 YYYY-MM to BLAKE3 mapping for each contributing month), aggregate_digest (the
 processing-area workbook), lag_weights and refinery_share (an exact string
-in [0,1]). Aggregate import volumes include crude imported for SPR storage.
+in [0,1] or "infer"). With "infer", the solver bounds one constant share across
+the entire balance window and returns a physical path at each feasible endpoint.
+Aggregate import volumes include crude imported for SPR storage.
 The declared share translates processing-district volumes into an assumed
 refinery-bound quantity before lagging them into modeled deliveries. Company
 coverage discrepancies and unknown geography stay unallocated.
@@ -202,6 +204,68 @@ def reconcile(case):
     return dict(report, status="Feasible", months=results)
 
 
+def share_witness(full_share_case, share):
+    months = [dict(m, delivered_imports=str(share * exact(m["delivered_imports"])))
+              for m in full_share_case["months"]]
+    result = reconcile(dict(full_share_case, months=months))
+    if result["status"] != "Feasible":
+        raise ArithmeticError("inferred share endpoint violates its stock-flow constraints")
+    return {"share": str(share), "physical_case_digest": result["case_digest"],
+            "months": [{"period": m["period"], **m["feasible_path"]} for m in result["months"]]}
+
+
+def infer_common_share(full_share_case):
+    """Project the exact stock-and-flow feasibility region onto one constant import share."""
+    opening, rows = check_case(full_share_case)
+    if any(signed["delivered_imports"].low != signed["delivered_imports"].high for _, _, signed, _ in rows):
+        eia.unsupported("share inference requires a resolved full-share delivery volume in every month")
+    stocks = [opening] + [closing for _, closing, _, _ in rows]
+    lower, upper = Fraction(0), Fraction(1)
+    binding = {"min": {"domain": "NonnegativeShare"}, "max": {"domain": "AtMostAllImports"}}
+    report = {"schema": "forl.crude.stock-flow-share-result.v1", "region": full_share_case["region"],
+              "unit": UNIT, "evidence_class": "InferredFromAggregates", "gate_eligible": False,
+              "full_share_physical_case_digest": ff.b3(ff.canonical(full_share_case)),
+              "feasible_refinery_share": None, "binding_constraints": binding}
+    # For fixed share, forward propagation adds the next net interval and
+    # intersects the next stock interval. Each reachable lower bound is the
+    # maximum propagated from all earlier stock lower bounds, and each upper
+    # bound is the analogous minimum. A nonempty reachable interval continues
+    # to intersect the next stock iff each such bound meets its opposite stock
+    # bound. This gives the necessary and sufficient contiguous-window tests.
+    for end, (period, closing, _, _) in enumerate(rows):
+        volume, other = Fraction(0), ZERO
+        for start in range(end, -1, -1):
+            first, _, signed, net = rows[start]
+            imports = signed["delivered_imports"]
+            volume += imports.low
+            other = other.plus(net.minus(imports))
+            required = closing.minus(stocks[start]).minus(other)
+            window = {"first_month": first, "last_month": period, "full_share_volume": str(volume),
+                      "required_import_volume": required.record()}
+            if volume == 0:
+                if required.low > 0 or required.high < 0:
+                    return dict(report, status="Infeasible", first_infeasible_month=period,
+                                reason="NoDeliveriesInConflictingWindow", conflicting_window=window)
+                continue
+            lo, hi = required.low / volume, required.high / volume
+            if lo > lower:
+                lower = lo
+                binding["min"] = dict(window, required_minimum_share=str(lo))
+            if hi < upper:
+                upper = hi
+                binding["max"] = dict(window, required_maximum_share=str(hi))
+            if lower > upper:
+                return dict(report, status="Infeasible", first_infeasible_month=period,
+                            reason="IncompatibleShareBounds")
+    endpoints = [lower] if lower == upper else [lower, upper]
+    identification = "PointIdentified" if lower == upper else "PartiallyIdentified"
+    if lower == 0 and upper == 1:
+        identification = "Unidentified"
+    return dict(report, status="Feasible", identification=identification,
+                feasible_refinery_share=Bounds(lower, upper).record(),
+                endpoint_witnesses=[share_witness(full_share_case, share) for share in endpoints])
+
+
 def decision_cutoff(source):
     try:
         stamp = ff.epoch(source["as_of"])
@@ -291,7 +355,8 @@ def apply_company_imports(source, resolved, ledger, store):
     region = resolved["region"]
     if region == "US":
         eia.unsupported("company_import_source requires a single PADD processing district")
-    share = exact(source["refinery_share"])
+    infer = source["refinery_share"] == "infer"
+    share = Fraction(1) if infer else exact(source["refinery_share"])
     if share > 1:
         eia.unsupported("refinery_share must be an exact fraction in [0, 1]")
     weights, plan = delivery_plan(source, resolved)
@@ -327,11 +392,14 @@ def apply_company_imports(source, resolved, ledger, store):
                           "regional_coverage": control, "company_unassigned_padd": comparison["company_unassigned_padd"],
                           "company_outside_five_padds": comparison["company_outside_five_padds"],
                           "company_unknown_processor_crude_all_regions": report["company_unknown_processor_crude"]}
-    return {"source_ids": ["SRC:EIA-08", "SRC:EIA-04"], "basis": "processing", "region": region,
-            "as_of": source["as_of"], "customs_quantity_unit": UNIT, "coverage_allocation": "Unallocated",
-            "observed_controls": months, "declared_refinery_share": str(share),
-            "assumed_refinery_receipts": refinery_receipts, "declared_lag_weights": [str(w) for w in weights],
-            "modeled_deliveries": apply_deliveries(resolved, plan, refinery_receipts)}
+    evidence = {"source_ids": ["SRC:EIA-08", "SRC:EIA-04"], "basis": "processing", "region": region,
+                "as_of": source["as_of"], "customs_quantity_unit": UNIT, "coverage_allocation": "Unallocated",
+                "observed_controls": months, "declared_lag_weights": [str(w) for w in weights]}
+    deliveries = apply_deliveries(resolved, plan, refinery_receipts)
+    if infer:
+        return dict(evidence, share_model="CommonAcrossWindow", full_share_deliveries=deliveries)
+    return dict(evidence, declared_refinery_share=str(share), assumed_refinery_receipts=refinery_receipts,
+                modeled_deliveries=deliveries)
 
 
 def refinery_observations(source, resolved, snapshot, table, series, process):
@@ -445,8 +513,11 @@ def archived_case(case, ledger, store):
         else:
             snapshot = pinned_capture(source, source_id, ledger, store)
             evidence[key] = apply(source, resolved, snapshot)
-    result = reconcile(resolved)
-    result["physical_case_digest"] = result["case_digest"]
+    if case.get("company_import_source", {}).get("refinery_share") == "infer":
+        result = infer_common_share(resolved)
+    else:
+        result = reconcile(resolved)
+        result["physical_case_digest"] = result["case_digest"]
     result["case_digest"] = ff.b3(ff.canonical(case))
     result.update(evidence)
     return result
