@@ -8,7 +8,16 @@ opening_stock and contiguous months. Each month declares period, closing_stock,
 delivered_imports, domestic_receipts, transfers_in, transfers_out, charge and losses.
 Quantities are nonnegative exact strings ("2.5" or "5/2") or inclusive [low, high]
 pairs of strings. Every flow is a monthly volume at the same regional boundary.
-See tests/fixtures/crude_stock_flow/turnaround.json for a complete case.
+See tests/fixtures/crude_stock_flow/turnaround.json for a complete synthetic case.
+
+To use a captured EIA-09 refinery PADD query, supply --ledger and --store,
+set delivered_imports to "from_customs" in each month, and add a customs_source
+object with url, as_of (UTC), blake3 (the EIA capture receipt's digest) and
+lag_weights. For example ["3/4", "1/4"] assigns three quarters of each customs
+month's volume to that month and one quarter to the next. The capture must
+include each contributing month, including history before the balance window.
+Lag weights are assumptions; observed customs volumes and modeled deliveries
+are reported separately. Query EIA-09 with CTY and WORLD origins together.
 
 The model finds the feasible marginal range of each quantity across the entire
 window and returns one jointly feasible path. A contradiction reports the first
@@ -168,6 +177,81 @@ def reconcile(case):
     return dict(report, status="Feasible", months=results)
 
 
+def archived_case(case, ledger, store):
+    """Convert customs-month volumes to delivered volumes under explicit lag weights."""
+    source = case["customs_source"]
+    if not isinstance(source, dict) or set(source) != {"url", "as_of", "blake3", "lag_weights"}:
+        eia.unsupported("customs_source requires url, as_of, blake3 and monthly lag_weights")
+    if not isinstance(source["blake3"], str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", source["blake3"]):
+        eia.unsupported("customs_source requires the captured payload digest")
+    try:
+        if ff.epoch(source["as_of"]) > ff.epoch(ff.iso(ff.now())):
+            raise ff.Refused(510, "lookahead_violation", 3, detail="customs cutoff is in the future")
+    except (ValueError, TypeError):
+        eia.unsupported("customs_source requires a UTC cutoff")
+    weights = source["lag_weights"]
+    if not isinstance(weights, list) or not weights:
+        eia.unsupported("lag_weights must start at zero months and sum to one")
+    weights = [exact(weight) for weight in weights]
+    if sum(weights) != 1:
+        eia.unsupported("customs-to-delivery lag weights must sum to one")
+    if not isinstance(case.get("months"), list) or not case["months"]:
+        eia.unsupported("customs-fed case must include months")
+    if not ledger or not store:
+        eia.unsupported("customs-fed cases require --ledger and --store")
+    resolved = {k: v for k, v in case.items() if k != "customs_source"}
+    resolved["months"] = []
+    for month in case["months"]:
+        if not isinstance(month, dict) or month.get("delivered_imports") != "from_customs":
+            eia.unsupported("customs-fed cases must set delivered_imports to from_customs in each month")
+        resolved["months"].append(dict(month, delivered_imports="0"))
+    check_case(resolved)
+    region = case["region"]
+    if region == "US":
+        eia.unsupported("archived refinery-destination imports currently require PADD 1 through PADD 5")
+    destination = {"destinationType": "RP", "destinationId": "RP_" + region[-1]}
+    _, params, _ = eia.query(source["url"], "SRC:EIA-09")
+    eia.imports.validate_query(params)
+    snapshot = eia.as_of(source["url"], "SRC:EIA-09", ledger, store, source["as_of"])
+    if snapshot["archive"]["blake3"] != source["blake3"]:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="selected customs vintage differs from the case digest")
+    buckets = {}
+    for row in snapshot["rows"]:
+        buckets.setdefault(row["period"], []).append(row)
+    customs, deliveries = {}, []
+    for month in resolved["months"]:
+        arrival = month_number(month["period"])
+        parts = []
+        amount = Fraction(0)
+        for lag, weight in enumerate(weights):
+            if not weight:
+                continue
+            year, zero_month = divmod(arrival - lag, 12)
+            if year < 1:
+                eia.unsupported("lag extends before the first supported calendar month")
+            period = f"{year:04}-{zero_month + 1:02}"
+            if period >= snapshot["archive"]["utc"][:7]:
+                raise ff.Refused(510, "lookahead_violation", 3, period=period,
+                                 detail="monthly customs volume was captured before the month was complete")
+            if period not in customs:
+                mix = eia.imports.monthly_mix(buckets.get(period, []), period, destination)
+                customs[period] = mix["total_reported_quantity"]
+            delivered = weight * Fraction(customs[period])
+            parts.append({"customs_period": period, "weight": str(weight), "delivered_volume": str(delivered)})
+            amount += delivered
+        month["delivered_imports"] = str(amount)
+        deliveries.append({"period": month["period"], "modeled_delivered_imports": str(amount), "components": parts})
+    evidence = {"source_id": "SRC:EIA-09", "destination": destination, "archive": snapshot["archive"],
+                "as_of": source["as_of"], "customs_quantity_unit": UNIT,
+                "observed_customs_receipts": customs, "declared_lag_weights": [str(w) for w in weights],
+                "modeled_deliveries": deliveries}
+    result = reconcile(resolved)
+    result["physical_case_digest"] = result["case_digest"]
+    result["case_digest"] = ff.b3(ff.canonical(case))
+    result["customs_source"] = evidence
+    return result
+
+
 def read_case(path):
     try:
         with open(path, encoding="utf-8") as stream:
@@ -179,13 +263,21 @@ def read_case(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--case", required=True)
+    parser.add_argument("--ledger", help="ledger containing EIA capture receipts")
+    parser.add_argument("--store", help="content-addressed EIA payload store")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = reconcile(read_case(args.case))
+        case = read_case(args.case)
+        if isinstance(case, dict) and "customs_source" in case:
+            result = archived_case(case, args.ledger, args.store)
+        else:
+            if args.ledger or args.store:
+                eia.unsupported("archive arguments require customs_source in the case")
+            result = reconcile(case)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0 if result["status"] == "Feasible" else 3
     except ff.Refused as exc:
