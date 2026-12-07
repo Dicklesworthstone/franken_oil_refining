@@ -22,17 +22,18 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
                 Follow with the ledger's timestamp, index and admit commands. Exact retries return the original id.
   replay        recompute registered distributions from the frozen questions and the cited local archive bytes
   score-observed  compute paired CRPS for --registration from the earliest numeric observation in completed local
-                archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
+                archive fetches by --as-of (UTC, defaults to now). Verified dated WPSR current-week editions can
+                resolve FirstRelease under the publisher archive contract; ordinary API fetches cannot.
   scorecard-observed  report every public WK0 F1–F3 entrant registration and the mean paired CRPS by author, family,
-                lead class, model horizon, unit, score version and companion. Report central interval coverage and PIT
+                lead class, model horizon, unit, score version, outcome basis and companion. Report coverage and PIT
                 for unique author fills. The common-question comparison uses the same admitted model templates for every
-                visible author, splitting by lead, region and primary baseline. Missing or abstained forecasts
+                visible author, splitting by lead, region, primary baseline and outcome basis. Missing or abstained forecasts
                 use that template's baseline on observed questions. Ambiguous fills withhold the complete mean.
                 A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
   record-observed  append a verified descriptive scorecard and its evidence fingerprints to immutable history.
   score-history   read and verify prior scorecards, optionally requiring a retained --expected-head anchor.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
-                early-release exclusion applied (first_availability.jsonl)
+                early-release exclusion applied (first_availability.jsonl and verified WPSR release bounds)
 
 Every job declares cores, memory and wall time, or refuses with 919 (exit 2). Authors are roles or model ids only.
 Exit codes: 0 pass | 2 refused before any work | 3 an eligibility or count refusal | 5 input | 8 integrity.
@@ -59,6 +60,7 @@ import wk0_calibration as calibration  # noqa: E402
 import eia_vintages as eia  # noqa: E402
 import wk0_submissions as submissions  # noqa: E402
 import frozen_questions  # noqa: E402
+import wpsr_releases as wpsr  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
 FF = os.path.join(HERE, "forl_forecast.py")
@@ -67,6 +69,7 @@ UA = ff.UA
 LEVELS = [f"{Decimal(i) / 100:.2f}" for i in range(5, 100, 5)]  # q05 .. q95, 19 levels
 HISTORY_YEARS = 5
 TSAS = ("digicert", "freetsa")
+RELEASE_MODES = ("RecordedBySystem", "PubliclyAvailableAtTime")
 GRANT_FILE = "use_grants.jsonl"  # BD-375 writes the ST-25 `Analyze` basis here; absent means F8 is Pending
 TERMS_FILE = "source_terms.jsonl"  # resolver terms-page snapshots: a `classification` row, then `check` rows
 # The terms page each registered resolver is classified under (§49.4, §49.9). A family's resolver is added here before
@@ -1083,6 +1086,7 @@ def cmd_count(a):
         if q0 is None or ff.epoch(r["first_availability_utc"]) < ff.epoch(q0["first_availability_utc"]):
             fa[r["question"]] = r
     rows, by = [], {}
+    release_cache, read_at = {}, ff.iso(ff.now())
     regs, envelopes = {}, {}
     grants, terms = run_inputs(a.ledger)
     for e in entries:
@@ -1106,6 +1110,12 @@ def cmd_count(a):
         else:
             q = sets.resolve(seg.get("questions"), seg.get("question"))
             e = eligibility(q, grants, terms)
+            official = first_release(q, L, getattr(a, "store", INPUT_STORE), read_at, "RecordedBySystem", release_cache)
+            if official is not None:
+                earliest = official[1]["availability"]["earliest"]
+                old = fa.get(q["qid"])
+                if old is None or ff.epoch(earliest) < ff.epoch(old["first_availability_utc"]):
+                    fa[q["qid"]] = {"question": q["qid"], "first_availability_utc": earliest}
             try:
                 verify_question_binding(body, q)
             except ff.Refused as exc:
@@ -1220,6 +1230,67 @@ def first_observed(q, ledger, store, as_of):
     return None
 
 
+def first_release(q, ledger, store, as_of, mode, cache=None):
+    """Resolve only the current-week field of a verified, dated publisher WPSR edition.
+
+    The source adapter verifies page-to-payload identity and the publisher's archive
+    and correction policy. This is publisher evidence, not cryptographic proof of
+    first publication. Visibility and prerelease admission use opposite ends of its
+    conservative availability interval.
+    """
+    if (q.get("source_id") != "SRC:EIA-03" or q.get("family") not in ("F1", "F2")
+            or q.get("vintage_rule") != "FirstRelease" or not isinstance(q.get("target_week"), str)):
+        return None
+    key = (q["target_week"], q["series"], as_of, mode)
+    if cache is None:
+        cache = {}
+    if key not in cache:
+        if "verified_bundles" not in cache:
+            cache["verified_bundles"] = wpsr.releases(ledger.root, store)
+        cache[key] = wpsr.select_verified(cache["verified_bundles"], q["target_week"], as_of, mode, series=q["series"])
+    edition = cache[key]
+    if edition is None:
+        return None
+    if (edition.get("source_id") != q["source_id"] or edition.get("target_week") != q["target_week"]
+            or edition.get("payload_kind") != "ObservedPayload"
+            or edition.get("provenance") != "PublisherArchivedCurrentWeek"
+            or edition.get("binding_verified") is not True):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="WPSR edition does not establish the frozen first-release target")
+    hits = [row for row in edition["rows"] if row["series"] == q["series"]]
+    if not hits:
+        return None  # The source parser has not admitted this particular series.
+    if len(hits) != 1:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="ambiguous first-release series")
+    row = hits[0]
+    kind = "ReportedPercent" if q["family"] == "F1" else "PeriodEndStock"
+    if (row["period"] != q["target_week"] or row["unit"] != q["unit"] or row["region"] != q["region"]
+            or row["observation_kind"] != kind):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="first-release field differs from frozen question")
+    try:
+        value = Decimal(row["value"])
+        availability = edition["availability"]
+        earliest = input_instant(availability["earliest"], "availability.earliest")
+        latest = input_instant(availability["latest"], "availability.latest")
+        captured = input_instant(edition["captured_utc"], "captured_utc")
+        visible = latest if mode == "PubliclyAvailableAtTime" else captured
+        if (mode not in RELEASE_MODES or availability["basis"] != "ReleaseCalendar" or earliest > latest
+                or not value.is_finite() or value < 0):
+            raise ValueError("invalid first-release observation")
+    except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="invalid first-release observation") from exc
+    if visible > input_instant(as_of, "as_of") or earliest < input_instant(q["horizon"]["end"], "horizon.end"):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
+                         detail="first-release evidence is outside the scoring information set")
+    locator = {"source_id": edition["source_id"], **edition["bundle"], "utc": edition["captured_utc"],
+               "release_label": edition["release_label"], "release_date": edition["release_date"],
+               "availability": availability, "payload_kind": edition["payload_kind"],
+               "provenance": edition["provenance"], "selection_mode": mode,
+               "table": row["table"], "published_value": row["published_value"],
+               "published_unit": row["published_unit"]}
+    return value, locator
+
+
 def scoring_admission(ledger, rid):
     if not os.path.exists(ledger.envelope_path(rid)):
         raise ff.Refused(213, "scoring_contract_missing", 3, id=rid, detail="registration has not been admitted")
@@ -1241,6 +1312,9 @@ class ObservedRun:
     def __init__(self, a):
         now = ff.iso(ff.now())
         self.as_of = a.as_of or now
+        self.release_mode = getattr(a, "release_mode", None) or "RecordedBySystem"
+        if self.release_mode not in RELEASE_MODES:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown release selection mode")
         self.instant = input_instant(self.as_of, "as_of")
         if self.instant > ff.epoch(now):
             raise ff.Refused(510, "lookahead_violation", 3, detail="observation replay instant is in the future")
@@ -1257,6 +1331,7 @@ class ObservedRun:
             self.first_available[qid] = min(t, self.first_available.get(qid, t))
         self.bodies = {}
         self.observations = {}
+        self.releases = {}
         self.admissions = {}
 
     def body(self, rid):
@@ -1314,16 +1389,26 @@ class ObservedRun:
         qid = q["qid"]
         if qid not in self.observations:
             self.observations[qid] = first_observed(q, self.ledger, self.store, self.instant)
-        observed = self.observations[qid]
+        descriptive = self.observations[qid]
+        official = first_release(q, self.ledger, self.store, self.as_of, self.release_mode, self.releases)
+        observed = official or (descriptive if self.release_mode == "RecordedBySystem" else None)
+        pending = "PendingFirstReleaseEvidence" if self.release_mode == "PubliclyAvailableAtTime" else "PendingObservation"
         report = {"registration": registration, "question": qid, "questions_digest": seg["questions"],
-                  "series": q["series"], "as_of": self.as_of,
-                  "unit": q["unit"], "target_week": q["target_week"], "official_resolution": "PendingFirstReleaseEvidence",
+                  "series": q["series"], "as_of": self.as_of, "release_mode": self.release_mode,
+                  "unit": q["unit"], "target_week": q["target_week"],
+                  "official_resolution": "FirstRelease" if official else "PendingFirstReleaseEvidence",
                   "qualification_asserted": False}
+        if official is not None:
+            report.update(outcome_basis="PublisherArchivedCurrentWeek", archive=official[1])
+        elif observed is not None:
+            report.update(outcome_basis="FirstObserved", archive=observed[1])
         if observed is None and not verify_pending and not os.path.exists(self.ledger.envelope_path(registration)):
-            return dict(report, status="PendingObservation"), {}
+            return dict(report, status=pending), {}
         cutoff = input_instant(q["release_due"], "release_due")
-        if observed is not None:
-            cutoff = min(cutoff, input_instant(observed[1]["utc"], "utc"))
+        if descriptive is not None:
+            cutoff = min(cutoff, input_instant(descriptive[1]["utc"], "utc"))
+        if official is not None:
+            cutoff = min(cutoff, input_instant(official[1]["availability"]["earliest"], "availability.earliest"))
         cutoff = min(cutoff, self.first_available.get(qid, cutoff))
         env = self.admission(registration, cutoff)
         report["lead"] = env["lead"]
@@ -1340,7 +1425,7 @@ class ObservedRun:
         if why:
             raise ff.Refused(213, "scoring_contract_missing", 3, detail=why)
         if observed is None:
-            return dict(report, status="PendingObservation"), {}
+            return dict(report, status=pending), {}
 
         value, locator = observed
         levels, values = completed_grid(body)
@@ -1360,7 +1445,9 @@ class ObservedRun:
             losses[method] = (loss, base)
             paired.append({"method": method, "registration": rid, "primary": method == body["baseline"]["primary"],
                            "crps": decimal_text(base), "entrant_minus_baseline": decimal_text(loss - base)})
-        return (dict(report, status="DescriptiveFirstObserved", observed=str(value), archive=locator,
+        return (dict(report, status="DescriptiveFirstRelease" if official else "DescriptiveFirstObserved",
+                     outcome_basis="PublisherArchivedCurrentWeek" if official else "FirstObserved",
+                     observed=str(value), archive=locator,
                      matched_questions=1, crps=decimal_text(loss), companions=paired), losses)
 
 
@@ -1386,7 +1473,7 @@ def cmd_submit(a):
     if template["author"] != ENTRANT or "submission" in template["segment"]:
         raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must be an admitted WK0 model forecast")
     template_report, _ = run.score(submitted["template"])
-    if template_report["status"] not in ("PendingObservation", "DescriptiveFirstObserved"):
+    if template_report["status"] not in ("PendingObservation", "DescriptiveFirstObserved", "DescriptiveFirstRelease"):
         raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must have verified companions")
     proof = cmd_verify_prereg(a)
     if template["segment"]["preregistration"] != proof["blake3"]:
@@ -1422,9 +1509,15 @@ def cmd_submit(a):
                     "submission": digest, "resumed": True}
         earlier = [row["first_availability_utc"]
                    for row in ff.read_jsonl(ledger.p("first_availability.jsonl")) if row["question"] == q["qid"]]
-        observed = first_observed(q, ledger, a.store, ff.epoch(ff.iso(ff.now())))
+        checked_at = ff.iso(ff.now())
+        observed = first_observed(q, ledger, a.store, ff.epoch(checked_at))
         if observed is not None:
             earlier.append(observed[1]["utc"])
+        # Capture and submit share this lock. Re-read release evidence with a
+        # fresh cache: the template readout may predate a newly published edition.
+        official = first_release(q, ledger, a.store, checked_at, "RecordedBySystem")
+        if official is not None:
+            earlier.append(official[1]["availability"]["earliest"])
         if "first_availability" in body:
             earlier.append(body["first_availability"])
         if earlier:
@@ -1468,7 +1561,8 @@ def cmd_scorecard_observed(a):
                 raise
             row = {"registration": rid, "question": seg["question"], "status": "Excluded", "reason": exc.record()}
             losses = {}
-        row.update(author=body["author"], family=seg["family"], questions_digest=seg["questions"])
+        row.update(author=body["author"], family=seg["family"], questions_digest=seg["questions"],
+                   release_mode=run.release_mode)
         rows.append(row)
         status = row["status"]
         counts[status] = counts.get(status, 0) + 1
@@ -1487,7 +1581,8 @@ def cmd_scorecard_observed(a):
         else:
             primary = body["baseline"]["primary"]
             stratum = (seg["family"], row["lead"], seg["region"], seg["model"]["horizon_weeks"],
-                       row["unit"], body["contract"]["score_version"], primary)
+                       row["unit"], body["contract"]["score_version"], primary,
+                       row.get("outcome_basis", "Pending"))
             slot = (stratum, row["question"])
             companion = body["baseline"]["registrations"][primary]
             pair = losses.get(primary)
@@ -1498,12 +1593,13 @@ def cmd_scorecard_observed(a):
                 offers.setdefault(slot, {})[companion] = pair[1] if pair else None
         for method, pair in losses.items():
             key = (body["author"]["kind"], body["author"]["id"], seg["family"], row["lead"],
-                   seg["model"]["horizon_weeks"], row["unit"], method, body["contract"]["score_version"])
+                   seg["model"]["horizon_weeks"], row["unit"], method, body["contract"]["score_version"],
+                   row["outcome_basis"])
             groups.setdefault(key, {}).setdefault(row["question"], []).append(pair)
 
     summaries = []
     for key, questions in sorted(groups.items()):
-        kind, author, family, lead, horizon, unit, method, version = key
+        kind, author, family, lead, horizon, unit, method, version, outcome_basis = key
         # Multiple admitted submissions for the same question have no frozen selection rule.
         # Preserve them in registrations, but never let them overweight that question in the comparison.
         pairs = [values[0] for values in questions.values() if len(values) == 1]
@@ -1512,11 +1608,16 @@ def cmd_scorecard_observed(a):
         baseline = sum(pair[1] for pair in pairs)
         summaries.append({"author": {"kind": kind, "id": author}, "family": family, "lead": lead,
                           "horizon_weeks": horizon, "unit": unit, "baseline": method, "score_version": version,
+                          "outcome_basis": outcome_basis,
                           "matched_questions": n, "ambiguous_questions": sorted(q for q, v in questions.items() if len(v) > 1),
                           "mean_crps": decimal_text(entrant / n) if n else None,
                           "mean_baseline_crps": decimal_text(baseline / n) if n else None,
                           "mean_entrant_minus_baseline": decimal_text((entrant - baseline) / n) if n else None})
-    return {"as_of": run.as_of, "official_resolution": "PendingFirstReleaseEvidence", "qualification_asserted": False,
+    resolved = sum(row.get("official_resolution") == "FirstRelease" for row in rows)
+    resolution = ("FirstRelease" if rows and resolved == len(rows) else
+                  "MixedFirstReleaseEvidence" if resolved else "PendingFirstReleaseEvidence")
+    return {"as_of": run.as_of, "release_mode": run.release_mode,
+            "official_resolution": resolution, "qualification_asserted": False,
             "question_sets": [doc for doc in run.question_sets.documents()
                               if doc["digest"] in {row["questions_digest"] for row in rows}],
             "registrations_considered": len(rows), "by_status": counts,
@@ -1541,7 +1642,7 @@ def common_question_comparisons(authors, offers, submissions_by_author, excluded
     summaries = []
     for author in sorted(authors):
         for key, questions in sorted(strata.items()):
-            family, lead, region, horizon, unit, version, method = key
+            family, lead, region, horizon, unit, version, method, outcome_basis = key
             counts = {"observed": 0, "pending": 0, "author_filled": 0, "baseline_filled": 0,
                       "missing": 0, "abstained": 0, "excluded_only": 0, "ambiguous": 0}
             entrant_total, baseline_total = Fraction(0), Fraction(0)
@@ -1576,7 +1677,8 @@ def common_question_comparisons(authors, offers, submissions_by_author, excluded
             complete = n > 0 and counts["ambiguous"] == 0
             summaries.append({"author": {"kind": author[0], "id": author[1]}, "family": family, "lead": lead,
                               "region": region, "horizon_weeks": horizon, "unit": unit, "score_version": version,
-                              "primary_baseline": method, "offered_questions": len(questions), **counts,
+                              "primary_baseline": method, "outcome_basis": outcome_basis,
+                              "offered_questions": len(questions), **counts,
                               "mean_completed_crps": decimal_text(entrant_total / n) if complete else None,
                               "mean_entrant_minus_baseline": decimal_text((entrant_total - baseline_total) / n)
                               if complete else None})
@@ -1652,7 +1754,9 @@ def main(argv=None):
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
     ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
     ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
-    ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
+    ap.add_argument("--as-of", help="observed scoring: UTC information cutoff (default: now); --release-mode selects recorded or published visibility")
+    ap.add_argument("--release-mode", choices=RELEASE_MODES,
+                    help="observed scoring: RecordedBySystem (default) or PubliclyAvailableAtTime; the latter requires verified release evidence")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
     ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
     ap.add_argument("--ledger", default=LEDGER)
@@ -1678,6 +1782,8 @@ def main(argv=None):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--expected-head applies to score history")
         if a.as_of and a.cmd not in ("score-observed", "scorecard-observed", "record-observed"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--as-of applies to observed scoring")
+        if a.release_mode and a.cmd not in ("score-observed", "scorecard-observed", "record-observed"):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--release-mode applies to observed scoring")
         if a.inputs_as_of is not None:
             if a.cmd != "build":
                 raise ff.Refused(902, "input_schema_unsupported", 5, detail="--inputs-as-of applies to build")

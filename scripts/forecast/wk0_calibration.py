@@ -64,12 +64,12 @@ def summarize(rows):
     """Each unique admitted author fill contributes once, independent of its baseline count."""
     strata = {}
     for row in rows:
-        if row["status"] == "DescriptiveFirstObserved":
+        if row["status"] in ("DescriptiveFirstObserved", "DescriptiveFirstRelease"):
             key = (row["author"]["kind"], row["author"]["id"], row["family"], row["lead"],
-                   row["horizon_weeks"], row["unit"], row["score_version"])
+                   row["horizon_weeks"], row["unit"], row["score_version"], row.get("outcome_basis", "FirstObserved"))
             strata.setdefault(key, {}).setdefault(row["question"], []).append(row)
     curves = []
-    for (kind, author, family, lead, horizon, unit, version), questions in sorted(strata.items()):
+    for (kind, author, family, lead, horizon, unit, version, outcome_basis), questions in sorted(strata.items()):
         unique = [records[0] for records in questions.values() if len(records) == 1]
         cover = {str(pct): sum(row["central_interval_contains"][str(pct)] for row in unique) for pct in COVERAGES}
         bins = [0] * 10
@@ -78,7 +78,7 @@ def summarize(rows):
             if bucket is not None:
                 bins[bucket] += 1
         curves.append({"author": {"kind": kind, "id": author}, "family": family, "lead": lead,
-                       "horizon_weeks": horizon, "unit": unit, "score_version": version,
+                       "horizon_weeks": horizon, "unit": unit, "score_version": version, "outcome_basis": outcome_basis,
                        "unique_author_fills": len(unique), "central_interval_hits_by_percent": cover,
                        "ambiguous_questions": sorted(q for q, records in questions.items() if len(records) > 1),
                        "pit_histogram": {"deciles": bins, "n": sum(bins), "missing_seed": len(unique) - sum(bins)}})

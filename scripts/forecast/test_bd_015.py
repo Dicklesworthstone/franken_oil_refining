@@ -493,8 +493,8 @@ class ObservedScores(unittest.TestCase):
 
     def test_common_question_cohort_counts_skipped_strata_and_ambiguous_fills(self):
         complete, selective = ("Entrant", "complete"), ("Entrant", "selective")
-        easy = ("F3", "Forecast", "Ontario", 1, "percent", "v1", "Persistence")
-        hard = ("F3", "Nowcast", "Quebec", 1, "percent", "v1", "Persistence")
+        easy = ("F3", "Forecast", "Ontario", 1, "percent", "v1", "Persistence", "FirstObserved")
+        hard = ("F3", "Nowcast", "Quebec", 1, "percent", "v1", "Persistence", "FirstObserved")
         offers = {(easy, "e"): {"b1": Fraction(5)}, (hard, "h"): {"b2": Fraction(3)},
                   (hard, "p"): {"b3": None}}
         good = ("DescriptiveFirstObserved", "b1", (Fraction(1), Fraction(5)))
@@ -514,6 +514,14 @@ class ObservedScores(unittest.TestCase):
         self.assertEqual((ineligible["excluded_only"], ineligible["missing"], ineligible["baseline_filled"]), (1, 0, 1))
         ambiguous = columns["complete", "Quebec"]
         self.assertEqual((ambiguous["ambiguous"], ambiguous["mean_completed_crps"]), (1, None))
+
+        # Different outcome vintages cannot become a single full-cohort average.
+        official = (*easy[:-1], "PublisherArchivedCurrentWeek")
+        split = w.common_question_comparisons([complete],
+                    {(easy, "observed"): {"b1": Fraction(5)}, (official, "released"): {"b2": Fraction(3)}},
+                    {}, set())
+        self.assertEqual({row["outcome_basis"]: row["mean_completed_crps"] for row in split},
+                         {"FirstObserved": "5", "PublisherArchivedCurrentWeek": "3"})
 
     def test_completed_crps_known_answers(self):
         def body(values):
