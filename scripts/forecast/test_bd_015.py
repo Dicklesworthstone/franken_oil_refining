@@ -133,6 +133,12 @@ class Case:
         self.full(fid, tsas)
         return fid, ids
 
+    def await_proven(self, rid):
+        """The local TSA's declared accuracy may place its latest issuance just ahead of now."""
+        delay = float(fl.epoch(self.e.env(rid)["proven_commit_time"]) - fl.epoch(fl.iso(fl.now())))
+        if delay >= 0:
+            time.sleep(delay + 0.01)
+
     def count(self):
         code, out = wcli("count", "--ledger", self.ledger)
         return code, out
@@ -373,6 +379,17 @@ class Models(unittest.TestCase):
             self.assertEqual(wcli("register", *args)[0], 0)
         code, out = wcli("replay", *args, "--only", q["qid"])
         self.assertEqual((code, out["replayed"], out["questions"]), (0, 2, 1))
+        template_id = next(row["id"] for row in out["registrations"] if row["model"] == "Entrant")
+        ledger = fl.Ledger(c.ledger)
+        template = json.loads(fl.read_bytes(ledger.body_path(template_id)))
+        submitted = {"schema": w.submissions.SCHEMA, "template": template_id,
+                     "author": {"kind": "Entrant", "id": "replay-external"},
+                     "model": "External submitted distribution", "dist": template["dist"]}
+        with fl.registration_lock(ledger, exclusive=True):
+            external = fl.append_registration(ledger, w.submissions.draft(submitted, template))["id"]
+        code, replayed = wcli("replay", *args, "--only", q["qid"])
+        self.assertEqual((code, replayed["replayed"]), (0, 2))
+        self.assertEqual([r["id"] for r in replayed["external_submissions_verified"]], [external])
         archive_index = fl.read_bytes(locpath)
         with open(locpath, "w") as fh:
             fh.write(json.dumps(dict(loc, blake3="blake3:" + "7" * 64)) + "\n")
@@ -453,12 +470,17 @@ class ObservedScores(unittest.TestCase):
 
     def test_reused_companion_still_obeys_each_observation_cutoff(self):
         run = w.ObservedRun.__new__(w.ObservedRun)
+        run.instant = fl.epoch("2026-12-01T12:00:00Z")
         run.admissions = {"companion": {"proven_commit_time": "2026-11-30T12:00:00Z",
                                        "cutoff": "2026-12-01T12:00:00Z", "counted": True}}
         cutoff = fl.epoch("2026-11-30T12:00:00Z")
         self.assertEqual(run.admission("companion", cutoff + 1), run.admissions["companion"])
         with self.assertRaises(fl.Refused) as cm:
             run.admission("companion", cutoff)
+        self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
+        run.instant = cutoff - 1
+        with self.assertRaises(fl.Refused) as cm:
+            run.admission("companion", cutoff + 1)
         self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
 
     def test_completed_crps_known_answers(self):
@@ -488,6 +510,7 @@ class ObservedScores(unittest.TestCase):
         fl.write_once(qpath, raw)
         c.questions_digest = fl.b3(raw)
         rid, companions = c.question_set(q)
+        c.await_proven(rid)
         archive = os.path.join(c.e.d, "archive")
         args = ["score-observed", "--registration", rid, "--questions", qpath, "--ledger", c.ledger, "--store", archive]
         card = ["scorecard-observed", "--questions", qpath, "--ledger", c.ledger, "--store", archive]
@@ -495,6 +518,7 @@ class ObservedScores(unittest.TestCase):
         self.assertEqual((pending[0], pending[1]["status"]), (0, "PendingObservation"))
         abstain = c.register(q, "forecast", registrations=companions, dist={"kind": "abstain"})
         c.full(abstain)
+        c.await_proven(abstain)
         c.register(q, "forecast", registrations=companions)
         code, waiting = wcli(*card)
         self.assertEqual(code, 0, waiting)

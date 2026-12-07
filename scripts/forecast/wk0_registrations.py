@@ -13,6 +13,10 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   build         from the archived inputs only: each companion baseline and the entrant forecast as quantile drafts
   register      per question, the baselines first, then the forecast naming their registration ids; each one is
                 registered in the ledger and stamped by both TSAs
+  submit        register an external forecast against an admitted template and its frozen question and companions.
+                --submission JSON has schema "forl.forecast.submission.v1", template (registration id),
+                author ({kind, id}), model (description), and dist (the registered quantile grid or abstain).
+                Follow with the ledger's timestamp, index and admit commands. Exact retries return the original id.
   replay        recompute registered distributions from the frozen questions and the cited local archive bytes
   score-observed  compute paired CRPS for --registration from the earliest numeric observation in completed local
                 archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
@@ -46,6 +50,7 @@ sys.path.insert(0, HERE)
 import forl_forecast as ff  # noqa: E402
 import observed_score_history as score_history  # noqa: E402
 import wk0_calibration as calibration  # noqa: E402
+import wk0_submissions as submissions  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
 FF = os.path.join(HERE, "forl_forecast.py")
@@ -761,6 +766,9 @@ def cmd_register(a):
         body = json.loads(ff.read_bytes(L.body_path(e["id"])))
         seg = body["segment"]
         role = "forecast" if seg["role"] == "forecast" else f"baseline:{body['baseline']['kind']}"
+        expected_author = ENTRANT if role == "forecast" else BASELINE_AUTHOR.get(body["baseline"]["kind"])
+        if body["author"] != expected_author or "submission" in seg:
+            continue
         done[f"{seg['question']}/{role}"] = e["id"]
     results = []
     for q in qs["questions"]:
@@ -851,8 +859,10 @@ def cmd_replay(a):
     prereg = proof["blake3"]
     grants, terms = run_inputs(a.ledger)
     ledger = ff.Ledger(a.ledger)
-    rows, seen, cache, rebuilt = [], set(), {}, {}
-    for entry in ledger.entries():
+    rows, external, seen, cache, rebuilt = [], [], set(), {}, {}
+    entries = ledger.entries()
+    positions = {entry["id"]: entry["seq"] for entry in entries}
+    for entry in entries:
         rid = entry["id"]
         data = ff.read_bytes(ledger.body_path(rid))
         if ff.commitment_id(data) != rid:
@@ -864,6 +874,19 @@ def cmd_replay(a):
             continue
         if qid not in questions or segment["questions"] != question_digest or segment["preregistration"] != prereg:
             raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="frozen questions or preregistration differ")
+        if "submission" in segment:
+            marker = segment["submission"]
+            template_id = marker.get("template") if isinstance(marker, dict) else None
+            if not isinstance(template_id, str) or template_id not in positions or positions[template_id] >= entry["seq"]:
+                raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="template must be an earlier registration")
+            raw = ff.read_bytes(ledger.body_path(template_id))
+            template = json.loads(raw)
+            if ff.commitment_id(raw) != template_id or template["author"] != ENTRANT:
+                raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="submission template differs")
+            submissions.verify(body, template)
+            external.append({"id": rid, "template": template_id,
+                             "distribution_blake3": ff.b3(ff.canonical(body["dist"]))})
+            continue
         q = dict(questions[qid], inputs=segment["inputs"])
         key = (qid, ff.canonical(q["inputs"]))
         if key not in rebuilt:
@@ -886,7 +909,8 @@ def cmd_replay(a):
     if not rows or set(a.only or ()) - seen:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no matching registration",
                          missing=sorted(set(a.only or ()) - seen))
-    return {"replayed": len(rows), "questions": len(seen), "registrations": rows}
+    return {"replayed": len(rows), "questions": len(seen), "registrations": rows,
+            "external_submissions_verified": external}
 
 
 def companion_exclusion(body, regs, envelopes, first_seen, lead="Forecast"):
@@ -1125,6 +1149,9 @@ class ObservedRun:
         if rid not in self.admissions:
             self.admissions[rid] = scoring_admission(self.ledger, rid)
         env = self.admissions[rid]
+        if ff.epoch(env["proven_commit_time"]) > self.instant:
+            raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration",
+                             detail="registration was not proven by the scoring snapshot")
         if ff.epoch(env["proven_commit_time"]) >= min(cutoff, ff.epoch(env["cutoff"])):
             raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration")
         if not env["counted"]:
@@ -1133,6 +1160,9 @@ class ObservedRun:
 
     def score(self, registration, verify_pending=True):
         body = self.body(registration)
+        if ff.epoch(body["recorded"]) > self.instant:
+            raise ff.Refused(510, "lookahead_violation", 3, id=registration, subcase="registration",
+                             detail="registration was recorded after the scoring snapshot")
         seg = body["segment"]
         if seg.get("role") != "forecast" or seg.get("family") not in ("F1", "F2", "F3"):
             raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2 or F3 entrant registration")
@@ -1162,7 +1192,7 @@ class ObservedRun:
         report = {"registration": registration, "question": qid, "series": q["series"], "as_of": self.as_of,
                   "unit": q["unit"], "target_week": q["target_week"], "official_resolution": "PendingFirstReleaseEvidence",
                   "qualification_asserted": False}
-        if observed is None and not verify_pending:
+        if observed is None and not verify_pending and not os.path.exists(self.ledger.envelope_path(registration)):
             return dict(report, status="PendingObservation"), {}
         cutoff = input_instant(q["release_due"], "release_due")
         if observed is not None:
@@ -1210,6 +1240,72 @@ class ObservedRun:
 def cmd_score_observed(a):
     report, _ = ObservedRun(a).score(a.registration, verify_pending=False)
     return report
+
+
+def cmd_submit(a):
+    """Bind an entrant distribution to a verified common question before ledger registration."""
+    if not a.submission:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="submit requires --submission")
+    try:
+        submitted = json.loads(ff.read_bytes(a.submission))
+    except (ValueError, UnicodeError) as exc:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="submission must be a JSON object") from exc
+    digest = submissions.validate(submitted)
+    reserved = {row["id"] for row in [ENTRANT, *BASELINE_AUTHOR.values()]}
+    if submitted["author"]["id"] in reserved:
+        raise ff.Refused(902, "author_not_role", 5, detail="select an entrant id distinct from built-in model ids")
+    run = ObservedRun(argparse.Namespace(**dict(vars(a), as_of=None)))
+    template = run.body(submitted["template"])
+    if template["author"] != ENTRANT or "submission" in template["segment"]:
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must be an admitted WK0 model forecast")
+    template_report, _ = run.score(submitted["template"])
+    if template_report["status"] not in ("PendingObservation", "DescriptiveFirstObserved"):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must have verified companions")
+    proof = cmd_verify_prereg(a)
+    if template["segment"]["preregistration"] != proof["blake3"]:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="template differs from the verified preregistration")
+    body = submissions.draft(submitted, template)
+    if body["dist"]["kind"] != "abstain":
+        completed_grid(body)
+    q = dict(run.questions[body["segment"]["question"]], inputs=body["segment"]["inputs"])
+    verify_input_vintage(q, a.ledger)
+    for locator in q["inputs"]:
+        require_analyze(locator["source_id"], run.grants, run.terms)
+        if (len(load_input(locator["blake3"], a.store)) != locator["bytes"]
+                or input_instant(locator["utc"], "input.utc") > ff.epoch(template["recorded"])):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="template input context differs from archived evidence")
+    ledger = run.ledger
+    with ff.registration_lock(ledger, exclusive=True):
+        if ff.commitment_id(ff.read_bytes(ledger.body_path(submitted["template"]))) != submitted["template"]:
+            raise ff.Refused(505, "digest_mismatch", 8, detail="submission template changed during validation")
+        for entry in ledger.entries():
+            raw = ff.read_bytes(ledger.body_path(entry["id"]))
+            original = json.loads(raw)
+            if original.get("segment", {}).get("submission", {}).get("digest") != digest:
+                continue
+            if ff.commitment_id(raw) != entry["id"]:
+                raise ff.Refused(505, "digest_mismatch", 8, id=entry["id"])
+            submissions.verify(original, template)
+            return {"status": "Registered", "id": entry["id"], "seq": entry["seq"],
+                    "submission": digest, "resumed": True}
+        earlier = [row["first_availability_utc"]
+                   for row in ff.read_jsonl(ledger.p("first_availability.jsonl")) if row["question"] == q["qid"]]
+        observed = first_observed(q, ledger, a.store, ff.epoch(ff.iso(ff.now())))
+        if observed is not None:
+            earlier.append(observed[1]["utc"])
+        if "first_availability" in body:
+            earlier.append(body["first_availability"])
+        if earlier:
+            body["first_availability"] = min(earlier, key=ff.epoch)
+        instant = ff.epoch(ff.iso(ff.now()))
+        if instant >= ff.cutoff_of(body):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                             detail="the submission cutoff has passed")
+        lead = "Forecast" if instant < ff.epoch(q["horizon"]["start"]) else "Nowcast"
+        if lead != template_report["lead"]:
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="choose a template with this submission's lead class")
+        record = ff.append_registration(ledger, body)
+    return dict(record, status="Registered", submission=digest, resumed=False)
 
 
 def cmd_scorecard_observed(a):
@@ -1326,13 +1422,14 @@ def cmd_fetch(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
+    ap.add_argument("cmd", choices=["submit", "eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
                                     "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed",
                                     "record-observed", "score-history"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
+    ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
     ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
     ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
@@ -1348,6 +1445,8 @@ def main(argv=None):
         ap.add_argument(f)
     a = ap.parse_args(argv)
     try:
+        if a.submission and a.cmd != "submit":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--submission applies to submit")
         if not (a.cores and a.mem_gb and a.wall_min):
             raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
         if a.registration and a.cmd != "score-observed":
@@ -1372,7 +1471,7 @@ def main(argv=None):
             out = cmd_evidence(a)
             code = 0 if out["meets_target"] else 3
         else:
-            out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
+            out = {"submit": cmd_submit, "fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
                    "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
                    "first-availability": cmd_first_availability, "score-observed": cmd_score_observed,
                    "scorecard-observed": cmd_scorecard_observed,
