@@ -107,6 +107,14 @@ class ExternalEntrants(unittest.TestCase):
             self.assertEqual(rows[rid]["crps"], rows[doc["template"]]["crps"])
             self.assertEqual(rows[empty["id"]]["status"], "Abstained")
             self.assertEqual(len(scored["descriptive_calibration"]), 2)
+            population = {row["author"]["id"]: row for row in scored["common_question_comparisons"]}
+            withheld = population["outside-abstain"]
+            self.assertEqual((withheld["offered_questions"], withheld["observed"], withheld["author_filled"],
+                              withheld["baseline_filled"], withheld["abstained"]), (1, 1, 0, 1, 1))
+            self.assertEqual(withheld["mean_entrant_minus_baseline"], "0")
+            numeric = population["outside-v1"]
+            self.assertEqual((numeric["author_filled"], numeric["baseline_filled"]), (1, 0))
+            self.assertEqual(numeric["mean_completed_crps"], rows[rid]["crps"])
             code, retry = self.submit(case, doc, args)
             self.assertEqual((code, retry["id"], retry["resumed"]), (0, rid, True))
             late = dict(doc, author={"kind": "Entrant", "id": "late-v1"})

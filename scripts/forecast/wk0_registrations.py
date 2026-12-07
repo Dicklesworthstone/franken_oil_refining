@@ -25,7 +25,10 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
                 archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
   scorecard-observed  report every public WK0 F1–F3 entrant registration and the mean paired CRPS by author, family,
                 lead class, model horizon, unit, score version and companion. Report central interval coverage and PIT
-                for unique author fills. A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
+                for unique author fills. The common-question comparison uses the same admitted model templates for every
+                visible author, splitting by lead, region and primary baseline. Missing or abstained forecasts
+                use that template's baseline on observed questions. Ambiguous fills withhold the complete mean.
+                A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
   record-observed  append a verified descriptive scorecard and its evidence fingerprints to immutable history.
   score-history   read and verify prior scorecards, optionally requiring a retained --expected-head anchor.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
@@ -1444,11 +1447,17 @@ def cmd_scorecard_observed(a):
     groups = {}
     counts = {}
     by_author = {}
+    offers = {}
+    submissions_by_author = {}
+    excluded_companions = set()
     for rid in run.entries:
         body = run.body(rid)
         seg = body.get("segment", {})
         if (body["visibility"] != "Public" or seg.get("role") != "forecast"
                 or seg.get("family") not in ("F1", "F2", "F3")):
+            continue
+        # Future bodies cannot create participants, questions, or exclusions in a historical scorecard.
+        if ff.epoch(body["recorded"]) > run.instant:
             continue
         run.question_sets.resolve(seg.get("questions"), seg["question"])
         try:
@@ -1465,6 +1474,28 @@ def cmd_scorecard_observed(a):
         counts[status] = counts.get(status, 0) + 1
         author_counts = by_author.setdefault((body["author"]["kind"], body["author"]["id"]), {})
         author_counts[status] = author_counts.get(status, 0) + 1
+        author = (body["author"]["kind"], body["author"]["id"])
+        if status == "Excluded":
+            # Only attribute an ineligible attempt to a slot if its body actually names that
+            # question's verified primary companion. All exclusions remain in the registration audit.
+            baseline = body["baseline"]
+            registered = baseline.get("registrations")
+            if isinstance(registered, dict) and isinstance(baseline.get("primary"), str):
+                companion = registered.get(baseline["primary"])
+                if isinstance(companion, str):
+                    excluded_companions.add((author, row["question"], companion))
+        else:
+            primary = body["baseline"]["primary"]
+            stratum = (seg["family"], row["lead"], seg["region"], seg["model"]["horizon_weeks"],
+                       row["unit"], body["contract"]["score_version"], primary)
+            slot = (stratum, row["question"])
+            companion = body["baseline"]["registrations"][primary]
+            pair = losses.get(primary)
+            submissions_by_author.setdefault((author, slot), []).append((status, companion, pair))
+            # External submissions use a numeric, admitted built-in template with verified companions.
+            # Other authors' participation never changes this cohort.
+            if body["author"] == ENTRANT and "submission" not in seg and status != "Abstained":
+                offers.setdefault(slot, {})[companion] = pair[1] if pair else None
         for method, pair in losses.items():
             key = (body["author"]["kind"], body["author"]["id"], seg["family"], row["lead"],
                    seg["model"]["horizon_weeks"], row["unit"], method, body["contract"]["score_version"])
@@ -1491,7 +1522,65 @@ def cmd_scorecard_observed(a):
             "registrations_considered": len(rows), "by_status": counts,
             "by_author": [{"author": {"kind": kind, "id": name}, "registrations_considered": sum(statuses.values()),
                            "by_status": statuses} for (kind, name), statuses in sorted(by_author.items())],
-            "registrations": rows, "comparisons": summaries, "descriptive_calibration": calibration.summarize(rows)}
+            "registrations": rows, "comparisons": summaries, "descriptive_calibration": calibration.summarize(rows),
+            "common_question_comparisons": common_question_comparisons(by_author, offers, submissions_by_author,
+                                                                    excluded_companions)}
+
+
+def common_question_comparisons(authors, offers, submissions_by_author, excluded_companions):
+    """Compare every visible participant on every verified, public WK0 template stratum.
+
+    A missing or deliberately empty submission takes the pinned primary baseline on observed
+    questions. Fill, abstention and ambiguity counts describe observed questions only. A conflict
+    between registered fills or offered baselines has no frozen tie-breaker. Keep the question in
+    coverage and withhold the full-cohort score.
+    """
+    strata = {}
+    for (key, question), baselines in offers.items():
+        strata.setdefault(key, {})[question] = baselines
+    summaries = []
+    for author in sorted(authors):
+        for key, questions in sorted(strata.items()):
+            family, lead, region, horizon, unit, version, method = key
+            counts = {"observed": 0, "pending": 0, "author_filled": 0, "baseline_filled": 0,
+                      "missing": 0, "abstained": 0, "excluded_only": 0, "ambiguous": 0}
+            entrant_total, baseline_total = Fraction(0), Fraction(0)
+            for question, baselines in questions.items():
+                if all(loss is None for loss in baselines.values()):
+                    counts["pending"] += 1
+                    continue
+                counts["observed"] += 1
+                fills = submissions_by_author.get((author, (key, question)), [])
+                if len(fills) > 1 or len(baselines) != 1:
+                    counts["ambiguous"] += 1
+                    continue
+                companion, baseline = next(iter(baselines.items()))
+                if fills and fills[0][1] != companion:
+                    counts["ambiguous"] += 1
+                    continue
+                baseline_total += baseline
+                if not fills or fills[0][0] == "Abstained":
+                    counts["baseline_filled"] += 1
+                    if fills:
+                        counts["abstained"] += 1
+                    elif (author, question, companion) in excluded_companions:
+                        counts["excluded_only"] += 1
+                    else:
+                        counts["missing"] += 1
+                    entrant_total += baseline
+                else:
+                    counts["author_filled"] += 1
+                    entrant_total += fills[0][2][0]
+
+            n = counts["observed"]
+            complete = n > 0 and counts["ambiguous"] == 0
+            summaries.append({"author": {"kind": author[0], "id": author[1]}, "family": family, "lead": lead,
+                              "region": region, "horizon_weeks": horizon, "unit": unit, "score_version": version,
+                              "primary_baseline": method, "offered_questions": len(questions), **counts,
+                              "mean_completed_crps": decimal_text(entrant_total / n) if complete else None,
+                              "mean_entrant_minus_baseline": decimal_text((entrant_total - baseline_total) / n)
+                              if complete else None})
+    return summaries
 
 
 def cmd_evidence(a):

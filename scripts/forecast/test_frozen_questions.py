@@ -206,7 +206,11 @@ class SuccessiveRounds(unittest.TestCase):
         self.assertEqual(t15.wcli("count", *args)[1]["counted_total"], 4)
         code, historical = t15.wcli("scorecard-observed", *args, "--as-of", first_as_of)
         self.assertEqual(code, 0, historical)
-        self.assertEqual(historical["by_status"], {"PendingObservation": 1, "Excluded": 3})
+        self.assertEqual(historical["by_status"], {"PendingObservation": 1})
+
+        self.assertEqual([row["author"] for row in historical["by_author"]], [w.ENTRANT])
+        only, = historical["common_question_comparisons"]
+        self.assertEqual((only["offered_questions"], only["pending"], only["observed"]), (1, 1, 0))
 
         observed_at = dt.datetime.combine(dt.date.fromisoformat(q2["target_week"]) + dt.timedelta(days=2),
                                           dt.time(12), dt.timezone.utc)

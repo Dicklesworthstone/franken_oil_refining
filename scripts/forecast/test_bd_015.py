@@ -491,6 +491,30 @@ class ObservedScores(unittest.TestCase):
             run.admission("companion", cutoff + 1)
         self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
 
+    def test_common_question_cohort_counts_skipped_strata_and_ambiguous_fills(self):
+        complete, selective = ("Entrant", "complete"), ("Entrant", "selective")
+        easy = ("F3", "Forecast", "Ontario", 1, "percent", "v1", "Persistence")
+        hard = ("F3", "Nowcast", "Quebec", 1, "percent", "v1", "Persistence")
+        offers = {(easy, "e"): {"b1": Fraction(5)}, (hard, "h"): {"b2": Fraction(3)},
+                  (hard, "p"): {"b3": None}}
+        good = ("DescriptiveFirstObserved", "b1", (Fraction(1), Fraction(5)))
+        other = ("DescriptiveFirstObserved", "b2", (Fraction(2), Fraction(3)))
+        fills = {(complete, (easy, "e")): [good], (complete, (hard, "h")): [other, other],
+                 (selective, (easy, "e")): [good]}
+        excluded = ("Entrant", "ineligible")
+        result = w.common_question_comparisons([complete, selective, excluded], offers, fills,
+                                               {(excluded, "h", "b2")})
+        columns = {(row["author"]["id"], row["region"]): row for row in result}
+        skipped = columns["selective", "Quebec"]
+        self.assertEqual((skipped["offered_questions"], skipped["pending"], skipped["observed"],
+                          skipped["author_filled"], skipped["baseline_filled"], skipped["missing"]), (2, 1, 1, 0, 1, 1))
+        self.assertEqual((skipped["mean_completed_crps"], skipped["mean_entrant_minus_baseline"]), ("3", "0"))
+        self.assertEqual(columns["selective", "Ontario"]["mean_entrant_minus_baseline"], "-4")
+        ineligible = columns["ineligible", "Quebec"]
+        self.assertEqual((ineligible["excluded_only"], ineligible["missing"], ineligible["baseline_filled"]), (1, 0, 1))
+        ambiguous = columns["complete", "Quebec"]
+        self.assertEqual((ambiguous["ambiguous"], ambiguous["mean_completed_crps"]), (1, None))
+
     def test_completed_crps_known_answers(self):
         def body(values):
             return {"contract": w.CONTRACT, "rule": {"name": "CRPS"},
