@@ -4,6 +4,11 @@
   python scripts/forecast/eia_company_imports.py summarize --period 2026-09 \
     --workbook import.xlsx --cores 1 --mem-gb 1 --wall-min 1
 
+fetch --period YYYY-MM --ledger LEDGER --store STORE captures the dated EIA
+monthly workbook. as-of with the same arguments and --as-of UTC verifies the
+last complete capture by that instant. Both commands take the same budget
+flags as summarize. A later download cannot establish earlier availability.
+
 Volumes are thousand barrels in the report month. Entry and processing districts
 are two separate geographies. A company-file sum includes reported lines only.
 """
@@ -22,6 +27,7 @@ import zipfile
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
+import eia_workbook_archive as workbooks
 import eia_vintages as archive
 import forl_forecast as ff
 
@@ -206,20 +212,55 @@ def summarize(data, period):
     return result
 
 
+def completed_month(period, stamp):
+    if period >= stamp[:7]:
+        raise ff.Refused(510, "lookahead_violation", 3, period=period,
+                         detail="monthly company file cannot be observed before report month-end")
+
+
+def fetch_input(ledger, store, period):
+    url = source_url(period)
+    completed_month(period, ff.iso(ff.now()))
+    return workbooks.capture(ledger, store, url=url, source_id=SOURCE, parser=PARSER,
+                             validate=lambda data: summarize(data, period))
+
+
+def as_of(ledger, store, cutoff, period):
+    url = source_url(period)
+    data, receipt = workbooks.select(ledger, store, cutoff, url=url, source_id=SOURCE, parser=PARSER)
+    completed_month(period, receipt["utc"])
+    return dict(summarize(data, period), as_of=cutoff, archive=receipt, availability_basis="FirstFetch")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["summarize"])
+    parser.add_argument("command", choices=["summarize", "fetch", "as-of"])
     parser.add_argument("--period", required=True, metavar="YYYY-MM")
-    parser.add_argument("--workbook", required=True)
+    parser.add_argument("--workbook")
+    parser.add_argument("--ledger")
+    parser.add_argument("--store")
+    parser.add_argument("--as-of")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        data = ff.read_bytes(args.workbook)
-        result = dict(summarize(data, args.period), blake3=ff.b3(data), availability_basis="LocalWorkbook",
-                      source_verified=False)
+        if args.command == "summarize":
+            if not args.workbook or any((args.ledger, args.store, args.as_of)):
+                unsupported("summarize requires --workbook and --period")
+            data = ff.read_bytes(args.workbook)
+            result = dict(summarize(data, args.period), blake3=ff.b3(data), availability_basis="LocalWorkbook",
+                          source_verified=False)
+        else:
+            if not args.ledger or not args.store or args.workbook:
+                unsupported("archive commands require --ledger, --store and --period")
+            if args.command == "fetch":
+                if args.as_of is not None:
+                    unsupported("as-of applies only to reads")
+                result = fetch_input(args.ledger, args.store, args.period)
+            else:
+                result = as_of(args.ledger, args.store, args.as_of, args.period)
         print(json.dumps(result, sort_keys=True))
         return 0
     except ff.Refused as exc:

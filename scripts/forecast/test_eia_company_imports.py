@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from openpyxl import Workbook
 
@@ -115,6 +116,60 @@ class CompanyImports(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(result["blake3"], ff.b3(data))
             self.assertFalse(result["source_verified"])
+
+
+class CapturedImports(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.ledger, self.store = str(Path(directory.name, "ledger")), str(Path(directory.name, "store"))
+        self.t1, self.t2 = "2026-11-30T20:00:00Z", "2026-12-01T20:00:00Z"
+        self.latest = "2026-12-02T20:00:00Z"
+        now = mock.patch.object(ff, "now", return_value=dt.datetime.fromisoformat(self.latest))
+        now.start()
+        self.addCleanup(now.stop)
+        self.args = ["--period", MONTH, "--ledger", self.ledger, "--store", self.store, *BUDGET]
+
+    def capture(self, data, stamp):
+        url = company.source_url(MONTH)
+        response = {"url": url, "utc": stamp, "time_basis": "response_complete", "http_status": 200}
+        with mock.patch.object(company.workbooks.transport, "fetch_bytes", return_value=(data, response)) as fetch:
+            ret = cli("fetch", *self.args)
+            fetch.assert_called_once_with(url, source_name="EIA workbook")
+        return ret
+
+    def test_vintage_first_capture_revision_and_replay(self):
+        a = workbook([row(QUANTITY=3)])
+        b = workbook([row(QUANTITY=4)])
+        ca, ra = self.capture(a, self.t1)
+        cb, rb = self.capture(b, self.t2)
+        self.assertEqual((ca, cb), (0, 0))
+        self.assertEqual(ra["blake3"], ff.b3(a))
+        self.assertEqual(rb["source_id"], "SRC:EIA-08")
+        for cutoff, expected in ((self.t1, "3"), (self.latest, "4")):
+            code, report = cli("as-of", *self.args, "--as-of", cutoff)
+            self.assertEqual(code, 0, report)
+            self.assertEqual(report["crude_total"], expected)
+            self.assertEqual(report["as_of"], cutoff)
+            self.assertEqual(report["availability_basis"], "FirstFetch")
+        self.assertEqual(cli("as-of", *self.args, "--as-of", "2026-11-29T20:00:00Z")[1]["code"], 510)
+
+    def test_wrong_month_or_tampered_source_never_returns_a_balance(self):
+        code, record = self.capture(workbook([row(RPT_PERIOD=dt.date(2026, 8, 31))]), self.t1)
+        self.assertEqual((code, record["code"]), (5, 902))
+        self.assertEqual(cli("as-of", *self.args, "--as-of", self.latest)[1]["code"], 510)
+        code, receipt = self.capture(workbook([row()]), self.t1)
+        self.assertEqual(code, 0)
+        Path(self.store, receipt["blake3"][7:]).write_bytes(b"wrong bytes")
+        self.assertEqual(cli("as-of", *self.args, "--as-of", self.latest)[1]["code"], 505)
+
+    def test_conflicting_tied_and_premature_misdated_capture(self):
+        self.capture(workbook([row(QUANTITY=1)]), self.t1)
+        self.capture(workbook([row(QUANTITY=2)]), self.t1)
+        self.assertEqual(cli("as-of", *self.args, "--as-of", self.latest)[1]["code"], 505)
+        with self.assertRaises(ff.Refused) as caught:
+            company.fetch_input(self.ledger, self.store, "2026-12")
+        self.assertEqual(caught.exception.code, 510)
 
 
 if __name__ == "__main__":
