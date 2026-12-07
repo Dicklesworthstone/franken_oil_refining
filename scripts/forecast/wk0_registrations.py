@@ -1019,6 +1019,13 @@ def cmd_register(a):
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="existing forecast draft differs")
         register_one(a.ledger, fpath, done.get(f"{q['qid']}/forecast"), results,
                      derived_context=derived_context, expected_draft=fd)
+    failed = [row for row in results if "tsa" in row and row["exit"] != 0]
+    if failed:
+        first = failed[0]
+        reason = first["detail"]
+        raise ff.Refused(reason.get("code", 506), reason.get("name", "input_missing_or_unreadable"),
+                         first["exit"], detail="timestamping incomplete; retry register on the same ledger",
+                         results=results)
     return {"results": results}
 
 
@@ -1071,12 +1078,21 @@ def register_one(ledger, draft_path, existing, results, derived_context=None, ex
                 raise ff.Refused(out.get("code", 902), out.get("name", "register_failed"), code, draft=draft_path,
                                  detail=out or err)
             rid = out["id"]
+    L = ff.Ledger(ledger)
     for tsa in TSAS:
-        if os.path.exists(os.path.join(ledger, "receipts", rid.split(":", 1)[1], f"{tsa}.tsr")):
+        if os.path.exists(os.path.join(L.receipt_dir(rid), f"{tsa}.tsr")):
+            # Earlier clients archived even rejected tokens in the final slot.
+            ff.require_pinned_oracle(L.format())
+            data = ff.read_bytes(L.body_path(rid))
+            receipt = ff.verify_receipt(L, rid, tsa, data, json.loads(data)["imprint_alg"])
+            if not receipt["verified"]:
+                results.append({"id": rid, "tsa": tsa, "exit": 8,
+                                "detail": {"code": 505, "name": "digest_mismatch", "reason": receipt["reason"],
+                                           "hint": "historical final receipt is immutable"}})
             continue
         code, out, err = ff_cli(ledger, "timestamp", rid, "--tsa", tsa)
         results.append({"id": rid, "tsa": tsa, "exit": code, "gen_time": out.get("gen_time"),
-                        "detail": None if code == 0 else (out or err)})
+                        "detail": None if code == 0 else (out or {"stderr": err})})
         time.sleep(1)
     results.append({"id": rid, "draft": os.path.relpath(draft_path, REPO)})
     return rid

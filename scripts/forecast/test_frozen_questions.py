@@ -145,8 +145,17 @@ class SuccessiveRounds(unittest.TestCase):
         digest1 = fl.b3(raw1)
         self.assertEqual(t15.wcli("build", *args, "--inputs-as-of", loc1["utc"])[0], 0)
         with mock.patch.object(w, "TSAS", ("local-a", "local-b")):
+            with mock.patch.object(t14.Responder, "unavailable", {"local-b"}):
+                code, out = t15.wcli("register", *args)
+            self.assertEqual((code, out["code"]), (8, 505), out)
+            attempts = [r for r in out["results"] if "tsa" in r]
+            self.assertEqual({r["tsa"] for r in attempts if r["exit"] == 0}, {"local-a"})
+            self.assertEqual({r["tsa"] for r in attempts if r["exit"] != 0}, {"local-b"})
+            before_retry = ledger.entries()
             code, out = t15.wcli("register", *args)
-        self.assertEqual(code, 0, out)
+            self.assertEqual(code, 0, out)
+            self.assertEqual({r["tsa"] for r in out["results"] if "tsa" in r}, {"local-b"})
+            self.assertEqual(ledger.entries(), before_retry)
         admit_new("round one")
         original_bodies = {e["id"]: fl.read_bytes(ledger.body_path(e["id"])) for e in ledger.entries()}
         first_as_of = fl.iso(fl.now())
