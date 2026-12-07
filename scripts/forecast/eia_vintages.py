@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""EIA API-v2 petroleum and crude-import payload vintages (BD-312.1 / BD-062).
+
+fetch --url URL --source-id SRC:EIA-03|SRC:EIA-04|SRC:EIA-09 --ledger DIR --store DIR
+      reads EIA_API_KEY from the environment. URLs stored in questions and logs
+      omit that key. Each complete response is retained under its BLAKE3 digest
+      and indexed in the existing forecast inputs.jsonl. Incomplete paginated
+      responses refuse because the API provides no immutable-release token.
+as-of --url URL --source-id ID --ledger DIR --store DIR --as-of UTC
+      emits the last complete payload captured by that instant. Optional --series,
+      --period and repeated --facet FIELD VALUE select normalized observations.
+      Monthly imports retain their origin/destination/grade keys and represent
+      imported receipts by customs month in thousand barrels.
+
+Both commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
+at response completion. Every revision remains in the archive. An older valid
+period alone supplies no evidence of an earlier release.
+
+WK0 questions opt in with input_format="eia-api-v2", eia_series and eia_units.
+Their matching top-level inputs entries use format="eia-api-v2". The existing
+fetch, build, replay and observed-scoring commands then use these payloads.
+"""
+import argparse
+import calendar
+import contextlib
+import datetime as dt
+import fcntl
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from decimal import Decimal, InvalidOperation
+
+import forl_forecast as ff
+
+FORMAT = "eia-api-v2"
+PARSER = "forl.eia-api-v2@1"
+SOURCES = {"SRC:EIA-03": "weekly", "SRC:EIA-04": "monthly", "SRC:EIA-09": "monthly"}
+PETROLEUM_KEYS = ("duoarea", "product", "process")
+IMPORT_KEYS = ("originId", "originType", "destinationId", "destinationType", "gradeId")
+MISSING = {None, "", "NA", "N/A", "--"}
+
+
+def unsupported(detail):
+    raise ff.Refused(902, "input_schema_unsupported", 5, detail=detail)
+
+
+def query(url, source_id):
+    if source_id not in SOURCES:
+        unsupported("unsupported EIA source")
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc != "api.eia.gov" or parsed.fragment:
+        unsupported("expected an HTTPS api.eia.gov URL without credentials or fragments")
+    path = parsed.path.rstrip("/")
+    if source_id == "SRC:EIA-09":
+        valid = path == "/v2/crude-oil-imports/data"
+        measure = "quantity"
+    else:
+        route = re.fullmatch(r"/v2/petroleum/([a-z0-9-]+/[a-z0-9-]+)/data", path)
+        weekly_routes = {"sum/sndw", "pnp/wiup", "stoc/wstk", "move/wkly", "move/wimpc", "cons/wpsup"}
+        valid = bool(route) and (route[1] in weekly_routes if source_id == "SRC:EIA-03"
+                                 else route[1].split("/")[0] in {"pnp", "sum", "stoc"})
+        measure = "value"
+    if not valid:
+        unsupported("route does not match the EIA source")
+    params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    if any(k.lower() == "api_key" for k in params):
+        unsupported("supply the API key through EIA_API_KEY")
+    if params.get("frequency") != [SOURCES[source_id]]:
+        unsupported("query frequency does not match the source")
+    data = params.get("data[0]", params.get("data[]"))
+    if data != [measure] or any(re.fullmatch(r"data\[[1-9][0-9]*\]", k) for k in params):
+        unsupported("query must request exactly one supported measure")
+    if params.get("offset", ["0"]) != ["0"]:
+        unsupported("offset captures cannot establish a complete payload vintage")
+    return parsed, params, measure
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            unsupported("duplicate JSON member in EIA response")
+        result[key] = value
+    return result
+
+
+def text_field(row, field):
+    value = row.get(field)
+    if not isinstance(value, str) or not value or any(ord(c) < 32 for c in value):
+        unsupported(f"missing or non-string EIA field {field}")
+    return value
+
+
+def period_date(period, frequency):
+    if not isinstance(period, str):
+        unsupported("period must be a string")
+    try:
+        if frequency == "monthly" and re.fullmatch(r"\d{4}-\d{2}", period):
+            return dt.date.fromisoformat(period + "-01")
+        if frequency == "weekly" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", period):
+            return dt.date.fromisoformat(period)
+    except ValueError:
+        pass
+    unsupported("invalid period for EIA frequency")
+
+
+def date_bound(params, name):
+    """EIA year and month filters include every period in the named calendar interval."""
+    values = params.get(name)
+    if values is None:
+        return None
+    if len(values) != 1 or not re.fullmatch(r"\d{4}(?:-\d{2}(?:-\d{2})?)?", values[0]):
+        unsupported(f"invalid EIA {name} date bound")
+    fields = [int(value) for value in values[0].split("-")]
+    year = fields[0]
+    month = fields[1] if len(fields) > 1 else (1 if name == "start" else 12)
+    try:
+        day = fields[2] if len(fields) > 2 else (1 if name == "start" else calendar.monthrange(year, month)[1])
+        return dt.date(year, month, day)
+    except ValueError:
+        unsupported(f"invalid EIA {name} date bound")
+
+
+def contains_credential(value, credential):
+    if isinstance(value, str):
+        return credential in value
+    if isinstance(value, dict):
+        return any(contains_credential(item, credential) for pair in value.items() for item in pair)
+    if isinstance(value, list):
+        return any(contains_credential(item, credential) for item in value)
+    return False
+
+
+def parse_payload(data, url, source_id, credential=None):
+    """Normalize a complete response, keeping publisher units and identifiers intact."""
+    parsed_url, params, measure = query(url, source_id)
+    try:
+        body = json.loads(data, object_pairs_hook=unique_object)
+    except (UnicodeError, ValueError, TypeError) as exc:
+        unsupported(f"malformed EIA JSON ({type(exc).__name__})")
+    if credential and credential != "DEMO_KEY" and contains_credential(body, credential):
+        unsupported("publisher echoed a credential; response was withheld from the archive")
+    if not isinstance(body, dict) or body.get("error") or body.get("warnings") or body.get("warning"):
+        unsupported("EIA response reports an error or warning")
+    response = body.get("response")
+    if not isinstance(response, dict) or not isinstance(response.get("data"), list):
+        unsupported("EIA response/data array missing")
+    frequency = SOURCES[source_id]
+    if response.get("frequency") != frequency:
+        unsupported("response frequency differs from query")
+    total = response.get("total")
+    if type(total) is int:
+        total = str(total)
+    if not isinstance(total, str) or not total.isdigit():
+        unsupported("invalid EIA response total")
+    rows = response["data"]
+    if int(total) != len(rows) or len(rows) > 5000:
+        unsupported("incomplete response; narrow the query to fit a single complete release capture")
+    if not rows:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="EIA query contains no observations")
+    start, end = date_bound(params, "start"), date_bound(params, "end")
+    if start is not None and end is not None and start > end:
+        unsupported("EIA query date bounds are reversed")
+    imports = source_id == "SRC:EIA-09"
+    dimensions = IMPORT_KEYS if imports else PETROLEUM_KEYS
+    unit_key = "quantity-units" if imports else "units"
+    facets = {}
+    for key, allowed in params.items():
+        match = re.fullmatch(r"facets\[([A-Za-z0-9_-]+)\]\[\d*\]", key)
+        if match:
+            facets.setdefault(match[1], set()).update(allowed)
+    out, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            unsupported("EIA observation is not an object")
+        period = row.get("period")
+        date = period_date(period, frequency)
+        if (start is not None and date < start) or (end is not None and date > end):
+            unsupported("response contains a period outside the requested date bounds")
+        fields = {key: text_field(row, key) for key in dimensions}
+        series = None if imports else text_field(row, "series")
+        key = (period, series, *fields.values())
+        if key in seen:
+            unsupported("duplicate period/dimension key in EIA capture")
+        seen.add(key)
+        unit = text_field(row, unit_key)
+        if imports and unit != "thousand barrels":
+            unsupported("EIA imported-receipt units changed")
+        if measure not in row:
+            unsupported("EIA measure column missing")
+        value = row[measure]
+        if value is not None and not isinstance(value, str):
+            unsupported("EIA values must preserve their string decimal representation")
+        if value not in MISSING:
+            try:
+                finite = Decimal(value).is_finite()
+            except InvalidOperation:
+                finite = False
+            if not finite:
+                unsupported("invalid numeric EIA observation")
+        if any(row.get(field) not in allowed for field, allowed in facets.items()):
+            unsupported("response contains a row outside the requested facets")
+        kind = "PublisherReported"
+        if imports:
+            kind = "ImportedReceiptsByCustomsMonth"
+        elif "/stoc/" in parsed_url.path:
+            kind = "PeriodEndStock"
+        elif unit in ("MBBL/D", "thousand barrels per day"):
+            kind = "PeriodAverageDailyRate"
+        elif unit == "%":
+            kind = "ReportedPercent"
+        out.append({"period": period, "frequency": frequency, "series": series, "dimensions": fields,
+                    "value": None if value in MISSING else value, "unit": unit,
+                    "observation_kind": kind, "publisher": row})
+    out.sort(key=lambda r: (r["period"], r["series"] or "", tuple(r["dimensions"].values())))
+    return {"parser": PARSER, "api_version": body.get("apiVersion"), "source_id": source_id, "rows": out}
+
+
+def weekly_series(data, q):
+    if q.get("source_id") != "SRC:EIA-03" or q.get("family") not in {"F1", "F2"}:
+        unsupported("WK0 API models support the weekly WPSR F1/F2 families")
+    series_id, unit = q.get("eia_series"), q.get("eia_units")
+    if not isinstance(series_id, str) or not series_id or not isinstance(unit, str) or not unit:
+        unsupported("API question must freeze eia_series and eia_units")
+    if q.get("series") not in {series_id, "PET." + series_id + ".W"}:
+        unsupported("API series differs from the frozen forecast target")
+    units = {"%": {"%", "percent"}, "MBBL": {"MBBL", "thousand barrels", "kbbl"}}
+    if q.get("unit") not in units.get(unit, {unit}):
+        unsupported("API and forecast units differ; this parser performs no unit conversion")
+    parsed = parse_payload(data, q["input_urls"][0], q["source_id"])
+    rows = [row for row in parsed["rows"] if row["series"] == series_id]
+    if not rows:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="requested EIA series is absent")
+    if any(row["unit"] != unit for row in rows) or len({row["period"] for row in rows}) != len(rows):
+        unsupported("EIA series units or unique-period identity differs from the question")
+    return [(period_date(row["period"], "weekly"), Decimal(row["value"])) for row in rows if row["value"] is not None]
+
+
+def load_locator(loc, store):
+    digest = loc.get("blake3")
+    if not isinstance(digest, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", digest):
+        unsupported("invalid EIA archive digest")
+    data = ff.read_bytes(os.path.join(store, digest[7:]))
+    if ff.b3(data) != digest or len(data) != loc.get("bytes"):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="EIA archive bytes differ from receipt", digest=digest)
+    return data
+
+
+def read_receipts(path):
+    """Read one complete snapshot of the append-only capture index."""
+    try:
+        index = open(path, encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    with index:
+        fcntl.flock(index.fileno(), fcntl.LOCK_SH)
+        try:
+            rows = [json.loads(line) for line in index if line.strip()]
+        except ValueError:
+            unsupported("malformed capture index")
+    if any(not isinstance(row, dict) for row in rows):
+        unsupported("capture index contains a non-object record")
+    return rows
+
+
+def append_receipt(log_path, row):
+    """Publish the completed capture under the ledger and input-index locks."""
+    ledger = ff.Ledger(os.path.dirname(log_path))
+    guard = ff.registration_lock(ledger, exclusive=True) if os.path.isfile(ledger.p("format.json")) else contextlib.nullcontext()
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    with guard, open(log_path, "a", encoding="utf-8") as index:
+        fcntl.flock(index.fileno(), fcntl.LOCK_EX)
+        index.write(json.dumps(row, sort_keys=True) + "\n")
+        index.flush()
+        os.fsync(index.fileno())
+
+
+def fetch_input(url, source_id, store, log_path):
+    query(url, source_id)
+    key = os.environ.get("EIA_API_KEY")
+    if not key:
+        raise ff.Refused(508, "licence_taint", 7, subcase="use_grant_missing", detail="EIA_API_KEY is required")
+    request_url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode({"api_key": key})
+    try:
+        request = urllib.request.Request(request_url, headers={"User-Agent": ff.UA})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            status, data = response.status, response.read()
+            length = response.headers.get("Content-Length")
+        completed = ff.iso(ff.now())
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        # URL-bearing exceptions can contain the API key.
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="EIA fetch failed",
+                         http_status=getattr(exc, "code", None)) from None
+    if status != 200 or (length is not None and (not length.isdigit() or int(length) != len(data))):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="incomplete EIA HTTP response")
+    if key.encode() in data and key != "DEMO_KEY":
+        unsupported("publisher echoed a credential; response was withheld from the archive")
+    normalized = parse_payload(data, url, source_id, credential=key)
+    digest = ff.b3(data)
+    os.makedirs(store, exist_ok=True)
+    dst = os.path.join(store, digest[7:])
+    # Publish a whole object atomically; a retry verifies the previously retained bytes.
+    with tempfile.NamedTemporaryFile(dir=store) as stage:
+        stage.write(data)
+        stage.flush()
+        os.fsync(stage.fileno())
+        try:
+            os.link(stage.name, dst)
+        except FileExistsError:
+            load_locator({"blake3": digest, "bytes": len(data)}, store)
+    row = {"url": url, "source_id": source_id, "format": FORMAT, "parser": PARSER,
+           "utc": completed, "time_basis": "response_complete", "availability_basis": "FirstFetch",
+           "payload_kind": "ObservedPayload", "http_status": status, "bytes": len(data), "blake3": digest,
+           "rows": len(normalized["rows"]), "api_version": normalized["api_version"],
+           "rights": "US federal public domain (EIA), attribution and API-key obligations",
+           "store": "FORL_FORECAST_INPUTS (outside git)"}
+    append_receipt(log_path, row)
+    return row
+
+
+def as_of(url, source_id, ledger, store, cutoff):
+    query(url, source_id)
+    try:
+        instant = ff.epoch(cutoff)
+    except ValueError:
+        unsupported("as-of must be a UTC instant")
+    candidates = []
+    for row in read_receipts(os.path.join(ledger, "inputs.jsonl")):
+        if row.get("url") != url or row.get("source_id") != source_id or row.get("format") != FORMAT:
+            continue
+        if row.get("time_basis") != "response_complete" or row.get("http_status") != 200:
+            continue
+        try:
+            stamp = ff.epoch(row.get("utc"))
+        except ValueError:
+            unsupported("invalid fetch completion in archive index")
+        if stamp <= instant:
+            candidates.append((stamp, row))
+    if not candidates:
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="no completed EIA payload capture exists by this cutoff")
+    latest = max(stamp for stamp, _ in candidates)
+    tied = [row for stamp, row in candidates if stamp == latest]
+    loc = tied[0]
+    if any((r.get("blake3"), r.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for r in tied):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="conflicting EIA payloads at one completion instant")
+    for row in tied:
+        if row.get("payload_kind") != "ObservedPayload" or row.get("availability_basis") != "FirstFetch":
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="selected EIA receipt lacks observed-payload availability evidence")
+        if row.get("parser") != PARSER:
+            unsupported("selected EIA receipt parser differs from the installed parser")
+    parsed = parse_payload(load_locator(loc, store), url, source_id)
+    return dict(parsed, archive=loc, as_of=cutoff, availability_basis="FirstFetch")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["fetch", "as-of"])
+    parser.add_argument("--url", required=True)
+    parser.add_argument("--source-id", choices=sorted(SOURCES), required=True)
+    parser.add_argument("--ledger", required=True)
+    parser.add_argument("--store", required=True)
+    parser.add_argument("--as-of")
+    parser.add_argument("--series")
+    parser.add_argument("--period")
+    parser.add_argument("--facet", nargs=2, action="append", default=[])
+    for name in ("cores", "mem-gb", "wall-min"):
+        parser.add_argument("--" + name, type=float)
+    args = parser.parse_args(argv)
+    try:
+        if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
+            raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        if args.command == "fetch":
+            out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"))
+        else:
+            if not args.as_of:
+                unsupported("--as-of is required for vintage selection")
+            out = as_of(args.url, args.source_id, args.ledger, args.store, args.as_of)
+            out["rows"] = [row for row in out["rows"] if (args.series is None or row["series"] == args.series)
+                           and (args.period is None or row["period"] == args.period)
+                           and all(row["dimensions"].get(k) == v for k, v in args.facet)]
+            if not out["rows"]:
+                raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no observations match the selection")
+        print(json.dumps(out, sort_keys=True, indent=1))
+        return 0
+    except ff.Refused as exc:
+        print(json.dumps(exc.record(), sort_keys=True))
+        return exc.exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

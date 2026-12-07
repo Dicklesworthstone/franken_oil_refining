@@ -50,6 +50,7 @@ sys.path.insert(0, HERE)
 import forl_forecast as ff  # noqa: E402
 import observed_score_history as score_history  # noqa: E402
 import wk0_calibration as calibration  # noqa: E402
+import eia_vintages as eia  # noqa: E402
 import wk0_submissions as submissions  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
@@ -204,7 +205,11 @@ def eligibility(q, grants=(), terms=()):
 # ---------------------------------------------------------------------------------------------------------------
 # Inputs: fetch once, archive outside git, record the locator
 
-def fetch_input(url, source_id, store, log_path):
+def fetch_input(url, source_id, store, log_path, input_format=None):
+    if input_format == eia.FORMAT:
+        return eia.fetch_input(url, source_id, store, log_path)
+    if input_format is not None:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown input format")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=120) as r:
         status, data = r.status, r.read()
@@ -217,7 +222,7 @@ def fetch_input(url, source_id, store, log_path):
         ff.write_once(path, data)
     row = {"url": url, "utc": utc, "time_basis": "response_complete", "http_status": status, "bytes": len(data), "blake3": digest,
            "source_id": source_id, "rights": RIGHTS.get(source_id), "store": "FORL_FORECAST_INPUTS (outside git)"}
-    ff.append_line(log_path, row)
+    eia.append_receipt(log_path, row)
     return row
 
 
@@ -255,6 +260,26 @@ def parse_eia_leaf(data):
     if len({d for d, _ in out}) != len(out):
         raise ff.Refused(902, "input_schema_unsupported", 5, detail="duplicate week in an EIA history page")
     return out
+
+
+def parse_source(q, data):
+    """Parse the source representation frozen in the question."""
+    if q.get("input_format") == eia.FORMAT:
+        return eia.weekly_series(data, q)
+    if q.get("input_format") is not None:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown question input format")
+    return parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+
+
+def verify_source_format(q, loc):
+    if loc.get("format") != q.get("input_format"):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="archive format differs from frozen question")
+    if q.get("input_format") == eia.FORMAT:
+        if (loc.get("parser") != eia.PARSER or loc.get("time_basis") != "response_complete" or
+                loc.get("availability_basis") != "FirstFetch" or loc.get("payload_kind") != "ObservedPayload" or
+                loc.get("http_status") != 200):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="API input lacks completed-payload vintage evidence")
 
 
 def parse_cer_runs(data, region):
@@ -563,10 +588,19 @@ def resolve_inputs(q, ledger, as_of=None):
     """Select one archive vintage per input URL, optionally bounded by verified fetch completion."""
     cutoff = None if as_of is None else input_instant(as_of, "inputs_as_of")
     by_url = {url: [] for url in q["input_urls"]}
-    for row in ff.read_jsonl(os.path.join(ledger, "inputs.jsonl")):
+    for row in eia.read_receipts(os.path.join(ledger, "inputs.jsonl")):
         if row["url"] in by_url:
             by_url[row["url"]].append(row)
 
+    if as_of is None and q.get("input_format") == eia.FORMAT:
+        completed = [row["utc"] for rows in by_url.values() for row in rows
+                     if row.get("time_basis") == "response_complete" and row.get("format") == eia.FORMAT
+                     and input_instant(row.get("utc"), "utc") <= ff.epoch(ff.iso(ff.now()))]
+        if not completed:
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="no completed API fetch is visible yet")
+        as_of = max(completed, key=lambda stamp: input_instant(stamp, "utc"))
+        cutoff = input_instant(as_of, "inputs_as_of")
     out = []
     for url in q["input_urls"]:
         candidates = by_url[url]
@@ -591,7 +625,10 @@ def resolve_inputs(q, ledger, as_of=None):
             if any(any(other[key] != row[key] for key in ("blake3", "bytes", "source_id")) for other in tied[1:]):
                 raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=row["utc"],
                                  detail="conflicting archive payloads at the same fetch completion")
+        verify_source_format(q, row)
         locator = {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
+        if row.get("format") == eia.FORMAT:
+            locator.update({k: row[k] for k in ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status")})
         if cutoff is not None:
             locator.update(time_basis="response_complete", inputs_as_of=as_of)
         out.append(locator)
@@ -659,6 +696,7 @@ def archived_models(q, store, grants, terms, cache):
         raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs differ from the frozen question")
     cutoff = inputs[0].get("inputs_as_of")
     for loc in inputs:
+        verify_source_format(q, loc)
         if loc.get("inputs_as_of") != cutoff:
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs have different as-of cutoffs")
         if cutoff is not None and (loc.get("time_basis") != "response_complete" or
@@ -671,7 +709,7 @@ def archived_models(q, store, grants, terms, cache):
         if len(cache[digest]) != loc["bytes"]:
             raise ff.Refused(505, "digest_mismatch", 8, digest=digest, detail="archive length differs from locator")
     data = cache[inputs[0]["blake3"]]
-    series = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+    series = parse_source(q, data)
     if not series:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no observations in series")
     if cutoff is not None and series[-1][0] > dt.date.fromisoformat(cutoff[:10]):
@@ -1055,7 +1093,7 @@ def first_observed(q, ledger, store, as_of):
     target = dt.date.fromisoformat(q["target_week"])
     url = q["input_urls"][0]
     candidates = {}
-    for loc in ff.read_jsonl(ledger.p("inputs.jsonl")):
+    for loc in eia.read_receipts(ledger.p("inputs.jsonl")):
         if loc.get("url") == url and loc.get("time_basis") == "response_complete":
             instant = input_instant(loc.get("utc"), "utc")
             if instant <= as_of:
@@ -1066,11 +1104,12 @@ def first_observed(q, ledger, store, as_of):
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="unverified resolver fetch")
         if any((row.get("blake3"), row.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for row in group):
             raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=loc["utc"], detail="conflicting fetch records")
+        verify_source_format(q, loc)
         data = load_input(loc.get("blake3"), store)
         if len(data) != loc.get("bytes"):
             raise ff.Refused(505, "digest_mismatch", 8, digest=loc["blake3"], detail="resolver archive length differs")
         try:
-            series = parse_cer_runs(data, q["cer_region"]) if q["family"] == "F3" else parse_eia_leaf(data)
+            series = parse_source(q, data)
         except (ValueError, ArithmeticError, KeyError) as exc:
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="malformed resolver series") from exc
         if not series:
@@ -1415,7 +1454,7 @@ def cmd_fetch(a):
         qs = json.load(fh)
     rows = []
     for src in qs["inputs"]:
-        rows.append(fetch_input(src["url"], src["source_id"], a.store, os.path.join(a.ledger, "inputs.jsonl")))
+        rows.append(fetch_input(src["url"], src["source_id"], a.store, os.path.join(a.ledger, "inputs.jsonl"), src.get("format")))
         time.sleep(1)
     return {"fetched": rows}
 
@@ -1429,8 +1468,8 @@ def main(argv=None):
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
-    ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
     ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
+    ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
     ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
     ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
