@@ -6,6 +6,7 @@ from fractions import Fraction
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -182,6 +183,76 @@ class RefineryQuality(unittest.TestCase):
             with self.subTest(overrides=overrides), self.assertRaises(ff.Refused) as caught:
                 self.report(charge_url=url, **overrides)
             self.assertEqual(caught.exception.code, code)
+
+    def slate(self):
+        components = [{"id": "heavy", "charge": "50", "api_gravity": "10", "sulfur_percent": "2"},
+                      {"id": "light", "charge": "50", "api_gravity": "45.375", "sulfur_percent": "0.2"}]
+        return {"schema": "forl.crude.charged-slate.v1", "unit": "thousand barrels", "region": "PADD 3",
+                "tolerances": {"charge_thousand_barrels": "1", "api_degrees": "0.01",
+                               "sulfur_percentage_points": "0.01"},
+                "months": [{"period": "2023-01", "components": components}, {"period": "2023-02", "components": []}]}
+
+    def test_cli_validates_candidate_charge_and_quality_on_their_own_bases(self):
+        rows = gulf_rows()[:4]
+        for row, value in zip(rows, ("25.72", "1.22", "34.2", "1.2")):
+            row["value"] = value
+        self.capture(rows)
+        url, _ = self.charge(["101", "0"])
+        case = self.slate()
+        with tempfile.TemporaryDirectory() as temp:
+            f = Path(temp) / "slate.json"
+            f.write_text(json.dumps(case))
+            cmd = [sys.executable, quality.__file__, "--region", "PADD 3", "--start", "2023-01", "--end", "2023-02",
+                   "--quality-url", URL, "--charge-url", url, "--slate-case", str(f), "--as-of", ff.iso(APRIL),
+                   "--store", self.archive.store, "--ledger", self.archive.ledger, *transport.BUDGET]
+            run = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        check = json.loads(run.stdout)["slate_check"]
+        self.assertEqual(check["case_digest"], ff.b3(ff.canonical(case)))
+        self.assertEqual(check["quality_comparison_basis"], "AssumeReportedQualityRepresentsCharge")
+        self.assertEqual(check["outside_tolerance_months"], ["2023-01"])
+        self.assertEqual(check["incompletely_compared_months"], ["2023-02"])
+        jan, feb = [row["checks"] for row in check["months"]]
+        self.assertEqual((jan["charge"]["residual"], jan["charge"]["status"]), ("-1", "WithinTolerance"))
+        self.assertEqual(jan["api_gravity"]["modeled"], "463/18")
+        self.assertEqual(jan["api_gravity"]["status"], "WithinTolerance")
+        self.assertEqual((jan["sulfur_percent"]["residual"], jan["sulfur_percent"]["excess_over_tolerance"]),
+                         ("-1/50", "1/100"))
+        self.assertEqual((feb["charge"]["status"], feb["api_gravity"]["status"]), ("WithinTolerance", "Unavailable"))
+
+    def test_exact_threshold_precedes_rounding_and_withheld_is_inconclusive(self):
+        case = self.slate()
+        rows = gulf_rows()[:4]
+        rows[0].update(value="25.72")
+        rows[1].update(value="W")
+        self.capture(rows)
+        url, _ = self.charge(["100", "0"])
+        # 463/18 displays as 25.72 while the actual difference is 1/450 degree.
+        case["tolerances"]["api_degrees"] = "0.002"
+        result = self.report(end="2023-02", charge_url=url, slate_case=case)["slate_check"]
+        jan = result["months"][0]["checks"]
+        self.assertEqual(jan["api_gravity"]["status"], "OutsideTolerance")
+        self.assertEqual(jan["api_gravity"]["excess_over_tolerance"], "1/4500")
+        self.assertEqual(jan["sulfur_percent"]["status"], "Unavailable")
+        self.assertIsNone(jan["sulfur_percent"]["residual"])
+
+    def test_reject_mismatched_or_ambiguous_slate_inputs(self):
+        observations = [dict(period="2023-01", charge="100", api_gravity="25.72", sulfur_percent="1.2"),
+                        dict(period="2023-02", charge="0", api_gravity=None, sulfur_percent=None)]
+        for mutate in (lambda c: c.update(region="US"), lambda c: c.update(unit="barrels per day"),
+                       lambda c: c["tolerances"].update(api_degrees=-1),
+                       lambda c: c["months"].reverse(),
+                       lambda c: c["months"][0]["components"][1].update(id="heavy"),
+                       lambda c: c["months"][0]["components"][0].update(api_gravity="-131.5"),
+                       lambda c: c["months"][0]["components"][0].update(sulfur_percent="100.1"),
+                       lambda c: c["months"][0]["components"][0].update(charge="-1")):
+            case = self.slate()
+            mutate(case)
+            with self.subTest(case=case), self.assertRaises(ff.Refused) as caught:
+                quality.check_slate(case, "PADD 3", observations)
+            self.assertEqual(caught.exception.code, 902)
+        with self.assertRaises(ff.Refused):
+            self.report(slate_case=self.slate())
 
     def test_refuse_wrong_table_and_partial_month(self):
         other = URL.replace("pnp/crq", "pnp/inpt2")

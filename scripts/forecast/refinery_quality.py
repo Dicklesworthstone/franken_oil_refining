@@ -19,6 +19,19 @@ that month's charge. API gravity is pooled via volume-weighted specific gravity 
 pooled by estimated crude mass. The output records the charge covered by each property and rounds
 the resulting qualities to two decimal places. --split-month YYYY-MM compares adjacent windows on
 either side of the specified month, the first month of the second window.
+
+Use --charge-url and --slate-case FILE to compare an assumed charged slate with all three reported
+observations. The case declares both the modeled region and its monthly components, for example
+
+  {"schema":"forl.crude.charged-slate.v1","region":"PADD 3","unit":"thousand barrels",
+   "tolerances":{"charge_thousand_barrels":"1","api_degrees":"0.01","sulfur_percentage_points":"0.01"},
+   "months":[{"period":"2023-01","components":[
+     {"id":"A","charge":"200000","api_gravity":"34","sulfur_percent":"1.1"},
+     {"id":"B","charge":"52976","api_gravity":"35","sulfur_percent":"1.4"}]}]}
+
+Include each month in the reporting window exactly once. Quantities and tolerances are exact
+strings. Residuals use predicted minus reported. Quality checks are conditional on correspondence
+between EIA-810's reported basis and refinery charge.
 """
 import argparse
 import calendar
@@ -104,32 +117,36 @@ def changes(left, right):
     return result
 
 
-def charge_window(months):
-    """Pool the monthly regional observations using volume, density and sulfur mass."""
+def pooled_quality(components):
+    """Pool volume, density and sulfur mass using exact rational quantities."""
     total_charge = gravity_charge = sulfur_charge = mass = sulfur_mass_percent = Fraction(0)
-    days = 0
-    for month in months:
-        year, number = map(int, month["period"].split("-"))
-        days += calendar.monthrange(year, number)[1]
-        charge = Fraction(month["charge"])
+    for component in components:
+        charge = Fraction(component["charge"])
         total_charge += charge
-        if month["api_gravity"] is None or not charge:
+        if component["api_gravity"] is None or not charge:
             continue
-        gravity = Fraction(month["api_gravity"])
-        # EIA-810 form instructions convert to specific gravity before pooling by volume.
-        density = Fraction("141.5") / (Fraction("131.5") + gravity)
-        monthly_mass = charge * density
+        gravity = Fraction(component["api_gravity"])
+        # EIA-810 converts API gravity to specific gravity before pooling by volume.
+        component_mass = charge * Fraction("141.5") / (Fraction("131.5") + gravity)
         gravity_charge += charge
-        mass += monthly_mass
-        if month["sulfur_percent"] is not None:
+        mass += component_mass
+        if component["sulfur_percent"] is not None:
             sulfur_charge += charge
-            sulfur_mass_percent += monthly_mass * Fraction(month["sulfur_percent"])
-    api = Fraction("141.5") * total_charge / mass - Fraction("131.5") if mass and gravity_charge == total_charge else None
+            sulfur_mass_percent += component_mass * Fraction(component["sulfur_percent"])
+    api = None
+    if mass and gravity_charge == total_charge:
+        api = Fraction("141.5") * total_charge / mass - Fraction("131.5")
     sulfur = sulfur_mass_percent / mass if mass and sulfur_charge == total_charge else None
+    return total_charge, api, sulfur, {"api_gravity": str(gravity_charge), "sulfur_percent": str(sulfur_charge)}
+
+
+def charge_window(months):
+    total_charge, api, sulfur, covered = pooled_quality(months)
+    days = sum(calendar.monthrange(*map(int, m["period"].split("-")))[1] for m in months)
     daily_charge = total_charge / days
     result = {"start": months[0]["period"], "end": months[-1]["period"], "days": days,
               "charge_thousand_barrels": str(total_charge), "mean_daily_charge_thousand_barrels": str(daily_charge),
-              "charge_covered_thousand_barrels": {"api_gravity": str(gravity_charge), "sulfur_percent": str(sulfur_charge)},
+              "charge_covered_thousand_barrels": covered,
               "api_gravity": display_quality(api), "sulfur_percent": display_quality(sulfur)}
     return result, (api, sulfur, daily_charge)
 
@@ -163,9 +180,74 @@ def charge_summary(region, periods, cutoff, charge_url, ledger, store, months, s
     return result
 
 
-def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=None, split_month=None):
+SLATE_CHECKS = {"charge": "charge_thousand_barrels", "api_gravity": "api_degrees",
+                "sulfur_percent": "sulfur_percentage_points"}
+
+
+def declared_components(month):
+    if not isinstance(month, dict) or set(month) != {"period", "components"} or not isinstance(month["components"], list):
+        eia.unsupported("each charged slate month needs a period and a component list")
+    components, ids = [], set()
+    for row in month["components"]:
+        if not isinstance(row, dict) or set(row) != {"id", *SLATE_CHECKS}:
+            eia.unsupported("each component needs id, charge, api_gravity and sulfur_percent")
+        identity = row["id"]
+        if not isinstance(identity, str) or not identity.strip() or identity in ids:
+            eia.unsupported("component identifiers must be distinct nonempty strings within a month")
+        ids.add(identity)
+        gravity = row["api_gravity"]
+        if isinstance(gravity, str) and gravity.startswith("-"):
+            gravity = -stock.exact(gravity[1:])
+        else:
+            gravity = stock.exact(gravity)
+        sulfur = stock.exact(row["sulfur_percent"])
+        if gravity <= Fraction("-131.5") or sulfur > 100:
+            eia.unsupported("declared component has physically invalid gravity or sulfur content")
+        components.append({"charge": stock.exact(row["charge"]), "api_gravity": gravity, "sulfur_percent": sulfur})
+    return components
+
+
+def check_slate(case, region, observations):
+    if not isinstance(case, dict) or set(case) != {"schema", "region", "unit", "tolerances", "months"}:
+        eia.unsupported("expected a regional charged-slate case with units, tolerances and months")
+    if case["schema"] != "forl.crude.charged-slate.v1" or case["region"] != region or case["unit"] != stock.UNIT:
+        eia.unsupported("charged-slate schema, region or volume units differ from the report")
+    if not isinstance(case["tolerances"], dict) or set(case["tolerances"]) != set(SLATE_CHECKS.values()):
+        eia.unsupported("declare an absolute tolerance for charge, API gravity and sulfur percentage points")
+    tolerances = {key: stock.exact(value) for key, value in case["tolerances"].items()}
+    if not isinstance(case["months"], list) or len(case["months"]) != len(observations):
+        eia.unsupported("charged-slate case must cover every reporting month")
+    months = []
+    for candidate, observed in zip(case["months"], observations):
+        components = declared_components(candidate)
+        if candidate["period"] != observed["period"]:
+            eia.unsupported("charged-slate periods must match the reporting window in calendar order")
+        volume, api, sulfur, _ = pooled_quality(components)
+        checks = {}
+        modeled_values = {"charge": volume, "api_gravity": api, "sulfur_percent": sulfur}
+        for name, unit in SLATE_CHECKS.items():
+            modeled, actual = modeled_values[name], observed[name]
+            # A zero-charge month has no charged blend even if quality on a receipts basis was reported.
+            comparable = modeled is not None and actual is not None and (name == "charge" or Fraction(observed["charge"]) > 0)
+            residual = modeled - Fraction(actual) if comparable else None
+            outside = abs(residual) - tolerances[unit] if comparable else None
+            status = "Unavailable" if outside is None else ("OutsideTolerance" if outside > 0 else "WithinTolerance")
+            checks[name] = {"status": status, "modeled": str(modeled) if modeled is not None else None,
+                            "reported": actual, "residual": str(residual) if comparable else None,
+                            "excess_over_tolerance": str(max(0, outside)) if comparable else None}
+        months.append({"period": candidate["period"], "component_count": len(components), "checks": checks})
+    outside = [m["period"] for m in months if any(c["status"] == "OutsideTolerance" for c in m["checks"].values())]
+    incomplete = [m["period"] for m in months if any(c["status"] == "Unavailable" for c in m["checks"].values())]
+    return {"case_digest": ff.b3(ff.canonical(case)), "tolerances": case["tolerances"],
+            "evidence_class": "DeclaredAssumptions", "quality_comparison_basis": "AssumeReportedQualityRepresentsCharge",
+            "outside_tolerance_months": outside, "incompletely_compared_months": incomplete, "months": months}
+
+
+def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=None, split_month=None, slate_case=None):
     if region not in stock.REGIONS:
         eia.unsupported("expected US or PADD 1 through PADD 5")
+    if slate_case is not None and not charge_url:
+        eia.unsupported("charged-slate checks require archived refinery-only charge")
     periods = month_window(start, end, cutoff)
     if split_month is not None and (not charge_url or split_month not in periods[1:]):
         eia.unsupported("split-month requires a charge query and at least one complete month on each side")
@@ -182,6 +264,8 @@ def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=No
             "gate_eligible": False}
     if charge_url:
         result.update(charge_summary(region, periods, cutoff, charge_url, ledger, store, months, split_month))
+    if slate_case is not None:
+        result["slate_check"] = check_slate(slate_case, region, months)
     return result
 
 
@@ -192,14 +276,18 @@ def main(argv=None):
         parser.add_argument("--" + flag, required=True)
     parser.add_argument("--charge-url", help="captured PSM refinery crude input query")
     parser.add_argument("--split-month", help="first month of the second charge-weighted window")
+    parser.add_argument("--slate-case", help="declared monthly regional charged slate, as JSON")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        case = stock.read_case(args.slate_case) if args.slate_case else None
+        if args.slate_case and not isinstance(case, dict):
+            eia.unsupported("charged-slate case must be a JSON object")
         result = report(args.region, args.start, args.end, args.as_of, args.quality_url, args.ledger, args.store,
-                        args.charge_url, args.split_month)
+                        args.charge_url, args.split_month, case)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0
     except ff.Refused as exc:
