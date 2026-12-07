@@ -1,0 +1,30 @@
+{
+  "source_id": "SRC:CA-12",
+  "publisher": "Canada Energy Regulator",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada/",
+  "attribution": "Contains information licensed under the Open Government Licence – Canada. Source: Canada Energy Regulator.",
+  "captured_utc": "2026-12-07T20:27:20.407839Z",
+  "sample_note": "Eight unchanged CSV records selected from the live full-history payload and reserialized as CSV; this is a parser fixture, not a historical availability receipt.",
+  "sample_row_indices": [
+    0,
+    1,
+    2,
+    188,
+    453,
+    1313,
+    1314,
+    1315
+  ],
+  "upstream": {
+    "data": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/apportionment.csv",
+      "bytes": 154131,
+      "blake3": "blake3:59047672dcf5bd8be8697833745da3aef8b2e432e43f4109db236382ea0e1181"
+    },
+    "dictionary": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/oil-pipeline-apportionment-data-dictionary.csv",
+      "bytes": 924,
+      "blake3": "blake3:4bf14d4064a7e9e0850d1e0dbec60be737c6b2fc761a43959f32200c4e571edd"
+    }
+  }
+}
