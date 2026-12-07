@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 import forl_forecast as ff
 import test_wpsr_history as history
@@ -51,6 +52,47 @@ class Throughput(unittest.TestCase):
                            (raw.replace(b"Gross Inputs", b"Unrelated Inputs", 1), "2017-09-01")]:
             with self.assertRaises(ff.Refused):
                 runs.parse_table2(data, week)
+
+    def test_harvey_three_week_volume_and_missing_fourth_week(self):
+        case = json.loads((history.FIXTURES / "harvey_padd3_utilization.json").read_text())
+        with mock.patch.object(history.wr.urllib.request, "urlopen", side_effect=self.archive.response):
+            for stamp in ("2017_09_13", "2017_09_20"):
+                url = next(url for url, row in self.archive.receipts.items() if row["path"] == stamp + "/edition.html")
+                history.wr.capture(url, self.ledger, self.store, tables=(2,))
+        cutoff = "2017-09-30T00:00:00Z"
+        full = runs.event(self.ledger, self.store, dict(case, last_week="2017-09-15"), cutoff)
+        self.assertEqual(full["baseline"]["crude_inputs"], "9293")
+        self.assertEqual([r["crude_inputs"] for r in full["observations"]], ["6026", "5721", "6982"])
+        self.assertEqual(full["window_volume_change_thousand_barrels"],
+                         {"crude_inputs": "-64050", "gross_inputs": "-62048"})
+        self.assertEqual(full["observations"][0]["change_from_baseline"],
+                         {"crude_inputs": "-3267", "gross_inputs": "-3180", "operable_capacity": "0",
+                          "utilization": "-163/5"})
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(runs.main(["event", "--case", str(history.FIXTURES / "harvey_padd3_utilization.json"),
+                                        "--ledger", self.ledger, "--store", self.store, "--as-of", cutoff,
+                                        "--cores", "1", "--mem-gb", "1", "--wall-min", "1"]), 0)
+        partial = json.loads(output.getvalue())
+        self.assertEqual((partial["weeks_observed"], partial["weeks_requested"]), (3, 4))
+        self.assertEqual(partial["missing_reporting_weeks"], ["2017-09-22"])
+        self.assertEqual(partial["observed_weeks_volume_change_thousand_barrels"],
+                         full["window_volume_change_thousand_barrels"])
+        self.assertIsNone(partial["window_volume_change_thousand_barrels"])
+
+    def test_event_preserves_positive_differences_and_lookahead_rules(self):
+        case = json.loads((history.FIXTURES / "harvey_padd3_utilization.json").read_text())
+        case.update(series=history.wr.series(2, 1), last_week="2017-09-01")
+        result = runs.event(self.ledger, self.store, case, "2017-09-09T00:00:00Z")
+        self.assertEqual(result["window_volume_change_thousand_barrels"]["crude_inputs"], "147")
+        unseen = runs.event(self.ledger, self.store, case, case["decision_at"])
+        self.assertIsNone(unseen["observed_weeks_volume_change_thousand_barrels"])
+        with self.assertRaises(ff.Refused) as caught:
+            runs.event(self.ledger, self.store, dict(case, decision_at="2017-09-07T12:00:00Z"),
+                       "2017-09-09T00:00:00Z")
+        self.assertEqual(caught.exception.code, 510)
+        with self.assertRaises(ff.Refused):
+            runs.event(self.ledger, self.store, dict(case, series=history.CRUDE), "2017-09-09T00:00:00Z")
 
     def test_profile_cli(self):
         args = ["profile", "--ledger", self.ledger, "--store", self.store, "--week", "2017-09-01",
