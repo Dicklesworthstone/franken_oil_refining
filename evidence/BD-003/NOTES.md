@@ -33,9 +33,9 @@ Captured on 2026-11-30 (UTC) by `scripts/e2e/bd_003_ep724.sh`, with a declared b
 
 ## Still to do before 2026-12-31
 
-- **Supplementary sweep:** STB updates the consolidated workbook weekly. Run `scripts/e2e/bd_003_ep724.sh` again
-  in the last days of December. A rerun is a replay: the WK0-10 row is never rewritten, and new or changed files go
-  to a supplementary manifest. That sweep is the last chance to capture the workbook's final edition.
+- **Supplementary sweep:** Run `scripts/e2e/bd_003_ep724.sh --supplementary` in the last days of December to
+  capture the dated consolidated workbooks advertised by STB, along with the current index and terms. Each sweep
+  writes a separate receipt and manifest. WK0-10 keeps its original vintage.
 - **Owner decision:** whether 20 publisher-gone files, each with its mirror recorded, are an acceptable gap for arm
   00a, or whether the corpus stays `Partial`.
 
