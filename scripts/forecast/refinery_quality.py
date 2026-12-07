@@ -12,8 +12,16 @@ For example, select both quality series for Gulf Coast refineries with
 The publisher reports weighted-average API gravity and sulfur for domestic and foreign crude together.
 Form EIA-810 permits respondents to report qualities on a receipts or inputs basis. Monthly observations
 retain that scope. Changes are differences of the reported qualities, in degrees API and percentage points.
+
+Use --charge-url with a captured petroleum/pnp/inpt2 query for refinery-only crude net input (MBBL)
+to compute a charge-weighted equivalent blend. Each month's reported quality is assumed to represent
+that month's charge. API gravity is pooled via volume-weighted specific gravity at 60 F. Sulfur is
+pooled by estimated crude mass. The output records the charge covered by each property and rounds
+the resulting qualities to two decimal places. --split-month YYYY-MM compares adjacent windows on
+either side of the specified month, the first month of the second window.
 """
 import argparse
+import calendar
 from fractions import Fraction
 import json
 import math
@@ -96,21 +104,85 @@ def changes(left, right):
     return result
 
 
-def report(region, start, end, cutoff, quality_url, ledger, store):
+def charge_window(months):
+    """Pool the monthly regional observations using volume, density and sulfur mass."""
+    total_charge = gravity_charge = sulfur_charge = mass = sulfur_mass_percent = Fraction(0)
+    days = 0
+    for month in months:
+        year, number = map(int, month["period"].split("-"))
+        days += calendar.monthrange(year, number)[1]
+        charge = Fraction(month["charge"])
+        total_charge += charge
+        if month["api_gravity"] is None or not charge:
+            continue
+        gravity = Fraction(month["api_gravity"])
+        # EIA-810 form instructions convert to specific gravity before pooling by volume.
+        density = Fraction("141.5") / (Fraction("131.5") + gravity)
+        monthly_mass = charge * density
+        gravity_charge += charge
+        mass += monthly_mass
+        if month["sulfur_percent"] is not None:
+            sulfur_charge += charge
+            sulfur_mass_percent += monthly_mass * Fraction(month["sulfur_percent"])
+    api = Fraction("141.5") * total_charge / mass - Fraction("131.5") if mass and gravity_charge == total_charge else None
+    sulfur = sulfur_mass_percent / mass if mass and sulfur_charge == total_charge else None
+    daily_charge = total_charge / days
+    result = {"start": months[0]["period"], "end": months[-1]["period"], "days": days,
+              "charge_thousand_barrels": str(total_charge), "mean_daily_charge_thousand_barrels": str(daily_charge),
+              "charge_covered_thousand_barrels": {"api_gravity": str(gravity_charge), "sulfur_percent": str(sulfur_charge)},
+              "api_gravity": display_quality(api), "sulfur_percent": display_quality(sulfur)}
+    return result, (api, sulfur, daily_charge)
+
+
+def display_quality(value):
+    """Round to the two-decimal reporting precision, using the exact rational value."""
+    if value is None:
+        return None
+    hundredths = round(value * 100)
+    sign = "-" if hundredths < 0 else ""
+    return f"{sign}{abs(hundredths) // 100}.{abs(hundredths) % 100:02}"
+
+
+def charge_summary(region, periods, cutoff, charge_url, ledger, store, months, split_month):
+    snapshot = eia.as_of(charge_url, SOURCE, ledger, store, cutoff)
+    charge_source = stock.apply_charge({"url": charge_url, "as_of": cutoff},
+                                       {"region": region, "months": months}, snapshot)
+    window, _ = charge_window(months)
+    result = {"charge_source": charge_source, "equivalent_blend": window,
+              "blend_basis": "MonthlyReportedQualitiesAppliedToRefineryCharge",
+              "blend_evidence_class": "InferredFromAggregates", "quality_decimals": 2}
+    if split_month:
+        split = periods.index(split_month)
+        before, before_values = charge_window(months[:split])
+        after, after_values = charge_window(months[split:])
+        deltas = [b - a if a is not None and b is not None else None for a, b in zip(before_values, after_values)]
+        result["comparison"] = {"before": before, "after": after,
+                                "change": {"api_degrees": display_quality(deltas[0]),
+                                           "sulfur_percentage_points": display_quality(deltas[1]),
+                                           "mean_daily_charge_thousand_barrels": str(deltas[2])}}
+    return result
+
+
+def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=None, split_month=None):
     if region not in stock.REGIONS:
         eia.unsupported("expected US or PADD 1 through PADD 5")
     periods = month_window(start, end, cutoff)
+    if split_month is not None and (not charge_url or split_month not in periods[1:]):
+        eia.unsupported("split-month requires a charge query and at least one complete month on each side")
     snapshot = eia.as_of(quality_url, SOURCE, ledger, store, cutoff)
     series, months = quality_rows(region, quality_url, snapshot, periods)
     for earlier, later in zip(months, months[1:]):
         later["change_from_preceding_month"] = changes(earlier, later)
-    return {"schema": "forl.crude.refinery-quality.v1", "region": region, "start": start, "end": end,
+    result = {"schema": "forl.crude.refinery-quality.v1", "region": region, "start": start, "end": end,
             "as_of": cutoff, "basis": "EIA810DomesticAndForeignCrudeReceiptsOrInputs",
             "units": {"api_gravity": "degrees API at 60 F", "sulfur_percent": "percent by weight"},
             "quality_source": {"source_id": SOURCE, "archive": snapshot["archive"], "series": series},
             "months": months, "change_first_to_last": changes(months[0], months[-1]),
             "paired_months": sum(all(m[name] is not None for name in PROPERTIES) for m in months),
             "gate_eligible": False}
+    if charge_url:
+        result.update(charge_summary(region, periods, cutoff, charge_url, ledger, store, months, split_month))
+    return result
 
 
 def main(argv=None):
@@ -118,13 +190,16 @@ def main(argv=None):
     parser.add_argument("--region", required=True, choices=sorted(stock.REGIONS))
     for flag in ("quality-url", "start", "end", "as-of", "ledger", "store"):
         parser.add_argument("--" + flag, required=True)
+    parser.add_argument("--charge-url", help="captured PSM refinery crude input query")
+    parser.add_argument("--split-month", help="first month of the second charge-weighted window")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = report(args.region, args.start, args.end, args.as_of, args.quality_url, args.ledger, args.store)
+        result = report(args.region, args.start, args.end, args.as_of, args.quality_url, args.ledger, args.store,
+                        args.charge_url, args.split_month)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0
     except ff.Refused as exc:

@@ -2,6 +2,7 @@
 import copy
 import datetime as dt
 import json
+from fractions import Fraction
 from pathlib import Path
 import subprocess
 import sys
@@ -120,6 +121,67 @@ class RefineryQuality(unittest.TestCase):
         with self.assertRaises(ff.Refused) as caught:
             self.report()
         self.assertEqual(caught.exception.code, 505)
+
+    def charge(self, values, stamp=APRIL, area="R30"):
+        url = URL.replace("pnp/crq", "pnp/inpt2")
+        periods = ["2023-01", "2023-02", "2023-03"]
+        rows = [dict(period=period, duoarea=area, product="EPC0", process="YIY", units="MBBL",
+                     series=f"MCRRO_{area}_1", value=value) for period, value in zip(periods, values)]
+        return url, self.capture(rows, stamp, url)
+
+    def test_gulf_blend_comparison_uses_charge_and_calendar_days(self):
+        self.capture(gulf_rows())
+        url, receipt = self.charge(["252976", "224632", "261306"])
+        result = self.report(charge_url=url, split_month="2023-03")
+        window = result["equivalent_blend"]
+        self.assertEqual(window["charge_thousand_barrels"], "738914")
+        self.assertEqual(Fraction(window["mean_daily_charge_thousand_barrels"]), Fraction(738914, 90))
+        self.assertEqual(result["charge_source"]["archive"]["blake3"], receipt["blake3"])
+        before = result["comparison"]["before"]
+        self.assertEqual((before["api_gravity"], before["sulfur_percent"]), ("33.93", "1.20"))
+        delta = result["comparison"]["change"]
+        self.assertEqual((delta["api_degrees"], delta["sulfur_percentage_points"]), ("0.06", "0.04"))
+        self.assertEqual(Fraction(delta["mean_daily_charge_thousand_barrels"]),
+                         Fraction(261306, 31) - Fraction(477608, 59))
+
+    def test_conversion_via_density_and_mass_weighted_sulfur(self):
+        # Specific gravities 1.0 and 0.8 at equal volume. The pooled density is 0.9.
+        rows = gulf_rows()[:4]
+        for row, value in zip(rows, ("10", "2", "45.375", "0.2")):
+            row["value"] = value
+        self.capture(rows)
+        url, _ = self.charge(["50", "50"])
+        result = self.report(charge_url=url, end="2023-02")
+        window = result["equivalent_blend"]
+        self.assertEqual(window["api_gravity"], "25.72")
+        self.assertEqual(window["sulfur_percent"], "1.20")
+        self.assertEqual(window["charge_covered_thousand_barrels"], {"api_gravity": "100", "sulfur_percent": "100"})
+
+    def test_partial_and_zero_volume_windows_do_not_publish_partial_means(self):
+        rows = gulf_rows()
+        rows[3]["value"] = "W"
+        rows[4]["value"] = None
+        self.capture(rows)
+        url, _ = self.charge(["20", "10", "0"])
+        report = self.report(charge_url=url, split_month="2023-03")
+        whole = report["equivalent_blend"]
+        self.assertIsNone(whole["sulfur_percent"])
+        self.assertIsNotNone(whole["api_gravity"])
+        self.assertEqual(whole["charge_covered_thousand_barrels"], {"api_gravity": "30", "sulfur_percent": "20"})
+        after = report["comparison"]["after"]
+        self.assertEqual((after["charge_thousand_barrels"], after["api_gravity"], after["sulfur_percent"]),
+                         ("0", None, None))
+        self.assertIsNone(report["comparison"]["change"]["api_degrees"])
+        self.assertIsNone(report["comparison"]["change"]["sulfur_percentage_points"])
+
+    def test_charge_window_authenticates_both_sources_and_requires_complete_charge(self):
+        self.capture(gulf_rows())
+        url, _ = self.charge(["20", "30"], JUNE)
+        for overrides, code in (({"end": "2023-02"}, 510), ({"cutoff": ff.iso(JUNE)}, 506),
+                                ({"split_month": "2023-01"}, 902), ({"split_month": "2023-04"}, 902)):
+            with self.subTest(overrides=overrides), self.assertRaises(ff.Refused) as caught:
+                self.report(charge_url=url, **overrides)
+            self.assertEqual(caught.exception.code, code)
 
     def test_refuse_wrong_table_and_partial_month(self):
         other = URL.replace("pnp/crq", "pnp/inpt2")
