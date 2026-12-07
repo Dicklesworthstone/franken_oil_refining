@@ -9,6 +9,10 @@ monthly workbook. as-of with the same arguments and --as-of UTC verifies the
 last complete capture by that instant. Both commands take the same budget
 flags as summarize. A later download cannot establish earlier availability.
 
+quality adds --region 'PADD 3' --basis processing --heavy-below-api 22
+--sour-above-pct 1 to the as-of arguments. Each threshold is explicit. Shares
+use crude receipt volumes and bound the contribution of unclassified lines.
+
 Volumes are thousand barrels in the report month. Entry and processing districts
 are two separate geographies. A company-file sum includes reported lines only.
 """
@@ -17,6 +21,7 @@ import argparse
 from collections import Counter
 import datetime as dt
 from decimal import Decimal
+from fractions import Fraction
 import io
 import json
 import math
@@ -225,27 +230,108 @@ def fetch_input(ledger, store, period):
                              validate=lambda data: summarize(data, period))
 
 
-def as_of(ledger, store, cutoff, period):
-    url = source_url(period)
-    data, receipt = workbooks.select(ledger, store, cutoff, url=url, source_id=SOURCE, parser=PARSER)
+def verified_month(ledger, store, cutoff, period):
+    data, receipt = workbooks.select(ledger, store, cutoff, url=source_url(period), source_id=SOURCE, parser=PARSER)
     completed_month(period, receipt["utc"])
+    return data, receipt
+
+
+def as_of(ledger, store, cutoff, period):
+    data, receipt = verified_month(ledger, store, cutoff, period)
     return dict(summarize(data, period), as_of=cutoff, archive=receipt, availability_basis="FirstFetch")
+
+
+def declared_cut(value, field):
+    if not isinstance(value, str) or not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+        unsupported("quality thresholds must be explicit decimal strings")
+    cut = Decimal(value)
+    if field == "sulfur" and not 0 <= cut <= 100:
+        unsupported("sour sulfur threshold must be between 0 and 100 weight percent")
+    return cut
+
+
+def share_result(classified, total):
+    confirmed, excluded = classified[True], classified[False]
+    unknown = total - confirmed - excluded
+    classified_volume = confirmed + excluded
+    low = str(Fraction(confirmed, total)) if total else None
+    high = str(Fraction(confirmed + unknown, total)) if total else None
+    return {"qualifying_volume": str(confirmed), "nonqualifying_volume": str(excluded),
+            "unclassified_volume": str(unknown), "share_of_classifiable_volume":
+                str(Fraction(confirmed, classified_volume)) if classified_volume else None,
+            "share_of_all_receipts": low if unknown == 0 else None,
+            "share_bounds_all_receipts": {"min": low, "max": high}}
+
+
+def quality_shares(data, period, region, basis, heavy_below_api, sour_above_pct):
+    """Volume-weighted heavy, sour and joint shares, with exact missing-measurement bounds."""
+    if region not in (*PADD, "US") or basis not in ("processing", "entry"):
+        unsupported("select US or a single PADD and specify processing or entry geography")
+    api_cut = declared_cut(heavy_below_api, "API")
+    sulfur_cut = declared_cut(sour_above_pct, "sulfur")
+    classes = {metric: Counter() for metric in ("heavy", "sour", "heavy_and_sour")}
+    total, count, placeholder, unassigned, outside = 0, 0, 0, 0, 0
+    for row in lines(data, period):
+        if row["product_code"] != CRUDE:
+            continue
+        amount, district_id = row["quantity"], row[basis + "_padd"]
+        if district_id == "Unassigned":
+            unassigned += amount
+            continue
+        if district_id not in PADD:
+            outside += amount
+            continue
+        if region != "US" and district_id != region:
+            continue
+        count += 1
+        total += amount
+        if row["placeholder"]:
+            placeholder += amount
+        api, sulfur = row["api_gravity"], row["sulfur_weight_pct"]
+        heavy = None if api is None else Decimal(api) < api_cut
+        sour = None if sulfur is None else Decimal(sulfur) > sulfur_cut
+        # A known failing measurement excludes a row from the joint event even when its other assay is missing.
+        joint = False if False in (heavy, sour) else None if None in (heavy, sour) else True
+        for metric, outcome in (("heavy", heavy), ("sour", sour), ("heavy_and_sour", joint)):
+            classes[metric][outcome] += amount
+    return {"schema": "forl.eia.company-import-quality.v1", "source_id": SOURCE, "parser": PARSER,
+            "publisher": "U.S. Energy Information Administration, Form EIA-814", "url": source_url(period),
+            "period": period, "region": region, "geography": basis, "national_scope": "PADD 1 through PADD 5",
+            "unit": UNIT, "share_unit": "fraction", "observation_kind": "ImportedReceiptsByCustomsMonth",
+            "heavy_api_gravity_below": str(api_cut), "sour_sulfur_weight_pct_above": str(sulfur_cut),
+            "crude_row_count": count, "reported_crude_receipts": str(total), "placeholder_crude_in_region": str(placeholder),
+            "unassigned_geography_in_workbook": str(unassigned), "outside_five_districts_in_workbook": str(outside),
+            "shares": {key: share_result(classified, total) for key, classified in classes.items()},
+            "qualification_asserted": False, "publication_authorized": False}
+
+
+def quality_as_of(ledger, store, cutoff, period, region, basis, heavy_below_api, sour_above_pct):
+    data, receipt = verified_month(ledger, store, cutoff, period)
+    result = quality_shares(data, period, region, basis, heavy_below_api, sour_above_pct)
+    return dict(result, as_of=cutoff, archive=receipt, availability_basis="FirstFetch")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["summarize", "fetch", "as-of"])
+    parser.add_argument("command", choices=["summarize", "fetch", "as-of", "quality"])
     parser.add_argument("--period", required=True, metavar="YYYY-MM")
     parser.add_argument("--workbook")
     parser.add_argument("--ledger")
     parser.add_argument("--store")
     parser.add_argument("--as-of")
+    parser.add_argument("--region", help="quality population: US (PADD 1–5) or a single PADD")
+    parser.add_argument("--basis", choices=("processing", "entry"), help="district basis for quality")
+    parser.add_argument("--heavy-below-api", help="strict upper API gravity cut for heavy crude")
+    parser.add_argument("--sour-above-pct", help="strict lower sulfur weight percent cut for sour crude")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        quality_args = (args.region, args.basis, args.heavy_below_api, args.sour_above_pct)
+        if args.command != "quality" and any(v is not None for v in quality_args):
+            unsupported("region, basis and assay thresholds apply only to quality")
         if args.command == "summarize":
             if not args.workbook or any((args.ledger, args.store, args.as_of)):
                 unsupported("summarize requires --workbook and --period")
@@ -259,6 +345,8 @@ def main(argv=None):
                 if args.as_of is not None:
                     unsupported("as-of applies only to reads")
                 result = fetch_input(args.ledger, args.store, args.period)
+            elif args.command == "quality":
+                result = quality_as_of(args.ledger, args.store, args.as_of, args.period, *quality_args)
             else:
                 result = as_of(args.ledger, args.store, args.as_of, args.period)
         print(json.dumps(result, sort_keys=True))

@@ -172,5 +172,61 @@ class CapturedImports(unittest.TestCase):
         self.assertEqual(caught.exception.code, 510)
 
 
+    def test_quality_by_volume_marginal_and_joint_intervals(self):
+        # Only the first line definitely satisfies both thresholds. An unknown assay can
+        # qualify the joint event only if its other assay has not already ruled it out.
+        data = workbook([row(1, QUANTITY=10, APIGRAVITY=20, SULFUR=1.2),
+                         row(2, QUANTITY=20, APIGRAVITY=22, SULFUR=None),
+                         row(3, QUANTITY=30, APIGRAVITY=None, SULFUR=1),
+                         row(4, QUANTITY=40, APIGRAVITY=None, SULFUR=1.1),
+                         row(5, QUANTITY=99, APIGRAVITY=12, SULFUR=1.7, PCOMP_PADD=5),
+                         row(6, QUANTITY=1000, PROD_CODE="840", PROD_NAME="Unfinished Oils, Heavy Gas Oils")])
+        self.capture(data, self.t1)
+        parameters = ["--region", "PADD 2", "--basis", "processing", "--heavy-below-api", "22",
+                      "--sour-above-pct", "1"]
+        code, result = cli("quality", *self.args, "--as-of", self.latest, *parameters)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reported_crude_receipts"], "100")
+        self.assertEqual(result["crude_row_count"], 4)
+        self.assertFalse(result["publication_authorized"])
+        shares = result["shares"]
+        self.assertEqual(shares["heavy"]["share_bounds_all_receipts"], {"min": "1/10", "max": "4/5"})
+        self.assertEqual(shares["sour"]["share_bounds_all_receipts"], {"min": "1/2", "max": "7/10"})
+        self.assertEqual(shares["heavy_and_sour"]["share_bounds_all_receipts"], {"min": "1/10", "max": "1/2"})
+        self.assertEqual(shares["heavy_and_sour"]["share_of_classifiable_volume"], "1/6")
+        self.assertIsNone(shares["heavy_and_sour"]["share_of_all_receipts"])
+        self.assertEqual(cli("as-of", *self.args, "--as-of", self.latest, *parameters)[1]["code"], 902)
+
+    def test_quality_uses_selected_geography_and_placeholder_volume(self):
+        data = workbook([row(QUANTITY=20, APIGRAVITY=10, PCOMP_RNAM="UNKNOWN PROCESSOR-IL"),
+                         row(2, QUANTITY=80, APIGRAVITY=30, PORT_PADD=5, PCOMP_PADD=2),
+                         row(3, QUANTITY=100, APIGRAVITY=35, PORT_PADD=6, PCOMP_PADD=None)])
+        process = company.quality_shares(data, MONTH, "PADD 2", "processing", "22", "1")
+        entry = company.quality_shares(data, MONTH, "PADD 1", "entry", "22", "1")
+        national = company.quality_shares(data, MONTH, "US", "entry", "22", "1")
+        self.assertEqual(process["unassigned_geography_in_workbook"], "100")
+        self.assertEqual(process["placeholder_crude_in_region"], "20")
+        self.assertEqual(process["shares"]["heavy"]["share_of_all_receipts"], "1/5")
+        self.assertEqual(entry["shares"]["heavy"]["share_of_all_receipts"], "1")
+        self.assertEqual(national["outside_five_districts_in_workbook"], "100")
+        self.assertEqual(national["reported_crude_receipts"], "100")
+        zero = company.quality_shares(data, MONTH, "PADD 4", "processing", "22", "1")
+        self.assertEqual(zero["reported_crude_receipts"], "0")
+        self.assertIsNone(zero["shares"]["heavy"]["share_bounds_all_receipts"]["min"])
+
+    def test_quality_requires_explicit_cutoffs_and_replays_visible_revision(self):
+        self.capture(workbook([row(QUANTITY=1, APIGRAVITY=15)]), self.t1)
+        self.capture(workbook([row(QUANTITY=1, APIGRAVITY=32)]), self.t2)
+        for cutoff, expected in ((self.t1, "1"), (self.latest, "0")):
+            result = company.quality_as_of(self.ledger, self.store, cutoff, MONTH, "PADD 2", "processing", "22", "1")
+            self.assertEqual(result["shares"]["heavy_and_sour"]["share_of_all_receipts"], expected)
+        for region, basis, api, sulfur in (("PADD 2", "processing", None, "1"), ("US", "entry", "NaN", "1"),
+                                            ("US", "entry", "22", "100.1"), ("IL", "entry", "22", "1"),
+                                            ("US", None, "22", "1")):
+            with self.assertRaises(ff.Refused) as caught:
+                company.quality_shares(workbook([row()]), MONTH, region, basis, api, sulfur)
+            self.assertEqual(caught.exception.code, 902)
+
+
 if __name__ == "__main__":
     unittest.main()
