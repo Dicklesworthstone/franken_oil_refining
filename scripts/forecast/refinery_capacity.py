@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Read the EIA-820 annual refinery census and report atmospheric capacity for each PADD and the US.
+
+  python scripts/forecast/refinery_capacity.py profile --xlsx refcap26.xlsx --year 2026 \
+    --cores 1 --mem-gb 1 --wall-min 2
+
+The reference date is January 1. Operating and idle capacity are components of
+operable capacity. Calendar-day and stream-day capacities have different bases.
+The report counts every census filing key, including facilities without a CDU.
+Only regional aggregates are emitted. The XLSX reader requires openpyxl.
+"""
+import argparse
+from collections import defaultdict
+import io
+import json
+import math
+import sys
+import zipfile
+from xml.etree.ElementTree import ParseError
+
+import eia_vintages as eia
+import forl_forecast as ff
+
+
+SOURCE = "SRC:EIA-06"
+COLUMNS = ("CORPORATION", "SURVEY", "PERIOD", "COMPANY_NAME", "RDIST_LABEL", "STATE_NAME",
+           "SITE", "PADD", "PRODUCT", "SUPPLY", "QUANTITY")
+AREAS = ("PADD 1", "PADD 2", "PADD 3", "PADD 4", "PADD 5")
+BASES = ("barrels_per_calendar_day", "barrels_per_stream_day")
+CDU = {f"Atmospheric Crude Distillation Capacity ({basis.replace('_', ' ')})": basis for basis in BASES}
+STATUS = {"TOTAL OPERABLE CAPACITY": "operable", "OPERATING CAPACITY": "operating", "IDLE CAPACITY": "idle"}
+PROJECTED = "TOTAL OPER CAP (PROJECTED, NEXT YEAR)"
+DOWNSTREAM = frozenset({
+    "CAT CRACKING: FRESH FEED", "CAT CRACKING: RECYCLED FEED", "CAT HYDROCRACKING, DISTILLATE",
+    "CAT HYDROCRACKING, GAS OIL", "CAT HYDROCRACKING, RESIDUAL", "CAT REFORMING: HIGH PRESSURE",
+    "CAT REFORMING: LOW PRESSURE", "DESULFURIZATION, DIESEL FUEL", "DESULFURIZATION, GASOLINE",
+    "DESULFURIZATION, HEAVY GAS OIL", "DESULFURIZATION, KEROSENE AND JET", "DESULFURIZATION, NAPHTHA/REFORMER FEED",
+    "DESULFURIZATION, OTHER", "DESULFURIZATION, OTHER DISTILLATE", "DESULFURIZATION, RESIDUAL",
+    "FUELS SOLVENT DEASPHALTING", "THERM CRACKING, DELAYED COKING", "THERM CRACKING, FLUID COKING",
+    "THERM CRACKING, OTHER (INCLDNG GAS OIL)", "THERM CRACKING, VISBREAKING", "VACUUM DISTILLATION",
+})
+PRODUCTION = frozenset({"ALKYLATES", "AROMATICS", "ASPHALT & ROAD OIL", "HYDROGEN (MMCFD)",
+                        "ISOMERIZATION (ISOBUTANE)", "ISOMERIZATION (ISOPENTANE/ISOHEXANE)",
+                        "LUBRICANTS", "PETCOKE,MARKET", "SULFUR (SHORT TONS/DAY)"})
+CURRENT_CHARGE_CD = "Downstream Charge Capacity, Current Year (barrels per calendar day)"
+CURRENT_CHARGE_SD = "Downstream Charge Capacity, Current Year (barrels per stream day)"
+NEXT_CHARGE_SD = "Downstream Charge Capacity, Next Year (barrels per stream day)"
+# The 2026 EIA workbook spells "stream" as "steam" on this one supply line.
+CURRENT_PRODUCTION = "Production Capacity, Current Year (barrels per steam day except sulfur and hydrogen)"
+NEXT_PRODUCTION = "Production Capacity, Next Year (barrels per stream day except sulfur and hydrogen)"
+OTHER_PRODUCTS = {CURRENT_CHARGE_CD: DOWNSTREAM, CURRENT_CHARGE_SD: DOWNSTREAM, NEXT_CHARGE_SD: DOWNSTREAM,
+                  CURRENT_PRODUCTION: PRODUCTION, CURRENT_PRODUCTION.replace("steam", "stream"): PRODUCTION,
+                  NEXT_PRODUCTION: PRODUCTION}
+
+
+def check_year(year):
+    if type(year) is not int or not 1994 <= year <= ff.now().year or year in (1996, 1998):
+        eia.unsupported("expected a surveyed EIA-820 reference year from 1994 through the current year")
+
+
+def aggregate(rows, year):
+    header = next(rows, ())
+    if len(header) != len(COLUMNS) or set(header) != set(COLUMNS):
+        eia.unsupported("unexpected EIA-820 capacity workbook columns")
+    areas, observations = {}, defaultdict(dict)
+    for line, values in enumerate(rows, 2):
+        if all(v is None for v in values):
+            continue
+        if len(values) != len(header):
+            eia.unsupported(f"unexpected cell count on EIA-820 row {line}")
+        row = dict(zip(header, values))
+        if str(row["SURVEY"]) != "820" or str(row["PERIOD"]) not in (str(year), f"{year % 100:02}"):
+            eia.unsupported(f"EIA-820 survey or reference period mismatch on row {line}")
+        area = f'PADD {row["PADD"]}'
+        key = tuple(row[f] for f in ("COMPANY_NAME", "SITE", "STATE_NAME", "CORPORATION"))
+        if area not in AREAS or any(not isinstance(v, str) or not v.strip() for v in key):
+            eia.unsupported(f"invalid EIA-820 filing key or PADD on row {line}")
+        if areas.setdefault(key, area) != area:
+            eia.unsupported(f"one EIA-820 filing key occurs in multiple PADDs on row {line}")
+        product, supply, quantity = row["PRODUCT"], row["SUPPLY"], row["QUANTITY"]
+        if type(quantity) is not int or quantity < 0:
+            eia.unsupported(f"expected a nonnegative integer quantity on EIA-820 row {line}")
+        if supply in CDU:
+            if product not in STATUS and not (product == PROJECTED and CDU[supply] == BASES[1]):
+                eia.unsupported(f"unrecognized atmospheric capacity measure on row {line}")
+        elif supply not in OTHER_PRODUCTS or product not in OTHER_PRODUCTS[supply]:
+            eia.unsupported(f"unrecognized EIA-820 PRODUCT or SUPPLY on row {line}")
+        if (product, supply) in observations[key]:
+            eia.unsupported(f"duplicate product and supply observation for a filing on row {line}")
+        observations[key][product, supply] = quantity
+    if set(areas.values()) != set(AREAS):
+        eia.unsupported("a complete national EIA-820 workbook must contain all five PADDs")
+
+    def empty():
+        return {"census_sites": 0, "sites_with_positive_cdu": 0,
+                **{basis: {status: 0 for status in STATUS.values()} for basis in BASES}}
+
+    regions = {area: empty() for area in ("US", *AREAS)}
+    for key, measures in observations.items():
+        regional = regions[areas[key]]
+        regional["census_sites"] += 1
+        if not any(supply in CDU for _, supply in measures):
+            continue
+        for supply, basis in CDU.items():
+            total = measures.get(("TOTAL OPERABLE CAPACITY", supply))
+            parts = {STATUS[p]: measures[p, supply] for p in ("OPERATING CAPACITY", "IDLE CAPACITY")
+                     if (p, supply) in measures}
+            # Sparse reports omit a zero component. Accept the omission only when
+            # the reported component accounts for the entire independently reported total.
+            if total is None or not parts or sum(parts.values()) != total:
+                eia.unsupported("a filing's atmospheric capacity does not reconcile within its reporting basis")
+            regional[basis]["operable"] += total
+            for status, value in parts.items():
+                regional[basis][status] += value
+            if basis == BASES[0] and total > 0:
+                regional["sites_with_positive_cdu"] += 1
+    national = regions["US"]
+    for area in AREAS:
+        for count in ("census_sites", "sites_with_positive_cdu"):
+            national[count] += regions[area][count]
+        for basis in BASES:
+            for status in STATUS.values():
+                national[basis][status] += regions[area][basis][status]
+    return regions
+
+
+def parse_workbook(data, year):
+    from openpyxl import load_workbook
+    from openpyxl.utils.exceptions import InvalidFileException
+
+    check_year(year)
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as files:
+            if sum(f.file_size for f in files.infolist()) > 80 * 1024 * 1024:
+                eia.unsupported("EIA-820 workbook exceeds the supported uncompressed size")
+        book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+        try:
+            if len(book.worksheets) != 1:
+                eia.unsupported("expected one long-format EIA-820 worksheet")
+            sheet = book.worksheets[0]
+            sheet.reset_dimensions()
+            regions = aggregate(sheet.values, year)
+        finally:
+            book.close()
+    except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, ParseError, EOFError) as exc:
+        eia.unsupported(f"unreadable EIA-820 workbook ({type(exc).__name__})")
+    return {"schema": "forl.regional.refinery-capacity.v1", "source_id": SOURCE,
+            "publisher": "U.S. Energy Information Administration, Form EIA-820",
+            "reference_date": f"{year}-01-01", "blake3": ff.b3(data), "regions": regions}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    profile = sub.add_parser("profile", help="summarize a local EIA-820 XLSX edition")
+    profile.add_argument("--xlsx", required=True)
+    profile.add_argument("--year", type=int, required=True)
+    for flag in ("cores", "mem-gb", "wall-min"):
+        profile.add_argument("--" + flag, type=float)
+    args = parser.parse_args(argv)
+    try:
+        if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
+            raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        result = parse_workbook(ff.read_bytes(args.xlsx), args.year)
+        print(json.dumps(result, sort_keys=True, indent=2))
+        return 0
+    except ff.Refused as exc:
+        print(json.dumps(exc.record(), sort_keys=True))
+        return exc.exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
