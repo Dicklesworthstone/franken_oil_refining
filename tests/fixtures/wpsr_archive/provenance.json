@@ -99,6 +99,26 @@
       "path": "2017_09_07/table6.csv",
       "status": 200,
       "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table6.csv"
+    },
+    {
+      "blake3": "blake3:39279e423edf21a6b4ded4ba45761965962430e42bbf0458564960e82dee1c3b",
+      "bytes": 53332,
+      "captured_utc": "2026-12-07T04:21:18.972914Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "policy.html",
+      "status": 200,
+      "url": "https://www.eia.gov/tools/faqs/faq.php?id=1398&t=6"
+    },
+    {
+      "blake3": "blake3:4d715debd874837f7b6fd667579701caba06c58aa52bdfd59c6347cd3c748858",
+      "bytes": 3570,
+      "captured_utc": "2026-12-07T04:21:18.693551Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "revision_notice.html",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/includes/revision-notice.php"
     }
   ],
   "fixture": "Official WPSR archived editions for the plan Harvey vintage witness",
