@@ -1246,6 +1246,7 @@ def cmd_count(a):
     release_cache, read_at = {}, ff.iso(ff.now())
     regs, envelopes = {}, {}
     grants, terms = run_inputs(a.ledger)
+    oracle_checked = False
     for e in entries:
         rid = e["id"]
         data = ff.read_bytes(L.body_path(rid))
@@ -1253,10 +1254,13 @@ def cmd_count(a):
             raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="registered body differs from its commitment")
         regs[rid] = json.loads(data)
         path = L.envelope_path(rid)
-        env = json.loads(ff.read_bytes(path)) if os.path.exists(path) else None
-        if env is not None and env.get("commitment_id") != rid:
-            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="admission envelope names another commitment")
-        envelopes[rid] = env
+        if os.path.exists(path):
+            if not oracle_checked:
+                ff.require_pinned_oracle(L.format())
+                oracle_checked = True
+            envelopes[rid] = scoring_admission(L, rid)
+        else:
+            envelopes[rid] = None
     for rid, body in regs.items():
         seg = body.get("segment", {})
         env = envelopes[rid]

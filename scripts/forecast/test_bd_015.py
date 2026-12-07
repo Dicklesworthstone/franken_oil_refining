@@ -686,6 +686,19 @@ class Registrations(unittest.TestCase):
         self.assertEqual(out["counted_total"], 0)
         self.assertTrue(any(r.startswith("not counted") for r in c.row(out, fid)["why"]))
 
+    def test_count_rechecks_companion_admission_against_retained_receipts(self):
+        case = Case()
+        _, companions = case.question_set(question(), baseline_tsas=("local-a",))
+        baseline = companions["SeasonalNaive"]
+        ledger = fl.Ledger(case.ledger)
+        stored = case.e.env(baseline)
+        self.assertFalse(stored["counted"])
+        stored["counted"] = True
+        with open(ledger.envelope_path(baseline), "wb") as fh:
+            fh.write(fl.canonical(stored))
+        code, out = case.count()
+        self.assertEqual((code, out["code"], out["id"]), (8, 505, baseline))
+
     def test_same_root_tsas_are_not_two_independent_receipts(self):
         c = Case()
         fid, _ = c.question_set(question(), tsas=("local-a", "local-a2"))
