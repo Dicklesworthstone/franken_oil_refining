@@ -31,6 +31,11 @@ SCHEMA = "forl.wpsr.series.v1"
 
 def history(ledger, store, series, as_of, mode, start=None, end=None, unit=None):
     """Verify retained evidence once, then select a vintage for each reporting week."""
+    return history_from_verified(wpsr.releases(ledger, store), series, as_of, mode, start, end, unit)
+
+
+def history_from_verified(bundles, series, as_of, mode, start=None, end=None, unit=None):
+    """Reconstruct a series from an already verified, explicitly bounded inventory."""
     if not isinstance(series, str) or not series or any(ord(c) < 32 for c in series):
         wpsr.unsupported("a nonempty publisher series identifier is required")
     cutoff = wpsr.instant(as_of)
@@ -42,7 +47,6 @@ def history(ledger, store, series, as_of, mode, start=None, end=None, unit=None)
     last = wpsr.day(end) if end is not None else None
     if first is not None and last is not None and first > last:
         wpsr.unsupported("historical series start is after end")
-    bundles = wpsr.releases(ledger, store)
     weeks = sorted({bundle["target_week"] for bundle in bundles
                     if (first is None or wpsr.day(bundle["target_week"]) >= first)
                     and (last is None or wpsr.day(bundle["target_week"]) <= last)})

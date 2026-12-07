@@ -491,8 +491,15 @@ def verify_receipt(receipt, store, completed):
 
 def releases(ledger, store):
     """Load and verify every indexed bundle from original retained evidence."""
+    return verify_entries(eia.read_receipts(os.path.join(ledger, INDEX)), store)
+
+
+def verify_entries(entries, store):
+    """Verify an immutable source-index snapshot against its retained raw objects."""
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        unsupported("WPSR source-index snapshot must contain object records")
     output = []
-    for entry in eia.read_receipts(os.path.join(ledger, INDEX)):
+    for entry in entries:
         locator = {"blake3": entry.get("bundle_blake3"), "bytes": entry.get("bytes")}
         try:
             bundle = json.loads(eia.load_locator(locator, store), object_pairs_hook=eia.unique_object)
