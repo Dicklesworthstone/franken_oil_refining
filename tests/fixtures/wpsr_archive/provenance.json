@@ -1,0 +1,107 @@
+{
+  "files": [
+    {
+      "blake3": "blake3:8d9cba768d4ccaf6f6ba4612eabf860103c57be691656ebdbb7ec906812ebda9",
+      "bytes": 60175,
+      "captured_utc": "2026-12-07T04:11:30.997771Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "2017_08_30/edition.html",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_08_30/wpsr_2017_08_30.php"
+    },
+    {
+      "blake3": "blake3:7a6485e53fbf9ebaedc82e779998b65e31c18726dcef261204f7f6ea18b60bfb",
+      "bytes": 8334,
+      "captured_utc": "2026-12-07T04:11:30.874086Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 30 Aug 2017 12:10:51 GMT",
+      "path": "2017_08_30/table2.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_08_30/csv/table2.csv"
+    },
+    {
+      "blake3": "blake3:20a74fee1cf17ebd09688adc634032936577335c1099d467331cb84a49c54463",
+      "bytes": 2338,
+      "captured_utc": "2026-12-07T04:11:30.982302Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 30 Aug 2017 12:10:52 GMT",
+      "path": "2017_08_30/table4.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_08_30/csv/table4.csv"
+    },
+    {
+      "blake3": "blake3:cdded8a8ce117f6e641405e36826b15d5d6c3a9eefd52980087e708293c1f578",
+      "bytes": 3689,
+      "captured_utc": "2026-12-07T04:11:31.184871Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 30 Aug 2017 12:10:53 GMT",
+      "path": "2017_08_30/table5.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_08_30/csv/table5.csv"
+    },
+    {
+      "blake3": "blake3:c2661bd459cbe14d54a373d6cf98d5dca22044990c49602634f5d4215a77ffe4",
+      "bytes": 5222,
+      "captured_utc": "2026-12-07T04:11:34.137493Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 30 Aug 2017 12:10:54 GMT",
+      "path": "2017_08_30/table6.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_08_30/csv/table6.csv"
+    },
+    {
+      "blake3": "blake3:4fdf7c3edd5235871f99682327eb87f06f2abbff7f24c5b00174e3b39c4fe314",
+      "bytes": 60179,
+      "captured_utc": "2026-12-07T04:11:33.958172Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "2017_09_07/edition.html",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/wpsr_2017_09_07.php"
+    },
+    {
+      "blake3": "blake3:9d3c5f7fd4ac33e106ccf212821cddf44e9cabd06ac5006f9a678620a7cc99a3",
+      "bytes": 8409,
+      "captured_utc": "2026-12-07T04:11:33.941933Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Thu, 07 Sep 2017 12:07:12 GMT",
+      "path": "2017_09_07/table2.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table2.csv"
+    },
+    {
+      "blake3": "blake3:83a421a7e6d9f675926954862887a0f43abea54dc59a52d2069fabd404cf946e",
+      "bytes": 2329,
+      "captured_utc": "2026-12-07T04:11:33.805817Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Thu, 07 Sep 2017 12:07:14 GMT",
+      "path": "2017_09_07/table4.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table4.csv"
+    },
+    {
+      "blake3": "blake3:e08c563de8558b921252f0c40f4071d616a47d76e161712fd61f9ad0c4bb1dfc",
+      "bytes": 3686,
+      "captured_utc": "2026-12-07T04:11:37.329085Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Thu, 07 Sep 2017 12:07:14 GMT",
+      "path": "2017_09_07/table5.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table5.csv"
+    },
+    {
+      "blake3": "blake3:cdbd7519703c5f51a95cf6d73010d332dc8b823cd1ebb4d7e3a8af6859c8ecb3",
+      "bytes": 5233,
+      "captured_utc": "2026-12-07T04:11:37.512894Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Thu, 07 Sep 2017 12:07:16 GMT",
+      "path": "2017_09_07/table6.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table6.csv"
+    }
+  ],
+  "fixture": "Official WPSR archived editions for the plan Harvey vintage witness",
+  "rights": "US federal public domain (EIA); attribution: US Energy Information Administration",
+  "source": "SRC:EIA-03"
+}
