@@ -4,8 +4,8 @@
 Subcommands:
   capture   fetch a corpus index page, its terms page and every file the index offers into a content-addressed
             intake, write receipts to evidence JSONL, and write the corpus's row in registries/archive_snapshots.toml;
-  capture --resume  retry missing objects on a Partial HTML-index capture using its frozen index and terms; every
-            retained file must pass offline verification first. Recovered files carry their own retrieval time.
+  capture --resume  verify retained files against the frozen HTML index and retry missing files or terms.
+            Recovered files and newly retrieved terms carry their own retrieval time.
   check     the "archive manifest evidence check": re-derive the index count from the archived index page, recompute
             the canonical manifest digest, re-hash every intake object, and check the row's status rules;
   escalate  write the owner escalation record (role only) with the gap list for a row that is not Captured;
@@ -424,7 +424,10 @@ def cmd_capture(a):
                 or (prior.get("url"), prior.get("terms_url"), prior.get("rights_link")) !=
                    (a.index_url, a.terms_url, a.rights_link)):
             refuse(902, "registry_load_rejected", 2, reason="resume requires the original Partial single-source HTML capture")
-        verified = inspect_snapshot(prior, intake, duplicate=sum(r["snapshot_id"] == a.snapshot_id for r in rows) > 1)
+        terms_missing = (not prior.get("terms_snapshot") and a.terms_url in prior.get("missing", [])
+                         and not prior["parts"][0].get("terms_snapshot"))
+        verified = inspect_snapshot(prior, intake, duplicate=sum(r["snapshot_id"] == a.snapshot_id for r in rows) > 1,
+                                    allow_missing_terms=terms_missing)
         if not verified["contents_verified"]:
             refuse(505 if verified["exit"] == 8 else 506, "partial_capture_unverified", verified["exit"],
                    snapshot_id=a.snapshot_id, problems=verified["problems"])
@@ -467,17 +470,24 @@ def cmd_capture(a):
     links = index_links(page, index_base)
     log.write(event="index_reused" if a.resume else "index", **common, url=a.index_url, **meta, byte_len=len(page), blake3=index_hex, index_count=len(links))
     if a.resume:
-        terms_hex = prior["terms_snapshot"][7:]
-        log.write(event="terms_reused", **common, url=a.terms_url, blake3=terms_hex, rights_link=a.rights_link)
         pending = [u for u in links if path_of(u) not in retained]
-        if (set(pending) != set(prior["missing"]) or len(pending) + len(retained) != len(links)
+        gaps = pending + ([a.terms_url] if terms_missing else [])
+        if (sorted(gaps) != sorted(prior["missing"]) or len(pending) + len(retained) != len(links)
                 or len(retained) != len(prior["files"])):
             refuse(902, "registry_load_rejected", 5, reason="frozen index and Partial gap list disagree")
         log.write(event="resume_verified", **common, prior_manifest=prior["manifest"], retained=len(retained),
                   pending=len(pending))
     else:
         pending = links
+
+    terms_retrieved_utc = prior.get("terms_retrieved_utc") if a.resume else None
+    if a.resume and not terms_missing:
+        terms_hex = prior["terms_snapshot"][7:]
+        log.write(event="terms_reused", **common, url=a.terms_url, blake3=terms_hex, rights_link=a.rights_link)
+    else:
         tmeta, terms = fetch(a.terms_url)
+        if a.resume and terms is not None:
+            terms_retrieved_utc = utcnow()
         terms_hex = store(intake, terms) if terms is not None else ""
         log.write(event="terms" if terms is not None else "source_gone", **common, url=a.terms_url, **tmeta,
                   byte_len=len(terms) if terms is not None else None, blake3=terms_hex or None, rights_link=a.rights_link)
@@ -517,7 +527,7 @@ def cmd_capture(a):
     if not terms_hex:
         missing.append(a.terms_url)
     status = "Captured" if not missing else "Partial"
-    if a.resume and len(files) == len(retained):
+    if a.resume and len(files) == len(retained) and not (terms_missing and terms_hex):
         log.write(event="resume_no_progress", **common, missing=missing)
         print(json.dumps({"status": "Partial", "manifest": prior["manifest"], "row_rewritten": False,
                           "missing": len(missing), "log": log_path}, sort_keys=True))
@@ -552,6 +562,8 @@ def cmd_capture(a):
                                       "status": status, "missing": sorted(missing)}]}
     if a.resume:
         row.update(retrieved_utc=prior["retrieved_utc"], repaired_utc=utcnow(), prior_manifest=prior["manifest"])
+        if terms_retrieved_utc:
+            row["terms_retrieved_utc"] = terms_retrieved_utc
     if prior is not None:  # a Partial or SourceGone row may be completed; a Captured row never reaches here
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
     publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
@@ -565,7 +577,8 @@ def cmd_capture(a):
 
 
 # ── check: the archive manifest evidence check ──────────────────────────────────────────────────────────────────
-def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=None, escalate_on=None):
+def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=None, escalate_on=None,
+                     allow_missing_terms=False):
     problems = []  # (exit_code, text)
     if duplicate:
         problems.append((5, f"902 registry_load_rejected: a second {r['snapshot_id']} row"))
@@ -581,7 +594,7 @@ def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=N
         if loc not in part_intakes:
             part_intakes[loc] = valid_intake(loc[len("file://"):] if loc.startswith("file://") else loc, create=False)
         return part_intakes[loc]
-    if not r.get("terms_snapshot"):
+    if not r.get("terms_snapshot") and not allow_missing_terms:
         problems.append((5, "terms_snapshot missing"))
     if not r.get("rights_link"):
         problems.append((5, "rights link missing"))
@@ -1952,7 +1965,7 @@ def main(argv=None):
     for k in ("--snapshot-id", "--source-id", "--index-url", "--terms-url", "--rights-link", "--intake", "--registry", "--evidence"):
         c.add_argument(k, required=True)
     c.add_argument("--mirror-url", default="")
-    c.add_argument("--resume", action="store_true", help="verify the frozen Partial capture and retry its missing files")
+    c.add_argument("--resume", action="store_true", help="verify the frozen Partial capture and retry its missing files or terms")
     c.add_argument("--cores")
     c.add_argument("--mem-gb")
     c.add_argument("--wall-min")
