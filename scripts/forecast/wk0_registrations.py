@@ -14,6 +14,8 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
                 A new question may pin input_format="wpsr-archive-series" and input_manifest from
                 wpsr_model_inputs.py freeze. Its explicit historical selection and immutable bundle inventory
                 feed the same models; assembly time is retained and never backdates registration.
+                Native F3 questions use input_format="cer-runs-csv", exact CER region/series and unit="%".
+                Their completed CSV and pinned dictionary remain bound through registration and replay.
   retain-questions  retain the exact --questions document for future rounds, including an older legacy set before
                 replacing questions.json. Build and register retain their active set automatically. Question ids
                 may repeat unchanged across rounds; a changed definition requires a new id.
@@ -65,6 +67,7 @@ import forl_forecast as ff  # noqa: E402
 import observed_score_history as score_history  # noqa: E402
 import wk0_calibration as calibration  # noqa: E402
 import eia_vintages as eia  # noqa: E402
+import cer_runs as cer  # noqa: E402
 import wk0_submissions as submissions  # noqa: E402
 import frozen_questions  # noqa: E402
 import wpsr_releases as wpsr  # noqa: E402
@@ -224,6 +227,11 @@ def eligibility(q, grants=(), terms=()):
 # Inputs: fetch once, archive outside git, record the locator
 
 def fetch_input(url, source_id, store, log_path, input_format=None):
+    if input_format == cer.FORMAT:
+        if (url != cer.DATA_URL or source_id != cer.SOURCE or os.path.basename(log_path) != "inputs.jsonl"):
+            raise ff.Refused(902, "input_schema_unsupported", 5,
+                             detail="native CER capture requires the fixed CA-13 URL and input index")
+        return cer.fetch_input(os.path.dirname(log_path), store)
     if input_format == eia.FORMAT:
         return eia.fetch_input(url, source_id, store, log_path)
     if input_format is not None:
@@ -330,7 +338,18 @@ def input_binding_matches(q, inputs):
 
 
 def registered_manifest(body, q):
-    """An historical information cutoff cannot substitute for real manifest assembly time."""
+    """An information cutoff cannot substitute for actual source or manifest availability."""
+    if q.get("input_format") == cer.FORMAT:
+        inputs = body["segment"].get("inputs")
+        if not input_binding_matches(q, inputs):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="registered CER input differs from its question")
+        for loc in inputs:
+            verify_source_format(q, loc)
+            if (input_instant(loc.get("utc"), "input.utc") > input_instant(loc.get("inputs_as_of"), "inputs_as_of")
+                    or input_instant(loc.get("inputs_as_of"), "inputs_as_of") > ff.epoch(body["recorded"])):
+                raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                                 detail="native CER input cutoff or capture is after registration")
+        return
     if q.get("input_format") != wpsr_inputs.FORMAT:
         return
     loc = pinned_input_manifest(q)
@@ -339,6 +358,53 @@ def registered_manifest(body, q):
     if input_instant(loc["utc"], "input_manifest.utc") > ff.epoch(body["recorded"]):
         raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
                          detail="derived model input was assembled after registration")
+
+
+def validate_cer_question(q):
+    """Bind native CA-13 utilization to its exact public region and source measure."""
+    region = q.get("cer_region")
+    if (q.get("family") != "F3" or q.get("source_id") != cer.SOURCE
+            or not isinstance(region, str) or region not in cer.REGIONS
+            or q.get("region") != region or q.get("unit") != "%" or q.get("aggregation") != "weekly"
+            or q.get("series") != f"CER crude-runs-weekly.csv; Region={region}; Percent Of Capacity"
+            or q.get("input_urls") != [cer.DATA_URL]):
+        raise ff.Refused(902, "input_schema_unsupported", 5,
+                         detail="native F3 requires exact CER utilization series, region, weekly aggregation and % unit")
+
+
+def cer_series(q, data, store, cache=None, *, complete=True):
+    """Reuse the single dictionary-bound source parser; never reparse native CSV independently."""
+    validate_cer_question(q)
+    inputs = q.get("inputs")
+    if store is None or not isinstance(inputs, list) or len(inputs) != 1 or not isinstance(inputs[0], dict):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="native CER verification requires its retained capture and dictionary store")
+    loc = inputs[0]
+    verify_source_format(q, loc)
+    if len(data) != loc.get("bytes") or ff.b3(data) != loc.get("blake3"):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="native CER bytes differ from the selected capture")
+    cache = {} if cache is None else cache
+    key = ("cer-runs-capture", ff.canonical(loc))
+    if key not in cache:
+        cache[key] = cer.verified_capture([loc], store)
+    selected = [row for row in cache[key]["rows"] if row["region"] == q["cer_region"]]
+    if not selected:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="CER region has no observations")
+    missing = [row["period"] for row in selected if row["percent_of_capacity"] is None]
+    if complete and missing:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="CER utilization contains missing observations", missing_reporting_weeks=missing)
+    if any(row["capacity_unit"] != q["unit"] for row in selected):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="CER utilization unit differs from its question")
+    series = sorted((dt.date.fromisoformat(row["period"]), Decimal(row["percent_of_capacity"]))
+                    for row in selected if row["percent_of_capacity"] is not None)
+    if (any(day.weekday() != 1 or not value.is_finite() or value < 0 for day, value in series)
+            or len({day for day, _ in series}) != len(series)):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="CER utilization is not a unique finite Tuesday series")
+    if complete and any((later[0] - earlier[0]).days != 7 for earlier, later in zip(series, series[1:])):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="CER utilization has missing reporting weeks")
+    # The publisher reports utilization above 100%; there is deliberately no upper cap.
+    return series
 
 
 def parse_source(q, data, ledger=None, store=None, cache=None):
@@ -370,6 +436,8 @@ def parse_source(q, data, ledger=None, store=None, cache=None):
         return series
     if q.get("input_format") == eia.FORMAT:
         return eia.weekly_series(data, q)
+    if q.get("input_format") == cer.FORMAT:
+        return cer_series(q, data, store, cache)
     if q.get("input_format") is not None:
         raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown question input format")
     return parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
@@ -381,6 +449,19 @@ def verify_source_format(q, loc):
     if q.get("input_format") == wpsr_inputs.FORMAT:
         if ff.canonical(loc) != ff.canonical(pinned_input_manifest(q)):
             raise ff.Refused(505, "digest_mismatch", 8, detail="input differs from question's frozen derived manifest")
+    elif q.get("input_format") == cer.FORMAT:
+        validate_cer_question(q)
+        if (loc.get("source_id") != cer.SOURCE or loc.get("url") != cer.DATA_URL
+                or loc.get("parser") != cer.PARSER):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native CER capture identity differs")
+        if (loc.get("time_basis") != "response_complete" or loc.get("availability_basis") != "FirstFetch"
+                or loc.get("payload_kind") != "ObservedPayload" or loc.get("http_status") != 200):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="native CER input lacks completed-payload vintage evidence")
+        descriptor = loc.get("dictionary")
+        if (not isinstance(descriptor, dict) or descriptor.get("url") != cer.DICTIONARY_URL
+                or descriptor.get("blake3") != cer.DICTIONARY_DIGEST or descriptor.get("http_status") != 200):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native CER input lacks its pinned dictionary")
     elif q.get("input_format") == eia.FORMAT:
         if (loc.get("parser") != eia.PARSER or loc.get("time_basis") != "response_complete" or
                 loc.get("availability_basis") != "FirstFetch" or loc.get("payload_kind") != "ObservedPayload" or
@@ -717,6 +798,8 @@ def prepare_questions(a, registering=False):
                                  wait_until=proof["proven_commit_time"])
         for q in eligible:
             validate_question_policy(q, json.loads(raw))
+            if q.get("input_format") == cer.FORMAT:
+                validate_cer_question(q)
         sets = frozen_questions.freeze(a.ledger, a.questions, expected=sets.current_digest)
     return sets, proof, grants, terms, rows
 
@@ -765,19 +848,28 @@ def resolve_inputs(q, ledger, as_of=None):
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
                              detail="build cutoff differs from the question's frozen manifest selection")
         return dict(q, inputs=[loc])
+    native_cer = q.get("input_format") == cer.FORMAT
+    if native_cer:
+        validate_cer_question(q)
     cutoff = None if as_of is None else input_instant(as_of, "inputs_as_of")
+    if native_cer and cutoff is not None and cutoff > ff.epoch(ff.iso(ff.now())):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="native CER information cutoff is in the future")
     by_url = {url: [] for url in q["input_urls"]}
     for row in eia.read_receipts(os.path.join(ledger, "inputs.jsonl")):
         if row["url"] in by_url:
+            # A native receipt never substitutes for legacy evidence at the same rolling-file URL.
+            if q.get("source_id") == cer.SOURCE and row.get("format") != q.get("input_format"):
+                continue
             by_url[row["url"]].append(row)
 
-    if as_of is None and q.get("input_format") == eia.FORMAT:
+    if as_of is None and q.get("input_format") in (eia.FORMAT, cer.FORMAT):
         completed = [row["utc"] for rows in by_url.values() for row in rows
-                     if row.get("time_basis") == "response_complete" and row.get("format") == eia.FORMAT
+                     if row.get("time_basis") == "response_complete" and row.get("format") == q["input_format"]
                      and input_instant(row.get("utc"), "utc") <= ff.epoch(ff.iso(ff.now()))]
         if not completed:
             raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
-                             detail="no completed API fetch is visible yet")
+                             detail="no completed native-format fetch is visible yet")
         as_of = max(completed, key=lambda stamp: input_instant(stamp, "utc"))
         cutoff = input_instant(as_of, "inputs_as_of")
     out = []
@@ -801,11 +893,15 @@ def resolve_inputs(q, ledger, as_of=None):
             latest = max(instant for instant, _ in visible)
             tied = [candidate for instant, candidate in visible if instant == latest]
             row = tied[0]
-            if any(any(other[key] != row[key] for key in ("blake3", "bytes", "source_id")) for other in tied[1:]):
+            fields = ("blake3", "bytes", "source_id")
+            if native_cer:
+                fields += ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status",
+                           "dictionary", "rows", "source_policy")
+            if any(any(other.get(key) != row.get(key) for key in fields) for other in tied[1:]):
                 raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=row["utc"],
                                  detail="conflicting archive payloads at the same fetch completion")
         verify_source_format(q, row)
-        locator = {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
+        locator = dict(row) if native_cer else {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
         if row.get("format") == eia.FORMAT:
             locator.update({k: row[k] for k in ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status")})
         if cutoff is not None:
@@ -917,12 +1013,22 @@ def verify_input_vintage(q, ledger, store=None, cache=None):
             cache[loc["blake3"]] = load_input(loc["blake3"], store)
         parse_source(q, cache[loc["blake3"]], ledger=ledger, store=store, cache=cache)
         return
-    if not any("inputs_as_of" in row or "time_basis" in row for row in inputs):
+    native_cer = q.get("input_format") == cer.FORMAT
+    if not native_cer and not any("inputs_as_of" in row or "time_basis" in row for row in inputs):
         return
     cutoff = inputs[0].get("inputs_as_of")
     if cutoff is None or resolve_inputs(q, ledger, cutoff)["inputs"] != inputs:
         raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
                          detail="frozen vintage differs from the completed fetches in the archive index")
+    if native_cer:
+        if store is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="native CER replay requires the source and dictionary store")
+        cache = {} if cache is None else cache
+        digest = inputs[0]["blake3"]
+        if digest not in cache:
+            cache[digest] = load_input(digest, store)
+        parse_source(q, cache[digest], ledger=ledger, store=store, cache=cache)
 
 
 def model_drafts(q, models, prereg, questions_digest):
@@ -1033,7 +1139,8 @@ def cmd_register(a):
                                  detail="bounded drafts differ from the selected archive model outputs")
         for loc in q["inputs"]:
             require_analyze(loc["source_id"], grants, terms)
-        derived_context = {"question": q, "store": a.store} if q.get("input_format") == wpsr_inputs.FORMAT else None
+        derived_context = ({"question": q, "store": a.store}
+                           if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT) else None)
         ids = {}
         for kind in q["baselines"]:
             ids[kind] = register_one(a.ledger, os.path.join(qd, f"baseline-{kind}.json"),
@@ -1078,7 +1185,7 @@ def register_one(ledger, draft_path, existing, results, derived_context=None, ex
                 verify_input_vintage(q, ledger, store)
                 body = json.loads(ff.read_bytes(draft_path))
                 if body != expected_draft or not input_binding_matches(q, body["segment"]["inputs"]):
-                    raise ff.Refused(505, "digest_mismatch", 8, detail="derived draft changed after model verification")
+                    raise ff.Refused(505, "digest_mismatch", 8, detail="bound-input draft changed after model verification")
                 # Concurrent exact retries can reach this point with stale
                 # resume maps. Reuse a committed body instead of duplicating it.
                 for entry in L.entries():
@@ -1094,6 +1201,10 @@ def register_one(ledger, draft_path, existing, results, derived_context=None, ex
                     checked_at = ff.iso(ff.now())
                     earlier = [row["first_availability_utc"] for row in ff.read_jsonl(L.p("first_availability.jsonl"))
                                if row["question"] == q["qid"]]
+                    if q.get("input_format") == cer.FORMAT:
+                        observed = first_observed(q, L, store, ff.epoch(checked_at))
+                        if observed is not None:
+                            earlier.append(observed[1]["utc"])
                     official = first_release(q, L, store, checked_at, "RecordedBySystem")
                     if official is not None:
                         earlier.append(official[1]["availability"]["earliest"])
@@ -1398,6 +1509,8 @@ def first_observed(q, ledger, store, as_of):
         if loc.get("artifact_kind") == wpsr_inputs.ARTIFACT_KIND or loc.get("format") == wpsr_inputs.FORMAT:
             continue
         if loc.get("url") == url and loc.get("time_basis") == "response_complete":
+            if q.get("source_id") == cer.SOURCE and loc.get("format") != q.get("input_format"):
+                continue
             instant = input_instant(loc.get("utc"), "utc")
             if instant <= as_of:
                 candidates.setdefault(instant, []).append(loc)
@@ -1405,17 +1518,26 @@ def first_observed(q, ledger, store, as_of):
         loc = group[0]
         if any(row.get("source_id") != q["source_id"] or row.get("http_status") != 200 for row in group):
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="unverified resolver fetch")
-        if any((row.get("blake3"), row.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for row in group):
+        fields = ("blake3", "bytes")
+        if q.get("input_format") == cer.FORMAT:
+            fields += ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status",
+                       "dictionary", "rows", "source_policy")
+        if any(any(row.get(key) != loc.get(key) for key in fields) for row in group):
             raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=loc["utc"], detail="conflicting fetch records")
         verify_source_format(q, loc)
         data = load_input(loc.get("blake3"), store)
         if len(data) != loc.get("bytes"):
             raise ff.Refused(505, "digest_mismatch", 8, digest=loc["blake3"], detail="resolver archive length differs")
         try:
-            series = parse_source(q, data)
+            if q.get("input_format") == cer.FORMAT:
+                series = cer_series(dict(q, inputs=[loc]), data, store, complete=False)
+            else:
+                series = parse_source(q, data)
         except (ValueError, ArithmeticError, KeyError) as exc:
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="malformed resolver series") from exc
         if not series:
+            if q.get("input_format") == cer.FORMAT:
+                continue  # A verified region whose values are all missing has no numeric outcome yet.
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="empty or unrecognized resolver series")
         hits = [value for date, value in series if date == target]
         if not hits:
@@ -1424,7 +1546,9 @@ def first_observed(q, ledger, store, as_of):
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="ambiguous or invalid target observation")
         if instant < input_instant(q["horizon"]["end"], "horizon.end"):
             raise ff.Refused(510, "lookahead_violation", 3, url=url, detail="target appears before the observed period ends")
-        return hits[0], {k: loc[k] for k in ("source_id", "url", "blake3", "bytes", "utc", "time_basis")}
+        evidence = (dict(loc) if q.get("input_format") == cer.FORMAT else
+                    {k: loc[k] for k in ("source_id", "url", "blake3", "bytes", "utc", "time_basis")})
+        return hits[0], evidence
     return None
 
 
@@ -1585,7 +1709,7 @@ class ObservedRun:
             raise ff.Refused(lane["code"] or 513, lane["name"] or "publication_guard_refused", lane["exit"] or 7,
                              detail=lane["reasons"])
         require_analyze(q["source_id"], self.grants, self.terms)
-        if q.get("input_format") == wpsr_inputs.FORMAT:
+        if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT):
             verify_input_vintage(dict(q, inputs=seg["inputs"]), self.ledger.root, self.store, self.model_inputs)
         qid = q["qid"]
         if qid not in self.observations:
@@ -1710,7 +1834,7 @@ def cmd_submit(a):
             submissions.verify(original, template)
             return {"status": "Registered", "id": entry["id"], "seq": entry["seq"],
                     "submission": digest, "resumed": True}
-        if q.get("input_format") == wpsr_inputs.FORMAT:
+        if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT):
             # Captures publish under this same lock. A newly discovered conflict
             # must be seen at admission, even if template validation just passed.
             verify_input_vintage(q, a.ledger, a.store)

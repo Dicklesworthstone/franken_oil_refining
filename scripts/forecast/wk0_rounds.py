@@ -119,8 +119,10 @@ def template_document(raw):
         if q.get("input_format") == wk.wpsr_inputs.FORMAT:
             wk.pinned_input_manifest(q)
         else:
-            if q.get("input_format") not in (None, eia.FORMAT):
+            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT):
                 unsupported("unsupported template input format", question=q["qid"])
+            if q.get("input_format") == wk.cer.FORMAT:
+                wk.validate_cer_question(q)
             urls = q.get("input_urls")
             if (not isinstance(urls, list) or not urls
                     or any(not isinstance(url, str) or not url for url in urls) or len(set(urls)) != len(urls)):
