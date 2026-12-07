@@ -23,6 +23,8 @@ import-mix --source-id SRC:EIA-09 --period YYYY-MM --as-of UTC
       read one archived month of refinery-PADD, port-PADD or national receipts.
       Capture CTY and WORLD origins with every grade. Exact country and grade shares
       use total reported imported receipts at that destination as their denominator.
+      --compare-period YYYY-MM compares an earlier month in the same capture. It
+      reports volume and share-point changes and adjusts daily rates for month length.
 
 All commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
 at response completion. Every revision remains in the archive. An older valid
@@ -440,6 +442,7 @@ def main(argv=None):
     parser.add_argument("--as-of")
     parser.add_argument("--series")
     parser.add_argument("--period")
+    parser.add_argument("--compare-period")
     parser.add_argument("--facet", nargs=2, action="append", default=[])
     for name in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + name, type=float)
@@ -447,12 +450,18 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        if args.compare_period is not None and args.command != "import-mix":
+            unsupported("--compare-period applies only to import-mix")
         if args.command == "fetch":
             out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"))
         elif args.command == "import-mix":
             if args.source_id != "SRC:EIA-09" or not args.period or not args.as_of or args.series:
                 unsupported("import-mix requires EIA-09, --period, --as-of and a destination")
             period_date(args.period, "monthly")
+            if args.compare_period is not None:
+                period_date(args.compare_period, "monthly")
+                if args.compare_period >= args.period:
+                    unsupported("--compare-period must precede --period")
             destination = dict(args.facet)
             if (len(args.facet) != 2 or set(destination) != {"destinationType", "destinationId"}
                     or destination["destinationType"] not in {"RP", "PP", "US"} or not destination["destinationId"]):
@@ -465,6 +474,9 @@ def main(argv=None):
                    "archive": snapshot["archive"], "parser": snapshot["parser"], "destination": destination,
                    "observation_kind": "ImportedReceiptsByCustomsMonth", "quantity_unit": "thousand barrels",
                    "share_basis": "fraction_of_reported_destination_receipts", **mix}
+            if args.compare_period is not None:
+                before = imports.monthly_mix(snapshot["rows"], args.compare_period, destination)
+                out["change"] = imports.receipt_change(before, mix)
         elif args.command == "history":
             if not args.as_of or not args.period:
                 unsupported("history requires --period and --as-of")

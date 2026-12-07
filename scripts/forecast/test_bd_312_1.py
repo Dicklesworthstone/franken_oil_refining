@@ -280,6 +280,47 @@ class HttpCapture(unittest.TestCase):
             code, result = call("import-mix", *args, *select, "--as-of", receipt["utc"])
             self.assertEqual((code, result["code"]), (5, expected), result)
 
+    def test_import_shift_uses_one_vintage_and_adjusts_for_calendar_days(self):
+        args = self.args("SRC:EIA-09", IMPORTS)
+        pick = ["--period", "2024-02", "--compare-period", "2024-01", "--facet", "destinationType", "RP",
+                "--facet", "destinationId", "RP_3"]
+
+        def row(period, typ, origin, grade, value):
+            return {"period": period, "originType": typ, "originId": origin, "gradeId": grade,
+                    "destinationType": "RP", "destinationId": "RP_3", "quantity": value,
+                    "quantity-units": "thousand barrels"}
+
+        rows = [row("2024-01", "CTY", "CTY_CA", "LSW", "310"), row("2024-01", "WORLD", "WORLD", "LSW", "310"),
+                row("2024-02", "CTY", "CTY_CA", "LSW", "116"), row("2024-02", "WORLD", "WORLD", "LSW", "116"),
+                row("2024-02", "CTY", "CTY_MX", "HSO", "174"), row("2024-02", "WORLD", "WORLD", "HSO", "174")]
+        self.data = payload(rows, "monthly")
+        code, receipt = call("fetch", *args)
+        self.assertEqual(code, 0, receipt)
+        code, result = call("import-mix", *args, *pick, "--as-of", receipt["utc"])
+        self.assertEqual(code, 0, result)
+        change = result["change"]
+        self.assertEqual((change["reported_quantity_change"], change["before_days"], change["after_days"],
+                          change["average_daily_rate_change"]), ("-20", 31, 29, "0"))
+        ca, mx = change["countries"]
+        self.assertEqual((ca["before_quantity"], ca["after_quantity"], ca["share_change_percentage_points"]),
+                         ("310", "116", "-60"))
+        self.assertEqual((mx["before_quantity"], mx["after_quantity"], mx["share_change_percentage_points"]),
+                         (None, "174", "60"))
+        hso, lsw = change["grades"]
+        self.assertEqual((hso["share_change_percentage_points"], lsw["share_change_percentage_points"]), ("60", "-60"))
+        self.assertEqual(result["archive"]["blake3"], receipt["blake3"])
+        # A zero published total has no composition; preserve volume changes while withholding share changes.
+        rows[0]["quantity"] = rows[1]["quantity"] = "0"
+        instant = ff.now() + dt.timedelta(seconds=5)
+        self.data = payload(rows, "monthly")
+        with mock.patch.object(ff, "now", return_value=instant):
+            code, receipt = call("fetch", *args)
+            self.assertEqual(code, 0, receipt)
+            code, result = call("import-mix", *args, *pick, "--as-of", receipt["utc"])
+        self.assertEqual(code, 0, result)
+        self.assertTrue(all(row["share_change_percentage_points"] is None for row in result["change"]["countries"]))
+        self.assertEqual(result["change"]["reported_quantity_change"], "290")
+
     def test_history_keeps_each_import_origin_and_grade_separate(self):
         period = "2026-09"
         args = self.args("SRC:EIA-09", IMPORTS)

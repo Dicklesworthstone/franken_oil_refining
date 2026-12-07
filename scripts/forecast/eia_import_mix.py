@@ -1,4 +1,5 @@
 """Reconcile EIA-09 imported customs receipts for one aggregate destination."""
+import calendar
 from collections import defaultdict
 from fractions import Fraction
 import re
@@ -72,3 +73,35 @@ def monthly_mix(rows, period, destination):
     return {"period": period, "total_reported_quantity": str(total), "grades": grades,
             "grades_without_world_row": sorted(GRADES.keys() - world.keys()),
             "countries": components(countries, total, "originId")}
+
+
+def receipt_change(before, after):
+    """Changes in composition of the reported, cross-checked country and grade populations."""
+    def days(period):
+        year, month = map(int, period.split("-"))
+        return calendar.monthrange(year, month)[1]
+
+    old_total = Fraction(before["total_reported_quantity"])
+    new_total = Fraction(after["total_reported_quantity"])
+
+    def changes(key, identity):
+        old = {row[identity]: Fraction(row["quantity"]) for row in before[key]}
+        new = {row[identity]: Fraction(row["quantity"]) for row in after[key]}
+        rows = []
+        for code in sorted(old.keys() | new.keys()):
+            a, b = old.get(code, Fraction(0)), new.get(code, Fraction(0))
+            pp = 100 * (b / new_total - a / old_total) if old_total and new_total else None
+            rows.append({identity: code, "before_quantity": str(a) if code in old else None,
+                         "after_quantity": str(b) if code in new else None,
+                         "reported_quantity_change": str(b - a),
+                         "share_change_percentage_points": str(pp) if pp is not None else None})
+        return rows
+
+    before_days, after_days = days(before["period"]), days(after["period"])
+    old_rate, new_rate = old_total / before_days, new_total / after_days
+    return {"before_period": before["period"], "after_period": after["period"],
+            "before_total_reported_quantity": str(old_total), "after_total_reported_quantity": str(new_total),
+            "reported_quantity_change": str(new_total - old_total), "before_days": before_days, "after_days": after_days,
+            "daily_rate_unit": "thousand barrels per calendar day", "before_average_daily_rate": str(old_rate),
+            "after_average_daily_rate": str(new_rate), "average_daily_rate_change": str(new_rate - old_rate),
+            "countries": changes("countries", "originId"), "grades": changes("grades", "gradeId")}
