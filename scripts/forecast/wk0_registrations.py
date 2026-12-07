@@ -33,6 +33,10 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
                 visible author, splitting by lead, region, primary baseline and outcome basis. Missing or abstained forecasts
                 use that template's baseline on observed questions. Ambiguous fills withhold the complete mean.
                 A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
+  compare-entrants  compare two versions on the same offered questions with --authors CANDIDATE REFERENCE
+                (each Kind:id). Report both authors' matched fills and the observed full cohort completed at
+                the primary baseline. Quarterly contributions and leave-one-target-quarter-out results are
+                descriptive sensitivity checks. --as-of and --release-mode apply as in scorecard-observed.
   record-observed  append a verified descriptive scorecard and its evidence fingerprints to immutable history.
   score-history   read and verify prior scorecards, optionally requiring a retained --expected-head anchor.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
@@ -1708,7 +1712,7 @@ def cmd_submit(a):
     return dict(record, status="Registered", submission=digest, resumed=False)
 
 
-def cmd_scorecard_observed(a):
+def cmd_scorecard_observed(a, compared_authors=None):
     """Per-entrant, per-baseline descriptive comparisons on unique matched questions in like strata."""
     run = ObservedRun(a)
     rows = []
@@ -1772,6 +1776,17 @@ def cmd_scorecard_observed(a):
                    row["outcome_basis"])
             groups.setdefault(key, {}).setdefault(row["question"], []).append(pair)
 
+    if compared_authors:
+        for author in compared_authors:
+            if author not in by_author:
+                raise ff.Refused(506, "input_missing_or_unreadable", 5, author=dict(zip(("kind", "id"), author)),
+                                 detail="author has no public forecast registration by this snapshot")
+        return {"as_of": run.as_of, "release_mode": run.release_mode, "qualification_asserted": False,
+                "candidate": dict(zip(("kind", "id"), compared_authors[0])),
+                "reference": dict(zip(("kind", "id"), compared_authors[1])),
+                "cohort": "admitted_public_wk0_templates",
+                "strata": compare_entrants(compared_authors, offers, submissions_by_author, excluded_companions, rows)}
+
     summaries = []
     for key, questions in sorted(groups.items()):
         kind, author, family, lead, horizon, unit, method, version, outcome_basis = key
@@ -1803,6 +1818,95 @@ def cmd_scorecard_observed(a):
                                                                     excluded_companions)}
 
 
+def slot_fill(author, slot, baselines, submissions_by_author, excluded_companions):
+    """Resolve one author's contribution to an observed template; ambiguity never selects a winner."""
+    fills = submissions_by_author.get((author, slot), [])
+    if len(fills) > 1 or len(baselines) != 1:
+        return "ambiguous", None
+    companion, baseline = next(iter(baselines.items()))
+    if not fills:
+        excluded = (author, slot[1], companion) in excluded_companions
+        return ("excluded_only" if excluded else "missing"), baseline
+    status, named_companion, pair = fills[0]
+    if named_companion != companion:
+        return "ambiguous", None
+    if status == "Abstained":
+        return "abstained", baseline
+    return "author_filled", pair[0]
+
+
+def cmd_compare_entrants(a):
+    authors = []
+    for label in a.authors or ():
+        kind, _, ident = label.partition(":")
+        ff.check_author({"kind": kind, "id": ident})
+        authors.append((kind, ident))
+    if len(set(authors)) != 2:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="compare-entrants requires two distinct --authors")
+    return cmd_scorecard_observed(a, authors)
+
+
+def paired_summary(by_quarter, ambiguous=0):
+    """Question-weighted paired CRPS, retaining all questions in each target quarter together."""
+    n = sum(len(pairs) for pairs in by_quarter.values())
+    totals = {quarter: (sum(a for a, _ in pairs), sum(b for _, b in pairs))
+              for quarter, pairs in by_quarter.items()}
+    left = sum(a for a, _ in totals.values())
+    right = sum(b for _, b in totals.values())
+    complete = n > 0 and not ambiguous
+    quarters = []
+    for quarter, (a, b) in sorted(totals.items()) if complete else ():
+        count = len(by_quarter[quarter])
+        quarters.append({"target_quarter": quarter, "questions": count, "mean_candidate_minus_reference":
+                         decimal_text((a - b) / count), "mean_without_quarter":
+                         decimal_text((left - right - a + b) / (n - count)) if n > count else None})
+    return {"scorable_questions": n,
+            "mean_candidate_crps": decimal_text(left / n) if complete else None,
+            "mean_reference_crps": decimal_text(right / n) if complete else None,
+            "mean_candidate_minus_reference": decimal_text((left - right) / n) if complete else None,
+            "quarter_sensitivity": quarters}
+
+
+def compare_entrants(authors, offers, submissions_by_author, excluded_companions, rows):
+    """Join on the exact frozen question within like series, units, lead, horizon and outcome basis."""
+    metadata = {row["question"]: (row["series"], dt.date.fromisoformat(row["target_week"]))
+                for row in rows if "series" in row}
+    strata = {}
+    for slot, baselines in sorted(offers.items()):
+        key, question = slot
+        series, target = metadata[question]
+        group = strata.setdefault((key, series), {"questions": [], "matched": {}, "completed": {},
+                                                  "ambiguous": 0, "pending": 0})
+        item = {"question": question, "target_week": target.isoformat()}
+        group["questions"].append(item)
+        if all(value is None for value in baselines.values()):
+            group["pending"] += 1
+            item["status"] = "Pending"
+            continue
+        (left_state, left), (right_state, right) = (
+            slot_fill(author, slot, baselines, submissions_by_author, excluded_companions) for author in authors)
+        item.update(candidate_fill=left_state, reference_fill=right_state)
+        if left is None or right is None:
+            group["ambiguous"] += 1
+            item["status"] = "Ambiguous"
+            continue
+        item["status"] = "Observed"
+        quarter = f"{target.year}-Q{(target.month - 1) // 3 + 1}"
+        group["completed"].setdefault(quarter, []).append((left, right))
+        if left_state == right_state == "author_filled":
+            group["matched"].setdefault(quarter, []).append((left, right))
+    out = []
+    for (key, series), group in sorted(strata.items()):
+        family, lead, region, horizon, unit, version, method, basis = key
+        out.append({"family": family, "series": series, "lead": lead, "region": region, "horizon_weeks": horizon,
+                    "unit": unit, "score_version": version, "primary_baseline": method, "outcome_basis": basis,
+                    "offered_questions": len(group["questions"]), "pending_questions": group["pending"],
+                    "ambiguous_questions": group["ambiguous"], "questions": group["questions"],
+                    "matched_author_fills": paired_summary(group["matched"]),
+                    "baseline_completed": paired_summary(group["completed"], group["ambiguous"])})
+    return out
+
+
 def common_question_comparisons(authors, offers, submissions_by_author, excluded_companions):
     """Compare every visible participant on every verified, public WK0 template stratum.
 
@@ -1826,27 +1930,14 @@ def common_question_comparisons(authors, offers, submissions_by_author, excluded
                     counts["pending"] += 1
                     continue
                 counts["observed"] += 1
-                fills = submissions_by_author.get((author, (key, question)), [])
-                if len(fills) > 1 or len(baselines) != 1:
-                    counts["ambiguous"] += 1
+                state, loss = slot_fill(author, (key, question), baselines, submissions_by_author, excluded_companions)
+                counts[state] += 1
+                if loss is None:
                     continue
-                companion, baseline = next(iter(baselines.items()))
-                if fills and fills[0][1] != companion:
-                    counts["ambiguous"] += 1
-                    continue
-                baseline_total += baseline
-                if not fills or fills[0][0] == "Abstained":
+                if state != "author_filled":
                     counts["baseline_filled"] += 1
-                    if fills:
-                        counts["abstained"] += 1
-                    elif (author, question, companion) in excluded_companions:
-                        counts["excluded_only"] += 1
-                    else:
-                        counts["missing"] += 1
-                    entrant_total += baseline
-                else:
-                    counts["author_filled"] += 1
-                    entrant_total += fills[0][2][0]
+                baseline_total += next(iter(baselines.values()))
+                entrant_total += loss
 
             n = counts["observed"]
             complete = n > 0 and counts["ambiguous"] == 0
@@ -1922,11 +2013,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["submit", "eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
                                     "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed",
-                                    "record-observed", "score-history", "retain-questions"])
+                                    "record-observed", "score-history", "retain-questions", "compare-entrants"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
+    ap.add_argument("--authors", nargs=2, metavar=("CANDIDATE", "REFERENCE"),
+                    help="compare-entrants: two registered author identities in Kind:id form")
     ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
     ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
     ap.add_argument("--as-of", help="observed scoring: UTC information cutoff (default: now); --release-mode selects recorded or published visibility")
@@ -1947,6 +2040,8 @@ def main(argv=None):
     if a.questions is None:
         a.questions = os.path.join(a.ledger, "questions.json")
     try:
+        if a.authors and a.cmd != "compare-entrants":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--authors applies to compare-entrants")
         if a.submission and a.cmd != "submit":
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--submission applies to submit")
         if not (a.cores and a.mem_gb and a.wall_min):
@@ -1955,9 +2050,9 @@ def main(argv=None):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--registration applies to score-observed")
         if a.expected_head and a.cmd not in ("record-observed", "score-history"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--expected-head applies to score history")
-        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed", "record-observed"):
+        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed", "record-observed", "compare-entrants"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--as-of applies to observed scoring")
-        if a.release_mode and a.cmd not in ("score-observed", "scorecard-observed", "record-observed"):
+        if a.release_mode and a.cmd not in ("score-observed", "scorecard-observed", "record-observed", "compare-entrants"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--release-mode applies to observed scoring")
         if a.inputs_as_of is not None:
             if a.cmd != "build":
@@ -1979,7 +2074,7 @@ def main(argv=None):
                    "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
                    "retain-questions": cmd_retain_questions,
                    "first-availability": cmd_first_availability, "score-observed": cmd_score_observed,
-                   "scorecard-observed": cmd_scorecard_observed,
+                   "scorecard-observed": cmd_scorecard_observed, "compare-entrants": cmd_compare_entrants,
                    "record-observed": lambda args: score_history.record(args, cmd_scorecard_observed),
                    "score-history": score_history.history}[a.cmd](a)
             code = 0

@@ -523,6 +523,49 @@ class ObservedScores(unittest.TestCase):
         self.assertEqual({row["outcome_basis"]: row["mean_completed_crps"] for row in split},
                          {"FirstObserved": "5", "PublisherArchivedCurrentWeek": "3"})
 
+    def test_paired_versions_keep_calendar_blocks_symmetric_and_separate(self):
+        key = ("F2", "Forecast", "PADD3", 1, "kbbl", "v1", "Persistence", "FirstObserved")
+        left, right = ("ModelVersion", "a"), ("ModelVersion", "b")
+        offers, fills, rows = {}, {}, []
+        def slot(qid, week, candidate, reference, *, series="crude", stratum=key, baseline=5):
+            k = (stratum, qid)
+            offers[k] = {qid: Fraction(baseline) if baseline is not None else None}
+            rows.append({"series": series, "question": qid, "target_week": week})
+            for author, value in [(left, candidate), (right, reference)]:
+                if value is not None:
+                    fills[(author, k)] = [("DescriptiveFirstObserved", qid, (Fraction(value), Fraction(baseline)))]
+        slot("q1", "2026-01-09", 3, 1)
+        slot("q2", "2026-03-27", 4, 2)
+        slot("q3", "2026-04-03", 1, 8)
+        slot("q4", "2026-04-10", None, 6)
+        slot("p", "2026-07-03", None, None, stratum=key[:-1] + ("Pending",), baseline=None)
+        slot("other-series", "2026-04-03", 99, 1, series="diesel")
+        slot("official", "2026-04-03", 6, 1, stratum=key[:-1] + ("PublisherArchivedCurrentWeek",))
+        def summaries(authors):
+            return {(s["series"], s["outcome_basis"]): s
+                    for s in w.compare_entrants(authors, offers, fills, set(), rows)}
+        results = summaries([left, right])
+        cohort = results["crude", "FirstObserved"]
+        matched = cohort["matched_author_fills"]
+        self.assertEqual((cohort["offered_questions"], matched["scorable_questions"]), (4, 3))
+        self.assertEqual(matched["mean_candidate_minus_reference"], "-1")
+        first, second = matched["quarter_sensitivity"]
+        self.assertEqual((first["questions"], first["mean_without_quarter"]), (2, "-7"))
+        self.assertEqual((second["questions"], second["mean_without_quarter"]), (1, "2"))
+        self.assertEqual(cohort["baseline_completed"]["mean_candidate_minus_reference"], "-1")
+        self.assertEqual(cohort["questions"][-1]["candidate_fill"], "missing")
+        self.assertEqual(results["crude", "Pending"]["pending_questions"], 1)
+        self.assertIsNone(results["crude", "Pending"]["baseline_completed"]["mean_candidate_crps"])
+        self.assertEqual(results["diesel", "FirstObserved"]["matched_author_fills"]["mean_candidate_minus_reference"], "98")
+        self.assertEqual(results["crude", "PublisherArchivedCurrentWeek"]["offered_questions"], 1)
+        self.assertEqual(summaries([right, left])["crude", "FirstObserved"]["matched_author_fills"]
+                         ["mean_candidate_minus_reference"], "1")
+
+        fills[(left, (key, "q1"))] *= 2
+        tied = summaries([left, right])["crude", "FirstObserved"]
+        self.assertEqual((tied["ambiguous_questions"], tied["matched_author_fills"]["scorable_questions"]), (1, 2))
+        self.assertIsNone(tied["baseline_completed"]["mean_candidate_minus_reference"])
+
     def test_completed_crps_known_answers(self):
         def body(values):
             return {"contract": w.CONTRACT, "rule": {"name": "CRPS"},

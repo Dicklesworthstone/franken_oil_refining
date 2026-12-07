@@ -115,6 +115,22 @@ class ExternalEntrants(unittest.TestCase):
             numeric = population["outside-v1"]
             self.assertEqual((numeric["author_filled"], numeric["baseline_filled"]), (1, 0))
             self.assertEqual(numeric["mean_completed_crps"], rows[rid]["crps"])
+            template_id = f"{w.ENTRANT['kind']}:{w.ENTRANT['id']}"
+            compare = ["compare-entrants", *args, "--authors", "Entrant:outside-v1", template_id]
+            code, versions = t15.wcli(*compare)
+            self.assertEqual(code, 0, versions)
+            pair, = versions["strata"]
+            self.assertEqual((pair["series"], pair["region"], pair["offered_questions"]), (q["series"], "Ontario", 1))
+            self.assertEqual(pair["matched_author_fills"]["mean_candidate_minus_reference"], "0")
+            self.assertIsNone(pair["matched_author_fills"]["quarter_sensitivity"][0]["mean_without_quarter"])
+            code, abstained = t15.wcli("compare-entrants", *args, "--authors", "Agent:outside-abstain", template_id)
+            self.assertEqual(code, 0, abstained)
+            pair, = abstained["strata"]
+            self.assertEqual(pair["questions"][0]["candidate_fill"], "abstained")
+            self.assertEqual(pair["baseline_completed"]["scorable_questions"], 1)
+            self.assertIsNone(pair["matched_author_fills"]["mean_candidate_minus_reference"])
+            self.assertEqual(t15.wcli(*compare, "--as-of", past)[1]["code"], 506)
+            self.assertEqual(t15.wcli("compare-entrants", *args, "--authors", template_id, template_id)[1]["code"], 902)
             code, retry = self.submit(case, doc, args)
             self.assertEqual((code, retry["id"], retry["resumed"]), (0, rid, True))
             late = dict(doc, author={"kind": "Entrant", "id": "late-v1"})
