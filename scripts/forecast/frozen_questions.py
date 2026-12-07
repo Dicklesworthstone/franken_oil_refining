@@ -94,6 +94,28 @@ class QuestionSets:
         return [{"digest": digest, "bytes": len(raw)} for digest, (raw, _) in sorted(self._documents.items())]
 
 
+def retain(sets, digest, before_publish=None):
+    """Publish a validated document while the caller holds the registration lock."""
+    if digest not in sets._documents:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="question document was not validated")
+    ledger = sets.ledger
+    target = archive_path(ledger, digest)
+    if not os.path.exists(target):
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        ff.fa._fsync_dir(ledger.root)
+        raw = sets._documents[digest][0]
+        # Stage outside the archive inventory and expose only a complete, flushed object.
+        with tempfile.NamedTemporaryFile(dir=ledger.root) as staging:
+            staging.write(raw)
+            staging.flush()
+            os.fsync(staging.fileno())
+            if before_publish is not None:
+                before_publish()
+            os.link(staging.name, target)
+            ff.fa._fsync_dir(os.path.dirname(target))
+    return target
+
+
 def freeze(ledger, path, expected=None):
     """Retain exact bytes once, serializing conflicting ids with other freezes/registrations."""
     ledger = ledger if isinstance(ledger, ff.Ledger) else ff.Ledger(ledger)
@@ -105,16 +127,5 @@ def freeze(ledger, path, expected=None):
             raise ff.Refused(506, "input_missing_or_unreadable", 5, path=path)
         if expected is not None and digest != expected:
             raise ff.Refused(505, "digest_mismatch", 8, detail="active question document changed during validation")
-        target = archive_path(ledger, digest)
-        if not os.path.exists(target):
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            ff.fa._fsync_dir(ledger.root)
-            raw = sets._documents[digest][0]
-            # Stage outside the archive inventory and expose only a complete, flushed object.
-            with tempfile.NamedTemporaryFile(dir=ledger.root) as staging:
-                staging.write(raw)
-                staging.flush()
-                os.fsync(staging.fileno())
-                os.link(staging.name, target)
-                ff.fa._fsync_dir(os.path.dirname(target))
+        retain(sets, digest)
         return sets

@@ -295,6 +295,10 @@ def pinned_input_manifest(q):
         raise ff.Refused(902, "input_schema_unsupported", 5, detail="frozen manifest parser or provenance differs")
     selection = loc["selection"]
     wpsr_inputs.validate_selection(selection)
+    if ("inputs_as_of" in q and input_instant(q["inputs_as_of"], "inputs_as_of")
+            != input_instant(selection["as_of"], "input_manifest.selection.as_of")):
+        raise ff.Refused(505, "digest_mismatch", 8,
+                         detail="derived input selection differs from the question's frozen cutoff")
     kind = "ReportedPercent" if q["family"] == "F1" else "PeriodEndStock"
     if (any(selection[key] != q.get(key) for key in ("series", "unit", "region"))
             or selection["observation_kind"] != kind):
@@ -312,6 +316,15 @@ def input_binding_matches(q, inputs):
         return False
     if q.get("input_format") == wpsr_inputs.FORMAT:
         return ff.canonical(inputs) == ff.canonical([q.get("input_manifest")])
+    if "inputs_as_of" in q:
+        try:
+            cutoff = input_instant(q["inputs_as_of"], "inputs_as_of")
+            if any(row.get("time_basis") != "response_complete"
+                   or input_instant(row.get("inputs_as_of"), "inputs_as_of") != cutoff
+                   or input_instant(row.get("utc"), "utc") > cutoff for row in inputs):
+                return False
+        except ff.Refused:
+            return False
     return ([row.get("url") for row in inputs] == q.get("input_urls")
             and inputs[0].get("source_id") == q.get("source_id"))
 
@@ -737,6 +750,15 @@ def input_instant(value, field):
 
 def resolve_inputs(q, ledger, as_of=None):
     """Resolve the frozen manifest, or select completed archive fetches for each input URL."""
+    if "inputs_as_of" in q:
+        frozen_cutoff = input_instant(q["inputs_as_of"], "inputs_as_of")
+        if frozen_cutoff > ff.epoch(ff.iso(ff.now())):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="question's frozen input cutoff is in the future")
+        if as_of is not None and input_instant(as_of, "inputs_as_of") != frozen_cutoff:
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                             detail="build cutoff differs from the question's frozen input cutoff")
+        as_of = q["inputs_as_of"]
     if q.get("input_format") == wpsr_inputs.FORMAT:
         loc = pinned_input_manifest(q)
         if as_of is not None and input_instant(as_of, "inputs_as_of") != input_instant(loc["selection"]["as_of"], "selection.as_of"):
@@ -879,6 +901,9 @@ def archived_models(q, store, grants, terms, cache, ledger=None):
 def verify_input_vintage(q, ledger, store=None, cache=None):
     """Reverify pinned publisher evidence or independently re-select a completed fetch vintage."""
     inputs = q["inputs"]
+    if "inputs_as_of" in q and not input_binding_matches(q, inputs):
+        raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                         detail="build inputs differ from the question's frozen input binding")
     if q.get("input_format") == wpsr_inputs.FORMAT:
         if not input_binding_matches(q, inputs):
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
@@ -1203,6 +1228,9 @@ def verify_question_binding(body, q):
     """Validate the target fields shared by model forecasts and externally supplied distributions."""
     registered_manifest(body, q)
     segment = body["segment"]
+    if "inputs_as_of" in q and not input_binding_matches(q, segment.get("inputs")):
+        raise ff.Refused(505, "digest_mismatch", 8,
+                         detail="registered inputs differ from the question's frozen input cutoff")
     family = FAMILIES.get(q["family"], {})
     expected = {
         "target_series": {"observable": q["observable"], "series": q["series"], "propkey": q["propkey"],
