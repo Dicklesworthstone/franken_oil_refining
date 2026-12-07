@@ -82,6 +82,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         c, u = self.cfg, urllib.parse.urlsplit(self.path)
         path, q = u.path, urllib.parse.parse_qs(u.query)
+        c.setdefault("requests", []).append(path)
         m = re.match(r"/efservice/ghg\.([a-z0-9_]+)/([a-z_]+)/equals/(\d{4})(?:/(\d+):(\d+))?/CSV$", path)
         if m:
             table, col, year = m.group(1), m.group(2), int(m.group(3))
@@ -128,7 +129,7 @@ class Case:
         self.intake, self.quarantine = os.path.join(self.dir, "intake"), os.path.join(self.dir, "quarantine")
         self.registry, self.evidence = os.path.join(self.dir, "archive_snapshots.toml"), os.path.join(self.dir, "evidence")
 
-    def capture(self, budget=True, env=None, quarantine=None):
+    def capture(self, budget=True, env=None, quarantine=None, resume=False):
         b = self.base
         args = [sys.executable, CAP, "--first-year", "2022", "--last-year", "2023", "--envirofacts", b + "/efservice",
                 "--inventory-url", b + "/dmapservice/inventory", "--datasets-url", b + "/ghgreporting/data-sets",
@@ -136,6 +137,8 @@ class Case:
                 "--eip-url", b + "/eip", "--drive-download", b + "/download?id={id}&export=download", "--delay", "0",
                 "--attempts", "1", "--intake", self.intake, "--quarantine-intake", quarantine or self.quarantine,
                 "--registry", self.registry, "--evidence", self.evidence, *(BUDGET if budget else [])]
+        if resume:
+            args.append("--resume-tables")
         e = {k: v for k, v in os.environ.items() if k not in ("BIG_SCRATCH", "BUILD_SSD") and not k.startswith("FORL_JOB_")}
         e.update(env or {})
         p = subprocess.run(args, capture_output=True, text=True, env=e)
@@ -250,6 +253,89 @@ class TestBD005(unittest.TestCase):
         self.assertEqual(code, 5, out + err)
         self.assertEqual(c.parts()["EPA-13:MM:RY2022"]["status"], "Partial")
         self.assertEqual(c.parts()["EPA-13:MM:RY2023"]["status"], "Captured")
+
+    def test_resume_fetches_only_missing_table_and_preserves_retrievals(self):
+        failed = ("mm_subpart_level_information", 2022)
+        c = Case("resume_tables", fail={failed})
+        self.assertEqual(c.capture()[0], 5)
+        prior = c.row()
+        cfg = c.srv.RequestHandlerClass.cfg
+        cfg["fail"].clear()
+        cfg["requests"].clear()
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(json.loads(out)["tables_reused"], 11)
+        tables = [p for p in cfg["requests"] if p.startswith("/efservice/")]
+        self.assertEqual(len(tables), 3)  # the recovered extract and its two independent page probes
+        self.assertTrue(all("ghg.mm_subpart_level_information/reporting_year/equals/2022/" in p for p in tables))
+        times = {f["path"]: f["retrieved_utc"] for f in c.row()["files"]}
+        for f in prior["files"]:
+            if "/efservice/" in f["path"]:
+                self.assertEqual(times[f["path"]], f["retrieved_utc"])
+        self.assertEqual(c.row()["prior_manifest"], prior["manifest"])
+        self.assertEqual(c.check()[0], 0)
+        self.assertEqual(c.capture(resume=True)[0], 2)  # Captured rows always take a full replay
+
+    def test_resume_does_not_relabel_cached_tables_with_changed_terms(self):
+        c = Case("resume_terms", fail={("mm_subpart_level_information", 2022)})
+        self.assertEqual(c.capture()[0], 5)
+        prior = c.row()
+        cfg = c.srv.RequestHandlerClass.cfg
+        cfg["fail"].clear()
+        cfg["terms"] = b"Different EPA terms"
+        cfg["requests"].clear()
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 5, out + err)
+        self.assertIn("resume_terms_unverified", out)
+        self.assertFalse(any("/efservice/" in p for p in cfg["requests"]))
+        self.assertEqual(c.row(), prior)
+
+    def test_resume_rejects_corrupt_table_without_publishing(self):
+        c = Case("resume_corrupt", fail={("mm_subpart_level_information", 2022)})
+        self.assertEqual(c.capture()[0], 5)
+        prior = c.row()
+        entry = next(f for f in prior["files"] if "/efservice/" in f["path"] and f["byte_len"])
+        path = fa.blob_path(c.intake, entry["blake3"])
+        os.chmod(path, 0o600)
+        with open(path, "ab") as fh:
+            fh.write(b"corrupt")
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 8, out + err)
+        self.assertIn("digest_mismatch", out)
+        self.assertEqual(c.row(), prior)
+
+    def test_resume_preserves_partial_when_no_change_or_another_source_drops(self):
+        c = Case("resume_no_progress", fail={("mm_subpart_level_information", 2022)})
+        self.assertEqual(c.capture()[0], 5)
+        prior = c.row()
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 5, out + err)
+        self.assertFalse(json.loads(out)["row_rewritten"])
+        cfg = c.srv.RequestHandlerClass.cfg
+        cfg["fail"].clear()
+        cfg["no_folder"] = True
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 5, out + err)
+        self.assertIn("resume_would_lose_objects", out)
+        self.assertEqual(c.row(), prior)
+
+    def test_resume_legacy_partial_checks_paging_before_reuse(self):
+        c = Case("resume_legacy", fail={("mm_subpart_level_information", 2022)})
+        self.assertEqual(c.capture()[0], 5)
+        prior = c.row()
+        del prior["table_validation"], prior["envirofacts_url"], prior["file_retrievals"]
+        for f in prior["files"]:
+            f.pop("retrieved_utc")
+        fa.write_text_atomic(c.registry, fa.dump_registry([prior]))
+        cfg = c.srv.RequestHandlerClass.cfg
+        cfg["requests"].clear()
+        cfg["fail"].clear()
+        code, out, err = c.capture(resume=True)
+        self.assertEqual(code, 0, out + err)
+        paths = [p for p in cfg["requests"] if "/efservice/" in p]
+        self.assertEqual(len([p for p in paths if ":" not in p]), 1)
+        self.assertEqual(json.loads(out)["tables_reused"], 11)
+        self.assertEqual(c.check()[0], 0)
 
     def test_unlinked_file_falls_back_to_plan_route(self):
         c = Case("unlinked", unlinked={"ghgp_data_parent_company.xlsb"})

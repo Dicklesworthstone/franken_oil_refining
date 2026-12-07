@@ -75,6 +75,9 @@ class Run:
     def __init__(self, a, intake, quarantine, log, common):
         self.a, self.intake, self.quarantine, self.log, self.common = a, intake, quarantine, log, common
         self.objects, self.missing, self.lock = [], [], threading.Lock()
+        self.retained_tables = {}
+        self.reused_tables = 0
+        self.legacy_tables = False
 
     def take(self, url, kind, part, store_in=None, **extra):
         meta, data = fa.fetch(url, timeout=self.a.timeout, attempts=self.a.attempts)
@@ -88,12 +91,56 @@ class Run:
             return None
         h = fa.store(store_in or self.intake, data)
         o = {"url": url, "kind": kind, "part": part, "blake3": h, "byte_len": len(data),
-             "last_modified": meta.get("last_modified") or "", **extra}
+             "last_modified": meta.get("last_modified") or "", "retrieved_utc": fa.utcnow(), **extra}
         with self.lock:
             self.objects.append(o)
         self.log.write(event="fetched", **self.common, url=url, kind=kind, part=part, **meta, byte_len=len(data),
                        blake3=h, intake_locator=f"blake3/{h[:2]}/{h}", **extra)
         return data
+
+    def page_probes(self, base, col, year, n):
+        probes = []
+        for rng, want in (((f"{n}:{n}", 1), (f"{n + 1}:{n + 1}", 0)) if n else ((f"1:1", 0),)):
+            pm, pd = fa.fetch(f"{base}/{rng}/CSV", timeout=self.a.timeout, attempts=self.a.attempts)
+            probe = {"rows": rng, "want": want, "got": None, "http_status": pm.get("http_status")}
+            if pd is not None:
+                try:
+                    probe["got"] = csv_rows(pd, year_column=col, year=year)
+                except (ValueError, csv.Error) as exc:
+                    probe["error"] = str(exc)
+            probes.append(probe)
+        return probes
+
+    def try_retained(self, base, url, part, table, col, year):
+        cached = self.retained_tables.get((part, fa.path_of(url)))
+        if cached is None:
+            return False
+        digest = cached["blake3"]
+        path = fa.blob_path(self.intake, digest)
+        try:
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except FileNotFoundError:
+            return False
+        if fa.b3_bytes(data) != digest or len(data) != cached["byte_len"]:
+            fa.refuse(505, "digest_mismatch", 8, object=path)
+        try:
+            count = csv_rows(data, year_column=col, year=year)
+        except (ValueError, csv.Error) as exc:
+            self.log.write(event="retained_table_invalid", **self.common, url=url, reason=str(exc))
+            return False
+        if self.legacy_tables:
+            probes = self.page_probes(base, col, year, count)
+            self.log.write(event="legacy_table_probes", **self.common, url=url, probes=probes)
+            if not all(p["got"] == p["want"] for p in probes):
+                return False
+        obj = {"url": url, "kind": "envirofacts_table", "part": part, "blake3": cached["blake3"],
+               "byte_len": cached["byte_len"], "table": table, "rows": count, "retrieved_utc": cached["retrieved_utc"]}
+        with self.lock:
+            self.objects.append(obj)
+            self.reused_tables += 1
+        self.log.write(event="table_reused", **self.common, **obj)
+        return True
 
     def table(self, job):
         """One Envirofacts extract, reconciled by paging; fetched again once if it does not reconcile."""
@@ -101,6 +148,8 @@ class Run:
         col = YEAR_COLUMN.get(table, "reporting_year")
         base = f"{self.a.envirofacts}/ghg.{table}/{col}/equals/{year}"
         url = base + "/CSV"
+        if self.try_retained(base, url, part, table, col, year):
+            return
         for attempt in (1, 2):
             time.sleep(self.a.delay)
             meta, data = fa.fetch(url, timeout=self.a.timeout, attempts=self.a.attempts)
@@ -113,16 +162,7 @@ class Run:
                 self.log.write(event="invalid_table_response", **self.common, url=url, part=part,
                                reason=reason, attempt=attempt)
                 continue
-            probes = []
-            for rng, want in (((f"{n}:{n}", 1), (f"{n + 1}:{n + 1}", 0)) if n else ((f"1:1", 0),)):
-                pm, pd = fa.fetch(f"{base}/{rng}/CSV", timeout=self.a.timeout, attempts=self.a.attempts)
-                probe = {"rows": rng, "want": want, "got": None, "http_status": pm.get("http_status")}
-                if pd is not None:
-                    try:
-                        probe["got"] = csv_rows(pd, year_column=col, year=year)
-                    except (ValueError, csv.Error) as exc:
-                        probe["error"] = str(exc)
-                probes.append(probe)
+            probes = self.page_probes(base, col, year, n)
             ok = all(p["got"] == p["want"] for p in probes)
             if ok:
                 self.keep(url, "envirofacts_table", part, meta, data, table=table, reporting_year=year, subpart=sp,
@@ -179,6 +219,44 @@ def cmd_capture(a):
         return 5
     inv_hex = fa.store(intake, inv)
     listed = json.loads(inv)
+    if a.resume_tables:
+        foia = next((p for p in (prior or {}).get("parts", []) if p.get("part") == FOIA_PART), {})
+        if (not prior or prior.get("status") != "Partial" or prior.get("stores")
+                or not foia.get("quarantine") or foia.get("intake") != "file://" + quarantine
+                or foia.get("terms_url") != a.eip_url
+                or prior.get("reporting_years") != [years[0], years[-1]]
+                or prior.get("intake") != "file://" + intake
+                or prior.get("url") != a.datasets_url
+                or prior.get("table_inventory") != "blake3:" + inv_hex
+                or (prior.get("envirofacts_url") is not None and prior["envirofacts_url"] != a.envirofacts)
+                or prior.get("terms_url") != a.epa_terms_url):
+            fa.refuse(902, "registry_load_rejected", 2,
+                      reason="resume-tables requires the original Partial capture scope, endpoints and inventory")
+        if fa.manifest_digest(prior["files"]) != prior.get("manifest"):
+            fa.refuse(505, "digest_mismatch", 8, object="prior manifest")
+        # Older rows only have exact per-object retrieval times in the capture log.
+        # An undated object is fetched again instead of backdating it to the start of the run.
+        receipts = {}
+        if any("retrieved_utc" not in f for f in prior["files"]):
+            try:
+                with open(os.path.join(a.evidence, "capture.jsonl"), encoding="utf-8") as fh:
+                    for line in fh:
+                        event = json.loads(line)
+                        if (event.get("snapshot_id") == a.snapshot_id and event.get("event") == "fetched"
+                                and event.get("kind") == "envirofacts_table"):
+                            receipts[event["part"], fa.path_of(event["url"]), event["blake3"]] = event["utc"]
+            except FileNotFoundError:
+                pass
+        for f in prior["files"]:
+            if not re.fullmatch(r"EPA-1[123]:(?:Y|C|P|MM):RY\d{4}", f["part"]):
+                continue
+            if not re.fullmatch(r"[0-9a-f]{64}", f["blake3"]):
+                fa.refuse(505, "digest_mismatch", 8, object=f["path"])
+            key = (f["part"], f["path"])
+            when = f.get("retrieved_utc") or receipts.get((*key, f["blake3"]))
+            if when:
+                run.retained_tables[key] = dict(f, retrieved_utc=when)
+        run.legacy_tables = prior.get("table_validation") != 1
     tables = {}
     for sp, _, prefix in SUBPARTS:
         tables[sp] = sorted({t["table_name"] for t in listed if t.get("active") and t["table_name"].startswith(prefix)}
@@ -189,6 +267,9 @@ def cmd_capture(a):
     # 2. terms: EPA's disclaimers page for the EPA parts
     epa_terms = run.take(a.epa_terms_url, "terms", "terms")
     epa_terms_hex = fa.b3_bytes(epa_terms) if epa_terms is not None else ""
+    if a.resume_tables and prior.get("terms_snapshot") and prior["terms_snapshot"] != "blake3:" + epa_terms_hex:
+        fa.refuse(506, "resume_terms_unverified", 5, prior_terms=prior["terms_snapshot"],
+                  fetched_terms="blake3:" + epa_terms_hex if epa_terms_hex else None)
     run.objects = [o for o in run.objects if o["kind"] != "terms"]  # terms are the terms_snapshot, not a part file
 
     # 3. the 56 (RY, subpart) parts, in parallel within the declared cores
@@ -243,7 +324,8 @@ def cmd_capture(a):
 
     # 6. parts, index, manifests and the row
     part_names = [f"{src}:{sp}:RY{y}" for y in years for sp, src, _ in SUBPARTS] + [C_ZIP_PART, "EPA-14", FOIA_PART]
-    files = [{"path": fa.path_of(o["url"]), "byte_len": o["byte_len"], "blake3": o["blake3"], "part": o["part"]}
+    files = [{"path": fa.path_of(o["url"]), "byte_len": o["byte_len"], "blake3": o["blake3"], "part": o["part"],
+              "retrieved_utc": o["retrieved_utc"]}
              for o in run.objects]
     parts = []
     for p in part_names:
@@ -277,14 +359,30 @@ def cmd_capture(a):
            "byte_total": sum(f["byte_len"] for f in files), "manifest": md, "terms_url": a.epa_terms_url,
            "terms_snapshot": ("blake3:" + epa_terms_hex) if epa_terms_hex else "", "rights_link": EPA_RIGHTS,
            "intake": "file://" + intake, "stores": [], "budget": bud, "tools": tools, "index_kind": "explicit",
+           "table_validation": 1, "envirofacts_url": a.envirofacts,
            "table_inventory": "blake3:" + inv_hex, "reporting_years": [years[0], years[-1]],
            "tables_by_subpart": {k: v for k, v in tables.items()}, "flight_used": False,
            "files": files, "parts": parts}
+    row = fa.store_file_retrievals(row)
+    if a.resume_tables:
+        row["prior_manifest"] = prior["manifest"]
+        # Keep a transient outage at a previously captured source from discarding its evidence.
+        previous = {(f["part"], f["path"]) for f in prior["files"]}
+        current = {(f["part"], f["path"]) for f in files}
+        if previous - current or (prior.get("terms_snapshot") and not row["terms_snapshot"]):
+            fa.refuse(506, "resume_would_lose_objects", 5,
+                      missing=sorted(previous - current), prior_manifest=prior["manifest"])
+        if (md == prior["manifest"] and row["terms_snapshot"] == prior.get("terms_snapshot")
+                and row["missing"] == prior.get("missing") and status == "Partial"):
+            log.write(event="resume_no_progress", **common, manifest=md)
+            print(json.dumps({"status": status, "manifest": md, "row_rewritten": False,
+                              "tables_reused": run.reused_tables, "log": log_path}))
+            return 5
     line = f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n"
     parts_text = "".join(f"{p['manifest']}  {p['part']}  files={p['file_count']}  status={p['status']}\n" for p in parts)
     summary = {"status": status, "manifest": md, "files": len(files), "bytes": row["byte_total"], "parts": len(parts),
                "parts_captured": sum(1 for p in parts if p["status"] == "Captured"), "missing": len(missing),
-               "foia_files": len(files_listed), "log": log_path}
+               "foia_files": len(files_listed), "tables_reused": run.reused_tables, "log": log_path}
     if replay:
         sup = os.path.dirname(log_path)
         fa.write_text_atomic(os.path.join(sup, "manifest.txt"), fa.canonical_manifest(files))
@@ -317,6 +415,8 @@ def cmd_capture(a):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--snapshot-id", default="WK0-02")
+    p.add_argument("--resume-tables", action="store_true",
+                   help="reuse verified Envirofacts tables from a Partial run; retry gaps and refresh other sources")
     p.add_argument("--first-year", type=int, default=2010)
     p.add_argument("--last-year", type=int, default=2023)
     p.add_argument("--envirofacts", default="https://data.epa.gov/efservice")
