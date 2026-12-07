@@ -1,0 +1,18 @@
+{
+  "schema": "forl.crude.stock-flow-case.v1",
+  "region": "PADD 3",
+  "unit": "thousand barrels",
+  "opening_stock": "0",
+  "months": [
+    {
+      "period": "2023-01", "closing_stock": ["0", "1200"],
+      "delivered_imports": "1000", "domestic_receipts": "0", "transfers_in": "0",
+      "charge": "0", "transfers_out": "0", "losses": "0"
+    },
+    {
+      "period": "2023-02", "closing_stock": "0",
+      "delivered_imports": "0", "domestic_receipts": "0", "transfers_in": "0",
+      "charge": ["0", "1200"], "transfers_out": "0", "losses": "0"
+    }
+  ]
+}
