@@ -13,6 +13,9 @@ Example case JSON (saved as case.json):
 For the four-week Harvey window, use the case supplied in
   tests/fixtures/wpsr_archive/harvey_padd3_utilization.json
 and a scoring cutoff after the final edition, for example 2017-09-30T00:00:00Z.
+Add --verify-reference tests/fixtures/wpsr_archive/harvey_padd3_reference.json
+to check the four admitted levels against the same publisher CSV bytes. The
+September 27 edition triggered a correction refusal and has no reference point.
 
 To compare a precomputed model run, add --replica replica.json. Use the digest
 from the event report, observed level units, and the model's own baseline:
@@ -93,7 +96,12 @@ def point(inventory, week, cutoff, case):
     matches = [row for row in edition["rows"] if row["series"] == case["series"]]
     if len(matches) != 1:
         wpsr.unsupported("edition does not identify one current-week series value")
-    return dict(matches[0], **{key: edition[key] for key in
+    table = matches[0]["table"]
+    receipts = [p for p in edition["evidence"]["payloads"] if p["table"] == table]
+    if len(receipts) != 1:
+        wpsr.unsupported("selected observation must identify one originating publisher table")
+    source_table = {key: receipts[0][key] for key in ("url", "bytes", "blake3")}
+    return dict(matches[0], publisher_table=source_table, **{key: edition[key] for key in
                 ("release_label", "release_date", "availability", "captured_utc", "bundle")})
 
 
@@ -142,6 +150,39 @@ def utilization_recovery(weeks, changes):
         previous = week
     return {**result, "status": "unreached_by_window_end", "last_week_below_threshold": previous,
             "days_followed_from_trough": (wpsr.day(previous) - wpsr.day(trough)).days}
+
+
+def verify_reference(report, reference):
+    """Match named reporting weeks to original publisher bytes across independent captures."""
+    if (not isinstance(reference, dict) or set(reference) != {"schema", "series", "points"}
+            or reference["schema"] != "forl.wpsr.publisher-reference.v1"
+            or reference["series"] != report["case"]["series"]
+            or not isinstance(reference["points"], list) or not reference["points"]):
+        wpsr.unsupported("publisher reference requires the selected series and a nonempty list of points")
+    seen = set()
+    points = {p["period"]: p for p in [report["baseline"], *report["observations"]]}
+    for entry in reference["points"]:
+        if not isinstance(entry, dict) or set(entry) != {"week", "value", "publisher_table"}:
+            wpsr.unsupported("reference point must specify week, published level and publisher table receipt")
+        week = entry["week"]
+        if wpsr.day(week).weekday() != 4 or week in seen:
+            wpsr.unsupported("reference requires distinct Friday reporting weeks")
+        seen.add(week)
+        receipt = entry["publisher_table"]
+        if (not isinstance(receipt, dict) or set(receipt) != {"url", "bytes", "blake3"}
+                or type(receipt["bytes"]) is not int or receipt["bytes"] <= 0
+                or not isinstance(receipt["url"], str) or not isinstance(receipt["blake3"], str)
+                or not re.fullmatch(r"blake3:[0-9a-f]{64}", receipt["blake3"])):
+            wpsr.unsupported("reference point requires a publisher URL, byte length and BLAKE3 digest")
+        value = level({"week": week, "value": entry["value"]})
+        if week not in points:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, week=week,
+                             detail="reference week is absent from the verified response")
+        point = points[week]
+        if point["publisher_table"] != receipt or Decimal(point["value"]) != Decimal(value):
+            raise ff.Refused(505, "digest_mismatch", 8, week=week,
+                             detail="verified source table or normalized level differs from the reference")
+    return {"reference_digest": ff.b3(ff.canonical(reference)), "weeks_matched": sorted(seen)}
 
 
 def compare_replica(report, replica):
@@ -260,12 +301,15 @@ def main(argv=None):
         parser.add_argument("--" + flag, required=True)
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
+    parser.add_argument("--verify-reference", help="match specified weeks against exact publisher tables and levels")
     parser.add_argument("--replica", help="compare modeled reporting-week levels to the verified response")
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         result = response(args.ledger, args.store, read_spec(args.case), args.as_of)
+        if args.verify_reference:
+            result["reference_check"] = verify_reference(result, read_spec(args.verify_reference))
         if args.replica:
             result["replica_comparison"] = compare_replica(result, read_spec(args.replica))
         print(json.dumps(result, sort_keys=True, indent=1))

@@ -151,6 +151,34 @@ class EventResponse(unittest.TestCase):
         self.assertEqual(comparison["modeled_utilization_recovery"]["days_to_first_observed_crossing"], 7)
         self.assertEqual(comparison["days_to_crossing_error"], -7)
 
+    def test_harvey_reference_can_be_checked_across_captures(self):
+        spec = hc.read_spec(archive.FIXTURES / "harvey_padd3_reference.json")
+        initial = dict(spec, points=spec["points"][:2])
+        report = self.run_case()
+        check = hc.verify_reference(report, initial)
+        self.assertEqual(check["weeks_matched"], ["2017-08-25", "2017-09-01"])
+        # A bundle identifies the local capture; the publisher table identifies its original bytes.
+        report["baseline"]["bundle"] = dict(report["baseline"]["bundle"], blake3="different local bundle")
+        self.assertEqual(hc.verify_reference(report, initial), check)
+        for field, value in (("blake3", "blake3:" + "f" * 64), ("bytes", 1), ("url", "different")):
+            first = initial["points"][0]
+            bad = dict(first, publisher_table=dict(first["publisher_table"], **{field: value}))
+            with self.assertRaises(ff.Refused) as caught:
+                hc.verify_reference(report, dict(spec, points=[bad]))
+            self.assertEqual(caught.exception.code, 505)
+        with self.assertRaises(ff.Refused) as caught:
+            hc.verify_reference(report, spec)
+        self.assertEqual(caught.exception.code, 506)
+        with self.assertRaises(ff.Refused) as caught:
+            hc.verify_reference(report, dict(spec, points=initial["points"] * 2))
+        self.assertEqual(caught.exception.code, 902)
+        # The checked-in levels reproduce the admitted three-week recovery calculation offline.
+        baseline, *outcomes = spec["points"]
+        changes = {p["week"]: hc.difference(p["value"], baseline["value"]) for p in outcomes}
+        observed = hc.utilization_recovery(sorted(changes), changes)
+        self.assertEqual((observed["status"], observed["trough_loss_pp"], observed["days_followed_from_trough"]),
+                         ("unreached_by_window_end", "353/10", 7))
+
     def test_cli_replica_compares_model_levels(self):
         report = self.run_case()
         case, replica = self.root / "case.json", self.root / "replica.json"
