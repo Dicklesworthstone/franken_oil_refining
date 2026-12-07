@@ -114,6 +114,43 @@ class EventResponse(unittest.TestCase):
             with self.subTest(updates=updates), self.assertRaises(ff.Refused):
                 hc.compare_replica(report, self.replica(report, **updates))
 
+    def test_utilization_recovery_has_explicit_censoring_and_observed_bounds(self):
+        report = self.run_case()
+        self.assertEqual(report["utilization_recovery"]["status"], "unreached_by_window_end")
+        self.assertEqual(report["utilization_recovery"]["days_followed_from_trough"], 0)
+        self.assertEqual(report["utilization_recovery"]["half_recovered_change_pp"], "-163/10")
+        self.assertEqual(self.run_case(last_week="2017-09-08")["utilization_recovery"]["status"], "incomplete_window")
+        self.assertNotIn("utilization_recovery", self.run_case(series=archive.CRUDE))
+        saved = hc.read_spec(archive.FIXTURES / "harvey_padd3_utilization.json")
+        partial = hc.response(self.ledger, self.store, saved, "2017-09-30T00:00:00Z")
+        self.assertEqual(partial["missing_reporting_weeks"], ["2017-09-08", "2017-09-15", "2017-09-22"])
+        self.assertEqual(partial["weeks_observed"], 1)
+        weeks = ["2017-09-01", "2017-09-08", "2017-09-15", "2017-09-22"]
+        def recovery(values):
+            return hc.utilization_recovery(weeks, dict(zip(weeks, map(hc.Decimal, values))))
+        self.assertEqual(recovery(["0", "1", "2", "0"]), {"status": "no_observed_decline"})
+        # Synthetic levels: first tied trough sets the clock; exact threshold equality counts.
+        found = recovery(["-8.5", "-8.5", "-4.26", "-4.25"])
+        self.assertEqual((found["trough_week"], found["last_week_below_threshold"],
+                          found["first_week_at_or_above_threshold"], found["days_to_first_observed_crossing"]),
+                         (weeks[0], weeks[2], weeks[3], 21))
+        self.assertEqual(recovery(["-8.5", "-7", "-6", "-5"])["days_followed_from_trough"], 21)
+
+    def test_modeled_and_observed_recovery_use_their_own_troughs(self):
+        report = self.run_case()
+        # Extend the real fixture with two explicitly synthetic weeks to exercise a later crossing.
+        report["case"] = dict(report["case"], last_week="2017-09-15")
+        report["case_digest"] = ff.b3(ff.canonical(report["case"]))
+        for week, value, delta in (("2017-09-08", "76.0", "-20.0"), ("2017-09-15", "84.0", "-12.0")):
+            report["observations"].append({"period": week, "value": value, "change_from_baseline": delta})
+        changes = {r["period"]: hc.Decimal(r["change_from_baseline"]) for r in report["observations"]}
+        report["utilization_recovery"] = hc.utilization_recovery(sorted(changes), changes)
+        replica = self.replica(report, [{"week": week, "value": value} for week, value in
+                                        zip(sorted(changes), ("63", "79", "87"))])
+        comparison = hc.compare_replica(report, replica)
+        self.assertEqual(comparison["modeled_utilization_recovery"]["days_to_first_observed_crossing"], 7)
+        self.assertEqual(comparison["days_to_crossing_error"], -7)
+
     def test_cli_replica_compares_model_levels(self):
         report = self.run_case()
         case, replica = self.root / "case.json", self.root / "replica.json"

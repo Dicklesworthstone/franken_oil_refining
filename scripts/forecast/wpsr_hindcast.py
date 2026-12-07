@@ -10,6 +10,10 @@ Example case JSON (saved as case.json):
   python scripts/forecast/wpsr_hindcast.py --case case.json --ledger forecasts/wk0 \
     --store INPUT_STORE --as-of 2017-09-09T00:00:00Z --cores 1 --mem-gb 1 --wall-min 1
 
+For the four-week Harvey window, use the case supplied in
+  tests/fixtures/wpsr_archive/harvey_padd3_utilization.json
+and a scoring cutoff after the final edition, for example 2017-09-30T00:00:00Z.
+
 To compare a precomputed model run, add --replica replica.json. Use the digest
 from the event report, observed level units, and the model's own baseline:
   {"schema":"forl.wpsr.hindcast-replica.v1","model":"example-run",
@@ -20,6 +24,9 @@ from the event report, observed level units, and the model's own baseline:
 Errors are modeled minus observed changes from their respective baselines; zero
 counts as a distinct direction. Complete-window means are exact rational strings.
 The comparison accepts retrospective model runs and makes no skill-gate decision.
+For utilization, the first weekly reading to regain half the observed trough
+loss measures regional recovery. The threshold and loss are exact rational
+percentage points. The metric does not interpolate a plant restart date.
 
 The decision fixes the baseline's vintage. The later as-of cutoff governs outcomes.
 RecordedBySystem replays recording order and may concern long-public outcomes.
@@ -113,6 +120,30 @@ def level(point, week=None):
     return value
 
 
+def utilization_recovery(weeks, changes):
+    """Weekly observations bound the first measured recovery of half the trough loss."""
+    if any(week not in changes for week in weeks):
+        return {"status": "incomplete_window"}
+    trough = min(weeks, key=lambda week: changes[week])
+    loss = -Fraction(changes[trough])
+    if loss <= 0:
+        return {"status": "no_observed_decline"}
+    # Work with the signed change from baseline. Half of a 32.6 point loss
+    # is recovered once the deficit is at most 16.3 points.
+    threshold = -loss / 2
+    result = {"trough_week": trough, "trough_loss_pp": str(loss),
+              "half_recovered_change_pp": str(threshold)}
+    previous = trough
+    for week in weeks[weeks.index(trough) + 1:]:
+        if Fraction(changes[week]) >= threshold:
+            return {**result, "status": "crossing_observed", "last_week_below_threshold": previous,
+                    "first_week_at_or_above_threshold": week,
+                    "days_to_first_observed_crossing": (wpsr.day(week) - wpsr.day(trough)).days}
+        previous = week
+    return {**result, "status": "unreached_by_window_end", "last_week_below_threshold": previous,
+            "days_followed_from_trough": (wpsr.day(previous) - wpsr.day(trough)).days}
+
+
 def compare_replica(report, replica):
     keys = {"schema", "model", "case_digest", "unit", "baseline", "observations"}
     if not isinstance(replica, dict) or set(replica) != keys or replica["schema"] != REPLICA_SCHEMA:
@@ -156,11 +187,20 @@ def compare_replica(report, replica):
         summary = {"mean_absolute_change_error": str(sum(map(abs, errors)) / len(errors)),
                    "mean_signed_change_error": str(sum(errors) / len(errors)),
                    "direction_matches": sum(directions), "weeks": len(errors)}
-    return {"model": replica["model"], "replica_digest": ff.b3(ff.canonical(replica)),
+    result = {"model": replica["model"], "replica_digest": ff.b3(ff.canonical(replica)),
             "modeled_baseline": baseline, "baseline_level_error": format(difference(baseline, report["baseline"]["value"]), "f"),
             "change_unit": report["change_unit"], "error_convention": "modeled minus observed",
             "weeks_requested": len(weeks), "weeks_paired": len(errors), "weeks": results,
             "complete_window_summary": summary, "qualification_asserted": False}
+    if report["observation_kind"] == "ReportedPercent":
+        modeled_changes = {week: difference(value, baseline) for week, value in modeled.items()}
+        modeled_recovery = utilization_recovery(weeks, modeled_changes)
+        actual = report["utilization_recovery"]
+        result["modeled_utilization_recovery"] = modeled_recovery
+        if modeled_recovery["status"] == actual["status"] == "crossing_observed":
+            result["days_to_crossing_error"] = (modeled_recovery["days_to_first_observed_crossing"]
+                                                - actual["days_to_first_observed_crossing"])
+    return result
 
 
 def response(ledger, store, case, as_of):
@@ -200,7 +240,7 @@ def response(ledger, store, case, as_of):
         high = max(observations, key=lambda row: Decimal(row["change_from_baseline"]))
         extremes = {key: {"week": row["period"], "change": row["change_from_baseline"]}
                     for key, row in (("minimum_change", low), ("maximum_change", high))}
-    return {"schema": RESULT_SCHEMA, "source_id": wpsr.SOURCE, "provenance": wpsr.PROVENANCE,
+    result = {"schema": RESULT_SCHEMA, "source_id": wpsr.SOURCE, "provenance": wpsr.PROVENANCE,
             "information_set": "publisher release interval" if mode == "PubliclyAvailableAtTime" else "recording-order replay",
             "case": case, "case_digest": ff.b3(ff.canonical(case)), "as_of": as_of,
             "unit": baseline["unit"], "region": baseline["region"], "observation_kind": baseline["observation_kind"],
@@ -208,6 +248,10 @@ def response(ledger, store, case, as_of):
             "baseline": baseline, "observations": observations, "missing_reporting_weeks": missing,
             "weeks_requested": len(weeks), "weeks_observed": len(observations), "window_extrema": extremes,
             "qualification_asserted": False}
+    if baseline["observation_kind"] == "ReportedPercent":
+        changes = {row["period"]: Decimal(row["change_from_baseline"]) for row in observations}
+        result["utilization_recovery"] = utilization_recovery(weeks, changes)
+    return result
 
 
 def main(argv=None):
