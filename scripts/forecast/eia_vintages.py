@@ -224,6 +224,8 @@ def parse_payload(data, url, source_id, credential=None):
             facets.setdefault(match[1], set()).update(allowed)
     movement_table = parsed_url.path.rstrip("/").split("/")[-2] if source_id == "SRC:EIA-13" else None
     missing = MISSING | movements.MISSING if movement_table else MISSING
+    if source_id == "SRC:EIA-04" and parsed_url.path.rstrip("/") == "/v2/petroleum/pnp/crq/data":
+        missing = missing | {"W", "-"}  # PSM crude quality withholding and no-data markers.
     out, seen = [], set()
     for row in rows:
         if not isinstance(row, dict):
