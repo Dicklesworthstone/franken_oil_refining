@@ -179,6 +179,33 @@ class EventResponse(unittest.TestCase):
         self.assertEqual((observed["status"], observed["trough_loss_pp"], observed["days_followed_from_trough"]),
                          ("unreached_by_window_end", "353/10", 7))
 
+    def test_publisher_editions_trace_the_harvey_decline_and_partial_recovery(self):
+        receipts = json.loads((archive.FIXTURES / "provenance.json").read_text())["files"]
+        by_url = {r["url"]: r for r in receipts}
+        def publisher(request, **kwargs):
+            receipt = by_url[request.full_url]
+            data = (archive.FIXTURES / receipt["path"]).read_bytes()
+            self.assertEqual((ff.b3(data), len(data)), (receipt["blake3"], receipt["bytes"]))
+            return archive.PublisherResponse(receipt)
+        with mock.patch.object(archive.wr.urllib.request, "urlopen", side_effect=publisher):
+            for stamp in ("2017_09_13", "2017_09_20"):
+                address = next(r["url"] for r in receipts if r["path"] == stamp + "/edition.html")
+                archive.wr.capture(address, self.ledger, self.store, tables=(2,))
+        case = hc.read_spec(archive.FIXTURES / "harvey_padd3_utilization.json")
+        result = hc.response(self.ledger, self.store, case, "2017-09-30T00:00:00Z")
+        reference = hc.read_spec(archive.FIXTURES / "harvey_padd3_reference.json")
+        self.assertEqual(len(hc.verify_reference(result, reference)["weeks_matched"]), 4)
+        self.assertEqual(result["baseline"]["value"], "96.0")
+        self.assertEqual([row["value"] for row in result["observations"]], ["63.4", "60.7", "73.0"])
+        self.assertEqual(result["missing_reporting_weeks"], ["2017-09-22"])
+        self.assertEqual(result["utilization_recovery"]["status"], "incomplete_window")
+        through_sept_15 = hc.response(self.ledger, self.store, dict(case, last_week="2017-09-15"),
+                                      "2017-09-30T00:00:00Z")
+        self.assertEqual(through_sept_15["utilization_recovery"],
+                         {"status": "unreached_by_window_end", "trough_week": "2017-09-08",
+                          "trough_loss_pp": "353/10", "half_recovered_change_pp": "-353/20",
+                          "last_week_below_threshold": "2017-09-15", "days_followed_from_trough": 7})
+
     def test_cli_replica_compares_model_levels(self):
         report = self.run_case()
         case, replica = self.root / "case.json", self.root / "replica.json"

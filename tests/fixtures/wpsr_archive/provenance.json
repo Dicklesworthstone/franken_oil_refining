@@ -101,6 +101,46 @@
       "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_07/csv/table6.csv"
     },
     {
+      "blake3": "blake3:97af887c98752d734e1dd4e4b84feed9f18866d610bf19b4d2dd9a8beceb6ec9",
+      "bytes": 60180,
+      "captured_utc": "2026-12-07T06:08:31.458978Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "2017_09_13/edition.html",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_13/wpsr_2017_09_13.php"
+    },
+    {
+      "blake3": "blake3:ffcec8c79e38017ab2eade83b7bcb3929774563c367f01159faf7770e04dc4af",
+      "bytes": 8389,
+      "captured_utc": "2026-12-07T06:10:39.290531Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 13 Sep 2017 12:10:17 GMT",
+      "path": "2017_09_13/table2.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_13/csv/table2.csv"
+    },
+    {
+      "blake3": "blake3:9e1e162a09cb3939494bda69c44180c200ee35da05797c5ddc54de513daa8513",
+      "bytes": 60181,
+      "captured_utc": "2026-12-07T06:12:13.694920Z",
+      "content_type": "text/html; charset=UTF-8",
+      "last_modified": null,
+      "path": "2017_09_20/edition.html",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_20/wpsr_2017_09_20.php"
+    },
+    {
+      "blake3": "blake3:9dfc0f6a5277c4f24c2a12275db8260531f95b7ebc272c88f4979297e263427d",
+      "bytes": 8387,
+      "captured_utc": "2026-12-07T06:12:17.198889Z",
+      "content_type": "application/octet-stream",
+      "last_modified": "Wed, 20 Sep 2017 12:16:53 GMT",
+      "path": "2017_09_20/table2.csv",
+      "status": 200,
+      "url": "https://www.eia.gov/petroleum/supply/weekly/archive/2017/2017_09_20/csv/table2.csv"
+    },
+    {
       "blake3": "blake3:39279e423edf21a6b4ded4ba45761965962430e42bbf0458564960e82dee1c3b",
       "bytes": 53332,
       "captured_utc": "2026-12-07T04:21:18.972914Z",
