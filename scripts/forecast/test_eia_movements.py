@@ -118,3 +118,73 @@ class MovementTests(unittest.TestCase):
         self.assertIsNone(balance["net_received"]["quantity_kbbl"])
         self.assertIsNone(out["change"]["counterparties"][1]["net_received"]["quantity_kbbl"])
         self.assertEqual(out["change"]["counterparties"][1]["received"]["daily_rate_kbbl_per_day"], "-3")
+
+    def test_regional_net_uses_separate_archive_even_when_lanes_are_incomplete(self):
+        self.capture([row("R30-R20", "80", period="2017-08"), row("R30-R20", "90", period="2017-09")])
+        self.url = BASE + "netr" + QUERY
+        net_url = self.url
+        net = self.capture([row("R30-Z0P", "-62", "VNR", period="2017-08"),
+                            row("R30-Z0P", "60", "VNR", period="2017-09")])
+        self.url = BASE + "ptb" + QUERY
+        rc, out = self.flows(net, "--compare-period", "2017-08", "--net-receipts-url", net_url)
+        self.assertEqual(rc, 0, out)
+        check = out["regional_net_check"]
+        self.assertEqual(check["status"], "incomplete_directional_coverage")
+        self.assertEqual(check["archive"]["blake3"], net["blake3"])
+        self.assertNotEqual(check["archive"]["blake3"], out["archive"]["blake3"])
+        self.assertEqual(check["published_net_received"]["quantity_kbbl"], "60")
+        self.assertIsNone(check["published_minus_calculated"]["quantity_kbbl"])
+        self.assertEqual(out["change"]["published_net_received"], {"quantity_kbbl": "122", "daily_rate_kbbl_per_day": "4"})
+        # The directional capture existed earlier; the net reading was only seen later.
+        self.assertEqual(self.flows(out["archive"], "--net-receipts-url", net_url)[1]["code"], 510)
+
+    def test_net_reconciliation_checks_sign_and_propagates_absent_or_withheld(self):
+        rows = [row("R30-"+peer, "30", period="2017-09") for peer in ("R10", "R20", "R40", "R50")]
+        rows += [row(peer+"-R30", "60", period="2017-09") for peer in ("R10", "R20", "R40", "R50")]
+        self.capture(rows)
+        net_url = BASE + "netr" + QUERY
+        for published, net_padd, status, residual in [("-120", "R30", "matched", "0"),
+                ("-117", "R30", "different", "3"), ("W", "R30", "net_value_unavailable", None),
+                ("7", "R10", "net_absent_from_capture", None)]:
+            with self.subTest(status=status):
+                self.url = net_url
+                receipt = self.capture([row(net_padd+"-Z0P", published, "VNR", period="2017-09")])
+                self.url = BASE + "ptb" + QUERY
+                rc, out = self.flows(receipt, "--net-receipts-url", net_url)
+                self.assertEqual(rc, 0, out)
+                check = out["regional_net_check"]
+                self.assertEqual((check["status"], check["published_minus_calculated"]["quantity_kbbl"]), (status, residual))
+
+    def test_eia_published_midwest_crude_movements(self):
+        # Monthly EIA series histories (thousand barrels), retrieved 2026-12-07:
+        # https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=<series>
+        # These are historical observations; test HTTP transport supplies the API envelope.
+        observations = (
+            ("R20-R10", "MCRMXP2P11", "242", "180"),
+            ("R20-R30", "MCRMXP2P31", "31851", "32264"),
+            ("R20-R40", "MCRMXP2P41", "19312", "19501"),
+            ("R20-R50", "MCRMX_R20-R50_1", "0", "0"),
+            ("R10-R20", "MCRMXP1P21", "959", "763"),
+            ("R30-R20", "MCRMXP3P21", "40994", "41079"),
+            ("R40-R20", "MCRMXP4P21", "6896", "6271"),
+            ("R50-R20", "MCRMX_R50-R20_1", "3340", "4215"),
+        )
+        lanes = []
+        for area, series, august, september in observations:
+            lanes.extend([row(area, august, series=series), row(area, september, period="2017-09", series=series)])
+        self.capture(lanes)
+        self.url = BASE + "netr" + QUERY
+        net_url = self.url
+        receipt = self.capture([row("R20-Z0P", "-784", "VNR", series="MCRNRP21"),
+                                row("R20-Z0P", "-384", "VNR", period="2017-09", series="MCRNRP21")])
+        self.url = BASE + "ptb" + QUERY
+        rc, out = self.cli("padd-flows", "--as-of", receipt["utc"], "--period", "2017-09", "--compare-period", "2017-08",
+                           "--facet", "product", "EPC0", "--padd", "R20", "--net-receipts-url", net_url)
+        self.assertEqual(rc, 0, out)
+        balance = out["regional_balance"]
+        self.assertEqual((balance["received"]["quantity_kbbl"], balance["shipped"]["quantity_kbbl"]), ("51945", "52328"))
+        check = out["regional_net_check"]
+        self.assertEqual((check["status"], check["published_minus_calculated"]["quantity_kbbl"]), ("different", "-1"))
+        self.assertEqual(check["comparison_period"]["status"], "matched")
+        self.assertEqual(out["change"]["regional_balance"]["net_received"]["quantity_kbbl"], "401")
+        self.assertEqual(out["change"]["published_net_received"]["quantity_kbbl"], "400")

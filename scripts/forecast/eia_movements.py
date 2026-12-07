@@ -120,3 +120,27 @@ def balance_change(before, after):
             "counterparties": [{"counterparty_padd": row["counterparty_padd"],
                                 **changes(previous[row["counterparty_padd"]], row)} for row in after["counterparties"]],
             "regional_balance": changes(before["regional_balance"], after["regional_balance"])}
+
+
+def net_check(rows, period, product, padd, balance):
+    """Cross-check the published regional net and the eight directional receipts in one unit."""
+    matches = [row for row in rows if row["period"] == period and row["reporting_padd"] == padd
+               and row["dimensions"]["product"] == product]
+    if len(matches) > 1:
+        unsupported("multiple publisher net-receipt series claim one PADD, product and month")
+    days = balance["days_in_month"]
+    published = None
+    if matches and matches[0]["value"] is not None:
+        published = Fraction(matches[0]["value"])
+    calculated = balance["regional_balance"]["net_received"]["quantity_kbbl"]
+    residual = None
+    if published is None:
+        status = "net_value_unavailable" if matches else "net_absent_from_capture"
+    elif calculated is None:
+        status = "incomplete_directional_coverage"
+    else:
+        residual = published - Fraction(calculated)
+        status = "matched" if residual == 0 else "different"
+    return {"status": status, "publisher_series": matches[0]["series"] if matches else None,
+            "published_net_received": amount(published, days),
+            "published_minus_calculated": amount(residual, days)}

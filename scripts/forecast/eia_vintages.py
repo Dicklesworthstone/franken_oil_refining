@@ -35,6 +35,9 @@ padd-flows --source-id SRC:EIA-13 --period YYYY-MM --padd R30 --facet product EP
       monthly ptb, pipe, tb or rail table. Complete regional balances require all
       four counterparties on each side; observed subtotals and gaps are explicit.
       --compare-period compares calendar-day rates as well as monthly volumes.
+      For ptb (all modes), supply --net-receipts-url with a captured netr URL to
+      compare the calculated regional balance with EIA's signed net receipts.
+      Each receipt is selected independently at the same as-of instant.
 
 All commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
 at response completion. Every revision remains in the archive. An older valid
@@ -464,6 +467,7 @@ def main(argv=None):
     parser.add_argument("--period")
     parser.add_argument("--compare-period")
     parser.add_argument("--padd", choices=movements.DISTRICTS)
+    parser.add_argument("--net-receipts-url")
     parser.add_argument("--facet", nargs=2, action="append", default=[])
     for name in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + name, type=float)
@@ -471,6 +475,8 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        if args.net_receipts_url and args.command != "padd-flows":
+            unsupported("--net-receipts-url applies only to padd-flows")
         if args.padd and args.command != "padd-flows":
             unsupported("--padd applies only to padd-flows")
         if args.compare_period is not None:
@@ -499,6 +505,21 @@ def main(argv=None):
             if args.compare_period is not None:
                 before = movements.month_balance(snapshot["rows"], args.compare_period, product, args.padd)
                 out["change"] = movements.balance_change(before, result)
+            if args.net_receipts_url:
+                net_route, _, _ = query(args.net_receipts_url, args.source_id)
+                if table != "ptb" or net_route.path.rstrip("/") != "/v2/petroleum/move/netr/data":
+                    unsupported("regional net comparison requires all-mode ptb and netr tables")
+                net = as_of(args.net_receipts_url, args.source_id, args.ledger, args.store, args.as_of)
+                check = movements.net_check(net["rows"], args.period, product, args.padd, result)
+                out["regional_net_check"] = dict(check, archive=net["archive"])
+                if args.compare_period is not None:
+                    prior = movements.net_check(net["rows"], args.compare_period, product, args.padd, before)
+                    out["regional_net_check"]["comparison_period"] = dict(prior, period=args.compare_period)
+                    changes = {}
+                    for key in ("quantity_kbbl", "daily_rate_kbbl_per_day"):
+                        delta = movements.difference(check["published_net_received"], prior["published_net_received"], key)
+                        changes[key] = str(delta) if delta is not None else None
+                    out["change"]["published_net_received"] = changes
         elif args.command == "import-mix":
             if args.source_id != "SRC:EIA-09" or not args.period or not args.as_of or args.series:
                 unsupported("import-mix requires EIA-09, --period, --as-of and a destination")
