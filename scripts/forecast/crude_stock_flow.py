@@ -19,6 +19,16 @@ include each contributing month, including history before the balance window.
 Lag weights are assumptions. Observed customs volumes and modeled deliveries
 are reported separately. Query EIA-09 with CTY and WORLD origins together.
 
+For a PADD balance backed by the company file and the published processing
+district import total, use company_import_source and set delivered_imports
+to "from_company_coverage" in each month. Declare as_of, company_digests (a
+YYYY-MM to BLAKE3 mapping for each contributing month), aggregate_digest (the
+processing-area workbook), lag_weights and refinery_share (an exact string
+in [0,1]). Aggregate import volumes include crude imported for SPR storage.
+The declared share translates processing-district volumes into an assumed
+refinery-bound quantity before lagging them into modeled deliveries. Company
+coverage discrepancies and unknown geography stay unallocated.
+
 To use observed refinery crude charge, set charge to "from_psm" in every month
 and add charge_source with url, as_of and blake3 for a captured SRC:EIA-04
 petroleum/pnp/inpt2 monthly query (data[0]=value). The regional volume series
@@ -213,13 +223,48 @@ def pinned_capture(source, source_id, ledger, store):
     return snapshot
 
 
-def apply_customs(source, resolved, snapshot):
-    weights = source["lag_weights"]
-    if not isinstance(weights, list) or not weights:
+def delivery_plan(source, resolved):
+    """Map each delivery month to contributing customs periods and exact lag weights."""
+    raw = source["lag_weights"]
+    if not isinstance(raw, list) or not raw:
         eia.unsupported("lag_weights must start at zero months and sum to one")
-    weights = [exact(weight) for weight in weights]
+    weights = [exact(weight) for weight in raw]
     if sum(weights) != 1:
         eia.unsupported("customs-to-delivery lag weights must sum to one")
+    plan = []
+    for month in resolved["months"]:
+        arrival = month_number(month["period"])
+        components = []
+        for lag, weight in enumerate(weights):
+            if weight:
+                year, zero_month = divmod(arrival - lag, 12)
+                if year < 1:
+                    eia.unsupported("lag extends before the first supported calendar month")
+                components.append((f"{year:04}-{zero_month + 1:02}", weight))
+        plan.append(components)
+    return weights, plan
+
+
+def apply_deliveries(resolved, plan, amounts):
+    deliveries = []
+    for month, components in zip(resolved["months"], plan):
+        parts = []
+        amount = Fraction(0)
+        for period, weight in components:
+            delivered = weight * Fraction(amounts[period])
+            parts.append({"customs_period": period, "weight": str(weight), "delivered_volume": str(delivered)})
+            amount += delivered
+        month["delivered_imports"] = str(amount)
+        deliveries.append({"period": month["period"], "modeled_delivered_imports": str(amount), "components": parts})
+    return deliveries
+
+
+def contributing_periods(plan):
+    return sorted({period for components in plan for period, _ in components})
+
+
+def apply_customs(source, resolved, snapshot):
+    weights, plan = delivery_plan(source, resolved)
     region = resolved["region"]
     if region == "US":
         eia.unsupported("archived refinery-destination imports currently require PADD 1 through PADD 5")
@@ -229,33 +274,64 @@ def apply_customs(source, resolved, snapshot):
     buckets = {}
     for row in snapshot["rows"]:
         buckets.setdefault(row["period"], []).append(row)
-    customs, deliveries = {}, []
-    for month in resolved["months"]:
-        arrival = month_number(month["period"])
-        parts = []
-        amount = Fraction(0)
-        for lag, weight in enumerate(weights):
-            if not weight:
-                continue
-            year, zero_month = divmod(arrival - lag, 12)
-            if year < 1:
-                eia.unsupported("lag extends before the first supported calendar month")
-            period = f"{year:04}-{zero_month + 1:02}"
-            if period >= snapshot["archive"]["utc"][:7]:
-                raise ff.Refused(510, "lookahead_violation", 3, period=period,
-                                 detail="monthly customs volume was captured before the month was complete")
-            if period not in customs:
-                mix = eia.imports.monthly_mix(buckets.get(period, []), period, destination)
-                customs[period] = mix["total_reported_quantity"]
-            delivered = weight * Fraction(customs[period])
-            parts.append({"customs_period": period, "weight": str(weight), "delivered_volume": str(delivered)})
-            amount += delivered
-        month["delivered_imports"] = str(amount)
-        deliveries.append({"period": month["period"], "modeled_delivered_imports": str(amount), "components": parts})
+    customs = {}
+    for period in contributing_periods(plan):
+        if period >= snapshot["archive"]["utc"][:7]:
+            raise ff.Refused(510, "lookahead_violation", 3, period=period,
+                             detail="monthly customs volume was captured before the month was complete")
+        mix = eia.imports.monthly_mix(buckets.get(period, []), period, destination)
+        customs[period] = mix["total_reported_quantity"]
     return {"source_id": "SRC:EIA-09", "destination": destination, "archive": snapshot["archive"],
-                "as_of": source["as_of"], "customs_quantity_unit": UNIT,
-                "observed_customs_receipts": customs, "declared_lag_weights": [str(w) for w in weights],
-                "modeled_deliveries": deliveries}
+            "as_of": source["as_of"], "customs_quantity_unit": UNIT, "observed_customs_receipts": customs,
+            "declared_lag_weights": [str(w) for w in weights], "modeled_deliveries": apply_deliveries(resolved, plan, customs)}
+
+
+def apply_company_imports(source, resolved, ledger, store):
+    """Use processing-PADD published crude imports and keep the independently reported company coverage."""
+    region = resolved["region"]
+    if region == "US":
+        eia.unsupported("company_import_source requires a single PADD processing district")
+    share = exact(source["refinery_share"])
+    if share > 1:
+        eia.unsupported("refinery_share must be an exact fraction in [0, 1]")
+    weights, plan = delivery_plan(source, resolved)
+    periods = contributing_periods(plan)
+    pins = source["company_digests"]
+    if not isinstance(pins, dict) or set(pins) != set(periods):
+        eia.unsupported("pin exactly one company file for each contributing customs month, including carry-in")
+    if any(not isinstance(v, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", v)
+           for v in (source["aggregate_digest"], *pins.values())):
+        eia.unsupported("company and aggregate sources require BLAKE3 payload digests")
+
+    # Workbook analysis is optional for cases using declared volumes or the API archive.
+    try:
+        import eia_import_coverage as coverage
+    except ImportError as exc:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail=f"company import workbook reader unavailable: {exc}") from exc
+    months, refinery_receipts = {}, {}
+    for period in periods:
+        report = coverage.coverage(ledger, store, source["as_of"], period, "processing")
+        comparison = report["comparisons"]["processing"]
+        aggregate = comparison["aggregate_archive"]
+        company = report["company_archive"]
+        if company["blake3"] != pins[period] or aggregate["blake3"] != source["aggregate_digest"]:
+            raise ff.Refused(505, "digest_mismatch", 8, period=period,
+                             detail="company or processing aggregate vintage differs from the case pin")
+        control = comparison["regions"][region]
+        if control["published_quantity"] is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, period=period, region=region,
+                             detail="processing district has no published crude import volume")
+        refinery_receipts[period] = str(share * control["published_quantity"])
+        months[period] = {"company_archive": company, "aggregate_archive": aggregate,
+                          "regional_coverage": control, "company_unassigned_padd": comparison["company_unassigned_padd"],
+                          "company_outside_five_padds": comparison["company_outside_five_padds"],
+                          "company_unknown_processor_crude_all_regions": report["company_unknown_processor_crude"]}
+    return {"source_ids": ["SRC:EIA-08", "SRC:EIA-04"], "basis": "processing", "region": region,
+            "as_of": source["as_of"], "customs_quantity_unit": UNIT, "coverage_allocation": "Unallocated",
+            "observed_controls": months, "declared_refinery_share": str(share),
+            "assumed_refinery_receipts": refinery_receipts, "declared_lag_weights": [str(w) for w in weights],
+            "modeled_deliveries": apply_deliveries(resolved, plan, refinery_receipts)}
 
 
 def refinery_observations(source, resolved, snapshot, table, series, process):
@@ -329,7 +405,10 @@ def archived_case(case, ledger, store):
         eia.unsupported("archive-backed cases require --ledger and --store")
     if not isinstance(case.get("months"), list) or not case["months"]:
         eia.unsupported("archive-backed case must include months")
-    adapters = {"stock_source": ("closing_stock", "from_refinery_stocks", "SRC:EIA-04", apply_refinery_stocks),
+    if "customs_source" in case and "company_import_source" in case:
+        eia.unsupported("delivered imports must use a single customs source")
+    adapters = {"company_import_source": ("delivered_imports", "from_company_coverage", None, apply_company_imports),
+                "stock_source": ("closing_stock", "from_refinery_stocks", "SRC:EIA-04", apply_refinery_stocks),
                 "customs_source": ("delivered_imports", "from_customs", "SRC:EIA-09", apply_customs),
                 "charge_source": ("charge", "from_psm", "SRC:EIA-04", apply_charge)}
     resolved = {k: v for k, v in case.items() if k not in adapters}
@@ -341,7 +420,9 @@ def archived_case(case, ledger, store):
         eia.unsupported("case has no archived sources")
     for key, (field, marker, _, _) in active.items():
         expected = {"url", "as_of", "blake3"}
-        if key == "customs_source":
+        if key == "company_import_source":
+            expected = {"as_of", "company_digests", "aggregate_digest", "lag_weights", "refinery_share"}
+        elif key == "customs_source":
             expected.add("lag_weights")
         if not isinstance(case[key], dict) or set(case[key]) != expected:
             eia.unsupported(f"{key} requires {', '.join(sorted(expected))}")
@@ -359,8 +440,11 @@ def archived_case(case, ledger, store):
     evidence = {}
     for key, (_, _, source_id, apply) in active.items():
         source = case[key]
-        snapshot = pinned_capture(source, source_id, ledger, store)
-        evidence[key] = apply(source, resolved, snapshot)
+        if key == "company_import_source":
+            evidence[key] = apply(source, resolved, ledger, store)
+        else:
+            snapshot = pinned_capture(source, source_id, ledger, store)
+            evidence[key] = apply(source, resolved, snapshot)
     result = reconcile(resolved)
     result["physical_case_digest"] = result["case_digest"]
     result["case_digest"] = ff.b3(ff.canonical(case))
@@ -388,11 +472,11 @@ def main(argv=None):
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         case = read_case(args.case)
-        if isinstance(case, dict) and {"customs_source", "charge_source", "stock_source"}.intersection(case):
+        if isinstance(case, dict) and {"customs_source", "company_import_source", "charge_source", "stock_source"}.intersection(case):
             result = archived_case(case, args.ledger, args.store)
         else:
             if args.ledger or args.store:
-                eia.unsupported("archive arguments require a customs_source, charge_source or stock_source")
+                eia.unsupported("archive arguments require a stock, charge or import source")
             result = reconcile(case)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0 if result["status"] == "Feasible" else 3
