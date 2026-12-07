@@ -185,6 +185,51 @@ class ObservedEditions(unittest.TestCase):
         with self.assertRaises(ff.Refused):
             cap.compare_editions(2026, 2025, self.ledger, self.store, "2026-07-02T00:00:00Z")
 
+    def test_realization_matches_stream_plan_and_actual_at_independent_cutoffs(self):
+        old = example_rows(2025)
+        common = old[10][:8]
+        old.extend([[*common, "CAT CRACKING: FRESH FEED", cap.NEXT_CHARGE_SD, 225],
+                    [*common, "HYDROGEN (MMCFD)", cap.NEXT_PRODUCTION, 0],
+                    [*common, "SULFUR (SHORT TONS/DAY)", cap.NEXT_PRODUCTION, 5]])
+        plan = self.capture(2025, "2025-07-01", old)
+        revised = [list(row) for row in old]
+        revised[-3][-1] = 270
+        corrected = self.capture(2025, "2026-07-02", revised)
+        new = example_rows(2026)
+        common = new[10][:8]
+        new.extend([[*common, "CAT CRACKING: FRESH FEED", cap.CURRENT_CHARGE_SD, 250],
+                    [*common, "CAT CRACKING: FRESH FEED", cap.CURRENT_CHARGE_CD, 180],
+                    [*common, "HYDROGEN (MMCFD)", cap.CURRENT_PRODUCTION, 0]])
+        actual = self.capture(2026, "2026-07-04", new)
+        args = [sys.executable, cap.__file__, "realization", "--year", "2026", "--plan-as-of", plan["utc"],
+                "--as-of", actual["utc"], "--region", "PADD 3", "--ledger", self.ledger, "--store", self.store,
+                "--require-prospective", *BUDGET]
+        out = json.loads(subprocess.run(args, capture_output=True, text=True, check=True).stdout)
+        values = {r["product"]: r for r in out["comparisons"]}
+        self.assertEqual(out["plan_selection"], "BeforeTargetDate")
+        self.assertEqual(out["plan_archive"]["blake3"], plan["blake3"])
+        self.assertEqual(out["outcome_archive"]["blake3"], actual["blake3"])
+        self.assertEqual(values["CAT CRACKING: FRESH FEED"]["realized_minus_projected"], 25)
+        self.assertEqual(values["HYDROGEN (MMCFD)"]["realized_minus_projected"], 0)
+        self.assertEqual(values["SULFUR (SHORT TONS/DAY)"]["status"], "MissingRealizedValue")
+        self.assertEqual(values["LUBRICANTS"]["status"], "MissingProjectedValue")
+        self.assertIsNone(values["SULFUR (SHORT TONS/DAY)"]["realized_minus_projected"])
+        self.assertEqual(values["TOTAL OPERABLE CAPACITY"]["realized_minus_projected"], 330 - 3000)
+        self.assertNotIn(cap.BASES[0], {r["unit"] for r in out["comparisons"]})
+        replay = cap.realization(2026, "PADD 3", corrected["utc"], actual["utc"], self.ledger, self.store)
+        self.assertEqual(replay["plan_selection"], "Retrospective")
+        fcc, = [r for r in replay["comparisons"] if r["product"] == "CAT CRACKING: FRESH FEED"]
+        self.assertEqual(fcc["realized_minus_projected"], -20)
+
+    def test_realization_distinguishes_late_and_unobserved_plans(self):
+        for plan, outcome, prospective, code in (
+                ("2026-01-01T00:00:00Z", "2026-07-01T00:00:00Z", True, 510),
+                ("2026-07-02T00:00:00Z", "2026-07-01T00:00:00Z", False, 902),
+                ("2025-06-02T00:00:00Z", "2026-07-01T00:00:00Z", True, 510)):
+            with self.subTest(plan=plan), self.assertRaises(ff.Refused) as caught:
+                cap.realization(2026, "US", plan, outcome, self.ledger, self.store, require_prospective=prospective)
+            self.assertEqual(caught.exception.code, code)
+
     def test_units_cli_uses_the_selected_vintage_and_selected_product(self):
         loc = self.capture(2026, "2026-07-01")
         cmd = [sys.executable, cap.__file__, "units", "--region", "PADD 3", "--product", "LUBRICANTS",

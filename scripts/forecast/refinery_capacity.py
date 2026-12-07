@@ -71,16 +71,20 @@ def unit_vector(areas, observations, region, year):
             continue
         for (product, supply), value in measures.items():
             if supply in CDU:
-                continue
-            if product in DOWNSTREAM:
+                if CDU[supply] != BASES[1] or product not in ("TOTAL OPERABLE CAPACITY", PROJECTED):
+                    continue
+                kind, unit = "AtmosphericCrudeDistillationCapacity", BASES[1]
+            elif product in DOWNSTREAM:
                 kind = "DownstreamChargeCapacity"
                 unit = BASES[0] if supply == CURRENT_CHARGE_CD else BASES[1]
             else:
                 kind = "ProductionCapacity"
                 unit = {"HYDROGEN (MMCFD)": "million_cubic_feet_per_day",
                         "SULFUR (SHORT TONS/DAY)": "short_tons_per_day"}.get(product, BASES[1])
-            pair = units.setdefault((product, kind, unit), {})
-            horizon = "projected_next_year" if supply in (NEXT_CHARGE_SD, NEXT_PRODUCTION) else "current"
+            label = "TOTAL OPERABLE CAPACITY" if product == PROJECTED else product
+            pair = units.setdefault((label, kind, unit), {})
+            projected = product == PROJECTED or supply in (NEXT_CHARGE_SD, NEXT_PRODUCTION)
+            horizon = "projected_next_year" if projected else "current"
             cell = pair.setdefault(horizon, {"sum_reported": 0, "reporting_sites": 0})
             cell["sum_reported"] += value
             cell["reporting_sites"] += 1
@@ -184,7 +188,9 @@ def parse_workbook(data, year, *, unit_region=None):
     evidence = {"source_id": SOURCE, "publisher": "U.S. Energy Information Administration, Form EIA-820",
                 "reference_date": f"{year}-01-01", "blake3": ff.b3(data)}
     if unit_region is not None:
-        return dict(evidence, schema="forl.regional.refinery-unit-capacities.v1", region=unit_region, capacities=profile)
+        atmospheric = next((r for r in profile if r["capacity_kind"] == "AtmosphericCrudeDistillationCapacity"), None)
+        return dict(evidence, schema="forl.regional.refinery-unit-capacities.v1", region=unit_region,
+                    capacities=[r for r in profile if r is not atmospheric], atmospheric_stream_day=atmospheric)
     return dict(evidence, schema="forl.regional.refinery-capacity.v1", regions=profile)
 
 
@@ -228,6 +234,52 @@ def compare_editions(baseline_year, year, ledger, store, cutoff):
             "baseline_archive": first["archive"], "comparison_archive": second["archive"], "regions": regions}
 
 
+def realization(year, region, plan_cutoff, outcome_cutoff, ledger, store, *, require_prospective=False):
+    """Match the prior edition's next-year estimates to current reported capacities."""
+    check_year(year)
+    try:
+        plan_time, outcome_time = ff.epoch(plan_cutoff), ff.epoch(outcome_cutoff)
+    except (TypeError, ValueError):
+        eia.unsupported("expected UTC cutoffs for both plan and outcome")
+    if plan_time > outcome_time:
+        eia.unsupported("plan cutoff must be at or before the outcome cutoff")
+    prospective = plan_time < ff.epoch(f"{year}-01-01T00:00:00Z")
+    if require_prospective and not prospective:
+        raise ff.Refused(510, "lookahead_violation", 3, detail="the plan cutoff must precede the target reference date")
+    baseline = observed_edition(year - 1, ledger, store, plan_cutoff, unit_region=region)
+    outcome = observed_edition(year, ledger, store, outcome_cutoff, unit_region=region)
+
+    def reported(edition, horizon):
+        rows = list(edition["capacities"])
+        if edition["atmospheric_stream_day"] is not None:
+            rows.append(edition["atmospheric_stream_day"])
+        # No calendar-day projection is reported on this form. Converting a
+        # stream-day plan to fill that denominator would change the quantity.
+        return {(r["product"], r["capacity_kind"], r["unit"]): r[horizon] for r in rows
+                if r[horizon] is not None and r["unit"] != BASES[0]}
+
+    plans, observations = reported(baseline, "projected_next_year"), reported(outcome, "current")
+    comparisons = []
+    for key in sorted(plans.keys() | observations.keys()):
+        plan, actual = plans.get(key), observations.get(key)
+        gap = None
+        if plan is None:
+            status = "MissingProjectedValue"
+        elif actual is None:
+            status = "MissingRealizedValue"
+        else:
+            status = "MatchedReportedSums"
+            gap = actual["sum_reported"] - plan["sum_reported"]
+        comparisons.append({"product": key[0], "capacity_kind": key[1], "unit": key[2], "status": status,
+                            "projected": plan, "realized": actual, "realized_minus_projected": gap})
+    return {"schema": "forl.regional.refinery-capacity-realization.v1", "source_id": SOURCE,
+            "publisher": outcome["publisher"], "region": region, "target_reference_date": outcome["reference_date"],
+            "plan_reference_date": baseline["reference_date"], "plan_as_of": plan_cutoff, "outcome_as_of": outcome_cutoff,
+            "plan_selection": "BeforeTargetDate" if prospective else "Retrospective",
+            "comparison_basis": "SumOfReportedRegionalCapacities", "plan_archive": baseline["archive"],
+            "outcome_archive": outcome["archive"], "comparisons": comparisons}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -238,14 +290,18 @@ def main(argv=None):
     units = sub.add_parser("units", help="report a region's process charge and production capacities")
     units.add_argument("--region", required=True, choices=("US", *AREAS))
     units.add_argument("--product", choices=sorted(DOWNSTREAM | PRODUCTION), help="publisher product label")
+    realized = sub.add_parser("realization", help="compare last edition's next-year plan with current reported capacity")
+    realized.add_argument("--plan-as-of", required=True, help="UTC cutoff selecting the prior year's published plan")
+    realized.add_argument("--region", required=True, choices=("US", *AREAS))
+    realized.add_argument("--require-prospective", action="store_true", help="require a plan cutoff before January 1")
     compare = sub.add_parser("compare", help="compare two observed editions at one cutoff")
     compare.add_argument("--baseline-year", type=int, required=True)
-    for command in (as_of, units, compare):
+    for command in (as_of, units, realized, compare):
         command.add_argument("--as-of", required=True)
-    for command in (fetch, as_of, units, compare):
+    for command in (fetch, as_of, units, realized, compare):
         command.add_argument("--ledger", required=True)
         command.add_argument("--store", required=True)
-    for command in (profile, fetch, as_of, units, compare):
+    for command in (profile, fetch, as_of, units, realized, compare):
         command.add_argument("--year", type=int, required=True)
         for flag in ("cores", "mem-gb", "wall-min"):
             command.add_argument("--" + flag, type=float)
@@ -264,6 +320,9 @@ def main(argv=None):
             if args.product is not None:
                 result["selected_product"] = args.product
                 result["capacities"] = [row for row in result["capacities"] if row["product"] == args.product]
+        elif args.command == "realization":
+            result = realization(args.year, args.region, args.plan_as_of, args.as_of, args.ledger, args.store,
+                                 require_prospective=args.require_prospective)
         else:
             result = compare_editions(args.baseline_year, args.year, args.ledger, args.store, args.as_of)
         print(json.dumps(result, sort_keys=True, indent=2))
