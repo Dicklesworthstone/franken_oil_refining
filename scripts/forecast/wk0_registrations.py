@@ -19,6 +19,8 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   scorecard-observed  report every public WK0 F1–F3 entrant registration and the mean paired CRPS by author, family,
                 lead class, model horizon, unit, score version and companion. Report central interval coverage and PIT
                 for unique author fills. A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
+  record-observed  append a verified descriptive scorecard and its evidence fingerprints to immutable history.
+  score-history   read and verify prior scorecards, optionally requiring a retained --expected-head anchor.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
                 early-release exclusion applied (first_availability.jsonl)
 
@@ -42,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import forl_forecast as ff  # noqa: E402
+import observed_score_history as score_history  # noqa: E402
 import wk0_calibration as calibration  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
@@ -1324,11 +1327,13 @@ def cmd_fetch(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
-                                    "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed"])
+                                    "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed",
+                                    "record-observed", "score-history"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
+    ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
     ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
     ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
@@ -1347,7 +1352,9 @@ def main(argv=None):
             raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
         if a.registration and a.cmd != "score-observed":
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--registration applies to score-observed")
-        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed"):
+        if a.expected_head and a.cmd not in ("record-observed", "score-history"):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--expected-head applies to score history")
+        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed", "record-observed"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--as-of applies to observed scoring")
         if a.inputs_as_of is not None:
             if a.cmd != "build":
@@ -1368,7 +1375,9 @@ def main(argv=None):
             out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
                    "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
                    "first-availability": cmd_first_availability, "score-observed": cmd_score_observed,
-                   "scorecard-observed": cmd_scorecard_observed}[a.cmd](a)
+                   "scorecard-observed": cmd_scorecard_observed,
+                   "record-observed": lambda args: score_history.record(args, cmd_scorecard_observed),
+                   "score-history": score_history.history}[a.cmd](a)
             code = 0
     except ff.Refused as r:
         out, code = r.record(), r.exit_code
