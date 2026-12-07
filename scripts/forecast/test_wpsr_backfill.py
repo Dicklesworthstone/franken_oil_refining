@@ -100,6 +100,11 @@ class Backfill(unittest.TestCase):
         self.assertEqual(result["release_urls"], [earlier, later])
         self.assertEqual(result["discovery"]["index_blake3"], ff.b3(html))
         self.assertEqual(result["discovery"]["observed_utc"], ff.iso(clock))
+        self.path.write_text(json.dumps(result))
+        self.assertEqual(backfill.manifest_urls(str(self.path)), [earlier, later])
+        changed = dict(result, discovery=dict(result["discovery"], index_url="https://evil.example"))
+        self.path.write_text(json.dumps(changed))
+        self.assertEqual(self.cli("plan")[1]["code"], 902)
         with mock.patch.object(wpsr, "fetch_bytes", return_value=(html, {
                 "url": backfill.INDEX_URL, "http_status": 200, "utc": ff.iso(clock)})):
             self.assertEqual(self.cli("discover", "--start-year", "2027", "--end-year", "2027")[1]["code"], 506)

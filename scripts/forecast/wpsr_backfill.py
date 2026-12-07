@@ -8,7 +8,7 @@ and never treats reconstructed API history as original release evidence.
 
 discover --start-year YYYY --end-year YYYY reads the official WPSR archive
 index and emits release_urls plus its observation/digest provenance. The
-release_urls array can be supplied to plan/capture as the manifest.
+entire discovery response can be saved as the manifest for plan/capture.
 plan validates the whole manifest, verifies the existing evidence index, and
 shows the work remaining. capture uses the same publisher evidence, content
 addressing, and append-only index as wpsr_releases.py. Re-running skips only
@@ -39,16 +39,32 @@ def manifest_urls(path):
         doc = json.loads(raw, object_pairs_hook=eia.unique_object)
     except (ValueError, UnicodeError, OSError):
         wpsr.unsupported("backfill manifest must be readable strict JSON")
-    if (not isinstance(doc, dict) or set(doc) != {"release_urls"}
+    if (not isinstance(doc, dict) or set(doc) not in ({"release_urls"}, {"release_urls", "discovery"})
             or not isinstance(doc["release_urls"], list)
             or not 0 < len(doc["release_urls"]) <= MAX_URLS):
         wpsr.unsupported("manifest requires 1 to 10000 release_urls")
+    provenance = doc.get("discovery")
+    if provenance is not None:
+        required = {"index_url", "index_blake3", "observed_utc", "start_year", "end_year"}
+        if (not isinstance(provenance, dict) or set(provenance) != required
+                or provenance["index_url"] != INDEX_URL
+                or not isinstance(provenance["index_blake3"], str)
+                or not provenance["index_blake3"].startswith("blake3:")
+                or len(provenance["index_blake3"]) != 71
+                or not all(char in "0123456789abcdef" for char in provenance["index_blake3"][7:])
+                or type(provenance["start_year"]) is not int
+                or type(provenance["end_year"]) is not int
+                or provenance["start_year"] > provenance["end_year"]):
+            wpsr.unsupported("invalid publisher-index discovery provenance")
+        wpsr.instant(provenance["observed_utc"])
     urls = doc["release_urls"]
     if any(not isinstance(url, str) for url in urls) or len(urls) != len(set(urls)):
         wpsr.unsupported("release URLs must be unique strings")
     release_dates = {}
     for url in urls:
         release_date, _ = wpsr.page_url(url)
+        if provenance is not None and not provenance["start_year"] <= release_date.year <= provenance["end_year"]:
+            wpsr.unsupported("release URL falls outside its discovery-year range")
         if release_date in release_dates:
             wpsr.unsupported("two URLs claim the same release date")
         release_dates[release_date] = url
