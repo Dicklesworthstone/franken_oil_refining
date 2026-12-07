@@ -400,7 +400,7 @@ def put(data, store):
     return {"blake3": digest, "bytes": len(data)}
 
 
-def fetch_bytes(url):
+def fetch_bytes(url, source_name="WPSR"):
     try:
         request = urllib.request.Request(url, headers={"User-Agent": ff.UA})
         with urllib.request.urlopen(request, timeout=120) as response:
@@ -412,12 +412,12 @@ def fetch_bytes(url):
             headers = {key: response.headers.get(key) for key in ("Last-Modified", "ETag", "Content-Type")}
         completed = ff.iso(ff.now())
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="WPSR evidence fetch failed",
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail=f"{source_name} evidence fetch failed",
                          http_status=getattr(exc, "code", None)) from None
     if status != 200 or final_url != url or len(data) > MAX_BYTES:
-        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="WPSR fetch was redirected, oversized or unsuccessful")
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail=f"{source_name} fetch was redirected, oversized or unsuccessful")
     if length is not None and (not length.isdigit() or int(length) != len(data)):
-        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="incomplete WPSR HTTP response")
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail=f"incomplete {source_name} HTTP response")
     return data, {"url": url, "http_status": status, "utc": completed, "time_basis": "response_complete",
                   "response_headers": headers}
 
