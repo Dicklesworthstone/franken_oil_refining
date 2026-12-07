@@ -306,6 +306,7 @@ class HttpCapture(unittest.TestCase):
                          ("310", "116", "-60"))
         self.assertEqual((mx["before_quantity"], mx["after_quantity"], mx["share_change_percentage_points"]),
                          (None, "174", "60"))
+        self.assertIsNone(change["country_grades"][1]["share_of_grade_change_percentage_points"])
         hso, lsw = change["grades"]
         self.assertEqual((hso["share_change_percentage_points"], lsw["share_change_percentage_points"]), ("60", "-60"))
         self.assertEqual(result["archive"]["blake3"], receipt["blake3"])
@@ -320,6 +321,33 @@ class HttpCapture(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertTrue(all(row["share_change_percentage_points"] is None for row in result["change"]["countries"]))
         self.assertEqual(result["change"]["reported_quantity_change"], "290")
+
+    def test_country_grade_substitution_is_visible_with_unchanged_marginals(self):
+        args = self.args("SRC:EIA-09", IMPORTS)
+        rows = []
+        for month, amounts in [("2024-01", (75, 25, 25, 75)), ("2024-02", (25, 75, 75, 25))]:
+            source = [("CTY", "CTY_CA", "HSO"), ("CTY", "CTY_CA", "MED"),
+                      ("CTY", "CTY_MX", "HSO"), ("CTY", "CTY_MX", "MED"),
+                      ("WORLD", "WORLD", "HSO"), ("WORLD", "WORLD", "MED")]
+            for (typ, origin, grade), quantity in zip(source, (*amounts, 100, 100)):
+                rows.append({"period": month, "originType": typ, "originId": origin, "gradeId": grade,
+                             "destinationType": "RP", "destinationId": "RP_3", "quantity": str(quantity),
+                             "quantity-units": "thousand barrels"})
+        self.data = payload(rows, "monthly")
+        code, receipt = call("fetch", *args)
+        self.assertEqual(code, 0, receipt)
+        code, result = call("import-mix", *args, "--as-of", receipt["utc"], "--period", "2024-02",
+                            "--compare-period", "2024-01", "--facet", "destinationType", "RP",
+                            "--facet", "destinationId", "RP_3")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["country_grades"][0], {"originId": "CTY_CA", "gradeId": "HSO", "quantity": "25",
+                         "share_of_destination": "1/8", "share_of_grade": "1/4", "share_of_origin": "1/4"})
+        change = result["change"]
+        self.assertTrue(all(row["share_change_percentage_points"] == "0" for row in change["countries"] + change["grades"]))
+        cell = change["country_grades"][0]
+        self.assertEqual((cell["originId"], cell["gradeId"], cell["reported_quantity_change"],
+                          cell["share_change_percentage_points"], cell["share_of_grade_change_percentage_points"]),
+                         ("CTY_CA", "HSO", "-50", "-25", "-50"))
 
     def test_history_keeps_each_import_origin_and_grade_separate(self):
         period = "2026-09"

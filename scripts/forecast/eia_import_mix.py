@@ -38,6 +38,7 @@ def monthly_mix(rows, period, destination):
     world = {}
     country_grades = defaultdict(Fraction)
     countries = defaultdict(Fraction)
+    cells = {}
     for row in rows:
         dim = row["dimensions"]
         if (row["period"] != period or dim["destinationType"] != destination["destinationType"]
@@ -57,6 +58,7 @@ def monthly_mix(rows, period, destination):
                 raise ff.Refused(902, "input_schema_unsupported", 5, detail="unrecognized world origin")
             world[grade] = quantity
         else:
+            cells[dim["originId"], grade] = quantity
             countries[dim["originId"]] += quantity
             country_grades[grade] += quantity
     if not world:
@@ -70,7 +72,14 @@ def monthly_mix(rows, period, destination):
     grades = components(world, total, "gradeId")
     for grade in grades:
         grade["gradeName"] = GRADES[grade["gradeId"]]
+    # Marginals alone hide substitution between countries shipping the same grade.
+    country_grades_report = [{"originId": origin, "gradeId": grade, "quantity": str(amount),
+                              "share_of_destination": str(amount / total) if total else None,
+                              "share_of_grade": str(amount / world[grade]) if world[grade] else None,
+                              "share_of_origin": str(amount / countries[origin]) if countries[origin] else None}
+                             for (origin, grade), amount in sorted(cells.items())]
     return {"period": period, "total_reported_quantity": str(total), "grades": grades,
+            "country_grades": country_grades_report,
             "grades_without_world_row": sorted(GRADES.keys() - world.keys()),
             "countries": components(countries, total, "originId")}
 
@@ -84,17 +93,28 @@ def receipt_change(before, after):
     old_total = Fraction(before["total_reported_quantity"])
     new_total = Fraction(after["total_reported_quantity"])
 
-    def changes(key, identity):
-        old = {row[identity]: Fraction(row["quantity"]) for row in before[key]}
-        new = {row[identity]: Fraction(row["quantity"]) for row in after[key]}
+    def amounts(mix, key, identities):
+        return {tuple(row[k] for k in identities): Fraction(row["quantity"]) for row in mix[key]}
+
+    grade_ids = ("gradeId",)
+    old_grades, new_grades = amounts(before, "grades", grade_ids), amounts(after, "grades", grade_ids)
+
+    def changes(key, *identities):
+        old, new = amounts(before, key, identities), amounts(after, key, identities)
         rows = []
         for code in sorted(old.keys() | new.keys()):
             a, b = old.get(code, Fraction(0)), new.get(code, Fraction(0))
             pp = 100 * (b / new_total - a / old_total) if old_total and new_total else None
-            rows.append({identity: code, "before_quantity": str(a) if code in old else None,
-                         "after_quantity": str(b) if code in new else None,
-                         "reported_quantity_change": str(b - a),
-                         "share_change_percentage_points": str(pp) if pp is not None else None})
+            row = dict(zip(identities, code))
+            row.update(before_quantity=str(a) if code in old else None, after_quantity=str(b) if code in new else None,
+                       reported_quantity_change=str(b - a),
+                       share_change_percentage_points=str(pp) if pp is not None else None)
+            if key == "country_grades":
+                grade = (row["gradeId"],)
+                prior, current = old_grades.get(grade), new_grades.get(grade)
+                grade_pp = 100 * (b / current - a / prior) if prior and current else None
+                row["share_of_grade_change_percentage_points"] = str(grade_pp) if grade_pp is not None else None
+            rows.append(row)
         return rows
 
     before_days, after_days = days(before["period"]), days(after["period"])
@@ -104,4 +124,5 @@ def receipt_change(before, after):
             "reported_quantity_change": str(new_total - old_total), "before_days": before_days, "after_days": after_days,
             "daily_rate_unit": "thousand barrels per calendar day", "before_average_daily_rate": str(old_rate),
             "after_average_daily_rate": str(new_rate), "average_daily_rate_change": str(new_rate - old_rate),
-            "countries": changes("countries", "originId"), "grades": changes("grades", "gradeId")}
+            "countries": changes("countries", "originId"), "grades": changes("grades", "gradeId"),
+            "country_grades": changes("country_grades", "originId", "gradeId")}

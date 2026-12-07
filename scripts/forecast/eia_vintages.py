@@ -23,6 +23,8 @@ import-mix --source-id SRC:EIA-09 --period YYYY-MM --as-of UTC
       read one archived month of refinery-PADD, port-PADD or national receipts.
       Capture CTY and WORLD origins with every grade. Exact country and grade shares
       use total reported imported receipts at that destination as their denominator.
+      Country-by-grade cells also report each supplier's share of that grade and
+      the grade's share of that supplier's receipts at the selected destination.
       --compare-period YYYY-MM compares an earlier month in the same capture. It
       reports volume and share-point changes and adjusts daily rates for month length.
 
