@@ -254,6 +254,75 @@ class RefineryQuality(unittest.TestCase):
         with self.assertRaises(ff.Refused):
             self.report(slate_case=self.slate())
 
+    def endmembers(self):
+        return {"schema": "forl.crude.two-endmember.v1", "region": "PADD 3", "first_share_bounds": ["0", "1"],
+                "tolerances": {"api_degrees": "0.005", "sulfur_percentage_points": "0"},
+                "endmembers": [{"id": "heavy", "api_gravity": "10", "sulfur_percent": "2"},
+                               {"id": "light", "api_gravity": "45.375", "sulfur_percent": "0.2"}]}
+
+    def test_inverse_cli_recovers_equal_volume_and_exposes_disjoint_quality_constraints(self):
+        rows = gulf_rows()
+        for row, value in zip(rows, ("25.72", "1.2", "45.375", "2", "33.99", "1.24")):
+            row["value"] = value
+        self.capture(rows)
+        url, _ = self.charge(["101", "100", "0"])
+        with tempfile.TemporaryDirectory() as temp:
+            f = Path(temp) / "assays.json"
+            f.write_text(json.dumps(self.endmembers()))
+            cmd = [sys.executable, quality.__file__, "--region", "PADD 3", "--start", "2023-01", "--end", "2023-03",
+                   "--quality-url", URL, "--charge-url", url, "--slate-case", str(f), "--as-of", ff.iso(APRIL),
+                   "--store", self.archive.store, "--ledger", self.archive.ledger, *transport.BUDGET]
+            run = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)["endmember_inference"]
+        jan, feb, mar = result["months"]
+        self.assertEqual(jan["status"], "FeasibleWithBothProperties")
+        self.assertEqual(jan["first_share"], {"min": "1/2", "max": "1/2"})
+        self.assertEqual(jan["component_charge_thousand_barrels"]["light"], {"min": "101/2", "max": "101/2"})
+        self.assertEqual(feb["status"], "IncompatibleUnderDeclaredBasis")
+        self.assertTrue(all(feb["first_share_by_property"].values()))
+        self.assertIsNone(feb["first_share"])
+        self.assertEqual((mar["status"], mar["first_share"]), ("ZeroCharge", None))
+
+    def test_inverse_degenerate_assays_missing_and_declared_bounds(self):
+        case = self.endmembers()
+        case["endmembers"][1].update(api_gravity="10", sulfur_percent="2")
+        case["first_share_bounds"] = ["1/4", "1/2"]
+        months = [dict(period="2023-01", charge="100", api_gravity="10", sulfur_percent=None),
+                  dict(period="2023-02", charge="100", api_gravity=None, sulfur_percent=None),
+                  dict(period="2023-03", charge="100", api_gravity=None, sulfur_percent="3")]
+        one, none, contradicted = quality.infer_endmembers(case, "PADD 3", months)["months"]
+        self.assertEqual((one["status"], none["status"]), ("FeasibleWithOneProperty", "NoQualityObservation"))
+        self.assertEqual(none["first_share"], {"min": "1/4", "max": "1/2"})
+        self.assertEqual(one["component_charge_thousand_barrels"]["light"], {"min": "50", "max": "75"})
+        self.assertEqual(contradicted["status"], "IncompatibleUnderDeclaredBasis")
+        self.assertIsNone(contradicted["first_share_by_property"]["sulfur_percent"])
+        for invalid in (["1/2", "1/4"], ["0", "2"]):
+            case["first_share_bounds"] = invalid
+            with self.assertRaises(ff.Refused):
+                quality.infer_endmembers(case, "PADD 3", months)
+
+    def test_inverse_interval_contains_exactly_the_feasible_grid_blends(self):
+        case = self.endmembers()
+        case["tolerances"].update(api_degrees="6", sulfur_percentage_points="0.4")
+        case["first_share_bounds"] = ["1/10", "4/5"]
+        observed = {"period": "2023-01", "charge": "100", "api_gravity": "27", "sulfur_percent": "1.1"}
+        for members in (case["endmembers"], list(reversed(case["endmembers"]))):
+            case["endmembers"] = members
+            first, second = members
+            interval = quality.infer_endmembers(case, "PADD 3", [observed])["months"][0]["first_share"]
+            lo, hi = map(Fraction, (interval["min"], interval["max"]))
+            self.assertLess(lo, hi)
+            for x in [lo, hi, *(Fraction(i, 100) for i in range(101))]:
+                v1, v2 = x, 1 - x
+                m1 = v1 * Fraction("141.5") / (Fraction("131.5") + Fraction(first["api_gravity"]))
+                m2 = v2 * Fraction("141.5") / (Fraction("131.5") + Fraction(second["api_gravity"]))
+                api = Fraction("141.5") / (m1 + m2) - Fraction("131.5")
+                sulfur = (m1 * Fraction(first["sulfur_percent"]) + m2 * Fraction(second["sulfur_percent"])) / (m1 + m2)
+                feasible = (Fraction("1/10") <= x <= Fraction("4/5") and abs(api - 27) <= 6
+                            and abs(sulfur - Fraction("1.1")) <= Fraction("0.4"))
+                self.assertEqual(lo <= x <= hi, feasible, (x, lo, hi))
+
     def test_refuse_wrong_table_and_partial_month(self):
         other = URL.replace("pnp/crq", "pnp/inpt2")
         self.capture(gulf_rows(), url=other)

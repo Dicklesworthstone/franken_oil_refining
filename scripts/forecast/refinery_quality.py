@@ -32,6 +32,17 @@ observations. The case declares both the modeled region and its monthly componen
 Include each month in the reporting window exactly once. Quantities and tolerances are exact
 strings. Residuals use predicted minus reported. Quality checks are conditional on correspondence
 between EIA-810's reported basis and refinery charge.
+
+The same --slate-case option also accepts a two-endmember inverse problem, for example
+
+  {"schema":"forl.crude.two-endmember.v1","region":"PADD 3","first_share_bounds":["0","1"],
+   "tolerances":{"api_degrees":"0.01","sulfur_percentage_points":"0.01"},
+   "endmembers":[{"id":"A","api_gravity":"10","sulfur_percent":"2"},
+                 {"id":"B","api_gravity":"45.375","sulfur_percent":"0.2"}]}
+
+The inferred monthly shares apply to refinery charge under a constant two-component assay assumption.
+The assay-specific mass and volume equations yield exact limits for each reported property and their
+intersection. A missing property contributes no inequality. At zero charge, shares are undefined.
 """
 import argparse
 import calendar
@@ -184,6 +195,18 @@ SLATE_CHECKS = {"charge": "charge_thousand_barrels", "api_gravity": "api_degrees
                 "sulfur_percent": "sulfur_percentage_points"}
 
 
+def declared_assay(row):
+    gravity = row["api_gravity"]
+    if isinstance(gravity, str) and gravity.startswith("-"):
+        gravity = -stock.exact(gravity[1:])
+    else:
+        gravity = stock.exact(gravity)
+    sulfur = stock.exact(row["sulfur_percent"])
+    if gravity <= Fraction("-131.5") or sulfur > 100:
+        eia.unsupported("declared component has physically invalid gravity or sulfur content")
+    return gravity, sulfur
+
+
 def declared_components(month):
     if not isinstance(month, dict) or set(month) != {"period", "components"} or not isinstance(month["components"], list):
         eia.unsupported("each charged slate month needs a period and a component list")
@@ -195,14 +218,7 @@ def declared_components(month):
         if not isinstance(identity, str) or not identity.strip() or identity in ids:
             eia.unsupported("component identifiers must be distinct nonempty strings within a month")
         ids.add(identity)
-        gravity = row["api_gravity"]
-        if isinstance(gravity, str) and gravity.startswith("-"):
-            gravity = -stock.exact(gravity[1:])
-        else:
-            gravity = stock.exact(gravity)
-        sulfur = stock.exact(row["sulfur_percent"])
-        if gravity <= Fraction("-131.5") or sulfur > 100:
-            eia.unsupported("declared component has physically invalid gravity or sulfur content")
+        gravity, sulfur = declared_assay(row)
         components.append({"charge": stock.exact(row["charge"]), "api_gravity": gravity, "sulfur_percent": sulfur})
     return components
 
@@ -243,6 +259,87 @@ def check_slate(case, region, observations):
             "outside_tolerance_months": outside, "incompletely_compared_months": incomplete, "months": months}
 
 
+def share_constraint(bounds, intercept, at_one):
+    """Intersect with the half-line (1-x)*intercept + x*at_one >= 0."""
+    slope = at_one - intercept
+    if not slope:
+        return bounds if intercept >= 0 else None
+    boundary = -intercept / slope
+    low = max(bounds.low, boundary) if slope > 0 else bounds.low
+    high = min(bounds.high, boundary) if slope < 0 else bounds.high
+    return stock.Bounds(low, high) if low <= high else None
+
+
+def solve_share(observed, tolerances, assays, prior):
+    # For a candidate share, SG and sulfur mass per volume interpolate linearly.
+    # Multiplying the observed ratio bounds by positive mixed SG preserves order.
+    by_property = {}
+    joint = prior
+    for name, key in (("api_gravity", "api_degrees"), ("sulfur_percent", "sulfur_percentage_points")):
+        if observed[name] is None:
+            continue
+        value = Fraction(observed[name])
+        low, high = value - tolerances[key], value + tolerances[key]
+        if name == "api_gravity":
+            ends = [(Fraction("141.5") - (low + Fraction("131.5")) * sg,
+                     (high + Fraction("131.5")) * sg - Fraction("141.5")) for sg, _ in assays]
+        else:
+            ends = [(sg * (sulfur - low), sg * (high - sulfur)) for sg, sulfur in assays]
+        allowed = prior
+        # x is the share of the first endmember; x=0 gives the second endmember's property.
+        for at_one, at_zero in zip(ends[0], ends[1]):
+            allowed = share_constraint(allowed, at_zero, at_one)
+            if allowed is None:
+                break
+        by_property[name] = allowed.record() if allowed is not None else None
+        joint = joint.intersect(allowed) if joint is not None and allowed is not None else None
+    return joint, by_property
+
+
+def infer_endmembers(case, region, months):
+    if set(case) != {"schema", "region", "first_share_bounds", "tolerances", "endmembers"} or case["region"] != region:
+        eia.unsupported("two-endmember case must specify the matching region, share bounds, tolerances and assays")
+    if not isinstance(case["tolerances"], dict) or set(case["tolerances"]) != {"api_degrees", "sulfur_percentage_points"}:
+        eia.unsupported("two-endmember case requires absolute API and sulfur tolerances")
+    tolerances = {k: stock.exact(v) for k, v in case["tolerances"].items()}
+    prior = stock.bounds(case["first_share_bounds"])
+    if prior.high > 1:
+        eia.unsupported("component volume shares must be between zero and one")
+    if not isinstance(case["endmembers"], list) or len(case["endmembers"]) != 2:
+        eia.unsupported("exactly two endmembers are required")
+    names, assays = [], []
+    for member in case["endmembers"]:
+        if not isinstance(member, dict) or set(member) != {"id", "api_gravity", "sulfur_percent"}:
+            eia.unsupported("an endmember requires id, api_gravity and sulfur_percent")
+        label = member["id"]
+        if not isinstance(label, str) or not label.strip() or label in names:
+            eia.unsupported("two distinct nonempty endmember identifiers are required")
+        api, sulfur = declared_assay(member)
+        names.append(label)
+        assays.append((Fraction("141.5") / (Fraction("131.5") + api), sulfur))
+    results = []
+    for observed in months:
+        volume = Fraction(observed["charge"])
+        result = {"period": observed["period"], "charge_thousand_barrels": str(volume)}
+        if not volume:
+            result.update(status="ZeroCharge", first_share=None, first_share_by_property={},
+                          component_charge_thousand_barrels={label: {"min": "0", "max": "0"} for label in names})
+        else:
+            joint, by_property = solve_share(observed, tolerances, assays, prior)
+            result["first_share_by_property"] = by_property
+            if joint is None:
+                result.update(status="IncompatibleUnderDeclaredBasis", first_share=None, component_charge_thousand_barrels=None)
+            else:
+                status = {0: "NoQualityObservation", 1: "FeasibleWithOneProperty", 2: "FeasibleWithBothProperties"}
+                result.update(status=status[len(by_property)], first_share=joint.record(), component_charge_thousand_barrels={
+                    names[0]: stock.Bounds(volume * joint.low, volume * joint.high).record(),
+                    names[1]: stock.Bounds(volume * (1 - joint.high), volume * (1 - joint.low)).record()})
+        results.append(result)
+    return {"case_digest": ff.b3(ff.canonical(case)), "evidence_class": "InferredFromAggregates",
+            "quality_comparison_basis": "AssumeReportedQualityRepresentsCharge", "endmember_ids": names,
+            "declared_first_share_bounds": prior.record(), "tolerances": case["tolerances"], "months": results}
+
+
 def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=None, split_month=None, slate_case=None):
     if region not in stock.REGIONS:
         eia.unsupported("expected US or PADD 1 through PADD 5")
@@ -265,7 +362,10 @@ def report(region, start, end, cutoff, quality_url, ledger, store, charge_url=No
     if charge_url:
         result.update(charge_summary(region, periods, cutoff, charge_url, ledger, store, months, split_month))
     if slate_case is not None:
-        result["slate_check"] = check_slate(slate_case, region, months)
+        if isinstance(slate_case, dict) and slate_case.get("schema") == "forl.crude.two-endmember.v1":
+            result["endmember_inference"] = infer_endmembers(slate_case, region, months)
+        else:
+            result["slate_check"] = check_slate(slate_case, region, months)
     return result
 
 
