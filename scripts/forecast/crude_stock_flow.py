@@ -23,8 +23,12 @@ To use observed refinery crude charge, set charge to "from_psm" in every month
 and add charge_source with url, as_of and blake3 for a captured SRC:EIA-04
 petroleum/pnp/inpt2 monthly query (data[0]=value). The regional volume series
 is MCRRO_NUS_1 nationally or MCRRO_R10_1 through MCRRO_R50_1 by PADD.
-Both sources can be combined at the same cutoff. Other flows retain their
-declared bounds and the report identifies the observations used.
+For end-of-month crude held at refineries, set opening_stock and all closing_stock
+fields to "from_refinery_stocks". Add stock_source with the same three fields
+using a monthly petroleum/stoc/typ or petroleum/stoc/ref capture (MCRRSUS1, or MCRRSP11 through
+MCRRSP51). Include the month before the window. All archive sources share one
+cutoff. Other flows retain their declared bounds. Net supply excluding charge
+combines receipts and transfers in, less transfers out and losses.
 
 The model finds the feasible marginal range of each quantity across the entire
 window and returns one jointly feasible path. A contradiction reports the first
@@ -175,8 +179,12 @@ def reconcile(case):
         year, month = map(int, period.split("-"))
         days = calendar.monthrange(year, month)[1]
         charge = flows["charge"]
+        charge_term = signed["charge"]
+        other_flows = Bounds(net.low - charge_term.low, net.high - charge_term.high)
+        net_supply = other_flows.intersect(delta.minus(charge_term))
         results.append({"period": period, "days": days, "opening_stock": stocks[i].record(),
                         "closing_stock": stocks[i + 1].record(), "stock_change": delta.record(),
+                        "net_supply_excluding_charge": net_supply.record(),
                         "flows": {k: v.record() for k, v in flows.items()},
                         "charge_thousand_barrels_per_day": Bounds(charge.low/days, charge.high/days).record(),
                         "feasible_path": {"opening_stock": str(current), "closing_stock": str(next_stock), **witness}})
@@ -250,40 +258,69 @@ def apply_customs(source, resolved, snapshot):
                 "modeled_deliveries": deliveries}
 
 
-def apply_charge(source, resolved, snapshot):
-    """Constrain charge to the refinery-only PSM crude input volume for the region."""
+def refinery_observations(source, resolved, snapshot, table, series, process):
     parsed, _, _ = eia.query(source["url"], "SRC:EIA-04")
-    if parsed.path.rstrip("/") != "/v2/petroleum/pnp/inpt2/data":
-        eia.unsupported("charge_source requires the PSM refinery net input table (pnp/inpt2)")
+    routes = {"stoc/typ", "stoc/ref"} if table == "stoc/typ" else {table}
+    if parsed.path.rstrip("/") not in {f"/v2/petroleum/{route}/data" for route in routes}:
+        eia.unsupported(f"{series} requires the PSM {table} table")
     area = "NUS" if resolved["region"] == "US" else "R" + resolved["region"][-1] + "0"
-    series = "MCRRO_" + area + "_1"
     observations = {}
     for row in snapshot["rows"]:
         if row["series"] != series:
             continue
         dims = row["dimensions"]
-        if (dims.get("duoarea"), dims.get("product"), dims.get("process")) != (area, "EPC0", "YIY"):
-            eia.unsupported("refinery charge series has inconsistent area, product or process")
+        if (dims.get("duoarea"), dims.get("product"), dims.get("process")) != (area, "EPC0", process):
+            eia.unsupported(f"{series} has inconsistent area, product or process")
         if row["unit"] not in {"MBBL", "thousand barrels"}:
-            eia.unsupported("refinery charge requires a monthly volume in thousand barrels")
+            eia.unsupported(f"{series} requires volume in thousand barrels")
         if row["period"] in observations:
-            eia.unsupported("multiple refinery charge observations for one period")
+            eia.unsupported(f"multiple observations for one period in {series}")
         observations[row["period"]] = row["value"]
+    return observations
+
+
+def observed_volume(observations, period, snapshot, series):
+    if period >= snapshot["archive"]["utc"][:7]:
+        raise ff.Refused(510, "lookahead_violation", 3, period=period,
+                         detail="monthly data captured before the month was complete")
+    value = observations.get(period)
+    if value is None:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, period=period, series=series,
+                         detail="required monthly volume is missing or suppressed")
+    return str(exact(value))
+
+
+def apply_charge(source, resolved, snapshot):
+    """Constrain charge to the refinery-only PSM crude input volume for the region."""
+    area = "NUS" if resolved["region"] == "US" else "R" + resolved["region"][-1] + "0"
+    series = "MCRRO_" + area + "_1"
+    observations = refinery_observations(source, resolved, snapshot, "pnp/inpt2", series, "YIY")
     observed = {}
     for month in resolved["months"]:
         period = month["period"]
-        if period >= snapshot["archive"]["utc"][:7]:
-            raise ff.Refused(510, "lookahead_violation", 3, period=period,
-                             detail="monthly crude input was captured before the month was complete")
-        value = observations.get(period)
-        if value is None:
-            raise ff.Refused(506, "input_missing_or_unreadable", 5, period=period, series=series,
-                             detail="monthly refinery-only crude input volume is missing or suppressed")
-        month["charge"] = str(exact(value))
-        observed[period] = month["charge"]
+        observed[period] = month["charge"] = observed_volume(observations, period, snapshot, series)
     return {"source_id": "SRC:EIA-04", "archive": snapshot["archive"], "as_of": source["as_of"],
             "series": series, "unit": UNIT, "observation_kind": "MonthlyRefineryNetInputOfCrudeOil",
             "observed_charge": observed}
+
+
+def apply_refinery_stocks(source, resolved, snapshot):
+    """Previous month-end stock opens the first month; each current month-end closes it."""
+    region = resolved["region"]
+    series = "MCRRS" + ("US1" if region == "US" else "P" + region[-1] + "1")
+    observations = refinery_observations(source, resolved, snapshot, "stoc/typ", series, "SKR")
+    year, zero_month = divmod(month_number(resolved["months"][0]["period"]) - 1, 12)
+    if year < 1:
+        eia.unsupported("first balance month requires a supported preceding month-end")
+    preceding = f"{year:04}-{zero_month + 1:02}"
+    resolved["opening_stock"] = observed_volume(observations, preceding, snapshot, series)
+    observed = {preceding: resolved["opening_stock"]}
+    for month in resolved["months"]:
+        period = month["period"]
+        observed[period] = month["closing_stock"] = observed_volume(observations, period, snapshot, series)
+    return {"source_id": "SRC:EIA-04", "archive": snapshot["archive"], "as_of": source["as_of"],
+            "series": series, "unit": UNIT, "observation_kind": "MonthEndCrudeStocksAtRefineries",
+            "opening_observation_period": preceding, "observed_month_end_stocks": observed}
 
 
 def archived_case(case, ledger, store):
@@ -292,7 +329,8 @@ def archived_case(case, ledger, store):
         eia.unsupported("archive-backed cases require --ledger and --store")
     if not isinstance(case.get("months"), list) or not case["months"]:
         eia.unsupported("archive-backed case must include months")
-    adapters = {"customs_source": ("delivered_imports", "from_customs", "SRC:EIA-09", apply_customs),
+    adapters = {"stock_source": ("closing_stock", "from_refinery_stocks", "SRC:EIA-04", apply_refinery_stocks),
+                "customs_source": ("delivered_imports", "from_customs", "SRC:EIA-09", apply_customs),
                 "charge_source": ("charge", "from_psm", "SRC:EIA-04", apply_charge)}
     resolved = {k: v for k, v in case.items() if k not in adapters}
     if any(not isinstance(month, dict) for month in case["months"]):
@@ -311,6 +349,10 @@ def archived_case(case, ledger, store):
             if month.get(field) != marker:
                 eia.unsupported(f"{key} requires {field} set to {marker} in each month")
             month[field] = "0"
+    if "stock_source" in active:
+        if resolved.get("opening_stock") != "from_refinery_stocks":
+            eia.unsupported("stock_source requires opening_stock set to from_refinery_stocks")
+        resolved["opening_stock"] = "0"
     check_case(resolved)
     if len({decision_cutoff(case[key]) for key in active}) != 1:
         eia.unsupported("all archived sources in one balance must share a decision cutoff")
@@ -346,11 +388,11 @@ def main(argv=None):
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         case = read_case(args.case)
-        if isinstance(case, dict) and ("customs_source" in case or "charge_source" in case):
+        if isinstance(case, dict) and {"customs_source", "charge_source", "stock_source"}.intersection(case):
             result = archived_case(case, args.ledger, args.store)
         else:
             if args.ledger or args.store:
-                eia.unsupported("archive arguments require customs_source or charge_source in the case")
+                eia.unsupported("archive arguments require a customs_source, charge_source or stock_source")
             result = reconcile(case)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0 if result["status"] == "Feasible" else 3

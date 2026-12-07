@@ -47,6 +47,9 @@ class StockFlow(unittest.TestCase):
                 domain = month[k] if k in ("opening_stock", "closing_stock") else month["flows"][k]
                 values = [path[i][j] for path in trajectories]
                 self.assertEqual(domain, {"min": str(min(values)), "max": str(max(values))})
+            net_supply = [path[i][2] + path[i][3] - 1 for path in trajectories]
+            self.assertEqual(month["net_supply_excluding_charge"],
+                             {"min": str(min(net_supply)), "max": str(max(net_supply))})
             w = {k: Fraction(v) for k, v in month["feasible_path"].items()}
             self.assertEqual(w["closing_stock"], w["opening_stock"] + sum(w[k] for k in sf.IN) - sum(w[k] for k in sf.OUT))
         self.assertEqual(result["months"][0]["feasible_path"]["closing_stock"],
@@ -216,6 +219,61 @@ class CustomsBalance(unittest.TestCase):
         result = self.run_model()
         self.assertEqual(result["charge_source"]["series"], "MCRRO_NUS_1")
         self.assertEqual(result["charge_source"]["observed_charge"], {"2023-01": "30", "2023-02": "40"})
+
+    def publish_stocks(self, periods, *, series="MCRRSP31", process="SKR", table="typ"):
+        url = f"https://api.eia.gov/v2/petroleum/stoc/{table}/data/?frequency=monthly&data[0]=value"
+        rows = [{"period": p, "product": "EPC0", "process": process, "duoarea": "R30", "units": "MBBL",
+                 "series": series, "value": v} for p, v in periods]
+        self.capture.data = transport.payload(rows, "monthly")
+        code, receipt = transport.call("fetch", *self.capture.args("SRC:EIA-04", url))
+        self.assertEqual(code, 0, receipt)
+        self.case["stock_source"] = {k: receipt[k] for k in ("url", "blake3")}
+        for key in ("stock_source", "customs_source", "charge_source"):
+            if key in self.case:
+                self.case[key]["as_of"] = receipt["utc"]
+        self.case["opening_stock"] = "from_refinery_stocks"
+        for month in self.case["months"]:
+            month["closing_stock"] = "from_refinery_stocks"
+
+    def test_refinery_stocks_and_charge_reconstruct_gulf_net_supply(self):
+        # EIA monthly Gulf Coast series MCRRSP31 (refinery stocks) and MCRRO_R30_1 (net input).
+        self.case.pop("customs_source")
+        for month in self.case["months"]:
+            month.update(delivered_imports=["0", "200000"], domestic_receipts=["0", "300000"])
+        self.publish_charge(self.crude_rows(("252976", "224632")))
+        self.publish_stocks([("2022-12", "45341"), ("2023-01", "46318"), ("2023-02", "45287")], table="ref")
+        result = self.run_model()
+        self.assertEqual(result["status"], "Feasible")
+        first, second = result["months"]
+        for month, stock_change, supply in ((first, "977", "253953"), (second, "-1031", "223601")):
+            self.assertEqual(month["stock_change"], {"min": stock_change, "max": stock_change})
+            self.assertEqual(month["net_supply_excluding_charge"], {"min": supply, "max": supply})
+            self.assertNotEqual(month["flows"]["domestic_receipts"]["min"], month["flows"]["domestic_receipts"]["max"])
+        self.assertEqual(result["stock_source"]["opening_observation_period"], "2022-12")
+        self.assertEqual(result["stock_source"]["series"], "MCRRSP31")
+
+    def test_three_pinned_archives_flow_through_one_joint_balance(self):
+        self.publish_charge(self.crude_rows())
+        self.publish_stocks([("2022-12", "8"), ("2023-01", "18"), ("2023-02", "8")])
+        result = self.run_model()
+        self.assertEqual(result["status"], "Feasible")
+        self.assertEqual([m["feasible_path"]["closing_stock"] for m in result["months"]], ["18", "8"])
+        for source in ("charge_source", "customs_source", "stock_source"):
+            self.assertEqual(result[source]["archive"]["blake3"], self.case[source]["blake3"])
+        self.publish_stocks([("2022-12", "8"), ("2023-01", "20"), ("2023-02", "8")])
+        self.assertEqual(self.run_model()["minimum_discrepancy"], "2")
+
+    def test_missing_prior_stock_or_another_inventory_boundary_refuses(self):
+        rows = [("2023-01", "18"), ("2023-02", "8")]
+        for opts, code in (({}, 506), ({"series": "MCRSFP31"}, 506), ({"process": "SAE"}, 902)):
+            self.publish_stocks(rows, **opts)
+            with self.subTest(opts=opts), self.assertRaises(ff.Refused) as caught:
+                self.run_model()
+            self.assertEqual(caught.exception.code, code)
+        self.case["opening_stock"] = "8"
+        with self.assertRaises(ff.Refused) as caught:
+            self.run_model()
+        self.assertEqual(caught.exception.code, 902)
 
 if __name__ == "__main__":
     unittest.main()
