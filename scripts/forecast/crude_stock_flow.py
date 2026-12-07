@@ -16,8 +16,15 @@ object with url, as_of (UTC), blake3 (the EIA capture receipt's digest) and
 lag_weights. For example ["3/4", "1/4"] assigns three quarters of each customs
 month's volume to that month and one quarter to the next. The capture must
 include each contributing month, including history before the balance window.
-Lag weights are assumptions; observed customs volumes and modeled deliveries
+Lag weights are assumptions. Observed customs volumes and modeled deliveries
 are reported separately. Query EIA-09 with CTY and WORLD origins together.
+
+To use observed refinery crude charge, set charge to "from_psm" in every month
+and add charge_source with url, as_of and blake3 for a captured SRC:EIA-04
+petroleum/pnp/inpt2 monthly query (data[0]=value). The regional volume series
+is MCRRO_NUS_1 nationally or MCRRO_R10_1 through MCRRO_R50_1 by PADD.
+Both sources can be combined at the same cutoff. Other flows retain their
+declared bounds and the report identifies the observations used.
 
 The model finds the feasible marginal range of each quantity across the entire
 window and returns one jointly feasible path. A contradiction reports the first
@@ -177,44 +184,40 @@ def reconcile(case):
     return dict(report, status="Feasible", months=results)
 
 
-def archived_case(case, ledger, store):
-    """Convert customs-month volumes to delivered volumes under explicit lag weights."""
-    source = case["customs_source"]
-    if not isinstance(source, dict) or set(source) != {"url", "as_of", "blake3", "lag_weights"}:
-        eia.unsupported("customs_source requires url, as_of, blake3 and monthly lag_weights")
-    if not isinstance(source["blake3"], str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", source["blake3"]):
-        eia.unsupported("customs_source requires the captured payload digest")
+def decision_cutoff(source):
     try:
-        if ff.epoch(source["as_of"]) > ff.epoch(ff.iso(ff.now())):
-            raise ff.Refused(510, "lookahead_violation", 3, detail="customs cutoff is in the future")
+        stamp = ff.epoch(source["as_of"])
     except (ValueError, TypeError):
-        eia.unsupported("customs_source requires a UTC cutoff")
+        eia.unsupported("archive source requires a UTC cutoff")
+    if stamp > ff.epoch(ff.iso(ff.now())):
+        raise ff.Refused(510, "lookahead_violation", 3, detail="archive cutoff is in the future")
+    return stamp
+
+
+def pinned_capture(source, source_id, ledger, store):
+    if not isinstance(source["url"], str):
+        eia.unsupported("archive source requires a query URL")
+    if not isinstance(source["blake3"], str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", source["blake3"]):
+        eia.unsupported("archive source requires the captured payload digest")
+    snapshot = eia.as_of(source["url"], source_id, ledger, store, source["as_of"])
+    if snapshot["archive"]["blake3"] != source["blake3"]:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="selected archive vintage differs from the case digest")
+    return snapshot
+
+
+def apply_customs(source, resolved, snapshot):
     weights = source["lag_weights"]
     if not isinstance(weights, list) or not weights:
         eia.unsupported("lag_weights must start at zero months and sum to one")
     weights = [exact(weight) for weight in weights]
     if sum(weights) != 1:
         eia.unsupported("customs-to-delivery lag weights must sum to one")
-    if not isinstance(case.get("months"), list) or not case["months"]:
-        eia.unsupported("customs-fed case must include months")
-    if not ledger or not store:
-        eia.unsupported("customs-fed cases require --ledger and --store")
-    resolved = {k: v for k, v in case.items() if k != "customs_source"}
-    resolved["months"] = []
-    for month in case["months"]:
-        if not isinstance(month, dict) or month.get("delivered_imports") != "from_customs":
-            eia.unsupported("customs-fed cases must set delivered_imports to from_customs in each month")
-        resolved["months"].append(dict(month, delivered_imports="0"))
-    check_case(resolved)
-    region = case["region"]
+    region = resolved["region"]
     if region == "US":
         eia.unsupported("archived refinery-destination imports currently require PADD 1 through PADD 5")
     destination = {"destinationType": "RP", "destinationId": "RP_" + region[-1]}
     _, params, _ = eia.query(source["url"], "SRC:EIA-09")
     eia.imports.validate_query(params)
-    snapshot = eia.as_of(source["url"], "SRC:EIA-09", ledger, store, source["as_of"])
-    if snapshot["archive"]["blake3"] != source["blake3"]:
-        raise ff.Refused(505, "digest_mismatch", 8, detail="selected customs vintage differs from the case digest")
     buckets = {}
     for row in snapshot["rows"]:
         buckets.setdefault(row["period"], []).append(row)
@@ -241,14 +244,85 @@ def archived_case(case, ledger, store):
             amount += delivered
         month["delivered_imports"] = str(amount)
         deliveries.append({"period": month["period"], "modeled_delivered_imports": str(amount), "components": parts})
-    evidence = {"source_id": "SRC:EIA-09", "destination": destination, "archive": snapshot["archive"],
+    return {"source_id": "SRC:EIA-09", "destination": destination, "archive": snapshot["archive"],
                 "as_of": source["as_of"], "customs_quantity_unit": UNIT,
                 "observed_customs_receipts": customs, "declared_lag_weights": [str(w) for w in weights],
                 "modeled_deliveries": deliveries}
+
+
+def apply_charge(source, resolved, snapshot):
+    """Constrain charge to the refinery-only PSM crude input volume for the region."""
+    parsed, _, _ = eia.query(source["url"], "SRC:EIA-04")
+    if parsed.path.rstrip("/") != "/v2/petroleum/pnp/inpt2/data":
+        eia.unsupported("charge_source requires the PSM refinery net input table (pnp/inpt2)")
+    area = "NUS" if resolved["region"] == "US" else "R" + resolved["region"][-1] + "0"
+    series = "MCRRO_" + area + "_1"
+    observations = {}
+    for row in snapshot["rows"]:
+        if row["series"] != series:
+            continue
+        dims = row["dimensions"]
+        if (dims.get("duoarea"), dims.get("product"), dims.get("process")) != (area, "EPC0", "YIY"):
+            eia.unsupported("refinery charge series has inconsistent area, product or process")
+        if row["unit"] not in {"MBBL", "thousand barrels"}:
+            eia.unsupported("refinery charge requires a monthly volume in thousand barrels")
+        if row["period"] in observations:
+            eia.unsupported("multiple refinery charge observations for one period")
+        observations[row["period"]] = row["value"]
+    observed = {}
+    for month in resolved["months"]:
+        period = month["period"]
+        if period >= snapshot["archive"]["utc"][:7]:
+            raise ff.Refused(510, "lookahead_violation", 3, period=period,
+                             detail="monthly crude input was captured before the month was complete")
+        value = observations.get(period)
+        if value is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, period=period, series=series,
+                             detail="monthly refinery-only crude input volume is missing or suppressed")
+        month["charge"] = str(exact(value))
+        observed[period] = month["charge"]
+    return {"source_id": "SRC:EIA-04", "archive": snapshot["archive"], "as_of": source["as_of"],
+            "series": series, "unit": UNIT, "observation_kind": "MonthlyRefineryNetInputOfCrudeOil",
+            "observed_charge": observed}
+
+
+def archived_case(case, ledger, store):
+    """Resolve the monthly observations against captures visible at a common cutoff."""
+    if not ledger or not store:
+        eia.unsupported("archive-backed cases require --ledger and --store")
+    if not isinstance(case.get("months"), list) or not case["months"]:
+        eia.unsupported("archive-backed case must include months")
+    adapters = {"customs_source": ("delivered_imports", "from_customs", "SRC:EIA-09", apply_customs),
+                "charge_source": ("charge", "from_psm", "SRC:EIA-04", apply_charge)}
+    resolved = {k: v for k, v in case.items() if k not in adapters}
+    if any(not isinstance(month, dict) for month in case["months"]):
+        eia.unsupported("expected objects for the stock-flow case months")
+    resolved["months"] = [dict(month) for month in case["months"]]
+    active = {key: adapter for key, adapter in adapters.items() if key in case}
+    if not active:
+        eia.unsupported("case has no archived sources")
+    for key, (field, marker, _, _) in active.items():
+        expected = {"url", "as_of", "blake3"}
+        if key == "customs_source":
+            expected.add("lag_weights")
+        if not isinstance(case[key], dict) or set(case[key]) != expected:
+            eia.unsupported(f"{key} requires {', '.join(sorted(expected))}")
+        for month in resolved["months"]:
+            if month.get(field) != marker:
+                eia.unsupported(f"{key} requires {field} set to {marker} in each month")
+            month[field] = "0"
+    check_case(resolved)
+    if len({decision_cutoff(case[key]) for key in active}) != 1:
+        eia.unsupported("all archived sources in one balance must share a decision cutoff")
+    evidence = {}
+    for key, (_, _, source_id, apply) in active.items():
+        source = case[key]
+        snapshot = pinned_capture(source, source_id, ledger, store)
+        evidence[key] = apply(source, resolved, snapshot)
     result = reconcile(resolved)
     result["physical_case_digest"] = result["case_digest"]
     result["case_digest"] = ff.b3(ff.canonical(case))
-    result["customs_source"] = evidence
+    result.update(evidence)
     return result
 
 
@@ -272,11 +346,11 @@ def main(argv=None):
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         case = read_case(args.case)
-        if isinstance(case, dict) and "customs_source" in case:
+        if isinstance(case, dict) and ("customs_source" in case or "charge_source" in case):
             result = archived_case(case, args.ledger, args.store)
         else:
             if args.ledger or args.store:
-                eia.unsupported("archive arguments require customs_source in the case")
+                eia.unsupported("archive arguments require customs_source or charge_source in the case")
             result = reconcile(case)
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0 if result["status"] == "Feasible" else 3

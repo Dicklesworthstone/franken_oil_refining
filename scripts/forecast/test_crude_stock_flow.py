@@ -151,5 +151,71 @@ class CustomsBalance(unittest.TestCase):
             self.run_model()
 
 
+    def publish_charge(self, rows):
+        url = "https://api.eia.gov/v2/petroleum/pnp/inpt2/data/?frequency=monthly&data[0]=value"
+        self.capture.data = transport.payload(rows, "monthly")
+        code, receipt = transport.call("fetch", *self.capture.args("SRC:EIA-04", url))
+        self.assertEqual(code, 0, receipt)
+        self.case["charge_source"] = {k: receipt[k] for k in ("url", "blake3")}
+        self.case["charge_source"]["as_of"] = receipt["utc"]
+        if "customs_source" in self.case:
+            self.case["customs_source"]["as_of"] = receipt["utc"]
+        for month in self.case["months"]:
+            month["charge"] = "from_psm"
+
+    @staticmethod
+    def crude_rows(values=("80", "65"), area="R30"):
+        return [{"period": period, "product": "EPC0", "process": "YIY", "duoarea": area, "units": "MBBL",
+                 "series": f"MCRRO_{area}_1", "value": value}
+                for period, value in zip(("2023-01", "2023-02"), values)]
+
+    def test_reconcile_observed_charge_and_lagged_customs_at_one_cutoff(self):
+        self.publish_charge(self.crude_rows())
+        self.case["months"][1]["closing_stock"] = "0"
+        report = self.run_model()
+        self.assertEqual(report["status"], "Feasible")
+        self.assertEqual([m["feasible_path"]["closing_stock"] for m in report["months"]], ["10", "0"])
+        self.assertEqual(report["charge_source"]["observed_charge"], {"2023-01": "80", "2023-02": "65"})
+        self.assertEqual(report["charge_source"]["series"], "MCRRO_R30_1")
+        mismatched = "2025-01-01T00:00:00Z"
+        self.case["customs_source"]["as_of"] = mismatched
+        with self.assertRaises(ff.Refused) as caught:
+            self.run_model()
+        self.assertEqual(caught.exception.code, 902)
+
+    def test_refinery_only_charge_replays_independently_of_customs(self):
+        self.case.pop("customs_source")
+        for month in self.case["months"]:
+            month.update(delivered_imports="0", domestic_receipts=["0", "300000"], closing_stock="0")
+        # Gulf Coast refinery-only series, EIA monthly history for January and February 2023.
+        self.publish_charge(self.crude_rows(("252976", "224632")))
+        report = self.run_model()
+        self.assertEqual(report["status"], "Feasible")
+        self.assertEqual([m["flows"]["domestic_receipts"]["min"] for m in report["months"]], ["252976", "224632"])
+        self.assertEqual(report["charge_source"]["archive"]["blake3"], self.case["charge_source"]["blake3"])
+        self.case["months"][0]["domestic_receipts"] = "250000"
+        self.assertEqual(self.run_model()["minimum_discrepancy"], "2976")
+
+    def test_charge_refuses_suppressed_or_wrong_series_basis_and_units(self):
+        for updates, code in (({"value": "NA"}, 506), ({"units": "MBBL/D"}, 902),
+                              ({"process": "YIR"}, 902), ({"series": "MCRRIP31"}, 506),
+                              ({"duoarea": "R20"}, 902)):
+            rows = self.crude_rows()
+            rows[0].update(updates)
+            self.publish_charge(rows)
+            with self.subTest(updates=updates), self.assertRaises(ff.Refused) as caught:
+                self.run_model()
+            self.assertEqual(caught.exception.code, code)
+
+    def test_us_charge_selects_national_total_without_summing_subregions(self):
+        self.case.pop("customs_source")
+        self.case["region"] = "US"
+        for month in self.case["months"]:
+            month.update(delivered_imports="0", domestic_receipts=["0", "100"], closing_stock="0")
+        self.publish_charge(self.crude_rows(("1", "2")) + self.crude_rows(("30", "40"), "NUS"))
+        result = self.run_model()
+        self.assertEqual(result["charge_source"]["series"], "MCRRO_NUS_1")
+        self.assertEqual(result["charge_source"]["observed_charge"], {"2023-01": "30", "2023-02": "40"})
+
 if __name__ == "__main__":
     unittest.main()
