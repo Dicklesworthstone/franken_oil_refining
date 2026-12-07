@@ -295,9 +295,25 @@ def dump_designation(d):
     return out + [""]
 
 
+def store_file_retrievals(row):
+    """Keep file entries within the four-field registry schema; capture metadata belongs on the row."""
+    times = {r["path"]: r["retrieved_utc"] for r in row.get("file_retrievals", [])}
+    files = []
+    for entry in row.get("files", []):
+        if "retrieved_utc" in entry:
+            entry = dict(entry)
+            times[entry["path"]] = entry.pop("retrieved_utc")
+        files.append(entry)
+    if not times:
+        return row
+    return dict(row, files=files, file_retrievals=[{"path": path, "retrieved_utc": times[path]} for path in sorted(times)])
+
+
 def dump_registry(rows, designation=None):
     out = [REGISTRY_HEADER] + (dump_designation(designation) if designation is not None else [])
     for r in sorted(rows, key=lambda r: r["snapshot_id"]):
+        if "file_retrievals" in r:
+            r = store_file_retrievals(r)
         out.append("[[snapshot]]")
         keys = ROW_KEYS + sorted(k for k in r if k not in ROW_KEYS and k not in ("files", "parts"))
         out += [f"{k} = {tstr(r[k])}" for k in keys if r.get(k) is not None]
@@ -314,7 +330,14 @@ def load_registry(path):
     if not os.path.exists(path):
         return []
     with open(path, "rb") as fh:
-        return tomllib.load(fh).get("snapshot", [])
+        rows = tomllib.load(fh).get("snapshot", [])
+    for row in rows:
+        if row.get("file_retrievals"):
+            times = {r["path"]: r["retrieved_utc"] for r in row["file_retrievals"]}
+            for entry in row.get("files", []):
+                if entry["path"] in times:
+                    entry.setdefault("retrieved_utc", times[entry["path"]])
+    return rows
 
 
 def load_designation(path):
@@ -561,6 +584,7 @@ def cmd_capture(a):
                                       "terms_snapshot": ("blake3:" + terms_hex) if terms_hex else "",
                                       "status": status, "missing": sorted(missing)}]}
     if a.resume:
+        row = store_file_retrievals(row)
         row.update(retrieved_utc=prior["retrieved_utc"], repaired_utc=utcnow(), prior_manifest=prior["manifest"])
         if terms_retrieved_utc:
             row["terms_retrieved_utc"] = terms_retrieved_utc
