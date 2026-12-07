@@ -11,7 +11,7 @@ To capture or replay the publisher's year-specific edition:
 The reference date is January 1. Operating and idle capacity are components of
 operable capacity. Calendar-day and stream-day capacities have different bases.
 The report counts every census filing key, including facilities without a CDU.
-Only regional aggregates are emitted. The XLSX reader requires openpyxl.
+Only regional aggregates are emitted. The readers require openpyxl for XLSX and xlrd for historical XLS editions.
 """
 import argparse
 from collections import defaultdict
@@ -20,6 +20,7 @@ import json
 import math
 import re
 import subprocess
+import struct
 import sys
 import zipfile
 from xml.etree.ElementTree import ParseError
@@ -165,13 +166,10 @@ def aggregate(rows, year, unit_region=None):
     return regions
 
 
-def parse_workbook(data, year, *, unit_region=None):
+def xlsx_profile(data, year, unit_region):
     from openpyxl import load_workbook
     from openpyxl.utils.exceptions import InvalidFileException
 
-    check_year(year)
-    if unit_region is not None and unit_region not in ("US", *AREAS):
-        eia.unsupported("expected US or PADD 1 through 5")
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as files:
             if sum(f.file_size for f in files.infolist()) > 80 * 1024 * 1024:
@@ -182,11 +180,49 @@ def parse_workbook(data, year, *, unit_region=None):
                 eia.unsupported("expected one long-format EIA-820 worksheet")
             sheet = book.worksheets[0]
             sheet.reset_dimensions()
-            profile = aggregate(sheet.values, year, unit_region)
+            return aggregate(sheet.values, year, unit_region)
         finally:
             book.close()
     except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, ParseError, EOFError) as exc:
         eia.unsupported(f"unreadable EIA-820 workbook ({type(exc).__name__})")
+
+
+def xls_profile(data, year, unit_region):
+    import xlrd
+    from xlrd.compdoc import CompDocError
+
+    if len(data) > 40 * 1024 * 1024:
+        eia.unsupported("legacy EIA-820 workbook exceeds the supported size")
+    try:
+        book = xlrd.open_workbook(file_contents=data, on_demand=True)
+        try:
+            if book.nsheets != 1:
+                eia.unsupported("expected one long-format EIA-820 worksheet")
+            sheet = book.sheet_by_index(0)
+            rows = (tuple(legacy_cell(cell, xlrd) for cell in cells) for cells in sheet.get_rows())
+            return aggregate(rows, year, unit_region)
+        finally:
+            book.release_resources()
+    except (xlrd.XLRDError, CompDocError, ValueError, IndexError, EOFError, struct.error) as exc:
+        eia.unsupported(f"unreadable EIA-820 XLS workbook ({type(exc).__name__})")
+
+
+def legacy_cell(cell, xlrd):
+    if cell.ctype in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK):
+        return None
+    if cell.ctype == xlrd.XL_CELL_NUMBER and cell.value.is_integer():
+        return int(cell.value)
+    if cell.ctype == xlrd.XL_CELL_TEXT:
+        return cell.value
+    eia.unsupported("unexpected cell type or non-integer quantity in EIA-820 XLS")
+
+
+def parse_workbook(data, year, *, unit_region=None):
+    check_year(year)
+    if unit_region is not None and unit_region not in ("US", *AREAS):
+        eia.unsupported("expected US or PADD 1 through 5")
+    reader = xls_profile if data.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1") else xlsx_profile
+    profile = reader(data, year, unit_region)
     evidence = {"source_id": SOURCE, "publisher": "U.S. Energy Information Administration, Form EIA-820",
                 "reference_date": f"{year}-01-01", "blake3": ff.b3(data)}
     if unit_region is not None:
@@ -198,7 +234,8 @@ def parse_workbook(data, year, *, unit_region=None):
 
 def edition_url(year):
     check_year(year)
-    return f"https://www.eia.gov/petroleum/refinerycapacity/archive/{year}/refcap{year % 100:02}.xlsx"
+    extension = "xlsx" if year >= 2024 else "xls"
+    return f"https://www.eia.gov/petroleum/refinerycapacity/archive/{year}/refcap{year % 100:02}.{extension}"
 
 
 def capture_edition(year, ledger, store):
@@ -363,10 +400,10 @@ def reconcile_table(workbook, published_pdf, year):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    profile = sub.add_parser("profile", help="summarize a local EIA-820 XLSX edition")
-    profile.add_argument("--xlsx", required=True)
+    profile = sub.add_parser("profile", help="summarize a local long-format EIA-820 edition")
+    profile.add_argument("--workbook", "--xlsx", dest="xlsx", required=True)
     audit = sub.add_parser("audit", help="reconcile a census workbook against EIA Table 1 (requires pdftotext)")
-    audit.add_argument("--xlsx", required=True)
+    audit.add_argument("--workbook", "--xlsx", dest="xlsx", required=True)
     audit.add_argument("--table-pdf", required=True)
     fetch = sub.add_parser("fetch", help="retain an edition from EIA's annual report archive")
     as_of = sub.add_parser("as-of", help="replay an edition visible at a cutoff")

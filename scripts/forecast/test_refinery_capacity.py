@@ -208,6 +208,22 @@ class Census(unittest.TestCase):
             with self.assertRaises(ff.Refused):
                 cap.parse_workbook(workbook(example_rows()), year)
 
+    def test_legacy_biff_and_xlsx_decode_to_the_same_census_and_unit_vector(self):
+        legacy = Path(__file__).resolve().parents[2] / "tests/fixtures/refinery_capacity/synthetic-2023.xls"
+        binary, modern = legacy.read_bytes(), workbook(example_rows(2023))
+        self.assertTrue(cap.edition_url(2023).endswith("/archive/2023/refcap23.xls"))
+        self.assertTrue(cap.edition_url(2024).endswith("/archive/2024/refcap24.xlsx"))
+        for region in (None, "US", "PADD 3"):
+            a = cap.parse_workbook(binary, 2023, unit_region=region)
+            b = cap.parse_workbook(modern, 2023, unit_region=region)
+            self.assertNotEqual(a.pop("blake3"), b.pop("blake3"))
+            self.assertEqual(a, b)
+        with self.assertRaises(ff.Refused) as caught:
+            cap.parse_workbook(binary, 2024)
+        self.assertEqual(caught.exception.code, 902)
+        with self.assertRaises(ff.Refused):
+            cap.parse_workbook(binary[:80], 2023)
+
     def test_profile_cli_reports_content_digest_and_enforces_budget(self):
         data = workbook(example_rows())
         with tempfile.TemporaryDirectory() as temp:
