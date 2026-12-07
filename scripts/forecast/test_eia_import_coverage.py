@@ -148,6 +148,45 @@ class Coverage(unittest.TestCase):
             self.assertEqual(coverage.main(args), 5)
             self.assertEqual(json.loads(out.getvalue())["code"], 902)
 
+    def test_capture_cli_fetches_controls_then_replays_without_network(self):
+        data = workbook([row(PORT_PADD=3, PCOMP_PADD=3, QUANTITY=100)])
+        def download(url, **kwargs):
+            if url == company.source_url(PERIOD):
+                payload, stamp = data, EARLY
+            else:
+                key = next(b for b in psm.URLS if psm.URLS[b] == url)
+                payload, stamp = (FIXTURES / (key + ".xls")).read_bytes(), LATE
+            return payload, dict(url=url, http_status=200, time_basis="response_complete", utc=stamp, response_headers={})
+        args = ["--capture", "--period", PERIOD, "--ledger", str(self.ledger), "--store", str(self.store),
+                "--cores", "1", "--mem-gb", "1", "--wall-min", "1"]
+        with mock.patch.object(archive.transport, "fetch_bytes", side_effect=download) as fetch:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(coverage.main(args), 0)
+                online = json.loads(out.getvalue())
+            self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(online["as_of"], LATE)
+        self.assertEqual(set(online["fetch_receipts"]), {"company", "entry", "processing"})
+        self.assertEqual(online["selected_revisions_since_fetch"], [])
+        replay = self.report(LATE)
+        self.assertEqual(online["comparisons"], replay["comparisons"])
+        self.assertEqual(online["company_archive"], replay["company_archive"])
+
+    def test_capture_records_concurrent_revision_visible_at_joint_cutoff(self):
+        original = workbook([row(PORT_PADD=3, PCOMP_PADD=3, QUANTITY=10)])
+        replacement = workbook([row(PORT_PADD=3, PCOMP_PADD=3, QUANTITY=13)])
+        def download(url, **kwargs):
+            if url == company.source_url(PERIOD):
+                payload, stamp = original, EARLY
+            else:
+                self.capture("company", replacement, "2026-12-01T12:00:00Z")
+                payload, stamp = (FIXTURES / "entry.xls").read_bytes(), LATE
+            return payload, dict(url=url, http_status=200, time_basis="response_complete", utc=stamp, response_headers={})
+        with mock.patch.object(archive.transport, "fetch_bytes", side_effect=download):
+            report = coverage.capture_and_compare(self.ledger, self.store, PERIOD, "entry")
+        self.assertEqual(report["company_crude_total"], 13)
+        self.assertEqual(report["selected_revisions_since_fetch"], ["company"])
+        self.assertNotEqual(report["company_archive"]["blake3"], report["fetch_receipts"]["company"]["blake3"])
+
     def test_cli_reads_captures_and_enforces_budget(self):
         self.prepare()
         args = ["--period", PERIOD, "--as-of", EARLY, "--ledger", str(self.ledger), "--store", str(self.store)]

@@ -3,9 +3,11 @@
 
     python scripts/forecast/eia_import_coverage.py --period 2026-09 --basis both --as-of UTC --ledger LEDGER --store STORE --cores 1 --mem-gb 1 --wall-min 1
 
-Capture the monthly company edition with eia_company_imports.py fetch and the
-matching entry or processing table with eia_crude_import_totals.py fetch. Both
-programs write to the same ledger and store. The cutoff applies to all sources.
+For a new observation use --capture in place of --as-of. This downloads the
+company edition and each requested monthly control directly from EIA, retains
+their original workbooks and returns the comparison at the latest completion
+time. For offline replay use that time with --as-of. Previously captured
+workbooks from the individual source CLIs work with the same ledger and store.
 
 EIA can add estimates to its aggregate tables that do not appear as company
 lines. Use --baseline-as-of to compare revisions to the same reporting month
@@ -127,10 +129,30 @@ def changes(before, after):
             "company_workbook_changed": not same, "comparisons": results}
 
 
+def capture_and_compare(ledger, store, period, basis):
+    bases = psm.URLS if basis == "both" else (basis,)
+    received = {"company": company.fetch_input(ledger, store, period)}
+    for b in bases:
+        received[b] = psm.fetch(ledger, store, b)
+    cutoff = max((r["utc"] for r in received.values()), key=ff.epoch)
+    result = coverage(ledger, store, cutoff, period, basis)
+    # A concurrent observer may have captured a revision of the first source
+    # while the remaining requests were in flight. Keep both receipt identities.
+    selected = {"company": result["company_archive"]}
+    selected.update({b: result["comparisons"][b]["aggregate_archive"] for b in bases})
+    result["fetch_receipts"] = received
+    result["selected_revisions_since_fetch"] = [
+        key for key, r in received.items() if r["blake3"] != selected[key]["blake3"]]
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for flag in ("ledger", "store", "period", "as-of"):
+    for flag in ("ledger", "store", "period"):
         parser.add_argument("--" + flag, required=True)
+    observation = parser.add_mutually_exclusive_group(required=True)
+    observation.add_argument("--as-of", help="use only archived workbooks visible at this UTC cutoff")
+    observation.add_argument("--capture", action="store_true", help="download and compare a new observation")
     parser.add_argument("--baseline-as-of", help="earlier UTC cutoff for revisions to the same reporting month")
     parser.add_argument("--basis", choices=("entry", "processing", "both"), default="both")
     for flag in ("cores", "mem-gb", "wall-min"):
@@ -139,7 +161,10 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = coverage(args.ledger, args.store, args.as_of, args.period, args.basis)
+        if args.capture:
+            result = capture_and_compare(args.ledger, args.store, args.period, args.basis)
+        else:
+            result = coverage(args.ledger, args.store, args.as_of, args.period, args.basis)
         if args.baseline_as_of is not None:
             baseline = coverage(args.ledger, args.store, args.baseline_as_of, args.period, args.basis)
             result["revision_since"] = changes(baseline, result)
