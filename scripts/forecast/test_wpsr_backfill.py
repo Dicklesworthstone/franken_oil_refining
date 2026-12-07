@@ -34,14 +34,15 @@ class Backfill(unittest.TestCase):
         self.addCleanup(clock.stop)
         self.addCleanup(transport.stop)
 
-    def args(self):
-        return ["--manifest", str(self.path), "--ledger", self.ledger, "--store", self.store,
+    def args(self, operation):
+        manifest = [] if operation == "discover" else ["--manifest", str(self.path)]
+        return [*manifest, "--ledger", self.ledger, "--store", self.store,
                 "--cores", "1", "--mem-gb", "1", "--wall-min", "30"]
 
     def cli(self, operation, *extra):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            code = backfill.main([operation, *self.args(), *extra])
+            code = backfill.main([operation, *self.args(operation), *extra])
         return code, json.loads(buf.getvalue())
 
     def test_plan_bounded_capture_resume_and_full_edition_verification(self):

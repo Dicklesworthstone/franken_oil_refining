@@ -10,6 +10,17 @@ Example case JSON (saved as case.json):
   python scripts/forecast/wpsr_hindcast.py --case case.json --ledger forecasts/wk0 \
     --store INPUT_STORE --as-of 2017-09-09T00:00:00Z --cores 1 --mem-gb 1 --wall-min 1
 
+To compare a precomputed model run, add --replica replica.json. Use the digest
+from the event report, observed level units, and the model's own baseline:
+  {"schema":"forl.wpsr.hindcast-replica.v1","model":"example-run",
+   "case_digest":"<case_digest from the response>","unit":"percent",
+   "baseline":{"week":"2017-08-25","value":"95"},
+   "observations":[{"week":"2017-09-01","value":"70"}]}
+
+Errors are modeled minus observed changes from their respective baselines; zero
+counts as a distinct direction. Complete-window means are exact rational strings.
+The comparison accepts retrospective model runs and makes no skill-gate decision.
+
 The decision fixes the baseline's vintage. The later as-of cutoff governs outcomes.
 RecordedBySystem replays recording order and may concern long-public outcomes.
 The digest identifies the analysis window; it does not establish preregistration.
@@ -17,10 +28,12 @@ The digest identifies the analysis window; it does not establish preregistration
 import argparse
 from collections import defaultdict
 import datetime as dt
-from decimal import Decimal
+from decimal import Decimal, localcontext
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
+import re
 import sys
 
 import forl_forecast as ff
@@ -77,6 +90,79 @@ def point(inventory, week, cutoff, case):
                 ("release_label", "release_date", "availability", "captured_utc", "bundle")})
 
 
+REPLICA_SCHEMA = "forl.wpsr.hindcast-replica.v1"
+
+
+def difference(value, baseline):
+    # Align the decimal positions before subtraction, including a possible carry.
+    left, right = Decimal(value), Decimal(baseline)
+    with localcontext() as ctx:
+        ctx.prec = max(left.adjusted(), right.adjusted()) - min(left.as_tuple().exponent,
+                                                               right.as_tuple().exponent) + 2
+        return left - right
+
+
+def level(point, week=None):
+    if not isinstance(point, dict) or set(point) != {"week", "value"}:
+        wpsr.unsupported("each replica level requires a reporting week and value")
+    if wpsr.day(point["week"]).weekday() != 4 or (week is not None and point["week"] != week):
+        wpsr.unsupported("replica level does not match the requested reporting week")
+    value = point["value"]
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        wpsr.unsupported("replica levels must be nonnegative decimal strings in observed units")
+    return value
+
+
+def compare_replica(report, replica):
+    keys = {"schema", "model", "case_digest", "unit", "baseline", "observations"}
+    if not isinstance(replica, dict) or set(replica) != keys or replica["schema"] != REPLICA_SCHEMA:
+        wpsr.unsupported("expected the fields of a WPSR hindcast replica v1")
+    if not isinstance(replica["model"], str) or not replica["model"].strip():
+        wpsr.unsupported("replica needs a model or run identifier")
+    if replica["case_digest"] != report["case_digest"] or replica["unit"] != report["unit"]:
+        wpsr.unsupported("replica case digest or level unit differs from the verified response")
+    case = report["case"]
+    baseline = level(replica["baseline"], case["baseline_week"])
+    if not isinstance(replica["observations"], list):
+        wpsr.unsupported("replica observations must be an array of reporting-week levels")
+    modeled = {}
+    for item in replica["observations"]:
+        value = level(item)
+        week = item["week"]
+        if week in modeled or not case["first_week"] <= week <= case["last_week"]:
+            wpsr.unsupported("replica reporting week duplicated or outside the case window")
+        modeled[week] = value
+    observed = {point["period"]: point for point in report["observations"]}
+    weeks = sorted(set(observed) | set(report["missing_reporting_weeks"]))
+    results, errors, directions = [], [], []
+    for week in weeks:
+        obs = observed.get(week)
+        model_value = modeled.get(week)
+        expected = Decimal(obs["change_from_baseline"]) if obs is not None else None
+        predicted = difference(model_value, baseline) if model_value is not None else None
+        entry = {"week": week, "observed_value": obs["value"] if obs else None,
+                 "modeled_value": model_value, "observed_change": format(expected, "f") if obs else None,
+                 "modeled_change": format(predicted, "f") if predicted is not None else None,
+                 "change_error": None, "direction_matches": None}
+        if expected is not None and predicted is not None:
+            error = difference(predicted, expected)
+            same_direction = (predicted.compare(0) == expected.compare(0))
+            entry.update(change_error=format(error, "f"), direction_matches=same_direction)
+            errors.append(Fraction(error))
+            directions.append(same_direction)
+        results.append(entry)
+    summary = None
+    if len(errors) == len(weeks):
+        summary = {"mean_absolute_change_error": str(sum(map(abs, errors)) / len(errors)),
+                   "mean_signed_change_error": str(sum(errors) / len(errors)),
+                   "direction_matches": sum(directions), "weeks": len(errors)}
+    return {"model": replica["model"], "replica_digest": ff.b3(ff.canonical(replica)),
+            "modeled_baseline": baseline, "baseline_level_error": format(difference(baseline, report["baseline"]["value"]), "f"),
+            "change_unit": report["change_unit"], "error_convention": "modeled minus observed",
+            "weeks_requested": len(weeks), "weeks_paired": len(errors), "weeks": results,
+            "complete_window_summary": summary, "qualification_asserted": False}
+
+
 def response(ledger, store, case, as_of):
     weeks = window(case, as_of)
     inventory = defaultdict(list)
@@ -105,7 +191,7 @@ def response(ledger, store, case, as_of):
             continue
         if any(observed[k] != baseline[k] for k in identity):
             wpsr.unsupported("outcome and baseline must measure the same region, unit and quantity")
-        delta = Decimal(observed["value"]) - Decimal(baseline["value"])
+        delta = difference(observed["value"], baseline["value"])
         observations.append(dict(observed, change_from_baseline=format(delta, "f")))
     extremes = None
     if not missing:
@@ -130,11 +216,14 @@ def main(argv=None):
         parser.add_argument("--" + flag, required=True)
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
+    parser.add_argument("--replica", help="compare modeled reporting-week levels to the verified response")
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         result = response(args.ledger, args.store, read_spec(args.case), args.as_of)
+        if args.replica:
+            result["replica_comparison"] = compare_replica(result, read_spec(args.replica))
         print(json.dumps(result, sort_keys=True, indent=1))
         return 0
     except ff.Refused as exc:

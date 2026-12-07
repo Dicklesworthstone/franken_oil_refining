@@ -73,6 +73,59 @@ class EventResponse(unittest.TestCase):
             self.run_case()
         self.assertEqual(caught.exception.code, 505)
 
+    def replica(self, report, observations=None, **updates):
+        value = {"schema": hc.REPLICA_SCHEMA, "case_digest": report["case_digest"], "model": "test-run",
+                 "unit": "percent", "baseline": {"week": "2017-08-25", "value": "95"},
+                 "observations": [{"week": "2017-09-01", "value": "70"}] if observations is None else observations}
+        return dict(value, **updates)
+
+    def test_replica_separates_baseline_bias_from_response_error(self):
+        report = self.run_case()
+        result = hc.compare_replica(report, self.replica(report))
+        self.assertEqual(result["baseline_level_error"], "-1.0")
+        self.assertEqual(result["weeks"][0]["modeled_change"], "-25")
+        self.assertEqual(result["weeks"][0]["change_error"], "7.6")
+        self.assertEqual(result["complete_window_summary"],
+                         {"mean_absolute_change_error": "38/5", "mean_signed_change_error": "38/5",
+                          "direction_matches": 1, "weeks": 1})
+        for modeled in ("95", "96"):
+            other = hc.compare_replica(report, self.replica(report, [{"week": "2017-09-01", "value": modeled}]))
+            self.assertFalse(other["weeks"][0]["direction_matches"])
+        self.assertEqual(hc.difference("1000000000000000000000000000000.0001",
+                                       "1000000000000000000000000000000"), hc.Decimal("0.0001"))
+
+    def test_partial_comparisons_account_for_both_unmatched_sides(self):
+        report = self.run_case(last_week="2017-09-08")
+        result = hc.compare_replica(report, self.replica(report, [{"week": "2017-09-08", "value": "83"}]))
+        self.assertEqual((result["weeks_requested"], result["weeks_paired"]), (2, 0))
+        self.assertIsNone(result["complete_window_summary"])
+        self.assertEqual([row["observed_change"] for row in result["weeks"]], ["-32.6", None])
+        self.assertEqual([row["modeled_change"] for row in result["weeks"]], [None, "-12"])
+        self.assertTrue(all(row["change_error"] is None for row in result["weeks"]))
+
+    def test_replica_identity_units_dates_and_values_are_bound(self):
+        report = self.run_case()
+        item = {"week": "2017-09-01", "value": "70"}
+        for updates in ({"unit": "percentage points"}, {"case_digest": "wrong"},
+                        {"baseline": dict(item)}, {"observations": [item, item]},
+                        {"observations": [dict(item, week="2017-09-08")]},
+                        {"observations": [dict(item, value="NaN")]},
+                        {"observations": [dict(item, value=70)]}):
+            with self.subTest(updates=updates), self.assertRaises(ff.Refused):
+                hc.compare_replica(report, self.replica(report, **updates))
+
+    def test_cli_replica_compares_model_levels(self):
+        report = self.run_case()
+        case, replica = self.root / "case.json", self.root / "replica.json"
+        case.write_text(json.dumps(self.case))
+        replica.write_text(json.dumps(self.replica(report)))
+        argv = ["--case", str(case), "--ledger", self.ledger, "--store", self.store, "--as-of", self.cutoff,
+                "--replica", str(replica), "--cores", "1", "--mem-gb", "1", "--wall-min", "1"]
+        with mock.patch("builtins.print") as output:
+            self.assertEqual(hc.main(argv), 0)
+        result = json.loads(output.call_args.args[0])
+        self.assertEqual(result["replica_comparison"]["weeks_paired"], 1)
+
     def test_cli_reads_case_and_enforces_budget(self):
         spec = self.root / "case.json"
         spec.write_text(json.dumps(self.case))
