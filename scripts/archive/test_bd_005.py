@@ -92,6 +92,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send(500, b'{"error": "internal"}', "application/json")
             first = int(m.group(4)) if m.group(4) else None
             last = int(m.group(5)) if m.group(5) else None
+            overrides = c.get("bodies", {})
+            if (table, year, first) in overrides:
+                return self.send(200, overrides[table, year, first], "text/csv")
             return self.send(200, table_csv(table, year, first, last, short=(table, year) in c.get("short", ())), "text/csv")
         if path == "/dmapservice/inventory":
             return self.send(200, json.dumps(INVENTORY).encode(), "application/json")
@@ -102,7 +105,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/system/files/other-files/2024-10/") and os.path.basename(path) in FILES:
             return self.send(200, FILES[os.path.basename(path)], "application/octet-stream")
         if path == "/disclaimers":
-            return self.send(200, b"<html>Copyright Status: freely distributed for non-commercial purposes</html>")
+            return self.send(200, c.get("terms", b"<html>Copyright Status: freely distributed for non-commercial purposes</html>"))
         if path == "/eip":
             link = "" if c.get("no_folder") else '<a href="/drive/folders/F?usp=sharing">Download data</a>'
             return self.send(200, f"<html>obtained through a FOIA request {link} All Rights Reserved.</html>".encode())
@@ -224,6 +227,23 @@ class TestBD005(unittest.TestCase):
         self.assertEqual(code, 5)
         self.assertEqual(chk["problems"], ["status Partial: missing 1 object(s)"])  # accounting holds
 
+    def test_invalid_200_responses_never_certify_tables(self):
+        # The legitimate empty extract receives a JSON error on its zero-row probe.
+        # Other extracts have an HTML body, a different year, or a truncated CSV row.
+        bad = {
+            ("y_flare_information", 2022, 1): b'{"error":"service unavailable"}',
+            ("p_subpart_level_info", 2022, None): b"<html>offline</html>",
+            ("c_subpart_level_information", 2023, None): table_csv("c_subpart_level_information", 2022),
+            ("mm_subpart_level_information", 2022, None): b'facility_id,reporting_year\n"1001001,2022',
+        }
+        c = Case("invalid_200", bodies=bad)
+        code, out, err = c.capture()
+        self.assertEqual(code, 5, out + err)
+        for p in ("EPA-11:Y:RY2022", "EPA-12:P:RY2022", "EPA-12:C:RY2023", "EPA-13:MM:RY2022"):
+            self.assertEqual(c.parts()[p]["status"], "Partial")
+            self.assertEqual(len(c.parts()[p]["missing"]), 1)
+        self.assertEqual(c.parts()["EPA-13:MM:RY2023"]["status"], "Captured")
+
     def test_server_error_table_is_partial(self):
         c = Case("fail", fail={("mm_subpart_level_information", 2022)})
         code, out, err = c.capture()
@@ -257,6 +277,16 @@ class TestBD005(unittest.TestCase):
         self.assertTrue(json.loads(out)["identical"])
         with open(c.registry, "rb") as fh:
             self.assertEqual(fh.read(), before)
+
+    def test_terms_only_change_fails_replay(self):
+        c = Case("replay_terms")
+        self.assertEqual(c.capture()[0], 0)
+        prior = c.row()
+        c.srv.RequestHandlerClass.cfg["terms"] = b"Updated EPA terms"
+        code, out, err = c.capture()
+        self.assertEqual(code, 8, out + err)
+        self.assertFalse(json.loads(out)["identical"])
+        self.assertEqual(c.row(), prior)
 
     def test_planted_rows_fail(self):
         c = Case("planted")

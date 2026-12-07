@@ -45,16 +45,30 @@ FOIA_RIGHTS = ("No catalogue row yet (next free id SRC:EPA-36, §49.2). Underlyi
                "{Fetch, Retain} (FE-37): an analysis read refuses 508 use_grant_missing until a UseGrant is recorded")
 
 
-def csv_rows(data):
+def csv_rows(data, *, year_column=None, year=None):
     """Data rows in a CSV body (the header excluded); an empty body is zero rows."""
-    if not data:
+    if not data.strip():
         return 0
     try:
-        text = data.decode("utf-8")
+        text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = data.decode("latin-1")
-    n = sum(1 for _ in csv.reader(io.StringIO(text, newline="")))
-    return max(n - 1, 0)
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    header = next(reader, None)
+    if not header:
+        raise ValueError("missing CSV header")
+    fields = [name.strip().lower() for name in header]
+    if year_column and fields.count(year_column) != 1:
+        raise ValueError(f"expected one {year_column} column")
+    year_index = fields.index(year_column) if year_column else None
+    n = 0
+    for row in reader:
+        if len(row) != len(header):
+            raise ValueError(f"CSV record {n + 1} has the wrong number of fields")
+        if year_index is not None and row[year_index].strip() != str(year):
+            raise ValueError(f"CSV record {n + 1} is outside reporting year {year}")
+        n += 1
+    return n
 
 
 class Run:
@@ -92,21 +106,33 @@ class Run:
             meta, data = fa.fetch(url, timeout=self.a.timeout, attempts=self.a.attempts)
             if data is None:
                 break
-            n = csv_rows(data)
+            try:
+                n = csv_rows(data, year_column=col, year=year)
+            except (ValueError, csv.Error) as exc:
+                reason = f"invalid extract: {exc}"
+                self.log.write(event="invalid_table_response", **self.common, url=url, part=part,
+                               reason=reason, attempt=attempt)
+                continue
             probes = []
             for rng, want in (((f"{n}:{n}", 1), (f"{n + 1}:{n + 1}", 0)) if n else ((f"1:1", 0),)):
                 pm, pd = fa.fetch(f"{base}/{rng}/CSV", timeout=self.a.timeout, attempts=self.a.attempts)
-                got = csv_rows(pd) if pd is not None else None
-                probes.append({"rows": rng, "want": want, "got": got, "http_status": pm.get("http_status")})
+                probe = {"rows": rng, "want": want, "got": None, "http_status": pm.get("http_status")}
+                if pd is not None:
+                    try:
+                        probe["got"] = csv_rows(pd, year_column=col, year=year)
+                    except (ValueError, csv.Error) as exc:
+                        probe["error"] = str(exc)
+                probes.append(probe)
             ok = all(p["got"] == p["want"] for p in probes)
             if ok:
                 self.keep(url, "envirofacts_table", part, meta, data, table=table, reporting_year=year, subpart=sp,
                           rows=n, reconciled=True, probes=probes, query=urllib.parse.urlsplit(url).path)
                 return
+            reason = f"row count not reconciled ({n} rows; probes {probes})"
             self.log.write(event="row_count_unreconciled", **self.common, url=url, part=part, rows=n, probes=probes,
                            attempt=attempt)
         else:
-            meta = {"error": f"row count not reconciled after 2 fetches ({n} rows; probes {probes})"}
+            meta = {"error": f"after 2 fetches: {reason}"}
             data = None
         self.keep(url, "envirofacts_table", part, meta, None, table=table, reporting_year=year, subpart=sp)
 
@@ -237,8 +263,6 @@ def cmd_capture(a):
                          vintage="RY2024", source="EIP FOIA", foia_request=foia_request, rights_record=FOIA_RIGHTS,
                          catalogue_id_pending="SRC:EPA-36", terms_url=a.eip_url)
         parts.append(entry)
-        fa.write_text_atomic(os.path.join(quarantine if p == FOIA_PART else intake, "manifests", a.snapshot_id,
-                                          p.replace(":", "_") + ".txt"), fa.canonical_manifest(pf))
     missing = sorted(m["url"] for m in run.missing)
     status = "Captured" if all(p["status"] == "Captured" for p in parts) and epa_terms_hex else "Partial"
     index = {"snapshot_id": a.snapshot_id, "objects": sorted(
@@ -266,7 +290,9 @@ def cmd_capture(a):
         fa.write_text_atomic(os.path.join(sup, "manifest.txt"), fa.canonical_manifest(files))
         fa.write_text_atomic(os.path.join(sup, "manifest.blake3"), line)
         fa.write_text_atomic(os.path.join(sup, "parts.blake3"), parts_text)
-        same = md == prior.get("manifest")
+        same = (status == "Captured" and md == prior.get("manifest")
+                and row["terms_snapshot"] == prior.get("terms_snapshot")
+                and row["table_inventory"] == prior.get("table_inventory"))
         log.write(event="capture_end", **common, replay=True, identical=same, prior_manifest=prior.get("manifest"),
                   manifest=md, status=status)
         print(json.dumps({"replay": True, "identical": same, "prior_manifest": prior.get("manifest"), **summary},
@@ -275,6 +301,12 @@ def cmd_capture(a):
     if prior is not None:
         log.write(event="row_superseded", **common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
     fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
+    for part in parts:
+        name = part["part"]
+        part_files = [f for f in files if f["part"] == name]
+        root = quarantine if name == FOIA_PART else intake
+        fa.write_text_atomic(os.path.join(root, "manifests", a.snapshot_id, name.replace(":", "_") + ".txt"),
+                             fa.canonical_manifest(part_files))
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"), line)
     fa.write_text_atomic(os.path.join(a.evidence, "parts.blake3"), parts_text)
     log.write(event="capture_end", **common, status=status, manifest=md, files=len(files), missing=missing)
