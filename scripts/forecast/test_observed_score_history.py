@@ -15,6 +15,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import forl_forecast as ff
+import frozen_questions
 import observed_score_history as history
 import test_bd_015 as t15
 import wk0_registrations as wk0
@@ -49,6 +50,127 @@ def empty_case():
 
 
 class ObservedScoreHistory(unittest.TestCase):
+    def test_multi_round_snapshots_keep_prior_questions_after_current_file_changes(self):
+        case = t15.Case(tsas=("local-a", "local-b"))
+        now = ff.now()
+        url = "https://www.cer-rec.gc.ca/observed-history-rounds.csv"
+        qpath = Path(case.ledger, "questions.json")
+        args = SimpleNamespace(ledger=case.ledger, questions=str(qpath), store=os.path.join(case.e.d, "archive"),
+                               as_of=None, expected_head=None)
+        documents, questions, registrations = [], [], []
+        first = None
+        for days in (2, 1):
+            target = (now - dt.timedelta(days=days)).date()
+            q = t15.question(family="F3", source_id="SRC:CA-13", region="Ontario", region_kind="province_ge3",
+                             input_urls=[url], cer_region="Ontario", baselines=["Persistence"],
+                             primary_baseline="Persistence", target_week=target.isoformat(),
+                             horizon={"start": t15.iso(now - dt.timedelta(days=days + 1)),
+                                      "end": t15.iso(now - dt.timedelta(days=days))})
+            q["inputs"][0].update(url=url, source_id=q["source_id"])
+            raw = ff.canonical({"questions": [q]})
+            qpath.write_bytes(raw)
+            frozen_questions.freeze(ff.Ledger(case.ledger), str(qpath))
+            case.questions_digest = ff.b3(raw)
+            rid, companions = case.question_set(q)
+            latest = max(ff.epoch(case.e.env(r)["proven_commit_time"]) for r in [rid, *companions.values()])
+            wait = float(latest - ff.epoch(ff.iso(ff.now())))
+            if wait >= 0:
+                time.sleep(wait + 0.01)
+            documents.append({"digest": case.questions_digest, "bytes": len(raw)})
+            questions.append(q)
+            registrations.append(rid)
+            if first is None:
+                code, first = cli(args, "record-observed")
+                self.assertEqual(code, 0, first)
+                self.assertEqual(first["record"]["report"]["by_status"], {"PendingObservation": 1})
+                self.assertEqual(first["record"]["evidence"]["question_sets"], documents)
+
+        data = ("Region,Week End,Percent Of Capacity\n" + "".join(
+            f"Ontario,{dt.date.fromisoformat(q['target_week']):%m/%d/%Y},{90 + i}\n"
+            for i, q in enumerate(questions))).encode()
+        digest = ff.b3(data)
+        ff.write_once(os.path.join(args.store, digest[7:]), data)
+        ff.append_line(os.path.join(case.ledger, "inputs.jsonl"),
+                       {"source_id": "SRC:CA-13", "url": url, "bytes": len(data), "blake3": digest,
+                        "utc": ff.iso(ff.now()), "time_basis": "response_complete", "http_status": 200})
+        code, combined = cli(args, "record-observed", "--expected-head", first["head"])
+        self.assertEqual(code, 0, combined)
+        self.assertEqual(combined["record"]["scope"], first["record"]["scope"])
+        self.assertEqual(combined["record"]["supersedes"], first["head"])
+        report = combined["record"]["report"]
+        self.assertEqual(report["by_status"], {"DescriptiveFirstObserved": 2})
+        self.assertEqual({row["registration"] for row in report["registrations"]}, set(registrations))
+        self.assertEqual({row["observed"] for row in report["registrations"]}, {"90", "91"})
+        self.assertEqual(combined["record"]["evidence"]["question_sets"], sorted(documents, key=lambda d: d["digest"]))
+        for doc in documents:
+            path = "question_sets/" + doc["digest"][7:] + ".json"
+            self.assertEqual(combined["record"]["evidence"]["ledger_files"][path], doc["digest"])
+
+        # The caller's current file is only a fallback once both sets are archived.
+        qpath.write_bytes(ff.canonical({"questions": [questions[0]]}))
+        code, repeated = cli(args, "record-observed")
+        self.assertEqual(code, 0, repeated)
+        self.assertFalse(repeated["appended"])
+        self.assertEqual(repeated["head"], combined["head"])
+        qpath.rename(qpath.with_name("retired-current-questions.json"))
+        code, repeated = cli(args, "record-observed")
+        self.assertEqual(code, 0, repeated)
+        self.assertFalse(repeated["appended"])
+        self.assertEqual(repeated["record"], combined["record"])
+        code, retained = cli(args, "score-history", "--expected-head", first["head"])
+        self.assertEqual(code, 0, retained)
+        self.assertEqual(retained["records"], [first["record"], combined["record"]])
+
+    def test_legacy_scope_chains_remain_readable_before_new_aggregate_scope(self):
+        args = empty_case()
+        ledger = ff.Ledger(args.ledger)
+        report = wk0.cmd_scorecard_observed(args)
+        report.pop("question_sets", None)
+        first_raw = ff.read_bytes(args.questions)
+        second_raw = ff.canonical({"questions": [], "round": 2})
+        previous, latest, originals = history.genesis(), {}, []
+        for seq, raw in enumerate((first_raw, second_raw, first_raw), 1):
+            scope = ff.b3(raw)
+            item = {"schema": history.LEGACY_SCHEMA, "seq": seq, "previous": previous,
+                    "supersedes": latest.get(scope), "recorded_utc": ff.iso(ff.now()),
+                    "evidence": {"questions_blake3": scope, "questions_bytes": len(raw),
+                                 "ledger_files": {}, "scorer_files": {}},
+                    "report_blake3": history.report_digest(report), "report": report}
+            encoded = ff.canonical(item)
+            rid = history.record_id(encoded)
+            history.publish_record(ledger, f"{seq:012d}-{rid[7:]}.json", encoded)
+            originals.append(dict(item, id=rid))
+            latest[scope] = previous = rid
+        code, old = cli(args, "score-history", "--expected-head", originals[0]["id"])
+        self.assertEqual(code, 0, old)
+        self.assertEqual(old["records"], originals)
+        code, upgraded = cli(args, "record-observed", "--expected-head", previous)
+        self.assertEqual(code, 0, upgraded)
+        self.assertEqual(upgraded["record"]["schema"], history.SCHEMA)
+        self.assertEqual(upgraded["record"]["scope"], history.SCOPE)
+        self.assertEqual(upgraded["record"]["previous"], previous)
+        self.assertIsNone(upgraded["record"]["supersedes"])
+        ff.append_line(os.path.join(args.ledger, "first_availability.jsonl"),
+                       {"question": "later-context", "first_availability_utc": "2026-01-01T00:00:00Z"})
+        code, later = cli(args, "record-observed")
+        self.assertEqual(code, 0, later)
+        self.assertEqual(later["record"]["supersedes"], upgraded["head"])
+        code, retained = cli(args, "score-history", "--expected-head", originals[0]["id"])
+        self.assertEqual(code, 0, retained)
+        self.assertEqual(retained["records"], [*originals, upgraded["record"], later["record"]])
+
+        # Rehashing a v2 record cannot make an unrelated document part of its claimed evidence.
+        copied = empty_case()
+        forged = dict(upgraded["record"])
+        forged.pop("id")
+        forged.update(seq=1, previous=history.genesis())
+        forged["evidence"] = dict(forged["evidence"], question_sets=[{"digest": ff.b3(first_raw), "bytes": len(first_raw)}])
+        encoded = ff.canonical(forged)
+        rid = history.record_id(encoded)
+        history.publish_record(ff.Ledger(copied.ledger), f"{1:012d}-{rid[7:]}.json", encoded)
+        code, refusal = cli(copied, "score-history")
+        self.assertEqual((code, refusal["code"]), (8, 505))
+
     def test_actual_score_updates_preserve_prior_records_and_detect_tampering(self):
         case = t15.Case(tsas=("local-a", "local-b"))
         now = ff.now()

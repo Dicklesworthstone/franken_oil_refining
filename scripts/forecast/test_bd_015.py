@@ -107,7 +107,15 @@ class Case:
             author = w.ENTRANT
         m = model()
         m["target_week"] = q.get("target_week", m["target_week"])
-        d = w.draft(q, role, m, author, b, self.prereg, self.questions_digest)
+        digest = self.questions_digest
+        if digest == "blake3:" + "2" * 64:
+            # Low-level ledger tests retain genuine question evidence while remaining able to plant bad bodies.
+            raw = fl.canonical({"questions": [q]})
+            digest = fl.b3(raw)
+            path = w.frozen_questions.archive_path(self.ledger, digest)
+            if not os.path.exists(path):
+                fl.write_once(path, raw)
+        d = w.draft(q, role, m, author, b, self.prereg, digest)
         d.update(extra)
         t14._n[0] += 1
         p = os.path.join(self.e.d, f"draft-{t14._n[0]}.json")
