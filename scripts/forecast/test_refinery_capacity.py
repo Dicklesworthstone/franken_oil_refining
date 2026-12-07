@@ -46,6 +46,82 @@ def workbook(rows, header=cap.COLUMNS):
     return stream.getvalue()
 
 
+def table_text():
+    header = ["Table 1. Number and Capacity of Operable Petroleum Refineries by PAD District and State as of January 1, 2026",
+              "Atmospheric Crude Oil Distillation Capacity", "Calendar Day    Stream Day",
+              "Total Operating Idle   Total Operating Idle    Total Operating Idle"]
+    for p, roman in enumerate(("I", "II", "III", "IV", "V"), 1):
+        count = 2 if p == 3 else 1
+        op = 0 if p == 1 else 1
+        idle = 1 - op
+        values = (count, count-idle, idle, 100*p, 100*p*op, 100*p*idle, 110*p, 110*p*op, 110*p*idle)
+        header.append("PAD District " + roman + "   " + "  ".join(map(str, values)))
+    header.append("U.S. Total   6  5  1   1,500  1,400  100   1,650  1,540  110")
+    return "\n".join(header)
+
+
+def text_pdf(text):
+    """Small deterministic single-page PDF for the actual Poppler CLI regression."""
+    stream = "BT /F1 7 Tf 10 750 Td 14 TL\n"
+    for line in text.splitlines():
+        stream += "(" + line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") + ") Tj T*\n"
+    stream += "ET\n"
+    objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1100 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+               "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
+               f"<< /Length {len(stream)} >>\nstream\n{stream}endstream"]
+    document = "%PDF-1.4\n"
+    offsets = [0]
+    for i, obj in enumerate(objects, 1):
+        offsets.append(len(document))
+        document += f"{i} 0 obj\n{obj}\nendobj\n"
+    xref = len(document)
+    document += f"xref\n0 {len(offsets)}\n0000000000 65535 f \n"
+    document += "".join(f"{offset:010} 00000 n \n" for offset in offsets[1:])
+    document += f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    return document.encode("ascii")
+
+
+class TableOne(unittest.TestCase):
+    def test_two_publisher_formats_reconcile_or_identify_exact_discrepancies(self):
+        rows = example_rows()
+        data = workbook(rows)
+        pdf = text_pdf(table_text())
+        with tempfile.TemporaryDirectory() as temp:
+            book, table = Path(temp, "refcap26.xlsx"), Path(temp, "table1.pdf")
+            book.write_bytes(data)
+            table.write_bytes(pdf)
+            cmd = [sys.executable, cap.__file__, "audit", "--xlsx", str(book), "--table-pdf", str(table),
+                   "--year", "2026", *BUDGET]
+            out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+            self.assertEqual((out["status"], out["comparisons"], out["differing_measures"]), ("Reconciled", 42, 0))
+            self.assertEqual(out["table_1"]["blake3"], ff.b3(pdf))
+            self.assertEqual(out["workbook"]["blake3"], ff.b3(data))
+            # A ten-barrel omission in one fully balanced filing changes the
+            # PADD and national idle and operable columns on the calendar-day basis.
+            for i in (0, 1):
+                rows[i][-1] -= 10
+            book.write_bytes(workbook(rows))
+            run = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 3)
+            bad = json.loads(run.stdout)
+            self.assertEqual((bad["status"], bad["differing_measures"]), ("Mismatch", 4))
+            self.assertEqual(bad["regions"]["PADD 1"]["computed_minus_published"][cap.BASES[0]]["idle"], -10)
+            self.assertEqual(bad["regions"]["US"]["computed_minus_published"][cap.BASES[1]]["operable"], 0)
+
+    def test_edition_missing_region_duplicate_and_invalid_number_refuse(self):
+        text = table_text()
+        wrapped = text.replace("PAD District IV   ", "PAD District IV\n........\n ")
+        self.assertEqual(cap.published_table(wrapped, 2026), cap.published_table(text, 2026))
+        for altered in (text.replace("January 1, 2026", "January 1, 2025"),
+                        text.replace("PAD District II ", "Other region "),
+                        text + "\n" + text.splitlines()[-1],
+                        text.replace("1,540", "15,40"), text.replace("1,540", "1,541")):
+            with self.subTest(altered=altered[-80:]), self.assertRaises(ff.Refused) as caught:
+                cap.published_table(altered, 2026)
+            self.assertEqual(caught.exception.code, 902)
+
+
 class Census(unittest.TestCase):
     def test_regions_sum_reconciled_components_and_count_non_cdu_sites(self):
         rows = example_rows()

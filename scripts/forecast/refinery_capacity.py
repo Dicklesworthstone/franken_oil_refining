@@ -18,6 +18,8 @@ from collections import defaultdict
 import io
 import json
 import math
+import re
+import subprocess
 import sys
 import zipfile
 from xml.etree.ElementTree import ParseError
@@ -280,11 +282,92 @@ def realization(year, region, plan_cutoff, outcome_cutoff, ledger, store, *, req
             "outcome_archive": outcome["archive"], "comparisons": comparisons}
 
 
+def published_table(text, year):
+    """Read the distinct regional rows on page one of EIA Table 1."""
+    heading = " ".join(text.split())
+    if (f"by PAD District and State as of January 1, {year}" not in heading
+            or "Number and Capacity of Operable Petroleum Refineries" not in heading
+            or not all(term in heading for term in ("Atmospheric Crude Oil Distillation Capacity",
+                                                     "Calendar Day", "Stream Day", "Operating", "Idle"))):
+        eia.unsupported("Table 1 capacity title, year or units differ from the expected edition")
+    names = {"PAD District " + roman: area for roman, area in zip(("I", "II", "III", "IV", "V"), AREAS)}
+    names["U.S. Total"] = "US"
+    result = {}
+    number = re.compile(r"(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)")
+    lines = [re.sub(r"\.{2,}", " ", line).split() for line in text.splitlines()]
+    for index, fields in enumerate(lines):
+        for label, area in names.items():
+            tokens = label.split()
+            if fields[:len(tokens)] != tokens:
+                continue
+            values = fields[len(tokens):]
+            # Poppler can place a dot leader and the nine values on the next
+            # line. Read only uninterrupted numeric continuations of this row.
+            offset = index + 1
+            while len(values) < 9 and offset < len(lines):
+                more = lines[offset]
+                if any(not number.fullmatch(value) for value in more):
+                    break
+                values += more
+                offset += 1
+            if area in result or len(values) != 9 or not all(number.fullmatch(s) for s in values):
+                eia.unsupported("ambiguous regional row or numeric format in published EIA Table 1")
+            count, operating, idle, *quantities = (int(value.replace(",", "")) for value in values)
+            if count != operating + idle:
+                eia.unsupported("published Table 1 refinery counts do not reconcile")
+            row = {"census_sites": count}
+            for basis, i in zip(BASES, (0, 3)):
+                total, operating, idle = quantities[i:i + 3]
+                if total != operating + idle:
+                    eia.unsupported("published Table 1 capacity components do not reconcile")
+                row[basis] = {"operable": total, "operating": operating, "idle": idle}
+            result[area] = row
+            break
+    if set(result) != {"US", *AREAS}:
+        eia.unsupported("Table 1 must contain all five PADDs and the separately published national row")
+    return result
+
+
+def reconcile_table(workbook, published_pdf, year):
+    """Compare two independently published forms of the same annual EIA census."""
+    profile = parse_workbook(workbook, year)
+    if not published_pdf.startswith(b"%PDF-"):
+        eia.unsupported("expected EIA Table 1 in PDF format")
+    try:
+        run = subprocess.run(["pdftotext", "-f", "1", "-l", "1", "-layout", "-", "-"],
+                             input=published_pdf, capture_output=True, timeout=45)
+    except (OSError, subprocess.TimeoutExpired):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="pdftotext is required to read Table 1") from None
+    if run.returncode:
+        eia.unsupported("could not extract the first page of EIA Table 1")
+    published = published_table(run.stdout.decode("utf-8", errors="replace"), year)
+    regions = {}
+    differing = 0
+    for area in ("US", *AREAS):
+        computed, official = profile["regions"][area], published[area]
+        diff = {"census_sites": computed["census_sites"] - official["census_sites"]}
+        differing += int(diff["census_sites"] != 0)
+        for basis in BASES:
+            diff[basis] = {s: computed[basis][s] - official[basis][s] for s in STATUS.values()}
+            differing += sum(v != 0 for v in diff[basis].values())
+        regions[area] = {"computed": computed, "published": official, "computed_minus_published": diff}
+    return {"schema": "forl.regional.refinery-capacity-reconciliation.v1",
+            "reference_date": profile["reference_date"], "publisher": profile["publisher"],
+            "workbook": {"source_id": SOURCE, "blake3": profile["blake3"]},
+            "table_1": {"source_id": "SRC:EIA-07", "blake3": ff.b3(published_pdf)},
+            "status": "Reconciled" if differing == 0 else "Mismatch",
+            "comparisons": len(regions) * (1 + len(BASES) * len(STATUS)),
+            "differing_measures": differing, "regions": regions}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     profile = sub.add_parser("profile", help="summarize a local EIA-820 XLSX edition")
     profile.add_argument("--xlsx", required=True)
+    audit = sub.add_parser("audit", help="reconcile a census workbook against EIA Table 1 (requires pdftotext)")
+    audit.add_argument("--xlsx", required=True)
+    audit.add_argument("--table-pdf", required=True)
     fetch = sub.add_parser("fetch", help="retain an edition from EIA's annual report archive")
     as_of = sub.add_parser("as-of", help="replay an edition visible at a cutoff")
     units = sub.add_parser("units", help="report a region's process charge and production capacities")
@@ -301,7 +384,7 @@ def main(argv=None):
     for command in (fetch, as_of, units, realized, compare):
         command.add_argument("--ledger", required=True)
         command.add_argument("--store", required=True)
-    for command in (profile, fetch, as_of, units, realized, compare):
+    for command in (profile, audit, fetch, as_of, units, realized, compare):
         command.add_argument("--year", type=int, required=True)
         for flag in ("cores", "mem-gb", "wall-min"):
             command.add_argument("--" + flag, type=float)
@@ -311,6 +394,8 @@ def main(argv=None):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         if args.command == "profile":
             result = parse_workbook(ff.read_bytes(args.xlsx), args.year)
+        elif args.command == "audit":
+            result = reconcile_table(ff.read_bytes(args.xlsx), ff.read_bytes(args.table_pdf), args.year)
         elif args.command == "fetch":
             result = capture_edition(args.year, args.ledger, args.store)
         elif args.command == "as-of":
@@ -326,7 +411,7 @@ def main(argv=None):
         else:
             result = compare_editions(args.baseline_year, args.year, args.ledger, args.store, args.as_of)
         print(json.dumps(result, sort_keys=True, indent=2))
-        return 0
+        return 3 if result.get("status") == "Mismatch" else 0
     except ff.Refused as exc:
         print(json.dumps(exc.record(), sort_keys=True))
         return exc.exit_code
