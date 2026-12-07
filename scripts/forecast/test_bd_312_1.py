@@ -235,6 +235,51 @@ class HttpCapture(unittest.TestCase):
         self.assertEqual(call("as-of", *args, "--as-of", captures[-1]["utc"])[0], 0)
         self.assertEqual(call("history", *args, "--as-of", captures[-1]["utc"])[0], 8)
 
+    def test_import_mix_reconciles_country_and_grade_shares_at_each_capture(self):
+        args = self.args("SRC:EIA-09", IMPORTS)
+        select = ["--period", "2024-01", "--facet", "destinationType", "RP", "--facet", "destinationId", "RP_3"]
+
+        def row(typ, origin, grade, quantity, destination="RP_3"):
+            return {"period": "2024-01", "originType": typ, "originId": origin, "gradeId": grade,
+                    "destinationType": "RP", "destinationId": destination, "quantity": quantity,
+                    "quantity-units": "thousand barrels"}
+
+        rows = [row("CTY", "CTY_CA", "HSO", "80.25"), row("CTY", "CTY_CA", "MED", "11.75"),
+                row("CTY", "CTY_MX", "HSO", "8"), row("WORLD", "WORLD", "HSO", "88.25"),
+                row("WORLD", "WORLD", "MED", "11.75"), row("OPN", "OPEC", "HSO", "70"),
+                row("WORLD", "WORLD", "MED", "123", "RP_1")]
+        first = dt.datetime(2024, 4, 1, tzinfo=dt.timezone.utc)
+
+        def capture(day):
+            self.data = payload(rows, "monthly")
+            with mock.patch.object(ff, "now", return_value=first + dt.timedelta(days=day)):
+                code, receipt = call("fetch", *args)
+            self.assertEqual(code, 0, receipt)
+            return receipt
+
+        capture(0)
+        rows[0]["quantity"], rows[3]["quantity"] = "90.25", "98.25"
+        second = capture(1)
+        code, result = call("import-mix", *args, *select, "--as-of", ff.iso(first))
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["total_reported_quantity"], "100")
+        self.assertEqual(result["countries"], [{"originId": "CTY_CA", "quantity": "92", "share": "23/25"},
+                                               {"originId": "CTY_MX", "quantity": "8", "share": "2/25"}])
+        self.assertEqual(result["grades"][0]["share"], "353/400")
+        self.assertEqual(result["grades_without_world_row"], ["HSW", "LSO", "LSW"])
+        self.assertEqual(result["archive"]["utc"], ff.iso(first))
+        self.assertEqual(call("import-mix", *args, *select, "--as-of", second["utc"])[1]["total_reported_quantity"], "110")
+        early = call("import-mix", *args, *select, "--as-of", ff.iso(first - dt.timedelta(seconds=1)))
+        self.assertEqual((early[0], early[1]["code"]), (3, 510))
+        for extra in ("&facets[gradeId][]=HSO", "&facets[originId][]=CTY_CA", "&facets[originType][]=CTY"):
+            code, out = call("import-mix", *self.args("SRC:EIA-09", IMPORTS + extra), *select, "--as-of", ff.iso(first))
+            self.assertEqual((code, out["code"]), (5, 902), out)
+        for day, (value, expected) in enumerate(((None, 506), ("90.26", 902), ("-1", 902)), start=2):
+            rows[0]["quantity"] = value
+            receipt = capture(day)
+            code, result = call("import-mix", *args, *select, "--as-of", receipt["utc"])
+            self.assertEqual((code, result["code"]), (5, expected), result)
+
     def test_history_keeps_each_import_origin_and_grade_separate(self):
         period = "2026-09"
         args = self.args("SRC:EIA-09", IMPORTS)
