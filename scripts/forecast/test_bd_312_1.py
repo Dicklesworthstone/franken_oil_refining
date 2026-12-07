@@ -199,6 +199,63 @@ class HttpCapture(unittest.TestCase):
             fh.write(b"tamper")
         self.assertEqual(call("as-of", *self.args(), "--as-of", cutoff)[0], 8)
 
+    def test_history_tracks_observed_revisions_absence_and_return(self):
+        period = "2026-01-30"
+        args = [*self.args(), "--period", period, "--series", SERIES, "--facet", "duoarea", "R30"]
+        start = dt.datetime(2026, 4, 30, 15, tzinfo=dt.timezone.utc)
+        captures = []
+        for day, values in enumerate([["90"], ["90.00"], ["91"], ["NA"], [], ["95"]]):
+            rows = [petroleum(period, v) for v in values]
+            rows.append(petroleum(period, str(day), series="OTHER", duoarea="R10"))
+            self.data = payload(rows)
+            with mock.patch.object(ff, "now", return_value=start + dt.timedelta(days=day)):
+                status, receipt = call("fetch", *self.args())
+            self.assertEqual(status, 0, receipt)
+            captures.append(receipt)
+
+        status, early = call("history", *args, "--as-of", captures[1]["utc"])
+        self.assertEqual(status, 0, early)
+        self.assertEqual(early["captures_considered"], 2)
+        self.assertEqual([r["change"] for r in early["changes"]], ["Appeared"])
+        status, result = call("history", *args, "--as-of", captures[-1]["utc"])
+        self.assertEqual(status, 0, result)
+        changes = result["changes"]
+        self.assertEqual([r["change"] for r in changes],
+                         ["Appeared", "Revised", "Revised", "Disappeared", "Appeared"])
+        self.assertEqual(changes[1]["before"]["value"], "90.00")
+        self.assertEqual(changes[1]["previous_capture"]["blake3"], captures[1]["blake3"])
+        self.assertEqual(changes[1]["capture"]["blake3"], captures[2]["blake3"])
+        self.assertIsNone(changes[2]["after"]["value"])
+        self.assertIsNone(changes[3]["after"])
+        self.assertEqual(changes[-1]["after"]["value"], "95")
+
+        # The latest snapshot remains intact; history must still authenticate earlier ones.
+        with open(Path(self.store) / captures[0]["blake3"][7:], "ab") as fh:
+            fh.write(b"tamper")
+        self.assertEqual(call("as-of", *args, "--as-of", captures[-1]["utc"])[0], 0)
+        self.assertEqual(call("history", *args, "--as-of", captures[-1]["utc"])[0], 8)
+
+    def test_history_keeps_each_import_origin_and_grade_separate(self):
+        period = "2026-09"
+        args = self.args("SRC:EIA-09", IMPORTS)
+        base = {"period": period, "originId": "CTY_CA", "originType": "CTY",
+                "destinationId": "001", "destinationType": "PP", "gradeId": "HEV",
+                "quantity": "100", "quantity-units": "thousand barrels"}
+        stamp = dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc)
+        for day, value in enumerate(["40", "45"]):
+            rows = [dict(base, gradeId="LIGHT", quantity=value), base]
+            self.data = payload(rows, "monthly")
+            with mock.patch.object(ff, "now", return_value=stamp + dt.timedelta(days=day)):
+                status, receipt = call("fetch", *args)
+            self.assertEqual(status, 0, receipt)
+        status, result = call("history", *args, "--as-of", receipt["utc"], "--period", period)
+        self.assertEqual(status, 0, result)
+        changes = result["changes"]
+        self.assertEqual([(r["dimensions"]["gradeId"], r["change"]) for r in changes],
+                         [("HEV", "Appeared"), ("LIGHT", "Appeared"), ("LIGHT", "Revised")])
+        self.assertEqual(changes[-1]["before"]["value"], "40")
+        self.assertEqual(changes[-1]["after"]["value"], "45")
+
     def test_secret_failures_and_incomplete_fetch_do_not_enter_index(self):
         self.http_error = True
         code, out = call("fetch", *self.args())
@@ -307,4 +364,3 @@ class HttpCapture(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

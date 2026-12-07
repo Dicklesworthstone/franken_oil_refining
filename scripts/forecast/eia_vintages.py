@@ -12,7 +12,13 @@ as-of --url URL --source-id ID --ledger DIR --store DIR --as-of UTC
       Monthly imports retain their origin/destination/grade keys and represent
       imported receipts by customs month in thousand barrels.
 
-Both commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
+history --url URL --source-id ID --ledger DIR --store DIR --period PERIOD --as-of UTC
+      traces additions, revisions and disappearances for the selected period across
+      complete archive captures. Each change cites the current and previous payload.
+      Times describe when this archive observed a change. Equal decimal spellings
+      such as 92 and 92.0 count as the same value. Series and facet filters apply.
+
+All commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
 at response completion. Every revision remains in the archive. An older valid
 period alone supplies no evidence of an earlier release.
 
@@ -324,13 +330,13 @@ def fetch_input(url, source_id, store, log_path):
     return row
 
 
-def as_of(url, source_id, ledger, store, cutoff):
+def visible_captures(url, source_id, ledger, cutoff):
     query(url, source_id)
     try:
         instant = ff.epoch(cutoff)
     except ValueError:
         unsupported("as-of must be a UTC instant")
-    candidates = []
+    candidates = {}
     for row in read_receipts(os.path.join(ledger, "inputs.jsonl")):
         if row.get("url") != url or row.get("source_id") != source_id or row.get("format") != FORMAT:
             continue
@@ -341,12 +347,14 @@ def as_of(url, source_id, ledger, store, cutoff):
         except ValueError:
             unsupported("invalid fetch completion in archive index")
         if stamp <= instant:
-            candidates.append((stamp, row))
+            candidates.setdefault(stamp, []).append(row)
     if not candidates:
         raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
                          detail="no completed EIA payload capture exists by this cutoff")
-    latest = max(stamp for stamp, _ in candidates)
-    tied = [row for stamp, row in candidates if stamp == latest]
+    return candidates
+
+
+def verified_capture(tied, store):
     loc = tied[0]
     if any((r.get("blake3"), r.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for r in tied):
         raise ff.Refused(505, "digest_mismatch", 8, detail="conflicting EIA payloads at one completion instant")
@@ -356,13 +364,68 @@ def as_of(url, source_id, ledger, store, cutoff):
                              detail="selected EIA receipt lacks observed-payload availability evidence")
         if row.get("parser") != PARSER:
             unsupported("selected EIA receipt parser differs from the installed parser")
-    parsed = parse_payload(load_locator(loc, store), url, source_id)
-    return dict(parsed, archive=loc, as_of=cutoff, availability_basis="FirstFetch")
+    parsed = parse_payload(load_locator(loc, store), loc["url"], loc["source_id"])
+    return dict(parsed, archive=loc, availability_basis="FirstFetch")
+
+
+def as_of(url, source_id, ledger, store, cutoff):
+    captures = visible_captures(url, source_id, ledger, cutoff)
+    return dict(verified_capture(captures[max(captures)], store), as_of=cutoff)
+
+
+def matches(row, series, period, facets):
+    return ((series is None or row["series"] == series)
+            and (period is None or row["period"] == period)
+            and all(row["dimensions"].get(k) == v for k, v in facets))
+
+
+def same_observation(left, right):
+    if left["unit"] != right["unit"] or left["observation_kind"] != right["observation_kind"]:
+        return False
+    if left["value"] is None or right["value"] is None:
+        return left["value"] is right["value"]
+    return Decimal(left["value"]) == Decimal(right["value"])
+
+
+def history(url, source_id, ledger, store, cutoff, period, series, facets):
+    """Compare adjacent complete captures of exactly one query at FirstFetch time."""
+    query(url, source_id)
+    period_date(period, SOURCES[source_id])
+    captures = visible_captures(url, source_id, ledger, cutoff)
+    previous = {}
+    prior_capture = None
+    changes = []
+    for stamp in sorted(captures):
+        snapshot = verified_capture(captures[stamp], store)
+        loc = snapshot["archive"]
+        capture = {k: loc[k] for k in ("utc", "blake3", "bytes")}
+        current = {}
+        for row in snapshot["rows"]:
+            if matches(row, series, period, facets):
+                key = (row["series"] or "", tuple(sorted(row["dimensions"].items())))
+                current[key] = {k: row[k] for k in ("value", "unit", "observation_kind")}
+        for key in sorted(previous.keys() | current.keys()):
+            before, after = previous.get(key), current.get(key)
+            if before is None:
+                change = "Appeared"
+            elif after is None:
+                change = "Disappeared"
+            elif same_observation(before, after):
+                continue
+            else:
+                change = "Revised"
+            changes.append({"series": key[0] or None, "dimensions": dict(key[1]), "change": change,
+                            "before": before, "after": after, "capture": capture, "previous_capture": prior_capture})
+        prior_capture, previous = capture, current
+    if not changes:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no observations match the selection")
+    return {"source_id": source_id, "url": url, "period": period, "as_of": cutoff, "parser": PARSER,
+            "availability_basis": "FirstFetch", "captures_considered": len(captures), "changes": changes}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["fetch", "as-of"])
+    parser.add_argument("command", choices=["fetch", "as-of", "history"])
     parser.add_argument("--url", required=True)
     parser.add_argument("--source-id", choices=sorted(SOURCES), required=True)
     parser.add_argument("--ledger", required=True)
@@ -379,13 +442,16 @@ def main(argv=None):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         if args.command == "fetch":
             out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"))
+        elif args.command == "history":
+            if not args.as_of or not args.period:
+                unsupported("history requires --period and --as-of")
+            out = history(args.url, args.source_id, args.ledger, args.store, args.as_of,
+                          args.period, args.series, args.facet)
         else:
             if not args.as_of:
                 unsupported("--as-of is required for vintage selection")
             out = as_of(args.url, args.source_id, args.ledger, args.store, args.as_of)
-            out["rows"] = [row for row in out["rows"] if (args.series is None or row["series"] == args.series)
-                           and (args.period is None or row["period"] == args.period)
-                           and all(row["dimensions"].get(k) == v for k, v in args.facet)]
+            out["rows"] = [row for row in out["rows"] if matches(row, args.series, args.period, args.facet)]
             if not out["rows"]:
                 raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no observations match the selection")
         print(json.dumps(out, sort_keys=True, indent=1))
@@ -397,4 +463,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-
