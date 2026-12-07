@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Read a monthly EIA-814 Company Level Imports XLSX and sum reported customs receipts.
+
+  python scripts/forecast/eia_company_imports.py summarize --period 2026-09 \
+    --workbook import.xlsx --cores 1 --mem-gb 1 --wall-min 1
+
+Volumes are thousand barrels in the report month. Entry and processing districts
+are two separate geographies. A company-file sum includes reported lines only.
+"""
+
+import argparse
+from collections import Counter
+import datetime as dt
+from decimal import Decimal
+import io
+import json
+import math
+import re
+import sys
+import zipfile
+
+from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
+
+import eia_vintages as archive
+import forl_forecast as ff
+
+
+SOURCE = "SRC:EIA-08"
+PARSER = "forl.eia-company-imports@1"
+LANDING = "https://www.eia.gov/petroleum/imports/companylevel/"
+NOTES = LANDING + "cli_note.php"
+UNIT = "thousand barrels"
+COLUMNS = ("RPT_PERIOD", "R_S_NAME", "LINE_NUM", "PROD_CODE", "PROD_NAME", "PORT_CODE",
+           "PORT_CITY", "PORT_STATE", "PORT_PADD", "GCTRY_CODE", "CNTRY_NAME", "QUANTITY",
+           "SULFUR", "APIGRAVITY", "PCOMP_RNAM", "PCOMP_SITEID", "PCOMP_SNAM", "PCOMP_STAT",
+           "STATE_NAME", "PCOMP_PADD")
+CRUDE = "025"
+INTERMEDIATES = {"820", "830", "840", "850", "508", "509", "510"}
+PADD = tuple(f"PADD {i}" for i in range(1, 6))
+
+
+def unsupported(detail):
+    raise ff.Refused(902, "input_schema_unsupported", 5, detail=detail)
+
+
+def source_url(period):
+    day = archive.period_date(period, "monthly")
+    return f"{LANDING}archive/{day.year:04}/{day.year:04}_{day.month:02}/data/import.xlsx"
+
+
+def identifier(value, field, *, width=None, integer_allowed=False, optional=False):
+    if optional and value in (None, ""):
+        return None
+    if integer_allowed and type(value) is int and value >= 0:
+        value = str(value)
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+", value) or (width and len(value) != width):
+        raise ff.Refused(511, "identifier_not_strict_string", 5, field=field,
+                         detail="expected an intact digit identifier with its published precision")
+    return value
+
+
+def text_cell(value, field):
+    if not isinstance(value, str) or not value.strip():
+        unsupported(f"missing or invalid {field}")
+    return value.strip()
+
+
+def report_month(value, period):
+    if isinstance(value, (dt.date, dt.datetime)):
+        observed = value.strftime("%Y-%m")
+    elif isinstance(value, (int, str)) and str(value) in {period.replace("-", ""), period[2:].replace("-", "")}:
+        # The dictionary describes YYMM. The explicit requested year disambiguates its century.
+        observed = period
+    else:
+        unsupported("expected the EIA reporting month as an Excel date, YYYYMM or YYMM")
+    if observed != period:
+        unsupported("workbook contains a report period outside the requested month")
+
+
+def district(value, field):
+    if value in ("", None):
+        return "Unassigned"
+    if type(value) not in (int, str) or str(value) not in {"1", "2", "3", "4", "5", "6", "7"}:
+        unsupported(f"unknown district in {field}")
+    return "PADD " + str(value)
+
+
+def quantity(value):
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value):
+        return int(value)
+    if value is None or value in ("", "W", "NA", "--"):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="company line has no reported import quantity")
+    unsupported("expected a nonnegative whole thousand-barrel import quantity")
+
+
+def quality(value, field):
+    if value in (None, ""):
+        return None
+    if type(value) not in (str, int, float) or not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", str(value)):
+        unsupported(f"invalid {field} measurement")
+    number = Decimal(str(value))
+    if field == "SULFUR" and not 0 <= number <= 100:
+        unsupported("sulfur is a weight percent")
+    return str(number)
+
+
+def observation(cells, period):
+    report_month(cells["RPT_PERIOD"], period)
+    if "SURVEY_ID" in cells and str(cells["SURVEY_ID"]) != "814":
+        unsupported("workbook contains a non-EIA-814 survey row")
+    code = identifier(cells["PROD_CODE"], "PROD_CODE", width=3)
+    product = text_cell(cells["PROD_NAME"], "PROD_NAME")
+    if (code == CRUDE) != (product.casefold() == "crude oil"):
+        unsupported("EIA crude product code and name disagree")
+    state = cells["PCOMP_STAT"]
+    if state not in (None, "") and (not isinstance(state, str) or not re.fullmatch(r"[A-Z]{2}", state)):
+        unsupported("invalid processing state abbreviation")
+    site = identifier(cells["PCOMP_SITEID"], "PCOMP_SITEID", integer_allowed=True, optional=True)
+    placeholder = any(str(cells[k] or "").strip().upper().startswith("UNKNOWN PROCESSOR")
+                      for k in ("PCOMP_RNAM", "PCOMP_SNAM"))
+    return {"importer": text_cell(cells["R_S_NAME"], "R_S_NAME"),
+            "line": identifier(cells["LINE_NUM"], "LINE_NUM", integer_allowed=True),
+            "product_code": code, "product_label": product,
+            "port": identifier(cells["PORT_CODE"], "PORT_CODE", width=4),
+            "entry_padd": district(cells["PORT_PADD"], "PORT_PADD"),
+            "country": identifier(cells["GCTRY_CODE"], "GCTRY_CODE", width=3, integer_allowed=True),
+            "country_label": text_cell(cells["CNTRY_NAME"], "CNTRY_NAME"),
+            "quantity": quantity(cells["QUANTITY"]), "placeholder": placeholder,
+            "site": None if placeholder else site, "processing_state": state or None,
+            "processing_padd": district(cells["PCOMP_PADD"], "PCOMP_PADD"),
+            "api_gravity": quality(cells["APIGRAVITY"], "APIGRAVITY") if code == CRUDE else None,
+            "sulfur_weight_pct": quality(cells["SULFUR"], "SULFUR") if code == CRUDE else None}
+
+
+def lines(data, period):
+    source_url(period)
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            if sum(entry.file_size for entry in z.infolist()) > 128 * 1024 * 1024:
+                unsupported("monthly workbook exceeds 128 MiB uncompressed")
+        book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+        try:
+            if book.sheetnames != ["IMPORTS"]:
+                unsupported("expected one IMPORTS worksheet in the monthly workbook")
+            sheet = book["IMPORTS"]
+            sheet.reset_dimensions()  # Re-read physical rows even when the dimension metadata is stale.
+            records = sheet.values
+            names = tuple(next(records, ()))
+            if set(names) not in (set(COLUMNS), set(COLUMNS) | {"SURVEY_ID"}) or len(set(names)) != len(names):
+                unsupported("monthly EIA-814 columns are missing, duplicated or unrecognized")
+            seen = set()
+            for record in records:
+                if all(v is None for v in record):
+                    continue
+                if len(record) > len(names):
+                    unsupported("unexpected cells beyond the EIA-814 header")
+                cells = dict.fromkeys(names)
+                cells.update(zip(names, record))
+                row = observation(cells, period)
+                key = row["importer"], row["line"]
+                if key in seen:
+                    unsupported("duplicate importer/line within the monthly workbook")
+                seen.add(key)
+                yield row
+            if not seen:
+                raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no reported EIA-814 lines")
+        finally:
+            book.close()
+    except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, EOFError, IndexError, TypeError, SyntaxError) as exc:
+        unsupported(f"unreadable monthly EIA-814 workbook ({type(exc).__name__})")
+
+
+def summarize(data, period):
+    products, counts, labels = Counter(), Counter(), {}
+    by_entry, by_processing, unknown_state = Counter(), Counter(), Counter()
+    for row in lines(data, period):
+        amount, code = row["quantity"], row["product_code"]
+        if code in labels and labels[code] != row["product_label"]:
+            unsupported("one product code has conflicting labels")
+        labels[code] = row["product_label"]
+        counts[code] += 1
+        products[code] += amount
+        if code == CRUDE:
+            by_entry[row["entry_padd"]] += amount
+            by_processing[row["processing_padd"]] += amount
+            if row["placeholder"]:
+                unknown_state[row["processing_state"] or "Unassigned"] += amount
+    result = {"schema": "forl.eia.company-imports.v1", "parser": PARSER, "source_id": SOURCE,
+              "publisher": "U.S. Energy Information Administration, Form EIA-814",
+              "url": source_url(period), "definitions_url": NOTES, "period": period, "unit": UNIT,
+              "observation_kind": "ImportedReceiptsByCustomsMonth", "qualification_asserted": False,
+              "row_count": sum(counts.values()), "crude_row_count": counts[CRUDE],
+              "all_products_total": str(sum(products.values())), "crude_total": str(products[CRUDE]),
+              "products": [{"code": code, "label": labels[code], "quantity": str(products[code]),
+                            "rows": counts[code], "category": "Crude" if code == CRUDE else
+                            "Intermediate" if code in INTERMEDIATES else "OtherProduct"} for code in sorted(labels)],
+              "placeholder_crude_total": str(sum(unknown_state.values())),
+              "placeholder_crude_by_processing_state": {k: str(v) for k, v in sorted(unknown_state.items())}}
+    for key, values in (("entry", by_entry), ("processing", by_processing)):
+        result[f"crude_by_{key}_padd"] = {p: str(values[p]) for p in PADD}
+        result[f"unassigned_{key}_padd"] = str(values["Unassigned"])
+        result[f"outside_five_{key}_padd"] = str(values["PADD 6"] + values["PADD 7"])
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["summarize"])
+    parser.add_argument("--period", required=True, metavar="YYYY-MM")
+    parser.add_argument("--workbook", required=True)
+    for flag in ("cores", "mem-gb", "wall-min"):
+        parser.add_argument("--" + flag, type=float)
+    args = parser.parse_args(argv)
+    try:
+        if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
+            raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
+        data = ff.read_bytes(args.workbook)
+        result = dict(summarize(data, args.period), blake3=ff.b3(data), availability_basis="LocalWorkbook",
+                      source_verified=False)
+        print(json.dumps(result, sort_keys=True))
+        return 0
+    except ff.Refused as exc:
+        print(json.dumps(exc.record(), sort_keys=True))
+        return exc.exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
