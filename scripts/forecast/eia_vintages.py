@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""EIA API-v2 petroleum and crude-import payload vintages (BD-312.1 / BD-062).
+"""EIA API-v2 petroleum, crude-import and Internal market vintages (BD-312 / BD-062).
 
-fetch --url URL --source-id SRC:EIA-03|SRC:EIA-04|SRC:EIA-09|SRC:EIA-13 --ledger DIR --store DIR
+fetch --url URL --source-id SRC:EIA-03|SRC:EIA-04|SRC:EIA-09|SRC:EIA-13|SRC:EIA-15|SRC:EIA-17 --ledger DIR --store DIR
       reads EIA_API_KEY from the environment. URLs stored in questions and logs
       omit that key. Each complete response is retained under its BLAKE3 digest
       and indexed in the existing forecast inputs.jsonl. Incomplete paginated
@@ -13,6 +13,10 @@ as-of --url URL --source-id ID --ledger DIR --store DIR --as-of UTC
       imported receipts by customs month in thousand barrels. Monthly EIA-13
       ptb/pipe/tb/rail rows identify both the origin and destination PADD;
       netr rows give signed net receipts from other PADDs for one reporting PADD.
+      SRC:EIA-15 admits daily pri/spt spot quotes; SRC:EIA-17 admits weekly pri/gnd
+      retail prices. Both remain Internal. Spot reads need an evidenced Analyze
+      grant for --principal, --purpose and --territory covering the exact query
+      and selected payloads. See docs/forecast/market_tapes.md.
 
 history --url URL --source-id ID --ledger DIR --store DIR --period PERIOD --as-of UTC
       traces additions, revisions and disappearances for the selected period across
@@ -67,12 +71,15 @@ import urllib.request
 from decimal import Decimal, InvalidOperation
 
 import eia_import_mix as imports
+import eia_market_rights as market
 import eia_movements as movements
 import forl_forecast as ff
 
 FORMAT = "eia-api-v2"
 PARSER = "forl.eia-api-v2@1"
-SOURCES = {"SRC:EIA-03": "weekly", "SRC:EIA-04": "monthly", "SRC:EIA-09": "monthly", "SRC:EIA-13": "monthly"}
+SOURCES = {"SRC:EIA-03": "weekly", "SRC:EIA-04": "monthly", "SRC:EIA-09": "monthly",
+           "SRC:EIA-13": "monthly", "SRC:EIA-15": "daily", "SRC:EIA-17": "weekly"}
+PRICE_ROUTES = {"SRC:EIA-15": "/v2/petroleum/pri/spt/data", "SRC:EIA-17": "/v2/petroleum/pri/gnd/data"}
 PETROLEUM_KEYS = ("duoarea", "product", "process")
 IMPORT_KEYS = ("originId", "originType", "destinationId", "destinationType", "gradeId")
 MISSING = {None, "", "NA", "N/A", "--"}
@@ -89,7 +96,10 @@ def query(url, source_id):
     if parsed.scheme != "https" or parsed.netloc != "api.eia.gov" or parsed.fragment:
         unsupported("expected an HTTPS api.eia.gov URL without credentials or fragments")
     path = parsed.path.rstrip("/")
-    if source_id == "SRC:EIA-09":
+    if source_id in PRICE_ROUTES:
+        valid = path == PRICE_ROUTES[source_id]
+        measure = "value"
+    elif source_id == "SRC:EIA-09":
         valid = path == "/v2/crude-oil-imports/data"
         measure = "quantity"
     else:
@@ -139,7 +149,7 @@ def period_date(period, frequency):
     try:
         if frequency == "monthly" and re.fullmatch(r"\d{4}-\d{2}", period):
             return dt.date.fromisoformat(period + "-01")
-        if frequency == "weekly" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", period):
+        if frequency in ("weekly", "daily") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", period):
             return dt.date.fromisoformat(period)
     except ValueError:
         pass
@@ -204,6 +214,7 @@ def parse_payload(data, url, source_id, credential=None):
     if start is not None and end is not None and start > end:
         unsupported("EIA query date bounds are reversed")
     imports = source_id == "SRC:EIA-09"
+    policy = market.source_policy(source_id)
     dimensions = IMPORT_KEYS if imports else PETROLEUM_KEYS
     unit_key = "quantity-units" if imports else "units"
     facets = {}
@@ -248,6 +259,8 @@ def parse_payload(data, url, source_id, credential=None):
         attributes = {}
         if movement_table:
             attributes, kind = movements.movement(movement_table, fields, None if value in missing else value, unit)
+        elif source_id in PRICE_ROUTES:
+            kind = "DailySpotPrice" if source_id == "SRC:EIA-15" else "WeeklyRetailPrice"
         elif imports:
             kind = "ImportedReceiptsByCustomsMonth"
         elif "/stoc/" in parsed_url.path:
@@ -259,8 +272,13 @@ def parse_payload(data, url, source_id, credential=None):
         out.append({"period": period, "frequency": frequency, "series": series, "dimensions": fields,
                     "value": None if value in missing else value, "unit": unit,
                     "observation_kind": kind, "publisher": row, **attributes})
+        if policy is not None:
+            out[-1]["source_policy"] = market.source_policy(source_id)
     out.sort(key=lambda r: (r["period"], r["series"] or "", tuple(r["dimensions"].values())))
-    return {"parser": PARSER, "api_version": body.get("apiVersion"), "source_id": source_id, "rows": out}
+    result = {"parser": PARSER, "api_version": body.get("apiVersion"), "source_id": source_id, "rows": out}
+    if policy is not None:
+        result["source_policy"] = policy
+    return result
 
 
 def weekly_series(data, q):
@@ -299,10 +317,12 @@ def read_receipts(path):
         index = open(path, encoding="utf-8")
     except FileNotFoundError:
         return []
+    except OSError:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, path=path)
     with index:
         fcntl.flock(index.fileno(), fcntl.LOCK_SH)
         try:
-            rows = [json.loads(line) for line in index if line.strip()]
+            rows = [json.loads(line, object_pairs_hook=unique_object) for line in index if line.strip()]
         except ValueError:
             unsupported("malformed capture index")
     if any(not isinstance(row, dict) for row in rows):
@@ -322,8 +342,9 @@ def append_receipt(log_path, row):
         os.fsync(index.fileno())
 
 
-def fetch_input(url, source_id, store, log_path):
+def fetch_input(url, source_id, store, log_path, *, visibility="Internal"):
     query(url, source_id)
+    market.require_internal(source_id, visibility)
     key = os.environ.get("EIA_API_KEY")
     if not key:
         raise ff.Refused(508, "licence_taint", 7, subcase="use_grant_missing", detail="EIA_API_KEY is required")
@@ -361,6 +382,8 @@ def fetch_input(url, source_id, store, log_path):
            "rows": len(normalized["rows"]), "api_version": normalized["api_version"],
            "rights": "US federal public domain (EIA), attribution and API-key obligations",
            "store": "FORL_FORECAST_INPUTS (outside git)"}
+    if source_id in PRICE_ROUTES:
+        row.update(source_policy=market.source_policy(source_id), rights=market.RIGHTS[source_id])
     append_receipt(log_path, row)
     return row
 
@@ -399,13 +422,21 @@ def verified_capture(tied, store):
                              detail="selected EIA receipt lacks observed-payload availability evidence")
         if row.get("parser") != PARSER:
             unsupported("selected EIA receipt parser differs from the installed parser")
+        if loc["source_id"] in PRICE_ROUTES and (
+                row.get("source_policy") != market.source_policy(loc["source_id"])
+                or row.get("rights") != market.RIGHTS[loc["source_id"]]):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="market receipt policy differs from source restrictions")
     parsed = parse_payload(load_locator(loc, store), loc["url"], loc["source_id"])
     return dict(parsed, archive=loc, availability_basis="FirstFetch")
 
 
-def as_of(url, source_id, ledger, store, cutoff):
+def as_of(url, source_id, ledger, store, cutoff, *, principal=None, purpose=None, territory=None, visibility="Internal"):
+    market.require_internal(source_id, visibility)
     captures = visible_captures(url, source_id, ledger, cutoff)
-    return dict(verified_capture(captures[max(captures)], store), as_of=cutoff)
+    authorization = market.authorize_read(source_id, ledger, store, principal, purpose, visibility,
+                                          query_url=url, captures=captures[max(captures)], territory=territory)
+    result = dict(verified_capture(captures[max(captures)], store), as_of=cutoff)
+    return market.label_result(result, source_id, authorization)
 
 
 def matches(row, series, period, facets):
@@ -422,11 +453,16 @@ def same_observation(left, right):
     return Decimal(left["value"]) == Decimal(right["value"])
 
 
-def history(url, source_id, ledger, store, cutoff, period, series, facets):
+def history(url, source_id, ledger, store, cutoff, period, series, facets, *,
+            principal=None, purpose=None, territory=None, visibility="Internal"):
     """Compare adjacent complete captures of exactly one query at FirstFetch time."""
     query(url, source_id)
+    market.require_internal(source_id, visibility)
     period_date(period, SOURCES[source_id])
     captures = visible_captures(url, source_id, ledger, cutoff)
+    authorization = market.authorize_read(source_id, ledger, store, principal, purpose, visibility,
+                                          query_url=url, captures=[row for tied in captures.values() for row in tied],
+                                          territory=territory)
     previous = {}
     prior_capture = None
     changes = []
@@ -454,8 +490,9 @@ def history(url, source_id, ledger, store, cutoff, period, series, facets):
         prior_capture, previous = capture, current
     if not changes:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no observations match the selection")
-    return {"source_id": source_id, "url": url, "period": period, "as_of": cutoff, "parser": PARSER,
-            "availability_basis": "FirstFetch", "captures_considered": len(captures), "changes": changes}
+    result = {"source_id": source_id, "url": url, "period": period, "as_of": cutoff, "parser": PARSER,
+              "availability_basis": "FirstFetch", "captures_considered": len(captures), "changes": changes}
+    return market.label_result(result, source_id, authorization)
 
 
 def main(argv=None):
@@ -473,6 +510,10 @@ def main(argv=None):
     parser.add_argument("--net-receipts-url")
     parser.add_argument("--component-url", action="append", default=[])
     parser.add_argument("--facet", nargs=2, action="append", default=[])
+    parser.add_argument("--principal", help="named grantee for third-party spot analysis")
+    parser.add_argument("--purpose", choices=market.PURPOSES)
+    parser.add_argument("--territory", help="exact territory covered by the Analyze grant")
+    parser.add_argument("--visibility", choices=("Internal", "Public"), default="Internal")
     for name in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + name, type=float)
     args = parser.parse_args(argv)
@@ -490,7 +531,8 @@ def main(argv=None):
             if args.period is None or args.compare_period >= args.period:
                 unsupported("--compare-period must precede --period")
         if args.command == "fetch":
-            out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"))
+            out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"),
+                              visibility=args.visibility)
         elif args.command == "padd-flows":
             if (args.source_id != "SRC:EIA-13" or not args.padd or not args.as_of or not args.period or args.series
                     or len(args.facet) != 1 or args.facet[0][0] != "product" or not args.facet[0][1]):
@@ -567,11 +609,14 @@ def main(argv=None):
             if not args.as_of or not args.period:
                 unsupported("history requires --period and --as-of")
             out = history(args.url, args.source_id, args.ledger, args.store, args.as_of,
-                          args.period, args.series, args.facet)
+                          args.period, args.series, args.facet, principal=args.principal, purpose=args.purpose,
+                          territory=args.territory, visibility=args.visibility)
         else:
             if not args.as_of:
                 unsupported("--as-of is required for vintage selection")
-            out = as_of(args.url, args.source_id, args.ledger, args.store, args.as_of)
+            out = as_of(args.url, args.source_id, args.ledger, args.store, args.as_of,
+                        principal=args.principal, purpose=args.purpose, territory=args.territory,
+                        visibility=args.visibility)
             out["rows"] = [row for row in out["rows"] if matches(row, args.series, args.period, args.facet)]
             if not out["rows"]:
                 raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no observations match the selection")
