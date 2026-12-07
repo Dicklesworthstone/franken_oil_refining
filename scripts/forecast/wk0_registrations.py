@@ -17,7 +17,8 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   score-observed  compute paired CRPS for --registration from the earliest numeric observation in completed local
                 archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
   scorecard-observed  report every public WK0 F1–F3 entrant registration and the mean paired CRPS by author, family,
-                lead class, model horizon, unit, score version and companion. Ambiguous repeats are listed separately.
+                lead class, model horizon, unit, score version and companion. Report central interval coverage and PIT
+                for unique author fills. A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
                 early-release exclusion applied (first_availability.jsonl)
 
@@ -41,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import forl_forecast as ff  # noqa: E402
+import wk0_calibration as calibration  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
 FF = os.path.join(HERE, "forl_forecast.py")
@@ -988,8 +990,8 @@ def cmd_count(a):
     return report
 
 
-def completed_grid_crps(body, outcome):
-    """Integrate the WK0 completed CDF, including the atoms at its two endpoints."""
+def completed_grid(body):
+    """Validate the registered WK0 completion before using its quantiles."""
     dist = body["dist"]
     if (body["rule"] != {"name": "CRPS"} or body["contract"] != CONTRACT
             or dist.get("kind") != "quantiles" or dist.get("levels") != LEVELS):
@@ -998,7 +1000,11 @@ def completed_grid_crps(body, outcome):
     values = [Fraction(v) for v in dist["values"]]
     if values[0] < 0:
         raise ff.Refused(213, "predictive_representation_malformed", 3, detail="quantile below registered support")
-    levels = [Fraction(p) for p in LEVELS]
+    return [Fraction(p) for p in LEVELS], values
+
+
+def grid_crps(levels, values, outcome):
+    """Integrate the completed CDF, including atoms at its two endpoints."""
     y = Fraction(outcome)
     total = max(values[0] - y, y - values[-1], Fraction(0))
     for lo, hi, p, q in zip(values, values[1:], levels, levels[1:]):
@@ -1011,6 +1017,10 @@ def completed_grid_crps(body, outcome):
         a, b = 1 - mid, 1 - q
         total += (hi - split) * (a * a + a * b + b * b) / 3
     return total
+
+
+def completed_grid_crps(body, outcome):
+    return grid_crps(*completed_grid(body), outcome)
 
 
 def first_observed(q, ledger, store, as_of):
@@ -1173,7 +1183,16 @@ class ObservedRun:
             return dict(report, status="PendingObservation"), {}
 
         value, locator = observed
-        loss = completed_grid_crps(body, value)
+        levels, values = completed_grid(body)
+        loss = grid_crps(levels, values, value)
+        intervals, lo, hi, pit = calibration.diagnostics(levels, values, Fraction(value), q)
+        report.update(horizon_weeks=seg["model"]["horizon_weeks"], score_version=body["contract"]["score_version"],
+                      central_interval_contains=intervals)
+        report["pit"] = {"left_cdf": decimal_text(lo), "right_cdf": decimal_text(hi),
+                         "value": decimal_text(pit) if pit is not None else None,
+                         "decile": min(9, int(pit * 10)) if pit is not None else None,
+                         "method": ("continuous" if lo == hi else
+                                    "registered_seed" if pit is not None else "pending_registered_seed")}
         paired = []
         losses = {}
         for method, rid in sorted(companions.items()):
@@ -1241,7 +1260,7 @@ def cmd_scorecard_observed(a):
             "registrations_considered": len(rows), "by_status": counts,
             "by_author": [{"author": {"kind": kind, "id": name}, "registrations_considered": sum(statuses.values()),
                            "by_status": statuses} for (kind, name), statuses in sorted(by_author.items())],
-            "registrations": rows, "comparisons": summaries}
+            "registrations": rows, "comparisons": summaries, "descriptive_calibration": calibration.summarize(rows)}
 
 
 def cmd_evidence(a):

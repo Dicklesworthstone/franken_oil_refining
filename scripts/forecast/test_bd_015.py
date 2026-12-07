@@ -415,6 +415,42 @@ class Models(unittest.TestCase):
 
 
 class ObservedScores(unittest.TestCase):
+    def test_pit_atoms_and_completed_interval_coverage(self):
+        levels = [Fraction(v) for v in w.LEVELS]
+        values = [Fraction(v) for v in [0, 1, 1, 1, *range(2, 17)]]
+        question = {"qid": "frozen-q"}
+        def diagnostics(y, q=question):
+            return w.calibration.diagnostics(levels, values, Fraction(y), q)
+
+        # CDF bounds include the 5% endpoint atoms and interior tied quantiles.
+        self.assertEqual(diagnostics(0)[1:], (0, levels[0], None))
+        self.assertEqual(diagnostics(1)[1:], (levels[1], levels[3], None))
+        self.assertEqual(diagnostics(16)[1:], (levels[-1], 1, None))
+        self.assertEqual(diagnostics(Fraction(1, 2))[1:], (Fraction(3, 40),) * 3)
+        self.assertEqual(diagnostics(20)[1:], (1, 1, 1))
+        self.assertEqual(diagnostics(16)[0], {"50": False, "80": False, "95": True})
+        q = dict(question, pit_seed="12" * 32)
+        _, lo, hi, pit = diagnostics(1, q)
+        self.assertTrue(lo < pit < hi)
+        self.assertEqual(pit, diagnostics(1, q)[-1])
+        self.assertNotEqual(pit, diagnostics(1, dict(q, qid="another-question"))[-1])
+        with self.assertRaises(fl.Refused):
+            diagnostics(1, dict(question, pit_seed="malformed"))
+
+    def test_calibration_uses_one_resolved_author_fill_per_question_and_stratum(self):
+        row = {"question": "a", "family": "F3", "lead": "Forecast", "unit": "percent", "horizon_weeks": 3,
+               "score_version": "1", "author": w.ENTRANT, "status": "DescriptiveFirstObserved",
+               "central_interval_contains": {"50": False, "80": True, "95": True}, "pit": {"decile": 8}}
+        rows = [row, row, dict(row, question="b", pit={"decile": None}),
+                dict(row, question="c", status="Abstained"), dict(row, lead="Nowcast")]
+        first, second = w.calibration.summarize(rows)
+        self.assertEqual(first["unique_author_fills"], 1)
+        self.assertEqual(first["ambiguous_questions"], ["a"])
+        self.assertEqual(first["central_interval_hits_by_percent"], {"50": 0, "80": 1, "95": 1})
+        self.assertEqual(first["pit_histogram"]["missing_seed"], 1)
+        self.assertEqual(second["lead"], "Nowcast")
+        self.assertEqual(second["pit_histogram"]["deciles"][8], 1)
+
     def test_reused_companion_still_obeys_each_observation_cutoff(self):
         run = w.ObservedRun.__new__(w.ObservedRun)
         run.admissions = {"companion": {"proven_commit_time": "2026-11-30T12:00:00Z",
@@ -494,6 +530,11 @@ class ObservedScores(unittest.TestCase):
             self.assertEqual(code, 0, scored)
             self.assertEqual(scored["by_status"], {"DescriptiveFirstObserved": 1, "Abstained": 1, "Excluded": 1})
             self.assertEqual(scored["registrations_considered"], 3)
+            curve, = scored["descriptive_calibration"]
+            self.assertEqual(curve["unique_author_fills"], 1)
+            self.assertEqual(curve["central_interval_hits_by_percent"],
+                             {k: int(v) for k, v in out["central_interval_contains"].items()})
+            self.assertEqual(curve["pit_histogram"]["n"], 1)
             author, = scored["by_author"]
             self.assertEqual(author, {"author": w.ENTRANT, "registrations_considered": 3, "by_status": scored["by_status"]})
             summary, = scored["comparisons"]
