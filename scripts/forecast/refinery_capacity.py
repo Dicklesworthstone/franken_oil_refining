@@ -63,7 +63,33 @@ def check_year(year):
         eia.unsupported("expected a surveyed EIA-820 reference year from 1994 through the current year")
 
 
-def aggregate(rows, year):
+def unit_vector(areas, observations, region, year):
+    """Sum like product, horizon and unit only. Sparse measures remain unreported."""
+    units = {}
+    for key, measures in observations.items():
+        if region != "US" and areas[key] != region:
+            continue
+        for (product, supply), value in measures.items():
+            if supply in CDU:
+                continue
+            if product in DOWNSTREAM:
+                kind = "DownstreamChargeCapacity"
+                unit = BASES[0] if supply == CURRENT_CHARGE_CD else BASES[1]
+            else:
+                kind = "ProductionCapacity"
+                unit = {"HYDROGEN (MMCFD)": "million_cubic_feet_per_day",
+                        "SULFUR (SHORT TONS/DAY)": "short_tons_per_day"}.get(product, BASES[1])
+            pair = units.setdefault((product, kind, unit), {})
+            horizon = "projected_next_year" if supply in (NEXT_CHARGE_SD, NEXT_PRODUCTION) else "current"
+            cell = pair.setdefault(horizon, {"sum_reported": 0, "reporting_sites": 0})
+            cell["sum_reported"] += value
+            cell["reporting_sites"] += 1
+    return [{"product": product, "capacity_kind": kind, "unit": unit, "current": pair.get("current"),
+             "projected_next_year": pair.get("projected_next_year"), "projection_reference_date": f"{year+1}-01-01"}
+            for (product, kind, unit), pair in sorted(units.items())]
+
+
+def aggregate(rows, year, unit_region=None):
     header = next(rows, ())
     if len(header) != len(COLUMNS) or set(header) != set(COLUMNS):
         eia.unsupported("unexpected EIA-820 capacity workbook columns")
@@ -85,6 +111,8 @@ def aggregate(rows, year):
         product, supply, quantity = row["PRODUCT"], row["SUPPLY"], row["QUANTITY"]
         if type(quantity) is not int or quantity < 0:
             eia.unsupported(f"expected a nonnegative integer quantity on EIA-820 row {line}")
+        if supply == CURRENT_PRODUCTION.replace("steam", "stream"):
+            supply = CURRENT_PRODUCTION
         if supply in CDU:
             if product not in STATUS and not (product == PROJECTED and CDU[supply] == BASES[1]):
                 eia.unsupported(f"unrecognized atmospheric capacity measure on row {line}")
@@ -126,14 +154,18 @@ def aggregate(rows, year):
         for basis in BASES:
             for status in STATUS.values():
                 national[basis][status] += regions[area][basis][status]
+    if unit_region is not None:
+        return unit_vector(areas, observations, unit_region, year)
     return regions
 
 
-def parse_workbook(data, year):
+def parse_workbook(data, year, *, unit_region=None):
     from openpyxl import load_workbook
     from openpyxl.utils.exceptions import InvalidFileException
 
     check_year(year)
+    if unit_region is not None and unit_region not in ("US", *AREAS):
+        eia.unsupported("expected US or PADD 1 through 5")
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as files:
             if sum(f.file_size for f in files.infolist()) > 80 * 1024 * 1024:
@@ -144,14 +176,16 @@ def parse_workbook(data, year):
                 eia.unsupported("expected one long-format EIA-820 worksheet")
             sheet = book.worksheets[0]
             sheet.reset_dimensions()
-            regions = aggregate(sheet.values, year)
+            profile = aggregate(sheet.values, year, unit_region)
         finally:
             book.close()
     except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, ParseError, EOFError) as exc:
         eia.unsupported(f"unreadable EIA-820 workbook ({type(exc).__name__})")
-    return {"schema": "forl.regional.refinery-capacity.v1", "source_id": SOURCE,
-            "publisher": "U.S. Energy Information Administration, Form EIA-820",
-            "reference_date": f"{year}-01-01", "blake3": ff.b3(data), "regions": regions}
+    evidence = {"source_id": SOURCE, "publisher": "U.S. Energy Information Administration, Form EIA-820",
+                "reference_date": f"{year}-01-01", "blake3": ff.b3(data)}
+    if unit_region is not None:
+        return dict(evidence, schema="forl.regional.refinery-unit-capacities.v1", region=unit_region, capacities=profile)
+    return dict(evidence, schema="forl.regional.refinery-capacity.v1", regions=profile)
 
 
 def edition_url(year):
@@ -166,11 +200,11 @@ def capture_edition(year, ledger, store):
                            validate=lambda data: parse_workbook(data, year))
 
 
-def observed_edition(year, ledger, store, cutoff):
+def observed_edition(year, ledger, store, cutoff, *, unit_region=None):
     import eia_workbook_archive as archive
 
     data, receipt = archive.select(ledger, store, cutoff, url=edition_url(year), source_id=SOURCE, parser=PARSER)
-    result = parse_workbook(data, year)
+    result = parse_workbook(data, year, unit_region=unit_region)
     if receipt["utc"][:10] < result["reference_date"]:
         raise ff.Refused(510, "lookahead_violation", 3, detail="capture predates the EIA-820 reference date")
     return dict(result, archive=receipt, as_of=cutoff, availability_basis="FirstFetch")
@@ -201,14 +235,17 @@ def main(argv=None):
     profile.add_argument("--xlsx", required=True)
     fetch = sub.add_parser("fetch", help="retain an edition from EIA's annual report archive")
     as_of = sub.add_parser("as-of", help="replay an edition visible at a cutoff")
+    units = sub.add_parser("units", help="report a region's process charge and production capacities")
+    units.add_argument("--region", required=True, choices=("US", *AREAS))
+    units.add_argument("--product", choices=sorted(DOWNSTREAM | PRODUCTION), help="publisher product label")
     compare = sub.add_parser("compare", help="compare two observed editions at one cutoff")
     compare.add_argument("--baseline-year", type=int, required=True)
-    for command in (as_of, compare):
+    for command in (as_of, units, compare):
         command.add_argument("--as-of", required=True)
-    for command in (fetch, as_of, compare):
+    for command in (fetch, as_of, units, compare):
         command.add_argument("--ledger", required=True)
         command.add_argument("--store", required=True)
-    for command in (profile, fetch, as_of, compare):
+    for command in (profile, fetch, as_of, units, compare):
         command.add_argument("--year", type=int, required=True)
         for flag in ("cores", "mem-gb", "wall-min"):
             command.add_argument("--" + flag, type=float)
@@ -222,6 +259,11 @@ def main(argv=None):
             result = capture_edition(args.year, args.ledger, args.store)
         elif args.command == "as-of":
             result = observed_edition(args.year, args.ledger, args.store, args.as_of)
+        elif args.command == "units":
+            result = observed_edition(args.year, args.ledger, args.store, args.as_of, unit_region=args.region)
+            if args.product is not None:
+                result["selected_product"] = args.product
+                result["capacities"] = [row for row in result["capacities"] if row["product"] == args.product]
         else:
             result = compare_editions(args.baseline_year, args.year, args.ledger, args.store, args.as_of)
         print(json.dumps(result, sort_keys=True, indent=2))

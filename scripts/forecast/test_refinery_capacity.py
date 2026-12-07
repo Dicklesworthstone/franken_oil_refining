@@ -59,6 +59,38 @@ class Census(unittest.TestCase):
         self.assertNotIn("synthetic", json.dumps(result))
         self.assertNotIn("plant-", json.dumps(result))
 
+    def test_unit_capacities_keep_product_basis_and_projection_distinct(self):
+        rows = example_rows()
+        common = rows[10][:8]  # PADD 3
+        for product, supply, quantity in (
+                ("CAT CRACKING: FRESH FEED", cap.CURRENT_CHARGE_CD, 200),
+                ("CAT CRACKING: FRESH FEED", cap.CURRENT_CHARGE_SD, 230),
+                ("CAT CRACKING: FRESH FEED", cap.NEXT_CHARGE_SD, 215),
+                ("SULFUR (SHORT TONS/DAY)", cap.CURRENT_PRODUCTION, 37),
+                ("HYDROGEN (MMCFD)", cap.CURRENT_PRODUCTION, 4),
+                ("ALKYLATES", cap.NEXT_PRODUCTION, 0)):
+            rows.append([*common, product, supply, quantity])
+        data = workbook(rows)
+        out = cap.parse_workbook(data, 2026, unit_region="PADD 3")
+        by_unit = {(r["product"], r["unit"]): r for r in out["capacities"]}
+        cd, sd = [by_unit["CAT CRACKING: FRESH FEED", basis] for basis in cap.BASES]
+        self.assertEqual(cd["current"]["sum_reported"], 200)
+        self.assertIsNone(cd["projected_next_year"])
+        self.assertEqual((sd["current"]["sum_reported"], sd["projected_next_year"]["sum_reported"]), (230, 215))
+        self.assertEqual(by_unit["SULFUR (SHORT TONS/DAY)", "short_tons_per_day"]["current"]["sum_reported"], 37)
+        self.assertEqual(by_unit["HYDROGEN (MMCFD)", "million_cubic_feet_per_day"]["current"]["sum_reported"], 4)
+        alkyl = by_unit["ALKYLATES", cap.BASES[1]]
+        self.assertIsNone(alkyl["current"])
+        self.assertEqual(alkyl["projected_next_year"], {"reporting_sites": 1, "sum_reported": 0})
+        self.assertEqual(alkyl["projection_reference_date"], "2027-01-01")
+        self.assertEqual(cap.parse_workbook(data, 2026, unit_region="PADD 2")["capacities"], [])
+
+    def test_production_heading_spelling_variants_represent_the_same_observation(self):
+        rows = example_rows()
+        rows.append([*rows[-1][:-2], cap.CURRENT_PRODUCTION.replace("steam", "stream"), 333])
+        with self.assertRaises(ff.Refused):
+            cap.parse_workbook(workbook(rows), 2026, unit_region="US")
+
     def test_operating_and_idle_can_coexist_in_a_filing(self):
         rows = example_rows()
         rows[1][-1] = 40
@@ -152,6 +184,15 @@ class ObservedEditions(unittest.TestCase):
         self.assertEqual(out["comparison_archive"]["blake3"], new["blake3"])
         with self.assertRaises(ff.Refused):
             cap.compare_editions(2026, 2025, self.ledger, self.store, "2026-07-02T00:00:00Z")
+
+    def test_units_cli_uses_the_selected_vintage_and_selected_product(self):
+        loc = self.capture(2026, "2026-07-01")
+        cmd = [sys.executable, cap.__file__, "units", "--region", "PADD 3", "--product", "LUBRICANTS",
+               "--year", "2026", "--ledger", self.ledger, "--store", self.store, "--as-of", loc["utc"], *BUDGET]
+        out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out["capacities"][0]["current"]["sum_reported"], 2500)
+        self.assertEqual(out["archive"]["blake3"], loc["blake3"])
+        self.assertEqual(out["selected_product"], "LUBRICANTS")
 
     def test_january_reference_date_cannot_backdate_a_later_capture(self):
         self.capture(2026, "2026-07-01")
