@@ -6,6 +6,9 @@ The exact official dated URLs are validated before any network access. This tool
 does not infer release dates from a weekly cadence (holidays can shift releases)
 and never treats reconstructed API history as original release evidence.
 
+discover --start-year YYYY --end-year YYYY reads the official WPSR archive
+index and emits release_urls plus its observation/digest provenance. The
+release_urls array can be supplied to plan/capture as the manifest.
 plan validates the whole manifest, verifies the existing evidence index, and
 shows the work remaining. capture uses the same publisher evidence, content
 addressing, and append-only index as wpsr_releases.py. Re-running skips only
@@ -19,11 +22,13 @@ import json
 import math
 import os
 import sys
+import urllib.parse
 
 import eia_vintages as eia
 import forl_forecast as ff
 import wpsr_releases as wpsr
 
+INDEX_URL = "https://www.eia.gov/petroleum/supply/weekly/archive/"
 MAX_URLS = 10000
 MAX_PER_RUN = 500
 
@@ -48,6 +53,46 @@ def manifest_urls(path):
             wpsr.unsupported("two URLs claim the same release date")
         release_dates[release_date] = url
     return sorted(urls, key=lambda url: wpsr.page_url(url)[0])
+
+
+def discover(start_year, end_year):
+    """Use EIA's actual dated archive links; never synthesize weekly URLs.
+
+    This result is directly usable as a capture manifest. The response is read
+    at most once and rejects off-domain or malformed URLs. Individual pages
+    still require the publisher identity checks in wpsr.capture.
+    """
+    today_year = ff.now().year
+    if (type(start_year) is not int or type(end_year) is not int
+            or not 2000 <= start_year <= end_year <= today_year):
+        wpsr.unsupported("archive discovery years must be between 2000 and the current year")
+    data, receipt = wpsr.fetch_bytes(INDEX_URL)
+    if receipt["url"] != INDEX_URL or receipt["http_status"] != 200:
+        wpsr.unsupported("unverified EIA WPSR archive index")
+    page = wpsr.Page(data)
+    if "Weekly Petroleum Status Report Archives" not in page.text:
+        wpsr.unsupported("publisher archive index identity changed")
+    found = {}
+    for href in page.links:
+        candidate = urllib.parse.urljoin(INDEX_URL, href)
+        parsed = urllib.parse.urlsplit(candidate)
+        if parsed.scheme != "https" or parsed.netloc != "www.eia.gov":
+            continue
+        if not wpsr.ARCHIVE_RE.fullmatch(parsed.path) or parsed.query or parsed.fragment:
+            continue
+        release, _ = wpsr.page_url(candidate)
+        if not start_year <= release.year <= end_year:
+            continue
+        previous = found.setdefault(release, candidate)
+        if previous != candidate:
+            wpsr.ambiguous("publisher archive index links multiple pages for one release")
+    if not found:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="no dated publisher archive URLs found for requested years")
+    return {"release_urls": [found[date] for date in sorted(found)],
+            "discovery": {"index_url": INDEX_URL, "index_blake3": ff.b3(data),
+                          "observed_utc": receipt["utc"],
+                          "start_year": start_year, "end_year": end_year}}
 
 
 def inventory(ledger, store):
@@ -107,8 +152,10 @@ def work(ledger, store, urls, tables, limit, capture=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("plan", "capture"))
-    parser.add_argument("--manifest", required=True)
+    parser.add_argument("command", choices=("discover", "plan", "capture"))
+    parser.add_argument("--manifest")
+    parser.add_argument("--start-year", type=int)
+    parser.add_argument("--end-year", type=int)
     parser.add_argument("--ledger", required=True)
     parser.add_argument("--store", required=True)
     parser.add_argument("--tables", type=int, nargs="+", default=list(wpsr.TABLES))
@@ -125,10 +172,18 @@ def main(argv=None):
                 or any(type(value) is not int or value not in wpsr.TABLES for value in args.tables)
                 or len(args.tables) != len(set(args.tables))):
             wpsr.unsupported("limit must be 1..500 and tables must be distinct supported WPSR tables")
-        urls = manifest_urls(args.manifest)
-        out = work(args.ledger, args.store, urls, tuple(sorted(args.tables)), args.limit,
-                   capture=args.command == "capture")
-        code = 5 if out["failed"] else 0
+        if args.command == "discover":
+            if args.manifest or args.start_year is None or args.end_year is None:
+                wpsr.unsupported("discover requires --start-year and --end-year, without --manifest")
+            out = discover(args.start_year, args.end_year)
+            code = 0
+        else:
+            if not args.manifest or args.start_year is not None or args.end_year is not None:
+                wpsr.unsupported("plan/capture require --manifest, without discovery year flags")
+            urls = manifest_urls(args.manifest)
+            out = work(args.ledger, args.store, urls, tuple(sorted(args.tables)), args.limit,
+                       capture=args.command == "capture")
+            code = 5 if out["failed"] else 0
         print(json.dumps(out, indent=1, sort_keys=True))
         return code
     except ff.Refused as exc:

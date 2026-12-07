@@ -84,6 +84,27 @@ class Backfill(unittest.TestCase):
         code, refused = self.cli("capture")
         self.assertEqual((code, refused["code"]), (8, 505))
 
+    def test_discover_uses_publisher_links_and_holiday_release_dates(self):
+        earlier = "https://www.eia.gov/petroleum/supply/weekly/archive/2026/2026_01_07/wpsr_2026_01_07.php"
+        later = "https://www.eia.gov/petroleum/supply/weekly/archive/2026/2026_01_14/wpsr_2026_01_14.php"
+        html = ("<h1>Weekly Petroleum Status Report Archives</h1>"
+                '<a href="2026/2026_01_14/wpsr_2026_01_14.php">Jan 14</a>'
+                '<a href="2026/2026_01_07/wpsr_2026_01_07.php">Jan 7</a>'
+                '<a href="https://evil.example/payload">untrusted</a>'
+                '<a href="2025/2025_01_08/wpsr_2025_01_08.php">2025</a>').encode()
+        clock = dt.datetime(2030, 1, 19, 12, tzinfo=dt.timezone.utc)
+        with mock.patch.object(wpsr, "fetch_bytes", return_value=(html, {
+                "url": backfill.INDEX_URL, "http_status": 200, "utc": ff.iso(clock)})):
+            code, result = self.cli("discover", "--start-year", "2026", "--end-year", "2026")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["release_urls"], [earlier, later])
+        self.assertEqual(result["discovery"]["index_blake3"], ff.b3(html))
+        self.assertEqual(result["discovery"]["observed_utc"], ff.iso(clock))
+        with mock.patch.object(wpsr, "fetch_bytes", return_value=(html, {
+                "url": backfill.INDEX_URL, "http_status": 200, "utc": ff.iso(clock)})):
+            self.assertEqual(self.cli("discover", "--start-year", "2027", "--end-year", "2027")[1]["code"], 506)
+            self.assertEqual(self.cli("discover", "--start-year", "2031", "--end-year", "2031")[1]["code"], 902)
+
     def test_resource_budget_and_attempt_limits_are_enforced(self):
         self.assertEqual(backfill.main(["plan", "--manifest", str(self.path),
                                         "--ledger", self.ledger, "--store", self.store]), 2)
