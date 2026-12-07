@@ -7,6 +7,8 @@ mass. Its CRPS is its absolute error in the publisher's normalized unit.
 The three WK0 quantile models use their production training function with
 the information visible at each decision. The paired summaries compare the
 seasonal-random-walk entrant to each benchmark on their common outcomes.
+Central interval coverage, width and interval scores are reported separately
+by effective model horizon, including when a delayed release ages the anchor.
 
 A replay reads the archive but never registers a forecast or asserts skill.
 Each source point identifies the first eligible archived table for that week.
@@ -27,6 +29,7 @@ import math
 import sys
 
 import forl_forecast as ff
+import wk0_calibration as calibration
 import wk0_registrations as wk0
 import wpsr_releases as wpsr
 
@@ -110,6 +113,47 @@ def predictions(history, target, decimals):
     return forecasts
 
 
+def calibration_by_horizon(rows, levels):
+    """Compute coverage, sharpness and proper central interval scores on scored origins."""
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["model_horizon_weeks"]].append(row)
+    summaries = []
+    for horizon in sorted(grouped, key=lambda h: h if h is not None else -1):
+        origins = grouped[horizon]
+        for name in MODELS:
+            issued = 0
+            scored = 0
+            totals = {pct: [0, Fraction(0), Fraction(0)] for pct in calibration.COVERAGES}
+            for origin in origins:
+                forecast = origin["forecasts"][name]
+                if forecast["status"] != "issued":
+                    continue
+                issued += 1
+                if origin["observed_value"] is None:
+                    continue
+                scored += 1
+                y = Fraction(origin["observed_value"])
+                values = list(map(Fraction, forecast["quantiles"]))
+                for pct, total in totals.items():
+                    tail = Fraction(100 - pct, 200)
+                    lo = calibration.quantile(levels, values, tail)
+                    hi = calibration.quantile(levels, values, 1 - tail)
+                    width = hi - lo
+                    total[0] += int(lo <= y <= hi)
+                    total[1] += width
+                    total[2] += width + max(lo - y, y - hi, 0) / tail
+            intervals = {}
+            for pct, (hits, widths, scores) in totals.items():
+                intervals[str(pct)] = {"hits": hits,
+                                       "coverage": wk0.decimal_text(Fraction(hits, scored)) if scored else None,
+                                       "mean_width": wk0.decimal_text(widths / scored) if scored else None,
+                                       "mean_interval_score": wk0.decimal_text(scores / scored) if scored else None}
+            summaries.append({"model": name, "model_horizon_weeks": horizon, "requested": len(origins),
+                              "issued": issued, "scored": scored, "central_intervals": intervals})
+    return summaries
+
+
 def paired_summary(entrant, benchmark, count):
     weeks = sorted(entrant.keys() & benchmark.keys())
     n = len(weeks)
@@ -156,7 +200,7 @@ def backtest(ledger, store, series, first_week, last_week, lead_days, as_of, mod
     return {"schema": "forl.wpsr.rolling-backtest.v1", "series": series, "region": f"PADD {padd}",
             "unit": "percent" if number == 2 else "thousand barrels", "lead_days": lead_days, "as_of": as_of,
             "mode": mode, "qualification_asserted": False, "contract": wk0.CONTRACT, "points": points,
-            "origins": rows, "models": summary,
+            "origins": rows, "models": summary, "calibration_by_horizon": calibration_by_horizon(rows, levels),
             "entrant_vs_benchmark": {name: paired_summary(losses["Entrant"], losses[name], len(rows))
                                      for name in (POINT, "Persistence", "SeasonalNaive")}}
 

@@ -85,11 +85,60 @@ class Backtest(unittest.TestCase):
         self.assertEqual(short["models"]["Entrant"]["issued"], 0)
         self.assertIsNone(short["entrant_vs_benchmark"][replay.POINT]["mean_entrant_minus_benchmark"])
 
+    def test_rolling_fit_is_blind_to_the_target_and_scores_identical_weeks(self):
+        # Long training history exercises the quantile path. Only transport and
+        # raw archive verification are replaced; vintage selection and fits are real.
+        start = dt.date(2010, 1, 1)
+        bundles = []
+        for i in range(170):
+            week = start + dt.timedelta(weeks=i)
+            visible = str(week + dt.timedelta(days=5)) + "T00:00:00Z"
+            bundles.append({"target_week": str(week), "release_label": str(week), "captured_utc": visible,
+                            "availability": {"latest": visible}, "evidence": {"payloads": []},
+                            "bundle": {"blake3": f"blake3:{i:064x}"}, "rows": [{"series": archive.UTILIZATION,
+                            "value": str(70 + (i % 13)), "unit": "percent", "observation_kind": "ReportedPercent"}]})
+        target = bundles[-1]["target_week"]
+        with mock.patch.object(wpsr, "releases", return_value=bundles):
+            original = self.run_case(first_week=target, last_week=target)
+            bundles[-1]["rows"][0]["value"] = "31"
+            changed = self.run_case(first_week=target, last_week=target)
+        for name in replay.MODELS:
+            original_fc = original["origins"][0]["forecasts"][name]
+            changed_fc = changed["origins"][0]["forecasts"][name]
+            self.assertEqual(original_fc["quantiles"], changed_fc["quantiles"])
+            self.assertNotEqual(original_fc["crps"], changed_fc["crps"])
+            self.assertEqual(changed["models"][name]["scored"], 1)
+        self.assertEqual(changed["entrant_vs_benchmark"]["SeasonalNaive"]["paired"], 1)
+
     def test_paired_summary_uses_identical_target_weeks(self):
         result = replay.paired_summary({"a": Fraction(13, 2), "b": Fraction(500)},
                                        {"a": Fraction(18), "c": Fraction(7)}, 4)
         self.assertEqual(result, {"requested": 4, "paired": 1, "mean_entrant_crps": "6.5",
                                   "mean_benchmark_crps": "18", "mean_entrant_minus_benchmark": "-11.5"})
+
+    def test_interval_diagnostics_keep_delayed_anchors_and_missing_outcomes_separate(self):
+        report = self.run_case()
+        groups = {(g["model"], g["model_horizon_weeks"]): g for g in report["calibration_by_horizon"]}
+        h2 = groups[replay.POINT, 2]
+        self.assertEqual((h2["requested"], h2["issued"], h2["scored"]), (2, 2, 1))
+        self.assertEqual(h2["central_intervals"]["80"],
+                         {"hits": 0, "coverage": "0", "mean_width": "0", "mean_interval_score": "353"})
+        self.assertEqual(groups[replay.POINT, 3]["central_intervals"]["80"]["mean_interval_score"], "230")
+        self.assertIsNone(groups["Entrant", 2]["central_intervals"]["80"]["coverage"])
+        self.assertEqual(groups[replay.POINT, None]["issued"], 0)
+
+    def test_interval_width_and_score_respect_the_completed_quantile_tails(self):
+        values = [str(p) for p in range(5, 100, 5)]
+        forecasts = {name: {"status": "issued", "quantiles": values} for name in replay.MODELS}
+        rows = [{"model_horizon_weeks": 1, "observed_value": y, "forecasts": forecasts} for y in ("5", "105")]
+        summaries = replay.calibration_by_horizon(rows, list(map(Fraction, wk0.LEVELS)))
+        intervals = summaries[0]["central_intervals"]
+        # 95% central interval clips to the endpoint atoms [5, 95].
+        # The second observation incurs a further 10/(.025) penalty.
+        self.assertEqual(intervals["95"], {"hits": 1, "coverage": "0.5", "mean_width": "90",
+                                           "mean_interval_score": "290"})
+        self.assertEqual(intervals["50"]["mean_width"], "50")
+        self.assertEqual(intervals["50"]["mean_interval_score"], "150")
 
     def test_cli_runs_offline_and_requires_budget(self):
         flags = ["--ledger", self.ledger, "--store", self.store, "--series", archive.UTILIZATION,
