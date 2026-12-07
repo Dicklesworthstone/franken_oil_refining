@@ -79,3 +79,42 @@ class MovementTests(unittest.TestCase):
                 eia.parse_payload(payload([bad]), self.url, SOURCE)
         with self.assertRaises(ff.Refused):
             eia.query(BASE + "imp" + QUERY, SOURCE)
+
+    def flows(self, receipt, *args):
+        return self.cli("padd-flows", "--as-of", receipt["utc"], "--period", "2017-09", "--facet",
+                        "product", "EPC0", "--padd", "R30", *args)
+
+    def test_complete_balances_compare_calendar_months_without_double_counting(self):
+        # Synthetic bilateral volumes; the later month has fewer days but equal daily receipts.
+        rows = []
+        for period, days in (("2017-08", 31), ("2017-09", 30)):
+            for peer in ("R10", "R20", "R40", "R50"):
+                rows.extend([row("R30-" + peer, str(days * 2), period=period),
+                             row(peer + "-R30", str(days), period=period)])
+        self.url = BASE + "tb" + QUERY
+        for r in rows:
+            r["process"] = "BMV"
+        rows.append(row("R1X-R30", "9999", process="BMV", period="2017-09"))
+        receipt = self.capture(rows)
+        rc, out = self.flows(receipt, "--compare-period", "2017-08")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual((out["mode"], out["regional_balance"]["received"]["quantity_kbbl"]), ("tanker_barge", "240"))
+        self.assertEqual(out["regional_balance"]["net_received"], {"quantity_kbbl": "120", "daily_rate_kbbl_per_day": "4"})
+        self.assertEqual(out["change"]["regional_balance"]["received"], {"quantity_kbbl": "-8", "daily_rate_kbbl_per_day": "0"})
+        self.assertEqual(out["change"]["counterparties"][0]["net_received"]["quantity_kbbl"], "-1")
+
+    def test_partial_balances_preserve_gaps_and_true_zero(self):
+        receipt = self.capture([row("R30-R20", "60", period="2017-09"), row("R20-R30", "0", period="2017-09"),
+                                row("R30-R50", "W", period="2017-09"), row("R30-R20", "155", period="2017-08")])
+        rc, out = self.flows(receipt, "--compare-period", "2017-08")
+        self.assertEqual(rc, 0, out)
+        pairs = {p["counterparty_padd"]: p for p in out["counterparties"]}
+        self.assertEqual(pairs["R20"]["net_received"]["quantity_kbbl"], "60")
+        self.assertEqual((pairs["R10"]["received"]["status"], pairs["R50"]["received"]["status"]),
+                         ("absent_from_capture", "value_unavailable"))
+        balance = out["regional_balance"]
+        self.assertEqual(balance["received"]["reported_subtotal"]["quantity_kbbl"], "60")
+        self.assertIsNone(balance["received"]["quantity_kbbl"])
+        self.assertIsNone(balance["net_received"]["quantity_kbbl"])
+        self.assertIsNone(out["change"]["counterparties"][1]["net_received"]["quantity_kbbl"])
+        self.assertEqual(out["change"]["counterparties"][1]["received"]["daily_rate_kbbl_per_day"], "-3")

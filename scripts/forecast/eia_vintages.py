@@ -30,6 +30,12 @@ import-mix --source-id SRC:EIA-09 --period YYYY-MM --as-of UTC
       --compare-period YYYY-MM compares an earlier month in the same capture. It
       reports volume and share-point changes and adjusts daily rates for month length.
 
+padd-flows --source-id SRC:EIA-13 --period YYYY-MM --padd R30 --facet product EPC0
+      Compute bilateral receipts, shipments and net receipts from one archived
+      monthly ptb, pipe, tb or rail table. Complete regional balances require all
+      four counterparties on each side; observed subtotals and gaps are explicit.
+      --compare-period compares calendar-day rates as well as monthly volumes.
+
 All commands require --cores, --mem-gb and --wall-min. Availability is FirstFetch
 at response completion. Every revision remains in the archive. An older valid
 period alone supplies no evidence of an earlier release.
@@ -448,7 +454,7 @@ def history(url, source_id, ledger, store, cutoff, period, series, facets):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["fetch", "as-of", "history", "import-mix"])
+    parser.add_argument("command", choices=["fetch", "as-of", "history", "import-mix", "padd-flows"])
     parser.add_argument("--url", required=True)
     parser.add_argument("--source-id", choices=sorted(SOURCES), required=True)
     parser.add_argument("--ledger", required=True)
@@ -457,6 +463,7 @@ def main(argv=None):
     parser.add_argument("--series")
     parser.add_argument("--period")
     parser.add_argument("--compare-period")
+    parser.add_argument("--padd", choices=movements.DISTRICTS)
     parser.add_argument("--facet", nargs=2, action="append", default=[])
     for name in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + name, type=float)
@@ -464,18 +471,38 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        if args.compare_period is not None and args.command != "import-mix":
-            unsupported("--compare-period applies only to import-mix")
+        if args.padd and args.command != "padd-flows":
+            unsupported("--padd applies only to padd-flows")
+        if args.compare_period is not None:
+            if args.command not in {"import-mix", "padd-flows"}:
+                unsupported("--compare-period requires a monthly comparison command")
+            period_date(args.compare_period, "monthly")
+            if args.period is None or args.compare_period >= args.period:
+                unsupported("--compare-period must precede --period")
         if args.command == "fetch":
             out = fetch_input(args.url, args.source_id, args.store, os.path.join(args.ledger, "inputs.jsonl"))
+        elif args.command == "padd-flows":
+            if (args.source_id != "SRC:EIA-13" or not args.padd or not args.as_of or not args.period or args.series
+                    or len(args.facet) != 1 or args.facet[0][0] != "product" or not args.facet[0][1]):
+                unsupported("padd-flows requires EIA-13, --padd, --period, --as-of and one --facet product")
+            period_date(args.period, "monthly")
+            parsed, _, _ = query(args.url, args.source_id)
+            table = parsed.path.rstrip("/").split("/")[-2]
+            if table == "netr":
+                unsupported("padd-flows requires a directional receipt table")
+            snapshot = as_of(args.url, args.source_id, args.ledger, args.store, args.as_of)
+            product = args.facet[0][1]
+            result = movements.month_balance(snapshot["rows"], args.period, product, args.padd)
+            out = {"source_id": args.source_id, "as_of": args.as_of, "archive": snapshot["archive"],
+                   "availability_basis": snapshot["availability_basis"], "mode": movements.TABLES[table][1],
+                   "padd": args.padd, "product": product, **result}
+            if args.compare_period is not None:
+                before = movements.month_balance(snapshot["rows"], args.compare_period, product, args.padd)
+                out["change"] = movements.balance_change(before, result)
         elif args.command == "import-mix":
             if args.source_id != "SRC:EIA-09" or not args.period or not args.as_of or args.series:
                 unsupported("import-mix requires EIA-09, --period, --as-of and a destination")
             period_date(args.period, "monthly")
-            if args.compare_period is not None:
-                period_date(args.compare_period, "monthly")
-                if args.compare_period >= args.period:
-                    unsupported("--compare-period must precede --period")
             destination = dict(args.facet)
             if (len(args.facet) != 2 or set(destination) != {"destinationType", "destinationId"}
                     or destination["destinationType"] not in {"RP", "PP", "US"} or not destination["destinationId"]):
