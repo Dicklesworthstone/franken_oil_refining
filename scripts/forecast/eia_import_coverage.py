@@ -8,7 +8,8 @@ matching entry or processing table with eia_crude_import_totals.py fetch. Both
 programs write to the same ledger and store. The cutoff applies to all sources.
 
 EIA can add estimates to its aggregate tables that do not appear as company
-lines. The signed coverage residual is aggregate minus company volume within
+lines. Use --baseline-as-of to compare revisions to the same reporting month
+from two observed vintages. The signed coverage residual is aggregate minus company volume within
 the same geographic definition. Its cause is unresolved. Where a company line
 has no district, the report bounds its possible effect and keeps it unallocated.
 """
@@ -80,10 +81,57 @@ def coverage(ledger, store, cutoff, period, basis):
             "observation_kind": "ImportedReceiptsByCustomsMonth", "methodology_url": company.NOTES}
 
 
+def revision(before, after, same_company):
+    """Separate a revision to published volumes from a revision to company lines."""
+    old, new = before["published_quantity"], after["published_quantity"]
+    assigned = after["company_assigned_quantity"] - before["company_assigned_quantity"]
+    entry = {"company_assigned_change": assigned, "published_change": None,
+             "published_minus_assigned_change": None, "coverage_residual_change": None,
+             "coverage_residual_change_bounds": None}
+    if old is None or new is None:
+        status = "StillUnavailable" if old is new else ("Appeared" if old is None else "Withdrawn")
+        return dict(entry, observation_change=status)
+    aggregate = new - old
+    measured_change = aggregate - assigned
+    # The same company workbook implies the exact same unresolved lines. Their
+    # geography cancels when comparing the same region and reporting month.
+    if same_company:
+        low = high = measured_change
+    else:
+        earlier, later = before["residual_bounds"], after["residual_bounds"]
+        low, high = later["min"] - earlier["max"], later["max"] - earlier["min"]
+    return dict(entry, published_change=aggregate, published_minus_assigned_change=measured_change,
+                coverage_residual_change=low if low == high else None, observation_change="Compared",
+                coverage_residual_change_bounds={"min": low, "max": high})
+
+
+def changes(before, after):
+    if before["period"] != after["period"] or before["comparisons"].keys() != after["comparisons"].keys():
+        eia.unsupported("revision comparison requires the same reporting month and geographic definitions")
+    if ff.epoch(before["as_of"]) >= ff.epoch(after["as_of"]):
+        eia.unsupported("baseline cutoff must be earlier than the comparison cutoff")
+    same = before["company_archive"]["blake3"] == after["company_archive"]["blake3"]
+    results = {}
+    for basis, new in after["comparisons"].items():
+        old = before["comparisons"][basis]
+        regions = {p: revision(old["regions"][p], new["regions"][p], same) for p in psm.PADDS}
+        r = {"earlier_aggregate_archive": old["aggregate_archive"], "regions": regions,
+             "aggregate_workbook_changed": old["aggregate_archive"]["blake3"] != new["aggregate_archive"]["blake3"],
+             "company_unassigned_padd_change": new["company_unassigned_padd"] - old["company_unassigned_padd"],
+             "company_outside_five_padds_change": new["company_outside_five_padds"] - old["company_outside_five_padds"],
+             "five_padd_sum": revision(old["five_padd_sum"], new["five_padd_sum"], same)}
+        if "national_reported" in new:
+            r["national_reported"] = revision(old["national_reported"], new["national_reported"], same)
+        results[basis] = r
+    return {"as_of": before["as_of"], "earlier_company_archive": before["company_archive"],
+            "company_workbook_changed": not same, "comparisons": results}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for flag in ("ledger", "store", "period", "as-of"):
         parser.add_argument("--" + flag, required=True)
+    parser.add_argument("--baseline-as-of", help="earlier UTC cutoff for revisions to the same reporting month")
     parser.add_argument("--basis", choices=("entry", "processing", "both"), default="both")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
@@ -92,6 +140,9 @@ def main(argv=None):
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
         result = coverage(args.ledger, args.store, args.as_of, args.period, args.basis)
+        if args.baseline_as_of is not None:
+            baseline = coverage(args.ledger, args.store, args.baseline_as_of, args.period, args.basis)
+            result["revision_since"] = changes(baseline, result)
         print(json.dumps(result, sort_keys=True))
         return 0
     except ff.Refused as exc:

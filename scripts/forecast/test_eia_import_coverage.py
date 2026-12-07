@@ -100,6 +100,54 @@ class Coverage(unittest.TestCase):
         self.assertEqual(m["status"], "PublishedVolumeUnavailable")
         self.assertIsNone(m["residual_bounds"])
 
+    def test_revision_attributes_company_and_aggregate_changes_with_unknown_geography(self):
+        self.prepare([row(3, PORT_PADD=None, PCOMP_PADD=None, QUANTITY=12)])
+        old = self.report()
+        # If only the publisher changes its total, unresolved geography cancels exactly.
+        a = old["comparisons"]["entry"]["regions"]["PADD 3"]
+        revised = coverage.difference(a["published_quantity"] + 10, a["company_assigned_quantity"], 12, 30)
+        r = coverage.revision(a, revised, True)
+        self.assertEqual((r["published_change"], r["company_assigned_change"], r["coverage_residual_change"]), (10, 0, 10))
+        self.capture("company", workbook([row(1, PORT_PADD=3, PCOMP_PADD=3, QUANTITY=48642),
+                                          row(2, PORT_PADD=2, PCOMP_PADD=3, QUANTITY=3140),
+                                          row(3, PORT_PADD=None, PCOMP_PADD=None, QUANTITY=8)]), LATE)
+        new = self.report(LATE)
+        delta = coverage.changes(old, new)
+        entry = delta["comparisons"]["entry"]
+        self.assertTrue(delta["company_workbook_changed"])
+        self.assertFalse(entry["aggregate_workbook_changed"])
+        self.assertEqual(entry["company_unassigned_padd_change"], -4)
+        gulf = entry["regions"]["PADD 3"]
+        self.assertEqual((gulf["published_change"], gulf["company_assigned_change"], gulf["published_minus_assigned_change"]),
+                         (0, 2, -2))
+        self.assertIsNone(gulf["coverage_residual_change"])
+        self.assertEqual(gulf["coverage_residual_change_bounds"], {"min": -10, "max": 10})
+
+    def test_revision_handles_published_appearance_and_withdrawal(self):
+        a = coverage.difference(None, 12, 0, 30)
+        b = coverage.difference(17, 14, 0, 30)
+        self.assertEqual(coverage.revision(a, b, False)["observation_change"], "Appeared")
+        withdrawn = coverage.revision(b, a, False)
+        self.assertEqual((withdrawn["observation_change"], withdrawn["published_change"]), ("Withdrawn", None))
+        self.assertEqual(coverage.revision(a, a, True)["observation_change"], "StillUnavailable")
+
+    def test_cli_replays_two_vintages_of_same_month(self):
+        self.prepare()
+        self.capture("company", workbook([row(1, PORT_PADD=3, PCOMP_PADD=3, QUANTITY=48643),
+                                          row(2, PORT_PADD=2, PCOMP_PADD=3, QUANTITY=3140)]), LATE)
+        args = ["--period", PERIOD, "--as-of", LATE, "--baseline-as-of", EARLY, "--ledger", str(self.ledger),
+                "--store", str(self.store), "--cores", "1", "--mem-gb", "1", "--wall-min", "1"]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(coverage.main(args), 0)
+            result = json.loads(out.getvalue())
+        change = result["revision_since"]["comparisons"]["entry"]["regions"]["PADD 3"]
+        self.assertEqual((change["company_assigned_change"], change["published_change"], change["coverage_residual_change"]),
+                         (3, 0, -3))
+        args[args.index(EARLY)] = LATE
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(coverage.main(args), 5)
+            self.assertEqual(json.loads(out.getvalue())["code"], 902)
+
     def test_cli_reads_captures_and_enforces_budget(self):
         self.prepare()
         args = ["--period", PERIOD, "--as-of", EARLY, "--ledger", str(self.ledger), "--store", str(self.store)]
