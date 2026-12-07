@@ -4,6 +4,10 @@
   python scripts/forecast/refinery_capacity.py profile --xlsx refcap26.xlsx --year 2026 \
     --cores 1 --mem-gb 1 --wall-min 2
 
+To capture or replay the publisher's year-specific edition:
+  python scripts/forecast/refinery_capacity.py fetch --year 2026 --ledger LEDGER --store STORE --cores 1 --mem-gb 1 --wall-min 2
+  python scripts/forecast/refinery_capacity.py compare --baseline-year 2025 --year 2026 --as-of UTC --ledger LEDGER --store STORE --cores 1 --mem-gb 1 --wall-min 2
+
 The reference date is January 1. Operating and idle capacity are components of
 operable capacity. Calendar-day and stream-day capacities have different bases.
 The report counts every census filing key, including facilities without a CDU.
@@ -23,6 +27,7 @@ import forl_forecast as ff
 
 
 SOURCE = "SRC:EIA-06"
+PARSER = "forl.eia-820.long-form.v1"
 COLUMNS = ("CORPORATION", "SURVEY", "PERIOD", "COMPANY_NAME", "RDIST_LABEL", "STATE_NAME",
            "SITE", "PADD", "PRODUCT", "SUPPLY", "QUANTITY")
 AREAS = ("PADD 1", "PADD 2", "PADD 3", "PADD 4", "PADD 5")
@@ -149,19 +154,76 @@ def parse_workbook(data, year):
             "reference_date": f"{year}-01-01", "blake3": ff.b3(data), "regions": regions}
 
 
+def edition_url(year):
+    check_year(year)
+    return f"https://www.eia.gov/petroleum/refinerycapacity/archive/{year}/refcap{year % 100:02}.xlsx"
+
+
+def capture_edition(year, ledger, store):
+    import eia_workbook_archive as archive
+
+    return archive.capture(ledger, store, url=edition_url(year), source_id=SOURCE, parser=PARSER,
+                           validate=lambda data: parse_workbook(data, year))
+
+
+def observed_edition(year, ledger, store, cutoff):
+    import eia_workbook_archive as archive
+
+    data, receipt = archive.select(ledger, store, cutoff, url=edition_url(year), source_id=SOURCE, parser=PARSER)
+    result = parse_workbook(data, year)
+    if receipt["utc"][:10] < result["reference_date"]:
+        raise ff.Refused(510, "lookahead_violation", 3, detail="capture predates the EIA-820 reference date")
+    return dict(result, archive=receipt, as_of=cutoff, availability_basis="FirstFetch")
+
+
+def compare_editions(baseline_year, year, ledger, store, cutoff):
+    if baseline_year >= year:
+        eia.unsupported("the baseline edition must precede the comparison edition")
+    first = observed_edition(baseline_year, ledger, store, cutoff)
+    second = observed_edition(year, ledger, store, cutoff)
+    regions = {}
+    for area in ("US", *AREAS):
+        before, after = first["regions"][area], second["regions"][area]
+        change = {count: after[count] - before[count] for count in ("census_sites", "sites_with_positive_cdu")}
+        for basis in BASES:
+            change[basis] = {status: after[basis][status] - before[basis][status] for status in STATUS.values()}
+        regions[area] = {"baseline": before, "comparison": after, "change": change}
+    return {"schema": "forl.regional.refinery-capacity-change.v1", "source_id": SOURCE, "as_of": cutoff,
+            "availability_basis": "FirstFetch", "publisher": second["publisher"],
+            "baseline_reference_date": first["reference_date"], "comparison_reference_date": second["reference_date"],
+            "baseline_archive": first["archive"], "comparison_archive": second["archive"], "regions": regions}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     profile = sub.add_parser("profile", help="summarize a local EIA-820 XLSX edition")
     profile.add_argument("--xlsx", required=True)
-    profile.add_argument("--year", type=int, required=True)
-    for flag in ("cores", "mem-gb", "wall-min"):
-        profile.add_argument("--" + flag, type=float)
+    fetch = sub.add_parser("fetch", help="retain an edition from EIA's annual report archive")
+    as_of = sub.add_parser("as-of", help="replay an edition visible at a cutoff")
+    compare = sub.add_parser("compare", help="compare two observed editions at one cutoff")
+    compare.add_argument("--baseline-year", type=int, required=True)
+    for command in (as_of, compare):
+        command.add_argument("--as-of", required=True)
+    for command in (fetch, as_of, compare):
+        command.add_argument("--ledger", required=True)
+        command.add_argument("--store", required=True)
+    for command in (profile, fetch, as_of, compare):
+        command.add_argument("--year", type=int, required=True)
+        for flag in ("cores", "mem-gb", "wall-min"):
+            command.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = parse_workbook(ff.read_bytes(args.xlsx), args.year)
+        if args.command == "profile":
+            result = parse_workbook(ff.read_bytes(args.xlsx), args.year)
+        elif args.command == "fetch":
+            result = capture_edition(args.year, args.ledger, args.store)
+        elif args.command == "as-of":
+            result = observed_edition(args.year, args.ledger, args.store, args.as_of)
+        else:
+            result = compare_editions(args.baseline_year, args.year, args.ledger, args.store, args.as_of)
         print(json.dumps(result, sort_keys=True, indent=2))
         return 0
     except ff.Refused as exc:

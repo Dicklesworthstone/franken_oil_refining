@@ -1,10 +1,13 @@
 """EIA-820 long-form census tests. Filing names here are synthetic."""
+import datetime as dt
 import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.request
+from unittest import mock
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -106,6 +109,73 @@ class Census(unittest.TestCase):
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
             result = subprocess.run([*cmd, *BUDGET], text=True, capture_output=True, check=True)
             self.assertEqual(json.loads(result.stdout)["blake3"], ff.b3(data))
+
+
+class ObservedEditions(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.ledger, self.store = str(self.root / "ledger"), str(self.root / "store")
+
+    def capture(self, year, day, rows=None):
+        url = cap.edition_url(year)
+        data = workbook(example_rows(year) if rows is None else rows)
+
+        class Response(io.BytesIO):
+            status = 200
+            headers = {"Content-Length": str(len(data))}
+            def geturl(self):
+                return url
+
+        stamp = dt.datetime.fromisoformat(day + "T16:00:00+00:00")
+        with mock.patch.object(ff, "now", return_value=stamp), mock.patch.object(
+                urllib.request, "urlopen", return_value=Response(data)) as getter:
+            receipt = cap.capture_edition(year, self.ledger, self.store)
+        self.assertEqual(getter.call_args.args[0].full_url, url)
+        return receipt
+
+    def test_compare_at_one_cutoff_replays_separate_editions_and_components(self):
+        old = self.capture(2025, "2025-07-01")
+        rows = example_rows(2026)
+        for row in rows:
+            if row[7] == "3" and row[9] in (CAL, STREAM) and row[8] != cap.PROJECTED:
+                row[-1] -= 25
+        new = self.capture(2026, "2026-07-01", rows)
+        args = [sys.executable, cap.__file__, "compare", "--year", "2026", "--baseline-year", "2025",
+                "--ledger", self.ledger, "--store", self.store, "--as-of", "2026-07-02T00:00:00Z", *BUDGET]
+        out = json.loads(subprocess.run(args, capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out["regions"]["US"]["change"][cap.BASES[0]], {"idle": 0, "operable": -25, "operating": -25})
+        self.assertEqual(out["regions"]["PADD 3"]["change"][cap.BASES[1]]["operating"], -25)
+        self.assertEqual(out["regions"]["PADD 1"]["change"]["census_sites"], 0)
+        self.assertEqual(out["baseline_archive"]["blake3"], old["blake3"])
+        self.assertEqual(out["comparison_archive"]["blake3"], new["blake3"])
+        with self.assertRaises(ff.Refused):
+            cap.compare_editions(2026, 2025, self.ledger, self.store, "2026-07-02T00:00:00Z")
+
+    def test_january_reference_date_cannot_backdate_a_later_capture(self):
+        self.capture(2026, "2026-07-01")
+        with self.assertRaises(ff.Refused) as caught:
+            cap.observed_edition(2026, self.ledger, self.store, "2026-01-02T00:00:00Z")
+        self.assertEqual(caught.exception.code, 510)
+        with self.assertRaises(ff.Refused):
+            self.capture(2026, "2026-07-02", example_rows(2025))
+
+    def test_later_revision_does_not_change_earlier_comparison_and_bytes_are_verified(self):
+        first = self.capture(2026, "2026-07-01")
+        new = example_rows(2026)
+        new[0][-1] += 8
+        new[1][-1] += 8
+        later = self.capture(2026, "2026-07-03", new)
+        a = cap.observed_edition(2026, self.ledger, self.store, "2026-07-02T12:00:00Z")
+        b = cap.observed_edition(2026, self.ledger, self.store, "2026-07-04T12:00:00Z")
+        self.assertEqual(a["blake3"], first["blake3"])
+        self.assertEqual(b["blake3"], later["blake3"])
+        self.assertEqual(b["regions"]["US"][cap.BASES[0]]["idle"] - a["regions"]["US"][cap.BASES[0]]["idle"], 8)
+        (Path(self.store) / later["blake3"].split(":")[1]).write_bytes(b"changed")
+        with self.assertRaises(ff.Refused) as caught:
+            cap.observed_edition(2026, self.ledger, self.store, "2026-07-04T12:00:00Z")
+        self.assertEqual(caught.exception.code, 505)
 
 
 if __name__ == "__main__":
