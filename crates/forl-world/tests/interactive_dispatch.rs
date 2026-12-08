@@ -127,6 +127,7 @@ fn submission(wake: &WakeContext, actions: Vec<Action>) -> Submission {
         wake: wake.id(),
         requests: actions.into_iter().map(|action|
             DecisionRequest { action, citations: Vec::new() }).collect(),
+        acknowledgements: Vec::new(),
     }
 }
 
@@ -250,6 +251,7 @@ fn invalid_or_repeated_batches_cannot_consume_the_issued_external_wake() {
         seat: planner(),
         wake: Digest32::of("forl.interactive-test.unissued.v1", b"wake"),
         requests: Vec::new(),
+        acknowledgements: Vec::new(),
     };
     let before = checkpoint(&world);
     assert!(matches!(world.admit_input(not_issued, &mut Meter(1000)),

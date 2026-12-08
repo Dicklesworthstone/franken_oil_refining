@@ -12,7 +12,7 @@ pub use observed::{
     ANNOUNCED_RELEASE, FG_PER_GRAM, HOUR_NS, Materials, Meter, channel, generous_budget,
     planner, tank, world_id,
 };
-use forl_clock::{PriorityClass, PriorityOrder, ScheduledEvent};
+use forl_clock::{ClockName, EventKey, PriorityClass, PriorityOrder, ScheduledEvent};
 use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
 use forl_gym_contract::canon::{Canon, Opaque};
 use forl_gym_contract::observation_types::{
@@ -35,7 +35,7 @@ use forl_world::decisions::{
 };
 use forl_world::observations::ObservationDriver;
 use forl_world::orders::{
-    CriticalGuard, OrderActionKind, OrderAdapter, OrderError, OrderEvent, OrderNotice,
+    CriticalGuard, OrderActionKind, OrderAdapter, OrderAdmissionError, OrderError, OrderEvent, OrderNotice,
     OrderOutcome, OrderRuntimeLimits, ScopeDefinition,
 };
 use forl_world::scheduling::{
@@ -43,6 +43,10 @@ use forl_world::scheduling::{
 };
 use forl_world::{OperatingTankAvailabilityError, OperatingTankAvailabilityTransition, OperationalState};
 use forl_world::SettlementResult;
+use forl_world::wakes::{
+    NativeWakeRuntime, WakeDelivery, WakeError, WakeEvent, WakeRuntimeLimits, WakeSchedule, WakeSeat,
+};
+use std::collections::BTreeSet;
 
 pub const STOP_THRESHOLD_FG: u128 = 500 * FG_PER_GRAM;
 
@@ -110,6 +114,10 @@ pub struct Submission {
     pub seat: SeatId,
     pub wake: Digest32,
     pub requests: Vec<DecisionRequest<NativeCommand<Command>>>,
+    /// Mandatory notice IDs supplied separately from the economic move batch.
+    /// A nonempty acknowledgement-only response can use the latest issued
+    /// wake even after its moves have run. It grants no new command permission.
+    pub acknowledgements: Vec<Digest32>,
 }
 
 #[derive(Debug)]
@@ -117,6 +125,10 @@ pub enum SubmissionError {
     NotWaiting,
     Admission(DecisionAdmissionError),
     WorkStopped(Stop),
+    Wake(WakeError),
+    Order(OrderAdmissionError),
+    InvalidAcknowledgement,
+    AcknowledgementLimit,
 }
 
 impl DecisionAction for Command {
@@ -213,6 +225,7 @@ pub enum Event {
     Observation(observed::Action),
     Order(OrderEvent),
     Command(QueuedDecision<NativeCommand<Command>>),
+    Wake(WakeEvent),
 }
 
 impl Event {
@@ -230,6 +243,10 @@ impl Event {
             Self::Command(command) => {
                 out.field(&[2]);
                 out.field(command.digest().as_bytes());
+            }
+            Self::Wake(wake) => {
+                out.field(&[3]);
+                out.field(wake.digest().as_bytes());
             }
         }
         Digest32::of("forl.ordered-dispatch.event.v1", &out.into_bytes())
@@ -254,6 +271,7 @@ pub enum DriverError {
     Order(OrderError<ControlError>),
     Command(DecisionError<CommandError<ControlError>>),
     AwaitingActor { at: SimTimeNs },
+    Wake(WakeError),
 }
 
 /// The runtime, native adapter and output buffers are plain owned clone state.
@@ -262,10 +280,15 @@ pub enum DriverError {
 pub struct Driver<'world> {
     inner: observed::Driver<'world>,
     commands: NativeCommandRuntime<NativeControl>,
+    wake_runtime: NativeWakeRuntime,
+    publications: BTreeSet<SimTimeNs>,
+    deliveries: Vec<WakeDelivery>,
+    external: bool,
     scenario: Scenario,
     outcomes: Vec<OrderOutcome>,
     command_outcomes: Vec<DecisionOutcome>,
     pending_wake: Option<WakeContext>,
+    last_wake: Option<Digest32>,
     operations: u64,
     wake_action_counts: Vec<usize>,
 }
@@ -283,13 +306,21 @@ impl Driver<'_> {
     pub fn notices(&self) -> Vec<OrderNotice> { self.commands.orders().notices(&planner()) }
     pub fn orders_digest(&self) -> Digest32 { self.commands.orders().evaluator_digest() }
     pub fn commands_digest(&self) -> Digest32 { self.commands.evaluator_digest() }
+    pub fn wake_deliveries(&self) -> &[WakeDelivery] { &self.deliveries }
+    pub fn mandatory_notices(&self) -> Vec<OrderNotice> {
+        self.wake_runtime.notices(&planner()).expect("configured owner")
+    }
+    pub fn wake_budget_used(&self) -> u32 {
+        self.wake_runtime.used_budget(&planner()).expect("configured owner")
+    }
+    pub fn wake_runtime_digest(&self) -> Digest32 { self.wake_runtime.evaluator_digest() }
 
-    fn on_wake(&mut self, at: SimTimeNs) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
+    fn on_wake(&mut self, wake: WakeContext) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
+        let at = wake.at();
+        self.last_wake = Some(wake.id());
         self.wake_action_counts.push(self.outcomes.iter().filter(|outcome|
             outcome.action_kind().is_some()).count());
-        if self.scenario == Scenario::External {
-            let wake = self.commands.issue_wake(self.inner.observations(), &planner(), at)
-                .map_err(DriverError::Admission)?;
+        if self.external {
             self.pending_wake = Some(wake);
             return Ok(Vec::new());
         }
@@ -318,7 +349,7 @@ impl Driver<'_> {
             None
         };
         let mut actions = match operation {
-            None => vec![NativeCommand::Direct(Command::Abstain)],
+            None => vec![NativeCommand::Abstain],
             Some(operation) => {
                 self.operations += 1;
                 vec![NativeCommand::Order(operation)]
@@ -333,13 +364,32 @@ impl Driver<'_> {
                 _ => {}
             }
         }
-        let wake = self.commands.issue_wake(self.inner.observations(), &planner(), at)
-            .map_err(DriverError::Admission)?;
         let requests = actions.into_iter().map(|action|
             DecisionRequest { action, citations: Vec::new() }).collect();
         let events = self.commands.queue_batch(&planner(), wake.id(), at, requests)
             .map_err(DriverError::Admission)?;
         Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
+    }
+
+    fn schedule_wakes(&mut self, schedule: WakeSchedule) -> Vec<ScheduledEvent<Event>> {
+        let mut generated: Vec<_> = schedule.events.into_iter()
+            .map(|event| wrap(event, Event::Wake)).collect();
+        for at in schedule.publication_times {
+            if self.inner.observations().now() != Some(at) && self.publications.insert(at) {
+                generated.push(publication(at, &format!("order-wake-publication-{}", at.0)));
+            }
+        }
+        generated
+    }
+
+    fn route_notices(
+        &mut self, source: EventKey, notices: &[OrderNotice], meter: &mut dyn WorkMeter,
+    ) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
+        // Class-9 notices enter the inbox immediately. This host declares no
+        // later followup time; it never invents a nanosecond of physical motion.
+        let schedule = self.wake_runtime.ingest_notices(source, notices, None, meter)
+            .map_err(DriverError::Wake)?;
+        Ok(self.schedule_wakes(schedule))
     }
 }
 
@@ -358,6 +408,16 @@ impl<'world> OperationalInput<'world> for Driver<'world> {
         meter: &mut dyn WorkMeter,
     ) -> Result<Vec<ScheduledEvent<Event>>, Self::InputError> {
         meter.charge(WorkUnits(1)).map_err(SubmissionError::WorkStopped)?;
+        if submission.acknowledgements.len() > 64 {
+            return Err(SubmissionError::AcknowledgementLimit);
+        }
+        if submission.requests.is_empty() && !submission.acknowledgements.is_empty() {
+            if submission.seat != planner() || self.last_wake != Some(submission.wake) {
+                return Err(SubmissionError::Admission(DecisionAdmissionError::InvalidWake));
+            }
+            self.acknowledge_notices(&submission.seat, submission.acknowledgements, meter)?;
+            return Ok(Vec::new());
+        }
         let pending = self.pending_wake.as_ref().ok_or(SubmissionError::NotWaiting)?;
         if pending.seat() != &submission.seat || pending.id() != submission.wake
             || pending.at() != state.now()
@@ -367,11 +427,30 @@ impl<'world> OperationalInput<'world> for Driver<'world> {
         let events = self.commands.queue_batch(
             &submission.seat, submission.wake, state.now(), submission.requests,
         ).map_err(SubmissionError::Admission)?;
+        self.acknowledge_notices(&submission.seat, submission.acknowledgements, meter)?;
         let operations = events.iter()
             .filter(|event| matches!(event.payload().action(), NativeCommand::Order(_))).count();
         self.operations += operations as u64;
         self.pending_wake = None;
         Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
+    }
+}
+
+impl Driver<'_> {
+    fn acknowledge_notices(
+        &mut self, seat: &SeatId, ids: Vec<Digest32>, meter: &mut dyn WorkMeter,
+    ) -> Result<(), SubmissionError> {
+        for id in ids {
+            meter.charge(WorkUnits(1)).map_err(SubmissionError::WorkStopped)?;
+            if !self.wake_runtime.acknowledge(seat, id).map_err(SubmissionError::Wake)?
+                || !self.commands.acknowledge(seat, id).map_err(SubmissionError::Order)?
+            {
+                return Err(SubmissionError::InvalidAcknowledgement);
+            }
+        }
+        // The enclosing OperationalInput transaction owns publication. A bad
+        // ID, work stop or queue rejection also restores earlier IDs in a batch.
+        Ok(())
     }
 }
 
@@ -383,6 +462,13 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         let mut out = Encoder::new();
         out.field(self.inner.digest().as_bytes());
         out.field(self.commands.evaluator_digest().as_bytes());
+        out.field(self.wake_runtime.evaluator_digest().as_bytes());
+        out.field(&[u8::from(self.external)]);
+        self.publications.canon(&mut out);
+        let mut deliveries = Encoder::new();
+        for delivery in &self.deliveries { deliveries.field(delivery.digest().as_bytes()); }
+        out.field(&deliveries.into_bytes());
+        self.last_wake.canon(&mut out);
         out.field(&[self.scenario.tag()]);
         out.field(&self.operations.to_le_bytes());
         for outcome in &self.outcomes { out.field(outcome.digest().as_bytes()); }
@@ -424,11 +510,8 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
                 );
                 let result = self.inner.handle_event(state, &native, meter)
                     .map_err(DriverError::Observed)?;
-                let mut generated: Vec<_> = result.generated.into_iter()
+                let generated: Vec<_> = result.generated.into_iter()
                     .map(|event| wrap(event, Event::Observation)).collect();
-                if matches!(action, observed::Action::Wake) {
-                    generated.extend(self.on_wake(state.now())?);
-                }
                 Ok(EventOutcome { effect: result.effect, generated })
             }
             Event::Order(order_event) => {
@@ -436,22 +519,45 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
                     state, self.inner.observations(), event.key(), event.within(), order_event,
                     meter,
                 ).map_err(DriverError::Order)?;
+                let mut generated = self.route_notices(event.key(), &dispatched.notices, meter)?;
+                generated.extend(dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)));
                 self.outcomes.push(dispatched.outcome);
                 Ok(EventOutcome {
                     effect: dispatched.effect,
-                    generated: dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)).collect(),
+                    generated,
                 })
             }
             Event::Command(command) => {
                 let dispatched = self.commands.execute(
                     state, self.inner.observations(), event.key(), event.within(), command, meter,
                 ).map_err(DriverError::Command)?;
+                let mut generated = self.route_notices(event.key(), &dispatched.notices, meter)?;
+                generated.extend(dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)));
                 self.command_outcomes.push(dispatched.outcome);
                 if let Some(outcome) = dispatched.order_outcome { self.outcomes.push(outcome); }
                 Ok(EventOutcome {
                     effect: dispatched.effect,
-                    generated: dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)).collect(),
+                    generated,
                 })
+            }
+            Event::Wake(wake_event) => {
+                let delivery = self.wake_runtime.handle(event.key(), event.within(), wake_event, meter)
+                    .map_err(DriverError::Wake)?;
+                let mut generated = Vec::new();
+                if let Some(access) = delivery.access() {
+                    let action = observed::Action::Wake;
+                    let native = ScheduledEvent::new(
+                        event.key(), event.within().clone(), action.digest(), action,
+                    );
+                    self.inner.handle_event(state, &native, meter).map_err(DriverError::Observed)?;
+                    let context = self.commands.issue_wake_with_access(
+                        self.inner.observations(), delivery.seat(), delivery.at(), access,
+                    ).map_err(DriverError::Admission)?;
+                    generated = self.on_wake(context)?;
+                }
+                let effect = OperationalEffect::Observation(delivery.digest());
+                self.deliveries.push(delivery);
+                Ok(EventOutcome { effect, generated })
             }
         }
     }
@@ -461,6 +567,25 @@ pub fn simulation<'world>(
     materials: &'world Materials,
     scenario: Scenario,
     reverse_events: bool,
+) -> OperationalSimulation<'world, Driver<'world>> {
+    simulation_with_wake_budget(
+        materials, scenario, reverse_events, 1024,
+        vec![SimTimeNs(0), SimTimeNs(HOUR_NS), ANNOUNCED_RELEASE],
+        scenario == Scenario::External,
+    )
+}
+
+/// This host declares the entire season's ordinary wake allowance and clock
+/// requests. Exception notices can create other wakes without adding clocks.
+/// The external switch is independent of the physical scenario so the same
+/// host protocol can exercise actual fallback failure and expiry.
+pub fn simulation_with_wake_budget<'world>(
+    materials: &'world Materials,
+    scenario: Scenario,
+    reverse_events: bool,
+    budget_per_season: u32,
+    clock_times: Vec<SimTimeNs>,
+    external: bool,
 ) -> OperationalSimulation<'world, Driver<'world>> {
     let base = observed::simulation(materials, Vec::new());
     let priority = PriorityOrder::canonical(vec!["Planner".into()]).unwrap();
@@ -473,10 +598,31 @@ pub fn simulation<'world>(
         NativeControl { scenario, accepted: Vec::new(), changes: Vec::new() },
     ).unwrap();
     let mut events: Vec<_> = observed::events(scenario.release_at(), scenario.announce())
-        .into_iter().map(|event| wrap(event, Event::Observation)).collect();
-    events.push(wrap(observed::event(
-        SimTimeNs(0), PriorityClass::Wake, "install-native-standing-order", observed::Action::Wake,
-    ), Event::Observation));
+        .into_iter().filter(|event| event.key().class != PriorityClass::Wake)
+        .map(|event| wrap(event, Event::Observation)).collect();
+    let mut publications: BTreeSet<_> = events.iter()
+        .filter(|event| event.key().class == PriorityClass::Release)
+        .map(|event| event.key().t).collect();
+    publications.insert(base.now());
+    let clock = ClockName::parse("native-owner-review").unwrap();
+    let mut wake_runtime = NativeWakeRuntime::new(
+        world_id(), base.now(), priority.clone(),
+        vec![WakeSeat {
+            seat: planner(), role: "Planner".into(), budget_per_season,
+            clocks: vec![clock.clone()],
+        }],
+        WakeRuntimeLimits::default(),
+    ).unwrap();
+    let mut admission_meter = Meter(10_000);
+    for at in clock_times {
+        let schedule = wake_runtime.request_clock(&planner(), at, &clock, &mut admission_meter).unwrap();
+        events.extend(schedule.events.into_iter().map(|event| wrap(event, Event::Wake)));
+        for time in schedule.publication_times {
+            if publications.insert(time) {
+                events.push(publication(time, &format!("order-wake-publication-{}", time.0)));
+            }
+        }
+    }
     for at in [SimTimeNs(HOUR_NS), ANNOUNCED_RELEASE] {
         events.push(wrap(commands.execution_event(scope(), at).unwrap(), Event::Order));
     }
@@ -486,10 +632,15 @@ pub fn simulation<'world>(
         Driver {
             inner: base.driver().clone(),
             commands,
+            wake_runtime,
+            publications,
+            deliveries: Vec::new(),
+            external,
             scenario,
             outcomes: Vec::new(),
             command_outcomes: Vec::new(),
             pending_wake: None,
+            last_wake: None,
             operations: 0,
             wake_action_counts: Vec::new(),
         },

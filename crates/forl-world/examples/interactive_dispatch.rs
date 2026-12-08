@@ -1,8 +1,9 @@
 //! An external host responds to accepted native wakes and resumes Class 9.
 //!
-//! Run with `order` or `manual`. Both use the same released stock reading and
-//! native receiving checks. The response callback receives only a frozen actor
-//! projection. This synthetic fixture explicitly declares zero simulated latency.
+//! Run with `order`, `manual` or `exceptions`. The exception scenario spends its
+//! one ordinary credit installing an order, then receives renewal and failed
+//! fallback notices without further clock wakes or economic credit. Every mode
+//! uses real native receiving checks and explicitly declares zero simulated latency.
 #[allow(dead_code)]
 #[path = "ordered_dispatch.rs"]
 mod fixture;
@@ -19,14 +20,33 @@ use forl_world::scheduling::WakeAdvanceStop;
 pub enum Mode {
     Order,
     Manual,
+    Exceptions,
 }
 
 /// The actor decision reads only its delivered immutable wake. Resource claims,
 /// live tank stock, native receipts and evaluator commitments are absent.
 pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
+    if mode == Mode::Exceptions && wake.at() == fixture::ANNOUNCED_RELEASE {
+        return Submission {
+            seat: wake.seat().clone(), wake: wake.id(),
+            requests: vec![
+                DecisionRequest {
+                    action: NativeCommand::Direct(Command::SetReceiving(true)), citations: Vec::new(),
+                },
+                DecisionRequest {
+                    action: NativeCommand::Order(StandingOrderOp::Revoke {
+                        id: fixture::order_id(), reason: "exception response demonstration".into(),
+                    }), citations: Vec::new(),
+                },
+                DecisionRequest { action: NativeCommand::Abstain, citations: Vec::new() },
+            ],
+            acknowledgements: Vec::new(),
+        };
+    }
     let mut citations = Vec::new();
-    let action = if mode == Mode::Order && wake.at() == SimTimeNs(0) {
-        NativeCommand::Order(StandingOrderOp::Install(fixture::order(Scenario::External)))
+    let action = if matches!(mode, Mode::Order | Mode::Exceptions) && wake.at() == SimTimeNs(0) {
+        let scenario = if mode == Mode::Exceptions { Scenario::FallbackInfeasible } else { Scenario::External };
+        NativeCommand::Order(StandingOrderOp::Install(fixture::order(scenario)))
     } else if mode == Mode::Manual && wake.snapshot().channels().iter().any(|(channel, reading)| {
         channel == &fixture::channel() && match &reading.state {
             KnowledgeState::Known { value, .. } => value.checked_sub(
@@ -38,24 +58,32 @@ pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
         citations = wake.snapshot().citations().to_vec();
         NativeCommand::Direct(Command::SetReceiving(false))
     } else {
-        NativeCommand::Direct(Command::Abstain)
+        NativeCommand::Abstain
     };
     Submission {
         seat: wake.seat().clone(), wake: wake.id(),
         requests: vec![DecisionRequest { action, citations }],
+        acknowledgements: Vec::new(),
     }
 }
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() > 1 { return Err("expected [order|manual]".into()); }
+    if args.len() > 1 { return Err("expected [order|manual|exceptions]".into()); }
     let mode = match args.first().map(String::as_str).unwrap_or("order") {
         "order" => Mode::Order,
         "manual" => Mode::Manual,
-        _ => return Err("expected order or manual".into()),
+        "exceptions" => Mode::Exceptions,
+        _ => return Err("expected order, manual or exceptions".into()),
     };
     let materials = Materials::new();
-    let mut world = fixture::simulation(&materials, Scenario::External, false);
+    let mut world = if mode == Mode::Exceptions {
+        fixture::simulation_with_wake_budget(
+            &materials, Scenario::FallbackInfeasible, false, 1, vec![SimTimeNs(0)], true,
+        )
+    } else {
+        fixture::simulation(&materials, Scenario::External, false)
+    };
     let mut meter = Meter(10_000);
     let horizon = fixture::ANNOUNCED_RELEASE;
     println!("lane=synthetic gate_eligible=false latency_ns=0 mode={mode:?}");
@@ -66,8 +94,25 @@ fn main() -> Result<(), String> {
         }
         match stopped.reason {
             Some(WakeAdvanceStop::Wake { at }) => {
-                let wake = world.driver().pending_wake()
-                    .ok_or("accepted external wake is missing")?.clone();
+                // An ordinary-only request beyond the season allowance has a
+                // sanitized710 delivery but grants no new command context.
+                let Some(wake) = world.driver().pending_wake().cloned() else {
+                    let delivery = world.driver().wake_deliveries().last()
+                        .ok_or("accepted wake delivery is missing")?;
+                    if let Some(code) = delivery.refusal_code() {
+                        println!("lane=synthetic gate_eligible=false at_ns={} refusal_code={code}", at.0);
+                    }
+                    // An explicitly scheduled mandatory followup can also be
+                    // empty if its notice was acknowledged before delivery.
+                    if at == horizon { break; }
+                    continue;
+                };
+                for notice in world.driver().mandatory_notices() {
+                    println!(
+                        "lane=synthetic gate_eligible=false at_ns={} owner_notice={:?}",
+                        notice.at().0, notice.kind(),
+                    );
+                }
                 for (channel, reading) in wake.snapshot().channels() {
                     match &reading.state {
                         KnowledgeState::Known { value, .. } => println!(
@@ -87,7 +132,10 @@ fn main() -> Result<(), String> {
                 let before = world.driver().command_outcomes().len();
                 // Admission only queues the response. Its trusted receipt is
                 // not printed or handed to the actor as proof of application.
-                world.admit_input(response(&wake, mode), &mut meter)
+                let mut submitted = response(&wake, mode);
+                submitted.acknowledgements = world.driver().mandatory_notices().iter()
+                    .map(|notice| notice.id()).collect();
+                world.admit_input(submitted, &mut meter)
                     .map_err(|_| "external response was not admitted")?;
                 let applied = world.advance_until(at, fixture::generous_budget(), &mut meter);
                 if !applied.is_complete() {
@@ -100,6 +148,21 @@ fn main() -> Result<(), String> {
                         outcome.refusal().map_or(0, DecisionRefusal::code),
                     );
                 }
+                let immediate = world.driver().mandatory_notices();
+                if !immediate.is_empty() {
+                    for notice in &immediate {
+                        println!(
+                            "lane=synthetic gate_eligible=false at_ns={} owner_notice={:?}",
+                            notice.at().0, notice.kind(),
+                        );
+                    }
+                    // Notices emitted by accepted Class-9 work are delivered
+                    // and acknowledged now, without another physical interval.
+                    world.admit_input(Submission {
+                        seat: wake.seat().clone(), wake: wake.id(), requests: Vec::new(),
+                        acknowledgements: immediate.iter().map(|notice| notice.id()).collect(),
+                    }, &mut meter).map_err(|_| "immediate notice acknowledgement was not admitted")?;
+                }
                 if at == horizon { break; }
             }
             Some(WakeAdvanceStop::Horizon) => break,
@@ -107,8 +170,9 @@ fn main() -> Result<(), String> {
         }
     }
     println!(
-        "lane=synthetic gate_eligible=false external_wakes={} accepted_commands={}",
+        "lane=synthetic gate_eligible=false external_wakes={} command_outcomes={} ordinary_credits_used={} scope_blocked={}",
         world.driver().wakes().len(), world.driver().command_outcomes().len(),
+        world.driver().wake_budget_used(), world.driver().is_blocked(),
     );
     Ok(())
 }

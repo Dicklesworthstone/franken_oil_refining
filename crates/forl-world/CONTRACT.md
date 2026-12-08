@@ -1114,6 +1114,48 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime --test wake_runtime
 ```
 
+## Native external host with exception delivery
+
+`examples/ordered_dispatch.rs` now uses the wake router for every owner wake.
+Declared clocks and accepted order outboxes enter the same router; the driver
+owns its pending slots, inboxes, credits and publication requirements alongside
+the shared command runtime. A lifecycle event at a previously unscheduled time
+adds publication before its checked Class-7 fallback and Class-8 wake. Ordinary
+clock requests beyond the allowance retain their710 delivery metadata without
+creating an economic command context.
+
+External submissions carry mandatory acknowledgements separately from their
+bounded move batch. The simulation stages both native/router acknowledgements
+with command admission and queue insertion. An invalid acknowledgement, stopped
+work or late queue failure restores the entire submission, including earlier
+acknowledgements and the pending wake. A nonempty acknowledgement-only response
+may use the latest authenticated wake after its commands have run: this handles
+immediate Class-9 notices without advancing physics, spending a credit or
+issuing another command context. It never clears a physical scope block.
+
+`interactive_dispatch -- exceptions` declares one ordinary credit and a single
+clock at time zero. The external actor installs a real receiving policy, then
+receives renewal and infeasible-fallback notices through exception wakes alone.
+The expected scenario reaches an actual checked reference hold at hour2;
+attempted direct control and revocation refuse710 while built-in abstention
+and notice acknowledgement remain available. Output comes only from accepted
+owner payloads and sanitized move outcomes. This remains a synthetic scenario
+with declared zero simulated response latency.
+
+Seven integration regression sources cover clock/notice coalescing, expiry at
+hour1.5 with newly generated publication and771g of native product, infeasible
+fallback delivery after the allowance is spent, immediate Class-9 acknowledgement,
+rollback after tentative delivery or acknowledgement, and snapshot forks/restore
+that preserve exact permissions, pending contexts and retained notices. Native
+compilation and execution have not been run here; these remain pending on the
+authorized runner:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_orders --test interactive_dispatch --test exception_wakes --test wake_runtime
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- exceptions
+```
+
 ## Module Charter (L-9)
 
 ```charter
