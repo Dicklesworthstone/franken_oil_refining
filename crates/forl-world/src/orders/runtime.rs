@@ -126,6 +126,7 @@ impl NativeOrderRuntime {
                 effect: OperationalEffect::Observation(outcome.digest()),
                 generated: Vec::new(),
                 outcome,
+                notices: Vec::new(),
             });
         }
         if event.at != state.now() {
@@ -141,7 +142,7 @@ impl NativeOrderRuntime {
         let mut candidate = self.clone();
         let mut native = state.clone();
         let mut control = adapter.clone();
-        let dispatch = candidate.handle_new(
+        let mut dispatch = candidate.handle_new(
             &mut native, timeline, event, &mut control, allowance, meter,
         )?;
         if matches!(&dispatch.effect, OperationalEffect::PeriodClose(_))
@@ -149,6 +150,10 @@ impl NativeOrderRuntime {
         {
             return Err(OrderError::InvalidEffect);
         }
+        dispatch.notices = candidate.notices.values()
+            .filter(|notice| !self.notices.contains_key(&notice.id))
+            .cloned().collect();
+        dispatch.notices.sort_by(|a, b| a.at.cmp(&b.at).then_with(|| a.id.cmp(&b.id)));
         candidate.cursor = event.at;
         candidate.applied.insert(key.id, AppliedEvent {
             payload: event.digest(),
@@ -163,6 +168,7 @@ impl NativeOrderRuntime {
         for generated in &dispatch.generated {
             history.field(generated.digest().as_bytes());
         }
+        for notice in &dispatch.notices { history.field(notice.digest().as_bytes()); }
         candidate.history = Digest32::of("forl.native-order.history.v1", &history.into_bytes());
         // No fallible work remains. The enclosing native boundary may still
         // discard these owned clones if a later event or queue admission fails.
@@ -244,6 +250,7 @@ impl NativeOrderRuntime {
                     effect: OperationalEffect::Observation(outcome.digest()),
                     generated: vec![generated],
                     outcome,
+                    notices: Vec::new(),
                 })
             }
         }
@@ -427,6 +434,7 @@ impl NativeOrderRuntime {
                 );
                 Ok(OrderDispatch {
                     effect: OperationalEffect::Observation(outcome.digest()), generated, outcome,
+                    notices: Vec::new(),
                 })
             }
             StandingOrderOp::Revoke { .. } => {
@@ -510,15 +518,40 @@ impl NativeOrderRuntime {
         at.canon(&mut logical);
         encode_notice_kind(kind, &mut logical);
         let id = Digest32::of("forl.native-order.notice.v1", &logical.into_bytes());
-        if self.notices.contains_key(&id) {
+        if self.emitted_notices.contains(&id) {
             return Ok(());
+        }
+        if self.emitted_notices.len() >= self.limits.max_receipts {
+            return Err(OrderError::ReceiptCapacity);
         }
         if self.notices.len() >= self.limits.max_notices {
             return Err(OrderError::NoticeCapacity);
         }
+        let ordinary_wake_requested = match kind {
+            OrderNoticeKind::Escalated => true,
+            OrderNoticeKind::Expiring => order.escalate_when.iter().any(|trigger|
+                matches!(trigger, WakeTrigger::OrderExpiring { order: id } if id == &order.id)),
+            OrderNoticeKind::FallbackFired { infeasible } => order.escalate_when.iter().any(|trigger|
+                matches!(trigger, WakeTrigger::OrderFallbackFired { order: id, infeasible: wanted }
+                    if id == &order.id && *wanted == infeasible)),
+            _ => false,
+        };
+        let attention = match kind {
+            OrderNoticeKind::Escalated => OrderNoticeAttention::Ordinary,
+            OrderNoticeKind::FallbackFired { infeasible: false } => {
+                if ordinary_wake_requested { OrderNoticeAttention::Ordinary }
+                else { OrderNoticeAttention::Informational }
+            }
+            _ => OrderNoticeAttention::Mandatory,
+        };
         self.notices.insert(id, OrderNotice {
-            id, seat: order.seat.clone(), scope: order.scope, order: order.id.clone(), at, kind,
+            id, world: self.world.clone(), seat: order.seat.clone(), scope: order.scope,
+            order: order.id.clone(), at, kind, attention, ordinary_wake_requested,
         });
+        // A same-tick owner response can retry a fallback after acknowledging
+        // its Class-7 notice. Preserve the occurrence identity so Class 9
+        // cannot resurrect the exact notice in only one of the two inboxes.
+        self.emitted_notices.insert(id);
         Ok(())
     }
 
@@ -591,16 +624,10 @@ impl NativeOrderRuntime {
         out.field(&applied.into_bytes());
         let mut notices = Encoder::new();
         for notice in self.notices.values() {
-            let mut row = Encoder::new();
-            row.field(notice.id.as_bytes());
-            notice.seat.canon(&mut row);
-            notice.scope.canon(&mut row);
-            notice.order.canon(&mut row);
-            notice.at.canon(&mut row);
-            encode_notice_kind(notice.kind, &mut row);
-            notices.field(&row.into_bytes());
+            notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
+        self.emitted_notices.canon(&mut out);
         Digest32::of("forl.native-order.runtime.provisional.v1", &out.into_bytes())
     }
 }
@@ -610,10 +637,11 @@ pub(super) fn observation(outcome: OrderOutcome) -> OrderDispatch {
         effect: OperationalEffect::Observation(outcome.digest()),
         generated: Vec::new(),
         outcome,
+        notices: Vec::new(),
     }
 }
 
-fn encode_notice_kind(kind: OrderNoticeKind, out: &mut Encoder) {
+pub(super) fn encode_notice_kind(kind: OrderNoticeKind, out: &mut Encoder) {
     out.field(&[match kind {
         OrderNoticeKind::Expiring => 0,
         OrderNoticeKind::Expired => 1,

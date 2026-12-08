@@ -67,6 +67,7 @@ impl NativeOrderRuntime {
             used_ids: BTreeSet::new(),
             applied: BTreeMap::new(),
             notices: BTreeMap::new(),
+            emitted_notices: BTreeSet::new(),
             limits,
             history: Digest32::of("forl.native-order.genesis.v1", &initial.into_bytes()),
         })

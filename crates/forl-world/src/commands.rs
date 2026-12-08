@@ -19,7 +19,7 @@ use crate::decisions::{
 };
 use crate::orders::{
     NativeOrderRuntime, OrderAdapter, OrderAdmissionError, OrderDispatch, OrderError,
-    OrderEvent, OrderOutcome, OrderRuntimeLimits, OrderSeat, ScopeDefinition,
+    OrderEvent, OrderNotice, OrderOutcome, OrderRuntimeLimits, OrderSeat, ScopeDefinition,
 };
 use crate::scheduling::OperationalEffect;
 use forl_clock::{EventKey, PriorityOrder, ScheduledEvent, WithinClass};
@@ -35,6 +35,9 @@ use std::collections::BTreeMap;
 pub enum NativeCommand<A> {
     Direct(A),
     Order(StandingOrderOp),
+    /// A built-in no-op that never invokes control or order action handlers. It
+    /// remains available when a wake only delivers mandatory owner notices.
+    Abstain,
 }
 
 impl<A: DecisionAction> DecisionAction for NativeCommand<A> {
@@ -49,9 +52,44 @@ impl<A: DecisionAction> DecisionAction for NativeCommand<A> {
                 out.field(&[1]);
                 operation.canon(&mut out);
             }
+            Self::Abstain => out.field(&[2]),
         }
         Digest32::of("forl.native-command.request.provisional.v1", &out.into_bytes())
     }
+}
+
+/// Trusted wake classification issued by the native wake router. This only
+/// limits economic command admission; it is not an authority grant. The host
+/// binds it to one successfully issued seat/wake context, never actor input.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CommandAccess {
+    economic_allowed: bool,
+    budget_exhausted: bool,
+}
+
+impl CommandAccess {
+    pub(crate) const fn ordinary() -> Self {
+        Self { economic_allowed: true, budget_exhausted: false }
+    }
+
+    pub(crate) const fn notice_only(exhausted: bool) -> Self {
+        Self { economic_allowed: false, budget_exhausted: exhausted }
+    }
+
+    pub const fn economic_allowed(&self) -> bool { self.economic_allowed }
+    pub const fn budget_exhausted(&self) -> bool { self.budget_exhausted }
+
+    fn digest(&self) -> Digest32 {
+        Digest32::of("forl.native-command.access.provisional.v1", &[
+            u8::from(self.economic_allowed), u8::from(self.budget_exhausted),
+        ])
+    }
+}
+
+#[derive(Clone)]
+struct IssuedCommandAccess {
+    wake: Digest32,
+    access: CommandAccess,
 }
 
 /// Trusted configuration covering every resource any action in the scope can
@@ -105,6 +143,9 @@ pub struct CommandDispatch {
     pub outcome: DecisionOutcome,
     pub order_outcome: Option<OrderOutcome>,
     pub generated: Vec<ScheduledEvent<OrderEvent>>,
+    /// Only notices emitted by this accepted command. Replays and refusals
+    /// carry no delivery outbox; pending acknowledgments remain in orders.
+    pub notices: Vec<OrderNotice>,
 }
 
 /// Keep all of this owned state in the enclosing native driver's checkpoint.
@@ -118,6 +159,7 @@ pub struct NativeCommandRuntime<C> {
     claims: BTreeMap<OrderScope, Vec<ResourceClaim>>,
     allowance: IrCost,
     configuration: Digest32,
+    access: BTreeMap<SeatId, Option<IssuedCommandAccess>>,
 }
 
 impl<C> NativeCommandRuntime<C> {
@@ -131,6 +173,7 @@ impl<C> NativeCommandRuntime<C> {
         allowance: IrCost,
         control: C,
     ) -> Result<Self, CommandAdmissionError> {
+        let access = seats.iter().map(|seat| (seat.seat.clone(), None)).collect();
         let order_seats = seats.iter().map(|seat| OrderSeat {
             seat: seat.seat.clone(), role: seat.role.clone(),
         }).collect();
@@ -164,7 +207,7 @@ impl<C> NativeCommandRuntime<C> {
         let configuration = Digest32::of(
             "forl.native-command.configuration.provisional.v1", &config.into_bytes(),
         );
-        Ok(Self { decisions, orders, control, claims, allowance, configuration })
+        Ok(Self { decisions, orders, control, claims, allowance, configuration, access })
     }
 
     pub fn issue_wake(
@@ -173,7 +216,23 @@ impl<C> NativeCommandRuntime<C> {
         seat: &SeatId,
         at: SimTimeNs,
     ) -> Result<WakeContext, DecisionAdmissionError> {
-        self.decisions.issue_wake(timeline, seat, at)
+        self.issue_wake_with_access(timeline, seat, at, CommandAccess::ordinary())
+    }
+
+    /// Bind trusted command access only after the coordinator successfully
+    /// freezes this wake. A failed or duplicate issuance cannot change access
+    /// for an outstanding context, and the map never grows beyond its seats.
+    pub fn issue_wake_with_access(
+        &mut self,
+        timeline: &ObservationTimeline,
+        seat: &SeatId,
+        at: SimTimeNs,
+        access: CommandAccess,
+    ) -> Result<WakeContext, DecisionAdmissionError> {
+        let wake = self.decisions.issue_wake(timeline, seat, at)?;
+        *self.access.get_mut(seat).expect("successfully issued wake has a registered seat") =
+            Some(IssuedCommandAccess { wake: wake.id(), access });
+        Ok(wake)
     }
 
     /// Direct commands and order operations count toward this one whole-batch
@@ -205,6 +264,9 @@ impl<C> NativeCommandRuntime<C> {
         C: OrderAdapter<'world>
             + DecisionAdapter<'world, A, Error = <C as OrderAdapter<'world>>::Error>,
     {
+        let access = self.access.get(&decision.identity().seat).and_then(Option::as_ref)
+            .filter(|access| access.wake == decision.identity().wake)
+            .ok_or(DecisionError::InvalidEvent)?;
         let mut candidate = CommandAttempt {
             orders: self.orders.clone(),
             control: self.control.clone(),
@@ -212,6 +274,8 @@ impl<C> NativeCommandRuntime<C> {
             timeline,
             move_index: decision.identity().index,
             allowance: self.allowance,
+            seat: &decision.identity().seat,
+            access,
             output: OrderOutput::default(),
         };
         let dispatched = self.decisions.execute(
@@ -226,6 +290,7 @@ impl<C> NativeCommandRuntime<C> {
             outcome: dispatched.outcome,
             order_outcome: candidate.output.outcome,
             generated: candidate.output.generated,
+            notices: candidate.output.notices,
         })
     }
 
@@ -276,6 +341,21 @@ impl<C> NativeCommandRuntime<C> {
         out.field(self.orders.evaluator_digest().as_bytes());
         out.field(<C as OrderAdapter<'world>>::digest(&self.control).as_bytes());
         out.field(self.configuration.as_bytes());
+        let mut access = Encoder::new();
+        for (seat, issued) in &self.access {
+            let mut row = Encoder::new();
+            seat.canon(&mut row);
+            match issued {
+                None => row.field(&[0]),
+                Some(issued) => {
+                    row.field(&[1]);
+                    row.field(issued.wake.as_bytes());
+                    row.field(issued.access.digest().as_bytes());
+                }
+            }
+            access.field(&row.into_bytes());
+        }
+        out.field(&access.into_bytes());
         Digest32::of("forl.native-command.runtime.provisional.v1", &out.into_bytes())
     }
 }
@@ -284,6 +364,7 @@ impl<C> NativeCommandRuntime<C> {
 struct OrderOutput {
     outcome: Option<OrderOutcome>,
     generated: Vec<ScheduledEvent<OrderEvent>>,
+    notices: Vec<OrderNotice>,
 }
 
 #[derive(Clone)]
@@ -294,7 +375,27 @@ struct CommandAttempt<'input, C> {
     timeline: &'input ObservationTimeline,
     move_index: u32,
     allowance: IrCost,
+    seat: &'input SeatId,
+    access: &'input IssuedCommandAccess,
     output: OrderOutput,
+}
+
+impl<C> CommandAttempt<'_, C> {
+    fn check_access<A>(
+        &self, wake: &WakeContext, command: &NativeCommand<A>,
+    ) -> Result<(), DecisionRefusal> {
+        if wake.seat() != self.seat || wake.id() != self.access.wake {
+            return Err(DecisionRefusal::PrecheckFailed);
+        }
+        if matches!(command, NativeCommand::Abstain) || self.access.access.economic_allowed() {
+            return Ok(());
+        }
+        Err(if self.access.access.budget_exhausted() {
+            DecisionRefusal::WakeBudgetExhausted
+        } else {
+            DecisionRefusal::PrecheckFailed
+        })
+    }
 }
 
 impl<'world, A, C> DecisionAdapter<'world, NativeCommand<A>> for CommandAttempt<'_, C>
@@ -310,6 +411,9 @@ where
         out.field(self.orders.evaluator_digest().as_bytes());
         out.field(<C as OrderAdapter<'world>>::digest(&self.control).as_bytes());
         out.field(<C as DecisionAdapter<'world, A>>::digest(&self.control).as_bytes());
+        self.seat.canon(&mut out);
+        out.field(self.access.wake.as_bytes());
+        out.field(self.access.access.digest().as_bytes());
         match &self.output.outcome {
             None => out.field(&[0]),
             Some(outcome) => {
@@ -317,7 +421,12 @@ where
                 out.field(outcome.digest().as_bytes());
             }
         }
-        for event in &self.output.generated { out.field(event.digest().as_bytes()); }
+        let mut generated = Encoder::new();
+        for event in &self.output.generated { generated.field(event.digest().as_bytes()); }
+        out.field(&generated.into_bytes());
+        let mut notices = Encoder::new();
+        for notice in &self.output.notices { notices.field(notice.digest().as_bytes()); }
+        out.field(&notices.into_bytes());
         Digest32::of("forl.native-command.attempt.provisional.v1", &out.into_bytes())
     }
 
@@ -328,7 +437,9 @@ where
         command: &NativeCommand<A>,
         meter: &mut dyn WorkMeter,
     ) -> Result<Vec<ResourceClaim>, MoveFailure<Self::Error>> {
+        self.check_access(wake, command).map_err(MoveFailure::Refused)?;
         match command {
+            NativeCommand::Abstain => Ok(Vec::new()),
             NativeCommand::Direct(action) =>
                 <C as DecisionAdapter<'world, A>>::claims(&self.control, state, wake, action, meter)
                     .map_err(direct_failure),
@@ -352,7 +463,9 @@ where
         command: &NativeCommand<A>,
         meter: &mut dyn WorkMeter,
     ) -> Result<OperationalEffect, MoveFailure<Self::Error>> {
+        self.check_access(wake, command).map_err(MoveFailure::Refused)?;
         match command {
+            NativeCommand::Abstain => Ok(OperationalEffect::Observation(command.digest())),
             NativeCommand::Direct(action) =>
                 <C as DecisionAdapter<'world, A>>::apply(&mut self.control, state, wake, action, meter)
                     .map_err(direct_failure),
@@ -374,6 +487,7 @@ where
                 }
                 self.output.outcome = Some(dispatched.outcome);
                 self.output.generated = dispatched.generated;
+                self.output.notices = dispatched.notices;
                 Ok(dispatched.effect)
             }
         }
@@ -387,3 +501,6 @@ fn direct_failure<E>(failure: MoveFailure<E>) -> MoveFailure<CommandError<E>> {
         MoveFailure::Fatal(error) => MoveFailure::Fatal(CommandError::Direct(error)),
     }
 }
+
+#[cfg(test)]
+mod tests;

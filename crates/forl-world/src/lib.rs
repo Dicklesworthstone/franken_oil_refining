@@ -14,6 +14,7 @@ pub mod linefill;
 pub mod observations;
 pub mod orders;
 pub mod scheduling;
+pub mod wakes;
 mod settlement;
 pub mod blend_search;
 

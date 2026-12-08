@@ -110,7 +110,7 @@ impl NativeOrderRuntime {
                 let outcome = self.execution_outcome(
                     event, &order, Some((OrderActionKind::Reference, reference)), OrderStatus::Executed,
                 );
-                return Ok(OrderDispatch { effect, generated: Vec::new(), outcome });
+                return Ok(OrderDispatch { effect, generated: Vec::new(), outcome, notices: Vec::new() });
             }
             return Ok(observation(self.execution_outcome(event, &order, None, OrderStatus::Blocked)));
         }
@@ -150,7 +150,7 @@ impl NativeOrderRuntime {
                 state.blocked = false;
                 state.pending_fallback = None;
                 let outcome = self.execution_outcome(event, &order, Some((kind, &action)), OrderStatus::Executed);
-                return Ok(OrderDispatch { effect, generated: Vec::new(), outcome });
+                return Ok(OrderDispatch { effect, generated: Vec::new(), outcome, notices: Vec::new() });
             }
             // A current envelope/feasibility refusal of a selected rule does not
             // mutate native state. Its checked fallback gets a separate attempt.
@@ -167,7 +167,7 @@ impl NativeOrderRuntime {
             let outcome = self.execution_outcome(
                 event, &order, Some((OrderActionKind::Fallback, action)), OrderStatus::Executed,
             );
-            return Ok(OrderDispatch { effect, generated: Vec::new(), outcome });
+            return Ok(OrderDispatch { effect, generated: Vec::new(), outcome, notices: Vec::new() });
         }
 
         // A failed fallback is not permission to act. Preserve it for a later
@@ -184,7 +184,7 @@ impl NativeOrderRuntime {
             let outcome = self.execution_outcome(
                 event, &order, Some((OrderActionKind::Reference, reference)), OrderStatus::Executed,
             );
-            return Ok(OrderDispatch { effect, generated: Vec::new(), outcome });
+            return Ok(OrderDispatch { effect, generated: Vec::new(), outcome, notices: Vec::new() });
         }
         // Both attempts refused: the physical/control clones are unchanged.
         // The accepted observation effect records the blocked scope and notice.

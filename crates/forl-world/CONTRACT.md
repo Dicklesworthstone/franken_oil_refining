@@ -1055,16 +1055,76 @@ pending on an authorized RCH worker or DSR host:
 
     cargo test --locked -p forl-world --test command_admission
 
+## Owner exception wakes and economic attention
+
+`wakes::NativeWakeRuntime` connects accepted native order notices to Class-8
+owner attention. Each declared clock and order trigger at the same seat/time
+joins one immutable wake occurrence. The merged reasons live in the cloned,
+digest-bound runtime, so a later Class-1 or Class-7 notice cannot invalidate a
+payload already queued by a clock. Delivery follows the declared role/seat
+order. The host supplies observation publication at every new wake boundary;
+publication requirements are returned separately from the wake events.
+
+An accepted ordinary delivery spends at most one season credit, regardless of
+how many causes joined it. An exhausted ordinary-only request produces a710
+acknowledgement with exit4 and opens no command context. Mandatory owner notices
+have a separate complete inbox and remain deliverable with zero ordinary
+credits. They remain until authenticated acknowledgement and never disappear
+into a truncated observation delta. Acknowledgement clears no native scope
+block. Capacity/work failures publish no partial inbox, budget charge, receipt
+or wake slot; the enclosing native boundary also rolls back all of this state.
+
+The order runtime now returns only newly emitted notices in each accepted
+`OrderDispatch`/`CommandDispatch`. Replay and refused commands have no notice
+outbox. A notice seals its world, owner, occurrence, importance and whether the
+admitted order actually requested an ordinary response. In particular, an
+ordinary feasible fallback does not request a wake unless its matching trigger
+was authored. Expiry, renewal, revocation, critical conditions and infeasible
+fallbacks retain mandatory delivery independently of those authored triggers.
+
+Class-1 and Class-7 notices can schedule a later Class-8 event at their own
+instant. Class-9 notices become available in the owner inbox immediately after
+acceptance. A later wake requires an explicit host-supplied followup time; the
+runtime never inserts a retrograde event or invents physical advancement.
+Bounded receipts in both the order runtime and wake router prevent reingestion
+or a same-tick fallback retry from resurrecting an acknowledged notice.
+
+`commands::NativeCommandRuntime::issue_wake_with_access` binds the router's
+opaque command permission to exactly one issued seat/wake. A notice-only wake
+permits the built-in `NativeCommand::Abstain`, which calls no action handler
+and claims no resources. Direct actions and all order operations still require
+an admitted ordinary cause: once the allowance is exhausted they refuse710
+individually, before control checks or order lookup. Without an ordinary cause
+but with credits remaining they refuse702. The existing whole-batch move cap,
+citations, canonical order and successful-move resource ledger still apply.
+Failed wake issuance cannot upgrade an outstanding context's permission.
+
+This is a finite, in-memory single-season host component for BD-161. It does not
+declare the canonical durable ObligationQueue, acknowledgement cursors,
+deadlines, paging, generic cascade policy or a complete ActorPort. Full frozen
+actor snapshots remain separate from mandatory payloads; they are not presented
+as bounded observation deltas. No new layer dependency or durable schema is
+introduced. Source regression coverage includes native notice classification,
+coalescing, budget isolation, replay, owner checks, capacity rollback and exact
+wake permissions. Native compilation and execution remain pending on an
+authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime --test wake_runtime
+```
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "commands", paths = ["src/commands.rs"] },
+  { name = "commands", paths = ["src/commands.rs", "src/commands/**/*.rs"] },
   { name = "decisions", paths = ["src/decisions.rs"] },
   { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
   { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },
+  { name = "wakes", paths = ["src/wakes.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },
   { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },

@@ -26,7 +26,7 @@ use forl_world::OperationalState;
 use forl_world::decisions::{DecisionRefusal, MoveFailure};
 use forl_world::orders::{
     CriticalGuard, NativeOrderRuntime, OrderActionKind, OrderAdapter, OrderDispatch,
-    OrderError, OrderEvent, OrderNoticeKind, OrderRuntimeLimits, OrderSeat, OrderStatus,
+    OrderError, OrderEvent, OrderNoticeAttention, OrderNoticeKind, OrderRuntimeLimits, OrderSeat, OrderStatus,
     ScopeDefinition,
 };
 use forl_world::scheduling::OperationalEffect;
@@ -299,6 +299,7 @@ fn raw_operations_cannot_bypass_policy_admission_or_the_frozen_catalog() {
         assert_eq!((refusal.code, refusal.exit), (code, if code == 711 { 3 } else { 2 }));
         assert!(!rejected.outcome.is_applied());
         assert!(rejected.generated.is_empty());
+        assert!(rejected.notices.is_empty(), "a refusal must not publish a notice outbox");
         assert!(adapter.applied.is_empty());
         assert_eq!((state.digest(), state.head()), physical_before);
     }
@@ -433,6 +434,7 @@ fn replay_is_a_noop_but_a_later_occurrence_executes_again() {
     let replay = handle(&mut runtime, &mut state, &observations, &first, &mut adapter).unwrap();
     assert!(replay.outcome.is_replay());
     assert!(replay.generated.is_empty());
+    assert!(replay.notices.is_empty(), "replay cannot redeliver an accepted notice");
     assert_eq!((runtime.evaluator_digest(), state.digest(), adapter.digest()), before);
     assert_eq!(adapter.applied, vec![(PRIMARY, 1)]);
 
@@ -752,5 +754,253 @@ fn admitted_replacement_cannot_be_shadowed_by_the_retired_orders_pending_fallbac
     assert_eq!(executed.outcome.order(), Some(&next.id));
     assert_eq!(executed.outcome.action_kind(), Some(OrderActionKind::Rule { index: 0 }));
     assert_eq!(adapter.applied, vec![(REFERENCE, 3), (SECONDARY, 1)]);
+    assert!(!runtime.is_blocked(scope()));
+}
+
+#[test]
+fn a_feasible_fallback_requests_attention_only_when_the_admitted_order_asks_for_it() {
+    let materials = native::Materials::new();
+    for authored_trigger in [false, true] {
+        let mut runtime = runtime();
+        let mut observations = timeline(None, FreshnessPolicy::Unlimited);
+        let mut adapter = RecordingAdapter::default();
+        let mut state = physical_at(&materials, 0);
+        let mut policy = order("order-fallback-attention");
+        // A request for an infeasible fallback must not turn every successful
+        // fallback while the reading is unavailable into an economic wake.
+        policy.escalate_when.push(WakeTrigger::OrderFallbackFired {
+            order: policy.id.clone(), infeasible: !authored_trigger,
+        });
+        let installed = install(&mut runtime, &mut state, &observations, &mut adapter, policy);
+        assert!(installed.notices.is_empty());
+        observations.advance_to(SimTimeNs(HOUR)).unwrap();
+        state = physical_at(&materials, HOUR);
+        let first = runtime.execution_event(scope(), SimTimeNs(HOUR)).unwrap();
+        let dispatch = handle(&mut runtime, &mut state, &observations, &first, &mut adapter).unwrap();
+        assert_eq!(dispatch.notices.len(), 1);
+        let notice = &dispatch.notices[0];
+        assert_eq!(notice.world(), &world());
+        assert_eq!(notice.seat(), &owner());
+        assert_eq!(notice.scope(), scope());
+        assert_eq!(notice.kind(), OrderNoticeKind::FallbackFired { infeasible: false });
+        assert_eq!(notice.ordinary_wake_requested(), authored_trigger);
+        assert_eq!(notice.attention(), if authored_trigger {
+            OrderNoticeAttention::Ordinary
+        } else {
+            OrderNoticeAttention::Informational
+        });
+        assert_eq!(runtime.notices(&owner()), dispatch.notices);
+        assert!(runtime.notices(&other()).is_empty());
+
+        // Retained older notices stay in the inbox; only the new occurrence is
+        // returned for routing from the next accepted native event.
+        observations.advance_to(SimTimeNs(2 * HOUR)).unwrap();
+        state = physical_at(&materials, 2 * HOUR);
+        let next = runtime.execution_event(scope(), SimTimeNs(2 * HOUR)).unwrap();
+        let later = handle(&mut runtime, &mut state, &observations, &next, &mut adapter).unwrap();
+        assert_eq!(later.notices.len(), 1);
+        assert_eq!(later.notices[0].at(), SimTimeNs(2 * HOUR));
+        assert_ne!(later.notices[0].id(), notice.id());
+        assert_ne!(later.notices[0].digest(), notice.digest());
+        assert_eq!(runtime.notices(&owner()).len(), 2);
+        assert!(runtime.acknowledge(&owner(), later.notices[0].id()).unwrap());
+        let before = (runtime.evaluator_digest(), state.digest(), adapter.digest());
+        let replay = handle(&mut runtime, &mut state, &observations, &next, &mut adapter).unwrap();
+        assert!(replay.outcome.is_replay());
+        assert!(replay.notices.is_empty());
+        assert_eq!((runtime.evaluator_digest(), state.digest(), adapter.digest()), before);
+        assert_eq!(runtime.notices(&owner()), dispatch.notices);
+    }
+}
+
+#[test]
+fn mandatory_lifecycle_delivery_is_separate_from_an_authored_economic_wake() {
+    let materials = native::Materials::new();
+    for authored_trigger in [false, true] {
+        let mut runtime = runtime();
+        let observations = timeline(Some(75), FreshnessPolicy::Unlimited);
+        let mut adapter = RecordingAdapter::default();
+        let mut state = physical_at(&materials, 0);
+        let mut policy = order("order-lifecycle-attention");
+        policy.expires = SimTimeNs(2 * HOUR);
+        policy.renew_lead_ns = SimDurationNs(2 * HOUR);
+        if authored_trigger {
+            policy.escalate_when.push(WakeTrigger::OrderExpiring { order: policy.id.clone() });
+        }
+        let install_event = operation(&runtime, 0, &owner(), 0, StandingOrderOp::Install(policy));
+        let installed = handle(&mut runtime, &mut state, &observations, &install_event, &mut adapter).unwrap();
+        assert_eq!(installed.outcome.status(), OrderStatus::Installed);
+        assert_eq!(installed.notices.len(), 1, "renewal is already due at Class-9 installation");
+        let renewal = &installed.notices[0];
+        assert_eq!(renewal.kind(), OrderNoticeKind::Expiring);
+        assert_eq!(renewal.at(), SimTimeNs(0));
+        assert_eq!(renewal.attention(), OrderNoticeAttention::Mandatory);
+        assert_eq!(renewal.ordinary_wake_requested(), authored_trigger);
+        let replay = handle(&mut runtime, &mut state, &observations, &install_event, &mut adapter).unwrap();
+        assert!(replay.outcome.is_replay());
+        assert!(replay.notices.is_empty());
+
+        let expiry = installed.generated.iter().find(|event|
+            event.key().t == SimTimeNs(2 * HOUR) && event.key().class == PriorityClass::Expire
+        ).unwrap();
+        state = physical_at(&materials, 2 * HOUR);
+        // Expiry remains deliverable before publication at its native Class-1
+        // boundary; it needs no fresh economic observation to invalidate policy.
+        let expired = handle(&mut runtime, &mut state, &observations, expiry, &mut adapter).unwrap();
+        assert_eq!(expired.outcome.status(), OrderStatus::Expired);
+        assert_eq!(expired.notices.len(), 1);
+        assert_eq!(expired.notices[0].kind(), OrderNoticeKind::Expired);
+        assert_eq!(expired.notices[0].attention(), OrderNoticeAttention::Mandatory);
+        assert!(!expired.notices[0].ordinary_wake_requested());
+        assert_eq!(runtime.notices(&owner()).len(), 2);
+        assert!(adapter.applied.is_empty());
+    }
+}
+
+#[test]
+fn one_accepted_native_event_emits_all_critical_escalation_and_failed_fallback_notices() {
+    let materials = native::Materials::new();
+    let mut runtime = runtime();
+    let mut observations = timeline(None, FreshnessPolicy::Unlimited);
+    let mut adapter = RecordingAdapter {
+        refused: [FALLBACK].into_iter().collect(), ..RecordingAdapter::default()
+    };
+    let mut state = physical_at(&materials, 0);
+    let mut policy = order("order-combined-attention");
+    policy.escalate_when.push(WakeTrigger::OrderFallbackFired {
+        order: policy.id.clone(), infeasible: true,
+    });
+    install(&mut runtime, &mut state, &observations, &mut adapter, policy);
+    let stamp = QuadTemporalStamp::new(
+        TimeAxis::Sim(world()), (SimTimeNs(HOUR), SimTimeNs(8 * HOUR)),
+        Some(SimTimeNs(HOUR)), SimTimeNs(HOUR), SimTimeNs(HOUR), None,
+    ).unwrap();
+    observations.queue_observation(ObservationRecord::new(
+        safety_channel_id(), ObservationKey { sample: 2, revision: 0 },
+        stamp, Rational::from_int(99), false,
+    )).unwrap();
+    observations.advance_to(SimTimeNs(HOUR)).unwrap();
+    state = physical_at(&materials, HOUR);
+    let tick = runtime.execution_event(scope(), SimTimeNs(HOUR)).unwrap();
+    let dispatch = handle(&mut runtime, &mut state, &observations, &tick, &mut adapter).unwrap();
+    assert_eq!(dispatch.notices.len(), 3);
+    assert_eq!(runtime.notices(&owner()), dispatch.notices);
+    for notice in &dispatch.notices {
+        assert_eq!(notice.world(), &world());
+        assert_eq!(notice.seat(), &owner());
+        assert_eq!(notice.at(), SimTimeNs(HOUR));
+        let (attention, ordinary) = match notice.kind() {
+            OrderNoticeKind::Critical => (OrderNoticeAttention::Mandatory, false),
+            OrderNoticeKind::Escalated => (OrderNoticeAttention::Ordinary, true),
+            OrderNoticeKind::FallbackFired { infeasible: true } =>
+                (OrderNoticeAttention::Mandatory, true),
+            other => panic!("unexpected notice: {other:?}"),
+        };
+        assert_eq!(notice.attention(), attention);
+        assert_eq!(notice.ordinary_wake_requested(), ordinary);
+    }
+    assert_eq!(dispatch.outcome.action_kind(), Some(OrderActionKind::Reference));
+    assert!(dispatch.outcome.is_blocked());
+    assert_eq!(adapter.applied, vec![(REFERENCE, 3)]);
+    let replay = handle(&mut runtime, &mut state, &observations, &tick, &mut adapter).unwrap();
+    assert!(replay.notices.is_empty());
+    assert_eq!(runtime.notices(&owner()).len(), 3);
+}
+
+#[test]
+fn acknowledged_fallback_notice_cannot_resurrect_during_same_tick_owner_retry() {
+    let materials = native::Materials::new();
+    let mut runtime = runtime();
+    let mut observations = timeline(None, FreshnessPolicy::Unlimited);
+    let mut adapter = RecordingAdapter {
+        refused: [FALLBACK].into_iter().collect(), ..RecordingAdapter::default()
+    };
+    let mut state = physical_at(&materials, 0);
+    let policy = order("order-acknowledged-fallback");
+    install(&mut runtime, &mut state, &observations, &mut adapter, policy.clone());
+    observations.advance_to(SimTimeNs(HOUR)).unwrap();
+    state = physical_at(&materials, HOUR);
+    let automatic = runtime.execution_event(scope(), SimTimeNs(HOUR)).unwrap();
+    let failed = handle(&mut runtime, &mut state, &observations, &automatic, &mut adapter).unwrap();
+    assert_eq!(failed.notices.len(), 1);
+    assert_eq!(failed.notices[0].kind(), OrderNoticeKind::FallbackFired { infeasible: true });
+    let acknowledged_id = failed.notices[0].id();
+    assert!(runtime.acknowledge(&owner(), acknowledged_id).unwrap());
+    assert!(runtime.notices(&owner()).is_empty());
+    assert!(runtime.is_blocked(scope()));
+
+    // The owner can retry at Class 9 after acknowledging the Class-7 failure.
+    // The new revocation is deliverable; the identical acknowledged fallback
+    // occurrence must remain absent from both the pending inbox and outbox.
+    let retry = operation(&runtime, HOUR, &owner(), 0, StandingOrderOp::Revoke {
+        id: policy.id.clone(), reason: "checked same-tick owner retry".into(),
+    });
+    let retried = handle(&mut runtime, &mut state, &observations, &retry, &mut adapter).unwrap();
+    assert_eq!(retried.outcome.status(), OrderStatus::Revoked);
+    assert_eq!(retried.outcome.action_kind(), Some(OrderActionKind::Reference));
+    assert!(retried.outcome.is_blocked());
+    assert_eq!(retried.notices.len(), 1);
+    assert_eq!(retried.notices[0].kind(), OrderNoticeKind::Revoked);
+    assert_ne!(retried.notices[0].id(), acknowledged_id);
+    assert_eq!(runtime.notices(&owner()), retried.notices);
+    assert_eq!(adapter.applied, vec![(REFERENCE, 3), (REFERENCE, 3)]);
+    assert!(!runtime.acknowledge(&owner(), acknowledged_id).unwrap());
+    assert!(runtime.acknowledge(&owner(), retried.notices[0].id()).unwrap());
+
+    let another = operation(&runtime, HOUR, &owner(), 1, StandingOrderOp::Revoke {
+        id: policy.id.clone(), reason: "second checked same-tick retry".into(),
+    });
+    let duplicate = handle(&mut runtime, &mut state, &observations, &another, &mut adapter).unwrap();
+    assert!(duplicate.notices.is_empty());
+    assert!(runtime.notices(&owner()).is_empty());
+    assert!(runtime.is_blocked(scope()));
+
+    // A later failed retry is a distinct logical occurrence and must still be
+    // delivered; tombstones cannot suppress new information at a later tick.
+    observations.advance_to(SimTimeNs(2 * HOUR)).unwrap();
+    state = physical_at(&materials, 2 * HOUR);
+    let later = operation(&runtime, 2 * HOUR, &owner(), 0, StandingOrderOp::Revoke {
+        id: policy.id, reason: "later checked owner retry".into(),
+    });
+    let later = handle(&mut runtime, &mut state, &observations, &later, &mut adapter).unwrap();
+    assert_eq!(later.notices.len(), 2);
+    let failure = later.notices.iter().find(|notice|
+        notice.kind() == OrderNoticeKind::FallbackFired { infeasible: true }).unwrap();
+    assert_ne!(failure.id(), acknowledged_id);
+    assert_eq!(failure.at(), SimTimeNs(2 * HOUR));
+    assert!(runtime.is_blocked(scope()));
+}
+
+#[test]
+fn lifetime_notice_receipt_capacity_rolls_back_the_entire_multi_notice_event() {
+    let materials = native::Materials::new();
+    let mut runtime = runtime_with(vec![catalog()], OrderRuntimeLimits {
+        max_receipts: 2, ..OrderRuntimeLimits::default()
+    });
+    let mut observations = timeline(None, FreshnessPolicy::Unlimited);
+    let mut adapter = RecordingAdapter {
+        refused: [FALLBACK].into_iter().collect(), ..RecordingAdapter::default()
+    };
+    let mut state = physical_at(&materials, 0);
+    install(&mut runtime, &mut state, &observations, &mut adapter, order("order-receipt-cap"));
+    let stamp = QuadTemporalStamp::new(
+        TimeAxis::Sim(world()), (SimTimeNs(HOUR), SimTimeNs(8 * HOUR)),
+        Some(SimTimeNs(HOUR)), SimTimeNs(HOUR), SimTimeNs(HOUR), None,
+    ).unwrap();
+    observations.queue_observation(ObservationRecord::new(
+        safety_channel_id(), ObservationKey { sample: 2, revision: 0 },
+        stamp, Rational::from_int(99), false,
+    )).unwrap();
+    observations.advance_to(SimTimeNs(HOUR)).unwrap();
+    state = physical_at(&materials, HOUR);
+    let tick = runtime.execution_event(scope(), SimTimeNs(HOUR)).unwrap();
+    // Only the installation has an event receipt, so the failure comes from
+    // this event's three notice receipts (critical, escalation, fallback).
+    let before = (runtime.evaluator_digest(), state.digest(), state.head(), adapter.digest());
+    assert!(matches!(handle(&mut runtime, &mut state, &observations, &tick, &mut adapter),
+        Err(OrderError::ReceiptCapacity)));
+    assert_eq!((runtime.evaluator_digest(), state.digest(), state.head(), adapter.digest()), before);
+    assert!(runtime.notices(&owner()).is_empty());
+    assert!(adapter.applied.is_empty());
     assert!(!runtime.is_blocked(scope()));
 }

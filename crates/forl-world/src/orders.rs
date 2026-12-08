@@ -77,6 +77,8 @@ pub struct ScopeDefinition {
 pub struct OrderRuntimeLimits {
     /// Lifetime unique order ids; ids are never recycled into old receipts.
     pub max_orders: usize,
+    /// Bounds applied event receipts and, separately, lifetime notice IDs.
+    /// Acknowledgement never makes a logical occurrence reusable.
     pub max_receipts: usize,
     pub max_notices: usize,
 }
@@ -273,24 +275,54 @@ pub enum OrderNoticeKind {
     FallbackFired { infeasible: bool },
 }
 
+/// Delivery importance is sealed by the admitted order and native execution.
+/// Informational fallbacks do not request a wake on every ordinary tick.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderNoticeAttention {
+    Informational,
+    Ordinary,
+    Mandatory,
+}
+
 /// Owned notices are returned only to the authenticated owner. IDs do not bind
 /// snapshot values, rule results or physical/evaluator commitments.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrderNotice {
     id: Digest32,
+    world: WorldId,
     seat: SeatId,
     scope: OrderScope,
     order: StandingOrderId,
     at: SimTimeNs,
     kind: OrderNoticeKind,
+    attention: OrderNoticeAttention,
+    ordinary_wake_requested: bool,
 }
 impl OrderNotice {
     pub fn id(&self) -> Digest32 { self.id }
+    pub fn world(&self) -> &WorldId { &self.world }
     pub fn seat(&self) -> &SeatId { &self.seat }
     pub fn scope(&self) -> OrderScope { self.scope }
     pub fn order(&self) -> &StandingOrderId { &self.order }
     pub fn at(&self) -> SimTimeNs { self.at }
     pub fn kind(&self) -> OrderNoticeKind { self.kind }
+    pub fn attention(&self) -> OrderNoticeAttention { self.attention }
+    /// An authored trigger may request an economic response to a notice that
+    /// must also be delivered independently of the ordinary wake budget.
+    pub fn ordinary_wake_requested(&self) -> bool { self.ordinary_wake_requested }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        out.field(self.id.as_bytes());
+        out.field(self.world.as_str().as_bytes());
+        self.seat.canon(&mut out);
+        self.scope.canon(&mut out);
+        self.order.canon(&mut out);
+        self.at.canon(&mut out);
+        runtime::encode_notice_kind(self.kind, &mut out);
+        out.field(&[self.attention as u8, u8::from(self.ordinary_wake_requested)]);
+        Digest32::of("forl.native-order.notice-payload.provisional.v1", &out.into_bytes())
+    }
 }
 
 #[derive(Clone)]
@@ -349,6 +381,9 @@ pub struct OrderDispatch {
     pub effect: OperationalEffect,
     pub generated: Vec<ScheduledEvent<OrderEvent>>,
     pub outcome: OrderOutcome,
+    /// Only notices newly emitted by this accepted event. A replay has no
+    /// outbox, and a discarded outer boundary must discard these notices too.
+    pub notices: Vec<OrderNotice>,
 }
 
 #[derive(Clone)]
@@ -379,6 +414,7 @@ pub struct NativeOrderRuntime {
     used_ids: BTreeSet<StandingOrderId>,
     applied: BTreeMap<StableId, AppliedEvent>,
     notices: BTreeMap<Digest32, OrderNotice>,
+    emitted_notices: BTreeSet<Digest32>,
     limits: OrderRuntimeLimits,
     history: Digest32,
 }

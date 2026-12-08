@@ -180,6 +180,9 @@ pub enum DecisionRefusal {
     PrecheckFailed,
     InvalidCitation,
     AccessDenied,
+    /// An ordinary command cannot use a mandatory-only wake after the
+    /// configured economic attention budget has been exhausted.
+    WakeBudgetExhausted,
     /// Only a real requirement check in the supplied trusted adapter may use
     /// this variant. The coordinator does not itself implement those checks.
     HardRequirementBreach,
@@ -195,6 +198,7 @@ impl DecisionRefusal {
             Self::InvalidCitation => 510,
             Self::AccessDenied => 703,
             Self::HardRequirementBreach => 704,
+            Self::WakeBudgetExhausted => 710,
             Self::StandingOrder(refusal) => refusal.code,
             Self::PrecheckFailed | Self::SameTickConflict { .. } => 702,
         }
@@ -211,6 +215,7 @@ impl DecisionRefusal {
         match self {
             Self::PrecheckFailed => 2,
             Self::InvalidCitation => 3,
+            Self::WakeBudgetExhausted => 4,
             Self::SameTickConflict { .. } => 6,
             Self::AccessDenied | Self::HardRequirementBreach => 7,
             Self::StandingOrder(refusal) => refusal.exit,
