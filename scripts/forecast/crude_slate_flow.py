@@ -15,6 +15,10 @@ an exact nonnegative string or [low, high] string pair. A single feasible_path
 ties all months and both origins together. Individual ranges are sharp marginal
 projections over that same window. Assays are assumed constant within each
 origin, and applying reported receipts-or-inputs quality to charge is explicit.
+For uncertainty about domestic quality, use assays.domestic.candidates, a list
+of objects with unique id, api_gravity and sulfur_percent. Each candidate must
+fit the complete window. The report retains the possible domestic receipt
+intervals and the complete feasible flows conditional on each admitted assay.
 
 For archived controls, add --ledger DIR --store DIR and a sources object with
 one as_of timestamp. Each named charge, quality or stocks source declares the
@@ -178,7 +182,7 @@ def monthly_result(row, previous, following, imported_opening, declared_assays):
     return result, imported_closing
 
 
-def solve(case):
+def fixed_slate(case):
     fields(case, ("schema", "region", "unit", "assays", "tolerances", "opening_stock", "months"), "slate flow case")
     if case["schema"] != SCHEMA or case["region"] not in tuple(stock.REGIONS) or case["unit"] != stock.UNIT:
         eia.unsupported("expected a regional two-origin slate flow case in thousand barrels")
@@ -234,6 +238,49 @@ def solve(case):
         result, current = monthly_result(row, stocks[i], stocks[i+1], current, case["assays"])
         months.append(result)
     return dict(report, status="Feasible", months=months)
+
+
+def receipt_union(ranges):
+    """Keep holes between marginal volumes admitted by different assays."""
+    pieces = []
+    for low, high in sorted((Fraction(b["min"]), Fraction(b["max"])) for b in ranges):
+        if pieces and low <= pieces[-1].high:
+            pieces[-1] = stock.Bounds(pieces[-1].low, max(high, pieces[-1].high))
+        else:
+            pieces.append(stock.Bounds(low, high))
+    return [piece.record() for piece in pieces]
+
+
+def solve(case):
+    assays = case.get("assays") if isinstance(case, dict) else None
+    domestic = assays.get("domestic") if isinstance(assays, dict) else None
+    if not isinstance(domestic, dict) or "candidates" not in domestic:
+        return fixed_slate(case)
+    fields(domestic, ("candidates",), "uncertain domestic assay")
+    candidates = domestic["candidates"]
+    if not isinstance(candidates, list) or not candidates:
+        eia.unsupported("supply at least one declared domestic assay candidate")
+    outcomes = {}
+    for candidate in candidates:
+        fields(candidate, ("id", *quality.PROPERTIES), "domestic assay candidate")
+        label = candidate["id"]
+        if not isinstance(label, str) or not label.strip() or label in outcomes:
+            eia.unsupported("domestic assay candidate identifiers must be distinct nonempty strings")
+        assay = {k: candidate[k] for k in quality.PROPERTIES}
+        outcomes[label] = fixed_slate(dict(case, assays=dict(assays, domestic=assay)))
+    feasible = [label for label, result in outcomes.items() if result["status"] == "Feasible"]
+    result = {"schema": "forl.crude.slate-flow-assay-set.v1", "case_digest": ff.b3(ff.canonical(case)),
+              "region": case["region"], "unit": stock.UNIT, "evidence_class": "InferredFromAggregates",
+              "gate_eligible": False, "assay_basis": "OneDeclaredDomesticAssayAcrossAllMonths",
+              "quality_comparison_basis": "AssumeReportedQualityRepresentsCharge",
+              "feasible_domestic_assays": feasible, "conditional_results": outcomes}
+    if not feasible:
+        return dict(result, status="Infeasible",
+                    first_infeasible_month=max(r["first_infeasible_month"] for r in outcomes.values()))
+    months = [{"period": m["period"], "admissible_domestic_receipts": receipt_union(
+        outcomes[label]["months"][i]["domestic"]["domestic_receipts"] for label in feasible)}
+              for i, m in enumerate(case["months"])]
+    return dict(result, status="Feasible", months=months)
 
 
 SOURCE_FIELDS = {"quality": {"url", "blake3"}, "charge": {"url", "blake3"}, "stocks": {"url", "blake3"},

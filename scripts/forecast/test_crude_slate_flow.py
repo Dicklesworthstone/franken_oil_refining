@@ -295,5 +295,44 @@ class WorkbookJointSlate(unittest.TestCase):
             slate.archive_case(c, base.ledger, base.store)
 
 
+class DomesticAssaySet(unittest.TestCase):
+    def candidates(self, months):
+        c = case(months)
+        c["assays"]["domestic"] = {"candidates": [
+            {"id":"light","api_gravity":"45.375","sulfur_percent":"0.2"},
+            {"id":"heavy","api_gravity":"10","sulfur_percent":"1"},
+            {"id":"sour","api_gravity":"20","sulfur_percent":"1.5"}]}
+        return c
+
+    def test_discrete_assays_preserve_joint_receipts_and_disconnected_ranges(self):
+        c = self.candidates([month("2024-01","0","10",["0","10"],["0","10"],sulfur="1.2")])
+        r = slate.solve(c)
+        self.assertEqual(r["feasible_domestic_assays"], ["light","heavy"])
+        self.assertEqual(r["months"][0]["admissible_domestic_receipts"], [point(5),point(8)])
+        for key, qty in (("light","5"),("heavy","8")):
+            result = r["conditional_results"][key]
+            self.assertEqual(result["months"][0]["feasible_path"]["domestic"]["domestic_receipts"], qty)
+        self.assertEqual(r["conditional_results"]["sour"]["status"], "Infeasible")
+
+    def test_assay_cannot_switch_between_months(self):
+        months = [month("2024-01","0","10","5","5",sulfur="1.2"),
+                  month("2024-02","0","10","2","8",sulfur="1.2")]
+        r = slate.solve(self.candidates(months))
+        self.assertEqual((r["status"],r["first_infeasible_month"]),("Infeasible","2024-02"))
+        self.assertEqual(r["conditional_results"]["light"]["first_infeasible_month"], "2024-02")
+        self.assertEqual(r["conditional_results"]["heavy"]["first_infeasible_month"], "2024-01")
+        for single in months:
+            self.assertEqual(slate.solve(self.candidates([single]))["status"], "Feasible")
+
+    def test_overlapping_volumes_merge_but_each_candidate_retains_its_own_witness(self):
+        c = self.candidates([month("2024-01","0","10",["0","10"],["0","10"])])
+        r = slate.solve(c)
+        self.assertEqual(r["months"][0]["admissible_domestic_receipts"], [{"min":"0","max":"10"}])
+        self.assertEqual(len(r["conditional_results"]),3)
+        c["assays"]["domestic"]["candidates"][1]["id"] = "light"
+        with self.assertRaises(ff.Refused):
+            slate.solve(c)
+
+
 if __name__ == "__main__":
     unittest.main()
