@@ -23,6 +23,12 @@ use crude, net_unfinished_oils, natural_gas_liquids, other_hydrocarbons_and_oxyg
 net_motor_gasoline_blend for the historical accounting basis. The modeled gain is the sum of
 adjusted product outputs less the denominator, as a percentage of that denominator. Calibration
 returns exit 3 if any required control exceeds tolerance or lacks a published observation.
+
+Use fit --case with the same archive and time flags to infer a common ensemble weight. Its
+case uses schema "forl.regional.yield-ensemble-case.v1", a configurations list of two distinct
+labels, and each month contains one modeled volume object under each label. Supply at least
+one disjoint scored hindcast window. The weight scales the first configuration’s entire
+volume vector, with the complement scaling the second, before any ratio is calculated.
 """
 import argparse
 from decimal import Decimal
@@ -245,25 +251,37 @@ def check_windows(windows, end, cutoff):
                              detail="calibration must precede every scored window and be visible at each decision")
 
 
+def tolerances(values):
+    if isinstance(values, str):
+        return dict.fromkeys(METRICS, stock.exact(values))
+    fields(values, METRICS, "tolerances in percentage points")
+    return {k: stock.exact(v) for k, v in values.items()}
+
+
+def observed_metrics(row):
+    return dict(row["product_yields_pct"], processing_gain=row["processing_gain_pct"])
+
+
+def calibration_identity(report):
+    periods = [row["period"] for row in report["months"]]
+    return {"region": report["region"], "start": periods[0], "end": periods[-1], "as_of": report["as_of"],
+            "source_blake3": report["archive"]["blake3"], "periods": periods}
+
+
 def evaluate(report, case):
     fields(case, ("schema", "region", "tolerance_pp", "months", "hindcasts"), "yield calibration case")
     if case["schema"] != "forl.regional.yield-calibration-case.v1" or case["region"] != report["region"]:
         eia.unsupported("calibration requires the same regional product slate and case schema")
     observed = report["months"]
-    first, last = observed[0]["period"], observed[-1]["period"]
-    check_windows(case["hindcasts"], last, report["as_of"])
-    if isinstance(case["tolerance_pp"], str):
-        tolerance = dict.fromkeys(METRICS, stock.exact(case["tolerance_pp"]))
-    else:
-        fields(case["tolerance_pp"], METRICS, "tolerances in percentage points")
-        tolerance = {k: stock.exact(v) for k, v in case["tolerance_pp"].items()}
+    check_windows(case["hindcasts"], observed[-1]["period"], report["as_of"])
+    tolerance = tolerances(case["tolerance_pp"])
     periods = [row["period"] for row in observed]
     fields(case["months"], periods, "modeled months")
     results, outside, unavailable = [], [], []
     for row in observed:
         period = row["period"]
         basis, volumes = model_volumes(period, case["months"][period])
-        measurement = dict(row["product_yields_pct"], processing_gain=row["processing_gain_pct"])
+        measurement = observed_metrics(row)
         comparisons = {}
         for k in METRICS:
             prediction = 100 * volumes[k] / basis
@@ -282,8 +300,7 @@ def evaluate(report, case):
         results.append({"period": period, "yield_basis": row["yield_basis"], "modeled_yield_base_kbbl": str(basis),
                         "comparisons": comparisons})
     verdict = "OutsideTolerance" if outside else ("IncompleteCoverage" if unavailable else "WithinTolerance")
-    identity = {"region": report["region"], "start": first, "end": last, "as_of": report["as_of"],
-                "source_blake3": report["archive"]["blake3"], "periods": periods}
+    identity = calibration_identity(report)
     return {"schema": "forl.regional.yield-calibration.v1", "status": verdict, "region": report["region"],
             "case_blake3": ff.b3(ff.canonical(case)), "window": identity, "window_blake3": ff.b3(ff.canonical(identity)),
             "source_id": SOURCE, "archive": report["archive"], "hindcasts": case["hindcasts"],
@@ -291,15 +308,84 @@ def evaluate(report, case):
             "gate_eligible_for_site_claim": False}
 
 
+def fit_ensemble(report, case):
+    """Find every constant configuration weight that meets the observed monthly yield tolerances."""
+    fields(case, ("schema", "region", "configurations", "tolerance_pp", "months", "hindcasts"), "yield ensemble case")
+    if case["schema"] != "forl.regional.yield-ensemble-case.v1" or case["region"] != report["region"]:
+        eia.unsupported("ensemble requires the same region and yield ensemble case schema")
+    names = case["configurations"]
+    if (not isinstance(names, list) or len(names) != 2 or not all(isinstance(v, str) and v.strip() for v in names)
+            or names[0] == names[1]):
+        eia.unsupported("supply two distinct nonempty configuration labels")
+    identity = calibration_identity(report)
+    if not case["hindcasts"]:
+        eia.unsupported("ensemble fitting requires a declared scored window and decision cutoff")
+    check_windows(case["hindcasts"], identity["end"], report["as_of"])
+    fields(case["months"], identity["periods"], "ensemble modeled months")
+    tolerance = tolerances(case["tolerance_pp"])
+    rows = []
+    for row in report["months"]:
+        period = row["period"]
+        pair = case["months"][period]
+        fields(pair, names, "monthly configurations")
+        rows.append((period, *(model_volumes(period, pair[name]) for name in names), observed_metrics(row)))
+
+    low, high = Fraction(0), Fraction(1)
+    active = {"minimum": {"domain": "WeightAtLeastZero"}, "maximum": {"domain": "WeightAtMostOne"}}
+    missing = []
+    comparisons = 0
+    result = {"schema": "forl.regional.yield-ensemble-fit.v1", "region": report["region"],
+              "configurations": names, "weight_of": names[0], "feasible_weight": None,
+              "case_blake3": ff.b3(ff.canonical(case)), "window": identity,
+              "window_blake3": ff.b3(ff.canonical(identity)), "archive": report["archive"],
+              "hindcasts": case["hindcasts"], "gate_eligible_for_site_claim": False}
+    for period, (den1, net1), (den2, net2), published in rows:
+        for k in METRICS:
+            if published[k] is None:
+                missing.append([period, k])
+                continue
+            comparisons += 1
+            y = Fraction(published[k])
+            # Each denominator is positive. The two ratio inequalities become
+            # affine in the shared weight when multiplied by the blended input.
+            for side, threshold, sign in (("at_least", y - tolerance[k], 1), ("at_most", y + tolerance[k], -1)):
+                at_zero = sign * (100 * net2[k] - threshold * den2)
+                at_one = sign * (100 * net1[k] - threshold * den1)
+                constraint = {"period": period, "metric": k, "side": side, "yield_bound_pct": str(threshold)}
+                if at_zero < 0 and at_one < 0:
+                    return dict(result, status="Infeasible", conflicting_constraint=constraint)
+                slope = at_one - at_zero
+                if slope > 0 and -at_zero > low * slope:
+                    low = -at_zero / slope
+                    active["minimum"] = dict(constraint, weight=str(low))
+                elif slope < 0 and -at_zero > high * slope:
+                    high = -at_zero / slope
+                    active["maximum"] = dict(constraint, weight=str(high))
+                if low > high:
+                    return dict(result, status="Infeasible", binding_constraints=active)
+
+    witnesses = []
+    for weight in dict.fromkeys((low, high)):
+        months = []
+        for period, (den1, net1), (den2, net2), _ in rows:
+            basis = weight * den1 + (1 - weight) * den2
+            values = {k: str(100 * (weight * net1[k] + (1 - weight) * net2[k]) / basis) for k in METRICS}
+            months.append({"period": period, "yield_basis_kbbl": str(basis), "modeled_pct": values})
+        witnesses.append({"weight": str(weight), "months": months})
+    return dict(result, status="IncompleteCoverage" if missing else "Feasible",
+                feasible_weight={"min": str(low), "max": str(high)}, binding_constraints=active,
+                unavailable=missing, observed_comparisons=comparisons, endpoint_witnesses=witnesses)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("fetch", "as-of", "calibrate"):
+    for cmd in ("fetch", "as-of", "calibrate", "fit"):
         p = commands.add_parser(cmd)
         p.add_argument("--region", choices=AREAS, required=True)
         for flag in ("ledger", "store"):
             p.add_argument("--" + flag, required=True)
-        if cmd == "calibrate":
+        if cmd in ("fit", "calibrate"):
             p.add_argument("--case", required=True)
         if cmd != "fetch":
             for flag in ("start", "end", "as-of"):
@@ -316,8 +402,10 @@ def main(argv=None):
             result = as_of(args.ledger, args.store, args.region, args.start, args.end, args.as_of)
         if args.command == "calibrate":
             result = evaluate(result, stock.read_case(args.case))
+        elif args.command == "fit":
+            result = fit_ensemble(result, stock.read_case(args.case))
         print(json.dumps(result, sort_keys=True))
-        return 3 if args.command == "calibrate" and result["status"] != "WithinTolerance" else 0
+        return 3 if result.get("status") in ("IncompleteCoverage", "OutsideTolerance", "Infeasible") else 0
     except ff.Refused as exc:
         print(json.dumps(exc.record(), sort_keys=True))
         return exc.exit_code

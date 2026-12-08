@@ -198,5 +198,72 @@ class RegionalYields(unittest.TestCase):
                     yields.evaluate(self.read(), case)
 
 
+    def ensemble_case(self):
+        inputs1, inputs2 = (dict.fromkeys(yields.MODERN_INPUTS, "0") for _ in range(2))
+        inputs1["crude"], inputs2["crude"] = "50", "150"
+        net1, net2 = (dict.fromkeys(yields.PRODUCTS, "0") for _ in range(2))
+        net1["motor_gasoline"], net2["motor_gasoline"] = "25", "52.5"
+        return {"schema": "forl.regional.yield-ensemble-case.v1", "region": "PADD 3",
+                "configurations": ["A", "B"], "tolerance_pp": dict(dict.fromkeys(yields.METRICS, "500"), motor_gasoline="0"),
+                "months": {"2026-09": {"A": {"inputs_kbbl": inputs1, "net_product_kbbl": net1},
+                                      "B": {"inputs_kbbl": inputs2, "net_product_kbbl": net2}}},
+                "hindcasts": [{"start": "2027-01", "end": "2027-02", "as_of": "2026-12-08T00:00:00Z"}]}
+
+    def test_fit_unequal_denominators_and_nonzero_interval_endpoints(self):
+        self.put()
+        case = self.ensemble_case()
+        path = self.ledger.parent / "ensemble.json"
+        path.write_text(json.dumps(case))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            status = yields.main(["fit", "--region", "PADD 3", "--start", "2026-09", "--end", "2026-09",
+                                  "--as-of", STAMP, "--case", str(path), "--ledger", str(self.ledger),
+                                  "--store", str(self.store), "--cores", "1", "--mem-gb", "1", "--wall-min", "1"])
+        self.assertEqual(status, 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["feasible_weight"], {"min": "3/4", "max": "3/4"})
+        self.assertEqual(report["endpoint_witnesses"][0]["months"][0]["yield_basis_kbbl"], "75")
+        self.assertEqual(report["endpoint_witnesses"][0]["months"][0]["modeled_pct"]["motor_gasoline"], "85/2")
+        case["tolerance_pp"]["motor_gasoline"] = "2.5"
+        fit = yields.fit_ensemble(self.read(), case)
+        self.assertEqual(fit["feasible_weight"], {"min": "3/5", "max": "6/7"})
+        self.assertEqual([v["months"][0]["modeled_pct"]["motor_gasoline"] for v in fit["endpoint_witnesses"]], ["40", "45"])
+
+    def test_fit_requires_one_weight_across_months_and_all_products(self):
+        self.put()
+        case = self.ensemble_case()
+        report = self.read()
+        # A second synthetic month individually fits a different weight.
+        import copy
+        october = copy.deepcopy(report["months"][0])
+        october["period"], october["product_yields_pct"]["motor_gasoline"] = "2026-10", "35"
+        report["months"].append(october)
+        case["months"]["2026-10"] = copy.deepcopy(case["months"]["2026-09"])
+        fit = yields.fit_ensemble(report, case)
+        self.assertEqual(fit["status"], "Infeasible")
+        self.assertEqual(fit["binding_constraints"]["minimum"]["period"], "2026-09")
+        self.assertEqual(fit["binding_constraints"]["maximum"]["period"], "2026-10")
+        case["tolerance_pp"]["processing_gain"] = "0"
+        failed = yields.fit_ensemble(self.read(), {**case, "months": {"2026-09": case["months"]["2026-09"]}})
+        self.assertEqual(failed["status"], "Infeasible")
+        self.assertEqual(failed["conflicting_constraint"]["metric"], "processing_gain")
+
+    def test_partial_or_no_observations_and_scored_window_guard(self):
+        self.put()
+        case = self.ensemble_case()
+        obs = self.read()
+        obs["months"][0]["product_yields_pct"]["motor_gasoline"] = None
+        fit = yields.fit_ensemble(obs, case)
+        self.assertEqual(fit["status"], "IncompleteCoverage")
+        self.assertEqual(fit["unavailable"], [["2026-09", "motor_gasoline"]])
+        self.assertEqual(fit["feasible_weight"], {"min": "0", "max": "1"})
+        obs["months"][0] = yields.observed_month("2026-09", {})
+        self.assertEqual(yields.fit_ensemble(obs, case)["observed_comparisons"], 0)
+        for h, code in (([], 902), ([{"start":"2026-09", "end":"2026-11", "as_of":STAMP}], 510)):
+            case["hindcasts"] = h
+            with self.assertRaises(ff.Refused) as caught:
+                yields.fit_ensemble(obs, case)
+            self.assertEqual(caught.exception.code, code)
+
+
 if __name__ == "__main__":
     unittest.main()
