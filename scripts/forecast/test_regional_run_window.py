@@ -110,6 +110,46 @@ class CoupledRuns(unittest.TestCase):
             with self.assertRaises(ff.Refused):
                 window.solve(r)
 
+    def test_fit_proxies_jointly_when_monthly_optima_exhaust_inventory(self):
+        span = ["0", "10"]
+        first = month("2024-01", 10, group("10", span), group("10", span))
+        last = month("2024-02", 10, group(span, "0"), group(span, "0"))
+        # With no receipts, A's charges are x and 10-x. The two proxies ask
+        # for 8 in both months, and the February observation has weight 3.
+        for m, slope, weight in ((first, "31", "1"), (last, "29", "3")):
+            m["cohorts"][0]["proxies"] = [dict(slope=slope, intercept="0", observed="8", weight=weight)]
+        example = case(first, last)
+        example["regional_stocks"] = {"opening": "20", "closings": ["10", "0"]}
+        r = window.solve(example)
+        self.assertEqual(r["fit_basis"], "GlobalDeclaredAffineProxies")
+        self.assertEqual(r["weighted_squared_error"], "27")
+        self.assertEqual([[c["selected_charge"] for c in m["cohorts"]] for m in r["months"]],
+                         [["7/2", "13/2"], ["13/2", "7/2"]])
+        self.assertEqual(r["months"][0]["cohorts"][0]["feasible_charge"], {"min": "0", "max": "10"})
+        self.assertEqual(r["months"][1]["cohorts"][0]["stock_flow_witness"]["opening_stock"], "13/2")
+        first["cohorts"][0]["capacity_bbl_per_calendar_day"] = "2500/31"
+        constrained = window.solve(example)
+        self.assertEqual(constrained["months"][0]["cohorts"][0]["selected_charge"], "5/2")
+        self.assertEqual(constrained["weighted_squared_error"], "31")
+
+    def test_window_optimum_agrees_with_independent_single_month_estimator(self):
+        rng = random.Random(762)
+        for _ in range(24):
+            groups = [group(["0", "5"], ["0", "9"], str(rng.randrange(5))) for _ in range(4)]
+            for g in groups:
+                if rng.randrange(3):
+                    g["proxies"] = [dict(slope=str(rng.choice([-2, 20, 30])), observed=str(rng.randrange(8)),
+                                         intercept="1/2", weight=str(rng.randint(1, 5)))]
+            m = month("2024-03", rng.randrange(13), *groups)
+            monthly = runs.solve(dict(schema=runs.SCHEMA, region="PADD 3", unit="thousand barrels", **m))
+            joined = window.solve(case(m))
+            self.assertEqual(joined["status"], monthly["status"])
+            if joined["status"] == "Feasible":
+                self.assertEqual(joined["weighted_squared_error"], monthly["weighted_squared_error"])
+                for i in range(4):
+                    self.assertEqual(joined["months"][0]["cohorts"][i]["feasible_charge"],
+                                     monthly["cohorts"][i]["feasible_charge"])
+
     def test_exact_bounds_against_full_enumeration(self):
         rng = random.Random(517)
         periods = ["2024-01", "2024-02", "2024-03"]

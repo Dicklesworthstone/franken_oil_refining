@@ -8,7 +8,7 @@ are marginal projections; the separate stock_flow_witness values together
 form one simultaneous path. Optional regional_stocks supplies one exact
 opening volume and a closing volume per month. These controls constrain the sum
 of cohort inventories without allowing exchange of inventory between cohorts.
-Monthly proxy fitting uses regional-run-month.v1.
+Declared proxies minimize total weighted squared error across the entire window.
 """
 from collections import deque
 from fractions import Fraction
@@ -125,8 +125,6 @@ def cells(case):
         details = []
         days = runs.period_days(period)
         for r in cohort_rows:
-            if isinstance(r, dict) and "proxies" in r:
-                eia.unsupported("window feasibility accepts stock, flow and capacity bounds; use a monthly case for proxy fitting")
             details.append(runs.cohort_input(r, period, days, case["region"]))
         result.append((period, days, stock.exact(row["regional_charge"]), details))
     return result
@@ -188,6 +186,16 @@ def solve(case):
     if gap:
         return dict(report, status="Infeasible", reason="RegionalControlsAndInventoriesConflict",
                     unmet_circulation_demand=str(gap))
+    costs = {}
+    for t, (_, days, _, details) in enumerate(months):
+        for i, cohort in enumerate(details):
+            a, b, _ = cohort.proxies
+            if a:
+                costs[charges[t, i]] = (a / days**2, b / days)
+    if costs:
+        import regional_run_fit
+        caps = regional_run_fit.fit(graph, caps, costs)
+    objective = ZERO
     summaries = []
     for t, (period, days, control, details) in enumerate(months):
         rows = []
@@ -198,8 +206,14 @@ def solve(case):
             delta = closing - opening
             terms = dict(cohort.signed, charge=stock.Bounds(-charge, -charge))
             _, witness = stock.flows_at_change(terms, cohort.other.plus(terms["charge"]), stock.Bounds(delta, delta), delta)
+            rate = charge / days
+            terms = cohort.proxies[2]
+            errors = [offset + slope * rate - observed for slope, offset, observed, _ in terms]
+            objective += sum(w * e**2 for (*_, w), e in zip(terms, errors))
             rows.append({"cohort_index": i, "feasible_charge": graph.project(caps, arc).record(),
-                         "selected_charge": str(charge), "average_thousand_barrels_per_day": str(charge / days),
+                         "selected_charge": str(charge), "average_thousand_barrels_per_day": str(rate),
+                         "proxy_residuals": [str(value) for value in errors],
                          "stock_flow_witness": dict(witness, opening_stock=str(opening), closing_stock=str(closing))})
         summaries.append({"period": period, "days": days, "regional_charge": str(control), "cohorts": rows})
-    return dict(report, status="Feasible", months=summaries)
+    return dict(report, status="Feasible", months=summaries, weighted_squared_error=str(objective),
+                fit_basis="GlobalDeclaredAffineProxies" if costs else "FeasibleWitnessOnly")

@@ -49,6 +49,7 @@ class Cohort:
     feasible: stock.Bounds | None
     implied: stock.Bounds
     capacity: Fraction
+    proxies: tuple
 
 
 def cohort_input(row, period, days, region):
@@ -65,7 +66,7 @@ def cohort_input(row, period, days, region):
         net = net.plus(flows[name])
     reachable = opening.plus(net).minus(closing)
     feasible = reachable.intersect(stock.Bounds(ZERO, cap))
-    return Cohort(physical, opening, closing, flows, net, feasible, reachable, cap)
+    return Cohort(physical, opening, closing, flows, net, feasible, reachable, cap, proxy_terms(row.get("proxies", [])))
 
 
 def proxy_terms(rows):
@@ -149,7 +150,7 @@ def solve(case):
               "regional_charge": str(control), "evidence_class": "InferredFromAggregates",
               "gate_eligible_for_site_claim": False}
     inputs = [cohort_input(row, period, days, region) for row in rows]
-    proxies = [proxy_terms(row.get("proxies", [])) for row in rows]
+    proxies = [c.proxies for c in inputs]
     for index, cohort in enumerate(inputs):
         if cohort.feasible is None:
             return dict(result, status="Infeasible", reason="CohortStockAndCapacityConflict", cohort_index=index,
