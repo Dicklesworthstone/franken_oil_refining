@@ -239,14 +239,14 @@ compilation or scored seasons. These in-memory notices are not durable delivery
 receipts and do not establish a qualification gate. Full gym integration remains
 separate from this native development adapter.
 
-`ordered_dispatch` connects this runtime to the actual native product-tank
-availability transaction. The initial Class-8 wake queues one Class-9
-installation. Class-7 ticks then act before later wakes, using the same owned
+`ordered_dispatch` connects this runtime through `NativeCommandRuntime` to the
+actual native product-tank availability transaction. The initial Class-8 wake
+queues one Class-9 installation. Class-7 ticks then act before later wakes, using the same owned
 observation timeline and cloneable native driver. At one hour the sample is
 Pending and the checked fallback keeps receiving. The intended two-hour witness
 is a released 514 g sample exceeding the synthetic 500 g rule threshold, while
 live stock is 1028 g. The accepted native outage prevents the next receipt of
-product. No new actor operation is submitted to make that automatic change.
+product. The later actor batch explicitly abstains after that automatic change.
 
 The `late` and `hidden` modes use Pending and Unknown data respectively. `expires`
 invalidates the rule at the exact two-hour release boundary and coalesces the
@@ -256,10 +256,22 @@ current 1028 g stock, checks the reference outage instead, and retains an owner
 notice and blocked scope. The policy never receives that live inventory value;
 the trusted physical precheck enforces the envelope.
 
-Ten integration regression sources cover automatic timing, renewal/expiry,
+The `direct-first` and `revoke-first` modes submit a direct tank shutdown and an
+owner revocation in one batch at one hour. Their common physical claim makes
+only the first command apply. Direct-first disables the actual receiving tank
+and leaves the order installed; revoke-first keeps receiving through the checked
+fallback and rejects the shutdown with the winning move identity. Both modes
+stop at the one-hour accepted boundary and print sanitized command outcomes.
+
+Thirteen integration regression sources cover automatic timing, renewal/expiry,
 replacement/revocation, evaluation allowance, fallback/reference checks,
 insertion-order invariance, and complete native/observation/order/output rollback
-after fatal mutation, global work exhaustion or an event cap. Output is emitted
+after fatal mutation, global work exhaustion or an event cap. The mixed-command
+cases stop after a tentative winner and require a retry to reproduce the entire
+checkpoint and receipt history. A generated expiry colliding with an existing
+queue entry must roll back installation, order-id use, wake and actor output;
+restoring the clean snapshot and retrying reproduces the independent accepted
+installation without refunding attempted work. Output is emitted
 only after an accepted boundary, remains synthetic and `gate_eligible=false`,
 and carries no evaluator hashes. These are source-reviewed expectations; native
 execution remains unrun:
@@ -268,6 +280,8 @@ execution remains unrun:
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- expires
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- fallback-infeasible
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- direct-first
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- revoke-first
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_orders
 ```
 

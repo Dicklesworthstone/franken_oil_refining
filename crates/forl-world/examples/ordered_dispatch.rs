@@ -1,7 +1,8 @@
 //! A standing order controls native receiving from its owner's released data.
 //!
 //! A Class-9 installation programs later Class-7 checks; no new actor decision
-//! is needed when the delayed stock sample arrives. This is a synthetic,
+//! is needed when the delayed stock sample arrives. Direct actions and order
+//! operations share one wake batch and resource ledger. This is a synthetic,
 //! in-memory execution example, without production authority or durable notices.
 #[allow(dead_code)]
 #[path = "observed_dispatch.rs"]
@@ -26,11 +27,16 @@ use forl_gym_contract::{ActuatorRef, StandingOrderId, WakeTrigger};
 use forl_gym_contract::policy::StandingOrderOp;
 use forl_observe::{ActorSnapshot, ObservationTimeline};
 use forl_tankage::TankAvailability;
-use forl_world::decisions::{DecisionRefusal, MoveFailure};
+use forl_world::commands::{CommandError, CommandScope, NativeCommand, NativeCommandRuntime};
+use forl_world::decisions::{
+    DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionError, DecisionOutcome,
+    DecisionRefusal, DecisionRequest, DecisionSeat, MoveFailure, QueuedDecision,
+    ResourceClaim, WakeContext,
+};
 use forl_world::observations::ObservationDriver;
 use forl_world::orders::{
-    CriticalGuard, NativeOrderRuntime, OrderActionKind, OrderAdapter, OrderAdmissionError,
-    OrderError, OrderEvent, OrderNotice, OrderOutcome, OrderRuntimeLimits, OrderSeat, ScopeDefinition,
+    CriticalGuard, OrderActionKind, OrderAdapter, OrderError, OrderEvent, OrderNotice,
+    OrderOutcome, OrderRuntimeLimits, ScopeDefinition,
 };
 use forl_world::scheduling::{
     EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
@@ -52,6 +58,8 @@ pub enum Scenario {
     FatalAfterChange,
     BudgetAfterChange,
     PolicyBudget,
+    DirectBeforeRevoke,
+    RevokeBeforeDirect,
 }
 
 impl Scenario {
@@ -67,6 +75,8 @@ impl Scenario {
             Self::FatalAfterChange => 7,
             Self::BudgetAfterChange => 8,
             Self::PolicyBudget => 9,
+            Self::DirectBeforeRevoke => 10,
+            Self::RevokeBeforeDirect => 11,
         }
     }
 
@@ -82,6 +92,63 @@ impl Scenario {
 
     fn receiving_limit_fg(self) -> u128 {
         if self == Self::FallbackInfeasible { 1000 * FG_PER_GRAM } else { 2000 * FG_PER_GRAM }
+    }
+}
+
+#[derive(Clone)]
+pub enum Command {
+    SetReceiving(bool),
+    Abstain,
+}
+
+impl DecisionAction for Command {
+    fn digest(&self) -> Digest32 {
+        let bytes = match self {
+            Self::SetReceiving(receiving) => [0, u8::from(*receiving)],
+            Self::Abstain => [1, 0],
+        };
+        Digest32::of("forl.ordered-dispatch.direct.v1", &bytes)
+    }
+}
+
+fn receiving_claim() -> ResourceClaim {
+    ResourceClaim::named("tank", "product-tank-3")
+}
+
+impl<'world> DecisionAdapter<'world, Command> for NativeControl {
+    type Error = ControlError;
+
+    fn digest(&self) -> Digest32 { self.identity() }
+
+    fn claims(
+        &self,
+        _: &OperationalState<'world>,
+        wake: &WakeContext,
+        command: &Command,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Vec<ResourceClaim>, MoveFailure<Self::Error>> {
+        meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
+        if wake.seat() != &planner() || wake.role() != "Planner" {
+            return Err(MoveFailure::Refused(DecisionRefusal::AccessDenied));
+        }
+        Ok(match command {
+            Command::SetReceiving(_) => vec![receiving_claim()],
+            Command::Abstain => Vec::new(),
+        })
+    }
+
+    fn apply(
+        &mut self,
+        state: &mut OperationalState<'world>,
+        _: &WakeContext,
+        command: &Command,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<OperationalEffect, MoveFailure<Self::Error>> {
+        match command {
+            Command::SetReceiving(receiving) =>
+                self.apply_checked(state, &order(self.scenario), &action(*receiving), meter),
+            Command::Abstain => Ok(OperationalEffect::Observation(command.digest())),
+        }
     }
 }
 
@@ -127,6 +194,7 @@ fn scope_definition(scenario: Scenario) -> ScopeDefinition {
 pub enum Event {
     Observation(observed::Action),
     Order(OrderEvent),
+    Command(QueuedDecision<NativeCommand<Command>>),
 }
 
 impl Event {
@@ -140,6 +208,10 @@ impl Event {
             Self::Order(event) => {
                 out.field(&[1]);
                 out.field(event.digest().as_bytes());
+            }
+            Self::Command(command) => {
+                out.field(&[2]);
+                out.field(command.digest().as_bytes());
             }
         }
         Digest32::of("forl.ordered-dispatch.event.v1", &out.into_bytes())
@@ -160,8 +232,9 @@ pub fn publication(at: SimTimeNs, name: &str) -> ScheduledEvent<Event> {
 #[derive(Debug)]
 pub enum DriverError {
     Observed(observed::DriverError),
-    Admission(OrderAdmissionError),
+    Admission(DecisionAdmissionError),
     Order(OrderError<ControlError>),
+    Command(DecisionError<CommandError<ControlError>>),
 }
 
 /// The runtime, native adapter and output buffers are plain owned clone state.
@@ -169,10 +242,10 @@ pub enum DriverError {
 #[derive(Clone)]
 pub struct Driver<'world> {
     inner: observed::Driver<'world>,
-    orders: NativeOrderRuntime,
-    control: NativeControl,
+    commands: NativeCommandRuntime<NativeControl>,
     scenario: Scenario,
     outcomes: Vec<OrderOutcome>,
+    command_outcomes: Vec<DecisionOutcome>,
     operations: u64,
     wake_action_counts: Vec<usize>,
 }
@@ -180,13 +253,15 @@ pub struct Driver<'world> {
 impl Driver<'_> {
     pub fn wakes(&self) -> &[ActorSnapshot] { self.inner.wakes() }
     pub fn outcomes(&self) -> &[OrderOutcome] { &self.outcomes }
+    pub fn command_outcomes(&self) -> &[DecisionOutcome] { &self.command_outcomes }
     pub fn operation_count(&self) -> u64 { self.operations }
     pub fn wake_action_counts(&self) -> &[usize] { &self.wake_action_counts }
-    pub fn applied_changes(&self) -> usize { self.control.changes.len() }
-    pub fn accepted_checks(&self) -> usize { self.control.accepted.len() }
-    pub fn is_blocked(&self) -> bool { self.orders.is_blocked(scope()) }
-    pub fn notices(&self) -> Vec<OrderNotice> { self.orders.notices(&planner()) }
-    pub fn orders_digest(&self) -> Digest32 { self.orders.evaluator_digest() }
+    pub fn applied_changes(&self) -> usize { self.commands.control().changes.len() }
+    pub fn accepted_checks(&self) -> usize { self.commands.control().accepted.len() }
+    pub fn is_blocked(&self) -> bool { self.commands.orders().is_blocked(scope()) }
+    pub fn notices(&self) -> Vec<OrderNotice> { self.commands.orders().notices(&planner()) }
+    pub fn orders_digest(&self) -> Digest32 { self.commands.orders().evaluator_digest() }
+    pub fn commands_digest(&self) -> Digest32 { self.commands.evaluator_digest() }
 
     fn on_wake(&mut self, at: SimTimeNs) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
         self.wake_action_counts.push(self.outcomes.iter().filter(|outcome|
@@ -207,7 +282,7 @@ impl Driver<'_> {
                     }];
                     Some(StandingOrderOp::Replace { supersedes: order_id(), next })
                 }
-                Scenario::Revoke => Some(StandingOrderOp::Revoke {
+                Scenario::Revoke | Scenario::DirectBeforeRevoke | Scenario::RevokeBeforeDirect => Some(StandingOrderOp::Revoke {
                     id: order_id(), reason: "synthetic owner revocation".into(),
                 }),
                 _ => None,
@@ -215,15 +290,29 @@ impl Driver<'_> {
         } else {
             None
         };
-        match operation {
-            None => Ok(Vec::new()),
+        let mut actions = match operation {
+            None => vec![NativeCommand::Direct(Command::Abstain)],
             Some(operation) => {
-                let event = self.orders.operation_event(at, &planner(), 0, operation)
-                    .map_err(DriverError::Admission)?;
                 self.operations += 1;
-                Ok(vec![wrap(event, Event::Order)])
+                vec![NativeCommand::Order(operation)]
+            }
+        };
+        if at == SimTimeNs(HOUR_NS) {
+            match self.scenario {
+                Scenario::DirectBeforeRevoke =>
+                    actions.insert(0, NativeCommand::Direct(Command::SetReceiving(false))),
+                Scenario::RevokeBeforeDirect =>
+                    actions.push(NativeCommand::Direct(Command::SetReceiving(false))),
+                _ => {}
             }
         }
+        let wake = self.commands.issue_wake(self.inner.observations(), &planner(), at)
+            .map_err(DriverError::Admission)?;
+        let requests = actions.into_iter().map(|action|
+            DecisionRequest { action, citations: Vec::new() }).collect();
+        let events = self.commands.queue_batch(&planner(), wake.id(), at, requests)
+            .map_err(DriverError::Admission)?;
+        Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
     }
 }
 
@@ -238,11 +327,11 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
     fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
         out.field(self.inner.digest().as_bytes());
-        out.field(self.orders.evaluator_digest().as_bytes());
-        out.field(self.control.identity().as_bytes());
+        out.field(self.commands.evaluator_digest().as_bytes());
         out.field(&[self.scenario.tag()]);
         out.field(&self.operations.to_le_bytes());
         for outcome in &self.outcomes { out.field(outcome.digest().as_bytes()); }
+        for outcome in &self.command_outcomes { out.field(outcome.digest().as_bytes()); }
         for count in &self.wake_action_counts { out.field(&(*count as u64).to_le_bytes()); }
         Digest32::of("forl.ordered-dispatch.driver.v1", &out.into_bytes())
     }
@@ -277,12 +366,22 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
                 Ok(EventOutcome { effect: result.effect, generated })
             }
             Event::Order(order_event) => {
-                let cost = if self.scenario == Scenario::PolicyBudget { IrCost(0) } else { IrCost(64) };
-                let dispatched = self.orders.handle(
+                let dispatched = self.commands.handle_order_event(
                     state, self.inner.observations(), event.key(), event.within(), order_event,
-                    &mut self.control, cost, meter,
+                    meter,
                 ).map_err(DriverError::Order)?;
                 self.outcomes.push(dispatched.outcome);
+                Ok(EventOutcome {
+                    effect: dispatched.effect,
+                    generated: dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)).collect(),
+                })
+            }
+            Event::Command(command) => {
+                let dispatched = self.commands.execute(
+                    state, self.inner.observations(), event.key(), event.within(), command, meter,
+                ).map_err(DriverError::Command)?;
+                self.command_outcomes.push(dispatched.outcome);
+                if let Some(outcome) = dispatched.order_outcome { self.outcomes.push(outcome); }
                 Ok(EventOutcome {
                     effect: dispatched.effect,
                     generated: dispatched.generated.into_iter().map(|event| wrap(event, Event::Order)).collect(),
@@ -299,10 +398,13 @@ pub fn simulation<'world>(
 ) -> OperationalSimulation<'world, Driver<'world>> {
     let base = observed::simulation(materials, Vec::new());
     let priority = PriorityOrder::canonical(vec!["Planner".into()]).unwrap();
-    let orders = NativeOrderRuntime::new(
+    let cost = if scenario == Scenario::PolicyBudget { IrCost(0) } else { IrCost(64) };
+    let commands = NativeCommandRuntime::new(
         world_id(), base.now(), priority.clone(),
-        vec![OrderSeat { seat: planner(), role: "Planner".into() }],
-        vec![scope_definition(scenario)], OrderRuntimeLimits::default(),
+        vec![DecisionSeat { seat: planner(), role: "Planner".into(), max_moves_per_wake: 8 }],
+        vec![CommandScope { definition: scope_definition(scenario), claims: vec![receiving_claim()] }],
+        OrderRuntimeLimits::default(), cost,
+        NativeControl { scenario, accepted: Vec::new(), changes: Vec::new() },
     ).unwrap();
     let mut events: Vec<_> = observed::events(scenario.release_at(), scenario.announce())
         .into_iter().map(|event| wrap(event, Event::Observation)).collect();
@@ -310,17 +412,17 @@ pub fn simulation<'world>(
         SimTimeNs(0), PriorityClass::Wake, "install-native-standing-order", observed::Action::Wake,
     ), Event::Observation));
     for at in [SimTimeNs(HOUR_NS), ANNOUNCED_RELEASE] {
-        events.push(wrap(orders.execution_event(scope(), at).unwrap(), Event::Order));
+        events.push(wrap(commands.execution_event(scope(), at).unwrap(), Event::Order));
     }
     if reverse_events { events.reverse(); }
     OperationalSimulation::new(
         base.state().clone(),
         Driver {
             inner: base.driver().clone(),
-            orders,
-            control: NativeControl { scenario, accepted: Vec::new(), changes: Vec::new() },
+            commands,
             scenario,
             outcomes: Vec::new(),
+            command_outcomes: Vec::new(),
             operations: 0,
             wake_action_counts: Vec::new(),
         },
@@ -333,7 +435,7 @@ pub fn simulation<'world>(
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() > 1 {
-        return Err("expected [on-time|late|hidden|expires|fallback-infeasible]".into());
+        return Err("expected [on-time|late|hidden|expires|fallback-infeasible|direct-first|revoke-first]".into());
     }
     let scenario = match args.first().map(String::as_str).unwrap_or("on-time") {
         "on-time" => Scenario::OnTime,
@@ -341,11 +443,18 @@ fn main() -> Result<(), String> {
         "hidden" => Scenario::Hidden,
         "expires" => Scenario::Expiring,
         "fallback-infeasible" => Scenario::FallbackInfeasible,
-        _ => return Err("expected on-time, late, hidden, expires or fallback-infeasible".into()),
+        "direct-first" => Scenario::DirectBeforeRevoke,
+        "revoke-first" => Scenario::RevokeBeforeDirect,
+        _ => return Err("expected on-time, late, hidden, expires, fallback-infeasible, direct-first or revoke-first".into()),
     };
     let materials = Materials::new();
     let mut world = simulation(&materials, scenario, false);
-    let report = world.advance_until(ANNOUNCED_RELEASE, generous_budget(), &mut Meter(1000));
+    let horizon = if matches!(scenario, Scenario::DirectBeforeRevoke | Scenario::RevokeBeforeDirect) {
+        SimTimeNs(HOUR_NS)
+    } else {
+        ANNOUNCED_RELEASE
+    };
+    let report = world.advance_until(horizon, generous_budget(), &mut Meter(1000));
     if !report.is_complete() {
         return Err("native standing-order scenario did not complete".into());
     }
@@ -387,6 +496,13 @@ fn main() -> Result<(), String> {
         println!(
             "lane=synthetic gate_eligible=false at_ns={} owner_notice={:?}",
             notice.at().0, notice.kind(),
+        );
+    }
+    for outcome in world.driver().command_outcomes() {
+        println!(
+            "lane=synthetic gate_eligible=false at_ns={} move_index={} applied={} refusal_code={}",
+            outcome.at().0, outcome.identity().index, outcome.is_applied(),
+            outcome.refusal().map_or(0, DecisionRefusal::code),
         );
     }
     println!(

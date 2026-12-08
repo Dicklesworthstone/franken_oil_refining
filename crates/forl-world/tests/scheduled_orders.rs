@@ -8,12 +8,13 @@ use fixture::{
     Materials, Meter, Scenario, channel, generous_budget, order_id, planner,
     publication, replacement_id, simulation, tank,
 };
-use forl_clock::{Digest32, PriorityClass, SimTimeNs};
+use forl_clock::{Digest32, PriorityClass, QueueError, SimTimeNs};
 use forl_flowsheet::network::Stop;
 use forl_gym_contract::observation_types::{KnowledgeState, Rational};
 use forl_observe::ActorSnapshot;
 use forl_tankage::TankAvailability;
 use forl_world::observations::{ObservationDriver, ObservationReadError};
+use forl_world::decisions::DecisionRefusal;
 use forl_world::orders::{OrderActionKind, OrderError, OrderNotice, OrderNoticeKind, OrderStatus};
 use forl_world::scheduling::{
     AdvanceBudget, AdvanceError, BudgetKind, OperationalDriver, OperationalEffect,
@@ -42,6 +43,7 @@ struct Checkpoint {
     queue: Digest32,
     clocks: Digest32,
     driver: Digest32,
+    commands: Digest32,
     orders: Digest32,
     observations: Digest32,
     physical: Digest32,
@@ -55,6 +57,7 @@ struct Checkpoint {
     wakes: Vec<Vec<u8>>,
     wake_action_counts: Vec<usize>,
     outcomes: Vec<Digest32>,
+    command_outcomes: Vec<Digest32>,
     notices: Vec<OrderNotice>,
     blocked: bool,
 }
@@ -67,6 +70,7 @@ fn checkpoint<'world>(world: &OperationalSimulation<'world, Driver<'world>>) -> 
         queue: world.queue().digest(),
         clocks: world.clocks().digest(),
         driver: world.driver().digest(),
+        commands: world.driver().commands_digest(),
         orders: world.driver().orders_digest(),
         observations: world.driver().observations().evaluator_digest(),
         physical: world.state().digest(),
@@ -80,6 +84,7 @@ fn checkpoint<'world>(world: &OperationalSimulation<'world, Driver<'world>>) -> 
         wakes: world.driver().wakes().iter().map(ActorSnapshot::encode).collect(),
         wake_action_counts: world.driver().wake_action_counts().to_vec(),
         outcomes: world.driver().outcomes().iter().map(|outcome| outcome.digest()).collect(),
+        command_outcomes: world.driver().command_outcomes().iter().map(|outcome| outcome.digest()).collect(),
         notices: world.driver().notices(),
         blocked: world.driver().is_blocked(),
     }
@@ -100,7 +105,7 @@ fn first_boundary<'world>(world: &mut OperationalSimulation<'world, Driver<'worl
 }
 
 #[test]
-fn installed_order_acts_on_a_released_sample_before_wake_without_a_new_actor_move() {
+fn installed_order_acts_on_a_released_sample_before_the_actor_abstains() {
     let materials = Materials::new();
     let mut world = simulation(&materials, Scenario::OnTime, false);
     let install = world.advance_until(SimTimeNs(0), generous_budget(), &mut Meter(1000));
@@ -115,7 +120,9 @@ fn installed_order_acts_on_a_released_sample_before_wake_without_a_new_actor_mov
     assert!(report.is_complete(), "{:?}", report.halt);
     let classes: Vec<_> = report.boundaries.iter().flat_map(|boundary| &boundary.events)
         .map(|event| event.key.class).collect();
-    assert_eq!(classes, [PriorityClass::Release, PriorityClass::Execute, PriorityClass::Wake]);
+    assert_eq!(classes, [
+        PriorityClass::Release, PriorityClass::Execute, PriorityClass::Wake, PriorityClass::ApplyMove,
+    ]);
     assert_eq!(world.driver().operation_count(), 1);
     assert_eq!(world.driver().wake_action_counts(), &[0, 1, 2]);
     assert_eq!(known_mass(&world.driver().wakes()[2]), (514 * FG_PER_GRAM) as i128);
@@ -337,4 +344,130 @@ fn insertion_order_preserves_automatic_actions_notices_and_native_history() {
         }
         assert_eq!(checkpoint(&first), checkpoint(&second));
     }
+}
+
+#[test]
+fn native_shutdown_and_owner_revocation_share_one_class_nine_resource_claim() {
+    let materials = Materials::new();
+    for (scenario, direct_wins) in [
+        (Scenario::DirectBeforeRevoke, true),
+        (Scenario::RevokeBeforeDirect, false),
+    ] {
+        let mut world = simulation(&materials, scenario, false);
+        let report = world.advance_until(SimTimeNs(HOUR_NS), generous_budget(), &mut Meter(1000));
+        assert!(report.is_complete(), "{:?}", report.halt);
+        let outcomes = world.driver().command_outcomes();
+        assert_eq!(outcomes.len(), 3, "installation plus the two-command owner batch");
+        let winner = &outcomes[1];
+        let loser = &outcomes[2];
+        assert!(winner.is_applied());
+        assert_eq!(winner.identity().index, 0);
+        assert_eq!(loser.identity().index, 1);
+        assert_eq!(loser.refusal(), Some(&DecisionRefusal::SameTickConflict {
+            winner: winner.identity().clone(), at: SimTimeNs(HOUR_NS),
+        }));
+        assert_eq!(world.driver().operation_count(), 2);
+        assert_eq!(world.driver().accepted_checks(), 2,
+            "the automatic fallback and the winner run, but the losing move never reaches control");
+        assert_eq!(world.driver().applied_changes(), usize::from(direct_wins));
+        let product = world.state().farm().tank(&tank(3)).unwrap();
+        assert_eq!(product.mass_fg(), 514 * FG_PER_GRAM);
+        assert_eq!(product.availability(), if direct_wins {
+            TankAvailability::OutOfService
+        } else {
+            TankAvailability::InService
+        });
+        assert_eq!(world.driver().outcomes().iter().any(|outcome|
+            outcome.status() == OrderStatus::Revoked), !direct_wins);
+        assert_eq!(world.driver().notices().iter().any(|notice|
+            notice.kind() == OrderNoticeKind::Revoked), !direct_wins);
+        let native_changes = report.boundaries.iter().flat_map(|boundary| &boundary.events)
+            .filter(|event| matches!(&event.effect, OperationalEffect::TankAvailability(_))).count();
+        assert_eq!(native_changes, usize::from(direct_wins));
+        assert_eq!(world.driver().wake_action_counts(), &[0, 1],
+            "Class-7 execution is visible before the mixed batch is authored");
+    }
+}
+
+#[test]
+fn a_later_event_stop_rolls_back_the_winning_native_move_and_its_shared_admission() {
+    let materials = Materials::new();
+    for scenario in [Scenario::DirectBeforeRevoke, Scenario::RevokeBeforeDirect] {
+        let mut reference = simulation(&materials, scenario, false);
+        let installed = reference.advance_until(SimTimeNs(0), generous_budget(), &mut Meter(1000));
+        assert!(installed.is_complete(), "{:?}", installed.halt);
+        let accepted = reference.advance_until(SimTimeNs(HOUR_NS), generous_budget(), &mut Meter(1000));
+        assert!(accepted.is_complete(), "{:?}", accepted.halt);
+        let classes: Vec<_> = accepted.boundaries.iter().flat_map(|boundary| &boundary.events)
+            .map(|event| event.key.class).collect();
+        let first_move = classes.iter().position(|class| *class == PriorityClass::ApplyMove).unwrap();
+        assert_eq!(&classes[first_move..], &[PriorityClass::ApplyMove, PriorityClass::ApplyMove]);
+
+        let mut world = simulation(&materials, scenario, false);
+        let installed = world.advance_until(SimTimeNs(0), generous_budget(), &mut Meter(1000));
+        assert!(installed.is_complete(), "{:?}", installed.halt);
+        let before = checkpoint(&world);
+        let mut meter = Meter(1000);
+        let stopped = world.advance_until(
+            SimTimeNs(HOUR_NS),
+            AdvanceBudget { max_boundaries: 16, max_events: (first_move + 1) as u64 },
+            &mut meter,
+        );
+        assert!(matches!(stopped.halt, Some(AdvanceError::BudgetExhausted {
+            at: SimTimeNs(HOUR_NS), kind: BudgetKind::Events,
+        })));
+        assert!(stopped.boundaries.is_empty());
+        assert_eq!(checkpoint(&world), before);
+        assert!(meter.0 < 1000);
+        let spent_after_failure = meter.0;
+        let retried = world.advance_until(SimTimeNs(HOUR_NS), generous_budget(), &mut meter);
+        assert!(retried.is_complete(), "{:?}", retried.halt);
+        assert!(meter.0 < spent_after_failure);
+        assert_eq!(checkpoint(&world), checkpoint(&reference));
+        assert_eq!(
+            retried.boundaries.iter().map(|boundary| boundary.receipt.digest()).collect::<Vec<_>>(),
+            accepted.boundaries.iter().map(|boundary| boundary.receipt.digest()).collect::<Vec<_>>(),
+        );
+    }
+}
+
+#[test]
+fn lifecycle_queue_rejection_rolls_back_installation_and_snapshot_retry_replays() {
+    let materials = Materials::new();
+    let mut reference = simulation(&materials, Scenario::OnTime, false);
+    let accepted = reference.advance_until(SimTimeNs(0), generous_budget(), &mut Meter(1000));
+    assert!(accepted.is_complete(), "{:?}", accepted.halt);
+    // Obtain the real generated expiry from an independent accepted run. No
+    // test duplicates the runtime's event-id or payload hashing algorithm.
+    let mut pending = reference.queue().clone();
+    let expiry = loop {
+        let event = pending.peek().expect("installation must schedule expiry").clone();
+        pending.acknowledge(event.key(), event.payload_digest()).unwrap();
+        if event.key().class == PriorityClass::Expire && event.key().t == SimTimeNs(3 * HOUR_NS) {
+            break event;
+        }
+    };
+    let expiry_id = expiry.key().id;
+    let mut world = simulation(&materials, Scenario::OnTime, false);
+    let clean = world.snapshot();
+    world.enqueue(vec![expiry]).unwrap();
+    let before = checkpoint(&world);
+    let mut meter = Meter(1000);
+    let stopped = world.advance_until(SimTimeNs(0), generous_budget(), &mut meter);
+    assert!(matches!(stopped.halt,
+        Some(AdvanceError::Queue(QueueError::DuplicateId(id))) if id == expiry_id));
+    assert!(stopped.boundaries.is_empty());
+    assert_eq!(checkpoint(&world), before);
+    assert!(world.driver().command_outcomes().is_empty());
+    assert!(world.driver().outcomes().is_empty());
+    assert!(world.driver().notices().is_empty());
+    assert!(meter.0 < 1000);
+    let spent_after_failure = meter.0;
+    world.restore(&clean).unwrap();
+    assert_eq!(meter.0, spent_after_failure);
+    let retried = world.advance_until(SimTimeNs(0), generous_budget(), &mut meter);
+    assert!(retried.is_complete(), "{:?}", retried.halt);
+    assert!(meter.0 < spent_after_failure);
+    assert_eq!(checkpoint(&world), checkpoint(&reference));
+    assert_eq!(retried.boundaries[0].receipt.digest(), accepted.boundaries[0].receipt.digest());
 }
