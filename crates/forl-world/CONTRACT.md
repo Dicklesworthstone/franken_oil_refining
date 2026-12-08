@@ -6,6 +6,60 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Save, restore and compare native continuations
+
+`OperationalSimulation::snapshot` captures an accepted native simulation as
+an opaque, owned `OperationalSnapshot`. The saved state includes exact tank and
+process inventories, physical-period accounting, capacity/residual allowances,
+the full driver, event payloads, consumed event ids, the same-tick execution
+frontier, clocks and both physical and scheduling history. Drivers retain their
+owned observation timelines, pending decisions, standing orders, carrier stock
+and declared RNG cursors through the existing clone-isolation contract.
+
+`restore` accepts only a snapshot with the same admitted genesis lineage and
+validates the cloned composite commitment before changing the destination.
+Different opening state, driver configuration, queued events or clock schedules
+produce a different lineage. Two independently constructed simulations with
+identical admitted inputs intentionally share that lineage. Accepted later mode
+or envelope changes can be rolled back to an older snapshot in that lineage.
+The original history head is restored, so replaying the same continuation can
+reproduce the same receipts without inserting a fictitious reversal event.
+
+Both the simulator and the saved snapshot can `fork` an independently
+executable continuation. Forking from a saved snapshot does not require keeping
+the original simulator alive; immutable model references still retain their
+declared Rust lifetime. Branches preserve their physical accounting baselines,
+remaining inventories and cumulative allowances. The caller-owned work meter
+is outside the checkpoint, so restore and fork never refund already spent work.
+A new external allowance is an explicit evaluator decision.
+
+Snapshots have no `Debug` or serialization implementation and expose only
+evaluator metadata/commitments, never their driver, queue or physical contents.
+They must remain on the trusted side. Digest validation detects a clone whose
+control state changes; it cannot make arbitrary shared mutable cells safe.
+The existing driver/event clone-isolation and complete-digest contracts still
+apply. This is an in-memory development capability, not durable recovery, a
+sealed ActorPort, a scored CRN fork, or a closed BD-149.2/BD-283 gate.
+
+`examples/checkpoint_dispatch.rs` compares two continuations from one
+hour of actual native production. The supplied synthetic fixture expects
+1028 g of product in the reference branch and 1026 g after changing operating
+mode in the alternative, while the parent remains at hour 1. It then restores
+and replays the reference, comparing state and receipt identities and showing
+that the work meter remains charged. Regression sources also cover delayed
+observation restoration, finite FIFO arrivals and period accounting, consumed
+event identities/frontiers, foreign lineage rejection and invalid cloning.
+
+Native compilation and execution have not been run for this change; the
+following checks require the authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test checkpoint
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --doc
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example checkpoint_dispatch
+```
+
 ## Finite linefill arrivals through native receiving
 
 `OperationalState::settle_linefill_arrivals` connects a finite

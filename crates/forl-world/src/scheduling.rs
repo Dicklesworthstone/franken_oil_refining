@@ -6,9 +6,11 @@
 //! outcomes inside this boundary. This is not the sealed actor-facing WorldRunner.
 
 mod advance;
+mod checkpoint;
 mod effect;
 mod receipt;
 
+pub use checkpoint::{OperationalSnapshot, SnapshotError};
 pub(crate) use effect::PhysicalSnapshot;
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
@@ -178,6 +180,8 @@ pub struct OperationalSimulation<'world, D: OperationalDriver<'world>> {
     clocks: ClockSet,
     digest: Digest32,
     head: Digest32,
+    /// Immutable identity of the admitted initial state, driver, queue and clocks.
+    lineage: Digest32,
 }
 
 impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
@@ -205,6 +209,7 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
             clocks,
             digest,
             head,
+            lineage: head,
         })
     }
 
@@ -228,6 +233,11 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
     }
     pub fn head(&self) -> Digest32 {
         self.head
+    }
+    /// Identical admitted initial configurations share a replay lineage.
+    /// This is an evaluator identity, not an actor credential or branch id.
+    pub fn lineage(&self) -> Digest32 {
+        self.lineage
     }
 
     /// Admit a batch atomically. Its receipt is independent of insertion order.
