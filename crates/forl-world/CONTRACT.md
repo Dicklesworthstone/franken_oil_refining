@@ -969,6 +969,49 @@ Source/API review, WASM formatting, Rust syntax parsing and independent arithmet
 checks were completed. These native tests and the executable fixture require an
 authorized Rust build worker; they have not been compiled or run in this session.
 
+## External wake, submission and checked application
+
+`scheduling::OperationalInput` supplies a trusted admission callback over a
+cloned driver and read-only accepted physical state. The simulation's
+`admit_input` method validates every returned event against the complete queue
+frontier before publishing driver admission state and queued events together.
+Driver refusal, duplicate or retroactive events, and work exhaustion preserve
+the accepted checkpoint. Admission charges work before the callback and each
+queue insertion; failure and snapshot restore never refund it. A true no-op
+leaves the history head unchanged.
+
+This completes an in-memory host round trip: accept a Class-8 wake boundary,
+deliver its frozen observation, submit one bounded command batch, then apply
+Class 9 at the same simulated instant. Submission only schedules the response;
+each command still receives its native precheck, effect or sanitized refusal
+during application. The admission receipt contains evaluator commitments and
+stays with the trusted host. Only delivered observations and command outcomes
+belong on the actor side.
+
+The `interactive_dispatch` example exercises that loop over the real native
+product tank. Its `order` mode installs the bounded policy at time zero; its
+`manual` mode chooses a direct receiving change from the released stock reading.
+Both use `ordered_dispatch` in `Scenario::External`, which holds the issued wake
+until its matching batch is admitted. Physical advancement while awaiting that
+response refuses. Wrong wake/seat, oversized batch or failed event insertion
+cannot clear the wait. Later wakes are explicitly answered with abstention when
+no control change is requested. The example declares zero simulated latency.
+
+Input admission itself is generic trusted scheduling machinery. A host must
+authenticate seats and enforce its decision-service timing policy; a multi-seat
+host can collect concurrent responses into one bounded admission request and
+must finish all same-time seat batches before application. This does not supply
+the sealed ActorPort/RPC service, an authority grant, or a scored season.
+
+The regression sources cover the real external wake/apply loop, waiting and
+replay guards, input rollback, partial queue admission, charged work stops and
+snapshot continuation. Independent source/API review was completed. Native
+compilation and execution remain pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-world --test interactive_dispatch
+    cargo run --locked -p forl-world --example interactive_dispatch -- order
+    cargo run --locked -p forl-world --example interactive_dispatch -- manual
+
 ## Shared admission for direct commands and standing orders
 
 `commands::NativeCommandRuntime` composes the existing decision coordinator and

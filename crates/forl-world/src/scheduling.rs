@@ -8,10 +8,12 @@
 mod advance;
 mod checkpoint;
 mod effect;
+mod input;
 mod receipt;
 
 pub use checkpoint::{OperationalSnapshot, SnapshotError};
 pub(crate) use effect::PhysicalSnapshot;
+pub use input::{InputAdmissionError, OperationalInput};
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
 use crate::{

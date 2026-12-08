@@ -13,10 +13,10 @@ pub use observed::{
     planner, tank, world_id,
 };
 use forl_clock::{PriorityClass, PriorityOrder, ScheduledEvent};
-use forl_flowsheet::network::{WorkMeter, WorkUnits};
+use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
 use forl_gym_contract::canon::{Canon, Opaque};
 use forl_gym_contract::observation_types::{
-    Digest32, Encoder, KnowledgeState, Rational, SimDurationNs, SimTimeNs,
+    Digest32, Encoder, KnowledgeState, Rational, SeatId, SimDurationNs, SimTimeNs,
 };
 use forl_gym_contract::policy::{
     ActionKind, BoundedAction, ChannelDomain, ChannelDomains, CmpOp, Comparison,
@@ -39,7 +39,7 @@ use forl_world::orders::{
     OrderOutcome, OrderRuntimeLimits, ScopeDefinition,
 };
 use forl_world::scheduling::{
-    EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
+    EventOutcome, OperationalDriver, OperationalEffect, OperationalInput, OperationalSimulation,
 };
 use forl_world::{OperatingTankAvailabilityError, OperatingTankAvailabilityTransition, OperationalState};
 use forl_world::SettlementResult;
@@ -60,6 +60,7 @@ pub enum Scenario {
     PolicyBudget,
     DirectBeforeRevoke,
     RevokeBeforeDirect,
+    External,
 }
 
 impl Scenario {
@@ -77,6 +78,7 @@ impl Scenario {
             Self::PolicyBudget => 9,
             Self::DirectBeforeRevoke => 10,
             Self::RevokeBeforeDirect => 11,
+            Self::External => 12,
         }
     }
 
@@ -99,6 +101,22 @@ impl Scenario {
 pub enum Command {
     SetReceiving(bool),
     Abstain,
+}
+
+/// A host-authenticated, zero-simulated-latency response to an accepted wake.
+/// The queued moves still undergo their real Class-9 execution checks.
+#[derive(Clone)]
+pub struct Submission {
+    pub seat: SeatId,
+    pub wake: Digest32,
+    pub requests: Vec<DecisionRequest<NativeCommand<Command>>>,
+}
+
+#[derive(Debug)]
+pub enum SubmissionError {
+    NotWaiting,
+    Admission(DecisionAdmissionError),
+    WorkStopped(Stop),
 }
 
 impl DecisionAction for Command {
@@ -235,6 +253,7 @@ pub enum DriverError {
     Admission(DecisionAdmissionError),
     Order(OrderError<ControlError>),
     Command(DecisionError<CommandError<ControlError>>),
+    AwaitingActor { at: SimTimeNs },
 }
 
 /// The runtime, native adapter and output buffers are plain owned clone state.
@@ -246,6 +265,7 @@ pub struct Driver<'world> {
     scenario: Scenario,
     outcomes: Vec<OrderOutcome>,
     command_outcomes: Vec<DecisionOutcome>,
+    pending_wake: Option<WakeContext>,
     operations: u64,
     wake_action_counts: Vec<usize>,
 }
@@ -254,6 +274,7 @@ impl Driver<'_> {
     pub fn wakes(&self) -> &[ActorSnapshot] { self.inner.wakes() }
     pub fn outcomes(&self) -> &[OrderOutcome] { &self.outcomes }
     pub fn command_outcomes(&self) -> &[DecisionOutcome] { &self.command_outcomes }
+    pub fn pending_wake(&self) -> Option<&WakeContext> { self.pending_wake.as_ref() }
     pub fn operation_count(&self) -> u64 { self.operations }
     pub fn wake_action_counts(&self) -> &[usize] { &self.wake_action_counts }
     pub fn applied_changes(&self) -> usize { self.commands.control().changes.len() }
@@ -266,6 +287,12 @@ impl Driver<'_> {
     fn on_wake(&mut self, at: SimTimeNs) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
         self.wake_action_counts.push(self.outcomes.iter().filter(|outcome|
             outcome.action_kind().is_some()).count());
+        if self.scenario == Scenario::External {
+            let wake = self.commands.issue_wake(self.inner.observations(), &planner(), at)
+                .map_err(DriverError::Admission)?;
+            self.pending_wake = Some(wake);
+            return Ok(Vec::new());
+        }
         let operation = if at == SimTimeNs(0) && self.operations == 0 {
             Some(StandingOrderOp::Install(order(self.scenario)))
         } else if at == SimTimeNs(HOUR_NS) && self.operations == 1 {
@@ -320,6 +347,34 @@ impl<'world> ObservationDriver<'world> for Driver<'world> {
     fn observations(&self) -> &ObservationTimeline { self.inner.observations() }
 }
 
+impl<'world> OperationalInput<'world> for Driver<'world> {
+    type Input = Submission;
+    type InputError = SubmissionError;
+
+    fn admit_input(
+        &mut self,
+        state: &OperationalState<'world>,
+        submission: Submission,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Vec<ScheduledEvent<Event>>, Self::InputError> {
+        meter.charge(WorkUnits(1)).map_err(SubmissionError::WorkStopped)?;
+        let pending = self.pending_wake.as_ref().ok_or(SubmissionError::NotWaiting)?;
+        if pending.seat() != &submission.seat || pending.id() != submission.wake
+            || pending.at() != state.now()
+        {
+            return Err(SubmissionError::Admission(DecisionAdmissionError::InvalidWake));
+        }
+        let events = self.commands.queue_batch(
+            &submission.seat, submission.wake, state.now(), submission.requests,
+        ).map_err(SubmissionError::Admission)?;
+        let operations = events.iter()
+            .filter(|event| matches!(event.payload().action(), NativeCommand::Order(_))).count();
+        self.operations += operations as u64;
+        self.pending_wake = None;
+        Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
+    }
+}
+
 impl<'world> OperationalDriver<'world> for Driver<'world> {
     type Event = Event;
     type Error = DriverError;
@@ -332,6 +387,14 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         out.field(&self.operations.to_le_bytes());
         for outcome in &self.outcomes { out.field(outcome.digest().as_bytes()); }
         for outcome in &self.command_outcomes { out.field(outcome.digest().as_bytes()); }
+        match &self.pending_wake {
+            None => out.field(&[0]),
+            Some(wake) => {
+                out.field(&[1]);
+                out.field(wake.id().as_bytes());
+                out.field(wake.snapshot().digest().as_bytes());
+            }
+        }
         for count in &self.wake_action_counts { out.field(&(*count as u64).to_le_bytes()); }
         Digest32::of("forl.ordered-dispatch.driver.v1", &out.into_bytes())
     }
@@ -342,6 +405,9 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         end: SimTimeNs,
         meter: &mut dyn WorkMeter,
     ) -> Result<SettlementResult, Self::Error> {
+        if let Some(wake) = &self.pending_wake {
+            return Err(DriverError::AwaitingActor { at: wake.at() });
+        }
         self.inner.settle_interval(state, end, meter).map_err(DriverError::Observed)
     }
 
@@ -423,6 +489,7 @@ pub fn simulation<'world>(
             scenario,
             outcomes: Vec::new(),
             command_outcomes: Vec::new(),
+            pending_wake: None,
             operations: 0,
             wake_action_counts: Vec::new(),
         },
