@@ -7,7 +7,7 @@ preview|freeze --template FILE --schedule FILE --ledger DIR --store DIR
     verifies the complete next cohort and its archived inputs. Freeze retains the
     template and generated question document under the existing registration lock.
 
-The schedule declares every target week, reporting horizon, release deadline and
+The schedule declares every target week (or F6 calendar month), reporting horizon, release deadline and
 cutoff provenance. No release dates or civil-time transitions are inferred.
 Creation time is the actual clock; --inputs-as-of cannot backdate a round.
 Build, register and replay use the existing WK0 path and its frozen input cutoff.
@@ -32,6 +32,7 @@ MARKER = "round"
 BOUNDARY_ADJUSTMENT = "utc_boundary_adjustment_seconds"
 RELEASE_KEYS = {"questions", "target_week", "horizon", "release_due",
                 "release", "cutoff_source", "cutoff_note"}
+MONTHLY_RELEASE_KEYS = (RELEASE_KEYS - {"target_week"}) | {"target_month"}
 DAY = 86400
 
 
@@ -104,14 +105,17 @@ def template_document(raw):
         if q["qid"] in known:
             unsupported("duplicate template question", question=q["qid"])
         known.add(q["qid"])
-        if q["family"] not in ("F1", "F2", "F3") or q["source_id"] != wk.FAMILIES[q["family"]]["source"]:
-            unsupported("round generation supports the existing WK0 F1, F2 and F3 sources")
+        if q["family"] not in wk.SCORABLE_FAMILIES or q["source_id"] != wk.FAMILIES[q["family"]]["source"]:
+            unsupported("round generation supports WK0 F1, F2, F3 and monthly F6 sources")
         if q["visibility"] != "Public":
             unsupported("round template must describe public aggregates")
-        target = day(q.get("target_week"), "template.target_week")
-        weekly_horizon(q.get("horizon"), target, "template.horizon")
-        if target.weekday() != (1 if q["family"] == "F3" else 4):
-            unsupported("template reporting weekday differs from its source", question=q["qid"])
+        if q["family"] == "F6":
+            wk.validate_epa_question(q)
+        else:
+            target = day(q.get("target_week"), "template.target_week")
+            weekly_horizon(q.get("horizon"), target, "template.horizon")
+            if target.weekday() != (1 if q["family"] == "F3" else 4):
+                unsupported("template reporting weekday differs from its source", question=q["qid"])
         if type(q.get("decimals")) is not int or q["decimals"] < 0:
             unsupported("template requires nonnegative integer decimals", question=q["qid"])
         if q["family"] == "F3":
@@ -119,7 +123,7 @@ def template_document(raw):
         if q.get("input_format") == wk.wpsr_inputs.FORMAT:
             wk.pinned_input_manifest(q)
         else:
-            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT):
+            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT, wk.epa.FORMAT):
                 unsupported("unsupported template input format", question=q["qid"])
             if q.get("input_format") == wk.cer.FORMAT:
                 wk.validate_cer_question(q)
@@ -144,7 +148,11 @@ def schedule_document(raw):
         unsupported("schedule requires explicit releases")
     used = set()
     for release in releases:
-        if not isinstance(release, dict) or set(release) - {BOUNDARY_ADJUSTMENT} != RELEASE_KEYS:
+        if not isinstance(release, dict):
+            unsupported("release must be an object")
+        monthly = "target_month" in release
+        required_release = MONTHLY_RELEASE_KEYS if monthly else RELEASE_KEYS
+        if set(release) - {BOUNDARY_ADJUSTMENT} != required_release:
             unsupported("release fields are missing or unknown")
         ids = release["questions"]
         if (not isinstance(ids, list) or not ids or any(not isinstance(qid, str) or not qid for qid in ids)
@@ -152,8 +160,12 @@ def schedule_document(raw):
             unsupported("each template question must occur exactly once in the schedule")
         used.update(ids)
         release["questions"] = sorted(ids)
-        target = day(release["target_week"], "target_week")
-        start, end = weekly_horizon(release["horizon"], target, "horizon")
+        if monthly:
+            target = wk.monthly.month(release["target_month"])
+            start, end = wk.monthly.validate_horizon(release["horizon"], target)
+        else:
+            target = day(release["target_week"], "target_week")
+            start, end = weekly_horizon(release["horizon"], target, "horizon")
         if instant(release["release_due"], "release_due") <= end:
             unsupported("resolving release must follow the reporting horizon")
         if release["cutoff_source"] not in wk.CUTOFF_SOURCES:
@@ -164,6 +176,8 @@ def schedule_document(raw):
         if (not isinstance(adjustment, dict) or set(adjustment) != {"start", "end"}
                 or any(type(value) is not int or value not in (-3600, 0, 3600) for value in adjustment.values())):
             unsupported(f"{BOUNDARY_ADJUSTMENT} requires start/end integer seconds from -3600, 0, 3600")
+        if monthly and any(adjustment.values()):
+            unsupported("calendar-month UTC horizons do not admit weekly civil-time boundary adjustments")
         release[BOUNDARY_ADJUSTMENT] = adjustment
     releases.sort(key=lambda row: row["questions"])
     manifests = schedule.setdefault("input_manifests", {})
@@ -176,13 +190,16 @@ def schedule_document(raw):
 def describe(template):
     raw = ff.read_bytes(template)
     document = template_document(raw)
-    return {"schema": SCHEDULE_SCHEMA, "template_blake3": ff.b3(raw),
-            "cohort": [{key: q.get(key) for key in ("qid", "family", "source_id", "series", "region", "unit",
-                                                 "target_week", "horizon", "input_format")}
-                       for q in document["questions"]],
-            "release_fields": sorted(RELEASE_KEYS),
-            "optional_release_field": BOUNDARY_ADJUSTMENT,
-            "requires_explicit_calendar": True, "qualification_asserted": False}
+    result = {"schema": SCHEDULE_SCHEMA, "template_blake3": ff.b3(raw),
+              "cohort": [{key: q.get(key) for key in ("qid", "family", "source_id", "series", "region", "unit",
+                                                   wk.target_field(q), "horizon", "input_format")}
+                         for q in document["questions"]],
+              "release_fields": sorted(RELEASE_KEYS),
+              "optional_release_field": BOUNDARY_ADJUSTMENT,
+              "requires_explicit_calendar": True, "qualification_asserted": False}
+    if any(q["family"] == "F6" for q in document["questions"]):
+        result["monthly_release_fields"] = sorted(MONTHLY_RELEASE_KEYS)
+    return result
 
 
 def verify_inputs(q, ledger, store, frozen_utc, grants, terms, cache):
@@ -202,6 +219,15 @@ def verify_inputs(q, ledger, store, frozen_utc, grants, terms, cache):
                                    ledger=ledger, store=store, cache=cache)
     if not observations:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no model observations")
+    if q["family"] == "F6":
+        if (instant(wk.monthly.horizon(observations[-1][0])["end"], "reporting_month.end")
+                > instant(q["inputs_as_of"], "inputs_as_of")):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
+                             detail="selected reporting month had not ended by the frozen cutoff")
+        lead = wk.monthly.distance(wk.monthly.month(q["target_month"]), observations[-1][0])
+        if not 1 <= lead <= wk.monthly.SEASONAL_MONTHS:
+            unsupported("F6 target must follow the input anchor by one to twelve calendar months", question=q["qid"])
+        return
     if observations[-1][0] > dt.date.fromisoformat(q["inputs_as_of"][:10]):
         raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
                          detail="selected input contains an observation after the frozen cutoff")
@@ -227,25 +253,37 @@ def generate(template, schedule, frozen_utc, preregistration, policy):
         if instant(release["release_due"], "release_due") <= created:
             raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
                              detail="release cutoff has elapsed before the new round")
-        target = day(release["target_week"], "target_week")
+        monthly = "target_month" in release
         for old_id in release["questions"]:
             old = old_questions[old_id]
-            prior = day(old["target_week"], "template.target_week")
-            advance = (target - prior).days
-            if advance <= 0 or advance % 7:
-                unsupported("target must advance its template by a positive whole number of weeks", question=old_id)
-            old_endpoints = weekly_horizon(old["horizon"], prior, "template.horizon")
-            for key, endpoint in zip(("start", "end"), old_endpoints):
-                if instant(release["horizon"][key], f"horizon.{key}") != (
-                        endpoint + advance * DAY + release[BOUNDARY_ADJUSTMENT][key]):
-                    unsupported("reporting horizon must preserve the template period; declare civil-time "
-                                "boundary adjustments explicitly", question=old_id)
+            if monthly != (old["family"] == "F6"):
+                unsupported("calendar-month releases apply only to F6; weekly questions require target_week", question=old_id)
+            if monthly:
+                target = wk.monthly.month(release["target_month"])
+                prior = wk.monthly.month(old["target_month"])
+                if wk.monthly.distance(target, prior) <= 0:
+                    unsupported("target must advance its template by positive whole calendar months", question=old_id)
+                wk.monthly.validate_horizon(release["horizon"], target)
+            else:
+                target = day(release["target_week"], "target_week")
+                prior = day(old["target_week"], "template.target_week")
+                advance = (target - prior).days
+                if advance <= 0 or advance % 7:
+                    unsupported("target must advance its template by a positive whole number of weeks", question=old_id)
+                old_endpoints = weekly_horizon(old["horizon"], prior, "template.horizon")
+                for key, endpoint in zip(("start", "end"), old_endpoints):
+                    if instant(release["horizon"][key], f"horizon.{key}") != (
+                            endpoint + advance * DAY + release[BOUNDARY_ADJUSTMENT][key]):
+                        unsupported("reporting horizon must preserve the template period; declare civil-time "
+                                    "boundary adjustments explicitly", question=old_id)
             q = copy.deepcopy(old)
             q.pop("inputs", None)
             qid = f"{old['family']}-{schedule['round_id']}-" + ff.b3(ff.canonical(
                 [schedule["template_blake3"], old_id, schedule["round_id"]]))[7:39]
-            q.update(qid=qid, target_week=release["target_week"], horizon=copy.deepcopy(release["horizon"]),
-                     instance=f"week ending {release['target_week']}", release=release["release"],
+            q.update(qid=qid, **{wk.target_field(old): release[wk.target_field(old)]},
+                     horizon=copy.deepcopy(release["horizon"]),
+                     instance=(f"month {release['target_month']}" if monthly else f"week ending {release['target_week']}"),
+                     release=release["release"],
                      release_due=release["release_due"], cutoff_source=release["cutoff_source"],
                      cutoff_note=release["cutoff_note"], cutoff_pinned_utc=frozen_utc,
                      inputs_as_of=schedule["inputs_as_of"])

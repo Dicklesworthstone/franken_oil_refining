@@ -25,7 +25,7 @@ SOURCES = ("format.json", "ledger.jsonl", "commit_index.jsonl", "imprint_alg_cha
 SOURCE_DIRS = ("registrations", "admissions", "receipts", "tsa", "question_sets")
 CODE = ("wk0_registrations.py", "forl_forecast.py", "tsp_verify.py", "wk0_calibration.py",
         "eia_vintages.py", "wpsr_releases.py", "wpsr_history.py", "wpsr_model_inputs.py", "wk0_submissions.py",
-        "frozen_questions.py", "observed_score_history.py")
+        "frozen_questions.py", "observed_score_history.py", "cer_runs.py", "epa_rins.py", "monthly_rin_models.py")
 
 
 def genesis():
