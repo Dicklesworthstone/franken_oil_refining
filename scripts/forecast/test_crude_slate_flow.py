@@ -241,5 +241,59 @@ class ArchivedSlate(unittest.TestCase):
         self.assertEqual(r["months"][1]["feasible_path"]["imported"]["charge"], "10")
 
 
+class WorkbookJointSlate(unittest.TestCase):
+    def setUp(self):
+        from test_eia_refinery_controls import RefineryWorkbooks
+        self.workbooks = RefineryWorkbooks()
+        self.addCleanup(self.workbooks.doCleanups)
+        self.workbooks.setUp()
+
+    def test_four_key_free_workbooks_drive_turnaround_and_restart(self):
+        from test_eia_refinery_controls import EARLY
+        pins = {k: self.workbooks.capture(k)["blake3"] for k in ("stocks", "charge", "sulfur_percent", "api_gravity")}
+        c = case([month("2024-01", "from_refinery_stocks", "from_psm", ["0","10"], ["0","10"]),
+                  month("2024-02", "from_refinery_stocks", "from_psm", "0", ["0","20"])])
+        c["sources"] = {"as_of": EARLY, "refinery_workbooks": pins}
+        c["opening_stock"]["total"] = "from_refinery_stocks"
+        for m in c["months"]:
+            m["quality"] = "from_psm"
+        def replay():
+            return slate.archive_case(c, self.workbooks.ledger, self.workbooks.store)
+        r = replay()
+        self.assertEqual(r["status"], "Feasible")
+        self.assertEqual(r["months"][1]["domestic"]["domestic_receipts"], point(10))
+        self.assertEqual(r["sources"]["refinery_workbooks"]["api_gravity"]["months"]["2024-01"]["status"], "Withheld")
+        self.assertEqual(r["sources"]["refinery_workbooks"]["stocks"]["months"]["2023-12"]["value"], "0")
+        for metric,digest in pins.items():
+            self.assertEqual(r["sources"]["refinery_workbooks"][metric]["archive"]["blake3"], digest)
+        c["sources"]["charge"] = {"url": "unused", "blake3": pins["charge"]}
+        with self.assertRaises(ff.Refused) as duplicate:
+            replay()
+        self.assertEqual(duplicate.exception.code, 902)
+        del c["sources"]["charge"]
+        pins["charge"] = pins["stocks"]
+        with self.assertRaises(ff.Refused) as mismatch:
+            replay()
+        self.assertEqual(mismatch.exception.code, 505)
+
+    def test_covered_processing_imports_with_assumed_custody_share_and_joint_domestic_charge(self):
+        from test_company_stock_flow import CompanyStockFlow
+        base = CompanyStockFlow()
+        self.addCleanup(base.doCleanups)
+        base.setUp()
+        source = base.case(share="1/2")["company_import_source"]
+        source = source.copy()
+        cutoff = source.pop("as_of")
+        c = case([month("2026-09", "0", "51785", "from_company_coverage", ["0","51785"], sulfur="1.2")])
+        c["sources"] = {"as_of": cutoff, "company_imports": source}
+        r = slate.archive_case(c, base.ledger, base.store)
+        self.assertEqual(r["status"], "Feasible")
+        self.assertEqual(r["months"][0]["domestic"]["domestic_receipts"], point("51785/2"))
+        self.assertEqual(r["sources"]["company_imports"]["coverage_allocation"], "Unallocated")
+        c["sources"]["company_imports"]["refinery_share"] = "infer"
+        with self.assertRaises(ff.Refused):
+            slate.archive_case(c, base.ledger, base.store)
+
+
 if __name__ == "__main__":
     unittest.main()

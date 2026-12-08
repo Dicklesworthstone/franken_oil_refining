@@ -23,12 +23,15 @@ and "from_refinery_stocks" for opening and closing total stocks. The optional
 customs and company_imports specifications take the same fields as stock-flow
 sources, with as_of supplied by the parent sources object. Mark each imported
 delivered_imports "from_customs" or "from_company_coverage" respectively.
+To use the public XLS controls from eia_refinery_controls.py, place a metric-to-
+BLAKE3 mapping under sources.refinery_workbooks and use the same PSM markers.
 """
 import argparse
 import copy
 import itertools
 import json
 import math
+import re
 import sys
 from fractions import Fraction
 
@@ -244,6 +247,42 @@ def replace_marker(obj, key, marker, value):
     obj[key] = value
 
 
+def apply_refinery_workbooks(pins, physical, ledger, store, cutoff, periods):
+    import eia_refinery_controls as controls
+
+    if (not isinstance(pins, dict) or not pins or not set(pins) <= controls.METRICS.keys()
+            or ("api_gravity" in pins) != ("sulfur_percent" in pins)):
+        eia.unsupported("pin charge, stocks or both refinery quality workbooks")
+    if any(not isinstance(v, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", v) for v in pins.values()):
+        eia.unsupported("refinery workbook controls require individual BLAKE3 payload digests")
+    observations = {}
+    for key, digest in pins.items():
+        start = periods[0]
+        if key == "stocks":
+            year, month = divmod(stock.month_number(start)-1, 12)
+            if year < 1:
+                eia.unsupported("stock control requires a supported prior month")
+            start = f"{year:04}-{month+1:02}"
+        observations[key] = controls.select(ledger, store, cutoff, physical["region"], start, periods[-1], key, digest)
+    def volume(metric, period):
+        row = observations[metric]["months"][period]
+        if row["value"] is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, period=period,
+                             detail=f"{metric} volume unavailable ({row['status']})")
+        return row["value"]
+    if "stocks" in pins:
+        prior = min(observations["stocks"]["months"])
+        replace_marker(physical.get("opening_stock"), "total", "from_refinery_stocks", volume("stocks", prior))
+    for period, m in zip(periods, physical["months"]):
+        if "stocks" in pins:
+            replace_marker(m.get("closing_stock"), "total", "from_refinery_stocks", volume("stocks", period))
+        if "charge" in pins:
+            replace_marker(m, "charge", "from_psm", volume("charge", period))
+        if "api_gravity" in pins:
+            replace_marker(m, "quality", "from_psm", {k: observations[k]["months"][period]["value"] for k in quality.PROPERTIES})
+    return observations
+
+
 def archive_case(case, ledger, store):
     """Replay each pinned control once, then solve using the resolved physical observations."""
     if not ledger or not store:
@@ -252,10 +291,17 @@ def archive_case(case, ledger, store):
     if not isinstance(sources, dict) or "as_of" not in sources or not 1 < len(sources):
         eia.unsupported("sources requires a common as_of and at least one pinned source")
     active = {k: v for k, v in sources.items() if k != "as_of"}
-    if not set(active) <= SOURCE_FIELDS.keys() or {"company_imports", "customs"} <= active.keys():
+    if not set(active) <= (SOURCE_FIELDS.keys() | {"refinery_workbooks"}) or {"company_imports", "customs"} <= active.keys():
         eia.unsupported("unknown source or overlapping regional import controls")
     for key, spec in active.items():
-        fields(spec, SOURCE_FIELDS[key], key)
+        if key != "refinery_workbooks":
+            fields(spec, SOURCE_FIELDS[key], key)
+    pins = active.get("refinery_workbooks", {})
+    if not isinstance(pins, dict):
+        eia.unsupported("refinery_workbooks requires metric-to-digest pins")
+    if any(key in pins and api in active for key, api in
+           (("charge", "charge"), ("stocks", "stocks"), ("api_gravity", "quality"), ("sulfur_percent", "quality"))):
+        eia.unsupported("a regional measure must select just one API or workbook control")
     if active.get("company_imports", {}).get("refinery_share") == "infer":
         eia.unsupported("joint slate replay requires a declared refinery-bound share for company imports")
     cutoff = sources["as_of"]
@@ -273,6 +319,9 @@ def archive_case(case, ledger, store):
     flat = {"region": region, "months": [{"period": p} for p in periods]}
     evidence = {}
     for key, spec in active.items():
+        if key == "refinery_workbooks":
+            evidence[key] = apply_refinery_workbooks(spec, physical, ledger, store, cutoff, periods)
+            continue
         source = dict(spec, as_of=cutoff)
         if key == "company_imports":
             evidence[key] = stock.apply_company_imports(source, flat, ledger, store)
