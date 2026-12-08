@@ -20,14 +20,17 @@ are two separate geographies. A company-file sum includes reported lines only.
 import argparse
 from collections import Counter
 import datetime as dt
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 import io
 import json
 import math
+import posixpath
 import re
 import sys
 import zipfile
+import zlib
+from xml.etree import ElementTree as ET
 
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
@@ -110,12 +113,19 @@ def quantity(value):
 def quality(value, field):
     if value in (None, ""):
         return None
-    if type(value) not in (str, int, float) or not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", str(value)):
+    lexical = str(value)
+    if (type(value) not in (str, int, float) or len(lexical) > 128
+            or not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", lexical)):
         unsupported(f"invalid {field} measurement")
-    number = Decimal(str(value))
+    try:
+        number = Decimal(lexical)
+        if not number.is_finite() or abs(number.as_tuple().exponent) > 1000:
+            raise InvalidOperation
+    except InvalidOperation:
+        unsupported(f"invalid {field} measurement")
     if field == "SULFUR" and not 0 <= number <= 100:
         unsupported("sulfur is a weight percent")
-    return str(number)
+    return lexical
 
 
 def observation(cells, period):
@@ -146,30 +156,119 @@ def observation(cells, period):
             "sulfur_weight_pct": quality(cells["SULFUR"], "SULFUR") if code == CRUDE else None}
 
 
+XML = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+PACKAGE_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+EXACT_NUMERIC = {"QUANTITY", "APIGRAVITY", "SULFUR", "LINE_NUM", "GCTRY_CODE", "PCOMP_SITEID"}
+
+
+def raw_numeric_cells(data):
+    """Bind numeric source lexemes to the same IMPORTS sheet openpyxl reads.
+
+    Existing date and string decoding stays with openpyxl. Quality measurements
+    and integer identifiers bypass its conversion through Python float. Formula
+    results and ambiguous cell types cannot become observed measurements.
+    """
+    def xml(part):
+        declarations = part.replace(b"\x00", b"").upper()
+        if b"<!DOCTYPE" in declarations or b"<!ENTITY" in declarations:
+            unsupported("workbook XML entities are unsupported")
+        try:
+            return ET.fromstring(part)
+        except ET.ParseError:
+            unsupported("malformed monthly workbook XML")
+
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        entries = package.infolist()
+        names = [entry.filename for entry in entries]
+        if (len(names) != len(set(names)) or any(entry.flag_bits & 1 for entry in entries)
+                or sum(entry.file_size for entry in entries) > 128 * 1024 * 1024):
+            unsupported("ambiguous, encrypted or oversized monthly workbook")
+        workbook = xml(package.read("xl/workbook.xml"))
+        if workbook.tag != XML + "workbook":
+            unsupported("unsupported workbook namespace")
+        sheets = workbook.findall(XML + "sheets/" + XML + "sheet")
+        if len(sheets) != 1 or sheets[0].get("name") != "IMPORTS":
+            unsupported("expected one IMPORTS worksheet in the monthly workbook")
+        relationships = xml(package.read("xl/_rels/workbook.xml.rels"))
+        if relationships.tag != PACKAGE_REL + "Relationships":
+            unsupported("unsupported workbook relationship namespace")
+        links = {}
+        for relationship in relationships:
+            identifier = relationship.get("Id")
+            if (not identifier or identifier in links or relationship.tag != PACKAGE_REL + "Relationship"
+                    or relationship.get("TargetMode", "Internal") != "Internal"):
+                unsupported("ambiguous or external workbook relationship")
+            links[identifier] = relationship
+        link = links.get(sheets[0].get(REL + "id"))
+        if link is None or link.get("Type") != REL[1:-1] + "/worksheet":
+            unsupported("IMPORTS worksheet relationship is missing or has the wrong type")
+        target = link.get("Target", "")
+        if (not target or target.startswith("//") or any(mark in target for mark in ("\\", ":", "?", "#", "%"))
+                or any(part in (".", "..") for part in target.split("/"))):
+            unsupported("unsupported IMPORTS worksheet relationship target")
+        path = target[1:] if target.startswith("/") else posixpath.join("xl", target)
+        if path != posixpath.normpath(path) or not path.startswith("xl/") or path not in names:
+            unsupported("IMPORTS worksheet relationship must resolve to one canonical workbook member")
+        sheet = xml(package.read(path))
+    if sheet.tag != XML + "worksheet":
+        unsupported("unsupported IMPORTS worksheet namespace")
+    numeric, seen, row_numbers = {}, set(), set()
+    for row in sheet.findall(XML + "sheetData/" + XML + "row"):
+        number = row.get("r", "")
+        if not re.fullmatch(r"[1-9][0-9]{0,6}", number) or int(number) > 1048576 or number in row_numbers:
+            unsupported("invalid or duplicate IMPORTS worksheet row")
+        row_numbers.add(number)
+        for cell in row.findall(XML + "c"):
+            address = cell.get("r", "")
+            coordinate = re.fullmatch(r"([A-U])([1-9][0-9]{0,6})", address)
+            if coordinate is None or coordinate[2] != number or address in seen:
+                unsupported("invalid, duplicate or out-of-schema IMPORTS cell address")
+            seen.add(address)
+            if cell.find(XML + "f") is not None:
+                unsupported("formula cells cannot be observed EIA-814 inputs")
+            kind = cell.get("t", "n")
+            values = cell.findall(XML + "v")
+            if (kind not in ("n", "s", "inlineStr", "d") or len(values) > 1
+                    or kind != "inlineStr" and cell.find(XML + "is") is not None
+                    or kind == "inlineStr" and values):
+                unsupported("unsupported or ambiguous IMPORTS cell type")
+            if kind == "n":
+                numeric[address] = values[0].text if values else None
+    return numeric
+
+
 def lines(data, period):
     source_url(period)
     try:
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            if sum(entry.file_size for entry in z.infolist()) > 128 * 1024 * 1024:
-                unsupported("monthly workbook exceeds 128 MiB uncompressed")
+        numeric = raw_numeric_cells(data)
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
         try:
             if book.sheetnames != ["IMPORTS"]:
                 unsupported("expected one IMPORTS worksheet in the monthly workbook")
             sheet = book["IMPORTS"]
             sheet.reset_dimensions()  # Re-read physical rows even when the dimension metadata is stale.
-            records = sheet.values
-            names = tuple(next(records, ()))
+            records = sheet.iter_rows()
+            names = tuple(cell.value for cell in next(records, ()))
             if set(names) not in (set(COLUMNS), set(COLUMNS) | {"SURVEY_ID"}) or len(set(names)) != len(names):
                 unsupported("monthly EIA-814 columns are missing, duplicated or unrecognized")
             seen = set()
             for record in records:
-                if all(v is None for v in record):
+                if all(cell.value is None for cell in record):
                     continue
                 if len(record) > len(names):
                     unsupported("unexpected cells beyond the EIA-814 header")
                 cells = dict.fromkeys(names)
-                cells.update(zip(names, record))
+                for name, cell in zip(names, record):
+                    value = cell.value
+                    address = getattr(cell, "coordinate", None)
+                    if name in EXACT_NUMERIC and cell.data_type not in ("n", "s", "inlineStr"):
+                        unsupported(f"unsupported numeric source type in {name}")
+                    if name in EXACT_NUMERIC and address in numeric:
+                        if cell.data_type != "n":
+                            unsupported(f"date-styled or otherwise nonnumeric {name} cell")
+                        value = numeric[address]
+                    cells[name] = value
                 row = observation(cells, period)
                 key = row["importer"], row["line"]
                 if key in seen:
@@ -180,7 +279,8 @@ def lines(data, period):
                 raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no reported EIA-814 lines")
         finally:
             book.close()
-    except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, EOFError, IndexError, TypeError, SyntaxError) as exc:
+    except (zipfile.BadZipFile, InvalidFileException, KeyError, ValueError, OSError, EOFError, IndexError, TypeError,
+            SyntaxError, RuntimeError, NotImplementedError, zlib.error) as exc:
         unsupported(f"unreadable monthly EIA-814 workbook ({type(exc).__name__})")
 
 
