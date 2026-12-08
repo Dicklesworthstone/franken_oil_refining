@@ -5,7 +5,10 @@ region, unit and months. Each month supplies period, regional_charge and the
 same ordered model cohorts as a one-month case. Opening and closing stock
 bounds constrain the same inventory at each shared boundary. All sharp ranges
 are marginal projections; the separate stock_flow_witness values together
-form one simultaneous path. Monthly proxy fitting uses regional-run-month.v1.
+form one simultaneous path. Optional regional_stocks supplies one exact
+opening volume and a closing volume per month. These controls constrain the sum
+of cohort inventories without allowing exchange of inventory between cohorts.
+Monthly proxy fitting uses regional-run-month.v1.
 """
 from collections import deque
 from fractions import Fraction
@@ -100,7 +103,7 @@ class Circulation:
 
 
 def cells(case):
-    if not isinstance(case, dict) or set(case) != {"schema", "region", "unit", "months"} or case["schema"] != SCHEMA:
+    if not isinstance(case, dict) or set(case) - {"regional_stocks"} != {"schema", "region", "unit", "months"} or case["schema"] != SCHEMA:
         eia.unsupported("expected a regional-run-window.v1 case with region, unit and months")
     months = case["months"]
     if (not isinstance(case["region"], str) or case["region"] not in stock.REGIONS or case["unit"] != stock.UNIT
@@ -134,11 +137,30 @@ def solve(case):
     report = {"schema": "forl.regional-run-path.v1", "case_digest": ff.b3(ff.canonical(case)),
               "region": case["region"], "unit": stock.UNIT, "evidence_class": "InferredFromAggregates",
               "gate_eligible_for_site_claim": False}
+    regional_stocks = None
+    if "regional_stocks" in case:
+        spec = case["regional_stocks"]
+        if (not isinstance(spec, dict) or set(spec) != {"opening", "closings"}
+                or not isinstance(spec["closings"], list) or len(spec["closings"]) != len(months)):
+            eia.unsupported("regional_stocks requires an opening volume and a closing volume for every month")
+        regional_stocks = [stock.exact(spec["opening"]), *(stock.exact(value) for value in spec["closings"])]
+        report["regional_stocks"] = {"opening": str(regional_stocks[0]), "closings": [str(v) for v in regional_stocks[1:]]}
     graph = Circulation()
+    initial_stock = EXTERNAL
+    if regional_stocks is not None:
+        initial_stock = ("regional-opening",)
+        graph.add(EXTERNAL, initial_stock, regional_stocks[0], regional_stocks[0])
     openings, closings, charges = {}, {}, {}
     for t, (period, _, control, details) in enumerate(months):
         regional = ("runs", t)
         graph.add(regional, EXTERNAL, control, control)
+        supply = EXTERNAL
+        if regional_stocks is not None:
+            # Regional continuity fixes the total of all other net supplies.
+            # The individual carry arcs stay separate across that boundary.
+            supply = ("net-supply", t)
+            required_net = regional_stocks[t + 1] - regional_stocks[t] + control
+            graph.add(EXTERNAL, supply, required_net, required_net)
         for i, cohort in enumerate(details):
             opening, closing, box = cohort.opening, cohort.closing, cohort.feasible
             node = (t, i)
@@ -147,7 +169,7 @@ def solve(case):
                             period=period, cohort_index=i, charge_implied_by_stock_and_flows=cohort.implied.record(),
                             capacity_volume=str(cohort.capacity))
             if t == 0:
-                openings[node] = graph.add(EXTERNAL, node, opening.low, opening.high)
+                openings[node] = graph.add(initial_stock, node, opening.low, opening.high)
             else:
                 openings[node] = closings[(t - 1, i)]
             dest = EXTERNAL
@@ -160,7 +182,7 @@ def solve(case):
                                 period=period, cohort_index=i, closing=closing.record(), next_opening=next_open.record())
                 closing = boundary
             closings[node] = graph.add(node, dest, closing.low, closing.high)
-            graph.add(EXTERNAL, node, cohort.other.low, cohort.other.high)
+            graph.add(supply, node, cohort.other.low, cohort.other.high)
             charges[node] = graph.add(node, regional, box.low, box.high)
     caps, gap = graph.settle()
     if gap:

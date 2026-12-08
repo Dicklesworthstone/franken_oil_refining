@@ -78,6 +78,38 @@ class CoupledRuns(unittest.TestCase):
         with self.assertRaises(ff.Refused):
             window.solve(case(a, b))
 
+    def test_regional_stocks_constrain_each_month_without_pooling_cohorts(self):
+        wide = ["0", "10"]
+        a1 = group(wide, wide)
+        b1 = group(wide, wide)
+        a1["domestic_receipts"], b1["domestic_receipts"] = ["0", "6"], "0"
+        a2, b2 = group(wide, "0"), group(wide, "0")
+        first, second = month("2024-01", 2, a1, b1), month("2024-02", 4, a2, b2)
+        c = case(first, second)
+        c["regional_stocks"] = {"opening": "0", "closings": ["4", "0"]}
+        out = window.solve(c)
+        self.assertEqual(out["status"], "Feasible")
+        first_a, first_b = out["months"][0]["cohorts"]
+        self.assertEqual(first_a["stock_flow_witness"]["domestic_receipts"], "6")
+        for t, vol in enumerate(("2", "4")):
+            left, right = out["months"][t]["cohorts"]
+            self.assertEqual(left["feasible_charge"], {"min": vol, "max": vol})
+            self.assertEqual(right["feasible_charge"], {"min": "0", "max": "0"})
+        c["regional_stocks"]["closings"][0] = "5"
+        self.assertEqual(window.solve(c)["status"], "Infeasible")
+
+    def test_regional_stock_does_not_permit_transfer_between_cohorts(self):
+        r = case(month("2024-03", "0", group("2", "0"), group("0", "2")))
+        r["regional_stocks"] = {"opening": "2", "closings": ["2"]}
+        self.assertEqual(window.solve(r)["status"], "Infeasible")
+        r["months"][0]["cohorts"][0]["transfers_out"] = "2"
+        r["months"][0]["cohorts"][1]["transfers_in"] = "2"
+        self.assertEqual(window.solve(r)["status"], "Feasible")
+        for bad in (None, {}, {"opening": "1", "closings": []}, {"opening": 0, "closings": ["2"]}):
+            r["regional_stocks"] = bad
+            with self.assertRaises(ff.Refused):
+                window.solve(r)
+
     def test_exact_bounds_against_full_enumeration(self):
         rng = random.Random(517)
         periods = ["2024-01", "2024-02", "2024-03"]
