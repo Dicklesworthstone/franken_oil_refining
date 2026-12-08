@@ -17,6 +17,7 @@
 //! propagate to the native scheduler, whose candidate boundary rolls back all
 //! of its preceding events. Work already charged is never refunded.
 
+use crate::orders::OrderRefusal;
 use crate::scheduling::{OperationalEffect, PhysicalSnapshot};
 use crate::OperationalState;
 use forl_clock::{
@@ -182,6 +183,9 @@ pub enum DecisionRefusal {
     /// Only a real requirement check in the supplied trusted adapter may use
     /// this variant. The coordinator does not itself implement those checks.
     HardRequirementBreach,
+    /// Preserve the canonical order admission code, subcase and exit status
+    /// when an order operation shares this coordinator's Class-9 batch.
+    StandingOrder(OrderRefusal),
     SameTickConflict { winner: MoveIdentity, at: SimTimeNs },
 }
 
@@ -191,6 +195,7 @@ impl DecisionRefusal {
             Self::InvalidCitation => 510,
             Self::AccessDenied => 703,
             Self::HardRequirementBreach => 704,
+            Self::StandingOrder(refusal) => refusal.code,
             Self::PrecheckFailed | Self::SameTickConflict { .. } => 702,
         }
     }
@@ -198,6 +203,7 @@ impl DecisionRefusal {
         match self {
             Self::InvalidCitation => Some("observation"),
             Self::SameTickConflict { .. } => Some("same_tick_conflict"),
+            Self::StandingOrder(refusal) => refusal.subcase,
             _ => None,
         }
     }
@@ -207,6 +213,7 @@ impl DecisionRefusal {
             Self::InvalidCitation => 3,
             Self::SameTickConflict { .. } => 6,
             Self::AccessDenied | Self::HardRequirementBreach => 7,
+            Self::StandingOrder(refusal) => refusal.exit,
         }
     }
 

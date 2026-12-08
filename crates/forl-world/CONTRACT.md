@@ -955,11 +955,55 @@ Source/API review, WASM formatting, Rust syntax parsing and independent arithmet
 checks were completed. These native tests and the executable fixture require an
 authorized Rust build worker; they have not been compiled or run in this session.
 
+## Shared admission for direct commands and standing orders
+
+`commands::NativeCommandRuntime` composes the existing decision coordinator and
+native order runtime over one owned control adapter. `NativeCommand::Direct`
+and `NativeCommand::Order` share a single issued wake, whole-batch cap,
+canonical Class-9 move index and successful-move resource ledger. Ordinary
+refusals consume only their move; earlier accepted moves remain accepted.
+Order admission retains its original sanitized code, subcase and exit,
+including 711 for missing expiry or a valid escalation trigger.
+
+Every trusted `CommandScope` declares all physical resources that its rule,
+fallback and reference actions can change. Direct adapters use the same claim
+keys. This deliberately supports different actuator names that reach the same
+tank, unit or budget. The runtime also claims the scope's control state and
+binds the complete scope-to-resource map and policy allowance in its checkpoint.
+There must be 1–63 supplied resource claims per scope; the remaining slot is
+reserved for the scope claim. The host remains responsible for a complete map
+and real authority, envelope and feasibility checks in both adapter paths.
+
+Order claims are derived only after admission against the coordinator's frozen
+wake snapshot and current ownership, id, expiry and capacity checks. Application
+then uses the real order runtime and current physical checks. A rejected order
+cannot reserve resources, consume an order id or publish lifecycle events.
+Install/replace expiry and renewal events leave the adapter only after the
+coordinator accepts the move. The native driver must enqueue them inside the
+same candidate boundary; a later event or queue failure discards all effects.
+
+Autonomous Class-7 execution and Class-1 expiry continue through the native
+order engine. They do not occupy the Class-9 decision ledger. The combined
+lifecycle dispatcher rejects raw operation events, so revocation and its
+immediate checked fallback cannot bypass the shared batch. A successful
+revocation with an infeasible fallback remains an accepted, blocked scope with
+its owner notice; it is not misreported as an unapplied command.
+
+This is an in-memory execution path for BD-159.2 / BD-161. It does not establish
+the sealed ActorPort, authority service, durable obligation queue or qualified
+season runner. Regression sources cover mixed caps, canonical conflicts,
+frozen citations, lifecycle causality and rollback after native mutation.
+Source/API review was completed; native compilation and execution remain
+pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-world --test command_admission
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "commands", paths = ["src/commands.rs"] },
   { name = "decisions", paths = ["src/decisions.rs"] },
   { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },

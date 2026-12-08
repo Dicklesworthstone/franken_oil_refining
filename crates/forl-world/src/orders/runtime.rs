@@ -1,9 +1,16 @@
 use super::*;
 use crate::scheduling::PhysicalSnapshot;
 use forl_flowsheet::network::WorkUnits;
+use forl_gym_contract::observation_types::TimeAxis;
 use forl_gym_contract::policy::OrderReceipt;
 
 impl OrderEvent {
+    /// Actor operations enter through the shared decision batch; its lifecycle
+    /// dispatcher must not accept an independently constructed Class-9 event.
+    pub(crate) fn is_operation(&self) -> bool {
+        matches!(&self.kind, EventKind::Operation { .. })
+    }
+
     fn envelope(&self) -> (EventKey, WithinClass) {
         let mut occurrence = Encoder::new();
         occurrence.field(self.world.as_str().as_bytes());
@@ -242,12 +249,70 @@ impl NativeOrderRuntime {
         }
     }
 
+    /// Resolve only a fully admitted, owned operation to its trusted scope.
+    /// The caller supplies the coordinator's server-held wake snapshot, never
+    /// an actor-provided projection. A delayed move may use an older cutoff,
+    /// while ownership, expiry and runtime capacity are checked at apply time.
+    pub(crate) fn checked_operation_scope(
+        &self,
+        at: SimTimeNs,
+        seat: &SeatId,
+        snapshot: &ActorSnapshot,
+        op: &StandingOrderOp,
+    ) -> Result<OrderScope, OrderAdmissionError> {
+        if at < self.cursor {
+            return Err(OrderAdmissionError::TimeBeforeCursor);
+        }
+        if !self.seats.contains_key(seat) {
+            return Err(OrderAdmissionError::UnknownSeat);
+        }
+        if snapshot.seat() != seat {
+            return Err(OrderAdmissionError::Observation(ObserveError::AccessDenied));
+        }
+        if snapshot.world() != &self.world
+            || snapshot.query().axis() != &TimeAxis::Sim(self.world.clone())
+        {
+            return Err(OrderAdmissionError::Observation(ObserveError::WrongWorld));
+        }
+        if snapshot.query().available_through() > at
+            || snapshot.query().recorded_through() > at
+        {
+            return Err(OrderAdmissionError::Observation(ObserveError::QueryBeyondCursor));
+        }
+        let prepared = self.prepare_operation_with_snapshot(
+            at, seat, op, || Ok(snapshot.clone()),
+        )?;
+        match prepared {
+            StandingOrderOp::Install(order) => Ok(order.scope),
+            StandingOrderOp::Replace { next, .. } => Ok(next.scope),
+            StandingOrderOp::Revoke { id, .. } => self.book.get(&id)
+                .or_else(|| self.pending_order(&id))
+                .map(|order| order.scope)
+                .ok_or(OrderAdmissionError::UnknownOrder),
+        }
+    }
+
     fn prepare_operation(
         &self,
         timeline: &ObservationTimeline,
         at: SimTimeNs,
         seat: &SeatId,
         op: &StandingOrderOp,
+    ) -> Result<StandingOrderOp, OrderAdmissionError> {
+        self.prepare_operation_with_snapshot(at, seat, op, || {
+            self.snapshot(timeline, seat, at).map_err(OrderAdmissionError::Observation)
+        })
+    }
+
+    /// Keep the existing precheck order and request a snapshot only for an
+    /// install or replacement that reaches channel admission. Revocation must
+    /// not acquire a new observation-read requirement.
+    fn prepare_operation_with_snapshot(
+        &self,
+        at: SimTimeNs,
+        seat: &SeatId,
+        op: &StandingOrderOp,
+        snapshot: impl FnOnce() -> Result<ActorSnapshot, OrderAdmissionError>,
     ) -> Result<StandingOrderOp, OrderAdmissionError> {
         match op {
             StandingOrderOp::Install(order) => {
@@ -258,8 +323,7 @@ impl NativeOrderRuntime {
                 if scope.pending_fallback.as_ref().is_some_and(|pending| &pending.seat != seat) {
                     return Err(OrderAdmissionError::NotOwner);
                 }
-                let snapshot = self.snapshot(timeline, seat, at)
-                    .map_err(OrderAdmissionError::Observation)?;
+                let snapshot = snapshot()?;
                 Ok(StandingOrderOp::Install(self.admit_order(order.clone(), seat, at, &snapshot)?))
             }
             StandingOrderOp::Replace { supersedes, next } => {
@@ -270,8 +334,7 @@ impl NativeOrderRuntime {
                 if old.scope != next.scope {
                     return Err(OrderAdmissionError::MalformedOrder);
                 }
-                let snapshot = self.snapshot(timeline, seat, at)
-                    .map_err(OrderAdmissionError::Observation)?;
+                let snapshot = snapshot()?;
                 Ok(StandingOrderOp::Replace {
                     supersedes: supersedes.clone(),
                     next: self.admit_order(next.clone(), seat, at, &snapshot)?,

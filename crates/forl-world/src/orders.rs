@@ -162,7 +162,7 @@ impl OrderAdmissionError {
             _ => 2,
         }
     }
-    fn public_refusal(&self) -> OrderRefusal {
+    pub(crate) fn public_refusal(&self) -> OrderRefusal {
         OrderRefusal { code: self.code(), subcase: self.subcase(), exit: self.exit_code() }
     }
 }

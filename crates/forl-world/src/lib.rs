@@ -8,6 +8,7 @@
 //! material-only tankage does not imply a combined storage first-law claim.
 #![forbid(unsafe_code)]
 
+pub mod commands;
 pub mod decisions;
 pub mod linefill;
 pub mod observations;
