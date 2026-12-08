@@ -128,5 +128,118 @@ class SlateFlow(unittest.TestCase):
                 slate.solve(bad)
 
 
+class ArchivedSlate(unittest.TestCase):
+    def setUp(self):
+        import test_bd_312_1 as transport
+        self.capture = transport.HttpCapture()
+        self.addCleanup(self.capture.doCleanups)
+        self.capture.setUp()
+        self.cutoff = "2024-05-01T00:00:00Z"
+
+    def source(self, route, rows, stamp=None):
+        import datetime as dt
+        from unittest import mock
+        import test_bd_312_1 as transport
+        url = f"https://api.eia.gov/v2/petroleum/{route}/data/?frequency=monthly&data[0]=value"
+        self.capture.data = transport.payload(rows, "monthly")
+        time = dt.datetime.fromisoformat(stamp or self.cutoff)
+        with mock.patch.object(ff, "now", return_value=time):
+            code, receipt = transport.call("fetch", *self.capture.args("SRC:EIA-04", url))
+        self.assertEqual(code, 0, receipt)
+        return {"url": url, "blake3": receipt["blake3"]}
+
+    @staticmethod
+    def row(period, series, proc, value, units):
+        return dict(period=period, duoarea="R30", product="EPC0", process=proc, series=series, value=value, units=units)
+
+    def full_case(self):
+        c = case([month("2024-01", "from_refinery_stocks", "from_psm", ["0","10"], ["0","10"]),
+                  month("2024-02", "from_refinery_stocks", "from_psm", "0", ["0","20"])])
+        c["opening_stock"]["total"] = "from_refinery_stocks"
+        for m in c["months"]:
+            m["quality"] = "from_psm"
+        self.quality_rows = [self.row("2024-01", "MCRAPP32", "YCG", "W", "D"),
+                             self.row("2024-02", "MCRAPP32", "YCG", "25.72", "D"),
+                             self.row("2024-02", "MCRS1P32", "YCS", "1.2", "%")]
+        c["sources"] = {"as_of": self.cutoff, "quality": self.source("pnp/crq", self.quality_rows),
+                        "charge": self.source("pnp/inpt2", [self.row(p, "MCRRO_R30_1", "YIY", v, "MBBL") for p,v
+                                                           in (("2024-01","0"),("2024-02","20"))]),
+                        "stocks": self.source("stoc/ref", [self.row(p, "MCRRSP31", "SKR", v, "MBBL") for p,v
+                                                           in (("2023-12","0"),("2024-01","10"),("2024-02","0"))])}
+        return c
+
+    def solve(self, c):
+        return slate.archive_case(c, self.capture.ledger, self.capture.store)
+
+    def test_common_cutoff_pins_three_controls_and_scopes_suppressed_quality_at_cli(self):
+        c = self.full_case()
+        path = self.capture.root / "slate.json"
+        path.write_text(json.dumps(c))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = slate.main(["--case", str(path), "--ledger", self.capture.ledger, "--store", self.capture.store,
+                               "--cores", "1", "--mem-gb", "1", "--wall-min", "1"])
+        r = json.loads(out.getvalue())
+        self.assertEqual(code, 0, r)
+        self.assertEqual(r["as_of"], self.cutoff)
+        self.assertNotEqual(r["case_digest"], r["resolved_case_digest"])
+        for name in ("stocks", "quality", "charge"):
+            self.assertEqual(r["sources"][name]["archive"]["blake3"], c["sources"][name]["blake3"])
+        self.assertEqual(r["sources"]["quality"]["months"][0]["status"],
+                         {"api_gravity": "Withheld", "sulfur_percent": "Absent"})
+        self.assertEqual(r["months"][0]["imported"]["delivered_imports"], point(10))
+        self.assertEqual(r["months"][1]["domestic"]["domestic_receipts"], point(10))
+        self.assertEqual(c["months"][0]["quality"], "from_psm")
+
+    def test_revisions_tampering_mixed_cutoff_and_overwriting_declarations(self):
+        c = self.full_case()
+        modified = [dict(row, value="2") if row["series"] == "MCRS1P32" else row for row in self.quality_rows]
+        later = "2024-06-01T00:00:00Z"
+        new = self.source("pnp/crq", modified, later)
+        self.assertEqual(self.solve(c)["status"], "Feasible")
+        def check(bad, expected):
+            with self.assertRaises(ff.Refused) as raised:
+                self.solve(bad)
+            self.assertEqual(raised.exception.code, expected)
+        newer = copy.deepcopy(c)
+        newer["sources"]["as_of"] = later
+        check(newer, 505)
+        newer["sources"]["quality"] = new
+        self.assertEqual(self.solve(newer)["status"], "Infeasible")
+        shadow = copy.deepcopy(c)
+        shadow["months"][0]["charge"] = "99"
+        check(shadow, 902)
+        mixed = copy.deepcopy(c)
+        mixed["sources"]["stocks"]["as_of"] = later
+        check(mixed, 902)
+        early = copy.deepcopy(c)
+        early["sources"]["as_of"] = "2024-04-01T00:00:00Z"
+        check(early, 510)
+        digest = c["sources"]["stocks"]["blake3"]
+        (Path(self.capture.store) / digest[7:]).write_bytes(b"altered source")
+        check(c, 505)
+
+    def test_lagged_customs_arrivals_feed_joint_inventory_without_reclassifying_charge(self):
+        import datetime as dt
+        from unittest import mock
+        import test_bd_312_1 as transport
+        c = self.full_case()
+        rows = [dict(period=p, originType=k, originId=origin, destinationType="RP", destinationId="RP_3", gradeId="HSO",
+                     quantity=value, **{"quantity-units":"thousand barrels"})
+                for p, value in (("2023-12","10"),("2024-01","0")) for k, origin in (("WORLD","WORLD"),("CTY","CTY_CA"))]
+        self.capture.data = transport.payload(rows, "monthly")
+        with mock.patch.object(ff, "now", return_value=dt.datetime.fromisoformat(self.cutoff)):
+            code, receipt = transport.call("fetch", *self.capture.args("SRC:EIA-09", transport.IMPORTS))
+        self.assertEqual(code, 0, receipt)
+        for m in c["months"]:
+            m["imported"]["delivered_imports"] = "from_customs"
+        c["sources"]["customs"] = {"url": transport.IMPORTS, "blake3":receipt["blake3"], "lag_weights":["0","1"]}
+        r = self.solve(c)
+        self.assertEqual(r["status"], "Feasible")
+        self.assertEqual(r["sources"]["customs"]["observed_customs_receipts"]["2023-12"], "10")
+        self.assertEqual(r["months"][0]["feasible_path"]["imported"]["closing_stock"], "10")
+        self.assertEqual(r["months"][1]["feasible_path"]["imported"]["charge"], "10")
+
+
 if __name__ == "__main__":
     unittest.main()

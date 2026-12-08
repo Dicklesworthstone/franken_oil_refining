@@ -15,8 +15,17 @@ an exact nonnegative string or [low, high] string pair. A single feasible_path
 ties all months and both origins together. Individual ranges are sharp marginal
 projections over that same window. Assays are assumed constant within each
 origin, and applying reported receipts-or-inputs quality to charge is explicit.
+
+For archived controls, add --ledger DIR --store DIR and a sources object with
+one as_of timestamp. Each named charge, quality or stocks source declares the
+EIA query url and blake3. Use "from_psm" for each archived charge or quality,
+and "from_refinery_stocks" for opening and closing total stocks. The optional
+customs and company_imports specifications take the same fields as stock-flow
+sources, with as_of supplied by the parent sources object. Mark each imported
+delivered_imports "from_customs" or "from_company_coverage" respectively.
 """
 import argparse
+import copy
 import itertools
 import json
 import math
@@ -224,16 +233,97 @@ def solve(case):
     return dict(report, status="Feasible", months=months)
 
 
+SOURCE_FIELDS = {"quality": {"url", "blake3"}, "charge": {"url", "blake3"}, "stocks": {"url", "blake3"},
+                 "customs": {"url", "blake3", "lag_weights"},
+                 "company_imports": {"company_digests", "aggregate_digest", "lag_weights", "refinery_share"}}
+
+
+def replace_marker(obj, key, marker, value):
+    if not isinstance(obj, dict) or obj.get(key) != marker:
+        eia.unsupported(f"archive-backed {key} must be declared as {marker}")
+    obj[key] = value
+
+
+def archive_case(case, ledger, store):
+    """Replay each pinned control once, then solve using the resolved physical observations."""
+    if not ledger or not store:
+        eia.unsupported("sources require both --ledger and --store")
+    sources = case["sources"]
+    if not isinstance(sources, dict) or "as_of" not in sources or not 1 < len(sources):
+        eia.unsupported("sources requires a common as_of and at least one pinned source")
+    active = {k: v for k, v in sources.items() if k != "as_of"}
+    if not set(active) <= SOURCE_FIELDS.keys() or {"company_imports", "customs"} <= active.keys():
+        eia.unsupported("unknown source or overlapping regional import controls")
+    for key, spec in active.items():
+        fields(spec, SOURCE_FIELDS[key], key)
+    if active.get("company_imports", {}).get("refinery_share") == "infer":
+        eia.unsupported("joint slate replay requires a declared refinery-bound share for company imports")
+    cutoff = sources["as_of"]
+    stock.decision_cutoff({"as_of": cutoff})
+    physical = copy.deepcopy({k: v for k, v in case.items() if k != "sources"})
+    if physical.get("region") not in tuple(stock.REGIONS):
+        eia.unsupported("archive controls require a supported refinery region")
+    months = physical.get("months")
+    if not isinstance(months, list) or not months or any(not isinstance(m, dict) or "period" not in m for m in months):
+        eia.unsupported("archive-backed cases require contiguous balance months")
+    periods = [m["period"] for m in months]
+    if quality.month_window(periods[0], periods[-1], cutoff) != periods:
+        eia.unsupported("archive-backed periods must be contiguous, unique and complete by cutoff")
+    region = physical["region"]
+    flat = {"region": region, "months": [{"period": p} for p in periods]}
+    evidence = {}
+    for key, spec in active.items():
+        source = dict(spec, as_of=cutoff)
+        if key == "company_imports":
+            evidence[key] = stock.apply_company_imports(source, flat, ledger, store)
+        else:
+            source_id = "SRC:EIA-09" if key == "customs" else quality.SOURCE
+            snap = stock.pinned_capture(source, source_id, ledger, store)
+            if key == "quality":
+                series, rows = quality.quality_rows(region, spec["url"], snap, periods)
+                evidence[key] = {"source_id": source_id, "archive": snap["archive"], "series": series,
+                                 "basis": "EIA810DomesticAndForeignCrudeReceiptsOrInputs", "months": rows}
+                for m, observed in zip(months, rows):
+                    replace_marker(m, "quality", "from_psm", {k: observed[k] for k in quality.PROPERTIES})
+            elif key == "charge":
+                evidence[key] = stock.apply_charge(source, flat, snap)
+                for m, row in zip(months, flat["months"]):
+                    replace_marker(m, "charge", "from_psm", row["charge"])
+            elif key == "stocks":
+                evidence[key] = stock.apply_refinery_stocks(source, flat, snap)
+                replace_marker(physical.get("opening_stock"), "total", "from_refinery_stocks", flat["opening_stock"])
+                for m, row in zip(months, flat["months"]):
+                    replace_marker(m.get("closing_stock"), "total", "from_refinery_stocks", row["closing_stock"])
+            else:
+                evidence[key] = stock.apply_customs(source, flat, snap)
+        if key in ("customs", "company_imports"):
+            marker = "from_customs" if key == "customs" else "from_company_coverage"
+            for m, row in zip(months, flat["months"]):
+                replace_marker(m.get("imported"), "delivered_imports", marker, row["delivered_imports"])
+    result = solve(physical)
+    result["resolved_case_digest"] = result["case_digest"]
+    result.update(case_digest=ff.b3(ff.canonical(case)), as_of=cutoff, sources=evidence)
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--case", required=True)
+    parser.add_argument("--ledger")
+    parser.add_argument("--store")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--"+flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = solve(stock.read_case(args.case))
+        case = stock.read_case(args.case)
+        if isinstance(case, dict) and "sources" in case:
+            result = archive_case(case, args.ledger, args.store)
+        else:
+            if args.ledger or args.store:
+                eia.unsupported("archive arguments require pinned sources")
+            result = solve(case)
         print(json.dumps(result, sort_keys=True))
         return 0 if result["status"] == "Feasible" else 3
     except ff.Refused as exc:
