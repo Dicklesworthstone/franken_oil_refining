@@ -10,6 +10,12 @@ use crate::{ChannelId, ChannelValue};
 use forl_claim::KnowledgeState;
 use forl_types::{AsOf, Digest32, Encoder, SeatId, SimTimeNs, TimeAxis, WorldId};
 
+mod pages;
+
+pub use pages::{
+    FrozenObservationPages, ObservationPage, ObservationPageError, ObservationPageLimits,
+};
+
 /// Logical sample identity supplied by the trusted producer, not derived from
 /// an unreleased result. Revisions retain the same sample identity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -6,7 +6,8 @@
 //! No observation generation, release state or sealed buffer lives here.
 
 pub use crate::{
-    ActorSnapshot, ChannelId, ChannelRef, ChannelValue, ObservationCitation, ObservationKey,
+    ActorSnapshot, ChannelId, ChannelRef, ChannelValue, FrozenObservationPages, ObservationCitation,
+    ObservationKey, ObservationPage, ObservationPageError, ObservationPageLimits,
 };
 pub use forl_claim::KnowledgeState;
 pub use forl_qty::Rational;

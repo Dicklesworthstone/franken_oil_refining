@@ -26,9 +26,13 @@ use forl_clock::{EventKey, PriorityOrder, ScheduledEvent, WithinClass};
 use forl_flowsheet::network::{WorkMeter, WorkUnits};
 use forl_gym_contract::canon::Canon;
 use forl_gym_contract::observation_types::{Digest32, Encoder, SeatId, SimTimeNs, WorldId};
+use forl_gym_contract::FrozenObservationPages;
 use forl_gym_contract::policy::{IrCost, OrderScope, StandingOrderOp};
 use forl_observe::ObservationTimeline;
 use std::collections::BTreeMap;
+
+mod paging;
+pub use paging::{ActorWake, WakeObservationError};
 
 /// Actor-authored commands carry no resource claims or authenticated identity.
 #[derive(Clone)]
@@ -90,6 +94,9 @@ impl CommandAccess {
 struct IssuedCommandAccess {
     wake: Digest32,
     access: CommandAccess,
+    // At most one immutable projection per registered seat. A later successful
+    // wake replaces it; command submission or page reads never consume it.
+    pages: Option<FrozenObservationPages>,
 }
 
 /// Trusted configuration covering every resource any action in the scope can
@@ -231,7 +238,7 @@ impl<C> NativeCommandRuntime<C> {
     ) -> Result<WakeContext, DecisionAdmissionError> {
         let wake = self.decisions.issue_wake(timeline, seat, at)?;
         *self.access.get_mut(seat).expect("successfully issued wake has a registered seat") =
-            Some(IssuedCommandAccess { wake: wake.id(), access });
+            Some(IssuedCommandAccess { wake: wake.id(), access, pages: None });
         Ok(wake)
     }
 
@@ -351,6 +358,13 @@ impl<C> NativeCommandRuntime<C> {
                     row.field(&[1]);
                     row.field(issued.wake.as_bytes());
                     row.field(issued.access.digest().as_bytes());
+                    match &issued.pages {
+                        None => row.field(&[0]),
+                        Some(pages) => {
+                            row.field(&[1]);
+                            row.field(pages.digest().as_bytes());
+                        }
+                    }
                 }
             }
             access.field(&row.into_bytes());

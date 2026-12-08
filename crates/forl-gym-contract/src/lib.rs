@@ -27,5 +27,8 @@ pub mod policy;
 pub use battery::*;
 pub use contract::*;
 pub use gym::*;
-pub use observations::{ActorSnapshot, ObservationCitation, ObservationKey};
+pub use observations::{
+    ActorSnapshot, FrozenObservationPages, ObservationCitation, ObservationKey, ObservationPage,
+    ObservationPageError, ObservationPageLimits,
+};
 pub use policy::*;

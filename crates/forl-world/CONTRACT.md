@@ -1156,6 +1156,48 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- exceptions
 ```
 
+## Bounded observations for an issued native wake
+
+`NativeCommandRuntime::issue_paged_wake_with_access` prepares one frozen actor
+projection and returns a trusted `WakeContext` plus a separate `ActorWake`.
+The external actor receives only `ActorWake`: its logical identity, role and
+bounded first observation page. The full snapshot and page cache remain owned
+by the native host. Each complete value, temporal stamp and exact citation stay
+together in one page; an oversized row fails issuance instead of losing bytes
+or silently dropping evidence. The K-layer page envelope uses the existing
+`ObsDelta` payload cap of at most 4096 bytes, with explicit truncation and a
+continuation cursor. It is a provisional paged full projection, not an
+incremental comparison with the previous wake or a frozen durable schema.
+
+`read_wake_page` checks the host-authenticated seat and its exact latest issued
+wake before interpreting a cursor. Cursors are row offsets at precomputed page
+boundaries, not credentials. A read never consults the live timeline, changes
+the availability or recorded cutoffs, advances time, spends economic wake
+credit, or admits a command. It does spend one external work unit. The final
+page explicitly ends continuation; invalid offsets are errors. Mandatory owner
+notices continue through their separate inbox, outside this byte cap.
+
+Wake issuance stages the decision coordinator and builds every page before
+publishing its context, command permissions and immutable cache together.
+Admission, visible channels and prepared pages consume external work. A work
+stop, channel/page limit, or encoding-size failure preserves the previously
+issued wake and cache. The latest cache remains readable after Class 9, until
+the next successful wake replaces it; successful legacy issuance clears it.
+There is at most one cache per registered seat. Its limits and content are part
+of the evaluator checkpoint, and ordinary owned cloning preserves independent
+forks. The actor digest includes only the delivered first page and metadata.
+
+Source regression cases cover seat/wake authentication before cursor handling,
+read-only retries, failed issuance rollback, stale cache rejection, continued
+notice-only command restrictions and evaluator identity of delivery limits.
+These cases have not been compiled or executed here: the required RCH/DSR
+runner was unavailable. Required native verification remains pending:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test observation_pages
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::paging
+```
+
 ## Module Charter (L-9)
 
 ```charter
