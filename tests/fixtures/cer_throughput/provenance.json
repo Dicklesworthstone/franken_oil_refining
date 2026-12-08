@@ -1,0 +1,70 @@
+{
+  "source_id": "SRC:CA-11",
+  "publisher": "Canada Energy Regulator",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada/",
+  "attribution": "Contains information licensed under the Open Government Licence – Canada.",
+  "fixture_note": "Unchanged official records selected and reserialized as small UTF-8-BOM parser fixtures. The dictionary is retained byte-for-byte. Fixture dates describe production months and do not establish historical FirstFetch availability.",
+  "dictionary": {
+    "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/oil-pipeline-data-dictionary.csv",
+    "blake3": "blake3:68810277648b2d6cf58869285f0c758a3c3f81fbf719aa51b7dc0b5274330fc8",
+    "bytes": 1829
+  },
+  "samples": {
+    "mainline": {
+      "rows": 10,
+      "dates": [
+        "2026-09-01"
+      ]
+    },
+    "keystone": {
+      "rows": 3,
+      "dates": [
+        "2026-09-01"
+      ]
+    },
+    "trans-mountain": {
+      "rows": 29,
+      "dates": [
+        "2024-04-01",
+        "2024-05-01",
+        "2026-09-01"
+      ]
+    },
+    "line9": {
+      "rows": 1,
+      "dates": [
+        "2025-12-01"
+      ]
+    }
+  },
+  "upstream": {
+    "mainline": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/enbridge-mainline-throughput-and-capacity.csv",
+      "utc": "2026-12-08T01:53:06.479526Z",
+      "blake3": "blake3:fbf99ace2dd8cc06c568c4b9b2bdf0a628178ec2f7fdb7c085ba913f4ab841bf",
+      "bytes": 364556,
+      "rows": 2335
+    },
+    "keystone": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/keystone-throughput-and-capacity.csv",
+      "utc": "2026-12-08T01:53:12.150428Z",
+      "blake3": "blake3:e280cf2e3638d19ad561d66fe270de98b7b6ef6b0a95b54236e6ca03ff742077",
+      "bytes": 172460,
+      "rows": 531
+    },
+    "trans-mountain": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/trans-mountain-throughput-and-capacity.csv",
+      "utc": "2026-12-08T01:53:18.771643Z",
+      "blake3": "blake3:a6cdb5d25ddf01f7fd6c1532efbc970cddb09565b0644da0a903249f10ef8cfd",
+      "bytes": 348268,
+      "rows": 2466
+    },
+    "line9": {
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/enbridge-line9-throughput-and-capacity.csv",
+      "utc": "2026-12-08T01:53:24.832226Z",
+      "blake3": "blake3:664e1ed6746950d3bbd710b6c9974d203fb5f07ca22e0a809889f41bb86447f7",
+      "bytes": 22032,
+      "rows": 120
+    }
+  }
+}
