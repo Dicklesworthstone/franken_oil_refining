@@ -103,5 +103,100 @@ class RegionalYields(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())["months"][0]["reported_product_count"], 16)
 
 
+    def calibration_case(self):
+        row = self.read()["months"][0]
+        inputs = dict.fromkeys(yields.MODERN_INPUTS, "0")
+        inputs.update(crude="85", hydrogen="2", other_hydrocarbons="6", net_unfinished_oils="7",
+                      natural_gas_liquids="4", fuel_ethanol="6", other_oxygenates="3",
+                      net_motor_gasoline_blend="-1", net_aviation_gasoline_blend="0.2", renewables_except_ethanol="1.4")
+        products = dict(row["product_yields_pct"])
+        # Independent rounding leaves products 0.3 pp above the processing control.
+        products.update(motor_gasoline="54.5", aviation_gasoline="0.3", distillate="34.0")
+        return {"schema": "forl.regional.yield-calibration-case.v1", "region": "PADD 3",
+                "tolerance_pp": {k: "0.3" if k == yields.GAIN else "0" for k in yields.METRICS},
+                "months": {"2026-09": {"inputs_kbbl": inputs, "net_product_kbbl": products}},
+                "hindcasts": [{"start": "2027-01", "end": "2027-03", "as_of": "2026-12-08T00:00:00Z"}]}
+
+    def test_calibration_cli_uses_adjusted_net_products_and_exact_tolerances(self):
+        self.put()
+        case = self.calibration_case()
+        path = self.ledger.parent / "model.json"
+        path.write_text(json.dumps(case))
+        args = ["calibrate", "--case", str(path), "--region", "PADD 3", "--start", "2026-09", "--end", "2026-09",
+                "--as-of", STAMP, "--ledger", str(self.ledger), "--store", str(self.store),
+                "--cores", "1", "--mem-gb", "1", "--wall-min", "1"]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(yields.main(args), 0)
+        result = json.loads(output.getvalue())
+        month = result["months"][0]
+        self.assertEqual(month["modeled_yield_base_kbbl"], "100")
+        self.assertEqual([month["comparisons"][k]["residual_pp"] for k in ("motor_gasoline", "aviation_gasoline", "distillate")],
+                         ["0", "0", "0"])
+        self.assertEqual(month["comparisons"]["processing_gain"]["residual_pp"], "3/10")
+        self.assertEqual(result["status"], "WithinTolerance")
+        case["tolerance_pp"][yields.GAIN] = "0.29"
+        path.write_text(json.dumps(case))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(yields.main(args), 3)
+        result2 = json.loads(output.getvalue())
+        self.assertEqual(result2["outside_tolerance"], [["2026-09", "processing_gain"]])
+        self.assertEqual(result["window_blake3"], result2["window_blake3"])
+        self.assertNotEqual(result["case_blake3"], result2["case_blake3"])
+
+    def test_legacy_basis_and_unpublished_control_are_distinct_from_zero(self):
+        self.put()
+        observed = self.read("1993-01", "1993-01")
+        inputs = dict(crude="80", net_unfinished_oils="20", natural_gas_liquids="5",
+                      other_hydrocarbons_and_oxygenates="3", net_motor_gasoline_blend="-2")
+        products = dict.fromkeys(yields.PRODUCTS, "0")
+        products.update(motor_gasoline="50", aviation_gasoline="5", kerosene="-1")
+        model = {"inputs_kbbl": inputs, "net_product_kbbl": products}
+        base, net = yields.model_volumes("1993-01", model)
+        self.assertEqual((base, net["motor_gasoline"], net["aviation_gasoline"], net["kerosene"]), (100, 44, 5, -1))
+        case = self.calibration_case()
+        case.update(months={"1993-01": model}, tolerance_pp=dict.fromkeys(yields.METRICS, "100"))
+        report = yields.evaluate(observed, case)
+        self.assertEqual(report["status"], "IncompleteCoverage")
+        self.assertIn(["1993-01", "hydrocarbon_gas_liquids"], report["unavailable"])
+        self.assertEqual(report["months"][0]["comparisons"]["hydrocarbon_gas_liquids"]["residual_pp"], None)
+        inputs.update(crude="0", net_unfinished_oils="-10")
+        with self.assertRaises(ff.Refused):
+            yields.model_volumes("1993-01", model)
+
+    def test_no_calibration_on_scored_months_or_past_a_hindcast_decision(self):
+        self.put()
+        report = self.read()
+        for h in ({"start": "2026-09", "end": "2026-12", "as_of": STAMP},
+                  {"start": "2027-01", "end": "2027-02", "as_of": "2026-11-01T00:00:00Z"},
+                  {"start": "2027-01", "end": "2027-03", "as_of": "2027-02-01T00:00:00Z"}):
+            with self.subTest(h=h):
+                case = self.calibration_case()
+                case["hindcasts"].append(h)
+                with self.assertRaises(ff.Refused) as caught:
+                    yields.evaluate(report, case)
+                self.assertEqual(caught.exception.code, 510)
+
+    def test_only_complete_single_region_cases_with_signed_net_inputs(self):
+        self.put()
+        for replace in ("region", "month", "product", "input", "invalid_quantity", "missing_tolerance"):
+            with self.subTest(replace=replace):
+                case = self.calibration_case()
+                model = case["months"]["2026-09"]
+                if replace == "region":
+                    case["region"] = "US"
+                elif replace == "month":
+                    case["months"]["2026-10"] = model
+                elif replace == "product":
+                    del model["net_product_kbbl"]["kerosene"]
+                elif replace == "input":
+                    model["inputs_kbbl"]["crude"] = "-1"
+                elif replace == "invalid_quantity":
+                    model["inputs_kbbl"]["crude"] = 100.0
+                else:
+                    del case["tolerance_pp"]["kerosene"]
+                with self.assertRaises(ff.Refused):
+                    yields.evaluate(self.read(), case)
+
+
 if __name__ == "__main__":
     unittest.main()

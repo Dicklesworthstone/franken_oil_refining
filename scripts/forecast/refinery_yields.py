@@ -6,9 +6,27 @@
 
 Yield is percent by volume using EIA's input basis and product-specific adjustments.
 The publisher's negative processing gain is also returned as a positive physical gain.
+
+Use calibrate with the as-of arguments and --case model.json to evaluate modeled regional net
+production. The JSON object has schema "forl.regional.yield-calibration-case.v1", region,
+tolerance_pp (an exact nonnegative string or a mapping by product key including processing_gain),
+months (keyed by YYYY-MM), and hindcasts. Each month supplies inputs_kbbl and net_product_kbbl.
+The latter must cover all product keys in product_yields_pct. Volumes use exact decimal or
+fraction strings in thousand barrels. Each hindcast declares its scored start/end months and
+decision timestamp as_of. An empty list represents an exploratory comparison.
+
+For January 2009 onward, inputs_kbbl specifies crude, hydrogen, other_hydrocarbons,
+net_unfinished_oils, natural_gas_liquids, fuel_ethanol, other_oxygenates, net_motor_gasoline_blend,
+net_aviation_gasoline_blend and renewables_except_ethanol. The first four form the denominator.
+Motor gasoline, aviation gasoline and distillate have distinct deductions per EIA. Before 2009,
+use crude, net_unfinished_oils, natural_gas_liquids, other_hydrocarbons_and_oxygenates and
+net_motor_gasoline_blend for the historical accounting basis. The modeled gain is the sum of
+adjusted product outputs less the denominator, as a percentage of that denominator. Calibration
+returns exit 3 if any required control exceeds tolerance or lacks a published observation.
 """
 import argparse
 from decimal import Decimal
+from fractions import Fraction
 import io
 import json
 import math
@@ -165,14 +183,124 @@ def as_of(ledger, store, region, start, end, cutoff):
             "months": [observed_month(p, values.get(p, {})) for p in periods]}
 
 
+MODERN_INPUTS = {"crude", "hydrogen", "other_hydrocarbons", "net_unfinished_oils",
+                 "natural_gas_liquids", "fuel_ethanol", "other_oxygenates",
+                 "net_motor_gasoline_blend", "net_aviation_gasoline_blend", "renewables_except_ethanol"}
+LEGACY_INPUTS = {"crude", "net_unfinished_oils", "natural_gas_liquids",
+                 "other_hydrocarbons_and_oxygenates", "net_motor_gasoline_blend"}
+GAIN = "processing_gain"
+METRICS = (*PRODUCTS, GAIN)
+
+
+def fields(obj, names, label):
+    if not isinstance(obj, dict) or set(obj) != set(names):
+        eia.unsupported(f"{label} requires exactly {', '.join(sorted(names))}")
+
+
+def signed(value):
+    if isinstance(value, str) and value.startswith("-"):
+        return -stock.exact(value[1:])
+    return stock.exact(value)
+
+
+def model_volumes(period, model):
+    """Convert a regional model's monthly net products to the published yield basis."""
+    fields(model, ("inputs_kbbl", "net_product_kbbl"), "regional modeled volumes")
+    modern = period >= "2009-01"
+    fields(model["inputs_kbbl"], MODERN_INPUTS if modern else LEGACY_INPUTS, "modeled refinery inputs")
+    fields(model["net_product_kbbl"], PRODUCTS, "modeled net production")
+    inputs = {k: (signed(v) if k.startswith("net_") else stock.exact(v)) for k, v in model["inputs_kbbl"].items()}
+    net = {k: signed(v) for k, v in model["net_product_kbbl"].items()}
+    basis = inputs["crude"] + inputs["net_unfinished_oils"]
+    motor_blending = inputs["natural_gas_liquids"] + inputs["net_motor_gasoline_blend"]
+    if modern:
+        basis += inputs["hydrogen"] + inputs["other_hydrocarbons"]
+        motor_blending += inputs["fuel_ethanol"] + inputs["other_oxygenates"]
+        net["aviation_gasoline"] -= inputs["net_aviation_gasoline_blend"]
+        net["distillate"] -= inputs["renewables_except_ethanol"]
+    else:
+        motor_blending += inputs["other_hydrocarbons_and_oxygenates"]
+    net["motor_gasoline"] -= motor_blending
+    if basis <= 0:
+        eia.unsupported("modeled EIA yield denominator must be positive")
+    net[GAIN] = sum(net.values()) - basis
+    return basis, net
+
+
+def check_windows(windows, end, cutoff):
+    if not isinstance(windows, list):
+        eia.unsupported("hindcasts must be a list of scored windows and decision cutoffs")
+    for h in windows:
+        fields(h, ("start", "end", "as_of"), "hindcast")
+        a, b = stock.month_number(h["start"]), stock.month_number(h["end"])
+        if a > b:
+            eia.unsupported("hindcast window ends before it starts")
+        try:
+            decision = ff.epoch(h["as_of"])
+        except (ValueError, TypeError):
+            eia.unsupported("hindcast as_of must be a UTC timestamp")
+        if (end >= h["start"] or ff.epoch(cutoff) > decision
+                or decision > ff.epoch(h["start"] + "-01T00:00:00Z")):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
+                             detail="calibration must precede every scored window and be visible at each decision")
+
+
+def evaluate(report, case):
+    fields(case, ("schema", "region", "tolerance_pp", "months", "hindcasts"), "yield calibration case")
+    if case["schema"] != "forl.regional.yield-calibration-case.v1" or case["region"] != report["region"]:
+        eia.unsupported("calibration requires the same regional product slate and case schema")
+    observed = report["months"]
+    first, last = observed[0]["period"], observed[-1]["period"]
+    check_windows(case["hindcasts"], last, report["as_of"])
+    if isinstance(case["tolerance_pp"], str):
+        tolerance = dict.fromkeys(METRICS, stock.exact(case["tolerance_pp"]))
+    else:
+        fields(case["tolerance_pp"], METRICS, "tolerances in percentage points")
+        tolerance = {k: stock.exact(v) for k, v in case["tolerance_pp"].items()}
+    periods = [row["period"] for row in observed]
+    fields(case["months"], periods, "modeled months")
+    results, outside, unavailable = [], [], []
+    for row in observed:
+        period = row["period"]
+        basis, volumes = model_volumes(period, case["months"][period])
+        measurement = dict(row["product_yields_pct"], processing_gain=row["processing_gain_pct"])
+        comparisons = {}
+        for k in METRICS:
+            prediction = 100 * volumes[k] / basis
+            published = measurement[k]
+            delta = None if published is None else prediction - Fraction(published)
+            if delta is None:
+                verdict = "Unavailable"
+                unavailable.append([period, k])
+            elif abs(delta) > tolerance[k]:
+                verdict = "OutsideTolerance"
+                outside.append([period, k])
+            else:
+                verdict = "WithinTolerance"
+            comparisons[k] = {"modeled_pct": str(prediction), "observed_pct": published,
+                              "residual_pp": number(delta), "tolerance_pp": str(tolerance[k]), "status": verdict}
+        results.append({"period": period, "yield_basis": row["yield_basis"], "modeled_yield_base_kbbl": str(basis),
+                        "comparisons": comparisons})
+    verdict = "OutsideTolerance" if outside else ("IncompleteCoverage" if unavailable else "WithinTolerance")
+    identity = {"region": report["region"], "start": first, "end": last, "as_of": report["as_of"],
+                "source_blake3": report["archive"]["blake3"], "periods": periods}
+    return {"schema": "forl.regional.yield-calibration.v1", "status": verdict, "region": report["region"],
+            "case_blake3": ff.b3(ff.canonical(case)), "window": identity, "window_blake3": ff.b3(ff.canonical(identity)),
+            "source_id": SOURCE, "archive": report["archive"], "hindcasts": case["hindcasts"],
+            "months": results, "outside_tolerance": outside, "unavailable": unavailable,
+            "gate_eligible_for_site_claim": False}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("fetch", "as-of"):
+    for cmd in ("fetch", "as-of", "calibrate"):
         p = commands.add_parser(cmd)
         p.add_argument("--region", choices=AREAS, required=True)
         for flag in ("ledger", "store"):
             p.add_argument("--" + flag, required=True)
+        if cmd == "calibrate":
+            p.add_argument("--case", required=True)
         if cmd != "fetch":
             for flag in ("start", "end", "as-of"):
                 p.add_argument("--" + flag, required=True)
@@ -186,8 +314,10 @@ def main(argv=None):
             result = fetch(args.ledger, args.store, args.region)
         else:
             result = as_of(args.ledger, args.store, args.region, args.start, args.end, args.as_of)
+        if args.command == "calibrate":
+            result = evaluate(result, stock.read_case(args.case))
         print(json.dumps(result, sort_keys=True))
-        return 0
+        return 3 if args.command == "calibrate" and result["status"] != "WithinTolerance" else 0
     except ff.Refused as exc:
         print(json.dumps(exc.record(), sort_keys=True))
         return exc.exit_code
