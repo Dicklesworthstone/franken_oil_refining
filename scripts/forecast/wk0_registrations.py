@@ -117,7 +117,7 @@ FAMILIES = {
     "F9": {"name": "long-horizon judgmental (C125, C126)", "source": None, "visibility": "Internal", "named": False},
 }
 PUBLIC_COUNT_FAMILIES = ("F1", "F2", "F3", "F5", "F6")
-SCORABLE_FAMILIES = ("F1", "F2", "F3", "F6")
+SCORABLE_FAMILIES = ("F1", "F2", "F3", "F4", "F6")
 # Rights that admit `Analyze` for baseline inputs (FE-37). A `tu` source admits only Fetch and Retain.
 RIGHTS = {
     "SRC:EIA-03": "US federal public domain (EIA); history pages need no key",
@@ -1493,6 +1493,8 @@ def companion_exclusion(body, regs, envelopes, first_seen, lead="Forecast"):
 def verify_question_binding(body, q):
     """Validate the target fields shared by model forecasts and externally supplied distributions."""
     registered_manifest(body, q)
+    if q.get("family") == "F4" or q.get("input_format") == imports.FORMAT:
+        imports.validate(q)
     if q.get("family") == "F6" or q.get("input_format") == epa.FORMAT:
         validate_epa_question(q)
     segment = body["segment"]
@@ -1518,6 +1520,12 @@ def verify_question_binding(body, q):
             or segment.get("question") != q["qid"]
             or (target_field(q) in q and segment["model"].get(target_field(q)) != q[target_field(q)])):
         raise ff.Refused(213, "scoring_contract_missing", 3, detail="registered target differs from frozen question")
+    if q["family"] == "F4":
+        model = segment.get("model", {})
+        expected_months = monthly.distance(monthly.month(q["target_month"]), monthly.month(q["history_months"][-1]))
+        if (type(model.get("horizon_months")) is not int or model["horizon_months"] != expected_months
+                or "target_week" in model or "horizon_weeks" in model):
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="F4 horizon differs from its frozen history")
     if q["family"] == "F6":
         model = segment.get("model", {})
         h = model.get("horizon_months")
@@ -1647,6 +1655,8 @@ def completed_grid(body):
     values = [Fraction(v) for v in dist["values"]]
     if values[0] < 0:
         raise ff.Refused(213, "predictive_representation_malformed", 3, detail="quantile below registered support")
+    if body.get("segment", {}).get("family") == "F4" and values[-1] > 1:
+        raise ff.Refused(213, "predictive_representation_malformed", 3, detail="F4 share exceeds one")
     return [Fraction(p) for p in LEVELS], values
 
 
@@ -1907,7 +1917,7 @@ class ObservedRun:
                              detail="registration was recorded after the scoring snapshot")
         seg = body["segment"]
         if seg.get("role") != "forecast" or seg.get("family") not in SCORABLE_FAMILIES:
-            raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2, F3 or F6 entrant registration")
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2, F3, F4 or F6 entrant registration")
         q = self.question_sets.resolve(seg.get("questions"), seg["question"])
         verify_question_binding(body, q)
         if (body["visibility"] != "Public" or q["visibility"] != "Public"
@@ -1920,7 +1930,7 @@ class ObservedRun:
                 or not input_binding_matches(q, seg["inputs"])):
             raise ff.Refused(213, "scoring_contract_missing", 3, detail="registered target differs from frozen question")
         lane = eligibility(q, self.grants, self.terms)
-        if lane["lane"] != "public":
+        if lane["status"] != "eligible" or (lane["lane"] != "public" and q["family"] != "F4"):
             raise ff.Refused(lane["code"] or 513, lane["name"] or "publication_guard_refused", lane["exit"] or 7,
                              detail=lane["reasons"])
         require_analyze(q["source_id"], self.grants, self.terms)
@@ -1933,6 +1943,10 @@ class ObservedRun:
         official = first_release(q, self.ledger, self.store, self.as_of, self.release_mode, self.releases)
         observed = official or (descriptive if self.release_mode == "RecordedBySystem" else None)
         pending = "PendingFirstReleaseEvidence" if self.release_mode == "PubliclyAvailableAtTime" else "PendingObservation"
+        unresolved = observed is not None and observed[0] is None
+        if unresolved:
+            observed = None
+            pending = "UnresolvedFirstObservedShare"
         report = {"registration": registration, "question": qid, "questions_digest": seg["questions"],
                   "series": q["series"], "as_of": self.as_of, "release_mode": self.release_mode,
                   "unit": q["unit"], target_field(q): q[target_field(q)],
@@ -1942,8 +1956,8 @@ class ObservedRun:
             report["input_manifest"] = q["input_manifest"]
         if official is not None:
             report.update(outcome_basis="PublisherArchivedCurrentWeek", archive=official[1])
-        elif observed is not None:
-            report.update(outcome_basis="FirstObserved", archive=observed[1])
+        elif observed is not None or unresolved:
+            report.update(outcome_basis="FirstObserved", archive=descriptive[1])
         if observed is None and not verify_pending and not os.path.exists(self.ledger.envelope_path(registration)):
             return dict(report, status=pending), {}
         cutoff = input_instant(q["release_due"], "release_due")
@@ -2237,7 +2251,7 @@ def paired_summary(by_quarter, ambiguous=0):
 def compare_entrants(authors, offers, submissions_by_author, excluded_companions, rows):
     """Join on the exact frozen question within like series, units, lead, horizon and outcome basis."""
     metadata = {row["question"]: (row["series"], target_field(row),
-                                    monthly.month(row["target_month"]) if row.get("family") == "F6"
+                                    monthly.month(row["target_month"]) if row.get("family") in ("F4", "F6")
                                     else dt.date.fromisoformat(row["target_week"]))
                 for row in rows if "series" in row}
     strata = {}

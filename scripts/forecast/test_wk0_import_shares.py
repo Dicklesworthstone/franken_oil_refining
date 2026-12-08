@@ -142,3 +142,180 @@ class NativeF4(unittest.TestCase):
         with self.assertRaises(ff.Refused) as ctx:
             f4.new_question(*args[:-3], "2026-08-17T00:00:00Z", *args[-2:])
         self.assertEqual(ctx.exception.code, 510)
+
+
+    def test_first_target_observation_remains_fixed_across_revisions_and_missing_assays(self):
+        first = self.add("2026-09", 1, 2, "2026-10-10T00:00:00Z")
+        self.add("2026-09", 9, 1, "2026-10-12T00:00:00Z")
+        before = ff.epoch("2026-10-09T23:59:59Z")
+        after = ff.epoch("2026-12-01T00:00:00Z")
+        self.assertIsNone(wk.first_observed(self.q, self.ledger, self.store, before))
+        self.assertEqual(wk.first_observed(self.q, self.ledger, self.store, after), (Fraction(1, 3), first))
+        # A correction with full assays cannot turn an incomplete first edition into a scored first observation.
+        october = question("2026-10")
+        incomplete = self.add("2026-10", 1, 2, "2026-11-10T00:00:00Z", missing=True)
+        self.add("2026-10", 9, 1, "2026-11-12T00:00:00Z")
+        self.assertEqual(wk.first_observed(october, self.ledger, self.store, after), (None, incomplete))
+
+    def test_monthly_round_registration_and_crps_on_pinned_first_observation(self):
+        # Timestamp authority and admission envelopes have their own cryptographic integration suite.
+        # Use fixed bounds at these two boundaries while exercising actual append, replay and scoring.
+        import argparse
+        import wk0_rounds as rounds
+
+        ff.now.return_value = dt.datetime(2026, 8, 18, tzinfo=dt.timezone.utc)
+        pr = wk.PreregLedger(self.ledger.root)
+        policy = ff.canonical(wk.prereg_doc("2026-08-01T00:00:00Z"))
+        ff.write_once(pr.body_path("unused"), policy)
+        proof = {"blake3": ff.b3(policy), "proven_commit_time": "2026-08-01T00:01:00Z"}
+        ff.append_line(pr.p("preregistration", "proof.jsonl"), proof)
+        template = Path(self.ledger.p("template.json"))
+        template.write_bytes(ff.canonical({"questions": [self.q]}))
+        target, due = "2026-10", "2026-12-01T00:00:00Z"
+        release = {"questions": [self.q["qid"]], "target_month": target, "horizon": f4.month_horizon(target),
+                   "release": "October imports", "release_due": due, "cutoff_source": "declared",
+                   "cutoff_note": "explicit fixture deadline", "history_months": self.q["history_months"]}
+        schedule = {"schema": rounds.SCHEDULE_SCHEMA, "round_id": "oct", "template_blake3": ff.b3(template.read_bytes()),
+                    "inputs_as_of": self.q["inputs_as_of"], "releases": [release]}
+        schedule_path = Path(self.ledger.p("schedule.json"))
+        schedule_path.write_bytes(ff.canonical(schedule))
+        frozen = rounds.freeze_round(self.ledger.root, str(template), str(schedule_path), self.store)
+        q = json.loads(Path(frozen["questions_path"]).read_bytes())["questions"][0]
+        self.assertEqual((q["target_month"], q["horizon"]["end"]), (target, "2026-11-01T00:00:00Z"))
+        args = argparse.Namespace(ledger=self.ledger.root, questions=frozen["questions_path"], store=self.store,
+                                  inputs_as_of=None, only=[], as_of=None, release_mode="RecordedBySystem")
+        self.assertEqual(wk.cmd_build(args)["built"][0]["target_month"], target)
+        with mock.patch.object(wk, "cmd_verify_prereg", return_value=proof), mock.patch.object(wk, "TSAS", ()):
+            wk.cmd_register(args)
+            wk.cmd_register(args)
+        self.assertEqual(len(self.ledger.entries()), 2)
+        entrant = self.ledger.entries()[1]["id"]
+        self.assertEqual(wk.cmd_replay(args)["replayed"], 2)
+        body = json.loads(Path(self.ledger.body_path(entrant)).read_bytes())
+        self.assertEqual(body["author"], f4.MODEL)
+        self.assertEqual(body["segment"]["model"]["horizon_months"], 3)
+        ff.now.return_value = dt.datetime(2026, 11, 2, 12, tzinfo=dt.timezone.utc)
+        first = self.add(target, 1, 3, "2026-11-02T12:00:00Z")
+        ff.now.return_value = dt.datetime(2026, 11, 4, 12, tzinfo=dt.timezone.utc)
+        self.add(target, 3, 1, "2026-11-04T12:00:00Z")
+        ff.now.return_value = dt.datetime(2026, 12, 7, tzinfo=dt.timezone.utc)
+        env = {"proven_commit_time": "2026-08-19T00:00:00Z", "lead": "Forecast", "counted": True}
+        with mock.patch.object(wk.ObservedRun, "admission", return_value=env):
+            score, _ = wk.ObservedRun(args).score(entrant)
+            card = wk.cmd_scorecard_observed(args)
+            args.release_mode = "PubliclyAvailableAtTime"
+            publisher, _ = wk.ObservedRun(args).score(entrant)
+        self.assertEqual((score["observed"], score["archive"], score["target_month"]), ("1/4", first, target))
+        self.assertEqual((score["companions"][0]["crps"], score["horizon_months"]), ("0.35", 3))
+        self.assertEqual(score["official_resolution"], "PendingFirstReleaseEvidence")
+        self.assertEqual(card["comparisons"][0]["horizon_months"], 3)
+        self.assertEqual(publisher["status"], "PendingFirstReleaseEvidence")
+        external = wk.submissions.draft({"schema": wk.submissions.SCHEMA, "template": entrant,
+                    "author": {"kind": "ModelVersion", "id": "external-model"}, "model": "outside forecast",
+                    "dist": body["dist"]}, body)
+        self.assertEqual(external["segment"]["model"]["target_month"], target)
+        self.assertEqual(external["segment"]["model"]["horizon_months"], 3)
+        malformed = dict(body, dist=dict(body["dist"], values=["2"] * len(wk.LEVELS)))
+        with self.assertRaises(ff.Refused) as ctx:
+            wk.completed_grid(malformed)
+        self.assertEqual(ctx.exception.code, 213)
+
+    def test_round_rejects_misaligned_calendar_and_historical_advance(self):
+        import wk0_rounds as rounds
+        q = question("2024-02", ("2023-12",))
+        q["horizon"]["end"] = "2024-02-28T23:59:59Z"
+        with self.assertRaises(ff.Refused):
+            rounds.template_document(ff.canonical({"questions": [q]}))
+        good = f4.month_horizon("2024-02")
+        self.assertEqual(good["end"], "2024-03-01T00:00:00Z")
+        release = {"questions": [self.q["qid"]], "target_month": "2026-08", "horizon": f4.month_horizon("2026-08"),
+                   "release": "August imports", "release_due": "2026-12-01T00:00:00Z", "cutoff_source": "declared",
+                   "cutoff_note": "explicit deadline"}
+        schedule = {"schema": rounds.SCHEDULE_SCHEMA, "round_id": "aug", "template_blake3": "blake3:" + "a"*64,
+                    "inputs_as_of": self.q["inputs_as_of"], "releases": [release]}
+        valid = rounds.schedule_document(ff.canonical(schedule))
+        with self.assertRaises(ff.Refused) as ctx:
+            rounds.generate({"questions": [self.q]}, valid, "2026-08-18T00:00:00Z", "pr", wk.prereg_doc("now"))
+        self.assertEqual(ctx.exception.code, 902)
+
+
+class SignedF4(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import test_bd_014
+        test_bd_014.setUpModule()
+
+    @classmethod
+    def tearDownClass(cls):
+        import test_bd_014
+        test_bd_014.tearDownModule()
+
+    def test_two_signed_admissions_replay_and_score_outside_bd015_count(self):
+        import test_bd_014 as t14
+        import test_bd_015 as t15
+
+        case = t15.Case()
+        case.preregister()
+        ledger = ff.Ledger(case.ledger)
+        store = str(Path(case.e.d, "company-editions"))
+        now = ff.now()
+        month0 = now.date().replace(day=1)
+        target = (month0 + dt.timedelta(days=32)).replace(day=1)
+        outcome_at = dt.datetime.combine((target + dt.timedelta(days=32)).replace(day=2),
+                                         dt.time(12), dt.timezone.utc)
+        target = target.isoformat()[:7]
+        anchors = sorted([(month0 - dt.timedelta(days=offset)).isoformat()[:7] for offset in (45, 1)])
+        for p, (a, b) in zip(anchors, ((1, 4), (3, 2))):
+            capture(ledger, store, p, payload(p, a, b), ff.iso(ff.now()))
+        qdoc = f4.new_question(target, anchors, "PADD 2", "processing", "heavy_and_sour", "22", "1",
+                              ff.iso(ff.now()), ff.iso(outcome_at + dt.timedelta(days=7)), 6)
+        path = Path(case.e.d, "f4.json")
+        path.write_bytes(ff.canonical(qdoc))
+        args = ["--ledger", case.ledger, "--questions", str(path), "--store", store]
+        code, built = t15.wcli("build", *args)
+        self.assertEqual(code, 0, built)
+        with mock.patch.object(wk, "TSAS", ("local-a", "local-b")):
+            code, result = t15.wcli("register", *args)
+        self.assertEqual(code, 0, result)
+        head = case.e.commit_push([case.ledger], "F4 synthetic monthly registrations")
+        self.assertEqual(len(ledger.entries()), 2)
+        for ent in ledger.entries():
+            self.assertEqual(t14.cli(case.ledger, "index", ent["id"], head)[0], 0)
+            code, result = t14.cli(case.ledger, "admit", ent["id"])
+            self.assertEqual(code, 0, result)
+        entrant = ledger.entries()[1]["id"]
+        case.await_proven(entrant)
+        code, replay = t15.wcli("replay", *args)
+        self.assertEqual((code, replay.get("replayed")), (0, 2), replay)
+        code, counts = t15.wcli("count", *args)
+        self.assertEqual((code, counts.get("counted_total")), (3, 0), counts)
+        self.assertTrue(case.e.env(entrant)["counted"])
+        entry = json.loads(Path(ledger.body_path(entrant)).read_bytes())
+        submitted = {"schema": wk.submissions.SCHEMA, "template": entrant,
+                     "author": {"kind": "Entrant", "id": "independent-share-model"},
+                     "model": "Independent monthly distribution", "dist": entry["dist"]}
+        submission_path = Path(case.e.d, "share-submission.json")
+        submission_path.write_bytes(ff.canonical(submitted))
+        code, result = t15.wcli("submit", *args, "--submission", str(submission_path))
+        self.assertEqual(code, 0, result)
+        external = result["id"]
+        case.full(external)
+        case.await_proven(external)
+        code, replay = t15.wcli("replay", *args)
+        self.assertEqual((code, len(replay.get("external_submissions_verified", ()))), (0, 1), replay)
+        with mock.patch.object(ff, "now", return_value=outcome_at):
+            first = capture(ledger, store, target, payload(target, 1, 3), ff.iso(outcome_at))
+            code, score = t15.wcli("score-observed", *args, "--registration", entrant)
+            ext_code, ext_score = t15.wcli("score-observed", *args, "--registration", external)
+            saved_code, snapshot = t15.wcli("record-observed", *args)
+        self.assertEqual(ext_code, 0, ext_score)
+        self.assertEqual((ext_score["observed"], ext_score["crps"]), ("1/4", score["crps"]))
+        self.assertEqual(saved_code, 0, snapshot)
+        self.assertIn("wk0_import_shares.py", snapshot["record"]["evidence"]["scorer_files"])
+        self.assertEqual(code, 0, score)
+        self.assertEqual((score["observed"], score["archive"], score["target_month"]), ("1/4", first, target))
+        self.assertEqual(score["companions"][0]["crps"], "0.35")
+        self.assertEqual(score["official_resolution"], "PendingFirstReleaseEvidence")
+
+if __name__ == "__main__":
+    unittest.main()

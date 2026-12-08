@@ -66,7 +66,7 @@ def summarize(rows):
     for row in rows:
         if row["status"] in ("DescriptiveFirstObserved", "DescriptiveFirstRelease"):
             key = (row["author"]["kind"], row["author"]["id"], row["family"], row["lead"],
-                   row["horizon_months" if row["family"] == "F6" else "horizon_weeks"], row["unit"], row["score_version"], row.get("outcome_basis", "FirstObserved"))
+                   row["horizon_months" if row["family"] in ("F4", "F6") else "horizon_weeks"], row["unit"], row["score_version"], row.get("outcome_basis", "FirstObserved"))
             strata.setdefault(key, {}).setdefault(row["question"], []).append(row)
     curves = []
     for (kind, author, family, lead, horizon, unit, version, outcome_basis), questions in sorted(strata.items()):
@@ -78,7 +78,7 @@ def summarize(rows):
             if bucket is not None:
                 bins[bucket] += 1
         curves.append({"author": {"kind": kind, "id": author}, "family": family, "lead": lead,
-                       ("horizon_months" if family == "F6" else "horizon_weeks"): horizon, "unit": unit, "score_version": version, "outcome_basis": outcome_basis,
+                       ("horizon_months" if family in ("F4", "F6") else "horizon_weeks"): horizon, "unit": unit, "score_version": version, "outcome_basis": outcome_basis,
                        "unique_author_fills": len(unique), "central_interval_hits_by_percent": cover,
                        "ambiguous_questions": sorted(q for q, records in questions.items() if len(records) > 1),
                        "pit_histogram": {"deciles": bins, "n": sum(bins), "missing_seed": len(unique) - sum(bins)}})

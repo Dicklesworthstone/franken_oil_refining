@@ -106,10 +106,12 @@ def template_document(raw):
             unsupported("duplicate template question", question=q["qid"])
         known.add(q["qid"])
         if q["family"] not in wk.SCORABLE_FAMILIES or q["source_id"] != wk.FAMILIES[q["family"]]["source"]:
-            unsupported("round generation supports WK0 F1, F2, F3 and monthly F6 sources")
+            unsupported("round generation supports WK0 F1, F2, F3 and monthly F4/F6 sources")
         if q["visibility"] != "Public":
             unsupported("round template must describe public aggregates")
-        if q["family"] == "F6":
+        if q["family"] == "F4":
+            wk.imports.validate(q)
+        elif q["family"] == "F6":
             wk.validate_epa_question(q)
         else:
             target = day(q.get("target_week"), "template.target_week")
@@ -123,7 +125,7 @@ def template_document(raw):
         if q.get("input_format") == wk.wpsr_inputs.FORMAT:
             wk.pinned_input_manifest(q)
         else:
-            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT, wk.epa.FORMAT):
+            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT, wk.epa.FORMAT, wk.imports.FORMAT):
                 unsupported("unsupported template input format", question=q["qid"])
             if q.get("input_format") == wk.cer.FORMAT:
                 wk.validate_cer_question(q)
@@ -152,7 +154,8 @@ def schedule_document(raw):
             unsupported("release must be an object")
         monthly = "target_month" in release
         required_release = MONTHLY_RELEASE_KEYS if monthly else RELEASE_KEYS
-        if set(release) - {BOUNDARY_ADJUSTMENT} != required_release:
+        optional = {BOUNDARY_ADJUSTMENT, "history_months"} if monthly else {BOUNDARY_ADJUSTMENT}
+        if set(release) - optional != required_release:
             unsupported("release fields are missing or unknown")
         ids = release["questions"]
         if (not isinstance(ids, list) or not ids or any(not isinstance(qid, str) or not qid for qid in ids)
@@ -197,8 +200,10 @@ def describe(template):
               "release_fields": sorted(RELEASE_KEYS),
               "optional_release_field": BOUNDARY_ADJUSTMENT,
               "requires_explicit_calendar": True, "qualification_asserted": False}
-    if any(q["family"] == "F6" for q in document["questions"]):
+    if any(q["family"] in ("F4", "F6") for q in document["questions"]):
         result["monthly_release_fields"] = sorted(MONTHLY_RELEASE_KEYS)
+    if any(q["family"] == "F4" for q in document["questions"]):
+        result["optional_f4_release_fields"] = ["history_months"]
     return result
 
 
@@ -219,6 +224,9 @@ def verify_inputs(q, ledger, store, frozen_utc, grants, terms, cache):
                                    ledger=ledger, store=store, cache=cache)
     if not observations:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no model observations")
+    if q["family"] == "F4":
+        # Parsing verifies every declared month, workbook and share against the frozen cutoff.
+        return
     if q["family"] == "F6":
         if (instant(wk.monthly.horizon(observations[-1][0])["end"], "reporting_month.end")
                 > instant(q["inputs_as_of"], "inputs_as_of")):
@@ -256,8 +264,8 @@ def generate(template, schedule, frozen_utc, preregistration, policy):
         monthly = "target_month" in release
         for old_id in release["questions"]:
             old = old_questions[old_id]
-            if monthly != (old["family"] == "F6"):
-                unsupported("calendar-month releases apply only to F6; weekly questions require target_week", question=old_id)
+            if monthly != (old["family"] in ("F4", "F6")):
+                unsupported("calendar-month releases apply only to F4 and F6; weekly questions require target_week", question=old_id)
             if monthly:
                 target = wk.monthly.month(release["target_month"])
                 prior = wk.monthly.month(old["target_month"])
@@ -288,6 +296,16 @@ def generate(template, schedule, frozen_utc, preregistration, policy):
                      cutoff_note=release["cutoff_note"], cutoff_pinned_utc=frozen_utc,
                      inputs_as_of=schedule["inputs_as_of"])
             loc = schedule["input_manifests"].get(old_id)
+            if "history_months" in release:
+                periods = release["history_months"]
+                if old["family"] != "F4" or not isinstance(periods, list) or not periods:
+                    unsupported("history_months requires an F4 release and explicit input months", question=old_id)
+                q["history_months"] = list(periods)
+                q["input_urls"] = [wk.imports.company().source_url(wk.monthly.label(wk.monthly.month(p))) for p in periods]
+            if old["family"] == "F4":
+                if loc is not None:
+                    unsupported("F4 requires native monthly workbooks", question=old_id)
+                wk.imports.validate(q)
             if loc is not None:
                 q.pop("input_urls", None)
                 q.update(input_format=wk.wpsr_inputs.FORMAT, input_manifest=copy.deepcopy(loc))

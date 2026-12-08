@@ -36,7 +36,7 @@ def draft(submission, template):
     body["author"] = copy.deepcopy(submission["author"])
     body["dist"] = copy.deepcopy(submission["dist"])
     model = template["segment"]["model"]
-    period = "month" if template["segment"]["family"] == "F6" else "week"
+    period = "month" if template["segment"]["family"] in ("F4", "F6") else "week"
     body["segment"]["model"] = {"method": submission["model"], f"target_{period}": model[f"target_{period}"],
                                   f"horizon_{period}s": model[f"horizon_{period}s"]}
     body["segment"]["submission"] = {"digest": digest, "template": submission["template"],
