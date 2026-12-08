@@ -171,6 +171,26 @@ impl<E> AdvanceReport<E> {
     }
 }
 
+/// Successful stopping condition for an accepted native wake-boundary advance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WakeAdvanceStop {
+    /// The complete boundary at this instant contained one or more Class-8
+    /// wakes. All same-time events, including generated Class-9 moves, ran.
+    Wake { at: SimTimeNs },
+    /// The requested inclusive horizon was reached without an earlier wake.
+    Horizon,
+}
+
+/// Native boundary progress with an explicit successful stopping condition.
+/// On failure, reason is None and advance.halt retains the typed error.
+/// The embedded advance.until always remains the caller's horizon, so an
+/// early successful wake stop need not satisfy AdvanceReport::is_complete().
+#[derive(Debug)]
+pub struct WakeAdvanceReport<E> {
+    pub advance: AdvanceReport<E>,
+    pub reason: Option<WakeAdvanceStop>,
+}
+
 /// Physical inventory, control state, clocks and event history form one
 /// checkpoint. No mutable escape is provided for any of those components.
 pub struct OperationalSimulation<'world, D: OperationalDriver<'world>> {

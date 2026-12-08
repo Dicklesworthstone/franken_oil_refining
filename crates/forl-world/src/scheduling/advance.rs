@@ -2,7 +2,7 @@ use super::{
     AdvanceBudget, AdvanceError, AdvanceReport, BudgetKind, EventKey, OperationalDriver,
     OperationalEffect,
     OperationalSimulation, ScheduledBoundaryReceipt, ScheduledBoundaryResult, ScheduledEventResult,
-    SimTimeNs, WorkMeter, effect::PhysicalSnapshot, receipt,
+    SimTimeNs, WakeAdvanceReport, WakeAdvanceStop, WorkMeter, effect::PhysicalSnapshot, receipt,
 };
 use forl_flowsheet::network::WorkUnits;
 use forl_clock::PriorityClass;
@@ -22,6 +22,36 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
         budget: AdvanceBudget,
         meter: &mut dyn WorkMeter,
     ) -> AdvanceReport<D::Error> {
+        self.advance_with_stop(stop, budget, meter, false).advance
+    }
+
+    /// Advance through the next accepted boundary containing a Class-8 wake,
+    /// or through the inclusive horizon if no wake is encountered.
+    ///
+    /// This is a trusted native boundary operation, not an external actor
+    /// yield. The complete boundary, including generated Class-9 moves, is
+    /// drained and accepted before returning. A failed boundary cannot publish
+    /// a wake. Dynamically generated wakes are detected in the accepted event
+    /// trace, and all work and event/boundary caps remain cumulative.
+    ///
+    /// The embedded report retains the requested horizon in `until`; an early
+    /// successful wake stop is identified by `reason`, not by `is_complete()`.
+    pub fn advance_to_wake_boundary(
+        &mut self,
+        horizon: SimTimeNs,
+        budget: AdvanceBudget,
+        meter: &mut dyn WorkMeter,
+    ) -> WakeAdvanceReport<D::Error> {
+        self.advance_with_stop(horizon, budget, meter, true)
+    }
+
+    fn advance_with_stop(
+        &mut self,
+        stop: SimTimeNs,
+        budget: AdvanceBudget,
+        meter: &mut dyn WorkMeter,
+        stop_after_wake: bool,
+    ) -> WakeAdvanceReport<D::Error> {
         let mut report = AdvanceReport {
             from: self.now(),
             until: stop,
@@ -36,8 +66,9 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
                 now: self.now(),
                 stop,
             });
-            return report;
+            return WakeAdvanceReport { advance: report, reason: None };
         }
+        let mut reason = None;
         while self.now() < stop || self.queue.next_time() == Some(self.now()) {
             if report.boundaries_attempted >= budget.max_boundaries {
                 report.halt = Some(AdvanceError::BudgetExhausted {
@@ -49,7 +80,16 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
             // Checked by the cap before incrementing, including u64::MAX.
             report.boundaries_attempted += 1;
             match self.advance_boundary(stop, budget, &mut report.events_attempted, meter) {
-                Ok(boundary) => report.boundaries.push(boundary),
+                Ok(boundary) => {
+                    let has_wake = stop_after_wake && boundary.events.iter().any(|event|
+                        event.key.class == PriorityClass::Wake
+                    );
+                    report.boundaries.push(boundary);
+                    if has_wake {
+                        reason = Some(WakeAdvanceStop::Wake { at: self.now() });
+                        break;
+                    }
+                }
                 Err(error) => {
                     report.halt = Some(error);
                     break;
@@ -57,7 +97,10 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
             }
         }
         report.reached = self.now();
-        report
+        if report.halt.is_none() && reason.is_none() {
+            reason = Some(WakeAdvanceStop::Horizon);
+        }
+        WakeAdvanceReport { advance: report, reason }
     }
 
     fn advance_boundary(
