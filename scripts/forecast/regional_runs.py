@@ -4,7 +4,11 @@
 Run regional_runs.py --case CASE.json --cores 1 --mem-gb 1 --wall-min 1.
 For an inventory-linked sequence use a regional-run-window.v1 case. Each
 month supplies period, regional_charge and the same ordered cohorts.
-Volumes are thousand barrels for the reporting month. Each capacity is barrels
+With regional_control_source, set charge_digest and/or stock_digest plus
+as_of, use "from_psm" for the corresponding regional_charge or regional_stocks,
+and pass the ledger/store from eia_refinery_controls.py. Volumes are thousand
+barrels for the reporting month. A runnable two-month example is in
+tests/fixtures/regional_runs/inventory_constrained_fit.json. Each capacity is barrels
 per calendar day, with an explicit utilization ceiling. Optional proxy rows
 relate average charge (thousand barrels/day) to a signal by
 observed = intercept + slope * rate. Weights scale squared errors. All inputs
@@ -182,18 +186,30 @@ def solve(case):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--case", required=True)
+    parser.add_argument("--ledger", help="directory containing the observed EIA workbook ledger")
+    parser.add_argument("--store", help="content-addressed directory holding the pinned workbook bytes")
     for flag in ("cores", "mem-gb", "wall-min"):
         parser.add_argument("--" + flag, type=float)
     args = parser.parse_args(argv)
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        case = stock.read_case(args.case)
+        original = case = stock.read_case(args.case)
+        evidence = None
+        if isinstance(case, dict) and "regional_control_source" in case:
+            from regional_run_controls import resolve
+            case, evidence = resolve(case, args.ledger, args.store)
+        elif args.ledger or args.store:
+            eia.unsupported("ledger and store arguments require a regional_control_source")
         if isinstance(case, dict) and case.get("schema") == "forl.regional-run-window.v1":
             import regional_run_window
             result = regional_run_window.solve(case)
         else:
             result = solve(case)
+        if evidence is not None:
+            result["physical_case_digest"] = result["case_digest"]
+            result["case_digest"] = ff.b3(ff.canonical(original))
+            result["regional_control_source"] = evidence
         print(json.dumps(result, sort_keys=True))
         return 0 if result["status"] == "Feasible" else 3
     except ff.Refused as exc:

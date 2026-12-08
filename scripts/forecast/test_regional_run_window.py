@@ -111,15 +111,11 @@ class CoupledRuns(unittest.TestCase):
                 window.solve(r)
 
     def test_fit_proxies_jointly_when_monthly_optima_exhaust_inventory(self):
-        span = ["0", "10"]
-        first = month("2024-01", 10, group("10", span), group("10", span))
-        last = month("2024-02", 10, group(span, "0"), group(span, "0"))
-        # With no receipts, A's charges are x and 10-x. The two proxies ask
-        # for 8 in both months, and the February observation has weight 3.
-        for m, slope, weight in ((first, "31", "1"), (last, "29", "3")):
-            m["cohorts"][0]["proxies"] = [dict(slope=slope, intercept="0", observed="8", weight=weight)]
-        example = case(first, last)
-        example["regional_stocks"] = {"opening": "20", "closings": ["10", "0"]}
+        fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/regional_runs/inventory_constrained_fit.json"
+        example = json.loads(fixture.read_text())
+        first = example["months"][0]
+        # With no receipts, A's two charges are x and 10-x. Both proxies ask
+        # for 8; the February observation carries three times the weight.
         r = window.solve(example)
         self.assertEqual(r["fit_basis"], "GlobalDeclaredAffineProxies")
         self.assertEqual(r["weighted_squared_error"], "27")
