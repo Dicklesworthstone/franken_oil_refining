@@ -990,10 +990,12 @@ belong on the actor side.
 
 The `interactive_dispatch` example exercises that loop over the real native
 product tank. Its `order` mode installs the bounded policy at time zero; its
-`manual` mode chooses a direct receiving change from the released stock reading.
-Both use `ordered_dispatch` in `Scenario::External`, which holds the issued wake
-until its matching batch is admitted. Physical advancement while awaiting that
-response refuses. Wrong wake/seat, oversized batch or failed event insertion
+`manual` and `paged` modes choose a direct receiving change from the released
+stock reading. The callback receives an `ActorWake` and explicitly retrieved
+immutable pages, without a full trusted `WakeContext` or live physical state.
+All three use `ordered_dispatch` in `Scenario::External`, which holds the issued
+wake until its matching batch is admitted. Physical advancement while awaiting
+that response refuses. Wrong wake/seat, oversized batch or failed event insertion
 cannot clear the wait. Later wakes are explicitly answered with abstention when
 no control change is requested. The example declares zero simulated latency.
 
@@ -1196,6 +1198,40 @@ runner was unavailable. Required native verification remains pending:
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test observation_pages
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::paging
+```
+
+## Native actor continuation through a real control decision
+
+The external host now issues paged observations for every allowed Class-8 wake.
+`pending_actor_wake` exposes only the first bounded page; the separate trusted
+`pending_wake` remains available to native host validation. A successful move
+submission clears both pending views together, while acknowledgement-only input
+preserves the pending decision and immutable continuation cache. The declared
+delivery limits are part of the driver checkpoint before the first wake.
+
+`interactive_dispatch -- paged` uses a 1024-byte page payload limit and 64
+explicit synthetic auxiliary channels. These channels are known at time zero
+and sort before the product tank observation, forcing that reading onto a later
+page. The real Class-4 sample still reads the native tank after one hour and is
+released after two hours. The external actor follows each continuation using
+the same authenticated seat and wake, examines only delivered pages, cites only
+the product observation, and submits the real receiving shutdown at Class 9.
+Page reads are metered without consuming an additional economic wake. The
+other interactive modes also use the bounded actor view; mandatory notices
+continue through the independent inbox.
+
+`tests/paged_wakes.rs` supplies seven source regression cases for later-page
+evidence driving physical shutdown, unauthorized/invalid/stopped read inertness,
+frozen pages across Class 9 and later publication, old-wake rejection, independent
+forks and restore, hidden-future release twins, and complete boundary rollback
+when work or page/channel limits prevent issuance. Source and API review and
+whitespace checks completed. Native compilation and execution remain unperformed
+because the required RCH/DSR runner was unavailable; these are pending commands,
+not recorded passes:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test paged_wakes --test interactive_dispatch --test exception_wakes --test scheduled_orders
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- paged
 ```
 
 ## Module Charter (L-9)

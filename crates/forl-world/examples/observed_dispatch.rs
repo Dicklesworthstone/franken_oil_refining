@@ -305,17 +305,47 @@ pub fn simulation<'a>(
     materials: &'a Materials,
     events: Vec<ScheduledEvent<Action>>,
 ) -> OperationalSimulation<'a, Driver<'a>> {
+    simulation_with_extra_channels(materials, events, 0)
+}
+
+/// Explicit synthetic auxiliary observations exercise bounded actor delivery.
+/// The product channel still comes only from the native Class-4 collection.
+pub fn simulation_with_extra_channels<'a>(
+    materials: &'a Materials,
+    events: Vec<ScheduledEvent<Action>>,
+    extra_channels: usize,
+) -> OperationalSimulation<'a, Driver<'a>> {
     let base = plant::simulation(materials, StorageLimits::default(), Vec::new());
+    let mut definitions = vec![ChannelDefinition {
+        channel: channel(),
+        access: AccessClass::SeatRestricted([planner()].into_iter().collect()),
+        freshness: FreshnessPolicy::Unlimited,
+    }];
+    let auxiliary: Vec<_> = (0..extra_channels).map(|index|
+        ChannelId::parse(&format!("aux-observation-{index:04}")).unwrap()).collect();
+    definitions.extend(auxiliary.iter().map(|channel| ChannelDefinition {
+        channel: channel.clone(),
+        access: AccessClass::SeatRestricted([planner()].into_iter().collect()),
+        freshness: FreshnessPolicy::Unlimited,
+    }));
     let mut timeline = ObservationTimeline::new(
         world_id(),
         SimTimeNs(0),
-        vec![ChannelDefinition {
-            channel: channel(),
-            access: AccessClass::SeatRestricted([planner()].into_iter().collect()),
-            freshness: FreshnessPolicy::Unlimited,
-        }],
+        definitions,
     )
     .unwrap();
+    for (index, channel) in auxiliary.into_iter().enumerate() {
+        let sample = u64::try_from(index).unwrap().checked_add(100).unwrap();
+        let stamp = QuadTemporalStamp::new(
+            TimeAxis::Sim(world_id()),
+            (SimTimeNs(0), SimTimeNs(24 * HOUR_NS)),
+            Some(SimTimeNs(0)), SimTimeNs(0), SimTimeNs(0), None,
+        ).unwrap();
+        timeline.queue_observation(ObservationRecord::new(
+            channel, ObservationKey { sample, revision: 0 }, stamp,
+            Rational::from_int(index as i128), false,
+        )).unwrap();
+    }
     timeline.advance_to(SimTimeNs(0)).unwrap();
     OperationalSimulation::new(
         base.state().clone(),

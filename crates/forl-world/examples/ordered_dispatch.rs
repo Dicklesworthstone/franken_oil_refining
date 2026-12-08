@@ -16,7 +16,8 @@ use forl_clock::{ClockName, EventKey, PriorityClass, PriorityOrder, ScheduledEve
 use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
 use forl_gym_contract::canon::{Canon, Opaque};
 use forl_gym_contract::observation_types::{
-    Digest32, Encoder, KnowledgeState, Rational, SeatId, SimDurationNs, SimTimeNs,
+    Digest32, Encoder, KnowledgeState, ObservationPage, ObservationPageLimits,
+    Rational, SeatId, SimDurationNs, SimTimeNs,
 };
 use forl_gym_contract::policy::{
     ActionKind, BoundedAction, ChannelDomain, ChannelDomains, CmpOp, Comparison,
@@ -27,7 +28,9 @@ use forl_gym_contract::{ActuatorRef, StandingOrderId, WakeTrigger};
 use forl_gym_contract::policy::StandingOrderOp;
 use forl_observe::{ActorSnapshot, ObservationTimeline};
 use forl_tankage::TankAvailability;
-use forl_world::commands::{CommandError, CommandScope, NativeCommand, NativeCommandRuntime};
+use forl_world::commands::{
+    ActorWake, CommandError, CommandScope, NativeCommand, NativeCommandRuntime, WakeObservationError,
+};
 use forl_world::decisions::{
     DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionError, DecisionOutcome,
     DecisionRefusal, DecisionRequest, DecisionSeat, MoveFailure, QueuedDecision,
@@ -272,6 +275,7 @@ pub enum DriverError {
     Command(DecisionError<CommandError<ControlError>>),
     AwaitingActor { at: SimTimeNs },
     Wake(WakeError),
+    Delivery(WakeObservationError),
 }
 
 /// The runtime, native adapter and output buffers are plain owned clone state.
@@ -283,11 +287,13 @@ pub struct Driver<'world> {
     wake_runtime: NativeWakeRuntime,
     publications: BTreeSet<SimTimeNs>,
     deliveries: Vec<WakeDelivery>,
+    observation_limits: ObservationPageLimits,
     external: bool,
     scenario: Scenario,
     outcomes: Vec<OrderOutcome>,
     command_outcomes: Vec<DecisionOutcome>,
     pending_wake: Option<WakeContext>,
+    pending_actor_wake: Option<ActorWake>,
     last_wake: Option<Digest32>,
     operations: u64,
     wake_action_counts: Vec<usize>,
@@ -298,6 +304,17 @@ impl Driver<'_> {
     pub fn outcomes(&self) -> &[OrderOutcome] { &self.outcomes }
     pub fn command_outcomes(&self) -> &[DecisionOutcome] { &self.command_outcomes }
     pub fn pending_wake(&self) -> Option<&WakeContext> { self.pending_wake.as_ref() }
+    /// The external actor receives only its bounded first page and wake identity.
+    pub fn pending_actor_wake(&self) -> Option<&ActorWake> { self.pending_actor_wake.as_ref() }
+    pub fn read_wake_page(
+        &self,
+        authenticated_seat: &SeatId,
+        wake: Digest32,
+        cursor: u64,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<ObservationPage, WakeObservationError> {
+        self.commands.read_wake_page(authenticated_seat, wake, cursor, meter)
+    }
     pub fn operation_count(&self) -> u64 { self.operations }
     pub fn wake_action_counts(&self) -> &[usize] { &self.wake_action_counts }
     pub fn applied_changes(&self) -> usize { self.commands.control().changes.len() }
@@ -315,13 +332,16 @@ impl Driver<'_> {
     }
     pub fn wake_runtime_digest(&self) -> Digest32 { self.wake_runtime.evaluator_digest() }
 
-    fn on_wake(&mut self, wake: WakeContext) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
+    fn on_wake(
+        &mut self, wake: WakeContext, actor_wake: ActorWake,
+    ) -> Result<Vec<ScheduledEvent<Event>>, DriverError> {
         let at = wake.at();
         self.last_wake = Some(wake.id());
         self.wake_action_counts.push(self.outcomes.iter().filter(|outcome|
             outcome.action_kind().is_some()).count());
         if self.external {
             self.pending_wake = Some(wake);
+            self.pending_actor_wake = Some(actor_wake);
             return Ok(Vec::new());
         }
         let operation = if at == SimTimeNs(0) && self.operations == 0 {
@@ -432,6 +452,7 @@ impl<'world> OperationalInput<'world> for Driver<'world> {
             .filter(|event| matches!(event.payload().action(), NativeCommand::Order(_))).count();
         self.operations += operations as u64;
         self.pending_wake = None;
+        self.pending_actor_wake = None;
         Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
     }
 }
@@ -463,6 +484,9 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         out.field(self.inner.digest().as_bytes());
         out.field(self.commands.evaluator_digest().as_bytes());
         out.field(self.wake_runtime.evaluator_digest().as_bytes());
+        out.field(&self.observation_limits.max_delta_bytes().to_le_bytes());
+        out.field(&(self.observation_limits.max_channels() as u64).to_le_bytes());
+        out.field(&(self.observation_limits.max_pages() as u64).to_le_bytes());
         out.field(&[u8::from(self.external)]);
         self.publications.canon(&mut out);
         let mut deliveries = Encoder::new();
@@ -479,6 +503,13 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
                 out.field(&[1]);
                 out.field(wake.id().as_bytes());
                 out.field(wake.snapshot().digest().as_bytes());
+            }
+        }
+        match &self.pending_actor_wake {
+            None => out.field(&[0]),
+            Some(wake) => {
+                out.field(&[1]);
+                out.field(wake.digest().as_bytes());
             }
         }
         for count in &self.wake_action_counts { out.field(&(*count as u64).to_le_bytes()); }
@@ -550,10 +581,11 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
                         event.key(), event.within().clone(), action.digest(), action,
                     );
                     self.inner.handle_event(state, &native, meter).map_err(DriverError::Observed)?;
-                    let context = self.commands.issue_wake_with_access(
+                    let (context, actor_wake) = self.commands.issue_paged_wake_with_access(
                         self.inner.observations(), delivery.seat(), delivery.at(), access,
-                    ).map_err(DriverError::Admission)?;
-                    generated = self.on_wake(context)?;
+                        self.observation_limits, meter,
+                    ).map_err(DriverError::Delivery)?;
+                    generated = self.on_wake(context, actor_wake)?;
                 }
                 let effect = OperationalEffect::Observation(delivery.digest());
                 self.deliveries.push(delivery);
@@ -587,7 +619,25 @@ pub fn simulation_with_wake_budget<'world>(
     clock_times: Vec<SimTimeNs>,
     external: bool,
 ) -> OperationalSimulation<'world, Driver<'world>> {
-    let base = observed::simulation(materials, Vec::new());
+    simulation_with_delivery_limits(
+        materials, scenario, reverse_events, budget_per_season, clock_times, external,
+        ObservationPageLimits::default(), 0,
+    )
+}
+
+/// The host fixes the page cap before issuing any wake. Extra fixture channels
+/// sort before the product reading so a real control decision needs continuation.
+pub fn simulation_with_delivery_limits<'world>(
+    materials: &'world Materials,
+    scenario: Scenario,
+    reverse_events: bool,
+    budget_per_season: u32,
+    clock_times: Vec<SimTimeNs>,
+    external: bool,
+    observation_limits: ObservationPageLimits,
+    extra_channels: usize,
+) -> OperationalSimulation<'world, Driver<'world>> {
+    let base = observed::simulation_with_extra_channels(materials, Vec::new(), extra_channels);
     let priority = PriorityOrder::canonical(vec!["Planner".into()]).unwrap();
     let cost = if scenario == Scenario::PolicyBudget { IrCost(0) } else { IrCost(64) };
     let commands = NativeCommandRuntime::new(
@@ -635,11 +685,13 @@ pub fn simulation_with_wake_budget<'world>(
             wake_runtime,
             publications,
             deliveries: Vec::new(),
+            observation_limits,
             external,
             scenario,
             outcomes: Vec::new(),
             command_outcomes: Vec::new(),
             pending_wake: None,
+            pending_actor_wake: None,
             last_wake: None,
             operations: 0,
             wake_action_counts: Vec::new(),

@@ -1,6 +1,8 @@
 //! An external host responds to accepted native wakes and resumes Class 9.
 //!
-//! Run with `order`, `manual` or `exceptions`. The exception scenario spends its
+//! Run with `order`, `manual`, `paged` or `exceptions`. The paged manual actor
+//! retrieves bounded continuation pages before citing a released tank reading.
+//! The exception scenario spends its
 //! one ordinary credit installing an order, then receives renewal and failed
 //! fallback notices without further clock wakes or economic credit. Every mode
 //! uses real native receiving checks and explicitly declares zero simulated latency.
@@ -10,22 +12,25 @@ mod fixture;
 
 use fixture::{Command, Materials, Meter, Scenario, Submission};
 use forl_clock::SimTimeNs;
-use forl_gym_contract::observation_types::{KnowledgeState, Rational};
+use forl_gym_contract::observation_types::{
+    KnowledgeState, ObservationPage, ObservationPageLimits, Rational,
+};
 use forl_gym_contract::policy::StandingOrderOp;
-use forl_world::commands::NativeCommand;
-use forl_world::decisions::{DecisionRefusal, DecisionRequest, WakeContext};
+use forl_world::commands::{ActorWake, NativeCommand};
+use forl_world::decisions::{DecisionRefusal, DecisionRequest};
 use forl_world::scheduling::WakeAdvanceStop;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Order,
     Manual,
+    Paged,
     Exceptions,
 }
 
-/// The actor decision reads only its delivered immutable wake. Resource claims,
+/// The actor decision reads only its delivered immutable pages. Resource claims,
 /// live tank stock, native receipts and evaluator commitments are absent.
-pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
+pub fn response(wake: &ActorWake, pages: &[ObservationPage], mode: Mode) -> Submission {
     if mode == Mode::Exceptions && wake.at() == fixture::ANNOUNCED_RELEASE {
         return Submission {
             seat: wake.seat().clone(), wake: wake.id(),
@@ -47,7 +52,8 @@ pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
     let action = if matches!(mode, Mode::Order | Mode::Exceptions) && wake.at() == SimTimeNs(0) {
         let scenario = if mode == Mode::Exceptions { Scenario::FallbackInfeasible } else { Scenario::External };
         NativeCommand::Order(StandingOrderOp::Install(fixture::order(scenario)))
-    } else if mode == Mode::Manual && wake.snapshot().channels().iter().any(|(channel, reading)| {
+    } else if matches!(mode, Mode::Manual | Mode::Paged) && pages.iter()
+        .flat_map(|page| page.channels()).any(|(channel, reading)| {
         channel == &fixture::channel() && match &reading.state {
             KnowledgeState::Known { value, .. } => value.checked_sub(
                 Rational::from_int(fixture::STOP_THRESHOLD_FG as i128),
@@ -55,7 +61,8 @@ pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
             _ => false,
         }
     }) {
-        citations = wake.snapshot().citations().to_vec();
+        citations = pages.iter().flat_map(|page| page.citations())
+            .filter(|citation| citation.channel == fixture::channel()).cloned().collect();
         NativeCommand::Direct(Command::SetReceiving(false))
     } else {
         NativeCommand::Abstain
@@ -69,17 +76,25 @@ pub fn response(wake: &WakeContext, mode: Mode) -> Submission {
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() > 1 { return Err("expected [order|manual|exceptions]".into()); }
+    if args.len() > 1 { return Err("expected [order|manual|paged|exceptions]".into()); }
     let mode = match args.first().map(String::as_str).unwrap_or("order") {
         "order" => Mode::Order,
         "manual" => Mode::Manual,
+        "paged" => Mode::Paged,
         "exceptions" => Mode::Exceptions,
-        _ => return Err("expected order, manual or exceptions".into()),
+        _ => return Err("expected order, manual, paged or exceptions".into()),
     };
     let materials = Materials::new();
     let mut world = if mode == Mode::Exceptions {
         fixture::simulation_with_wake_budget(
             &materials, Scenario::FallbackInfeasible, false, 1, vec![SimTimeNs(0)], true,
+        )
+    } else if mode == Mode::Paged {
+        fixture::simulation_with_delivery_limits(
+            &materials, Scenario::External, false, 3,
+            vec![SimTimeNs(0), SimTimeNs(fixture::HOUR_NS), fixture::ANNOUNCED_RELEASE],
+            true, ObservationPageLimits::new(1024, 128, 128)
+                .map_err(|_| "invalid fixture observation limits")?, 64,
         )
     } else {
         fixture::simulation(&materials, Scenario::External, false)
@@ -96,7 +111,7 @@ fn main() -> Result<(), String> {
             Some(WakeAdvanceStop::Wake { at }) => {
                 // An ordinary-only request beyond the season allowance has a
                 // sanitized710 delivery but grants no new command context.
-                let Some(wake) = world.driver().pending_wake().cloned() else {
+                let Some(wake) = world.driver().pending_actor_wake().cloned() else {
                     let delivery = world.driver().wake_deliveries().last()
                         .ok_or("accepted wake delivery is missing")?;
                     if let Some(code) = delivery.refusal_code() {
@@ -113,7 +128,23 @@ fn main() -> Result<(), String> {
                         notice.at().0, notice.kind(),
                     );
                 }
-                for (channel, reading) in wake.snapshot().channels() {
+                // A continuation reuses this exact wake, seat and cutoff. It
+                // consumes host work but neither economic credit nor sim time.
+                let mut pages = vec![wake.first_page().clone()];
+                while let Some(cursor) = pages.last().and_then(ObservationPage::next_cursor) {
+                    let page = world.driver().read_wake_page(
+                        wake.seat(), wake.id(), cursor, &mut meter,
+                    ).map_err(|_| "observation continuation was refused")?;
+                    pages.push(page);
+                }
+                for page in &pages {
+                    println!(
+                        "lane=synthetic gate_eligible=false at_ns={} page_cursor={} bytes={} truncated={} next_cursor={}",
+                        at.0, page.cursor(), page.delta().payload().len(),
+                        page.delta().truncated(), page.delta().cursor(),
+                    );
+                }
+                for (channel, reading) in pages.iter().flat_map(|page| page.channels()) {
                     match &reading.state {
                         KnowledgeState::Known { value, .. } => println!(
                             "lane=synthetic gate_eligible=false at_ns={} channel={} state=Known mass_fg={}/{}",
@@ -132,7 +163,7 @@ fn main() -> Result<(), String> {
                 let before = world.driver().command_outcomes().len();
                 // Admission only queues the response. Its trusted receipt is
                 // not printed or handed to the actor as proof of application.
-                let mut submitted = response(&wake, mode);
+                let mut submitted = response(&wake, &pages, mode);
                 submitted.acknowledgements = world.driver().mandatory_notices().iter()
                     .map(|notice| notice.id()).collect();
                 world.admit_input(submitted, &mut meter)
