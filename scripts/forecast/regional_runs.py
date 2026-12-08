@@ -2,6 +2,8 @@
 """Allocate a regional month's refinery crude charge among declared model cohorts.
 
 Run regional_runs.py --case CASE.json --cores 1 --mem-gb 1 --wall-min 1.
+For an inventory-linked sequence use a regional-run-window.v1 case. Each
+month supplies period, regional_charge and the same ordered cohorts.
 Volumes are thousand barrels for the reporting month. Each capacity is barrels
 per calendar day, with an explicit utilization ceiling. Optional proxy rows
 relate average charge (thousand barrels/day) to a signal by
@@ -10,6 +12,7 @@ are exact strings. Cohort positions identify scenarios, never observed sites.
 """
 import argparse
 import calendar
+from dataclasses import dataclass
 from fractions import Fraction
 import json
 import math
@@ -36,13 +39,25 @@ def period_days(period):
     return calendar.monthrange(day.year, day.month)[1]
 
 
-def cohort_input(row, period, days):
+@dataclass
+class Cohort:
+    physical: dict
+    opening: stock.Bounds
+    closing: stock.Bounds
+    signed: dict
+    other: stock.Bounds
+    feasible: stock.Bounds | None
+    implied: stock.Bounds
+    capacity: Fraction
+
+
+def cohort_input(row, period, days, region):
     if not isinstance(row, dict) or set(row) - {"proxies"} != BASE:
         eia.unsupported("each cohort requires calendar-day capacity, utilization ceiling, stocks and non-charge flows")
     cap = stock.exact(row["capacity_bbl_per_calendar_day"]) * stock.exact(row["utilization_ceiling"]) * days / 1000
     month = {k: row[k] for k in OTHER}
     month.update(period=period, closing_stock=row["closing_stock"], charge=["0", str(cap)])
-    physical = {"schema": stock.SCHEMA, "unit": stock.UNIT, "region": "US",
+    physical = {"schema": stock.SCHEMA, "unit": stock.UNIT, "region": region,
                 "months": [month], "opening_stock": row["opening_stock"]}
     opening, ((_, closing, flows, _),) = stock.check_case(physical)
     net = stock.ZERO
@@ -50,7 +65,7 @@ def cohort_input(row, period, days):
         net = net.plus(flows[name])
     reachable = opening.plus(net).minus(closing)
     feasible = reachable.intersect(stock.Bounds(ZERO, cap))
-    return physical, feasible, reachable, cap
+    return Cohort(physical, opening, closing, flows, net, feasible, reachable, cap)
 
 
 def proxy_terms(rows):
@@ -128,20 +143,19 @@ def solve(case):
             or not isinstance(rows, list) or not rows):
         eia.unsupported("expected a US or PADD month in thousand barrels with at least one model cohort")
     days, control = period_days(period), stock.exact(case["regional_charge"])
-    physical, boxes, proxies = [], [], []
+    physical, boxes = [], []
     result = {"schema": "forl.regional-run-fit.v1", "case_digest": ff.b3(ff.canonical(case)),
               "region": region, "period": period, "days": days, "unit": stock.UNIT,
               "regional_charge": str(control), "evidence_class": "InferredFromAggregates",
               "gate_eligible_for_site_claim": False}
-    for index, row in enumerate(rows):
-        model, box, reachable, cap = cohort_input(row, period, days)
-        model["region"] = region
-        proxies.append(proxy_terms(row.get("proxies", [])))
-        if box is None:
+    inputs = [cohort_input(row, period, days, region) for row in rows]
+    proxies = [proxy_terms(row.get("proxies", [])) for row in rows]
+    for index, cohort in enumerate(inputs):
+        if cohort.feasible is None:
             return dict(result, status="Infeasible", reason="CohortStockAndCapacityConflict", cohort_index=index,
-                        charge_implied_by_stock_and_flows=reachable.record(), capacity_volume=str(cap))
-        boxes.append(box)
-        physical.append(model)
+                        charge_implied_by_stock_and_flows=cohort.implied.record(), capacity_volume=str(cohort.capacity))
+        boxes.append(cohort.feasible)
+        physical.append(cohort.physical)
     total = stock.Bounds(sum(p.low for p in boxes), sum(p.high for p in boxes))
     if not total.low <= control <= total.high:
         return dict(result, status="Infeasible", reason="RegionalChargeOutsideFeasibleRange",
@@ -173,7 +187,12 @@ def main(argv=None):
     try:
         if any(v is None or not math.isfinite(v) or v <= 0 for v in (args.cores, args.mem_gb, args.wall_min)):
             raise ff.Refused(919, "job_budget_undeclared", 2, detail="positive cores, memory and wall time required")
-        result = solve(stock.read_case(args.case))
+        case = stock.read_case(args.case)
+        if isinstance(case, dict) and case.get("schema") == "forl.regional-run-window.v1":
+            import regional_run_window
+            result = regional_run_window.solve(case)
+        else:
+            result = solve(case)
         print(json.dumps(result, sort_keys=True))
         return 0 if result["status"] == "Feasible" else 3
     except ff.Refused as exc:
