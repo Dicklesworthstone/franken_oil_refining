@@ -17,6 +17,7 @@ use forl_gym_contract::policy::{BoundedAction, StandingOrder};
 use forl_tankage::{OriginPolicy, SegClassId, SegregationRegistry, TankFarm};
 
 mod paging;
+mod rounds;
 
 fn digest(label: &str) -> Digest32 {
     Digest32::of("forl.command-wake-access.test.v1", label.as_bytes())

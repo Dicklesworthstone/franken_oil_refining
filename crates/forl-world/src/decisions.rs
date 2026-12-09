@@ -31,6 +31,9 @@ use forl_gym_contract::observation_types::{
 use forl_observe::{ObservationTimeline, ObserveError};
 use std::collections::BTreeMap;
 
+mod rounds;
+pub use rounds::{DecisionBatch, DecisionRoundError, MAX_ROUND_SEATS};
+
 /// Fixed bounds on one admitted move, independent of the seat's batch cap.
 pub const MAX_CITATIONS_PER_MOVE: usize = 64;
 pub const MAX_CLAIMS_PER_MOVE: usize = 64;

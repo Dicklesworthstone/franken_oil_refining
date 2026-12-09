@@ -1234,13 +1234,62 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- paged
 ```
 
+## Atomic collection of concurrent native actors
+
+`commands::WakeRound` collects one fixed roster of issued actor wakes outside
+the canonical simulation. All participants share a world and wake instant, use
+the supplied role order, and carry their own declared move cap. The host must
+pass the explicit `DecisionServiceModel::m1_zero_latency()` declaration; this
+collector refuses unsupported latency, queue, retry or availability models.
+It does not infer timing from response arrival or wall time. At most 64 seats
+participate, with bounded moves and citations per seat.
+
+Each response names the host-authenticated seat and its exact issued wake.
+Wrong identity, duplicate replies, empty or oversized batches, excess citations
+and work exhaustion leave previously accepted responses intact. Citation order
+is normalized without changing move order. Only a complete roster can produce
+a `CompletedWakeRound`, and preparing that immutable submission is metered and
+retryable. The round identity binds the role table, explicit service model,
+seat caps, logical wakes and delivered first pages. Its checkpoint digest
+orders accepted replies canonically, independently of their arrival order.
+The aggregate belongs to the trusted host; each actor receives only its own
+observation and outcome.
+
+`DecisionCoordinator::queue_round` and `NativeCommandRuntime::queue_round`
+independently require every issued wake at the target instant to be present and
+unsubmitted. Missing, duplicate or unexpected seats, an older unanswered wake,
+an already submitted member, or a malformed batch reject the complete cohort.
+All admissions run on a candidate coordinator. On success, the generated moves
+are already in declared role, seat and original move-index order. The host must
+return them from one `OperationalInput` callback, so a failed insertion also
+restores the entire cohort and its pending wake state.
+
+This distinction applies to history as well as actions: admitting each reply
+separately creates a different chain of `ScheduleChangeReceipt`s for different
+arrival orders. The collector therefore performs no native admission while
+waiting. One complete cohort produces one admission receipt, followed by the
+ordinary per-move Class-9 checks and sanitized outcomes. It grants no authority,
+implements no transport authentication, and makes no full ActorPort or
+overlapping nonzero-latency service claim.
+
+Source cases cover response permutations, full roster coverage, role/seat/move
+order, malformed-last-batch rollback, duplicate and stale response rejection,
+participant bounds, explicit service declarations, metered retries and owned
+clone isolation. Source and whitespace review completed; native compilation
+and test execution remain pending because RCH/DSR was unavailable:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib decisions::rounds
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+```
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "commands", paths = ["src/commands.rs", "src/commands/**/*.rs"] },
-  { name = "decisions", paths = ["src/decisions.rs"] },
+  { name = "decisions", paths = ["src/decisions.rs", "src/decisions/**/*.rs"] },
   { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
   { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },

@@ -13,8 +13,8 @@
 
 use crate::OperationalState;
 use crate::decisions::{
-    DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionCoordinator,
-    DecisionError, DecisionOutcome, DecisionRefusal, DecisionRequest, DecisionSeat,
+    DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionBatch, DecisionCoordinator,
+    DecisionError, DecisionOutcome, DecisionRefusal, DecisionRequest, DecisionRoundError, DecisionSeat,
     MAX_CLAIMS_PER_MOVE, MoveFailure, QueuedDecision, ResourceClaim, WakeContext,
 };
 use crate::orders::{
@@ -33,6 +33,9 @@ use std::collections::BTreeMap;
 
 mod paging;
 pub use paging::{ActorWake, WakeObservationError};
+
+mod rounds;
+pub use rounds::{CompletedWakeRound, WakeRound, WakeRoundError, WakeRoundLimits};
 
 /// Actor-authored commands carry no resource claims or authenticated identity.
 #[derive(Clone)]
@@ -252,6 +255,18 @@ impl<C> NativeCommandRuntime<C> {
         requests: Vec<DecisionRequest<NativeCommand<A>>>,
     ) -> Result<Vec<ScheduledEvent<QueuedDecision<NativeCommand<A>>>>, DecisionAdmissionError> {
         self.decisions.queue_batch(seat, wake, apply_at, requests)
+    }
+
+    /// Admit the complete same-time response cohort as one explicit
+    /// zero-latency input. The host collects authenticated responses before
+    /// calling this; the enclosing scheduler publishes all returned events in
+    /// one OperationalInput transaction, independent of response arrival order.
+    pub fn queue_round<A: DecisionAction>(
+        &mut self,
+        at: SimTimeNs,
+        batches: Vec<DecisionBatch<NativeCommand<A>>>,
+    ) -> Result<Vec<ScheduledEvent<QueuedDecision<NativeCommand<A>>>>, DecisionRoundError> {
+        self.decisions.queue_round(at, batches)
     }
 
     /// Execute one scheduler-selected command. A normal refusal consumes only
