@@ -1283,6 +1283,46 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
 ```
 
+## Concurrent actors controlling the native product tank
+
+`examples/concurrent_dispatch.rs` connects the complete-round protocol to the
+real native receiving transition. An Hse seat and two Planner seats wake at the
+same three boundaries. Each receives its own bounded `ActorWake`, and the
+underlying measurement and release notice are restricted to the explicitly
+configured reader set. A different seat has no stock channel and cannot reuse
+another seat's wake to retrieve a page.
+
+The external host creates a `WakeRound` after the entire Class-8 boundary is
+accepted. Reply collection and continuation reads leave the native simulation
+unchanged. Physical advancement remains blocked while any cohort is pending.
+Once all responses are present, one `admit_input` call checks the exact current
+roster and schedules every batch together. Admission changes no tank; Class 9
+performs the actual native checks and transitions. A failed callback, work stop
+or queue insertion restores all pending actors and all staged admissions.
+
+At the released product reading, the example's Hse callback requests a receiving
+stop while both Planners request receiving availability. The configured Hse-first
+order determines the applied claim; later conflicting moves receive 702 naming
+that applied winner. `reverse-replies` changes only transport arrival order. The
+test fixture also supports an explicitly declared alternative role order through
+`PriorityOrder::new`, labelled as sensitivity rather than canonical safety order.
+The ordinary actor callbacks receive only their own pages and wake metadata.
+
+Nine integration regression sources include all six reply permutations under
+both initial event insertion orders, comparing complete native histories,
+admission/boundary receipts, queues, clocks, physical inventories and outcomes.
+They also cover role/seat/index precedence, isolated partial collection, invalid
+and repeated responses, every admission work-stop position, duplicate-event and
+callback rollback, release of a claim after a 510 refusal, snapshot/fork/restore,
+and immutable per-seat observation access. Source/API and whitespace review
+completed; execution remains pending on the required RCH/DSR runner:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test concurrent_dispatch --test interactive_dispatch --test paged_wakes --test scheduled_observations
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- reverse-replies
+```
+
 ## Module Charter (L-9)
 
 ```charter

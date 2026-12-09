@@ -29,6 +29,7 @@ use forl_world::scheduling::{
     EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
 };
 use forl_world::{OperationalState, SettlementResult};
+use std::collections::BTreeSet;
 
 pub fn world_id() -> WorldId {
     WorldId::parse("observed-native-refinery").unwrap()
@@ -165,6 +166,7 @@ pub enum DriverError {
 pub struct Driver<'a> {
     inner: plant::Driver<'a>,
     timeline: ObservationTimeline,
+    readers: BTreeSet<SeatId>,
     handled: Vec<StableId>,
     wakes: Vec<ActorSnapshot>,
 }
@@ -189,6 +191,9 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         let mut out = Encoder::new();
         out.field(self.inner.digest().as_bytes());
         out.field(self.timeline.evaluator_digest().as_bytes());
+        let mut readers = Encoder::new();
+        for seat in &self.readers { readers.field(seat.as_str().as_bytes()); }
+        out.field(&readers.into_bytes());
         out.field(&(self.handled.len() as u64).to_le_bytes());
         for id in &self.handled {
             out.field(id.0.as_bytes());
@@ -260,7 +265,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
                             channel(),
                             *sample,
                             *sample,
-                            AccessClass::SeatRestricted([planner()].into_iter().collect()),
+                            AccessClass::SeatRestricted(self.readers.clone()),
                             state.now(),
                             state.now(),
                             Some(ANNOUNCED_RELEASE),
@@ -315,17 +320,28 @@ pub fn simulation_with_extra_channels<'a>(
     events: Vec<ScheduledEvent<Action>>,
     extra_channels: usize,
 ) -> OperationalSimulation<'a, Driver<'a>> {
+    simulation_with_readers(materials, events, extra_channels, [planner()].into_iter().collect())
+}
+
+/// The trusted fixture explicitly declares the readers of both the collected
+/// value and its release notice. Other seats retain the ordinary access filter.
+pub fn simulation_with_readers<'a>(
+    materials: &'a Materials,
+    events: Vec<ScheduledEvent<Action>>,
+    extra_channels: usize,
+    readers: BTreeSet<SeatId>,
+) -> OperationalSimulation<'a, Driver<'a>> {
     let base = plant::simulation(materials, StorageLimits::default(), Vec::new());
     let mut definitions = vec![ChannelDefinition {
         channel: channel(),
-        access: AccessClass::SeatRestricted([planner()].into_iter().collect()),
+        access: AccessClass::SeatRestricted(readers.clone()),
         freshness: FreshnessPolicy::Unlimited,
     }];
     let auxiliary: Vec<_> = (0..extra_channels).map(|index|
         ChannelId::parse(&format!("aux-observation-{index:04}")).unwrap()).collect();
     definitions.extend(auxiliary.iter().map(|channel| ChannelDefinition {
         channel: channel.clone(),
-        access: AccessClass::SeatRestricted([planner()].into_iter().collect()),
+        access: AccessClass::SeatRestricted(readers.clone()),
         freshness: FreshnessPolicy::Unlimited,
     }));
     let mut timeline = ObservationTimeline::new(
@@ -352,6 +368,7 @@ pub fn simulation_with_extra_channels<'a>(
         Driver {
             inner: base.driver().clone(),
             timeline,
+            readers,
             handled: Vec::new(),
             wakes: Vec::new(),
         },
