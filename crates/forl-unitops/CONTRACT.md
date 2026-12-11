@@ -1,48 +1,81 @@
 # forl-unitops
 
-## FCC coke, heat and oxygen share one material solve (BD-113)
+## Material-coupled FCC feed, coke and combustion (BD-113)
 
-`fcc::FccL1Card::solve` admits an integer coke inventory during each coupled
-temperature trial. Kinetic coke is a mass fraction of the whole feed, not a
-fraction of feed carbon atoms. Its declared hydrogen fraction and apportioned
-sulfur/nitrogen are included in that target mass; the remaining coke mass is
-carbon. Insufficient feed atoms or a negative carbon target refuse with 108.
-There is no hydrogen clamp, invented coke or subsequent liquid renormalization.
+`FccL1Card::solve(input, weights)` derives its oil mass flow from the supplied
+exact CHSN feed and accounting duration. There is no independent oil-rate input.
+The caller supplies the same versioned `AtomicWeights` model used to interpret
+material elsewhere; checked conversion to nanomoles and integer femtogram mass
+rejects missing weights and overflow before solving. The output retains the
+exact feed mass, derived kg/s, and the digest of the actual weight values and
+edition. `ElementInventoryUmol::mass_fg` exposes the same checked mass
+derivation to callers. A nonpositive or nonfinite duration or derived rate
+refuses.
 
-The actual coke C/H/S/N mass divided by `step_seconds` is the reported burn
-rate. Its emitted CO2/CO and admitted H provide the existing C/H combustion
-heat law. Actual `CO2 + CO/2 + H2O/2 + SO2`, plus excess O2, determines dry-air
-demand and its blower capacity test. CO and H2O are even, N goes to integer
-N2, and all unallocated atoms remain in hydrocarbon products. Checked integer
-apportionment and oxygen arithmetic refuse out-of-domain inputs.
+Each temperature trial projects the kinetic total coke mass onto actual CHSN
+material before calculating heat or air demand. The target is the exact floor
+of integer feed mass times the supplied binary64 kinetic fraction, without an
+inventory-to-float-to-integer round trip. Hydrogen is a fraction of total coke
+mass; deposited sulfur and nitrogen occupy that same mass budget. Carbon and
+hydrogen stock shortages refuse instead of being clamped. Nitrogen is selected
+in pairs and hydrogen in groups of four so the modeled molecular species and
+oxygen demand close exactly. Every unused feed atom remains in the aggregate
+hydrocarbon product.
 
-Feed, coke and air oxygen masses use the caller's pinned `AtomicWeights`;
-the feed rate remains derived from the actual step inventory and duration.
-`ElementInventoryUmol::mass_fg` exposes the same checked mass derivation for
-callers. Finite, nonnegative Arrhenius inputs, valid Kelvin limits, yield-simplex
-membership, the inner kinetic-coke residual and outer heat residual are checked.
-An inadmissible material trial at a temperature endpoint triggers a bounded
-64-interval scan for an adjacent feasible heat bracket. This permits an
-interior root without clamping unavailable atoms. An unfound bracket refuses;
-the scan is not a global existence or branch-continuation proof.
+The result reports exact coke and oxygen masses, the floored kinetic target,
+and its nonnegative shortfall from actual coke. That shortfall is strictly less
+than the mass of one carbon micromole plus four hydrogen micromoles; flooring
+the original target contributes less than one additional femtogram. The coke
+loading fixed point must agree with the realized burn rate within this material
+grain per step plus floating-point roundoff. A bounded continuous kinetic
+predictor supplies only the initial loading guess, allowing a feasible root
+when the fixed starting guess would require unavailable hydrogen. Every
+accepted burn still passes exact material admission and coupling convergence.
+The outer temperature solve checks
+the final heat residual even when its temperature bracket becomes narrow.
+Material infeasibility refuses 108, nonconvergence refuses 107, and upstream
+integer-arithmetic refusals retain their code and origin.
 
-Default operating envelopes are unchanged. The C0 randomized conservation
-fixture explicitly supplies a broader synthetic envelope; it is not default
-FCC operating qualification. Duration-scaling tests retain exact atom closure
-and allow quantization-grain differences in solved C1 operating values.
+An infeasible endpoint triggers a bounded scan of 64 temperature intervals for
+adjacent feasible trials bracketing a heat root. Infeasible samples break the
+adjacency chain, and non-material errors propagate. This preserves interior
+roots without clamping an inadmissible trial into a fake bracket. The scan is
+not a global existence or branch-continuation proof.
 
-Scope remains a standalone L1 model. Its heat convention includes C and H
-only; this change adds no sulfur-combustion heat correlation. Dry-air mass
-includes inert ballast through the fixed oxygen mass fraction, while
-`FlueGasUmol` tracks only combustion species and `n2_from_coke`, not air N2.
-Full flue composition, native thermal-reference admission, catalyst activity
-dynamics and continuation from a previous steady-state branch remain open.
-Regression sources include an independent atomic burn example, material/thermal
-consistency, missing feed, a feasible interior root with an infeasible endpoint,
-capacity boundaries and invalid kinetics. Rust compilation and execution remain
-pending on an authorized RCH/DSR host.
+Combustion heat uses the actual carbon sent to CO2 and CO and hydrogen sent to
+water with the card's existing C/H heating values. The actual required oxygen
+mass, including excess O2, determines thermal air demand using the supplied
+`air_oxygen_mass_frac` (default 0.232). These same quantities drive the heat
+balance, catalyst loading, and blower check. Invalid kinetics and invalid
+kinetic fractions refuse; no normalization manufactures a feasible yield.
 
-    cargo test --locked -p forl-unitops fcc::tests
+Scaling material and duration together preserves throughput, with intensive
+results agreeing within the solve tolerance despite material-grain rounding.
+Changing only duration changes throughput and thermal rates. The partial-burn
+three-second fixture now correctly refuses its temperature limit; the positive
+full/partial comparison uses a supplied four-second residence time. The C0
+chain supplies a 3.3--3.6 second residence window and still requires every
+generated case to succeed; it does not skip rejected cases.
+
+This remains a reduced standalone card. Its material boundary is hydrocarbon
+feed plus required oxygen versus retained hydrocarbons plus modeled coke flue
+gas. It does not debit an actual air inlet, output inert air species, include
+dispersion-steam material, or supply a native FCC network adapter. Dispersion
+steam remains a supplied thermal input, and sulfur oxidation has no supplied
+heat term. The change does not qualify a complete plant first-law model.
+Catalyst activity dynamics and continuation from a previous steady-state
+branch remain open.
+
+Regression sources in `tests/bd_113_fcc.rs` cover exact mass and element closure,
+duration covariance, thermal-rate scaling, independently reconstructed heat and
+oxygen demand, atom-grain loss, weight provenance, missing weights, overflow,
+invalid kinetics, infeasible coke composition, and the feasible-interior-root
+case. Internal material tests retain an independent atom/energy witness and
+known exact rational products at the binary64 and i128 boundaries. Native
+compilation and execution remain pending on an authorized RCH/DSR host; source review, syntax
+parsing, and independent numerical calculations are not passing native receipts.
+
+    cargo test --locked -p forl-unitops fcc::
     cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain
 
 ## Clocked delayed-coker drum custody (BD-116, native L0 slice)
@@ -1186,35 +1219,12 @@ quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
 
-## Inventory-derived FCC feed rates (BD-113, partial)
-
-`FccL1Card::solve(input, weights)` derives its oil mass flow from the supplied
-exact CHSN feed and accounting duration. There is no independent oil-rate input.
-The caller supplies the same versioned `AtomicWeights` model used to interpret
-material elsewhere; checked conversion to nanomoles and integer femtogram mass
-rejects missing weights and overflow before solving. The output retains the
-exact feed mass, derived kg/s, and the digest of the actual weight values and
-edition. A nonpositive or nonfinite duration or derived rate refuses.
-
-Scaling the material and duration together preserves the operating point
-within integer quantization grains; changing only the duration changes
-throughput and thermal rates. The coupled coke solve described above also
-aligns the reported burn, heat and oxygen demand with the actual material.
-Caloric-model qualification and a native FCC network adapter remain open.
-Dispersion steam remains an explicitly supplied thermal input to this card.
-
-Regression sources in `tests/bd_113_fcc.rs` cover a known exact feed mass,
-duration covariance, thermal-rate scaling, weight provenance, missing weights,
-both integer-overflow stages, and invalid durations. The existing C0 chain
-uses the new mass-bound input. Native compilation and execution remain pending
-on an authorized RCH/DSR host; no passing receipt is claimed for this slice.
-
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```
