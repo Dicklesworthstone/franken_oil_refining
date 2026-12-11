@@ -16,6 +16,7 @@ pub mod fuel_gas;
 pub mod fug;
 pub mod gas_plant;
 pub mod heater;
+pub mod hydrodenitrogenation;
 pub mod hydrogen_header;
 pub mod hydrotreater;
 pub mod kremser;
