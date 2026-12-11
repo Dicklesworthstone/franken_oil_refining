@@ -7,7 +7,12 @@
 //! for this interval. The other beds retain their own characterized operation.
 //! This is an operating model on simulated product, not a release certificate.
 
+mod outlets;
 pub mod supplies;
+
+pub use outlets::{
+    OutletError, StackLimits, StackSample, StrippedWaterLimits, StrippedWaterSample,
+};
 
 use crate::network::hydrotreater::{HydrotreaterKernel, HydrotreaterKernelError};
 use crate::network::{
@@ -48,11 +53,11 @@ pub enum QualityError {
     Inventory(InventoryError),
 }
 
-// Compare m_X * 1e9 <= limit * oil without overflowing either cross product.
+// Compare m_X * 1e9 <= limit * total without overflowing either cross product.
 // Floor the right side only after dividing out whole billions of femtograms.
-fn allowance(oil: i128, limit: u32) -> i128 {
+fn allowance(total: i128, limit: u32) -> i128 {
     let n = i128::from(limit);
-    oil / BILLION * n + (oil % BILLION * n) / BILLION
+    total / BILLION * n + (total % BILLION * n) / BILLION
 }
 
 impl ProductLimits {
@@ -98,6 +103,9 @@ pub enum TrialOutcome {
     Catalyst(CatalystError),
     Capacity { unit: Option<UnitId> },
     CriticalWash(Box<WashReport>),
+    NoStrippedWater,
+    StrippedWater(StrippedWaterSample),
+    Stack(StackSample),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -115,6 +123,8 @@ pub struct CampaignStep {
     pub closing: CatalystCycle,
     pub trials: Vec<Trial>,
     pub wash: Option<WashReport>,
+    pub water: Option<StrippedWaterSample>,
+    pub stack: Option<StackSample>,
 }
 
 #[derive(Debug)]
@@ -122,6 +132,8 @@ pub enum CampaignSetupError {
     InvalidChargePeriod,
     InvalidWashConnection,
     WashWindowAlreadyPinned,
+    InvalidOutlet,
+    Outlet(OutletError),
     UnknownReactor,
     UnconnectedOilProduct,
     Sequence(SequenceError),
@@ -135,6 +147,7 @@ pub enum CampaignError<E> {
     Catalyst(CatalystError),
     Quality(QualityError),
     Effluent(EffluentError),
+    Outlet(OutletError),
     Graph(GraphError),
     Transition(KernelTransitionError),
     Reactor(HydrotreaterKernelError),
@@ -153,6 +166,8 @@ pub struct HydroprocessingCampaign {
     oil: Port,
     catalyst: CatalystCycle,
     wash: Option<(UnitId, EffluentWindow)>,
+    water: Option<(Port, StrippedWaterLimits)>,
+    stack: Option<(Port, StackLimits)>,
 }
 
 fn downstream(graph: &FlowsheetGraph, reactor: &UnitId, target: &UnitId) -> bool {
@@ -198,7 +213,10 @@ impl HydroprocessingCampaign {
         let sequence = FlowsheetSequence::new(
             &graph, layout, weights, start, initial, max_cumulative_abs_residual_j,
         ).map_err(CampaignSetupError::Sequence)?;
-        Ok(Self { graph, sequence, reactor, template_spec, charge_period, oil, catalyst, wash: None })
+        Ok(Self {
+            graph, sequence, reactor, template_spec, charge_period, oil, catalyst,
+            wash: None, water: None, stack: None,
+        })
     }
 
     /// Pin a nonreactive water wash downstream of the reactor. Its inlet 0
@@ -311,6 +329,7 @@ impl HydroprocessingCampaign {
                     decision.field(unit.as_str().as_bytes());
                     decision.field(window.digest().as_bytes());
                 }
+                self.encode_outlet_limits(&mut decision);
                 let operation = KernelTransition {
                     at: context.step,
                     expected_sequence: sequence.digest(),
@@ -372,6 +391,37 @@ impl HydroprocessingCampaign {
             } else {
                 None
             };
+            // Screen actual final products before publishing any interval.
+            // An infeasible operating point may be retried with a different
+            // draw. An unsupported stream is a characterization error.
+            let water = if let Some((port, limits)) = &self.water {
+                let liquid = &accepted.result.products[port].inventory;
+                if liquid.rows().is_empty() && liquid.traces().is_empty() {
+                    // A dry draw cannot demonstrate a liquid concentration.
+                    trials.push(Trial { wabt_k, outcome: TrialOutcome::NoStrippedWater });
+                    continue;
+                }
+                let sample = limits.measure(context.layout, context.weights, liquid).map_err(Outlet)?;
+                if !limits.accepts(&sample) {
+                    trials.push(Trial { wabt_k, outcome: TrialOutcome::StrippedWater(sample) });
+                    continue;
+                }
+                Some(sample)
+            } else {
+                None
+            };
+            let stack = if let Some((port, limits)) = &self.stack {
+                let sample = limits.measure(
+                    context.layout, context.weights, &accepted.result.products[port].inventory,
+                ).map_err(Outlet)?;
+                if !limits.accepts(&sample) {
+                    trials.push(Trial { wabt_k, outcome: TrialOutcome::Stack(sample) });
+                    continue;
+                }
+                Some(sample)
+            } else {
+                None
+            };
             let sample = limits.measure(
                 context.layout, context.weights, &accepted.result.products[&self.oil].inventory,
             ).map_err(Quality)?;
@@ -384,7 +434,9 @@ impl HydroprocessingCampaign {
                 self.graph = candidate;
                 self.sequence = sequence;
                 self.catalyst = closing;
-                return Ok(CampaignStep { accepted, transition, wabt_k, opening, closing, trials, wash });
+                return Ok(CampaignStep {
+                    accepted, transition, wabt_k, opening, closing, trials, wash, water, stack,
+                });
             }
         }
         Err(NoFeasible(trials))

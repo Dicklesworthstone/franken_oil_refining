@@ -21,6 +21,27 @@ fn same_plant(a: &HydroprocessingCampaign, b: &HydroprocessingCampaign) {
 }
 
 #[test]
+fn dry_bypass_cannot_supply_a_water_sample_or_block_the_next_real_draw() {
+    use fixture::campaign::train::{Settings, with_prepared};
+    use forl_flowsheet::hydroprocessing::StrippedWaterLimits;
+    let limits = StrippedWaterLimits { ammonia_ppbw: 50_000, hydrogen_sulfide_ppbw: 25_000 };
+    let mut plant = with_prepared(Settings::default(), |_, layout, _, _, _, _| {
+        start_with_wash(false).with_stripped_water_limits(port("SWS", 0), layout, limits).unwrap()
+    }).unwrap();
+    let winner = menu()[2].clone();
+    let mut dry = winner.clone();
+    dry.shares[1] = [0, 1];
+    dry.shares[2] = [0, 1];
+    let mut meter = Meter(REJECT_ONE + WINNER);
+    let result = dispatch(&mut plant, &opening(), &[dry, winner], &mut meter).unwrap();
+    assert_eq!(meter.0, 0);
+    assert_eq!(result.selected, 1);
+    assert!(result.rejected[0].iter().all(|t| t.outcome == TrialOutcome::NoStrippedWater));
+    assert!(limits.accepts(&result.step.water.unwrap()));
+    assert_eq!(plant.sequence().steps(), 1);
+}
+
+#[test]
 fn only_the_jointly_feasible_draw_enters_the_hour_and_every_reserve_closes() {
     let mut plant = start_with_wash(true);
     let stock = opening();
