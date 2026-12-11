@@ -4,6 +4,7 @@
 //! cycle-averaged Planning/Capital view, and EPA Subpart Y Eq Y-18a–e decoking CH₄ (§17.5, §19.6; BD-116).
 
 pub mod cycle;
+pub mod parcel;
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
@@ -452,6 +453,8 @@ pub struct CokerStepOutput {
     pub rcr_wt_pct: f64,
     pub schedule: DrumCycleSchedule,
     pub cycle_average: CokerCycleAverageEnvelope,
+    /// The yield estimate for a direct rate solve, or the weighed product
+    /// rate when a physical parcel and atomic weights were supplied.
     pub coke_kg_s: f64,
     pub coke_lump: CokerElementsUmol,
     pub gas: CokerElementsUmol,
@@ -469,9 +472,22 @@ impl CokerStepOutput {
     }
 }
 
+enum CokeRateBasis {
+    YieldEstimate,
+    WeighedParcel,
+}
+
 impl DelayedCokerL1Card {
     /// Solve delayed coker step using Volk et al. (2002) yields + exact `i128` element closure.
     pub fn solve(&self, input: &CokerStepInput) -> Result<CokerStepOutput, CokerError> {
+        self.project(input, CokeRateBasis::YieldEstimate)
+    }
+
+    fn project(
+        &self,
+        input: &CokerStepInput,
+        basis: CokeRateBasis,
+    ) -> Result<CokerStepOutput, CokerError> {
         if !self.coke_composition.atomic_h_to_c.is_finite()
             || !self.coke_composition.sulfur_to_coke_frac.is_finite()
             || !self.coke_composition.nitrogen_to_coke_frac.is_finite()
@@ -514,7 +530,9 @@ impl DelayedCokerL1Card {
         let rcr_wt_pct = rcr_from_ccr(input.ccr_wt_pct)?;
 
         let coke_kg_s = input.feed_kg_s * (yields.coke / 100.0);
-        if coke_kg_s > self.max_coke_handling_kg_s {
+        // For a measured parcel the actual coke is weighed after the CHNS
+        // allocation. Its handling check replaces this provisional estimate.
+        if matches!(basis, CokeRateBasis::YieldEstimate) && coke_kg_s > self.max_coke_handling_kg_s {
             return Err(CokerError::CapacityExceeded {
                 detail: format!(
                     "coke rate {coke_kg_s:.2} kg/s exceeds pit/handling max {:.2} kg/s",
