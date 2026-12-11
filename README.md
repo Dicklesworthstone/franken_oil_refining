@@ -221,6 +221,44 @@ The example reports oil composition, intermediate species inventories,
 recovered sulfur and final SO₂ and H₂S masses. It uses synthetic temperatures
 and conversions, with no amine loop, tail-gas recycle or permit assessment.
 
+## What changes when heavier, higher-sulfur crude arrives?
+
+The [crude swap example](crates/forl-flowsheet/examples/crude_slate.rs)
+compares two lots of light sweet crude with two lots of heavy sour crude.
+Each lot has the same overhead carbon charge and its own measured residue.
+The lots differ in total mass. Compare the change in contribution **within**
+each grade when relaxing a capacity. The example omits acquisition costs.
+
+Each synthetic assay splits at 565 °C. Its overhead feeds the sulfur train
+with a twelfth unit that polishes wash residue gas using fresh aqueous MEA.
+Rich solvent leaves for off-site treatment. Two operating modes pair 1.5
+or 2.5 mol hydrogen with 0.05 or 0.10 mol active MEA. Oil earns the higher
+price only if it meets both sulfur and nitrogen limits. Each lot's residue
+can go to the delayed coker or leave as a direct sale. The coker uses
+illustrative carbon residue values of 12 and 20 wt% for the two grades.
+
+The [optimizer](crates/forl-flowsheet/src/slate.rs) chooses routes jointly
+under period limits. It prices measured products and resource draws in
+microdollars. The [comparison](crates/forl-flowsheet/src/slate/relief.rs)
+independently relaxes the sulfur chain and the coker. A second set of solves
+requires zero gain when all limits have spare capacity. For each selected
+plan the [sulfur balance](crates/forl-flowsheet/examples/crude_slate/settlement.rs)
+tracks the whole crude through oil, gas, water, rich solvent, recovered
+sulfur, stack and the selected bottoms outlet.
+
+With these prices and modes the lower hydrogen charge should miss the heavy
+oil nitrogen target. The coker fits both light residues or one heavy residue.
+These are finite choices and illustrative prices. This diagnostic confers
+no sealed-world qualification or operating authorization.
+
+```sh
+# On an authorized worker
+cargo run --locked -p forl-flowsheet --example crude_slate
+cargo test --locked -p forl-flowsheet --test bd_122 --test slate_optimizer --test slate_relief --test slate_valuation
+cargo test --locked -p forl-flowsheet --test hydroprocessing_parcel --test hydroprocessing_amine
+cargo test --locked -p forl-unitops --test slate --test coker_parcel
+```
+
 ## Run a clocked coke campaign against finite feed and pit capacity
 
 `coker_campaign` connects two conserving L0 reaction kernels to four actual

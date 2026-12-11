@@ -93,17 +93,22 @@ impl StudyResult {
     }
 }
 
+fn raised(limits: &Limits, increment: &Loads) -> Result<Limits, ReliefError> {
+    let mut extra = limits.clone();
+    for (&row, &delta) in increment {
+        let amount = extra.capacity.get_mut(&row).ok_or(PlanError::MissingCapacity(row))?;
+        *amount = amount.checked_add(delta).ok_or(PlanError::Overflow)?;
+    }
+    Ok(extra)
+}
+
 fn pair(
     (parcel, book): Inputs<'_>,
     limits: &Limits,
     increment: &Loads,
     meter: &mut dyn WorkMeter,
 ) -> Result<Pair, ReliefError> {
-    let mut extra = limits.clone();
-    for (&row, &delta) in increment {
-        let amount = extra.capacity.get_mut(&row).ok_or(PlanError::MissingCapacity(row))?;
-        *amount = amount.checked_add(delta).ok_or(PlanError::Overflow)?;
-    }
+    let extra = raised(limits, increment)?;
     let base = book.solve(limits, meter)?;
     let slack = book.check(parcel, limits, &base)?;
     let relieved = book.solve(&extra, meter)?;
@@ -150,6 +155,10 @@ impl ReliefStudy {
 
     pub fn digest(&self) -> Digest32 { self.digest }
     pub fn limits(&self) -> &Limits { &self.limits }
+    /// Reconstruct the exact limits needed to settle a selected relief plan.
+    pub fn relieved_limits(&self, group: Group) -> Result<Limits, ReliefError> {
+        raised(&self.limits, self.increment(group))
+    }
     pub fn increment(&self, group: Group) -> &Loads {
         match group {
             Group::SulfurChain => &self.sulfur,
