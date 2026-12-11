@@ -162,6 +162,30 @@ routes, constant-flow wash coefficients and integrity limits are synthetic.
 The examples carry no product release or equipment integrity authority.
 Native compilation and execution of these targets await an authorized worker.
 
+## Follow the same oil charge through sulfur recovery and the stack
+
+The [coupled sulfur train](crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs)
+uses the wet sour-water stripper overhead as its entire acid feed. One finite
+air supply serves both the furnace and the incinerator. The furnace first
+allocates oxygen to ammonia, then meters the requested fraction of the
+hydrogen sulfide oxidation demand for a 2:1 H₂S to SO₂ ratio. Three Claus
+stages recover sulfur. Only the incinerator outlet enters the physical air
+emissions ledger. Residue gas and flash gas leave as separate recovery
+streams, and unrecovered acid in stripped water stays in that water.
+
+```bash
+# On an authorized worker, compare normal operation and loss of air.
+# Arguments are H2, steam, O2 in micromoles, trim percent and capacity in nmol S.
+cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur
+cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur -- 2500000 4500000 0
+cargo test --locked -p forl-unitops --test claus_air
+cargo test --locked -p forl-flowsheet --test hydroprocessing_sulfur
+```
+
+The example reports oil composition, intermediate species inventories,
+recovered sulfur and final SO₂ and H₂S masses. It uses synthetic temperatures
+and conversions, with no amine loop, tail-gas recycle or permit assessment.
+
 ## Run a clocked coke campaign against finite feed and pit capacity
 
 `coker_campaign` connects two conserving L0 reaction kernels to four actual

@@ -1,0 +1,290 @@
+//! Run one audited oil-to-sulfur train with finite H2, stripping steam and air.
+//!
+//! The wet overhead is the sole acid-gas supply. Furnace oxygen follows the
+//! actual NH3 and H2S loads, and only residual air reaches the incinerator.
+//! Oil, residue gas, flash gas and stripped water are non-air exports. The
+//! final stack alone enters the physical emissions ledger.
+//!
+//! All coefficients are synthetic. This example prescribes temperatures and
+//! phase routes and omits amine regeneration, TGTU recycle, NOx and permitting.
+//! Arguments are H2 µmol, steam µmol, available O2 µmol, sulfur trim percent
+//! and Claus sulfur capacity nmol. Try `2500000 4500000 0` for loss of air.
+#[allow(dead_code)]
+#[path = "hydroprocessing/material.rs"]
+mod material;
+#[path = "hydroprocessing_sulfur/recovery.rs"]
+mod recovery;
+
+pub use material::{CH4, CHARGE_UMOL, CO, CO2, H2, H2S, N2, NH3, O2, OIL, SO2, SULFUR, WATER};
+use material::{HIGH_PA, LOW_PA, Materials};
+use forl_balance::plant_energy::PlantEnergyBudget;
+use forl_emissions::{EmissionError, PhysicalEmissions, Pollutant};
+use forl_flowsheet::network::caloric::CaloricPhase::{Liquid, Vapor};
+use forl_flowsheet::network::claus_air::{AirTrimError, AirTrimKernel, AirTrimSpecies};
+use forl_flowsheet::network::gas_plant::absorber::AbsorberKernelError;
+use forl_flowsheet::network::hdn::HdnKernelError;
+use forl_flowsheet::network::hydrotreater::HydrotreaterKernelError;
+use forl_flowsheet::network::stripping::StrippingKernelError;
+use forl_flowsheet::network::sulfur::SulfurKernelError;
+use forl_flowsheet::network::thermal::ThermalKernelError;
+use forl_flowsheet::network::*;
+use forl_flowsheet::{
+    FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError,
+    StepContext, UnitNode,
+};
+use std::collections::BTreeMap;
+
+pub const WASH_UMOL: i64 = 30_000_000;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Settings {
+    pub hydrogen_umol: i64,
+    pub steam_umol: i64,
+    pub oxygen_umol: i64,
+    pub sulfur_trim_percent: u16,
+    pub capacity_nmol: i128,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            hydrogen_umol: 2_500_000,
+            steam_umol: 4_500_000,
+            oxygen_umol: 1_500_000,
+            sulfur_trim_percent: 100,
+            capacity_nmol: 600_000_000,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub enum ExampleError {
+    Hds(HydrotreaterKernelError),
+    Hdn(HdnKernelError),
+    Separation(ThermalKernelError),
+    Wash(AbsorberKernelError),
+    Stripping(StrippingKernelError),
+    Air(AirTrimError),
+    Network(NetworkKernelError),
+    Sulfur(SulfurKernelError),
+}
+
+impl ExampleError {
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::Hds(e) => e.refusal_code(),
+            Self::Hdn(e) => e.refusal_code(),
+            Self::Separation(e) => e.refusal_code(),
+            Self::Wash(e) => e.refusal_code(),
+            Self::Stripping(e) => e.refusal_code(),
+            Self::Air(e) => e.refusal_code(),
+            Self::Network(e) => e.refusal_code(),
+            Self::Sulfur(e) => e.refusal_code(),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub enum CaseError {
+    InvalidSettings,
+    Plant(RunError<ExampleError>),
+    Emissions(EmissionError),
+}
+
+#[derive(Debug)]
+pub struct Case {
+    pub plant: FlowsheetResult,
+    pub emissions: PhysicalEmissions,
+}
+
+pub fn id(name: &str) -> UnitId {
+    UnitId::parse(&format!("hydroprocessing-sulfur/{name}-1")).unwrap()
+}
+
+pub fn port(name: &str, index: usize) -> Port {
+    Port::new(id(name), index)
+}
+
+struct Meter(u64);
+impl WorkMeter for Meter {
+    fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
+        self.0 = self.0.checked_sub(units.0).ok_or(Stop::Budget)?;
+        Ok(())
+    }
+
+    fn remaining(&self) -> WorkUnits {
+        WorkUnits(self.0)
+    }
+}
+
+pub fn run_case(s: Settings) -> Result<Case, CaseError> {
+    if !(0..=5_000_000).contains(&s.hydrogen_umol)
+        || !(0..=7_500_000).contains(&s.steam_umol)
+        || !(0..=4_000_000).contains(&s.oxygen_umol)
+        || s.sulfur_trim_percent > 300 || s.capacity_nmol < 0
+    {
+        return Err(CaseError::InvalidSettings);
+    }
+    let m = Materials::with_sulfur();
+    let oil = m.feed(
+        OIL, MaterialAmount::Attributed { bulk_umol: CHARGE_UMOL, ash_ug: 0 },
+        300.0, HIGH_PA, Liquid,
+    );
+    let hds = MapError::new(m.hds(&oil.inventory, 600.0), ExampleError::Hds);
+    let hdn = MapError::new(m.hdn(), ExampleError::Hdn);
+    let sep = MapError::new(
+        m.separator("card:gasplant:l1:series-oil@0.1.0", HIGH_PA, &[H2, H2S, NH3]),
+        ExampleError::Separation,
+    );
+    let wash = MapError::new(m.wash(), ExampleError::Wash);
+    let flash = MapError::new(
+        m.separator("card:gasplant:l1:series-letdown@0.1.0", LOW_PA, &[H2]),
+        ExampleError::Separation,
+    );
+    let sws = MapError::new(m.stripper(), ExampleError::Stripping);
+    let air = MapError::new(
+        AirTrimKernel::new(
+            &m.layout, m.card("card:header:l0:claus-air@0.1.0"),
+            AirTrimSpecies {
+                hydrogen_sulfide: H2S, ammonia: NH3, water: WATER, oxygen: O2, nitrogen: N2,
+            },
+            s.sulfur_trim_percent,
+        ).unwrap(),
+        ExampleError::Air,
+    );
+    let furnace = MapError::new(
+        recovery::oxidation(&m, "card:sru:l1:series-furnace@0.1.0"), ExampleError::Sulfur,
+    );
+    let claus = MapError::new(recovery::converters(&m, s.capacity_nmol), ExampleError::Sulfur);
+    let stack_air = MapError::new(
+        Mixer::new(m.card("card:header:l0:series-stack-air@0.1.0"), 2).unwrap(),
+        ExampleError::Network,
+    );
+    let incinerator = MapError::new(
+        recovery::oxidation(&m, "card:sru:l1:series-incinerator@0.1.0"), ExampleError::Sulfur,
+    );
+    let mut kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::new();
+    kernels.insert(id("HDS"), &hds);
+    kernels.insert(id("HDN"), &hdn);
+    kernels.insert(id("SEP"), &sep);
+    kernels.insert(id("WASH"), &wash);
+    kernels.insert(id("FLASH"), &flash);
+    kernels.insert(id("SWS"), &sws);
+    kernels.insert(id("AIR"), &air);
+    kernels.insert(id("FURNACE"), &furnace);
+    kernels.insert(id("CLAUS"), &claus);
+    kernels.insert(id("STACKAIR"), &stack_air);
+    kernels.insert(id("INCINERATOR"), &incinerator);
+
+    let species = |umol| MaterialAmount::Species { umol, carry_nmol: 0 };
+    let feeds = BTreeMap::from([
+        (port("HDS", 0), oil),
+        (port("HDS", 1), m.feed(H2, species(s.hydrogen_umol), 300.0, HIGH_PA, Vapor)),
+        (port("WASH", 1), m.feed(WATER, species(WASH_UMOL), 300.0, HIGH_PA, Liquid)),
+        (port("SWS", 1), m.feed(WATER, species(s.steam_umol), 400.0, LOW_PA, Vapor)),
+        (port("AIR", 1), recovery::air(&m, s.oxygen_umol)),
+    ]);
+    let links = [
+        ("HDS", 0, "HDN", 0),
+        ("HDN", 0, "SEP", 0),
+        ("SEP", 1, "WASH", 0),
+        ("WASH", 1, "FLASH", 0),
+        ("FLASH", 0, "SWS", 0),
+        ("SWS", 1, "AIR", 0),
+        ("AIR", 0, "FURNACE", 0),
+        ("AIR", 1, "STACKAIR", 1),
+        ("FURNACE", 0, "CLAUS", 0),
+        ("CLAUS", 0, "STACKAIR", 0),
+        ("STACKAIR", 0, "INCINERATOR", 0),
+    ].into_iter().map(|(from, out, to, input)| Link {
+        outlet: port(from, out), inlet: port(to, input), tear: false,
+    }).collect();
+    let graph = FlowsheetGraph::new(GraphSpec {
+        site: id("SITE"),
+        reference: m.reference,
+        closure_card: m.card("card:header:l0:series-sulfur-site@0.1.0").unit_card().clone(),
+        units: kernels.iter().map(|(unit, kernel)| UnitNode {
+            id: unit.clone(), spec: kernel.spec().clone(), max_feed_mass_fg: None,
+        }).collect(),
+        feeds: feeds.keys().cloned().collect(),
+        links,
+        products: vec![
+            port("SEP", 0), port("WASH", 0), port("FLASH", 1),
+            port("SWS", 0), port("CLAUS", 1), port("INCINERATOR", 0),
+        ],
+    }).unwrap();
+    let mut meter = Meter(kernels.len() as u64);
+    let plant = graph.run(StepContext {
+        step: SimTimeNs(0),
+        layout: &m.layout, weights: &m.weights, feeds: &feeds,
+        max_passes: 1,
+        meter: &mut meter,
+        energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
+    }, &FlowsheetState::default(), &kernels).map_err(CaseError::Plant)?;
+    let emissions = recovery::emissions(&m, &plant).map_err(CaseError::Emissions)?;
+    Ok(Case { plant, emissions })
+}
+
+impl Case {
+    pub fn nmol(&self, unit: &str, outlet: usize, component: ComponentIx) -> i128 {
+        let stream = &self.plant.units[&id(unit)].outlets[outlet];
+        species_nmol(stream, component)
+    }
+
+    pub fn oil_atoms(&self) -> [i64; 7] {
+        let MaterialAmount::Attributed { bulk_umol, .. } =
+            self.plant.products[&port("SEP", 0)].inventory.rows()[&OIL]
+        else { panic!("attributed oil expected") };
+        bulk_umol
+    }
+}
+
+pub fn species_nmol(stream: &ProcessStream, component: ComponentIx) -> i128 {
+    match stream.inventory.rows().get(&component) {
+        Some(MaterialAmount::Species { umol, carry_nmol }) =>
+            1000 * i128::from(*umol) + i128::from(*carry_nmol),
+        None => 0,
+        _ => panic!("defined species expected"),
+    }
+}
+
+fn main() -> Result<(), String> {
+    let mut s = Settings::default();
+    let mut args = std::env::args().skip(1);
+    if let Some(x) = args.next() { s.hydrogen_umol = x.parse::<i64>().map_err(|e| e.to_string())?; }
+    if let Some(x) = args.next() { s.steam_umol = x.parse::<i64>().map_err(|e| e.to_string())?; }
+    if let Some(x) = args.next() { s.oxygen_umol = x.parse::<i64>().map_err(|e| e.to_string())?; }
+    if let Some(x) = args.next() { s.sulfur_trim_percent = x.parse::<u16>().map_err(|e| e.to_string())?; }
+    if let Some(x) = args.next() { s.capacity_nmol = x.parse::<i128>().map_err(|e| e.to_string())?; }
+    if args.next().is_some() {
+        return Err("expected H2_umol steam_umol O2_umol trim_percent capacity_nmol".into());
+    }
+    let case = run_case(s).map_err(|e| match e {
+        CaseError::Plant(error) => format!(
+            "refusal {:?}: {error:?}", error.refusal_code_with(ExampleError::refusal_code),
+        ),
+        CaseError::Emissions(error) => format!("emissions: {error:?}"),
+        CaseError::InvalidSettings => "invalid settings".to_string(),
+    })?;
+    let oil = case.oil_atoms();
+    println!("lane=synthetic gate_eligible=false");
+    println!("oil_sulfur_umol={} oil_nitrogen_umol={}", oil[2], oil[3]);
+    println!("stream,H2S_nmol,NH3_nmol,O2_nmol,SO2_nmol,S_nmol");
+    for (label, unit, outlet) in [
+        ("residue-gas", "WASH", 0), ("flash-gas", "FLASH", 1),
+        ("stripped-water", "SWS", 0), ("wet-acid-gas", "SWS", 1),
+        ("furnace-feed", "AIR", 0), ("surplus-air", "AIR", 1),
+        ("claus-feed", "FURNACE", 0), ("liquid-sulfur", "CLAUS", 1),
+        ("tail-gas", "CLAUS", 0), ("stack", "INCINERATOR", 0),
+    ] {
+        let nmol = |ix| case.nmol(unit, outlet, ix);
+        println!("{label},{},{},{},{},{}", nmol(H2S), nmol(NH3), nmol(O2), nmol(SO2), nmol(SULFUR));
+    }
+    for p in [Pollutant::So2, Pollutant::H2s] {
+        let mass = case.emissions.total().pollutant(p).unwrap().mass_fg();
+        println!("stack_{}_fg={mass}", p.as_str());
+    }
+    eprintln!("plant_energy_residual_j={} receipt={:?} emissions={:?}",
+        case.plant.receipt.energy.residual_j, case.plant.receipt.digest(), case.emissions.digest());
+    Ok(())
+}

@@ -28,6 +28,14 @@ pub const H2: ComponentIx = ComponentIx(1);
 pub const H2S: ComponentIx = ComponentIx(2);
 pub const NH3: ComponentIx = ComponentIx(3);
 pub const WATER: ComponentIx = ComponentIx(4);
+// Additional roles are installed only by the coupled sulfur-recovery example.
+pub const O2: ComponentIx = ComponentIx(5);
+pub const N2: ComponentIx = ComponentIx(6);
+pub const SO2: ComponentIx = ComponentIx(7);
+pub const SULFUR: ComponentIx = ComponentIx(8);
+pub const CO: ComponentIx = ComponentIx(9);
+pub const CO2: ComponentIx = ComponentIx(10);
+pub const CH4: ComponentIx = ComponentIx(11);
 pub const CHARGE_UMOL: [i64; 7] = [100_000_000, 200_000_000, 1_000_000, 250_000, 0, 0, 0];
 pub const HIGH_PA: f64 = 4_000_000.0;
 pub const LOW_PA: f64 = 200_000.0;
@@ -46,11 +54,20 @@ pub struct Materials {
     pub layout: ComponentLayout,
     pub weights: AtomicWeights,
     pub reference: EnthalpyReferenceId,
-    caloric: CaloricPackage,
+    pub(super) caloric: CaloricPackage,
 }
 
 impl Materials {
     pub fn new() -> Self {
+        Self::build(false)
+    }
+
+    #[allow(dead_code)]
+    pub fn with_sulfur() -> Self {
+        Self::build(true)
+    }
+
+    fn build(sulfur: bool) -> Self {
         let revision = DependencyRef {
             kind: ReferenceKind::parse("synthetic").unwrap(),
             digest: Digest32::of("forl.hydroprocessing.layout", b"v1"),
@@ -64,13 +81,39 @@ impl Materials {
             cut: ReferenceKind::parse("sour-diesel").unwrap(),
             characterization: revision.clone(),
         };
-        let layout = ComponentLayout::new(revision.clone(), vec![
+        let mut slots = vec![
             (OIL, oil),
             (H2, species("H2", vec![(1, 2)])),
             (H2S, species("H2S", vec![(1, 2), (16, 1)])),
             (NH3, species("NH3", vec![(1, 3), (7, 1)])),
             (WATER, species("H2O", vec![(1, 2), (8, 1)])),
-        ]).unwrap();
+        ];
+        let mut data = DATA.to_vec();
+        if sulfur {
+            slots.extend([
+                (O2, species("O2", vec![(8, 2)])),
+                (N2, species("N2", vec![(7, 2)])),
+                (SO2, species("SO2", vec![(8, 2), (16, 1)])),
+                (SULFUR, species("S", vec![(16, 1)])),
+                (CO, species("CO", vec![(6, 1), (8, 1)])),
+                (CO2, species("CO2", vec![(6, 1), (8, 2)])),
+                (CH4, species("CH4", vec![(1, 4), (6, 1)])),
+            ]);
+            // A single high-temperature package covers every unit. Include
+            // formation energy for newly formed water and keep its synthetic
+            // latent heat nonnegative over the full furnace temperature box.
+            data[WATER.0 as usize] = (WATER, -16_000_000.0, 2_300_000.0, 4200.0, 2800.0);
+            data.extend([
+                (O2, 0.0, 0.0, 910.0, 910.0),
+                (N2, 0.0, 0.0, 1000.0, 1000.0),
+                (SO2, -4_000_000.0, 0.0, 800.0, 800.0),
+                (SULFUR, 0.0, 50_000.0, 700.0, 700.0),
+                (CO, -4_000_000.0, 0.0, 1000.0, 1000.0),
+                (CO2, -9_000_000.0, 0.0, 900.0, 900.0),
+                (CH4, -4_000_000.0, 0.0, 2500.0, 2500.0),
+            ]);
+        }
+        let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
         let weights = AtomicWeights::new(revision.digest, &[
             (1, 1_000_000), (6, 12_000_000), (7, 14_000_000),
             (8, 16_000_000), (16, 32_000_000),
@@ -79,7 +122,7 @@ impl Materials {
         identity.field(layout.digest().as_bytes());
         identity.field(weights.digest().as_bytes());
         identity.field(&300.0f64.to_bits().to_le_bytes());
-        for (ix, datum, latent, liquid, vapor) in DATA {
+        for &(ix, datum, latent, liquid, vapor) in &data {
             identity.field(&ix.0.to_le_bytes());
             for value in [datum, latent, liquid, vapor] {
                 identity.field(&value.to_bits().to_le_bytes());
@@ -88,7 +131,7 @@ impl Materials {
         let reference = EnthalpyReferenceId(Digest32::of(
             "forl.hydroprocessing.reference", &identity.into_bytes(),
         ));
-        let cards = DATA.into_iter().map(|(ix, datum, latent, liquid, vapor)| {
+        let cards = data.into_iter().map(|(ix, datum, latent, liquid, vapor)| {
             let coefficients = CaloricCoefficients {
                 reference_temperature_k: 300.0,
                 liquid_reference_j_per_kg: datum,
@@ -98,7 +141,7 @@ impl Materials {
             };
             let domain = CaloricDomain {
                 minimum_temperature_k: 280.0,
-                maximum_temperature_k: 700.0,
+                maximum_temperature_k: if sulfur { 1800.0 } else { 700.0 },
                 minimum_pressure_pa: 100_000.0,
                 maximum_pressure_pa: HIGH_PA,
             };
