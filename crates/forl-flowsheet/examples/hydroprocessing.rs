@@ -22,7 +22,7 @@ use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::caloric::CaloricPhase::{Liquid, Vapor};
 use forl_flowsheet::network::gas_plant::absorber::AbsorberKernelError;
 use forl_flowsheet::network::hdn::HdnKernelError;
-use forl_flowsheet::network::hydrotreater::HydrotreaterKernelError;
+use forl_flowsheet::network::hydrotreater::{HydrotreaterKernel, HydrotreaterKernelError};
 use forl_flowsheet::network::stripping::StrippingKernelError;
 use forl_flowsheet::network::thermal::ThermalKernelError;
 use forl_flowsheet::network::*;
@@ -94,7 +94,18 @@ impl WorkMeter for Meter {
     }
 }
 
-pub fn run_case(s: Settings) -> Result<FlowsheetResult, RunError<ExampleError>> {
+/// Use the same pinned graph and physical feeds for standalone and campaign runs.
+pub fn with_prepared<R>(
+    s: Settings,
+    execute: impl FnOnce(
+        FlowsheetGraph,
+        &ComponentLayout,
+        &AtomicWeights,
+        &BTreeMap<Port, ProcessStream>,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        &HydrotreaterKernel<'_>,
+    ) -> R,
+) -> Result<R, RunError<ExampleError>> {
     if !(0..=5_000_000).contains(&s.hydrogen_umol)
         || !(575.0..=650.0).contains(&s.hds_temperature_k)
         || !(15_000_000..=31_000_000).contains(&s.wash_umol)
@@ -157,16 +168,20 @@ pub fn run_case(s: Settings) -> Result<FlowsheetResult, RunError<ExampleError>> 
             port("SWS", 0), port("SWS", 1),
         ],
     }).unwrap();
-    let mut meter = Meter(kernels.len() as u64);
-    graph.run(StepContext {
-        step: SimTimeNs(0),
-        layout: &m.layout,
-        weights: &m.weights,
-        feeds: &feeds,
-        max_passes: 1,
-        meter: &mut meter,
-        energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
-    }, &FlowsheetState::default(), &kernels)
+    Ok(execute(graph, &m.layout, &m.weights, &feeds, &kernels, hds.inner()))
+}
+
+pub fn run_case(s: Settings) -> Result<FlowsheetResult, RunError<ExampleError>> {
+    with_prepared(s, |graph, layout, weights, feeds, kernels, _| {
+        let mut meter = Meter(kernels.len() as u64);
+        graph.run(StepContext {
+            step: SimTimeNs(0),
+            layout, weights, feeds,
+            max_passes: 1,
+            meter: &mut meter,
+            energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
+        }, &FlowsheetState::default(), kernels)
+    })?
 }
 
 pub fn species_nmol(stream: &ProcessStream, component: ComponentIx) -> i128 {
