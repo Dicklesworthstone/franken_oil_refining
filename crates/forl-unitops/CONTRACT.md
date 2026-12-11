@@ -1,5 +1,65 @@
 # forl-unitops
 
+## Clocked delayed-coker drum custody (BD-116, native L0 slice)
+
+`coker::cycle` supplies the nine-phase Fill, SteamOut, Quench, Drain, Unhead,
+Cut, Head, Test and WarmUp timing law. Every duration is a positive supplied
+integer number of nanoseconds. One to three drum pairs share that timing;
+each drum has an explicit offset relative to an epoch. Negative offsets
+normalize into the period. Fill windows cannot overlap within a pair, but a
+declared receiving gap is permitted. Positions are analytical and half-open:
+an observation or requested stop does not restart residence time. A physical
+interval that crosses a phase edge refuses instead of assigning integrated
+feed to the wrong phase. Widened arithmetic covers signed-clock extremes.
+
+`network::coker::CokerDrumBank` gives that timing physical consequences.
+There is one inlet and continuous-product outlet per pair, a final common
+cut-coke outlet, and one actual `ProcessHoldup` per drum. Inlets are already
+converted material from an upstream conserving reaction kernel. A declared
+component/free-trace partition selects retained coke; bound organic chlorine
+always follows its owning component. All other material leaves continuously.
+No reaction, empirical yield, omitted co-reactant or waste sink is invented.
+
+Only a filling drum accepts its pair's feed. Coke remains in its original
+material accounts throughout steam-out, quenching, draining, unheading and
+cutting. It leaves at the **end of Cut**, when the drum enters Head. The law
+extends before the epoch, so a cold start supplies empty drums explicitly;
+an offset drum does not generate a fictitious prior-cycle batch. Opening
+stock after cutting, or at an exact new Fill start, refuses. A checkpoint
+inside Fill may retain its actual stock. Unknown partitions, wrong layouts,
+non-coke opening stock, invalid opening energy and unhandled phase edges
+also refuse. Inclusive mass capacities apply both to opening stock and to
+newly accumulated coke before any candidate output is accepted.
+
+The supplied source card binds a pure fixed-state caloric evaluator returning
+total H and PV for actual material. Stored U is H-PV. The kernel evaluates
+Q = change in stored H + outlet H - inlet H and W = change in stored PV.
+Empty inventory cannot carry H or PV. Full discharge exports full H; its
+associated PV work is explicit. Heating/cooling are retained separately for
+independent pairs, with common-cut mixing treated separately. Directed work
+is retained per drum. Opposite demands cannot cancel before shared utility
+limits see them. `evaluate_interval_with_utilities` and the ordinary interval
+method evaluate the same physical result. The source card additionally binds
+layout, atomic weights, timing, normalized offsets, partition and envelopes.
+
+The kernel exposes its next phase edge through
+`UnitKernel::next_interval_boundary`. `MapError` preserves that hook, as it
+does the existing batch accumulator's physical cycle. Native graph discovery
+checks the complete kernel roster and pins before a host integrates feed.
+
+This is an L0 custody/timing composition, not qualification of the aggregate
+Volk/Gary-Handwerk correlations. Actual steam, quench water, transient drum
+temperatures, decoking methane, cutting hydraulics, reliability and calibrated
+coke composition require their own physical models. BD-116 remains open.
+Regression sources cover phase counts over 30 days, exact material/energy
+closure, trace ownership, refinement, availability, capacities, impossible
+opening stocks, model pins and zero-net/nonzero-gross utilities. Rust
+compilation and execution are pending on an authorized RCH/DSR host.
+
+    cargo test --locked -p forl-unitops --test coker_cycle
+    cargo test --locked -p forl-flowsheet --test coker_drum_bank
+    cargo test --locked -p forl-world --test coker_campaign
+
 ## Gas-plant fractionation with actual reboiler and condenser service (BD-112.3)
 
 `network::gas_plant::FractionatorKernel` composes native Fenske–Underwood–Gilliland
@@ -1087,6 +1147,6 @@ quantities use the existing exact stream mixing law.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

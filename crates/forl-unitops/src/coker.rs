@@ -3,6 +3,8 @@
 //! conservation (INV-PS-05), `DrumPhase` discrete-event state machine with `forl_types::ClockDecl`,
 //! cycle-averaged Planning/Capital view, and EPA Subpart Y Eq Y-18a–e decoking CH₄ (§17.5, §19.6; BD-116).
 
+pub mod cycle;
+
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
 use forl_qty::det;
