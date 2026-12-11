@@ -49,6 +49,24 @@ pub trait OperationalDriver<'world>: Clone {
 
     fn digest(&self) -> Digest32;
 
+    /// Earliest mandatory physical edge strictly after the accepted cursor.
+    /// The default is appropriate only when no model needs a finer physical
+    /// boundary than its declared clocks and events. Drivers of clocked native
+    /// kernels should query their pinned graph; wrapping drivers must forward
+    /// that query. Charge discovery work to the caller's shared meter.
+    ///
+    /// This is a pure query over the accepted state and card-bound control
+    /// parameters. It must not mutate the driver or publish any side effect.
+    /// Returning an edge at or before state.now() refuses the whole tentative
+    /// boundary. A future edge beyond the requested horizon is harmless.
+    fn next_interval_boundary(
+        &self,
+        _state: &OperationalState<'world>,
+        _meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        Ok(None)
+    }
+
     /// Execute exactly one native OperationalState::settle transaction.
     fn settle_interval(
         &mut self,
@@ -134,6 +152,10 @@ pub enum AdvanceError<E> {
     InvalidIntervalReceipt {
         start: SimTimeNs,
         end: SimTimeNs,
+    },
+    InvalidPhysicalBoundary {
+        now: SimTimeNs,
+        boundary: SimTimeNs,
     },
     InvalidEventReceipt {
         event: EventKey,

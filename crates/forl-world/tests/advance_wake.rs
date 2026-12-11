@@ -163,6 +163,12 @@ impl<'world> OperationalDriver<'world> for GeneratingDriver<'world> {
         Digest32::of("forl.test.wake-generator.v1", &bytes.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'world>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter)
+    }
+
     fn settle_interval(
         &mut self,
         state: &mut OperationalState<'world>,

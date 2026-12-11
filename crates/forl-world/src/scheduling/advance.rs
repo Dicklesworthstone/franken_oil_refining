@@ -125,15 +125,35 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
         if let Some(event_time) = self.queue.next_time() {
             end = end.min(event_time);
         }
-        let clocks = clock
-            .filter(|boundary| boundary.at == end)
-            .map_or_else(Vec::new, |boundary| boundary.clocks);
-
         // All scheduling work and native numerical work use the same external
         // meter. No clone/refund of the meter accompanies a physical rollback.
         meter
             .charge(WorkUnits(1))
             .map_err(|source| AdvanceError::WorkStopped { at: end, source })?;
+
+        // Due same-time events run first: they may replace a process card or
+        // change its phase law. Query only when a positive interval is next.
+        if end > start {
+            if let Some(boundary) = self.driver
+                .next_interval_boundary(&self.state, meter)
+                .map_err(|source| AdvanceError::Driver {
+                    at: start,
+                    event: None,
+                    source,
+                })?
+            {
+                if boundary <= start {
+                    return Err(AdvanceError::InvalidPhysicalBoundary {
+                        now: start,
+                        boundary,
+                    });
+                }
+                end = end.min(boundary);
+            }
+        }
+        let clocks = clock
+            .filter(|boundary| boundary.at == end)
+            .map_or_else(Vec::new, |boundary| boundary.clocks);
 
         let mut state = self.state.clone();
         let mut driver = self.driver.clone();

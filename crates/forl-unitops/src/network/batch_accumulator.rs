@@ -35,6 +35,16 @@ impl BatchCycle {
     pub fn anchor(self) -> SimTimeNs { self.anchor }
     pub fn period(self) -> SimDurationNs { self.period }
 
+    /// The next physical edge, or None when it lies beyond the clock domain.
+    /// At an edge, return the following edge: an accepted boundary must not
+    /// immediately schedule itself again.
+    pub fn next_boundary(self, after: SimTimeNs) -> Option<SimTimeNs> {
+        let period = i128::from(self.period.0);
+        let elapsed = i128::from(after.0) - i128::from(self.anchor.0);
+        let next = i128::from(after.0) + period - elapsed.rem_euclid(period);
+        i64::try_from(next).ok().map(SimTimeNs)
+    }
+
     /// True when the interval ends exactly on the next edge. Use widened
     /// arithmetic so anchors and endpoints may span the complete clock domain.
     pub fn seals_at_end(self, start: SimTimeNs, end: SimTimeNs) -> Result<bool, CycleError> {
@@ -134,6 +144,10 @@ where
     type Error = BatchError<E>;
 
     fn spec(&self) -> &KernelSpec { &self.spec }
+
+    fn next_interval_boundary(&self, after: SimTimeNs) -> Option<SimTimeNs> {
+        self.cycle.next_boundary(after)
+    }
 
     fn evaluate(
         &self,

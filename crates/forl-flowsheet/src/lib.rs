@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod audit;
+mod boundary;
 mod envelope;
 mod rate;
 mod rate_envelopes;

@@ -516,6 +516,17 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         Digest32::of("forl.ordered-dispatch.driver.v1", &out.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'world>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        // A pending actor owns the pause. Preserve the same refusal and work
+        // boundary as settlement before inspecting any inner physical model.
+        if let Some(wake) = &self.pending_wake {
+            return Err(DriverError::AwaitingActor { at: wake.at() });
+        }
+        self.inner.next_interval_boundary(state, meter).map_err(DriverError::Observed)
+    }
+
     fn settle_interval(
         &mut self,
         state: &mut OperationalState<'world>,

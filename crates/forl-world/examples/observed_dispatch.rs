@@ -206,6 +206,12 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         Digest32::of("forl.observed-dispatch.driver.v1", &out.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'a>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter).map_err(DriverError::Native)
+    }
+
     fn settle_interval(
         &mut self,
         state: &mut OperationalState<'a>,

@@ -209,7 +209,8 @@ fn partial_collection_cannot_advance_time_or_change_any_native_state() {
         event: None, source: DriverError::AwaitingActors { at }, ..
     }) if at == SimTimeNs(0)));
     assert!(attempted.boundaries.is_empty());
-    assert!(meter.0 < WORK);
+    assert_eq!(meter.0, WORK - 1,
+        "the actor pause refuses before charging inner physical-boundary discovery");
     assert_eq!(checkpoint(&world), before);
     for seat in [hse(), planner_peer()] {
         round.accept(&seat, world.driver().pending_wake(&seat).unwrap().id(),
@@ -325,6 +326,12 @@ impl<'world> OperationalDriver<'world> for TestDriver<'world> {
         out.field(self.inner.digest().as_bytes());
         out.field(&self.admissions.to_le_bytes());
         Digest32::of("forl.concurrent-test.injected-driver.v1", &out.into_bytes())
+    }
+
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'world>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter)
     }
 
     fn settle_interval(

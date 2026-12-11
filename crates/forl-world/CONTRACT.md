@@ -1323,6 +1323,47 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked 
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- reverse-replies
 ```
 
+## Physical edges independent of decision clocks
+
+The native runner includes `OperationalDriver::next_interval_boundary` when
+choosing the next positive physical interval. A driver can discover mandatory
+edges from its actual pinned flowsheet; a long decision clock therefore cannot
+skip a shorter batch or drum transition. Existing clocks, queued events and the
+requested horizon can shorten that interval further. Clock labels appear in
+the scheduling receipt only when their actual clock boundary is reached.
+
+The hook is a pure query over the accepted state and digest-bound driver
+configuration, with discovery work charged to the external meter. Its default
+is `Ok(None)`; wrapping drivers must forward the inner physical query when its
+kernels require it. An edge at or before the accepted cursor returns
+`AdvanceError::InvalidPhysicalBoundary` without publishing any progress. Due
+same-time events execute before a new query because they can change a card or
+phase law. The native `scheduled_dispatch` driver queries its complete pinned
+graph through this hook. Observation, linefill, decision, order and concurrent
+actor wrappers forward that query. Pending actor replies retain their existing
+pause before any inner physical-discovery work is charged.
+
+Physical refinements consume the same boundary limit and work entitlement as
+clock or event boundaries. The existing transaction boundary is unchanged:
+failed physics or an event at the discovered edge rolls back the tentative
+interval, holdups, driver and queue together; earlier accepted edges remain.
+The caller's attempted-work charges remain spent. No extra batch discharge or
+replenished budget is created by stopping, retrying or resuming inside a cycle.
+
+`tests/physical_boundaries.rs` uses a Day clock without an Ops or gas-batch clock
+and expects actual hourly native batch edges, matching physical receipts,
+inventories and energy to the explicitly hourly run. It also covers intermediate
+events and stops, whole-edge rollback, boundary and work exhaustion, and invalid
+driver edges. `tests/scheduled_observations.rs` also exercises the Day-clock
+path through the actual observation adapter. These are regression expectations,
+with Rust compilation and execution pending on an authorized RCH/DSR host:
+
+    RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test --locked -p forl-world --test physical_boundaries --test scheduled_observations --test scheduled_batch_accumulator --test scheduling
+
+This remains a synthetic in-memory execution slice of BD-149 and §25.5. It does
+not certify safe approximation envelopes, full adaptive refinement, scored
+WorldRunner behavior or event-zoom qualification.
+
 ## Module Charter (L-9)
 
 ```charter

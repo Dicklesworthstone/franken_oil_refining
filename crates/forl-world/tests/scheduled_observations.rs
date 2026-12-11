@@ -63,6 +63,33 @@ fn checkpoint<'world>(world: &OperationalSimulation<'world, Driver<'world>>) -> 
 }
 
 #[test]
+fn observation_adapter_forwards_physical_edges_under_a_day_clock() {
+    use forl_clock::{ClockDecl, ClockName, ClockSchedule, ClockSet, SimDurationNs};
+    let materials = Materials::new();
+    let initial = simulation(&materials, Vec::new());
+    let observations = initial.driver().observations().evaluator_digest();
+    let clocks = ClockSet::new(vec![ClockSchedule::fixed(ClockDecl::fixed(
+        ClockName::parse("day").unwrap(), 24 * HOUR_NS, SimDurationNs(0),
+    ).unwrap()).unwrap()]).unwrap();
+    // Keep the real observation wrapper but omit the native Ops/batch clocks.
+    // A swallowed default hook would cross the first gas-batch edge and refuse.
+    let mut world = OperationalSimulation::new(
+        initial.state().clone(), initial.driver().clone(),
+        initial.queue().priority_order().clone(), clocks, Vec::new(),
+    ).unwrap();
+    let report = world.advance_until(SimTimeNs(3 * HOUR_NS), generous_budget(), &mut Meter(2000));
+    assert!(report.is_complete(), "{:?}", report.halt);
+    assert_eq!(report.boundaries.len(), 3);
+    assert_eq!(report.boundaries.iter().map(|boundary|
+        boundary.interval.as_ref().unwrap().receipt.end()).collect::<Vec<_>>(),
+        [SimTimeNs(HOUR_NS), SimTimeNs(2 * HOUR_NS), SimTimeNs(3 * HOUR_NS)]);
+    assert_eq!(world.state().farm().tank(&tank(3)).unwrap().mass_fg(), 1542 * FG_PER_GRAM);
+    assert_eq!(world.state().process_sequence().totals().energy.residual_j, 0);
+    assert_eq!(world.driver().observations().evaluator_digest(), observations);
+    assert!(world.driver().wakes().is_empty());
+}
+
+#[test]
 fn release_delivers_collected_physical_stock_before_the_same_time_wake() {
     let materials = Materials::new();
     let mut world = simulation(&materials, events(ANNOUNCED_RELEASE, true));

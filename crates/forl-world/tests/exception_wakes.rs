@@ -309,6 +309,12 @@ impl<'world> OperationalDriver<'world> for FaultDriver<'world> {
         Digest32::of("forl.exception-wake.fault-driver.v1", &out.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'world>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter).map_err(FaultError::Inner)
+    }
+
     fn settle_interval(
         &mut self, state: &mut OperationalState<'world>, end: SimTimeNs, meter: &mut dyn WorkMeter,
     ) -> Result<SettlementResult, Self::Error> {

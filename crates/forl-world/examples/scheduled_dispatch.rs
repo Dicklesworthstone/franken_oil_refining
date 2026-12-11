@@ -282,6 +282,17 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         Digest32::of("forl.scheduled-dispatch.driver.v3", &out.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self,
+        state: &OperationalState<'a>,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, DriverError> {
+        plant::with_plant(self.materials, self.controls, |graph, kernels| {
+            graph.next_interval_boundary(state.now(), kernels, meter)
+                .map_err(SettlementError::Flowsheet)
+        }).map_err(DriverError::Process)
+    }
+
     fn settle_interval(
         &mut self,
         state: &mut OperationalState<'a>,

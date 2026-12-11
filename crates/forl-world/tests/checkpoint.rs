@@ -317,6 +317,12 @@ impl<'a> OperationalDriver<'a> for DriftingClone<'a> {
         Digest32::of("forl.checkpoint-test.drifting-clone.v1", &bytes.into_bytes())
     }
 
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'a>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter)
+    }
+
     fn settle_interval(&mut self, state: &mut OperationalState<'a>, end: SimTimeNs,
         meter: &mut dyn WorkMeter) -> Result<SettlementResult, Self::Error>
     {

@@ -1053,11 +1053,42 @@ workspace remained available. Native compilation and test execution were not
 available because no authorized remote worker was configured; these tests are
 regression coverage to run, not claimed passing evidence.
 
+## Mandatory physical interval edges
+
+`FlowsheetGraph::next_interval_boundary` asks each pinned native kernel for its
+first mandatory physical edge after the supplied simulation instant. It checks
+the complete kernel roster and exact `KernelSpec` pins before querying any unit,
+charges one work unit per queried kernel, and returns the earliest edge only
+after every query succeeds. Missing, extra or replaced kernels refuse. An edge
+at or before the cursor gives `RunError::NonFutureBoundary`; it cannot stall a
+runner or silently disappear from the requested interval. A work stop preserves
+the charges already made and returns no partial minimum.
+
+`UnitKernel` supplies a default of no declared physical edge. Clocked kernels
+must expose their actual transition law, retain their own crossed-edge checks,
+and bind that law and its parameters into their existing card. `MapError`
+forwards the query. The native batch accumulator exposes its cycle edges with
+widened signed-clock arithmetic, including negative anchors and the final
+representable edge. It returns `None` when no future edge fits the clock domain.
+
+This query does not evaluate material, divide an integrated feed, change a
+holdup or certify an approximation between transitions. The caller chooses the
+minimum of the returned edge, its clocks, queued events and requested horizon,
+then integrates the actual shorter interval. It is the exact event-timing
+substrate of plan §25.5, not full goal-oriented error estimation or scored
+event-zoom qualification.
+
+Regression sources cover multiple units, complete pin validation, rejected
+partial minima, exhaustion, `MapError`, shifted cycles and the full signed time
+domain. Execution is pending on the required RCH/DSR runner:
+
+    cargo test --locked -p forl-flowsheet --test interval_boundaries
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "flowsheet", paths = ["src/audit.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
 ]
 ```

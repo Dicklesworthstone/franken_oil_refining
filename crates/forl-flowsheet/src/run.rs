@@ -50,6 +50,13 @@ pub enum RunError<E> {
     UnexpectedKernel(UnitId),
     /// Includes an undeclared rung, card, parameter-digest or port-schema change.
     KernelPinMismatch(UnitId),
+    /// A declared physical edge must advance time; it cannot silently stall
+    /// the scheduler or hide a transition in an already settled interval.
+    NonFutureBoundary {
+        unit: UnitId,
+        after: SimTimeNs,
+        boundary: SimTimeNs,
+    },
     MissingFeed(Port),
     UnexpectedFeed(Port),
     MissingTear(Port),

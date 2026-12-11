@@ -192,6 +192,11 @@ impl<'a> OperationalDriver<'a> for ConcealingDriver<'a> {
     type Event = Action;
     type Error = DriverError;
     fn digest(&self) -> Digest32 { self.inner.digest() }
+    fn next_interval_boundary(
+        &self, state: &OperationalState<'a>, meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        self.inner.next_interval_boundary(state, meter)
+    }
     fn settle_interval(
         &mut self, state: &mut OperationalState<'a>, end: SimTimeNs, meter: &mut dyn WorkMeter,
     ) -> Result<SettlementResult, Self::Error> {

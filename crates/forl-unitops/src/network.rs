@@ -156,6 +156,20 @@ pub trait UnitKernel: Send + Sync {
 
     fn spec(&self) -> &KernelSpec;
 
+    /// Earliest mandatory physical edge strictly after the supplied instant.
+    /// A clocked kernel exposes its transitions independently of the caller's
+    /// decision cadence. Return `None` when there is no declared future edge
+    /// within the clock domain. An edge at or before `after` is invalid and
+    /// the graph refuses it.
+    ///
+    /// This pure, bounded query must use the same card-bound parameters as
+    /// evaluation. It never samples a clock or mutates a kernel. Integrated
+    /// feed must still be split at the returned edge by the caller; kernels
+    /// retain their own checks against intervals that cross it.
+    fn next_interval_boundary(&self, _after: SimTimeNs) -> Option<SimTimeNs> {
+        None
+    }
+
     fn evaluate(
         &self,
         layout: &ComponentLayout,
@@ -614,6 +628,10 @@ where
 
     fn spec(&self) -> &KernelSpec {
         self.inner.spec()
+    }
+
+    fn next_interval_boundary(&self, after: SimTimeNs) -> Option<SimTimeNs> {
+        self.inner.next_interval_boundary(after)
     }
 
     fn evaluate(
