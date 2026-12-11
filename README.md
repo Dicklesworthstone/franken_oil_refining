@@ -194,13 +194,27 @@ stages recover sulfur. Only the incinerator outlet enters the physical air
 emissions ledger. Residue gas and flash gas leave as separate recovery
 streams, and unrecovered acid in stripped water stays in that water.
 
+The [integrated dispatch example](crates/forl-flowsheet/examples/hydroprocessing_dispatch.rs)
+applies four screens to each candidate shift in this same graph. It checks
+sulfur and nitrogen in the separated oil, wash conditions, NH₃ and H₂S in
+the stripped liquid, and NH₃, H₂S and SO₂ mass at the final stack. A steam
+outage can leave unacceptable water even when the oil meets both targets.
+With no air, reduced sulfur can reach the stack. The third choice sends
+full steam and half the offered air. Each of two hours has a new finite
+supply. Only accepted hours contribute to the cumulative emissions.
+
+The water limits apply to whole molecules per mass of actual solution.
+The stack limits apply to total mass per charge, so extra air cannot dilute
+a failure. The example uses illustrative bounds and a dry O₂/N₂ air supply.
+
 ```bash
 # On an authorized worker, compare normal operation and loss of air.
 # Arguments are H2, steam, O2 in micromoles, trim percent and capacity in nmol S.
 cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur
 cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur -- 2500000 4500000 0
+cargo run --locked -p forl-flowsheet --example hydroprocessing_dispatch
 cargo test --locked -p forl-unitops --test claus_air
-cargo test --locked -p forl-flowsheet --test hydroprocessing_sulfur
+cargo test --locked -p forl-flowsheet --lib --test hydroprocessing_sulfur --test hydroprocessing_water --test hydroprocessing_dispatch
 ```
 
 The example reports oil composition, intermediate species inventories,

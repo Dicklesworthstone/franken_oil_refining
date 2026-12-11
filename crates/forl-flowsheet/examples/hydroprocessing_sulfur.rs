@@ -23,7 +23,7 @@ use forl_flowsheet::network::caloric::CaloricPhase::{Liquid, Vapor};
 use forl_flowsheet::network::claus_air::{AirTrimError, AirTrimKernel, AirTrimSpecies};
 use forl_flowsheet::network::gas_plant::absorber::AbsorberKernelError;
 use forl_flowsheet::network::hdn::HdnKernelError;
-use forl_flowsheet::network::hydrotreater::HydrotreaterKernelError;
+use forl_flowsheet::network::hydrotreater::{HydrotreaterKernel, HydrotreaterKernelError};
 use forl_flowsheet::network::stripping::StrippingKernelError;
 use forl_flowsheet::network::sulfur::SulfurKernelError;
 use forl_flowsheet::network::thermal::ThermalKernelError;
@@ -105,7 +105,7 @@ pub fn port(name: &str, index: usize) -> Port {
     Port::new(id(name), index)
 }
 
-struct Meter(u64);
+pub struct Meter(pub u64);
 impl WorkMeter for Meter {
     fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
         self.0 = self.0.checked_sub(units.0).ok_or(Stop::Budget)?;
@@ -117,7 +117,19 @@ impl WorkMeter for Meter {
     }
 }
 
-pub fn run_case(s: Settings) -> Result<Case, CaseError> {
+/// Borrow the entire physical train, including the original HDS template,
+/// so the same cards can serve a single run or a time-dependent campaign.
+pub fn with_prepared<R>(
+    s: Settings,
+    execute: impl FnOnce(
+        FlowsheetGraph,
+        &ComponentLayout,
+        &AtomicWeights,
+        &BTreeMap<Port, ProcessStream>,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        &HydrotreaterKernel<'_>,
+    ) -> R,
+) -> Result<R, CaseError> {
     if !(0..=5_000_000).contains(&s.hydrogen_umol)
         || !(0..=7_500_000).contains(&s.steam_umol)
         || !(0..=4_000_000).contains(&s.oxygen_umol)
@@ -213,15 +225,25 @@ pub fn run_case(s: Settings) -> Result<Case, CaseError> {
             port("SWS", 0), port("CLAUS", 1), port("INCINERATOR", 0),
         ],
     }).unwrap();
-    let mut meter = Meter(kernels.len() as u64);
-    let plant = graph.run(StepContext {
-        step: SimTimeNs(0),
-        layout: &m.layout, weights: &m.weights, feeds: &feeds,
-        max_passes: 1,
-        meter: &mut meter,
-        energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
-    }, &FlowsheetState::default(), &kernels).map_err(CaseError::Plant)?;
-    let emissions = recovery::emissions(&m, &plant).map_err(CaseError::Emissions)?;
+    Ok(execute(graph, &m.layout, &m.weights, &feeds, &kernels, hds.inner()))
+}
+
+/// Project the actual external stack of an already solved sulfur train.
+pub fn emissions(plant: &FlowsheetResult) -> Result<PhysicalEmissions, EmissionError> {
+    recovery::emissions(&Materials::with_sulfur(), plant)
+}
+
+pub fn run_case(s: Settings) -> Result<Case, CaseError> {
+    let plant = with_prepared(s, |graph, layout, weights, feeds, kernels, _| {
+        let mut meter = Meter(kernels.len() as u64);
+        graph.run(StepContext {
+            step: SimTimeNs(0), layout, weights, feeds,
+            max_passes: 1,
+            meter: &mut meter,
+            energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
+        }, &FlowsheetState::default(), kernels)
+    })?.map_err(CaseError::Plant)?;
+    let emissions = emissions(&plant).map_err(CaseError::Emissions)?;
     Ok(Case { plant, emissions })
 }
 
