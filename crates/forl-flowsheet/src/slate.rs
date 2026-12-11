@@ -6,6 +6,8 @@
 //! free disposal option. The exact search is restricted to the supplied menu,
 //! without interpolation, a market price model, or a continuous LP claim.
 
+pub mod bid;
+pub mod netback;
 pub mod portfolio;
 pub mod relief;
 pub mod valuation;
