@@ -13,6 +13,7 @@ pub mod cooling_water;
 pub mod fired_boiler;
 pub mod fired_heater;
 pub mod gas_plant;
+pub mod hdn;
 pub mod hydrogen;
 pub mod hydrotreater;
 pub mod l0;
