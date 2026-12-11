@@ -9,6 +9,7 @@
 pub mod bid;
 pub mod netback;
 pub mod portfolio;
+pub mod procurement;
 pub mod relief;
 pub mod valuation;
 
