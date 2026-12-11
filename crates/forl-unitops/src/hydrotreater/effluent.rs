@@ -10,7 +10,7 @@
 use crate::sws::SwsSpecies;
 use forl_basis::LayoutError;
 use forl_stream::{ComponentIx, ComponentLayout, MaterialAmount, StreamInventory};
-use forl_types::Digest32;
+use forl_types::{Digest32, Encoder};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
@@ -187,6 +187,30 @@ impl EffluentWindow {
             }
         }
         Ok(Self { layout: layout.digest(), species, gases, gas_limit, liquid_limit })
+    }
+
+    pub fn layout_digest(&self) -> Digest32 {
+        self.layout
+    }
+
+    pub fn digest(&self) -> Digest32 {
+        let mut id = Encoder::new();
+        id.field(self.layout.as_bytes());
+        for component in [
+            self.species.water, self.species.hydrogen_sulfide, self.species.ammonia,
+        ] {
+            id.field(&component.0.to_le_bytes());
+        }
+        id.field(&(self.gases.len() as u64).to_le_bytes());
+        for component in &self.gases {
+            id.field(&component.0.to_le_bytes());
+        }
+        for limit in [Some(self.gas_limit), self.liquid_limit].into_iter().flatten() {
+            id.field(&limit.numerator.to_le_bytes());
+            id.field(&limit.denominator.to_le_bytes());
+            id.field(&[u8::from(limit.critical)]);
+        }
+        Digest32::of("forl.hydrotreater.effluent-window.v1", &id.into_bytes())
     }
 
     fn exposure(&self, gas: &StreamInventory) -> Result<GasExposure, EffluentError> {

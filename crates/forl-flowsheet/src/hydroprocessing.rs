@@ -15,9 +15,10 @@ use crate::network::{
 use crate::{
     AdvanceError, FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphError, KernelTransition,
     KernelTransitionError, KernelTransitionReceipt, Port, RunError, SequenceError, SequenceStep,
-    StepContext,
+    Source, StepContext,
 };
 use forl_unitops::hydrotreater::catalyst::{CatalystCycle, CatalystError};
+use forl_unitops::hydrotreater::effluent::{EffluentError, EffluentWindow, WashReport};
 use std::collections::{BTreeMap, BTreeSet};
 
 const BILLION: i128 = 1_000_000_000;
@@ -94,6 +95,7 @@ pub enum TrialOutcome {
     Quality { sample: OilQuality, sulfur_ok: bool, nitrogen_ok: bool },
     Catalyst(CatalystError),
     Capacity { unit: Option<UnitId> },
+    CriticalWash(Box<WashReport>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -110,11 +112,13 @@ pub struct CampaignStep {
     pub opening: CatalystCycle,
     pub closing: CatalystCycle,
     pub trials: Vec<Trial>,
+    pub wash: Option<WashReport>,
 }
 
 #[derive(Debug)]
 pub enum CampaignSetupError {
     InvalidChargePeriod,
+    InvalidWashConnection,
     UnknownReactor,
     UnconnectedOilProduct,
     Sequence(SequenceError),
@@ -127,6 +131,7 @@ pub enum CampaignError<E> {
     ChargePeriod { expected: SimDurationNs, actual: SimDurationNs },
     Catalyst(CatalystError),
     Quality(QualityError),
+    Effluent(EffluentError),
     Graph(GraphError),
     Transition(KernelTransitionError),
     Reactor(HydrotreaterKernelError),
@@ -144,6 +149,23 @@ pub struct HydroprocessingCampaign {
     charge_period: SimDurationNs,
     oil: Port,
     catalyst: CatalystCycle,
+    wash: Option<(UnitId, EffluentWindow)>,
+}
+
+fn downstream(graph: &FlowsheetGraph, reactor: &UnitId, target: &UnitId) -> bool {
+    let mut reachable = BTreeSet::from([reactor.clone()]);
+    loop {
+        let old = reachable.len();
+        for link in graph.links() {
+            if reachable.contains(&link.outlet.unit) {
+                reachable.insert(link.inlet.unit.clone());
+            }
+        }
+        if old == reachable.len() {
+            break;
+        }
+    }
+    reachable.contains(target)
 }
 
 impl HydroprocessingCampaign {
@@ -167,25 +189,39 @@ impl HydroprocessingCampaign {
         }
         let template_spec = graph.units().get(&reactor)
             .ok_or(CampaignSetupError::UnknownReactor)?.spec.clone();
-        let mut reachable = BTreeSet::from([reactor.clone()]);
-        loop {
-            let old = reachable.len();
-            for link in graph.links() {
-                if reachable.contains(&link.outlet.unit) {
-                    reachable.insert(link.inlet.unit.clone());
-                }
-            }
-            if old == reachable.len() {
-                break;
-            }
-        }
-        if !graph.product_ports().contains(&oil) || !reachable.contains(&oil.unit) {
+        if !graph.product_ports().contains(&oil) || !downstream(&graph, &reactor, &oil.unit) {
             return Err(CampaignSetupError::UnconnectedOilProduct);
         }
         let sequence = FlowsheetSequence::new(
             &graph, layout, weights, start, initial, max_cumulative_abs_residual_j,
         ).map_err(CampaignSetupError::Sequence)?;
-        Ok(Self { graph, sequence, reactor, template_spec, charge_period, oil, catalyst })
+        Ok(Self { graph, sequence, reactor, template_spec, charge_period, oil, catalyst, wash: None })
+    }
+
+    /// Pin a nonreactive water wash downstream of the reactor. Its inlet 0
+    /// must be connected to the reactor train. Inlet 1 is the actual water
+    /// supply. Outlets 0 and 1 are gas and rich water. All four material
+    /// streams are taken from the same converged, audited candidate.
+    pub fn with_effluent_window(
+        mut self,
+        unit: UnitId,
+        window: EffluentWindow,
+    ) -> Result<Self, CampaignSetupError> {
+        let gas = self.graph.sources.get(&Port::new(unit.clone(), 0));
+        let Some(Source::Link { outlet, .. }) = gas else {
+            return Err(CampaignSetupError::InvalidWashConnection);
+        };
+        if !downstream(&self.graph, &self.reactor, &outlet.unit)
+            || window.layout_digest() != self.sequence.layout_digest()
+            || self.graph.units().get(&unit).is_none_or(|n| {
+                let s = &n.spec;
+                (s.inlet_count, s.outlet_count, s.sink_count, s.holdup_count) != (2, 2, 0, 0)
+            })
+        {
+            return Err(CampaignSetupError::InvalidWashConnection);
+        }
+        self.wash = Some((unit, window));
+        Ok(self)
     }
 
     pub fn sequence(&self) -> &FlowsheetSequence {
@@ -263,6 +299,10 @@ impl HydroprocessingCampaign {
                 decision.field(&limits.nitrogen_ppbw.to_le_bytes());
                 decision.field(&wabt_k.to_bits().to_le_bytes());
                 decision.field(&closing.on_stream().0.to_le_bytes());
+                if let Some((unit, window)) = &self.wash {
+                    decision.field(unit.as_str().as_bytes());
+                    decision.field(window.digest().as_bytes());
+                }
                 let operation = KernelTransition {
                     at: context.step,
                     expected_sequence: sequence.digest(),
@@ -298,6 +338,32 @@ impl HydroprocessingCampaign {
                 }
                 Err(error) => return Err(Advance(error)),
             };
+            let wash = if let Some((unit, window)) = &self.wash {
+                let result = &accepted.result;
+                let inlet = |index| {
+                    let port = Port::new(unit.clone(), index);
+                    match &candidate.sources[&port] {
+                        Source::Feed => &context.feeds[&port].inventory,
+                        // A converged tear equals its actual producer's outlet.
+                        Source::Link { outlet, .. } => {
+                            &result.units[&outlet.unit].outlets[outlet.index].inventory
+                        }
+                    }
+                };
+                let products = &result.units[unit].outlets;
+                match window.evaluate(
+                    inlet(0), inlet(1), &products[0].inventory, &products[1].inventory,
+                ) {
+                    Ok(report) => Some(report),
+                    Err(EffluentError::Critical(report)) => {
+                        trials.push(Trial { wabt_k, outcome: TrialOutcome::CriticalWash(report) });
+                        continue;
+                    }
+                    Err(error) => return Err(Effluent(error)),
+                }
+            } else {
+                None
+            };
             let sample = limits.measure(
                 context.layout, context.weights, &accepted.result.products[&self.oil].inventory,
             ).map_err(Quality)?;
@@ -310,7 +376,7 @@ impl HydroprocessingCampaign {
                 self.graph = candidate;
                 self.sequence = sequence;
                 self.catalyst = closing;
-                return Ok(CampaignStep { accepted, transition, wabt_k, opening, closing, trials });
+                return Ok(CampaignStep { accepted, transition, wabt_k, opening, closing, trials, wash });
             }
         }
         Err(NoFeasible(trials))

@@ -188,3 +188,35 @@ fn a_fixed_charge_cannot_shrink_to_a_nanosecond_or_change_its_mass_basis() {
     assert_eq!(meter.0, FULL_BUDGET);
     assert_checkpoint(&campaign, &before);
 }
+
+#[test]
+fn critical_wash_limits_reject_on_spec_product_and_do_not_age_the_lot() {
+    let dry = Supplies { wash_umol: 15_000_000, ..Supplies::default() };
+    let mut observed = fixture::start_with_wash(false);
+    let soft = advance(&mut observed, dry, &mut Meter(FULL_BUDGET)).unwrap();
+    let report = soft.wash.unwrap();
+    assert!(report.after.exceeded && report.liquid_exceeded);
+    assert_eq!(report.injected_water_nmol, 15_000_000_000);
+    let mut controlled = fixture::start_with_wash(true);
+    let mut pristine = controlled.clone();
+    let error = advance_with_policy(
+        &mut controlled, dry, &mut Meter(6), &[soft.wabt_k], LIMITS,
+    ).unwrap_err();
+    let CampaignError::NoFeasible(trials) = error else { panic!("expected critical wash limit") };
+    let TrialOutcome::CriticalWash(measured) = &trials[0].outcome else {
+        panic!("the oil itself is on spec");
+    };
+    assert_eq!(measured.after, report.after);
+    assert_eq!(measured.paired_nmol, report.paired_nmol);
+    assert_checkpoint(&controlled, &pristine);
+    let restored = advance(&mut controlled, Supplies::default(), &mut Meter(FULL_BUDGET)).unwrap();
+    let clean = advance(&mut pristine, Supplies::default(), &mut Meter(FULL_BUDGET)).unwrap();
+    assert_eq!(restored.wash, clean.wash);
+    assert_checkpoint(&controlled, &pristine);
+    let wet = restored.wash.unwrap();
+    assert!(wet.before.exceeded && !wet.after.exceeded && !wet.liquid_exceeded);
+    assert_eq!(wet.water_nmol, 30_000_000_000);
+    assert!(wet.captured_ammonia_nmol > report.captured_ammonia_nmol);
+    assert!(wet.captured_hydrogen_sulfide_nmol > report.captured_hydrogen_sulfide_nmol);
+    assert_eq!(oil_atoms(&restored.accepted.result), oil_atoms(&soft.accepted.result));
+}

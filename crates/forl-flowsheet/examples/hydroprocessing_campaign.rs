@@ -1,6 +1,6 @@
 //! Age a synthetic HDS catalyst under simultaneous product sulfur and nitrogen limits.
 //!
-//! Run with `aging`, `scarce`, `capacity` or `budget`. In the latter three
+//! Run with `aging`, `scarce`, `wash`, `capacity` or `budget`. In the latter four
 //! cases the second hour encounters a problem, then the operator retries that
 //! same physical interval with normal supplies and a fresh work budget.
 //!
@@ -18,6 +18,8 @@ use forl_flowsheet::hydroprocessing::{
 use forl_flowsheet::network::{SimDurationNs, SimTimeNs, Stop, WorkMeter, WorkUnits};
 use forl_flowsheet::{AdvanceError, FlowsheetState, StepContext};
 use forl_unitops::hydrotreater::catalyst::{CatalystError, CatalystLaw};
+use forl_unitops::hydrotreater::effluent::{EffluentWindow, WindowLimit};
+use forl_unitops::sws::SwsSpecies;
 pub use train::{ExampleError, id, oil_atoms};
 use train::{Settings, port, with_prepared};
 
@@ -73,6 +75,22 @@ pub fn start() -> HydroprocessingCampaign {
     }).unwrap()
 }
 
+/// Deliberately synthetic screening thresholds. Both operate on the actual
+/// converged wash outlets, before the rich water flashes or goes to the SWS.
+pub fn start_with_wash(critical: bool) -> HydroprocessingCampaign {
+    use train::{H2, H2S, NH3, WATER};
+    let screen = with_prepared(Settings::default(), |_, layout, _, _, _, _| {
+        EffluentWindow::new(
+            layout,
+            SwsSpecies { water: WATER, ammonia: NH3, hydrogen_sulfide: H2S },
+            [H2, H2S, NH3],
+            WindowLimit { numerator: 1, denominator: 2, critical },
+            Some(WindowLimit { numerator: 1, denominator: 100, critical }),
+        ).unwrap()
+    }).unwrap();
+    start().with_effluent_window(id("WASH"), screen).unwrap()
+}
+
 /// Each candidate uses the full hour's physical feed and the projected
 /// closing HDS activity. Only the selected candidate consumes that charge.
 /// The pinned HDS template is fixed. Its temperature is a menu decision.
@@ -118,6 +136,11 @@ pub fn advance_with_policy(
 fn display(campaign: &HydroprocessingCampaign, step: &CampaignStep) {
     // Report the actual post-HDN oil on this fixture's integer atomic weights.
     // The controller independently admits exact, unrounded element fractions.
+    if let Some(wash) = step.wash {
+        eprintln!("wash_nmoles={} gas_kp_before={:?} gas_kp_after={:?} paired_per_water={:?}",
+            wash.injected_water_nmol, wash.before.kp_mol_percent_squared,
+            wash.after.kp_mol_percent_squared, wash.paired_per_water);
+    }
     let [c, h, s, n, ..] = oil_atoms(&step.accepted.result);
     let mass = (12 * c + h + 32 * s + 14 * n) as f64;
     println!("{},{:.1},{:.6},{:.2},{:.2},{},{}",
@@ -135,16 +158,17 @@ fn main() -> Result<(), String> {
     match mode.as_str() {
         "aging" => {}
         "scarce" => supplies.hydrogen_umol = 1_600_000,
+        "wash" => supplies.wash_umol = 15_000_000,
         "capacity" => supplies.wash_umol = 31_000_000,
         "budget" => budget = 6,
-        _ => return Err("expected aging, scarce, capacity or budget".into()),
+        _ => return Err("expected aging, scarce, wash, capacity or budget".into()),
     }
     if args.next().is_some() {
         return Err("expected one campaign mode".into());
     }
     println!("lane=synthetic gate_eligible=false");
     println!("hour,wabt_k,closing_activity,sulfur_ppmw,nitrogen_ppmw,trials,residual_j");
-    let mut campaign = start();
+    let mut campaign = if mode == "wash" { start_with_wash(true) } else { start() };
     for hour in 1..=8 {
         if hour == 2 && mode != "aging" {
             let mut meter = Meter(budget);
