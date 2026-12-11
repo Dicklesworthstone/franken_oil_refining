@@ -4,6 +4,8 @@
 //! are collected outside the canonical simulation; only the complete round is
 //! admitted, once, before Class 9 applies its declared role/seat/move order.
 //! This synthetic in-memory host declares zero simulated latency explicitly.
+//! Recovery scenarios inject recorded host outcomes under one original wall
+//! cap. They do not derive simulated latency from elapsed transport time.
 #[allow(dead_code)]
 #[path = "observed_dispatch.rs"]
 mod observed;
@@ -24,7 +26,8 @@ use forl_observe::ObservationTimeline;
 use forl_tankage::TankAvailability;
 use forl_world::commands::{
     ActorWake, CommandError, CompletedWakeRound, NativeCommand, NativeCommandRuntime,
-    WakeObservationError, WakeRound, WakeRoundError, WakeRoundLimits,
+    WakeObservationError, WakeRecoveryEffect, WakeRecoveryInput, WakeRecoveryPolicy,
+    WakeRound, WakeRoundError, WakeRoundLimits,
 };
 use forl_world::decisions::{
     DecisionAction, DecisionAdapter, DecisionError, DecisionOutcome, DecisionRefusal,
@@ -47,6 +50,12 @@ use forl_world::{
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const MAX_MOVES_PER_WAKE: u8 = 8;
+pub const WAKE_WALL_CAP_MS: u64 = 30_000;
+
+/// Explicit synthetic host policy, separate from zero simulated latency.
+pub fn recovery_policy() -> WakeRecoveryPolicy {
+    WakeRecoveryPolicy::new(WAKE_WALL_CAP_MS, 2).expect("finite fixture recovery policy")
+}
 
 pub fn hse() -> SeatId { SeatId::parse("seat-hse-1").unwrap() }
 pub fn planner_peer() -> SeatId { SeatId::parse("seat-planner-2").unwrap() }
@@ -205,6 +214,7 @@ pub enum InputError {
     WrongRound,
     Collection(WakeRoundError),
     Admission(DecisionRoundError),
+    ConductOverflow,
     WorkStopped(Stop),
 }
 
@@ -215,9 +225,11 @@ pub struct Driver<'world> {
     wake_runtime: NativeWakeRuntime,
     priority: PriorityOrder,
     service: DecisionServiceModel,
+    recovery: Option<WakeRecoveryPolicy>,
     publications: BTreeSet<SimTimeNs>,
     pending: BTreeMap<SeatId, ActorWake>,
     accepted_rounds: Vec<Digest32>,
+    wake_timeouts: BTreeMap<SeatId, u64>,
     outcomes: Vec<DecisionOutcome>,
 }
 
@@ -226,15 +238,26 @@ impl Driver<'_> {
     pub fn pending_wake(&self, seat: &SeatId) -> Option<&ActorWake> { self.pending.get(seat) }
     pub fn outcomes(&self) -> &[DecisionOutcome] { &self.outcomes }
     pub fn applied_changes(&self) -> usize { self.commands.control().changes.len() }
+    pub fn accepted_rounds(&self) -> &[Digest32] { &self.accepted_rounds }
+    pub fn wake_timeouts(&self, seat: &SeatId) -> u64 {
+        self.wake_timeouts.get(seat).copied().unwrap_or(0)
+    }
+    pub fn total_wake_timeouts(&self) -> u64 { self.wake_timeouts.values().copied().sum() }
     pub fn wake_budget_used(&self, seat: &SeatId) -> u32 {
         self.wake_runtime.used_budget(seat).expect("configured seat")
     }
     pub fn collect_round(&self, meter: &mut dyn WorkMeter) -> Result<WakeRound<Command>, WakeRoundError> {
-        WakeRound::new(
-            self.priority.clone(), self.service.clone(),
-            self.pending.values().cloned().map(|wake| (wake, MAX_MOVES_PER_WAKE)).collect(),
-            WakeRoundLimits::default(), meter,
-        )
+        let roster = self.pending.values().cloned().map(|wake| (wake, MAX_MOVES_PER_WAKE)).collect();
+        match self.recovery {
+            Some(policy) => WakeRound::new_with_recovery(
+                self.priority.clone(), self.service.clone(), roster,
+                WakeRoundLimits::default(), policy, meter,
+            ),
+            None => WakeRound::new(
+                self.priority.clone(), self.service.clone(), roster,
+                WakeRoundLimits::default(), meter,
+            ),
+        }
     }
     pub fn read_wake_page(
         &self, seat: &SeatId, wake: Digest32, cursor: u64, meter: &mut dyn WorkMeter,
@@ -275,11 +298,22 @@ impl<'world> OperationalInput<'world> for Driver<'world> {
         {
             return Err(InputError::WrongRound);
         }
+        // The complete round is a trusted host value. Keep recovery diagnostics
+        // outside canonical history: elapsed time and harmless redeliveries do
+        // not change a physical decision. Terminal timeouts are conduct outcomes
+        // and publish atomically with the admitted native command cohort.
         let digest = round.digest();
+        let mut wake_timeouts = self.wake_timeouts.clone();
+        for completion in round.completions().iter().filter(|completion| completion.timed_out()) {
+            meter.charge(WorkUnits(1)).map_err(InputError::WorkStopped)?;
+            let count = wake_timeouts.entry(completion.seat().clone()).or_default();
+            *count = count.checked_add(1).ok_or(InputError::ConductOverflow)?;
+        }
         let events = self.commands.queue_round(state.now(), round.into_batches())
             .map_err(InputError::Admission)?;
         self.pending.clear();
         self.accepted_rounds.push(digest);
+        self.wake_timeouts = wake_timeouts;
         Ok(events.into_iter().map(|event| wrap(event, Event::Command)).collect())
     }
 }
@@ -295,6 +329,14 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         out.field(self.wake_runtime.evaluator_digest().as_bytes());
         out.field(self.priority.digest().as_bytes());
         self.service.canon(&mut out);
+        match self.recovery {
+            None => out.field(&[0]),
+            Some(policy) => {
+                out.field(&[1]);
+                out.field(&policy.wake_wall_cap_ms().to_le_bytes());
+                out.field(&[policy.max_redeliveries()]);
+            }
+        }
         self.publications.canon(&mut out);
         let mut pending = Encoder::new();
         for (seat, wake) in &self.pending {
@@ -305,6 +347,12 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
         let mut rounds = Encoder::new();
         for round in &self.accepted_rounds { rounds.field(round.as_bytes()); }
         out.field(&rounds.into_bytes());
+        let mut conduct = Encoder::new();
+        for (seat, count) in &self.wake_timeouts {
+            conduct.field(seat.as_str().as_bytes());
+            conduct.field(&count.to_le_bytes());
+        }
+        out.field(&conduct.into_bytes());
         let mut outcomes = Encoder::new();
         for outcome in &self.outcomes { outcomes.field(outcome.digest().as_bytes()); }
         out.field(&outcomes.into_bytes());
@@ -376,6 +424,20 @@ impl<'world> OperationalDriver<'world> for Driver<'world> {
 pub fn simulation<'world>(
     materials: &'world Materials, reverse_events: bool, reverse_roles: bool,
 ) -> OperationalSimulation<'world, Driver<'world>> {
+    configured_simulation(materials, reverse_events, reverse_roles, None)
+}
+
+pub fn simulation_with_recovery<'world>(
+    materials: &'world Materials, reverse_events: bool, reverse_roles: bool,
+    policy: WakeRecoveryPolicy,
+) -> OperationalSimulation<'world, Driver<'world>> {
+    configured_simulation(materials, reverse_events, reverse_roles, Some(policy))
+}
+
+fn configured_simulation<'world>(
+    materials: &'world Materials, reverse_events: bool, reverse_roles: bool,
+    recovery: Option<WakeRecoveryPolicy>,
+) -> OperationalSimulation<'world, Driver<'world>> {
     let base = observed::simulation_with_readers(materials, Vec::new(), 0, seats().into_iter().collect());
     let priority = if reverse_roles {
         // Explicitly declared sensitivity order, never a hidden fallback to
@@ -415,8 +477,9 @@ pub fn simulation<'world>(
     OperationalSimulation::new(
         base.state().clone(), Driver {
             inner: base.driver().clone(), commands, wake_runtime, priority: priority.clone(),
-            service: DecisionServiceModel::m1_zero_latency(), publications,
+            service: DecisionServiceModel::m1_zero_latency(), recovery, publications,
             pending: BTreeMap::new(), accepted_rounds: Vec::new(), outcomes: Vec::new(),
+            wake_timeouts: seats().into_iter().map(|seat| (seat, 0)).collect(),
         }, priority, base.clocks().clone(), events,
     ).unwrap()
 }
@@ -438,17 +501,36 @@ pub fn response(wake: &ActorWake, pages: &[ObservationPage]) -> Vec<DecisionRequ
     }]
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RunMode { Normal, ReverseReplies, TimeoutHse, TimeoutPlanner, AllTimeouts, RetryHse }
+
+impl RunMode {
+    fn missing(self, at: SimTimeNs, seat: &SeatId) -> bool {
+        self == Self::AllTimeouts || (at == ANNOUNCED_RELEASE && match self {
+            Self::TimeoutHse => seat == &hse(),
+            Self::TimeoutPlanner => seat == &planner(),
+            _ => false,
+        })
+    }
+}
+
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    let reverse = match args.as_slice() {
-        [] => false,
-        [arg] if arg == "reverse-replies" => true,
-        _ => return Err("expected [reverse-replies]".into()),
+    let mode = match args.as_slice() {
+        [] => RunMode::Normal,
+        [arg] if arg == "reverse-replies" => RunMode::ReverseReplies,
+        [arg] if arg == "timeout-hse" => RunMode::TimeoutHse,
+        [arg] if arg == "timeout-planner" => RunMode::TimeoutPlanner,
+        [arg] if arg == "all-timeouts" => RunMode::AllTimeouts,
+        [arg] if arg == "retry-hse" => RunMode::RetryHse,
+        _ => return Err("expected [reverse-replies|timeout-hse|timeout-planner|all-timeouts|retry-hse]".into()),
     };
     let materials = Materials::new();
-    let mut world = simulation(&materials, false, false);
+    let mut world = simulation_with_recovery(&materials, false, false, recovery_policy());
     let mut meter = Meter(100_000);
     println!("lane=synthetic gate_eligible=false latency_ns=0 seats=3");
+    println!("lane=synthetic gate_eligible=false wake_wall_cap_ms={} max_redeliveries=2 host_events=injected",
+        WAKE_WALL_CAP_MS);
     loop {
         let stopped = world.advance_to_wake_boundary(ANNOUNCED_RELEASE, generous_budget(), &mut meter);
         if stopped.advance.halt.is_some() { return Err("native advancement failed".into()); }
@@ -457,15 +539,41 @@ fn main() -> Result<(), String> {
             Some(WakeAdvanceStop::Wake { at }) => {
                 let mut round = world.driver().collect_round(&mut meter).map_err(|_| "could not collect issued wakes")?;
                 let mut wakes = world.driver().pending_wakes();
-                if reverse { wakes.reverse(); }
+                if mode == RunMode::ReverseReplies { wakes.reverse(); }
                 for wake in wakes {
+                    if mode.missing(at, wake.seat()) {
+                        let effect = round.record(WakeRecoveryInput::WallCapReached {
+                            seat: wake.seat().clone(), wake: wake.id(), elapsed_ms: WAKE_WALL_CAP_MS,
+                        }, &mut meter).map_err(|_| "declared wake timeout was refused")?;
+                        if !matches!(effect, WakeRecoveryEffect::TimedOut(_)) {
+                            return Err("missing actor did not reach a terminal timeout".into());
+                        }
+                        continue;
+                    }
+                    let mut elapsed_ms = 1;
+                    if mode == RunMode::RetryHse && at == ANNOUNCED_RELEASE && wake.seat() == &hse() {
+                        for elapsed in [WAKE_WALL_CAP_MS - 3, WAKE_WALL_CAP_MS - 2] {
+                            match round.record(WakeRecoveryInput::TransportFailure {
+                                seat: wake.seat().clone(), wake: wake.id(), elapsed_ms: elapsed,
+                            }, &mut meter).map_err(|_| "bounded transport recovery was refused")? {
+                                WakeRecoveryEffect::Redeliver(retry) if retry == wake => {}
+                                _ => return Err("recovery changed the original actor wake".into()),
+                            }
+                        }
+                        elapsed_ms = WAKE_WALL_CAP_MS - 1;
+                    }
                     let mut pages = vec![wake.first_page().clone()];
                     while let Some(cursor) = pages.last().and_then(ObservationPage::next_cursor) {
                         pages.push(world.driver().read_wake_page(wake.seat(), wake.id(), cursor, &mut meter)
                             .map_err(|_| "observation continuation was refused")?);
                     }
-                    round.accept(wake.seat(), wake.id(), response(&wake, &pages), &mut meter)
-                        .map_err(|_| "actor response was refused")?;
+                    let requests = response(&wake, &pages);
+                    let effect = round.record(WakeRecoveryInput::Batch {
+                        seat: wake.seat().clone(), wake: wake.id(), elapsed_ms, requests,
+                    }, &mut meter).map_err(|_| "actor recovery response was refused")?;
+                    if !matches!(effect, WakeRecoveryEffect::BatchAccepted) {
+                        return Err("actor response did not arrive within the original cap".into());
+                    }
                 }
                 let complete = round.finish(&mut meter).map_err(|_| "actor round is incomplete")?;
                 let previous = world.driver().outcomes().len();
@@ -473,14 +581,22 @@ fn main() -> Result<(), String> {
                 let applied = world.advance_until(at, generous_budget(), &mut meter);
                 if !applied.is_complete() { return Err("Class-9 application failed".into()); }
                 for outcome in &world.driver().outcomes()[previous..] {
-                    println!("lane=synthetic gate_eligible=false at_ns={} seat={} move_index={} applied={} refusal_code={}",
+                    println!("lane=synthetic gate_eligible=false at_ns={} seat={} move_index={} applied={} refusal_code={} wake_timeout={}",
                         outcome.at().0, outcome.identity().seat.as_str(), outcome.identity().index,
-                        outcome.is_applied(), outcome.refusal().map_or(0, DecisionRefusal::code));
+                        outcome.is_applied(), outcome.refusal().map_or(0, DecisionRefusal::code),
+                        world.driver().wake_timeouts(&outcome.identity().seat));
                 }
                 if at == ANNOUNCED_RELEASE { break; }
             }
             None => return Err("native advancement returned no completion reason".into()),
         }
+    }
+    if matches!(mode, RunMode::TimeoutHse | RunMode::AllTimeouts) {
+        let report = world.advance_until(SimTimeNs(3 * HOUR_NS), generous_budget(), &mut meter);
+        if !report.is_complete() { return Err("production did not resume after the recovered round".into()); }
+        println!("lane=synthetic gate_eligible=false at_ns={} product_mass_fg={} wake_timeout_total={}",
+            world.now().0, world.state().farm().tank(&tank(3)).ok_or("product tank missing")?.mass_fg(),
+            world.driver().total_wake_timeouts());
     }
     Ok(())
 }

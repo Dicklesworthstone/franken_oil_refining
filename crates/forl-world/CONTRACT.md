@@ -1390,10 +1390,18 @@ another seat's wake to retrieve a page.
 The external host creates a `WakeRound` after the entire Class-8 boundary is
 accepted. Reply collection and continuation reads leave the native simulation
 unchanged. Physical advancement remains blocked while any cohort is pending.
-Once all responses are present, one `admit_input` call checks the exact current
-roster and schedules every batch together. Admission changes no tank; Class 9
+Once all seats have responses or timeout abstentions, one `admit_input` call
+checks the exact current roster and schedules every batch together. Admission changes no tank; Class 9
 performs the actual native checks and transitions. A failed callback, work stop
 or queue insertion restores all pending actors and all staged admissions.
+
+Every runnable scenario uses a declared 30,000 ms recovery cap and at most two
+redeliveries. The separate `simulation` fixture retains the original collector
+for legacy tests; `simulation_with_recovery` binds the policy into the driver's
+state and exact issued round. Admission refuses a completion with an extended
+cap or a legacy completion that bypasses recovery. Per-seat timeout counters
+and the canonical completion publish in the same native transaction as the
+command cohort. Transport diagnostics are kept out of the driver digest.
 
 At the released product reading, the example's Hse callback requests a receiving
 stop while both Planners request receiving availability. The configured Hse-first
@@ -1416,6 +1424,30 @@ completed; execution remains pending on the required RCH/DSR runner:
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test concurrent_dispatch --test interactive_dispatch --test paged_wakes --test scheduled_observations
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- reverse-replies
+```
+
+`tests/recovered_dispatch.rs` adds ten native integration regression sources.
+They cover three all-timeout rounds followed by production through hour three
+(the synthetic 1,542 g witness), a silent Hse seat leaving a claim for a
+responsive Planner, and equal physics with distinct voluntary-abstention and
+timeout conduct. All six reply permutations, both event insertion orders and
+zero to two harmless redeliveries must produce the same complete native history.
+Partial and complete recovery replay reproduce native receipts; snapshot restore
+reinstates pending actors and accepted conduct. First-reply finality, exact-cap
+expiry, exhaustion, host deadline invalidation and recovery-policy substitution
+are covered. Every insufficient admission budget, a callback failure and a
+duplicate generated event must roll back counters and commands together before
+an identical retry. Wrapping test drivers forward physical boundary discovery.
+
+The runnable `timeout-hse`, `timeout-planner`, `all-timeouts` and `retry-hse`
+scenarios use injected host events; they are not a live RPC transport or a
+measurement of provider behavior. Source/API and whitespace checks completed;
+the following native checks remain pending on RCH/DSR:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test recovered_dispatch --test concurrent_dispatch
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- all-timeouts
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- retry-hse
 ```
 
 ## Physical edges independent of decision clocks

@@ -285,6 +285,46 @@ Counters and unsupported trigger forms refuse explicitly. Durable obligations,
 production authority, mandatory-wake delivery/deadlines and full gym orchestration
 remain separate work. Example output stays synthetic and `gate_eligible=false`.
 
+## Continue native production when an actor does not respond
+
+The concurrent native host now declares a 30,000 ms wake wall cap and at most
+two redeliveries. Every retry returns the original issued wake and shares its
+original deadline. An exhausted retry allowance or expired cap supplies one
+abstention, records a seat timeout and lets the complete native round proceed.
+The first accepted answer stays final, even after a lost acknowledgement.
+
+`WakeRound` retains a bounded recovery log for partial or complete replay.
+Replay uses recorded host inputs without reading a live clock. Harmless retries
+and elapsed transport time stay outside canonical simulation history; timeout
+conduct publishes atomically with native admission. A failed admission leaves
+the pending actors, counters and queue available for an identical retry.
+
+The `concurrent_dispatch` example uses recovery for every run. Its scenarios
+inject host events under an explicit zero-simulated-latency model:
+
+| Scenario | Intended native outcome |
+| --- | --- |
+| Default or `reverse-replies` | The Hse request wins the product-tank claim regardless of reply order. |
+| `retry-hse` | Two identical redeliveries precede the Hse response; canonical native history matches the default run. |
+| `timeout-hse` | Hse times out at the released reading; a responsive Planner retains receiving availability and production continues through hour three. |
+| `timeout-planner` | One Planner times out; the responsive Hse request still stops receiving. |
+| `all-timeouts` | Nine seat timeouts across three wakes leave receiving available; the synthetic fixture produces 1,542 g through hour three. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- all-timeouts
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- retry-hse
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test recovered_dispatch --test concurrent_dispatch
+```
+
+Fifteen collector and ten native integration regression sources cover the cap,
+finality, replay, conduct, continued production, canonical ordering and atomic
+rollback. These are source-reviewed expectations: native compilation and test
+execution remain pending on RCH/DSR. This is the native recovery mechanism for
+BD-344; the authenticated out-of-process transport, durable wire records and
+scored-season orchestration remain separate work. Output remains synthetic and
+`gate_eligible=false`; the host must enforce its independent execution deadline.
+
 ## Act on the observations delivered at the wake
 
 The native decision coordinator now connects released observation snapshots to
