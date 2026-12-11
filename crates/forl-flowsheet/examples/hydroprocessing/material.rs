@@ -38,6 +38,7 @@ pub const SULFUR: ComponentIx = ComponentIx(8);
 pub const CO: ComponentIx = ComponentIx(9);
 pub const CO2: ComponentIx = ComponentIx(10);
 pub const CH4: ComponentIx = ComponentIx(11);
+pub const MEA: ComponentIx = ComponentIx(12);
 pub const CHARGE_UMOL: [i64; 7] = [100_000_000, 200_000_000, 1_000_000, 250_000, 0, 0, 0];
 pub const HIGH_PA: f64 = 4_000_000.0;
 pub const LOW_PA: f64 = 200_000.0;
@@ -59,6 +60,12 @@ pub struct Materials {
     pub(super) caloric: CaloricPackage,
 }
 
+enum Train {
+    Oil,
+    Sulfur,
+    Polished,
+}
+
 /// Shared synthetic weight edition across the hydroprocessing and residue legs.
 /// A new crude revision changes the oil characterization, never these weights.
 pub fn atomic_weights() -> AtomicWeights {
@@ -70,20 +77,25 @@ pub fn atomic_weights() -> AtomicWeights {
 
 impl Materials {
     pub fn new() -> Self {
-        Self::build(false, None)
+        Self::build(Train::Oil, None)
     }
 
     #[allow(dead_code)]
     pub fn with_sulfur() -> Self {
-        Self::build(true, None)
+        Self::build(Train::Sulfur, None)
     }
 
     #[allow(dead_code)]
     pub fn for_parcel(parcel: Digest32) -> Self {
-        Self::build(true, Some(parcel))
+        Self::build(Train::Sulfur, Some(parcel))
     }
 
-    fn build(sulfur: bool, parcel: Option<Digest32>) -> Self {
+    pub fn for_polished_parcel(parcel: Digest32) -> Self {
+        Self::build(Train::Polished, Some(parcel))
+    }
+
+    fn build(train: Train, parcel: Option<Digest32>) -> Self {
+        let sulfur = !matches!(train, Train::Oil);
         let revision = DependencyRef {
             kind: ReferenceKind::parse("synthetic").unwrap(),
             digest: Digest32::of("forl.hydroprocessing.layout", b"v1"),
@@ -133,6 +145,12 @@ impl Materials {
                 (CO2, -9_000_000.0, 0.0, 900.0, 900.0),
                 (CH4, -4_000_000.0, 0.0, 2500.0, 2500.0),
             ]);
+        }
+        if matches!(train, Train::Polished) {
+            // Keep the original train's layout, energy datum and receipts
+            // unchanged when solvent service is absent.
+            slots.push((MEA, species("MEA", vec![(1, 7), (6, 2), (7, 1), (8, 1)])));
+            data.push((MEA, -4_000_000.0, 0.0, 2500.0, 2500.0));
         }
         let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
         let weights = atomic_weights();

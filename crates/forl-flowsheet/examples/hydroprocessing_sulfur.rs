@@ -6,6 +6,8 @@
 //! final stack alone enters the physical emissions ledger.
 //! `run_parcel` charges the CHNS overhead of a real TBP cut. Its residue
 //! belongs to a separate outlet and never enters this train.
+//! `run_polished` adds a twelfth unit that treats the wash residue gas
+//! with fresh aqueous MEA and exports all rich solvent separately.
 //!
 //! All coefficients are synthetic. This example prescribes temperatures and
 //! phase routes and omits amine regeneration, TGTU recycle, NOx and permitting.
@@ -14,15 +16,19 @@
 #[allow(dead_code)]
 #[path = "hydroprocessing/material.rs"]
 mod material;
+#[path = "hydroprocessing_sulfur/amine.rs"]
+mod amine;
 #[path = "hydroprocessing_sulfur/recovery.rs"]
 mod recovery;
 
 pub use material::{
-    CH4, CHARGE_UMOL, CO, CO2, H2, H2S, N2, NH3, O2, OIL, SO2, SULFUR, WATER, atomic_weights,
+    CH4, CHARGE_UMOL, CO, CO2, H2, H2S, MEA, N2, NH3, O2, OIL, SO2, SULFUR, WATER, atomic_weights,
 };
 use material::{HIGH_PA, LOW_PA, Materials};
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_emissions::{EmissionError, PhysicalEmissions, Pollutant};
+use forl_flowsheet::hydroprocessing::{OilQuality, ProductLimits, QualityError};
+use forl_flowsheet::network::amine::AmineKernelError;
 use forl_flowsheet::network::caloric::CaloricPhase::{Liquid, Vapor};
 use forl_flowsheet::network::claus_air::{AirTrimError, AirTrimKernel, AirTrimSpecies};
 use forl_flowsheet::network::gas_plant::absorber::AbsorberKernelError;
@@ -68,6 +74,7 @@ pub enum ExampleError {
     Hdn(HdnKernelError),
     Separation(ThermalKernelError),
     Wash(AbsorberKernelError),
+    Amine(AmineKernelError),
     Stripping(StrippingKernelError),
     Air(AirTrimError),
     Network(NetworkKernelError),
@@ -81,6 +88,7 @@ impl ExampleError {
             Self::Hdn(e) => e.refusal_code(),
             Self::Separation(e) => e.refusal_code(),
             Self::Wash(e) => e.refusal_code(),
+            Self::Amine(e) => e.refusal_code(),
             Self::Stripping(e) => e.refusal_code(),
             Self::Air(e) => e.refusal_code(),
             Self::Network(e) => e.refusal_code(),
@@ -155,10 +163,27 @@ pub fn with_charge<R>(
         &HydrotreaterKernel<'_>,
     ) -> R,
 ) -> Result<R, CaseError> {
+    with_train(parcel, s, None, execute)
+}
+
+fn with_train<R>(
+    parcel: Option<&CrudeParcel>,
+    s: Settings,
+    amine_umol: Option<i64>,
+    execute: impl FnOnce(
+        FlowsheetGraph,
+        &ComponentLayout,
+        &AtomicWeights,
+        &BTreeMap<Port, ProcessStream>,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        &HydrotreaterKernel<'_>,
+    ) -> R,
+) -> Result<R, CaseError> {
     if !(0..=5_000_000).contains(&s.hydrogen_umol)
         || !(0..=7_500_000).contains(&s.steam_umol)
         || !(0..=4_000_000).contains(&s.oxygen_umol)
         || s.sulfur_trim_percent > 300 || s.capacity_nmol < 0
+        || amine_umol.is_some_and(|n| parcel.is_none() || !(0..=1_000_000).contains(&n))
     {
         return Err(CaseError::InvalidSettings);
     }
@@ -172,7 +197,7 @@ pub fn with_charge<R>(
         {
             return Err(CaseError::UnsupportedOverhead);
         }
-        (Materials::for_parcel(parcel.digest()), charge.bulk_umol)
+        (parcel_materials(parcel, amine_umol.is_some()), charge.bulk_umol)
     } else {
         (Materials::with_sulfur(), CHARGE_UMOL)
     };
@@ -215,6 +240,7 @@ pub fn with_charge<R>(
     let incinerator = MapError::new(
         recovery::oxidation(&m, "card:sru:l1:series-incinerator@0.1.0"), ExampleError::Sulfur,
     );
+    let polisher;
     let mut kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::new();
     kernels.insert(id("HDS"), &hds);
     kernels.insert(id("HDN"), &hdn);
@@ -229,14 +255,14 @@ pub fn with_charge<R>(
     kernels.insert(id("INCINERATOR"), &incinerator);
 
     let species = |umol| MaterialAmount::Species { umol, carry_nmol: 0 };
-    let feeds = BTreeMap::from([
+    let mut feeds = BTreeMap::from([
         (port("HDS", 0), oil),
         (port("HDS", 1), m.feed(H2, species(s.hydrogen_umol), 300.0, HIGH_PA, Vapor)),
         (port("WASH", 1), m.feed(WATER, species(WASH_UMOL), 300.0, HIGH_PA, Liquid)),
         (port("SWS", 1), m.feed(WATER, species(s.steam_umol), 400.0, LOW_PA, Vapor)),
         (port("AIR", 1), recovery::air(&m, s.oxygen_umol)),
     ]);
-    let links = [
+    let mut links: Vec<_> = [
         ("HDS", 0, "HDN", 0),
         ("HDN", 0, "SEP", 0),
         ("SEP", 1, "WASH", 0),
@@ -251,6 +277,15 @@ pub fn with_charge<R>(
     ].into_iter().map(|(from, out, to, input)| Link {
         outlet: port(from, out), inlet: port(to, input), tear: false,
     }).collect();
+    if let Some(umol) = amine_umol {
+        polisher = MapError::new(amine::absorber(&m), ExampleError::Amine);
+        kernels.insert(id("AMINE"), &polisher);
+        feeds.insert(port("AMINE", 1), amine::lean(&m, umol));
+        links.push(Link { outlet: port("WASH", 0), inlet: port("AMINE", 0), tear: false });
+    }
+    let mut products: Vec<_> = recovery::non_air(amine_umol.is_some()).into_iter()
+        .map(|(name, outlet)| port(name, usize::from(outlet))).collect();
+    products.push(port("INCINERATOR", 0));
     let graph = FlowsheetGraph::new(GraphSpec {
         site: id("SITE"),
         reference: m.reference,
@@ -260,12 +295,17 @@ pub fn with_charge<R>(
         }).collect(),
         feeds: feeds.keys().cloned().collect(),
         links,
-        products: vec![
-            port("SEP", 0), port("WASH", 0), port("FLASH", 1),
-            port("SWS", 0), port("CLAUS", 1), port("INCINERATOR", 0),
-        ],
+        products,
     }).unwrap();
     Ok(execute(graph, &m.layout, &m.weights, &feeds, &kernels, hds.inner()))
+}
+
+fn parcel_materials(parcel: &CrudeParcel, polished: bool) -> Materials {
+    if polished {
+        Materials::for_polished_parcel(parcel.digest())
+    } else {
+        Materials::for_parcel(parcel.digest())
+    }
 }
 
 /// Project the actual external stack of an already solved sulfur train.
@@ -279,24 +319,30 @@ pub fn parcel_emissions(
     parcel: &CrudeParcel,
     plant: &FlowsheetResult,
 ) -> Result<PhysicalEmissions, EmissionError> {
-    if !plant.products.contains_key(&port("INCINERATOR", 0)) {
-        return Err(EmissionError::MissingAirOutlet(forl_emissions::OutletId {
-            unit: id("INCINERATOR"), port: 0,
-        }));
-    }
-    recovery::emissions(&Materials::for_parcel(parcel.digest()), plant)
+    let m = parcel_materials(parcel, plant.units.contains_key(&id("AMINE")));
+    recovery::emissions(&m, plant)
 }
 
 pub fn run_case(s: Settings) -> Result<Case, CaseError> {
-    run_charge(None, s)
+    run_charge(None, s, None)
 }
 
 pub fn run_parcel(parcel: &CrudeParcel, s: Settings) -> Result<Case, CaseError> {
-    run_charge(Some(parcel), s)
+    run_charge(Some(parcel), s, None)
 }
 
-fn run_charge(parcel: Option<&CrudeParcel>, s: Settings) -> Result<Case, CaseError> {
-    let plant = with_charge(parcel, s, |graph, layout, weights, feeds, kernels, _| {
+/// Charge 0–1 mol active MEA plus ten mol water per mol MEA. A zero
+/// charge preserves both AMINE outlets and passes the residue gas through.
+pub fn run_polished(
+    parcel: &CrudeParcel, s: Settings, amine_umol: i64,
+) -> Result<Case, CaseError> {
+    run_charge(Some(parcel), s, Some(amine_umol))
+}
+
+fn run_charge(
+    parcel: Option<&CrudeParcel>, s: Settings, amine_umol: Option<i64>,
+) -> Result<Case, CaseError> {
+    let plant = with_train(parcel, s, amine_umol, |graph, layout, weights, feeds, kernels, _| {
         let mut meter = Meter(kernels.len() as u64);
         graph.run(StepContext {
             step: SimTimeNs(0), layout, weights, feeds,
@@ -313,6 +359,16 @@ fn run_charge(parcel: Option<&CrudeParcel>, s: Settings) -> Result<Case, CaseErr
 }
 
 impl Case {
+    /// Grade only the separated oil, using the same layout and mass basis
+    /// as the charged parcel. A reissued assay cannot grade an older run.
+    pub fn parcel_oil(
+        &self, parcel: &CrudeParcel, limits: ProductLimits,
+    ) -> Result<OilQuality, QualityError> {
+        let m = parcel_materials(parcel, self.plant.units.contains_key(&id("AMINE")));
+        let oil = self.plant.products.get(&port("SEP", 0)).ok_or(QualityError::EmptyOil)?;
+        limits.measure(&m.layout, &m.weights, &oil.inventory)
+    }
+
     pub fn nmol(&self, unit: &str, outlet: usize, component: ComponentIx) -> i128 {
         let stream = &self.plant.units[&id(unit)].outlets[outlet];
         species_nmol(stream, component)

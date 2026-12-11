@@ -82,19 +82,30 @@ pub fn converters(m: &Materials, capacity_nmol: i128) -> ClausKernel<'_> {
     ).unwrap()
 }
 
-/// Residue and flash gas leave for recovery, not the air. Only the
-/// incinerator is an external exhaust. Every other exit is an explicit product.
+/// The graph and the attribution plan must agree on the non-air exports.
+pub fn non_air(polished: bool) -> Vec<(&'static str, u16)> {
+    let mut products = vec![("SEP", 0)];
+    if polished {
+        products.extend([("AMINE", 0), ("AMINE", 1)]);
+    } else {
+        products.push(("WASH", 0));
+    }
+    products.extend([("FLASH", 1), ("SWS", 0), ("CLAUS", 1)]);
+    products
+}
+
+/// The incinerator is the sole exhaust. The wash gas leaves directly or
+/// feeds the polisher, whose treated gas and rich solvent are both exports.
 pub fn emissions(m: &Materials, plant: &FlowsheetResult) -> Result<PhysicalEmissions, EmissionError> {
     let stack = OutletId { unit: super::id("INCINERATOR"), port: 0 };
-    let routes = [
-        ("SEP", 0), ("WASH", 0), ("FLASH", 1), ("SWS", 0), ("CLAUS", 1),
-    ].map(|(name, port)| OutletRoute {
+    let products = non_air(plant.units.contains_key(&super::id("AMINE")));
+    let routes = products.into_iter().map(|(name, port)| OutletRoute {
         outlet: OutletId { unit: super::id(name), port },
         destination: OutletDestination::NonAir,
     });
     let plan = AttributionPlan::new(
         plant.receipt.graph,
-        routes.into_iter().chain([OutletRoute {
+        routes.chain([OutletRoute {
             outlet: stack.clone(),
             destination: OutletDestination::Air(SourceRef {
                 unit: stack.unit.clone(), class: SourceClass::SruTailGas, stack: None,
@@ -107,9 +118,10 @@ pub fn emissions(m: &Materials, plant: &FlowsheetResult) -> Result<PhysicalEmiss
             port: u16::try_from(port.index).map_err(|_| EmissionError::ArithmeticOverflow)?,
         })?;
     }
-    let inventory = &plant.products[&super::port("INCINERATOR", 0)].inventory;
+    let exhaust = plant.products.get(&super::port("INCINERATOR", 0))
+        .ok_or_else(|| EmissionError::MissingAirOutlet(stack.clone()))?;
     PhysicalEmissions::evaluate(
         &plan, &m.layout, &m.weights, plant.receipt.step,
-        &BTreeMap::from([(stack, inventory.clone())]),
+        &BTreeMap::from([(stack, exhaust.inventory.clone())]),
     )
 }
