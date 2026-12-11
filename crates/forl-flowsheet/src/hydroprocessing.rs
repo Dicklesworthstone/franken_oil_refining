@@ -8,6 +8,7 @@
 //! This is an operating model on simulated product, not a release certificate.
 
 mod outlets;
+pub mod schedule;
 pub mod supplies;
 
 pub use outlets::{

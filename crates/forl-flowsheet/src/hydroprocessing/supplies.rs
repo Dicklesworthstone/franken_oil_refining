@@ -31,6 +31,15 @@ pub struct SupplyChoice {
     pub shares: Vec<[u64; 2]>,
 }
 
+impl SupplyChoice {
+    pub(super) fn valid_for(&self, valves: &[SupplyValve]) -> bool {
+        self.shares.len() == valves.len()
+            && self.shares.iter().all(|[send, reserve]| {
+                matches!(send.checked_add(*reserve), Some(total) if total > 0)
+            })
+    }
+}
+
 #[derive(Debug)]
 pub struct Delivery {
     pub inlet: Port,
@@ -102,14 +111,8 @@ impl HydroprocessingCampaign {
                 return Err(InvalidMenu);
             }
         }
-        for choice in choices {
-            if choice.shares.len() != valves.len()
-                || choice.shares.iter().any(|[send, reserve]| {
-                    !matches!(send.checked_add(*reserve), Some(total) if total > 0)
-                })
-            {
-                return Err(InvalidMenu);
-            }
+        if choices.iter().any(|choice| !choice.valid_for(valves)) {
+            return Err(InvalidMenu);
         }
 
         let mut rejected = Vec::new();

@@ -143,6 +143,24 @@ starts from the same offered stocks. Audited splitters return unused gas,
 wash water and steam with their share of the enthalpy. Only the accepted
 withdrawals enter the process balance.
 
+For several shifts, the [schedule search](crates/forl-flowsheet/src/hydroprocessing/schedule.rs)
+can revisit an earlier feasible draw. Each valve receives one parcel for
+the entire schedule. The next shift starts with exactly what the preceding
+shift left, including contaminants and signed flow enthalpy. Fixed oil
+charges arrive separately each hour. Only a complete feasible path advances
+the campaign. Search follows the supplied preference order with a shared
+work budget and can require exponentially many trials.
+
+The two-hour example starts with 5 mol H₂, 60 mol wash water and 9 mol
+steam. Both alternatives use 600 K then 605 K. The calculated nitrogen
+levels below illustrate why a locally acceptable draw can fail the second
+hour's 700 ppmw limit. The wash screen is diagnostic for this comparison.
+
+| H₂ supplied in hours 1 and 2 | Hour 1 oil N | Hour 2 oil N | Schedule |
+|---|---:|---:|---|
+| 3.4 then 1.6 mol | ≈459 ppmw | ≈949 ppmw | Rejected |
+| 2.5 then 2.5 mol | ≈529 ppmw | ≈545 ppmw | Feasible |
+
 ```bash
 # Run through an authorized RCH worker or DSR build host.
 # Arguments are H2 micromoles, first-bed kelvin, wash and steam micromoles.
@@ -152,8 +170,11 @@ cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- aging
 # Other disruption modes include scarce, capacity and budget.
 cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- wash
 cargo run --locked -p forl-flowsheet --example hydroprocessing_supplies
+cargo run --locked -p forl-flowsheet --example hydroprocessing_schedule -- greedy
+cargo run --locked -p forl-flowsheet --example hydroprocessing_schedule
 cargo test --locked -p forl-unitops --test bd_114 --test network_hydrotreater --test hdn --test network_hdn --test effluent
 cargo test --locked -p forl-flowsheet --test network_hydroprocessing --test hydroprocessing_campaign --test hydroprocessing_supplies
+cargo test --locked -p forl-flowsheet --test hydroprocessing_schedule
 ```
 
 The hourly campaign accelerates catalyst aging for illustration. It represents
