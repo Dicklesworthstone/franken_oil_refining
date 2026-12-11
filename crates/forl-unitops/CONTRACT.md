@@ -1,5 +1,50 @@
 # forl-unitops
 
+## FCC coke, heat and oxygen share one material solve (BD-113)
+
+`fcc::FccL1Card::solve` admits an integer coke inventory during each coupled
+temperature trial. Kinetic coke is a mass fraction of the whole feed, not a
+fraction of feed carbon atoms. Its declared hydrogen fraction and apportioned
+sulfur/nitrogen are included in that target mass; the remaining coke mass is
+carbon. Insufficient feed atoms or a negative carbon target refuse with 108.
+There is no hydrogen clamp, invented coke or subsequent liquid renormalization.
+
+The actual coke C/H/S/N mass divided by `step_seconds` is the reported burn
+rate. Its emitted CO2/CO and admitted H provide the existing C/H combustion
+heat law. Actual `CO2 + CO/2 + H2O/2 + SO2`, plus excess O2, determines dry-air
+demand and its blower capacity test. CO and H2O are even, N goes to integer
+N2, and all unallocated atoms remain in hydrocarbon products. Checked integer
+apportionment and oxygen arithmetic refuse out-of-domain inputs.
+
+Feed, coke and air oxygen masses use the caller's pinned `AtomicWeights`;
+the feed rate remains derived from the actual step inventory and duration.
+`ElementInventoryUmol::mass_fg` exposes the same checked mass derivation for
+callers. Finite, nonnegative Arrhenius inputs, valid Kelvin limits, yield-simplex
+membership, the inner kinetic-coke residual and outer heat residual are checked.
+An inadmissible material trial at a temperature endpoint triggers a bounded
+64-interval scan for an adjacent feasible heat bracket. This permits an
+interior root without clamping unavailable atoms. An unfound bracket refuses;
+the scan is not a global existence or branch-continuation proof.
+
+Default operating envelopes are unchanged. The C0 randomized conservation
+fixture explicitly supplies a broader synthetic envelope; it is not default
+FCC operating qualification. Duration-scaling tests retain exact atom closure
+and allow quantization-grain differences in solved C1 operating values.
+
+Scope remains a standalone L1 model. Its heat convention includes C and H
+only; this change adds no sulfur-combustion heat correlation. Dry-air mass
+includes inert ballast through the fixed oxygen mass fraction, while
+`FlueGasUmol` tracks only combustion species and `n2_from_coke`, not air N2.
+Full flue composition, native thermal-reference admission, catalyst activity
+dynamics and continuation from a previous steady-state branch remain open.
+Regression sources include an independent atomic burn example, material/thermal
+consistency, missing feed, a feasible interior root with an infeasible endpoint,
+capacity boundaries and invalid kinetics. Rust compilation and execution remain
+pending on an authorized RCH/DSR host.
+
+    cargo test --locked -p forl-unitops fcc::tests
+    cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain
+
 ## Clocked delayed-coker drum custody (BD-116, native L0 slice)
 
 `coker::cycle` supplies the nine-phase Fill, SteamOut, Quench, Drain, Unhead,
@@ -1151,11 +1196,11 @@ rejects missing weights and overflow before solving. The output retains the
 exact feed mass, derived kg/s, and the digest of the actual weight values and
 edition. A nonpositive or nonfinite duration or derived rate refuses.
 
-Scaling the material and duration together preserves the operating point;
-changing only the duration changes throughput and thermal rates. This fixes
-the former disconnected feed-rate and inventory inputs. It does not yet
-correct the standalone card's separate kinetic-coke mass versus integer-coke
-allocation, qualify its caloric model, or supply a native FCC network adapter.
+Scaling the material and duration together preserves the operating point
+within integer quantization grains; changing only the duration changes
+throughput and thermal rates. The coupled coke solve described above also
+aligns the reported burn, heat and oxygen demand with the actual material.
+Caloric-model qualification and a native FCC network adapter remain open.
 Dispersion steam remains an explicitly supplied thermal input to this card.
 
 Regression sources in `tests/bd_113_fcc.rs` cover a known exact feed mass,

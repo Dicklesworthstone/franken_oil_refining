@@ -113,6 +113,10 @@ fn fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn() {
     partial_card.mode = RegeneratorMode::PartialBurn {
         co_to_co2_ratio: 0.25,
     };
+    // Compare regimes under an explicitly supplied cooler-bed envelope;
+    // corrected coke mass need not satisfy the old full-burn defaults.
+    partial_card.t_rg_min_k = 850.0;
+    partial_card.max_cat_to_oil = 30.0;
     let partial_out = partial_card.solve(&nominal_input(), &weights).unwrap();
     assert!(partial_out.flue_gas.co > full_out.flue_gas.co * 20);
     assert!(partial_out.regen_temp_k < full_out.regen_temp_k);
@@ -150,6 +154,7 @@ fn pinned_oracles_o_10_and_o_27_and_rk4_monotonicity() {
 
     let mut all_s_coke = nominal_input();
     all_s_coke.s_to_coke_frac = 1.0;
+    all_s_coke.feed_s_umol = 100_000;
     let out = card.solve(&all_s_coke, &weights).unwrap();
     assert_eq!(out.hydrocarbon_products.s, 0);
     assert_eq!(out.burned_coke.s, all_s_coke.feed_s_umol);
@@ -170,12 +175,14 @@ fn scaling_inventory_and_duration_preserves_the_operating_point() {
     let second = card.solve(&twice, &weights).unwrap();
     assert_eq!(second.feed_mass_fg, 2 * first.feed_mass_fg);
     assert_eq!(second.oil_feed_kg_s, first.oil_feed_kg_s);
-    assert_eq!(second.yields, first.yields);
-    assert_eq!(second.regen_temp_k, first.regen_temp_k);
-    assert_eq!(second.cat_circulation_kg_s, first.cat_circulation_kg_s);
-    assert_eq!(second.coke_burn_kg_s, first.coke_burn_kg_s);
-    assert_eq!(second.air_required_kg_s, first.air_required_kg_s);
-    assert_eq!(second.heat_generated_kw, first.heat_generated_kw);
+    // Integer H quads, CO pairs and O2 grains need not double exactly.
+    // Actual atom closure remains exact while solved C1 values have grain-sized shifts.
+    assert!((second.yields.coke - first.yields.coke).abs() < 1e-8);
+    assert!((second.regen_temp_k - first.regen_temp_k).abs() < 1e-4);
+    assert!((second.cat_circulation_kg_s - first.cat_circulation_kg_s).abs() < 1e-3);
+    assert!((second.coke_burn_kg_s - first.coke_burn_kg_s).abs() < 1e-7);
+    assert!((second.air_required_kg_s - first.air_required_kg_s).abs() < 1e-6);
+    assert!((second.heat_generated_kw - first.heat_generated_kw).abs() < 0.01);
     assert_eq!(
         second.hydrocarbon_products.add(second.flue_gas.elements()),
         ElementInventoryUmol {
@@ -257,4 +264,134 @@ fn invalid_durations_and_unrepresentable_mass_rates_refuse() {
         input.step_seconds = seconds;
         assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
     }
+}
+
+#[test]
+fn material_coke_mass_heat_and_air_are_one_coupled_burn() {
+    let input = nominal_input();
+    let weights = atomic_weights();
+    let card = FccL1Card::default();
+    let out = card.solve(&input, &weights).unwrap();
+    let atoms = out.burned_coke;
+    // Independent reconstruction from the supplied test weight edition.
+    let mass = (12.011 * atoms.c as f64
+        + 1.008 * atoms.h as f64
+        + 32.06 * atoms.s as f64
+        + 14.007 * atoms.n as f64)
+        * 1e-9;
+    assert!((out.coke_burn_kg_s - mass / input.step_seconds).abs() < 1e-12);
+    assert!(
+        (mass - out.oil_feed_kg_s * out.yields.coke * input.step_seconds).abs() < 2e-8,
+        "kinetic coke and actual element mass diverged"
+    );
+    assert!(
+        (out.cat_circulation_kg_s * out.delta_coke_wt_frac - out.coke_burn_kg_s).abs() < 1e-12
+    );
+
+    let flue = out.flue_gas;
+    let expected_heat = (flue.co2 as f64 * 12.011e-9 * 32_760.0
+        + flue.co as f64 * 12.011e-9 * 9_200.0
+        + atoms.h as f64 * 1.008e-9 * 119_900.0)
+        / input.step_seconds;
+    assert!((out.heat_generated_kw - expected_heat).abs() < 1e-8);
+    let oxygen = flue.co2 + flue.co / 2 + flue.h2o / 2 + flue.so2 + flue.o2_excess;
+    assert_eq!(flue.air_o2_in, oxygen);
+    let expected_air = oxygen as f64 * 31.998e-9 / input.step_seconds / 0.232;
+    assert!((out.air_required_kg_s - expected_air).abs() < 1e-12);
+
+    let removed = expected_air * card.cp_air_kj_kg_k * (out.regen_temp_k - input.air_inlet_k)
+        + out.oil_feed_kg_s * card.oil_heat_demand_kj_kg
+        + input.steam_kg_s * card.cp_steam_kj_kg_k * (input.rot_k - input.steam_inlet_k)
+        + input.cat_cooler_kw
+        + card.regen_heat_loss_kw;
+    assert!((removed - expected_heat).abs() / expected_heat < card.heat_balance_tol_rel);
+    let yields = integrate_four_lump_rk4(
+        &card.kinetics,
+        input.rot_k,
+        input.residence_s,
+        out.delta_coke_wt_frac,
+    );
+    assert!((yields.coke - out.yields.coke).abs() < 1e-7);
+}
+
+#[test]
+fn missing_atoms_cannot_supply_phantom_heat() {
+    let card = FccL1Card::default();
+    let weights = atomic_weights();
+    let mut hydrogen_starved = nominal_input();
+    hydrogen_starved.feed_h_umol = 4;
+    let error = card.solve(&hydrogen_starved, &weights).unwrap_err();
+    assert!(matches!(error, FccError::MaterialInfeasible { .. }));
+    assert_eq!(error.refusal_code(), Some(108));
+
+    let mut sulfur_overloaded = nominal_input();
+    sulfur_overloaded.feed_s_umol = 4_000_000_000;
+    sulfur_overloaded.s_to_coke_frac = 1.0;
+    assert!(matches!(
+        card.solve(&sulfur_overloaded, &weights),
+        Err(FccError::MaterialInfeasible { .. })
+    ));
+}
+
+#[test]
+fn infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root() {
+    let card = FccL1Card::default();
+    let weights = atomic_weights();
+    let mut input = nominal_input();
+    // At ROT+50 K the kinetic H demand exceeds this inventory, while the
+    // coupled root near 959 K burns less H and is inside the DEFAULT envelope.
+    input.feed_h_umol = 128_000_000;
+    let out = card.solve(&input, &weights).expect("search the feasible trial domain");
+    assert!((950.0..970.0).contains(&out.regen_temp_k));
+    assert!(out.burned_coke.h <= input.feed_h_umol);
+    assert!(out.hydrocarbon_products.h >= 0);
+    assert!(out.heat_residual_rel <= card.heat_balance_tol_rel);
+    let exact_mass_fg = out.burned_coke.mass_fg(&weights).unwrap();
+    assert!((out.coke_burn_kg_s - exact_mass_fg as f64 / 1e18).abs() < 1e-12);
+    assert_eq!(
+        out.hydrocarbon_products.add(out.flue_gas.elements()),
+        ElementInventoryUmol {
+            c: input.feed_c_umol,
+            h: input.feed_h_umol,
+            s: input.feed_s_umol,
+            n: input.feed_n_umol,
+            o: 2 * out.flue_gas.air_o2_in,
+        }
+    );
+}
+
+#[test]
+fn air_capacity_uses_the_same_oxygen_that_leaves_in_flue_species() {
+    let input = nominal_input();
+    let weights = atomic_weights();
+    let mut card = FccL1Card::default();
+    let out = card.solve(&input, &weights).unwrap();
+    card.air_blower_max_kg_s = out.air_required_kg_s;
+    assert_eq!(card.solve(&input, &weights).unwrap(), out);
+    card.air_blower_max_kg_s -= 1e-6;
+    assert!(matches!(
+        card.solve(&input, &weights),
+        Err(FccError::CapacityExceeded { .. })
+    ));
+}
+
+#[test]
+fn invalid_kinetics_and_kelvin_limits_refuse() {
+    let input = nominal_input();
+    let weights = atomic_weights();
+    for bad in [f64::NAN, f64::INFINITY, -1.0] {
+        let mut card = FccL1Card::default();
+        card.kinetics.k14_0 = bad;
+        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+        let mut card = FccL1Card::default();
+        card.kinetics.e14_j_mol = bad;
+        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+    }
+    let mut card = FccL1Card::default();
+    card.t_rg_min_k = -1.0;
+    assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+    let mut card = FccL1Card::default();
+    card.kinetics.k14_0 = f64::MAX;
+    card.kinetics.e14_j_mol = 0.0;
+    assert!(matches!(card.solve(&input, &weights), Err(FccError::HeatBalanceUnconverged)));
 }

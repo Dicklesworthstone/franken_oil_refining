@@ -31,7 +31,13 @@ impl SplitMix64 {
 
 fn run_100k_c0_chain(seed: u64) -> Digest32 {
     let mut rng = SplitMix64(seed);
-    let fcc = FccL1Card::default();
+    // Synthetic conservation envelope, not default FCC operating qualification:
+    // actual sulfur/nitrogen coke mass can require cooler beds and more circulation.
+    let fcc = FccL1Card {
+        t_rg_min_k: 850.0,
+        max_cat_to_oil: 30.0,
+        ..FccL1Card::default()
+    };
     let weights = fcc_support::atomic_weights();
     let ref_card = ReformerL1Card::default();
     let coker = DelayedCokerL1Card::default();

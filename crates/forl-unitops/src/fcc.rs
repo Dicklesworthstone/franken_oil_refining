@@ -8,6 +8,10 @@
 //!   solve equals burned coke; exact `i128` element amounts (C, H, S, N, O) close identically
 //!   to zero across hydrocarbon products + flue gas (`CO2`, `CO`, `H2O`, `SO2`, `N2`, `O2`)
 //!   using `forl_balance::IntegerApportioner` with no slack carbon or post-hoc distortion.
+//! - Each coupled trial admits one integer coke inventory. Its actual C/H combustion,
+//!   sulfur oxygen demand and elapsed time determine heat and air demand; an independent
+//!   float coke stream cannot supply heat. The retained L1 heat law includes C and H
+//!   combustion only (no new sulfur-heat correlation or thermal-reference qualification).
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
@@ -21,6 +25,8 @@ pub const FCC_L1_CARD_ID: &str = "card:fcc:l1:four-lump@1.0.0";
 
 /// Universal gas constant (J / (mol · K)).
 const R_GAS_J_MOL_K: f64 = 8.314_462_618;
+const AIR_O2_MASS_FRACTION: f64 = 0.232;
+const WEIGHT_SCALE: u64 = 1 << 52;
 
 /// Standard combustion heats (MJ / kg element, LHV basis; RR6 §4.1, BD-113):
 /// C -> CO2 = 32.76 MJ/kg C, C -> CO = 9.20 MJ/kg C, H -> H2O = 119.9 MJ/kg H.
@@ -218,9 +224,9 @@ pub struct FccStepInput {
     pub feed_h_umol: i128,
     pub feed_s_umol: i128,
     pub feed_n_umol: i128,
-    /// Fraction of feed sulfur that deposits on coke (`0..=0.3`), remainder goes to H2S/products.
+    /// Fraction of feed sulfur that deposits on coke (`0..=1`), remainder goes to H2S/products.
     pub s_to_coke_frac: f64,
-    /// Fraction of feed nitrogen that deposits on coke (`0..=0.5`).
+    /// Fraction of feed nitrogen that deposits on coke (`0..=1`).
     pub n_to_coke_frac: f64,
 }
 
@@ -238,6 +244,10 @@ pub enum FccError {
     CapacityExceeded {
         detail: String,
     },
+    /// FORL-REF-108: the kinetic coke cannot be supplied by the declared feed.
+    MaterialInfeasible {
+        detail: &'static str,
+    },
     HeatBalanceUnconverged,
     Apportionment(ApportionmentError),
     /// The pinned mass basis is missing a required weight or exceeds checked arithmetic.
@@ -251,6 +261,7 @@ impl FccError {
         match self {
             Self::OutsideEnvelopeOrIow { .. } => Some(110),
             Self::CapacityExceeded { .. } => Some(111),
+            Self::MaterialInfeasible { .. } => Some(108),
             Self::Inventory(InventoryError::Overflow) => Some(102),
             _ => None,
         }
@@ -271,6 +282,7 @@ impl fmt::Display for FccError {
             Self::InvalidCard { detail } => write!(f, "invalid FCC card: {detail}"),
             Self::OutsideEnvelopeOrIow { detail } => write!(f, "FORL-REF-110: {detail}"),
             Self::CapacityExceeded { detail } => write!(f, "FORL-REF-111: {detail}"),
+            Self::MaterialInfeasible { detail } => write!(f, "FORL-REF-108: {detail}"),
             Self::HeatBalanceUnconverged => {
                 write!(f, "coupled FCC heat-coke balance did not converge")
             }
@@ -302,6 +314,25 @@ pub struct ElementInventoryUmol {
 }
 
 impl ElementInventoryUmol {
+    /// Derive exact mass from the caller's pinned weights, converting this
+    /// card's micromoles to the stream ledger's nanomoles with checked arithmetic.
+    pub fn mass_fg(self, weights: &AtomicWeights) -> Result<i128, InventoryError> {
+        let mut elements = ElementInventory::default();
+        for (atomic_number, amount_umol) in [
+            (6usize, self.c),
+            (1, self.h),
+            (16, self.s),
+            (7, self.n),
+            (8, self.o),
+        ] {
+            elements.atoms_nmol[atomic_number] = amount_umol
+                .checked_mul(1_000)
+                .ok_or(InventoryError::Overflow)?;
+        }
+        weights.mass_fg(&elements)
+    }
+
+
     #[must_use]
     pub const fn add(self, rhs: Self) -> Self {
         Self {
@@ -314,7 +345,9 @@ impl ElementInventoryUmol {
     }
 }
 
-/// Exact integer regenerator flue-gas species (`µmol` per step; feeds `forl-emissions` `SourceClass::FccRegenerator`).
+/// Exact integer regenerator combustion species (`µmol` per step).
+/// Inert air nitrogen is implicit in the dry-air mass convention, not included
+/// in this composition. `n2_from_coke` tracks only nitrogen arriving in coke.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FlueGasUmol {
     pub co2: i128,
@@ -355,8 +388,11 @@ pub struct FccStepOutput {
     pub cat_to_oil: f64,
     pub cat_circulation_kg_s: f64,
     pub delta_coke_wt_frac: f64,
+    /// Actual weighted coke mass divided by the step duration.
     pub coke_burn_kg_s: f64,
+    /// Dry air from exact flue-gas O2, including coke sulfur and excess O2.
     pub air_required_kg_s: f64,
+    /// C/H heat from the same admitted coke and its actual CO/CO2 split.
     pub heat_generated_kw: f64,
     pub heat_removed_kw: f64,
     pub heat_residual_rel: f64,
@@ -433,6 +469,207 @@ pub fn integrate_four_lump_rk4(
     }
 }
 
+/// Canonical integer partition, including genuine zero and full allocations.
+fn coke_fraction(total: i128, fraction: f64, column: &'static str) -> Result<i128, FccError> {
+    if !fraction.is_finite() || !(0.0..=1.0).contains(&fraction) {
+        return Err(FccError::MaterialInfeasible {
+            detail: "kinetic coke requires more of an element than the feed supplies",
+        });
+    }
+    let weight = (fraction * WEIGHT_SCALE as f64).round_ties_even() as u64;
+    Ok(IntegerApportioner
+        .apportion(
+            Digest32::of(column, FCC_L1_CARD_ID.as_bytes()),
+            total,
+            &[
+                RecipientWeight {
+                    component: ComponentIx(0),
+                    weight: WEIGHT_SCALE - weight,
+                },
+                RecipientWeight {
+                    component: ComponentIx(1),
+                    weight,
+                },
+            ],
+        )
+        .map_err(FccError::Apportionment)?
+        .amounts[1])
+}
+
+fn coke_mass_share(
+    available: i128,
+    kg_per_unit: f64,
+    requested_kg: f64,
+    column: &'static str,
+) -> Result<i128, FccError> {
+    if requested_kg == 0.0 {
+        return Ok(0);
+    }
+    coke_fraction(
+        available,
+        requested_kg / (available as f64 * kg_per_unit),
+        column,
+    )
+}
+
+struct CokeBasis {
+    c_kg: f64,
+    h_kg: f64,
+    s_kg: f64,
+    n_kg: f64,
+    feed_kg: f64,
+    coke_s: i128,
+    coke_n: i128,
+}
+
+impl CokeBasis {
+    fn new(
+        input: &FccStepInput,
+        weights: &AtomicWeights,
+        feed_mass_fg: i128,
+        coke_s: i128,
+        coke_n: i128,
+    ) -> Result<Self, FccError> {
+        let unit_mass = |atomic_number: usize| {
+            let mut element = ElementInventory::default();
+            element.atoms_nmol[atomic_number] = 1_000;
+            let mass_fg = weights.mass_fg(&element).map_err(FccError::Inventory)?;
+            if mass_fg <= 0 {
+                return Err(FccError::InvalidCard {
+                    detail: "FCC atomic weights must be positive",
+                });
+            }
+            Ok(mass_fg as f64 / 1.0e18)
+        };
+        Ok(Self {
+            c_kg: unit_mass(6)?,
+            h_kg: unit_mass(1)?,
+            s_kg: if input.feed_s_umol == 0 { 0.0 } else { unit_mass(16)? },
+            n_kg: if input.feed_n_umol == 0 { 0.0 } else { unit_mass(7)? },
+            feed_kg: feed_mass_fg as f64 / 1.0e18,
+            coke_s,
+            coke_n,
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+struct CokeBurn {
+    products: ElementInventoryUmol,
+    coke: ElementInventoryUmol,
+    flue: FlueGasUmol,
+    kg_s: f64,
+    air_kg_s: f64,
+    heat_kw: f64,
+}
+
+impl FccL1Card {
+    /// The kinetic yield is a mass fraction of the whole feed, not the fraction
+    /// of feed carbon atoms diverted to coke. S/N are part of that coke mass;
+    /// after quantizing H and S/N, carbon fills only the remaining kinetic mass.
+    fn admit_coke(
+        &self,
+        input: &FccStepInput,
+        weights: &AtomicWeights,
+        basis: &CokeBasis,
+        coke_yield: f64,
+    ) -> Result<CokeBurn, FccError> {
+        let target_kg = basis.feed_kg * coke_yield;
+        let coke_s = basis.coke_s;
+        let coke_n = basis.coke_n;
+        // Groups of four H atoms give whole H2O and whole O2; leftover feed H
+        // stays in products. No unavailable hydrogen is silently clamped away.
+        let coke_h = coke_mass_share(
+            input.feed_h_umol / 4,
+            4.0 * basis.h_kg,
+            target_kg * self.coke_h_mass_frac,
+            "forl.fcc.apportion.h.v2",
+        )? * 4;
+        let noncarbon_kg = coke_h as f64 * basis.h_kg
+            + coke_s as f64 * basis.s_kg
+            + coke_n as f64 * basis.n_kg;
+        let coke_c = coke_mass_share(
+            input.feed_c_umol,
+            basis.c_kg,
+            target_kg - noncarbon_kg,
+            "forl.fcc.apportion.c.v2",
+        )?;
+        let coke = ElementInventoryUmol {
+            c: coke_c,
+            h: coke_h,
+            s: coke_s,
+            n: coke_n,
+            o: 0,
+        };
+        let actual_kg = coke.mass_fg(weights).map_err(FccError::Inventory)? as f64 / 1.0e18;
+        let mass_grain = basis.c_kg + 64.0 * f64::EPSILON * target_kg.abs();
+        if !target_kg.is_finite() || (actual_kg - target_kg).abs() > mass_grain {
+            return Err(FccError::MaterialInfeasible {
+                detail: "integer coke mass differs from the kinetic mass beyond its quantization grain",
+            });
+        }
+
+        // Even CO and H2O counts make air O2 exact whole micromoles.
+        let co = coke_fraction(
+            coke_c / 2,
+            self.mode.co_fraction(),
+            "forl.fcc.apportion.co.v2",
+        )? * 2;
+        let co2 = coke_c - co;
+        let h2o = coke_h / 2;
+        let overflow = || FccError::Apportionment(ApportionmentError::ProductOutOfRange);
+        let o2_stoich = co2
+            .checked_add(co / 2)
+            .and_then(|v| v.checked_add(h2o / 2))
+            .and_then(|v| v.checked_add(coke_s))
+            .ok_or_else(overflow)?;
+        let o2_excess =
+            (o2_stoich as f64 * self.mode.excess_o2_frac()).round_ties_even() as i128;
+        let air_o2_in = o2_stoich.checked_add(o2_excess).ok_or_else(overflow)?;
+        // FlueGasUmol::elements must also remain in the checked i128 domain.
+        air_o2_in.checked_mul(2).ok_or_else(overflow)?;
+        let flue = FlueGasUmol {
+            co2,
+            co,
+            h2o,
+            so2: coke_s,
+            n2_from_coke: coke_n / 2,
+            o2_excess,
+            air_o2_in,
+        };
+        let kg_s = actual_kg / input.step_seconds;
+        let air_oxygen = ElementInventoryUmol {
+            o: air_o2_in.checked_mul(2).ok_or_else(overflow)?,
+            ..ElementInventoryUmol::default()
+        };
+        let air_kg_s = (air_oxygen.mass_fg(weights).map_err(FccError::Inventory)? as f64 / 1.0e18)
+            / input.step_seconds
+            / AIR_O2_MASS_FRACTION;
+        let heat_kw = 1_000.0
+            * (co2 as f64 * basis.c_kg * DH_C_TO_CO2_MJ_KG
+                + co as f64 * basis.c_kg * DH_C_TO_CO_MJ_KG
+                + coke_h as f64 * basis.h_kg * DH_H_TO_H2O_MJ_KG)
+            / input.step_seconds;
+        if !kg_s.is_finite() || !air_kg_s.is_finite() || !heat_kw.is_finite() {
+            return Err(FccError::HeatBalanceUnconverged);
+        }
+        Ok(CokeBurn {
+            products: ElementInventoryUmol {
+                c: input.feed_c_umol - coke_c,
+                h: input.feed_h_umol - coke_h,
+                s: input.feed_s_umol - coke_s,
+                n: input.feed_n_umol - coke_n,
+                o: 0,
+            },
+            coke,
+            flue,
+            kg_s,
+            air_kg_s,
+            heat_kw,
+        })
+    }
+}
+
 impl FccL1Card {
     /// Coupled reactor–regenerator solve with exact integer element closure (§17.3, INV-PS-05).
     /// Feed mass and oil rate come only from the supplied step inventory, pinned
@@ -462,7 +699,9 @@ impl FccL1Card {
             || self.oil_heat_demand_kj_kg <= 0.0
             || !(0.0..0.5).contains(&self.coke_h_mass_frac)
             || self.regen_heat_loss_kw < 0.0
+            || self.rot_min_k <= 0.0
             || self.rot_min_k > self.rot_max_k
+            || self.t_rg_min_k <= 0.0
             || self.t_rg_min_k > self.t_rg_max_k
             || self.air_blower_max_kg_s <= 0.0
             || self.max_cat_to_oil <= 0.0
@@ -471,6 +710,20 @@ impl FccL1Card {
             || self.kinetics.activity <= 0.0
             || !self.kinetics.decay_kc.is_finite()
             || self.kinetics.decay_kc < 0.0
+            || [
+                self.kinetics.k12_0,
+                self.kinetics.k13_0,
+                self.kinetics.k14_0,
+                self.kinetics.k23_0,
+                self.kinetics.k24_0,
+                self.kinetics.e12_j_mol,
+                self.kinetics.e13_j_mol,
+                self.kinetics.e14_j_mol,
+                self.kinetics.e23_j_mol,
+                self.kinetics.e24_j_mol,
+            ]
+            .iter()
+            .any(|v| !v.is_finite() || *v < 0.0)
         {
             return Err(FccError::InvalidCard {
                 detail: "FCC card parameters must be finite and within physical bounds",
@@ -539,28 +792,28 @@ impl FccL1Card {
         // Riser heat duty supplied by circulating hot catalyst (kW).
         let q_riser_kw = oil_feed_kg_s * self.oil_heat_demand_kj_kg
             + input.steam_kg_s * self.cp_steam_kj_kg_k * (input.rot_k - input.steam_inlet_k);
-        if q_riser_kw <= 0.0 {
+        if !q_riser_kw.is_finite() || q_riser_kw <= 0.0 {
             return Err(FccError::InvalidCard {
                 detail: "riser heat demand must be positive",
             });
         }
 
-        // Combustion heat per kg coke (kJ / kg coke).
-        let x_h = self.coke_h_mass_frac;
-        let x_c = 1.0 - x_h;
-        let f_co2 = self.mode.co2_fraction();
-        let f_co = self.mode.co_fraction();
-        let dh_coke_kj_kg = 1_000.0
-            * (x_h * DH_H_TO_H2O_MJ_KG
-                + x_c * (f_co2 * DH_C_TO_CO2_MJ_KG + f_co * DH_C_TO_CO_MJ_KG));
-
-        // Stoichiometric dry air mass per kg coke (air is ~23.2 wt% O2).
-        // O2 per kg C: (32/12)*(f_co2 + 0.5*f_co); O2 per kg H: 8.0.
-        let o2_per_kg_coke = x_c * (32.0 / 12.011) * (f_co2 + 0.5 * f_co) + x_h * (16.0 / 2.016);
-        let air_per_kg_coke = (o2_per_kg_coke / 0.232) * (1.0 + self.mode.excess_o2_frac());
+        // Fixed S/N partitions are INCLUDED in kinetic coke mass. Quantize N
+        // pairs once so N2 formation remains exact without deleting odd atoms.
+        let coke_s = coke_fraction(
+            input.feed_s_umol,
+            input.s_to_coke_frac,
+            "forl.fcc.apportion.s.v2",
+        )?;
+        let coke_n = coke_fraction(
+            input.feed_n_umol / 2,
+            input.n_to_coke_frac,
+            "forl.fcc.apportion.n.v2",
+        )? * 2;
+        let coke_basis = CokeBasis::new(input, weights, feed_mass_fg, coke_s, coke_n)?;
 
         // Evaluate coupled residual f(T_rg) = Q_gen(T_rg) - Q_rem(T_rg) (kW).
-        let eval_at_trg = |t_rg: f64| -> (f64, FourLumpYields, f64, f64, f64, f64, f64, f64) {
+        let eval_at_trg = |t_rg: f64| -> Result<FccStepOutput, FccError> {
             let f_cat = q_riser_kw / (self.cp_cat_kj_kg_k * (t_rg - input.rot_k));
             let cat_to_oil = f_cat / oil_feed_kg_s;
             // Fixed-point inner convergence on delta_coke = y_coke(delta_coke) / cat_to_oil.
@@ -577,39 +830,137 @@ impl FccL1Card {
                     delta_coke,
                 );
             }
-            let m_coke = oil_feed_kg_s * yields.coke;
-            let f_air = m_coke * air_per_kg_coke;
-            let q_gen = m_coke * dh_coke_kj_kg;
-            let q_rem = f_air * self.cp_air_kj_kg_k * (t_rg - input.air_inlet_k)
+            let fractions = [
+                yields.unconverted_vgo,
+                yields.gasoline,
+                yields.gas,
+                yields.coke,
+            ];
+            if fractions
+                .iter()
+                .any(|y| !y.is_finite() || !(0.0..=1.0).contains(y))
+                || (fractions.iter().sum::<f64>() - 1.0).abs() > 1e-10
+            {
+                return Err(FccError::HeatBalanceUnconverged);
+            }
+            let burn = self.admit_coke(input, weights, &coke_basis, yields.coke)?;
+            let coke_residual = (f_cat * delta_coke - burn.kg_s).abs();
+            if !f_cat.is_finite()
+                || !cat_to_oil.is_finite()
+                || !coke_residual.is_finite()
+                || coke_residual > self.heat_balance_tol_rel * burn.kg_s.max(1e-30)
+            {
+                return Err(FccError::HeatBalanceUnconverged);
+            }
+            let q_rem = burn.air_kg_s * self.cp_air_kj_kg_k * (t_rg - input.air_inlet_k)
                 + q_riser_kw
                 + input.cat_cooler_kw
                 + self.regen_heat_loss_kw;
-            (
-                q_gen - q_rem,
+            if !q_rem.is_finite() {
+                return Err(FccError::HeatBalanceUnconverged);
+            }
+            Ok(FccStepOutput {
+                feed_mass_fg,
+                oil_feed_kg_s,
+                atomic_weights_digest: weights.digest(),
                 yields,
+                regen_temp_k: t_rg,
                 cat_to_oil,
-                f_cat,
-                delta_coke,
-                m_coke,
-                f_air,
-                q_gen,
-            )
+                cat_circulation_kg_s: f_cat,
+                delta_coke_wt_frac: burn.kg_s / f_cat,
+                coke_burn_kg_s: burn.kg_s,
+                air_required_kg_s: burn.air_kg_s,
+                heat_generated_kw: burn.heat_kw,
+                heat_removed_kw: q_rem,
+                heat_residual_rel: (burn.heat_kw - q_rem).abs() / burn.heat_kw.abs().max(1.0),
+                hydrocarbon_products: burn.products,
+                burned_coke: burn.coke,
+                flue_gas: burn.flue,
+            })
         };
 
-        // Bracket and bisect T_rg over (ROT + 50 K ..= 1250 K) so we detect IOW excursions honestly!
+        // Bracket beyond the IOW so excursions are reported, never clamped.
         let mut lo = input.rot_k + 50.0;
         let mut hi = 1_250.0;
         if lo >= hi {
             return Err(FccError::HeatBalanceUnconverged);
         }
-        let mut f_lo = eval_at_trg(lo).0;
-        let f_hi = eval_at_trg(hi).0;
-        if !f_lo.is_finite() || !f_hi.is_finite() || f_lo * f_hi > 0.0 {
+        let residual_at = |temperature| {
+            eval_at_trg(temperature)
+                .map(|trial| trial.heat_generated_kw - trial.heat_removed_kw)
+        };
+        let (mut f_lo, f_hi) = match (residual_at(lo), residual_at(hi)) {
+            (Ok(low), Ok(high)) => (low, high),
+            (low, high) => {
+                // An endpoint's kinetic coke may exceed available H, or carry
+                // less mass than its S/N, although an interior heat root is
+                // feasible. Search a fixed grid of material-feasible trials;
+                // never clamp a trial's material to manufacture a bracket.
+                let mut material_error = FccError::HeatBalanceUnconverged;
+                for endpoint in [low, high] {
+                    if let Err(error) = endpoint {
+                        match error {
+                            FccError::MaterialInfeasible { .. } => material_error = error,
+                            _ => return Err(error),
+                        }
+                    }
+                }
+                let mut previous: Option<(f64, f64)> = None;
+                let mut bracket = None;
+                let mut saw_feasible = false;
+                for sample in 0..=64 {
+                    let temperature = lo + (hi - lo) * f64::from(sample) / 64.0;
+                    match residual_at(temperature) {
+                        Ok(residual) => {
+                            saw_feasible = true;
+                            if residual == 0.0 {
+                                bracket = Some((temperature, temperature, residual, residual));
+                                break;
+                            }
+                            if let Some((last_temperature, last_residual)) = previous {
+                                if (last_residual > 0.0) != (residual > 0.0) {
+                                    bracket = Some((
+                                        last_temperature,
+                                        temperature,
+                                        last_residual,
+                                        residual,
+                                    ));
+                                    break;
+                                }
+                            }
+                            previous = Some((temperature, residual));
+                        }
+                        Err(FccError::MaterialInfeasible { .. }) => previous = None,
+                        Err(error) => return Err(error),
+                    }
+                }
+                let Some((new_lo, new_hi, low, high)) = bracket else {
+                    return Err(if saw_feasible {
+                        FccError::HeatBalanceUnconverged
+                    } else {
+                        material_error
+                    });
+                };
+                lo = new_lo;
+                hi = new_hi;
+                (low, high)
+            }
+        };
+        if !f_lo.is_finite()
+            || !f_hi.is_finite()
+            || (f_lo != 0.0 && f_hi != 0.0 && (f_lo > 0.0) == (f_hi > 0.0))
+        {
             return Err(FccError::HeatBalanceUnconverged);
+        }
+        if f_lo == 0.0 {
+            hi = lo;
+        } else if f_hi == 0.0 {
+            lo = hi;
         }
         for _ in 0..80 {
             let mid = 0.5 * (lo + hi);
-            let f_mid = eval_at_trg(mid).0;
+            let trial = eval_at_trg(mid)?;
+            let f_mid = trial.heat_generated_kw - trial.heat_removed_kw;
             if !f_mid.is_finite() {
                 return Err(FccError::HeatBalanceUnconverged);
             }
@@ -618,7 +969,7 @@ impl FccL1Card {
                 hi = mid;
                 break;
             }
-            if f_lo * f_mid <= 0.0 {
+            if (f_lo > 0.0) != (f_mid > 0.0) {
                 hi = mid;
             } else {
                 lo = mid;
@@ -626,15 +977,12 @@ impl FccL1Card {
             }
         }
         let t_rg = 0.5 * (lo + hi);
-        let (resid, yields, cat_to_oil, f_cat, delta_coke, m_coke, f_air, q_gen) =
-            eval_at_trg(t_rg);
-        let q_rem = q_gen - resid;
-        let heat_residual_rel = resid.abs() / q_gen.abs().max(1.0);
-        if heat_residual_rel > self.heat_balance_tol_rel {
+        let out = eval_at_trg(t_rg)?;
+        if out.heat_residual_rel > self.heat_balance_tol_rel {
             return Err(FccError::HeatBalanceUnconverged);
         }
 
-        // Enforce IOW and equipment limits (110 / 111) AFTER solving true physics (never clamp!).
+        // Enforce IOW and equipment limits after solving actual material/heat.
         if t_rg < self.t_rg_min_k || t_rg > self.t_rg_max_k {
             return Err(FccError::OutsideEnvelopeOrIow {
                 detail: format!(
@@ -643,190 +991,26 @@ impl FccL1Card {
                 ),
             });
         }
-        if f_air > self.air_blower_max_kg_s {
+        if out.air_required_kg_s > self.air_blower_max_kg_s {
             return Err(FccError::CapacityExceeded {
                 detail: format!(
-                    "regenerator air demand {f_air:.2} kg/s exceeds blower max {:.2} kg/s",
+                    "regenerator air demand {:.2} kg/s exceeds blower max {:.2} kg/s",
+                    out.air_required_kg_s,
                     self.air_blower_max_kg_s
                 ),
             });
         }
-        if cat_to_oil > self.max_cat_to_oil {
+        if out.cat_to_oil > self.max_cat_to_oil {
             return Err(FccError::CapacityExceeded {
                 detail: format!(
-                    "catalyst-to-oil ratio {cat_to_oil:.2} exceeds max {:.2}",
+                    "catalyst-to-oil ratio {:.2} exceeds max {:.2}",
+                    out.cat_to_oil,
                     self.max_cat_to_oil
                 ),
             });
         }
 
-        // Exact integer element apportionment (FE-35) over the coupled solution's own yields.
-        let apportioner = IntegerApportioner;
-        let scale = 1_000_000_000u64;
-        let coke_w = ((yields.coke * (scale as f64)).round() as u64).max(1);
-        let hc_w = scale.saturating_sub(coke_w).max(1);
-        let col_c = Digest32::of("forl.fcc.apportion.c.v1", FCC_L1_CARD_ID.as_bytes());
-        let split_c = apportioner
-            .apportion(
-                col_c,
-                input.feed_c_umol,
-                &[
-                    RecipientWeight {
-                        component: ComponentIx(0),
-                        weight: hc_w,
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(1),
-                        weight: coke_w,
-                    },
-                ],
-            )
-            .map_err(FccError::Apportionment)?;
-        let (hc_c, coke_c) = (split_c.amounts[0], split_c.amounts[1]);
-
-        // Coke H moles proportional to coke_h_mass_frac (rounded to integer weight, apportioned from feed_h).
-        // Ensure even H atoms on coke so burned coke forms exact whole H2O molecules without fractional O atoms!
-        let h_to_c_molar = (x_h / 1.008) / (x_c / 12.011);
-        let raw_coke_h = ((coke_c as f64) * h_to_c_molar).round() as i128;
-        let coke_h = (raw_coke_h.min(input.feed_h_umol).max(0)) & !1i128;
-
-        let s_coke_w = (input.s_to_coke_frac * (scale as f64)).round() as u64;
-        let coke_s = if input.feed_s_umol == 0 || s_coke_w == 0 {
-            0
-        } else if s_coke_w >= scale {
-            input.feed_s_umol
-        } else {
-            let col_s = Digest32::of("forl.fcc.apportion.s.v1", FCC_L1_CARD_ID.as_bytes());
-            apportioner
-                .apportion(
-                    col_s,
-                    input.feed_s_umol,
-                    &[
-                        RecipientWeight {
-                            component: ComponentIx(0),
-                            weight: scale - s_coke_w,
-                        },
-                        RecipientWeight {
-                            component: ComponentIx(1),
-                            weight: s_coke_w,
-                        },
-                    ],
-                )
-                .map_err(FccError::Apportionment)?
-                .amounts[1]
-        };
-        let hc_s = input.feed_s_umol - coke_s;
-
-        // Ensure even N atoms on coke so N -> N2 closes in exact integer molecules!
-        let n_coke_w = (input.n_to_coke_frac * (scale as f64)).round() as u64;
-        let coke_n = if input.feed_n_umol < 2 || n_coke_w == 0 {
-            0
-        } else if n_coke_w >= scale {
-            (input.feed_n_umol / 2) * 2
-        } else {
-            let col_n = Digest32::of("forl.fcc.apportion.n.v1", FCC_L1_CARD_ID.as_bytes());
-            let pairs = input.feed_n_umol / 2;
-            let coke_pairs = apportioner
-                .apportion(
-                    col_n,
-                    pairs,
-                    &[
-                        RecipientWeight {
-                            component: ComponentIx(0),
-                            weight: scale - n_coke_w,
-                        },
-                        RecipientWeight {
-                            component: ComponentIx(1),
-                            weight: n_coke_w,
-                        },
-                    ],
-                )
-                .map_err(FccError::Apportionment)?
-                .amounts[1];
-            coke_pairs * 2
-        };
-        let hc_n = input.feed_n_umol - coke_n;
-
-        // Burn coke C -> CO2 + CO using exact integer apportionment; keep CO even so O2 is exact whole µmol!
-        let co_w = (f_co * (scale as f64)).round() as u64;
-        let co_pairs = if co_w == 0 || coke_c < 2 {
-            0
-        } else {
-            let col_co = Digest32::of("forl.fcc.apportion.co.v1", FCC_L1_CARD_ID.as_bytes());
-            apportioner
-                .apportion(
-                    col_co,
-                    coke_c / 2,
-                    &[
-                        RecipientWeight {
-                            component: ComponentIx(0),
-                            weight: scale.saturating_sub(co_w).max(1),
-                        },
-                        RecipientWeight {
-                            component: ComponentIx(1),
-                            weight: co_w,
-                        },
-                    ],
-                )
-                .map_err(FccError::Apportionment)?
-                .amounts[1]
-        };
-        let co = co_pairs * 2;
-        let co2 = coke_c - co;
-        // Ensure H2O is even so 2 H2 + O2 -> 2 H2O consumes exact integer O2!
-        let h2o = (coke_h / 2) & !1i128;
-        let coke_h_exact = h2o * 2;
-        let hc_h_exact = input.feed_h_umol - coke_h_exact;
-        let so2 = coke_s;
-        let n2_from_coke = coke_n / 2;
-
-        // Exact stoichiometric O2 consumed: CO2 + CO/2 + H2O/2 + SO2.
-        let o2_stoich = co2 + (co / 2) + (h2o / 2) + so2;
-        let o2_excess = ((o2_stoich as f64) * self.mode.excess_o2_frac()).round() as i128;
-        let air_o2_in = o2_stoich + o2_excess;
-
-        let hydrocarbon_products = ElementInventoryUmol {
-            c: hc_c,
-            h: hc_h_exact,
-            s: hc_s,
-            n: hc_n,
-            o: 0,
-        };
-        let burned_coke = ElementInventoryUmol {
-            c: coke_c,
-            h: coke_h_exact,
-            s: coke_s,
-            n: coke_n,
-            o: 0,
-        };
-        let flue_gas = FlueGasUmol {
-            co2,
-            co,
-            h2o,
-            so2,
-            n2_from_coke,
-            o2_excess,
-            air_o2_in,
-        };
-
-        Ok(FccStepOutput {
-            feed_mass_fg,
-            oil_feed_kg_s,
-            atomic_weights_digest: weights.digest(),
-            yields,
-            regen_temp_k: t_rg,
-            cat_to_oil,
-            cat_circulation_kg_s: f_cat,
-            delta_coke_wt_frac: delta_coke,
-            coke_burn_kg_s: m_coke,
-            air_required_kg_s: f_air,
-            heat_generated_kw: q_gen,
-            heat_removed_kw: q_rem,
-            heat_residual_rel,
-            hydrocarbon_products,
-            burned_coke,
-            flue_gas,
-        })
+        Ok(out)
     }
 }
 
@@ -846,4 +1030,85 @@ pub fn delta_base_yield(base: f64, deltas_and_activities: &[(f64, f64)]) -> f64 
 #[must_use]
 pub fn subpart_y_eq_y8_co2_tonnes(q_bbl: f64, cbf_kg_per_bbl: f64, carbon_fraction: f64) -> f64 {
     q_bbl * cbf_kg_per_bbl * 0.001 * carbon_fraction * (44.0 / 12.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn admitted_burn_matches_independent_atom_and_energy_example() {
+        // Exactly 1,000 C + 400 H + 50 S + 20 N micromoles in coke,
+        // split into 900 CO2 + 100 CO + 200 H2O + 50 SO2 + 10 N2.
+        let weights = AtomicWeights::new(
+            Digest32::of("forl.fcc.test.weights.v1", b"independent atom example"),
+            &[
+                (1, 1_008_000),
+                (6, 12_011_000),
+                (7, 14_007_000),
+                (8, 15_999_000),
+                (16, 32_060_000),
+            ],
+        )
+        .unwrap();
+        let target_kg = 0.000_014_297_340;
+        let card = FccL1Card {
+            coke_h_mass_frac: 400.0 * 1.008e-9 / target_kg,
+            mode: RegeneratorMode::PartialBurn {
+                co_to_co2_ratio: 1.0 / 9.0,
+            },
+            ..FccL1Card::default()
+        };
+        let input = FccStepInput {
+            steam_kg_s: 0.0,
+            steam_inlet_k: 473.15,
+            rot_k: 798.15,
+            residence_s: 3.0,
+            air_inlet_k: 423.15,
+            cat_cooler_kw: 0.0,
+            step_seconds: 2.0,
+            feed_c_umol: 10_000,
+            feed_h_umol: 4_000,
+            feed_s_umol: 500,
+            feed_n_umol: 200,
+            s_to_coke_frac: 0.1,
+            n_to_coke_frac: 0.1,
+        };
+        let feed_mass_fg = ElementInventoryUmol {
+            c: input.feed_c_umol,
+            h: input.feed_h_umol,
+            s: input.feed_s_umol,
+            n: input.feed_n_umol,
+            o: 0,
+        }
+        .mass_fg(&weights)
+        .unwrap();
+        let basis = CokeBasis::new(&input, &weights, feed_mass_fg, 50, 20).unwrap();
+        let burn = card.admit_coke(&input, &weights, &basis, 0.1).unwrap();
+        assert_eq!(
+            burn.coke,
+            ElementInventoryUmol {
+                c: 1_000,
+                h: 400,
+                s: 50,
+                n: 20,
+                o: 0,
+            }
+        );
+        assert_eq!(
+            burn.flue,
+            FlueGasUmol {
+                co2: 900,
+                co: 100,
+                h2o: 200,
+                so2: 50,
+                n2_from_coke: 10,
+                o2_excess: 0,
+                air_o2_in: 1_100,
+            }
+        );
+        assert!((burn.kg_s - 0.000_007_148_670).abs() < 1e-18);
+        assert!((burn.heat_kw - 0.206_763_062).abs() < 1e-12);
+        assert!((burn.air_kg_s - 1_100.0 * 31.998e-9 / 2.0 / 0.232).abs() < 1e-18);
+    }
 }
