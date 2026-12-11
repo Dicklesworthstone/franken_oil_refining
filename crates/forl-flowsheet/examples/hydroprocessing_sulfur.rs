@@ -4,6 +4,8 @@
 //! actual NH3 and H2S loads, and only residual air reaches the incinerator.
 //! Oil, residue gas, flash gas and stripped water are non-air exports. The
 //! final stack alone enters the physical emissions ledger.
+//! `run_parcel` charges the CHNS overhead of a real TBP cut. Its residue
+//! belongs to a separate outlet and never enters this train.
 //!
 //! All coefficients are synthetic. This example prescribes temperatures and
 //! phase routes and omits amine regeneration, TGTU recycle, NOx and permitting.
@@ -15,7 +17,9 @@ mod material;
 #[path = "hydroprocessing_sulfur/recovery.rs"]
 mod recovery;
 
-pub use material::{CH4, CHARGE_UMOL, CO, CO2, H2, H2S, N2, NH3, O2, OIL, SO2, SULFUR, WATER};
+pub use material::{
+    CH4, CHARGE_UMOL, CO, CO2, H2, H2S, N2, NH3, O2, OIL, SO2, SULFUR, WATER, atomic_weights,
+};
 use material::{HIGH_PA, LOW_PA, Materials};
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_emissions::{EmissionError, PhysicalEmissions, Pollutant};
@@ -32,6 +36,7 @@ use forl_flowsheet::{
     FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError,
     StepContext, UnitNode,
 };
+use forl_unitops::slate::CrudeParcel;
 use std::collections::BTreeMap;
 
 pub const WASH_UMOL: i64 = 30_000_000;
@@ -87,6 +92,8 @@ impl ExampleError {
 #[derive(Debug)]
 pub enum CaseError {
     InvalidSettings,
+    UnsupportedOverhead,
+    Charge(HydrotreaterKernelError),
     Plant(RunError<ExampleError>),
     Emissions(EmissionError),
 }
@@ -130,6 +137,24 @@ pub fn with_prepared<R>(
         &HydrotreaterKernel<'_>,
     ) -> R,
 ) -> Result<R, CaseError> {
+    with_charge(None, s, execute)
+}
+
+/// Set up the same eleven units and activity-capable HDS service for either
+/// the reference charge or a particular assay. All parcel-specific inventory,
+/// refractory sulfur, caloric and operation pins are rebuilt together.
+pub fn with_charge<R>(
+    parcel: Option<&CrudeParcel>,
+    s: Settings,
+    execute: impl FnOnce(
+        FlowsheetGraph,
+        &ComponentLayout,
+        &AtomicWeights,
+        &BTreeMap<Port, ProcessStream>,
+        &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        &HydrotreaterKernel<'_>,
+    ) -> R,
+) -> Result<R, CaseError> {
     if !(0..=5_000_000).contains(&s.hydrogen_umol)
         || !(0..=7_500_000).contains(&s.steam_umol)
         || !(0..=4_000_000).contains(&s.oxygen_umol)
@@ -137,12 +162,27 @@ pub fn with_prepared<R>(
     {
         return Err(CaseError::InvalidSettings);
     }
-    let m = Materials::with_sulfur();
-    let oil = m.feed(
-        OIL, MaterialAmount::Attributed { bulk_umol: CHARGE_UMOL, ash_ug: 0 },
+    let (m, bulk_umol) = if let Some(parcel) = parcel {
+        let charge = parcel.overhead();
+        let [carbon, hydrogen, _, _, oxygen, nickel, vanadium] = charge.bulk_umol;
+        // This synthetic card has no pathway for the other assay accounts.
+        // Refuse unsupported material instead of discarding it from the feed.
+        if carbon <= 0 || hydrogen <= 0 || oxygen != 0 || nickel != 0 || vanadium != 0
+            || charge.ash_ug != 0 || charge.organic_chlorine_nmol != 0
+        {
+            return Err(CaseError::UnsupportedOverhead);
+        }
+        (Materials::for_parcel(parcel.digest()), charge.bulk_umol)
+    } else {
+        (Materials::with_sulfur(), CHARGE_UMOL)
+    };
+    let oil = m.try_feed(
+        OIL, MaterialAmount::Attributed { bulk_umol, ash_ug: 0 },
         300.0, HIGH_PA, Liquid,
+    ).map_err(|e| CaseError::Charge(HydrotreaterKernelError::Caloric(e)))?;
+    let hds = MapError::new(
+        m.try_hds(&oil.inventory, 600.0).map_err(CaseError::Charge)?, ExampleError::Hds,
     );
-    let hds = MapError::new(m.hds(&oil.inventory, 600.0), ExampleError::Hds);
     let hdn = MapError::new(m.hdn(), ExampleError::Hdn);
     let sep = MapError::new(
         m.separator("card:gasplant:l1:series-oil@0.1.0", HIGH_PA, &[H2, H2S, NH3]),
@@ -233,8 +273,30 @@ pub fn emissions(plant: &FlowsheetResult) -> Result<PhysicalEmissions, EmissionE
     recovery::emissions(&Materials::with_sulfur(), plant)
 }
 
+/// A stale revision produces a different layout even if all amounts match.
+/// The emissions owner checks the inventory against this exact layout.
+pub fn parcel_emissions(
+    parcel: &CrudeParcel,
+    plant: &FlowsheetResult,
+) -> Result<PhysicalEmissions, EmissionError> {
+    if !plant.products.contains_key(&port("INCINERATOR", 0)) {
+        return Err(EmissionError::MissingAirOutlet(forl_emissions::OutletId {
+            unit: id("INCINERATOR"), port: 0,
+        }));
+    }
+    recovery::emissions(&Materials::for_parcel(parcel.digest()), plant)
+}
+
 pub fn run_case(s: Settings) -> Result<Case, CaseError> {
-    let plant = with_prepared(s, |graph, layout, weights, feeds, kernels, _| {
+    run_charge(None, s)
+}
+
+pub fn run_parcel(parcel: &CrudeParcel, s: Settings) -> Result<Case, CaseError> {
+    run_charge(Some(parcel), s)
+}
+
+fn run_charge(parcel: Option<&CrudeParcel>, s: Settings) -> Result<Case, CaseError> {
+    let plant = with_charge(parcel, s, |graph, layout, weights, feeds, kernels, _| {
         let mut meter = Meter(kernels.len() as u64);
         graph.run(StepContext {
             step: SimTimeNs(0), layout, weights, feeds,
@@ -243,7 +305,10 @@ pub fn run_case(s: Settings) -> Result<Case, CaseError> {
             energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
         }, &FlowsheetState::default(), kernels)
     })?.map_err(CaseError::Plant)?;
-    let emissions = emissions(&plant).map_err(CaseError::Emissions)?;
+    let emissions = match parcel {
+        Some(parcel) => parcel_emissions(parcel, &plant),
+        None => emissions(&plant),
+    }.map_err(CaseError::Emissions)?;
     Ok(Case { plant, emissions })
 }
 
@@ -286,6 +351,8 @@ fn main() -> Result<(), String> {
             "refusal {:?}: {error:?}", error.refusal_code_with(ExampleError::refusal_code),
         ),
         CaseError::Emissions(error) => format!("emissions: {error:?}"),
+        CaseError::UnsupportedOverhead => "unsupported oil charge".to_string(),
+        CaseError::Charge(error) => format!("oil charge: {error:?}"),
         CaseError::InvalidSettings => "invalid settings".to_string(),
     })?;
     let oil = case.oil_atoms();

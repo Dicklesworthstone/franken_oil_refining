@@ -12,6 +12,10 @@ forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
 
 [dev-dependencies]
+# Synthetic TBP assays and time-qualified cuts used by the slate examples.
+forl-assay.workspace = true
+forl-basis.workspace = true
+forl-types.workspace = true
 # Composition-only projection of converged air outlets. Neither K4 library
 # imports the other; this edge serves the example and its integration tests.
 forl-emissions.workspace = true

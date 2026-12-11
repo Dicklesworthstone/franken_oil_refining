@@ -574,11 +574,14 @@ dependencies = [
 name = "forl-flowsheet"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-balance",
+ "forl-basis",
  "forl-emissions",
  "forl-stream",
  "forl-tankage",
  "forl-thermo-bridge",
+ "forl-types",
  "forl-unitops",
 ]
 

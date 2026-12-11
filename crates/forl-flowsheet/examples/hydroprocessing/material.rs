@@ -1,14 +1,16 @@
 //! Synthetic two-bed charge and common caloric reference for the six-unit train.
 
 use forl_flowsheet::network::caloric::{
-    CaloricCard, CaloricCoefficients, CaloricDomain, CaloricPackage, CaloricPhase,
+    CaloricCard, CaloricCoefficients, CaloricDomain, CaloricError, CaloricPackage, CaloricPhase,
 };
 use forl_flowsheet::network::gas_plant::GasPlantState;
 use forl_flowsheet::network::gas_plant::absorber::{
     AbsorberKernel, AbsorberModel, AbsorberOperation,
 };
 use forl_flowsheet::network::hdn::{HdnKernel, HdnOperation};
-use forl_flowsheet::network::hydrotreater::{HydrotreaterKernel, HydrotreaterOperation};
+use forl_flowsheet::network::hydrotreater::{
+    HydrotreaterKernel, HydrotreaterKernelError, HydrotreaterOperation,
+};
 use forl_flowsheet::network::stripping::{StrippingOperation, SwsKernel};
 use forl_flowsheet::network::thermal::{PtFlashSettings, ThermalFlashKernel, ThermalFlashModel};
 use forl_flowsheet::network::*;
@@ -57,17 +59,31 @@ pub struct Materials {
     pub(super) caloric: CaloricPackage,
 }
 
+/// Shared synthetic weight edition across the hydroprocessing and residue legs.
+/// A new crude revision changes the oil characterization, never these weights.
+pub fn atomic_weights() -> AtomicWeights {
+    AtomicWeights::new(Digest32::of("forl.hydroprocessing.layout", b"v1"), &[
+        (1, 1_000_000), (6, 12_000_000), (7, 14_000_000),
+        (8, 16_000_000), (16, 32_000_000),
+    ]).unwrap()
+}
+
 impl Materials {
     pub fn new() -> Self {
-        Self::build(false)
+        Self::build(false, None)
     }
 
     #[allow(dead_code)]
     pub fn with_sulfur() -> Self {
-        Self::build(true)
+        Self::build(true, None)
     }
 
-    fn build(sulfur: bool) -> Self {
+    #[allow(dead_code)]
+    pub fn for_parcel(parcel: Digest32) -> Self {
+        Self::build(true, Some(parcel))
+    }
+
+    fn build(sulfur: bool, parcel: Option<Digest32>) -> Self {
         let revision = DependencyRef {
             kind: ReferenceKind::parse("synthetic").unwrap(),
             digest: Digest32::of("forl.hydroprocessing.layout", b"v1"),
@@ -79,7 +95,12 @@ impl Materials {
         };
         let oil = ComponentKind::Pseudocomponent {
             cut: ReferenceKind::parse("sour-diesel").unwrap(),
-            characterization: revision.clone(),
+            characterization: match parcel {
+                Some(digest) => DependencyRef {
+                    kind: ReferenceKind::parse("assay-overhead").unwrap(), digest,
+                },
+                None => revision.clone(),
+            },
         };
         let mut slots = vec![
             (OIL, oil),
@@ -114,10 +135,7 @@ impl Materials {
             ]);
         }
         let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
-        let weights = AtomicWeights::new(revision.digest, &[
-            (1, 1_000_000), (6, 12_000_000), (7, 14_000_000),
-            (8, 16_000_000), (16, 32_000_000),
-        ]).unwrap();
+        let weights = atomic_weights();
         let mut identity = Encoder::new();
         identity.field(layout.digest().as_bytes());
         identity.field(weights.digest().as_bytes());
@@ -162,14 +180,37 @@ impl Materials {
         &self, ix: ComponentIx, amount: MaterialAmount, temperature_k: f64,
         pressure_pa: f64, phase: CaloricPhase,
     ) -> ProcessStream {
-        let inventory = StreamInventory::new(&self.layout, [(ix, amount)], []).unwrap();
+        self.try_feed(ix, amount, temperature_k, pressure_pa, phase).unwrap()
+    }
+
+    pub fn try_feed(
+        &self, ix: ComponentIx, amount: MaterialAmount, temperature_k: f64,
+        pressure_pa: f64, phase: CaloricPhase,
+    ) -> Result<ProcessStream, CaloricError> {
+        let inventory = StreamInventory::new(&self.layout, [(ix, amount)], [])
+            .map_err(CaloricError::Inventory)?;
         let enthalpy = self.caloric.evaluate(
             &self.layout, &inventory, &self.weights, temperature_k, pressure_pa, phase,
-        ).unwrap().enthalpy;
-        ProcessStream { inventory, enthalpy }
+        )?.enthalpy;
+        Ok(ProcessStream { inventory, enthalpy })
     }
 
     pub fn hds(&self, oil: &StreamInventory, temperature_k: f64) -> HydrotreaterKernel<'_> {
+        self.try_hds(oil, temperature_k).unwrap()
+    }
+
+    pub fn try_hds(
+        &self, oil: &StreamInventory, temperature_k: f64,
+    ) -> Result<HydrotreaterKernel<'_>, HydrotreaterKernelError> {
+        let Some(MaterialAmount::Attributed { bulk_umol, .. }) = oil.rows().get(&OIL) else {
+            return Err(HydrotreaterKernelError::InvalidOperation);
+        };
+        // Synthetic refractory share is 20% of this charge's sulfur. Settle
+        // once to the nearest µmol rather than reusing another grade's amount.
+        let sulfur = bulk_umol[2];
+        let hard = sulfur / 5 + i64::from(sulfur % 5 >= 3);
+        let refractory = RefractorySulfur::new(&self.layout, oil, [(OIL, hard)])
+            .map_err(HydrotreaterKernelError::Hydrotreater)?;
         let source = self.card("card:ht:l1:series-hds@0.1.0");
         let kinetics = HdsKinetics::new(
             HdsCoefficients {
@@ -195,14 +236,13 @@ impl Materials {
             kinetics, [1.0, 3.0], 1_000_000_000,
         ).unwrap();
         HydrotreaterKernel::new(
-            &self.layout, source, reactor,
-            RefractorySulfur::new(&self.layout, oil, [(OIL, 200_000)]).unwrap(),
+            &self.layout, source, reactor, refractory,
             &self.weights, &self.caloric, [H2, H2S],
             HydrotreaterOperation {
                 temperature_k, pressure_pa: HIGH_PA, lhsv_per_hour: 1.0,
                 activity: 1.0, heat_duty_j: DUTY_J,
             },
-        ).unwrap()
+        )
     }
 
     pub fn hdn(&self) -> HdnKernel<'_> {
