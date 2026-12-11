@@ -30,6 +30,7 @@ pub mod reformer;
 pub mod reformer_smith;
 pub mod response;
 pub mod separation;
+pub mod slate;
 pub mod smr;
 pub mod sru;
 pub mod sws;
