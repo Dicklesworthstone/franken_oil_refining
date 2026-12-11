@@ -7,6 +7,7 @@
 //! without interpolation, a market price model, or a continuous LP claim.
 
 pub mod relief;
+pub mod valuation;
 
 use crate::network::{Digest32, Encoder, Stop, UnitId, WorkMeter, WorkUnits};
 use forl_unitops::slate::CrudeParcel;

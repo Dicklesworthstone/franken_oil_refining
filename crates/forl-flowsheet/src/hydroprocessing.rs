@@ -62,6 +62,23 @@ fn allowance(total: i128, limit: u32) -> i128 {
 }
 
 impl ProductLimits {
+    fn conformance(self, sample: &OilQuality) -> (bool, bool) {
+        if self.validate().is_err() || sample.oil_fg <= 0 || sample.sulfur_fg < 0
+            || sample.nitrogen_fg < 0 || sample.sulfur_fg > sample.oil_fg - sample.nitrogen_fg
+        {
+            return (false, false);
+        }
+        (
+            sample.sulfur_fg <= allowance(sample.oil_fg, self.sulfur_ppbw),
+            sample.nitrogen_fg <= allowance(sample.oil_fg, self.nitrogen_ppbw),
+        )
+    }
+
+    /// Use the same unrounded final oil grade for dispatch and valuation.
+    pub fn accepts(self, sample: &OilQuality) -> bool {
+        self.conformance(sample) == (true, true)
+    }
+
     fn validate(self) -> Result<(), QualityError> {
         if i128::from(self.sulfur_ppbw.max(self.nitrogen_ppbw)) > BILLION {
             return Err(QualityError::InvalidLimits);
@@ -426,8 +443,7 @@ impl HydroprocessingCampaign {
             let sample = limits.measure(
                 context.layout, context.weights, &accepted.result.products[&self.oil].inventory,
             ).map_err(Quality)?;
-            let sulfur_ok = sample.sulfur_fg <= allowance(sample.oil_fg, limits.sulfur_ppbw);
-            let nitrogen_ok = sample.nitrogen_fg <= allowance(sample.oil_fg, limits.nitrogen_ppbw);
+            let (sulfur_ok, nitrogen_ok) = limits.conformance(&sample);
             trials.push(Trial {
                 wabt_k, outcome: TrialOutcome::Quality { sample, sulfur_ok, nitrogen_ok },
             });
