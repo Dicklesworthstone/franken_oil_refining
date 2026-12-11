@@ -7,6 +7,9 @@ use forl_gym_contract::{
 use forl_gym_contract::observation_types::{ObservationCitation, ObservationKey};
 use forl_observe::{AccessClass, ChannelDefinition, ChannelId, FreshnessPolicy};
 
+#[path = "rounds/recovery.rs"]
+mod recovery;
+
 fn round_priority() -> PriorityOrder {
     PriorityOrder::canonical(vec!["Planner".into(), "Scheduler".into()]).unwrap()
 }

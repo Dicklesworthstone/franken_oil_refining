@@ -1318,6 +1318,66 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
 ```
 
+## Recovering stalled native actor rounds
+
+`WakeRound::new_with_recovery` adds an explicit `WakeRecoveryPolicy` to the
+issued identity: a nonzero wall cap and zero to two permitted redeliveries. This
+is transport recovery under the existing explicit M1 zero-simulated-latency
+model, not an implementation of modeled service latency or provider outages.
+The original `new` constructor remains available for already-complete scripted
+hosts; it makes no timeout-recovery guarantee.
+
+The trusted host supplies `WakeRecoveryInput` events. Elapsed milliseconds are
+measured from the original publication, never from a reconnect, and cannot go
+backward within one seat. Before the cap, a transport failure returns the exact
+saved `ActorWake`, without publishing another observation or spending a wake
+credit. Once the declared redelivery allowance is exhausted, the next failure
+finishes that seat with one built-in `NativeCommand::Abstain`. Reaching the wall
+cap does the same; equality is late. A late batch is discarded before payload
+inspection and retained only as a wall-cap event. The first structurally valid
+on-time batch is final, including when later native admission needs a retry or
+Class 9 refuses an individual action. Duplicate/late calls cannot replace it.
+Raw `accept` is disabled on recoverable rounds so it cannot bypass the cap.
+
+Collection and replay never consult a clock. At most three accepted inputs per
+seat and one independent `HostDeadline` are retained. Rejected requests do not
+grow the log. Every state transition charges work before publishing its reply
+and recovery record together. `recovery_log` takes a bounded owned copy;
+`replay` restores it atomically onto the same fresh issued roster and policy,
+including a partial collection's remaining retries. The host must retain this
+log alongside the native checkpoint because external collection is deliberately
+outside the simulation. Native queue/work failure does not consume either the
+collected responses or the immutable completed submission.
+
+Canonical history and host recovery have separate identities. A round's
+`canonical_digest`, and its `CompletedWakeRound::digest`, bind the final moves
+and timeout conduct, but not elapsed readings or harmless redeliveries.
+`WakeRound::digest` and `CompletedWakeRound::host_digest` also bind transport
+diagnostics. Only the canonical completion belongs in native driver history.
+`completions` identifies each seat's terminal outcome; `wake_timeouts` counts
+timeouts separately from voluntary abstentions. Conduct publishes with atomic
+native admission, never while responses are merely collected.
+
+An independent `HostDeadline` invalidates collection and makes `finish` refuse
+with that distinct error. It invents no seat abstentions or conduct charges.
+It cannot revoke a previously cloned completed submission; the enclosing host
+must suppress admission after its independent execution deadline.
+The caller remains responsible for the enclosing execution/season deadline,
+authentication, live clock sampling and keeping recovery state away from actors.
+These in-memory records are not signed usage receipts or a durable transport
+codec. This advances the native mechanism needed by BD-344; it does not close
+the complete bridge or assert a qualification gate.
+
+Fifteen regression sources cover retry exhaustion, unchanged deliveries,
+deadline races, finality, authentication, independent arrival order, canonical
+identity, partial/complete replay, isolated forks, work-stop atomicity and host
+deadline handling. Source/API review and whitespace checks were completed;
+native compilation and execution remain pending on RCH/DSR:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+```
+
 ## Concurrent actors controlling the native product tank
 
 `examples/concurrent_dispatch.rs` connects the complete-round protocol to the

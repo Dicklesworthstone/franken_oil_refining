@@ -2,7 +2,8 @@
 //!
 //! Keep this buffer outside `OperationalSimulation::admit_input`: individual
 //! arrivals are not canonical simulation events. Once every issued seat has
-//! replied, submit the complete cohort in one native transaction. The native
+//! replied or reached its declared recovery outcome, submit the complete cohort
+//! in one native transaction. The native
 //! coordinator independently checks that its entire outstanding roster is
 //! present and rechecks every command at Class 9.
 //!
@@ -22,6 +23,9 @@ use forl_gym_contract::DecisionServiceModel;
 use forl_gym_contract::canon::Canon;
 use forl_gym_contract::observation_types::{Digest32, Encoder, SeatId, SimTimeNs, TimeAxis, WorldId};
 use std::collections::BTreeMap;
+
+pub(super) mod recovery;
+use recovery::{RecoveryState, WakeCompletion};
 
 const MAX_ROUND_MOVES_PER_SEAT: u8 = 64;
 
@@ -63,6 +67,14 @@ pub enum WakeRoundError {
     InvalidActorWake { seat: SeatId },
     InvalidWake,
     AlreadySubmitted,
+    InvalidRecoveryPolicy,
+    RecoveryNotEnabled,
+    RecoveryEventRequired,
+    TimeRegression,
+    DeadlineNotReached,
+    RecoveryMismatch,
+    RecoveryAlreadyStarted,
+    HostDeadline,
     Batch(DecisionAdmissionError),
     Incomplete { pending: usize },
     WorkStopped(Stop),
@@ -112,6 +124,7 @@ pub struct WakeRound<A> {
     limits: WakeRoundLimits,
     order: Vec<SeatId>,
     members: BTreeMap<SeatId, Member<A>>,
+    recovery: Option<RecoveryState<A>>,
 }
 
 /// An immutable complete cohort, ordered by declared role, seat and original
@@ -123,7 +136,9 @@ pub struct CompletedWakeRound<A> {
     world: WorldId,
     at: SimTimeNs,
     digest: Digest32,
+    host_digest: Digest32,
     batches: Vec<DecisionBatch<NativeCommand<A>>>,
+    completions: Vec<WakeCompletion>,
 }
 
 impl<A> CompletedWakeRound<A> {
@@ -131,6 +146,13 @@ impl<A> CompletedWakeRound<A> {
     pub fn world(&self) -> &WorldId { &self.world }
     pub const fn at(&self) -> SimTimeNs { self.at }
     pub const fn digest(&self) -> Digest32 { self.digest }
+    /// Recovery diagnostics, including elapsed wall readings and deliveries.
+    /// Keep this outside canonical native history and actor projections.
+    pub const fn host_digest(&self) -> Digest32 { self.host_digest }
+    pub fn completions(&self) -> &[WakeCompletion] { &self.completions }
+    pub fn wake_timeouts(&self) -> usize {
+        self.completions.iter().filter(|completion| completion.timed_out()).count()
+    }
     pub fn batches(&self) -> &[DecisionBatch<NativeCommand<A>>] { &self.batches }
     pub fn into_batches(self) -> Vec<DecisionBatch<NativeCommand<A>>> { self.batches }
 }
@@ -204,7 +226,7 @@ impl<A: DecisionAction> WakeRound<A> {
             identity.field(&row.into_bytes());
         }
         let id = Digest32::of("forl.native-wake-round.logical.v1", &identity.into_bytes());
-        Ok(Self { id, world, at, limits, order, members })
+        Ok(Self { id, world, at, limits, order, members, recovery: None })
     }
 
     pub const fn id(&self) -> Digest32 { self.id }
@@ -220,7 +242,8 @@ impl<A: DecisionAction> WakeRound<A> {
     }
 
     pub fn is_complete(&self) -> bool {
-        self.members.values().all(|member| member.reply.is_some())
+        !self.recovery.as_ref().is_some_and(|recovery| recovery.host_deadline)
+            && self.members.values().all(|member| member.reply.is_some())
     }
 
     /// Accept one immutable response for an authenticated seat and exact wake.
@@ -230,7 +253,21 @@ impl<A: DecisionAction> WakeRound<A> {
     /// Citation order and repeated identical citations are normalized exactly
     /// like native batch admission. Move order is never changed. No observation
     /// is authenticated here: the native apply path checks frozen citations.
+    /// Recoverable rounds require `record` with a host timing event instead.
     pub fn accept(
+        &mut self,
+        authenticated_seat: &SeatId,
+        wake: Digest32,
+        requests: Vec<DecisionRequest<NativeCommand<A>>>,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<(), WakeRoundError> {
+        if self.recovery.is_some() {
+            return Err(WakeRoundError::RecoveryEventRequired);
+        }
+        self.accept_reply(authenticated_seat, wake, requests, meter)
+    }
+
+    fn accept_reply(
         &mut self,
         authenticated_seat: &SeatId,
         wake: Digest32,
@@ -243,19 +280,7 @@ impl<A: DecisionAction> WakeRound<A> {
         if member.reply.is_some() {
             return Err(WakeRoundError::AlreadySubmitted);
         }
-        if requests.is_empty() {
-            return Err(WakeRoundError::Batch(DecisionAdmissionError::EmptyBatch));
-        }
-        if requests.len() > usize::from(member.cap) {
-            return Err(WakeRoundError::Batch(DecisionAdmissionError::BatchOverCap {
-                moves: requests.len(), cap: member.cap,
-            }));
-        }
-        if requests.iter().any(|request| request.citations.len() > MAX_CITATIONS_PER_MOVE) {
-            return Err(WakeRoundError::Batch(DecisionAdmissionError::CitationLimitExceeded));
-        }
-        let work = 1 + requests.len() as u64
-            + requests.iter().map(|request| request.citations.len() as u64).sum::<u64>();
+        let work = 1 + validate_requests(&requests, member.cap)?;
         meter.charge(WorkUnits(work)).map_err(WakeRoundError::WorkStopped)?;
         for request in &mut requests {
             request.citations.sort_by(|left, right| left.channel.cmp(&right.channel)
@@ -279,6 +304,9 @@ impl<A: DecisionAction> WakeRound<A> {
         &self,
         meter: &mut dyn WorkMeter,
     ) -> Result<CompletedWakeRound<A>, WakeRoundError> {
+        if self.recovery.as_ref().is_some_and(|recovery| recovery.host_deadline) {
+            return Err(WakeRoundError::HostDeadline);
+        }
         let pending = self.members.values().filter(|member| member.reply.is_none()).count();
         if pending != 0 {
             return Err(WakeRoundError::Incomplete { pending });
@@ -295,15 +323,33 @@ impl<A: DecisionAction> WakeRound<A> {
                 requests: member.reply.as_ref().expect("complete roster checked above").requests.clone(),
             }
         }).collect();
+        let completions = self.order.iter().map(|seat| WakeCompletion::new(
+            seat.clone(), self.members[seat].wake.id(),
+            self.recovery.as_ref().is_some_and(|recovery| recovery.members[seat].timeout.is_some()),
+        )).collect();
         Ok(CompletedWakeRound {
-            id: self.id, world: self.world.clone(), at: self.at, digest: self.digest(), batches,
+            id: self.id, world: self.world.clone(), at: self.at,
+            digest: self.canonical_digest(), host_digest: self.digest(), batches, completions,
         })
     }
 
     /// Host checkpoint identity. It binds delivered first pages and accepted
-    /// replies in canonical roster order; it never records their arrival order.
+    /// replies in canonical roster order; it never records cross-seat arrival
+    /// order. Recoverable rounds additionally bind transport diagnostics. Use
+    /// `canonical_digest` for native history, and this digest for host recovery.
     /// This aggregate must not be returned to individual actors.
     pub fn digest(&self) -> Digest32 {
+        let canonical = self.canonical_digest();
+        match &self.recovery {
+            Some(recovery) => recovery.digest(canonical, &self.order),
+            None => canonical,
+        }
+    }
+
+    /// Accepted actions and timeout conduct, independent of elapsed wall time
+    /// and harmless transport retries. A recovery policy is part of the issued
+    /// identity; a voluntary abstention and a timeout are distinct outcomes.
+    pub fn canonical_digest(&self) -> Digest32 {
         let mut out = Encoder::new();
         out.field(self.id.as_bytes());
         for seat in &self.order {
@@ -316,12 +362,36 @@ impl<A: DecisionAction> WakeRound<A> {
                 Some(reply) => {
                     row.field(&[1]);
                     row.field(reply.digest.as_bytes());
+                    if let Some(recovery) = &self.recovery {
+                        row.field(&[u8::from(recovery.members[seat].timeout.is_some())]);
+                    }
                 }
             }
             out.field(&row.into_bytes());
         }
+        if let Some(recovery) = &self.recovery {
+            out.field(&[u8::from(recovery.host_deadline)]);
+        }
         Digest32::of("forl.native-wake-round.checkpoint.v1", &out.into_bytes())
     }
+}
+
+fn validate_requests<A>(
+    requests: &[DecisionRequest<NativeCommand<A>>], cap: u8,
+) -> Result<u64, WakeRoundError> {
+    if requests.is_empty() {
+        return Err(WakeRoundError::Batch(DecisionAdmissionError::EmptyBatch));
+    }
+    if requests.len() > usize::from(cap) {
+        return Err(WakeRoundError::Batch(DecisionAdmissionError::BatchOverCap {
+            moves: requests.len(), cap,
+        }));
+    }
+    if requests.iter().any(|request| request.citations.len() > MAX_CITATIONS_PER_MOVE) {
+        return Err(WakeRoundError::Batch(DecisionAdmissionError::CitationLimitExceeded));
+    }
+    Ok(requests.len() as u64
+        + requests.iter().map(|request| request.citations.len() as u64).sum::<u64>())
 }
 
 fn requests_digest<A: DecisionAction>(requests: &[DecisionRequest<NativeCommand<A>>]) -> Digest32 {

@@ -36,6 +36,10 @@ pub use paging::{ActorWake, WakeObservationError};
 
 mod rounds;
 pub use rounds::{CompletedWakeRound, WakeRound, WakeRoundError, WakeRoundLimits};
+pub use rounds::recovery::{
+    WakeCompletion, WakeRecoveryEffect, WakeRecoveryInput, WakeRecoveryLog,
+    WakeRecoveryPolicy, WakeTimeoutReason,
+};
 
 /// Actor-authored commands carry no resource claims or authenticated identity.
 #[derive(Clone)]
