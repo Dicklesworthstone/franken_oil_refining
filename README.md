@@ -112,6 +112,43 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Run a clocked coke campaign against finite feed and pit capacity
+
+`coker_campaign` connects two conserving L0 reaction kernels to four actual
+drum holdups and a capacity-limited coke receiver. Each pair follows the nine
+supplied phases; converted coke remains in its drum until Cut finishes.
+Continuous products leave through actual flowsheet outlets. Only a Day
+decision clock is registered: the native kernels expose shorter mandatory
+physical edges, and the scheduler splits the real feed draws there.
+
+```bash
+# Run on an authorized RCH worker or DSR build host.
+cargo run --locked -p forl-world --example coker_campaign
+# Hours, coke-pit capacity (g), per-drum capacity (g).
+cargo run --locked -p forl-world --example coker_campaign -- 72 1000 300
+cargo run --locked -p forl-world --example coker_campaign -- 72 2000 191
+```
+
+The declared synthetic bookkeeping reaction is C2H6 → CH4 + H2 + C, with
+one mole of feed per hour per pair, a 16-hour Fill in a 32-hour cycle, and
+offsets of 0, 16, 8 and 24 hours. All drums start empty. The independently
+calculated regression expectation is a first 96 g cut at hour 20, followed
+by 192 g cuts at hours 28, 36, 44, 52, 60 and 68. At hour 72, the expected
+pit stock is 1,248 g and retained coke is 480 g. These are synthetic
+known-answer expectations; the new Rust targets await RCH/DSR execution.
+
+A full receiver rejects the whole candidate boundary, preserving feed
+stocks, reaction state, retained coke, time and queue. The regression source
+then lifts previously accepted coke through native logistics and retries
+the pending cut. Separate drum-pair heating/cooling and directed PV work
+remain visible even when their signed totals cancel.
+
+The example prints its synthetic lane and physical receipts. It does not
+model steam/quench supplies, transient drum thermodynamics, decoking
+emissions, custody/title, calibrated coker yields or a scored gym. See the
+[unit contract](crates/forl-unitops/CONTRACT.md) and
+[world contract](crates/forl-world/CONTRACT.md) for scope.
+
 ## Run connected CDU and gas fractionation with real utility limits
 
 The native gas-plant adapters now join actual inventory routing to caloric

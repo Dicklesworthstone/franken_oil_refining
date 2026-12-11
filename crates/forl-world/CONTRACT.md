@@ -6,6 +6,41 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Clocked conversion and coke storage campaign (BD-116 / BD-149.2 slice)
+
+`examples/coker_campaign.rs` composes two existing native L0 conversion
+kernels with a four-drum `CokerDrumBank`, finite feed tanks and a finite
+Intermediate-service coke receiver. One Day clock is supplied; the driver's
+physical-boundary hook queries the actual pinned graph to discover every
+shorter phase transition. Exact anchored feed rates are integrated only
+through the selected endpoint. Each pair draws from its own finite tank.
+
+The example's synthetic C2H6 → CH4 + H2 + C reaction has an admitted exact
+molecular witness. Its thermal data and 16/32-hour fill/cycle law are supplied
+fixtures. Steam, water and decoking emissions are not modeled. Drums start
+empty, including offset drums whose current phase began before the epoch.
+Produced coke stays in physical holdup until Cut ends; other products are
+actual exports. The receiver gets cut coke only after unit and whole-site
+material/energy audits. Its finite capacity is enforced by native tankage.
+
+The scheduler's existing transaction boundary covers feed withdrawal,
+reaction, drum discharge, receiving stock, control state, time and events.
+If the pit cannot receive a cut, the rejected candidate leaves the coke in
+the drum and preserves the entire preceding accepted checkpoint. The
+example driver's LiftCoke event exports only already accepted pit stock;
+after that real movement, retrying the physical edge can succeed. This is
+material logistics, not custody/title, sale accounting or shipment authority.
+
+Regression sources use independent carbon-mass and schedule expectations,
+check refinement by observations and requested stops, reject a drum one gram
+below its full-fill requirement, and compare the complete checkpoint before
+and after a failed receiving boundary. Rust targets have not been compiled or
+executed in this workspace; native validation awaits an authorized RCH/DSR
+host. No full bead, adaptive-approximation or scored-world claim is made.
+
+    cargo test --locked -p forl-world --test coker_campaign
+    cargo run --locked -p forl-world --example coker_campaign -- 72 2000 300
+
 ## Save, restore and compare native continuations
 
 `OperationalSimulation::snapshot` captures an accepted native simulation as
