@@ -5,9 +5,11 @@
 //! sulfur becomes H₂S, the specified H₂ is consumed, and its remaining hydrogen
 //! enters the same oil cut. Carbon is never a closure slack. This initial slice
 //! passes other elements, ash, salts and traces through unchanged; it does not
-//! imply HDN, aromatic saturation, catalyst-life or separator characterization.
+//! imply HDN, aromatic saturation or separator characterization. The optional
+//! catalyst module supplies time-dependent activity and WABT targeting.
 
 mod card;
+pub mod catalyst;
 mod hydrogen;
 mod kinetics;
 pub use card::{HdsStoichiometry, HydrotreaterCard, HydrotreaterComponent};
