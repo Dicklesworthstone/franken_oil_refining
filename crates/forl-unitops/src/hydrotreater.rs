@@ -10,6 +10,7 @@
 
 mod card;
 pub mod catalyst;
+pub mod effluent;
 mod hydrogen;
 mod kinetics;
 pub use card::{HdsStoichiometry, HydrotreaterCard, HydrotreaterComponent};
