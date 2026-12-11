@@ -11,6 +11,7 @@ pub mod train;
 
 use forl_flowsheet::hydroprocessing::ProductLimits;
 use forl_flowsheet::network::{SimDurationNs, UnitId};
+use forl_flowsheet::slate::netback::Netbacks;
 use forl_flowsheet::slate::relief::{Group, Inputs, ReliefStudy};
 use forl_flowsheet::slate::valuation::{PriceDeck, TreatingPoint};
 use forl_flowsheet::slate::{Limits, Loads, PlanError, Resource::*, RouteBook};
@@ -50,6 +51,13 @@ impl Grade {
 
     pub fn requote(&self) -> Result<RouteBook, PlanError> {
         offers(&self.parcel, &self.treating, &self.coker, self.prices)
+    }
+
+    /// Reprice one whole parcel under the applicable forward strip. The
+    /// two-lot study repeats this same pair of compulsory routing pools.
+    pub fn single_lot(&self, curve: &Netbacks) -> Result<RouteBook, PlanError> {
+        let book = offers(&self.parcel, &self.treating, &self.coker, curve.deck())?;
+        RouteBook::new(&self.parcel, curve.digest(), book.blocks()[..2].to_vec())
     }
 }
 

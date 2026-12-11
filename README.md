@@ -259,6 +259,44 @@ cargo test --locked -p forl-flowsheet --test hydroprocessing_parcel --test hydro
 cargo test --locked -p forl-unitops --test slate --test coker_parcel
 ```
 
+## What is another cargo worth with a purchase already committed?
+
+The [crude bids example](crates/forl-flowsheet/examples/crude_bids.rs)
+compares a delivered light offer at $82/bbl, an FOB heavy offer at $75/bbl
+and buying nothing. A committed light parcel runs in the first hour. The
+new lot can run with it or wait in a separate tank until the next hour,
+when the coker is down. Both grades are small synthetic laboratory charges.
+The example converts actual received mass to volume with the same synthetic
+densities as the compatibility screen and rounds once to the nearest µbbl.
+
+The [receiving model](crates/forl-flowsheet/examples/crude_slate/receiving.rs)
+checks the filling path, measures stock and verifies full withdrawals by
+origin. Shared storage can fail during filling even if the final blend
+would be compatible. The bids use segregated tanks so the original assays
+still describe the two feeds.
+
+The [procurement calculation](crates/forl-flowsheet/src/slate/procurement.rs)
+first optimizes the commitments alone. For each offer it repeats the solve
+with that parcel required and its invoice set to zero. Both lots can change
+routes. Coking heavy residue can displace a committed light residue sale
+from the coker to the lower-valued fuel oil outlet. The change in total
+contribution captures that loss. The example subtracts quality risk and
+any buyer-paid freight once, then compares per-barrel headroom. A lead
+of exactly $0.25/bbl remains unresolved. The resolving price is the highest
+tick that beats every alternative by more than that margin.
+
+The four scenarios cover normal capacity, scarce hydrogen, deferred processing
+and a tank too small for the heavy offer. Periods have independent capacity
+limits and fixed commitments. The example supplies synthetic forward prices,
+program charges and processing modes. It excludes storage costs, changing
+inventory quality and interperiod utility transfers.
+
+```sh
+# On an authorized worker
+cargo run --locked -p forl-flowsheet --example crude_bids
+cargo test --locked -p forl-flowsheet --lib --test slate_portfolio --test slate_procurement --test crude_bids
+```
+
 ## Run a clocked coke campaign against finite feed and pit capacity
 
 `coker_campaign` connects two conserving L0 reaction kernels to four actual
