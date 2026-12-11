@@ -1141,6 +1141,29 @@ quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
 
+## Inventory-derived FCC feed rates (BD-113, partial)
+
+`FccL1Card::solve(input, weights)` derives its oil mass flow from the supplied
+exact CHSN feed and accounting duration. There is no independent oil-rate input.
+The caller supplies the same versioned `AtomicWeights` model used to interpret
+material elsewhere; checked conversion to nanomoles and integer femtogram mass
+rejects missing weights and overflow before solving. The output retains the
+exact feed mass, derived kg/s, and the digest of the actual weight values and
+edition. A nonpositive or nonfinite duration or derived rate refuses.
+
+Scaling the material and duration together preserves the operating point;
+changing only the duration changes throughput and thermal rates. This fixes
+the former disconnected feed-rate and inventory inputs. It does not yet
+correct the standalone card's separate kinetic-coke mass versus integer-coke
+allocation, qualify its caloric model, or supply a native FCC network adapter.
+Dispersion steam remains an explicitly supplied thermal input to this card.
+
+Regression sources in `tests/bd_113_fcc.rs` cover a known exact feed mass,
+duration covariance, thermal-rate scaling, weight provenance, missing weights,
+both integer-overflow stages, and invalid durations. The existing C0 chain
+uses the new mass-bound input. Native compilation and execution remain pending
+on an authorized RCH/DSR host; no passing receipt is claimed for this slice.
+
 ## Module Charter (L-9)
 
 ```charter

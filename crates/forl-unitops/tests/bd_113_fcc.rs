@@ -5,6 +5,12 @@
 //! - FullBurn vs PartialBurn regime behavior (R1-agy_1-02);
 //! - Pinned oracles O-10 (delta-base) and O-27 (EPA Subpart Y Eq Y-8).
 
+#[path = "support/fcc.rs"]
+mod fcc_support;
+
+use fcc_support::atomic_weights;
+use forl_stream::{AtomicWeights, InventoryError};
+use forl_types::Digest32;
 use forl_unitops::fcc::{
     ElementInventoryUmol, FccError, FccL1Card, FccStepInput, RegeneratorMode, delta_base_yield,
     integrate_four_lump_rk4, subpart_y_eq_y8_co2_tonnes,
@@ -12,7 +18,6 @@ use forl_unitops::fcc::{
 
 fn nominal_input() -> FccStepInput {
     FccStepInput {
-        oil_feed_kg_s: 40.0,
         steam_kg_s: 2.0,
         steam_inlet_k: 473.15,
         rot_k: 798.15, // 525 °C
@@ -34,7 +39,14 @@ fn nominal_input() -> FccStepInput {
 fn coupled_fcc_solve_closes_heat_and_exact_integer_elements() {
     let card = FccL1Card::default();
     let input = nominal_input();
-    let out = card.solve(&input).expect("nominal FCC point must converge");
+    let weights = atomic_weights();
+    let out = card.solve(&input, &weights).expect("nominal FCC point must converge");
+
+    // Independently summed CHSN masses: 34,399.504 + 4,800.096 +
+    // 600.002900 + 199.991946 grams, for this one-second exact feed.
+    assert_eq!(out.feed_mass_fg, 39_999_594_846_000_000_000);
+    assert!((out.oil_feed_kg_s - 39.999_594_846).abs() < 1e-12);
+    assert_eq!(out.atomic_weights_digest, weights.digest());
 
     // 1. Four-lump mass-fraction conservation (y1 + y2 + y3 + y4 == 1.0).
     let y_sum = out.yields.unconverted_vgo + out.yields.gasoline + out.yields.gas + out.yields.coke;
@@ -72,35 +84,36 @@ fn coupled_fcc_solve_closes_heat_and_exact_integer_elements() {
     assert!(out.flue_gas.so2 > 0);
 
     // 4. Determinism: identical inputs yield bit-identical yields and integer inventories.
-    let repeat = card.solve(&input).expect("repeat solve");
+    let repeat = card.solve(&input, &weights).expect("repeat solve");
     assert_eq!(out, repeat);
 }
 
 #[test]
 fn fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn() {
     let card = FccL1Card::default();
+    let weights = atomic_weights();
 
     // Planted defect 1: ROT above IOW limit refuses 110.
     let mut hot_rot = nominal_input();
     hot_rot.rot_k = 830.0;
-    let err = card.solve(&hot_rot).unwrap_err();
+    let err = card.solve(&hot_rot, &weights).unwrap_err();
     assert_eq!(err.refusal_code(), Some(110));
     assert_eq!(err.raised_by(), "forl-unitops");
 
     // Planted defect 2: air blower hard cap exceeded refuses 111.
     let mut small_blower = card.clone();
     small_blower.air_blower_max_kg_s = 5.0;
-    let err = small_blower.solve(&nominal_input()).unwrap_err();
+    let err = small_blower.solve(&nominal_input(), &weights).unwrap_err();
     assert_eq!(err.refusal_code(), Some(111));
     assert!(matches!(err, FccError::CapacityExceeded { .. }));
 
     // Partial burn emits significantly more CO and runs cooler regen than full burn.
-    let full_out = card.solve(&nominal_input()).unwrap();
+    let full_out = card.solve(&nominal_input(), &weights).unwrap();
     let mut partial_card = card.clone();
     partial_card.mode = RegeneratorMode::PartialBurn {
         co_to_co2_ratio: 0.25,
     };
-    let partial_out = partial_card.solve(&nominal_input()).unwrap();
+    let partial_out = partial_card.solve(&nominal_input(), &weights).unwrap();
     assert!(partial_out.flue_gas.co > full_out.flue_gas.co * 20);
     assert!(partial_out.regen_temp_k < full_out.regen_temp_k);
 }
@@ -127,16 +140,121 @@ fn pinned_oracles_o_10_and_o_27_and_rk4_monotonicity() {
 
     // Regression: NaN inputs never bypass IOW/validation; 100% sulfur-to-coke leaves zero hc_s.
     let card = FccL1Card::default();
+    let weights = atomic_weights();
     let mut nan_rot = nominal_input();
     nan_rot.rot_k = f64::NAN;
     assert!(matches!(
-        card.solve(&nan_rot),
+        card.solve(&nan_rot, &weights),
         Err(FccError::InvalidCard { .. })
     ));
 
     let mut all_s_coke = nominal_input();
     all_s_coke.s_to_coke_frac = 1.0;
-    let out = card.solve(&all_s_coke).unwrap();
+    let out = card.solve(&all_s_coke, &weights).unwrap();
     assert_eq!(out.hydrocarbon_products.s, 0);
     assert_eq!(out.burned_coke.s, all_s_coke.feed_s_umol);
+}
+
+#[test]
+fn scaling_inventory_and_duration_preserves_the_operating_point() {
+    let card = FccL1Card::default();
+    let weights = atomic_weights();
+    let input = nominal_input();
+    let first = card.solve(&input, &weights).unwrap();
+    let mut twice = input.clone();
+    twice.step_seconds *= 2.0;
+    twice.feed_c_umol *= 2;
+    twice.feed_h_umol *= 2;
+    twice.feed_s_umol *= 2;
+    twice.feed_n_umol *= 2;
+    let second = card.solve(&twice, &weights).unwrap();
+    assert_eq!(second.feed_mass_fg, 2 * first.feed_mass_fg);
+    assert_eq!(second.oil_feed_kg_s, first.oil_feed_kg_s);
+    assert_eq!(second.yields, first.yields);
+    assert_eq!(second.regen_temp_k, first.regen_temp_k);
+    assert_eq!(second.cat_circulation_kg_s, first.cat_circulation_kg_s);
+    assert_eq!(second.coke_burn_kg_s, first.coke_burn_kg_s);
+    assert_eq!(second.air_required_kg_s, first.air_required_kg_s);
+    assert_eq!(second.heat_generated_kw, first.heat_generated_kw);
+    assert_eq!(
+        second.hydrocarbon_products.add(second.flue_gas.elements()),
+        ElementInventoryUmol {
+            c: twice.feed_c_umol, h: twice.feed_h_umol,
+            s: twice.feed_s_umol, n: twice.feed_n_umol,
+            o: 2 * second.flue_gas.air_o2_in,
+        },
+    );
+}
+
+#[test]
+fn spreading_fixed_material_over_twice_the_time_halves_thermal_rates() {
+    // A supplied development envelope isolates rate scaling: no fixed heat
+    // loss, cooler duty or independently supplied dispersion-steam flow.
+    let mut card = FccL1Card::default();
+    card.regen_heat_loss_kw = 0.0;
+    card.t_rg_min_k = 848.15;
+    card.t_rg_max_k = 1250.0;
+    card.max_cat_to_oil = 100.0;
+    let weights = atomic_weights();
+    let mut input = nominal_input();
+    input.steam_kg_s = 0.0;
+    let first = card.solve(&input, &weights).unwrap();
+    input.step_seconds = 2.0;
+    let second = card.solve(&input, &weights).unwrap();
+    assert_eq!(second.feed_mass_fg, first.feed_mass_fg);
+    assert_eq!(2.0 * second.oil_feed_kg_s, first.oil_feed_kg_s);
+    assert_eq!(second.yields, first.yields);
+    assert_eq!(second.burned_coke, first.burned_coke);
+    assert_eq!(second.flue_gas, first.flue_gas);
+    assert_eq!(2.0 * second.coke_burn_kg_s, first.coke_burn_kg_s);
+    assert_eq!(2.0 * second.heat_generated_kw, first.heat_generated_kw);
+    assert_eq!(2.0 * second.air_required_kg_s, first.air_required_kg_s);
+}
+
+#[test]
+fn weight_provenance_changes_without_relabeling_the_physical_inventory() {
+    let weights = atomic_weights();
+    let other_edition = AtomicWeights::new(
+        Digest32::of("forl.test.fcc.weights.v1", b"different supplied edition"),
+        &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000),
+          (8, 15_999_000), (16, 32_060_000)],
+    ).unwrap();
+    let card = FccL1Card::default();
+    let first = card.solve(&nominal_input(), &weights).unwrap();
+    let second = card.solve(&nominal_input(), &other_edition).unwrap();
+    assert_ne!(second.atomic_weights_digest, first.atomic_weights_digest);
+    assert_eq!(second.feed_mass_fg, first.feed_mass_fg);
+    assert_eq!(second.yields, first.yields);
+    assert_eq!(second.heat_generated_kw, first.heat_generated_kw);
+    assert_eq!(second.flue_gas, first.flue_gas);
+}
+
+#[test]
+fn missing_weights_and_both_exact_mass_overflows_refuse() {
+    let card = FccL1Card::default();
+    let missing_sulfur = AtomicWeights::new(
+        Digest32::of("forl.test.fcc.weights.v1", b"missing sulfur"),
+        &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000), (8, 15_999_000)],
+    ).unwrap();
+    assert!(matches!(card.solve(&nominal_input(), &missing_sulfur),
+        Err(FccError::Inventory(InventoryError::MissingWeight(16)))));
+    let weights = atomic_weights();
+    for carbon in [i128::MAX, i128::MAX / 1000] {
+        let mut input = nominal_input();
+        input.feed_c_umol = carbon;
+        let error = card.solve(&input, &weights).unwrap_err();
+        assert_eq!(error.refusal_code(), Some(102));
+        assert!(matches!(error, FccError::Inventory(InventoryError::Overflow)));
+    }
+}
+
+#[test]
+fn invalid_durations_and_unrepresentable_mass_rates_refuse() {
+    let card = FccL1Card::default();
+    let weights = atomic_weights();
+    for seconds in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::MIN_POSITIVE] {
+        let mut input = nominal_input();
+        input.step_seconds = seconds;
+        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+    }
 }

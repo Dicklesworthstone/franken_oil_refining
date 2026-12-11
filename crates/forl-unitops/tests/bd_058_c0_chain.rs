@@ -1,6 +1,9 @@
 //! BD-058 10⁵-step C0 conservation property test & §14.5 liveness controls across
 //! coupled FCC, Reformer, Delayed Coker, and stoichiometric reaction matrices (ADR-026).
 
+#[path = "support/fcc.rs"]
+mod fcc_support;
+
 use forl_balance::{FormulaColumn, ReactionColumn, ReactionError, StoichMatrix};
 use forl_basis::ComponentIx;
 use forl_types::{Digest32, Encoder, SpeciesToken, UnitCardId, UnitCardRef};
@@ -29,6 +32,7 @@ impl SplitMix64 {
 fn run_100k_c0_chain(seed: u64) -> Digest32 {
     let mut rng = SplitMix64(seed);
     let fcc = FccL1Card::default();
+    let weights = fcc_support::atomic_weights();
     let ref_card = ReformerL1Card::default();
     let coker = DelayedCokerL1Card::default();
 
@@ -55,7 +59,6 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
                 let feed_s = 12_000_000i128 + ((rng.next_u64() % 10_000_000) as i128);
                 let feed_n = 8_000_000i128 + ((rng.next_u64() % 8_000_000) as i128);
                 let input = FccStepInput {
-                    oil_feed_kg_s: 36.0 + 8.0 * u1,
                     steam_kg_s: 1.8 + 0.5 * u2,
                     steam_inlet_k: 473.15,
                     rot_k: 788.15 + 10.0 * u2,
@@ -71,7 +74,7 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
                     n_to_coke_frac: 0.25 + 0.15 * u2,
                 };
                 let out = fcc
-                    .solve(&input)
+                    .solve(&input, &weights)
                     .unwrap_or_else(|e| panic!("FCC step {step} failed: {e}"));
                 let expected = ElementInventoryUmol {
                     c: feed_c,

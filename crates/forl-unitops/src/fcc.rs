@@ -12,6 +12,7 @@
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
 use forl_qty::det;
+use forl_stream::{AtomicWeights, ElementInventory, InventoryError};
 use forl_types::Digest32;
 use std::fmt;
 
@@ -198,8 +199,6 @@ impl Default for FccL1Card {
 /// Operating point and exact integer feed element inventory (`µmol` over one step) for FCC step.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FccStepInput {
-    /// Feed mass flow rate (kg / s).
-    pub oil_feed_kg_s: f64,
     /// Dispersion steam mass flow rate (kg / s) and inlet temperature (K).
     pub steam_kg_s: f64,
     pub steam_inlet_k: f64,
@@ -211,7 +210,8 @@ pub struct FccStepInput {
     pub air_inlet_k: f64,
     /// Catalyst cooler heat removal duty (kW >= 0).
     pub cat_cooler_kw: f64,
-    /// Step duration (s) used to align continuous rates with exact integer step moles.
+    /// Step duration (s). Oil mass flow is derived from the exact feed inventory
+    /// and the caller's pinned atomic weights divided by this duration.
     pub step_seconds: f64,
     /// Exact integer feed element inventory (`µmol` of C, H, S, N) for this step.
     pub feed_c_umol: i128,
@@ -225,7 +225,7 @@ pub struct FccStepInput {
 }
 
 /// Errors raised by `FccL1Card::solve`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum FccError {
     InvalidCard {
         detail: &'static str,
@@ -240,22 +240,28 @@ pub enum FccError {
     },
     HeatBalanceUnconverged,
     Apportionment(ApportionmentError),
+    /// The pinned mass basis is missing a required weight or exceeds checked arithmetic.
+    Inventory(InventoryError),
 }
 
 impl FccError {
-    /// Registered `forl-unitops` refusal codes only (110 and 111; INV-OWN-07 clean).
+    /// Unit-owned refusals and the stream inventory's checked-arithmetic refusal.
     #[must_use]
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::OutsideEnvelopeOrIow { .. } => Some(110),
             Self::CapacityExceeded { .. } => Some(111),
+            Self::Inventory(InventoryError::Overflow) => Some(102),
             _ => None,
         }
     }
 
     #[must_use]
     pub const fn raised_by(&self) -> &'static str {
-        "forl-unitops"
+        match self {
+            Self::Inventory(_) => "forl-stream",
+            _ => "forl-unitops",
+        }
     }
 }
 
@@ -269,6 +275,7 @@ impl fmt::Display for FccError {
                 write!(f, "coupled FCC heat-coke balance did not converge")
             }
             Self::Apportionment(e) => e.fmt(f),
+            Self::Inventory(e) => write!(f, "FCC feed inventory: {e:?}"),
         }
     }
 }
@@ -337,6 +344,12 @@ impl FlueGasUmol {
 /// Complete coupled FCC step result with exact integer element conservation across riser + regenerator.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FccStepOutput {
+    /// Exact CHSN feed mass, derived with the caller's pinned atomic weights.
+    pub feed_mass_fg: i128,
+    /// The feed mass divided by the declared step duration, in kg/s.
+    pub oil_feed_kg_s: f64,
+    /// Identity of the weight edition and actual weight values used for this step.
+    pub atomic_weights_digest: Digest32,
     pub yields: FourLumpYields,
     pub regen_temp_k: f64,
     pub cat_to_oil: f64,
@@ -422,7 +435,13 @@ pub fn integrate_four_lump_rk4(
 
 impl FccL1Card {
     /// Coupled reactor–regenerator solve with exact integer element closure (§17.3, INV-PS-05).
-    pub fn solve(&self, input: &FccStepInput) -> Result<FccStepOutput, FccError> {
+    /// Feed mass and oil rate come only from the supplied step inventory, pinned
+    /// atomic weights and duration; there is no independent oil-flow declaration.
+    pub fn solve(
+        &self,
+        input: &FccStepInput,
+        weights: &AtomicWeights,
+    ) -> Result<FccStepOutput, FccError> {
         self.mode.validate()?;
         if !self.cp_cat_kj_kg_k.is_finite()
             || !self.cp_air_kj_kg_k.is_finite()
@@ -457,8 +476,7 @@ impl FccL1Card {
                 detail: "FCC card parameters must be finite and within physical bounds",
             });
         }
-        if !input.oil_feed_kg_s.is_finite()
-            || !input.steam_kg_s.is_finite()
+        if !input.steam_kg_s.is_finite()
             || !input.steam_inlet_k.is_finite()
             || !input.rot_k.is_finite()
             || !input.residence_s.is_finite()
@@ -467,7 +485,6 @@ impl FccL1Card {
             || !input.step_seconds.is_finite()
             || !input.s_to_coke_frac.is_finite()
             || !input.n_to_coke_frac.is_finite()
-            || input.oil_feed_kg_s <= 0.0
             || input.steam_kg_s < 0.0
             || input.steam_inlet_k <= 0.0
             || input.air_inlet_k <= 0.0
@@ -485,6 +502,31 @@ impl FccL1Card {
                 detail: "non-finite, non-positive feed/residence/step, or invalid sulfur/nitrogen partition",
             });
         }
+
+        // All four feed accounts use the same caller-pinned mass basis as the
+        // stream ledger. Convert µmol to nmol before entering its checked mass
+        // calculation; never infer mass from an independent flow-rate field.
+        let mut feed_elements = ElementInventory::default();
+        for (atomic_number, amount_umol) in [
+            (6usize, input.feed_c_umol),
+            (1, input.feed_h_umol),
+            (16, input.feed_s_umol),
+            (7, input.feed_n_umol),
+        ] {
+            feed_elements.atoms_nmol[atomic_number] = amount_umol
+                .checked_mul(1_000)
+                .ok_or(FccError::Inventory(InventoryError::Overflow))?;
+        }
+        let feed_mass_fg = weights
+            .mass_fg(&feed_elements)
+            .map_err(FccError::Inventory)?;
+        let oil_feed_kg_s = (feed_mass_fg as f64 / 1.0e18) / input.step_seconds;
+        if feed_mass_fg <= 0 || !oil_feed_kg_s.is_finite() || oil_feed_kg_s <= 0.0 {
+            return Err(FccError::InvalidCard {
+                detail: "derived oil feed rate must be finite and positive",
+            });
+        }
+
         if !(self.rot_min_k..=self.rot_max_k).contains(&input.rot_k) {
             return Err(FccError::OutsideEnvelopeOrIow {
                 detail: format!(
@@ -495,7 +537,7 @@ impl FccL1Card {
         }
 
         // Riser heat duty supplied by circulating hot catalyst (kW).
-        let q_riser_kw = input.oil_feed_kg_s * self.oil_heat_demand_kj_kg
+        let q_riser_kw = oil_feed_kg_s * self.oil_heat_demand_kj_kg
             + input.steam_kg_s * self.cp_steam_kj_kg_k * (input.rot_k - input.steam_inlet_k);
         if q_riser_kw <= 0.0 {
             return Err(FccError::InvalidCard {
@@ -520,7 +562,7 @@ impl FccL1Card {
         // Evaluate coupled residual f(T_rg) = Q_gen(T_rg) - Q_rem(T_rg) (kW).
         let eval_at_trg = |t_rg: f64| -> (f64, FourLumpYields, f64, f64, f64, f64, f64, f64) {
             let f_cat = q_riser_kw / (self.cp_cat_kj_kg_k * (t_rg - input.rot_k));
-            let cat_to_oil = f_cat / input.oil_feed_kg_s;
+            let cat_to_oil = f_cat / oil_feed_kg_s;
             // Fixed-point inner convergence on delta_coke = y_coke(delta_coke) / cat_to_oil.
             let mut delta_coke = 0.007;
             let mut yields =
@@ -535,7 +577,7 @@ impl FccL1Card {
                     delta_coke,
                 );
             }
-            let m_coke = input.oil_feed_kg_s * yields.coke;
+            let m_coke = oil_feed_kg_s * yields.coke;
             let f_air = m_coke * air_per_kg_coke;
             let q_gen = m_coke * dh_coke_kj_kg;
             let q_rem = f_air * self.cp_air_kj_kg_k * (t_rg - input.air_inlet_k)
@@ -768,6 +810,9 @@ impl FccL1Card {
         };
 
         Ok(FccStepOutput {
+            feed_mass_fg,
+            oil_feed_kg_s,
+            atomic_weights_digest: weights.digest(),
             yields,
             regen_temp_k: t_rg,
             cat_to_oil,
