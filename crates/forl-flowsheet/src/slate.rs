@@ -6,6 +6,8 @@
 //! free disposal option. The exact search is restricted to the supplied menu,
 //! without interpolation, a market price model, or a continuous LP claim.
 
+pub mod relief;
+
 use crate::network::{Digest32, Encoder, Stop, UnitId, WorkMeter, WorkUnits};
 use forl_unitops::slate::CrudeParcel;
 use std::collections::{BTreeMap, BTreeSet};
