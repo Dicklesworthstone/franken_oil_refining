@@ -7,6 +7,8 @@
 //! for this interval. The other beds retain their own characterized operation.
 //! This is an operating model on simulated product, not a release certificate.
 
+pub mod supplies;
+
 use crate::network::hydrotreater::{HydrotreaterKernel, HydrotreaterKernelError};
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder, InventoryError,
@@ -119,6 +121,7 @@ pub struct CampaignStep {
 pub enum CampaignSetupError {
     InvalidChargePeriod,
     InvalidWashConnection,
+    WashWindowAlreadyPinned,
     UnknownReactor,
     UnconnectedOilProduct,
     Sequence(SequenceError),
@@ -207,6 +210,11 @@ impl HydroprocessingCampaign {
         unit: UnitId,
         window: EffluentWindow,
     ) -> Result<Self, CampaignSetupError> {
+        // A running campaign cannot relax or replace its installed window
+        // by rebuilding only this part of the operating configuration.
+        if self.wash.is_some() || self.sequence.steps() != 0 {
+            return Err(CampaignSetupError::WashWindowAlreadyPinned);
+        }
         let gas = self.graph.sources.get(&Port::new(unit.clone(), 0));
         let Some(Source::Link { outlet, .. }) = gas else {
             return Err(CampaignSetupError::InvalidWashConnection);

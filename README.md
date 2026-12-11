@@ -112,6 +112,56 @@ forks them.
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
 
+## Choose hydrotreater severity under competing sulfur and nitrogen limits
+
+The [two-bed train](crates/forl-flowsheet/examples/hydroprocessing.rs) sends
+the complete sulfur-removal effluent to a nitrogen-removal bed. The second
+bed sees the remaining H₂ and its dilution by H₂S. Oil separation, water
+washing, gas release and sour-water stripping follow in the same graph.
+
+For a fixed 1.6 mol H₂ charge, the synthetic example has these calculated
+regression targets. The first bed consumes two H₂ per sulfur atom removed.
+The second consumes four H₂ per nitrogen atom removed.
+
+| First bed | Oil sulfur left | Oil nitrogen left | H₂ spent by first bed | H₂ spent by second bed |
+|---|---:|---:|---:|---:|
+| 600 K | 0.50 mol | 0.10 mol | 1.00 mol | 0.60 mol |
+| 640 K | 0.20 mol | 0.25 mol | 1.60 mol | 0.00 mol |
+
+The [campaign](crates/forl-flowsheet/src/hydroprocessing.rs) tries the supplied
+temperatures from lowest to highest. Each trial runs the whole plant with the
+same opening state. It checks both elemental limits on the mass of the final
+separated oil. With a critical wash window installed, either excessive
+NH₃ × H₂S in the treated gas or excessive paired uptake per mole of wash
+water also rejects the trial. A rejected trial spends computation but leaves
+the process clock, accepted inventory, catalyst exposure and cumulative energy
+unchanged.
+
+The [supply search](crates/forl-flowsheet/src/hydroprocessing/supplies.rs)
+tries complete draw combinations in caller preference order. Each alternative
+starts from the same offered stocks. Audited splitters return unused gas,
+wash water and steam with their share of the enthalpy. Only the accepted
+withdrawals enter the process balance.
+
+```bash
+# Run through an authorized RCH worker or DSR build host.
+# Arguments are H2 micromoles, first-bed kelvin, wash and steam micromoles.
+cargo run --locked -p forl-flowsheet --example hydroprocessing -- 1600000 600
+cargo run --locked -p forl-flowsheet --example hydroprocessing -- 1600000 640
+cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- aging
+# Other disruption modes include scarce, capacity and budget.
+cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- wash
+cargo run --locked -p forl-flowsheet --example hydroprocessing_supplies
+cargo test --locked -p forl-unitops --test bd_114 --test network_hydrotreater --test hdn --test network_hdn --test effluent
+cargo test --locked -p forl-flowsheet --test network_hydroprocessing --test hydroprocessing_campaign --test hydroprocessing_supplies
+```
+
+The hourly campaign accelerates catalyst aging for illustration. It represents
+each fixed charge with the projected closing activity of the first bed. Phase
+routes, constant-flow wash coefficients and integrity limits are synthetic.
+The examples carry no product release or equipment integrity authority.
+Native compilation and execution of these targets await an authorized worker.
+
 ## Run a clocked coke campaign against finite feed and pit capacity
 
 `coker_campaign` connects two conserving L0 reaction kernels to four actual

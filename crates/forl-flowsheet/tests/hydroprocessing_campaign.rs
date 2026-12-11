@@ -220,3 +220,27 @@ fn critical_wash_limits_reject_on_spec_product_and_do_not_age_the_lot() {
     assert!(wet.captured_hydrogen_sulfide_nmol > report.captured_hydrogen_sulfide_nmol);
     assert_eq!(oil_atoms(&restored.accepted.result), oil_atoms(&soft.accepted.result));
 }
+
+#[test]
+fn a_supply_retry_cannot_replace_a_critical_wash_window() {
+    use fixture::train::{H2, H2S, NH3, WATER, Settings, with_prepared};
+    use forl_flowsheet::hydroprocessing::CampaignSetupError;
+    use forl_unitops::hydrotreater::effluent::{EffluentWindow, WindowLimit};
+    use forl_unitops::sws::SwsSpecies;
+
+    let diagnostic = with_prepared(Settings::default(), |_, layout, _, _, _, _| {
+        EffluentWindow::new(
+            layout, SwsSpecies { water: WATER, ammonia: NH3, hydrogen_sulfide: H2S },
+            [H2, H2S, NH3],
+            WindowLimit { numerator: 2500, denominator: 1, critical: false }, None,
+        ).unwrap()
+    }).unwrap();
+    let mut running = start();
+    advance(&mut running, Supplies::default(), &mut Meter(FULL_BUDGET)).unwrap();
+    for campaign in [fixture::start_with_wash(true), running] {
+        assert!(matches!(campaign.with_effluent_window(id("WASH"), diagnostic.clone()),
+            Err(CampaignSetupError::WashWindowAlreadyPinned)));
+    }
+    assert!(matches!(start().with_effluent_window(id("HDN"), diagnostic),
+        Err(CampaignSetupError::InvalidWashConnection)));
+}
