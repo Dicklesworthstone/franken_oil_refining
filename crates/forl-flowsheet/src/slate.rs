@@ -6,6 +6,7 @@
 //! free disposal option. The exact search is restricted to the supplied menu,
 //! without interpolation, a market price model, or a continuous LP claim.
 
+pub mod portfolio;
 pub mod relief;
 pub mod valuation;
 
@@ -173,11 +174,44 @@ impl RouteBook {
     pub fn prices(&self) -> Digest32 { self.prices }
     pub fn blocks(&self) -> &[Vec<Route>] { &self.blocks }
 
+    fn search(&self) -> Search<'_> {
+        Search { digest: self.digest, blocks: self.blocks.iter().map(Vec::as_slice).collect() }
+    }
+
+    /// Reconstruct objective, material usage and slack directly from selected
+    /// routes. This checks provenance and primal feasibility, not optimality.
+    pub fn check(
+        &self, parcel: &CrudeParcel, limits: &Limits, plan: &SlatePlan,
+    ) -> Result<Loads, PlanError> {
+        if parcel.digest() != self.parcel {
+            return Err(PlanError::StaleParcel);
+        }
+        self.search().check(limits, plan)
+    }
+
+    /// Exact depth-first branch and bound. The sum of the best remaining
+    /// route values ignoring all capacity constraints is an admissible upper
+    /// bound. Ties retain the lexicographically first route index vector.
+    /// Charge every route visited, even if it is pruned. A stopped run never
+    /// returns the incumbent as a completed optimum.
+    pub fn solve(&self, limits: &Limits, meter: &mut dyn WorkMeter) -> Result<SlatePlan, PlanError> {
+        self.search().solve(limits, meter)
+    }
+}
+
+/// Only immutable route slices enter the search. Single-parcel and joint
+/// problems share the same objective, capacity checks and metering.
+struct Search<'a> {
+    digest: Digest32,
+    blocks: Vec<&'a [Route]>,
+}
+
+impl Search<'_> {
     fn problem(&self, limits: &Limits) -> Result<Digest32, PlanError> {
         if limits.capacity.values().any(|&x| x < 0) {
             return Err(PlanError::InvalidLimits);
         }
-        for route in self.blocks.iter().flatten() {
+        for route in self.blocks.iter().copied().flatten() {
             for row in route.loads.keys() {
                 if !limits.capacity.contains_key(row) {
                     return Err(PlanError::MissingCapacity(*row));
@@ -190,14 +224,7 @@ impl RouteBook {
         Ok(Digest32::of("forl.slate.problem.v1", &e.into_bytes()))
     }
 
-    /// Reconstruct objective, material usage and slack directly from selected
-    /// routes. This checks provenance and primal feasibility, not optimality.
-    pub fn check(
-        &self, parcel: &CrudeParcel, limits: &Limits, plan: &SlatePlan,
-    ) -> Result<Loads, PlanError> {
-        if parcel.digest() != self.parcel {
-            return Err(PlanError::StaleParcel);
-        }
+    fn check(&self, limits: &Limits, plan: &SlatePlan) -> Result<Loads, PlanError> {
         if self.problem(limits)? != plan.problem || plan.identity() != plan.digest
             || plan.choices.len() != self.blocks.len()
         {
@@ -224,12 +251,7 @@ impl RouteBook {
         Ok(slack)
     }
 
-    /// Exact depth-first branch and bound. The sum of the best remaining
-    /// route values ignoring all capacity constraints is an admissible upper
-    /// bound. Ties retain the lexicographically first route index vector.
-    /// Charge every route visited, even if it is pruned. A stopped run never
-    /// returns the incumbent as a completed optimum.
-    pub fn solve(&self, limits: &Limits, meter: &mut dyn WorkMeter) -> Result<SlatePlan, PlanError> {
+    fn solve(&self, limits: &Limits, meter: &mut dyn WorkMeter) -> Result<SlatePlan, PlanError> {
         use PlanError::*;
         let problem = self.problem(limits)?;
         let n = self.blocks.len();
