@@ -5,6 +5,7 @@
 //! is the external witness ABI. Equalities keep their signed coefficients.
 #![forbid(unsafe_code)]
 
+pub mod blend;
 mod rational;
 pub use rational::{Arithmetic, Q};
 pub use forl_unitops::network::{Digest32, Encoder, Stop, WorkMeter, WorkUnits};
