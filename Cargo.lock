@@ -626,6 +626,7 @@ dependencies = [
 name = "forl-plan"
 version = "0.0.0"
 dependencies = [
+ "forl-claim",
  "forl-unitops",
 ]
 

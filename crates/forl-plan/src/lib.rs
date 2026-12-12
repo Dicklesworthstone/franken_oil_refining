@@ -8,6 +8,7 @@
 pub mod blend;
 pub mod production;
 mod rational;
+pub mod scenario;
 pub use rational::{Arithmetic, Q};
 pub use forl_unitops::network::{Digest32, Encoder, Stop, WorkMeter, WorkUnits};
 use std::collections::{BTreeMap, BTreeSet};
