@@ -21,6 +21,7 @@ members = [
     "crates/forl-flowsheet",
     "crates/forl-gym-contract",
     "crates/forl-observe",
+    "crates/forl-opt",
     "crates/forl-plan",
     "crates/forl-qty",
     "crates/forl-stream",
@@ -55,6 +56,7 @@ forl-qty = { path = "crates/forl-qty" }
 forl-claim = { path = "crates/forl-claim" }
 forl-gym-contract = { path = "crates/forl-gym-contract" }
 forl-observe = { path = "crates/forl-observe" }
+forl-opt = { path = "crates/forl-opt" }
 forl-plan = { path = "crates/forl-plan" }
 forl-warrant = { path = "crates/forl-warrant" }
 forl-wire = { path = "crates/forl-wire" }
