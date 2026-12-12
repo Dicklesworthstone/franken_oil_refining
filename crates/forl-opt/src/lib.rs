@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod check;
+pub mod lattice;
 mod reference;
 pub use reference::{Outcome, Reference, SolveError};
 
