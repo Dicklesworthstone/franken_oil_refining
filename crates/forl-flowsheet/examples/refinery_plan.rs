@@ -8,6 +8,7 @@ mod bids;
 
 use bids::slate::{Grade, TARGET, grade, train};
 use forl_flowsheet::slate::{Resource, netback::Netbacks};
+use forl_opt::displacement::{Freight, Offer, Valuation, evaluate};
 use forl_opt::{Budget, lattice::{Projection, project}};
 use forl_plan::blend::{Blend, Channel, Component, Period, Spec};
 use forl_plan::production::{Account, Campaign, Compiled, Feed, Mode, Operation};
@@ -126,6 +127,7 @@ pub fn campaign(hydrogen: Q, carry: Q) -> Campaign {
 pub struct Study {
     pub model: Compiled,
     pub plan: Projection,
+    pub bid: Valuation,
     pub cash: Account,
     pub steps: Vec<(usize, Q)>,
 }
@@ -141,11 +143,21 @@ pub fn optimize(input: &Campaign) -> Study {
             steps.push((j, Q::ONE));
         }
     }
-    let plan = project(model.problem(), &steps, 2048, &mut Budget::new(100_000)).unwrap();
+    let mut budget = Budget::new(100_000);
+    let plan = project(model.problem(), &steps, 2048, &mut budget).unwrap();
     let chosen = plan.executed();
     let cash = model.account(chosen.problem(), chosen.primal()).unwrap();
     assert_eq!(cash.contribution, chosen.lower());
-    Study { model, plan, cash, steps }
+    // Compare the two counterfactuals with the joint optimization at the
+    // delivered quote. Buying the heavy charge can change earlier storage.
+    let offer = Offer {
+        column: model.feeds()[1][0].rate, quantity: Q::ONE,
+        freight: Freight::Delivered, risk: Q::ZERO,
+    };
+    let bid = evaluate(model.problem(), &steps, offer, 2048, &mut budget).unwrap();
+    let baseline = bid.base().executed().lower();
+    assert_eq!(baseline.add(bid.net_gain().max(Q::ZERO)).unwrap(), cash.contribution);
+    Study { model, plan, cash, bid, steps }
 }
 
 fn main() {
@@ -164,5 +176,8 @@ fn main() {
             x[heavy.rate].num(), x[heavy.modes[0][1]].num(),
             mg(x[s.model.blend().periods[0].stock[0]]), mg(s.cash.products.sales[1][0].amount),
             mg(s.cash.products.sales[1][1].amount), s.cash.contribution.round_even(), s.plan.loss().round_even());
+        println!("  delivered_quote={} break_even={} headroom={} highest_profitable_tick={}",
+            s.bid.quote().round_even(), s.bid.p_star().round_even(), s.bid.headroom().round_even(),
+            s.bid.price_to(Q::ZERO, Q::ZERO, Q::ONE).unwrap().num());
     }
 }

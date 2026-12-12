@@ -14,6 +14,9 @@ fn plan(h2: Q, cost: i128) -> Study {
     let c = s.plan.executed();
     let p = s.model.problem();
     s.plan.verify(p, &s.steps, &mut Budget::new(100_000)).unwrap();
+    s.bid.verify(p, &s.steps, s.bid.offer(), &mut Budget::new(100_000)).unwrap();
+    assert_eq!(s.bid.quote(), n(1_070_000));
+    assert_eq!(s.bid.profitable(), decisions(&s).0 == Q::ONE);
     assert_eq!(check::check(p, c.primal(), c.dual()).unwrap(), *c);
     assert_eq!(s.cash.contribution, c.lower());
     assert_eq!(s.cash.products.terminal_value, Q::ZERO);
@@ -53,10 +56,17 @@ fn blending_with_earlier_clean_stock_changes_the_purchase_decision() {
     assert_eq!(late[0].quality.as_ref().unwrap()[1], q(7, 10_000));
     assert!(late[1].quality.as_ref().unwrap()[1] > q(7, 10_000));
     assert_eq!(scarce.cash.feed_cost, n(2_070_000));
+    // Without the offered cargo it is better to sell all the light oil now.
+    let stock = scarce.model.blend().periods[0].stock[0];
+    assert_eq!(scarce.bid.base().executed().primal()[stock], Q::ZERO);
+    assert_eq!(scarce.bid.with().executed().primal()[stock], hold);
+    assert!(scarce.bid.p_star() > n(1_090_000));
 
     let costly = plan(q(3, 2), 500_000);
     assert_eq!(decisions(&costly), (Q::ZERO, Q::ZERO, Q::ZERO));
     assert_eq!(costly.cash.feed_cost, n(1_000_000));
+    assert!(costly.bid.p_star() < n(850_000));
+    assert!(costly.bid.net_gain() < Q::ZERO);
     assert!(costly.cash.contribution < scarce.cash.contribution);
 }
 
@@ -66,10 +76,12 @@ fn fractional_hydrogen_relief_cannot_upgrade_half_a_physical_lot() {
     let partial = plan(n(2), 10_000);
     assert!(partial.plan.loss() > Q::ZERO);
     assert_eq!(partial.cash, scarce.cash);
+    assert_eq!(partial.bid.p_star(), scarce.bid.p_star());
     let full = plan(q(5, 2), 10_000);
     assert_eq!(decisions(&full), (Q::ONE, Q::ONE, Q::ZERO));
     assert_eq!(full.cash.products.sales[1][1].amount, Q::ZERO);
     assert!(full.cash.contribution > partial.cash.contribution);
+    assert!(full.bid.p_star() > n(1_360_000));
     // The relaxation can still blend small fractions of lean and deep
     // product from this one charge. The executed plan runs one whole mode.
     assert_eq!(full.plan.executed().gap(), Some(full.plan.loss()));
