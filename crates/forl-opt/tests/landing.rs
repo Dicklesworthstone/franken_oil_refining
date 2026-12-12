@@ -1,0 +1,192 @@
+//! A cargo must reach its own source tank before the refinery can process it.
+
+use forl_opt::Budget;
+use forl_opt::displacement::{Freight, Offer, evaluate};
+use forl_opt::lattice::project;
+use forl_plan::blend::{Blend, Channel, Component, Period};
+use forl_plan::landing::{Cargo, SimTimeNs, Slot, Supply, Tank};
+use forl_plan::production::{Campaign, Feed, Mode, Operation};
+use forl_plan::{Digest32, Q};
+
+fn n(v: i128) -> Q { Q::integer(v) }
+fn pin(v: u8) -> Digest32 { Digest32::of("forl.landing.test", &[v]) }
+
+// One charge fits the CDU per period. A unit run produces a unit for sale.
+// Decreasing sale prices make the earliest possible processing day valuable.
+fn refinery(prices: &[i128], sources: u8) -> Campaign {
+    let periods = prices.iter().enumerate().map(|(t, &price)| Period {
+        edition: pin(20 + t as u8), receipts: vec![n(0)], holding_cost: vec![n(1)],
+        channels: vec![Channel {
+            name: "product".into(), minimum: n(0), capacity: n(1),
+            netback: n(price), specs: vec![],
+        }],
+    }).collect();
+    let operations = prices.iter().map(|_| Operation {
+        limits: vec![("CDU".into(), n(1))],
+        feeds: (0..sources).map(|i| Feed {
+            name: format!("grade-{i}"), source: pin(i),
+            cost: n(0), minimum: n(0), maximum: n(1),
+            pools: vec![vec![Mode {
+                name: "distill".into(), physical: pin(10 + i), net: n(0),
+                loads: vec![n(1)], outputs: vec![n(1)],
+            }]],
+        }).collect(),
+    }).collect();
+    Campaign {
+        operations, paths: None,
+        blend: Blend {
+            context: pin(50), qualities: vec![], periods,
+            components: vec![Component {
+                name: "product".into(), opening: n(0), capacity: n(1),
+                quality: vec![], terminal: vec![],
+            }],
+        },
+    }
+}
+
+fn tank(source: u8, opening: i128) -> Tank {
+    Tank { source: pin(source), opening: n(opening), capacity: n(1), step: n(1) }
+}
+
+fn cargo(tank: usize, invoice: i128, fees: &[i128]) -> Cargo {
+    Cargo {
+        id: pin(30 + tank as u8), tank, quantity: n(1), invoice: n(invoice), required: false,
+        earliest: SimTimeNs(10), latest: SimTimeNs(10 * fees.len() as i64), high_water: false,
+        fees: fees.iter().copied().map(n).collect(),
+    }
+}
+
+fn slot(at: i64) -> Slot { Slot { at: SimTimeNs(at), berth: true, high_water: true } }
+
+fn harbor() -> Supply {
+    let mut slots = [10, 20, 30, 40, 50].map(slot).to_vec();
+    slots[1].berth = false;
+    slots[2].high_water = false;
+    let candidate = Cargo { high_water: true, ..cargo(0, 20, &[0, 1, 2, 3, 4]) };
+    let committed = Cargo {
+        required: true, earliest: SimTimeNs(40), latest: SimTimeNs(40),
+        ..cargo(1, 10, &[1; 5])
+    };
+    Supply { slots, tanks: vec![tank(0, 1), tank(1, 0)], cargoes: vec![candidate, committed] }
+}
+
+#[test]
+fn the_earliest_landing_depends_on_peak_berth_tide_and_prior_commitments() {
+    let campaign = refinery(&[100, 90, 80, 70, 60], 2);
+    // At 10 the tank is already full, even though it will be drawn that day.
+    // At 20 the berth is shut, at 30 the tide is low and at 40 it is booked.
+    for (change, arrival, booked, fees, contribution) in [
+        ("none", 50, 40, 5, 195),
+        ("space", 10, 40, 1, 229),
+        ("berth", 20, 40, 2, 228),
+        ("tide", 30, 40, 3, 217),
+        ("window", 40, 30, 4, 216),
+    ] {
+        let mut supply = harbor();
+        match change {
+            "space" => supply.tanks[0].capacity = n(2),
+            "berth" => supply.slots[1].berth = true,
+            "tide" => supply.slots[2].high_water = true,
+            "window" => supply.cargoes[1].earliest = SimTimeNs(30),
+            _ => {}
+        }
+        let schedule = supply.compile(&campaign).unwrap();
+        let mut meter = Budget::new(100_000);
+        let p = schedule.problem();
+        let plan = project(p, schedule.steps(), 2048, &mut meter).unwrap();
+        plan.verify(p, schedule.steps(), &mut meter).unwrap();
+        let x = plan.executed().primal();
+        let log = schedule.replay(x).unwrap();
+        assert_eq!(log.invoices, n(30));
+        assert_eq!(log.fees, n(fees));
+        assert_eq!(log.contribution, n(contribution), "{change}");
+        assert_eq!(log.contribution, plan.executed().lower());
+        assert_eq!(log.visits.len(), 5);
+        let mut stock = [n(1), n(0)];
+        for (t, v) in log.visits.iter().enumerate() {
+            assert_eq!(v.at, supply.slots[t].at);
+            let expected = if v.at == SimTimeNs(arrival) { Some(0) }
+                else if v.at == SimTimeNs(booked) { Some(1) } else { None };
+            assert_eq!(v.cargo, expected, "{change}");
+            assert_eq!(v.opening, stock);
+            if let Some(i) = expected { stock[i] = stock[i].add(n(1)).unwrap(); }
+            assert_eq!(v.peak, stock);
+            let mut run = [n(0), n(0)];
+            if stock[0] > n(0) { run[0] = n(1); }
+            else if stock[1] > n(0) { run[1] = n(1); }
+            assert_eq!(v.withdrawn, run);
+            for i in 0..2 { stock[i] = stock[i].sub(run[i]).unwrap(); }
+            assert_eq!(v.closing, stock);
+        }
+        assert_eq!(stock, [n(0); 2]);
+        let mut tampered = x.to_vec();
+        tampered[schedule.purchases()[0]] = n(0);
+        assert!(schedule.replay(&tampered).is_err());
+    }
+}
+
+#[test]
+fn a_whole_ship_cannot_split_its_only_charge_between_operating_modes() {
+    let mut campaign = refinery(&[10], 1);
+    let op = &mut campaign.operations[0];
+    op.limits.push(("hydrogen".into(), n(1)));
+    let pool = &mut op.feeds[0].pools[0];
+    pool[0].loads.push(n(0));
+    pool[0].net = n(-6);
+    pool.push(Mode {
+        name: "deep".into(), physical: pin(60), net: n(0),
+        loads: vec![n(1), n(2)], outputs: vec![n(1)],
+    });
+    let supply = Supply {
+        slots: vec![slot(10)], tanks: vec![tank(0, 0)], cargoes: vec![cargo(0, 3, &[0])],
+    };
+    let schedule = supply.compile(&campaign).unwrap();
+    let plan = project(schedule.problem(), schedule.steps(), 2048, &mut Budget::new(100_000)).unwrap();
+    let buy = schedule.purchases()[0];
+    assert_eq!(plan.continuous().primal()[buy], n(1));
+    assert_eq!(plan.executed().primal()[buy], n(1));
+    // The relaxed split saves half the six-unit processing cost.
+    assert_eq!(plan.continuous().lower(), n(4));
+    assert_eq!(plan.executed().lower(), n(1));
+    assert_eq!(plan.loss(), n(3));
+    assert!(schedule.replay(plan.continuous().primal()).is_err());
+    let log = schedule.replay(plan.executed().primal()).unwrap();
+    assert_eq!(log.contribution, n(1));
+    assert_eq!(log.visits[0].withdrawn, [n(1)]);
+}
+
+#[test]
+fn the_offer_displaces_another_ship_and_keeps_its_own_landing_fee() {
+    let campaign = refinery(&[10], 2);
+    let supply = Supply {
+        slots: vec![slot(10)], tanks: vec![tank(0, 0), tank(1, 0)],
+        cargoes: vec![cargo(0, 3, &[2]), cargo(1, 5, &[1])],
+    };
+    let schedule = supply.compile(&campaign).unwrap();
+    let offer = Offer {
+        column: schedule.purchases()[0], quantity: n(1), freight: Freight::Delivered, risk: n(0),
+    };
+    let mut meter = Budget::new(100_000);
+    let bid = evaluate(schedule.problem(), schedule.steps(), offer, 2048, &mut meter).unwrap();
+    bid.verify(schedule.problem(), schedule.steps(), offer, &mut meter).unwrap();
+    let base = schedule.replay(bid.base().executed().primal()).unwrap();
+    let with = schedule.replay(bid.with().executed().primal()).unwrap();
+    assert_eq!(base.visits[0].cargo, Some(1));
+    assert_eq!(with.visits[0].cargo, Some(0));
+    assert_eq!((base.invoices, base.fees, base.contribution), (n(5), n(1), n(4)));
+    assert_eq!((with.invoices, with.fees, with.contribution), (n(3), n(2), n(5)));
+    assert_eq!(bid.with().executed().lower(), n(8));
+    assert_eq!(bid.p_star(), n(4));
+    assert_eq!(bid.net_gain(), n(1));
+}
+
+#[test]
+fn a_duplicate_feed_charge_or_a_second_tank_for_one_source_is_refused() {
+    let mut campaign = refinery(&[100, 90, 80, 70, 60], 2);
+    let mut supply = harbor();
+    campaign.operations[0].feeds[0].cost = n(1);
+    assert!(supply.compile(&campaign).is_err());
+    campaign.operations[0].feeds[0].cost = n(0);
+    supply.tanks.push(tank(0, 0));
+    assert!(supply.compile(&campaign).is_err());
+}

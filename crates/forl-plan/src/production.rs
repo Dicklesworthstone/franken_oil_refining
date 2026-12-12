@@ -210,13 +210,15 @@ impl Compiled {
     pub fn feeds(&self) -> &[Vec<FeedIndex>] { &self.feeds }
     pub fn resources(&self) -> &[Vec<usize>] { &self.resources }
 
-    /// Expand the independently checked plan into distinct cash flows. No
-    /// intermediate sale, stock change or dual value earns a second credit.
+    /// Check physical feasibility and reconcile the separate cash flows
+    /// to the original objective. No intermediate stock earns a second credit.
     pub fn account(&self, problem: Digest32, primal: &[Q]) -> Result<Account, CampaignError> {
+        if problem != self.problem.digest() { return Err(CampaignError::InvalidWitness); }
+        let value = self.problem.feasible_value(primal).map_err(|e| match e {
+            ModelError::Arithmetic(error) => CampaignError::Arithmetic(error),
+            _ => CampaignError::InvalidWitness,
+        })?;
         let cols = self.problem.variables();
-        if problem != self.problem.digest() || primal.len() != cols.len() {
-            return Err(CampaignError::InvalidWitness);
-        }
         let products = self.blend.summarize(primal).map_err(CampaignError::Blend)?;
         let mut feed_cost = Q::ZERO;
         let mut mode_net = Q::ZERO;
@@ -227,6 +229,7 @@ impl Compiled {
             }
         }
         let contribution = products.contribution.sub(feed_cost)?.add(mode_net)?;
+        if contribution != value { return Err(CampaignError::InvalidWitness); }
         Ok(Account { products, feed_cost, mode_net, contribution })
     }
 }

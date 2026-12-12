@@ -7,6 +7,7 @@
 
 pub mod blend;
 pub mod certificate;
+pub mod landing;
 pub mod pool;
 pub mod production;
 mod rational;
@@ -42,6 +43,9 @@ pub enum ModelError {
     DuplicateName(String),
     ReversedBounds(usize),
     UnknownColumn { row: usize, column: usize },
+    PrimalLength { expected: usize, actual: usize },
+    BoundViolation(usize),
+    RowViolation(usize),
     Arithmetic(Arithmetic),
 }
 
@@ -133,6 +137,36 @@ impl Problem {
     pub fn digest(&self) -> Digest32 { self.digest }
     pub fn variables(&self) -> &[Variable] { &self.variables }
     pub fn rows(&self) -> &[Row] { &self.rows }
+
+    /// Recheck the entire physical witness before using it in plan accounts.
+    /// This establishes exact feasibility only. Independent optimality and
+    /// dual-witness checks belong to the numerical checker.
+    pub(crate) fn feasible_value(&self, primal: &[Q]) -> Result<Q, ModelError> {
+        if primal.len() != self.variables.len() {
+            return Err(ModelError::PrimalLength {
+                expected: self.variables.len(), actual: primal.len(),
+            });
+        }
+        for (j, (v, &x)) in self.variables.iter().zip(primal).enumerate() {
+            if x < v.lower || v.upper.is_some_and(|u| x > u) {
+                return Err(ModelError::BoundViolation(j));
+            }
+        }
+        for (i, row) in self.rows.iter().enumerate() {
+            let mut used = Q::ZERO;
+            for &(j, coefficient) in &row.terms {
+                used = used.add(coefficient.mul(primal[j])?)?;
+            }
+            if used > row.rhs || (row.sense == Sense::Equal && used != row.rhs) {
+                return Err(ModelError::RowViolation(i));
+            }
+        }
+        let mut value = Q::ZERO;
+        for (v, &x) in self.variables.iter().zip(primal) {
+            value = value.add(v.profit.mul(x)?)?;
+        }
+        Ok(value)
+    }
 }
 
 /// Textbook two-crude planning model (§26.10). Margin is in fixture units

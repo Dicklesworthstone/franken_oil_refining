@@ -1,6 +1,6 @@
 //! Compare the expanded feed → production → inventory → sale model against
 //! the collapsed two-variable ORC-14 and a compulsory two-pool conversion.
-use forl_plan::{Digest32, Q, Solve, orc14};
+use forl_plan::{Arithmetic, Digest32, Q, Solve, orc14};
 use forl_plan::blend::{Blend, Channel, Component, Period};
 use forl_plan::production::{Campaign, CampaignError, Feed, Mode, Operation, Path};
 use forl_opt::{Budget, Outcome, Reference, check, lattice::project};
@@ -73,6 +73,47 @@ fn the_full_product_balance_matches_the_collapsed_refinery_lp_exactly() {
         assert_eq!(full.primal()[f.rate], full.primal()[f.modes[0][0]]);
     }
     assert!(compiled.account(small.problem(), full.primal()).is_err());
+}
+
+#[test]
+fn a_matching_problem_digest_cannot_authorize_unbalanced_or_disconnected_flows() {
+    let mut campaign = refinery();
+    let c = campaign.compile().unwrap();
+    let full = solve(&campaign);
+    let digest = full.problem();
+    let x = full.primal();
+    let invalid = Err(CampaignError::InvalidWitness);
+    assert_eq!(c.account(digest, &x[..x.len() - 1]), invalid);
+
+    // The mode still processes the full amount after a tiny purchase cut.
+    let mut unbalanced = x.to_vec();
+    let rate = c.feeds()[0][0].rate;
+    unbalanced[rate] = x[rate].sub(q(1, 1_000_000)).unwrap();
+    assert_eq!(c.account(digest, &unbalanced), invalid);
+
+    // Swapping one unit between deliveries preserves all totals and cash
+    // but requires two closed connections.
+    let mut crossed = x.to_vec();
+    let flows = &c.blend().periods[0].flows;
+    for (i, j) in [(0usize, 1usize), (1, 0)] {
+        crossed[flows[i][i]] = x[flows[i][i]].sub(Q::ONE).unwrap();
+        crossed[flows[i][j]] = Q::ONE;
+    }
+    assert_eq!(c.account(digest, &crossed), invalid);
+    campaign.operations[0].limits[0].1 = n(20_000);
+    let constrained = campaign.compile().unwrap();
+    assert_eq!(constrained.account(constrained.problem().digest(), x), invalid);
+}
+
+#[test]
+fn a_feasible_run_with_unrepresentable_revenue_reports_arithmetic_overflow() {
+    let mut campaign = refinery();
+    let full = solve(&campaign);
+    // Only the price changed. The original 24,000 units still fit.
+    campaign.blend.periods[0].channels[0].netback = n(i128::MAX);
+    let c = campaign.compile().unwrap();
+    assert_eq!(c.account(c.problem().digest(), full.primal()),
+        Err(CampaignError::Arithmetic(Arithmetic::Overflow)));
 }
 
 #[test]

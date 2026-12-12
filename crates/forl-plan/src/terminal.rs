@@ -4,7 +4,7 @@
 
 use crate::blend::{Allocation, Blend, BlendError, Period};
 use crate::production::{Campaign, CampaignError};
-use crate::{Arithmetic, Digest32, Problem, Q, Sense};
+use crate::{Arithmetic, Digest32, ModelError, Problem, Q};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug)]
@@ -70,28 +70,12 @@ pub struct TerminalBridge {
     carry: Blend,
 }
 
-// The numerical checker owns optimality. Here a candidate may be an
-// executed integer projection, so independently recheck only feasibility.
 fn checked_value(p: &Problem, digest: Digest32, x: &[Q]) -> Result<Q, BridgeError> {
     if digest != p.digest() { return Err(BridgeError::WrongProblem); }
-    if x.len() != p.variables().len() { return Err(BridgeError::InvalidPrimal); }
-    let mut value = Q::ZERO;
-    for (v, &a) in p.variables().iter().zip(x) {
-        if a < v.lower || v.upper.is_some_and(|u| a > u) {
-            return Err(BridgeError::InvalidPrimal);
-        }
-        value = value.add(a.mul(v.profit)?)?;
-    }
-    for row in p.rows() {
-        let mut used = Q::ZERO;
-        for &(j, coefficient) in &row.terms {
-            used = used.add(coefficient.mul(x[j])?)?;
-        }
-        if used > row.rhs || (row.sense == Sense::Equal && used != row.rhs) {
-            return Err(BridgeError::InvalidPrimal);
-        }
-    }
-    Ok(value)
+    p.feasible_value(x).map_err(|e| match e {
+        ModelError::Arithmetic(error) => BridgeError::Arithmetic(error),
+        _ => BridgeError::InvalidPrimal,
+    })
 }
 
 fn within(delta: Q, tolerance: Q) -> bool {
