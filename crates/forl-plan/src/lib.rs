@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod blend;
+pub mod production;
 mod rational;
 pub use rational::{Arithmetic, Q};
 pub use forl_unitops::network::{Digest32, Encoder, Stop, WorkMeter, WorkUnits};
