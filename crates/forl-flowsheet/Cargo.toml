@@ -12,6 +12,9 @@ forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
 
 [dev-dependencies]
+# Compare finite route selection against a separately verified relaxation.
+forl-opt.workspace = true
+forl-plan.workspace = true
 # Synthetic TBP assays and time-qualified cuts used by the slate examples.
 forl-assay.workspace = true
 forl-basis.workspace = true

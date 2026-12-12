@@ -3,6 +3,8 @@
 //! All operating cards, prices and capacity vectors here are synthetic.
 #[path = "crude_slate/assays.rs"]
 pub mod assays;
+#[path = "crude_slate/relaxation.rs"]
+pub mod relaxation;
 #[path = "crude_slate/settlement.rs"]
 pub mod settlement;
 #[allow(dead_code, unused_imports)]
@@ -149,6 +151,11 @@ fn main() {
         println!("{name} base={:?} contribution_micro_usd={} used={:?}",
             names(grade, &sulfur.base.choices), sulfur.base.value_micro_usd, sulfur.base.used);
         let base = settlement::settle(grade, study.limits(), &sulfur.base).unwrap();
+        let proof = relaxation::certify(
+            &grade.parcel, &grade.book, study.limits(), &sulfur.base, 512, &mut meter,
+        ).unwrap();
+        println!("  whole_lot_loss_micro_usd={}/{} proof_nodes={}",
+            proof.loss().num(), proof.loss().den(), proof.nodes());
         println!("  base products {base:?}");
         for (arm, group, pair) in [
             ("sulfur", Group::SulfurChain, sulfur),
@@ -156,6 +163,9 @@ fn main() {
         ] {
             let limits = study.relieved_limits(group).unwrap();
             let actual = settlement::settle(grade, &limits, &pair.relieved).unwrap();
+            relaxation::certify(
+                &grade.parcel, &grade.book, &limits, &pair.relieved, 512, &mut meter,
+            ).unwrap();
             println!("  {arm} on_spec_oil_fg={} saleable_s_nmol={} stack_so2_fg={}",
                 actual.on_spec_oil_fg, actual.marketable_s_nmol, actual.stack_so2_fg());
             println!("  {arm} tight={:?} relieved={:?} gain_micro_usd={}",
@@ -163,4 +173,16 @@ fn main() {
         }
     }
     println!("both_gains_increase_with_binding_evidence={}", result.supports_swap());
+    // Half of each upgrade has a continuous value but cannot complete
+    // either physical operation on a whole charge.
+    let mut partial = study.limits().clone();
+    partial.capacity.insert(HydrogenNmol, 3_500_000_000);
+    partial.capacity.insert(AmineNmol, 125_000_000);
+    partial.capacity.insert(CokerFeedFg, heavy.coker.feed_fg() * 3 / 2);
+    let whole = heavy.book.solve(&partial, &mut meter).unwrap();
+    let proof = relaxation::certify(
+        &heavy.parcel, &heavy.book, &partial, &whole, 512, &mut meter,
+    ).unwrap();
+    println!("half_upgrades whole_micro_usd={} unattainable_micro_usd={}/{} proof_nodes={}",
+        whole.value_micro_usd, proof.loss().num(), proof.loss().den(), proof.nodes());
 }
