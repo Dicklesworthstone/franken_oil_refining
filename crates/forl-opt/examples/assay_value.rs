@@ -1,6 +1,6 @@
 //! Price a faster assay with the same two possible refinery operations.
 //! Illustrative USD per parcel. No calibrated assay law is implied.
-use forl_opt::{Budget, policy::Policy};
+use forl_opt::{Budget, policy::Policy, report};
 use forl_plan::scenario::{Decision, History, InfoKey, Scenario, SimTimeNs, Tree};
 use forl_plan::{Digest32, Problem, Q, Row, Sense, Variable};
 
@@ -42,7 +42,15 @@ fn tree(release: i64) -> Tree {
 }
 
 fn solve(model: &Tree) -> Policy<'_> {
-    Policy::solve(model, &[(0, Q::ONE)], 128, &mut Budget::new(10_000)).unwrap()
+    let mut meter = Budget::new(10_000);
+    let policy = Policy::solve(model, &[(0, Q::ONE)], 128, &mut meter).unwrap();
+    let basis = report::Basis::new(id("offer"), day(0), model.problem().context(), id("USD"), Q::ONE);
+    let proof = report::batch(model.problem(), policy.projection(), policy.expanded_steps(), basis,
+        &mut meter).unwrap();
+    let checked = report::attach_policy(proof, model).unwrap();
+    checked.require_optimal().unwrap();
+    assert_eq!(checked.nonanticipativity(), Some(policy.information()));
+    policy
 }
 
 fn main() {

@@ -58,6 +58,19 @@ fn dual_extrapolation_overstates_the_stock_by_350_and_missing_evidence_is_distin
     let missing = reconcile(None);
     assert_eq!(missing.mismatch(), None);
     assert_eq!(missing.refusal_code(), Some(716));
+
+    // The optimization proof remains valid when a wrong evaluator mark
+    // disqualifies the terminal value. Both facts must survive reporting.
+    let basis = forl_opt::report::Basis::new(
+        pin(10), forl_plan::scenario::SimTimeNs(0), pin(11), pin(12), Q::ONE,
+    );
+    let plan = forl_opt::report::lp(&b.compile().unwrap().problem, &c, basis).unwrap();
+    let bad = plan.clone().close_blend(&b, policy, Some(&wrong)).unwrap();
+    bad.require_optimal().unwrap();
+    assert_eq!(bad.terminal().unwrap().mismatch, Some(n(-350)));
+    assert_eq!(bad.require_close().unwrap_err().refusal_code(), Some(716));
+    let clean = plan.close_blend(&b, policy, Some(&right)).unwrap();
+    assert_eq!(clean.require_close().unwrap().evaluator, Some(right.receipt));
 }
 
 #[test]

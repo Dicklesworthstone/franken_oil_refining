@@ -7,6 +7,7 @@ pub mod displacement;
 pub mod lattice;
 pub mod policy;
 mod reference;
+pub mod report;
 pub use reference::{Outcome, Reference, SolveError};
 
 use forl_plan::{Stop, WorkMeter, WorkUnits};

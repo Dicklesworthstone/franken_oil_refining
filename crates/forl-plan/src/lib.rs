@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod blend;
+pub mod certificate;
 pub mod production;
 mod rational;
 pub mod scenario;
