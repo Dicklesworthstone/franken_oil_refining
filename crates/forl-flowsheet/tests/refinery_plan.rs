@@ -2,7 +2,7 @@
 #[allow(dead_code)]
 #[path = "../examples/refinery_plan.rs"]
 mod fixture;
-use fixture::{Study, campaign, optimize};
+use fixture::{Study, campaign, optimize, port};
 use forl_opt::{Budget, Outcome, Reference, check};
 use forl_plan::{Q, Solve};
 
@@ -85,6 +85,28 @@ fn fractional_hydrogen_relief_cannot_upgrade_half_a_physical_lot() {
     // The relaxation can still blend small fractions of lean and deep
     // product from this one charge. The executed plan runs one whole mode.
     assert_eq!(full.plan.executed().gap(), Some(full.plan.loss()));
+}
+
+#[test]
+fn a_closed_tide_or_a_waiting_bill_can_remove_the_blending_opportunity() {
+    let input = campaign(q(3, 2), n(10_000));
+    let reference = optimize(&input);
+    let open = port(&input, true, n(0));
+    assert_eq!(open.visits[0].cargo, Some(0));
+    assert_eq!(open.visits[1].cargo, Some(1));
+    assert_eq!(open.operating.products, reference.cash.products);
+    assert_eq!(open.contribution, reference.cash.contribution);
+    let charged = port(&input, true, n(10_000));
+    assert_eq!(charged.visits[1].cargo, Some(1));
+    assert_eq!(charged.contribution, open.contribution.sub(n(10_000)).unwrap());
+    for log in [port(&input, false, n(0)), port(&input, true, n(30_000))] {
+        assert_eq!(log.visits[1].cargo, None);
+        assert_eq!(log.invoices, n(1_000_000));
+        assert_eq!(log.fees, Q::ZERO);
+        assert_eq!(log.contribution, reference.bid.base().executed().lower());
+        assert_eq!(log.operating.products.sales[1][0].amount, Q::ZERO);
+        assert!(log.operating.products.sales[0][0].amount > Q::ZERO);
+    }
 }
 
 #[test]

@@ -101,7 +101,7 @@ forks them.
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
 | [`AGENTS.md`](AGENTS.md) | Project-local agent instructions: single-branch `main`/`master` policy (no git worktrees), fail-closed `rch`/`dsr` execution, layering invariants, `xtask` gates, and bead closing rules. |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace (19 members): WK0 substrate crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store`, `forl-src`; S0/K0 foundations `forl-qty`, `forl-wire`, `forl-claim`, `forl-clock`; material, unitops, emissions, tankage, flowsheet, and world crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`, `forl-unitops`, `forl-emissions`, `forl-tankage`, `forl-flowsheet`, `forl-world`; and `xtask` (`lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps`, `lint milestone`, `lint refusals`, `lint registries`, `lint gates`, `lint wip`, `archive verify`, `lint all`, `receipt validate`, `receipt verify-fsleaf`). One asupersync pin (`=0.7.0`) and provisional toolchain `nightly-2026-08-31`. Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace includes the substrate, material, assay, processing, tankage, flowsheet and world crates, the planning model `forl-plan`, the optimizer and independent checker `forl-opt`, and `xtask` (`lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps`, `lint milestone`, `lint refusals`, `lint registries`, `lint gates`, `lint wip`, `archive verify`, `lint all`, `receipt validate`, `receipt verify-fsleaf`). One asupersync pin (`=0.7.0`) and provisional toolchain `nightly-2026-08-31`. Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers and the durable-store check (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the milestone manifests (`milestones.toml`), the non-suite dependency allow-list (`deps_allowlist.toml`; the ban policy is the root `deny.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, the WK0 archive runbook (`docs/delivery/wk0_archive.md`), and the delivery and counsel documents. |
@@ -296,6 +296,80 @@ inventory quality and interperiod utility transfers.
 cargo run --locked -p forl-flowsheet --example crude_bids
 cargo test --locked -p forl-flowsheet --lib --test slate_portfolio --test slate_procurement --test crude_bids
 ```
+
+## Should the refinery hold clean oil for a heavy cargo?
+
+The [two-period planning example](crates/forl-flowsheet/examples/refinery_plan.rs)
+commits a light charge now and offers a heavy charge next period. It uses the
+synthetic assays, measured treatment outputs, coker yields and forward price
+strips from the crude studies above. A sale earns its channel price once.
+The planner can store clean light product, draw from segregated tanks to
+meet both sulfur and nitrogen limits, or export the remaining oil.
+
+The [campaign](crates/forl-plan/src/production.rs) schedules both distillate
+and residue from every purchase. The [batch solver](crates/forl-opt/src/lattice.rs)
+runs whole charges through the plant while allowing divisible blend draws.
+The [valuation](crates/forl-opt/src/displacement.rs) repeats the optimization
+with and without the offer. Both cases can change the earlier storage plan.
+The highest profitable price tick must beat buying nothing by a strictly
+positive amount.
+
+Expected choices for the synthetic offer of 1,070,000 microUSD per charge
+follow from the supplied operating modes and forward prices.
+
+| Heavy hydrogen allowance | Carry cost in microUSD/kg | Whole-charge decision |
+|---|---:|---|
+| 1.5 mol | 10,000 | Hold light oil, buy heavy, run lean and blend to the nitrogen limit |
+| 2 mol | 10,000 | Keep the same plan. The extra hydrogen cannot upgrade a whole lot |
+| 2.5 mol | 10,000 | Sell light oil early and run the heavy charge in deep treatment |
+| 1.5 mol | 500,000 | Sell light oil early and decline the heavy cargo |
+
+The [port model](crates/forl-plan/src/landing.rs) adds a single unloading
+berth, dedicated raw tanks and tide windows. The light commitment takes the
+first slot. Low water at the second slot excludes the heavy ship. At high
+water a 30,000 microUSD waiting charge exceeds the benefit of buying it in
+the limited-hydrogen case. Every receipt precedes the corresponding
+withdrawals, so draining a tank later cannot conceal an overfill.
+
+## How much is a faster sulfur assay worth?
+
+The [assay study](crates/forl-opt/examples/assay_value.rs) buys a whole
+cargo on day 1 and chooses polishing and export volumes on day 3. Two
+equally likely grades compete for the same limited polishing capacity.
+The [decision table](crates/forl-opt/src/policy.rs) uses only public
+observations released by the decision time. A missing or unexpected
+observation outside the planned histories stops dispatch.
+
+By hand, the example earns $400 on sweet and loses $200 on sour when the
+assay arrives on day 2. The expected return is $100. A day-1 release lets
+the buyer decline sour and raises expected return to $200, so paying $80 to
+expedite the test adds $20. Waiting until day 4 leaves both operating
+decisions committed before the assay and makes declining the cargo optimal.
+
+```sh
+# On an authorized RCH worker or DSR build host
+cargo run --locked -p forl-flowsheet --example refinery_plan
+cargo run --locked -p forl-opt --example assay_value
+cargo test --locked -p forl-flowsheet --test refinery_plan --test slate_bounds
+cargo test --locked -p forl-claim filtration
+cargo test --locked -p forl-plan -p forl-opt --all-targets
+cargo test --locked -p forl-plan --doc
+```
+
+The [reference simplex](crates/forl-opt/src/reference.rs) is intended for
+small studies. It uses a bounded dense tableau and fails if a reduced
+rational exceeds the signed 128-bit range. The [checker](crates/forl-opt/src/check.rs)
+recomputes bounds on the original sparse rows. The [plan report](crates/forl-opt/src/report.rs)
+separates the optimization gap, the cost of enforcing batches, externally
+supplied sampling uncertainty and forecast calibration. The
+[inventory close](crates/forl-plan/src/terminal.rs) compares realizable
+outlet values with independent marks. A separate [pooling study](crates/forl-opt/src/pooling.rs)
+enforces one common recipe from two source stocks across all outlets in one
+period and bounds the profit of intermediate recipes.
+
+These studies use synthetic data, fixed operating points and linear
+quality limits. They confer no production solver qualification, plant
+calibration or operating authority.
 
 ## Run a clocked coke campaign against finite feed and pit capacity
 

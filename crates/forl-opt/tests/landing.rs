@@ -2,9 +2,9 @@
 
 use forl_opt::Budget;
 use forl_opt::displacement::{Freight, Offer, evaluate};
-use forl_opt::lattice::project;
+use forl_opt::lattice::{ProjectionError, project};
 use forl_plan::blend::{Blend, Channel, Component, Period};
-use forl_plan::landing::{Cargo, SimTimeNs, Slot, Supply, Tank};
+use forl_plan::landing::{Cargo, Error, SimTimeNs, Slot, Supply, Tank};
 use forl_plan::production::{Campaign, Feed, Mode, Operation};
 use forl_plan::{Digest32, Q};
 
@@ -157,7 +157,12 @@ fn a_whole_ship_cannot_split_its_only_charge_between_operating_modes() {
 
 #[test]
 fn the_offer_displaces_another_ship_and_keeps_its_own_landing_fee() {
-    let campaign = refinery(&[10], 2);
+    // Both lots would fit the CDU and product system together. Only
+    // unloading service is shared at a capacity of one ship.
+    let mut campaign = refinery(&[10], 2);
+    campaign.operations[0].limits[0].1 = n(2);
+    campaign.blend.components[0].capacity = n(2);
+    campaign.blend.periods[0].channels[0].capacity = n(2);
     let supply = Supply {
         slots: vec![slot(10)], tanks: vec![tank(0, 0), tank(1, 0)],
         cargoes: vec![cargo(0, 3, &[2]), cargo(1, 5, &[1])],
@@ -181,12 +186,31 @@ fn the_offer_displaces_another_ship_and_keeps_its_own_landing_fee() {
 }
 
 #[test]
+fn a_closed_window_excludes_an_offer_but_breaks_a_committed_schedule() {
+    let campaign = refinery(&[10], 1);
+    let mut supply = Supply {
+        slots: vec![Slot { high_water: false, ..slot(10) }],
+        tanks: vec![tank(0, 0)],
+        cargoes: vec![Cargo { high_water: true, ..cargo(0, 1, &[0]) }],
+    };
+    let mut meter = Budget::new(10_000);
+    let optional = supply.compile(&campaign).unwrap();
+    let idle = project(optional.problem(), optional.steps(), 32, &mut meter).unwrap();
+    assert_eq!(idle.executed().lower(), n(0));
+    assert_eq!(optional.replay(idle.executed().primal()).unwrap().visits[0].cargo, None);
+    supply.cargoes[0].required = true;
+    let committed = supply.compile(&campaign).unwrap();
+    assert_eq!(project(committed.problem(), committed.steps(), 32, &mut meter),
+        Err(ProjectionError::Infeasible));
+}
+
+#[test]
 fn a_duplicate_feed_charge_or_a_second_tank_for_one_source_is_refused() {
     let mut campaign = refinery(&[100, 90, 80, 70, 60], 2);
     let mut supply = harbor();
     campaign.operations[0].feeds[0].cost = n(1);
-    assert!(supply.compile(&campaign).is_err());
+    assert!(matches!(supply.compile(&campaign), Err(Error::DuplicateInvoice(source)) if source == pin(0)));
     campaign.operations[0].feeds[0].cost = n(0);
     supply.tanks.push(tank(0, 0));
-    assert!(supply.compile(&campaign).is_err());
+    assert!(matches!(supply.compile(&campaign), Err(Error::InvalidTank(2))));
 }

@@ -11,6 +11,7 @@ use forl_flowsheet::slate::{Resource, netback::Netbacks};
 use forl_opt::displacement::{Freight, Offer, Valuation, evaluate};
 use forl_opt::{Budget, lattice::{Projection, project}};
 use forl_plan::blend::{Blend, Channel, Component, Period, Spec};
+use forl_plan::landing::{Cargo, Ledger, Slot, Supply, Tank};
 use forl_plan::production::{Account, Campaign, Compiled, Feed, Mode, Operation};
 use forl_plan::{Digest32, Q};
 
@@ -160,6 +161,48 @@ pub fn optimize(input: &Campaign) -> Study {
     Study { model, plan, cash, bid, steps }
 }
 
+/// Keep the same operating cards and prices, but make the purchase depend
+/// on a berth booking. The incoming light lot needs the first service.
+/// The heavy vessel may use either service if the tide permits.
+pub fn port(input: &Campaign, high_water: bool, fee: Q) -> Ledger {
+    let mut plant = input.clone();
+    let early = bids::forward(0).window();
+    let late = bids::forward(1).window();
+    let mut supply = Supply {
+        slots: vec![
+            Slot { at: early.start, berth: true, high_water: true },
+            Slot { at: late.start, berth: true, high_water },
+        ],
+        tanks: vec![], cargoes: vec![],
+    };
+    for (i, period) in plant.operations.iter_mut().enumerate() {
+        let feed = &mut period.feeds[0];
+        supply.tanks.push(Tank {
+            source: feed.source, opening: Q::ZERO, capacity: Q::ONE, step: Q::ONE,
+        });
+        supply.cargoes.push(Cargo {
+            id: pin(if i == 0 { "light-booking" } else { "heavy-offer" }), tank: i,
+            quantity: Q::ONE, invoice: feed.cost, required: i == 0,
+            earliest: early.start, latest: if i == 0 { early.start } else { late.start },
+            high_water: i == 1, fees: vec![Q::ZERO, fee],
+        });
+        feed.cost = Q::ZERO;
+    }
+    let schedule = supply.compile(&plant).unwrap();
+    let mut meter = Budget::new(100_000);
+    let result = project(schedule.problem(), schedule.steps(), 2048, &mut meter).unwrap();
+    let basis = forl_opt::report::Basis::new(
+        schedule.problem().context(), early.as_of, pin("fixed-arrivals"), pin("microUSD"), Q::ONE,
+    );
+    let report = forl_opt::report::batch(
+        schedule.problem(), &result, schedule.steps(), basis, &mut meter,
+    ).unwrap();
+    report.require_optimal().unwrap();
+    let log = schedule.replay(report.proof().numerical().primal()).unwrap();
+    assert_eq!(log.contribution, report.value());
+    log
+}
+
 fn main() {
     println!("synthetic=true uncalibrated=true money=microUSD product_mass=mg");
     for (label, h2, carry) in [
@@ -179,5 +222,14 @@ fn main() {
         println!("  delivered_quote={} break_even={} headroom={} highest_profitable_tick={}",
             s.bid.quote().round_even(), s.bid.p_star().round_even(), s.bid.headroom().round_even(),
             s.bid.price_to(Q::ZERO, Q::ZERO, Q::ONE).unwrap().num());
+    }
+    let input = campaign(q(3, 2), n(10_000));
+    for (label, high, fee) in [
+        ("open", true, 0), ("low-water", false, 0), ("waiting-cost", true, 30_000),
+    ] {
+        let log = port(&input, high, n(fee));
+        println!("port={label} landed_heavy={} invoices={} fees={} contribution={}",
+            log.visits[1].cargo == Some(1), log.invoices.round_even(), log.fees.round_even(),
+            log.contribution.round_even());
     }
 }
