@@ -25,7 +25,7 @@ fn pin(name: &str) -> Digest32 {
     Digest32::of("forl.example.crude-bids.v1", name.as_bytes())
 }
 
-fn forward(hour: i64) -> Netbacks {
+pub fn forward(hour: i64) -> Netbacks {
     let window = Window {
         as_of: SimTimeNs(4),
         start: SimTimeNs(8 + hour * HOUR_NS),

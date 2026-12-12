@@ -1,0 +1,87 @@
+//! Whole-charge commitments and continuous recourse on measured products.
+#[allow(dead_code)]
+#[path = "../examples/refinery_plan.rs"]
+mod fixture;
+use fixture::{Study, campaign, optimize};
+use forl_opt::{Budget, Outcome, Reference, check};
+use forl_plan::{Q, Solve};
+
+fn n(value: i128) -> Q { Q::integer(value) }
+fn q(num: i128, den: i128) -> Q { Q::new(num, den).unwrap() }
+
+fn plan(h2: Q, cost: i128) -> Study {
+    let s = optimize(&campaign(h2, n(cost)));
+    let c = s.plan.executed();
+    let p = s.model.problem();
+    s.plan.verify(p, &s.steps, &mut Budget::new(100_000)).unwrap();
+    assert_eq!(check::check(p, c.primal(), c.dual()).unwrap(), *c);
+    assert_eq!(s.cash.contribution, c.lower());
+    assert_eq!(s.cash.products.terminal_value, Q::ZERO);
+    let blend = s.model.blend();
+    for (t, period) in blend.periods.iter().enumerate() {
+        let f = &s.model.feeds()[t][0];
+        for pool in &f.modes {
+            let total = pool.iter().fold(Q::ZERO, |v, &j| v.add(c.primal()[j]).unwrap());
+            assert_eq!(total, c.primal()[f.rate]);
+        }
+        for &i in &period.peak { assert!(c.slack()[i] >= Q::ZERO); }
+        for &i in &period.balance { assert_eq!(c.slack()[i], Q::ZERO); }
+        if let Some(quality) = &s.cash.products.sales[t][0].quality {
+            assert!(quality[0] <= q(123, 10_000));
+            assert!(quality[1] <= q(7, 10_000));
+        }
+    }
+    s
+}
+
+fn decisions(s: &Study) -> (Q, Q, Q) {
+    let f = &s.model.feeds()[1][0];
+    let x = s.plan.executed().primal();
+    let carry = s.model.blend().periods[0].stock[0];
+    (x[f.rate], x[f.modes[0][1]], x[carry])
+}
+
+#[test]
+fn blending_with_earlier_clean_stock_changes_the_purchase_decision() {
+    let scarce = plan(q(3, 2), 10_000);
+    let (buy, deep, hold) = decisions(&scarce);
+    assert_eq!((buy, deep), (Q::ONE, Q::ZERO));
+    assert!(hold > Q::ZERO);
+    let late = &scarce.cash.products.sales[1];
+    assert!(late[0].amount > hold);
+    assert!(late[1].amount > Q::ZERO);
+    assert_eq!(late[0].quality.as_ref().unwrap()[1], q(7, 10_000));
+    assert!(late[1].quality.as_ref().unwrap()[1] > q(7, 10_000));
+    assert_eq!(scarce.cash.feed_cost, n(2_070_000));
+
+    let costly = plan(q(3, 2), 500_000);
+    assert_eq!(decisions(&costly), (Q::ZERO, Q::ZERO, Q::ZERO));
+    assert_eq!(costly.cash.feed_cost, n(1_000_000));
+    assert!(costly.cash.contribution < scarce.cash.contribution);
+}
+
+#[test]
+fn fractional_hydrogen_relief_cannot_upgrade_half_a_physical_lot() {
+    let scarce = plan(q(3, 2), 10_000);
+    let partial = plan(n(2), 10_000);
+    assert!(partial.plan.loss() > Q::ZERO);
+    assert_eq!(partial.cash, scarce.cash);
+    let full = plan(q(5, 2), 10_000);
+    assert_eq!(decisions(&full), (Q::ONE, Q::ONE, Q::ZERO));
+    assert_eq!(full.cash.products.sales[1][1].amount, Q::ZERO);
+    assert!(full.cash.contribution > partial.cash.contribution);
+    // The relaxation can still blend small fractions of lean and deep
+    // product from this one charge. The executed plan runs one whole mode.
+    assert_eq!(full.plan.executed().gap(), Some(full.plan.loss()));
+}
+
+#[test]
+fn an_unreachable_minimum_sale_is_a_physical_conflict() {
+    let mut input = campaign(q(3, 2), n(10_000));
+    input.blend.periods[1].channels[0].minimum = n(3);
+    let model = input.compile().unwrap();
+    let p = model.problem();
+    let Outcome::Infeasible { dual, .. } = Reference.solve(p, &mut Budget::new(10_000)).unwrap()
+        else { panic!("the refinery cannot supply three kilograms") };
+    check::farkas(p, &dual).unwrap();
+}
