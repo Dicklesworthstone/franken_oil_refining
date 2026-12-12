@@ -18,7 +18,7 @@ pub struct Scenario {
     pub problem: Problem,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Decision {
     at: SimTimeNs,
     reads: BTreeSet<Digest32>,
@@ -26,6 +26,7 @@ pub struct Decision {
 
 impl Decision {
     pub fn at(at: SimTimeNs) -> Self { Self { at, reads: BTreeSet::new() } }
+    pub fn time(&self) -> SimTimeNs { self.at }
 
     /// An explicit condition requires an available release of this key in
     /// every branch. An ordinary decision needs no explicit condition and
@@ -182,6 +183,35 @@ impl Tree {
 
     pub fn problem(&self) -> &Problem { &self.problem }
     pub fn partition(&self) -> Digest32 { self.partition }
+    /// Trusted inputs for policy construction. Only the current public
+    /// observation prefix should be passed to the action selector.
+    pub fn scenarios(&self) -> &[Scenario] { &self.scenarios }
+    pub fn decisions(&self) -> &[Decision] { &self.decisions }
+
+    /// Check whether all actions feasible under the other information law
+    /// remain available here. No change of price, plant, weight or decision
+    /// clock may masquerade as the value of a better signal.
+    pub fn refines(&self, other: &Self) -> bool {
+        if self.decisions != other.decisions || self.scenarios.len() != other.scenarios.len()
+            || self.scenarios.iter().zip(&other.scenarios).any(|(a, b)| {
+                a.id != b.id || a.probability != b.probability
+                    || a.problem.digest() != b.problem.digest()
+            })
+        {
+            return false;
+        }
+        for time in stages(&self.decisions).keys() {
+            // Each finer class must project onto exactly one coarser class.
+            let mut parents = BTreeMap::new();
+            for (a, b) in self.scenarios.iter().zip(&other.scenarios) {
+                let parent = b.history.at(*time);
+                if *parents.entry(a.history.at(*time)).or_insert(parent) != parent {
+                    return false;
+                }
+            }
+        }
+        true
+    }
 
     /// Map a branch-local column to the deterministic equivalent, including
     /// for batch projection of the same control in every branch.

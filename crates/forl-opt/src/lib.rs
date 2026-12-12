@@ -4,6 +4,7 @@
 
 pub mod check;
 pub mod lattice;
+pub mod policy;
 mod reference;
 pub use reference::{Outcome, Reference, SolveError};
 
