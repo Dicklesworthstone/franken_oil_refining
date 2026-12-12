@@ -242,6 +242,55 @@ impl RealizabilityCheck {
             }
         }
 
+        // One admitted species has exactly one possible nonnegative amount.
+        // Prove infeasibility algebraically instead of enumerating an enormous
+        // box (or returning SearchLimit when max_points is zero).
+        if formulas.len() == 1 {
+            let formula = &formulas[0];
+            let (pivot, count) = formula.atoms[0];
+            let pivot_ix = usize::from(pivot);
+            let amount = atoms[pivot_ix] / i64::from(count);
+            for z in 1..ELEMENTS {
+                if z == pivot_ix {
+                    continue;
+                }
+                let observed = i128::from(atoms[z]);
+                let required = i128::from(atom_count(formula, z as u8)) * i128::from(amount);
+                if observed != required {
+                    // Both columns annihilate the sole species. Orient the
+                    // separator so its dot product with the target is negative.
+                    let sign = if observed > required { -1 } else { 1 };
+                    let mut weights = [0i64; ELEMENTS];
+                    weights[z] = sign * i64::from(count);
+                    weights[pivot_ix] = -sign * i64::from(atom_count(formula, z as u8));
+                    let elements = weights.into_iter().enumerate()
+                        .filter(|(_, n)| *n != 0)
+                        .map(|(z, n)| (z as u8, n))
+                        .collect();
+                    return checked(Impossible(MolecularCertificate::Separation {
+                        elements,
+                        bounds: vec![0; target.bounds.len()],
+                    }));
+                }
+            }
+            for (i, bound) in target.bounds.iter().enumerate() {
+                let coefficient = bound.coefficients[0];
+                if i128::from(coefficient) * i128::from(amount) > i128::from(bound.maximum)
+                    && let Some(negated) = coefficient.checked_neg()
+                {
+                    let mut bounds = vec![0; target.bounds.len()];
+                    bounds[i] = i64::from(count);
+                    return checked(Impossible(MolecularCertificate::Separation {
+                        elements: vec![(pivot, negated)],
+                        bounds,
+                    }));
+                }
+            }
+            if failure(&formulas, &atoms, target, &[amount])?.is_none() {
+                return checked(Composition(vec![amount]));
+            }
+        }
+
         let limits = amount_limits(&formulas, &atoms);
         if formulas.len() <= 1 && failure(&formulas, &atoms, target, &limits)?.is_none() {
             return checked(Composition(limits));
