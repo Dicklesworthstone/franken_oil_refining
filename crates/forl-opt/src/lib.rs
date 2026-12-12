@@ -3,3 +3,28 @@
 #![forbid(unsafe_code)]
 
 pub mod check;
+mod reference;
+pub use reference::{Outcome, Reference, SolveError};
+
+use forl_plan::{Stop, WorkMeter, WorkUnits};
+
+/// A deterministic work budget for small standalone studies. The same
+/// meter can be shared across all solves of a counterfactual comparison.
+#[derive(Clone, Debug)]
+pub struct Budget {
+    initial: u64,
+    left: u64,
+}
+
+impl Budget {
+    pub fn new(units: u64) -> Self { Self { initial: units, left: units } }
+    pub fn used(&self) -> u64 { self.initial - self.left }
+}
+
+impl WorkMeter for Budget {
+    fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
+        self.left = self.left.checked_sub(units.0).ok_or(Stop::Budget)?;
+        Ok(())
+    }
+    fn remaining(&self) -> WorkUnits { WorkUnits(self.left) }
+}
