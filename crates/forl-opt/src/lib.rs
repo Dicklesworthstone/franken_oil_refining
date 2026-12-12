@@ -6,6 +6,7 @@ pub mod check;
 pub mod displacement;
 pub mod lattice;
 pub mod policy;
+pub mod pooling;
 mod reference;
 pub mod report;
 pub use reference::{Outcome, Reference, SolveError};

@@ -7,6 +7,7 @@
 
 pub mod blend;
 pub mod certificate;
+pub mod pool;
 pub mod production;
 mod rational;
 pub mod scenario;
