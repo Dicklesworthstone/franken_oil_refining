@@ -5,12 +5,15 @@
 #![forbid(unsafe_code)]
 
 mod audit;
+mod boundary;
 mod envelope;
+pub mod hydroprocessing;
 mod rate;
 mod rate_envelopes;
 mod run;
 mod sequence;
 pub mod settlement;
+pub mod slate;
 mod tears;
 mod utilities;
 

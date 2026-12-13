@@ -1,0 +1,10 @@
+{
+  "schema": "forl.wpsr.hindcast-window.v1",
+  "event": "Hurricane Harvey regional utilization recovery",
+  "series": "PET.W_NA_YUP_R30_PER.W",
+  "baseline_week": "2017-08-25",
+  "decision_at": "2017-09-01T00:00:00Z",
+  "first_week": "2017-09-01",
+  "last_week": "2017-09-22",
+  "mode": "PubliclyAvailableAtTime"
+}

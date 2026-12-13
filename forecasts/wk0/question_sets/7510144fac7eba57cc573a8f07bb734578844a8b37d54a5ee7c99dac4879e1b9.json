@@ -1,0 +1,580 @@
+{
+ "schema": "forl.forecast.questions.v1",
+ "ledger": "forecasts/wk0",
+ "frozen_utc": "2026-11-30T10:21:48Z",
+ "note": "The WK0 registration set (BD-015). Each registered body carries this file's BLAKE3 and its own copy of the frozen question, including release_due and the cutoff source; nothing here is edited after registration, and a correction is a new question id.",
+ "inputs": [
+  {
+   "url": "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv",
+   "source_id": "SRC:CA-13"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCESTP21&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCESTP31&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WDISTP21&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WDISTP31&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WGTSTP21&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WGTSTP31&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R10_PER&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R20_PER&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R30_PER&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R40_PER&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R50_PER&f=W",
+   "source_id": "SRC:EIA-03"
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+   "source_id": "SRC:EIA-03"
+  }
+ ],
+ "questions": [
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "weekly",
+   "region_kind": "PADD",
+   "qid": "F1-PADD1-utilization-2026-12-11",
+   "family": "F1",
+   "series": "PET.W_NA_YUP_R10_PER.W",
+   "observable": "Weekly East Coast (PADD 1) percent utilization of refinery operable capacity",
+   "propkey": "refinery_utilization_pct",
+   "support": "PADD 1, one report week",
+   "quantity": "refinery utilization of operable capacity",
+   "unit": "percent",
+   "region": "PADD 1",
+   "decimals": 1,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R10_PER&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "weekly",
+   "region_kind": "PADD",
+   "qid": "F1-PADD2-utilization-2026-12-11",
+   "family": "F1",
+   "series": "PET.W_NA_YUP_R20_PER.W",
+   "observable": "Weekly Midwest (PADD 2) percent utilization of refinery operable capacity",
+   "propkey": "refinery_utilization_pct",
+   "support": "PADD 2, one report week",
+   "quantity": "refinery utilization of operable capacity",
+   "unit": "percent",
+   "region": "PADD 2",
+   "decimals": 1,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R20_PER&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "weekly",
+   "region_kind": "PADD",
+   "qid": "F1-PADD3-utilization-2026-12-11",
+   "family": "F1",
+   "series": "PET.W_NA_YUP_R30_PER.W",
+   "observable": "Weekly Gulf Coast (PADD 3) percent utilization of refinery operable capacity",
+   "propkey": "refinery_utilization_pct",
+   "support": "PADD 3, one report week",
+   "quantity": "refinery utilization of operable capacity",
+   "unit": "percent",
+   "region": "PADD 3",
+   "decimals": 1,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R30_PER&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "weekly",
+   "region_kind": "PADD",
+   "qid": "F1-PADD4-utilization-2026-12-11",
+   "family": "F1",
+   "series": "PET.W_NA_YUP_R40_PER.W",
+   "observable": "Weekly Rocky Mountain (PADD 4) percent utilization of refinery operable capacity",
+   "propkey": "refinery_utilization_pct",
+   "support": "PADD 4, one report week",
+   "quantity": "refinery utilization of operable capacity",
+   "unit": "percent",
+   "region": "PADD 4",
+   "decimals": 1,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R40_PER&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "weekly",
+   "region_kind": "PADD",
+   "qid": "F1-PADD5-utilization-2026-12-11",
+   "family": "F1",
+   "series": "PET.W_NA_YUP_R50_PER.W",
+   "observable": "Weekly West Coast (PADD 5) percent utilization of refinery operable capacity",
+   "propkey": "refinery_utilization_pct",
+   "support": "PADD 5, one report week",
+   "quantity": "refinery utilization of operable capacity",
+   "unit": "percent",
+   "region": "PADD 5",
+   "decimals": 1,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_NA_YUP_R50_PER&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD2-crude-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WCESTP21.W",
+   "observable": "Weekly Midwest (PADD 2) ending stocks excluding SPR of crude oil",
+   "propkey": "crude_stocks_ex_spr_kbbl",
+   "support": "PADD 2, end of one report week",
+   "quantity": "ending stocks excluding SPR of crude oil",
+   "unit": "thousand barrels",
+   "region": "PADD 2",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCESTP21&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WGTSTP21.W",
+   "observable": "Weekly Midwest (PADD 2) ending stocks of total gasoline",
+   "propkey": "gasoline_stocks_kbbl",
+   "support": "PADD 2, end of one report week",
+   "quantity": "ending stocks of total gasoline",
+   "unit": "thousand barrels",
+   "region": "PADD 2",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WGTSTP21&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD2-distillate-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WDISTP21.W",
+   "observable": "Weekly Midwest (PADD 2) ending stocks of distillate fuel oil",
+   "propkey": "distillate_stocks_kbbl",
+   "support": "PADD 2, end of one report week",
+   "quantity": "ending stocks of distillate fuel oil",
+   "unit": "thousand barrels",
+   "region": "PADD 2",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WDISTP21&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD3-crude-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WCESTP31.W",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks excluding SPR of crude oil",
+   "propkey": "crude_stocks_ex_spr_kbbl",
+   "support": "PADD 3, end of one report week",
+   "quantity": "ending stocks excluding SPR of crude oil",
+   "unit": "thousand barrels",
+   "region": "PADD 3",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCESTP31&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WGTSTP31.W",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks of total gasoline",
+   "propkey": "gasoline_stocks_kbbl",
+   "support": "PADD 3, end of one report week",
+   "quantity": "ending stocks of total gasoline",
+   "unit": "thousand barrels",
+   "region": "PADD 3",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WGTSTP31&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "source_id": "SRC:EIA-03",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "published_schedule",
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "horizon": {
+    "start": "2026-12-05T05:00:00Z",
+    "end": "2026-12-12T05:00:00Z"
+   },
+   "target_week": "2026-12-11",
+   "instance": "week ending 2026-12-11",
+   "visibility": "Public",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "primary_baseline": "SeasonalNaive",
+   "aggregation": "end of week",
+   "region_kind": "PADD",
+   "qid": "F2-PADD3-distillate-stocks-2026-12-11",
+   "family": "F2",
+   "series": "PET.WDISTP31.W",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks of distillate fuel oil",
+   "propkey": "distillate_stocks_kbbl",
+   "support": "PADD 3, end of one report week",
+   "quantity": "ending stocks of distillate fuel oil",
+   "unit": "thousand barrels",
+   "region": "PADD 3",
+   "decimals": 0,
+   "input_urls": [
+    "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WDISTP31&f=W",
+    "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+   ]
+  },
+  {
+   "qid": "F3-ontario-utilization-2026-12-15",
+   "family": "F3",
+   "visibility": "Public",
+   "source_id": "SRC:CA-13",
+   "series": "CER crude-runs-weekly.csv; Region=Ontario; Percent Of Capacity",
+   "cer_region": "Ontario",
+   "observable": "CER weekly crude runs, Ontario, percent of capacity",
+   "propkey": "crude_run_utilization_pct",
+   "support": "Ontario, one CER week (Wednesday to Tuesday)",
+   "instance": "week ending 2026-12-15",
+   "target_week": "2026-12-15",
+   "horizon": {
+    "start": "2026-12-09T05:00:00Z",
+    "end": "2026-12-16T05:00:00Z"
+   },
+   "release": "crude-runs-weekly.csv: the first update that contains the week ending 2026-12-15",
+   "release_due": "2027-01-04T05:00:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "declared",
+   "cutoff_note": "CER publishes no update schedule for this file. On 2026-11-30 its latest week was 2026-10-20 (about a six-week lag, monthly updates). The declared cutoff precedes the earliest plausible update containing the week; the actual first update is recorded separately as first availability, and the earlier instant binds (§52.4, INV-RET-06)",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "quantity": "crude runs as percent of capacity",
+   "unit": "percent",
+   "aggregation": "weekly",
+   "region": "Ontario",
+   "region_kind": "province_ge3",
+   "region_note": "a CER region aggregating at least three refiners",
+   "decimals": 1,
+   "baselines": [
+    "Persistence"
+   ],
+   "primary_baseline": "Persistence",
+   "input_urls": [
+    "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv"
+   ]
+  },
+  {
+   "qid": "F3-quebec-eastern-utilization-2026-12-15",
+   "family": "F3",
+   "visibility": "Public",
+   "source_id": "SRC:CA-13",
+   "series": "CER crude-runs-weekly.csv; Region=Quebec & Eastern Canada; Percent Of Capacity",
+   "cer_region": "Quebec & Eastern Canada",
+   "observable": "CER weekly crude runs, Quebec & Eastern Canada, percent of capacity",
+   "propkey": "crude_run_utilization_pct",
+   "support": "Quebec & Eastern Canada, one CER week (Wednesday to Tuesday)",
+   "instance": "week ending 2026-12-15",
+   "target_week": "2026-12-15",
+   "horizon": {
+    "start": "2026-12-09T05:00:00Z",
+    "end": "2026-12-16T05:00:00Z"
+   },
+   "release": "crude-runs-weekly.csv: the first update that contains the week ending 2026-12-15",
+   "release_due": "2027-01-04T05:00:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "declared",
+   "cutoff_note": "CER publishes no update schedule for this file. On 2026-11-30 its latest week was 2026-10-20 (about a six-week lag, monthly updates). The declared cutoff precedes the earliest plausible update containing the week; the actual first update is recorded separately as first availability, and the earlier instant binds (§52.4, INV-RET-06)",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "quantity": "crude runs as percent of capacity",
+   "unit": "percent",
+   "aggregation": "weekly",
+   "region": "Quebec & Eastern Canada",
+   "region_kind": "province_ge3",
+   "region_note": "a CER region aggregating at least three refiners",
+   "decimals": 1,
+   "baselines": [
+    "Persistence"
+   ],
+   "primary_baseline": "Persistence",
+   "input_urls": [
+    "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv"
+   ]
+  },
+  {
+   "qid": "F3-western-utilization-2026-12-15",
+   "family": "F3",
+   "visibility": "Public",
+   "source_id": "SRC:CA-13",
+   "series": "CER crude-runs-weekly.csv; Region=Western Canada; Percent Of Capacity",
+   "cer_region": "Western Canada",
+   "observable": "CER weekly crude runs, Western Canada, percent of capacity",
+   "propkey": "crude_run_utilization_pct",
+   "support": "Western Canada, one CER week (Wednesday to Tuesday)",
+   "instance": "week ending 2026-12-15",
+   "target_week": "2026-12-15",
+   "horizon": {
+    "start": "2026-12-09T05:00:00Z",
+    "end": "2026-12-16T05:00:00Z"
+   },
+   "release": "crude-runs-weekly.csv: the first update that contains the week ending 2026-12-15",
+   "release_due": "2027-01-04T05:00:00Z",
+   "vintage_rule": "FirstRelease",
+   "cutoff_source": "declared",
+   "cutoff_note": "CER publishes no update schedule for this file. On 2026-11-30 its latest week was 2026-10-20 (about a six-week lag, monthly updates). The declared cutoff precedes the earliest plausible update containing the week; the actual first update is recorded separately as first availability, and the earlier instant binds (§52.4, INV-RET-06)",
+   "cutoff_pinned_utc": "2026-11-30T10:21:48Z",
+   "quantity": "crude runs as percent of capacity",
+   "unit": "percent",
+   "aggregation": "weekly",
+   "region": "Western Canada",
+   "region_kind": "province_ge3",
+   "region_note": "a CER region aggregating at least three refiners",
+   "decimals": 1,
+   "baselines": [
+    "Persistence"
+   ],
+   "primary_baseline": "Persistence",
+   "input_urls": [
+    "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv"
+   ]
+  }
+ ]
+}

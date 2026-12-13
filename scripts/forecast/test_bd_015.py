@@ -107,7 +107,15 @@ class Case:
             author = w.ENTRANT
         m = model()
         m["target_week"] = q.get("target_week", m["target_week"])
-        d = w.draft(q, role, m, author, b, self.prereg, self.questions_digest)
+        digest = self.questions_digest
+        if digest == "blake3:" + "2" * 64:
+            # Low-level ledger tests retain genuine question evidence while remaining able to plant bad bodies.
+            raw = fl.canonical({"questions": [q]})
+            digest = fl.b3(raw)
+            path = w.frozen_questions.archive_path(self.ledger, digest)
+            if not os.path.exists(path):
+                fl.write_once(path, raw)
+        d = w.draft(q, role, m, author, b, self.prereg, digest)
         d.update(extra)
         t14._n[0] += 1
         p = os.path.join(self.e.d, f"draft-{t14._n[0]}.json")
@@ -132,6 +140,12 @@ class Case:
         fid = self.register(q, "forecast", registrations=ids)
         self.full(fid, tsas)
         return fid, ids
+
+    def await_proven(self, rid):
+        """The local TSA's declared accuracy may place its latest issuance just ahead of now."""
+        delay = float(fl.epoch(self.e.env(rid)["proven_commit_time"]) - fl.epoch(fl.iso(fl.now())))
+        if delay >= 0:
+            time.sleep(delay + 0.01)
 
     def count(self):
         code, out = wcli("count", "--ledger", self.ledger)
@@ -373,6 +387,17 @@ class Models(unittest.TestCase):
             self.assertEqual(wcli("register", *args)[0], 0)
         code, out = wcli("replay", *args, "--only", q["qid"])
         self.assertEqual((code, out["replayed"], out["questions"]), (0, 2, 1))
+        template_id = next(row["id"] for row in out["registrations"] if row["model"] == "Entrant")
+        ledger = fl.Ledger(c.ledger)
+        template = json.loads(fl.read_bytes(ledger.body_path(template_id)))
+        submitted = {"schema": w.submissions.SCHEMA, "template": template_id,
+                     "author": {"kind": "Entrant", "id": "replay-external"},
+                     "model": "External submitted distribution", "dist": template["dist"]}
+        with fl.registration_lock(ledger, exclusive=True):
+            external = fl.append_registration(ledger, w.submissions.draft(submitted, template))["id"]
+        code, replayed = wcli("replay", *args, "--only", q["qid"])
+        self.assertEqual((code, replayed["replayed"]), (0, 2))
+        self.assertEqual([r["id"] for r in replayed["external_submissions_verified"]], [external])
         archive_index = fl.read_bytes(locpath)
         with open(locpath, "w") as fh:
             fh.write(json.dumps(dict(loc, blake3="blake3:" + "7" * 64)) + "\n")
@@ -415,8 +440,45 @@ class Models(unittest.TestCase):
 
 
 class ObservedScores(unittest.TestCase):
+    def test_pit_atoms_and_completed_interval_coverage(self):
+        levels = [Fraction(v) for v in w.LEVELS]
+        values = [Fraction(v) for v in [0, 1, 1, 1, *range(2, 17)]]
+        question = {"qid": "frozen-q"}
+        def diagnostics(y, q=question):
+            return w.calibration.diagnostics(levels, values, Fraction(y), q)
+
+        # CDF bounds include the 5% endpoint atoms and interior tied quantiles.
+        self.assertEqual(diagnostics(0)[1:], (0, levels[0], None))
+        self.assertEqual(diagnostics(1)[1:], (levels[1], levels[3], None))
+        self.assertEqual(diagnostics(16)[1:], (levels[-1], 1, None))
+        self.assertEqual(diagnostics(Fraction(1, 2))[1:], (Fraction(3, 40),) * 3)
+        self.assertEqual(diagnostics(20)[1:], (1, 1, 1))
+        self.assertEqual(diagnostics(16)[0], {"50": False, "80": False, "95": True})
+        q = dict(question, pit_seed="12" * 32)
+        _, lo, hi, pit = diagnostics(1, q)
+        self.assertTrue(lo < pit < hi)
+        self.assertEqual(pit, diagnostics(1, q)[-1])
+        self.assertNotEqual(pit, diagnostics(1, dict(q, qid="another-question"))[-1])
+        with self.assertRaises(fl.Refused):
+            diagnostics(1, dict(question, pit_seed="malformed"))
+
+    def test_calibration_uses_one_resolved_author_fill_per_question_and_stratum(self):
+        row = {"question": "a", "family": "F3", "lead": "Forecast", "unit": "percent", "horizon_weeks": 3,
+               "score_version": "1", "author": w.ENTRANT, "status": "DescriptiveFirstObserved",
+               "central_interval_contains": {"50": False, "80": True, "95": True}, "pit": {"decile": 8}}
+        rows = [row, row, dict(row, question="b", pit={"decile": None}),
+                dict(row, question="c", status="Abstained"), dict(row, lead="Nowcast")]
+        first, second = w.calibration.summarize(rows)
+        self.assertEqual(first["unique_author_fills"], 1)
+        self.assertEqual(first["ambiguous_questions"], ["a"])
+        self.assertEqual(first["central_interval_hits_by_percent"], {"50": 0, "80": 1, "95": 1})
+        self.assertEqual(first["pit_histogram"]["missing_seed"], 1)
+        self.assertEqual(second["lead"], "Nowcast")
+        self.assertEqual(second["pit_histogram"]["deciles"][8], 1)
+
     def test_reused_companion_still_obeys_each_observation_cutoff(self):
         run = w.ObservedRun.__new__(w.ObservedRun)
+        run.instant = fl.epoch("2026-12-01T12:00:00Z")
         run.admissions = {"companion": {"proven_commit_time": "2026-11-30T12:00:00Z",
                                        "cutoff": "2026-12-01T12:00:00Z", "counted": True}}
         cutoff = fl.epoch("2026-11-30T12:00:00Z")
@@ -424,6 +486,85 @@ class ObservedScores(unittest.TestCase):
         with self.assertRaises(fl.Refused) as cm:
             run.admission("companion", cutoff)
         self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
+        run.instant = cutoff - 1
+        with self.assertRaises(fl.Refused) as cm:
+            run.admission("companion", cutoff + 1)
+        self.assertEqual((cm.exception.code, cm.exception.kw["subcase"]), (510, "registration"))
+
+    def test_common_question_cohort_counts_skipped_strata_and_ambiguous_fills(self):
+        complete, selective = ("Entrant", "complete"), ("Entrant", "selective")
+        easy = ("F3", "Forecast", "Ontario", 1, "percent", "v1", "Persistence", "FirstObserved")
+        hard = ("F3", "Nowcast", "Quebec", 1, "percent", "v1", "Persistence", "FirstObserved")
+        offers = {(easy, "e"): {"b1": Fraction(5)}, (hard, "h"): {"b2": Fraction(3)},
+                  (hard, "p"): {"b3": None}}
+        good = ("DescriptiveFirstObserved", "b1", (Fraction(1), Fraction(5)))
+        other = ("DescriptiveFirstObserved", "b2", (Fraction(2), Fraction(3)))
+        fills = {(complete, (easy, "e")): [good], (complete, (hard, "h")): [other, other],
+                 (selective, (easy, "e")): [good]}
+        excluded = ("Entrant", "ineligible")
+        result = w.common_question_comparisons([complete, selective, excluded], offers, fills,
+                                               {(excluded, "h", "b2")})
+        columns = {(row["author"]["id"], row["region"]): row for row in result}
+        skipped = columns["selective", "Quebec"]
+        self.assertEqual((skipped["offered_questions"], skipped["pending"], skipped["observed"],
+                          skipped["author_filled"], skipped["baseline_filled"], skipped["missing"]), (2, 1, 1, 0, 1, 1))
+        self.assertEqual((skipped["mean_completed_crps"], skipped["mean_entrant_minus_baseline"]), ("3", "0"))
+        self.assertEqual(columns["selective", "Ontario"]["mean_entrant_minus_baseline"], "-4")
+        ineligible = columns["ineligible", "Quebec"]
+        self.assertEqual((ineligible["excluded_only"], ineligible["missing"], ineligible["baseline_filled"]), (1, 0, 1))
+        ambiguous = columns["complete", "Quebec"]
+        self.assertEqual((ambiguous["ambiguous"], ambiguous["mean_completed_crps"]), (1, None))
+
+        # Different outcome vintages cannot become a single full-cohort average.
+        official = (*easy[:-1], "PublisherArchivedCurrentWeek")
+        split = w.common_question_comparisons([complete],
+                    {(easy, "observed"): {"b1": Fraction(5)}, (official, "released"): {"b2": Fraction(3)}},
+                    {}, set())
+        self.assertEqual({row["outcome_basis"]: row["mean_completed_crps"] for row in split},
+                         {"FirstObserved": "5", "PublisherArchivedCurrentWeek": "3"})
+
+    def test_paired_versions_keep_calendar_blocks_symmetric_and_separate(self):
+        key = ("F2", "Forecast", "PADD3", 1, "kbbl", "v1", "Persistence", "FirstObserved")
+        left, right = ("ModelVersion", "a"), ("ModelVersion", "b")
+        offers, fills, rows = {}, {}, []
+        def slot(qid, week, candidate, reference, *, series="crude", stratum=key, baseline=5):
+            k = (stratum, qid)
+            offers[k] = {qid: Fraction(baseline) if baseline is not None else None}
+            rows.append({"series": series, "question": qid, "target_week": week})
+            for author, value in [(left, candidate), (right, reference)]:
+                if value is not None:
+                    fills[(author, k)] = [("DescriptiveFirstObserved", qid, (Fraction(value), Fraction(baseline)))]
+        slot("q1", "2026-01-09", 3, 1)
+        slot("q2", "2026-03-27", 4, 2)
+        slot("q3", "2026-04-03", 1, 8)
+        slot("q4", "2026-04-10", None, 6)
+        slot("p", "2026-07-03", None, None, stratum=key[:-1] + ("Pending",), baseline=None)
+        slot("other-series", "2026-04-03", 99, 1, series="diesel")
+        slot("official", "2026-04-03", 6, 1, stratum=key[:-1] + ("PublisherArchivedCurrentWeek",))
+        def summaries(authors):
+            return {(s["series"], s["outcome_basis"]): s
+                    for s in w.compare_entrants(authors, offers, fills, set(), rows)}
+        results = summaries([left, right])
+        cohort = results["crude", "FirstObserved"]
+        matched = cohort["matched_author_fills"]
+        self.assertEqual((cohort["offered_questions"], matched["scorable_questions"]), (4, 3))
+        self.assertEqual(matched["mean_candidate_minus_reference"], "-1")
+        first, second = matched["quarter_sensitivity"]
+        self.assertEqual((first["questions"], first["mean_without_quarter"]), (2, "-7"))
+        self.assertEqual((second["questions"], second["mean_without_quarter"]), (1, "2"))
+        self.assertEqual(cohort["baseline_completed"]["mean_candidate_minus_reference"], "-1")
+        self.assertEqual(cohort["questions"][-1]["candidate_fill"], "missing")
+        self.assertEqual(results["crude", "Pending"]["pending_questions"], 1)
+        self.assertIsNone(results["crude", "Pending"]["baseline_completed"]["mean_candidate_crps"])
+        self.assertEqual(results["diesel", "FirstObserved"]["matched_author_fills"]["mean_candidate_minus_reference"], "98")
+        self.assertEqual(results["crude", "PublisherArchivedCurrentWeek"]["offered_questions"], 1)
+        self.assertEqual(summaries([right, left])["crude", "FirstObserved"]["matched_author_fills"]
+                         ["mean_candidate_minus_reference"], "1")
+
+        fills[(left, (key, "q1"))] *= 2
+        tied = summaries([left, right])["crude", "FirstObserved"]
+        self.assertEqual((tied["ambiguous_questions"], tied["matched_author_fills"]["scorable_questions"]), (1, 2))
+        self.assertIsNone(tied["baseline_completed"]["mean_candidate_minus_reference"])
 
     def test_completed_crps_known_answers(self):
         def body(values):
@@ -452,6 +593,7 @@ class ObservedScores(unittest.TestCase):
         fl.write_once(qpath, raw)
         c.questions_digest = fl.b3(raw)
         rid, companions = c.question_set(q)
+        c.await_proven(rid)
         archive = os.path.join(c.e.d, "archive")
         args = ["score-observed", "--registration", rid, "--questions", qpath, "--ledger", c.ledger, "--store", archive]
         card = ["scorecard-observed", "--questions", qpath, "--ledger", c.ledger, "--store", archive]
@@ -459,6 +601,7 @@ class ObservedScores(unittest.TestCase):
         self.assertEqual((pending[0], pending[1]["status"]), (0, "PendingObservation"))
         abstain = c.register(q, "forecast", registrations=companions, dist={"kind": "abstain"})
         c.full(abstain)
+        c.await_proven(abstain)
         c.register(q, "forecast", registrations=companions)
         code, waiting = wcli(*card)
         self.assertEqual(code, 0, waiting)
@@ -494,6 +637,11 @@ class ObservedScores(unittest.TestCase):
             self.assertEqual(code, 0, scored)
             self.assertEqual(scored["by_status"], {"DescriptiveFirstObserved": 1, "Abstained": 1, "Excluded": 1})
             self.assertEqual(scored["registrations_considered"], 3)
+            curve, = scored["descriptive_calibration"]
+            self.assertEqual(curve["unique_author_fills"], 1)
+            self.assertEqual(curve["central_interval_hits_by_percent"],
+                             {k: int(v) for k, v in out["central_interval_contains"].items()})
+            self.assertEqual(curve["pit_histogram"]["n"], 1)
             author, = scored["by_author"]
             self.assertEqual(author, {"author": w.ENTRANT, "registrations_considered": 3, "by_status": scored["by_status"]})
             summary, = scored["comparisons"]
@@ -580,6 +728,19 @@ class Registrations(unittest.TestCase):
         code, out = c.count()
         self.assertEqual(out["counted_total"], 0)
         self.assertTrue(any(r.startswith("not counted") for r in c.row(out, fid)["why"]))
+
+    def test_count_rechecks_companion_admission_against_retained_receipts(self):
+        case = Case()
+        _, companions = case.question_set(question(), baseline_tsas=("local-a",))
+        baseline = companions["SeasonalNaive"]
+        ledger = fl.Ledger(case.ledger)
+        stored = case.e.env(baseline)
+        self.assertFalse(stored["counted"])
+        stored["counted"] = True
+        with open(ledger.envelope_path(baseline), "wb") as fh:
+            fh.write(fl.canonical(stored))
+        code, out = case.count()
+        self.assertEqual((code, out["code"], out["id"]), (8, 505, baseline))
 
     def test_same_root_tsas_are_not_two_independent_receipts(self):
         c = Case()

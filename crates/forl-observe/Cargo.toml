@@ -1,0 +1,16 @@
+[package]
+name = "forl-observe"
+description = "Causal, seat-filtered observation timelines for simulated refinery worlds"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-claim.workspace = true
+forl-clock.workspace = true
+forl-gym-contract.workspace = true
+
+[lints]
+workspace = true

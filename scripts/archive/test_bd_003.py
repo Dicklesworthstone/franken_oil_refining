@@ -19,6 +19,7 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 import unittest
 import zipfile
 
@@ -249,6 +250,82 @@ class BD003(unittest.TestCase):
         self.assertEqual([f["path"] for f in recovered], [fa.path_of(partial["missing"][0])])
         self.assertEqual(self.c.check()[0], 0)
         self.assertEqual(self.c.capture("--resume")[0], 2)  # sealed Captured row
+
+    def test_resume_recovers_terms_without_refetching_files(self):
+        self.c.variant(exclude=("terms.html",))
+        self.assertEqual(self.c.capture("--utc", "2026-01-01T00:00:00Z")[0], 5)
+        prior = self.c.row()
+        before = readb(self.c.registry)
+        self.assertEqual(self.c.check()[0], 5)
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 5, out + err)
+        self.assertFalse(json.loads(out)["row_rewritten"])
+        self.assertEqual(readb(self.c.registry), before)
+
+        self.c.variant(exclude=("index.html", "a.xlsx", "b.pdf", "c.csv"))
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 0, out + err)
+        row = self.c.row()
+        for key in ("retrieved_utc", "files", "manifest", "index_snapshot"):
+            self.assertEqual(row[key], prior[key])
+        self.assertGreater(row["terms_retrieved_utc"], prior["retrieved_utc"])
+        self.assertEqual(row["terms_snapshot"], row["parts"][0]["terms_snapshot"])
+        self.assertEqual(self.c.check()[0], 0)
+
+    def test_resume_keeps_recovered_terms_while_files_are_still_missing(self):
+        self.c.variant(exclude=("terms.html", "b.pdf"))
+        self.assertEqual(self.c.capture()[0], 5)
+        self.c.variant(exclude=("index.html", "a.xlsx", "b.pdf", "c.csv"))
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 5, out + err)
+        partial = self.c.row()
+        self.assertEqual(partial["missing"], [self.c.site.url + "/b.pdf"])
+        self.assertTrue(partial["terms_snapshot"])
+        self.c.variant(exclude=("index.html", "a.xlsx", "terms.html", "c.csv"))
+        rc, out, err = self.c.capture("--resume")
+        self.assertEqual(rc, 0, out + err)
+        for key in ("terms_snapshot", "terms_retrieved_utc"):
+            self.assertEqual(self.c.row()[key], partial[key])
+        self.assertEqual(self.c.check()[0], 0)
+
+    def test_resume_rejects_missing_previously_frozen_terms(self):
+        self.c.variant(exclude=("b.pdf",))
+        self.assertEqual(self.c.capture()[0], 5)
+        row = self.c.row()
+        terms_hex = row["terms_snapshot"][7:]
+        incomplete = os.path.join(self.c.dir, "incomplete_intake")
+        shutil.copytree(self.c.intake, incomplete, ignore=lambda _, names: [n for n in names if n == terms_hex])
+        before = readb(self.c.registry)
+        rc, out, err = self.c.capture("--resume", "--intake", incomplete)
+        self.assertEqual(rc, 5, out + err)
+        self.assertEqual(json.loads(out)["name"], "partial_capture_unverified")
+        self.assertEqual(readb(self.c.registry), before)
+
+    def test_resume_migrates_legacy_file_times_to_registry_row(self):
+        self.c.variant(exclude=("b.pdf",))
+        self.assertEqual(self.c.capture()[0], 5)
+        prior = self.c.row()
+        retained = prior["files"][0]
+        retained["retrieved_utc"] = "2026-01-01T00:00:00Z"
+        registry = self.c.planted(prior)
+        self.c.variant(exclude=("index.html", "a.xlsx", "terms.html", "c.csv"))
+        rc, out, err = self.c.capture("--resume", "--registry", registry)
+        self.assertEqual(rc, 0, out + err)
+
+        with open(registry, "rb") as fh:
+            stored = tomllib.load(fh)["snapshot"][0]
+        self.assertTrue(all(set(f) == {"path", "byte_len", "blake3", "part"} for f in stored["files"]))
+        times = {r["path"]: r["retrieved_utc"] for r in stored["file_retrievals"]}
+        self.assertEqual(set(times), {retained["path"], fa.path_of(self.c.site.url + "/b.pdf")})
+        self.assertEqual(times[retained["path"]], retained["retrieved_utc"])
+        expanded = fa.load_registry(registry)[0]
+        self.assertEqual({f["path"]: f["retrieved_utc"] for f in expanded["files"] if "retrieved_utc" in f}, times)
+        self.assertEqual(self.c.check(registry=registry)[0], 0)
+
+        # Publishing a different snapshot preserves the sealed row on disk.
+        fa.publish_snapshots(registry, [{"snapshot_id": "ZZ", "files": []}], {"ZZ": None})
+        with open(registry, "rb") as fh:
+            self.assertEqual(tomllib.load(fh)["snapshot"][0], stored)
 
     def test_resume_refuses_corrupted_retained_evidence(self):
         self.c.variant(replace={"c.csv": b"<html>Not available</html>"})

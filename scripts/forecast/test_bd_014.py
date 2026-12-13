@@ -122,6 +122,7 @@ ess_cert_id_alg = sha256
 class Responder(http.server.BaseHTTPRequestHandler):
     pki = None
     count = [0]
+    unavailable = set()
 
     def do_POST(self):
         section = self.path.strip("/")
@@ -131,6 +132,11 @@ class Responder(http.server.BaseHTTPRequestHandler):
         base = os.path.join(self.pki.d, f"req-{self.count[0]}-{section}")
         with open(base + ".tsq", "wb") as fh:
             fh.write(q)
+        if section == "malformed" or section in self.unavailable:
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"service temporarily unavailable")
+            return
         r = subprocess.run([OPENSSL, "ts", "-reply", "-config", os.path.join(self.pki.d, "tsa.cnf"), "-section", section,
                             "-queryfile", base + ".tsq", "-out", base + ".tsr"], capture_output=True)
         if r.returncode:
@@ -544,11 +550,49 @@ class Ledger(unittest.TestCase):
         self.assertEqual(code, 8)
         self.assertEqual(chk["problems"][0]["code"], 505)
 
+    def test_invalid_http_responses_preserve_evidence_and_allow_same_nonce_retry(self):
+        e = Env()
+        rid = e.register()
+        L = fl.Ledger(e.ledger)
+        d = L.receipt_dir(rid)
+        url = f"http://127.0.0.1:{S['port']}"
+        query = None
+        for endpoint in ("malformed", "malformed", "local-wrong"):
+            code, out = cli(e.ledger, "timestamp", rid, "--tsa", "local-a", "--url", url + "/" + endpoint)
+            self.assertEqual((code, out["code"]), (8, 505), out)
+            rejected = fl.read_bytes(os.path.join(d, "rejected", "local-a", out["rejected_blake3"][7:] + ".bin"))
+            self.assertEqual(fl.b3(rejected), out["rejected_blake3"])
+            for suffix in (".tsr", ".json", ".chain.pem"):
+                self.assertFalse(os.path.exists(os.path.join(d, "local-a" + suffix)))
+            current = fl.read_bytes(os.path.join(d, "local-a.tsq"))
+            if query is not None:
+                self.assertEqual(current, query)
+            query = current
+        e.stamp(rid, "local-a", "local-b")
+        e.publish(rid)
+        self.assertEqual(cli(e.ledger, "admit", rid)[0], 0)
+        self.assertTrue(e.env(rid)["counted"])
+        self.assertEqual(fl.read_bytes(os.path.join(d, "local-a.tsq")), query)
+        report = os.path.join(e.d, "report.jsonl")
+        code, out = cli(e.ledger, "report", "--output", report)
+        self.assertEqual(code, 0, out)
+        result, = fl.read_jsonl(report)
+        self.assertTrue(result["counted"])
+        self.assertIn(os.path.relpath(os.path.join(d, "local-a.tsr"), L.root), result["files"])
+        events = fl.read_jsonl(L.p("events.jsonl"))
+        self.assertEqual(sum(x["event"] == "tsa_rejected" for x in events), 3)
+
     def test_failed_receipt_leaves_single_tsa_and_the_body_unchanged(self):
         e = Env()
         rid = e.register()
         before = body_bytes(e, rid)
-        e.stamp(rid, "local-a", "local-wrong")
+        e.stamp(rid, "local-a")
+        code, out = cli(e.ledger, "timestamp", rid, "--tsa", "local-wrong")
+        self.assertEqual((code, out["code"]), (8, 505))
+        # Emulate a pre-validation ledger which stored wrong-anchor responses in the final slot.
+        d = fl.Ledger(e.ledger).receipt_dir(rid)
+        rejected = os.path.join(d, "rejected", "local-wrong", out["rejected_blake3"][7:] + ".bin")
+        os.link(rejected, os.path.join(d, "local-wrong.tsr"))
         e.publish(rid)
         cli(e.ledger, "admit", rid)
         env = e.env(rid)

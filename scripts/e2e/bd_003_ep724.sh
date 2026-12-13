@@ -14,8 +14,12 @@ set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 2
 : "${FORL_ARCHIVE_INTAKE:?set FORL_ARCHIVE_INTAKE to an operator-owned, non-scratch intake directory}"
 
+if [[ $# -eq 1 && "$1" == "--supplementary" ]]; then
+  exec python3 scripts/archive/ep724_edition.py --intake "$FORL_ARCHIVE_INTAKE" \
+    --registry registries/archive_snapshots.toml --evidence evidence/BD-003
+fi
 if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--resume" ) ]]; then
-  echo "usage: $0 [--resume]" >&2
+  echo "usage: $0 [--resume|--supplementary]" >&2
   exit 2
 fi
 

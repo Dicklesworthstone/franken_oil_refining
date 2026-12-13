@@ -317,6 +317,40 @@ impl<'a> HydrotreaterKernel<'a> {
         })
     }
 
+    /// Pin downstream quality and mass limits to the same edition and values
+    /// used for HDS kinetics and enthalpy.
+    pub fn weights_digest(&self) -> super::Digest32 {
+        self.weights.digest()
+    }
+
+    /// Derive a trial from the fixed service template and one projected lot.
+    /// Both severity and activity enter the operation identity. Always derive
+    /// sibling trials from the same template, including on a repeated interval.
+    pub fn at_closing_activity(
+        &self,
+        layout: &ComponentLayout,
+        cycle: &crate::hydrotreater::catalyst::CatalystCycle,
+    ) -> Result<Self, HydrotreaterKernelError> {
+        let temperature_k = cycle
+            .last_wabt_k()
+            .ok_or(HydrotreaterKernelError::InvalidOperation)?;
+        Self::new_with_hydrogen_policy(
+            layout,
+            self.spec.card.clone(),
+            self.reactor.clone(),
+            self.refractory.clone(),
+            self.weights,
+            self.caloric,
+            self.gas_components.iter().copied(),
+            HydrotreaterOperation {
+                temperature_k,
+                activity: cycle.activity(),
+                ..self.operation
+            },
+            self.hydrogen_policy,
+        )
+    }
+
     pub fn evaluate_with_report(
         &self,
         layout: &ComponentLayout,

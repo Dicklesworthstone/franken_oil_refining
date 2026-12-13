@@ -16,6 +16,8 @@ use std::collections::BTreeMap;
 
 mod execute;
 mod identity;
+mod screened;
+pub use screened::{ScreenedBoundaryError, ScreenedBoundaryResult};
 
 /// One actual external arrival. The supplied logical ID must be stable across
 /// retries and distinct from every arrival/draw ID in the same transaction.
@@ -100,6 +102,7 @@ pub struct BoundaryReceipt {
     after_state: Digest32,
     operation: Digest32,
     boundary: Digest32,
+    crude_screens: Option<BTreeMap<TankId, Digest32>>,
     digest: Digest32,
 }
 
@@ -110,6 +113,9 @@ impl BoundaryReceipt {
     pub fn after_state(&self) -> Digest32 { self.after_state }
     pub fn operation(&self) -> Digest32 { self.operation }
     pub fn boundary(&self) -> Digest32 { self.boundary }
+    /// Movement-bound model evidence by receiving tank. A screened transaction
+    /// with no positive crude/slop fills has an empty map.
+    pub fn crude_screens(&self) -> Option<&BTreeMap<TankId, Digest32>> { self.crude_screens.as_ref() }
     pub fn digest(&self) -> Digest32 { self.digest }
 }
 

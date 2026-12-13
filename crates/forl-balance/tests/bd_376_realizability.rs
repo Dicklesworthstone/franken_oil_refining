@@ -300,3 +300,51 @@ fn bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_r
         SearchLimit { points_tested: 1 }
     );
 }
+
+#[test]
+fn singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let checker = RealizabilityCheck;
+    let layout = layout();
+    let only_methane = [ComponentIx(1)];
+    let n = 1_000_000_000_000_000_000i64;
+
+    // A unique atom-balanced amount must be reconstructed without searching.
+    let exact = MolecularTarget {
+        candidates: &only_methane,
+        atoms: &[(1, 4 * n), (6, n)],
+        bounds: &[],
+    };
+    assert_eq!(checker.solve(&layout, &exact, 0).unwrap(), Composition(vec![n]));
+
+    // Hydrogen and carbon disagree on that unique amount. A separating
+    // hyperplane, not SearchLimit, must prove infeasibility.
+    let inconsistent = MolecularTarget {
+        atoms: &[(1, 4 * n), (6, n + 1)],
+        ..exact
+    };
+    let Impossible(certificate) = checker.solve(&layout, &inconsistent, 0).unwrap() else {
+        panic!("singleton atom mismatch must have a certificate");
+    };
+    assert_eq!(
+        checker.verify(&layout, &inconsistent, certificate.witness()).unwrap(),
+        Realizability::NotRealizable
+    );
+
+    // A cap below the uniquely determined amount is also conclusive.
+    let bounds = [SubaccountBound {
+        coefficients: &[1],
+        maximum: n - 1,
+    }];
+    let capped = MolecularTarget {
+        bounds: &bounds,
+        ..exact
+    };
+    let Impossible(certificate) = checker.solve(&layout, &capped, 0).unwrap() else {
+        panic!("singleton capacity violation must have a certificate");
+    };
+    assert_eq!(
+        checker.verify(&layout, &capped, certificate.witness()).unwrap(),
+        Realizability::NotRealizable
+    );
+}

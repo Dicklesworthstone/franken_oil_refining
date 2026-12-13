@@ -52,8 +52,10 @@ pub use vintage::{VintageError, VintageKind};
 /// items for the same reason. `QuadTemporalStamp`, `TimeAxis` and `StampError` build the `AxisStamp` that
 /// [`SourceCatalog::append_vintage`] takes.
 pub use forl_types::{
-    AxisStamp, Digest32, QuadTemporalStamp, Refusal, RefusalAdapterError, RightsLabel, SourceId,
-    StampError, TenantId, TimeAxis, UtcInstant, VintageId,
+    AxisStamp, CaptureAvailability, CaptureAvailabilityBasis, CaptureFetch, CaptureLag,
+    CaptureProvenance, Digest32, INGEST_CAPTURE_SCHEMA, IngestCaptureRecord, QuadTemporalStamp,
+    Refusal, RefusalAdapterError, RightsLabel, SchemaId, SourceId, StampError, TenantId,
+    TimeAxis, UtcInstant, VintageId,
 };
 
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).

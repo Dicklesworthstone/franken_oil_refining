@@ -1,0 +1,13 @@
+Date,Month,Year,Company,Pipeline,Key Point,Latitude,Longitude,Original Nominations (1000 m3/d),Accepted Nominations (1000 m3/d),Apportionment Percentage
+2006-01-01,1,2006,Trans Mountain Pipeline ULC,Trans Mountain pipeline,system,,,43.0,,0.19
+2006-02-01,2,2006,Trans Mountain Pipeline ULC,Trans Mountain pipeline,system,,,74.0,,0.52
+2006-03-01,3,2006,Trans Mountain Pipeline ULC,Trans Mountain pipeline,system,,,106.0,,0.65
+2011-07-01,7,2011,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",system,,,,,0.25
+2016-01-01,1,2016,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",system,,,642.0337709677422,589.262172580645,
+2026-09-01,9,2026,Enbridge Pipelines (NW) Inc.,"Enbridge Norman Wells pipeline
+",Zama,59.067,-118.852,0.0,,0.0
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",system,,,658.9127666666667,658.9127666666667,
+2026-09-01,9,2026,Trans Mountain Pipeline ULC,Trans Mountain pipeline,system,,,142.0,,0.0

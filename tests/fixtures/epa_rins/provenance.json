@@ -1,0 +1,28 @@
+{
+  "source_id": "SRC:EPA-23",
+  "publisher": "U.S. Environmental Protection Agency",
+  "attribution": "Source: U.S. EPA, EPA Moderated Transaction System, monthly RIN generation and renewable fuel volume production.",
+  "captured_utc": "2026-12-08T01:44:33.459922Z",
+  "sample_note": "Unchanged records selected from the official September and October 2026 CSV snapshots and reserialized as small parser fixtures. catalogue.html is a constructed fixture reproducing two official link targets and labels, not the complete retained publisher page. These fixtures do not establish historical FirstFetch availability.",
+  "sample_rows": {
+    "2026-10": 8,
+    "2026-09": 8
+  },
+  "upstream": {
+    "catalogue": {
+      "url": "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel",
+      "bytes": 135318,
+      "blake3": "blake3:34dc1c41aaf695f0a9c4c13c9ed105d02bb14b11b8afa0c397cdf42897b970ad"
+    },
+    "2026-10": {
+      "url": "https://www.epa.gov/system/files/other-files/2026-11/rindata_oct2026.csv",
+      "bytes": 23755,
+      "blake3": "blake3:2aa01c338a327f9d8b0dd6a05cbfa608bd39649869398e7e5b197dcd77c214ee"
+    },
+    "2026-09": {
+      "url": "https://www.epa.gov/system/files/other-files/2026-10/rindata_sep2026.csv",
+      "bytes": 23631,
+      "blake3": "blake3:c99b828d7c35327905aaf3209095d0bf1fb202b5525862c28fb339085c65ed69"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+﻿Date,Month,Year,Company,Pipeline,Key Point,Latitude,Longitude,Direction Of Flow,Trade Type,Product,Throughput (1000 m3/d),Nameplate Capacity (1000 m3/d),Available Capacity (1000 m3/d),Reason For Variance
+2025-12-01,12,2025,Enbridge Pipelines Inc.,"Enbridge Line 9 pipeline
+",system,,,east,intracanada,"aggregate of heavy, medium, light crude petroleum",45.373838709677415,,47.69627015,

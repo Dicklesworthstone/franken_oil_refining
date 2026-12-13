@@ -1,5 +1,221 @@
 # forl-unitops
 
+## Material-coupled FCC feed, coke and combustion (BD-113)
+
+`FccL1Card::solve(input, weights)` derives its oil mass flow from the supplied
+exact CHSN feed and accounting duration. There is no independent oil-rate input.
+The caller supplies the same versioned `AtomicWeights` model used to interpret
+material elsewhere; checked conversion to nanomoles and integer femtogram mass
+rejects missing weights and overflow before solving. The output retains the
+exact feed mass, derived kg/s, and the digest of the actual weight values and
+edition. `ElementInventoryUmol::mass_fg` exposes the same checked mass
+derivation to callers. A nonpositive or nonfinite duration or derived rate
+refuses.
+
+Each temperature trial projects the kinetic total coke mass onto actual CHSN
+material before calculating heat or air demand. The target is the exact floor
+of integer feed mass times the supplied binary64 kinetic fraction, without an
+inventory-to-float-to-integer round trip. Hydrogen is a fraction of total coke
+mass; deposited sulfur and nitrogen occupy that same mass budget. Carbon and
+hydrogen stock shortages refuse instead of being clamped. Nitrogen is selected
+in pairs and hydrogen in groups of four so the modeled molecular species and
+oxygen demand close exactly. Every unused feed atom remains in the aggregate
+hydrocarbon product.
+
+The result reports exact coke and oxygen masses, the floored kinetic target,
+and its nonnegative shortfall from actual coke. That shortfall is strictly less
+than the mass of one carbon micromole plus four hydrogen micromoles; flooring
+the original target contributes less than one additional femtogram. The coke
+loading fixed point must agree with the realized burn rate within this material
+grain per step plus floating-point roundoff. A bounded continuous kinetic
+predictor supplies only the initial loading guess, allowing a feasible root
+when the fixed starting guess would require unavailable hydrogen. Every
+accepted burn still passes exact material admission and coupling convergence.
+The outer temperature solve checks
+the final heat residual even when its temperature bracket becomes narrow.
+Material infeasibility refuses 108, nonconvergence refuses 107, and upstream
+integer-arithmetic refusals retain their code and origin.
+
+An infeasible endpoint triggers a bounded scan of 64 temperature intervals for
+adjacent feasible trials bracketing a heat root. Infeasible samples break the
+adjacency chain, and non-material errors propagate. This preserves interior
+roots without clamping an inadmissible trial into a fake bracket. The scan is
+not a global existence or branch-continuation proof.
+
+Combustion heat uses the actual carbon sent to CO2 and CO and hydrogen sent to
+water with the card's existing C/H heating values. The actual required oxygen
+mass, including excess O2, determines thermal air demand using the supplied
+`air_oxygen_mass_frac` (default 0.232). These same quantities drive the heat
+balance, catalyst loading, and blower check. Invalid kinetics and invalid
+kinetic fractions refuse; no normalization manufactures a feasible yield.
+
+Scaling material and duration together preserves throughput, with intensive
+results agreeing within the solve tolerance despite material-grain rounding.
+Changing only duration changes throughput and thermal rates. The partial-burn
+three-second fixture now correctly refuses its temperature limit; the positive
+full/partial comparison uses a supplied four-second residence time. The C0
+chain supplies a 3.3--3.6 second residence window and still requires every
+generated case to succeed; it does not skip rejected cases.
+
+This remains a reduced standalone card. Its material boundary is hydrocarbon
+feed plus required oxygen versus retained hydrocarbons plus modeled coke flue
+gas. It does not debit an actual air inlet, output inert air species, include
+dispersion-steam material, or supply a native FCC network adapter. Dispersion
+steam remains a supplied thermal input, and sulfur oxidation has no supplied
+heat term. The change does not qualify a complete plant first-law model.
+Catalyst activity dynamics and continuation from a previous steady-state
+branch remain open.
+
+Regression sources in `tests/bd_113_fcc.rs` cover exact mass and element closure,
+duration covariance, thermal-rate scaling, independently reconstructed heat and
+oxygen demand, atom-grain loss, weight provenance, missing weights, overflow,
+invalid kinetics, infeasible coke composition, and the feasible-interior-root
+case. Internal material tests retain an independent atom/energy witness and
+known exact rational products at the binary64 and i128 boundaries. Native
+compilation and execution remain pending on an authorized RCH/DSR host; source review, syntax
+parsing, and independent numerical calculations are not passing native receipts.
+
+    cargo test --locked -p forl-unitops fcc::
+    cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain
+
+## Clocked delayed-coker drum custody (BD-116, native L0 slice)
+
+`coker::cycle` supplies the nine-phase Fill, SteamOut, Quench, Drain, Unhead,
+Cut, Head, Test and WarmUp timing law. Every duration is a positive supplied
+integer number of nanoseconds. One to three drum pairs share that timing;
+each drum has an explicit offset relative to an epoch. Negative offsets
+normalize into the period. Fill windows cannot overlap within a pair, but a
+declared receiving gap is permitted. Positions are analytical and half-open:
+an observation or requested stop does not restart residence time. A physical
+interval that crosses a phase edge refuses instead of assigning integrated
+feed to the wrong phase. Widened arithmetic covers signed-clock extremes.
+
+`network::coker::CokerDrumBank` gives that timing physical consequences.
+There is one inlet and continuous-product outlet per pair, a final common
+cut-coke outlet, and one actual `ProcessHoldup` per drum. Inlets are already
+converted material from an upstream conserving reaction kernel. A declared
+component/free-trace partition selects retained coke; bound organic chlorine
+always follows its owning component. All other material leaves continuously.
+No reaction, empirical yield, omitted co-reactant or waste sink is invented.
+
+Only a filling drum accepts its pair's feed. Coke remains in its original
+material accounts throughout steam-out, quenching, draining, unheading and
+cutting. It leaves at the **end of Cut**, when the drum enters Head. The law
+extends before the epoch, so a cold start supplies empty drums explicitly;
+an offset drum does not generate a fictitious prior-cycle batch. Opening
+stock after cutting, or at an exact new Fill start, refuses. A checkpoint
+inside Fill may retain its actual stock. Unknown partitions, wrong layouts,
+non-coke opening stock, invalid opening energy and unhandled phase edges
+also refuse. Inclusive mass capacities apply both to opening stock and to
+newly accumulated coke before any candidate output is accepted.
+
+The supplied source card binds a pure fixed-state caloric evaluator returning
+total H and PV for actual material. Stored U is H-PV. The kernel evaluates
+Q = change in stored H + outlet H - inlet H and W = change in stored PV.
+Empty inventory cannot carry H or PV. Full discharge exports full H; its
+associated PV work is explicit. Heating/cooling are retained separately for
+independent pairs, with common-cut mixing treated separately. Directed work
+is retained per drum. Opposite demands cannot cancel before shared utility
+limits see them. `evaluate_interval_with_utilities` and the ordinary interval
+method evaluate the same physical result. The source card additionally binds
+layout, atomic weights, timing, normalized offsets, partition and envelopes.
+
+The kernel exposes its next phase edge through
+`UnitKernel::next_interval_boundary`. `MapError` preserves that hook, as it
+does the existing batch accumulator's physical cycle. Native graph discovery
+checks the complete kernel roster and pins before a host integrates feed.
+
+This is an L0 custody/timing composition, not qualification of the aggregate
+Volk/Gary-Handwerk correlations. Actual steam, quench water, transient drum
+temperatures, decoking methane, cutting hydraulics, reliability and calibrated
+coke composition require their own physical models. BD-116 remains open.
+Regression sources cover phase counts over 30 days, exact material/energy
+closure, trace ownership, refinement, availability, capacities, impossible
+opening stocks, model pins and zero-net/nonzero-gross utilities. Rust
+compilation and execution are pending on an authorized RCH/DSR host.
+
+    cargo test --locked -p forl-unitops --test coker_cycle
+    cargo test --locked -p forl-flowsheet --test coker_drum_bank
+    cargo test --locked -p forl-world --test coker_campaign
+
+## Gas-plant fractionation with actual reboiler and condenser service (BD-112.3)
+
+`network::gas_plant::FractionatorKernel` composes native Fenske–Underwood–Gilliland
+separation with exact material apportionment and caloric liquid distillate and
+bottoms ports. The total condenser evaluates the actual distillate inventory in
+both phases at the declared top temperature and pressure. Its gross cooling is
+`(R + 1) * (H_vapor(D) - H_liquid(D))`, rounded once to integer joules with the
+rounding residual retained. Reboiler demand equals that cooling plus the exact
+integer external enthalpy increase. Both gross loads have independent limits
+and remain visible to shared flowsheet services even when net heat is zero.
+
+The derived card binds all component/molar characterizations, trace routes,
+atomic weights, caloric data, native solver settings, key recoveries, reflux,
+installed stages, product states and utility limits. Every original material
+account and native apportionment receipt survives. Empty feed gives empty
+products and zero services; phantom inlet energy, inactive nonempty designs,
+noncondensing distillate and a required cooling reboiler refuse. Uncharacterized
+component or free-trace overhead bypasses are excluded from this total condenser;
+bound chlorine remains with its characterized component.
+
+Relative volatilities, Underwood feed quality and boiling product states are
+explicit supplied characterization. This shortcut model does not infer phase
+equilibrium, a partial condenser or a subcooler. L1 identifies the model form.
+Twelve native regressions cover the known binary FUG result, actual material and
+caloric states, reflux-dependent gross services, utility limits, carries/traces,
+large unsigned service totals, rejected domains, identity and detailed adapters.
+
+## Kremser gas recovery with actual lean oil and interval capacity (BD-112.3)
+
+`network::gas_plant::absorber::AbsorberKernel` accepts actual wet gas and
+solute-free lean liquid, derives the native molar L/V from those inventories,
+and emits residue vapor plus complete rich liquid at the declared contact T/P.
+Its bounded signed heat is `sum(Hout) - sum(Hin)` on one common reference.
+Carrier elements, ash, bound chlorine, free-trace routes and integer
+apportionment receipts remain in their original accounts. Zero stages or a
+missing phase preserve the native bypass routing; loaded solvent refuses.
+
+An optional mol/s capacity applies to the native characterized gas-component
+moles. Free trace accounts retain exact material and caloric treatment but
+have no separate gas-molar characterization in this shortcut. A supplied rate
+requires explicit start/end endpoints on every evaluation path, including
+error-mapped and detailed utility calls. Untimed calls refuse; timed calls
+widen endpoint subtraction to i128 nanoseconds before the native C1 rate
+check. Gas still counts toward handling capacity when contact is inactive.
+
+Derived cards bind every molar characterization, K value, trace route, contact
+state, stage and rounding setting, duty bound and rate cap. The report retains
+actual gas/lean amounts, component recoveries, product caloric evaluations,
+exact elapsed nanoseconds and the evaluated rate. This is a declared
+constant-flow, solute-free-solvent shortcut; solvent evaporation, loaded-lean
+desorption and heats of mixing require other characterized models. Ten native
+regressions exercise independent material/energy answers, actual lean-flow
+response, signed duties, capacity and interval boundaries, identity and
+no-contact/loaded-lean cases.
+
+## Gross utility service at the physical boundary (BD-111 / BD-120)
+
+`UnitKernel::evaluate_with_utilities` and
+`evaluate_interval_with_utilities` return one `KernelEvaluation` containing
+the physical `KernelOutput` and `UnitUtilityDemand`. The latter carries separate
+nonnegative heating, cooling, shaft-work input and shaft-work output totals in
+joules for the same complete accounting interval. These are external services;
+internal heat recovery must not be counted again as an external utility.
+
+`UnitUtilityDemand::check` widens the four u64 amounts to i128 and requires
+heating minus cooling to equal `heat_into_unit_j`, and shaft-work output minus
+input to equal `shaft_work_by_unit_j`, exactly. A mismatch is an energy-account
+failure (103). The flowsheet performs this check independently before accepting
+a unit and applies shared capacities to the gross directions after convergence.
+
+Existing kernels default to one service direction per signed Q/W term,
+including i64::MIN without negation overflow. The interval default calls the
+existing interval evaluator, preserving clocked behavior. A unit that models
+simultaneous services overrides both detailed methods; `MapError` forwards
+them unchanged. Its complete service model and operating parameters belong in
+the derived card identity. Net-only convenience calls remain available for
+consumers that only need physical products and first-law terms.
+
 ## Reacting L0 conversion vectors (BD-119, partial)
 
 `l0::L0ConversionCard` evaluates supplied, named operating modes with bounded
@@ -905,12 +1121,110 @@ matrix identity and atomic refusals:
 
     cargo test --locked -p forl-unitops --test network_reformer
 
+## Feeding measured assays to the CDU
+
+`cdu::assay::AssayedCharge` takes the selected crude revision's 5 °C TBP
+inventory and any separately measured light ends, salts or free traces on the
+same component layout. The charge retains its revision and projection digests.
+Aligned operating cutpoints generate a native `CutCard` for all seven ports.
+Bound chlorine follows its cut, the measured endpoint residue goes to bottoms,
+and the deepest requested cut must lie within the measured endpoint. Named
+light ends and free traces require explicit draw recoveries. A card can also
+distill a tank withdrawal on the same layout.
+
+The synthetic example admits a 75/25 measured atmospheric assay, runs the
+column and checks that mixing its draws reconstructs every original account.
+
+    cargo run --locked -p forl-unitops --example assay_distillation
+    cargo test --locked -p forl-unitops --test assay_distillation
+
+`AssayedCharge::scale_to_cargo` uses a declared lot identity, atomic weights,
+requested mass in femtograms and an explicit mass tolerance. It scales whole
+sample equivalents and apportions the remainder at native inventory grains.
+It reweighs the resulting inventory before it becomes available for receipt or
+distillation. The resulting projection binds the source sample, reached mass
+and apportionment evidence.
+
+    cargo test --locked -p forl-unitops --test assay_cargo
+
+`AssaySlate::new` admits multiple lots onto one tank layout at a declared
+decision cutoff. Only lots on the same characterized basis, component roster,
+simulation world and evidence lane are admissible. A lot projected with later
+availability or ledger information refuses. The slate supplies both the native
+per-lot receipt inventories and their exact mixture. Distinct measured residue
+endpoints occupy separate slots, including bound chlorine, while equal
+endpoints share a slot. The shallowest measured endpoint limits the column's
+cut depth. Cargo origin attribution is supplied during tank receipt.
+
+    cargo test --locked -p forl-unitops --test assay_slate
+
+## Caloric CDU ports and an actual-fuel assay train (BD-112.1 / BD-120, partial)
+
+`network::cdu::CduKernel` connects the existing native `CutCard` to the process
+network. It consumes one or more actual flowing streams on the cut's layout,
+mixes them conservatively, and produces all seven native draws. Component rows,
+signed molecular carries, ash, bound chlorine, and free traces remain in their
+native material accounts; an active account without a supplied recovery refuses.
+
+The caller supplies a `CutOutletState` for every draw and a common
+`CaloricPackage`. Each outlet's enthalpy is evaluated on its actual apportioned
+inventory at that temperature, pressure, and phase. Required utility heat is
+`sum(Hout) - sum(Hin)`, accumulated in checked `i128` and narrowed only for the
+final signed `i64` duty. The operation admits an inclusive duty interval; negative
+heat denotes external cooling. No inlet-energy mass allocation, second latent
+heat term, hidden sink, or manufactured heating supply is introduced. The thermal
+report retains each product's property evaluation and rounding residual.
+
+The adapter validates the layout, energy reference, inlet roster and empty-stream
+energy, and accepts only a CDU card at L0. Its derived identity binds the full
+canonical `CutCard` configuration, atomic weights, complete caloric package,
+inlet count, seven product states and duty limits. Input ordering of recovery rows
+does not alter cut identity. Supplied fixed recoveries do not qualify as an L1
+fractionation response. The caller must independently audit the returned ports.
+
+`examples/assay_fired_distillation.rs` uses the measured synthetic assay fixture,
+scales it to 14 kg, fires actual methane and air through `FiredHeaterKernel`, and
+feeds its heated process outlet directly into this adapter. Independent unit-step
+audits cover the furnace, CDU and whole boundary, with the latter replaying the
+actual combustion extents and including the real flue outlet. The boundary
+identity includes assay/cargo evidence and the stage receipts. Inadequate firing
+refuses either the cooling-only column's required duty or the declared 600 K
+furnace outlet. All outputs identify the synthetic, non-qualified lane.
+
+`tests/network_cdu.rs` exercises exact material and energy closure, phase energy,
+heating/cooling boundaries, carriers and carries, large aggregate port totals,
+identity, domain refusals, and independent rejection of forged results.
+`tests/assay_fired_distillation.rs` exercises the complete fuel-to-products case,
+both insufficient-firing modes, fuel-dependent flue composition, and repeatability.
+These are development capabilities; the larger bead qualification gates remain
+open and no owner ruling or durable schema is changed.
+
+## Clocked batch accumulation
+
+`network::batch_accumulator::BatchAccumulator` models two physical chambers
+under a supplied fixed-state enthalpy and pressure-volume law. The first
+chamber collects the actual inlet throughout an anchored time cycle. At each
+edge, the previously sealed chamber discharges, and the newly collected batch
+seals for the next complete period. Both chambers remain in native material
+and stored-energy accounting. Events inside a cycle only subdivide collection.
+
+The card pins the period, anchor and supplied thermal model. The kernel rejects
+a missing interval, a skipped internal edge, and an opening chamber whose
+stored internal energy conflicts with the model. A graph caller schedules
+physical edges explicitly; an integrated feed spanning an unobserved edge
+cannot determine the quantities on its two sides. At fixed pressure and
+temperature, the two chambers account for piston work via the total change in
+PV, for stored energy via U = H − PV, and for heat via the first law. Material
+quantities use the existing exact stream mixing law.
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/coker.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

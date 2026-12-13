@@ -1,0 +1,30 @@
+{
+  "source_id": "SRC:CA-13",
+  "publisher": "Canada Energy Regulator",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada/",
+  "attribution": "Contains information licensed under the Open Government Licence – Canada. Source: Canada Energy Regulator.",
+  "captured_utc": "2026-12-07T20:37:19.781128Z",
+  "sample_note": "Eight unchanged CSV records selected from the live full-history payload and reserialized as CSV; this is a parser fixture, not a historical availability receipt. Includes all three regions, source last-year date anomaly, utilization above100 and latest records.",
+  "sample_row_indices": [
+    0,
+    1,
+    2,
+    4,
+    1499,
+    5769,
+    5770,
+    5771
+  ],
+  "upstream": {
+    "data": {
+      "url": "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-weekly.csv",
+      "bytes": 762424,
+      "blake3": "blake3:4faef29ee558e4472d06ee11f6f932bb4a055920984cd8d1c395d2a9cd48a154"
+    },
+    "dictionary": {
+      "url": "https://www.cer-rec.gc.ca/open/imports-exports/crude-runs-data-dictionary.csv",
+      "bytes": 638,
+      "blake3": "blake3:83f89a81dc89eefb9a9d22d168de2c35cd87cea7a9eb54cb4570acf957b086a2"
+    }
+  }
+}

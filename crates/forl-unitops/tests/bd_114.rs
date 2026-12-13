@@ -227,3 +227,6 @@ mod admission;
 
 #[path = "bd_114/hydrogen.rs"]
 mod hydrogen;
+
+#[path = "bd_114/catalyst.rs"]
+mod catalyst;

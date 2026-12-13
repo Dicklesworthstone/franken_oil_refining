@@ -8,6 +8,7 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+forl-assay.workspace = true
 forl-basis.workspace = true
 forl-qty.workspace = true
 forl-thermo-bridge.workspace = true

@@ -11,15 +11,38 @@ BD-014's `forl_forecast.py` owns the body schema, the hash chain, the RFC 3161 c
   prereg        the KILL-RET-LEDGER precondition (§10.10): the recurring public-aggregate families, the lead classes
                 and one primary baseline per family and lead class, written and stamped by both TSAs before any forecast
   build         from the archived inputs only: each companion baseline and the entrant forecast as quantile drafts
+                A new question may pin input_format="wpsr-archive-series" and input_manifest from
+                wpsr_model_inputs.py freeze. Its explicit historical selection and immutable bundle inventory
+                feed the same models; assembly time is retained and never backdates registration.
+                Native F3 questions use input_format="cer-runs-csv", exact CER region/series and unit="%".
+                Their completed CSV and pinned dictionary remain bound through registration and replay.
+  retain-questions  retain the exact --questions document for future rounds, including an older legacy set before
+                replacing questions.json. Build and register retain their active set automatically. Question ids
+                may repeat unchanged across rounds; a changed definition requires a new id.
   register      per question, the baselines first, then the forecast naming their registration ids; each one is
                 registered in the ledger and stamped by both TSAs
+  submit        register an external forecast against an admitted template and its frozen question and companions.
+                --submission JSON has schema "forl.forecast.submission.v1", template (registration id),
+                author ({kind, id}), model (description), and dist (the registered quantile grid or abstain).
+                Follow with the ledger's timestamp, index and admit commands. Exact retries return the original id.
   replay        recompute registered distributions from the frozen questions and the cited local archive bytes
   score-observed  compute paired CRPS for --registration from the earliest numeric observation in completed local
-                archive fetches by --as-of (UTC, defaults to now). First-release resolution remains pending.
-  scorecard-observed  report every public WK0 F1–F3 entrant registration and the mean paired CRPS by author, family,
-                lead class, model horizon, unit, score version and companion. Ambiguous repeats are listed separately.
+                archive fetches by --as-of (UTC, defaults to now). Verified dated WPSR current-week editions can
+                resolve FirstRelease under the publisher archive contract; ordinary API fetches cannot.
+  scorecard-observed  report every public WK0 F1–F3 or monthly F6 entrant registration and the mean paired CRPS by author, family,
+                lead class, model horizon, unit, score version, outcome basis and companion. Report coverage and PIT
+                for unique author fills. The common-question comparison uses the same admitted model templates for every
+                visible author, splitting by lead, region, primary baseline and outcome basis. Missing or abstained forecasts
+                use that template's baseline on observed questions. Ambiguous fills withhold the complete mean.
+                A frozen question can pin a 32-byte hex pit_seed for randomized PIT at atoms.
+  compare-entrants  compare two versions on the same offered questions with --authors CANDIDATE REFERENCE
+                (each Kind:id). Report both authors' matched fills and the observed full cohort completed at
+                the primary baseline. Quarterly contributions and leave-one-target-quarter-out results are
+                descriptive sensitivity checks. --as-of and --release-mode apply as in scorecard-observed.
+  record-observed  append a verified descriptive scorecard and its evidence fingerprints to immutable history.
+  score-history   read and verify prior scorecards, optionally requiring a retained --expected-head anchor.
   count         the counted total by family, visibility and lead class, from the admission envelopes, with the
-                early-release exclusion applied (first_availability.jsonl)
+                early-release exclusion applied (first_availability.jsonl and verified WPSR release bounds)
 
 Every job declares cores, memory and wall time, or refuses with 919 (exit 2). Authors are roles or model ids only.
 Exit codes: 0 pass | 2 refused before any work | 3 an eligibility or count refusal | 5 input | 8 integrity.
@@ -41,6 +64,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import forl_forecast as ff  # noqa: E402
+import observed_score_history as score_history  # noqa: E402
+import wk0_calibration as calibration  # noqa: E402
+import eia_vintages as eia  # noqa: E402
+import cer_runs as cer  # noqa: E402
+import wk0_import_shares as imports  # noqa: E402
+import epa_rins as epa  # noqa: E402
+import monthly_rin_models as monthly  # noqa: E402
+import wk0_submissions as submissions  # noqa: E402
+import frozen_questions  # noqa: E402
+import wpsr_releases as wpsr  # noqa: E402
+import wpsr_model_inputs as wpsr_inputs  # noqa: E402
 
 LEDGER = os.path.join(REPO, "forecasts", "wk0")
 FF = os.path.join(HERE, "forl_forecast.py")
@@ -49,13 +83,16 @@ UA = ff.UA
 LEVELS = [f"{Decimal(i) / 100:.2f}" for i in range(5, 100, 5)]  # q05 .. q95, 19 levels
 HISTORY_YEARS = 5
 TSAS = ("digicert", "freetsa")
+RELEASE_MODES = ("RecordedBySystem", "PubliclyAvailableAtTime")
 GRANT_FILE = "use_grants.jsonl"  # BD-375 writes the ST-25 `Analyze` basis here; absent means F8 is Pending
 TERMS_FILE = "source_terms.jsonl"  # resolver terms-page snapshots: a `classification` row, then `check` rows
 # The terms page each registered resolver is classified under (§49.4, §49.9). A family's resolver is added here before
 # its first registration.
 TERMS = {
     "SRC:EIA-03": "https://www.eia.gov/about/copyrights_reuse.php",
+    "SRC:EIA-08": "https://www.eia.gov/about/copyrights_reuse.php",
     "SRC:CA-13": "https://open.canada.ca/en/open-government-licence-canada",
+    "SRC:EPA-23": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
 }
 
 # §52.4 families. `named` marks the §49.8 named inputs; only those families enter BD-015's public count.
@@ -80,6 +117,7 @@ FAMILIES = {
     "F9": {"name": "long-horizon judgmental (C125, C126)", "source": None, "visibility": "Internal", "named": False},
 }
 PUBLIC_COUNT_FAMILIES = ("F1", "F2", "F3", "F5", "F6")
+SCORABLE_FAMILIES = ("F1", "F2", "F3", "F4", "F6")
 # Rights that admit `Analyze` for baseline inputs (FE-37). A `tu` source admits only Fetch and Retain.
 RIGHTS = {
     "SRC:EIA-03": "US federal public domain (EIA); history pages need no key",
@@ -194,7 +232,22 @@ def eligibility(q, grants=(), terms=()):
 # ---------------------------------------------------------------------------------------------------------------
 # Inputs: fetch once, archive outside git, record the locator
 
-def fetch_input(url, source_id, store, log_path):
+def fetch_input(url, source_id, store, log_path, input_format=None):
+    if input_format == imports.FORMAT:
+        return imports.capture_url(url, source_id, log_path, store)
+    if input_format == epa.FORMAT:
+        if url != epa.CATALOGUE_URL or source_id != epa.SOURCE:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native F6 fetch requires the EPA monthly catalogue")
+        return epa.fetch_input(os.path.dirname(log_path), store)
+    if input_format == cer.FORMAT:
+        if (url != cer.DATA_URL or source_id != cer.SOURCE or os.path.basename(log_path) != "inputs.jsonl"):
+            raise ff.Refused(902, "input_schema_unsupported", 5,
+                             detail="native CER capture requires the fixed CA-13 URL and input index")
+        return cer.fetch_input(os.path.dirname(log_path), store)
+    if input_format == eia.FORMAT:
+        return eia.fetch_input(url, source_id, store, log_path)
+    if input_format is not None:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown input format")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=120) as r:
         status, data = r.status, r.read()
@@ -207,7 +260,7 @@ def fetch_input(url, source_id, store, log_path):
         ff.write_once(path, data)
     row = {"url": url, "utc": utc, "time_basis": "response_complete", "http_status": status, "bytes": len(data), "blake3": digest,
            "source_id": source_id, "rights": RIGHTS.get(source_id), "store": "FORL_FORECAST_INPUTS (outside git)"}
-    ff.append_line(log_path, row)
+    eia.append_receipt(log_path, row)
     return row
 
 
@@ -245,6 +298,287 @@ def parse_eia_leaf(data):
     if len({d for d, _ in out}) != len(out):
         raise ff.Refused(902, "input_schema_unsupported", 5, detail="duplicate week in an EIA history page")
     return out
+
+
+def pinned_input_manifest(q):
+    """Validate a question's explicit derived-input identity, independently of its model output."""
+    loc = q.get("input_manifest")
+    if (not isinstance(loc, dict) or set(loc) != wpsr_inputs.LOCATOR_KEYS
+            or q.get("family") not in ("F1", "F2") or q.get("source_id") != wpsr.SOURCE
+            or q.get("vintage_rule", "FirstRelease") != "FirstRelease"
+            or q.get("input_urls") not in (None, [])):
+        raise ff.Refused(902, "input_schema_unsupported", 5,
+                         detail="WPSR model input requires one explicit manifest for an F1 or F2 question")
+    expected = {"source_id": wpsr.SOURCE, "format": wpsr_inputs.FORMAT, "parser": wpsr_inputs.PARSER,
+                "artifact_kind": wpsr_inputs.ARTIFACT_KIND, "time_basis": "derived_assembly"}
+    if any(loc[key] != value for key, value in expected.items()):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="frozen manifest parser or provenance differs")
+    selection = loc["selection"]
+    wpsr_inputs.validate_selection(selection)
+    if ("inputs_as_of" in q and input_instant(q["inputs_as_of"], "inputs_as_of")
+            != input_instant(selection["as_of"], "input_manifest.selection.as_of")):
+        raise ff.Refused(505, "digest_mismatch", 8,
+                         detail="derived input selection differs from the question's frozen cutoff")
+    kind = "ReportedPercent" if q["family"] == "F1" else "PeriodEndStock"
+    if (any(selection[key] != q.get(key) for key in ("series", "unit", "region"))
+            or selection["observation_kind"] != kind):
+        raise ff.Refused(902, "input_schema_unsupported", 5,
+                         detail="derived input series, units, region or observation meaning differs from question")
+    if (input_instant(loc["utc"], "input_manifest.utc") > ff.epoch(ff.iso(ff.now()))
+            or input_instant(selection["as_of"], "input_manifest.selection.as_of") > input_instant(loc["utc"], "input_manifest.utc")):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="derived input assembly or selection cutoff is in the future")
+    return loc
+
+
+def input_binding_matches(q, inputs):
+    if not isinstance(inputs, list) or not inputs or any(not isinstance(row, dict) for row in inputs):
+        return False
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        return ff.canonical(inputs) == ff.canonical([q.get("input_manifest")])
+    if "inputs_as_of" in q:
+        try:
+            cutoff = input_instant(q["inputs_as_of"], "inputs_as_of")
+            if any(row.get("time_basis") != "response_complete"
+                   or input_instant(row.get("inputs_as_of"), "inputs_as_of") != cutoff
+                   or input_instant(row.get("utc"), "utc") > cutoff for row in inputs):
+                return False
+        except ff.Refused:
+            return False
+    if q.get("input_format") == epa.FORMAT:
+        return (q.get("input_urls") == [epa.CATALOGUE_URL] and len(inputs) == 1
+                and inputs[0].get("source_id") == epa.SOURCE and inputs[0].get("format") == epa.FORMAT
+                and isinstance(inputs[0].get("catalogue"), dict)
+                and inputs[0]["catalogue"].get("url") == epa.CATALOGUE_URL)
+    return ([row.get("url") for row in inputs] == q.get("input_urls")
+            and inputs[0].get("source_id") == q.get("source_id"))
+
+
+def registered_manifest(body, q):
+    """An information cutoff cannot substitute for actual source or manifest availability."""
+    if q.get("input_format") in (cer.FORMAT, epa.FORMAT, imports.FORMAT):
+        inputs = body["segment"].get("inputs")
+        if not input_binding_matches(q, inputs):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="registered native input differs from its question")
+        for loc in inputs:
+            verify_source_format(q, loc)
+            if (input_instant(loc.get("utc"), "input.utc") > input_instant(loc.get("inputs_as_of"), "inputs_as_of")
+                    or input_instant(loc.get("inputs_as_of"), "inputs_as_of") > ff.epoch(body["recorded"])):
+                raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                                 detail="native input cutoff or capture is after registration")
+        return
+    if q.get("input_format") != wpsr_inputs.FORMAT:
+        return
+    loc = pinned_input_manifest(q)
+    if not input_binding_matches(q, body["segment"]["inputs"]):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="registered inputs differ from frozen manifest")
+    if input_instant(loc["utc"], "input_manifest.utc") > ff.epoch(body["recorded"]):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                         detail="derived model input was assembled after registration")
+
+
+def validate_cer_question(q):
+    """Bind native CA-13 utilization to its exact public region and source measure."""
+    region = q.get("cer_region")
+    if (q.get("family") != "F3" or q.get("source_id") != cer.SOURCE
+            or not isinstance(region, str) or region not in cer.REGIONS
+            or q.get("region") != region or q.get("unit") != "%" or q.get("aggregation") != "weekly"
+            or q.get("series") != f"CER crude-runs-weekly.csv; Region={region}; Percent Of Capacity"
+            or q.get("input_urls") != [cer.DATA_URL]):
+        raise ff.Refused(902, "input_schema_unsupported", 5,
+                         detail="native F3 requires exact CER utilization series, region, weekly aggregation and % unit")
+
+
+def cer_series(q, data, store, cache=None, *, complete=True):
+    """Reuse the single dictionary-bound source parser; never reparse native CSV independently."""
+    validate_cer_question(q)
+    inputs = q.get("inputs")
+    if store is None or not isinstance(inputs, list) or len(inputs) != 1 or not isinstance(inputs[0], dict):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="native CER verification requires its retained capture and dictionary store")
+    loc = inputs[0]
+    verify_source_format(q, loc)
+    if len(data) != loc.get("bytes") or ff.b3(data) != loc.get("blake3"):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="native CER bytes differ from the selected capture")
+    cache = {} if cache is None else cache
+    key = ("cer-runs-capture", ff.canonical(loc))
+    if key not in cache:
+        cache[key] = cer.verified_capture([loc], store)
+    selected = [row for row in cache[key]["rows"] if row["region"] == q["cer_region"]]
+    if not selected:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="CER region has no observations")
+    missing = [row["period"] for row in selected if row["percent_of_capacity"] is None]
+    if complete and missing:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="CER utilization contains missing observations", missing_reporting_weeks=missing)
+    if any(row["capacity_unit"] != q["unit"] for row in selected):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="CER utilization unit differs from its question")
+    series = sorted((dt.date.fromisoformat(row["period"]), Decimal(row["percent_of_capacity"]))
+                    for row in selected if row["percent_of_capacity"] is not None)
+    if (any(day.weekday() != 1 or not value.is_finite() or value < 0 for day, value in series)
+            or len({day for day, _ in series}) != len(series)):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="CER utilization is not a unique finite Tuesday series")
+    if complete and any((later[0] - earlier[0]).days != 7 for earlier, later in zip(series, series[1:])):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="CER utilization has missing reporting weeks")
+    # The publisher reports utilization above 100%; there is deliberately no upper cap.
+    return series
+
+
+def validate_epa_question(q):
+    """Bind F6 to reported generation of one D-code, never to fuel gallons."""
+    code = q.get("d_code")
+    if (q.get("family") != "F6" or q.get("source_id") != epa.SOURCE
+            or not isinstance(code, str) or code not in ("3", "4", "5", "6", "7")
+            or q.get("series") != f"D{code}" or q.get("region") != "US" or q.get("region_kind") != "national"
+            or q.get("unit") != "RINs" or q.get("quantity") != "Count" or q.get("aggregation") != "monthly"
+            or q.get("visibility") != "Public" or q.get("vintage_rule") != "FirstRelease"
+            or q.get("input_format") != epa.FORMAT or q.get("input_urls") != [epa.CATALOGUE_URL]
+            or type(q.get("decimals")) is not int or q["decimals"] != 0
+            or "target_week" in q or "horizon_weeks" in q):
+        raise ff.Refused(902, "input_schema_unsupported", 5,
+                         detail="native F6 requires one EPA D-code, US national monthly reported generation, RINs and decimals=0")
+    target = monthly.month(q.get("target_month"))
+    _, end = monthly.validate_horizon(q.get("horizon"), target)
+    if input_instant(q.get("release_due"), "release_due") <= end:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="monthly release cutoff must follow the full reporting month")
+
+
+def epa_series(q, data, store, cache=None, *, complete=True):
+    """Read the shared catalogue-bound parser, preserving the exact count series."""
+    validate_epa_question(q)
+    inputs = q.get("inputs")
+    if store is None or not isinstance(inputs, list) or len(inputs) != 1 or not isinstance(inputs[0], dict):
+        raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                         detail="native EPA verification requires the retained CSV and catalogue store")
+    loc = inputs[0]
+    verify_source_format(q, loc)
+    if len(data) != loc.get("bytes") or ff.b3(data) != loc.get("blake3"):
+        raise ff.Refused(505, "digest_mismatch", 8, detail="native EPA bytes differ from the selected capture")
+    cache = {} if cache is None else cache
+    key = ("epa-rin-capture", ff.canonical(loc))
+    if key not in cache:
+        cache[key] = epa.verified_capture([loc], store)
+    selected = [row for row in cache[key]["rows"] if row["d_code"] == q["d_code"]]
+    if any(row["rin_unit"] != q["unit"] or row["period"][:4] != row["rin_year"] for row in selected):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="EPA RIN unit or production year differs")
+    series = sorted((monthly.month(row["period"]), Decimal(row["rin_quantity"]))
+                    for row in selected if row["rin_quantity"] is not None)
+    if complete:
+        if not selected or not series or series[-1][0] != monthly.month(loc["edition"]):
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="EPA D-code lacks a numeric observation for the selected edition month")
+        monthly.history(series, series[-1][0])
+    return series
+
+
+def target_field(question):
+    return "target_month" if question.get("family") in ("F4", "F6") else "target_week"
+
+
+def horizon_field(family):
+    return "horizon_months" if family in ("F4", "F6") else "horizon_weeks"
+
+
+def entrant_author(family):
+    if family == "F4":
+        return imports.MODEL
+    return monthly.ENTRANT if family == "F6" else ENTRANT
+
+
+def baseline_author(family, kind):
+    return monthly.BASELINE if family == "F6" and kind == "SeasonalNaive" else BASELINE_AUTHOR.get(kind)
+
+
+def parse_source(q, data, ledger=None, store=None, cache=None):
+    """Parse the source representation frozen in the question."""
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        loc = pinned_input_manifest(q)
+        if ledger is None or store is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="derived input verification requires its ledger and raw evidence store")
+        if len(data) != loc["bytes"] or ff.b3(data) != loc["blake3"]:
+            raise ff.Refused(505, "digest_mismatch", 8, detail="derived input bytes differ from frozen locator")
+        cache = {} if cache is None else cache
+        key = ("wpsr-model-input", ff.canonical(loc))
+        if key not in cache:
+            cache[key] = wpsr_inputs.verify(loc, ledger, store)
+        report = cache[key]
+        if (any(report[key] != q[key] for key in ("series", "unit", "region"))
+                or report["observation_kind"] != loc["selection"]["observation_kind"]):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="verified historical series identity differs")
+        if report["missing_reporting_weeks"]:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="missing reporting weeks in frozen model history",
+                             missing_reporting_weeks=report["missing_reporting_weeks"])
+        series = [(dt.date.fromisoformat(row["period"]), Decimal(row["value"])) for row in report["observations"]]
+        if (not series or len({day for day, _ in series}) != len(series)
+                or any(not value.is_finite() or value < 0 for _, value in series)
+                or any((later[0] - earlier[0]).days != 7 for earlier, later in zip(series, series[1:]))):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="derived model series is not a finite weekly grid")
+        return series
+    if q.get("input_format") == eia.FORMAT:
+        return eia.weekly_series(data, q)
+    if q.get("input_format") == imports.FORMAT:
+        if store is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="F4 requires the archived workbook store")
+        inputs = q.get("inputs")
+        if not inputs or ff.b3(data) != inputs[0].get("blake3") or len(data) != inputs[0].get("bytes"):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="F4 bytes differ from the selected edition")
+        cache = {} if cache is None else cache
+        for loc in inputs:
+            if loc["blake3"] not in cache:
+                cache[loc["blake3"]] = load_input(loc["blake3"], store)
+        return imports.history(q, cache)
+    if q.get("input_format") == epa.FORMAT:
+        return epa_series(q, data, store, cache)
+    if q.get("input_format") == cer.FORMAT:
+        return cer_series(q, data, store, cache)
+    if q.get("input_format") is not None:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown question input format")
+    return parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+
+
+def verify_source_format(q, loc):
+    if loc.get("format") != q.get("input_format"):
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="archive format differs from frozen question")
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        if ff.canonical(loc) != ff.canonical(pinned_input_manifest(q)):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="input differs from question's frozen derived manifest")
+    elif q.get("input_format") == cer.FORMAT:
+        validate_cer_question(q)
+        if (loc.get("source_id") != cer.SOURCE or loc.get("url") != cer.DATA_URL
+                or loc.get("parser") != cer.PARSER):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native CER capture identity differs")
+        if (loc.get("time_basis") != "response_complete" or loc.get("availability_basis") != "FirstFetch"
+                or loc.get("payload_kind") != "ObservedPayload" or loc.get("http_status") != 200):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="native CER input lacks completed-payload vintage evidence")
+        descriptor = loc.get("dictionary")
+        if (not isinstance(descriptor, dict) or descriptor.get("url") != cer.DICTIONARY_URL
+                or descriptor.get("blake3") != cer.DICTIONARY_DIGEST or descriptor.get("http_status") != 200):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native CER input lacks its pinned dictionary")
+    elif q.get("input_format") == imports.FORMAT:
+        imports.validate(q)
+        imports.verify_locator(q, loc)
+    elif q.get("input_format") == epa.FORMAT:
+        validate_epa_question(q)
+        if loc.get("source_id") != epa.SOURCE or loc.get("parser") != epa.PARSER:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native EPA capture identity differs")
+        if (loc.get("time_basis") != "response_complete" or loc.get("availability_basis") != "FirstFetch"
+                or loc.get("payload_kind") != "ObservedPayload" or loc.get("http_status") != 200):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="native EPA input lacks completed-payload vintage evidence")
+        descriptor = loc.get("catalogue")
+        if (not isinstance(descriptor, dict) or descriptor.get("url") != epa.CATALOGUE_URL
+                or descriptor.get("http_status") != 200):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="native EPA input lacks its catalogue binding")
+        monthly.month(loc.get("edition"))
+    elif q.get("input_format") == eia.FORMAT:
+        if (loc.get("parser") != eia.PARSER or loc.get("time_basis") != "response_complete" or
+                loc.get("availability_basis") != "FirstFetch" or loc.get("payload_kind") != "ObservedPayload" or
+                loc.get("http_status") != 200):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="API input lacks completed-payload vintage evidence")
 
 
 def parse_cer_runs(data, region):
@@ -362,8 +696,10 @@ def draft(q, role, model, author, baseline, prereg, questions_digest):
                     "cutoff_pinned_utc": q["cutoff_pinned_utc"],
                     "rights": RIGHTS.get(q["source_id"], "a recorded `Analyze` use grant (use_grants.jsonl, BD-375)"),
                     "preregistration": prereg, "questions": questions_digest,
-                    "model": {k: model[k] for k in ("method", "point", "n", "anchor_week", "target_week",
-                                                     "horizon_weeks", "history")},
+                    "model": {k: model[k] for k in (monthly.MODEL_FIELDS if q["family"] == "F6" else
+                                                     imports.MODEL_FIELDS if q["family"] == "F4" else
+                                                     ("method", "point", "n", "anchor_week", "target_week",
+                                                      "horizon_weeks", "history"))},
                     "inputs": q["inputs"]},
         "condition": {"kind": "Unconditional"},
     }
@@ -542,6 +878,69 @@ def cmd_verify_prereg(a):
     return out
 
 
+def validate_question_policy(q, policy):
+    """Additional periods use the existing recurring policy, without changing its frozen primaries."""
+    family = next((row for row in policy["families"] if row["family"] == q["family"]), None)
+    if (family is None or q["source_id"] != family["resolver"]
+            or q.get("rule", FAMILIES[q["family"]].get("rule", "CRPS")) != family["rule"]
+            or set(q["baselines"]) != set(family["baselines_listed"])
+            or len(q["baselines"]) != len(set(q["baselines"]))
+            or any(q.get("primary_baseline") != family["primary_baseline"][lead]
+                   for lead in policy["lead_classes"])):
+        raise ff.Refused(213, "scoring_contract_missing", 3, question=q["qid"],
+                         detail="question changes the frozen preregistration policy")
+
+
+def prepare_questions(a, registering=False):
+    """Validate the active document and policy before retaining bytes or issuing any drafts."""
+    sets = frozen_questions.QuestionSets(a.ledger, a.questions)
+    if sets.current_digest is None:
+        raise ff.Refused(506, "input_missing_or_unreadable", 5, path=a.questions)
+    grants, terms = run_inputs(a.ledger)
+    rows = [(q, eligibility(q, grants, terms)) for q in sets.current_questions
+            if not registering or not a.only or q["qid"] in a.only]
+    eligible = [q for q, result in rows if result["status"] == "eligible"]
+    proof = None
+    if eligible:
+        proof, raw = prereg_binding(PreregLedger(a.ledger))
+        if registering:
+            proof = cmd_verify_prereg(a)
+            if ff.epoch(proof["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
+                raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                                 detail="the pre-registration's latest possible issuance is not yet in the past",
+                                 wait_until=proof["proven_commit_time"])
+        for q in eligible:
+            validate_question_policy(q, json.loads(raw))
+            if q.get("input_format") == cer.FORMAT:
+                validate_cer_question(q)
+            if q.get("family") == "F4" or q.get("input_format") == imports.FORMAT:
+                imports.validate(q)
+            if q.get("family") == "F6" or q.get("input_format") == epa.FORMAT:
+                validate_epa_question(q)
+        sets = frozen_questions.freeze(a.ledger, a.questions, expected=sets.current_digest)
+    return sets, proof, grants, terms, rows
+
+
+def draft_question_binding(sets, q, directory):
+    """A cumulative document retains an existing question's original immutable build binding."""
+    path = os.path.join(directory, f"baseline-{q['primary_baseline']}.json")
+    if not os.path.exists(path):
+        return sets.current_digest, None
+    body = json.loads(ff.read_bytes(path))
+    segment = body["segment"]
+    digest = segment["questions"]
+    original = sets.resolve(digest, q["qid"])
+    if ff.canonical(original) != ff.canonical(q) or segment["question"] != q["qid"]:
+        raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="draft question definition changed")
+    return digest, segment["inputs"]
+
+
+def cmd_retain_questions(a):
+    sets = frozen_questions.freeze(a.ledger, a.questions)
+    return {"retained": sets.current_digest, "questions": len(sets.current_questions),
+            "question_sets": sets.documents()}
+
+
 def input_instant(value, field):
     try:
         return ff.epoch(value)
@@ -550,13 +949,71 @@ def input_instant(value, field):
 
 
 def resolve_inputs(q, ledger, as_of=None):
-    """Select one archive vintage per input URL, optionally bounded by verified fetch completion."""
+    """Resolve the frozen manifest, or select completed archive fetches for each input URL."""
+    if "inputs_as_of" in q:
+        frozen_cutoff = input_instant(q["inputs_as_of"], "inputs_as_of")
+        if frozen_cutoff > ff.epoch(ff.iso(ff.now())):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="question's frozen input cutoff is in the future")
+        if as_of is not None and input_instant(as_of, "inputs_as_of") != frozen_cutoff:
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                             detail="build cutoff differs from the question's frozen input cutoff")
+        as_of = q["inputs_as_of"]
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        loc = pinned_input_manifest(q)
+        if as_of is not None and input_instant(as_of, "inputs_as_of") != input_instant(loc["selection"]["as_of"], "selection.as_of"):
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                             detail="build cutoff differs from the question's frozen manifest selection")
+        return dict(q, inputs=[loc])
+    if q.get("input_format") == epa.FORMAT:
+        validate_epa_question(q)
+        current = ff.iso(ff.now())
+        cutoff = current if as_of is None else as_of
+        if input_instant(cutoff, "inputs_as_of") > ff.epoch(current):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="native EPA information cutoff is in the future")
+        selected = epa.select_capture(epa.visible_captures(ledger, cutoff))
+        if not selected:
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="no completed EPA monthly capture is visible by the cutoff")
+        loc = dict(selected[0])
+        if any(other != selected[0] for other in selected[1:]):
+            raise ff.Refused(505, "digest_mismatch", 8,
+                             detail="conflicting EPA archive payloads at the same edition and completion")
+        verify_source_format(q, loc)
+        loc["inputs_as_of"] = as_of or loc["utc"]
+        return dict(q, inputs=[loc])
+    native_cer = q.get("input_format") == cer.FORMAT
+    native_company = q.get("family") == "F4"
+    if native_company:
+        imports.validate(q)
+        if as_of is None:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="F4 requires frozen inputs_as_of")
+    if native_cer:
+        validate_cer_question(q)
     cutoff = None if as_of is None else input_instant(as_of, "inputs_as_of")
+    if (native_cer or native_company) and cutoff is not None and cutoff > ff.epoch(ff.iso(ff.now())):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="native information cutoff is in the future")
     by_url = {url: [] for url in q["input_urls"]}
-    for row in ff.read_jsonl(os.path.join(ledger, "inputs.jsonl")):
+    for row in eia.read_receipts(os.path.join(ledger, "inputs.jsonl")):
         if row["url"] in by_url:
+            # A native receipt never substitutes for legacy evidence at the same rolling-file URL.
+            if (q.get("source_id") == cer.SOURCE or native_company) and row.get("format") != q.get("input_format"):
+                continue
+            if native_company and row.get("source_id") != imports.SOURCE:
+                continue
             by_url[row["url"]].append(row)
 
+    if as_of is None and q.get("input_format") in (eia.FORMAT, cer.FORMAT):
+        completed = [row["utc"] for rows in by_url.values() for row in rows
+                     if row.get("time_basis") == "response_complete" and row.get("format") == q["input_format"]
+                     and input_instant(row.get("utc"), "utc") <= ff.epoch(ff.iso(ff.now()))]
+        if not completed:
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                             detail="no completed native-format fetch is visible yet")
+        as_of = max(completed, key=lambda stamp: input_instant(stamp, "utc"))
+        cutoff = input_instant(as_of, "inputs_as_of")
     out = []
     for url in q["input_urls"]:
         candidates = by_url[url]
@@ -578,10 +1035,19 @@ def resolve_inputs(q, ledger, as_of=None):
             latest = max(instant for instant, _ in visible)
             tied = [candidate for instant, candidate in visible if instant == latest]
             row = tied[0]
-            if any(any(other[key] != row[key] for key in ("blake3", "bytes", "source_id")) for other in tied[1:]):
+            fields = ("blake3", "bytes", "source_id")
+            if native_company:
+                fields += ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status")
+            if native_cer:
+                fields += ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status",
+                           "dictionary", "rows", "source_policy")
+            if any(any(other.get(key) != row.get(key) for key in fields) for other in tied[1:]):
                 raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=row["utc"],
                                  detail="conflicting archive payloads at the same fetch completion")
-        locator = {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
+        verify_source_format(q, row)
+        locator = dict(row) if (native_cer or native_company) else {k: row[k] for k in ("url", "utc", "blake3", "bytes", "source_id")}
+        if row.get("format") == eia.FORMAT:
+            locator.update({k: row[k] for k in ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status")})
         if cutoff is not None:
             locator.update(time_basis="response_complete", inputs_as_of=as_of)
         out.append(locator)
@@ -642,17 +1108,19 @@ def cmd_first_availability(a):
     return row
 
 
-def archived_models(q, store, grants, terms, cache):
+def archived_models(q, store, grants, terms, cache, ledger=None):
     """Reproduce the three WK0 models from their declared archive bytes and report missing inputs by digest."""
     inputs = q["inputs"]
-    if not inputs or [r["url"] for r in inputs] != q["input_urls"] or inputs[0]["source_id"] != q["source_id"]:
+    if not input_binding_matches(q, inputs):
         raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs differ from the frozen question")
-    cutoff = inputs[0].get("inputs_as_of")
+    derived = q.get("input_format") == wpsr_inputs.FORMAT
+    cutoff = inputs[0]["selection"]["as_of"] if derived else inputs[0].get("inputs_as_of")
     for loc in inputs:
-        if loc.get("inputs_as_of") != cutoff:
+        verify_source_format(q, loc)
+        if not derived and loc.get("inputs_as_of") != cutoff:
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="inputs have different as-of cutoffs")
-        if cutoff is not None and (loc.get("time_basis") != "response_complete" or
-                                   input_instant(loc["utc"], "utc") > input_instant(cutoff, "inputs_as_of")):
+        if not derived and cutoff is not None and (loc.get("time_basis") != "response_complete" or
+                                                   input_instant(loc["utc"], "utc") > input_instant(cutoff, "inputs_as_of")):
             raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed", url=loc["url"])
         require_analyze(loc["source_id"], grants, terms)
         digest = loc["blake3"]
@@ -661,31 +1129,65 @@ def archived_models(q, store, grants, terms, cache):
         if len(cache[digest]) != loc["bytes"]:
             raise ff.Refused(505, "digest_mismatch", 8, digest=digest, detail="archive length differs from locator")
     data = cache[inputs[0]["blake3"]]
-    series = parse_cer_runs(data, q["cer_region"]) if q.get("cer_region") else parse_eia_leaf(data)
+    series = parse_source(q, data, ledger=ledger, store=store, cache=cache)
     if not series:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, question=q["qid"], detail="no observations in series")
+    if q.get("input_format") == epa.FORMAT:
+        if (cutoff is None or ff.epoch(monthly.horizon(series[-1][0])["end"])
+                > input_instant(cutoff, "inputs_as_of")):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
+                             detail="EPA capture contains a reporting month that had not ended by the input cutoff")
+        return monthly.models(series, series[-1][0], monthly.month(q["target_month"]), q["decimals"])
     if cutoff is not None and series[-1][0] > dt.date.fromisoformat(cutoff[:10]):
         raise ff.Refused(510, "lookahead_violation", 3, subcase="observation", inputs_as_of=cutoff,
                          detail="archive contains an observation for a week after the input cutoff")
+    if q["family"] == "F4":
+        return imports.forecast(series, q["target_month"], q["decimals"], LEVELS)
     return models(series, series[-1][0], dt.date.fromisoformat(q["target_week"]), 7, q["decimals"])
 
 
-def verify_input_vintage(q, ledger):
-    """Re-select a bounded build from independent fetch records before registration or replay."""
+def verify_input_vintage(q, ledger, store=None, cache=None):
+    """Reverify pinned publisher evidence or independently re-select a completed fetch vintage."""
     inputs = q["inputs"]
-    if not any("inputs_as_of" in row or "time_basis" in row for row in inputs):
+    if "inputs_as_of" in q and not input_binding_matches(q, inputs):
+        raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                         detail="build inputs differ from the question's frozen input binding")
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        if not input_binding_matches(q, inputs):
+            raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
+                             detail="build differs from the question's frozen manifest")
+        loc = pinned_input_manifest(q)
+        if store is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="derived input verification requires its raw evidence store")
+        cache = {} if cache is None else cache
+        if loc["blake3"] not in cache:
+            cache[loc["blake3"]] = load_input(loc["blake3"], store)
+        parse_source(q, cache[loc["blake3"]], ledger=ledger, store=store, cache=cache)
+        return
+    native = q.get("input_format") in (cer.FORMAT, epa.FORMAT, imports.FORMAT)
+    if not native and not any("inputs_as_of" in row or "time_basis" in row for row in inputs):
         return
     cutoff = inputs[0].get("inputs_as_of")
     if cutoff is None or resolve_inputs(q, ledger, cutoff)["inputs"] != inputs:
         raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
                          detail="frozen vintage differs from the completed fetches in the archive index")
+    if native:
+        if store is None:
+            raise ff.Refused(506, "input_missing_or_unreadable", 5,
+                             detail="native replay requires the complete retained source evidence store")
+        cache = {} if cache is None else cache
+        digest = inputs[0]["blake3"]
+        if digest not in cache:
+            cache[digest] = load_input(digest, store)
+        parse_source(q, cache[digest], ledger=ledger, store=store, cache=cache)
 
 
 def model_drafts(q, models, prereg, questions_digest):
     files = {}
     for kind in q["baselines"]:
         baseline = {"kind": kind, "role": "companion", "primary": kind == q["primary_baseline"]}
-        files[f"baseline-{kind}.json"] = draft(q, "baseline", models[kind], BASELINE_AUTHOR[kind],
+        files[f"baseline-{kind}.json"] = draft(q, "baseline", models[kind], baseline_author(q["family"], kind),
                                               baseline, prereg, questions_digest)
     files["entrant.json"] = dict(models["Entrant"], inputs=q["inputs"], questions=questions_digest,
                                  preregistration=prereg)
@@ -718,37 +1220,37 @@ def publish_drafts(ledger, directory, files):
 
 
 def cmd_build(a):
-    with open(a.questions, "rb") as fh:
-        qraw = fh.read()
-    qs = json.loads(qraw)
-    pr = None
-    grants, terms = run_inputs(a.ledger)
+    sets, pr, grants, terms, questions = prepare_questions(a)
     out_dir = os.path.join(a.ledger, "drafts")
     built, skipped = [], []
     cache = {}
-    for q in qs["questions"]:
-        e = eligibility(q, grants, terms)
+    for q, e in questions:
         if e["status"] != "eligible":
             skipped.append(e)
             continue
-        if pr is None:
-            pr, _ = prereg_binding(PreregLedger(a.ledger))
-        q = resolve_inputs(q, a.ledger, a.inputs_as_of)
-        m = archived_models(q, a.store, grants, terms, cache)
         qd = os.path.join(out_dir, q["qid"])
-        publish_drafts(a.ledger, qd, model_drafts(q, m, pr["blake3"], ff.b3(qraw)))
-        built.append({"qid": q["qid"], "anchor": m["Entrant"]["anchor_week"], "target": m["Entrant"]["target_week"],
+        digest, original_inputs = draft_question_binding(sets, q, qd)
+        if digest != sets.current_digest and original_inputs is not None:
+            q = dict(q, inputs=original_inputs)
+            verify_input_vintage(q, a.ledger, a.store, cache)
+        else:
+            q = resolve_inputs(q, a.ledger, a.inputs_as_of)
+        m = archived_models(q, a.store, grants, terms, cache, ledger=a.ledger)
+        publish_drafts(a.ledger, qd, model_drafts(q, m, pr["blake3"], digest))
+        built.append({"qid": q["qid"], "questions_digest": digest,
+                      "retained_build": digest != sets.current_digest,
+                      **({key: m["Entrant"][key] for key in ("anchor_month", "target_month", "horizon_months")}
+                         if q["family"] in ("F4", "F6") else
+                         {"anchor": m["Entrant"]["anchor_week"], "target": m["Entrant"]["target_week"]}),
                       **{k: {"point": v["point"], "q05": v["values"][0], "q50": v["values"][9], "q95": v["values"][-1],
                              "n": v["n"]} for k, v in m.items()}})
+        if q.get("input_format") == wpsr_inputs.FORMAT:
+            built[-1]["input_manifest"] = q["input_manifest"]
     return {"built": built, "skipped": skipped}
 
 
 def cmd_register(a):
-    with open(a.questions, "rb") as fh:
-        qraw = fh.read()
-    qs = json.loads(qraw)
-    pr = None
-    grants, terms = run_inputs(a.ledger)
+    sets, pr, grants, terms, questions = prepare_questions(a, registering=True)
     L = ff.Ledger(a.ledger)
     archive_cache = {}
     done = {}  # resume map: "<qid>/forecast" or "<qid>/baseline:<kind>" -> registration id
@@ -756,62 +1258,69 @@ def cmd_register(a):
         body = json.loads(ff.read_bytes(L.body_path(e["id"])))
         seg = body["segment"]
         role = "forecast" if seg["role"] == "forecast" else f"baseline:{body['baseline']['kind']}"
+        expected_author = (entrant_author(seg["family"]) if role == "forecast"
+                           else baseline_author(seg["family"], body["baseline"]["kind"]))
+        if body["author"] != expected_author or "submission" in seg:
+            continue
         done[f"{seg['question']}/{role}"] = e["id"]
     results = []
-    for q in qs["questions"]:
-        if a.only and q["qid"] not in a.only:
-            continue
-        e = eligibility(q, grants, terms)
+    for q, e in questions:
         if e["status"] != "eligible":
             results.append(e)
             continue
-        if pr is None:
-            pr = cmd_verify_prereg(a)
-            if ff.epoch(pr["proven_commit_time"]) >= ff.epoch(ff.iso(ff.now())):
-                raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
-                                 detail="the pre-registration's latest possible issuance is not yet in the past",
-                                 wait_until=pr["proven_commit_time"])
         qd = os.path.join(a.ledger, "drafts", q["qid"])
+        digest, _ = draft_question_binding(sets, q, qd)
         m = json.loads(ff.read_bytes(os.path.join(qd, "entrant.json")))
         drafts = {kind: json.loads(ff.read_bytes(os.path.join(qd, f"baseline-{kind}.json")))
                   for kind in q["baselines"]}
         # Legacy entrant files carry only model values. Their sibling baseline drafts pin the same build.
         seg = drafts[q["primary_baseline"]]["segment"]
-        binding = {"inputs": seg["inputs"], "questions": ff.b3(qraw), "preregistration": pr["blake3"]}
-        if ([r["url"] for r in binding["inputs"]] != q["input_urls"]
+        binding = {"inputs": seg["inputs"], "questions": digest, "preregistration": pr["blake3"]}
+        if (not input_binding_matches(q, binding["inputs"])
                 or any(key in m and m[key] != val for key, val in binding.items())
                 or any(d["segment"].get("question") != q["qid"] or d["baseline"]["kind"] != kind
                        or any(d["segment"].get(key) != val for key, val in binding.items())
                        for kind, d in drafts.items())):
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="drafts disagree with frozen build")
         q = dict(q, inputs=binding["inputs"])
-        verify_input_vintage(q, a.ledger)
-        if q["inputs"] and "inputs_as_of" in q["inputs"][0]:
+        verify_input_vintage(q, a.ledger, a.store, archive_cache)
+        if q.get("input_format") == wpsr_inputs.FORMAT or (q["inputs"] and "inputs_as_of" in q["inputs"][0]):
             # Rebuild all unsigned drafts before committing even the first companion.
-            models = archived_models(q, a.store, grants, terms, archive_cache)
-            expected = model_drafts(q, models, pr["blake3"], ff.b3(qraw))
+            models = archived_models(q, a.store, grants, terms, archive_cache, ledger=a.ledger)
+            expected = model_drafts(q, models, pr["blake3"], digest)
             if (m != expected["entrant.json"] or
                     any(body != expected[f"baseline-{kind}.json"] for kind, body in drafts.items())):
                 raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"],
                                  detail="bounded drafts differ from the selected archive model outputs")
         for loc in q["inputs"]:
             require_analyze(loc["source_id"], grants, terms)
+        derived_context = ({"question": q, "store": a.store}
+                           if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT, epa.FORMAT, imports.FORMAT) else None)
         ids = {}
         for kind in q["baselines"]:
             ids[kind] = register_one(a.ledger, os.path.join(qd, f"baseline-{kind}.json"),
-                                     done.get(f"{q['qid']}/baseline:{kind}"), results)
+                                     done.get(f"{q['qid']}/baseline:{kind}"), results,
+                                     derived_context=derived_context, expected_draft=drafts[kind])
         b = {"kind": q["primary_baseline"], "primary": q["primary_baseline"], "registrations": ids}
-        fd = draft(q, "forecast", m, ENTRANT, b, pr["blake3"], ff.b3(qraw))
+        fd = draft(q, "forecast", m, entrant_author(q["family"]), b, pr["blake3"], digest)
         fpath = os.path.join(qd, "forecast.json")
         if not os.path.exists(fpath):
             ff.write_once(fpath, (json.dumps(fd, indent=1, sort_keys=True) + "\n").encode())
         elif json.loads(ff.read_bytes(fpath)) != fd:
             raise ff.Refused(505, "digest_mismatch", 8, question=q["qid"], detail="existing forecast draft differs")
-        register_one(a.ledger, fpath, done.get(f"{q['qid']}/forecast"), results)
+        register_one(a.ledger, fpath, done.get(f"{q['qid']}/forecast"), results,
+                     derived_context=derived_context, expected_draft=fd)
+    failed = [row for row in results if "tsa" in row and row["exit"] != 0]
+    if failed:
+        first = failed[0]
+        reason = first["detail"]
+        raise ff.Refused(reason.get("code", 506), reason.get("name", "input_missing_or_unreadable"),
+                         first["exit"], detail="timestamping incomplete; retry register on the same ledger",
+                         results=results)
     return {"results": results}
 
 
-def register_one(ledger, draft_path, existing, results):
+def register_one(ledger, draft_path, existing, results, derived_context=None, expected_draft=None):
     """Register a draft once and stamp it with both TSAs; resumable (an existing id or token is not redone)."""
     rid = existing
     if existing is not None:
@@ -821,17 +1330,64 @@ def register_one(ledger, draft_path, existing, results):
                 {k: v for k, v in body.items() if k not in ff.LEDGER_ASSIGNED} != json.loads(ff.read_bytes(draft_path))):
             raise ff.Refused(505, "digest_mismatch", 8, id=existing, detail="registered body differs from draft")
     if rid is None:
-        code, out, err = ff_cli(ledger, "register", draft_path)
-        if code != 0:
-            raise ff.Refused(out.get("code", 902), out.get("name", "register_failed"), code, draft=draft_path,
-                             detail=out or err)
-        rid = out["id"]
+        if derived_context is not None:
+            q, store = derived_context["question"], derived_context["store"]
+            L = ff.Ledger(ledger)
+            # A previous companion's TSA calls may take minutes. Capture and
+            # each new append share this lock, so re-audit historical conflicts
+            # now; never carry the earlier command's cached proof into admission.
+            with ff.registration_lock(L, exclusive=True):
+                verify_input_vintage(q, ledger, store)
+                body = json.loads(ff.read_bytes(draft_path))
+                if body != expected_draft or not input_binding_matches(q, body["segment"]["inputs"]):
+                    raise ff.Refused(505, "digest_mismatch", 8, detail="bound-input draft changed after model verification")
+                # Concurrent exact retries can reach this point with stale
+                # resume maps. Reuse a committed body instead of duplicating it.
+                for entry in L.entries():
+                    raw = ff.read_bytes(L.body_path(entry["id"]))
+                    original = json.loads(raw)
+                    if {key: value for key, value in original.items() if key not in ff.LEDGER_ASSIGNED} != body:
+                        continue
+                    if ff.commitment_id(raw) != entry["id"]:
+                        raise ff.Refused(505, "digest_mismatch", 8, id=entry["id"])
+                    rid = entry["id"]
+                    break
+                if rid is None:
+                    checked_at = ff.iso(ff.now())
+                    earlier = [row["first_availability_utc"] for row in ff.read_jsonl(L.p("first_availability.jsonl"))
+                               if row["question"] == q["qid"]]
+                    if q.get("input_format") in (cer.FORMAT, epa.FORMAT, imports.FORMAT):
+                        observed = first_observed(q, L, store, ff.epoch(checked_at))
+                        if observed is not None:
+                            earlier.append(observed[1]["utc"])
+                    official = first_release(q, L, store, checked_at, "RecordedBySystem")
+                    if official is not None:
+                        earlier.append(official[1]["availability"]["earliest"])
+                    if earlier and min(map(ff.epoch, earlier)) <= ff.epoch(checked_at):
+                        raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                                         detail="the verified outcome was available before registration")
+                    rid = ff.append_registration(L, body)["id"]
+        else:
+            code, out, err = ff_cli(ledger, "register", draft_path)
+            if code != 0:
+                raise ff.Refused(out.get("code", 902), out.get("name", "register_failed"), code, draft=draft_path,
+                                 detail=out or err)
+            rid = out["id"]
+    L = ff.Ledger(ledger)
     for tsa in TSAS:
-        if os.path.exists(os.path.join(ledger, "receipts", rid.split(":", 1)[1], f"{tsa}.tsr")):
+        if os.path.exists(os.path.join(L.receipt_dir(rid), f"{tsa}.tsr")):
+            # Earlier clients archived even rejected tokens in the final slot.
+            ff.require_pinned_oracle(L.format())
+            data = ff.read_bytes(L.body_path(rid))
+            receipt = ff.verify_receipt(L, rid, tsa, data, json.loads(data)["imprint_alg"])
+            if not receipt["verified"]:
+                results.append({"id": rid, "tsa": tsa, "exit": 8,
+                                "detail": {"code": 505, "name": "digest_mismatch", "reason": receipt["reason"],
+                                           "hint": "historical final receipt is immutable"}})
             continue
         code, out, err = ff_cli(ledger, "timestamp", rid, "--tsa", tsa)
         results.append({"id": rid, "tsa": tsa, "exit": code, "gen_time": out.get("gen_time"),
-                        "detail": None if code == 0 else (out or err)})
+                        "detail": None if code == 0 else (out or {"stderr": err})})
         time.sleep(1)
     results.append({"id": rid, "draft": os.path.relpath(draft_path, REPO)})
     return rid
@@ -839,15 +1395,16 @@ def register_one(ledger, draft_path, existing, results):
 
 def cmd_replay(a):
     """Recompute a registered WK0 model, including rounding and its full quantile grid, without fetching new data."""
-    qraw = ff.read_bytes(a.questions)
-    questions = {q["qid"]: q for q in json.loads(qraw)["questions"]}
-    question_digest = ff.b3(qraw)
-    proof, _ = prereg_binding(PreregLedger(a.ledger))
+    proof, policy = prereg_binding(PreregLedger(a.ledger))
     prereg = proof["blake3"]
     grants, terms = run_inputs(a.ledger)
     ledger = ff.Ledger(a.ledger)
-    rows, seen, cache, rebuilt = [], set(), {}, {}
-    for entry in ledger.entries():
+    rows, external, seen, cache, rebuilt = [], [], set(), {}, {}
+    with ff.registration_lock(ledger, exclusive=False):
+        entries = ledger.entries()
+        sets = frozen_questions.QuestionSets(ledger, a.questions)
+    positions = {entry["id"]: entry["seq"] for entry in entries}
+    for entry in entries:
         rid = entry["id"]
         data = ff.read_bytes(ledger.body_path(rid))
         if ff.commitment_id(data) != rid:
@@ -857,19 +1414,36 @@ def cmd_replay(a):
         qid = segment["question"]
         if a.only and qid not in a.only:
             continue
-        if qid not in questions or segment["questions"] != question_digest or segment["preregistration"] != prereg:
+        question_digest = segment["questions"]
+        question = sets.resolve(question_digest, qid)
+        validate_question_policy(question, json.loads(policy))
+        registered_manifest(body, question)
+        if segment["preregistration"] != prereg:
             raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="frozen questions or preregistration differ")
-        q = dict(questions[qid], inputs=segment["inputs"])
+        if "submission" in segment:
+            marker = segment["submission"]
+            template_id = marker.get("template") if isinstance(marker, dict) else None
+            if not isinstance(template_id, str) or template_id not in positions or positions[template_id] >= entry["seq"]:
+                raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="template must be an earlier registration")
+            raw = ff.read_bytes(ledger.body_path(template_id))
+            template = json.loads(raw)
+            if ff.commitment_id(raw) != template_id or template["author"] != entrant_author(template["segment"]["family"]):
+                raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="submission template differs")
+            submissions.verify(body, template)
+            external.append({"id": rid, "template": template_id,
+                             "distribution_blake3": ff.b3(ff.canonical(body["dist"]))})
+            continue
+        q = dict(question, inputs=segment["inputs"])
         key = (qid, ff.canonical(q["inputs"]))
         if key not in rebuilt:
-            verify_input_vintage(q, a.ledger)
-            rebuilt[key] = archived_models(q, a.store, grants, terms, cache)
+            verify_input_vintage(q, a.ledger, a.store, cache)
+            rebuilt[key] = archived_models(q, a.store, grants, terms, cache, ledger=a.ledger)
         role = segment["role"]
         method = body["baseline"]["kind"] if role == "baseline" else "Entrant"
         if (role not in ("baseline", "forecast") or method not in rebuilt[key]
                 or (role == "baseline" and (method not in q["baselines"] or method not in BASELINE_AUTHOR))):
             raise ff.Refused(902, "input_schema_unsupported", 5, id=rid, detail="unsupported WK0 model")
-        author = BASELINE_AUTHOR[method] if role == "baseline" else ENTRANT
+        author = (baseline_author(q["family"], method) if role == "baseline" else entrant_author(q["family"]))
         expected = draft(q, role, rebuilt[key][method], author, body["baseline"], prereg, question_digest)
         different = sorted(k for k, v in expected.items() if body.get(k) != v)
         if different:
@@ -881,7 +1455,8 @@ def cmd_replay(a):
     if not rows or set(a.only or ()) - seen:
         raise ff.Refused(506, "input_missing_or_unreadable", 5, detail="no matching registration",
                          missing=sorted(set(a.only or ()) - seen))
-    return {"replayed": len(rows), "questions": len(seen), "registrations": rows}
+    return {"replayed": len(rows), "questions": len(seen), "registrations": rows,
+            "external_submissions_verified": external}
 
 
 def companion_exclusion(body, regs, envelopes, first_seen, lead="Forecast"):
@@ -915,39 +1490,121 @@ def companion_exclusion(body, regs, envelopes, first_seen, lead="Forecast"):
     return None
 
 
+def verify_question_binding(body, q):
+    """Validate the target fields shared by model forecasts and externally supplied distributions."""
+    registered_manifest(body, q)
+    if q.get("family") == "F4" or q.get("input_format") == imports.FORMAT:
+        imports.validate(q)
+    if q.get("family") == "F6" or q.get("input_format") == epa.FORMAT:
+        validate_epa_question(q)
+    segment = body["segment"]
+    if "inputs_as_of" in q and not input_binding_matches(q, segment.get("inputs")):
+        raise ff.Refused(505, "digest_mismatch", 8,
+                         detail="registered inputs differ from the question's frozen input cutoff")
+    family = FAMILIES.get(q["family"], {})
+    expected = {
+        "target_series": {"observable": q["observable"], "series": q["series"], "propkey": q["propkey"],
+                          "support": q["support"], "family": f"{q['family']} {family.get('name', '')}",
+                          "instance": q["instance"]},
+        "resolution": {"source_id": q["source_id"], "release": q["release"], "release_date": q["release_due"][:10],
+                       "vintage_rule": {"kind": q.get("vintage_rule", "FirstRelease")}},
+        "quantity": {"quantity": q["quantity"], "unit": q["unit"], "aggregation": q["aggregation"],
+                     "region": q["region"], "horizon": q["horizon"]},
+        "release_due": q["release_due"], "visibility": q["visibility"],
+        "rule": {"name": q.get("rule", family.get("rule", "CRPS"))}, "contract": CONTRACT,
+        "condition": {"kind": "Unconditional"},
+    }
+    if (any(body.get(key) != value for key, value in expected.items())
+            or any(segment.get(key) != q.get(key) for key in
+                   ("family", "region", "region_kind", "cutoff_source", "cutoff_pinned_utc"))
+            or segment.get("question") != q["qid"]
+            or (target_field(q) in q and segment["model"].get(target_field(q)) != q[target_field(q)])):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="registered target differs from frozen question")
+    if q["family"] == "F4":
+        model = segment.get("model", {})
+        expected_months = monthly.distance(monthly.month(q["target_month"]), monthly.month(q["history_months"][-1]))
+        if (type(model.get("horizon_months")) is not int or model["horizon_months"] != expected_months
+                or "target_week" in model or "horizon_weeks" in model):
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="F4 horizon differs from its frozen history")
+    if q["family"] == "F6":
+        model = segment.get("model", {})
+        h = model.get("horizon_months")
+        if (type(h) is not int or not 1 <= h <= monthly.SEASONAL_MONTHS
+                or "target_week" in model or "horizon_weeks" in model):
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="monthly model horizon is invalid")
+        if "submission" not in segment and (model.get("version") != monthly.VERSION
+                or monthly.distance(monthly.month(q["target_month"]), monthly.month(model.get("anchor_month"))) != h):
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="monthly model version or calendar horizon differs")
+    baseline = body["baseline"]
+    if segment.get("role") == "forecast":
+        valid = (set(baseline.get("registrations") or {}) == set(q["baselines"])
+                 and baseline.get("kind") == q["primary_baseline"]
+                 and baseline.get("primary") == q["primary_baseline"])
+    else:
+        valid = (segment.get("role") == "baseline" and baseline.get("role") == "companion"
+                 and baseline.get("kind") in q["baselines"]
+                 and baseline.get("primary") == (baseline.get("kind") == q["primary_baseline"]))
+    if not valid:
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="companions differ from the frozen baseline set")
+
+
 def cmd_count(a):
     """Counted `Forecast`-class public entries by family and lead class, from the admission envelopes."""
     L = ff.Ledger(a.ledger)
+    with ff.registration_lock(L, exclusive=False):
+        entries = L.entries()
+        sets = frozen_questions.QuestionSets(L, a.questions)
     fa = {}  # the earliest recorded first availability per question binds (§52.4, INV-RET-06)
     for r in ff.read_jsonl(L.p("first_availability.jsonl")):
         q0 = fa.get(r["question"])
         if q0 is None or ff.epoch(r["first_availability_utc"]) < ff.epoch(q0["first_availability_utc"]):
             fa[r["question"]] = r
     rows, by = [], {}
+    release_cache, read_at = {}, ff.iso(ff.now())
     regs, envelopes = {}, {}
     grants, terms = run_inputs(a.ledger)
-    for e in L.entries():
+    oracle_checked = False
+    for e in entries:
         rid = e["id"]
         data = ff.read_bytes(L.body_path(rid))
         if ff.commitment_id(data) != rid:
             raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="registered body differs from its commitment")
         regs[rid] = json.loads(data)
         path = L.envelope_path(rid)
-        env = json.loads(ff.read_bytes(path)) if os.path.exists(path) else None
-        if env is not None and env.get("commitment_id") != rid:
-            raise ff.Refused(505, "digest_mismatch", 8, id=rid, detail="admission envelope names another commitment")
-        envelopes[rid] = env
+        if os.path.exists(path):
+            if not oracle_checked:
+                ff.require_pinned_oracle(L.format())
+                oracle_checked = True
+            envelopes[rid] = scoring_admission(L, rid)
+        else:
+            envelopes[rid] = None
     for rid, body in regs.items():
         seg = body.get("segment", {})
         env = envelopes[rid]
         fam = seg.get("family")
-        q = {"qid": seg.get("question"), "family": fam, "visibility": body["visibility"],
-             "source_id": body["resolution"]["source_id"], "region_kind": seg.get("region_kind"),
-             "baselines": list((body["baseline"].get("registrations") or {}).keys()) or [body["baseline"]["kind"]],
-             "release_due": body["release_due"], "cutoff_source": seg.get("cutoff_source"),
-             "cutoff_pinned_utc": seg.get("cutoff_pinned_utc"), "satellites": seg.get("satellites", [])}
-        e = eligibility(q, grants, terms)
         why = []
+        if fam not in FAMILIES:
+            e = eligibility({"qid": seg.get("question"), "family": fam}, grants, terms)
+        else:
+            q = sets.resolve(seg.get("questions"), seg.get("question"))
+            e = eligibility(q, grants, terms)
+            if q.get("input_format") == epa.FORMAT:
+                observed = first_observed(q, L, getattr(a, "store", INPUT_STORE), ff.epoch(read_at))
+                if observed is not None:
+                    earliest = observed[1]["utc"]
+                    old = fa.get(q["qid"])
+                    if old is None or ff.epoch(earliest) < ff.epoch(old["first_availability_utc"]):
+                        fa[q["qid"]] = {"question": q["qid"], "first_availability_utc": earliest}
+            official = first_release(q, L, getattr(a, "store", INPUT_STORE), read_at, "RecordedBySystem", release_cache)
+            if official is not None:
+                earliest = official[1]["availability"]["earliest"]
+                old = fa.get(q["qid"])
+                if old is None or ff.epoch(earliest) < ff.epoch(old["first_availability_utc"]):
+                    fa[q["qid"]] = {"question": q["qid"], "first_availability_utc": earliest}
+            try:
+                verify_question_binding(body, q)
+            except ff.Refused as exc:
+                why.append(f"{exc.code} {exc.name}: registered target differs from frozen question")
         counted = bool(env and env.get("counted"))
         if not env:
             why.append("not admitted")
@@ -988,8 +1645,8 @@ def cmd_count(a):
     return report
 
 
-def completed_grid_crps(body, outcome):
-    """Integrate the WK0 completed CDF, including the atoms at its two endpoints."""
+def completed_grid(body):
+    """Validate the registered WK0 completion before using its quantiles."""
     dist = body["dist"]
     if (body["rule"] != {"name": "CRPS"} or body["contract"] != CONTRACT
             or dist.get("kind") != "quantiles" or dist.get("levels") != LEVELS):
@@ -998,7 +1655,13 @@ def completed_grid_crps(body, outcome):
     values = [Fraction(v) for v in dist["values"]]
     if values[0] < 0:
         raise ff.Refused(213, "predictive_representation_malformed", 3, detail="quantile below registered support")
-    levels = [Fraction(p) for p in LEVELS]
+    if body.get("segment", {}).get("family") == "F4" and values[-1] > 1:
+        raise ff.Refused(213, "predictive_representation_malformed", 3, detail="F4 share exceeds one")
+    return [Fraction(p) for p in LEVELS], values
+
+
+def grid_crps(levels, values, outcome):
+    """Integrate the completed CDF, including atoms at its two endpoints."""
     y = Fraction(outcome)
     total = max(values[0] - y, y - values[-1], Fraction(0))
     for lo, hi, p, q in zip(values, values[1:], levels, levels[1:]):
@@ -1013,13 +1676,66 @@ def completed_grid_crps(body, outcome):
     return total
 
 
+def completed_grid_crps(body, outcome):
+    return grid_crps(*completed_grid(body), outcome)
+
+
+def first_epa_observed(q, ledger, store, as_of):
+    """First numeric target in the effective EPA edition visible at each actual fetch.
+
+    A later backfill of an older edition cannot displace a newer edition already
+    observed. Edition labels select source precedence, never publication times.
+    """
+    validate_epa_question(q)
+    whole = int(as_of)
+    fraction = Decimal(str(as_of)) - whole
+    cutoff = dt.datetime.fromtimestamp(whole, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    cutoff += (format(fraction, "f")[1:] if fraction else "") + "Z"
+    frontier = {}
+    previous = None
+    target = monthly.month(q["target_month"])
+    for instant, group in sorted(epa.visible_captures(ledger.root, cutoff).items()):
+        frontier[instant] = group
+        selected = epa.select_capture(frontier)
+        identity = ff.canonical(selected)
+        if identity == previous:
+            continue
+        previous = identity
+        loc = selected[0]
+        # Verify the entire tie together; one inconsistent retained catalogue
+        # or CSV cannot be hidden behind the first receipt in the group.
+        epa.verified_capture(selected, store)
+        data = load_input(loc["blake3"], store)
+        series = epa_series(dict(q, inputs=[loc]), data, store, complete=False)
+        hits = [value for period, value in series if period == target]
+        if not hits:
+            continue
+        if len(hits) != 1 or not hits[0].is_finite() or hits[0] < 0:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="ambiguous or invalid RIN observation")
+        if input_instant(loc["utc"], "utc") < input_instant(q["horizon"]["end"], "horizon.end"):
+            raise ff.Refused(510, "lookahead_violation", 3, detail="RIN target appears before its reporting month ends")
+        return hits[0], dict(loc)
+    return None
+
+
 def first_observed(q, ledger, store, as_of):
     """Earliest completed archive fetch containing the numeric target by the replay instant."""
+    if q.get("input_format") == imports.FORMAT:
+        return imports.first_edition(q, ledger, store, as_of)
+    if q.get("input_format") == epa.FORMAT:
+        return first_epa_observed(q, ledger, store, as_of)
+    if q.get("input_format") == wpsr_inputs.FORMAT:
+        # A derived manifest's assembly time is never a publisher outcome receipt.
+        return None
     target = dt.date.fromisoformat(q["target_week"])
     url = q["input_urls"][0]
     candidates = {}
-    for loc in ff.read_jsonl(ledger.p("inputs.jsonl")):
+    for loc in eia.read_receipts(ledger.p("inputs.jsonl")):
+        if loc.get("artifact_kind") == wpsr_inputs.ARTIFACT_KIND or loc.get("format") == wpsr_inputs.FORMAT:
+            continue
         if loc.get("url") == url and loc.get("time_basis") == "response_complete":
+            if q.get("source_id") == cer.SOURCE and loc.get("format") != q.get("input_format"):
+                continue
             instant = input_instant(loc.get("utc"), "utc")
             if instant <= as_of:
                 candidates.setdefault(instant, []).append(loc)
@@ -1027,16 +1743,26 @@ def first_observed(q, ledger, store, as_of):
         loc = group[0]
         if any(row.get("source_id") != q["source_id"] or row.get("http_status") != 200 for row in group):
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="unverified resolver fetch")
-        if any((row.get("blake3"), row.get("bytes")) != (loc.get("blake3"), loc.get("bytes")) for row in group):
+        fields = ("blake3", "bytes")
+        if q.get("input_format") == cer.FORMAT:
+            fields += ("format", "parser", "availability_basis", "payload_kind", "time_basis", "http_status",
+                       "dictionary", "rows", "source_policy")
+        if any(any(row.get(key) != loc.get(key) for key in fields) for row in group):
             raise ff.Refused(505, "digest_mismatch", 8, url=url, utc=loc["utc"], detail="conflicting fetch records")
+        verify_source_format(q, loc)
         data = load_input(loc.get("blake3"), store)
         if len(data) != loc.get("bytes"):
             raise ff.Refused(505, "digest_mismatch", 8, digest=loc["blake3"], detail="resolver archive length differs")
         try:
-            series = parse_cer_runs(data, q["cer_region"]) if q["family"] == "F3" else parse_eia_leaf(data)
+            if q.get("input_format") == cer.FORMAT:
+                series = cer_series(dict(q, inputs=[loc]), data, store, complete=False)
+            else:
+                series = parse_source(q, data)
         except (ValueError, ArithmeticError, KeyError) as exc:
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="malformed resolver series") from exc
         if not series:
+            if q.get("input_format") == cer.FORMAT:
+                continue  # A verified region whose values are all missing has no numeric outcome yet.
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="empty or unrecognized resolver series")
         hits = [value for date, value in series if date == target]
         if not hits:
@@ -1045,8 +1771,71 @@ def first_observed(q, ledger, store, as_of):
             raise ff.Refused(902, "input_schema_unsupported", 5, url=url, detail="ambiguous or invalid target observation")
         if instant < input_instant(q["horizon"]["end"], "horizon.end"):
             raise ff.Refused(510, "lookahead_violation", 3, url=url, detail="target appears before the observed period ends")
-        return hits[0], {k: loc[k] for k in ("source_id", "url", "blake3", "bytes", "utc", "time_basis")}
+        evidence = (dict(loc) if q.get("input_format") == cer.FORMAT else
+                    {k: loc[k] for k in ("source_id", "url", "blake3", "bytes", "utc", "time_basis")})
+        return hits[0], evidence
     return None
+
+
+def first_release(q, ledger, store, as_of, mode, cache=None):
+    """Resolve only the current-week field of a verified, dated publisher WPSR edition.
+
+    The source adapter verifies page-to-payload identity and the publisher's archive
+    and correction policy. This is publisher evidence, not cryptographic proof of
+    first publication. Visibility and prerelease admission use opposite ends of its
+    conservative availability interval.
+    """
+    if (q.get("source_id") != "SRC:EIA-03" or q.get("family") not in ("F1", "F2")
+            or q.get("vintage_rule") != "FirstRelease" or not isinstance(q.get("target_week"), str)):
+        return None
+    key = (q["target_week"], q["series"], as_of, mode)
+    if cache is None:
+        cache = {}
+    if key not in cache:
+        if "verified_bundles" not in cache:
+            cache["verified_bundles"] = wpsr.releases(ledger.root, store)
+        cache[key] = wpsr.select_verified(cache["verified_bundles"], q["target_week"], as_of, mode, series=q["series"])
+    edition = cache[key]
+    if edition is None:
+        return None
+    if (edition.get("source_id") != q["source_id"] or edition.get("target_week") != q["target_week"]
+            or edition.get("payload_kind") != "ObservedPayload"
+            or edition.get("provenance") != "PublisherArchivedCurrentWeek"
+            or edition.get("binding_verified") is not True):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
+                         detail="WPSR edition does not establish the frozen first-release target")
+    hits = [row for row in edition["rows"] if row["series"] == q["series"]]
+    if not hits:
+        return None  # The source parser has not admitted this particular series.
+    if len(hits) != 1:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="ambiguous first-release series")
+    row = hits[0]
+    kind = "ReportedPercent" if q["family"] == "F1" else "PeriodEndStock"
+    if (row["period"] != q["target_week"] or row["unit"] != q["unit"] or row["region"] != q["region"]
+            or row["observation_kind"] != kind):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="first-release field differs from frozen question")
+    try:
+        value = Decimal(row["value"])
+        availability = edition["availability"]
+        earliest = input_instant(availability["earliest"], "availability.earliest")
+        latest = input_instant(availability["latest"], "availability.latest")
+        captured = input_instant(edition["captured_utc"], "captured_utc")
+        visible = latest if mode == "PubliclyAvailableAtTime" else captured
+        if (mode not in RELEASE_MODES or availability["basis"] != "ReleaseCalendar" or earliest > latest
+                or not value.is_finite() or value < 0):
+            raise ValueError("invalid first-release observation")
+    except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="invalid first-release observation") from exc
+    if visible > input_instant(as_of, "as_of") or earliest < input_instant(q["horizon"]["end"], "horizon.end"):
+        raise ff.Refused(510, "lookahead_violation", 3, subcase="observation",
+                         detail="first-release evidence is outside the scoring information set")
+    locator = {"source_id": edition["source_id"], **edition["bundle"], "utc": edition["captured_utc"],
+               "release_label": edition["release_label"], "release_date": edition["release_date"],
+               "availability": availability, "payload_kind": edition["payload_kind"],
+               "provenance": edition["provenance"], "selection_mode": mode,
+               "table": row["table"], "published_value": row["published_value"],
+               "published_unit": row["published_unit"]}
+    return value, locator
 
 
 def scoring_admission(ledger, rid):
@@ -1070,19 +1859,17 @@ class ObservedRun:
     def __init__(self, a):
         now = ff.iso(ff.now())
         self.as_of = a.as_of or now
+        self.release_mode = getattr(a, "release_mode", None) or "RecordedBySystem"
+        if self.release_mode not in RELEASE_MODES:
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="unknown release selection mode")
         self.instant = input_instant(self.as_of, "as_of")
         if self.instant > ff.epoch(now):
             raise ff.Refused(510, "lookahead_violation", 3, detail="observation replay instant is in the future")
         self.ledger = ff.Ledger(a.ledger)
         with ff.registration_lock(self.ledger, exclusive=False):
             self.entries = {entry["id"]: entry for entry in self.ledger.entries()}
+            self.question_sets = frozen_questions.QuestionSets(self.ledger, a.questions)
         self.store = a.store
-        raw = ff.read_bytes(a.questions)
-        self.questions_digest = ff.b3(raw)
-        questions = json.loads(raw)["questions"]
-        self.questions = {q["qid"]: q for q in questions}
-        if len(self.questions) != len(questions):
-            raise ff.Refused(902, "input_schema_unsupported", 5, detail="question must occur exactly once")
         self.grants, self.terms = run_inputs(a.ledger)
         self.first_available = {}
         for row in ff.read_jsonl(self.ledger.p("first_availability.jsonl")):
@@ -1091,7 +1878,9 @@ class ObservedRun:
             self.first_available[qid] = min(t, self.first_available.get(qid, t))
         self.bodies = {}
         self.observations = {}
+        self.releases = {}
         self.admissions = {}
+        self.model_inputs = {}
 
     def body(self, rid):
         if not isinstance(rid, str) or not re.fullmatch(r"blake3:[0-9a-f]{64}", rid):
@@ -1112,6 +1901,9 @@ class ObservedRun:
         if rid not in self.admissions:
             self.admissions[rid] = scoring_admission(self.ledger, rid)
         env = self.admissions[rid]
+        if ff.epoch(env["proven_commit_time"]) > self.instant:
+            raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration",
+                             detail="registration was not proven by the scoring snapshot")
         if ff.epoch(env["proven_commit_time"]) >= min(cutoff, ff.epoch(env["cutoff"])):
             raise ff.Refused(510, "lookahead_violation", 3, id=rid, subcase="registration")
         if not env["counted"]:
@@ -1120,40 +1912,59 @@ class ObservedRun:
 
     def score(self, registration, verify_pending=True):
         body = self.body(registration)
+        if ff.epoch(body["recorded"]) > self.instant:
+            raise ff.Refused(510, "lookahead_violation", 3, id=registration, subcase="registration",
+                             detail="registration was recorded after the scoring snapshot")
         seg = body["segment"]
-        if seg.get("role") != "forecast" or seg.get("family") not in ("F1", "F2", "F3"):
-            raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2 or F3 entrant registration")
-        if self.questions_digest != seg.get("questions"):
-            raise ff.Refused(505, "digest_mismatch", 8, detail="question set differs from registration")
-        q = self.questions.get(seg["question"])
-        if q is None:
-            raise ff.Refused(902, "input_schema_unsupported", 5, detail="question absent from frozen set")
+        if seg.get("role") != "forecast" or seg.get("family") not in SCORABLE_FAMILIES:
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="select a WK0 F1, F2, F3, F4 or F6 entrant registration")
+        q = self.question_sets.resolve(seg.get("questions"), seg["question"])
+        verify_question_binding(body, q)
         if (body["visibility"] != "Public" or q["visibility"] != "Public"
                 or q["family"] != seg["family"] or q["series"] != body["target_series"]["series"]
                 or q["source_id"] != body["resolution"]["source_id"] or q["region"] != body["quantity"]["region"]
-                or q["unit"] != body["quantity"]["unit"] or q["target_week"] != seg["model"]["target_week"]
+                or q["unit"] != body["quantity"]["unit"] or q[target_field(q)] != seg["model"][target_field(q)]
                 or q["horizon"] != body["quantity"]["horizon"] or q["release_due"] != body["release_due"]
                 or q["vintage_rule"] != "FirstRelease" or body["resolution"]["vintage_rule"] != {"kind": "FirstRelease"}
                 or body["resolution"]["release"] != q["release"]
-                or not seg["inputs"] or q["input_urls"][0] != seg["inputs"][0]["url"]):
+                or not input_binding_matches(q, seg["inputs"])):
             raise ff.Refused(213, "scoring_contract_missing", 3, detail="registered target differs from frozen question")
         lane = eligibility(q, self.grants, self.terms)
-        if lane["lane"] != "public":
+        if lane["status"] != "eligible" or (lane["lane"] != "public" and q["family"] != "F4"):
             raise ff.Refused(lane["code"] or 513, lane["name"] or "publication_guard_refused", lane["exit"] or 7,
                              detail=lane["reasons"])
         require_analyze(q["source_id"], self.grants, self.terms)
+        if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT, epa.FORMAT, imports.FORMAT):
+            verify_input_vintage(dict(q, inputs=seg["inputs"]), self.ledger.root, self.store, self.model_inputs)
         qid = q["qid"]
         if qid not in self.observations:
             self.observations[qid] = first_observed(q, self.ledger, self.store, self.instant)
-        observed = self.observations[qid]
-        report = {"registration": registration, "question": qid, "series": q["series"], "as_of": self.as_of,
-                  "unit": q["unit"], "target_week": q["target_week"], "official_resolution": "PendingFirstReleaseEvidence",
+        descriptive = self.observations[qid]
+        official = first_release(q, self.ledger, self.store, self.as_of, self.release_mode, self.releases)
+        observed = official or (descriptive if self.release_mode == "RecordedBySystem" else None)
+        pending = "PendingFirstReleaseEvidence" if self.release_mode == "PubliclyAvailableAtTime" else "PendingObservation"
+        unresolved = observed is not None and observed[0] is None
+        if unresolved:
+            observed = None
+            pending = "UnresolvedFirstObservedShare"
+        report = {"registration": registration, "question": qid, "questions_digest": seg["questions"],
+                  "series": q["series"], "as_of": self.as_of, "release_mode": self.release_mode,
+                  "unit": q["unit"], target_field(q): q[target_field(q)],
+                  "official_resolution": "FirstRelease" if official else "PendingFirstReleaseEvidence",
                   "qualification_asserted": False}
-        if observed is None and not verify_pending:
-            return dict(report, status="PendingObservation"), {}
+        if q.get("input_format") == wpsr_inputs.FORMAT:
+            report["input_manifest"] = q["input_manifest"]
+        if official is not None:
+            report.update(outcome_basis="PublisherArchivedCurrentWeek", archive=official[1])
+        elif observed is not None or unresolved:
+            report.update(outcome_basis="FirstObserved", archive=descriptive[1])
+        if observed is None and not verify_pending and not os.path.exists(self.ledger.envelope_path(registration)):
+            return dict(report, status=pending), {}
         cutoff = input_instant(q["release_due"], "release_due")
-        if observed is not None:
-            cutoff = min(cutoff, input_instant(observed[1]["utc"], "utc"))
+        if descriptive is not None:
+            cutoff = min(cutoff, input_instant(descriptive[1]["utc"], "utc"))
+        if official is not None:
+            cutoff = min(cutoff, input_instant(official[1]["availability"]["earliest"], "availability.earliest"))
         cutoff = min(cutoff, self.first_available.get(qid, cutoff))
         env = self.admission(registration, cutoff)
         report["lead"] = env["lead"]
@@ -1170,10 +1981,19 @@ class ObservedRun:
         if why:
             raise ff.Refused(213, "scoring_contract_missing", 3, detail=why)
         if observed is None:
-            return dict(report, status="PendingObservation"), {}
+            return dict(report, status=pending), {}
 
         value, locator = observed
-        loss = completed_grid_crps(body, value)
+        levels, values = completed_grid(body)
+        loss = grid_crps(levels, values, value)
+        intervals, lo, hi, pit = calibration.diagnostics(levels, values, Fraction(value), q)
+        report.update({horizon_field(q["family"]): seg["model"][horizon_field(q["family"])],
+                       "score_version": body["contract"]["score_version"], "central_interval_contains": intervals})
+        report["pit"] = {"left_cdf": decimal_text(lo), "right_cdf": decimal_text(hi),
+                         "value": decimal_text(pit) if pit is not None else None,
+                         "decile": min(9, int(pit * 10)) if pit is not None else None,
+                         "method": ("continuous" if lo == hi else
+                                    "registered_seed" if pit is not None else "pending_registered_seed")}
         paired = []
         losses = {}
         for method, rid in sorted(companions.items()):
@@ -1181,7 +2001,9 @@ class ObservedRun:
             losses[method] = (loss, base)
             paired.append({"method": method, "registration": rid, "primary": method == body["baseline"]["primary"],
                            "crps": decimal_text(base), "entrant_minus_baseline": decimal_text(loss - base)})
-        return (dict(report, status="DescriptiveFirstObserved", observed=str(value), archive=locator,
+        return (dict(report, status="DescriptiveFirstRelease" if official else "DescriptiveFirstObserved",
+                     outcome_basis="PublisherArchivedCurrentWeek" if official else "FirstObserved",
+                     observed=str(value), archive=locator,
                      matched_questions=1, crps=decimal_text(loss), companions=paired), losses)
 
 
@@ -1190,19 +2012,107 @@ def cmd_score_observed(a):
     return report
 
 
-def cmd_scorecard_observed(a):
+def cmd_submit(a):
+    """Bind an entrant distribution to a verified common question before ledger registration."""
+    if not a.submission:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="submit requires --submission")
+    try:
+        submitted = json.loads(ff.read_bytes(a.submission))
+    except (ValueError, UnicodeError) as exc:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="submission must be a JSON object") from exc
+    digest = submissions.validate(submitted)
+    reserved = {row["id"] for row in [ENTRANT, *BASELINE_AUTHOR.values(), monthly.ENTRANT, monthly.BASELINE, imports.MODEL]}
+    if submitted["author"]["id"] in reserved:
+        raise ff.Refused(902, "author_not_role", 5, detail="select an entrant id distinct from built-in model ids")
+    run = ObservedRun(argparse.Namespace(**dict(vars(a), as_of=None)))
+    template = run.body(submitted["template"])
+    if template["author"] != entrant_author(template["segment"]["family"]) or "submission" in template["segment"]:
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must be an admitted WK0 model forecast")
+    template_report, _ = run.score(submitted["template"])
+    if template_report["status"] not in ("PendingObservation", "DescriptiveFirstObserved", "DescriptiveFirstRelease"):
+        raise ff.Refused(213, "scoring_contract_missing", 3, detail="template must have verified companions")
+    proof = cmd_verify_prereg(a)
+    if template["segment"]["preregistration"] != proof["blake3"]:
+        raise ff.Refused(505, "digest_mismatch", 8, detail="template differs from the verified preregistration")
+    body = submissions.draft(submitted, template)
+    if body["dist"]["kind"] != "abstain":
+        completed_grid(body)
+    q = dict(run.question_sets.resolve(body["segment"]["questions"], body["segment"]["question"]),
+             inputs=body["segment"]["inputs"])
+    verify_input_vintage(q, a.ledger, a.store)
+    for locator in q["inputs"]:
+        require_analyze(locator["source_id"], run.grants, run.terms)
+        if (len(load_input(locator["blake3"], a.store)) != locator["bytes"]
+                or input_instant(locator["utc"], "input.utc") > ff.epoch(template["recorded"])):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="template input context differs from archived evidence")
+    ledger = run.ledger
+    with ff.registration_lock(ledger, exclusive=True):
+        retained = frozen_questions.QuestionSets(ledger, a.questions)
+        if retained.resolve(body["segment"]["questions"], q["qid"]) != run.question_sets.resolve(
+                body["segment"]["questions"], q["qid"]):
+            raise ff.Refused(505, "digest_mismatch", 8, detail="submission question changed during validation")
+        if ff.commitment_id(ff.read_bytes(ledger.body_path(submitted["template"]))) != submitted["template"]:
+            raise ff.Refused(505, "digest_mismatch", 8, detail="submission template changed during validation")
+        for entry in ledger.entries():
+            raw = ff.read_bytes(ledger.body_path(entry["id"]))
+            original = json.loads(raw)
+            if original.get("segment", {}).get("submission", {}).get("digest") != digest:
+                continue
+            if ff.commitment_id(raw) != entry["id"]:
+                raise ff.Refused(505, "digest_mismatch", 8, id=entry["id"])
+            submissions.verify(original, template)
+            return {"status": "Registered", "id": entry["id"], "seq": entry["seq"],
+                    "submission": digest, "resumed": True}
+        if q.get("input_format") in (wpsr_inputs.FORMAT, cer.FORMAT, epa.FORMAT, imports.FORMAT):
+            # Captures publish under this same lock. A newly discovered conflict
+            # must be seen at admission, even if template validation just passed.
+            verify_input_vintage(q, a.ledger, a.store)
+        earlier = [row["first_availability_utc"]
+                   for row in ff.read_jsonl(ledger.p("first_availability.jsonl")) if row["question"] == q["qid"]]
+        checked_at = ff.iso(ff.now())
+        observed = first_observed(q, ledger, a.store, ff.epoch(checked_at))
+        if observed is not None:
+            earlier.append(observed[1]["utc"])
+        # Capture and submit share this lock. Re-read release evidence with a
+        # fresh cache: the template readout may predate a newly published edition.
+        official = first_release(q, ledger, a.store, checked_at, "RecordedBySystem")
+        if official is not None:
+            earlier.append(official[1]["availability"]["earliest"])
+        if "first_availability" in body:
+            earlier.append(body["first_availability"])
+        if earlier:
+            body["first_availability"] = min(earlier, key=ff.epoch)
+        instant = ff.epoch(ff.iso(ff.now()))
+        if instant >= ff.cutoff_of(body):
+            raise ff.Refused(510, "lookahead_violation", 3, subcase="registration",
+                             detail="the submission cutoff has passed")
+        lead = "Forecast" if instant < ff.epoch(q["horizon"]["start"]) else "Nowcast"
+        if lead != template_report["lead"]:
+            raise ff.Refused(213, "scoring_contract_missing", 3, detail="choose a template with this submission's lead class")
+        record = ff.append_registration(ledger, body)
+    return dict(record, status="Registered", submission=digest, resumed=False)
+
+
+def cmd_scorecard_observed(a, compared_authors=None):
     """Per-entrant, per-baseline descriptive comparisons on unique matched questions in like strata."""
     run = ObservedRun(a)
     rows = []
     groups = {}
     counts = {}
     by_author = {}
+    offers = {}
+    submissions_by_author = {}
+    excluded_companions = set()
     for rid in run.entries:
         body = run.body(rid)
         seg = body.get("segment", {})
         if (body["visibility"] != "Public" or seg.get("role") != "forecast"
-                or seg.get("family") not in ("F1", "F2", "F3")):
+                or seg.get("family") not in SCORABLE_FAMILIES):
             continue
+        # Future bodies cannot create participants, questions, or exclusions in a historical scorecard.
+        if ff.epoch(body["recorded"]) > run.instant:
+            continue
+        run.question_sets.resolve(seg.get("questions"), seg["question"])
         try:
             row, losses = run.score(rid)
         except ff.Refused as exc:
@@ -1211,20 +2121,56 @@ def cmd_scorecard_observed(a):
                 raise
             row = {"registration": rid, "question": seg["question"], "status": "Excluded", "reason": exc.record()}
             losses = {}
-        row.update(author=body["author"], family=seg["family"])
+        row.update(author=body["author"], family=seg["family"], questions_digest=seg["questions"],
+                   release_mode=run.release_mode)
         rows.append(row)
         status = row["status"]
         counts[status] = counts.get(status, 0) + 1
         author_counts = by_author.setdefault((body["author"]["kind"], body["author"]["id"]), {})
         author_counts[status] = author_counts.get(status, 0) + 1
+        author = (body["author"]["kind"], body["author"]["id"])
+        if status == "Excluded":
+            # Only attribute an ineligible attempt to a slot if its body actually names that
+            # question's verified primary companion. All exclusions remain in the registration audit.
+            baseline = body["baseline"]
+            registered = baseline.get("registrations")
+            if isinstance(registered, dict) and isinstance(baseline.get("primary"), str):
+                companion = registered.get(baseline["primary"])
+                if isinstance(companion, str):
+                    excluded_companions.add((author, row["question"], companion))
+        else:
+            primary = body["baseline"]["primary"]
+            stratum = (seg["family"], row["lead"], seg["region"], seg["model"][horizon_field(seg["family"])],
+                       row["unit"], body["contract"]["score_version"], primary,
+                       row.get("outcome_basis", "Pending"))
+            slot = (stratum, row["question"])
+            companion = body["baseline"]["registrations"][primary]
+            pair = losses.get(primary)
+            submissions_by_author.setdefault((author, slot), []).append((status, companion, pair))
+            # External submissions use a numeric, admitted built-in template with verified companions.
+            # Other authors' participation never changes this cohort.
+            if body["author"] == entrant_author(seg["family"]) and "submission" not in seg and status != "Abstained":
+                offers.setdefault(slot, {})[companion] = pair[1] if pair else None
         for method, pair in losses.items():
             key = (body["author"]["kind"], body["author"]["id"], seg["family"], row["lead"],
-                   seg["model"]["horizon_weeks"], row["unit"], method, body["contract"]["score_version"])
+                   seg["model"][horizon_field(seg["family"])], row["unit"], method, body["contract"]["score_version"],
+                   row["outcome_basis"])
             groups.setdefault(key, {}).setdefault(row["question"], []).append(pair)
+
+    if compared_authors:
+        for author in compared_authors:
+            if author not in by_author:
+                raise ff.Refused(506, "input_missing_or_unreadable", 5, author=dict(zip(("kind", "id"), author)),
+                                 detail="author has no public forecast registration by this snapshot")
+        return {"as_of": run.as_of, "release_mode": run.release_mode, "qualification_asserted": False,
+                "candidate": dict(zip(("kind", "id"), compared_authors[0])),
+                "reference": dict(zip(("kind", "id"), compared_authors[1])),
+                "cohort": "admitted_public_wk0_templates",
+                "strata": compare_entrants(compared_authors, offers, submissions_by_author, excluded_companions, rows)}
 
     summaries = []
     for key, questions in sorted(groups.items()):
-        kind, author, family, lead, horizon, unit, method, version = key
+        kind, author, family, lead, horizon, unit, method, version, outcome_basis = key
         # Multiple admitted submissions for the same question have no frozen selection rule.
         # Preserve them in registrations, but never let them overweight that question in the comparison.
         pairs = [values[0] for values in questions.values() if len(values) == 1]
@@ -1232,16 +2178,160 @@ def cmd_scorecard_observed(a):
         entrant = sum(pair[0] for pair in pairs)
         baseline = sum(pair[1] for pair in pairs)
         summaries.append({"author": {"kind": kind, "id": author}, "family": family, "lead": lead,
-                          "horizon_weeks": horizon, "unit": unit, "baseline": method, "score_version": version,
+                          horizon_field(family): horizon, "unit": unit, "baseline": method, "score_version": version,
+                          "outcome_basis": outcome_basis,
                           "matched_questions": n, "ambiguous_questions": sorted(q for q, v in questions.items() if len(v) > 1),
                           "mean_crps": decimal_text(entrant / n) if n else None,
                           "mean_baseline_crps": decimal_text(baseline / n) if n else None,
                           "mean_entrant_minus_baseline": decimal_text((entrant - baseline) / n) if n else None})
-    return {"as_of": run.as_of, "official_resolution": "PendingFirstReleaseEvidence", "qualification_asserted": False,
+    resolved = sum(row.get("official_resolution") == "FirstRelease" for row in rows)
+    resolution = ("FirstRelease" if rows and resolved == len(rows) else
+                  "MixedFirstReleaseEvidence" if resolved else "PendingFirstReleaseEvidence")
+    return {"as_of": run.as_of, "release_mode": run.release_mode,
+            "official_resolution": resolution, "qualification_asserted": False,
+            "question_sets": [doc for doc in run.question_sets.documents()
+                              if doc["digest"] in {row["questions_digest"] for row in rows}],
             "registrations_considered": len(rows), "by_status": counts,
             "by_author": [{"author": {"kind": kind, "id": name}, "registrations_considered": sum(statuses.values()),
                            "by_status": statuses} for (kind, name), statuses in sorted(by_author.items())],
-            "registrations": rows, "comparisons": summaries}
+            "registrations": rows, "comparisons": summaries, "descriptive_calibration": calibration.summarize(rows),
+            "common_question_comparisons": common_question_comparisons(by_author, offers, submissions_by_author,
+                                                                    excluded_companions)}
+
+
+def slot_fill(author, slot, baselines, submissions_by_author, excluded_companions):
+    """Resolve one author's contribution to an observed template; ambiguity never selects a winner."""
+    fills = submissions_by_author.get((author, slot), [])
+    if len(fills) > 1 or len(baselines) != 1:
+        return "ambiguous", None
+    companion, baseline = next(iter(baselines.items()))
+    if not fills:
+        excluded = (author, slot[1], companion) in excluded_companions
+        return ("excluded_only" if excluded else "missing"), baseline
+    status, named_companion, pair = fills[0]
+    if named_companion != companion:
+        return "ambiguous", None
+    if status == "Abstained":
+        return "abstained", baseline
+    return "author_filled", pair[0]
+
+
+def cmd_compare_entrants(a):
+    authors = []
+    for label in a.authors or ():
+        kind, _, ident = label.partition(":")
+        ff.check_author({"kind": kind, "id": ident})
+        authors.append((kind, ident))
+    if len(set(authors)) != 2:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="compare-entrants requires two distinct --authors")
+    return cmd_scorecard_observed(a, authors)
+
+
+def paired_summary(by_quarter, ambiguous=0):
+    """Question-weighted paired CRPS, retaining all questions in each target quarter together."""
+    n = sum(len(pairs) for pairs in by_quarter.values())
+    totals = {quarter: (sum(a for a, _ in pairs), sum(b for _, b in pairs))
+              for quarter, pairs in by_quarter.items()}
+    left = sum(a for a, _ in totals.values())
+    right = sum(b for _, b in totals.values())
+    complete = n > 0 and not ambiguous
+    quarters = []
+    for quarter, (a, b) in sorted(totals.items()) if complete else ():
+        count = len(by_quarter[quarter])
+        quarters.append({"target_quarter": quarter, "questions": count, "mean_candidate_minus_reference":
+                         decimal_text((a - b) / count), "mean_without_quarter":
+                         decimal_text((left - right - a + b) / (n - count)) if n > count else None})
+    return {"scorable_questions": n,
+            "mean_candidate_crps": decimal_text(left / n) if complete else None,
+            "mean_reference_crps": decimal_text(right / n) if complete else None,
+            "mean_candidate_minus_reference": decimal_text((left - right) / n) if complete else None,
+            "quarter_sensitivity": quarters}
+
+
+def compare_entrants(authors, offers, submissions_by_author, excluded_companions, rows):
+    """Join on the exact frozen question within like series, units, lead, horizon and outcome basis."""
+    metadata = {row["question"]: (row["series"], target_field(row),
+                                    monthly.month(row["target_month"]) if row.get("family") in ("F4", "F6")
+                                    else dt.date.fromisoformat(row["target_week"]))
+                for row in rows if "series" in row}
+    strata = {}
+    for slot, baselines in sorted(offers.items()):
+        key, question = slot
+        series, period_field, target = metadata[question]
+        group = strata.setdefault((key, series), {"questions": [], "matched": {}, "completed": {},
+                                                  "ambiguous": 0, "pending": 0})
+        item = {"question": question, period_field: monthly.label(target) if period_field == "target_month" else target.isoformat()}
+        group["questions"].append(item)
+        if all(value is None for value in baselines.values()):
+            group["pending"] += 1
+            item["status"] = "Pending"
+            continue
+        (left_state, left), (right_state, right) = (
+            slot_fill(author, slot, baselines, submissions_by_author, excluded_companions) for author in authors)
+        item.update(candidate_fill=left_state, reference_fill=right_state)
+        if left is None or right is None:
+            group["ambiguous"] += 1
+            item["status"] = "Ambiguous"
+            continue
+        item["status"] = "Observed"
+        quarter = f"{target.year}-Q{(target.month - 1) // 3 + 1}"
+        group["completed"].setdefault(quarter, []).append((left, right))
+        if left_state == right_state == "author_filled":
+            group["matched"].setdefault(quarter, []).append((left, right))
+    out = []
+    for (key, series), group in sorted(strata.items()):
+        family, lead, region, horizon, unit, version, method, basis = key
+        out.append({"family": family, "series": series, "lead": lead, "region": region, horizon_field(family): horizon,
+                    "unit": unit, "score_version": version, "primary_baseline": method, "outcome_basis": basis,
+                    "offered_questions": len(group["questions"]), "pending_questions": group["pending"],
+                    "ambiguous_questions": group["ambiguous"], "questions": group["questions"],
+                    "matched_author_fills": paired_summary(group["matched"]),
+                    "baseline_completed": paired_summary(group["completed"], group["ambiguous"])})
+    return out
+
+
+def common_question_comparisons(authors, offers, submissions_by_author, excluded_companions):
+    """Compare every visible participant on every verified, public WK0 template stratum.
+
+    A missing or deliberately empty submission takes the pinned primary baseline on observed
+    questions. Fill, abstention and ambiguity counts describe observed questions only. A conflict
+    between registered fills or offered baselines has no frozen tie-breaker. Keep the question in
+    coverage and withhold the full-cohort score.
+    """
+    strata = {}
+    for (key, question), baselines in offers.items():
+        strata.setdefault(key, {})[question] = baselines
+    summaries = []
+    for author in sorted(authors):
+        for key, questions in sorted(strata.items()):
+            family, lead, region, horizon, unit, version, method, outcome_basis = key
+            counts = {"observed": 0, "pending": 0, "author_filled": 0, "baseline_filled": 0,
+                      "missing": 0, "abstained": 0, "excluded_only": 0, "ambiguous": 0}
+            entrant_total, baseline_total = Fraction(0), Fraction(0)
+            for question, baselines in questions.items():
+                if all(loss is None for loss in baselines.values()):
+                    counts["pending"] += 1
+                    continue
+                counts["observed"] += 1
+                state, loss = slot_fill(author, (key, question), baselines, submissions_by_author, excluded_companions)
+                counts[state] += 1
+                if loss is None:
+                    continue
+                if state != "author_filled":
+                    counts["baseline_filled"] += 1
+                baseline_total += next(iter(baselines.values()))
+                entrant_total += loss
+
+            n = counts["observed"]
+            complete = n > 0 and counts["ambiguous"] == 0
+            summaries.append({"author": {"kind": author[0], "id": author[1]}, "family": family, "lead": lead,
+                              "region": region, horizon_field(family): horizon, "unit": unit, "score_version": version,
+                              "primary_baseline": method, "outcome_basis": outcome_basis,
+                              "offered_questions": len(questions), **counts,
+                              "mean_completed_crps": decimal_text(entrant_total / n) if complete else None,
+                              "mean_entrant_minus_baseline": decimal_text((entrant_total - baseline_total) / n)
+                              if complete else None})
+    return summaries
 
 
 def cmd_evidence(a):
@@ -1297,39 +2387,56 @@ def cmd_fetch(a):
         qs = json.load(fh)
     rows = []
     for src in qs["inputs"]:
-        rows.append(fetch_input(src["url"], src["source_id"], a.store, os.path.join(a.ledger, "inputs.jsonl")))
+        rows.append(fetch_input(src["url"], src["source_id"], a.store, os.path.join(a.ledger, "inputs.jsonl"), src.get("format")))
         time.sleep(1)
     return {"fetched": rows}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
-                                    "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed"])
+    ap.add_argument("cmd", choices=["submit", "eligibility", "fetch", "terms", "prereg", "verify-prereg", "build", "register",
+                                    "count", "evidence", "first-availability", "replay", "score-observed", "scorecard-observed",
+                                    "record-observed", "score-history", "retain-questions", "compare-entrants"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
     ap.add_argument("--registration", help="score-observed: the entrant commitment id")
-    ap.add_argument("--as-of", help="score-observed: include archive fetches completed by this UTC instant (default: now)")
+    ap.add_argument("--authors", nargs=2, metavar=("CANDIDATE", "REFERENCE"),
+                    help="compare-entrants: two registered author identities in Kind:id form")
+    ap.add_argument("--expected-head", help="score history: require this previously retained record in the chain")
+    ap.add_argument("--submission", help="submit: JSON containing schema, template, author, model and dist")
+    ap.add_argument("--as-of", help="observed scoring: UTC information cutoff (default: now); --release-mode selects recorded or published visibility")
+    ap.add_argument("--release-mode", choices=RELEASE_MODES,
+                    help="observed scoring: RecordedBySystem (default) or PubliclyAvailableAtTime; the latter requires verified release evidence")
     ap.add_argument("--source-url", help="first-availability: where the early release was observed")
     ap.add_argument("--evidence-dir", default=os.path.join(REPO, "evidence", "BD-015"))
     ap.add_argument("--ledger", default=LEDGER)
-    ap.add_argument("--questions", default=os.path.join(LEDGER, "questions.json"))
+    ap.add_argument("--questions", help="active or legacy question document (default: <ledger>/questions.json)")
     ap.add_argument("--store", default=INPUT_STORE)
-    ap.add_argument("--inputs-as-of", help="build: select the last completed fetch of each input by this UTC instant")
+    ap.add_argument("--inputs-as-of", help="build: completed-fetch cutoff, or require the derived manifest's already-frozen cutoff; repeated questions retain their original build")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--tsas", nargs="*", help="prereg: the TSAs to stamp with (default: DigiCert and FreeTSA)")
     ap.add_argument("--output")
     for f in ("--cores", "--mem-gb", "--wall-min"):
         ap.add_argument(f)
     a = ap.parse_args(argv)
+    if a.questions is None:
+        a.questions = os.path.join(a.ledger, "questions.json")
     try:
+        if a.authors and a.cmd != "compare-entrants":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--authors applies to compare-entrants")
+        if a.submission and a.cmd != "submit":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--submission applies to submit")
         if not (a.cores and a.mem_gb and a.wall_min):
             raise ff.Refused(919, "job_budget_undeclared", 2, hint="declare --cores, --mem-gb and --wall-min")
         if a.registration and a.cmd != "score-observed":
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--registration applies to score-observed")
-        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed"):
+        if a.expected_head and a.cmd not in ("record-observed", "score-history"):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--expected-head applies to score history")
+        if a.as_of and a.cmd not in ("score-observed", "scorecard-observed", "record-observed", "compare-entrants"):
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--as-of applies to observed scoring")
+        if a.release_mode and a.cmd not in ("score-observed", "scorecard-observed", "record-observed", "compare-entrants"):
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--release-mode applies to observed scoring")
         if a.inputs_as_of is not None:
             if a.cmd != "build":
                 raise ff.Refused(902, "input_schema_unsupported", 5, detail="--inputs-as-of applies to build")
@@ -1346,10 +2453,13 @@ def main(argv=None):
             out = cmd_evidence(a)
             code = 0 if out["meets_target"] else 3
         else:
-            out = {"fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
+            out = {"submit": cmd_submit, "fetch": cmd_fetch, "terms": cmd_terms, "prereg": cmd_prereg, "verify-prereg": cmd_verify_prereg,
                    "build": cmd_build, "register": cmd_register, "replay": cmd_replay,
+                   "retain-questions": cmd_retain_questions,
                    "first-availability": cmd_first_availability, "score-observed": cmd_score_observed,
-                   "scorecard-observed": cmd_scorecard_observed}[a.cmd](a)
+                   "scorecard-observed": cmd_scorecard_observed, "compare-entrants": cmd_compare_entrants,
+                   "record-observed": lambda args: score_history.record(args, cmd_scorecard_observed),
+                   "score-history": score_history.history}[a.cmd](a)
             code = 0
     except ff.Refused as r:
         out, code = r.record(), r.exit_code

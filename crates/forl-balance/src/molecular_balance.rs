@@ -4,12 +4,13 @@ use crate::closure::{AuditError, MaterialClosure, StepMaterials, audit_material_
 use crate::trace::{TraceReaction, TraceReactionError};
 use crate::{ReactionError, ReactionExtent, StoichMatrix};
 use forl_basis::{ComponentIx, ComponentLayout};
-use forl_stream::{AtomicWeights, MaterialAmount, TraceAccount};
+use forl_stream::{AtomicWeights, BULK_ELEMENTS, MaterialAmount, TraceAccount};
 use forl_types::{Digest32, Encoder, SimTimeNs, UnitCardRef, UnitId};
 use std::collections::BTreeMap;
 
 /// Declare the whole-µmol and trace-nmol extents governing this unit step.
 pub enum MolecularModel<'a> {
+    /// Every C0 account retains its identity across the complete unit boundary.
     Transfer,
     AttributedReactions {
         card: &'a AttributedReactionCard,
@@ -42,6 +43,17 @@ pub enum MolecularAuditError {
         component: ComponentIx,
         nmol: i128,
     },
+    /// An attributed element moved between component accounts without an
+    /// admitted attributed reaction. Global element closure cannot detect this.
+    AttributedElementResidual {
+        component: ComponentIx,
+        atomic_number: u8,
+        umol: i128,
+    },
+    AttributedAshResidual {
+        component: ComponentIx,
+        micrograms: i128,
+    },
     TraceResidual {
         account: TraceAccount,
         nmol: i128,
@@ -55,7 +67,11 @@ impl MolecularAuditError {
             Self::Reaction(error) => error.refusal_code(),
             Self::Attributed(error) => error.refusal_code(),
             Self::Trace(error) => error.refusal_code(),
-            Self::SpeciesResidual { .. } | Self::TraceResidual { .. } | Self::Overflow => Some(102),
+            Self::SpeciesResidual { .. }
+            | Self::AttributedElementResidual { .. }
+            | Self::TraceResidual { .. }
+            | Self::Overflow => Some(102),
+            Self::AttributedAshResidual { .. } => Some(101),
             Self::CardMismatch => None,
         }
     }
@@ -67,15 +83,17 @@ pub struct MolecularClosure {
     pub digest: Digest32,
 }
 
-fn add<K: Ord>(net: &mut BTreeMap<K, i128>, key: K, nmol: i128) -> Result<(), MolecularAuditError> {
+fn add<K: Ord>(net: &mut BTreeMap<K, i128>, key: K, amount: i128) -> Result<(), MolecularAuditError> {
     let quantity = net.entry(key).or_default();
     *quantity = quantity
-        .checked_add(nmol)
+        .checked_add(amount)
         .ok_or(MolecularAuditError::Overflow)?;
     Ok(())
 }
 
-/// Audit each species slot and trace account across ports, holdup, and declared sinks.
+/// Audit every species, attributed element/ash account and trace across ports,
+/// holdup and declared sinks. Only the explicit attributed-reaction model may
+/// change attributed component accounts; species and trace matrices cannot.
 /// Signed molecular carries enter at nmol grain alongside whole-species and trace extents.
 pub fn audit_molecular_step(
     unit: &UnitId,
@@ -91,6 +109,11 @@ pub fn audit_molecular_step(
         audit_material_step(unit, step, card, layout, weights, materials).map_err(Material)?;
     let mut net = BTreeMap::new();
     let mut traces = BTreeMap::new();
+    let mut attributed_atoms = BTreeMap::new();
+    let mut attributed_ash = BTreeMap::new();
+    // Its independent replay below already checks every actual account against
+    // the admitted coordinates. Other models declare no attributed changes.
+    let preserve_attributed = !matches!(&model, MolecularModel::AttributedReactions { .. });
     for (streams, sign) in [
         (materials.inflows, -1),
         (materials.outflows, 1),
@@ -103,9 +126,22 @@ pub fn audit_molecular_step(
                 add(&mut traces, account, sign * i128::from(nmol))?;
             }
             for (&component, amount) in stream.rows() {
-                if let MaterialAmount::Species { umol, carry_nmol } = amount {
-                    let nmol = 1000 * i128::from(*umol) + i128::from(*carry_nmol);
-                    add(&mut net, component, sign * nmol)?;
+                match amount {
+                    MaterialAmount::Species { umol, carry_nmol } => {
+                        let nmol = 1000 * i128::from(*umol) + i128::from(*carry_nmol);
+                        add(&mut net, component, sign * nmol)?;
+                    }
+                    MaterialAmount::Attributed { bulk_umol, ash_ug } if preserve_attributed => {
+                        for (atomic_number, umol) in BULK_ELEMENTS.into_iter().zip(*bulk_umol) {
+                            add(
+                                &mut attributed_atoms,
+                                (component, atomic_number),
+                                sign * i128::from(umol),
+                            )?;
+                        }
+                        add(&mut attributed_ash, component, sign * i128::from(*ash_ug))?;
+                    }
+                    MaterialAmount::Attributed { .. } => {}
                 }
             }
         }
@@ -193,6 +229,21 @@ pub fn audit_molecular_step(
     }
     if let Some((account, nmol)) = traces.into_iter().find(|(_, n)| *n != 0) {
         return Err(TraceResidual { account, nmol });
+    }
+    if let Some(((component, atomic_number), umol)) =
+        attributed_atoms.into_iter().find(|(_, n)| *n != 0)
+    {
+        return Err(AttributedElementResidual {
+            component,
+            atomic_number,
+            umol,
+        });
+    }
+    if let Some((component, micrograms)) = attributed_ash.into_iter().find(|(_, n)| *n != 0) {
+        return Err(AttributedAshResidual {
+            component,
+            micrograms,
+        });
     }
     Ok(MolecularClosure {
         material,

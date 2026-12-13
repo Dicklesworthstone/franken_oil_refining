@@ -2,12 +2,18 @@
 //!
 //! This is a trusted, in-memory BD-060/BD-149.2 development slice. The complete
 //! boundary (its preceding interval and all events at its end) is atomic.
-//! It is not the sealed actor-facing WorldRunner or its Class-9 move policy.
+//! The decisions adapter adds per-move Class-9 admission and ordinary refusal
+//! outcomes inside this boundary. This is not the sealed actor-facing WorldRunner.
 
 mod advance;
+mod checkpoint;
 mod effect;
+mod input;
 mod receipt;
 
+pub use checkpoint::{OperationalSnapshot, SnapshotError};
+pub(crate) use effect::PhysicalSnapshot;
+pub use input::{InputAdmissionError, OperationalInput};
 pub use receipt::{ScheduleChangeReceipt, ScheduledBoundaryReceipt, ScheduledEventReceipt};
 
 use crate::{
@@ -42,6 +48,24 @@ pub trait OperationalDriver<'world>: Clone {
     type Error;
 
     fn digest(&self) -> Digest32;
+
+    /// Earliest mandatory physical edge strictly after the accepted cursor.
+    /// The default is appropriate only when no model needs a finer physical
+    /// boundary than its declared clocks and events. Drivers of clocked native
+    /// kernels should query their pinned graph; wrapping drivers must forward
+    /// that query. Charge discovery work to the caller's shared meter.
+    ///
+    /// This is a pure query over the accepted state and card-bound control
+    /// parameters. It must not mutate the driver or publish any side effect.
+    /// Returning an edge at or before state.now() refuses the whole tentative
+    /// boundary. A future edge beyond the requested horizon is harmless.
+    fn next_interval_boundary(
+        &self,
+        _state: &OperationalState<'world>,
+        _meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, Self::Error> {
+        Ok(None)
+    }
 
     /// Execute exactly one native OperationalState::settle transaction.
     fn settle_interval(
@@ -129,6 +153,10 @@ pub enum AdvanceError<E> {
         start: SimTimeNs,
         end: SimTimeNs,
     },
+    InvalidPhysicalBoundary {
+        now: SimTimeNs,
+        boundary: SimTimeNs,
+    },
     InvalidEventReceipt {
         event: EventKey,
     },
@@ -167,6 +195,26 @@ impl<E> AdvanceReport<E> {
     }
 }
 
+/// Successful stopping condition for an accepted native wake-boundary advance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WakeAdvanceStop {
+    /// The complete boundary at this instant contained one or more Class-8
+    /// wakes. All same-time events, including generated Class-9 moves, ran.
+    Wake { at: SimTimeNs },
+    /// The requested inclusive horizon was reached without an earlier wake.
+    Horizon,
+}
+
+/// Native boundary progress with an explicit successful stopping condition.
+/// On failure, reason is None and advance.halt retains the typed error.
+/// The embedded advance.until always remains the caller's horizon, so an
+/// early successful wake stop need not satisfy AdvanceReport::is_complete().
+#[derive(Debug)]
+pub struct WakeAdvanceReport<E> {
+    pub advance: AdvanceReport<E>,
+    pub reason: Option<WakeAdvanceStop>,
+}
+
 /// Physical inventory, control state, clocks and event history form one
 /// checkpoint. No mutable escape is provided for any of those components.
 pub struct OperationalSimulation<'world, D: OperationalDriver<'world>> {
@@ -176,6 +224,8 @@ pub struct OperationalSimulation<'world, D: OperationalDriver<'world>> {
     clocks: ClockSet,
     digest: Digest32,
     head: Digest32,
+    /// Immutable identity of the admitted initial state, driver, queue and clocks.
+    lineage: Digest32,
 }
 
 impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
@@ -203,6 +253,7 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
             clocks,
             digest,
             head,
+            lineage: head,
         })
     }
 
@@ -226,6 +277,11 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
     }
     pub fn head(&self) -> Digest32 {
         self.head
+    }
+    /// Identical admitted initial configurations share a replay lineage.
+    /// This is an evaluator identity, not an actor credential or branch id.
+    pub fn lineage(&self) -> Digest32 {
+        self.lineage
     }
 
     /// Admit a batch atomically. Its receipt is independent of insertion order.

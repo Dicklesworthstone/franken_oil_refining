@@ -85,5 +85,14 @@ pub(super) fn receipt(
         bytes.field(id.as_str().as_bytes());
         bytes.field(contents.digest().as_bytes());
     }
-    Digest32::of("forl.world.boundary-settlement.provisional.v1", &bytes.into_bytes())
+    if let Some(screens) = receipt.crude_screens() {
+        bytes.field(&(screens.len() as u64).to_le_bytes());
+        for (tank, evidence) in screens {
+            bytes.field(tank.as_str().as_bytes());
+            bytes.field(evidence.as_bytes());
+        }
+        Digest32::of("forl.world.screened-boundary-settlement.provisional.v1", &bytes.into_bytes())
+    } else {
+        Digest32::of("forl.world.boundary-settlement.provisional.v1", &bytes.into_bytes())
+    }
 }

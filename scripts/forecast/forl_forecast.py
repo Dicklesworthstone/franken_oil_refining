@@ -34,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from decimal import Decimal, InvalidOperation
@@ -549,41 +550,74 @@ def cmd_timestamp(a, L):
     require_pinned_oracle(fmt)
     t = L.tsa(a.tsa)
     bpath = L.body_path(a.id)
-    body = json.loads(read_bytes(bpath))
+    data = read_bytes(bpath)
+    body = json.loads(data)
     d = L.receipt_dir(a.id)
     tsq, tsr = os.path.join(d, f"{a.tsa}.tsq"), os.path.join(d, f"{a.tsa}.tsr")
-    if os.path.exists(tsr):
-        raise Refused(902, "write_once_exists", 2, path=tsr)
     os.makedirs(d, exist_ok=True)
-    if not os.path.exists(tsq):
-        subprocess.run([openssl_bin(), "ts", "-query", "-data", bpath, f"-{body['imprint_alg']}", "-cert", "-out", tsq],
-                       check=True, capture_output=True)
-    q = read_bytes(tsq)
-    requested = iso(now())
-    try:
-        resp = fetch(a.url or t["url"], data=q, ctype=TSQ_TYPE)
-    except Refused as e:
-        L.event(event="tsa_unreachable", id=a.id, tsa=a.tsa, requested_utc=requested, **e.kw)
-        raise
-    received = iso(now())
-    write_once(tsr, resp)
-    rec = {"tsa": a.tsa, "url": a.url or t["url"], "requested_utc": requested, "received_utc": received,
-           "tsq_blake3": b3(q), "tsr_blake3": b3(resp)}
-    try:
-        tok = tv.Token(resp)
-        chain = "".join(tv.cert_pem(c.raw) for c in tok.certs).encode()
-        write_once(os.path.join(d, f"{a.tsa}.chain.pem"), chain)
-        rec.update(chain_blake3=b3(chain), certs=len(tok.certs), gen_time=tv.epoch_to_iso(tok.gen_time))
-    except (tv.DerError, IndexError, ValueError) as e:
-        rec.update(parse_error=f"{type(e).__name__}: {e}")
-    write_once(os.path.join(d, f"{a.tsa}.json"), (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode())
-    L.event(event="timestamped", id=a.id, **rec)
+    with tempfile.TemporaryDirectory(prefix=".pending-tsa-", dir=L.root) as stage:
+        candidate = os.path.join(stage, f"{a.tsa}.tsr")
+        query = os.path.join(stage, f"{a.tsa}.tsq")
+        chain_path = os.path.join(stage, f"{a.tsa}.chain.pem")
+        # All retries (including concurrent ones) must use the original request nonce.
+        with registration_lock(L, exclusive=True):
+            if os.path.exists(tsr):
+                raise Refused(902, "write_once_exists", 2, path=tsr)
+            if not os.path.exists(tsq):
+                subprocess.run([openssl_bin(), "ts", "-query", "-data", bpath, f"-{body['imprint_alg']}",
+                                "-cert", "-out", query], check=True, capture_output=True)
+                os.link(query, tsq)
+            else:
+                os.link(tsq, query)
+        q = read_bytes(query)
+        requested = iso(now())
+        try:
+            resp = fetch(a.url or t["url"], data=q, ctype=TSQ_TYPE)
+        except Refused as e:
+            L.event(event="tsa_unreachable", id=a.id, tsa=a.tsa, requested_utc=requested, **e.kw)
+            raise
+        rec = {"tsa": a.tsa, "url": a.url or t["url"], "requested_utc": requested, "received_utc": iso(now()),
+               "tsq_blake3": b3(q), "tsr_blake3": b3(resp)}
+        write_once(candidate, resp)
+        try:
+            tok = tv.Token(resp)
+            chain = "".join(tv.cert_pem(c.raw) for c in tok.certs).encode()
+            write_once(chain_path, chain)
+            rec.update(chain_blake3=b3(chain), certs=len(tok.certs), gen_time=tv.epoch_to_iso(tok.gen_time))
+        except (tv.DerError, IndexError, ValueError, KeyError) as e:
+            rec["parse_error"] = f"{type(e).__name__}: {e}"
+        checked = verify_receipt(L, a.id, a.tsa, data, body["imprint_alg"], receipt_dir=stage)
+        if not checked["verified"] or "parse_error" in rec:
+            # Preserve the exact failed response for audit without making it an issued receipt.
+            rejected = os.path.join(d, "rejected", a.tsa, rec["tsr_blake3"][7:] + ".bin")
+            os.makedirs(os.path.dirname(rejected), exist_ok=True)
+            try:
+                os.link(candidate, rejected)
+            except FileExistsError:
+                if read_bytes(rejected) != resp:
+                    raise Refused(505, "digest_mismatch", 8, id=a.id, tsa=a.tsa)
+            reason = rec.get("parse_error") or checked["reason"]
+            L.event(event="tsa_rejected", id=a.id, **rec, verifier=checked["verifier"],
+                    oracle=checked["oracle"], reason=reason)
+            raise Refused(505, "digest_mismatch", 8, id=a.id, tsa=a.tsa, detail=reason,
+                          rejected_blake3=rec["tsr_blake3"])
+
+        meta = os.path.join(stage, f"{a.tsa}.json")
+        write_once(meta, (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode())
+        with registration_lock(L, exclusive=True):
+            if os.path.exists(tsr):
+                raise Refused(902, "write_once_exists", 2, path=tsr)
+            # The .tsr is the publication point. Recover unfinished sidecars only while it is absent.
+            os.replace(chain_path, os.path.join(d, f"{a.tsa}.chain.pem"))
+            os.replace(meta, os.path.join(d, f"{a.tsa}.json"))
+            os.link(candidate, tsr)
+            L.event(event="timestamped", id=a.id, **rec)
     return rec
 
 
-def verify_receipt(L, rid, tsa_id, body_bytes, imprint_alg, data_path=None):
+def verify_receipt(L, rid, tsa_id, body_bytes, imprint_alg, data_path=None, receipt_dir=None):
     """Both verifiers over the archived bytes. The receipt counts only when both say verified."""
-    d = L.receipt_dir(rid)
+    d = receipt_dir or L.receipt_dir(rid)
     tsr = os.path.join(d, f"{tsa_id}.tsr")
     tok_raw = read_bytes(tsr)
     chain_path = os.path.join(d, f"{tsa_id}.chain.pem")
@@ -881,7 +915,7 @@ def cmd_report(a, L):
         files = committed_paths(L, rid)
         d = L.receipt_dir(rid)
         if os.path.isdir(d):
-            files += sorted(os.path.join(d, f) for f in os.listdir(d) if not f.endswith(".tsr"))
+            files += sorted(entry.path for entry in os.scandir(d) if entry.is_file() and not entry.name.endswith(".tsr"))
         if env:
             files.append(L.envelope_path(rid))
         lines.append({

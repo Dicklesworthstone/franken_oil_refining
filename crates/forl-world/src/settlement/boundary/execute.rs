@@ -3,12 +3,12 @@ use super::{
     BoundaryFillReceipt, BoundaryOperation, BoundaryReceipt, BoundaryResult, identity,
 };
 use crate::settlement::{OperationalState, identity as state_identity};
-use forl_flowsheet::network::Digest32;
+use forl_flowsheet::network::{Digest32, SimTimeNs};
 use forl_flowsheet::settlement::{IntegerApportioner, InventoryBoundary};
-use forl_tankage::{ReceiptInput, TankError, TankService};
+use forl_tankage::{MovementReceipt, ReceiptInput, TankError, TankFarm, TankId, TankService};
 use std::collections::{BTreeMap, BTreeSet};
 
-impl OperationalState<'_> {
+impl<'a> OperationalState<'a> {
     /// Atomically settle real logistics after the physical interval ending at
     /// `operation.at`. All draws see opening stock; only after every draw do
     /// arrivals and internal transfers reach each destination in one n-ary fill.
@@ -16,28 +16,43 @@ impl OperationalState<'_> {
     pub fn settle_boundary(
         &mut self,
         context: BoundaryContext<'_>,
-        mut operation: BoundaryOperation,
+        operation: BoundaryOperation,
     ) -> Result<BoundaryResult, BoundaryError> {
+        self.settle_boundary_with(context, operation, None, |farm, tank, at, inputs| {
+            let movement = farm.receive(tank, at, inputs)
+                .map_err(|source| BoundaryError::Tank { tank: tank.clone(), source })?;
+            Ok((movement, None))
+        })
+    }
+
+    pub(super) fn settle_boundary_with<E: From<BoundaryError>>(
+        &mut self,
+        context: BoundaryContext<'_>,
+        mut operation: BoundaryOperation,
+        mut crude_screens: Option<BTreeMap<TankId, Digest32>>,
+        mut receive: impl FnMut(&mut TankFarm<'a>, &TankId, SimTimeNs, Vec<ReceiptInput>)
+            -> Result<(MovementReceipt, Option<Digest32>), E>,
+    ) -> Result<BoundaryResult, E> {
         use BoundaryError::*;
         if operation.at != self.now() {
-            return Err(TimeMismatch { expected: self.now(), actual: operation.at });
+            return Err(TimeMismatch { expected: self.now(), actual: operation.at }.into());
         }
         if operation.expected_head != self.head {
-            return Err(StaleHead { expected: self.head, actual: operation.expected_head });
+            return Err(StaleHead { expected: self.head, actual: operation.expected_head }.into());
         }
         if context.graph.digest() != self.process.graph_digest()
             || context.graph.kernel_digest() != self.process.kernel_digest()
         {
-            return Err(ContextGraphMismatch);
+            return Err(ContextGraphMismatch.into());
         }
         if context.layout.digest() != self.farm.layout_digest() {
-            return Err(ContextLayoutMismatch);
+            return Err(ContextLayoutMismatch.into());
         }
         if context.weights.digest() != self.farm.weights_digest() {
-            return Err(ContextWeightsMismatch);
+            return Err(ContextWeightsMismatch.into());
         }
         if operation.receipts.is_empty() && operation.draws.is_empty() {
-            return Err(EmptyOperation);
+            return Err(EmptyOperation.into());
         }
 
         operation.receipts.sort_by(|a, b| a.id.cmp(&b.id));
@@ -45,19 +60,19 @@ impl OperationalState<'_> {
         let mut identities = BTreeSet::new();
         for arrival in &operation.receipts {
             if !identities.insert(arrival.id.clone()) {
-                return Err(DuplicateMovement(arrival.id.clone()));
+                return Err(DuplicateMovement(arrival.id.clone()).into());
             }
             if self.farm.tank(&arrival.tank).is_none() {
-                return Err(UnknownTank(arrival.tank.clone()));
+                return Err(UnknownTank(arrival.tank.clone()).into());
             }
         }
         let mut sources = BTreeSet::new();
         for draw in &operation.draws {
             if !identities.insert(draw.id.clone()) {
-                return Err(DuplicateMovement(draw.id.clone()));
+                return Err(DuplicateMovement(draw.id.clone()).into());
             }
             if !sources.insert(draw.source.clone()) {
-                return Err(DuplicateSourceTank(draw.source.clone()));
+                return Err(DuplicateSourceTank(draw.source.clone()).into());
             }
             let source = self.farm.tank(&draw.source)
                 .ok_or_else(|| UnknownTank(draw.source.clone()))?;
@@ -67,17 +82,17 @@ impl OperationalState<'_> {
                         return Err(Tank {
                             tank: destination.clone(),
                             source: TankError::SameTankTransfer(destination.clone()),
-                        });
+                        }.into());
                     }
                     if self.farm.tank(destination).is_none() {
-                        return Err(UnknownTank(destination.clone()));
+                        return Err(UnknownTank(destination.clone()).into());
                     }
                 }
                 BoundaryDestination::Export => {
                     if source.spec().service == TankService::Product
                         && draw.required_spec.is_none()
                     {
-                        return Err(ProductReleaseRequired(draw.source.clone()));
+                        return Err(ProductReleaseRequired(draw.source.clone()).into());
                     }
                 }
             }
@@ -129,8 +144,10 @@ impl OperationalState<'_> {
         for (tank, mut inputs) in receiving {
             inputs.sort_by(|a, b| a.id.cmp(&b.id));
             let identities = inputs.iter().map(|input| input.id.clone()).collect();
-            let movement = farm.receive(&tank, operation.at, inputs)
-                .map_err(|source| Tank { tank: tank.clone(), source })?;
+            let (movement, screen) = receive(&mut farm, &tank, operation.at, inputs)?;
+            if let (Some(screens), Some(evidence)) = (&mut crude_screens, screen) {
+                screens.insert(tank.clone(), evidence);
+            }
             receipts.push(BoundaryFillReceipt { tank, inputs: identities, movement });
         }
 
@@ -165,7 +182,7 @@ impl OperationalState<'_> {
         let mut receipt = BoundaryReceipt {
             at: operation.at, previous: self.head,
             before_state: self.digest, after_state,
-            operation: operation_digest, boundary: boundary.digest,
+            operation: operation_digest, boundary: boundary.digest, crude_screens,
             digest: Digest32::of("forl.world.uncommitted-boundary", b""),
         };
         receipt.digest = identity::receipt(&receipt, &draws, &receipts, &exports);

@@ -560,14 +560,32 @@ fn fm_err(Undecidable(why): Undecidable) -> Absent {
     undecidable(why)
 }
 
-/// Evaluates a guard over delivered values (§35.4): `Pending`, `Unknown` and `Redacted` inputs make it false; a `Stale`
-/// input is read only within its channel's declared age, and past that the guard is false (never stale-true).
-pub fn eval_guard(
+/// Why a guard could not be evaluated from its delivered inputs.
+///
+/// These are fallback conditions for the standing-order runtime, distinct from
+/// an ordinary false comparison. They carry no hidden source value. Keeping
+/// them distinct prevents an unavailable first rule from falling through to an
+/// unconditional later action (§35.4, BD-161).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum GuardEvaluationError {
+    UnavailableInput(ChannelRef),
+    StaleInput(ChannelRef),
+    Arithmetic,
+}
+
+/// Evaluate a guard without conflating false with unavailable or undecidable.
+///
+/// Comparisons and terms retain their declared order. Evaluation stops at the
+/// first false comparison or error; inputs of later comparisons are not read.
+/// Stale values require an explicit domain and an age within its inclusive
+/// bound. Rational overflow, including an unrepresentable comparison, is an
+/// error requiring the caller's checked fallback rather than a false guard.
+pub fn eval_guard_checked(
     guard: &Guard,
     values: &BTreeMap<ChannelRef, KnowledgeState<Rational>>,
     domains: &ChannelDomains,
-) -> bool {
-    guard.comparisons.iter().all(|c| {
+) -> Result<bool, GuardEvaluationError> {
+    for c in &guard.comparisons {
         let mut lhs = Rational::from_int(0);
         for (ch, k) in &c.terms {
             let value = match values.get(ch) {
@@ -577,24 +595,40 @@ pub fn eval_guard(
                 {
                     *value
                 }
-                _ => return false,
+                Some(KnowledgeState::Stale { .. }) => {
+                    return Err(GuardEvaluationError::StaleInput(ch.clone()));
+                }
+                _ => return Err(GuardEvaluationError::UnavailableInput(ch.clone())),
             };
-            match k.checked_mul(value).and_then(|t| lhs.checked_add(t)) {
-                Ok(sum) => lhs = sum,
-                Err(_) => return false,
-            }
+            lhs = k.checked_mul(value)
+                .and_then(|term| lhs.checked_add(term))
+                .map_err(|_| GuardEvaluationError::Arithmetic)?;
         }
-        let Some(order) = feasible::cmp(lhs, c.rhs) else {
-            return false;
-        };
-        match c.op {
+        let order = feasible::cmp(lhs, c.rhs).ok_or(GuardEvaluationError::Arithmetic)?;
+        let matches = match c.op {
             CmpOp::Lt => order.is_lt(),
             CmpOp::Le => order.is_le(),
             CmpOp::Gt => order.is_gt(),
             CmpOp::Ge => order.is_ge(),
             CmpOp::Eq => order.is_eq(),
+        };
+        if !matches {
+            return Ok(false);
         }
-    })
+    }
+    Ok(true)
+}
+
+/// Boolean guard projection retained for existing callers. `Pending`, `Unknown`,
+/// `Redacted`, expired Stale and arithmetic failure all remain false. A runtime
+/// selecting between rules must use [`eval_guard_checked`] so these fallback
+/// conditions cannot be mistaken for permission to try a later action.
+pub fn eval_guard(
+    guard: &Guard,
+    values: &BTreeMap<ChannelRef, KnowledgeState<Rational>>,
+    domains: &ChannelDomains,
+) -> bool {
+    eval_guard_checked(guard, values, domains).unwrap_or(false)
 }
 
 /// Why an order operation was refused before it applied (702 `move_precheck_failed`).

@@ -816,3 +816,40 @@ fn independent_audit_rejects_erased_reaction_extent_and_forged_heat() {
         Some(103)
     );
 }
+
+#[test]
+fn catalyst_siblings_repin_conversion_and_duty_without_mutating_the_opening_template() {
+    use forl_unitops::hydrotreater::catalyst::CatalystLaw;
+    let f = Fixture::new();
+    let template = f.kernel(operation());
+    let fresh = CatalystLaw {
+        fresh_activity: 1.0,
+        minimum_activity: 0.5,
+        reference_wabt_k: 600.0,
+        deactivation_per_hour: 0.25,
+        deactivation_temperature_k: 0.0,
+        maximum_wabt_k: 650.0,
+    }.start().unwrap();
+    let inputs = f.inputs();
+    let original = template.evaluate(&f.layout, &inputs, &[]).unwrap();
+    let closed = |wabt| fresh.project(SimDurationNs(3_600_000_000_000), wabt).unwrap();
+    let cool = template.at_closing_activity(&f.layout, &closed(600.0)).unwrap();
+    let hot = template.at_closing_activity(&f.layout, &closed(620.0)).unwrap();
+    assert_eq!(template.weights_digest(), f.weights.digest());
+    assert_ne!(template.weights_digest(), atomic_weights(2_000_000).digest());
+    assert_ne!(template.spec(), cool.spec());
+    assert_ne!(cool.spec(), hot.spec());
+    assert!(matches!(
+        template.at_closing_activity(&f.layout, &fresh),
+        Err(HydrotreaterKernelError::InvalidOperation)
+    ));
+    let a = cool.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
+    let b = hot.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
+    // At reference WABT the first-order exposure is 0.8 ln(2).
+    assert_eq!(a.products.hydrogen_sulfide_produced_umol, 42_565);
+    assert!(b.products.hydrogen_sulfide_produced_umol > 50_000);
+    assert!(b.output.heat_into_unit_j > a.output.heat_into_unit_j);
+    audit(&f, &cool, &inputs, &a.output).unwrap();
+    audit(&f, &hot, &inputs, &b.output).unwrap();
+    assert_eq!(template.evaluate(&f.layout, &inputs, &[]).unwrap(), original);
+}

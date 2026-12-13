@@ -16,6 +16,17 @@ pub struct CasRef {
     pub len: u64,
 }
 
+impl CasRef {
+    /// Compute the existing canonical address without writing or assuming that
+    /// the bytes are present in any store.
+    pub fn for_bytes(bytes: &[u8]) -> Self {
+        Self {
+            digest: Digest32::of(DOMAIN, bytes),
+            len: bytes.len() as u64,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum CasError {
     Io { path: PathBuf, source: io::Error },
@@ -95,10 +106,7 @@ impl BlobStore {
 
     /// Return only after the file and its directory entry have been synced.
     pub fn put(&self, bytes: &[u8]) -> Result<CasRef, CasError> {
-        let blob = CasRef {
-            digest: Digest32::of(DOMAIN, bytes),
-            len: bytes.len() as u64,
-        };
+        let blob = CasRef::for_bytes(bytes);
         let dest = self.path(blob);
         match File::open(&dest) {
             Ok(existing) => {

@@ -14,6 +14,9 @@ Plan §49.7 corpus 6 (captured second, after EP 724); bead BD-009. The crawl, in
      the intake, and put it in the manifest. Write the WK0-06 row, or on a replay compare without rewriting.
 
 Every HTML page is stored raw, as published. Uses forl_archive's fetch, store, manifest, registry, logging and check.
+Use --resume after an interrupted or Partial capture: retained bytes and the original denominator are verified and
+reused, and only missing objects are fetched. Increase --max-pages to complete a truncated listing; its denominator
+can grow but cannot shrink. A verified completed capture accepts an idempotent --resume without network requests.
 Exit codes are forl_archive's: 0 Captured | 2 refused before work | 5 Partial or SourceGone | 8 changed replay.
 """
 import argparse
@@ -26,9 +29,11 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forl_archive as fa  # noqa: E402
+import csb_resume as resume  # noqa: E402
 
 BASE = "https://www.csb.gov"  # --base overrides it (the tests point it at a local fixture site)
 
@@ -73,20 +78,30 @@ def upath(u):
 
 
 class Crawl:
-    def __init__(self, a, intake, log, bud):
+    def __init__(self, a, intake, log, bud, progress=None):
         self.a, self.intake, self.log, self.bud = a, intake, log, bud
         self.stop_at = time.monotonic() + bud["wall_min"] * 60
-        self.objects = {}  # url -> {"kind", "blake3", "byte_len"} for fetched objects
+        self.progress = progress
+        self.objects = progress.objects if progress else {}
+        self.retained = progress.retained if progress else {}
+        self.requested = set()
         self.missing = {}  # url -> fetch info
         self.common = {"snapshot_id": a.snapshot_id, "source_id": a.source_id}
 
     def get(self, url, kind, keep=False):
         """Fetch and store one object once; returns its bytes when keep (HTML), else None."""
-        if url in self.objects or url in self.missing:
+        self.requested.add(url)
+        if url not in self.objects and fa.path_of(url) in self.retained:
+            self.progress.remember(url, kind, dict(self.retained[fa.path_of(url)], kind=kind))
+        if url in self.objects:
+            obj = self.objects[url]
+            return resume.read_object(self.intake, obj["blake3"], obj["byte_len"]) if keep else None
+        if url in self.missing:
             return None
+        if self.progress:
+            self.progress.remember(url, kind)
         if time.monotonic() > self.stop_at:
-            self.missing[url] = {"error": "wall_budget_exhausted", "http_status": None}
-            self.log.write(event="object_unfetched", **self.common, url=url, kind=kind, error="wall_budget_exhausted")
+            self.defer(url, kind, "wall_budget_exhausted")
             return None
         meta, data = fa.fetch(url, attempts=self.a.attempts)
         if data is None:
@@ -94,14 +109,26 @@ class Crawl:
             self.log.write(event="object_unfetched", **self.common, url=url, kind=kind, **meta)
             return None
         h = fa.store(self.intake, data)
-        self.objects[url] = {"kind": kind, "blake3": h, "byte_len": len(data)}
+        item = {"kind": kind, "blake3": h, "byte_len": len(data)}
+        if self.progress:
+            resume.sync_object(self.intake, h)
+            self.progress.remember(url, kind, item)
+        else:
+            self.objects[url] = item
         self.log.write(event="fetched", **self.common, url=url, kind=kind, **meta, byte_len=len(data), blake3=h,
                        intake_locator=f"blake3/{h[:2]}/{h}")
         time.sleep(self.a.delay)
         return data if keep else None
 
+    def defer(self, url, kind, reason):
+        self.requested.add(url)
+        if self.progress:
+            self.progress.remember(url, kind)
+        self.missing[url] = {"error": reason, "http_status": None}
+        self.log.write(event="object_unfetched", **self.common, url=url, kind=kind, error=reason)
+
     def many(self, urls, kind, keep=False):
-        urls = [u for u in sorted(set(urls)) if u not in self.objects and u not in self.missing]
+        urls = [u for u in sorted(set(urls)) if u not in self.missing]
         with cf.ThreadPoolExecutor(max_workers=max(1, self.bud["cores"])) as ex:
             return dict(zip(urls, ex.map(lambda u: self.get(u, kind, keep), urls)))
 
@@ -119,6 +146,8 @@ def listing(crawl, seed_name, seed_url, max_pages):
         nxt = f"?pg={pg + 1}"
         if not any(u.endswith(nxt) and upath(u) == upath(seed_url) for u, _, _ in anchors(t, url)):
             break
+        if pg == max_pages:
+            crawl.defer(seed_url + nxt, f"listing:{seed_name}", "page_budget_exhausted")
         pg += 1
     return pages
 
@@ -165,6 +194,7 @@ def main(argv=None):
     p.add_argument("--delay", type=float, default=0.2)
     p.add_argument("--max-pages", type=int, default=400)
     p.add_argument("--attempts", type=int, default=5, help="fetch attempts per object (the CSB site returns transient HTTP 500s)")
+    p.add_argument("--resume", action="store_true", help="verify retained bytes and resume an interrupted or Partial capture")
     a = p.parse_args(argv)
     BASE, SEEDS = a.base.rstrip("/"), seeds(a.base.rstrip("/"))
     a.terms_url = a.terms_url or BASE + "/disclaimers/"
@@ -174,6 +204,8 @@ def main(argv=None):
             fa.refuse(919, "job_budget_undeclared", 2, missing=["video_byte_budget"],
                       hint="declare --video-byte-budget before capture (0 keeps video metadata only)")
         bud["video_byte_budget"] = int(a.video_byte_budget)
+        if bud["video_byte_budget"] < 0 or a.max_pages < 1:
+            fa.refuse(902, "input_schema_unsupported", 2, reason="video budget must be nonnegative and max-pages positive")
         intake = fa.valid_intake(a.intake, create=True)
         return run(a, bud, intake)
     except fa.Refusal as r:
@@ -181,42 +213,75 @@ def main(argv=None):
 
 
 def run(a, bud, intake):
+    # This lock is specific to this corpus and intake; other snapshot publications retain their own registry lock.
+    with fa.registry_lock(os.path.join(resume.directory(a, intake), "checkpoint.json")):
+        return run_locked(a, bud, intake)
+
+
+def run_locked(a, bud, intake):
     tools = fa.tool_versions()
     tools["crawler"] = "scripts/archive/csb_crawl.py"
     tools["crawler_blake3"] = fa.b3_files([os.path.abspath(__file__)])[os.path.abspath(__file__)]
     rows = fa.load_registry(a.registry)
     prior = next((r for r in rows if r["snapshot_id"] == a.snapshot_id), None)
-    stamp = fa.utcnow().replace(":", "")
+    if prior and a.resume:
+        resume.verify_prior(a, intake, prior, rows)
+        if prior["status"] == "Captured":
+            fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
+                                 f"{prior['manifest']}  {a.snapshot_id}  files={prior['file_count']}  "
+                                 f"bytes={prior['byte_total']}  status=Captured\n")
+            fa._fsync_dir(a.evidence)
+            print(json.dumps({"status": "Captured", "resumed": True, "unchanged": True,
+                              "manifest": prior["manifest"], "files": prior["file_count"]}))
+            return 0
+    elif prior and prior.get("status") != "Captured":
+        fa.refuse(902, "registry_load_rejected", 2, reason="Partial CSB capture exists; use --resume")
+    progress = None if prior and prior.get("status") == "Captured" else resume.Progress(a, bud, intake, prior)
+    stamp = fa.utcnow().replace(":", "") + "-" + uuid.uuid4().hex[:8]
     log_path = (os.path.join(a.evidence, "supplementary", stamp, "capture.jsonl") if prior
                 else os.path.join(a.evidence, "capture.jsonl"))
     log = fa.Log(log_path)
     started = fa.utcnow()
-    crawl = Crawl(a, intake, log, bud)
+    crawl = Crawl(a, intake, log, bud, progress)
     log.write(event="capture_start", **crawl.common, seeds=SEEDS, terms_url=a.terms_url, intake="file://" + intake,
               budget=bud, tools=tools, prior_status=prior and prior.get("status"))
 
     # 1. seed indexes and the terms page
     seed_pages = {name: listing(crawl, name, url, a.max_pages) for name, url in SEEDS.items()}
     terms = crawl.get(a.terms_url, "terms", keep=True)
-    if not seed_pages["completed"] and not seed_pages["recommendations"]:
+    if not seed_pages["completed"] and not seed_pages["recommendations"] and not (progress and progress.denominator):
         log.write(event="source_gone", **crawl.common, url=SEEDS["completed"], mirror="", note="no mirror is named for FED-14")
         print(json.dumps({"status": "SourceGone", "log": log_path}))
         return 5
 
     # 2. freeze the denominator
-    inv = {}
+    original_denominator = progress.denominator if progress else None
+    original_doc = json.loads(resume.read_object(intake, original_denominator)) if original_denominator else None
+    inv = {row["url"]: row for row in original_doc["investigations"]} if original_doc else {}
+    frozen_urls = set(inv)
     for name, pages in seed_pages.items():
         for url, t in pages:
             for u, attrs, label in anchors(t, url):
                 if attrs.get("tt") == "inv" and on_site(u):
+                    if u in frozen_urls:
+                        continue
                     row = inv.setdefault(u, {"url": u, "tid": attrs.get("tid"), "name": label, "seen_on": []})
                     if name not in row["seen_on"]:
                         row["seen_on"].append(name)
                     row["name"] = row["name"] or label
     denominator = sorted(inv.values(), key=lambda r: r["url"])
-    den_text = json.dumps({"snapshot_id": a.snapshot_id, "derived_from": SEEDS, "frozen_utc": fa.utcnow(),
-                           "investigations": denominator}, indent=1, sort_keys=True) + "\n"
-    den_hex = fa.store(intake, den_text.encode())
+    if original_doc and denominator == original_doc["investigations"]:
+        den_hex = original_denominator
+        den_text = resume.read_object(intake, den_hex).decode()
+    else:
+        den_doc = {"snapshot_id": a.snapshot_id, "derived_from": SEEDS, "frozen_utc": fa.utcnow(),
+                   "investigations": denominator}
+        if original_denominator:
+            den_doc["extends"] = "blake3:" + original_denominator
+        den_text = json.dumps(den_doc, indent=1, sort_keys=True) + "\n"
+        den_hex = fa.store(intake, den_text.encode())
+    if progress:
+        progress.pin_denominator(den_hex)
     fa.write_text_atomic(os.path.join(os.path.dirname(log_path), "denominator.json"), den_text)
     log.write(event="denominator_frozen", **crawl.common, investigations=len(denominator), blake3=den_hex)
     print(f"denominator frozen: {len(denominator)} investigations", file=sys.stderr, flush=True)
@@ -257,18 +322,50 @@ def run(a, bud, intake):
             video_meta[u] = {"title": text_of(title.group(1)) if title else None,
                              "embeds": sorted(set(html.unescape(s) for s in IFRAME_RE.findall(t)))}
     crawl.many(list(docs), "document")
-    kept, video_rows = 0, {}
+    kept, video_rows, previous_videos = 0, {}, {}
     for v in sorted(videos):
-        status, size = head_size(v)
-        size_n = int(size) if isinstance(size, str) and size.isdigit() else None
-        if size_n is not None and kept + size_n <= bud["video_byte_budget"]:
-            crawl.get(v, "video")
-            kept += size_n
-            mode = "bytes"
+        old = dict(progress.videos[v]) if progress and v in progress.videos else None
+        captured = crawl.objects.get(v) or crawl.retained.get(fa.path_of(v))
+        if captured or (old and old["mode"] == "bytes"):
+            if old and old["mode"] == "bytes" and "budget_bytes" in old:
+                charge, basis = old["budget_bytes"], old["budget_basis"]
+            elif old and old["mode"] == "bytes" and isinstance(old["published_size"], str) and old["published_size"].isdigit():
+                charge, basis = int(old["published_size"]), "published_size"
+            elif captured:
+                charge, basis = captured["byte_len"], "retained_bytes"
+            else:
+                fa.refuse(505, "digest_mismatch", 8, reason="retained video allocation has no size", url=v)
+            old = dict(old or {"url": v, "published_size": None, "head_status": None},
+                       mode="bytes", budget_bytes=charge, budget_basis=basis)
+            kept += charge
+        if old:
+            previous_videos[v] = old
+    if kept > bud["video_byte_budget"]:
+        fa.refuse(505, "digest_mismatch", 8, reason="retained video allocations exceed the frozen budget")
+    for v in sorted(videos):
+        if v in previous_videos:
+            row = previous_videos[v]
         else:
-            mode = "metadata_only"
-        video_rows[v] = {"url": v, "published_size": size, "head_status": status, "mode": mode}
-        log.write(event="video", **crawl.common, **video_rows[v])
+            status, size = head_size(v)
+            size_n = int(size) if isinstance(size, str) and size.isdigit() else None
+            row = {"url": v, "published_size": size, "head_status": status, "mode": "metadata_only"}
+            if size_n is not None and kept + size_n <= bud["video_byte_budget"]:
+                row.update(mode="bytes", budget_bytes=size_n, budget_basis="published_size")
+                kept += size_n
+        # Reserve before fetching: even a crash between the response and its metadata cannot reallocate its budget.
+        if progress:
+            progress.pin_video(row)
+        if row["mode"] == "bytes":
+            crawl.get(v, "video")
+        video_rows[v] = row
+        log.write(event="video", **crawl.common, **row)
+
+    if progress:
+        unseen = set(progress.frontier) - crawl.requested
+        unused = set(crawl.retained) - {fa.path_of(url) for url in crawl.objects}
+        if unseen or unused:
+            fa.refuse(505, "digest_mismatch", 8, reason="retained CSB frontier no longer follows captured pages",
+                      unvisited=sorted(unseen), retained_unvisited=sorted(unused))
 
     # 4. the investigation index, from captured bytes only
     def loc(u):
@@ -287,6 +384,8 @@ def run(a, bud, intake):
         index_rows.append(row)
     index_text = "".join(json.dumps(x, sort_keys=True) + "\n" for x in index_rows)
     index_hex = fa.store(intake, index_text.encode())
+    if progress:
+        resume.sync_object(intake, index_hex)
     fa.write_text_atomic(os.path.join(os.path.dirname(log_path), "investigations.jsonl.blake3"),
                          f"blake3:{index_hex}  investigations={len(index_rows)}\n")
 
@@ -300,6 +399,8 @@ def run(a, bud, intake):
     status = "Captured" if not missing and terms_hex else "Partial"
     md = fa.manifest_digest(files)
     fa.write_text_atomic(os.path.join(intake, "manifests", f"{a.snapshot_id}.{md[7:]}.txt"), fa.canonical_manifest(files))
+    fa._fsync_dir(os.path.join(intake, "manifests"))
+    fa._fsync_dir(intake)
     index_count = len(crawl.objects) - (1 if terms_hex else 0) + len(missing) - (1 if not terms_hex else 0)
     log.write(event="count", **crawl.common, frontier=index_count, captured=len(files) - 1, missing=len(missing),
               investigations=len(denominator), investigations_missing=len(inv_missing))
@@ -323,6 +424,7 @@ def run(a, bud, intake):
            "rights_link": a.rights_link, "intake": "file://" + intake, "stores": [], "budget": bud, "tools": tools,
            "index_kind": "crawl", "generated_count": 1, "seed_urls": sorted(SEEDS.values()),
            "investigations": len(denominator), "investigations_missing": inv_missing,
+           "denominator_extends": json.loads(den_text).get("extends", ""),
            "investigation_index": "blake3:" + index_hex, "video_files": len(video_rows),
            "video_metadata_only": sum(1 for v in video_rows.values() if v["mode"] == "metadata_only"),
            "files": files, "parts": [{"part": a.source_id, "manifest": md,
@@ -331,8 +433,10 @@ def run(a, bud, intake):
     if prior is not None:
         log.write(event="row_superseded", **crawl.common, prior_status=prior.get("status"), prior_manifest=prior.get("manifest"))
     fa.publish_snapshots(a.registry, [row], {a.snapshot_id: prior})
+    fa._fsync_dir(os.path.dirname(os.path.abspath(a.registry)))
     fa.write_text_atomic(os.path.join(a.evidence, "manifest.blake3"),
                          f"{md}  {a.snapshot_id}  files={len(files)}  bytes={row['byte_total']}  status={status}\n")
+    fa._fsync_dir(a.evidence)
     log.write(event="capture_end", **crawl.common, status=status, manifest=md, files=len(files), bytes=row["byte_total"],
               missing=missing, investigations=len(denominator), investigations_missing=len(inv_missing))
     print(json.dumps({"status": status, "manifest": md, "files": len(files), "bytes": row["byte_total"],

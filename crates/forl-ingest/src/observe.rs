@@ -54,12 +54,26 @@ pub struct ObservationSpec<'a> {
 }
 
 /// Stamp every value cell of `table`, read from `vintage`, with the valid period `period` gives each record.
+/// This trusted primitive accepts caller-supplied rights and recording time;
+/// [`crate::DurableVintageLedger::query_observations`] derives those from verified
+/// retained captures and affirmative Analyze decisions at the analysis boundary.
 pub fn observe(
     table: &Table,
     vintage: &IngestVintage,
     spec: &ObservationSpec<'_>,
     period: impl Fn(&Record) -> Result<(UtcInstant, UtcInstant), IngestError>,
 ) -> Result<Vec<PublicObservation>, IngestError> {
+    if table.parser() != vintage.parser() {
+        return Err(IngestError::SchemaUnsupported {
+            parser: table.parser(),
+            detail: format!(
+                "the table parser {} differs from vintage {}'s parser {}",
+                table.parser(),
+                vintage.vintage(),
+                vintage.parser(),
+            ),
+        });
+    }
     if spec.lane.is_world_lane() {
         return Err(IngestError::Misuse {
             detail: format!(

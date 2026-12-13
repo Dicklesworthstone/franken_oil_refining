@@ -11,6 +11,8 @@ mod envelopes;
 mod tears;
 #[path = "bd_120_graph/utilities.rs"]
 mod utilities;
+#[path = "bd_120_graph/gross_utilities.rs"]
+mod gross_utilities;
 #[path = "bd_120_graph/rates.rs"]
 mod rates;
 
@@ -850,3 +852,6 @@ fn native_kernel_error_is_preserved_and_can_relay_its_code() {
         other => panic!("{other:?}"),
     }
 }
+
+#[path = "bd_120_graph/batch_accumulator.rs"]
+mod batch_accumulator;

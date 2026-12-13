@@ -6,6 +6,432 @@ It is a reusable pure transaction over caller-supplied operating intervals.
 Physical boundary transactions also admit replenishment, transfers and lifts at
 the accepted process cursor, without rebuilding or mutably exposing the world.
 
+## Clocked conversion and coke storage campaign (BD-116 / BD-149.2 slice)
+
+`examples/coker_campaign.rs` composes two existing native L0 conversion
+kernels with a four-drum `CokerDrumBank`, finite feed tanks and a finite
+Intermediate-service coke receiver. One Day clock is supplied; the driver's
+physical-boundary hook queries the actual pinned graph to discover every
+shorter phase transition. Exact anchored feed rates are integrated only
+through the selected endpoint. Each pair draws from its own finite tank.
+
+The example's synthetic C2H6 → CH4 + H2 + C reaction has an admitted exact
+molecular witness. Its thermal data and 16/32-hour fill/cycle law are supplied
+fixtures. Steam, water and decoking emissions are not modeled. Drums start
+empty, including offset drums whose current phase began before the epoch.
+Produced coke stays in physical holdup until Cut ends; other products are
+actual exports. The receiver gets cut coke only after unit and whole-site
+material/energy audits. Its finite capacity is enforced by native tankage.
+
+The scheduler's existing transaction boundary covers feed withdrawal,
+reaction, drum discharge, receiving stock, control state, time and events.
+If the pit cannot receive a cut, the rejected candidate leaves the coke in
+the drum and preserves the entire preceding accepted checkpoint. The
+example driver's LiftCoke event exports only already accepted pit stock;
+after that real movement, retrying the physical edge can succeed. This is
+material logistics, not custody/title, sale accounting or shipment authority.
+
+Regression sources use independent carbon-mass and schedule expectations,
+check refinement by observations and requested stops, reject a drum one gram
+below its full-fill requirement, and compare the complete checkpoint before
+and after a failed receiving boundary. Rust targets have not been compiled or
+executed in this workspace; native validation awaits an authorized RCH/DSR
+host. No full bead, adaptive-approximation or scored-world claim is made.
+
+    cargo test --locked -p forl-world --test coker_campaign
+    cargo run --locked -p forl-world --example coker_campaign -- 72 2000 300
+
+## Save, restore and compare native continuations
+
+`OperationalSimulation::snapshot` captures an accepted native simulation as
+an opaque, owned `OperationalSnapshot`. The saved state includes exact tank and
+process inventories, physical-period accounting, capacity/residual allowances,
+the full driver, event payloads, consumed event ids, the same-tick execution
+frontier, clocks and both physical and scheduling history. Drivers retain their
+owned observation timelines, pending decisions, standing orders, carrier stock
+and declared RNG cursors through the existing clone-isolation contract.
+
+`restore` accepts only a snapshot with the same admitted genesis lineage and
+validates the cloned composite commitment before changing the destination.
+Different opening state, driver configuration, queued events or clock schedules
+produce a different lineage. Two independently constructed simulations with
+identical admitted inputs intentionally share that lineage. Accepted later mode
+or envelope changes can be rolled back to an older snapshot in that lineage.
+The original history head is restored, so replaying the same continuation can
+reproduce the same receipts without inserting a fictitious reversal event.
+
+Both the simulator and the saved snapshot can `fork` an independently
+executable continuation. Forking from a saved snapshot does not require keeping
+the original simulator alive; immutable model references still retain their
+declared Rust lifetime. Branches preserve their physical accounting baselines,
+remaining inventories and cumulative allowances. The caller-owned work meter
+is outside the checkpoint, so restore and fork never refund already spent work.
+A new external allowance is an explicit evaluator decision.
+
+Snapshots have no `Debug` or serialization implementation and expose only
+evaluator metadata/commitments, never their driver, queue or physical contents.
+They must remain on the trusted side. Digest validation detects a clone whose
+control state changes; it cannot make arbitrary shared mutable cells safe.
+The existing driver/event clone-isolation and complete-digest contracts still
+apply. This is an in-memory development capability, not durable recovery, a
+sealed ActorPort, a scored CRN fork, or a closed BD-149.2/BD-283 gate.
+
+`examples/checkpoint_dispatch.rs` compares two continuations from one
+hour of actual native production. The supplied synthetic fixture expects
+1028 g of product in the reference branch and 1026 g after changing operating
+mode in the alternative, while the parent remains at hour 1. It then restores
+and replays the reference, comparing state and receipt identities and showing
+that the work meter remains charged. Regression sources also cover delayed
+observation restoration, finite FIFO arrivals and period accounting, consumed
+event identities/frontiers, foreign lineage rejection and invalid cloning.
+
+Native compilation and execution have not been run for this change; the
+following checks require the authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test checkpoint
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --doc
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example checkpoint_dispatch
+```
+
+## Advance to the next accepted wake boundary
+
+`OperationalSimulation::advance_to_wake_boundary(horizon, budget, meter)`
+uses the same physical/event loop as `advance_until`. It stops after the first
+accepted boundary containing a Class-8 wake, or at the inclusive horizon if no
+wake arrives. It inspects the actual accepted event trace, so both same-time and
+future wakes generated by earlier handlers take effect even when the initial
+queue contained only a later wake.
+
+The whole boundary remains atomic: preceding physics, publication, all wakes,
+generated Class-9 moves and any later same-time events commit together. A fatal
+move, invalid receipt, or exhausted work/event budget after a tentative wake
+rolls back that boundary and cannot report successful wake delivery. Earlier
+accepted boundaries and charged attempted work retain their usual semantics.
+Event and boundary limits apply to the complete call, not separately to each
+intermediate boundary.
+
+`WakeAdvanceReport` returns the ordinary `AdvanceReport` plus a typed
+`reason`: `Wake { at }`, `Horizon`, or `None` when the report
+contains a halt. The embedded report keeps the requested horizon in
+`until`; use `reason` to recognize an early successful wake stop.
+If a wake occurs exactly at the horizon, the wake reason wins. Repeating a call
+at an already drained boundary produces no extra physics or repeated wake.
+
+This API returns an accepted native boundary, including any same-time decisions
+the trusted driver made. It does not suspend a transaction for an external
+actor, expose private driver state, or implement the complete ActorPort
+`advance_to_next_wake` contract. Frozen delivered `WakeContext`
+observations retain their original decision cutoffs even when a same-time
+action changes the physical state.
+
+Regression sources compare segmented and uninterrupted native decision runs,
+including real tank restrictions and same-tick conflicts, receipt identities and
+work charges. They also cover dynamically generated wakes, pending work beyond
+the horizon, same-time replay, cumulative limits and failure after a tentative
+wake. Native compilation/execution remain pending on the authorized runner:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test advance_wake
+```
+
+## Finite linefill arrivals through native receiving
+
+`OperationalState::settle_linefill_arrivals` connects a finite
+`forl-tankage::linefill::LinefillPosition` to actual receiving tanks. Requests
+name the expected world and carrier heads, one accepted process time, and an
+ordered list of delivery identities, destination tanks, expected FIFO fronts
+and exact draw fractions. The source supplies the actual grade, segregation,
+material and origins; the request cannot substitute a newly constructed cargo.
+
+The adapter stages both states. It withdraws each requested front in order,
+independently audits opening carrier stock = closing carrier stock + actual
+discharged parcels, then submits those same parcels to one native
+`settle_boundary` transaction. Multiple parcels into a tank share its existing
+n-ary receive law and one quality-generation change. Tank capacity, service,
+availability, segregation, origin policy and stale-release semantics remain
+owned by native tankage. A missing or ineligible front, source replay, failed
+allocation, either material audit or any destination refusal publishes neither
+state. An old carrier receipt cannot create a second plant import.
+
+The composite receipt binds the ordered delivery request, concrete graph and
+material basis, carrier state and receipt heads, actual parcel identities and
+contents, complete material/origin allocation proof digests, carrier closure
+and native plant boundary receipt. Carrier inventory is outside the plant's
+period baseline, so arrivals are imports to that baseline. Independent carrier
+closure does not turn the plant ledger into whole-company inventory accounting.
+
+An operational driver owns the line as ordinary cloned state, binds its full
+digest and receipt head, and retains the composite arrival evidence. It returns
+the native result as `OperationalEffect::Logistics`. The existing scheduler
+therefore also rolls back carrier depletion if any later event, event limit or
+work limit rejects the same tentative boundary. Accepted earlier boundaries
+and charged attempted work retain their ordinary semantics.
+
+`examples/linefill_dispatch.rs` supplies two tracked feed batches once. Its
+explicit synthetic material-interface card cuts one tenth of each adjoining
+batch, yielding A / transmix / B. Three Class-3 arrivals deliver those finite
+lots at hours 1, 2 and 3. The six-hour flow fixture combines them with the
+four-hour opening feed supply and closes the actual plant import ledger. Other
+modes attempt a fourth cargo from the empty line, place the receiving tank out
+of service before delivery, or fail a later event after transmix delivery was
+staged. Source tests compare full physical, source, queue, clock, accounting and
+driver checkpoints at these refusals, as well as actual trace/origin closure,
+partial fronts, replay, same-tank batches and event permutation.
+
+These are source-reviewed development fixtures; native compilation and test
+execution remain pending on an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-tankage --test linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- flow
+```
+
+The example reports `lane=synthetic gate_eligible=false`. Eligibility and
+interface shares are explicit inputs; no hydraulic or calibrated transit law,
+BBL60 conversion, nomination economics, compatibility approval, custody/title,
+authority or durable carrier ingestion is inferred. BD-123.3 remains open.
+
+## Native standing orders over released observations
+
+`orders::NativeOrderRuntime` is an in-memory execution adapter for a bounded
+subset of BD-161. It uses the canonical K-layer `StandingOrder`, `PolicyIr`,
+`admit` and `OrderBook`; raw install/replace operations must pass admission before
+entering the book. A frozen trusted catalog binds each scope to allowed seats,
+visible channel domains, exact permitted actions, an envelope, a fallback,
+a reference action and mandatory critical guards. Scope actuator sets are
+disjoint. The host authenticates seats and supplies the action adapter and
+explicit execution ticks; this adapter does not infer authority or a cadence.
+
+Install, atomic replacement and revocation execute at Class 9 in the declared
+role/seat/move order. A failed replacement preserves the current order. Each
+accepted installation requires a fresh lifetime order id, including after
+expiry or revocation, so canonical order-book replay cannot alias a new order.
+Counters and unsupported author-trigger forms refuse explicitly. The supported
+trigger subset is `MarketBand`, own-order `OrderExpiring` and own-order
+`OrderFallbackFired`; canonical expiry and escalation admission remains required.
+
+Expiry invalidates the order at Class 1 without reading an unsealed observation
+boundary, then schedules a checked Class-7 fallback. The old rule cannot execute
+at its expiry time. Renewal notices are scheduled at `expires - renew_lead_ns`,
+or emitted at installation when that point has already arrived. Replacement
+makes queued lifecycle events for the superseded order harmless. Explicit
+Class-7 ticks and generated expiry fallback events coalesce to one automatic
+action per scope and time. Revocation may apply its checked fallback at Class 9
+after that time's automatic execution.
+
+At execution, the observation cursor must equal the settled physical time.
+Rules read an actual owner-filtered snapshot with both cutoffs fixed to that
+time. `eval_guard_checked` distinguishes a normal false comparison from missing,
+Pending, Unknown, Redacted, disallowed Stale and indeterminate arithmetic.
+Normal false advances to the next rule; an evaluation failure selects fallback.
+The first matching rule wins. Declared evaluation allowance exhaustion also
+selects fallback, while the shared work meter remains charged and a global stop
+propagates to the native scheduler. Mandatory critical guards are retained
+alongside author escalation triggers.
+
+Every rule, fallback and reference action passes the same trusted adapter's
+current checks. An ordinary refusal discards that attempt's cloned native and
+adapter state. A refused fallback is never applied: the runtime attempts the
+declared checked reference action, blocks the scope and retains an owner notice.
+Notice acknowledgement and later ordinary ticks do not clear that block;
+blocked ticks hold only the checked reference action. A fresh admitted owner
+replacement, or owner installation after the old order is inactive, resolves the
+old block and binds the new policy. Its next action still requires current
+physical checks. Owner revocation can explicitly retry the retained pending
+fallback, including after expiry, and clears the block only when that check
+succeeds. At most one accepted native effect is returned for an event, and the
+existing receipt validator must confirm its actual state/history transition.
+A fatal adapter error, invalid
+effect, global work stop or full notice/receipt capacity discards the candidate.
+No notice is silently dropped to make a candidate fit.
+
+The runtime, native state and action adapter are staged as isolated owned clones
+and commit together. The outer scheduler can still discard the whole boundary
+after a later failure. Event replay returns an acknowledgement without applying
+an action twice; a later explicit occurrence can execute again. Public outcomes
+bind the owner's request without exposing physical, snapshot or other-seat
+policy commitments. Owner notice ids contain logical occurrence metadata only.
+Keep `evaluator_digest` in the trusted driver checkpoint, never in actor output.
+
+Direct regression sources cover canonical admission, first-match evaluation,
+stale and arithmetic failures, ownership, atomic replacement, recurring
+occurrences, exact expiry, checked fallback/reference actions, retained notices,
+clone isolation and private-policy isolation. Native compilation and execution
+remain unrun pending an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test checked_guards
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime
+```
+
+This does not complete BD-161, production gym authority, durable
+`ObligationQueue`, mandatory-wake delivery/deadlines, wake budgets, policy
+compilation or scored seasons. These in-memory notices are not durable delivery
+receipts and do not establish a qualification gate. Full gym integration remains
+separate from this native development adapter.
+
+`ordered_dispatch` connects this runtime through `NativeCommandRuntime` to the
+actual native product-tank availability transaction. The initial Class-8 wake
+queues one Class-9 installation. Class-7 ticks then act before later wakes, using the same owned
+observation timeline and cloneable native driver. At one hour the sample is
+Pending and the checked fallback keeps receiving. The intended two-hour witness
+is a released 514 g sample exceeding the synthetic 500 g rule threshold, while
+live stock is 1028 g. The accepted native outage prevents the next receipt of
+product. The later actor batch explicitly abstains after that automatic change.
+
+The `late` and `hidden` modes use Pending and Unknown data respectively. `expires`
+invalidates the rule at the exact two-hour release boundary and coalesces the
+generated fallback with the explicit tick. `fallback-infeasible` declares a
+1000 g receiving limit: the native adapter refuses continued receiving at the
+current 1028 g stock, checks the reference outage instead, and retains an owner
+notice and blocked scope. The policy never receives that live inventory value;
+the trusted physical precheck enforces the envelope.
+
+The `direct-first` and `revoke-first` modes submit a direct tank shutdown and an
+owner revocation in one batch at one hour. Their common physical claim makes
+only the first command apply. Direct-first disables the actual receiving tank
+and leaves the order installed; revoke-first keeps receiving through the checked
+fallback and rejects the shutdown with the winning move identity. Both modes
+stop at the one-hour accepted boundary and print sanitized command outcomes.
+
+Thirteen integration regression sources cover automatic timing, renewal/expiry,
+replacement/revocation, evaluation allowance, fallback/reference checks,
+insertion-order invariance, and complete native/observation/order/output rollback
+after fatal mutation, global work exhaustion or an event cap. The mixed-command
+cases stop after a tentative winner and require a retry to reproduce the entire
+checkpoint and receipt history. A generated expiry colliding with an existing
+queue entry must roll back installation, order-id use, wake and actor output;
+restoring the clean snapshot and retrying reproduces the independent accepted
+installation without refunding attempted work. Output is emitted
+only after an accepted boundary, remains synthetic and `gate_eligible=false`,
+and carries no evaluator hashes. These are source-reviewed expectations; native
+execution remains unrun:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- expires
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- fallback-infeasible
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- direct-first
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- revoke-first
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_orders
+```
+
+## Decisions bound to delivered observations
+
+`decisions::DecisionCoordinator` connects trusted issued wakes to queued
+Class-9 native actions. Each wake pins the authenticated seat, world, original
+query and owned actor snapshot. A submitted snapshot digest is not accepted as
+proof: the coordinator retains the actual issued context. Evidence must name
+an exact citation delivered in that wake and pass the observation timeline's
+checks at the original cutoffs, even when application occurs later.
+
+The seat roster declares each role and maximum batch size. Empty, oversized,
+duplicate and mismatched submissions refuse before any move is queued. Each
+accepted batch creates one scheduled event per move, preserving its batch index
+and the declared priority table's `(Role, SeatId, MoveId)` order. The trusted
+adapter derives resource claims from the action; callers cannot bypass conflict
+checks by supplying empty claims.
+
+A successful native action reserves its claimed resources for that apply tick.
+A later contender gets 702 `same_tick_conflict`, exit 6, identifying the winning
+move and tick. Ordinary per-move refusals become committed control outcomes;
+earlier accepted moves and their receipts remain. Each action runs on isolated
+candidate physical and adapter state, so an adapter that mutates and then
+normally refuses cannot leak that mutation or reserve a resource.
+
+The existing native receipt validator checks each successful effect. Invalid
+effects, fatal adapter failures and work exhaustion remain errors to the outer
+scheduler and discard the whole tentative boundary. Attempted work stays
+charged. Public outcomes contain decision identity and acceptance/refusal only;
+physical effect and private checkpoint digests remain trusted evaluator data.
+Public wake identifiers bind only world, seat and wake time. The exact snapshot
+commitment stays private, so reporting a conflict cannot expose a hash of the
+winning seat's private channels. Outcome digests bind the submitting actor's
+command and citations without incorporating uncited private observations.
+
+Direct regression sources exercise frozen evidence, unavailable and forged
+citations, subsequent corrections, whole-batch admission, canonical conflicts,
+request binding and private-channel isolation. Native checks remain unrun pending
+an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test decision_admission
+```
+
+This is a bounded in-process native action adapter. It does not implement the
+complete `AgentMove` vocabulary, an authenticated RPC ActorPort, authority and
+obligation services, stochastic decision latency, or scored season orchestration.
+BD-149.2 and BD-159.2 remain open.
+
+`decided_dispatch` closes the supplied-observation loop with an actual native
+tank availability transition. Its pure policy sees a released 514 g sample and
+compares it with an explicit synthetic 500 g threshold; it cannot see the live
+1028 g inventory. The accepted outage blocks subsequent product receipt. A
+second same-tank recovery loses the claim and leaves the outage in force.
+Pending and Unknown readings produce explicit abstentions. No callback emits
+output before the scheduler accepts the boundary.
+
+Eight native integration regression sources cover the physical stop and losing
+conflict, later release requiring a new wake, batch preflight, an adapter that
+mutates and then normally refuses, fatal and work rollback after mutation,
+event-budget retry and insertion-order invariance. Their actor output remains
+synthetic and `gate_eligible=false`. Execution remains unrun:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_decisions
+```
+
+## Actor observations at accepted native boundaries
+
+`observations::ObservationDriver` joins an owned `forl-observe` timeline to
+the trusted native driver. `OperationalSimulation::observe` returns only the
+K-layer actor snapshot; `observe_as_of` fixes both availability and recording
+cutoffs to the requested historical decision time. The caller authenticates
+the seat. These methods never expose native inventory references or the hidden
+timeline and do not grant authority to act.
+
+The observation cursor must match the accepted native time. A stop between
+publications refuses actor reads until a Class-5 event explicitly seals the
+current boundary. Reads have no release side effects. Future decisions refuse.
+Class-4 collection must finish before publication and the subsequent Class-8
+wake. The driver retains a deep, owned clone of readings, notices and release
+state so native rejection discards the entire candidate boundary.
+
+Actor snapshots include visible values, original stamps, public query metadata
+and exact citations. The evaluator-only timeline digest belongs in the trusted
+driver checkpoint, never the actor projection. A hidden queued result and an
+absent result produce identical actor bytes unless the runner separately
+publishes a notice. Pending derives solely from that visible notice.
+
+The `observed_dispatch` example samples actual product stock after one hour
+and releases the reading at two hours. Its declared synthetic witness is 514 g
+at collection versus 1028 g at release; the released reading preserves 514 g
+and the original sample stamp. A one-nanosecond delay is Pending only when its
+schedule was disclosed. Output occurs after accepted boundaries, not inside
+tentative callbacks, and remains `gate_eligible=false`.
+
+Seven integration regression sources cover collection/publication/wake order,
+private-history noninterference, full rollback and charged budget retry,
+failure after a staged wake, stops awaiting publication, wrong-class collection
+and insertion-order invariance. Native compilation and tests remain unrun
+pending an authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-observe
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_observations
+```
+
+This is supplied-reading integration, not sensor noise, method-qualified
+laboratory generation, move admission, sealed PlantWorld, durable replay or a
+scored gym. BD-144 and BD-149.2 remain open.
+
 ## Deterministic operational scheduling
 
 `scheduling::OperationalSimulation` composes the native transactions with the
@@ -27,9 +453,9 @@ accepted boundary digest can be reconstructed after queue consumption.
 
 A failure discards the complete tentative boundary, including its interval and
 all earlier events at that same boundary. Earlier accepted boundaries remain
-committed and are returned with the halt cause. This is deliberately a bounded
-operational transaction policy; the full gym's Class-9 semantics, where a later
-refused move preserves prior accepted moves, are not implemented here.
+committed and are returned with the halt cause. The decision adapter represents
+ordinary move refusals as successful control-only outcomes, preserving earlier
+accepted moves; fatal errors still discard the tentative native boundary.
 Boundary/event caps apply cumulatively over the entire advance call. Failed
 work stays charged to the supplied meter. Same-time generated events must
 follow the full acknowledged order; consumed logical identities remain reserved.
@@ -63,14 +489,25 @@ quantity integration is exact. Its graph now carries a fixed-anchor heating
 rate of 10,000,000 J/hour: the 1 h, 0.5 h, 0.5 h and 1 h intervals receive
 10M, 5M, 5M and 10M J. The native sequence evaluates the same pinned rate over
 each actual interval and retains the evaluated allowances in its receipt.
-Event subdivision cannot mint additional utility capacity. The inherited
-one-interval gas accumulator still prevents a clock-refinement qualification.
+Event subdivision cannot mint additional utility capacity.
+
+The default scheduled plant collects gas in one chamber and holds the previously
+sealed batch in a second chamber. A dedicated fixed clock registers every
+sealing edge, including a supplied phase different from the hourly ops clock.
+An edge discharges the previous sealed stock and seals the newly collected batch.
+Observations and stops between edges only accumulate incoming stock. Both chamber
+inventories and their stored internal energy are part of the process checkpoint.
+The native accumulator rejects a caller interval that skips a sealing edge.
+The regression compares the exact exported material and flow enthalpy of a
+common sealed batch, with and without an intervening observation and stop.
+The scheduled example's period and anchor are included in the driver identity.
+The original fixed-interval plant example retains its one-step gas buffer.
 
 Formatting and independent source/arithmetic reviews are checked. Native
 Rust compilation and tests remain pending on an authorized RCH/DSR host:
 
     cargo test --locked -p forl-clock
-    cargo test --locked -p forl-world --test scheduling --test scheduled_events
+    cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
 
 This slice neither closes BD-060/BD-149.2 nor adds sealed actors, durable replay,
 control authority, custody/title, observation-channel admission or a scored gym.
@@ -378,6 +815,16 @@ fill. A cargo arriving at the same instant cannot fund that instant's draw;
 cyclic transfers likewise exchange only stock actually held at the opening.
 An outgoing draw can free capacity for a subsequent same-boundary receipt.
 
+`settle_boundary_screened_crude` adds a caller-supplied whole-oil admission
+rule to the same transaction. For every positive crude or slop fill, it checks
+the destination stock remaining after all draws and the combined actual transfer
+children and arrivals before publishing. The callback receives exact identified
+grade-card masses in femtograms and returns the assessment and its digest.
+Unidentified or truncated mass refuses. A later refusal rolls back earlier
+draws, fills and accounting. Screened history binds each tank and its native
+movement-bound evidence in destination order. Sequential cargo parcels require
+separate boundary operations when their order changes the physical fill path.
+
 Every export from a `Product`-service tank must supply `required_spec` and pass
 native `withdraw_covered`. Covered draws from any service enforce the same exact
 generation, specification and actual-mass allowance checks. Other tank services
@@ -557,11 +1004,504 @@ Source/API review, WASM formatting, Rust syntax parsing and independent arithmet
 checks were completed. These native tests and the executable fixture require an
 authorized Rust build worker; they have not been compiled or run in this session.
 
+## External wake, submission and checked application
+
+`scheduling::OperationalInput` supplies a trusted admission callback over a
+cloned driver and read-only accepted physical state. The simulation's
+`admit_input` method validates every returned event against the complete queue
+frontier before publishing driver admission state and queued events together.
+Driver refusal, duplicate or retroactive events, and work exhaustion preserve
+the accepted checkpoint. Admission charges work before the callback and each
+queue insertion; failure and snapshot restore never refund it. A true no-op
+leaves the history head unchanged.
+
+This completes an in-memory host round trip: accept a Class-8 wake boundary,
+deliver its frozen observation, submit one bounded command batch, then apply
+Class 9 at the same simulated instant. Submission only schedules the response;
+each command still receives its native precheck, effect or sanitized refusal
+during application. The admission receipt contains evaluator commitments and
+stays with the trusted host. Only delivered observations and command outcomes
+belong on the actor side.
+
+The `interactive_dispatch` example exercises that loop over the real native
+product tank. Its `order` mode installs the bounded policy at time zero; its
+`manual` and `paged` modes choose a direct receiving change from the released
+stock reading. The callback receives an `ActorWake` and explicitly retrieved
+immutable pages, without a full trusted `WakeContext` or live physical state.
+All three use `ordered_dispatch` in `Scenario::External`, which holds the issued
+wake until its matching batch is admitted. Physical advancement while awaiting
+that response refuses. Wrong wake/seat, oversized batch or failed event insertion
+cannot clear the wait. Later wakes are explicitly answered with abstention when
+no control change is requested. The example declares zero simulated latency.
+
+Input admission itself is generic trusted scheduling machinery. A host must
+authenticate seats and enforce its decision-service timing policy; a multi-seat
+host can collect concurrent responses into one bounded admission request and
+must finish all same-time seat batches before application. This does not supply
+the sealed ActorPort/RPC service, an authority grant, or a scored season.
+
+The regression sources cover the real external wake/apply loop, waiting and
+replay guards, input rollback, partial queue admission, charged work stops and
+snapshot continuation. Independent source/API review was completed. Native
+compilation and execution remain pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-world --test interactive_dispatch
+    cargo run --locked -p forl-world --example interactive_dispatch -- order
+    cargo run --locked -p forl-world --example interactive_dispatch -- manual
+
+## Shared admission for direct commands and standing orders
+
+`commands::NativeCommandRuntime` composes the existing decision coordinator and
+native order runtime over one owned control adapter. `NativeCommand::Direct`
+and `NativeCommand::Order` share a single issued wake, whole-batch cap,
+canonical Class-9 move index and successful-move resource ledger. Ordinary
+refusals consume only their move; earlier accepted moves remain accepted.
+Order admission retains its original sanitized code, subcase and exit,
+including 711 for missing expiry or a valid escalation trigger.
+
+Every trusted `CommandScope` declares all physical resources that its rule,
+fallback and reference actions can change. Direct adapters use the same claim
+keys. This deliberately supports different actuator names that reach the same
+tank, unit or budget. The runtime also claims the scope's control state and
+binds the complete scope-to-resource map and policy allowance in its checkpoint.
+There must be 1–63 supplied resource claims per scope; the remaining slot is
+reserved for the scope claim. The host remains responsible for a complete map
+and real authority, envelope and feasibility checks in both adapter paths.
+
+Order claims are derived only after admission against the coordinator's frozen
+wake snapshot and current ownership, id, expiry and capacity checks. Application
+then uses the real order runtime and current physical checks. A rejected order
+cannot reserve resources, consume an order id or publish lifecycle events.
+Install/replace expiry and renewal events leave the adapter only after the
+coordinator accepts the move. The native driver must enqueue them inside the
+same candidate boundary; a later event or queue failure discards all effects.
+
+Autonomous Class-7 execution and Class-1 expiry continue through the native
+order engine. They do not occupy the Class-9 decision ledger. The combined
+lifecycle dispatcher rejects raw operation events, so revocation and its
+immediate checked fallback cannot bypass the shared batch. A successful
+revocation with an infeasible fallback remains an accepted, blocked scope with
+its owner notice; it is not misreported as an unapplied command.
+
+This is an in-memory execution path for BD-159.2 / BD-161. It does not establish
+the sealed ActorPort, authority service, durable obligation queue or qualified
+season runner. Regression sources cover mixed caps, canonical conflicts,
+frozen citations, lifecycle causality and rollback after native mutation.
+Source/API review was completed; native compilation and execution remain
+pending on an authorized RCH worker or DSR host:
+
+    cargo test --locked -p forl-world --test command_admission
+
+## Owner exception wakes and economic attention
+
+`wakes::NativeWakeRuntime` connects accepted native order notices to Class-8
+owner attention. Each declared clock and order trigger at the same seat/time
+joins one immutable wake occurrence. The merged reasons live in the cloned,
+digest-bound runtime, so a later Class-1 or Class-7 notice cannot invalidate a
+payload already queued by a clock. Delivery follows the declared role/seat
+order. The host supplies observation publication at every new wake boundary;
+publication requirements are returned separately from the wake events.
+
+An accepted ordinary delivery spends at most one season credit, regardless of
+how many causes joined it. An exhausted ordinary-only request produces a710
+acknowledgement with exit4 and opens no command context. Mandatory owner notices
+have a separate complete inbox and remain deliverable with zero ordinary
+credits. They remain until authenticated acknowledgement and never disappear
+into a truncated observation delta. Acknowledgement clears no native scope
+block. Capacity/work failures publish no partial inbox, budget charge, receipt
+or wake slot; the enclosing native boundary also rolls back all of this state.
+
+The order runtime now returns only newly emitted notices in each accepted
+`OrderDispatch`/`CommandDispatch`. Replay and refused commands have no notice
+outbox. A notice seals its world, owner, occurrence, importance and whether the
+admitted order actually requested an ordinary response. In particular, an
+ordinary feasible fallback does not request a wake unless its matching trigger
+was authored. Expiry, renewal, revocation, critical conditions and infeasible
+fallbacks retain mandatory delivery independently of those authored triggers.
+
+Class-1 and Class-7 notices can schedule a later Class-8 event at their own
+instant. Class-9 notices become available in the owner inbox immediately after
+acceptance. A later wake requires an explicit host-supplied followup time; the
+runtime never inserts a retrograde event or invents physical advancement.
+Bounded receipts in both the order runtime and wake router prevent reingestion
+or a same-tick fallback retry from resurrecting an acknowledged notice.
+
+`commands::NativeCommandRuntime::issue_wake_with_access` binds the router's
+opaque command permission to exactly one issued seat/wake. A notice-only wake
+permits the built-in `NativeCommand::Abstain`, which calls no action handler
+and claims no resources. Direct actions and all order operations still require
+an admitted ordinary cause: once the allowance is exhausted they refuse710
+individually, before control checks or order lookup. Without an ordinary cause
+but with credits remaining they refuse702. The existing whole-batch move cap,
+citations, canonical order and successful-move resource ledger still apply.
+Failed wake issuance cannot upgrade an outstanding context's permission.
+
+This is a finite, in-memory single-season host component for BD-161. It does not
+declare the canonical durable ObligationQueue, acknowledgement cursors,
+deadlines, paging, generic cascade policy or a complete ActorPort. Full frozen
+actor snapshots remain separate from mandatory payloads; they are not presented
+as bounded observation deltas. No new layer dependency or durable schema is
+introduced. Source regression coverage includes native notice classification,
+coalescing, budget isolation, replay, owner checks, capacity rollback and exact
+wake permissions. Native compilation and execution remain pending on an
+authorized RCH/DSR host:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime --test wake_runtime
+```
+
+## Native external host with exception delivery
+
+`examples/ordered_dispatch.rs` now uses the wake router for every owner wake.
+Declared clocks and accepted order outboxes enter the same router; the driver
+owns its pending slots, inboxes, credits and publication requirements alongside
+the shared command runtime. A lifecycle event at a previously unscheduled time
+adds publication before its checked Class-7 fallback and Class-8 wake. Ordinary
+clock requests beyond the allowance retain their710 delivery metadata without
+creating an economic command context.
+
+External submissions carry mandatory acknowledgements separately from their
+bounded move batch. The simulation stages both native/router acknowledgements
+with command admission and queue insertion. An invalid acknowledgement, stopped
+work or late queue failure restores the entire submission, including earlier
+acknowledgements and the pending wake. A nonempty acknowledgement-only response
+may use the latest authenticated wake after its commands have run: this handles
+immediate Class-9 notices without advancing physics, spending a credit or
+issuing another command context. It never clears a physical scope block.
+
+`interactive_dispatch -- exceptions` declares one ordinary credit and a single
+clock at time zero. The external actor installs a real receiving policy, then
+receives renewal and infeasible-fallback notices through exception wakes alone.
+The expected scenario reaches an actual checked reference hold at hour2;
+attempted direct control and revocation refuse710 while built-in abstention
+and notice acknowledgement remain available. Output comes only from accepted
+owner payloads and sanitized move outcomes. This remains a synthetic scenario
+with declared zero simulated response latency.
+
+Seven integration regression sources cover clock/notice coalescing, expiry at
+hour1.5 with newly generated publication and771g of native product, infeasible
+fallback delivery after the allowance is spent, immediate Class-9 acknowledgement,
+rollback after tentative delivery or acknowledgement, and snapshot forks/restore
+that preserve exact permissions, pending contexts and retained notices. Native
+compilation and execution have not been run here; these remain pending on the
+authorized runner:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_orders --test interactive_dispatch --test exception_wakes --test wake_runtime
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- exceptions
+```
+
+## Bounded observations for an issued native wake
+
+`NativeCommandRuntime::issue_paged_wake_with_access` prepares one frozen actor
+projection and returns a trusted `WakeContext` plus a separate `ActorWake`.
+The external actor receives only `ActorWake`: its logical identity, role and
+bounded first observation page. The full snapshot and page cache remain owned
+by the native host. Each complete value, temporal stamp and exact citation stay
+together in one page; an oversized row fails issuance instead of losing bytes
+or silently dropping evidence. The K-layer page envelope uses the existing
+`ObsDelta` payload cap of at most 4096 bytes, with explicit truncation and a
+continuation cursor. It is a provisional paged full projection, not an
+incremental comparison with the previous wake or a frozen durable schema.
+
+`read_wake_page` checks the host-authenticated seat and its exact latest issued
+wake before interpreting a cursor. Cursors are row offsets at precomputed page
+boundaries, not credentials. A read never consults the live timeline, changes
+the availability or recorded cutoffs, advances time, spends economic wake
+credit, or admits a command. It does spend one external work unit. The final
+page explicitly ends continuation; invalid offsets are errors. Mandatory owner
+notices continue through their separate inbox, outside this byte cap.
+
+Wake issuance stages the decision coordinator and builds every page before
+publishing its context, command permissions and immutable cache together.
+Admission, visible channels and prepared pages consume external work. A work
+stop, channel/page limit, or encoding-size failure preserves the previously
+issued wake and cache. The latest cache remains readable after Class 9, until
+the next successful wake replaces it; successful legacy issuance clears it.
+There is at most one cache per registered seat. Its limits and content are part
+of the evaluator checkpoint, and ordinary owned cloning preserves independent
+forks. The actor digest includes only the delivered first page and metadata.
+
+Source regression cases cover seat/wake authentication before cursor handling,
+read-only retries, failed issuance rollback, stale cache rejection, continued
+notice-only command restrictions and evaluator identity of delivery limits.
+These cases have not been compiled or executed here: the required RCH/DSR
+runner was unavailable. Required native verification remains pending:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test observation_pages
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::paging
+```
+
+## Native actor continuation through a real control decision
+
+The external host now issues paged observations for every allowed Class-8 wake.
+`pending_actor_wake` exposes only the first bounded page; the separate trusted
+`pending_wake` remains available to native host validation. A successful move
+submission clears both pending views together, while acknowledgement-only input
+preserves the pending decision and immutable continuation cache. The declared
+delivery limits are part of the driver checkpoint before the first wake.
+
+`interactive_dispatch -- paged` uses a 1024-byte page payload limit and 64
+explicit synthetic auxiliary channels. These channels are known at time zero
+and sort before the product tank observation, forcing that reading onto a later
+page. The real Class-4 sample still reads the native tank after one hour and is
+released after two hours. The external actor follows each continuation using
+the same authenticated seat and wake, examines only delivered pages, cites only
+the product observation, and submits the real receiving shutdown at Class 9.
+Page reads are metered without consuming an additional economic wake. The
+other interactive modes also use the bounded actor view; mandatory notices
+continue through the independent inbox.
+
+`tests/paged_wakes.rs` supplies seven source regression cases for later-page
+evidence driving physical shutdown, unauthorized/invalid/stopped read inertness,
+frozen pages across Class 9 and later publication, old-wake rejection, independent
+forks and restore, hidden-future release twins, and complete boundary rollback
+when work or page/channel limits prevent issuance. Source and API review and
+whitespace checks completed. Native compilation and execution remain unperformed
+because the required RCH/DSR runner was unavailable; these are pending commands,
+not recorded passes:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test paged_wakes --test interactive_dispatch --test exception_wakes --test scheduled_orders
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example interactive_dispatch -- paged
+```
+
+## Atomic collection of concurrent native actors
+
+`commands::WakeRound` collects one fixed roster of issued actor wakes outside
+the canonical simulation. All participants share a world and wake instant, use
+the supplied role order, and carry their own declared move cap. The host must
+pass the explicit `DecisionServiceModel::m1_zero_latency()` declaration; this
+collector refuses unsupported latency, queue, retry or availability models.
+It does not infer timing from response arrival or wall time. At most 64 seats
+participate, with bounded moves and citations per seat.
+
+Each response names the host-authenticated seat and its exact issued wake.
+Wrong identity, duplicate replies, empty or oversized batches, excess citations
+and work exhaustion leave previously accepted responses intact. Citation order
+is normalized without changing move order. Only a complete roster can produce
+a `CompletedWakeRound`, and preparing that immutable submission is metered and
+retryable. The round identity binds the role table, explicit service model,
+seat caps, logical wakes and delivered first pages. Its checkpoint digest
+orders accepted replies canonically, independently of their arrival order.
+The aggregate belongs to the trusted host; each actor receives only its own
+observation and outcome.
+
+`DecisionCoordinator::queue_round` and `NativeCommandRuntime::queue_round`
+independently require every issued wake at the target instant to be present and
+unsubmitted. Missing, duplicate or unexpected seats, an older unanswered wake,
+an already submitted member, or a malformed batch reject the complete cohort.
+All admissions run on a candidate coordinator. On success, the generated moves
+are already in declared role, seat and original move-index order. The host must
+return them from one `OperationalInput` callback, so a failed insertion also
+restores the entire cohort and its pending wake state.
+
+This distinction applies to history as well as actions: admitting each reply
+separately creates a different chain of `ScheduleChangeReceipt`s for different
+arrival orders. The collector therefore performs no native admission while
+waiting. One complete cohort produces one admission receipt, followed by the
+ordinary per-move Class-9 checks and sanitized outcomes. It grants no authority,
+implements no transport authentication, and makes no full ActorPort or
+overlapping nonzero-latency service claim.
+
+Source cases cover response permutations, full roster coverage, role/seat/move
+order, malformed-last-batch rollback, duplicate and stale response rejection,
+participant bounds, explicit service declarations, metered retries and owned
+clone isolation. Source and whitespace review completed; native compilation
+and test execution remain pending because RCH/DSR was unavailable:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib decisions::rounds
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+```
+
+## Recovering stalled native actor rounds
+
+`WakeRound::new_with_recovery` adds an explicit `WakeRecoveryPolicy` to the
+issued identity: a nonzero wall cap and zero to two permitted redeliveries. This
+is transport recovery under the existing explicit M1 zero-simulated-latency
+model, not an implementation of modeled service latency or provider outages.
+The original `new` constructor remains available for already-complete scripted
+hosts; it makes no timeout-recovery guarantee.
+
+The trusted host supplies `WakeRecoveryInput` events. Elapsed milliseconds are
+measured from the original publication, never from a reconnect, and cannot go
+backward within one seat. Before the cap, a transport failure returns the exact
+saved `ActorWake`, without publishing another observation or spending a wake
+credit. Once the declared redelivery allowance is exhausted, the next failure
+finishes that seat with one built-in `NativeCommand::Abstain`. Reaching the wall
+cap does the same; equality is late. A late batch is discarded before payload
+inspection and retained only as a wall-cap event. The first structurally valid
+on-time batch is final, including when later native admission needs a retry or
+Class 9 refuses an individual action. Duplicate/late calls cannot replace it.
+Raw `accept` is disabled on recoverable rounds so it cannot bypass the cap.
+
+Collection and replay never consult a clock. At most three accepted inputs per
+seat and one independent `HostDeadline` are retained. Rejected requests do not
+grow the log. Every state transition charges work before publishing its reply
+and recovery record together. `recovery_log` takes a bounded owned copy;
+`replay` restores it atomically onto the same fresh issued roster and policy,
+including a partial collection's remaining retries. The host must retain this
+log alongside the native checkpoint because external collection is deliberately
+outside the simulation. Native queue/work failure does not consume either the
+collected responses or the immutable completed submission.
+
+Canonical history and host recovery have separate identities. A round's
+`canonical_digest`, and its `CompletedWakeRound::digest`, bind the final moves
+and timeout conduct, but not elapsed readings or harmless redeliveries.
+`WakeRound::digest` and `CompletedWakeRound::host_digest` also bind transport
+diagnostics. Only the canonical completion belongs in native driver history.
+`completions` identifies each seat's terminal outcome; `wake_timeouts` counts
+timeouts separately from voluntary abstentions. Conduct publishes with atomic
+native admission, never while responses are merely collected.
+
+An independent `HostDeadline` invalidates collection and makes `finish` refuse
+with that distinct error. It invents no seat abstentions or conduct charges.
+It cannot revoke a previously cloned completed submission; the enclosing host
+must suppress admission after its independent execution deadline.
+The caller remains responsible for the enclosing execution/season deadline,
+authentication, live clock sampling and keeping recovery state away from actors.
+These in-memory records are not signed usage receipts or a durable transport
+codec. This advances the native mechanism needed by BD-344; it does not close
+the complete bridge or assert a qualification gate.
+
+Fifteen regression sources cover retry exhaustion, unchanged deliveries,
+deadline races, finality, authentication, independent arrival order, canonical
+identity, partial/complete replay, isolated forks, work-stop atomicity and host
+deadline handling. Source/API review and whitespace checks were completed;
+native compilation and execution remain pending on RCH/DSR:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+```
+
+## Concurrent actors controlling the native product tank
+
+`examples/concurrent_dispatch.rs` connects the complete-round protocol to the
+real native receiving transition. An Hse seat and two Planner seats wake at the
+same three boundaries. Each receives its own bounded `ActorWake`, and the
+underlying measurement and release notice are restricted to the explicitly
+configured reader set. A different seat has no stock channel and cannot reuse
+another seat's wake to retrieve a page.
+
+The external host creates a `WakeRound` after the entire Class-8 boundary is
+accepted. Reply collection and continuation reads leave the native simulation
+unchanged. Physical advancement remains blocked while any cohort is pending.
+Once all seats have responses or timeout abstentions, one `admit_input` call
+checks the exact current roster and schedules every batch together. Admission changes no tank; Class 9
+performs the actual native checks and transitions. A failed callback, work stop
+or queue insertion restores all pending actors and all staged admissions.
+
+Every runnable scenario uses a declared 30,000 ms recovery cap and at most two
+redeliveries. The separate `simulation` fixture retains the original collector
+for legacy tests; `simulation_with_recovery` binds the policy into the driver's
+state and exact issued round. Admission refuses a completion with an extended
+cap or a legacy completion that bypasses recovery. Per-seat timeout counters
+and the canonical completion publish in the same native transaction as the
+command cohort. Transport diagnostics are kept out of the driver digest.
+
+At the released product reading, the example's Hse callback requests a receiving
+stop while both Planners request receiving availability. The configured Hse-first
+order determines the applied claim; later conflicting moves receive 702 naming
+that applied winner. `reverse-replies` changes only transport arrival order. The
+test fixture also supports an explicitly declared alternative role order through
+`PriorityOrder::new`, labelled as sensitivity rather than canonical safety order.
+The ordinary actor callbacks receive only their own pages and wake metadata.
+
+Nine integration regression sources include all six reply permutations under
+both initial event insertion orders, comparing complete native histories,
+admission/boundary receipts, queues, clocks, physical inventories and outcomes.
+They also cover role/seat/index precedence, isolated partial collection, invalid
+and repeated responses, every admission work-stop position, duplicate-event and
+callback rollback, release of a claim after a 510 refusal, snapshot/fork/restore,
+and immutable per-seat observation access. Source/API and whitespace review
+completed; execution remains pending on the required RCH/DSR runner:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test concurrent_dispatch --test interactive_dispatch --test paged_wakes --test scheduled_observations
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- reverse-replies
+```
+
+`tests/recovered_dispatch.rs` adds ten native integration regression sources.
+They cover three all-timeout rounds followed by production through hour three
+(the synthetic 1,542 g witness), a silent Hse seat leaving a claim for a
+responsive Planner, and equal physics with distinct voluntary-abstention and
+timeout conduct. All six reply permutations, both event insertion orders and
+zero to two harmless redeliveries must produce the same complete native history.
+Partial and complete recovery replay reproduce native receipts; snapshot restore
+reinstates pending actors and accepted conduct. First-reply finality, exact-cap
+expiry, exhaustion, host deadline invalidation and recovery-policy substitution
+are covered. Every insufficient admission budget, a callback failure and a
+duplicate generated event must roll back counters and commands together before
+an identical retry. Wrapping test drivers forward physical boundary discovery.
+
+The runnable `timeout-hse`, `timeout-planner`, `all-timeouts` and `retry-hse`
+scenarios use injected host events; they are not a live RPC transport or a
+measurement of provider behavior. Source/API and whitespace checks completed;
+the following native checks remain pending on RCH/DSR:
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test recovered_dispatch --test concurrent_dispatch
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- all-timeouts
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- retry-hse
+```
+
+## Physical edges independent of decision clocks
+
+The native runner includes `OperationalDriver::next_interval_boundary` when
+choosing the next positive physical interval. A driver can discover mandatory
+edges from its actual pinned flowsheet; a long decision clock therefore cannot
+skip a shorter batch or drum transition. Existing clocks, queued events and the
+requested horizon can shorten that interval further. Clock labels appear in
+the scheduling receipt only when their actual clock boundary is reached.
+
+The hook is a pure query over the accepted state and digest-bound driver
+configuration, with discovery work charged to the external meter. Its default
+is `Ok(None)`; wrapping drivers must forward the inner physical query when its
+kernels require it. An edge at or before the accepted cursor returns
+`AdvanceError::InvalidPhysicalBoundary` without publishing any progress. Due
+same-time events execute before a new query because they can change a card or
+phase law. The native `scheduled_dispatch` driver queries its complete pinned
+graph through this hook. Observation, linefill, decision, order and concurrent
+actor wrappers forward that query. Pending actor replies retain their existing
+pause before any inner physical-discovery work is charged.
+
+Physical refinements consume the same boundary limit and work entitlement as
+clock or event boundaries. The existing transaction boundary is unchanged:
+failed physics or an event at the discovered edge rolls back the tentative
+interval, holdups, driver and queue together; earlier accepted edges remain.
+The caller's attempted-work charges remain spent. No extra batch discharge or
+replenished budget is created by stopping, retrying or resuming inside a cycle.
+
+`tests/physical_boundaries.rs` uses a Day clock without an Ops or gas-batch clock
+and expects actual hourly native batch edges, matching physical receipts,
+inventories and energy to the explicitly hourly run. It also covers intermediate
+events and stops, whole-edge rollback, boundary and work exhaustion, and invalid
+driver edges. `tests/scheduled_observations.rs` also exercises the Day-clock
+path through the actual observation adapter. These are regression expectations,
+with Rust compilation and execution pending on an authorized RCH/DSR host:
+
+    RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test --locked -p forl-world --test physical_boundaries --test scheduled_observations --test scheduled_batch_accumulator --test scheduling
+
+This remains a synthetic in-memory execution slice of BD-149 and §25.5. It does
+not certify safe approximation envelopes, full adaptive refinement, scored
+WorldRunner behavior or event-zoom qualification.
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "commands", paths = ["src/commands.rs", "src/commands/**/*.rs"] },
+  { name = "decisions", paths = ["src/decisions.rs", "src/decisions/**/*.rs"] },
+  { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
+  { name = "observations", paths = ["src/observations.rs"] },
+  { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },
+  { name = "wakes", paths = ["src/wakes.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },
   { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },

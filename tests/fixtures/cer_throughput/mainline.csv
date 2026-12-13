@@ -1,0 +1,21 @@
+﻿Date,Month,Year,Company,Pipeline,Key Point,Latitude,Longitude,Direction Of Flow,Trade Type,Product,Throughput (1000 m3/d),Nameplate Capacity (1000 m3/d),Available Capacity (1000 m3/d),Reason For Variance
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",Cromer/Regina,49.756,-101.242,east,import,foreign light,7.460098499999999,,,
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",Into-Sarnia,42.953,-82.372,east,import,foreign light,15.382042233333332,165.0,169.772,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",Into-Sarnia,42.953,-82.372,east,intracanada / export,domestic heavy,21.07993263333333,165.0,169.772,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",Into-Sarnia,42.953,-82.372,east,intracanada / export,domestic light / ngl,62.03963066666667,165.0,169.772,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",ex-Cromer,49.756,-101.242,east,intracanada,domestic light / ngl,65.68037523333334,,,
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",ex-Gretna,49.017,-97.556,east,export,domestic light / ngl,58.69292843333333,512.0,505.863,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",ex-Gretna,49.017,-97.556,east,import,foreign light,7.460098499999999,512.0,505.863,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",ex-Gretna,49.017,-97.556,east,intracanada,domestic light / ngl,59.190714733333344,512.0,505.863,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",ex-Gretna,49.017,-97.556,east,intracanada / export,domestic heavy,318.7655655,512.0,505.863,A
+2026-09-01,9,2026,Enbridge Pipelines Inc.,"Enbridge Canadian Mainline system
+",system,,,,,,,,,

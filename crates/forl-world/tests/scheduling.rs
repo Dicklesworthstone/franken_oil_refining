@@ -518,8 +518,6 @@ fn heating_allowances_follow_event_splits_without_changing_graph_pins() {
     assert_eq!(world.state().process_sequence().graph_digest(), graph);
     assert_ne!(world.state().process_sequence().kernel_digest(), initial_kernels);
     assert_eq!(world.driver().mode(), "distillate");
-    // These assertions qualify only the fixed rate allowance. The fixture's
-    // one-interval gas buffer still does not have clock-independent dynamics.
 }
 
 #[test]

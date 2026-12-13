@@ -23,7 +23,7 @@ pub struct HdsStoichiometry {
     pub hydrogen_per_sulfur: u16,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct HydrotreaterCard {
     pub(super) layout: Digest32,
     pub(super) components: BTreeMap<ComponentIx, HydrotreaterComponent>,

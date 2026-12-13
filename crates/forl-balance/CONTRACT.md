@@ -17,6 +17,7 @@ Checked physical-accounting arithmetic: exact integer apportionment (`IntegerApp
 - `#![forbid(unsafe_code)]` (L-11).
 - K1 Cx-free kernel: no IO, clock, RNG, or `asupersync`.
 - Exact integer arithmetic only for conservation and apportionment; no silent float clamping.
+- Molecular audits conserve each attributed component's bulk elements and ash across inflows, outflows, holdups, and declared sinks unless an `AttributedReactionCard` explicitly accounts for the transformation. Defined-species and trace reaction models cannot reassign attributed rows.
 
 ## Determinism
 

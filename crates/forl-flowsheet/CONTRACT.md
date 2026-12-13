@@ -1,5 +1,32 @@
 # forl-flowsheet
 
+## Connected CDU and gas fractionation under shared utilities
+
+`examples/cdu_gas_plant.rs` connects the real seven-cut `CduKernel` naphtha
+outlet directly to `FractionatorKernel`. The other six CDU draws and both gas
+plant products remain site boundary outputs. Native unit and site audits
+check exact material and energy closure; the graph separately enforces gross
+heating and cooling across both units through the detailed interval interface.
+
+The fixture supplies 50 mol each of butane and pentane plus 1.4 kg attributed
+heavy oil. Its synthetic caloric law and declared product states give 706,000 J
+of CDU cooling. At reflux 1.65, the actual 2.935 kg distillate requires
+3,111,100 J of condenser cooling and the same reboiler heating; zero net column
+heat does not remove either service. A 3,000,000 J shared heating cap refuses
+111. Reflux 1.3 meets the same key recoveries with 30 installed stages and
+2,700,200 J per column service, so that operating point passes the heat limit.
+
+The declared 330 K saturated-liquid naphtha matches the supplied Underwood
+q=1 characterization. Relative volatility, saturation, recoveries and caloric
+data are fixture inputs, not inferred equilibrium or qualified refinery data.
+Six integration tests independently project boundary atoms and product energy,
+exercise heating and cooling limits, vary actual upstream feed, and cover empty
+light feed and inadequate stages. The example prints synthetic-lane labels,
+the accepted receipt, gross services and actual molecular products.
+
+    cargo test --locked -p forl-flowsheet --test network_cdu_gas_plant
+    cargo run --locked -p forl-flowsheet --example cdu_gas_plant -- 1.3 3000000
+
 ## Duration-aware feed and utility allowances (BD-120 / BD-154 partial)
 
 `with_rate_envelopes` adds explicit physical rates to the graph: maximum gross
@@ -107,8 +134,25 @@ input and output. Thus a cooling duty cannot conceal an overloaded steam
 service, and generation cannot erase gross drive demand. Heat recovery requires
 an explicit physical unit or service model; shaft work is electrical demand
 only if a supplying card models that conversion. The present kernel interface
-exposes one signed net heat and work term per unit, so simultaneous services
-inside one unit require a more detailed unit/service representation.
+retains signed net heat and work for first-law closure. Detailed kernel
+evaluations additionally supply nonnegative heating, cooling, shaft-work input
+and shaft-work output amounts. A reboiler and condenser inside one unit therefore
+consume their separate shared services even when the unit's net heat is zero.
+
+Every evaluation's gross differences must exactly reproduce its signed Q/W;
+an inconsistent declaration refuses 103 even when no capacity passport exists.
+Each direction uses u64 joules, signed differences use i128, and site service
+totals use checked i128 sums. Legacy evaluators default to the existing
+one-direction-per-signed-term interpretation. Clocked detailed evaluation keeps
+the actual interval endpoints, and error adapters preserve the complete service
+witness. Recycle trial demands remain numerical trials; only the accepted
+converged demand is tested against absolute and rate-based capacities.
+
+The complete per-unit demands are retained in `FlowsheetReceipt::unit_utilities`.
+Every simultaneous pair is bound into the receipt even for an unconstrained
+unit. Existing net-only receipt bytes remain unchanged: their signed Q/W is
+already bound by the independent energy audit. A refused service balance or
+capacity publishes no products, holdups, sequence totals or accepted history.
 
 A shared demand above its capacity returns `RunError::UtilityCapacity`, refusal
 111, with its passport, direction, actual usage and maximum. No products,
@@ -1009,11 +1053,42 @@ workspace remained available. Native compilation and test execution were not
 available because no authorized remote worker was configured; these tests are
 regression coverage to run, not claimed passing evidence.
 
+## Mandatory physical interval edges
+
+`FlowsheetGraph::next_interval_boundary` asks each pinned native kernel for its
+first mandatory physical edge after the supplied simulation instant. It checks
+the complete kernel roster and exact `KernelSpec` pins before querying any unit,
+charges one work unit per queried kernel, and returns the earliest edge only
+after every query succeeds. Missing, extra or replaced kernels refuse. An edge
+at or before the cursor gives `RunError::NonFutureBoundary`; it cannot stall a
+runner or silently disappear from the requested interval. A work stop preserves
+the charges already made and returns no partial minimum.
+
+`UnitKernel` supplies a default of no declared physical edge. Clocked kernels
+must expose their actual transition law, retain their own crossed-edge checks,
+and bind that law and its parameters into their existing card. `MapError`
+forwards the query. The native batch accumulator exposes its cycle edges with
+widened signed-clock arithmetic, including negative anchors and the final
+representable edge. It returns `None` when no future edge fits the clock domain.
+
+This query does not evaluate material, divide an integrated feed, change a
+holdup or certify an approximation between transitions. The caller chooses the
+minimum of the returned edge, its clocks, queued events and requested horizon,
+then integrates the actual shorter interval. It is the exact event-timing
+substrate of plan §25.5, not full goal-oriented error estimation or scored
+event-zoom qualification.
+
+Regression sources cover multiple units, complete pin validation, rejected
+partial minima, exhaustion, `MapError`, shifted cycles and the full signed time
+domain. Execution is pending on the required RCH/DSR runner:
+
+    cargo test --locked -p forl-flowsheet --test interval_boundaries
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "flowsheet", paths = ["src/audit.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
 ]
 ```

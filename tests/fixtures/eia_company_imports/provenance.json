@@ -1,0 +1,36 @@
+{
+  "schema": "forl.source-fixture.v1",
+  "source_id": "SRC:EIA-08",
+  "source_url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_09/data/import.xlsx",
+  "retrieved_on": "2026-12-08",
+  "source_blake3": "blake3:7d1a8067a1730f992e675f9891defbcdc70decbfc22979733754d73b31323d9f",
+  "source_bytes": 155531,
+  "fixture_blake3": "blake3:f975ebae5a40526e429c7c1f8509048f33a7dbb2951a5799d0cc196936127abc",
+  "fixture_bytes": 6173,
+  "period": "2026-09",
+  "rows": 12,
+  "source_worksheet_rows": [
+    2,
+    25,
+    38,
+    43,
+    53,
+    64,
+    114,
+    166,
+    209,
+    302,
+    738,
+    806
+  ],
+  "attribution": "Source: U.S. Energy Information Administration, Form EIA-814 Company Level Imports.",
+  "transformation": "Public development excerpt, not a sealed holdout. Twelve complete IMPORTS records plus the original header; numeric XML lexemes, cell types, styles and worksheet row numbers are unchanged. Shared-string indices are remapped to an excerpt table. Standard package metadata replaces unrelated workbook metadata. This excerpt is not the full publisher edition or an independent control total.",
+  "crude_rows": 9,
+  "crude_volumes_by_processing_padd": {
+    "1": "8",
+    "2": "1013",
+    "3": "6080",
+    "4": "344",
+    "5": "34"
+  }
+}

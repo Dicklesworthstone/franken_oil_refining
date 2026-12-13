@@ -5,7 +5,7 @@
 //! or shaft-work demands over one accounting interval. Opposite directions do
 //! not cancel: heat rejection is not an implicit source of useful process heat.
 
-use crate::network::{Digest32, Encoder, KernelOutput, PassportId, UnitId};
+use crate::network::{Digest32, Encoder, PassportId, UnitId, UnitUtilityDemand};
 use crate::{FlowsheetGraph, RunError};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,15 +30,13 @@ impl UtilityKind {
         }
     }
 
-    fn demand_j(self, output: &KernelOutput) -> i128 {
-        // Widen before negating: i64::MIN is a valid signed energy term.
-        let directed = match self {
-            Self::Heating => i128::from(output.heat_into_unit_j),
-            Self::Cooling => -i128::from(output.heat_into_unit_j),
-            Self::ShaftWorkInput => -i128::from(output.shaft_work_by_unit_j),
-            Self::ShaftWorkOutput => i128::from(output.shaft_work_by_unit_j),
-        };
-        directed.max(0)
+    fn demand_j(self, demand: &UnitUtilityDemand) -> i128 {
+        i128::from(match self {
+            Self::Heating => demand.heating_j,
+            Self::Cooling => demand.cooling_j,
+            Self::ShaftWorkInput => demand.shaft_work_input_j,
+            Self::ShaftWorkOutput => demand.shaft_work_output_j,
+        })
     }
 }
 
@@ -164,7 +162,7 @@ impl FlowsheetGraph {
 
     pub(crate) fn check_utility_capacities<E>(
         &self,
-        outputs: &BTreeMap<UnitId, KernelOutput>,
+        demands: &BTreeMap<UnitId, UnitUtilityDemand>,
         rate_capacities: &[UtilityCapacity],
     ) -> Result<Vec<UtilityUsage>, RunError<E>> {
         let mut usage = Vec::with_capacity(self.utility_capacities.len() + rate_capacities.len());
@@ -172,7 +170,7 @@ impl FlowsheetGraph {
             let mut used_j = 0i128;
             for unit in &capacity.units {
                 used_j = used_j
-                    .checked_add(capacity.kind.demand_j(&outputs[unit]))
+                    .checked_add(capacity.kind.demand_j(&demands[unit]))
                     .ok_or(RunError::ArithmeticOverflow)?;
             }
             if used_j > capacity.maximum_j {

@@ -131,6 +131,12 @@ impl ReleaseEvidence {
         self.payload
     }
 
+    /// The archived evidence artifact binding this identified release to its
+    /// bytes. Durable captures retain it rather than retaining only the label.
+    pub fn evidence(&self) -> Digest32 {
+        self.evidence
+    }
+
     pub fn availability(&self) -> AvailabilityInterval {
         self.availability
     }
@@ -497,10 +503,21 @@ pub struct ExploratoryRead<'a> {
     pub gate_eligible: bool,
 }
 
-/// Every recorded vintage, by source.
+/// The canonical row and normalized declared lineage of one accepted id. A
+/// republication may omit the canonical row's correction link, so its own
+/// declared lineage must remain available when the same id is recorded again.
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct VintageIdentity {
+    kept: VintageId,
+    supersedes: Option<VintageId>,
+}
+
+/// Every recorded vintage, by source, including the identities of republications
+/// folded into canonical rows.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct VintageLedger {
     sources: BTreeMap<SourceId, Vec<IngestVintage>>,
+    identities: BTreeMap<SourceId, BTreeMap<VintageId, VintageIdentity>>,
 }
 
 impl VintageLedger {
@@ -508,18 +525,52 @@ impl VintageLedger {
         Self::default()
     }
 
-    /// One source's vintages, in recording order.
+    /// One source's canonical vintages, in recording order. Republication ids
+    /// remain valid correction targets even though they have no separate row.
     pub fn vintages(&self, source: &SourceId) -> &[IngestVintage] {
         self.sources.get(source).map_or(&[], Vec::as_slice)
     }
 
-    /// File a vintage. Unchanged observed bytes are a republication: receipts accumulate, release evidence is never
-    /// displaced by a first fetch, and the earliest evidence of the same kind is kept. A corrected file must name the
-    /// vintage it supersedes and carry other bytes. Recording a vintage again, even after a republication was folded
-    /// into it, is idempotent, and reusing its id for other bytes, another parser or another lineage is a misuse.
-    pub fn record(&mut self, vintage: IngestVintage) -> Result<Recorded, IngestError> {
-        let list = self.sources.entry(vintage.source.clone()).or_default();
-        if let Some(same) = list.iter_mut().find(|v| v.vintage == vintage.vintage) {
+    /// File a vintage. Unchanged observed bytes under the same parser are a
+    /// republication: receipts accumulate, release evidence is never displaced
+    /// by a first fetch, and the earliest evidence of the same kind is kept.
+    /// Every accepted id remains a valid correction target; stored correction
+    /// links name canonical rows. A corrected file must carry different bytes.
+    /// Recording any accepted id again is idempotent, and reusing it for other
+    /// bytes, another parser, payload kind or declared lineage is a misuse.
+    /// Identical bytes in distinct correction lineages require an explicit
+    /// predecessor to disambiguate a new republication id. Refusal is atomic.
+    pub fn record(&mut self, mut vintage: IngestVintage) -> Result<Recorded, IngestError> {
+        let source = vintage.source.clone();
+        let id = vintage.vintage.clone();
+        let supersedes = if let Some(previous) = vintage.supersedes.as_ref() {
+            let Some(identity) = self
+                .identities
+                .get(&source)
+                .and_then(|ids| ids.get(previous))
+            else {
+                return Err(IngestError::Misuse {
+                    detail: format!(
+                        "vintage {id} supersedes {previous}, which is not recorded for {source}"
+                    ),
+                });
+            };
+            Some(identity.kept.clone())
+        } else {
+            None
+        };
+        let list = self.vintages(&source);
+        if let Some(identity) = self
+            .identities
+            .get(&source)
+            .and_then(|ids| ids.get(&id))
+            .cloned()
+        {
+            let index = list
+                .iter()
+                .position(|v| v.vintage == identity.kept)
+                .expect("every accepted identity has a canonical row");
+            let same = &list[index];
             // The same id for the same bytes, parser and lineage is the same vintage again: an observed payload folds
             // in the new evidence, and a reconstructed one must match exactly.
             let same_kind = match (&same.payload, &vintage.payload) {
@@ -529,11 +580,15 @@ impl VintageLedger {
             if same_kind
                 && same.bytes == vintage.bytes
                 && same.parser == vintage.parser
-                && same.supersedes == vintage.supersedes
+                && identity.supersedes == supersedes
             {
-                let kept = same.vintage.clone();
-                same.absorb(vintage);
-                return Ok(Recorded::Republication { kept });
+                self.sources
+                    .get_mut(&source)
+                    .expect("every accepted identity has a source")[index]
+                    .absorb(vintage);
+                return Ok(Recorded::Republication {
+                    kept: identity.kept,
+                });
             }
             return Err(IngestError::Misuse {
                 detail: format!(
@@ -542,15 +597,11 @@ impl VintageLedger {
                 ),
             });
         }
-        if let Some(previous) = vintage.supersedes.clone() {
-            let Some(old) = list.iter().find(|v| v.vintage == previous) else {
-                return Err(IngestError::Misuse {
-                    detail: format!(
-                        "vintage {} supersedes {previous}, which is not recorded for {}",
-                        vintage.vintage, vintage.source
-                    ),
-                });
-            };
+        if let Some(previous) = supersedes.as_ref() {
+            let old = list
+                .iter()
+                .find(|v| &v.vintage == previous)
+                .expect("every accepted predecessor has a canonical row");
             if old.bytes == vintage.bytes {
                 return Err(IngestError::Misuse {
                     detail: format!(
@@ -559,22 +610,49 @@ impl VintageLedger {
                     ),
                 });
             }
-            list.push(vintage);
-            return Ok(Recorded::Correction {
-                supersedes: previous,
+        }
+        let republication = if vintage.is_observed() {
+            let mut candidates = list.iter().enumerate().filter(|(_, v)| {
+                v.is_observed()
+                    && v.bytes == vintage.bytes
+                    && v.parser == vintage.parser
+                    && (supersedes.is_none() || v.supersedes == supersedes)
             });
-        }
-        if vintage.is_observed()
-            && let Some(kept) = list
-                .iter_mut()
-                .find(|v| v.is_observed() && v.bytes == vintage.bytes)
-        {
-            let id = kept.vintage.clone();
-            kept.absorb(vintage);
-            return Ok(Recorded::Republication { kept: id });
-        }
-        list.push(vintage);
-        Ok(Recorded::New)
+            let first = candidates.next().map(|(index, _)| index);
+            if candidates.next().is_some() {
+                return Err(IngestError::Misuse {
+                    detail: format!(
+                        "vintage {id} of {source} matches multiple correction lineages; name the predecessor explicitly"
+                    ),
+                });
+            }
+            first
+        } else {
+            None
+        };
+        let (kept, recorded) = if let Some(index) = republication {
+            let kept = list[index].vintage.clone();
+            self.sources
+                .get_mut(&source)
+                .expect("a republication has a recorded source")[index]
+                .absorb(vintage);
+            (kept.clone(), Recorded::Republication { kept })
+        } else {
+            vintage.supersedes = supersedes.clone();
+            let recorded = match &supersedes {
+                Some(previous) => Recorded::Correction {
+                    supersedes: previous.clone(),
+                },
+                None => Recorded::New,
+            };
+            self.sources.entry(source.clone()).or_default().push(vintage);
+            (id.clone(), recorded)
+        };
+        self.identities
+            .entry(source)
+            .or_default()
+            .insert(id, VintageIdentity { kept, supersedes });
+        Ok(recorded)
     }
 
     /// The confirmation read (§49.6): of the observed payloads `mode` can read by `t_dec`, and that no other such

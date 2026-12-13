@@ -101,7 +101,7 @@ forks them.
 | [`deep_research_prompt.md`](deep_research_prompt.md), [`deep-research-result-chatgpt.md`](deep-research-result-chatgpt.md) | The original deep-research brief and its result. |
 | [`planning/idea_wizard/`](planning/idea_wizard/) | The idea-generation pass (30 ideas narrowed to 5, then expanded to 15). |
 | [`AGENTS.md`](AGENTS.md) | Project-local agent instructions: single-branch `main`/`master` policy (no git worktrees), fail-closed `rch`/`dsr` execution, layering invariants, `xtask` gates, and bead closing rules. |
-| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace (19 members): WK0 substrate crates `forl-types`, `forl-registry`, `forl-runtime`, `forl-store`, `forl-src`; S0/K0 foundations `forl-qty`, `forl-wire`, `forl-claim`, `forl-clock`; material, unitops, emissions, tankage, flowsheet, and world crates `forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`, `forl-unitops`, `forl-emissions`, `forl-tankage`, `forl-flowsheet`, `forl-world`; and `xtask` (`lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps`, `lint milestone`, `lint refusals`, `lint registries`, `lint gates`, `lint wip`, `archive verify`, `lint all`, `receipt validate`, `receipt verify-fsleaf`). One asupersync pin (`=0.7.0`) and provisional toolchain `nightly-2026-08-31`. Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
+| [`Cargo.toml`](Cargo.toml), [`crates/`](crates/), [`xtask/`](xtask/), [`rust-toolchain.toml`](rust-toolchain.toml) | The main Rust workspace includes the substrate, material, assay, processing, tankage, flowsheet and world crates, the planning model `forl-plan`, the optimizer and independent checker `forl-opt`, and `xtask` (`lint unsafe`, `lint deps`, `lint close-reasons`, `check-deps`, `lint milestone`, `lint refusals`, `lint registries`, `lint gates`, `lint wip`, `archive verify`, `lint all`, `receipt validate`, `receipt verify-fsleaf`). One asupersync pin (`=0.7.0`) and provisional toolchain `nightly-2026-08-31`. Set `$BUILD_SSD`; `CARGO_TARGET_DIR` is derived from it (`scripts/env/forl_cargo_env.sh`). |
 | [`forecasts/wk0/`](forecasts/wk0/) | The WK0 forecast ledger, which is append-only. It holds the declared format, the frozen questions, the KILL-RET-LEDGER pre-registration, the registration bodies, their RFC 3161 receipts, the commit index and the admission envelopes. Baseline inputs are recorded by locator and digest; the bytes are kept outside git. |
 | [`scripts/`](scripts/) | WK0 tools: the archive capturers and the durable-store check (`archive/`), the forecast ledger and the registration driver (`forecast/`), the owner-ruling checker and the registry-lock draft check (`owner/`), the close-time receipt writer and the pre-lint re-verification (`beads/`), the delivery, budget and counsel tools (`delivery/`, `budget/`, `counsel/`), and the end-to-end scripts (`e2e/`). |
 | [`registries/`](registries/), [`evidence/`](evidence/), [`docs/`](docs/) | The registries: archive snapshots, owner rulings, premise attribution, the crate table (`crates.toml`), the milestone manifests (`milestones.toml`), the non-suite dependency allow-list (`deps_allowlist.toml`; the ban policy is the root `deny.toml`), the close-reason policy (`close_policy.toml`), the human budget and the counsel rows. They hold locators and digests only, never archived bytes. Also the per-bead evidence logs, the owner packet, the WK0 archive runbook (`docs/delivery/wk0_archive.md`), and the delivery and counsel documents. |
@@ -111,6 +111,555 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Choose hydrotreater severity under competing sulfur and nitrogen limits
+
+The [two-bed train](crates/forl-flowsheet/examples/hydroprocessing.rs) sends
+the complete sulfur-removal effluent to a nitrogen-removal bed. The second
+bed sees the remaining H₂ and its dilution by H₂S. Oil separation, water
+washing, gas release and sour-water stripping follow in the same graph.
+
+For a fixed 1.6 mol H₂ charge, the synthetic example has these calculated
+regression targets. The first bed consumes two H₂ per sulfur atom removed.
+The second consumes four H₂ per nitrogen atom removed.
+
+| First bed | Oil sulfur left | Oil nitrogen left | H₂ spent by first bed | H₂ spent by second bed |
+|---|---:|---:|---:|---:|
+| 600 K | 0.50 mol | 0.10 mol | 1.00 mol | 0.60 mol |
+| 640 K | 0.20 mol | 0.25 mol | 1.60 mol | 0.00 mol |
+
+The [campaign](crates/forl-flowsheet/src/hydroprocessing.rs) tries the supplied
+temperatures from lowest to highest. Each trial runs the whole plant with the
+same opening state. It checks both elemental limits on the mass of the final
+separated oil. With a critical wash window installed, either excessive
+NH₃ × H₂S in the treated gas or excessive paired uptake per mole of wash
+water also rejects the trial. A rejected trial spends computation but leaves
+the process clock, accepted inventory, catalyst exposure and cumulative energy
+unchanged.
+
+The [supply search](crates/forl-flowsheet/src/hydroprocessing/supplies.rs)
+tries complete draw combinations in caller preference order. Each alternative
+starts from the same offered stocks. Audited splitters return unused gas,
+wash water and steam with their share of the enthalpy. Only the accepted
+withdrawals enter the process balance.
+
+For several shifts, the [schedule search](crates/forl-flowsheet/src/hydroprocessing/schedule.rs)
+can revisit an earlier feasible draw. Each valve receives one parcel for
+the entire schedule. The next shift starts with exactly what the preceding
+shift left, including contaminants and signed flow enthalpy. Fixed oil
+charges arrive separately each hour. Only a complete feasible path advances
+the campaign. Search follows the supplied preference order with a shared
+work budget and can require exponentially many trials.
+
+The two-hour example starts with 5 mol H₂, 60 mol wash water and 9 mol
+steam. Both alternatives use 600 K then 605 K. The calculated nitrogen
+levels below illustrate why a locally acceptable draw can fail the second
+hour's 700 ppmw limit. The wash screen is diagnostic for this comparison.
+
+| H₂ supplied in hours 1 and 2 | Hour 1 oil N | Hour 2 oil N | Schedule |
+|---|---:|---:|---|
+| 3.4 then 1.6 mol | ≈459 ppmw | ≈949 ppmw | Rejected |
+| 2.5 then 2.5 mol | ≈529 ppmw | ≈545 ppmw | Feasible |
+
+```bash
+# Run through an authorized RCH worker or DSR build host.
+# Arguments are H2 micromoles, first-bed kelvin, wash and steam micromoles.
+cargo run --locked -p forl-flowsheet --example hydroprocessing -- 1600000 600
+cargo run --locked -p forl-flowsheet --example hydroprocessing -- 1600000 640
+cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- aging
+# Other disruption modes include scarce, capacity and budget.
+cargo run --locked -p forl-flowsheet --example hydroprocessing_campaign -- wash
+cargo run --locked -p forl-flowsheet --example hydroprocessing_supplies
+cargo run --locked -p forl-flowsheet --example hydroprocessing_schedule -- greedy
+cargo run --locked -p forl-flowsheet --example hydroprocessing_schedule
+cargo test --locked -p forl-unitops --test bd_114 --test network_hydrotreater --test hdn --test network_hdn --test effluent
+cargo test --locked -p forl-flowsheet --test network_hydroprocessing --test hydroprocessing_campaign --test hydroprocessing_supplies
+cargo test --locked -p forl-flowsheet --test hydroprocessing_schedule
+```
+
+The hourly campaign accelerates catalyst aging for illustration. It represents
+each fixed charge with the projected closing activity of the first bed. Phase
+routes, constant-flow wash coefficients and integrity limits are synthetic.
+The examples carry no product release or equipment integrity authority.
+Native compilation and execution of these targets await an authorized worker.
+
+## Follow the same oil charge through sulfur recovery and the stack
+
+The [coupled sulfur train](crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs)
+uses the wet sour-water stripper overhead as its entire acid feed. One finite
+air supply serves both the furnace and the incinerator. The furnace first
+allocates oxygen to ammonia, then meters the requested fraction of the
+hydrogen sulfide oxidation demand for a 2:1 H₂S to SO₂ ratio. Three Claus
+stages recover sulfur. Only the incinerator outlet enters the physical air
+emissions ledger. Residue gas and flash gas leave as separate recovery
+streams, and unrecovered acid in stripped water stays in that water.
+
+The [integrated dispatch example](crates/forl-flowsheet/examples/hydroprocessing_dispatch.rs)
+applies four screens to each candidate shift in this same graph. It checks
+sulfur and nitrogen in the separated oil, wash conditions, NH₃ and H₂S in
+the stripped liquid, and NH₃, H₂S and SO₂ mass at the final stack. A steam
+outage can leave unacceptable water even when the oil meets both targets.
+With no air, reduced sulfur can reach the stack. The third choice sends
+full steam and half the offered air. Each of two hours has a new finite
+supply. Only accepted hours contribute to the cumulative emissions.
+
+The water limits apply to whole molecules per mass of actual solution.
+The stack limits apply to total mass per charge, so extra air cannot dilute
+a failure. The example uses illustrative bounds and a dry O₂/N₂ air supply.
+
+```bash
+# On an authorized worker, compare normal operation and loss of air.
+# Arguments are H2, steam, O2 in micromoles, trim percent and capacity in nmol S.
+cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur
+cargo run --locked -p forl-flowsheet --example hydroprocessing_sulfur -- 2500000 4500000 0
+cargo run --locked -p forl-flowsheet --example hydroprocessing_dispatch
+cargo test --locked -p forl-unitops --test claus_air
+cargo test --locked -p forl-flowsheet --lib --test hydroprocessing_sulfur --test hydroprocessing_water --test hydroprocessing_dispatch
+```
+
+The example reports oil composition, intermediate species inventories,
+recovered sulfur and final SO₂ and H₂S masses. It uses synthetic temperatures
+and conversions, with no amine loop, tail-gas recycle or permit assessment.
+
+## What changes when heavier, higher-sulfur crude arrives?
+
+The [crude swap example](crates/forl-flowsheet/examples/crude_slate.rs)
+compares two lots of light sweet crude with two lots of heavy sour crude.
+Each lot has the same overhead carbon charge and its own measured residue.
+The lots differ in total mass. Compare the change in contribution **within**
+each grade when relaxing a capacity. The example omits acquisition costs.
+
+Each synthetic assay splits at 565 °C. Its overhead feeds the sulfur train
+with a twelfth unit that polishes wash residue gas using fresh aqueous MEA.
+Rich solvent leaves for off-site treatment. Two operating modes pair 1.5
+or 2.5 mol hydrogen with 0.05 or 0.10 mol active MEA. Oil earns the higher
+price only if it meets both sulfur and nitrogen limits. Each lot's residue
+can go to the delayed coker or leave as a direct sale. The coker uses
+illustrative carbon residue values of 12 and 20 wt% for the two grades.
+
+The [optimizer](crates/forl-flowsheet/src/slate.rs) chooses routes jointly
+under period limits. It prices measured products and resource draws in
+microdollars. The [comparison](crates/forl-flowsheet/src/slate/relief.rs)
+independently relaxes the sulfur chain and the coker. A second set of solves
+requires zero gain when all limits have spare capacity. For each selected
+plan the [sulfur balance](crates/forl-flowsheet/examples/crude_slate/settlement.rs)
+tracks the whole crude through oil, gas, water, rich solvent, recovered
+sulfur, stack and the selected bottoms outlet.
+
+With these prices and modes the lower hydrogen charge should miss the heavy
+oil nitrogen target. The coker fits both light residues or one heavy residue.
+These are finite choices and illustrative prices. This diagnostic confers
+no sealed-world qualification or operating authorization.
+
+```sh
+# On an authorized worker
+cargo run --locked -p forl-flowsheet --example crude_slate
+cargo test --locked -p forl-flowsheet --test bd_122 --test slate_optimizer --test slate_relief --test slate_valuation
+cargo test --locked -p forl-flowsheet --test hydroprocessing_parcel --test hydroprocessing_amine
+cargo test --locked -p forl-unitops --test slate --test coker_parcel
+```
+
+## What is another cargo worth with a purchase already committed?
+
+The [crude bids example](crates/forl-flowsheet/examples/crude_bids.rs)
+compares a delivered light offer at $82/bbl, an FOB heavy offer at $75/bbl
+and buying nothing. A committed light parcel runs in the first hour. The
+new lot can run with it or wait in a separate tank until the next hour,
+when the coker is down. Both grades are small synthetic laboratory charges.
+The example converts actual received mass to volume with the same synthetic
+densities as the compatibility screen and rounds once to the nearest µbbl.
+
+The [receiving model](crates/forl-flowsheet/examples/crude_slate/receiving.rs)
+checks the filling path, measures stock and verifies full withdrawals by
+origin. Shared storage can fail during filling even if the final blend
+would be compatible. The bids use segregated tanks so the original assays
+still describe the two feeds.
+
+The [procurement calculation](crates/forl-flowsheet/src/slate/procurement.rs)
+first optimizes the commitments alone. For each offer it repeats the solve
+with that parcel required and its invoice set to zero. Both lots can change
+routes. Coking heavy residue can displace a committed light residue sale
+from the coker to the lower-valued fuel oil outlet. The change in total
+contribution captures that loss. The example subtracts quality risk and
+any buyer-paid freight once, then compares per-barrel headroom. A lead
+of exactly $0.25/bbl remains unresolved. The resolving price is the highest
+tick that beats every alternative by more than that margin.
+
+The four scenarios cover normal capacity, scarce hydrogen, deferred processing
+and a tank too small for the heavy offer. Periods have independent capacity
+limits and fixed commitments. The example supplies synthetic forward prices,
+program charges and processing modes. It excludes storage costs, changing
+inventory quality and interperiod utility transfers.
+
+```sh
+# On an authorized worker
+cargo run --locked -p forl-flowsheet --example crude_bids
+cargo test --locked -p forl-flowsheet --lib --test slate_portfolio --test slate_procurement --test crude_bids
+```
+
+## Should the refinery hold clean oil for a heavy cargo?
+
+The [two-period planning example](crates/forl-flowsheet/examples/refinery_plan.rs)
+commits a light charge now and offers a heavy charge next period. It uses the
+synthetic assays, measured treatment outputs, coker yields and forward price
+strips from the crude studies above. A sale earns its channel price once.
+The planner can store clean light product, draw from segregated tanks to
+meet both sulfur and nitrogen limits, or export the remaining oil.
+
+The [campaign](crates/forl-plan/src/production.rs) schedules both distillate
+and residue from every purchase. The [batch solver](crates/forl-opt/src/lattice.rs)
+runs whole charges through the plant while allowing divisible blend draws.
+The [valuation](crates/forl-opt/src/displacement.rs) repeats the optimization
+with and without the offer. Both cases can change the earlier storage plan.
+The highest profitable price tick must beat buying nothing by a strictly
+positive amount.
+
+Expected choices for the synthetic offer of 1,070,000 microUSD per charge
+follow from the supplied operating modes and forward prices.
+
+| Heavy hydrogen allowance | Carry cost in microUSD/kg | Whole-charge decision |
+|---|---:|---|
+| 1.5 mol | 10,000 | Hold light oil, buy heavy, run lean and blend to the nitrogen limit |
+| 2 mol | 10,000 | Keep the same plan. The extra hydrogen cannot upgrade a whole lot |
+| 2.5 mol | 10,000 | Sell light oil early and run the heavy charge in deep treatment |
+| 1.5 mol | 500,000 | Sell light oil early and decline the heavy cargo |
+
+The [port model](crates/forl-plan/src/landing.rs) adds a single unloading
+berth, dedicated raw tanks and tide windows. The light commitment takes the
+first slot. Low water at the second slot excludes the heavy ship. At high
+water a 30,000 microUSD waiting charge exceeds the benefit of buying it in
+the limited-hydrogen case. Every receipt precedes the corresponding
+withdrawals, so draining a tank later cannot conceal an overfill.
+
+## How much is a faster sulfur assay worth?
+
+The [assay study](crates/forl-opt/examples/assay_value.rs) buys a whole
+cargo on day 1 and chooses polishing and export volumes on day 3. Two
+equally likely grades compete for the same limited polishing capacity.
+The [decision table](crates/forl-opt/src/policy.rs) uses only public
+observations released by the decision time. A missing or unexpected
+observation outside the planned histories stops dispatch.
+
+By hand, the example earns $400 on sweet and loses $200 on sour when the
+assay arrives on day 2. The expected return is $100. A day-1 release lets
+the buyer decline sour and raises expected return to $200, so paying $80 to
+expedite the test adds $20. Waiting until day 4 leaves both operating
+decisions committed before the assay and makes declining the cargo optimal.
+
+```sh
+# On an authorized RCH worker or DSR build host
+cargo run --locked -p forl-flowsheet --example refinery_plan
+cargo run --locked -p forl-opt --example assay_value
+cargo test --locked -p forl-flowsheet --test refinery_plan --test slate_bounds
+cargo test --locked -p forl-claim filtration
+cargo test --locked -p forl-plan -p forl-opt --all-targets
+cargo test --locked -p forl-plan --doc
+```
+
+The [reference simplex](crates/forl-opt/src/reference.rs) is intended for
+small studies. It uses a bounded dense tableau and fails if a reduced
+rational exceeds the signed 128-bit range. The [checker](crates/forl-opt/src/check.rs)
+recomputes bounds on the original sparse rows. The [plan report](crates/forl-opt/src/report.rs)
+separates the optimization gap, the cost of enforcing batches, externally
+supplied sampling uncertainty and forecast calibration. The
+[inventory close](crates/forl-plan/src/terminal.rs) compares realizable
+outlet values with independent marks. A separate [pooling study](crates/forl-opt/src/pooling.rs)
+enforces one common recipe from two source stocks across all outlets in one
+period and bounds the profit of intermediate recipes.
+
+These studies use synthetic data, fixed operating points and linear
+quality limits. They confer no production solver qualification, plant
+calibration or operating authority.
+
+## Run a clocked coke campaign against finite feed and pit capacity
+
+`coker_campaign` connects two conserving L0 reaction kernels to four actual
+drum holdups and a capacity-limited coke receiver. Each pair follows the nine
+supplied phases; converted coke remains in its drum until Cut finishes.
+Continuous products leave through actual flowsheet outlets. Only a Day
+decision clock is registered: the native kernels expose shorter mandatory
+physical edges, and the scheduler splits the real feed draws there.
+
+```bash
+# Run on an authorized RCH worker or DSR build host.
+cargo run --locked -p forl-world --example coker_campaign
+# Hours, coke-pit capacity (g), per-drum capacity (g).
+cargo run --locked -p forl-world --example coker_campaign -- 72 1000 300
+cargo run --locked -p forl-world --example coker_campaign -- 72 2000 191
+```
+
+The declared synthetic bookkeeping reaction is C2H6 → CH4 + H2 + C, with
+one mole of feed per hour per pair, a 16-hour Fill in a 32-hour cycle, and
+offsets of 0, 16, 8 and 24 hours. All drums start empty. The independently
+calculated regression expectation is a first 96 g cut at hour 20, followed
+by 192 g cuts at hours 28, 36, 44, 52, 60 and 68. At hour 72, the expected
+pit stock is 1,248 g and retained coke is 480 g. These are synthetic
+known-answer expectations; the new Rust targets await RCH/DSR execution.
+
+A full receiver rejects the whole candidate boundary, preserving feed
+stocks, reaction state, retained coke, time and queue. The regression source
+then lifts previously accepted coke through native logistics and retries
+the pending cut. Separate drum-pair heating/cooling and directed PV work
+remain visible even when their signed totals cancel.
+
+The example prints its synthetic lane and physical receipts. It does not
+model steam/quench supplies, transient drum thermodynamics, decoking
+emissions, custody/title, calibrated coker yields or a scored gym. See the
+[unit contract](crates/forl-unitops/CONTRACT.md) and
+[world contract](crates/forl-world/CONTRACT.md) for scope.
+
+## Run connected CDU and gas fractionation with real utility limits
+
+The native gas-plant adapters now join actual inventory routing to caloric
+products: Kremser absorption uses the supplied wet gas and lean oil, while FUG
+fractionation uses the actual apportioned distillate to calculate condenser
+and reboiler duties. Shared flowsheet limits see gross heating and cooling
+separately, including a column whose net heat is zero.
+
+The connected synthetic example feeds the CDU naphtha outlet directly into
+the fractionator, retains every other product, and audits the complete site:
+
+```bash
+cargo run --locked -p forl-flowsheet --example cdu_gas_plant
+cargo run --locked -p forl-flowsheet --example cdu_gas_plant -- 1.3 3000000
+```
+
+At reflux 1.65 the column needs 3,111,100 J of heating and the same cooling.
+Under a 3,000,000 J site heating limit that operating point refuses; reflux
+1.3 passes with the same specified products and 2,700,200 J per column service.
+The example's declared property data and saturated-liquid feed are synthetic;
+it prints its evidence lane, actual product amounts and accepted receipt.
+See the [flowsheet contract](crates/forl-flowsheet/CONTRACT.md) and
+[gas-plant adapter contract](crates/forl-unitops/CONTRACT.md) for model scope.
+
+Archived inputs also have a composed read path:
+`DurableVintageLedger::query_observations` revalidates retained evidence,
+selects historical vintages with separate decision and recording cutoffs,
+requires the exact parser and affirmative Analyze grants, and returns
+observations with original capture and correction provenance. See the
+[ingest contract](crates/forl-ingest/CONTRACT.md) and
+[reopen/query example](crates/forl-ingest/examples/archived_observations.rs).
+
+## Replenish native production from finite FIFO linefill
+
+Carrier arrivals can now consume a finite `LinefillPosition` rather than
+constructing a fresh cargo for each event. The tankage model keeps actual batches
+in FIFO order, preserves partial fronts, enforces explicit eligibility times and
+refuses delivery from an empty source. Versioned grades identify supplied
+material; they do not manufacture its composition.
+
+Adjacent batches require an explicit material-interface card, including a
+declared zero-mix boundary. Nonzero cards use the existing exact allocator to
+cut both neighbors into retained-old / transmix / retained-new. The transmix is
+a distinct lot with real material, traces and origin cohorts. Its availability
+cannot precede either contributor. Integer allocation preserves every material
+account, including signed species carries and actual-child-mass origins.
+
+`OperationalState::settle_linefill_arrivals` stages source depletion and native
+tank receiving together. A failed FIFO request, unavailable or incompatible
+receiver, capacity failure or material audit preserves both states. Multiple
+parcels into one tank receive together and advance its quality generation once.
+An exact source-operation replay returns evidence without recreating cargo.
+Carrier discharge receipts, allocation proofs and independent material closure
+are bound to the actual plant boundary receipt.
+
+The new `linefill_dispatch` example supplies two finite tracked feed batches
+once, with an explicit synthetic 1:9 material cut from each adjoining batch.
+This creates A / transmix / B, delivered at hours 1, 2 and 3. The fixture adds
+two hours of feed to the opening four-hour supply and closes the plant's actual
+import ledger. The following are regression expectations; native execution is
+pending on an authorized RCH/DSR host:
+
+| Mode | Intended result |
+|---|---|
+| `flow` | Six hours of native production; both feed and carrier stock exhausted; three actual FIFO deliveries. |
+| `empty` | A fourth delivery from the empty line refuses; the accepted checkpoint remains at hour 3. |
+| `blocked` | A same-boundary receiving outage rejects the first delivery; source and plant remain at hour 0. |
+| `rollback` | A later event fails after the hour-2 transmix delivery is staged; source, plant, queue and histories return to hour 1. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- flow
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- empty
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- blocked
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example linefill_dispatch -- rollback
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-tankage --test linefill
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_linefill
+```
+
+Twelve direct material tests and nine native integration tests cover exact
+heterogeneous inventory and origins, large integer grain modes, partial
+deliveries, replay, finite capacity, same-tank fills and complete rollback.
+Source/API review and independent integer arithmetic checks were completed;
+Rust compilation and test execution are not claimed. This is a physical slice
+of BD-123.3, reported as `lane=synthetic gate_eligible=false`. Carrier stock is
+audited separately from the plant's import boundary. Hydraulics, a calibrated
+interface law, BBL60 conversion, nomination economics, custody/title, authority
+and durable carrier ingestion remain separate work.
+
+## Run standing orders between actor decisions
+
+The native standing-order runtime connects admitted `PolicyIr` rules to the
+physical world. A seat installs an order once at Class 9; subsequent explicit
+Class-7 execution ticks evaluate its first matching rule against the owner's
+released observation snapshot, before the next Class-8 wake. Replacement and
+revocation check ownership. Expiry invalidates the old rule at Class 1, including
+at the exact expiry instant, and schedules its checked fallback after publication.
+
+Unknown, Pending, disallowed Stale values, arithmetic failure and insufficient
+declared evaluation allowance select fallback. They cannot accidentally fall
+through to an unconditional later rule. Rule, fallback and reference actions all
+pass the same trusted adapter's current physical checks. If fallback is refused,
+the runtime tries the declared reference action, blocks the scope and retains an
+owner notice. Later ticks hold the checked reference action until an explicit
+owner response; acknowledging the notice alone cannot clear the block. Global
+work exhaustion or an invalid native effect discards the whole tentative boundary.
+
+`ordered_dispatch` exercises this path with actual native tank availability.
+One initial installation stops receiving when the delayed 514 g product sample
+is released at two hours, without another actor submission. The live stock is
+1028 g; the policy uses only the released sample. Its synthetic scenarios are:
+
+| Scenario | Expected behavior at two hours |
+|---|---|
+| `on-time` | The released sample exceeds the explicit 500 g threshold; the order stops native receiving before the wake. |
+| `late` / `hidden` | Pending / Unknown data selects the checked keep-receiving fallback. |
+| `expires` | Class-1 expiry prevents the old rule from acting; the coincident execution tick and generated fallback apply fallback once. |
+| `fallback-infeasible` | Live stock exceeds the declared 1000 g receiving limit. Fallback refuses; a checked reference action stops receiving, blocks the scope and retains an infeasible-fallback notice. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- expires
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- fallback-infeasible
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test checked_guards
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test order_runtime --test scheduled_orders
+```
+
+Regression sources cover raw admission bypasses, ownership, first-match rules,
+replay, replacement, expiry, owner notice retention and whole-boundary rollback.
+Native compilation and execution remain unrun pending an authorized RCH/DSR
+runner; the table gives intended regression expectations, not measured results.
+This is a bounded in-memory development slice of BD-161. The host authenticates
+seats and supplies the frozen scope catalog, execution ticks and action checks.
+Counters and unsupported trigger forms refuse explicitly. Durable obligations,
+production authority, mandatory-wake delivery/deadlines and full gym orchestration
+remain separate work. Example output stays synthetic and `gate_eligible=false`.
+
+## Continue native production when an actor does not respond
+
+The concurrent native host now declares a 30,000 ms wake wall cap and at most
+two redeliveries. Every retry returns the original issued wake and shares its
+original deadline. An exhausted retry allowance or expired cap supplies one
+abstention, records a seat timeout and lets the complete native round proceed.
+The first accepted answer stays final, even after a lost acknowledgement.
+
+`WakeRound` retains a bounded recovery log for partial or complete replay.
+Replay uses recorded host inputs without reading a live clock. Harmless retries
+and elapsed transport time stay outside canonical simulation history; timeout
+conduct publishes atomically with native admission. A failed admission leaves
+the pending actors, counters and queue available for an identical retry.
+
+The `concurrent_dispatch` example uses recovery for every run. Its scenarios
+inject host events under an explicit zero-simulated-latency model:
+
+| Scenario | Intended native outcome |
+| --- | --- |
+| Default or `reverse-replies` | The Hse request wins the product-tank claim regardless of reply order. |
+| `retry-hse` | Two identical redeliveries precede the Hse response; canonical native history matches the default run. |
+| `timeout-hse` | Hse times out at the released reading; a responsive Planner retains receiving availability and production continues through hour three. |
+| `timeout-planner` | One Planner times out; the responsive Hse request still stops receiving. |
+| `all-timeouts` | Nine seat timeouts across three wakes leave receiving available; the synthetic fixture produces 1,542 g through hour three. |
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- all-timeouts
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example concurrent_dispatch -- retry-hse
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test recovered_dispatch --test concurrent_dispatch
+```
+
+Fifteen collector and ten native integration regression sources cover the cap,
+finality, replay, conduct, continued production, canonical ordering and atomic
+rollback. These are source-reviewed expectations: native compilation and test
+execution remain pending on RCH/DSR. This is the native recovery mechanism for
+BD-344; the authenticated out-of-process transport, durable wire records and
+scored-season orchestration remain separate work. Output remains synthetic and
+`gate_eligible=false`; the host must enforce its independent execution deadline.
+
+## Act on the observations delivered at the wake
+
+The native decision coordinator now connects released observation snapshots to
+checked Class-9 operations. The trusted runner retains each issued wake's seat,
+world, time and exact snapshot. A move can cite only a reading delivered in that
+wake, checked at the original availability and recording cutoffs. A result
+released later cannot retroactively justify an earlier decision.
+
+Each seat has an explicit batch cap. Admission rejects an oversized batch before
+queuing any of its effects. The trusted action adapter derives resource claims,
+and moves run in the declared `(Role, SeatId, MoveId)` order. The first successful
+claim wins; a later contender gets 702 `same_tick_conflict` naming the winning
+move and tick. An ordinary refusal preserves earlier accepted moves. An invalid
+native receipt, fatal adapter failure or exhausted budget still rolls back the
+tentative scheduler boundary, with attempted work charged.
+
+`decided_dispatch` exercises a concrete observation-to-action loop. Its actor
+policy receives the 514 g product sample collected at one hour and released at
+two hours. That exceeds the explicit synthetic 500 g threshold, so the policy
+requests an actual native tank outage that stops further receipt of product.
+A later same-tank recovery request loses the claim, leaving the outage in force.
+The one-nanosecond-late and undisclosed variants have no usable reading at the
+wake and explicitly abstain. Actor output contains permitted snapshots and safe
+move acknowledgements; live inventory and evaluator hashes stay private.
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- late
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- hidden
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test decision_admission --test scheduled_decisions
+```
+
+Native compilation and tests remain unrun pending an authorized RCH/DSR runner.
+This bounded in-process adapter does not complete the full `AgentMove` vocabulary,
+authority and obligation services, authenticated RPC ActorPort, stochastic
+decision service or scored seasons. BD-149.2 and BD-159.2 remain open.
+
+## Read only the observations available at a decision
+
+The `forl-observe` engine now projects supplied readings into owned actor
+snapshots. It enforces the requested seat, world, availability cutoff and
+recording cutoff before selecting a sample and revision. Readings retain their
+original stamps and exact immutable citations. Sealed history cannot be changed
+by a later correction or backfill.
+
+Unreleased data stays hidden. Unknown output reveals no private sample or
+schedule metadata; Pending requires a separate notice already published to that
+seat. Private histories with the same disclosed information produce identical
+actor bytes. Explicit freshness limits turn old readings into Stale values.
+
+The world adapter reads only after publication reaches the accepted physical
+boundary. Class-4 collection, Class-5 publication and Class-8 wakes participate
+in the native scheduler's existing clone-and-commit transaction. A later failure
+discards candidate observations and wakes along with physical changes and events;
+it does not leak a snapshot from a rejected boundary.
+
+`observed_dispatch` samples actual synthetic product stock at one hour and
+releases that sample at two hours. The declared witness is the original 514 g
+reading, while live inventory has reached 1028 g. Its `late` variant delays the
+result by one nanosecond and shows Pending from a public notice; `hidden` has
+the same private result without that notice and remains Unknown at the wake.
+
+```sh
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- on-time
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- late
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example observed_dispatch -- hidden
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-observe
+RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test scheduled_observations
+```
+
+Regression sources cover private-history noninterference, historical queries,
+seat filtering, exact release timing, rollback, budget/retry and event-order
+permutations. Native compilation and tests remain unrun pending an authorized
+RCH/DSR runner. This supplied-reading slice keeps BD-144 and BD-149.2 open:
+sensor noise, qualified laboratory generation, full actor moves, authority,
+durable replay and scored-gym qualification remain separate work.
 
 ## Produce, sample, release and lift product in one world
 
@@ -196,15 +745,18 @@ cargo run --locked -p forl-world --example scheduled_dispatch -- lift
 cargo run --locked -p forl-world --example scheduled_dispatch -- hold
 cargo test --locked -p forl-clock
 cargo test --locked -p forl-flowsheet --test bd_120_graph rates
-cargo test --locked -p forl-world --test scheduling --test scheduled_events
+cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
 ```
 
 Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.
 Registered clocks split integration intervals; recurring control actions must
 be supplied as explicit events. Drivers must own isolated, deterministic state
 and integrate quantities for the actual interval. The heating allowance now
-follows elapsed time; the inherited one-interval gas buffer still prevents a
-claim of full physical invariance under timestep changes. The scheduler is a bounded physical
+follows elapsed time. The scheduled off-gas accumulator collects actual gas in
+one chamber and holds each sealed batch for an hourly cycle in the other.
+Intermediate events and early stops cannot discharge that batch; its material
+and energy leave at the next physical edge. Two native process holdups retain
+the exact inventories and internal energies across stops. The scheduler is a bounded physical
 development slice, with whole-boundary rollback; it does not complete the
 sealed gym or its per-move rejection semantics. BD-060 and BD-149.2 remain open.
 
@@ -496,6 +1048,34 @@ Covered withdrawals check tank identity, generation, effective specification and
 remaining coverage in the same staged operation as the physical draw. Those
 checks supply typed verdicts, not a certificate or authority to lift product.
 
+The `assay_distillation` example starts with a synthetic crude assay and shows
+the mass on each CDU draw. Its measured atmospheric curve accounts for 75% of
+the charge and a separately measured residue accounts for 25%. At a final cut
+of 250 °C all of that residue reaches bottoms. Lowering the final cut to 200 °C
+also sends the measured 200–250 °C material to bottoms. Both runs check that
+recombining all seven draws recovers the original charge. The optional cargo
+arguments set its requested mass in kilograms and the allowed rounding error
+in milligrams. The example reports the realized cargo mass before distilling it.
+
+```sh
+cargo run --locked -p forl-unitops --example assay_distillation -- 250
+cargo run --locked -p forl-unitops --example assay_distillation -- 200
+cargo run --locked -p forl-unitops --example assay_distillation -- 250 5000000 5
+```
+
+The `crude_slate_dispatch` example runs two measured synthetic cargoes through
+compatibility screening, a receiving tank and the CDU. Both orders offer the
+same 21-tonne light cargo and 98-tonne heavy cargo. Loading the heavy cargo
+first admits both and supplies 119 tonnes of crude to the column. Loading the
+light cargo first makes the heavy arrival cross the incompatibility threshold
+during mixing, even though its proposed final mixture would pass. The tank
+keeps its 21 tonnes and only that stock reaches distillation.
+
+```sh
+cargo run --locked -p forl-unitops --example crude_slate_dispatch -- heavy-first
+cargo run --locked -p forl-unitops --example crude_slate_dispatch -- light-first
+```
+
 The `tank_dispatch` example receives two cargos, transfers crude to a charge
 tank, runs three actual `CutCard` charges over successive intervals and stores
 the returned products in separately segregated tanks. Each complete charge is
@@ -523,6 +1103,37 @@ regression expectations; native execution remains pending. The example is
 material-only. This first tankage slice uses mass limits, not geometric fill
 levels, density or custody volumes; layered mixing, deposition, custody and
 full BD-123.1 qualification remain separate work.
+
+## Fire a measured crude charge and account for its distillation duty
+
+The `assay_fired_distillation` example connects an admitted synthetic assay,
+representative cargo scaling, actual fuel/air combustion, process heating, and
+seven caloric CDU products. Each stage and the complete fuel-to-products boundary
+are independently audited for material, molecular, and energy closure. The
+boundary includes the actual flue gas and all rejected heat.
+
+```bash
+cargo run --locked -p forl-unitops --example assay_fired_distillation -- 20
+cargo run --locked -p forl-unitops --example assay_fired_distillation -- 14
+```
+
+The declared 14 kg cargo produces 2.8 kg naphtha, 3.5 kg diesel, 4.2 kg atmospheric
+gas oil, and 3.5 kg residue. With 20 mol methane, actual combustion releases
+16 MJ, the furnace transfers 8.4 MJ into the crude and rejects 7.6 MJ, and the CDU
+requires 3.234 MJ of cooling at the supplied outlet states. Fourteen mol methane
+still supplies the declared heating duty, with different actual flue composition
+and rejected heat. Eight mol cannot support the product enthalpies without
+undeclared column heating; thirteen mol cannot reach the declared 600 K furnace
+outlet even though the final products' aggregate enthalpy is feasible. Both cases
+refuse the operating point.
+
+`network::cdu::CduKernel` supplies this connection for other flowsheets. It runs
+the native cut card on the actual mixed feed, evaluates every apportioned product
+with its own supplied caloric state, and enforces inclusive signed utility-duty
+bounds. Cut configuration, property data, atomic weights, inlet count, product
+states, and duty bounds enter its immutable identity. The example is explicitly
+synthetic and L0: it supplies fixed recoveries and temperatures, with no claim of
+calibrated fractionation response, equilibrium, or plant-performance qualification.
 
 ## Generate stripping steam from actual fuel, oxygen and feedwater
 

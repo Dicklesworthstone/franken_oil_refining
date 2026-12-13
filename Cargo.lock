@@ -521,6 +521,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "forl-assay"
+version = "0.0.0"
+dependencies = [
+ "forl-balance",
+ "forl-basis",
+ "forl-claim",
+ "forl-qty",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-balance"
 version = "0.0.0"
 dependencies = [
@@ -563,11 +574,16 @@ dependencies = [
 name = "forl-flowsheet"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-balance",
+ "forl-basis",
  "forl-emissions",
+ "forl-opt",
+ "forl-plan",
  "forl-stream",
  "forl-tankage",
  "forl-thermo-bridge",
+ "forl-types",
  "forl-unitops",
 ]
 
@@ -588,6 +604,30 @@ dependencies = [
  "forl-claim",
  "forl-src",
  "forl-store",
+]
+
+[[package]]
+name = "forl-observe"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-clock",
+ "forl-gym-contract",
+]
+
+[[package]]
+name = "forl-opt"
+version = "0.0.0"
+dependencies = [
+ "forl-plan",
+]
+
+[[package]]
+name = "forl-plan"
+version = "0.0.0"
+dependencies = [
+ "forl-claim",
+ "forl-unitops",
 ]
 
 [[package]]
@@ -680,6 +720,7 @@ dependencies = [
 name = "forl-unitops"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-balance",
  "forl-basis",
  "forl-qty",
@@ -712,6 +753,8 @@ dependencies = [
  "forl-balance",
  "forl-clock",
  "forl-flowsheet",
+ "forl-gym-contract",
+ "forl-observe",
  "forl-tankage",
  "forl-unitops",
 ]

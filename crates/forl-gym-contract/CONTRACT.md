@@ -53,7 +53,23 @@ This crate raises none; the registered raisers map its typed errors:
   declared ranges) and fails closed.
 - Guard evaluation: `Pending`, `Unknown` and `Redacted` inputs make a guard false; `Stale` is read only within the
   channel's declared age.
+- `eval_guard_checked` distinguishes an ordinary false comparison from unavailable inputs, expired/undeclared
+  stale evidence and arithmetic failure. A standing-order interpreter uses those errors to choose checked fallback,
+  preventing an undecidable rule from silently falling through to a later action. The existing boolean `eval_guard`
+  preserves its false-on-error behavior. Six regression sources exercise exact comparisons, missing evidence,
+  inclusive freshness, overflow and declared short-circuit order; native execution remains pending on RCH/DSR.
 - The M1 manifest writes `L ≡ 0` explicitly; an omitted or non-zero latency fails `validate_m1`.
+- `observation_types` reexports the existing K/S0 time, value and access definitions through the declared
+  observation dependency edge. It contains no generation logic, hidden samples or mutable release state.
+- `ActorSnapshot` is an owned projection of visible channels and exact immutable `ObservationCitation`s.
+  Its provisional encoding and digest bind the visible values, seat, world and both query cutoffs. They confer
+  no authenticity, read authority or evidence qualification; the trusted producer enforces those checks.
+- `FrozenObservationPages` partitions one already projected snapshot into complete channel/value/citation rows.
+  Every provisional page envelope, including its supplied logical wake binding and continuation metadata,
+  fits the immutable declared payload cap (at most 4096 bytes). Construction bounds channel and page counts;
+  an oversized row fails explicitly. Continuations copy only a precomputed page and never consult a live
+  timeline. The trusted host must authenticate the seat and current issued wake before every cursor lookup.
+  These are pages of a full frozen projection, not a claim to compute changes since a preceding wake.
 
 ## Determinism
 
@@ -70,7 +86,7 @@ M2 1.3.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "encoding", paths = ["src/canon.rs"] },
-  { name = "contract", paths = ["src/contract.rs", "src/gym.rs"] },
+  { name = "contract", paths = ["src/contract.rs", "src/gym.rs", "src/observation_types.rs", "src/observations.rs", "src/observations/**/*.rs"] },
   { name = "identity", paths = ["src/battery.rs"] },
   { name = "admission", paths = ["src/policy.rs", "src/feasible.rs"] },
 ]

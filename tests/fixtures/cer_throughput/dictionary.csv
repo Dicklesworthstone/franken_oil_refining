@@ -1,0 +1,18 @@
+Column,Description of Data Value or Column Name
+Date,Date data refers to
+Month,Month data refers to
+Year,Year data refers to
+Company,Legal entity that owns and operates pipeline
+Pipeline,Name of pipeline system determined by corporate entity
+Key Point,"Location along pipeline where throughputs are measured and reported, determined by corporate entity"
+Latitude,The latitude coordinate at the key point where throughputs are reported
+Longitude,The longitude coordinate at the key point where throughputs are reported
+Direction Of Flow,The direction that the product flows through pipeline at the key point
+Trade Type,"Whether volume of oil is being imported, exported, or shipping intra-provincially"
+Product,Type of oil product being transported
+Throughput (1000 m3/d),"The volume of product flowing through the pipeline at the Key Point indicated, in thousand cubic meters per day"
+Committed Volumes (1000 m3/d),"Volume of product shipped as committed (or contracted) transportation service, in thousand cubic metres per day. This data point is only available for Keystone pipeline starting January 2023"
+Uncommitted Volumes (1000 m3/d),"Volume of product shipped as uncommitted transportation service, in thousand cubic metres per day. This data point is only available for Keystone pipeline starting January 2023"
+Nameplate Capacity (1000 m3/d),Physical limit to the amount of product that a pipeline can safely carry in thousand cubic meters per day
+Available Capacity (1000 m3/d),"Actual pipeline capacity, in thousand cubic meters per day, that is impacted by several factors including type of crude oil being transported, unplanned outages, maintenance, downstream constraints, or pressure restrictions"
+Reason For Variance,The reason that available capacity provided does not match nameplate capacity
