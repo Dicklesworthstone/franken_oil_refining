@@ -88,6 +88,17 @@ pub struct RawTerminalBridge {
     at: crate::scenario::SimTimeNs,
 }
 
+/// Both inventory dimensions of one independently replayed landing witness.
+/// Quantities retain their product-mass or raw-feed units; only their money
+/// values are combined. Either missing mark withholds the whole close.
+#[derive(Clone, Debug)]
+pub struct LandingTerminalBridge {
+    products: TerminalBridge,
+    raw: RawTerminalBridge,
+    planning: Q,
+    mismatch: Option<Q>,
+}
+
 fn checked_value(p: &Problem, digest: Digest32, x: &[Q]) -> Result<Q, BridgeError> {
     if digest != p.digest() { return Err(BridgeError::WrongProblem); }
     p.feasible_value(x).map_err(|e| match e {
@@ -124,6 +135,29 @@ impl Policy {
         let model = input.compile().map_err(BridgeError::Campaign)?;
         checked_value(model.problem(), digest, x)?;
         self.reconcile(&input.blend, model.blend(), digest, x, close)
+    }
+
+    /// Close product and raw stocks against separate evaluator mark maps.
+    /// Both maps bind the complete landing problem and the exact witness,
+    /// including every empty stock. Invoices, fees and completed sales are
+    /// already in the operating ledger and are not terminal stock values.
+    pub fn landing(
+        self, input: &Schedule, digest: Digest32, x: &[Q],
+        products: Option<&CloseMarkRef>, raw: Option<&CloseMarkRef>,
+    ) -> Result<LandingTerminalBridge, BridgeError> {
+        // This checks the complete physical ledger, batch grid, and raw
+        // continuation before product indices from the retained compiler
+        // are used. A feasible continuous relaxation is not an execution.
+        let raw = self.landing_raw(input, digest, x, raw)?;
+        let products = self.reconcile(
+            &input.campaign().blend, input.plant().blend(), digest, x, products,
+        )?;
+        let planning = products.planning().add(raw.planning())?;
+        let mismatch = match (products.mismatch(), raw.mismatch()) {
+            (Some(product), Some(raw)) => Some(product.add(raw)?),
+            _ => None,
+        };
+        Ok(LandingTerminalBridge { products, raw, planning, mismatch })
     }
 
     /// Independently replay the landing witness before comparing its raw
@@ -302,5 +336,23 @@ impl RawTerminalBridge {
         let drift = replay.contribution.sub(self.planning)?;
         if !within(drift, self.policy.horizon) { return Err(BridgeError::HorizonDrift(drift)); }
         Ok(drift)
+    }
+}
+
+impl LandingTerminalBridge {
+    pub fn problem(&self) -> Digest32 { self.products.problem() }
+    pub fn products(&self) -> &TerminalBridge { &self.products }
+    pub fn raw(&self) -> &RawTerminalBridge { &self.raw }
+    pub fn tolerance(&self) -> Q { self.products.tolerance() }
+    pub fn horizon_tolerance(&self) -> Q { self.products.horizon_tolerance() }
+    pub fn planning(&self) -> Q { self.planning }
+    pub fn mismatch(&self) -> Option<Q> { self.mismatch }
+
+    /// Every stock, each inventory dimension and the total money discrepancy
+    /// must pass. Opposite raw and product errors cannot cancel one another.
+    pub fn refusal_code(&self) -> Option<u16> {
+        (self.products.refusal_code().is_some() || self.raw.refusal_code().is_some()
+            || !self.mismatch.is_some_and(|delta| within(delta, self.tolerance())))
+            .then_some(716)
     }
 }

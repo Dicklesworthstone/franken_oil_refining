@@ -3,7 +3,7 @@
 //! of that proof. A model certificate grants no authority to run a plant.
 
 use crate::scenario::{InfoFiltrationId, NonanticipativityCertificate, ScenarioError, SimTimeNs, Tree};
-use crate::terminal::{BridgeError, CloseMarkRef, Policy, StockValue, TerminalBridge};
+use crate::terminal::{BridgeError, CloseMarkRef, LandingTerminalBridge, Policy, StockValue, TerminalBridge};
 use crate::{Arithmetic, Digest32, Q};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -221,6 +221,17 @@ pub struct TerminalReport {
     pub refusal: Option<u16>,
 }
 
+/// Whole landing close, with product-mass and raw-feed quantities kept in
+/// separate reports. Only money is aggregated across these dimensions.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LandingTerminalReport {
+    pub products: TerminalReport,
+    pub raw: TerminalReport,
+    pub planning: Q,
+    pub mismatch: Option<Q>,
+    pub refusal: Option<u16>,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlanCertificate<P> {
     proof: P,
@@ -230,6 +241,7 @@ pub struct PlanCertificate<P> {
     calibration: CalibrationStatus,
     policy: Option<NonanticipativityCertificate>,
     terminal: Option<TerminalReport>,
+    landing_terminal: Option<LandingTerminalReport>,
 }
 
 /// Compute the relative gap using negative magnitudes. In particular the
@@ -271,7 +283,7 @@ impl<P: Evidence> PlanCertificate<P> {
         };
         Ok(Self {
             proof, bound, gap, saa: None, calibration: CalibrationStatus::Uncalibrated,
-            policy: None, terminal: None,
+            policy: None, terminal: None, landing_terminal: None,
         })
     }
 
@@ -284,10 +296,27 @@ impl<P: Evidence> PlanCertificate<P> {
     pub fn calibration(&self) -> CalibrationStatus { self.calibration }
     pub fn execution(&self) -> Option<&ExecutionProjection> { self.proof.execution() }
     pub fn nonanticipativity(&self) -> Option<&NonanticipativityCertificate> { self.policy.as_ref() }
-    pub fn terminal(&self) -> Option<&TerminalReport> { self.terminal.as_ref() }
+    /// The product-stock report. A landing plan also has a raw-stock report;
+    /// use require_close to qualify the complete scope rather than this view.
+    pub fn terminal(&self) -> Option<&TerminalReport> {
+        self.terminal.as_ref()
+            .or_else(|| self.landing_terminal.as_ref().map(|close| &close.products))
+    }
+    pub fn landing_terminal(&self) -> Option<&LandingTerminalReport> { self.landing_terminal.as_ref() }
 
+    /// Qualify the entire attached close. For landing plans this includes
+    /// both stock dimensions and their total money discrepancy.
     pub fn require_close(&self) -> Result<&TerminalReport, CertificateError> {
+        if let Some(close) = &self.landing_terminal {
+            return close.refusal.is_none().then_some(&close.products)
+                .ok_or(CertificateError::MissingClose);
+        }
         self.terminal.as_ref().filter(|mark| mark.refusal.is_none())
+            .ok_or(CertificateError::MissingClose)
+    }
+
+    pub fn require_landing_close(&self) -> Result<&LandingTerminalReport, CertificateError> {
+        self.landing_terminal.as_ref().filter(|close| close.refusal.is_none())
             .ok_or(CertificateError::MissingClose)
     }
 
@@ -296,6 +325,26 @@ impl<P: Evidence> PlanCertificate<P> {
             evaluator: bridge.evaluator(), stocks: bridge.lines().to_vec(),
             tolerance: bridge.tolerance(), mismatch: bridge.mismatch(), refusal: bridge.refusal_code(),
         });
+        self.landing_terminal = None;
+        self
+    }
+
+    fn store_landing_close(mut self, bridge: LandingTerminalBridge) -> Self {
+        let products = bridge.products();
+        let raw = bridge.raw();
+        self.landing_terminal = Some(LandingTerminalReport {
+            products: TerminalReport {
+                evaluator: products.evaluator(), stocks: products.lines().to_vec(),
+                tolerance: products.tolerance(), mismatch: products.mismatch(),
+                refusal: products.refusal_code(),
+            },
+            raw: TerminalReport {
+                evaluator: raw.evaluator(), stocks: raw.lines().to_vec(),
+                tolerance: raw.tolerance(), mismatch: raw.mismatch(), refusal: raw.refusal_code(),
+            },
+            planning: bridge.planning(), mismatch: bridge.mismatch(), refusal: bridge.refusal_code(),
+        });
+        self.terminal = None;
         self
     }
 
@@ -315,6 +364,18 @@ impl<P: Evidence> PlanCertificate<P> {
         let bridge = policy.blend(input, self.proof.linear_problem(), self.proof.primal(), mark)
             .map_err(CertificateError::Terminal)?;
         Ok(self.store_close(bridge))
+    }
+
+    /// Bind both terminal stock dimensions to this exact executable landing
+    /// witness. Terminal qualification does not change the optimization gap.
+    pub fn close_landing(
+        self, input: &crate::landing::Schedule, policy: Policy,
+        products: Option<&CloseMarkRef>, raw: Option<&CloseMarkRef>,
+    ) -> Result<Self, CertificateError> {
+        let bridge = policy.landing(
+            input, self.proof.linear_problem(), self.proof.primal(), products, raw,
+        ).map_err(CertificateError::Terminal)?;
+        Ok(self.store_landing_close(bridge))
     }
 
     pub fn check_current(&self, current: &BoundFrame) -> Result<(), CertificateError> {

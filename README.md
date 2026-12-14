@@ -396,6 +396,31 @@ cargo run --locked -p forl-opt --example crude_carry -- 450
 cargo test --locked -p forl-opt --test landing_terminal
 ```
 
+### Close raw crude and finished products on the same executed plan
+
+`terminal::Policy::landing` and `PlanCertificate::close_landing` reconcile both
+inventory dimensions against independent marks on the full landing schedule.
+Product and raw quantities stay in separate maps; only money is aggregated.
+Both marks must include every stock, including empty tanks. The bridge replays
+the physical witness and finite continuation tiers before checking values.
+
+A missing raw mark withholds the entire close even when the product mark
+matches. Each stock, each dimension and the aggregate must meet the declared
+tolerance, so offsetting errors cannot conceal a bad inventory valuation.
+Invoices, slot fees and completed sales remain operating cash flows and are
+not counted again. Closing marks leave an incomplete search's optimization
+gap unchanged.
+
+See the [bounded planning guide](docs/bounded_planning.md) for the combined
+report and continuation APIs. The [regressions](crates/forl-opt/tests/landing_close.rs)
+cover exact and capped plans, mixed raw and product inventories, stale marks,
+equal-value plans with different stocks, and physical continuation.
+
+```sh
+# On an authorized build host
+cargo test --locked -p forl-opt --test landing_close --test landing_terminal
+```
+
 ## How much is a faster sulfur assay worth?
 
 The [assay study](crates/forl-opt/examples/assay_value.rs) buys a whole

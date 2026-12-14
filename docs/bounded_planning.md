@@ -195,3 +195,49 @@ The delayed report cannot select an earlier unloading action. The example
 prints the booking, actual tank peaks, withdrawals, closing stocks, invoices
 and fees. Its quantities, prices and probabilities are synthetic fixture
 inputs, not calibrated market forecasts or refinery measurements.
+
+## Reconcile the complete landing inventory at horizon close
+
+Numerical optimization and independent closing marks answer different questions.
+Use `terminal::Policy::landing` or `PlanCertificate::close_landing` to reconcile
+both finished-product stocks and retained raw crude on the exact executed
+landing witness:
+
+```rust
+let certificate = forl_opt::report::batch_bounded(
+    schedule.problem(), &outcome, schedule.steps(), basis, &mut meter,
+)?;
+let certificate = certificate.close_landing(
+    &schedule, close_policy, Some(&product_mark), Some(&raw_mark),
+)?;
+let close = certificate.require_landing_close()?;
+```
+
+Each mark binds the full landing problem digest and includes every stock in its
+own dimension, including empty stocks. Product names and raw names such as
+`raw.0` belong to separate maps, so even an identical name cannot combine
+product-mass and raw-feed quantities. Wrong quantities, stale schedules and
+fractional physical dispatches are rejected. The bridge checks finite
+continuation tiers; operating sales, cargo invoices and slot fees are not
+counted again as terminal stock value.
+
+`close.products` and `close.raw` retain their own marks and signed discrepancies.
+Only money is added into `close.planning` and `close.mismatch`. Every stock,
+each dimension's total and the combined discrepancy must lie within the
+declared absolute tolerance. Missing raw evidence withholds a close even when
+all raw quantities are zero. Opposite raw and product errors cannot cancel an
+outlying dimension; individually acceptable errors cannot accumulate beyond
+the whole-plan tolerance.
+
+`terminal()` keeps the product report view for existing consumers.
+`require_close()` checks the complete attached landing close before returning
+that product view; `landing_terminal()` and `require_landing_close()` expose
+both dimensions. Missing or discrepant marks refuse close qualification with
+code 716 while leaving the numerical proof and its optimization gap unchanged.
+A valid close does not turn a capped search into a proved optimum.
+
+Product and raw bridges also retain their separate continuation checks:
+`products().extension(...)` liquidates remaining products, and
+`raw().extension(...)` builds the follow-on campaign from retained crude.
+Neither extension may import fresh stock or use another residual credit to
+subsidize the horizon comparison.

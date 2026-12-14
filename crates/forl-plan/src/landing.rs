@@ -111,6 +111,7 @@ struct Event {
 #[derive(Clone, Debug)]
 pub struct Schedule {
     supply: Supply,
+    campaign: Campaign,
     plant: Compiled,
     problem: Problem,
     purchases: Vec<usize>,
@@ -341,7 +342,7 @@ impl Supply {
         let context = Digest32::of(tag, &context.into_bytes());
         let problem = Problem::new(context, columns, rows).map_err(Error::Model)?;
         Ok(Schedule {
-            supply: self.clone(), plant, problem, purchases, events, steps,
+            supply: self.clone(), campaign: campaign.clone(), plant, problem, purchases, events, steps,
             continuation: continuation.map(<[Continuation]>::to_vec), terminal,
         })
     }
@@ -352,6 +353,7 @@ impl Schedule {
     pub fn steps(&self) -> &[(usize, Q)] { &self.steps }
     pub fn purchases(&self) -> &[usize] { &self.purchases }
     pub fn plant(&self) -> &Compiled { &self.plant }
+    pub(crate) fn campaign(&self) -> &Campaign { &self.campaign }
     pub fn tanks(&self) -> &[Tank] { &self.supply.tanks }
 
     /// Clock every column from its physical event, including derived
