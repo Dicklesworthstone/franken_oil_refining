@@ -1,6 +1,6 @@
 # forl-unitops
 
-## Material-coupled FCC feed, coke and combustion (BD-113)
+## Native FCC feed, finite air and combustion (BD-113)
 
 `FccL1Card::solve(input, weights)` derives its oil mass flow from the supplied
 exact CHSN feed and accounting duration. There is no independent oil-rate input.
@@ -57,26 +57,60 @@ full/partial comparison uses a supplied four-second residence time. The C0
 chain supplies a 3.3--3.6 second residence window and still requires every
 generated case to succeed; it does not skip rejected cases.
 
-This remains a reduced standalone card. Its material boundary is hydrocarbon
-feed plus required oxygen versus retained hydrocarbons plus modeled coke flue
-gas. It does not debit an actual air inlet, output inert air species, include
-dispersion-steam material, or supply a native FCC network adapter. Dispersion
-steam remains a supplied thermal input, and sulfur oxidation has no supplied
-heat term. The change does not qualify a complete plant first-law model.
-Catalyst activity dynamics and continuation from a previous steady-state
-branch remain open.
+`network::fcc::FccKernel` wraps this reduced solve in a native interval kernel.
+Its three inlets supply an attributed CHSN oil pool, finite dry O2/N2 air and
+molecular H2O dispersion steam. Air composition and steam rate come from the
+actual supplied stock and interval. Insufficient oxygen or excess blower
+demand refuses. Selected air is debited with native apportionment receipts;
+unused air and its allocated inlet enthalpy leave through a separate outlet.
+The other outlets are a distinct aggregate hydrocarbon pool with dispersion
+steam, and actual CO2/CO/H2O/SO2/O2/N2 flue gas. Admitted attributed reactions
+expose exact extents for independent material and molecular closure audits.
+Inert N2, excess O2 and signed inert/steam carries remain accounted.
+
+The supported boundary is explicit: feed and product must be distinct
+attributed lumps or pseudocomponents; feed may contain only C/H/S/N, with no
+ash, oxygen, Ni/V or trace accounts. Air contains only the bound O2/N2 species,
+steam only the bound H2O species, and supplied O2 must be whole micromoles.
+Unsupported accounts refuse rather than disappearing or acquiring an
+invented disposition.
+
+Caller-supplied caloric cards on one reference determine outlet enthalpies and
+the complete external heat duty. Actual air and steam inlet enthalpies must
+agree with the declared temperatures within the source card's energy band.
+The discrepancy from the reduced model's cooler and ambient heat loss is
+reported and bounded by a supplied correction power times the interval;
+zero allowance requires agreement without additional correction service.
+Gross heating and cooling remain separate, including mandatory cooling when
+supplemental heating is needed. Mandatory cooling rounds upward to whole
+joules, retaining its signed roundoff: subdivision can conservatively add less
+than one joule per interval but cannot erase a positive cooling service.
+The derived card binds the model, material bindings, weights, calorics,
+operation and limits.
+
+The four kinetic yields remain a reduced-model report, not native gasoline
+and gas compositions or qualified product assays. Supplied calorics and an
+explicit correction do not qualify the reduced C/H heating-value law, missing
+sulfur-oxidation heat in that law, steam phase equilibrium or a complete plant
+physical model. Catalyst activity dynamics and continuation from a previous
+steady-state branch remain open. BD-113 remains open.
 
 Regression sources in `tests/bd_113_fcc.rs` cover exact mass and element closure,
 duration covariance, thermal-rate scaling, independently reconstructed heat and
 oxygen demand, atom-grain loss, weight provenance, missing weights, overflow,
 invalid kinetics, infeasible coke composition, and the feasible-interior-root
 case. Internal material tests retain an independent atom/energy witness and
-known exact rational products at the binary64 and i128 boundaries. Native
-compilation and execution remain pending on an authorized RCH/DSR host; source review, syntax
-parsing, and independent numerical calculations are not passing native receipts.
+known exact rational products at the binary64 and i128 boundaries.
+`tests/network_fcc.rs` adds finite-air refusal, distinct product/flue routing,
+independent material/energy audits and planted ledger violations, actual
+inlet temperatures and carries, correction limits, simultaneous utilities and
+mandatory-cooling subdivision regressions. Native compilation and execution
+remain pending; source review and independent numerical calculations are not
+passing native receipts.
 
     cargo test --locked -p forl-unitops fcc::
     cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain
+    cargo test --locked -p forl-unitops --test network_fcc
 
 ## Clocked delayed-coker drum custody (BD-116, native L0 slice)
 

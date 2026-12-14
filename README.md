@@ -405,6 +405,45 @@ These studies use synthetic data, fixed operating points and linear
 quality limits. They confer no production solver qualification, plant
 calibration or operating authority.
 
+## Run FCC with supplied air, steam and finite utilities
+
+The native `FccKernel` connects the reduced FCC kinetics and regenerator solve
+to actual plant streams. It derives throughput and dispersion-steam flow from
+the supplied inventory and interval, uses the supplied air composition, and
+debits the oxygen and nitrogen it actually selects. Its three outlets carry
+a distinct unresolved hydrocarbon pool with steam, regenerator flue gas and
+unused air. Insufficient oxygen or blower capacity refuses the interval.
+
+Supplied caloric cards determine the product and flue enthalpies. The adapter
+reports any additional heat service required beyond the reduced model's
+cooler and ambient-loss term, checks a declared correction-power allowance,
+and charges gross heating and cooling separately against finite shared
+utilities. Shorter intervals cannot round positive mandatory cooling away.
+
+The [FCC example](crates/forl-flowsheet/examples/fcc_regenerator.rs) runs a
+native interval and attributes only its actual flue outlet to FCC emissions.
+CO2, CO and SO2 come from those species; unused air and hydrocarbon products
+are excluded. Full-burn and partial-burn settings change the actual CO/CO2
+split. A failed interval leaves the accepted sequence checkpoint unchanged.
+
+```sh
+# On an authorized build host
+cargo run --locked -p forl-flowsheet --example fcc_regenerator -- full
+cargo run --locked -p forl-flowsheet --example fcc_regenerator -- partial
+# These two cases deliberately refuse.
+cargo run --locked -p forl-flowsheet --example fcc_regenerator -- air-shortage
+cargo run --locked -p forl-flowsheet --example fcc_regenerator -- strict-heat
+cargo test --locked -p forl-unitops --test network_fcc
+cargo test --locked -p forl-flowsheet --test network_fcc
+```
+
+The fixture is synthetic and explicitly budgets the caloric correction.
+The [unit contract](crates/forl-unitops/CONTRACT.md) describes the strict CHSN
+feed boundary, exact reaction accounting and supported air/steam inputs.
+Product-resolved FCC yields, catalyst activity dynamics, branch continuation
+and physical calibration remain open. This integration does not qualify a
+production plant or close BD-113.
+
 ## Run a clocked coke campaign against finite feed and pit capacity
 
 `coker_campaign` connects two conserving L0 reaction kernels to four actual

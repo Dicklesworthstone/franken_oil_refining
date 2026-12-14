@@ -13,6 +13,7 @@
 //!   it does not provide sulfur-oxidation heat or a complete plant first-law model.
 
 mod material;
+pub mod network;
 
 use forl_balance::ApportionmentError;
 use forl_qty::det;
@@ -490,14 +491,9 @@ pub fn integrate_four_lump_rk4(
 }
 
 impl FccL1Card {
-    /// Coupled reactor–regenerator solve with exact integer element closure (§17.3, INV-PS-05).
-    /// Feed mass and oil rate come only from the supplied step inventory, pinned
-    /// atomic weights and duration; there is no independent oil-flow declaration.
-    pub fn solve(
-        &self,
-        input: &FccStepInput,
-        weights: &AtomicWeights,
-    ) -> Result<FccStepOutput, FccError> {
+    /// Validate the reduced-model parameters before a standalone solve or
+    /// admission of a material-coupled network adapter.
+    pub fn validate(&self) -> Result<(), FccError> {
         self.mode.validate()?;
         if !self.cp_cat_kj_kg_k.is_finite()
             || !self.cp_air_kj_kg_k.is_finite()
@@ -551,6 +547,18 @@ impl FccL1Card {
                 detail: "FCC card parameters must be finite and within physical bounds",
             });
         }
+        Ok(())
+    }
+
+    /// Coupled reactor–regenerator solve with exact integer element closure (§17.3, INV-PS-05).
+    /// Feed mass and oil rate come only from the supplied step inventory, pinned
+    /// atomic weights and duration; there is no independent oil-flow declaration.
+    pub fn solve(
+        &self,
+        input: &FccStepInput,
+        weights: &AtomicWeights,
+    ) -> Result<FccStepOutput, FccError> {
+        self.validate()?;
         if !input.steam_kg_s.is_finite()
             || !input.steam_inlet_k.is_finite()
             || !input.rot_k.is_finite()

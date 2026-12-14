@@ -1,5 +1,47 @@
 # forl-flowsheet
 
+## Native FCC with finite air and stack emissions (BD-113 integration)
+
+The `fcc_regenerator` example executes `network::fcc::FccKernel` through the
+same native graph, interval audit, shared utility accounting and atomic
+`FlowsheetSequence` used by the other plant units. Three supplied material
+inlets carry attributed CHSN oil, dry O2/N2 air and water steam. The outputs
+are a distinct unresolved hydrocarbon pool with dispersion steam, actual
+regenerator flue gas and unused air. Only the flue outlet is attributed to
+`SourceClass::FccRegenerator`; CO2, CO and SO2 amounts and masses are projected
+from its actual species and bound to the accepted interval's execution receipt.
+
+The reduced FCC solve derives oil and steam rates from the interval and actual
+inventory. Air composition comes from the supplied oxygen and nitrogen.
+Oxygen must be available, the selected air must fit the blower, and supplied
+caloric cards determine outlet enthalpies at the solved temperatures. Any
+extra heating or cooling needed beyond the reduced model's cooler/loss term
+is explicit and limited by a declared correction power. Native gross heating
+and cooling must each fit the graph's finite shared service capacities;
+opposite services cannot cancel to evade either bound. Mandatory cooler/loss
+service rounds upward by less than one joule per interval.
+
+The one-second synthetic fixture uses 39.9996 kg of CHSN feed, about 2 kg of
+steam and finite air. It provides full-burn and partial-burn modes plus
+explicit air-shortage and strict-heat refusals. A rejected interval leaves the
+accepted sequence checkpoint unchanged, and replenishing the supplied air
+allows the next interval to run. Offering more unused air does not change the
+hydrocarbon output or emitted pollutant amounts.
+
+    cargo test --locked -p forl-unitops --test network_fcc
+    cargo test --locked -p forl-flowsheet --test network_fcc
+    cargo run --locked -p forl-flowsheet --example fcc_regenerator -- full
+    cargo run --locked -p forl-flowsheet --example fcc_regenerator -- partial
+    cargo run --locked -p forl-flowsheet --example fcc_regenerator -- air-shortage
+    cargo run --locked -p forl-flowsheet --example fcc_regenerator -- strict-heat
+
+The last two commands are deliberate refusals. The regression independently
+reconstructs elemental amounts, exact derived mass, net heat, gross services
+and emitted molecular masses. Caloric values and operating parameters are
+supplied synthetic inputs. Separate gasoline/gas yield identities, catalyst
+activity dynamics, steady-state branch continuation and physical calibration
+remain open; these examples do not qualify BD-113 or a production plant.
+
 ## Connected CDU and gas fractionation under shared utilities
 
 `examples/cdu_gas_plant.rs` connects the real seven-cut `CduKernel` naphtha

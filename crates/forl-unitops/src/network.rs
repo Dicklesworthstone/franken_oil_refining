@@ -13,6 +13,7 @@ pub mod coker;
 pub mod cooling_water;
 pub mod fired_boiler;
 pub mod fired_heater;
+pub use crate::fcc::network as fcc;
 pub mod gas_plant;
 pub mod hdn;
 pub mod hydrogen;
@@ -343,7 +344,7 @@ impl std::fmt::Display for NetworkKernelError {
 
 impl std::error::Error for NetworkKernelError {}
 
-fn check_inputs(
+pub(crate) fn check_inputs(
     spec: &KernelSpec,
     layout: &ComponentLayout,
     inputs: &[ProcessStream],
@@ -382,7 +383,7 @@ fn check_inputs(
 // Even a standalone header or splitter must not transfer phantom enthalpy.
 // The flowsheet also checks this at graph boundaries, but these kernels are
 // independently callable and must enforce the same physical invariant.
-fn check_flow_inlets(
+pub(crate) fn check_flow_inlets(
     layout: &ComponentLayout,
     inputs: &[ProcessStream],
     reference: EnthalpyReferenceId,
@@ -407,7 +408,7 @@ fn check_flow_inlets(
 
 // A supplied card is a source reference. Bind the actual adapter parameters as
 // a derived card identity so replacing split weights cannot keep the same spec.
-fn bind_card(
+pub(crate) fn bind_card(
     card: &EnergyCard,
     domain: &'static str,
     parameters: &[u8],
