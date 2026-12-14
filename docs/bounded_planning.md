@@ -65,3 +65,38 @@ The deliberately small example has the following analytically derived expectatio
 The two-node dispatch comparison appears profitable. The correct proof interval stays unresolved because a better no-purchase plan has not yet been found. At three nodes, both exact integer optima are 2, so the cargo adds no operating value and its 1/2 invoice makes the purchase uneconomic.
 
 The values are synthetic known-answer cases, not measured refinery economics or test-run receipts.
+
+## Executable scenario policies and information value
+
+`policy::BoundedPolicy::solve` applies the same bounded search to a finite scenario
+tree. Batch indices remain branch-local and are expanded consistently across all
+scenarios. Every returned incumbent is independently replayed for nonanticipativity
+before its actions enter the history-only dispatcher.
+
+```rust
+let policy = forl_opt::policy::BoundedPolicy::solve(
+    &tree, &steps, node_limit, &mut meter,
+)?;
+let [feasible_expected, optimal_expected_upper] = policy.expected_bounds();
+let actions = policy.dispatch().at(now, &observed_history)?;
+policy.verify(&mut meter)?;
+```
+
+The incumbent's conditional expected value is known exactly; the interval bounds
+the optimum still being searched. An unknown released history returns an error.
+A future assay result cannot select a present action. Work exhaustion, including
+during history replay, remains an error rather than a partial policy.
+
+`fine.advantage_bounds(&baseline, fee)` requires the same scenario law, physical
+economics, decision clocks and batch grid, with a compatible finer filtration.
+For optimum intervals `[Lf, Uf]` and `[Lb, Ub]`, it returns
+`[Lf - Ub - fee, Uf - Lb - fee]`. The unconditional, nonnegative information
+fee is charged once. A strictly positive lower endpoint supports a purchase under
+this model; a nonpositive upper endpoint rules out a strictly profitable purchase.
+Otherwise search has not resolved that decision. Subtracting the two current
+policy values does not replace this interval.
+
+The lower endpoint is deliberately left negative when the crossed bounds are
+inconclusive. Completed searches collapse both endpoints to the exact information
+advantage. These bounds concern finite-model optimization; they do not certify the
+calibration of assay probabilities or a measured value-of-information skill.
