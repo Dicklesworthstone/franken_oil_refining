@@ -290,6 +290,29 @@ cargo test --locked -p forl-opt --test landing --test policy_landing
 See the [bounded planning guide](docs/bounded_planning.md) for the replay APIs.
 The example inputs are synthetic and uncalibrated.
 
+## Reuse a feasible dispatch under a small optimization cap
+
+`lattice::project_bounded_seeded` checks a supplied dispatch against the
+current physical rows, batch grid and prices before using it as an incumbent.
+It certifies a fresh LP upper bound even when the branch-node cap is zero,
+then returns a feasible plan with its unresolved gap or a completed optimum.
+Further search can improve the seed without discarding a better candidate.
+
+`BoundedPolicy::solve_seeded` extends this path to scenario policies. It
+rechecks the current information schedule as well as physical feasibility,
+so a plan that relied on an earlier assay or tide report cannot reuse
+foreknowledge when that report is delayed. Its checked actions use the same
+history-only dispatcher and physical landing replay as other policies.
+
+Invalid seeds, exhausted work and cancellation remain errors. The
+[bounded planning guide](docs/bounded_planning.md) explains current-model
+indexing, root-only caps, proof bounds and result handling.
+
+```sh
+# On an authorized build host
+cargo test --locked -p forl-opt --test seeded_lattice --test seeded_policy --test policy_landing
+```
+
 ## What is another cargo worth with a purchase already committed?
 
 The [crude bids example](crates/forl-flowsheet/examples/crude_bids.rs)

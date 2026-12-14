@@ -248,3 +248,31 @@ fn proof_work_does_not_pay_for_branch_replays_and_no_partial_ledger_escapes() {
     assert_eq!(strict.replay_landing(&mapped, &mut Budget::new(strict_proof.used() + 1)),
         Err(LandingError::Stopped { scenario: id(2), stop: Stop::Budget }));
 }
+
+#[test]
+fn seeded_root_only_policy_replays_the_current_landing_schedules() {
+    let schedules = schedules();
+    let tree = tree(&schedules, 5);
+    let previous = solve(&tree, &schedules[0]);
+    let seed = previous.outcome().executed().primal();
+    let mapped = [(id(2), &schedules[1]), (id(1), &schedules[0])];
+    let prior_log = previous.replay_landing(&mapped, &mut Budget::new(100_000)).unwrap();
+    for cap in [0, 1] {
+        let current = BoundedPolicy::solve_seeded(
+            &tree, schedules[0].steps(), seed, cap, &mut Budget::new(100_000),
+        ).unwrap();
+        assert_eq!(current.outcome().nodes(), 1);
+        assert_eq!(current.replay_landing(&mapped, &mut Budget::new(100_000)).unwrap(), prior_log);
+        assert_eq!(current.dispatch().at(t(0), &History::default()).unwrap()[0].amount, n(1));
+    }
+    // A valid root incumbent still cannot make a different supply schedule
+    // inherit the numerical and physical evidence of the current tree.
+    let changed = supply(true, 4, 2).compile(&campaign(&[10, 8])).unwrap();
+    let current = BoundedPolicy::solve_seeded(
+        &tree, schedules[0].steps(), seed, 1, &mut Budget::new(100_000),
+    ).unwrap();
+    assert_eq!(
+        current.replay_landing(&[(id(1), &changed), (id(2), &schedules[1])], &mut Budget::new(100_000)),
+        Err(LandingError::StaleSchedule(id(1)))
+    );
+}

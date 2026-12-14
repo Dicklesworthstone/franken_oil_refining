@@ -1,11 +1,12 @@
 # Executable plans when batch search reaches its node limit
 
-The batch optimizer offers two entry points:
+The batch optimizer offers three entry points:
 
 - `forl_opt::lattice::project` requires a complete proof of the batch optimum.
 - `forl_opt::lattice::project_bounded` also returns a checked feasible dispatch when the declared node cap stops the search after an incumbent has been found.
+- `forl_opt::lattice::project_bounded_seeded` can start from a supplied dispatch, recheck it under the current model, and retain the better incumbent with a freshly checked bound.
 
-Both operate on the same original physical rows and declared batch steps. A node cap before any feasible incumbent still returns `ProjectionError::NodeLimit`. Work-budget exhaustion or cancellation remains an error, including during verification.
+All operate on the same original physical rows and declared batch steps. For the unseeded APIs, a node cap before any feasible incumbent still returns `ProjectionError::NodeLimit`. Work-budget exhaustion or cancellation remains an error for every API, including during verification.
 
 ## Read the result without overstating it
 
@@ -241,3 +242,58 @@ Product and raw bridges also retain their separate continuation checks:
 `raw().extension(...)` builds the follow-on campaign from retained crude.
 Neither extension may import fresh stock or use another residual credit to
 subsidize the horizon comparison.
+
+## Reuse a feasible plan while a new search is bounded
+
+`lattice::project_bounded_seeded` accepts a candidate dispatch in the current
+problem's original column order and physical units:
+
+```rust
+let outcome = forl_opt::lattice::project_bounded_seeded(
+    problem, steps, incumbent, node_limit, &mut meter,
+)?;
+```
+
+The candidate brings no trusted objective, feasibility claim or old bound.
+The solver rechecks its vector length, variable bounds, physical rows and batch
+steps, then values it using the current prices. A changed capacity or batch size
+that invalidates the candidate returns an error; the seed is not silently
+ignored. Further search may improve it, but cannot replace it with a worse
+feasible dispatch.
+
+A seed does not replace numerical evidence. The solver still solves and
+independently checks the original LP relaxation before returning any result.
+For this seeded API, node caps zero and one both request only the root and
+report one visited node. Larger caps include the root. Existing unseeded APIs
+retain their previous cap behavior.
+
+For a synthetic model with a root bound of `7/3`, a supplied feasible value
+of `1` can therefore be returned with the certified interval `[1, 7/3]` at
+cap zero. A stronger candidate worth `2` narrows it to `[2, 7/3]`. A complete
+branch proof can establish that the batch optimum is `2`. Matching a checked
+root upper bound also proves optimality without expansion; merely supplying
+a good candidate does not.
+
+`BoundedPolicy::solve_seeded` applies the same operation to a scenario policy:
+
+```rust
+let policy = forl_opt::policy::BoundedPolicy::solve_seeded(
+    &current_tree, &steps, incumbent, node_limit, &mut meter,
+)?;
+policy.verify(&mut meter)?;
+let execution = policy.replay_landing(&mapping, &mut meter)?;
+```
+
+The candidate uses the current tree's branch-major column order. It must obey
+the current observation release times and nonanticipativity constraints; a
+policy that used an earlier disclosure cannot retain those choices when the
+report is now delayed. Callers must align candidates with the current model;
+the API does not remap changed scenarios or decision columns. Current
+probabilities and prices determine the new expected value. Only the newly
+checked result enters the history-only dispatcher and physical replay.
+
+Seed validation, root certification, branch work and independent result checks
+all share the work meter. Budget exhaustion or cancellation at any of those
+stages returns an error, including when a feasible candidate was supplied.
+These APIs provide a fallback for a branch-node cap, not permission to return
+unchecked work after cancellation.

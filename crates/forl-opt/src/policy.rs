@@ -2,7 +2,9 @@
 //! outcomes. An actor can query the decision table using just the current
 //! time and released public observations. There is no branch selector.
 
-use crate::lattice::{BatchOutcome, Projection, ProjectionError, project, project_bounded};
+use crate::lattice::{
+    BatchOutcome, Projection, ProjectionError, project, project_bounded, project_bounded_seeded,
+};
 use forl_plan::scenario::{History, NonanticipativityCertificate, ScenarioError, SimTimeNs, Tree};
 use forl_plan::{Arithmetic, Digest32, Q, WorkMeter, WorkUnits};
 use std::collections::BTreeMap;
@@ -170,6 +172,33 @@ impl<'a> BoundedPolicy<'a> {
     ) -> Result<Self, PolicyError> {
         let expanded = expand_steps(tree, steps)?;
         let outcome = project_bounded(tree.problem(), &expanded, node_limit, meter)
+            .map_err(PolicyError::Projection)?;
+        meter.charge(WorkUnits(1))
+            .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
+        let (information, dispatch) = replay_dispatch(
+            tree, outcome.executed().primal(), outcome.executed().lower(),
+        )?;
+        Ok(Self { tree, steps: expanded, outcome, information, dispatch })
+    }
+
+    /// Recheck an incumbent under the current tree before any bounded search.
+    /// The vector uses this tree's branch-major column order; callers can
+    /// supply a previous policy's primal only after mapping it to that order.
+    /// No previous objective, dual, batch proof or information receipt is
+    /// reused. Current rows, execution steps and released histories all apply.
+    ///
+    /// A zero or one node cap permits the certified root relaxation needed
+    /// to bound the checked incumbent. Exhausted work and cancellation still
+    /// fail, including while replaying the seed or final action table.
+    pub fn solve_seeded(
+        tree: &'a Tree, steps: &[(usize, Q)], incumbent: &[Q], node_limit: u64,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Self, PolicyError> {
+        let expanded = expand_steps(tree, steps)?;
+        meter.charge(WorkUnits(1))
+            .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
+        tree.replay(incumbent).map_err(PolicyError::Scenario)?;
+        let outcome = project_bounded_seeded(tree.problem(), &expanded, incumbent, node_limit, meter)
             .map_err(PolicyError::Projection)?;
         meter.charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;

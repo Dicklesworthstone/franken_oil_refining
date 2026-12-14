@@ -18,6 +18,8 @@ pub enum ProjectionError {
     DuplicateColumn(usize),
     InvalidStep(usize),
     MissingUpper(usize),
+    /// A supplied incumbent is not a whole multiple of this column's step.
+    FractionalIncumbent(usize),
     Arithmetic(forl_plan::Arithmetic),
     Model(ModelError),
     Check(CheckError),
@@ -157,7 +159,7 @@ impl Projection {
 }
 
 
-/// An executable incumbent from a node-limited search. Its upper bound is
+/// An executable incumbent found or supplied to a node-limited search. Its upper bound is
 /// the independently checked root LP optimum, not an unfinished tree.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeasibleProjection {
@@ -186,7 +188,7 @@ impl FeasibleProjection {
         let grid = Grid::new(problem, steps)?;
         meter.charge(WorkUnits(1)).map_err(Stopped)?;
         let root = &self.continuous;
-        if self.nodes < 2 || !root.optimal()
+        if self.nodes == 0 || !root.optimal()
             || check::check(problem, root.primal(), root.dual())? != *root
         {
             return Err(InvalidProof);
@@ -330,7 +332,7 @@ impl Search {
 pub fn project(
     problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
 ) -> Result<Projection, ProjectionError> {
-    match search(problem, steps, node_limit, meter, false)? {
+    match search(problem, steps, node_limit, meter, false, None)? {
         BatchOutcome::Optimal(plan) => Ok(plan),
         BatchOutcome::Feasible(_) => Err(NodeLimit),
     }
@@ -342,16 +344,48 @@ pub fn project(
 pub fn project_bounded(
     problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
 ) -> Result<BatchOutcome, ProjectionError> {
-    search(problem, steps, node_limit, meter, true)
+    search(problem, steps, node_limit, meter, true, None)
+}
+
+/// Improve a supplied executable dispatch without losing it merely because
+/// the branch-node cap is small. The incumbent is only a vector in the
+/// current problem's original units: its old price, bound and feasibility
+/// claims are neither accepted nor needed.
+///
+/// Exact box, row and lattice checks consume work before any search. The
+/// original LP relaxation is then solved and certified even at a zero cap;
+/// zero and one both request root-only work and report one visited node.
+/// Higher caps include that root, as in `project_bounded`.
+///
+/// A capped result keeps the better checked incumbent and the certified root
+/// bound. Only complete branch coverage, including a root bound met by an
+/// executable witness, proves optimality. An invalid seed, work exhaustion
+/// or cancellation is an error; none silently falls back to unchecked input.
+pub fn project_bounded_seeded(
+    problem: &Problem, steps: &[(usize, Q)], incumbent: &[Q], node_limit: u64,
+    meter: &mut dyn WorkMeter,
+) -> Result<BatchOutcome, ProjectionError> {
+    search(problem, steps, node_limit, meter, true, Some(incumbent))
 }
 
 fn search(
     problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
-    allow_partial: bool,
+    allow_partial: bool, seed: Option<&[Q]>,
 ) -> Result<BatchOutcome, ProjectionError> {
     let grid = Grid::new(problem, steps)?;
+    if let Some(primal) = seed {
+        meter.charge(WorkUnits(1)).map_err(Stopped)?;
+        // Shape and every original physical row are checked BEFORE the
+        // lattice checker indexes the vector. No tolerance repairs a seed.
+        check::inspect(problem, primal, &vec![Q::ZERO; problem.rows().len()])?;
+        meter.charge(WorkUnits(1)).map_err(Stopped)?;
+        if let Some((slot, _)) = grid.fractional(primal)? {
+            return Err(FractionalIncumbent(grid.steps[slot].0));
+        }
+    }
     let mut search = Search {
-        proof: Vec::new(), open: BTreeMap::new(), incumbent: None, limit: node_limit,
+        proof: Vec::new(), open: BTreeMap::new(), incumbent: None,
+        limit: if seed.is_some() { node_limit.max(1) } else { node_limit },
     };
     search.visit(&grid, grid.initial.clone(), meter)?;
     let continuous = match &search.proof[0] {
@@ -362,6 +396,15 @@ fn search(
         }
         Node::Split { .. } => return Err(InvalidProof),
     };
+    if let Some(primal) = seed {
+        meter.charge(WorkUnits(1)).map_err(Stopped)?;
+        // Reprice on the current objective using the certified root dual.
+        // A previously successful plan brings no trusted score or bound.
+        let checked = check::check(problem, primal, continuous.dual())?;
+        if search.incumbent.as_ref().is_none_or(|old| checked.lower() > old.lower()) {
+            search.incumbent = Some(checked);
+        }
+    }
     while let Some(((Reverse(bound), id), (bounds, slot, floor))) = search.open.pop_first() {
         if search.incumbent.as_ref().is_some_and(|old| bound <= old.lower()) { break; }
         let first_child = search.proof.len();
