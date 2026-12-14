@@ -3,9 +3,11 @@
 use forl_opt::Budget;
 use forl_opt::displacement::{Freight, Offer, evaluate};
 use forl_opt::lattice::{ProjectionError, project};
-use forl_plan::blend::{Blend, Channel, Component, Period};
-use forl_plan::landing::{Cargo, Error, SimTimeNs, Slot, Supply, Tank};
+use forl_opt::policy::Policy;
+use forl_plan::blend::{Blend, Channel, Component, Outlet, Period};
+use forl_plan::landing::{Cargo, Continuation, Error, SimTimeNs, Slot, Supply, Tank};
 use forl_plan::production::{Campaign, Feed, Mode, Operation};
+use forl_plan::scenario::{History, InfoKey, Scenario, Tree};
 use forl_plan::{Digest32, Q};
 
 fn n(v: i128) -> Q { Q::integer(v) }
@@ -213,4 +215,128 @@ fn a_duplicate_feed_charge_or_a_second_tank_for_one_source_is_refused() {
     campaign.operations[0].feeds[0].cost = n(0);
     supply.tanks.push(tank(0, 0));
     assert!(matches!(supply.compile(&campaign), Err(Error::InvalidTank(2))));
+}
+
+#[test]
+fn tide_scenarios_share_a_booking_but_adapt_only_after_the_tide_is_released() {
+    let campaign = refinery(&[10, 6], 1);
+    let supply = Supply {
+        slots: vec![slot(10), slot(20)], tanks: vec![tank(0, 0)],
+        cargoes: vec![Cargo { high_water: true, ..cargo(0, 4, &[0, 0]) }],
+    };
+    let high = supply.compile(&campaign).unwrap();
+    let mut low_supply = supply.clone();
+    low_supply.slots[0].high_water = false;
+    let low = low_supply.compile(&campaign).unwrap();
+    let names = |s: &forl_plan::landing::Schedule| s.problem().variables().iter()
+        .map(|v| v.name.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&high), names(&low));
+    assert_eq!(high.steps(), low.steps());
+    let clocks = high.decisions(&[SimTimeNs(0)]).unwrap();
+    assert_eq!(clocks, low.decisions(&[SimTimeNs(0)]).unwrap());
+    assert_eq!(clocks[high.purchases()[0]].time(), SimTimeNs(0));
+    for (t, feeds) in high.plant().feeds().iter().enumerate() {
+        assert_eq!(clocks[feeds[0].rate].time(), supply.slots[t].at);
+    }
+
+    // A forecast available before unloading permits the high-tide branch
+    // to sell early. A result released at the second slot cannot do so.
+    for (release, expected) in [(10, 4), (20, 2)] {
+        let scenarios = [&high, &low].into_iter().enumerate().map(|(i, schedule)| Scenario {
+            id: pin(70 + i as u8), probability: Q::new(1, 2).unwrap(),
+            history: History::new(vec![InfoKey::market(
+                pin(72), pin(73 + i as u8), SimTimeNs(release),
+            )]).unwrap(),
+            problem: schedule.problem().clone(),
+        }).collect();
+        let tree = Tree::new(scenarios, clocks.clone()).unwrap();
+        let policy = Policy::solve(&tree, high.steps(), 256, &mut Budget::new(100_000)).unwrap();
+        assert_eq!(policy.information().expected(), n(expected));
+        let early = policy.dispatch().at(SimTimeNs(0), &History::default()).unwrap();
+        assert_eq!(early.len(), 1);
+        assert_eq!(early[0].column, high.purchases()[0]);
+        assert_eq!(early[0].amount, n(1));
+
+        let width = high.problem().variables().len();
+        let primal = policy.projection().executed().primal();
+        let logs: Vec<_> = [&high, &low].into_iter().enumerate().map(|(i, schedule)| {
+            schedule.replay(&primal[i * width..(i + 1) * width]).unwrap()
+        }).collect();
+        assert_eq!(logs[0].contribution.add(logs[1].contribution).unwrap()
+            .div(n(2)).unwrap(), n(expected));
+        assert_eq!(logs[1].visits[0].cargo, None);
+        assert_eq!(logs[1].visits[1].cargo, Some(0));
+        assert_eq!(logs[0].visits[0].cargo, if release == 10 { Some(0) } else { None });
+        for log in logs {
+            assert_eq!(log.invoices, n(4));
+            assert_eq!(log.visits.last().unwrap().closing, [n(0)]);
+        }
+    }
+}
+
+#[test]
+fn closed_berths_and_delivery_windows_keep_the_same_action_vocabulary() {
+    let campaign = refinery(&[10, 6], 1);
+    let supply = Supply {
+        slots: vec![slot(10), slot(20)], tanks: vec![tank(0, 0)],
+        cargoes: vec![cargo(0, 4, &[0, 0])],
+    };
+    let open = supply.compile(&campaign).unwrap();
+    for restriction in ["berth", "earliest", "latest"] {
+        let mut changed = supply.clone();
+        match restriction {
+            "berth" => changed.slots[0].berth = false,
+            "earliest" => changed.cargoes[0].earliest = SimTimeNs(20),
+            "latest" => changed.cargoes[0].latest = SimTimeNs(5),
+            _ => unreachable!(),
+        }
+        if restriction == "latest" { changed.cargoes[0].earliest = SimTimeNs(0); }
+        let closed = changed.compile(&campaign).unwrap();
+        assert_eq!(open.steps(), closed.steps());
+        assert!(open.problem().variables().iter().zip(closed.problem().variables())
+            .all(|(a, b)| a.name == b.name));
+        let plan = project(closed.problem(), closed.steps(), 64, &mut Budget::new(10_000)).unwrap();
+        let log = closed.replay(plan.executed().primal()).unwrap();
+        assert_eq!(log.visits[0].cargo, None);
+        assert_eq!(log.visits[1].cargo, if restriction == "latest" { None } else { Some(0) });
+    }
+}
+
+#[test]
+fn booking_clocks_cannot_follow_a_possible_arrival_even_if_its_tide_is_closed() {
+    let campaign = refinery(&[10, 6], 1);
+    let supply = Supply {
+        slots: vec![Slot { high_water: false, ..slot(10) }, slot(20)],
+        tanks: vec![tank(0, 0)],
+        cargoes: vec![Cargo { high_water: true, ..cargo(0, 4, &[0, 0]) }],
+    };
+    let schedule = supply.compile(&campaign).unwrap();
+    assert_eq!(schedule.decisions(&[]), Err(Error::InvalidPurchaseTimes));
+    assert_eq!(schedule.decisions(&[SimTimeNs(20)]), Err(Error::PurchaseAfterArrival(0)));
+    assert!(schedule.decisions(&[SimTimeNs(-10)]).is_ok());
+    assert!(schedule.decisions(&[SimTimeNs(10)]).is_ok());
+}
+
+#[test]
+fn retained_raw_crude_uses_the_horizon_clock_and_preserves_its_physical_value() {
+    let campaign = refinery(&[0], 1);
+    let supply = Supply {
+        slots: vec![slot(10)], tanks: vec![tank(0, 1)], cargoes: vec![],
+    };
+    let schedule = supply.compile_with_terminal(&campaign, &[Continuation {
+        edition: pin(90), outlets: vec![Outlet { capacity: n(1), netback: n(5) }],
+    }]).unwrap();
+    let clocks = schedule.decisions(&[]).unwrap();
+    assert_eq!(clocks.len(), schedule.problem().variables().len());
+    assert!(clocks.iter().all(|clock| clock.time() == SimTimeNs(10)));
+    let tree = Tree::new(vec![Scenario {
+        id: pin(91), probability: n(1), history: History::default(),
+        problem: schedule.problem().clone(),
+    }], clocks).unwrap();
+    let policy = Policy::solve(&tree, schedule.steps(), 32, &mut Budget::new(10_000)).unwrap();
+    let ledger = schedule.replay(policy.projection().executed().primal()).unwrap();
+    assert_eq!(ledger.visits[0].closing, [n(1)]);
+    assert_eq!(ledger.raw_terminal_value, n(5));
+    assert_eq!(ledger.contribution, policy.information().expected());
+    assert_eq!(ledger.contribution, n(5));
 }

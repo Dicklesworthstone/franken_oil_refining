@@ -12,6 +12,7 @@
 use crate::blend::Outlet;
 use crate::production::{Account, Campaign, CampaignError, Compiled};
 use crate::terminal::StockValue;
+use crate::scenario::Decision;
 pub use crate::scenario::SimTimeNs;
 use crate::{Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q};
 use std::collections::{BTreeMap, BTreeSet};
@@ -86,6 +87,8 @@ pub enum Error {
     IncorrectContinuation(usize),
     UnknownSource(Digest32),
     DuplicateInvoice(Digest32),
+    InvalidPurchaseTimes,
+    PurchaseAfterArrival(usize),
     InvalidWitness,
     Arithmetic(Arithmetic),
     Model(ModelError),
@@ -249,10 +252,12 @@ impl Supply {
             let mut terms = vec![(purchase, Q::integer(-1))];
             for (t, &slot) in self.slots.iter().enumerate() {
                 encode_q(&mut context, lot.fees[t]);
-                if !lot.fits(slot) { continue; }
                 let unload = columns.len();
                 columns.push(Variable {
-                    name: format!("unload.{k}.{t}"), lower: Q::ZERO, upper: Some(Q::ONE),
+                    name: format!("unload.{k}.{t}"), lower: Q::ZERO,
+                    // Keep the action vocabulary stable across uncertain
+                    // berth, tide and arrival-window scenarios.
+                    upper: Some(if lot.fits(slot) { Q::ONE } else { Q::ZERO }),
                     profit: lot.fees[t].neg()?,
                 });
                 steps.push((unload, Q::ONE));
@@ -348,6 +353,47 @@ impl Schedule {
     pub fn purchases(&self) -> &[usize] { &self.purchases }
     pub fn plant(&self) -> &Compiled { &self.plant }
     pub fn tanks(&self) -> &[Tank] { &self.supply.tanks }
+
+    /// Clock every column from its physical event, including derived
+    /// inventories and terminal dispositions. Cargo commitments use the
+    /// supplied booking times; those times must precede any possible
+    /// arrival in the contractual window, regardless of tide or berth.
+    /// Scenario trees may adapt only to information actually released
+    /// at each of these clocks through the shared observation filtration.
+    pub fn decisions(&self, purchase_times: &[SimTimeNs]) -> Result<Vec<Decision>, Error> {
+        if purchase_times.len() != self.purchases.len() {
+            return Err(Error::InvalidPurchaseTimes);
+        }
+        let mut clocks = vec![None; self.problem.variables().len()];
+        for (t, slot) in self.supply.slots.iter().enumerate() {
+            let blend = &self.plant.blend().periods[t];
+            for &j in blend.stock.iter().chain(&blend.sales).chain(blend.flows.iter().flatten()) {
+                clocks[j] = Some(Decision::at(slot.at));
+            }
+            for feed in &self.plant.feeds()[t] {
+                clocks[feed.rate] = Some(Decision::at(slot.at));
+                for &j in feed.modes.iter().flatten() {
+                    clocks[j] = Some(Decision::at(slot.at));
+                }
+            }
+            let event = &self.events[t];
+            for &(_, j) in &event.arrivals { clocks[j] = Some(Decision::at(slot.at)); }
+            for &j in &event.stock { clocks[j] = Some(Decision::at(slot.at)); }
+        }
+        let end = self.closing_at();
+        for &j in self.plant.blend().terminal.iter().chain(&self.terminal).flatten() {
+            clocks[j] = Some(Decision::at(end));
+        }
+        for (k, (&j, &at)) in self.purchases.iter().zip(purchase_times).enumerate() {
+            let lot = &self.supply.cargoes[k];
+            let first_arrival = self.supply.slots.iter()
+                .find(|slot| lot.earliest <= slot.at && slot.at <= lot.latest)
+                .map_or(lot.latest, |slot| slot.at);
+            if at > first_arrival { return Err(Error::PurchaseAfterArrival(k)); }
+            clocks[j] = Some(Decision::at(at));
+        }
+        clocks.into_iter().map(|clock| clock.ok_or(Error::InvalidCalendar)).collect()
+    }
     pub fn closing_at(&self) -> SimTimeNs {
         // Construction requires a nonempty, strictly increasing calendar.
         self.supply.slots[self.supply.slots.len() - 1].at
