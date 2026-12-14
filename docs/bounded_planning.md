@@ -100,3 +100,33 @@ The lower endpoint is deliberately left negative when the crossed bounds are
 inconclusive. Completed searches collapse both endpoints to the exact information
 advantage. These bounds concern finite-model optimization; they do not certify the
 calibration of assay probabilities or a measured value-of-information skill.
+
+## Replay the refinery landing and production accounts
+
+A bounded valuation for a `forl_plan::landing::Schedule` can also return the
+physical and financial ledgers for its two executable dispatches:
+
+```rust
+let valuation = forl_opt::displacement::evaluate_bounded(
+    schedule.problem(), schedule.steps(), offer, node_limit, &mut meter,
+)?;
+let [without_cargo, with_cargo] = valuation.replay_landing(&schedule, &mut meter)?;
+```
+
+The offer must name an actual cargo invoice column from `schedule.purchases()`.
+A process-throughput column cannot substitute for a cargo purchase. The adapter
+first reverifies the numerical proof against the exact schedule and batch grid,
+then independently replays both landing and production ledgers. Each physical
+replay consumes additional work budget.
+
+The returned ledgers check actual unloading, berth and tide eligibility, raw-tank
+peaks before withdrawals, whole feed and mode quantities, blend qualities, closing
+stocks and operating cash flows. They retain original cargo invoices and slot
+charges. The reconciliation adds back only the optional cargo invoice when
+comparing with the invoice-free optimization arm, then subtracts external freight
+and risk once when checking the paired witness gain.
+
+A changed schedule, price or fee invalidates the old proof. An unavailable tide
+is a physical infeasibility error; a feasible landing with excessive costs can
+instead have a certified not-profitable verdict. Physical replay proves what the
+returned dispatch does under this model; it does not close its search gap.

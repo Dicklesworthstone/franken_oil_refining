@@ -11,7 +11,7 @@ use forl_flowsheet::slate::{Resource, netback::Netbacks};
 use forl_opt::displacement::{Freight, Offer, Valuation, evaluate};
 use forl_opt::{Budget, lattice::{Projection, project}};
 use forl_plan::blend::{Blend, Channel, Component, Period, Spec};
-use forl_plan::landing::{Cargo, Ledger, Slot, Supply, Tank};
+use forl_plan::landing::{Cargo, Ledger, Schedule, Slot, Supply, Tank};
 use forl_plan::production::{Account, Campaign, Compiled, Feed, Mode, Operation};
 use forl_plan::{Digest32, Q};
 
@@ -164,7 +164,7 @@ pub fn optimize(input: &Campaign) -> Study {
 /// Keep the same operating cards and prices, but make the purchase depend
 /// on a berth booking. The incoming light lot needs the first service.
 /// The heavy vessel may use either service if the tide permits.
-pub fn port(input: &Campaign, high_water: bool, fee: Q) -> Ledger {
+pub fn landing_schedule(input: &Campaign, high_water: bool, fee: Q) -> Schedule {
     let mut plant = input.clone();
     let early = bids::forward(0).window();
     let late = bids::forward(1).window();
@@ -188,11 +188,16 @@ pub fn port(input: &Campaign, high_water: bool, fee: Q) -> Ledger {
         });
         feed.cost = Q::ZERO;
     }
-    let schedule = supply.compile(&plant).unwrap();
+    supply.compile(&plant).unwrap()
+}
+
+pub fn port(input: &Campaign, high_water: bool, fee: Q) -> Ledger {
+    let schedule = landing_schedule(input, high_water, fee);
     let mut meter = Budget::new(100_000);
     let result = project(schedule.problem(), schedule.steps(), 2048, &mut meter).unwrap();
     let basis = forl_opt::report::Basis::new(
-        schedule.problem().context(), early.as_of, pin("fixed-arrivals"), pin("microUSD"), Q::ONE,
+        schedule.problem().context(), bids::forward(0).window().as_of,
+        pin("fixed-arrivals"), pin("microUSD"), Q::ONE,
     );
     let report = forl_opt::report::batch(
         schedule.problem(), &result, schedule.steps(), basis, &mut meter,

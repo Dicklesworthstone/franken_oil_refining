@@ -8,7 +8,8 @@
 
 use crate::check::{self, Certificate, CheckError};
 use crate::lattice::{BatchOutcome, Projection, ProjectionError, project, project_bounded};
-use forl_plan::{Arithmetic, Digest32, ModelError, Problem, Q, WorkMeter};
+use forl_plan::landing::{self, Ledger, Schedule};
+use forl_plan::{Arithmetic, Digest32, ModelError, Problem, Q, WorkMeter, WorkUnits};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Freight {
@@ -41,6 +42,7 @@ pub enum Error {
     InvalidTerms,
     Model(ModelError),
     Projection(Arm, ProjectionError),
+    Landing(Arm, landing::Error),
     Check(CheckError),
     Arithmetic(Arithmetic),
     Stale,
@@ -334,6 +336,44 @@ impl BoundedValuation {
             return Err(Error::InvalidProof);
         }
         Ok(())
+    }
+
+    /// Replay both dispatches through the actual landing and production
+    /// accounts, in [without purchase, with purchase] order. Only a cargo
+    /// invoice column can be valued here; a processing or unloading column
+    /// is not a purchase even when its bounds happen to be zero and one.
+    ///
+    /// Ledgers include the original invoices and slot charges. External
+    /// freight and risk remain valuation adjustments, deducted exactly once
+    /// when reconciling their contribution difference to `witness_gain()`.
+    /// This verifies execution of the returned plans, not their optimality.
+    pub fn replay_landing(
+        &self, schedule: &Schedule, meter: &mut dyn WorkMeter,
+    ) -> Result<[Ledger; 2], Error> {
+        if !schedule.purchases().contains(&self.offer.column) {
+            return Err(Error::InvalidPurchase(self.offer.column));
+        }
+        self.verify(schedule.problem(), schedule.steps(), self.offer, meter)?;
+        let replay = |arm, primal: &[Q], meter: &mut dyn WorkMeter| {
+            meter.charge(WorkUnits(1))
+                .map_err(|stop| Error::Projection(arm, ProjectionError::Stopped(stop)))?;
+            schedule.replay(primal).map_err(|error| Error::Landing(arm, error))
+        };
+        let base = replay(Arm::Base, self.base.executed().primal(), meter)?;
+        let with = replay(Arm::With, self.with.executed().primal(), meter)?;
+        // Verification above binds the quote and fees to the original model.
+        // Add back only this optional invoice. Committed cargo invoices and
+        // any unloading charges remain in both conditional objectives.
+        let invoice = self.quote().mul(self.offer.quantity)?;
+        let freight = match self.offer.freight { Freight::Delivered => Q::ZERO, Freight::Fob(q) => q };
+        let fees = freight.add(self.offer.risk)?;
+        if base.contribution != self.base.executed().lower()
+            || with.contribution.add(invoice)? != self.with.executed().lower()
+            || with.contribution.sub(base.contribution)?.sub(fees)? != self.witness_gain()
+        {
+            return Err(Error::InvalidProof);
+        }
+        Ok([base, with])
     }
 }
 
