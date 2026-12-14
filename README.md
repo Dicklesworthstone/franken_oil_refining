@@ -304,6 +304,15 @@ so a plan that relied on an earlier assay or tide report cannot reuse
 foreknowledge when that report is delayed. Its checked actions use the same
 history-only dispatcher and physical landing replay as other policies.
 
+The same bounded fallback is available for cargo decisions through
+`displacement::evaluate_bounded_seeded`. Supply a feasible plan without
+the optional purchase and one with its full quantity. Both alternatives are
+rechecked and repriced, with fresh bounds even at a zero branch cap.
+Break-even intervals retain the crossed bounds from both alternatives;
+original invoices and actual landing fees remain in the physical replay.
+See the [seeded cargo regressions](crates/forl-opt/tests/seeded_displacement.rs)
+for repricing, invalid candidates, budget stops and retained-crude replay.
+
 Invalid seeds, exhausted work and cancellation remain errors. The
 [bounded planning guide](docs/bounded_planning.md) explains current-model
 indexing, root-only caps, proof bounds and result handling.
@@ -311,6 +320,7 @@ indexing, root-only caps, proof bounds and result handling.
 ```sh
 # On an authorized build host
 cargo test --locked -p forl-opt --test seeded_lattice --test seeded_policy --test policy_landing
+cargo test --locked -p forl-opt --test seeded_displacement
 ```
 
 ## What is another cargo worth with a purchase already committed?

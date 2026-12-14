@@ -297,3 +297,43 @@ all share the work meter. Budget exhaustion or cancellation at any of those
 stages returns an error, including when a feasible candidate was supplied.
 These APIs provide a fallback for a branch-node cap, not permission to return
 unchecked work after cancellation.
+
+## Reuse both cargo counterfactuals when repricing an offer
+
+`displacement::evaluate_bounded_seeded` accepts one candidate for each arm,
+in `[without purchase, with the full purchase]` order. Both vectors use the
+current original model's columns and physical units:
+
+```rust
+let candidates = [
+    previous.base().executed().primal(),
+    previous.with().executed().primal(),
+];
+let valuation = forl_opt::displacement::evaluate_bounded_seeded(
+    current_problem, steps, offer, candidates, node_limit, &mut meter,
+)?;
+let [without_cargo, with_cargo] = valuation.replay_landing(&current_schedule, &mut meter)?;
+```
+
+Each arm is rebuilt with its purchase fixed to zero or the full parcel and
+the optional invoice removed from the objective. The candidates are checked
+and repriced in these current conditional models. The previous valuation's
+objective, proof and quote do not establish the new bounds. Swapped arms,
+an incomplete vector or a newly infeasible candidate refuse the valuation.
+
+Root-only caps certify both conditional LP bounds. The resulting
+`incremental_bounds()` still crosses opposite endpoints:
+`[L_with - U_base, U_with - L_base]`. Freight and risk are deducted once to
+form break-even prices; the current invoice is then deducted for headroom
+and net gain. Comparing the two seeded dispatch profits alone cannot replace
+this optimal-value interval.
+
+The result uses the existing `BoundedValuation` verification and landing
+replay. Replayed ledgers retain the current invoice, actual slot fees and any
+declared raw continuation value. Only the optional invoice is added back when
+matching the invoice-free conditional objective. The shared work meter covers
+both arms; failure or cancellation in either arm returns no paired valuation.
+
+As with seeded policies, callers align old candidates with the current model.
+A retained dispatch is a candidate to recheck, not authority to reuse a stale
+schedule, physical curve or objective.

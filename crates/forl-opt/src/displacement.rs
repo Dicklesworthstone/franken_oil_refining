@@ -7,7 +7,8 @@
 //! The two batch proofs price that displacement without selecting a dual.
 
 use crate::check::{self, Certificate, CheckError};
-use crate::lattice::{BatchOutcome, Projection, ProjectionError, project, project_bounded};
+use crate::lattice::{BatchOutcome, Projection, ProjectionError, project, project_bounded,
+    project_bounded_seeded};
 use forl_plan::landing::{self, Ledger, Schedule};
 use forl_plan::{Arithmetic, Digest32, ModelError, Problem, Q, WorkMeter, WorkUnits};
 
@@ -388,6 +389,32 @@ pub fn evaluate_bounded(
     let base = project_bounded(&cases.base, steps, node_limit, meter)
         .map_err(|e| Error::Projection(Arm::Base, e))?;
     let with = project_bounded(&cases.with, steps, node_limit, meter)
+        .map_err(|e| Error::Projection(Arm::With, e))?;
+    let economics = cases.price_bounds(original, offer, &base, &with)?;
+    Ok(BoundedValuation { original: original.digest(), offer, base, with, economics })
+}
+
+/// Revalue a pair of executable dispatches while searching for improvements.
+/// Incumbents are in [without purchase, with purchase] order, in the original
+/// column roster and units. Each is checked against its freshly fixed arm,
+/// including the zero or whole-cargo purchase, current rows and batch grid.
+///
+/// Only the optional invoice is removed from both conditional objectives.
+/// Prior prices, objectives and bounds are never inherited. The returned
+/// interval still crosses each arm's feasible value with the other arm's
+/// certified upper bound; the difference of incumbents is only a witness.
+///
+/// Zero and one request a certified root solve per arm; both report one
+/// visited node. Cancellation, exhausted work or either invalid incumbent
+/// prevents a valuation, even when the other arm has a usable plan.
+pub fn evaluate_bounded_seeded(
+    original: &Problem, steps: &[(usize, Q)], offer: Offer, incumbents: [&[Q]; 2],
+    node_limit: u64, meter: &mut dyn WorkMeter,
+) -> Result<BoundedValuation, Error> {
+    let cases = offer.cases(original)?;
+    let base = project_bounded_seeded(&cases.base, steps, incumbents[0], node_limit, meter)
+        .map_err(|e| Error::Projection(Arm::Base, e))?;
+    let with = project_bounded_seeded(&cases.with, steps, incumbents[1], node_limit, meter)
         .map_err(|e| Error::Projection(Arm::With, e))?;
     let economics = cases.price_bounds(original, offer, &base, &with)?;
     Ok(BoundedValuation { original: original.digest(), offer, base, with, economics })
