@@ -156,6 +156,96 @@ impl Projection {
     }
 }
 
+
+/// An executable incumbent from a node-limited search. Its upper bound is
+/// the independently checked root LP optimum, not an unfinished tree.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeasibleProjection {
+    digest: Digest32,
+    continuous: Certificate,
+    executed: Certificate,
+    shortfall: Q,
+    nodes: u64,
+}
+
+impl FeasibleProjection {
+    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn continuous(&self) -> &Certificate { &self.continuous }
+    pub fn executed(&self) -> &Certificate { &self.executed }
+    pub fn nodes(&self) -> u64 { self.nodes }
+    /// Continuous-to-incumbent shortfall. This includes unresolved search
+    /// loss and is not the proved minimum cost of enforcing batch sizes.
+    pub fn shortfall(&self) -> Q { self.shortfall }
+
+    /// Verify the LP bound and the incumbent on the original physical
+    /// rows, then check every batch step. No partial tree is trusted.
+    /// Work exhaustion during replay remains an error.
+    pub fn verify(
+        &self, problem: &Problem, steps: &[(usize, Q)], meter: &mut dyn WorkMeter,
+    ) -> Result<(), ProjectionError> {
+        let grid = Grid::new(problem, steps)?;
+        meter.charge(WorkUnits(1)).map_err(Stopped)?;
+        let root = &self.continuous;
+        if self.nodes < 2 || !root.optimal()
+            || check::check(problem, root.primal(), root.dual())? != *root
+        {
+            return Err(InvalidProof);
+        }
+        meter.charge(WorkUnits(1)).map_err(Stopped)?;
+        let primal = self.executed.primal();
+        if check::check(problem, primal, root.dual())? != self.executed
+            || grid.fractional(primal)?.is_some()
+            || grid.digest(primal) != self.digest
+            || self.executed.gap() != Some(self.shortfall)
+        {
+            return Err(InvalidProof);
+        }
+        Ok(())
+    }
+}
+
+/// Both outcomes contain a checked executable plan. Only `Optimal` carries
+/// completed branch coverage. A `Feasible` result stopped at the node cap;
+/// its remaining gap is bounded by the root LP, rather than assumed zero.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum BatchOutcome {
+    Optimal(Projection),
+    Feasible(FeasibleProjection),
+}
+
+impl BatchOutcome {
+    pub fn digest(&self) -> Digest32 {
+        match self { Self::Optimal(p) => p.digest(), Self::Feasible(p) => p.digest() }
+    }
+    pub fn continuous(&self) -> &Certificate {
+        match self { Self::Optimal(p) => p.continuous(), Self::Feasible(p) => p.continuous() }
+    }
+    pub fn executed(&self) -> &Certificate {
+        match self { Self::Optimal(p) => p.executed(), Self::Feasible(p) => p.executed() }
+    }
+    /// A global upper bound on the declared batch model, in objective units.
+    pub fn upper(&self) -> Q {
+        match self {
+            Self::Optimal(p) => p.executed().lower(),
+            Self::Feasible(p) => p.continuous().lower(),
+        }
+    }
+    pub fn nodes(&self) -> u64 {
+        match self { Self::Optimal(p) => p.nodes(), Self::Feasible(p) => p.nodes() }
+    }
+    pub fn shortfall(&self) -> Q {
+        match self { Self::Optimal(p) => p.loss(), Self::Feasible(p) => p.shortfall() }
+    }
+    pub fn verify(
+        &self, problem: &Problem, steps: &[(usize, Q)], meter: &mut dyn WorkMeter,
+    ) -> Result<(), ProjectionError> {
+        match self {
+            Self::Optimal(p) => p.verify(problem, steps, meter),
+            Self::Feasible(p) => p.verify(problem, steps, meter),
+        }
+    }
+}
+
 fn cover(
     grid: &Grid<'_>, proof: &[Node], incumbent: Option<Q>, meter: &mut dyn WorkMeter,
 ) -> Result<(), ProjectionError> {
@@ -236,10 +326,29 @@ impl Search {
 }
 
 /// Solve the exact bounded batch problem by best-bound branching. The node
-/// limit includes the root. Exhaustion never returns an incumbent as optimal.
+/// limit includes the root. This strict API still requires a completed proof.
 pub fn project(
     problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
 ) -> Result<Projection, ProjectionError> {
+    match search(problem, steps, node_limit, meter, false)? {
+        BatchOutcome::Optimal(plan) => Ok(plan),
+        BatchOutcome::Feasible(_) => Err(NodeLimit),
+    }
+}
+
+/// Keep a checked executable incumbent when the node cap is reached. With no
+/// incumbent the cap still returns `NodeLimit`. Cancellation, work exhaustion
+/// and failed checks never return a successful partial result.
+pub fn project_bounded(
+    problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+) -> Result<BatchOutcome, ProjectionError> {
+    search(problem, steps, node_limit, meter, true)
+}
+
+fn search(
+    problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+    allow_partial: bool,
+) -> Result<BatchOutcome, ProjectionError> {
     let grid = Grid::new(problem, steps)?;
     let mut search = Search {
         proof: Vec::new(), open: BTreeMap::new(), incumbent: None, limit: node_limit,
@@ -258,7 +367,24 @@ pub fn project(
         let first_child = search.proof.len();
         search.proof[id] = Node::Split { slot, floor, first_child };
         for child in grid.children(&bounds, slot, floor)? {
-            search.visit(&grid, child, meter)?;
+            match search.visit(&grid, child, meter) {
+                Ok(()) => {}
+                Err(NodeLimit) if allow_partial => {
+                    let best = search.incumbent.as_ref().ok_or(NodeLimit)?;
+                    meter.charge(WorkUnits(1)).map_err(Stopped)?;
+                    let executed = check::check(problem, best.primal(), continuous.dual())?;
+                    let plan = FeasibleProjection {
+                        digest: grid.digest(executed.primal()),
+                        shortfall: continuous.lower().sub(executed.lower())?,
+                        continuous, executed, nodes: search.proof.len() as u64,
+                    };
+                    // This split may have an unvisited sibling. Discard the
+                    // partial tree and use only the original root LP bound.
+                    plan.verify(problem, steps, meter)?;
+                    return Ok(BatchOutcome::Feasible(plan));
+                }
+                Err(error) => return Err(error),
+            }
         }
     }
     let Some(best) = search.incumbent else {
@@ -272,7 +398,7 @@ pub fn project(
         continuous, executed, proof: search.proof,
     };
     projection.verify(problem, steps, meter)?;
-    Ok(projection)
+    Ok(BatchOutcome::Optimal(projection))
 }
 
 #[cfg(test)]
@@ -298,4 +424,25 @@ mod tests {
         plan.proof.swap(1, 2);
         assert!(plan.verify(&p, &steps, &mut budget).is_err());
     }
+    #[test]
+    fn partial_replay_rejects_a_fractional_witness_even_with_a_matching_digest() {
+        let p = Problem::new(Digest32::of("forl.lattice.test", b"partial"), vec![Variable {
+            name: "lots".into(), lower: Q::ZERO, upper: Some(Q::integer(3)), profit: Q::ONE,
+        }], vec![Row {
+            name: "limit".into(), sense: Sense::AtMost, terms: vec![(0, Q::ONE)],
+            rhs: Q::new(3, 2).unwrap(),
+        }]).unwrap();
+        let steps = [(0, Q::ONE)];
+        let BatchOutcome::Feasible(mut plan) =
+            project_bounded(&p, &steps, 2, &mut Budget::new(1000)).unwrap()
+            else { panic!("expected partial result") };
+        let mut incorrect_loss = plan.clone();
+        incorrect_loss.shortfall = Q::ZERO;
+        assert_eq!(incorrect_loss.verify(&p, &steps, &mut Budget::new(100)), Err(InvalidProof));
+        plan.executed = plan.continuous.clone();
+        plan.shortfall = Q::ZERO;
+        plan.digest = Grid::new(&p, &steps).unwrap().digest(plan.executed.primal());
+        assert_eq!(plan.verify(&p, &steps, &mut Budget::new(100)), Err(InvalidProof));
+    }
+
 }

@@ -128,7 +128,7 @@ impl CertificateError {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum BoundKind { LinearDual, BatchCoverage }
+pub enum BoundKind { LinearDual, BatchCoverage, BatchRelaxation }
 
 /// Only a deterministic bound can occupy the optimization field.
 ///
@@ -192,6 +192,8 @@ pub enum CalibrationStatus {
 pub struct ExecutionProjection {
     pub projection: Digest32,
     pub continuous: Q,
+    /// Continuous-to-incumbent shortfall. With a BatchRelaxation bound
+    /// this includes unresolved search loss, not just unavoidable batch cost.
     pub loss: Q,
     pub nodes: u64,
 }
@@ -205,6 +207,8 @@ pub trait Evidence {
     fn primal(&self) -> &[Q];
     fn value(&self) -> Q;
     fn upper(&self) -> Option<Q>;
+    /// Execution feasibility alone does not establish batch optimality.
+    fn bound_kind(&self) -> BoundKind { BoundKind::LinearDual }
     fn execution(&self) -> Option<&ExecutionProjection>;
 }
 
@@ -259,7 +263,7 @@ impl<P: Evidence> PlanCertificate<P> {
                 ObjectiveSense::Max => (proof.value(), limit),
                 ObjectiveSense::Min => (limit, proof.value()),
             };
-            let kind = if proof.execution().is_some() { BoundKind::BatchCoverage } else { BoundKind::LinearDual };
+            let kind = proof.bound_kind();
             let bound = CertifiedBound { frame, lower, upper, kind, witness: proof.witness() };
             (Some(bound), gap(lower, upper, frame.basis.scale)?)
         } else {
