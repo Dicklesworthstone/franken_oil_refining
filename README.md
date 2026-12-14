@@ -331,6 +331,40 @@ water a 30,000 microUSD waiting charge exceeds the benefit of buying it in
 the limited-hydrogen case. Every receipt precedes the corresponding
 withdrawals, so draining a tank later cannot conceal an overfill.
 
+### Keep useful crude beyond the planning horizon
+
+`Supply::compile_with_terminal` lets the port planner retain raw crude against
+supplied, finite future disposition curves. Each tank has an identified curve
+with decreasing marginal netbacks, including negative disposal costs. Both
+outlet capacities and allocations respect the tank's whole transfer batch.
+The existing `Supply::compile` still requires every raw tank to finish empty.
+
+The replay reconstructs actual landings, peak tank levels and withdrawals
+before valuing the remaining crude. Its ledger reports raw continuation value
+separately from purchases, unloading fees and campaign contribution; future
+value is never recorded as a receipt or sale. Paired cargo valuation can now
+price a late arrival whose profitable processing falls after the current
+horizon. In the synthetic regression, retaining 150 units with 100 units of
+future capacity at 5 and the remainder at -2 is worth 400. Paying 350 for that
+cargo and 10 to unload it leaves a marginal value of 40.
+
+`Policy::landing_raw` compares that value with independent closing marks for
+the exact retained quantities. It also builds a real follow-on production
+campaign from those stocks, with no new cargo, opening product or further
+terminal credit, to check whether conversion and sales reproduce the assumed
+value. A stale curve edition, an unavailable disposition, a fractional batch
+or a mismatched close refuses. Errors in different tanks cannot cancel each
+other to qualify the close. Shared future capacity must be allocated across
+the supplied curves; the follow-on campaign checks actual shared resources.
+
+```sh
+# On an authorized build host
+cargo run --locked -p forl-opt --example crude_carry
+# An invoice of 450 makes the same cargo unprofitable.
+cargo run --locked -p forl-opt --example crude_carry -- 450
+cargo test --locked -p forl-opt --test landing_terminal
+```
+
 ## How much is a faster sulfur assay worth?
 
 The [assay study](crates/forl-opt/examples/assay_value.rs) buys a whole

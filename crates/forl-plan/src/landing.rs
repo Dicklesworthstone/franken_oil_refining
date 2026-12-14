@@ -3,11 +3,15 @@
 //! One event per period, with at most one complete unloading before any
 //! withdrawal. Slots encode available berth service and tide clearance.
 //! Each feed source has one dedicated raw tank in feed-rate units. Its
-//! opening inventory is sunk, and it must run empty by horizon end.
+//! opening inventory is sunk. By default it must run empty by horizon end;
+//! an explicitly supplied continuation values retained crude through finite,
+//! declining marginal outlets, including costly disposal when declared.
 //! Invoice prices belong on the purchase columns only. The downstream
 //! campaign still determines all resource, blend, storage and sales flows.
 
+use crate::blend::Outlet;
 use crate::production::{Account, Campaign, CampaignError, Compiled};
+use crate::terminal::StockValue;
 pub use crate::scenario::SimTimeNs;
 use crate::{Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q};
 use std::collections::{BTreeMap, BTreeSet};
@@ -57,11 +61,29 @@ pub struct Supply {
     pub cargoes: Vec<Cargo>,
 }
 
+/// Reachable dispositions of one raw tank's closing stock, in that tank's
+/// feed units. Every capacity is incremental, and netbacks must be ordered
+/// from highest to lowest. Values include any later processing, transport,
+/// holding or disposal cost. The edition pins those continuation assumptions.
+/// Capacities and allocations use the tank's existing transfer quantum.
+/// Capacity shared by several stocks must be allocated between their curves,
+/// never counted in full for each stock. A follow-on campaign tests the
+/// declared continuation against its actual shared resources and timing.
+/// These are model inputs, not independent evaluator marks or cash receipts.
+#[derive(Clone, Debug)]
+pub struct Continuation {
+    pub edition: Digest32,
+    pub outlets: Vec<Outlet>,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Error {
     InvalidCalendar,
     InvalidTank(usize),
     InvalidCargo(usize),
+    ContinuationLength { expected: usize, actual: usize },
+    InvalidContinuation(usize),
+    IncorrectContinuation(usize),
     UnknownSource(Digest32),
     DuplicateInvoice(Digest32),
     InvalidWitness,
@@ -91,6 +113,8 @@ pub struct Schedule {
     purchases: Vec<usize>,
     events: Vec<Event>,
     steps: Vec<(usize, Q)>,
+    continuation: Option<Vec<Continuation>>,
+    terminal: Vec<Vec<usize>>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -109,6 +133,11 @@ pub struct Ledger {
     pub invoices: Q,
     pub fees: Q,
     pub operating: Account,
+    /// Closing raw stock, retained in the final visit's tanks. Names are
+    /// `raw.0`, `raw.1`, ... in tank order, including empty tanks.
+    pub raw_terminal: Vec<StockValue>,
+    /// Model continuation value of raw stock, never a receipt or sale.
+    pub raw_terminal_value: Q,
     pub contribution: Q,
 }
 
@@ -117,11 +146,41 @@ fn whole(amount: Q, step: Q) -> Result<bool, Arithmetic> {
 }
 
 impl Supply {
+    /// Compile the original empty-raw-tank horizon contract.
     pub fn compile(&self, campaign: &Campaign) -> Result<Schedule, Error> {
+        self.compile_inner(campaign, None)
+    }
+
+    /// Allow end stock only through a declared continuation for every raw
+    /// tank. An empty curve requires that tank to close empty. Each finite
+    /// tier is an outlet capacity, not a scalar price on unlimited inventory.
+    pub fn compile_with_terminal(
+        &self, campaign: &Campaign, continuation: &[Continuation],
+    ) -> Result<Schedule, Error> {
+        self.compile_inner(campaign, Some(continuation))
+    }
+
+    fn compile_inner(
+        &self, campaign: &Campaign, continuation: Option<&[Continuation]>,
+    ) -> Result<Schedule, Error> {
         if self.slots.is_empty() || self.tanks.is_empty() || self.slots.len() != campaign.operations.len()
             || self.slots.windows(2).any(|w| w[0].at >= w[1].at)
         {
             return Err(Error::InvalidCalendar);
+        }
+        if let Some(curves) = continuation {
+            if curves.len() != self.tanks.len() {
+                return Err(Error::ContinuationLength {
+                    expected: self.tanks.len(), actual: curves.len(),
+                });
+            }
+            for (i, curve) in curves.iter().enumerate() {
+                if curve.outlets.iter().any(|tier| tier.capacity < Q::ZERO)
+                    || curve.outlets.windows(2).any(|w| w[0].netback < w[1].netback)
+                {
+                    return Err(Error::InvalidContinuation(i));
+                }
+            }
         }
         let plant = campaign.compile().map_err(Error::Campaign)?;
         let mut columns = plant.problem().variables().to_vec();
@@ -136,6 +195,13 @@ impl Supply {
                 || !whole(tank.opening, tank.step)? || sources.insert(tank.source, i).is_some()
             {
                 return Err(Error::InvalidTank(i));
+            }
+            if let Some(curves) = continuation {
+                for tier in &curves[i].outlets {
+                    if !whole(tier.capacity, tank.step)? {
+                        return Err(Error::InvalidContinuation(i));
+                    }
+                }
             }
             context.field(tank.source.as_bytes());
             for q in [tank.opening, tank.capacity, tank.step] { encode_q(&mut context, q); }
@@ -220,7 +286,9 @@ impl Supply {
                     terms: before.clone(), rhs: tank.capacity.sub(opening)?,
                 });
                 let stock = columns.len();
-                let ceiling = if t + 1 == self.slots.len() { Q::ZERO } else { tank.capacity };
+                let ceiling = if t + 1 == self.slots.len() && continuation.is_none() {
+                    Q::ZERO
+                } else { tank.capacity };
                 columns.push(Variable {
                     name: format!("raw_stock.{t}.{i}"), lower: Q::ZERO, upper: Some(ceiling),
                     profit: Q::ZERO,
@@ -236,9 +304,41 @@ impl Supply {
             }
             previous = Some(event.stock.clone());
         }
-        let context = Digest32::of("forl.plan.feed-landing.v1", &context.into_bytes());
+        let mut terminal = vec![Vec::new(); self.tanks.len()];
+        if let Some(curves) = continuation {
+            context.field(&(curves.len() as u64).to_le_bytes());
+            let last = events.last().ok_or(Error::InvalidCalendar)?;
+            for (i, curve) in curves.iter().enumerate() {
+                context.field(curve.edition.as_bytes());
+                context.field(&(curve.outlets.len() as u64).to_le_bytes());
+                let mut terms = vec![(last.stock[i], Q::integer(-1))];
+                for (k, tier) in curve.outlets.iter().enumerate() {
+                    encode_q(&mut context, tier.capacity);
+                    encode_q(&mut context, tier.netback);
+                    let j = columns.len();
+                    columns.push(Variable {
+                        name: format!("raw_outlet.{i}.{k}"), lower: Q::ZERO,
+                        upper: Some(tier.capacity), profit: tier.netback,
+                    });
+                    // A continuation cannot subdivide an executable batch
+                    // merely to fill the most profitable residual capacity.
+                    steps.push((j, self.tanks[i].step));
+                    terminal[i].push(j);
+                    terms.push((j, Q::ONE));
+                }
+                rows.push(Row {
+                    name: format!("raw_terminal.{i}"), terms, sense: Sense::Equal, rhs: Q::ZERO,
+                });
+            }
+        }
+        let tag = if continuation.is_some() { "forl.plan.feed-landing.v2" }
+            else { "forl.plan.feed-landing.v1" };
+        let context = Digest32::of(tag, &context.into_bytes());
         let problem = Problem::new(context, columns, rows).map_err(Error::Model)?;
-        Ok(Schedule { supply: self.clone(), plant, problem, purchases, events, steps })
+        Ok(Schedule {
+            supply: self.clone(), plant, problem, purchases, events, steps,
+            continuation: continuation.map(<[Continuation]>::to_vec), terminal,
+        })
     }
 }
 
@@ -247,6 +347,15 @@ impl Schedule {
     pub fn steps(&self) -> &[(usize, Q)] { &self.steps }
     pub fn purchases(&self) -> &[usize] { &self.purchases }
     pub fn plant(&self) -> &Compiled { &self.plant }
+    pub fn tanks(&self) -> &[Tank] { &self.supply.tanks }
+    pub fn closing_at(&self) -> SimTimeNs {
+        // Construction requires a nonempty, strictly increasing calendar.
+        self.supply.slots[self.supply.slots.len() - 1].at
+    }
+
+    /// Original continuation declarations; none retains the empty-close
+    /// contract. They do not become evaluator evidence by being solved.
+    pub fn continuation(&self) -> Option<&[Continuation]> { self.continuation.as_deref() }
 
     /// Rebuild the actual sequence without reading stock from the LP as
     /// authoritative. Confirm the peak before any oil is drawn, the unique
@@ -291,12 +400,34 @@ impl Schedule {
         for (k, &j) in self.purchases.iter().enumerate() {
             if (x[j] == Q::ONE) != landed.contains(&k) { return Err(Error::InvalidWitness); }
         }
-        if stock.iter().any(|&s| s != Q::ZERO) { return Err(Error::InvalidWitness); }
+        let mut raw_terminal = Vec::with_capacity(stock.len());
+        let mut raw_terminal_value = Q::ZERO;
+        for (i, &quantity) in stock.iter().enumerate() {
+            let mut remaining = quantity;
+            let mut planning = Q::ZERO;
+            let mut credited = Q::ZERO;
+            if let Some(curves) = &self.continuation {
+                for (tier, &j) in curves[i].outlets.iter().zip(&self.terminal[i]) {
+                    let used = remaining.min(tier.capacity);
+                    planning = planning.add(used.mul(tier.netback)?)?;
+                    remaining = remaining.sub(used)?;
+                    credited = credited.add(x[j].mul(tier.netback)?)?;
+                }
+            }
+            if remaining != Q::ZERO || planning != credited {
+                return Err(Error::IncorrectContinuation(i));
+            }
+            raw_terminal_value = raw_terminal_value.add(planning)?;
+            raw_terminal.push(StockValue {
+                stock: format!("raw.{i}"), quantity, planning, close: None, mismatch: None,
+            });
+        }
         let n = self.plant.problem().variables().len();
         let operating = self.plant.account(self.plant.problem().digest(), &x[..n])
             .map_err(Error::Campaign)?;
-        let contribution = operating.contribution.sub(invoices)?.sub(fees)?;
+        let contribution = operating.contribution.sub(invoices)?.sub(fees)?
+            .add(raw_terminal_value)?;
         if contribution != value { return Err(Error::InvalidWitness); }
-        Ok(Ledger { visits, invoices, fees, operating, contribution })
+        Ok(Ledger { visits, invoices, fees, operating, raw_terminal, raw_terminal_value, contribution })
     }
 }

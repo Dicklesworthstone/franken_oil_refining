@@ -3,6 +3,7 @@
 //! serve as that receipt. Money is kept exact through the comparison.
 
 use crate::blend::{Allocation, Blend, BlendError, Period};
+use crate::landing::{Schedule, Supply, Tank};
 use crate::production::{Campaign, CampaignError};
 use crate::{Arithmetic, Digest32, ModelError, Problem, Q};
 use std::collections::BTreeMap;
@@ -33,10 +34,12 @@ pub enum BridgeError {
     WrongQuantity(usize),
     IncorrectContinuation(usize),
     ExtraReceipts,
+    InvalidHorizon,
     HorizonDrift(Q),
     Arithmetic(Arithmetic),
     Blend(BlendError),
     Campaign(CampaignError),
+    Landing(crate::landing::Error),
 }
 
 impl From<Arithmetic> for BridgeError {
@@ -68,6 +71,21 @@ pub struct TerminalBridge {
     planning: Q,
     mismatch: Option<Q>,
     carry: Blend,
+}
+
+/// The raw-inventory dimension of a landing plan's close. Product stocks
+/// retain their separate bridge: raw feed units must never be blended with
+/// product mass units merely to assemble a valuation report.
+#[derive(Clone, Debug)]
+pub struct RawTerminalBridge {
+    policy: Policy,
+    problem: Digest32,
+    evaluator: Option<Digest32>,
+    lines: Vec<StockValue>,
+    planning: Q,
+    mismatch: Option<Q>,
+    tanks: Vec<Tank>,
+    at: crate::scenario::SimTimeNs,
 }
 
 fn checked_value(p: &Problem, digest: Digest32, x: &[Q]) -> Result<Q, BridgeError> {
@@ -106,6 +124,36 @@ impl Policy {
         let model = input.compile().map_err(BridgeError::Campaign)?;
         checked_value(model.problem(), digest, x)?;
         self.reconcile(&input.blend, model.blend(), digest, x, close)
+    }
+
+    /// Independently replay the landing witness before comparing its raw
+    /// continuation with the evaluator's marks. The mark must name every
+    /// raw tank (`raw.0`, `raw.1`, ...) and exactly the retained quantities.
+    /// It qualifies only this raw-inventory dimension, not product stocks.
+    pub fn landing_raw(
+        self, input: &Schedule, digest: Digest32, x: &[Q], close: Option<&CloseMarkRef>,
+    ) -> Result<RawTerminalBridge, BridgeError> {
+        if digest != input.problem().digest() { return Err(BridgeError::WrongProblem); }
+        let replay = input.replay(x).map_err(BridgeError::Landing)?;
+        let mut lines = replay.raw_terminal;
+        let mut difference = Q::ZERO;
+        if let Some(mark) = close {
+            if mark.problem != digest { return Err(BridgeError::WrongProblem); }
+            if mark.stocks.len() != lines.len() { return Err(BridgeError::WrongStocks); }
+            for (i, line) in lines.iter_mut().enumerate() {
+                let m = mark.stocks.get(&line.stock).ok_or(BridgeError::WrongStocks)?;
+                if m.quantity != line.quantity { return Err(BridgeError::WrongQuantity(i)); }
+                let delta = line.planning.sub(m.value)?;
+                difference = difference.add(delta)?;
+                line.close = Some(m.value);
+                line.mismatch = Some(delta);
+            }
+        }
+        Ok(RawTerminalBridge {
+            policy: self, problem: digest, evaluator: close.map(|m| m.receipt),
+            planning: replay.raw_terminal_value, mismatch: close.map(|_| difference), lines,
+            tanks: input.tanks().to_vec(), at: input.closing_at(),
+        })
     }
 
     // Only fresh compiler indices reach this function. A public Allocation
@@ -198,6 +246,60 @@ impl TerminalBridge {
     ) -> Result<Q, BridgeError> {
         let value = checked_value(&self.extension(period)?, digest, x)?;
         let drift = value.sub(self.planning)?;
+        if !within(drift, self.policy.horizon) { return Err(BridgeError::HorizonDrift(drift)); }
+        Ok(drift)
+    }
+}
+
+impl RawTerminalBridge {
+    pub fn problem(&self) -> Digest32 { self.problem }
+    pub fn evaluator(&self) -> Option<Digest32> { self.evaluator }
+    pub fn tolerance(&self) -> Q { self.policy.tolerance }
+    pub fn horizon_tolerance(&self) -> Q { self.policy.horizon }
+    pub fn lines(&self) -> &[StockValue] { &self.lines }
+    pub fn planning(&self) -> Q { self.planning }
+    pub fn mismatch(&self) -> Option<Q> { self.mismatch }
+
+    /// Missing evidence, an individual outlier or aggregate drift withholds
+    /// this dimension even when discrepancies in other tanks cancel it.
+    pub fn refusal_code(&self) -> Option<u16> {
+        let valid = |v: Option<Q>| v.is_some_and(|d| within(d, self.policy.tolerance));
+        (!valid(self.mismatch) || self.lines.iter().any(|s| !valid(s.mismatch))).then_some(716)
+    }
+
+    /// Build an actual follow-on campaign consuming only the retained raw
+    /// stocks. Sources, tanks and batch sizes remain the same; no cargo,
+    /// opening product, additional receipt or residual terminal credit may
+    /// subsidize the horizon comparison. All raw and product tanks run empty.
+    pub fn extension(&self, input: &Supply, campaign: &Campaign) -> Result<Schedule, BridgeError> {
+        if !input.cargoes.is_empty()
+            || campaign.blend.components.iter().any(|c| c.opening != Q::ZERO || !c.terminal.is_empty())
+            || campaign.blend.periods.iter().any(|p| p.receipts.iter().any(|&q| q != Q::ZERO))
+        {
+            return Err(BridgeError::ExtraReceipts);
+        }
+        if input.slots.first().is_none_or(|slot| slot.at <= self.at) {
+            return Err(BridgeError::InvalidHorizon);
+        }
+        if input.tanks.len() != self.tanks.len() { return Err(BridgeError::WrongStocks); }
+        for (i, (next, old)) in input.tanks.iter().zip(&self.tanks).enumerate() {
+            if next.source != old.source || next.capacity != old.capacity || next.step != old.step {
+                return Err(BridgeError::WrongStocks);
+            }
+            if next.opening != self.lines[i].quantity { return Err(BridgeError::WrongQuantity(i)); }
+        }
+        input.compile(campaign).map_err(BridgeError::Landing)
+    }
+
+    /// Recheck the complete follow-on physical and cash ledger. Its
+    /// optimality, when claimed, needs its own numerical certificate.
+    pub fn check_extension(
+        &self, input: &Supply, campaign: &Campaign, digest: Digest32, x: &[Q],
+    ) -> Result<Q, BridgeError> {
+        let schedule = self.extension(input, campaign)?;
+        if digest != schedule.problem().digest() { return Err(BridgeError::WrongProblem); }
+        let replay = schedule.replay(x).map_err(BridgeError::Landing)?;
+        let drift = replay.contribution.sub(self.planning)?;
         if !within(drift, self.policy.horizon) { return Err(BridgeError::HorizonDrift(drift)); }
         Ok(drift)
     }
