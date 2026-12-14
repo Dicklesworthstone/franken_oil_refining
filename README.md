@@ -259,6 +259,37 @@ cargo test --locked -p forl-flowsheet --test hydroprocessing_parcel --test hydro
 cargo test --locked -p forl-unitops --test slate --test coker_parcel
 ```
 
+## Commit cargo before a tide report and replay the contingent schedule
+
+The [landing policy example](crates/forl-opt/examples/landing_policy.rs)
+combines whole-cargo booking, uncertain tide windows, refinery production,
+product sales and exact financial replay. Cargo is booked on day zero.
+The history-only dispatcher can adapt unloading and production after the
+public tide report becomes available. An unavailable slot remains in every
+scenario's action roster with its activity fixed to zero.
+
+Both strict and bounded policies can replay all physical scenario ledgers.
+The adapter verifies the original schedule, batch sizes and physical decision
+times before reconciling invoices, slot fees and weighted contribution.
+Dating a first-day unload after a later disclosure cannot qualify its replay.
+The ledgers describe the executed policy; a capped search retains its separate
+optimality interval.
+
+In the synthetic example a 50-unit cargo earns 70 contribution if it lands
+on day one and 15 if it waits until day two. With equal tide probabilities,
+a day-one report gives an expected contribution of 85/2. If the report arrives
+on day two, both branches wait and the expectation is 15.
+
+```sh
+# On an authorized build host
+cargo run --locked -p forl-opt --example landing_policy -- 1
+cargo run --locked -p forl-opt --example landing_policy -- 2
+cargo test --locked -p forl-opt --test landing --test policy_landing
+```
+
+See the [bounded planning guide](docs/bounded_planning.md) for the replay APIs.
+The example inputs are synthetic and uncalibrated.
+
 ## What is another cargo worth with a purchase already committed?
 
 The [crude bids example](crates/forl-flowsheet/examples/crude_bids.rs)

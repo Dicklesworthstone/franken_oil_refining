@@ -130,3 +130,68 @@ A changed schedule, price or fee invalidates the old proof. An unavailable tide
 is a physical infeasibility error; a feasible landing with excessive costs can
 instead have a certified not-profitable verdict. Physical replay proves what the
 returned dispatch does under this model; it does not close its search gap.
+
+## Execute a policy across uncertain landing conditions
+
+`Supply::compile` retains a common unloading column for every cargo and
+calendar slot. A closed berth, low tide or unavailable arrival window fixes
+that column to zero. A scenario tree can therefore compare these conditions
+without changing the action vocabulary between its branches.
+
+Use `Schedule::decisions(&purchase_times)` to assign the tree's decision
+clocks. There must be one booking time per cargo, no later than the first
+calendar slot in its contractual arrival window. Tide and berth availability
+do not move that deadline. If no calendar slot is in the window, its latest
+arrival time is the deadline. Processing, blending, sales and inventory are
+dated at their actual events; raw and product terminal dispositions use the
+horizon close.
+
+Both `Policy` and `BoundedPolicy` expose the same physical replay interface:
+
+```rust
+let clocks = schedules[0].decisions(&purchase_times)?;
+let tree = forl_plan::scenario::Tree::new(scenarios, clocks)?;
+let policy = forl_opt::policy::BoundedPolicy::solve(
+    &tree, schedules[0].steps(), node_limit, &mut meter,
+)?;
+let mapping: Vec<_> = tree.scenarios().iter().zip(&schedules)
+    .map(|(scenario, schedule)| (scenario.id, schedule)).collect();
+let execution = policy.replay_landing(&mapping, &mut meter)?;
+```
+
+The mapping must contain each scenario exactly once. Its order is immaterial.
+Replay binds each branch to its original schedule digest, exact batch grid and
+physical clocks, then verifies the numerical proof and public-history action
+table. Moving an unloading decision after its physical event is refused even
+if the numerical witness is feasible. Each physical branch consumes additional
+work; stopping on any branch returns an error without a partial result.
+
+`execution.branches()` contains the landing and production ledgers in scenario
+order. `execution.expected()` is their exact probability-weighted contribution,
+including invoices, slot fees and any declared terminal credits, and must equal
+the policy's checked incumbent value. Terminal credits remain model values,
+not cash receipts or independent evaluator marks. These evaluation ledgers
+contain scenario outcomes; actor dispatch still uses only
+`policy.dispatch().at(time, &observed_history)`.
+
+On an authorized build host:
+
+```sh
+cargo run --locked -p forl-opt --example landing_policy -- 1
+cargo run --locked -p forl-opt --example landing_policy -- 2
+```
+
+The synthetic example buys one whole cargo at time zero. It has a 50-unit
+invoice, a day-one product price of 120, a day-two price of 70, and a 5-unit
+fee for landing on day two. High and low first-day tides have equal weight.
+The analytically derived cases are:
+
+| Tide report released | High-tide contribution | Low-tide contribution | Expected contribution |
+|---|---:|---:|---:|
+| Day one, before the landing decision | 70 | 15 | 85/2 |
+| Day two | 15 | 15 | 15 |
+
+The delayed report cannot select an earlier unloading action. The example
+prints the booking, actual tank peaks, withdrawals, closing stocks, invoices
+and fees. Its quantities, prices and probabilities are synthetic fixture
+inputs, not calibrated market forecasts or refinery measurements.

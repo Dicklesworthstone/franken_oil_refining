@@ -7,6 +7,9 @@ use forl_plan::scenario::{History, NonanticipativityCertificate, ScenarioError, 
 use forl_plan::{Arithmetic, Digest32, Q, WorkMeter, WorkUnits};
 use std::collections::BTreeMap;
 
+mod landing;
+pub use landing::{LandingBranch, LandingError, LandingReplay};
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PolicyError {
     UnknownColumn(usize),
@@ -104,6 +107,8 @@ impl<'a> Policy<'a> {
         let expanded = expand_steps(tree, steps)?;
         let projection = project(tree.problem(), &expanded, node_limit, meter)
             .map_err(PolicyError::Projection)?;
+        meter.charge(WorkUnits(1))
+            .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
             tree, projection.executed().primal(), projection.executed().lower(),
         )?;
@@ -116,6 +121,23 @@ impl<'a> Policy<'a> {
     pub fn projection(&self) -> &Projection { &self.projection }
     pub fn information(&self) -> &NonanticipativityCertificate { &self.information }
     pub fn expanded_steps(&self) -> &[(usize, Q)] { &self.steps }
+
+    /// Replay both the complete batch proof and the history-only action
+    /// table without re-solving. Physical schedule adapters use this same
+    /// check before admitting any branch's landing or production accounts.
+    pub fn verify(&self, meter: &mut dyn WorkMeter) -> Result<(), PolicyError> {
+        self.projection.verify(self.tree.problem(), &self.steps, meter)
+            .map_err(PolicyError::Projection)?;
+        meter.charge(WorkUnits(1))
+            .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
+        let (information, dispatch) = replay_dispatch(
+            self.tree, self.projection.executed().primal(), self.projection.executed().lower(),
+        )?;
+        if information != self.information || dispatch.table != self.dispatch.table {
+            return Err(PolicyError::InconsistentPlan);
+        }
+        Ok(())
+    }
 
     /// Incremental expected value of observing a finer signal under the
     /// same finite law. Charge the quoted, unconditional fee exactly once.
