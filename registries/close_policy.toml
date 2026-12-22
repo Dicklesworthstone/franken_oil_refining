@@ -163,7 +163,7 @@ tests = ["forl-unitops/citations"]
 bead = "RC-33.10"
 tests = ["forl-unitops/plant_furnace"]
 
-# RC-12.1's and RC-18.5's acceptance name these targets.
+# The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"
 tests = ["forl-world/rc_12_scaling"]
@@ -171,6 +171,10 @@ tests = ["forl-world/rc_12_scaling"]
 [[target_override]]
 bead = "RC-18.5"
 tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-world/rc_12_scaling"]
+
+[[target_override]]
+bead = "RC-32"
+tests = ["forl-opt/rc_32_horizon"]
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:

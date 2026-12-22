@@ -4,12 +4,13 @@
 
 pub mod check;
 pub mod displacement;
+pub mod horizon;
 pub mod lattice;
 pub mod policy;
 pub mod pooling;
 mod reference;
 pub mod report;
-pub use reference::{Outcome, Reference, SolveError};
+pub use reference::{MAX_CELLS, Outcome, Reference, SolveError, table};
 
 use forl_plan::{Stop, WorkMeter, WorkUnits};
 

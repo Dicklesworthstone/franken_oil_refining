@@ -28,6 +28,8 @@ optimization gate, and no production schema is frozen.
 - `blend::Blend`, `production::Campaign`, `pool::Pool`, `landing::Supply` and
   `scenario::Tree`: the formulations. Each compiles to a `Problem`. Their
   replay methods are `summarize`, `account`, `throughput` and `replay`.
+- `horizon::{Horizon, Window, Yields}`: some consecutive days of a small plant,
+  as one problem. `Window::{moves, closing, values}` read an answer back.
 - `terminal::{Policy, TerminalBridge, RawTerminalBridge, LandingTerminalBridge}`:
   the comparison between a plan's terminal credits and `CloseMarkRef` marks.
 - `certificate::{Basis, BoundFrame, CertifiedBound, StatisticalBound, GapState,
@@ -52,6 +54,9 @@ optimization gate, and no production schema is frozen.
   law, unit, scale, objective sense or feasible set blocks its reuse.
 - Tolerances for closing marks must be declared. An error on one stock cannot
   cancel an error on another, or an error of opposite sign.
+- Only stocks cross from one horizon window to the next. An order belongs to the
+  window in which it arrives, and is paid for there. Limits of a yield are
+  rounded outward, so a ceiling never falls below the plant's own optimum.
 - A cargo lands whole, in one visit, and its invoice is counted once. Raw stock
   must run empty by the end of the horizon unless a continuation is supplied.
 
@@ -93,7 +98,7 @@ unmetered search. Compilation is one pass over the declared inputs.
 This crate has no `tests/` directory. Its behaviour is exercised from
 `crates/forl-opt/tests/`, because a formulation is tested by solving it and
 replaying the answer: `blend.rs`, `production.rs`, `pooling.rs`, `landing.rs`,
-`scenario.rs`, `terminal.rs`, `landing_terminal.rs`, `landing_close.rs` and
+`scenario.rs`, `rc_32_horizon.rs`, `terminal.rs`, `landing_terminal.rs`, `landing_close.rs` and
 `report.rs`. A `compile_fail` doctest covers the statistical-bound rule.
 
 ```sh
@@ -109,7 +114,7 @@ cargo test --locked -p forl-plan --doc
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "exact", paths = ["src/rational.rs"], forbid_imports = ["formulation", "result"] },
-  { name = "formulation", paths = ["src/blend.rs", "src/production.rs", "src/pool.rs", "src/landing.rs", "src/scenario.rs"] },
+  { name = "formulation", paths = ["src/blend.rs", "src/production.rs", "src/pool.rs", "src/landing.rs", "src/scenario.rs", "src/horizon.rs"] },
   { name = "result", paths = ["src/terminal.rs", "src/certificate.rs"] },
 ]
 ```

@@ -45,6 +45,18 @@ pub enum Outcome {
 #[derive(Clone, Copy, Debug)]
 pub struct Reference;
 
+/// The largest dense table that `Reference` will build.
+pub const MAX_CELLS: usize = 2_000_000;
+
+/// Rows, columns and cells of the dense table for a problem.
+pub fn table(p: &Problem) -> (usize, usize, Option<usize>) {
+    let boxed = p.variables().iter().filter(|v| v.upper.is_some()).count();
+    let limits = p.rows().iter().filter(|r| r.sense == Sense::AtMost).count();
+    let height = p.rows().len() + boxed;
+    let width = p.variables().len() + limits + boxed + p.rows().len() + 1;
+    (height, width, width.checked_mul(height + 1))
+}
+
 struct Tableau {
     data: Vec<Vec<Q>>,
     basis: Vec<usize>,
@@ -64,13 +76,9 @@ impl Tableau {
         let n = p.variables().len();
         let boxed = p.variables().iter().filter(|v| v.upper.is_some()).count();
         let limits = p.rows().iter().filter(|r| r.sense == Sense::AtMost).count();
-        let height = p.rows().len() + boxed;
         // Bound dense allocation before constructing or expanding any rows.
-        let width = n + limits + boxed + p.rows().len() + 1;
-        if width
-            .checked_mul(height + 1)
-            .is_none_or(|cells| cells > 2_000_000)
-        {
+        let (height, width, cells) = table(p);
+        if cells.is_none_or(|cells| cells > MAX_CELLS) {
             return Err(SolveError::SizeLimit);
         }
         let mut slack = n;

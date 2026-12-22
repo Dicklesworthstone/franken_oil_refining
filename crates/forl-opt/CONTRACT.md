@@ -28,6 +28,8 @@ not a production backend, and no optimization gate is qualified here.
 - `displacement::{evaluate, evaluate_bounded}` with `Offer`, `Valuation`,
   `BoundedValuation` and `PurchaseVerdict`: the value of an optional purchase.
 - `policy::{Policy, BoundedPolicy, Dispatch}` and `policy::LandingReplay`.
+- `horizon::{plan, ceiling, cut_prices}`: the next days of a small plant, and a
+  ceiling for its season from separate blocks.
 - `pooling::optimize` and `pooling::Study`: bounds on one mixing pool.
 - `report::{lp, batch, batch_bounded, attach_policy, read}`: the only
   constructors of the `Checked` proof inside a `forl-plan` certificate.
@@ -45,6 +47,9 @@ not a production backend, and no optimization gate is qualified here.
 - A search stopped by its node cap returns a checked plan with an open bound. A
   search stopped by its work budget or by cancellation returns an error, never a
   partial result.
+- A season's ceiling adds up the checker's bounds of its blocks, each rounded up.
+  It holds for any prices at the cuts. Without a bound for some single day there
+  is no ceiling, and the day is named.
 - A seed is checked and repriced against the current problem. An invalid seed is
   an error; it is never ignored, and it never proves a bound.
 - A purchase is `Profitable` or `NotProfitable` only when every value inside the
@@ -109,7 +114,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "check", paths = ["src/check.rs"], forbid_imports = ["solver", "study", "report"] },
   { name = "solver", paths = ["src/reference.rs", "src/lattice.rs"], forbid_imports = ["study", "report"] },
-  { name = "study", paths = ["src/displacement.rs", "src/pooling.rs", "src/policy.rs", "src/policy/landing.rs"] },
+  { name = "study", paths = ["src/displacement.rs", "src/horizon.rs", "src/pooling.rs", "src/policy.rs", "src/policy/landing.rs"] },
   { name = "report", paths = ["src/report.rs"], forbid_imports = ["study"] },
 ]
 ```
