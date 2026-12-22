@@ -300,9 +300,13 @@ fn unsupported_feed_accounts_and_inlet_bindings_cannot_disappear() {
             MaterialAmount::Attributed { bulk_umol: bulk, ash_ug: i64::from(column == 7) })], []).unwrap();
         assert_eq!(run(&m, &k, &feed).unwrap_err(), FccKernelError::UnsupportedFeedAccounts);
     }
+    // Organic chlorine is carried only by a pseudocomponent, so the feed itself is refused before the kernel runs.
+    assert!(matches!(StreamInventory::new(&m.layout, m.feed().rows().iter().map(|(&ix, &row)| (ix, row)),
+        [(TraceAccount::OrganicChlorine(OIL), 1)]),
+        Err(forl_stream::InventoryError::InvalidTrace(TraceAccount::OrganicChlorine(OIL)))));
     let mut feed = inputs(&m);
     feed[0].inventory = StreamInventory::new(&m.layout, m.feed().rows().iter().map(|(&ix, &row)| (ix, row)),
-        [(TraceAccount::OrganicChlorine(OIL), 1)]).unwrap();
+        [(TraceAccount::Mercury, 1)]).unwrap();
     assert_eq!(run(&m, &k, &feed).unwrap_err(), FccKernelError::TraceInventory(0));
     let mut bindings = species();
     bindings.hydrocarbon_products = OIL;

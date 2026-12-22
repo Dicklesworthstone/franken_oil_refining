@@ -1,0 +1,12 @@
+{
+  "about": "Failures on main that RC-02 owns, as measured on 2026-12-22. rc_01_main_builds.sh fails on any other failure. Remove a row when its test passes; never add one to make a run pass.",
+  "known": [
+    {"crate": "xtask", "target": "bd_021", "test": "layout_and_forbid_unsafe", "owner": "RC-02.1", "why": "pinned member list lacks six crates"},
+    {"crate": "xtask", "target": "bd_023", "test": "deps_transcription_complete", "owner": "RC-02.1", "why": "the plan's §60.3 cell for forl-assay lacks forl-qty and forl-types"},
+    {"crate": "xtask", "target": "bd_024", "test": "g_ws_01_online_set_wk0", "owner": "RC-02.1", "why": "forl-opt and forl-plan have no CONTRACT.md"},
+    {"crate": "xtask", "target": "bd_027", "test": "check_scope_l9_forbid_imports_reexport_unmapped_ambiguous_malformed_and_live_workspace", "owner": "RC-02.1", "why": "forl-opt and forl-plan have no CONTRACT.md"},
+    {"crate": "xtask", "target": "bd_030_tombstone", "test": "tick_survives_only_as_the_retired_alias_record", "owner": "RC-02.1", "why": "the retired name Tick is back in forl-world"},
+    {"crate": "xtask", "target": "bd_031", "test": "live_tree_registration_is_clean", "owner": "RC-02.1 and RC-08", "why": "25 raiser sites without a registration"},
+    {"crate": "xtask", "target": "bd_032", "test": "archive_row_rules", "owner": "RC-02.1", "why": "pinned digest of the archive script is stale"}
+  ]
+}

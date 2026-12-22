@@ -566,7 +566,12 @@ fn current_use_time_terms_and_revocation_cannot_be_backdated_by_a_historical_que
     query.analyze.at = UtcInstant(700);
     let before_revocation = h.read_with(&query, &grants, &revoked).unwrap();
     assert_eq!(before_revocation.context().analyzed_at(), UtcInstant(700));
-    assert!(before_revocation.rights().tenants.contains(&tenant()));
+    assert!(before_revocation.rights().tenants.is_empty());
+    assert_eq!(before_revocation.support()[0].grant(), grants[0].id());
+    let stranger = TenantId::parse("another-reader").unwrap();
+    query.analyze.tenant = &stranger;
+    assert_eq!(code(&h.read_with(&query, &grants, &revoked).unwrap_err()), 508);
+    query.analyze.tenant = &fixture.tenant;
     let changed_terms = digest(b"new terms observed now");
     query.analyze.observed_terms = &changed_terms;
     assert_eq!(code(&h.read_with(&query, &grants, &[]).unwrap_err()), 514);

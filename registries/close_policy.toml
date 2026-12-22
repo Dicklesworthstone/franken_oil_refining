@@ -114,6 +114,12 @@ labels = ["log:human", "exempt:outreach"]
 bead = "BD-040"
 tests = ["xtask/bd_028"]
 
+# The RC beads come from the 2026-12-22 reality check and are not §72 plan rows. RC-01 repairs existing tests, and its
+# acceptance names them, so it closes on one of those targets instead of an `rc_01` test that would repeat them.
+[[target_override]]
+bead = "RC-01"
+tests = ["forl-world/checkpoint", "forl-world/scheduled_linefill"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

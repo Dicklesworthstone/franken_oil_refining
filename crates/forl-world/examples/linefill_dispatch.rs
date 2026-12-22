@@ -341,7 +341,7 @@ pub fn simulation_with_events<'a>(materials: &'a Materials, events: Vec<Schedule
     }, controls, Vec::new());
     let classes: Vec<_> = ["feed", "hydrogen", "products", "residue"].into_iter().map(class).collect();
     let registry = SegregationRegistry::new(classes.clone(), classes.into_iter()
-        .map(|value| (value.clone(), value)).collect()).unwrap();
+        .map(|value| (value.clone(), value)).collect::<Vec<_>>()).unwrap();
     let seeds = base.state().farm().tanks().values().map(|tank_stock| {
         let mut spec = tank_stock.spec().clone();
         let contents = if spec.id == tank(1) {

@@ -63,27 +63,28 @@ fn delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage()
     assert!(completed.report().passed());
     assert_eq!(completed.report().total_mass_fg(), STOCK);
     assert_eq!(completed.report().checks()[0].element_mass_fg, 160_000_000_000);
-    let release = farm.release_modeled_quality(&completed, SimTimeNs(12), &spec, 135_000_000_000, decision("release")).unwrap();
+    let release = farm.release_modeled_quality(&completed, SimTimeNs(12), &spec, 126_000_000_000, decision("release")).unwrap();
     assert_eq!(release.before_farm_digest(), before);
     assert_eq!(release.after_farm_digest(), farm.digest());
     assert_eq!(release.sample_digest(), completed.digest());
-    assert_eq!(release.covered_fg(), 135_000_000_000);
+    assert_eq!(release.covered_fg(), 126_000_000_000);
     assert!(!release.product_release_authorized());
     assert_eq!(farm.tank(&tank(1)).unwrap().contents().digest(), material);
     let first = farm.withdraw_covered(&tank(1), SimTimeNs(13), DrawFraction::new(1, 1).unwrap(), spec.digest(), &IntegerApportioner).unwrap();
     assert_eq!(first.receipt.moved_mass_fg(), 90_000_000_000);
     assert_eq!(farm.tank(&tank(1)).unwrap().generation(), 0);
-    assert_eq!(farm.tank(&tank(1)).unwrap().coverage().unwrap().remaining_fg(), 45_000_000_000);
+    assert_eq!(farm.tank(&tank(1)).unwrap().coverage().unwrap().remaining_fg(), 36_000_000_000);
     let before_failure = farm.digest();
     assert!(matches!(farm.withdraw_covered(&tank(1), SimTimeNs(14), DrawFraction::new(1, 0).unwrap(), spec.digest(), &IntegerApportioner),
         Err(MovementError::Tank(TankError::ReleaseRejected(CoverageVerdict::CoverageExhausted {
-            requested_fg: 90_000_000_000, remaining_fg: 45_000_000_000,
+            requested_fg: 90_000_000_000, remaining_fg: 36_000_000_000,
         })))));
     assert_eq!(farm.digest(), before_failure);
     let second = farm.withdraw_covered(&tank(1), SimTimeNs(14), DrawFraction::new(1, 1).unwrap(), spec.digest(), &IntegerApportioner).unwrap();
-    assert_eq!(second.receipt.moved_mass_fg(), 45_000_000_000);
+    // Five umol cannot split evenly: a species row without a carry moves whole umol, here 2 of 5 (18e9 fg each).
+    assert_eq!(second.receipt.moved_mass_fg(), 36_000_000_000);
     assert_eq!(farm.tank(&tank(1)).unwrap().coverage().unwrap().remaining_fg(), 0);
-    assert_eq!(farm.tank(&tank(1)).unwrap().mass_fg(), 45_000_000_000);
+    assert_eq!(farm.tank(&tank(1)).unwrap().mass_fg(), 54_000_000_000);
 }
 
 #[test]

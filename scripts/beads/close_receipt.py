@@ -62,8 +62,8 @@ def main(argv=None):
         print(f"close_receipt: malformed: {e}", file=sys.stderr)
         return 2
     bead = issue.get("external_ref") or ""
-    if not bead.startswith("BD-"):
-        print(f"close_receipt: {a.issue} has no BD- external ref", file=sys.stderr)
+    if not bead.startswith(("BD-", "RC-")):
+        print(f"close_receipt: {a.issue} has no BD- or RC- external ref", file=sys.stderr)
         return 2
     blockers = []
     for d in issue.get("dependencies", []):
