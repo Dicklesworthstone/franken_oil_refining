@@ -70,7 +70,9 @@ def main():
             continue
         there = text[f["source"]]
         page = there[0] if f["page"] == "-" else there[int(f["page"]) - 1]
-        if not re.search(rf"(?<![\d.]){re.escape(f['printed'])}(?![\d])", page):
+        # Columns of fixed width leave no space before a minus sign.
+        before = "" if re.fullmatch(r"-\d\.\d{8}E[+-]\d\d", f["printed"]) else r"(?<![\d.])"
+        if not re.search(rf"{before}{re.escape(f['printed'])}(?![\d])", page):
             wrong.append(f"{f['case']} {f['quantity']}: {f['printed']!r} is not on page {f['page']} of {f['source']}")
     # Solubility points are compared as numbers: the scan prints 26.40 where the table here has 26.4.
     points = table("amine_solubility.tsv")

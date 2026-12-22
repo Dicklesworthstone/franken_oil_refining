@@ -8,6 +8,7 @@
 //! imply HDN, aromatic saturation or separator characterization. The optional
 //! catalyst module supplies time-dependent activity and WABT targeting.
 
+pub mod bed;
 mod card;
 pub mod catalyst;
 pub mod effluent;

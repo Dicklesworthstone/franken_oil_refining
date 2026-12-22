@@ -602,13 +602,17 @@ utility duty. Empty material cannot carry nonzero inlet energy.
 fitted to their 18 pilot runs. It holds for a gas oil of 1.1 wt% sulfur at 608 to 640 K, 46.8 to 53.2 bar and 1.22 to
 2.25 volumes per hour, and refuses 106 elsewhere. Every other set is the caller's.
 
+`hydrotreater::bed::AdiabaticBed` sends the oil down a bed that keeps its heat. The temperature rises in proportion to the
+sulfur removed, by `warming_k` if all of it goes, and the rate law runs at the temperature of each place. The caller measures
+`warming_k` on the plant: it holds the heat of everything that goes with the sulfur. The bed refuses a law's card or range as the
+law does, and also when its bottom gets hotter than the law's range. It has no quench, no hydrogen sulfide and no uneven flow, and
+it is not part of the network's hydrotreater, which keeps one temperature.
+
 The scarcity regressions cover multiple cuts, refractory bounds, signed-carry
 boundaries, deterministic ties, zero hydrogen, strict compatibility, operation
-identity and independent material/energy audits. Source review and Rust syntax
-parsing succeeded; compilation and execution remain pending on an authorized
-RCH worker or DSR build host. This is a provisional BD-114/BD-117.1 integration
-slice, without qualified reaction heats, complete hydroprocessing chemistry or
-closure of the full beads.
+identity and independent material/energy audits. They run with the crate's tests.
+This is a provisional BD-114/BD-117.1 integration slice, without qualified
+reaction heats, complete hydroprocessing chemistry or closure of the full beads.
 
 ## Hydrogen purification by PSA
 
@@ -1373,6 +1377,7 @@ Petroleum Refining* (2010).
 | Xu and Froment 1989 | `smr::kinetics` | Maqbool et al. 2021, Tables 3 and 4. Two other prints agree, but for a shift constant a hundred times off in one | Measured at 773 to 848 K and 3 to 15 bar (Liu 2006, Fig. 9). **Used beyond that**, up to 1,100 K and 30 bar; the tests show what that can change | Matches |
 | Leva and Grummer, gases heated in packed tubes | `smr::tube` | UCRL-15521 vol. 2, Table 2.1-2 | Reynolds 100 to 10,000, particle under 0.35 of the tube. Refused outside | Matches |
 | Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |
+| Watson and Nelson, heat content of oil | `tests/plant_hydrotreater.rs` only | Rodgers et al. 1986, equations 1 and 2, p. 8 | Within 0.3 and 1.3% of measured gas oil and No. 2 fuel oil, p. 24 there | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
 
 Places tried for Polley's paper: the conference archive (refuses automated readers), the Cambridge, Leeds and Brunel
@@ -1404,7 +1409,7 @@ this repository.
 | Catalytic reformer | Three beds of an Iranian refinery at 27 bar on three days (Arani et al. 2009); four beds of a petrochemical complex in the Asia Pacific at 11 bar (Pashikanti 2011) | `reformer::train` with Krane's law | The temperature falls in the four beds, 110, 64, 36 and 23 K, come out as 82, 69, 52 and 36 with the law as published, and as 100, 74, 45 and 16 with three factors set on one day of the Iranian unit. Paraffins in the reformate, 14 wt%: 24 and 17. The root mean square of all misses halves, from 2.6 to 1.3, where one miss is 5 K or 2 wt%. Factors set on the four beds help the three Iranian days as well |
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
 | Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
-| Hydrotreater | 18 pilot runs (Shokri et al. 2010); eight days of Petromidia's diesel unit (2025) | `HdsKinetics` | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. The refinery days cannot test a rate law |
+| Hydrotreater | 18 pilot runs (Shokri et al. 2010); a diesel unit at Bandar Abbas (Daneshvar and Fatemi 2011); eight days of Petromidia's diesel unit (2025) | `HdsKinetics`, and `AdiabaticBed` for Bandar Abbas | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. At Bandar Abbas the catalyst has a sixth of the pilot's activity. With the rate set on one run, 6 K less heat leaves 1.35 times as much sulfur (plant 1.28 to 1.41) and a tenth less flow 0.81 times (plant 0.67 to 0.82). The Petromidia days cannot test a rate law |
 
 The limits:
 
@@ -1416,6 +1421,21 @@ The limits:
 - Petromidia's operators held the product near 10 ppm. Such days make the rate look proportional to the flow, whatever the
   catalyst does: over a fivefold range of flow the logarithm of sulfur in over sulfur out changes by an eighth. Set on days 1
   to 4, no law predicts days 47 to 50 as well as "the same as before", and the first four days show no ageing.
+- The diesel hydrotreater at Bandar Abbas:
+  - Its measured points stand only as marks in line drawings. `scripts/plant/read_drawing.py` takes them from the drawing's
+    coordinates. The paper's Table 3 prints six distances between curves and marks, and the drawing shows the same six.
+  - Every second mark is a triangle, whose value may be up to 0.05 lower on the axis than its middle. The ranges above are that.
+  - The axis of sulfur is ten times smaller than the feed table allows. Only ratios are taken from it.
+  - The paper gives no inlet temperature for the pair of flows. The test takes that of the base run. 20 K less moves the result by
+    0.002.
+  - Without the bed's own heat the two ratios are 1.30 and 0.84 instead of 1.35 and 0.81, and the second is outside the plant's
+    range. At the pilot's activity it leaves four times as much sulfur.
+  - Order 1, order 2 and Petromidia's 47.75 kJ/mol each miss at least one of the two ranges.
+  - The law has no term for the gas. A seventh less of it left 27 to 44% more sulfur. The paper puts that down to hydrogen sulfide.
+  - It has none for the pressure either, since the pilot's 18 runs showed no effect. 18% more left 7 to 13% less sulfur, as an order
+    of 0.28 to 0.55 in pressure would. The three laws that the paper tries have 0.45 to 0.6.
+  - The bed made 206 kJ of heat per mole of sulfur removed. Taking the sulfur out of dibenzothiophene gives 50, out of
+    benzothiophene 157 and out of thiophene 262, by the Burcat tables at 25 °C. So the sulfur alone does not fix a bed's warming.
 - The South Pars absorber's figures contradict each other. Its solvent takes up half a mole of carbon dioxide per mole of
   hydrogen sulfide, its gas loses nearly a whole one. A test shows this, and nothing is scored on it.
 - The refinery regenerator of 2021 prints design and simulated figures. They close within their digits and score nothing.

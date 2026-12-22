@@ -203,6 +203,62 @@ impl HdsKinetics {
         })
     }
 
+    /// ln(k_app / LHSV^beta) at one temperature. `None` when nothing reacts.
+    pub(super) fn log_exposure(
+        &self,
+        refractory_share: f64,
+        conditions: HydrotreaterConditions,
+    ) -> Result<Option<f64>, HdsKineticError> {
+        let c = self.coefficients;
+        if c.rate_at_reference == 0.0 || conditions.activity == 0.0 {
+            return Ok(None);
+        }
+        let log_exposure = det::ln(c.rate_at_reference)
+            + det::ln(conditions.activity)
+            + c.activation_temperature_k
+                * (1.0 / c.reference_temperature_k - 1.0 / conditions.temperature_k)
+            + c.hydrogen_pressure_order
+                * (det::ln(conditions.hydrogen_partial_pressure_pa)
+                    - det::ln(c.reference_hydrogen_pressure_pa))
+            - c.lhsv_exponent * det::ln(conditions.lhsv_per_hour)
+            - det::ln(1.0 + c.refractory_inhibition * refractory_share);
+        if !log_exposure.is_finite() {
+            return Err(HdsKineticError::NumericalRange);
+        }
+        Ok(Some(log_exposure))
+    }
+
+    /// ln of the share of `sulfur_ppmw` that is left after this exposure.
+    pub(super) fn log_retained(
+        &self,
+        sulfur_ppmw: f64,
+        log_exposure: f64,
+    ) -> Result<f64, HdsKineticError> {
+        let q = self.coefficients.order - 1.0;
+        let log_retained_fraction = if q == 0.0 {
+            -det::exp(log_exposure)
+        } else {
+            // log(1 + q*exposure*S_in^q) / q, evaluated without first
+            // exponentiating a possibly enormous positive argument.
+            let log_term = det::ln(q) + log_exposure + q * det::ln(sulfur_ppmw);
+            if !log_term.is_finite() {
+                return Err(HdsKineticError::NumericalRange);
+            }
+            let log_one_plus = if log_term >= 0.0 {
+                log_term + log1p_unit(det::exp(-log_term))
+            } else {
+                log1p_unit(det::exp(log_term))
+            };
+            -log_one_plus / q
+        };
+        // Negative infinity is the representable complete-removal limit; NaN
+        // and a positive logarithm would instead indicate invalid arithmetic.
+        if log_retained_fraction.is_nan() || log_retained_fraction > 0.0 {
+            return Err(HdsKineticError::NumericalRange);
+        }
+        Ok(log_retained_fraction)
+    }
+
     /// Integrated nth-order HDS, including its continuous first-order limit.
     ///
     /// The refractory share changes the lumped rate; it is not an undeclared
@@ -222,8 +278,7 @@ impl HdsKinetics {
         {
             return Err(HdsKineticError::OutsideDomain);
         }
-        let c = self.coefficients;
-        if c.rate_at_reference == 0.0 || conditions.activity == 0.0 {
+        let Some(log_exposure) = self.log_exposure(refractory_share, conditions)? else {
             return Ok(HdsKineticEvaluation {
                 inlet_sulfur_ppmw,
                 outlet_sulfur_ppmw: inlet_sulfur_ppmw,
@@ -231,19 +286,7 @@ impl HdsKinetics {
                 refractory_share,
                 log_exposure: None,
             });
-        }
-        let log_exposure = det::ln(c.rate_at_reference)
-            + det::ln(conditions.activity)
-            + c.activation_temperature_k
-                * (1.0 / c.reference_temperature_k - 1.0 / conditions.temperature_k)
-            + c.hydrogen_pressure_order
-                * (det::ln(conditions.hydrogen_partial_pressure_pa)
-                    - det::ln(c.reference_hydrogen_pressure_pa))
-            - c.lhsv_exponent * det::ln(conditions.lhsv_per_hour)
-            - det::ln(1.0 + c.refractory_inhibition * refractory_share);
-        if !log_exposure.is_finite() {
-            return Err(HdsKineticError::NumericalRange);
-        }
+        };
         if inlet_sulfur_ppmw == 0.0 {
             return Ok(HdsKineticEvaluation {
                 inlet_sulfur_ppmw,
@@ -253,28 +296,7 @@ impl HdsKinetics {
                 log_exposure: Some(log_exposure),
             });
         }
-        let q = c.order - 1.0;
-        let log_retained_fraction = if q == 0.0 {
-            -det::exp(log_exposure)
-        } else {
-            // log(1 + q*exposure*S_in^q) / q, evaluated without first
-            // exponentiating a possibly enormous positive argument.
-            let log_term = det::ln(q) + log_exposure + q * det::ln(inlet_sulfur_ppmw);
-            if !log_term.is_finite() {
-                return Err(HdsKineticError::NumericalRange);
-            }
-            let log_one_plus = if log_term >= 0.0 {
-                log_term + log1p_unit(det::exp(-log_term))
-            } else {
-                log1p_unit(det::exp(log_term))
-            };
-            -log_one_plus / q
-        };
-        // Negative infinity is the representable complete-removal limit; NaN
-        // and a positive logarithm would instead indicate invalid arithmetic.
-        if log_retained_fraction.is_nan() || log_retained_fraction > 0.0 {
-            return Err(HdsKineticError::NumericalRange);
-        }
+        let log_retained_fraction = self.log_retained(inlet_sulfur_ppmw, log_exposure)?;
         let removed_fraction = -det::expm1(log_retained_fraction);
         let outlet_sulfur_ppmw = inlet_sulfur_ppmw * det::exp(log_retained_fraction);
         if !inside([0.0, 1.0], removed_fraction) || !outlet_sulfur_ppmw.is_finite() {
