@@ -580,16 +580,21 @@ someone who did not build the thing, check across beads, and one closes the epic
 
 ## 9. What only the owner can do
 
-| By | Decision or action | If nothing happens |
-|---|---|---|
-| Overdue since 2026-12-15 | Name two durable stores for the archive (BD-002, OPEN-DATA-03) | Public records, some no longer served at source, stay in one designated copy. A system backup may hold another; it could not be checked. BD-002 is also a root of the critical chain |
-| 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | EP 724 and the CSB corpus stay `Partial`, and WK0 cannot exit |
-| 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | The final 2026 state of that docket is not recorded |
-| 2027-01-04 | Allow the round-1 captures (RC-05) | Three CER questions may become unresolvable |
-| Now | Allow the weekly forecast round to run, and choose its host (RC-07) | One more round is lost every week |
-| Soon | Rule A to D (RC-08), sign `BUDGET-AMEND` (BD-027), name the build orchestrator (BD-026) | 529 unfinished beads stay behind BD-031, 22 of them deferred |
-| After the stores are named | Allow the first seal on archive data (RC-20.1) | No contact with real data |
-| When convenient | Correct the GitHub description (draft in RC-15.1) | Visitors are told that the gym exists |
+| By | Decision or action | State on 2026-12-22 | If nothing more happens |
+|---|---|---|---|
+| Overdue since 2026-12-15 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Two more copies are made and verified, on an external drive and on the operator's workstation. Both are on the same local network as the original, so neither counts as off-site | One accident could take every copy. BD-002 stays open, and it is a root of the critical chain |
+| 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. To be applied in BD-003 and BD-009 | Both corpora stay `Partial`, and WK0 cannot exit |
+| 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | Allowed. It runs on 30 or 31 December | The final 2026 state of that docket is not recorded |
+| 2027-01-04 | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions may become unresolvable |
+| Now | Allow the weekly forecast round, and choose its host (RC-07) | Ruled: ADR-030 H. It waits for the EIA key | One more round is lost every week |
+| Now | Rule A to D (RC-08) | Ruled: ADR-030 A, B, C, D | - |
+| Now | Sign `BUDGET-AMEND` (BD-027) | Ruled: ADR-030 F. The share of checking code is still above its 15% cap, which stays | - |
+| Soon | Choose the remedy for five refusals whose verb comes later than the refusal (ADR-030, limits of B) | Default | `xtask lint fix-routes` keeps five findings, and BD-196.3 cannot close |
+| Soon | Name the build orchestrator (BD-026) | Default | 506 unfinished tasks stay behind BD-026 |
+| Soon | Confirm the reading of plan §49.3, and rule on errata E-WK0-01 and E-WK0-02 | Default | One RC-01 test and two dependency cells rest on the lead's reading |
+| After an off-site store is named | Allow the first seal on archive data (RC-20.1) | Default | No contact with real data |
+
+The options, counts and results are in `docs/owner/wk0_rulings.md`.
 
 ## 10. How to tell that it worked
 

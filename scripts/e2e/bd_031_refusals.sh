@@ -110,14 +110,17 @@ else
 fi
 test_step 5 test_xtask_bd_031_catalogue_order.txt xtask bd_031_catalogue_order -- --nocapture
 
-# 6: every remedy resolves for its phase against the verb table for the current phase.
+# 6: every remedy resolves for its phase, except the ones that ADR-030 leaves to the owner. The test pins that list; the
+# lint's own output is kept beside it. BD-196.3 owns the live verb registry (ADR-030, ruling A).
 VERBS=registries/verbs.toml
 [ -e "$VERBS" ] || VERBS=tests/fixtures/bd_031/routes/verbs.toml
-if run 6 lint_fix_routes.txt xtask lint fix-routes --verbs "$VERBS"; then
-  echo "step 6: every remedy resolves against $VERBS"
-else
-  fail 6 "remedies without a route for their phase against $VERBS (see $OUT/lint_fix_routes.txt): $(tail -1 "$OUT/lint_fix_routes.txt" | cut -c1-300)"
-fi
+run 6 lint_fix_routes.txt xtask lint fix-routes --verbs "$VERBS"
+RC=$?
+case $RC in
+  0) echo "step 6: every remedy resolves against $VERBS" ;;
+  8) test_step 6 test_xtask_bd_031_open_routes.txt xtask bd_031_routes live_remedies_resolve_except_the_five_open_ones ;;
+  *) fail 6 "xtask lint fix-routes exited $RC (see $OUT/lint_fix_routes.txt)" ;;
+esac
 
 digests=$(xtask digest "${LOGS[@]}" 2>&1) || { echo "bd_031_refusals: the evidence digests failed: $digests" >&2; exit 2; }
 printf '%s\n' "$digests" | scrub > "$OUT/digests.txt"

@@ -132,6 +132,11 @@ tests = ["forl-world/checkpoint", "forl-world/scheduled_linefill"]
 bead = "RC-02.1"
 tests = ["xtask/bd_021", "xtask/bd_023", "xtask/bd_024", "xtask/bd_027", "xtask/bd_032"]
 
+# RC-08 applies the rulings; the tests that hold them are BD-031's.
+[[target_override]]
+bead = "RC-08"
+tests = ["xtask/bd_031", "xtask/bd_031_routes"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),
