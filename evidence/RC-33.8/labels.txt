@@ -1,0 +1,25 @@
+crates/forl-unitops/src/amine/contactor.rs: 4 solver
+crates/forl-unitops/src/amine/equilibrium.rs: 18 published, 19 fitted, 2 invented, 10 exact
+crates/forl-unitops/src/amine/stripper.rs: 8 solver
+crates/forl-unitops/src/coker/decoking.rs: 12 published, 1 exact
+crates/forl-unitops/src/coker.rs: 43 published, 19 invented, 2 exact
+crates/forl-unitops/src/desalter.rs: 2 invented
+crates/forl-unitops/src/fcc/riser.rs: 27 published, 2 fitted, 2 exact, 2 solver
+crates/forl-unitops/src/fcc.rs: 12 published, 12 invented, 4 exact, 4 solver
+crates/forl-unitops/src/fouling.rs: 13 published, 1 exact
+crates/forl-unitops/src/fug.rs: 3 published
+crates/forl-unitops/src/heater.rs: 1 exact
+crates/forl-unitops/src/hydrotreater/catalyst.rs: 2 exact
+crates/forl-unitops/src/hydrotreater/kinetics.rs: 12 published, 1 fitted
+crates/forl-unitops/src/reformer/severity.rs: 1 published, 48 invented
+crates/forl-unitops/src/reformer/train.rs: 66 published, 3 invented, 12 exact, 1 solver
+crates/forl-unitops/src/smr/kinetics.rs: 14 published, 2 exact
+crates/forl-unitops/src/smr/pellet.rs: 2 exact, 2 solver
+crates/forl-unitops/src/smr/solve.rs: 8 exact, 3 solver
+crates/forl-unitops/src/smr/tube.rs: 6 published, 4 exact, 3 solver
+crates/forl-unitops/src/sru.rs: 1 exact
+137 model files, 33 examples: 227 published, 22 fitted, 86 invented, 52 exact, 27 solver, 0 without a label, 0 wrong labels
+planted card: ok
+planted label 'numbers: published': refused
+planted label 'numbers: guessed (by me)': refused
+planted example without a label: found

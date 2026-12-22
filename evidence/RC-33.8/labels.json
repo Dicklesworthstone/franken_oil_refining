@@ -1,0 +1,100 @@
+{
+ "check": "number label check",
+ "commit": "9678dc95dc710da2b630bee8e3e023f6fe9b07e0",
+ "exit": 0,
+ "problems": [],
+ "self_test": true,
+ "examples": 33,
+ "counts": {
+  "published": 227,
+  "fitted": 22,
+  "invented": 86,
+  "exact": 52,
+  "solver": 27
+ },
+ "files": {
+  "crates/forl-unitops/src/amine/contactor.rs": {
+   "solver": 4
+  },
+  "crates/forl-unitops/src/amine/equilibrium.rs": {
+   "published": 18,
+   "fitted": 19,
+   "invented": 2,
+   "exact": 10
+  },
+  "crates/forl-unitops/src/amine/stripper.rs": {
+   "solver": 8
+  },
+  "crates/forl-unitops/src/coker/decoking.rs": {
+   "published": 12,
+   "exact": 1
+  },
+  "crates/forl-unitops/src/coker.rs": {
+   "published": 43,
+   "invented": 19,
+   "exact": 2
+  },
+  "crates/forl-unitops/src/desalter.rs": {
+   "invented": 2
+  },
+  "crates/forl-unitops/src/fcc/riser.rs": {
+   "published": 27,
+   "fitted": 2,
+   "exact": 2,
+   "solver": 2
+  },
+  "crates/forl-unitops/src/fcc.rs": {
+   "published": 12,
+   "invented": 12,
+   "exact": 4,
+   "solver": 4
+  },
+  "crates/forl-unitops/src/fouling.rs": {
+   "published": 13,
+   "exact": 1
+  },
+  "crates/forl-unitops/src/fug.rs": {
+   "published": 3
+  },
+  "crates/forl-unitops/src/heater.rs": {
+   "exact": 1
+  },
+  "crates/forl-unitops/src/hydrotreater/catalyst.rs": {
+   "exact": 2
+  },
+  "crates/forl-unitops/src/hydrotreater/kinetics.rs": {
+   "published": 12,
+   "fitted": 1
+  },
+  "crates/forl-unitops/src/reformer/severity.rs": {
+   "published": 1,
+   "invented": 48
+  },
+  "crates/forl-unitops/src/reformer/train.rs": {
+   "published": 66,
+   "invented": 3,
+   "exact": 12,
+   "solver": 1
+  },
+  "crates/forl-unitops/src/smr/kinetics.rs": {
+   "published": 14,
+   "exact": 2
+  },
+  "crates/forl-unitops/src/smr/pellet.rs": {
+   "exact": 2,
+   "solver": 2
+  },
+  "crates/forl-unitops/src/smr/solve.rs": {
+   "exact": 8,
+   "solver": 3
+  },
+  "crates/forl-unitops/src/smr/tube.rs": {
+   "published": 6,
+   "exact": 4,
+   "solver": 3
+  },
+  "crates/forl-unitops/src/sru.rs": {
+   "exact": 1
+  }
+ }
+}

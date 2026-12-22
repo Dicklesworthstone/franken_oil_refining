@@ -1,0 +1,72 @@
+# command: cargo test -p forl-unitops --test plant_hydrotreater
+# revision: 9678dc95dc710da2b630bee8e3e023f6fe9b07e0; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.64s
+     Running tests/plant_hydrotreater.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/c98b3715a19ffba9/out/plant_hydrotreater-c98b3715a19ffba9)
+
+running 10 tests
+test a_bed_refuses_what_its_law_does_not_cover ... ok
+test a_run_left_out_is_predicted_better_than_by_a_guess ... ln(model / pilot) of the outlet sulfur, each run predicted from the other 17
+  order, energy and rate fitted: order 1.43, 65.3 kJ/mol; mean size 0.37, largest 0.95
+  authors' order and energy, rate fitted: order 1.40, 92.7 kJ/mol; mean size 0.34, largest 1.03
+  first order, energy and rate fitted: order 1.00, 24.2 kJ/mol; mean size 0.67, largest 1.66
+  the mean of the other runs: 0.52; the same setting run four times scatters by 0.10
+ok
+test days_held_at_one_product_do_not_test_a_rate_law ... outlet sulfur on days 47 to 50, ppm
+  plant                                                                                 7.8  10.7   7.6  14.4
+  Petromidia's own order 1, 47.75 kJ/mol, set on days 1 to 4, no ageing               709.4 617.8 739.3 409.0   mean |ln| 4.12
+  Petromidia's own order 1, 47.75 kJ/mol, set on days 1 to 4, ageing fitted: 0.0000/day731.7 637.4 762.2 424.5   mean |ln| 4.16
+  Petromidia's own order 1, 47.75 kJ/mol, set on days 2 to 4, no ageing                52.9  45.2  56.8  18.0   mean |ln| 1.40
+  Petromidia's own order 1, 47.75 kJ/mol, set on days 2 to 4, ageing fitted: 0.0000/day 53.0  45.3  56.9  18.1   mean |ln| 1.40
+  the pilot's order 1.4, 92.66 kJ/mol, set on days 1 to 4, no ageing                   26.4  26.5  29.8  17.3   mean |ln| 0.92
+  the pilot's order 1.4, 92.66 kJ/mol, set on days 1 to 4, ageing fitted: 0.0000/day   26.4  26.5  29.8  17.3   mean |ln| 0.92
+  the pilot's order 1.4, 92.66 kJ/mol, set on days 2 to 4, no ageing                   15.4  15.5  17.5  10.1   mean |ln| 0.56
+  the pilot's order 1.4, 92.66 kJ/mol, set on days 2 to 4, ageing fitted: 0.0000/day   15.4  15.5  17.5  10.1   mean |ln| 0.56
+  "as on days 1 to 4" 10.5 ppm, mean |ln| 0.24
+day, flow m3/h, rate implied at 351 C, ln(inlet/outlet)
+   1   20.1  1.71 6.68
+   2   65.3  4.52 6.62
+   3   90.9  5.66 6.41
+   4   84.6  5.17 6.38
+  47  101.8  6.85 7.14
+  48   99.6  6.39 6.70
+  49   98.6  6.97 7.17
+  50   84.7  5.19 6.50
+ok
+test stepping_through_the_bed_gives_the_same_outlet ... ok
+test the_bed_agrees_with_a_sum_over_the_sulfur ... [1.4, 92.6596972000392, -0.33925610799782885, 0.0] depth 0.2500, summed 0.249996
+[1.4, 92.6596972000392, -0.33925610799782885, 0.0] depth 0.5000, summed 0.499996
+[1.4, 92.6596972000392, -0.33925610799782885, 0.0] depth 0.7500, summed 0.749996
+[1.4, 92.6596972000392, -0.33925610799782885, 0.0] depth 1.0000, summed 0.999996
+[1.0, 47.75, 1.0, 0.0] depth 0.2500, summed 0.250000
+[1.0, 47.75, 1.0, 0.0] depth 0.5000, summed 0.500000
+[1.0, 47.75, 1.0, 0.0] depth 0.7500, summed 0.750000
+[1.0, 47.75, 1.0, 0.0] depth 1.0000, summed 1.000000
+[2.0, 92.66, -9.0, 0.0] depth 0.2500, summed 0.250000
+[2.0, 92.66, -9.0, 0.0] depth 0.5000, summed 0.500000
+[2.0, 92.66, -9.0, 0.0] depth 0.7500, summed 0.750000
+[2.0, 92.66, -9.0, 0.0] depth 1.0000, summed 1.000000
+ok
+test the_bed_makes_more_heat_than_its_heavy_sulfur ... a kilogram of oil holds 3274 J/K, its gas 246
+the bed makes 206 kJ per mole of sulfur removed and warms by 21.1 K
+  thiophene          262 kJ, which would warm it by 27 K
+  benzothiophene     157 kJ, which would warm it by 16 K
+  dibenzothiophene    50 kJ, which would warm it by 5 K
+ok
+test the_law_is_blind_to_gas_and_pressure ... gas from 184 to 156 Nm3/m3: sulfur left changes by 1.27 to 1.44, by the law 1.000
+pressure from 5.17 to 6.1 MPa: sulfur left changes by 0.87 to 0.93, by the law 1.000
+ok
+test the_pilots_catalyst_is_six_times_as_active_as_the_refinerys ... sulfur left, ppm: plant 1868, pilot's law 45, the same without the bed's own heat 176
+the refinery's catalyst has 0.170 of the pilot's activity
+ok
+test the_pilots_law_foretells_what_the_refinery_gained_from_heat_and_time ... sulfur left after the change over that before it: 340 to 334 °C, and LHSV 2.34 to 2.10
+  plant                       1.28 to 1.41   0.67 to 0.82
+  the pilot's law             1.349          0.814
+  order 1                     1.576          0.698
+  order 2                     1.187          0.895
+  Petromidia's 47.75 kJ/mol   1.154          0.827
+ok
+test the_published_set_is_the_fit_to_the_pilot_runs ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
