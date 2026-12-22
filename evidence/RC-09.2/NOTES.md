@@ -1,6 +1,6 @@
 # RC-09.2: the native world behind `WorldRunner`
 
-Commit `171d8060bcd607d29d14e3ded04a4e42d4242cf8`, native aarch64 macOS (14 cores, shared with other work), on a clean clone. x86-64 was not run.
+Commit `2f1bcd3b9523ad76dcaf061f5c42d61914217528`, native aarch64 macOS (14 cores, shared with other work), on a clean clone. x86-64 was not run.
 
 | Criterion | Where it is shown |
 |---|---|
@@ -34,6 +34,20 @@ each with a test that fails without the fix:
 - A wake that could not come, because the seat had used up its wakes or the season was over, was accepted and forgotten.
 - With no wakes left for any seat, `advance_to_next_wake` reported the end of the season on its first day.
 - Only a hash of a card's unread parts was kept, and `snapshot` and `balances` answered from the old world after a failed restore.
+
+A second reader, another session, then read `171d8060` and ran eleven tests of its own. It found three more, fixed in the commit above:
+
+- An order whose rules cost more than 64 was accepted, and then its fallback ran at every tick in place of the rules. The order's own
+  `cost_bound` is the only limit now (`an_order_of_any_length_runs_as_written`).
+- The host kept at most 4,096 order receipts, so a month with a five-minute order clock stopped for good at hour 341. No count that the
+  host keeps is limited now (`a_fast_scope_clock_reaches_the_end`: 15 days, 4,320 ticks). A full month of 8,640 ticks was also run once,
+  before the test was shortened for time.
+- `Host::missed_wakes` lists only the first missed wake of each clock, and its description promised all of them. The description is
+  right now.
+
+It then ran its eleven tests again at the commit above (11 passed, 0 failed, native aarch64), read the whole change, and agreed to the
+close. Its tests are not in the repository. They also cover replacing and revoking an order, a fallback that cannot run, two scopes in
+either order, and a budget that runs out at each of 189 points.
 
 What this does not show:
 

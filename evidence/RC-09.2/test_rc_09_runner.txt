@@ -1,9 +1,9 @@
 # command: cargo test -p forl-world --test rc_09_runner
-# revision: 171d8060bcd607d29d14e3ded04a4e42d4242cf8; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
-    Finished `test` profile [optimized + debuginfo] target(s) in 0.25s
+# revision: 2f1bcd3b9523ad76dcaf061f5c42d61914217528; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.76s
      Running tests/rc_09_runner.rs ($CARGO_TARGET_DIR/debug/build/forl-world/087fac3690adfa30/out/rc_09_runner-087fac3690adfa30)
 
-running 17 tests
+running 20 tests
 test a_branch_leaves_the_season_alone ... ok
 test a_clock_past_the_end_is_refused ... ok
 test a_cut_inside_an_hour_moves_only_rounding ... tank 1: at most 1 umol of an element or gas
@@ -11,12 +11,15 @@ tank 2: at most 0 umol of an element or gas
 tank 3: at most 35 umol of an element or gas
 tank 4: at most 88 umol of an element or gas
 ok
+test a_fast_scope_clock_reaches_the_end ... ok
 test a_move_that_breaks_down_is_taken_out_again ... ok
 test a_seat_without_wakes_is_told_while_it_can_be ... ok
 test a_spent_budget_keeps_what_was_settled ... ok
 test a_standing_order_runs_ends_and_wakes_its_owner ... ok
+test a_wake_for_a_notice_takes_only_an_abstention ... ok
 test an_abstention_names_its_reason ... ok
 test an_idle_cast_reaches_the_end_with_full_tanks ... ok
+test an_order_of_any_length_runs_as_written ... ok
 test an_order_runs_its_rule_at_every_tick ... ok
 test every_admitted_move_is_kept_whole ... ok
 test refused_move_no_change ... ok
@@ -26,5 +29,5 @@ test thirty_day_closure ... ok
 test time_waits_for_every_answer ... ok
 test what_the_contract_or_the_world_lacks_refuses_902 ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.50s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.95s
 

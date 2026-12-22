@@ -17,6 +17,9 @@ was not delivered is refused by `forl-world` itself (R2); a wake set does not sa
 its key; the contract does not say how often a standing order's rule runs; a clock wake that cannot come is refused; and after a failed
 restore the two methods that cannot refuse answer as if no season were open.
 
+Another session read the map against the contract and the runner, asked for one correction (the row `AgentMove::Order`, made in
+`2f1bcd3b`), and then agreed to the close.
+
 What this does not show:
 
 - That the contract is right. The map says where the two differ, and seven proposals wait for whoever takes BD-140.
