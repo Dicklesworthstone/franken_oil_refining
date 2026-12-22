@@ -18,8 +18,8 @@ Class 9, never applied on arrival", so its receipt can only say the move **was a
 moments already, with a digest for each: `QueuedDecision::request_digest` at admission and `DecisionOutcome::digest` after
 Class 9.
 
-Settled here, without changing a type: the port returns the request digest, the runner returns a digest over the submitted move and
-its outcome, and the actor reads the outcome in its next delta. The two digests carry different schema tags, so one can never pass for the other. Proposal
+Settled here, without changing a type: the port returns a digest of the seat and its move, the runner returns a digest over the submitted move and
+its outcome, and the actor reads the outcome at its next wake. The two digests carry different schema tags, so one can never pass for the other. Proposal
 P1 makes the difference visible in the type.
 
 ### The runner takes one move, the world takes a round
@@ -72,10 +72,10 @@ admission method that takes a single move and refuses it if it sorts before one 
 | `PeriodClose::marks` | unavailable | None | See P4 |
 | `PeriodClose::witness` | convertible | `PhysicalPeriodReceipt::previous`, `opening_state` and `closing_state` | A digest over the three. It proves that periods join up, not that money telescopes, so its tag says `physical` |
 | `PeriodClose::receipt` | exact | `PhysicalPeriodReceipt::digest` | Copies it |
-| `ActorPort::observe` | conflict | `OperationalSimulation::observe_as_of` gives an `ActorSnapshot`: the channels and their citations | See P6. The channels are the same type |
+| `ActorPort::observe` | conflict | `SeatPort::observe`, from the `ActorSnapshot` that the wake froze | See P6. The channels are the same type |
 | `ActorPort::observe.seat` | exact | `SeatId` | A seat without the channel's access class refuses 703 |
-| `ActorPort::observe.at` | exact | `AsOf` with both cutoffs at `at` | A time after now refuses. A later backfill never enters an earlier view |
-| `ActorPort::apply_checked` | convertible | `NativeCommandRuntime::queue_batch` | Queues and returns the request digest. See the finding above |
+| `ActorPort::observe.at` | exact | `AsOf` with both cutoffs at `at` | A time after the wake refuses 510. An earlier one refuses 702: a port answers for its own wake only |
+| `ActorPort::apply_checked` | convertible | `SeatPort::apply_checked` | Queues in the port and returns a digest of the seat and the move. See the finding above |
 | `ActorPort::apply_checked.seat` | exact | `SeatId` | The port belongs to one seat and refuses another with 703 |
 | `ActorPort::apply_checked.mv` | convertible | `NativeCommand<A>` | By kind, below |
 | `ChannelValue::state` | exact | The same type | Nothing to do |
@@ -100,7 +100,7 @@ admission method that takes a single move and refuses it if it sorts before one 
 | `DecisionCardLite::flip_conditions` | convertible | Part of the submitted move's digest | Recorded and never evaluated |
 | `DecisionCardLite::authority` | convertible | Part of the submitted move's digest | Recorded. The world never reads it as a grant |
 | `DecisionCardLite::cites` | conflict | `ObservationCitation { channel, key, digest }`, checked again in Class 9 | See P6 |
-| `SeatAgent::wake` | convertible | `ActorWake` | The host calls it. The world never calls an agent |
+| `SeatAgent::wake` | convertible | `WakeMessage` | The host calls it. The world never calls an agent. The contract has no place for the answers to the last moves nor for the notices of standing orders. See P8 |
 | `SeatAgent::wake.seat` | exact | `ActorWake::seat` | Copies it |
 | `SeatAgent::wake.delta` | exact | `ObservationPage::delta`, the same type | Hands over the first page |
 | `SeatAgent::wake.port` | conflict | None | See P7 |
@@ -131,6 +131,7 @@ assignee.
 | P5 | Define `CloseKey`: the digest of the head that the caller expects to close on | A comment; the plan has no definition | None: that check exists | `close_period` refuses before it reads the key |
 | P6 | `observe` returns `ActorSnapshot`, which this crate already has; `cites` becomes `Vec<ObservationCitation>` | One signature and one field. `ObsRef` is a plain token that nothing defines | None | The runner gives each delivered observation the token `<channel>:<sample>:<revision>` and looks it up in the wake's snapshot. An unknown token refuses 510 |
 | P7 | `wake` needs no port that can move: pass `&dyn` of a trait with `observe` only | One small trait | None | `&dyn ActorPort` cannot call `apply_checked`, which needs `&mut`. The type already prevents it, by accident |
+| P8 | `wake` also hands over what became of the seat's last moves and what its standing orders have told it, for example as one `inbox` | One type and one parameter | None: `WakeMessage` holds both | An adapter reads them from `SeatPort::message` |
 
 ## Refusals the runner needs
 

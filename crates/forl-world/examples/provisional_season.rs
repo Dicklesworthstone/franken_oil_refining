@@ -523,7 +523,6 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         meter: &mut dyn WorkMeter,
     ) -> Result<EventOutcome<Event>, DriverError> {
         let now = state.now();
-        let mass = |state: &OperationalState<'a>, number| state.farm().tank(&tank(number)).unwrap().mass_fg();
         match event.payload() {
             Event::Cargo { oil_umol, hydrogen_umol } => {
                 let fits = |capacity: u128, held: u128, lot: i64, fg_per_umol: u128| {
@@ -803,6 +802,11 @@ pub fn runner(m: &Materials) -> Runner<'_> {
 #[allow(dead_code, reason = "the twin worlds use it")]
 pub fn runner_of(m: &Materials, secret: Secret) -> Runner<'_> {
     ProvisionalRunner::new(move |id| opening_of(m, id, &secret))
+}
+
+/// The mass in a tank, in femtograms.
+pub fn mass(state: &OperationalState<'_>, number: u8) -> u128 {
+    state.farm().tank(&tank(number)).unwrap().mass_fg()
 }
 
 /// What is missing or left over, counted by the plant's own list of everything that came in and went out.

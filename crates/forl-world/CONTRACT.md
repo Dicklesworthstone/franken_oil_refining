@@ -1498,6 +1498,33 @@ verb do. `LANE` is `synthetic` and `GATE_ELIGIBLE` is false: nothing from this r
 everything that crossed the fence (energy is read from the world's own totals). Unit rounding depends on where an interval is cut: 40
 extra stops inside hours move the feed tanks by 1 µmol and the products by less than 100 µmol of any element.
 
+## What a seat may see (RC-09.3)
+
+`ProvisionalRunner` is for the trusted harness: its refusals name stocks, and `world` shows everything. A seat gets a
+`provisional::SeatPort` for each of its wakes instead, which is this crate's `ActorPort`. A port owns copies and has no reference to the
+world, so `snapshot`, `balances`, a reading still on its way and the runner itself are out of its reach by type (four `compile_fail`
+examples in `src/provisional/port.rs`).
+
+- `ports` gives one port for each seat that owes an answer. Its `WakeMessage` holds the wake, the seat's channels as released by now, the
+  notices of its standing orders, the answers to the moves of its last wake, its cap of moves, the wakes it has left and whether it may do
+  more than abstain. That message and the port's own replies are all that a seat is ever sent.
+- `SeatPort::apply_checked` puts a move in line. It refuses what does not fit the wake: another seat's name (703), another date (702), a
+  reading that was not delivered (510, `observation`) and a move over the cap (702). The receipt covers the seat and the move, so it says
+  nothing about the world or about other seats.
+- `answer` takes all ports of the round back, each once, or refuses 702 and does nothing. Then it runs the moves in canonical order,
+  whatever the order of the ports. A seat without an admitted move abstains.
+- What became of a move comes with the seat's next wake, as a `Verdict`: applied; lost to another move of the same instant, with that
+  move's identity and nothing else; or refused, with the code and a reason. `SyntheticPlant::reason` words the plant's own refusals for the
+  seat and must not name a stock, a rate or a parameter that the seat has not been told. If the world breaks down on a move, the seat
+  reads only that it could not run.
+
+The port reports a conflict as a type of its own, without a code. The runner's trusted side refuses it with 702.
+
+`tests/rc_09_port.rs` and `examples/provisional_twins.rs` compare worlds that differ in 37 hidden numbers and must send the same bytes.
+`FIELDS` in that example lists every field of the state types as hidden, unchanging, or open to all; a new field fails the test until it
+is listed. Two channels are known and not closed: how long a move takes to run, and the size of a message when its contents differ for an
+honest reason.
+
 ## Module Charter (L-9)
 
 ```charter
