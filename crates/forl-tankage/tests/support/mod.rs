@@ -1,3 +1,8 @@
+#![allow(
+    dead_code,
+    reason = "each test that includes this module uses its own part of it"
+)]
+
 use forl_stream::origin::{OriginBudget, OriginId, OriginVec, TauRet};
 use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, MaterialAmount, StreamInventory,

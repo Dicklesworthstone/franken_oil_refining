@@ -194,6 +194,10 @@ impl<'a> LinefillPosition<'a> {
         Ok(())
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub(super) fn finish(
         &mut self, before: &Self, operation: &ReferenceKind, kind: LinefillOperationKind,
         request: Digest32, moved: &TankContents, moved_mass_fg: u128, interface: Option<Digest32>,

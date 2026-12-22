@@ -132,6 +132,10 @@ impl TankFarm<'_> {
     /// nonlinear grade to pass on the actual moved material plus opening heel.
     /// A late model, grade or binding refusal leaves every tank and release
     /// exactly as it was before the call.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub fn blend_characterized<A: ExactApportioner>(
         &mut self,
         destination: &TankId,

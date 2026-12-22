@@ -100,6 +100,10 @@ impl<'a> TankFarm<'a> {
 
     /// Screen the apportioned child after both stock endpoints have passed
     /// native admission. A late incompatibility publishes neither endpoint.
+    #[allow(
+        clippy::type_complexity,
+        reason = "the type names both the movement's refusals and the caller's"
+    )]
     pub fn transfer_screened_crude<A: ExactApportioner, T, E>(
         &mut self, source: &TankId, destination: &TankId, at: SimTimeNs,
         fraction: DrawFraction, allocator: &A,
