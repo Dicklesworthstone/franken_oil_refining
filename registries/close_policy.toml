@@ -96,6 +96,13 @@ route = "human"
 record_check = "registry-lock draft and attribution check"
 labels = ["exempt:outreach", "log:human"]
 
+# RC-15.1's named check: every README and AGENTS.md statement that was false on 2026-12-22, and every path they name.
+[[check]]
+name = "docs-statements"
+route = "receipt"
+record_check = "docs statement check"
+labels = ["exempt:docs"]
+
 # A human record: a JSON object with `role` (one of [evidence].roles), `utc` and `artefact_digest`.
 [[check]]
 name = "human-record"
@@ -119,6 +126,11 @@ tests = ["xtask/bd_028"]
 [[target_override]]
 bead = "RC-01"
 tests = ["forl-world/checkpoint", "forl-world/scheduled_linefill"]
+
+# RC-02.1's acceptance likewise names the existing tests that hold the registries and contracts.
+[[target_override]]
+bead = "RC-02.1"
+tests = ["xtask/bd_021", "xtask/bd_023", "xtask/bd_024", "xtask/bd_027", "xtask/bd_032"]
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:

@@ -8,6 +8,8 @@ Each row names a file, a statement, the command or file that decides it, and a v
   - paths: every repository path that the two documents link or put in backticks must exist, unless the text beside it
     says that it does not exist yet, or the path is listed in ELSEWHERE with the reason.
 
+--output writes one JSON object: the check's name, the commit, the exit code, the failing rows and every row.
+
 Exit 0: every row passes. Exit 8: at least one row fails. Exit 5: an input could not be read.
 """
 import argparse
@@ -18,6 +20,7 @@ import subprocess
 import sys
 
 DOCS = ("README.md", "AGENTS.md")
+RAISERS = "scripts/e2e/rc_02_raisers_for_ruling.json"
 TOP = ("crates", "docs", "evidence", "forecasts", "planning", "registries", "scripts", "tests", "tools", "xtask", ".beads",
        ".github", ".mor")
 NOT_YET = re.compile(r"arrives with|not (?:there|built|present|created|included)|does not exist|no longer|until then", re.I)
@@ -79,8 +82,9 @@ def statement_rows(root, texts):
     gates = (root / "registries/gates.toml").read_text(encoding="utf-8").count("[[gate]]")
     yield row("README.md", "registries/gates.toml exists", "grep -c '[[gate]]' registries/gates.toml",
               gates > 0 and "until BD-086 creates `registries/gates.toml`" not in readme, f"{gates} gates")
-    yield row("README.md", "lint refusals no longer cites 93 sites", "grep 'at 93 sites' README.md",
-              "at 93 sites" not in readme, "count on the dated build-host log named in evidence/RC-15.1")
+    waiting = len(json.loads((root / RAISERS).read_text(encoding="utf-8"))["raisers"])
+    yield row("README.md", "lint refusals: the number of open sites", f"count the raisers in {RAISERS}",
+              f"it reported {waiting} sites" in readme and "at 93 sites" not in readme, f"{waiting} sites; rc_02_workspace_lints.sh holds the list to the lint")
     index = root / "forecasts/wk0/wpsr_releases.jsonl"
     resolved = index.is_file() and any(json.loads(x)["target_week"] == "2026-12-11"
                                        for x in index.read_text(encoding="utf-8").splitlines())
@@ -95,6 +99,11 @@ def statement_rows(root, texts):
               all(s in readme for s in ("no `forl` command yet", "synthetic", "nothing is calibrated")), "")
     yield row("AGENTS.md", "names the generator that exists", "test -e planning/plan_parts/gen_partXI/gen.py",
               "planning/plan_parts/gen_partXI/gen.py" in agents and "planning/plan_parts/gen.py" not in agents, "")
+    for script in ("check_beads.py", "check_gates.py"):
+        yield row("AGENTS.md", f"runs {script} from the folder it reads", f"grep '{script}' AGENTS.md",
+                  f"(cd planning/plan_parts && python3 {script})" in agents and f"plan_parts/{script}`" not in agents, "")
+    yield row("AGENTS.md", "gives gen.py the output path it needs", "grep 'gen.py OUT' AGENTS.md",
+              "gen_partXI/gen.py OUT`" in agents, "")
 
 
 def main(argv=None):
@@ -113,10 +122,11 @@ def main(argv=None):
     except (OSError, ValueError, KeyError) as exc:
         print(f"docs_truth: unreadable input: {exc}", file=sys.stderr)
         return 5
+    bad = [r for r in rows if r["verdict"] == "fail"]
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text("".join(json.dumps(dict(r, commit=commit), sort_keys=True) + "\n" for r in rows))
-    bad = [r for r in rows if r["verdict"] == "fail"]
+        record = {"check": "docs statement check", "commit": commit, "exit": 8 if bad else 0, "problems": bad, "rows": rows}
+        args.output.write_text(json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     for r in bad:
         print(f"FAIL {r['file']}:{r.get('line', '-')}: {r['statement']}: {r['detail']}")
     print(f"docs statement check: {len(rows) - len(bad)} of {len(rows)} rows pass")

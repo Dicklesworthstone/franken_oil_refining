@@ -42,8 +42,8 @@ forks them.
 >   - `lint milestone` (BD-024): per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build;
 >   - `lint refusals` (BD-031, INV-OWN-07): every refusal code, subcase and raiser the crates use, checked against
 >     `registries/refusals.toml`, plus the generated catalogue's freshness and the registry's clamp and exit-family
->     rules. It fails on the live tree: on 2026-12-22 it reported 25 sites, mostly crates that raise a code
->     without being registered for it. It is not in G-WS-01.
+>     rules. It fails on the live tree: on 2026-12-22 it reported 11 sites, all in `forl-world`, which raise codes
+>     that the plan gives to other crates and wait for the owner's ruling. It is not in G-WS-01.
 >
 >   `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
 >   --list`) and writes the G-WS-01 `GateRunRef`. BD-021 to BD-025 are closed, with receipts for x86-64 and

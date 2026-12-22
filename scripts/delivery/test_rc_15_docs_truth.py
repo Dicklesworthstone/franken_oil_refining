@@ -19,7 +19,8 @@ class DocsTruth(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = pathlib.Path(temp.name)
         # A small stand-in repository: real documents and registries, and an empty file for every path they name.
-        for name in (*docs_truth.DOCS, ".beads/issues.jsonl", "registries/gates.toml", "forecasts/wk0/wpsr_releases.jsonl"):
+        for name in (*docs_truth.DOCS, docs_truth.RAISERS, ".beads/issues.jsonl", "registries/gates.toml",
+                     "forecasts/wk0/wpsr_releases.jsonl"):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
@@ -39,9 +40,11 @@ class DocsTruth(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = docs_truth.main(["--statements", "--root", str(root or self.root),
-                                    "--output", str(self.root / "out/rows.jsonl")])
-        rows = [json.loads(x) for x in (self.root / "out/rows.jsonl").read_text().splitlines()]
-        return code, out.getvalue(), rows
+                                    "--output", str(self.root / "out/record.json")])
+        record = json.loads((self.root / "out/record.json").read_text(encoding="utf-8"))
+        self.assertEqual((record["check"], record["exit"]), ("docs statement check", code))
+        self.assertEqual(record["problems"], [r for r in record["rows"] if r["verdict"] == "fail"])
+        return code, out.getvalue(), record["rows"]
 
     def change(self, name, old, new):
         path = self.root / name
@@ -57,6 +60,12 @@ class DocsTruth(unittest.TestCase):
     def test_the_stand_in_passes_before_any_fault_is_planted(self):
         code, out, _ = self.run_check()
         self.assertEqual(code, 0, out)
+
+    def test_a_wrong_count_of_open_refusal_sites_is_reported(self):
+        self.change("README.md", "it reported 11 sites", "it reported 25 sites")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 8)
+        self.assertIn("the number of open sites", out)
 
     def test_a_missing_path_is_reported_with_its_line(self):
         self.change("AGENTS.md", "`registries/gates.toml`", "`registries/no_such_table.toml`")
