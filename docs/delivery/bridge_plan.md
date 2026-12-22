@@ -41,6 +41,7 @@ By the plan's own definition (§0.2, eight conditions) **no capability is implem
 | Python suites | 68 files. All pass except 6 that need `/dev/shm` (Linux only) and 2 that need the operator's archive |
 | Stub audit | No `todo!`, `unimplemented!` or ignored test in any crate. One declared stub: the dev signer's presence ceremony (BD-083, by design) |
 | Speed, release build, one core | About 280 µs per settled hour on a toy plant (3 process units, 4 tanks, L0): about 1,400 refinery-years per core-hour. An upper bound: the content store, forks and claim expansion that the official gate G-SP-03a times do not exist here yet |
+| Speed at the target's size, scratch copy | 56 idle tanks of 180 components beside the toy's four: 18.3 ms per settled hour, **23 refinery-years per core-hour. The target is 300. Under 30, after one round of optimising, the plan's fallback opens (BD-095).** Remembering one digest per stream gave 289, or 244 with a year of daily releases, with every compared digest unchanged. Repeats the same day stayed within 6%. With 180 components in the working streams too it would be about 170 (estimate). All of these are upper bounds |
 | Profile of that run (2,238 samples) | BLAKE3 42%, allocation and copying 40%, physics and accounting 7%. **76% of the time is under a digest, codec or hash frame** |
 | Digest work, counted over 4,300 steps | 361 digests and 77,516 hashed bytes per step. **81% of the digests and 68% of the bytes repeat one already computed in that run.** Two runs gave identical counts |
 | Shipped reality | The repository is public. It has no release, tag or binary. A visitor who runs `cargo test --workspace` gets a compile error |
@@ -77,6 +78,27 @@ they were committed without being run (RC-01 gives the arithmetic).
 | Shape of the season chain | Long and thin: on 31 of 32 levels exactly one bead has no slack, so any delay to it delays the end. 89 beads over 32 levels leave work for 2.8 agents on average |
 | Same chains, counting only beads whose crate does not exist yet | CLI 4 · season runner 14 · first claim 29 · M1 exit 43. A lower bound: a crate that exists is not a bead that is done |
 | Open roots of the season chain | BD-002, BD-027 and RC-08. All three wait on the owner |
+
+### 2.5 Four assumptions of this plan, tested
+
+The fifth ambition round tested what the first four had assumed. Each rule was fixed before measuring. **All four assumptions
+failed**, and the plan changed.
+
+| Assumption | Change the plan if | Measured | What changed |
+|---|---|---|---|
+| The exact solver can plan a month and prove one ceiling for it | It overflows, refuses or takes over 1 s | 5 days take 9 ms and 10 days 67 ms. At 30 days 9 of 20 cases overflow, and the rest take 1.6 s; 35 days are refused. A proved ceiling needs yield limits, which make the problem bigger: 10 days then take 0.23 s and 15 are refused | New RC-32: plan 5 days ahead, prove the ceiling in blocks of 10 days |
+| The toy's speed says something about a full plant | 60 tanks bring it under 300, or a year of history costs under 5% | 379 with 60 tanks alone, 23 with 180 components as well. A year of daily releases makes the toy's step 1.9 times slower | New RC-18.5, first in line. RC-18.4 stays |
+| The push gate fits in 3 minutes | Over 10% of past code commits would not fit | 72% of 309 would not. Four of 298 test programs cause it | RC-03.1 tests an optimised build with all checks on, and lets one program finish after the push. In the model 92% then fit, with a median of 67 s. The margin is thin: 30 s more for each commit gives 86% |
+| The tests of the exact accounting notice errors | Over 10% of planted faults survive | 8 of 42 survive (19%; exact 95% interval 8.6% to 34%), and `forl-unitops`, run afterwards, catches none of the eight | RC-17 starts from these eight, and classes digest bytes apart |
+
+The fault test also showed that no digest is pinned in any crate from `forl-stream` up to `forl-world`. "No golden digest
+changes" would therefore have proved nothing for RC-18. RC-12.1 now writes a list of every distinct digest of a fixed run, and
+no speed step may lose one. The run includes an outage, a withdrawal and a draw without a specification, or it would miss the
+very faults that survived.
+
+Limits of these readings: one aarch64 host, scratch copies of `63608f2`, a synthetic plant. The planning shares in RC-32 come
+from a floating-point solver on the same model, the times and overflows from the exact one. The gate replay uses today's test
+times for every commit, leaves out the lints, and estimates the rebuild time for 20 of 27 crates.
 
 ## 3. Vision checklist
 
@@ -133,11 +155,11 @@ No bet has been decided. Two have early readings.
 | Bet | State | Deciding beads |
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
-| BET-02 at least 300 refinery-years per core-hour | **Early reading:** an upper bound of 1,400 on a toy, 4.7 times the target, and digests take 76% | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
+| BET-02 at least 300 refinery-years per core-hour | **Early reading: far below target.** At most 23 at full size, 289 in a prototype with RC-18.5, 1,400 on the toy | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested | BD-175 (41), first unscored reading RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested | BD-157 (32), first unscored gap RC-10.2 |
-| BET-06 the cold LP is fast enough | Untested | BD-096 (8), BD-097 (9) |
+| BET-06 the cold LP is fast enough | Untested. The exact reference solver is not a candidate: about half of all small months overflow | BD-096 (8), BD-097 (9) |
 | BET-07 crack-ratio coverage | Untested | BD-136 (41) |
 | BET-08 public anchoring matters | Untested | BD-194 (50), BD-338 (51) |
 | BET-09 the crude card predicts imports | Untested | BD-192 (53) |
@@ -223,9 +245,9 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract has no implementation | Integration | Critical | 29 deep | RC-09 |
-| G5 Planner, plant and money are not joined | Integration | Critical | 41 deep | RC-10 |
-| G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27 |
-| G7 Speed at full size unknown; digests dominate | Performance | Critical | 8 deep, digests none | RC-12, 18 |
+| G5 Planner, plant and money are not joined | Integration | Critical | 41 deep | RC-10, 32 |
+| G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27, 31 |
+| G7 Speed at full size is a thirteenth of the target; digests dominate | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
 | G9 Tracker and code disagree | Process | Major | none | RC-13 |
 | G10 Goals cannot be traced | Vision | Major | none | RC-14 |
@@ -269,7 +291,10 @@ are estimates, not measurements.
 - **Plan:** RC-01 fixes the build and settles three disputed numbers by exact arithmetic. RC-03.1 checks a commit in a clean
   clone, with a ratchet: red checks are listed by name and count, and may only shrink. The judge is the gate on `origin/main`,
   and a commit that changes the gate must first show that the new one still catches a planted defect per step. Receipts live
-  outside the tree, because a commit cannot contain its own. RC-02 empties the list. RC-03.2 runs everything each night.
+  outside the tree, because a commit cannot contain its own. Four slow test programs would have kept 72% of past commits over
+  the 3-minute limit. The gate therefore tests an optimised build with all checks on, which also rebuilds faster, and lets one
+  program finish right after the push, with the receipt open until it does. RC-02 empties the list. RC-03.2 runs everything each
+  night.
 - **Depends on:** nothing. **Size:** M. **Serves:** every goal; G-WS-01; BET-15. **Would earlier beads have closed it?** No.
 
 ### G2 Frozen forecasts go unscored
@@ -313,34 +338,39 @@ are estimates, not measurements.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
   nothing; hidden changes never move the plan in 300 twins.
-- **Plan:** RC-10.1 builds problems from observations only and applies only checked plans. RC-10.2 settles deliveries and
-  opening and closing stock at frozen synthetic prices, and prints each cause's share with its range over all 120 orders,
-  because an ordered split alone hides interactions.
+- **Plan:** RC-32 builds one small model of the plant that the exact solver can handle: 5 days ahead, renewed daily. On a
+  synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 fills it from observations only and
+  applies only checked plans. RC-10.2 settles deliveries and opening and closing stock at frozen synthetic prices, and prints
+  each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
 ### G6 Nothing to run or show
 - **Now:** 71 example files, no season, no comparison between managers.
 - **Target:** one command runs four casts on the same luck and prints a card a stranger can read.
-- **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three first-time readers name the best cast and
-  why; five dishonest agents fail.
+- **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three readers new to the card name the best cast
+  and why; five dishonest agents fail.
 - **Plan:** RC-11.1 addresses random draws by purpose, so casts cannot drift apart. RC-11.2 removes luck by pairing, then by a
   control variate built from an uninformed holder. Prices have no drift, so that holder expects exactly zero. RC-31 proves a
-  ceiling that no manager can beat on that seed, and checks every season's flows and money against it. RC-27 tries to cheat
-  before anyone sees it.
+  ceiling that no manager can beat on that seed, and checks every season's flows and money against it. The month is cut into
+  blocks of 10 days, and stock carries a price across each cut; whatever the prices, the sum is a valid ceiling. In a test with
+  exact yields it lay 3.2% above the best possible gain on average, and rounding the yield limits adds 0.7 points. RC-27 tries
+  to cheat before anyone outside the project sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
-### G7 Speed at full size is unknown, and digests dominate
-- **Now:** 1,400 refinery-years per core-hour on a toy. Three quarters of that time makes digests, and two thirds of the bytes
-  hashed repeat a digest already computed in the same run. `TankFarm::digest` also walks every quality release since the season
-  began, so long seasons slow down.
-- **Target:** a predicted upper bound at full size with an interval, and digests no longer the largest cost.
+### G7 Speed at full size is a thirteenth of the target, and digests dominate
+- **Now:** 1,400 refinery-years per core-hour on a toy, and at most 23 with 60 tanks and 180 components, because each tank's
+  stock is hashed again at every one of nine farm digests per step. 97% of that time makes digests. `TankFarm::digest` also
+  walks every quality release since the season began, so long seasons slow down.
+- **Target:** an upper bound above 300 at full size, predicted with an interval, and digests no longer the largest cost.
 - **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
   unchanged; month 12 costs the same as month 1 within 5%.
-- **Plan:** RC-12.1 times three sizes at once. A reading under 300 is already a warning; one above proves nothing, because
-  evidence capture is incomplete. RC-18 makes evidence cheap in four steps: digest constants once (about 19% of the time), keep
-  the digests of unchanged tanks and streams, stop regrowing buffers (15%), and stop re-reading histories that only grow. Only
-  the last step changes a digest format. By Amdahl's law a threefold cheaper digest doubles speed; the ceiling is 4.2 times.
-  Counts of digests and hashed bytes are exact, so they guard the gain without a tolerance. RC-12.2 fits the cost model.
+- **Plan:** RC-12.1 puts the scratch benchmark into the repository, with a list of every distinct digest as the reference.
+  RC-18.5 then lets a stream remember its digest: 13 times faster at that size in a prototype. That still leaves 244 with a year
+  of releases, and about 170 once the moving streams are as wide as the target's, so the other steps of RC-18 are needed too:
+  constants once, unchanged tanks keep their digests, buffers stop growing, histories are not read again. Only the last one
+  changes a digest format. Counts of digests and hashed bytes are exact, so they guard the gain without a tolerance. RC-12.2
+  fits the cost model after RC-18.5. **The fallback BD-095 should not be chosen on today's reading**, which one missing field
+  explains.
 - **Depends on:** G1; RC-17 as safety net. **Size:** L. **Serves:** BET-02, GOAL-04, 13. **Earlier beads?** BD-094 measures it
   at depth 8. None addressed digests.
 
@@ -377,10 +407,13 @@ are estimates, not measurements.
 - **Depends on:** G1, except RC-15.1, which can start today. **Size:** M. **Serves:** GOAL-07, NS-17. **Earlier beads?** No.
 
 ### G12 The strength of the tests is unknown
-- **Now:** 2,427 passing tests, three that never passed, no measure of what they would miss.
+- **Now:** 2,427 passing tests, three that never passed. In a pilot 8 of 42 planted faults survived. One sits in a reaction that
+  no test runs, and three change what goes into a digest.
 - **Target:** a known, bounded miss rate for the exact-accounting crates, and a gate that has survived an attack.
-- **Success:** 300 random mutants each with a verdict; ten planted defects all refused.
-- **Plan:** RC-17 samples mutants with a recorded seed and gives an exact 95% bound. RC-24 attacks the push gate.
+- **Success:** 300 random mutants each with a verdict; thirteen planted defects all refused.
+- **Plan:** RC-17 closes the pilot's eight survivors, then samples 300 faults with a recorded seed and gives an exact 95% bound.
+  It runs the unchanged tree first: the pilot's first attempt mistook an old compile error for a catch. RC-24 attacks the push
+  gate.
 - **Depends on:** G1. **Size:** M. **Serves:** GOAL-02, ANTIGOAL-03, BET-15. **Earlier beads?** Yes for gates, 5 and 59 deep;
   not for these crates.
 
@@ -419,13 +452,14 @@ are estimates, not measurements.
 ### G19 Budgets · G20 Missing crates
 - G19 needs one `BUDGET-AMEND` from the owner (BD-027). It also holds a root of the critical chain, so it matters more than its
   size suggests.
-- G20 is ordinary unbuilt scope with good beads. The advice is about order: do not add M1 unit models before RC-12.1 has read
-  the speed at full size.
+- G20 is ordinary unbuilt scope with good beads. The advice is about order: do not add M1 unit models before RC-18.5 has landed
+  and RC-12.1 has read the full-size speed again.
 
 ### Methods taken from the two catalogues
 
-The fourth ambition round matched the symptoms measured here against `alien-graveyard` (its source document, not only its index)
-and `alien-artifact-coding`. A method had to answer a measured symptom, beat a simpler one, end in a checkable file or test, and
+The fifth ambition round (§2.5) measured what this table had assumed, and rewrote two of the three cards below. The fourth
+ambition round matched the symptoms measured here against `alien-graveyard` (its source document, not only its index) and
+`alien-artifact-coding`. A method had to answer a measured symptom, beat a simpler one, end in a checkable file or test, and
 name its fallback. Score = impact × confidence × reuse / (effort × friction), each from 1 to 5. The scores are judgements.
 
 | Method | Symptom | What was tried first | Score | Where |
@@ -433,25 +467,28 @@ name its fallback. Score = impact × confidence × reuse / (effort × friction),
 | Betting with an exact worst case, one account per open round (§0.18) | Weeks of calendar per claim; rounds overlap | Simulated. A single account for overlapping rounds claims falsely in up to 12.7% of runs, against a limit of 5%. The new rule, with two overlapping rounds: 1.2% | 60 | RC-07 |
 | Redraw all hidden fields, then halve to name the leak (group testing) | Leak tests that change one thing | Simulated. With 200 fields, 300 twins that each change one random field miss a leak 22% of the time | 60 | RC-09.3, RC-10, RC-27 |
 | Exact work counts as a gate (§0.1) | Speed readings are noisy | Counted twice, identical | 60 | RC-12.1, RC-18 |
-| Keep digests of unchanged values (§6.1) | 76% of time under digests | Counted: 68% of hashed bytes are repeats | 27 | RC-18.3 |
+| Keep digests of unchanged values (§6.1) | 97% of full-size time under digests | Prototype for streams: 18.3 to 1.42 ms a step, every compared digest unchanged | 100 for streams, 27 for tanks | RC-18.5, RC-18.3 |
+| A list of every distinct digest of a fixed run (differential test) | No pinned digest in eight crates; three faults in digest bytes unnoticed | Searched; the fault pilot | 80 | RC-12.1, RC-18 |
+| Optimised build for the gate, checks on | 72% of past commits miss the gate's time limit | Timed: 478, 244 and 117 s became 71, 34 and 19 s; a rebuild 44 s became 15 to 19 s | 60 | RC-03.1 |
+| Cut the month, price the stocks at the cuts (Lagrangian duality) | The exact solver overflows on a month | Simulated: valid with any prices; 3.2% above the best gain | 32 | RC-32, RC-31 |
 | Count of causes seen once (Good-Turing) | A random search does not say what it may have missed | Nothing. It is a reported number; the 300 years decide when to stop | 24 | RC-19 |
 | A proved ceiling from a relaxed plan and any multipliers (linear duality; Brown, Smith and Sun 2010) | A card without a yardstick; cheats nobody thought of | Read in code: `forl_opt::check` already computes such bounds exactly, given one feasible plan as well | 8 | RC-31 |
 | Splitting from snapshots (rare-event simulation) | Faults rarer than 1 in 100 years | Simulated on a case with a known answer: right within 4%, and 729 times cheaper than plain runs. Expect less on a real plant. Parked until RC-19 is clean | 6 | RC-30 |
 
 The three that matter most, in full:
 
-| | RC-18.3 keep digests | RC-07 weekly rule | RC-31 ceiling |
+| | RC-18.5 a stream remembers its digest | RC-07 weekly rule | RC-31 ceiling |
 |---|---|---|---|
-| Change | Store a digest beside its value; refresh it when the value changes | Score each week's EIA questions against the exact worst case; one account per open round, their number fixed beforehand; claim when one account reaches 20 times that number | One relaxed linear problem per seed; an exact upper bound; a check of every season against it |
-| Evidence | 361 digests per step, 81% repeats | Forecasts look 3 weeks ahead, so 3 rounds overlap | The card ranks managers but shows no limit; the search for exploits has no general test |
-| Tier | A | S: the rule must be frozen before the first round that counts | B |
-| First step | Constants (RC-18.1), then tanks and streams | Freeze the rule and its power table; change no registration | One two-day case worked by hand |
-| Budget, and what happens at its end | Only types above 2% of hashed bytes | 104 simulated weeks, 10,000 runs per case | A solver budget per seed; then the last multipliers, reported as loose |
+| Change | One remembered value per stream, filled on first use | Score each week's EIA questions against the exact worst case; one account per open round, their number fixed beforehand; claim when one account reaches 20 times that number | One relaxed linear model per seed, solved in 10-day blocks (RC-32); an exact upper bound; a check of every season against it |
+| Evidence | Full size: 727 stream digests a step, 98% repeats, 96% of all hashed bytes | Forecasts look 3 weeks ahead, so 3 rounds overlap | The card ranks managers but shows no limit; the search for exploits has no general test |
+| Tier | S: without it the full-size speed is a thirteenth of the target | S: the rule must be frozen before the first round that counts | B |
+| First step | RC-12.1's benchmark and digest list, then this one field | Freeze the rule and its power table; change no registration | One two-day case worked by hand |
+| Budget, and what happens at its end | One field in one crate; stop if the digest list changes | 104 simulated weeks, 10,000 runs per case | About 0.85 s per seed, with a limit per block; then the last multipliers, reported as loose |
 | Cost of being wrong | A stale digest certifies a false state: far worse than slow | A false claim of skill in public: far worse than a year's delay | A ceiling set too low accuses an honest season; one set too high only says little |
 | Fallback, and its trigger | Recompute everything, when the debug check finds one difference | One round at a time with one account, if the simulation exceeds 5% | Keep the row check and print the ceiling as loose, when the best cast's share is under a third |
-| Proof owed | Every digest and golden file unchanged; stored equals recomputed on 1,000 runs | Each of k accounts reaches 20k with probability at most 1/(20k); together at most 5% | Every season fits every row, with the plant's own rounding allowed for, so it is below the bound by arithmetic |
-| Target | Repeats fall from 68% of hashed bytes to a share computed after RC-18.1 and written down before RC-18.3 starts; toy step from about 300 µs to under 200 µs | 10% better forecast: a claim after a median of 123 weeks, against 186 at today's horizon | The best cast earns at least a third of what the ceiling allows above idling |
-| Main risk, and the answer | A method that forgets to refresh: private fields, and an attack in RC-28 | Outcomes linked in ways nobody modelled: the proof needs no model of them | A rule tightened by mistake: every played season tests it. Balances of mass, elements and money are never loosened |
+| Proof owed | RC-12.1's digest list identical at three sizes; remembered equals recomputed on 1,000 runs | Each of k accounts reaches 20k with probability at most 1/(20k); together at most 5% | Every season fits every row, with the plant's own rounding allowed for, so it is below the bound by arithmetic |
+| Target | Full-size step from 18.3 ms to about 1.4 ms, as in the prototype | 10% better forecast: a claim after a median of 123 weeks, against 186 at today's horizon | The best cast earns at least a third of what the ceiling allows above idling |
+| Main risk, and the answer | A stream changed after it was hashed: private fields, rows finished before construction, and an attack in RC-28 | Outcomes linked in ways nobody modelled: the proof needs no model of them | A rule tightened by mistake: every played season tests it. Mass and money balances are never loosened. Element balances are left out of the solver and checked on every season |
 | Replaces | Recomputing on each call | A half stake against a doubled bound, one account | Nothing; there is no yardstick today |
 | Way back | Revert one change; no data to migrate | A new preregistration; old rounds keep their rule | Remove a line from the card |
 | Source read? | Catalogue entry §6.1 | Search extracts of Henzi and Ziegel (2022) and of Choe and Ramdas, not the papers; the proof above stands alone | Search extract only; the proof above stands alone |
@@ -467,7 +504,9 @@ Turned down, and why:
 | Merkle proofs in the step digest | A chain passes. The episode log already has a Merkle range in `forl-store` |
 | Letting a study add seeds until it is sure | A number of seeds fixed beforehand passes. RC-11.2 now says so |
 | Erasure codes for the archive | It has one designated copy because a decision is missing, not a code. Two plain copies pass |
-| Smart choice of tests for the push gate | The simple rule, changed crates and all dependents, may fit in 3 minutes. Measure first |
+| Smart choice of tests for the push gate | Measured since. The simple rule, changed crates and all dependents, fits with an optimised build and one deferred program |
+| Pricing stocks at every midnight and improving the prices in rounds | Looser: 5.8% above the best gain after 60 rounds, against 3.2% for 10-day blocks with none |
+| A faster solver now | BD-128 owns the production solvers, and a 5-day window passes |
 | Rewriting the encoder by equality search | The encoder is not the main cost. Hashing the same bytes again is |
 | Lock-free structures, better caches | One thread, no contention, no cache in the profile |
 | Fault injection from recorded lineage | Needs lineage records that do not exist yet. Look again after RC-30 |
@@ -485,16 +524,19 @@ main true          RC-03.1 gate       |            RC-22 apply edges* ---> RC-26
                    RC-17 mutants
                       |
 integrate          RC-09.1 map (now) -> RC-09 runner -> RC-10 money loop -> RC-11 season, RC-31 ceiling -> RC-27 cheats
+                   RC-32 small exact model ------------------^------------------------^
                                           \-> RC-19 a year without stopping -> RC-30 rare stops (parked until RC-19 is clean)
-speed              RC-12.1 three sizes -> RC-18 cheap digests -> RC-28 second host;  RC-12.2 cost model
+speed              RC-12.1 three sizes -> RC-18.5 streams remember -> RC-18 other steps -> RC-28 second host; RC-12.2 model
 reality            BD-002 stores* -> RC-20.1 seal* -> RC-20.2 compare
 visitors           RC-15.1 false statements (now) -> RC-15 documents -> RC-21 first ten minutes
 close              RC-29 everything once, on both architectures, then repeat this check
 ```
 
-`*` needs the owner or operator. The longest chain inside the epic is RC-01, RC-09.2, RC-09.3, RC-09, RC-10.1, RC-10.2, RC-10,
-RC-11.1, RC-11.2, RC-11, RC-27, RC-29: 12 levels. Most code beads wait for RC-01. RC-09.1, RC-13.1 to .3, RC-14, RC-15.1 and
-RC-16 do not.
+`*` needs the owner or operator. The longest chain inside the epic is RC-01, RC-09.2, RC-09.3, RC-10.1, RC-10.2, RC-11.1,
+RC-11.2, RC-11, RC-29: 9 levels. It was 12 until the fifth round. Each part now waits for the last subtask of the part before
+it, not for that part's closing check, which runs beside it. The season is shown to nobody outside the project before those
+checks close. The speed chain through RC-18 is just as long. Most code beads wait for RC-01. RC-09.1, RC-13.1 to .3, RC-14,
+RC-15.1 and RC-16 do not.
 
 Nothing here replaces an existing bead. RC-09 to RC-11 are provisional slices of BD-149.2, BD-159.1 and BD-101. Their output is
 synthetic, `gate_eligible=false`, and no gate, claim or plan bead closes on it.
@@ -506,16 +548,18 @@ someone who did not build the thing, check across beads, and one closes the epic
 
 | What could be wrong | Check | Bead |
 |---|---|---|
-| The gate passes bad commits, or is loosened | Ten planted defects of ten kinds, three honest commits; replay of both real breaks; a changed gate or tool configuration must still catch one planted defect per step | RC-24, RC-03.1 |
+| The gate passes bad commits, or is loosened | Thirteen planted defects of thirteen kinds, three honest commits; replay of both real breaks; a changed gate or tool configuration must still catch one planted defect per step | RC-24, RC-03.1 |
 | A wrong number is edited to match the code | Independent derivation in exact integers before any edit | RC-01 |
-| Tests agree but would not notice an error | 300 random mutants, 100 per crate. Pooled, 0 survivors bounds the miss rate at 1.0% and 5 at 3.5%; for one crate, 3.0% and 10.2% (exact, one-sided 95%) | RC-17 |
+| Tests agree but would not notice an error | 300 random mutants, 100 per crate, after a run of the unchanged tree. The pilot's survivor rate was 19%. Pooled, 0 survivors bounds the miss rate at 1.0% and 5 at 3.5%; for one crate, 3.0% and 10.2% (exact, one-sided 95%) | RC-17 |
 | Scores were chosen after the fact | Second scorer written from the frozen rules; three tampering cases | RC-25 |
 | Weekly looks inflate the evidence | A wager fixed beforehand; 10,000 simulations at equal skill, with two and three overlapping rounds, claim falsely at most 5% of the time. A single account must fail that test | RC-07 |
 | The planner reads hidden truth | 300 twin worlds in each of three arrangements, for an idle and a moving actor; zero changes in 300 bounds the leak rate below 1% at 95%. A leaky control must be caught, and halving must name the leak | RC-09.3, RC-10.2, RC-27 |
 | A manager looks good by emptying the tanks | Every stock, crude and intermediates included, has a value line by a rule fixed before the run; selling at that value or keeping gives the same result | RC-10.2 |
 | Luck is mistaken for skill | Common draws, drift-free prices, a control variate cross-fitted over two halves of the seeds, coverage checked on known effects | RC-11 |
 | Speed is extrapolated too far | Largest plants held out. The interval is guaranteed only for plants drawn at random like its calibration plants, so for larger ones it is a check. Repeat on x86-64 | RC-12.2, RC-28 |
-| A cheaper digest misses a change | Every field of every covered type changed in 20 random states, from scratch and through every method that can change it; stored equals recomputed on 1,000 runs | RC-18.3, RC-18.4, RC-28 |
+| A cheaper digest misses a change | The list of every distinct digest of a fixed run: none may be missing afterwards, and new ones belong only to the types stored. Every field of every covered type changed in 20 random states, from scratch and through every method that can change it; stored equals recomputed on 1,000 runs | RC-12.1, RC-18.3 to RC-18.5, RC-28 |
+| The gate is too slow, so people go round it | Replay of the code commits since 2026-11-28: at least 90% under 3 minutes | RC-03.1 |
+| Cutting the month sets the ceiling too low | For months of 10 days, two blocks never fall below the one exact optimum, with good, random and zero prices | RC-32 |
 | A season creates material or money | Its flows satisfy every balance exactly and every yield row within the plant's rounding, and its booked result equals those flows at the seed's prices; no season passes its proved ceiling | RC-31, RC-27 |
 | A rare stop is taken for none | Splitting from snapshots, tested first on a case with a known exact answer | RC-30 |
 | A ruled plan change loses work | The multiset of all acceptance criteria is compared before and after | RC-22, RC-26 |
@@ -530,7 +574,8 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Ambition 2: use what the project already knows | Its two real breaks test the gate, so no toy defect is needed. Landed crates show which plan edges are not technical. Contracts are compared on paper before code. One season harness serves speed, endurance, cheating and the demonstration |
 | Ambition 3: better mathematics | Minimum cut and work-over-span on the bead graph. Betting evidence for weekly forecasts. Twin-world noninterference with an exact bound. Shapley shares with their order range. Split-sample control variates. Conformal intervals for speed. Two-level digest trees |
 | Ambition 4: the two catalogues | The mathematics of round 3 was written from memory. This round used `alien-graveyard` and `alien-artifact-coding`, with measurements and simulations of FORL's own cases. It added RC-18.4, RC-30 and RC-31, changed 15 others, and turned down ten ideas (end of §5). It also found three errors in the earlier plan. The weekly bet was not valid for overlapping rounds. RC-18.3 planned a new digest format for tanks that already have the right one. The speed interval was to be calibrated on designed points, for which its guarantee does not hold |
-| Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change. Round 9, after ambition 4: the outside reader again, 20 findings, all accepted. The weekly rule mixed EIA and CER questions that resolve weeks apart, a full redraw of hidden fields would have ended the leak test at the first honest measurement, the ceiling ignored that the plant rounds its yields, and RC-30 had a budget too small for its own criteria. RC-30 is now parked. Round 10: own read of every changed bead, 3 faults. Round 11: the outside reader on the corrections, 10 findings, all accepted. An idle actor can never receive a refusal, so the leak test could not find the leak planted in one. RC-18.4 had missed three growing histories. A round with a failed capture must count as a loss, or the 5% limit fails. |
+| Ambition 5: test the plan's own assumptions | Four assumptions, four rules fixed beforehand, four failures (§2.5). It added RC-18.5 and RC-32, changed 23 beads, and cut the longest chain from 12 levels to 9 |
+| Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change. Round 9, after ambition 4: the outside reader again, 20 findings, all accepted. The weekly rule mixed EIA and CER questions that resolve weeks apart, a full redraw of hidden fields would have ended the leak test at the first honest measurement, the ceiling ignored that the plant rounds its yields, and RC-30 had a budget too small for its own criteria. RC-30 is now parked. Round 10: own read of every changed bead, 3 faults. Round 11: the outside reader on the corrections, 10 findings, all accepted. An idle actor can never receive a refusal, so the leak test could not find the leak planted in one. RC-18.4 had missed three growing histories. A round with a failed capture must count as a loss, or the 5% limit fails. Round 12, after ambition 5: own read of the new beads, 3 faults. Round 13: the outside reader on the changes, 20 findings, all accepted. The sizes quoted for the exact solver belonged to a simpler model than the one a proof needs, so the right one was measured. The full-size speed had been read with the toy's narrow streams. A commit could have switched off overflow checks in the gate's own build, or listed a slow test and broken it in the next commit. Round 14: own read of the corrected beads, 3 faults. Round 15: the outside reader on the corrections, 8 problems, all accepted. A sentence about cuts could have been read as leaving a delivery out, which would make the ceiling too low, and a red test could have been turned green by deleting it. Round 16: the same reader on those fixes, 4 small points; the rule against vanishing tests had no scope and would have refused nearly every commit. Round 17: own read and all script checks; nothing left to change. |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do
@@ -552,5 +597,6 @@ someone who did not build the thing, check across beads, and one closes the epic
 2. A bead in the M0/M1 closure closes at least every 14 days.
 3. One command runs a paired 30-day season, and a newcomer can say from its card which cast did best and why.
 4. Round 1 is scored in public, and no weekly round has been missed since RC-07 started.
-5. The speed at full plant size is known, with an interval, before more unit models are written.
+5. The speed at full plant size is above 300 as an upper bound, and predicted with an interval, before more unit models are
+   written.
 6. RC-29 repeats this check and shows every number in §2 beside its new value, including those that got worse.
