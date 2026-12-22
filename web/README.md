@@ -31,7 +31,7 @@ bun run deploy   # build and publish
 | `src/twin.ts`, `src/hours.ts` | What the build asks the scenes' physics for, and how an hour of the weather is read. `proof.ts` writes the page's section on checks and inputs, `hourbar.ts` the row that picks an hour, `readings.ts` the plant's numbers in that hour, and `manual.ts` the tables of `TWIN.md`. |
 | `src/home.ts` | The page's words. Numbers quoted in the prose are read from the engine at build time. |
 | `src/data.ts` | Everything the page reads: engine replies, the registries, and the forecasts in `../forecasts/wk0/registrations/`. |
-| `src/repo.ts` | Reads the repository at its last commit, through git, so unfinished work in the checkout never reaches the page. |
+| `src/repo.ts` | Reads the repository as last pushed to `origin/main`, through git, so work that is unfinished or still being tested never reaches the page. |
 | `src/domains.ts` | The capability map: which crates, unit models and test files belong to each subject. The counts come from the source at build time. |
 | `src/figures/` | One module per figure. The build draws each from a real engine reply, and the browser redraws it with the same function. |
 | `src/client/` | The page runtime, the WASI shim and its worker, and the two 3D scenes: `plant.ts` behind the headline and `bench.ts` for the machines. `daylight.ts` lights the first one with the sky of an hour, `rain.ts` lets its rain fall, and `year.ts` runs the map of the year. `shop.ts` is the worker that draws the scenes and steps their physics. |

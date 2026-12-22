@@ -1,5 +1,5 @@
 /**
- * What the page says about the project, read from the repository's last commit when the site is built: refusals,
+ * What the page says about the project, read from the repository as last pushed when the site is built: refusals,
  * decisions, crates, milestones and forecasts from their registries, and the maps from the engine itself. Nothing here is
  * typed in twice.
  */

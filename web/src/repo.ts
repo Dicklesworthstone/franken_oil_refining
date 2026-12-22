@@ -1,7 +1,7 @@
 /**
- * The repository as its last commit has it: crates, registries and forecasts. The page describes what is committed, so
- * work in progress in this checkout never reaches it. Where there is no git, as in a copy on a build host, the files on
- * disk are read.
+ * The repository as it was last pushed: crates, registries and forecasts. The page describes what anyone can read on
+ * GitHub, so neither unfinished files in this checkout nor commits still being tested reach it. A clone without that
+ * branch reads its last commit. Where there is no git, as in a copy on a build host, the files on disk are read.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -11,10 +11,12 @@ const PARTS = ["crates", "registries", "forecasts"];
 
 function committed(): Map<string, string> | null {
   const git = (args: string[], stdin?: string) => Bun.spawnSync(["git", "-C", root, ...args], { stdin: stdin === undefined ? "ignore" : Buffer.from(stdin), stderr: "ignore" });
-  const listed = git(["ls-tree", "-r", "-z", "--name-only", "HEAD", "--", ...PARTS]);
+  const pushed = git(["rev-parse", "--verify", "--quiet", "origin/main"]);
+  const commit = pushed.success ? pushed.stdout.toString().trim() : "HEAD";
+  const listed = git(["ls-tree", "-r", "-z", "--name-only", commit, "--", ...PARTS]);
   if (!listed.success) return null;
   const paths = listed.stdout.toString().split("\0").filter(Boolean);
-  const all = git(["cat-file", "--batch"], paths.map((p) => `HEAD:${p}\n`).join("")).stdout;
+  const all = git(["cat-file", "--batch"], paths.map((p) => `${commit}:${p}\n`).join("")).stdout;
   const files = new Map<string, string>();
   let at = 0;
   for (const path of paths) {
@@ -40,7 +42,7 @@ const files =
 export const has = (path: string) => files.has(path);
 export function text(path: string): string {
   const t = files.get(path);
-  if (t === undefined) throw Error(`The last commit has no ${path}`);
+  if (t === undefined) throw Error(`The published repository has no ${path}`);
   return t;
 }
 /** The files in a folder and below it. */
