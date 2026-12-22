@@ -13,14 +13,14 @@ dependencies · 7 Verification plan · 8 What each revision changed · 9 What on
 ## 1. Verdict
 
 **The code does not yet deliver the vision, and finishing every bead that was open before this check would deliver it only in
-part.** What exists is real: broad, exact, tested refinery physics and planning, with no stubs. What the project promises, a
-company run by agents and scored against sealed truth, does not exist in any form.
+part.** What exists is real: broad, exact, tested refinery physics and planning, with no hidden stubs. What the project
+promises, a company run by agents and scored against sealed truth, does not exist in any form.
 
 | Question | Answer |
 |---|---|
 | What works? | Exact mass, element and energy accounting; a broad set of synthetic unit models; tanks, linefill and blending; exact planning with an independent checker; an event-driven plant that agents could act on; rights and evidence types; frozen forecasts; half of the archive |
 | What does not? | `main` does not compile as a workspace. There is no `forl` command, gym, sealed truth, money, ledger, crosswalk, market, scoring or release. No result has met a real measurement |
-| What blocks it? | Three owner decisions stand at the root of every chain to the first season: the rulings in RC-08, the archive stores (BD-002) and the line budget (BD-027). After that, a chain of 32 beads that is almost purely serial |
+| What blocks it? | Four owner decisions. Three stand at the root of every chain to the first season: the rulings in RC-08, the archive stores (BD-002) and the line budget (BD-027). The fourth, the build orchestrator (BD-026), sits a little further on. After that, a chain of 32 beads with almost no slack |
 | Would the open beads close the gap? | They cover the features. They did not cover keeping `main` true, scoring the forecasts in time, moving the path, integrating early, or the cost of evidence. The `RC` beads now do |
 
 By the plan's own definition (§0.2, eight conditions) **no capability is implemented yet**.
@@ -40,7 +40,7 @@ By the plan's own definition (§0.2, eight conditions) **no capability is implem
 | README example commands | 117 distinct. 97 exit 0, 16 end in a typed refusal, 4 cannot build. The printed numbers that were checked match README. 23 outputs, from 10 programs, do not state their lane |
 | Python suites | 68 files. All pass except 6 that need `/dev/shm` (Linux only) and 2 that need the operator's archive |
 | Stub audit | No `todo!`, `unimplemented!` or ignored test in any crate. One declared stub: the dev signer's presence ceremony (BD-083, by design) |
-| Speed, release build, one core | About 280 µs per settled hour on a toy plant (3 process units, 4 tanks, L0): about 1,400 refinery-years per core-hour |
+| Speed, release build, one core | About 280 µs per settled hour on a toy plant (3 process units, 4 tanks, L0): about 1,400 refinery-years per core-hour. An upper bound: the content store, forks and claim expansion that the official gate G-SP-03a times do not exist here yet |
 | Profile of that run (2,238 samples) | BLAKE3 42%, allocation and copying 40%, physics and accounting 7%. **76% of the time is under a digest, codec or hash frame** |
 | Shipped reality | The repository is public. It has no release, tag or binary. A visitor who runs `cargo test --workspace` gets a compile error |
 
@@ -73,7 +73,7 @@ they were committed without being run (RC-01 gives the arithmetic).
 | Plan beads | 634: 20 closed, 565 open, 26 in progress, 23 deferred. Last close 2026-12-04T02:26Z |
 | Commits since 2026-12-04 06:20 | 209 non-merge, of which 192 name no bead |
 | Longest open chain to | first CLI slice 16 · first season runner 32 · first claim 47 · M1 exit 61 · M6 exit 107 |
-| Shape of the season chain | 31 of 32 levels hold a single bead. 89 beads over 32 levels allow at most 2.8 agents' worth of parallel work on average |
+| Shape of the season chain | Long and thin: on 31 of 32 levels exactly one bead has no slack, so any delay to it delays the end. 89 beads over 32 levels leave work for 2.8 agents on average |
 | Same chains, counting only beads whose crate does not exist yet | CLI 4 · season runner 14 · first claim 29 · M1 exit 43. A lower bound: a crate that exists is not a bead that is done |
 | Open roots of the season chain | BD-002, BD-027 and RC-08. All three wait on the owner |
 
@@ -132,7 +132,7 @@ No bet has been decided. Two have early readings.
 | Bet | State | Deciding beads |
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
-| BET-02 at least 300 refinery-years per core-hour | **Early reading:** 1,400 on a toy with 4.7 times headroom, and digests take 76% | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
+| BET-02 at least 300 refinery-years per core-hour | **Early reading:** an upper bound of 1,400 on a toy, 4.7 times the target, and digests take 76% | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested | BD-175 (41), first unscored reading RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested | BD-157 (32), first unscored gap RC-10.2 |
@@ -252,8 +252,9 @@ content. Five things that are not features were not.
 5. **Integration comes last.** The riskiest facts (speed, contracts, plan against actual) would be learned last.
 
 **Where documents and beads disagree.** README calls five closed beads open, denies `registries/gates.toml` (252 gates), and
-reports 93 refusal sites (now 25). CHANGELOG stops 191 commits ago. AGENTS.md names a generator path that does not exist.
-GitHub's description says agents run whole refining companies today. RC-15 corrects all of it.
+reports 93 refusal sites (now 25). CHANGELOG was last touched 221 non-merge commits ago. AGENTS.md names a generator path that
+does not exist. GitHub's description says agents run whole refining companies today. RC-15.1 corrects the false statements now;
+RC-15 does the rest once the examples are checked.
 
 ## 5. Bridge plan, gap by gap
 
@@ -264,9 +265,10 @@ are estimates, not measurements.
 - **Now:** the workspace does not compile; ten tests, clippy, fmt, two lints and the workspace gate are red.
 - **Target:** every commit on `origin/main` compiles and is no worse than its parent.
 - **Success:** receipts for every commit for 30 days; the gate refuses the two historical breaks and passes their parents.
-- **Plan:** RC-01 fixes the build and settles three disputed numbers by exact arithmetic. RC-03.1 checks a commit from a clean
-  export, with a ratchet: red checks are listed by name and count, and may only shrink. RC-02 empties the list. RC-03.2 runs
-  everything each night.
+- **Plan:** RC-01 fixes the build and settles three disputed numbers by exact arithmetic. RC-03.1 checks a commit in a clean
+  clone, with a ratchet: red checks are listed by name and count, and may only shrink. The judge is the gate on `origin/main`,
+  and a commit that changes the gate must first show that the new one still catches a planted defect per step. Receipts live
+  outside the tree, because a commit cannot contain its own. RC-02 empties the list. RC-03.2 runs everything each night.
 - **Depends on:** nothing. **Size:** M. **Serves:** every goal; G-WS-01; BET-15. **Would earlier beads have closed it?** No.
 
 ### G2 Frozen forecasts go unscored
@@ -274,19 +276,21 @@ are estimates, not measurements.
 - **Target:** round 1 scored in public, misses included, and a new round every week.
 - **Success:** a second implementation written only from the preregistered rules gives the same exact scores (RC-25).
 - **Plan:** RC-05 captures the dated EIA edition and the CER file, and looks for independent public snapshots as corroboration.
-  RC-06 scores by the frozen rules. RC-07 runs weekly, with a betting rule fixed before the second score.
+  RC-06 scores by the frozen rules. RC-07 runs weekly from now on, without waiting for round 1's scores, with a betting rule on
+  the frozen CRPS fixed before the second score.
 - **Depends on:** the operator's go-ahead, by 2027-01-04. **Size:** M. **Serves:** GOAL-08, NS-08, thesis claim on calibration,
   fallback deliverable 1. **Earlier beads?** Yes in content (BD-132), too late in time.
 
 ### G3 The path cannot move
-- **Now:** three owner decisions hold every root, one criterion is circular, and the chain is serial.
+- **Now:** four owner decisions stand on the chain and hold all its roots, one criterion is circular, and the chain has almost
+  no slack.
 - **Target:** a bead in the M0/M1 closure closes at least every 14 days.
 - **Success:** BD-031 closes. The first season is at most 25 levels deep, if the owner accepts the evidence for the first three
   edges.
-- **Plan:** RC-08 puts all blocking decisions in one packet. RC-16 classifies edges as technical or evidence-only. RC-22 applies
-  the rulings and proves that no criterion was lost. A minimum cut of the longest chains names the edges to look at first:
-  BD-031 to 033, BD-281 to 043.1 and BD-281 to 043. There is direct evidence that these are not technical: `forl-runtime` and
-  `forl-qty` exist and pass their tests while the upstream beads are still open.
+- **Plan:** RC-08 puts all blocking decisions in one packet and applies its own four rulings. RC-16 classifies edges as
+  technical or evidence-only. RC-22 applies the edge rulings and proves that no criterion was lost. A minimum cut of the longest
+  chains names the edges to look at first: BD-031 to 033, BD-281 to 043.1 and BD-281 to 043. There is direct evidence that these
+  are not technical: `forl-runtime` and `forl-qty` exist and pass their tests while the upstream beads are still open.
 - **Depends on:** the owner. **Size:** S, then waiting. **Serves:** every goal. **Earlier beads?** No: they were stuck behind
   it.
 
@@ -303,10 +307,11 @@ are estimates, not measurements.
 ### G5 Planner, plant and money are not joined
 - **Now:** plans know prices but no plant; the plant knows physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
-- **Success:** five causes add up to the gap to the micro-dollar; a declared yield error is recovered exactly; hidden changes
-  never move the plan in 300 twins.
-- **Plan:** RC-10.1 builds problems from observations only and applies only checked plans. RC-10.2 settles at frozen synthetic
-  prices and prints each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
+- **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
+  nothing; hidden changes never move the plan in 300 twins.
+- **Plan:** RC-10.1 builds problems from observations only and applies only checked plans. RC-10.2 settles deliveries and
+  opening and closing stock at frozen synthetic prices, and prints each cause's share with its range over all 120 orders,
+  because an ordered split alone hides interactions.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
 ### G6 Nothing to run or show
@@ -315,18 +320,20 @@ are estimates, not measurements.
 - **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three first-time readers name the best cast and
   why; five dishonest agents fail.
 - **Plan:** RC-11.1 addresses random draws by purpose, so casts cannot drift apart. RC-11.2 removes luck by pairing, then by a
-  control variate built from an uninformed holder. RC-27 tries to cheat before anyone sees it.
+  control variate built from an uninformed holder. Prices have no drift, so that holder expects exactly zero. RC-27 tries to
+  cheat before anyone sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
 ### G7 Speed at full size is unknown, and digests dominate
 - **Now:** 1,400 refinery-years per core-hour on a toy. Three quarters of that time makes digests. `TankFarm::digest` also walks
   every quality release since the season began, so long seasons slow down.
-- **Target:** a predicted rate at full size with an interval, and digests no longer the largest cost.
-- **Success:** a held-out large plant falls inside the model's interval; every exact output is unchanged; month 12 costs the
-  same as month 1 within 5%.
-- **Plan:** RC-12.1 times three sizes at once. RC-18 makes evidence cheap: digest constants once (about 19% of the time), stop
-  regrowing buffers (15%), then digest only what changed. By Amdahl's law a threefold cheaper digest doubles speed; the ceiling
-  is 4.2 times. RC-12.2 fits the cost model.
+- **Target:** a predicted upper bound at full size with an interval, and digests no longer the largest cost.
+- **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
+  unchanged; month 12 costs the same as month 1 within 5%.
+- **Plan:** RC-12.1 times three sizes at once. A reading under 300 is already a warning; one above proves nothing, because
+  evidence capture is incomplete. RC-18 makes evidence cheap: digest constants once (about 19% of the time), stop regrowing
+  buffers (15%), then digest only what changed and stop copying histories that only grow. By Amdahl's law a threefold cheaper
+  digest doubles speed; the ceiling is 4.2 times. RC-12.2 fits the cost model.
 - **Depends on:** G1; RC-17 as safety net. **Size:** L. **Serves:** BET-02, GOAL-04, 13. **Earlier beads?** BD-094 measures it
   at depth 8. None addressed digests.
 
@@ -348,7 +355,7 @@ are estimates, not measurements.
 - **Depends on:** nothing. **Size:** L, mostly reading. **Serves:** ANTIGOAL-04, BET-18, NS-17. **Earlier beads?** No.
 
 ### G10 Goals cannot be traced
-- **Now:** most goals and scenarios are named in no bead. This check rebuilt the map by hand.
+- **Now:** 12 of 13 goals and 14 of 17 scenarios are named in no plan bead. This check rebuilt the map by hand.
 - **Target:** `registries/goals.toml` links every goal, scenario and bet to beads and a gate, with a derived state.
 - **Success:** removing a bead or claiming too much fails the lint. **Plan:** RC-14.
 - **Depends on:** nothing. **Size:** S. **Serves:** GOAL-01, NS-17, ANTIGOAL-09. **Earlier beads?** Partly (BD-196.1 at M1, by
@@ -358,9 +365,9 @@ are estimates, not measurements.
 - **Now:** §4 lists the wrong statements. A clone does not pass its tests. README is 2,136 lines long.
 - **Target:** ten minutes from clone to a correct result and a correct understanding.
 - **Success:** three first-time readers say what works, what does not, and that nothing is calibrated.
-- **Plan:** RC-04 freezes README's 117 commands. RC-15 corrects the text and generates the status block. RC-21 adds `Start here`
-  and tests it cold.
-- **Depends on:** G1. **Size:** M. **Serves:** GOAL-07, NS-17. **Earlier beads?** No.
+- **Plan:** RC-04 freezes README's 117 commands. RC-15.1 corrects the false statements at once, without waiting for the build.
+  RC-15 generates the status block. RC-21 adds `Start here` and tests it cold.
+- **Depends on:** G1, except RC-15.1, which can start today. **Size:** M. **Serves:** GOAL-07, NS-17. **Earlier beads?** No.
 
 ### G12 The strength of the tests is unknown
 - **Now:** 2,427 passing tests, three that never passed, no measure of what they would miss.
@@ -381,9 +388,10 @@ are estimates, not measurements.
 - **Now:** every crude, card and price is invented.
 - **Target:** one public assay family sealed, read, cut and compared with the laboratory's own numbers.
 - **Success:** the seal is older than the parser; error ranges were predicted first; misses are listed first.
-- **Plan:** RC-20.1 seals a fifth of the Canadian oil database under BD-345's rules. RC-20.2 parses and compares the rest.
-- **Depends on:** G1 and the operator's go-ahead. **Size:** M. **Serves:** GOAL-09, 12; design rule 3. **Earlier beads?** Yes,
-  15 to 24 deep.
+- **Plan:** RC-20.1 seals a fifth of the US Crude Oil Analysis database (9,076 analyses with measured cuts) under BD-345's
+  rules. RC-20.2 parses and compares the rest. The Canadian database has no cut data.
+- **Depends on:** G1, and the archive stores (G8), because sealed data needs custody that authors cannot reach. **Size:** M.
+  **Serves:** GOAL-09, 12; design rule 3. **Earlier beads?** Yes, 15 to 24 deep.
 
 ### G15 No `forl` command
 - **Now:** condition 8 cannot be met by anything.
@@ -408,23 +416,24 @@ are estimates, not measurements.
 ## 6. Order and dependencies
 
 ```text
-now, in parallel   RC-01 build     RC-05 capture*   RC-08 rulings*   RC-13.1/.2/.3 reconcile   RC-14 goals   RC-16 stall
-                      |               |                |    \________________________________________/ |
-main true          RC-03.1 gate    RC-06 score      RC-22 apply rulings ---> RC-26 audit <-------------+
-                   RC-02 backlog   RC-07 weekly        |
-                   RC-04 README    RC-25 re-score      +--> BD-031 ... BD-101 (CLI), BD-159 (sealed season)
+now, in parallel   RC-01 build     RC-05 capture*  RC-08 rulings*   RC-13.1/.2/.3 reconcile   RC-14 goals   RC-16 stall
+                      |            RC-07 weekly*      |    \________________________________________/ |
+main true          RC-03.1 gate       |            RC-22 apply edges* ---> RC-26 audit <-------------+
+                   RC-02 backlog   RC-06 score        |
+                   RC-04 README    RC-25 re-score     +--> BD-031 ... BD-101 (CLI), BD-159 (sealed season)
                    RC-17 mutants
                       |
-integrate          RC-09 runner -> RC-10 money loop -> RC-11 season -> RC-27 cheats
-                      \-> RC-19 a year without stopping
+integrate          RC-09.1 map (now) -> RC-09 runner -> RC-10 money loop -> RC-11 season -> RC-27 cheats
+                                          \-> RC-19 a year without stopping
 speed              RC-12.1 three sizes -> RC-18 cheap digests -> RC-28 second host;  RC-12.2 cost model
-reality            RC-20.1 seal* -> RC-20.2 compare
-visitors           RC-15 documents -> RC-21 first ten minutes
+reality            BD-002 stores* -> RC-20.1 seal* -> RC-20.2 compare
+visitors           RC-15.1 false statements (now) -> RC-15 documents -> RC-21 first ten minutes
 close              RC-29 everything once, on both architectures, then repeat this check
 ```
 
-`*` needs the owner or operator. The longest chain inside the epic is RC-01, RC-09.1 to .3, RC-09, RC-10.1, RC-10.2, RC-10,
-RC-11.1, RC-11.2, RC-11, RC-27, RC-29: 13 levels. RC-01 is the only code bead that everything else waits for.
+`*` needs the owner or operator. The longest chain inside the epic is RC-01, RC-09.2, RC-09.3, RC-09, RC-10.1, RC-10.2, RC-10,
+RC-11.1, RC-11.2, RC-11, RC-27, RC-29: 12 levels. Most code beads wait for RC-01. RC-09.1, RC-13.1 to .3, RC-14, RC-15.1 and
+RC-16 do not.
 
 Nothing here replaces an existing bead. RC-09 to RC-11 are provisional slices of BD-149.2, BD-159.1 and BD-101. Their output is
 synthetic, `gate_eligible=false`, and no gate, claim or plan bead closes on it.
@@ -436,15 +445,16 @@ someone who did not build the thing, check across beads, and one closes the epic
 
 | What could be wrong | Check | Bead |
 |---|---|---|
-| The gate passes bad commits | Ten planted defects of ten kinds, three honest commits; replay of both real breaks | RC-24, RC-03 |
+| The gate passes bad commits, or is loosened | Ten planted defects of ten kinds, three honest commits; replay of both real breaks; a changed gate or tool configuration must still catch one planted defect per step | RC-24, RC-03.1 |
 | A wrong number is edited to match the code | Independent derivation in exact integers before any edit | RC-01 |
-| Tests agree but would not notice an error | 300 random mutants. 0 survivors bounds the miss rate at 1.0%, 5 at 3.5%, 15 at 7.6% (exact, one-sided 95%) | RC-17 |
+| Tests agree but would not notice an error | 300 random mutants, 100 per crate. Pooled, 0 survivors bounds the miss rate at 1.0% and 5 at 3.5%; for one crate, 3.0% and 10.2% (exact, one-sided 95%) | RC-17 |
 | Scores were chosen after the fact | Second scorer written from the frozen rules; three tampering cases | RC-25 |
 | Weekly looks inflate the evidence | A wager fixed beforehand; 10,000 no-skill simulations cross 20:1 at most 5% of the time | RC-07 |
 | The planner reads hidden truth | 300 twin worlds; zero changes bounds the leak rate below 1% at 95%. A leaky control must be caught | RC-09.3, RC-10.2, RC-27 |
-| Luck is mistaken for skill | Common draws, control variate fitted on the other half of the seeds, coverage checked on known effects | RC-11 |
-| Speed is extrapolated too far | Largest plants held out; interval from held-out errors; repeat on x86-64 | RC-12.2, RC-28 |
-| A cheaper digest misses a change | 10,000 one-field changes, every field at least 20 times; incremental equals full on 1,000 runs | RC-18.3, RC-28 |
+| A manager looks good by emptying the tanks | Every stock, crude and intermediates included, has a value line by a rule fixed before the run; selling at that value or keeping gives the same result | RC-10.2 |
+| Luck is mistaken for skill | Common draws, drift-free prices, a control variate cross-fitted over two halves of the seeds, coverage checked on known effects | RC-11 |
+| Speed is extrapolated too far | Largest plants held out. The interval is guaranteed only inside the grid, so outside it is a check. Repeat on x86-64 | RC-12.2, RC-28 |
+| A cheaper digest misses a change | Every field of every covered type changed in 20 random states; incremental equals full on 1,000 runs | RC-18.3, RC-28 |
 | A ruled plan change loses work | The multiset of all acceptance criteria is compared before and after | RC-22, RC-26 |
 | Parts pass alone and fail together | One run of every script on one commit, both architectures, by an outsider | RC-29 |
 
@@ -456,6 +466,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Ambition 1: leave nothing out | Full checklist (goals, scenarios, bets, domains, anti-goals, README). Eight-condition matrix, stub audit, profile. New gaps: mutation strength, long runs, real data, visitors, digest cost. Subtasks, five outside checks and a closing bead |
 | Ambition 2: use what the project already knows | Its two real breaks test the gate, so no toy defect is needed. Landed crates show which plan edges are not technical. Contracts are compared on paper before code. One season harness serves speed, endurance, cheating and the demonstration |
 | Ambition 3: better mathematics | Minimum cut and work-over-span on the bead graph. Betting evidence for weekly forecasts. Twin-world noninterference with an exact bound. Shapley shares with their order range. Split-sample control variates. Conformal intervals for speed. Two-level digest trees |
+| Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change, so refinement stopped there. |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do
@@ -466,9 +477,10 @@ someone who did not build the thing, check across beads, and one closes the epic
 | 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | EP 724 and the CSB corpus stay `Partial`, and WK0 cannot exit |
 | 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | The final 2026 state of that docket is not recorded |
 | 2027-01-04 | Allow the round-1 captures (RC-05) | Three CER questions may become unresolvable |
-| Soon | Rule A to D (RC-08), sign `BUDGET-AMEND` (BD-027), name the build orchestrator (BD-026) | 529 open beads stay behind BD-031 |
-| Soon | Allow the first seal on archive data (RC-20.1) | No contact with real data |
-| When convenient | Correct the GitHub description (draft in RC-15) | Visitors are told that the gym exists |
+| Now | Allow the weekly forecast round to run, and choose its host (RC-07) | One more round is lost every week |
+| Soon | Rule A to D (RC-08), sign `BUDGET-AMEND` (BD-027), name the build orchestrator (BD-026) | 529 unfinished beads stay behind BD-031, 22 of them deferred |
+| After the stores are named | Allow the first seal on archive data (RC-20.1) | No contact with real data |
+| When convenient | Correct the GitHub description (draft in RC-15.1) | Visitors are told that the gym exists |
 
 ## 10. How to tell that it worked
 
