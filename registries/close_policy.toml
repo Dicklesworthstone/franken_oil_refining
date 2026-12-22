@@ -183,6 +183,10 @@ tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-wo
 bead = "RC-32"
 tests = ["forl-opt/rc_32_horizon"]
 
+[[target_override]]
+bead = "RC-09.2"
+tests = ["forl-world/rc_09_runner", "forl-world/decision_admission"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

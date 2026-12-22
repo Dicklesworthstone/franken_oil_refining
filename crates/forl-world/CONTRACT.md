@@ -1491,6 +1491,26 @@ This remains a synthetic in-memory execution slice of BD-149 and §25.5. It does
 not certify safe approximation envelopes, full adaptive refinement, scored
 WorldRunner behavior or event-zoom qualification.
 
+## A season behind the gym contract (RC-09.2)
+
+`provisional::ProvisionalRunner` is this crate's `WorldRunner`. It takes a closure that turns a season id into an `Opening`: a plant, its
+stocks, seats, clocks, channels, order scopes, events and closes. The plant is a `SyntheticPlant`, which says what an hour, an event and a
+verb do. `LANE` is `synthetic` and `GATE_ELIGIBLE` is false: nothing from this runner may support a gate.
+
+- `advance_until` and `advance_to_next_wake` settle the native world. Time does not pass a wake that has no answer. The step's `work` is
+  bounded by the caller's budget; when it runs out the call refuses 903 and what was settled stays settled.
+- `apply_checked` runs one move at the wake's own instant through `DecisionCoordinator::queue_move`. Moves come in canonical order: role,
+  seat, index. A refused move leaves the plant as it was. Once admitted it counts toward the seat's cap.
+- `snapshot` returns a 32-byte handle that only the same runner can open. `restore` cannot report a failure, so after one every call
+  refuses 902 until a season is opened or restored.
+- `close_period` refuses 902, because the world has no prices. So do purchases, handoffs, model updates and wakes on anything but a
+  clock. Nothing is dropped silently.
+- An order without an expiry or an escalation trigger refuses 711 in the name of `forl-gym`, as the contract's `AdmissionError` says.
+
+`tests/rc_09_runner.rs` plays a made-up month of 30 days through the trait alone, with the balance counted again from the stocks and from
+everything that crossed the fence. Unit rounding depends on where an interval is cut: 40 extra stops inside hours leave the feed drawn
+unchanged and move the products by up to 160 µmol.
+
 ## Module Charter (L-9)
 
 ```charter
@@ -1501,6 +1521,7 @@ families = [
   { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "observations", paths = ["src/observations.rs"] },
   { name = "orders", paths = ["src/orders.rs", "src/orders/**/*.rs"] },
+  { name = "provisional", paths = ["src/provisional.rs", "src/provisional/**/*.rs"] },
   { name = "wakes", paths = ["src/wakes.rs"] },
   { name = "blend_search", paths = ["src/blend_search.rs", "src/blend_search/**/*.rs"] },
   { name = "scheduling", paths = ["src/scheduling.rs", "src/scheduling/**/*.rs"] },

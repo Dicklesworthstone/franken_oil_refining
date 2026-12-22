@@ -391,6 +391,8 @@ struct WakeState {
     context: WakeContext,
     submitted: bool,
     remaining: u32,
+    /// Moves admitted one at a time by `queue_move`; zero for a wake answered by a batch.
+    singles: u32,
 }
 #[derive(Clone)]
 struct SeatState {
@@ -516,6 +518,7 @@ impl DecisionCoordinator {
             context: context.clone(),
             submitted: false,
             remaining: 0,
+            singles: 0,
         });
         Ok(context)
     }
@@ -559,43 +562,10 @@ impl DecisionCoordinator {
         let mut additions = Vec::with_capacity(requests.len());
         let mut events = Vec::with_capacity(requests.len());
         for (index, request) in requests.into_iter().enumerate() {
-            let index = index as u32;
-            let order = (apply_at, registered.rank, seat.clone(), index);
-            if self.watermark.as_ref().is_some_and(|last| order <= *last)
-                || self.pending.contains_key(&order)
-            {
-                return Err(DecisionAdmissionError::BeforeAppliedOrder);
-            }
-            let mut citations = request.citations;
-            citations.sort_by(|a, b| a.channel.cmp(&b.channel)
-                .then_with(|| a.key.cmp(&b.key)).then_with(|| a.digest.cmp(&b.digest)));
-            citations.dedup();
-            let mut decision = QueuedDecision {
-                identity: MoveIdentity { wake: wake_id, seat: seat.clone(), index },
-                world: self.world.clone(),
-                role: registered.policy.role.clone(),
-                wake_at: wake.context.at(),
-                apply_at,
-                action: request.action,
-                citations,
-                snapshot_digest: wake.context.snapshot.digest(),
-                request_digest: Digest32::of("forl.native-decision.unset.v1", &[]),
-                digest: Digest32::of("forl.native-decision.unset.v1", &[]),
-            };
-            decision.request_digest = decision.recomputed_request_digest();
-            decision.digest = decision.recomputed_digest();
-            additions.push((order, Pending {
-                identity: decision.identity.clone(),
-                digest: decision.digest,
-            }));
-            events.push(ScheduledEvent::new(
-                EventKey { t: apply_at, class: PriorityClass::ApplyMove, id: decision.event_id() },
-                WithinClass::ApplyMove {
-                    role: decision.role.clone(), seat: seat.clone(), move_index: index,
-                },
-                decision.digest,
-                decision,
-            ));
+            let (order, pending, event) =
+                self.admit_move(registered, wake, apply_at, index as u32, request)?;
+            additions.push((order, pending));
+            events.push(event);
         }
         for (order, pending) in additions {
             self.pending.insert(order, pending);
@@ -605,6 +575,103 @@ impl DecisionCoordinator {
         wake.submitted = true;
         wake.remaining = count;
         Ok(events)
+    }
+
+    /// Admit the next move of an issued wake, to be applied at the wake's own
+    /// time, for a harness that answers move by move. A move that would sort
+    /// before one already applied is refused, and so is a move while a seat
+    /// that sorts earlier has not answered. The harness runs Class 9 before
+    /// the next call. `queue_batch` cannot follow for the same wake.
+    ///
+    /// The frozen snapshots keep simultaneity: a later seat still sees nothing
+    /// of an earlier seat's move.
+    pub fn queue_move<A: DecisionAction>(
+        &mut self,
+        seat: &SeatId,
+        wake_id: Digest32,
+        request: DecisionRequest<A>,
+    ) -> Result<ScheduledEvent<QueuedDecision<A>>, DecisionAdmissionError> {
+        let registered = self.seats.get(seat).ok_or(DecisionAdmissionError::UnknownSeat)?;
+        let wake = registered.wake.as_ref().ok_or(DecisionAdmissionError::InvalidWake)?;
+        if wake.context.id() != wake_id {
+            return Err(DecisionAdmissionError::InvalidWake);
+        }
+        if wake.submitted && wake.singles == 0 {
+            return Err(DecisionAdmissionError::WakeAlreadySubmitted);
+        }
+        let at = wake.context.at();
+        if at < self.cursor {
+            return Err(DecisionAdmissionError::TimeBeforeCursor);
+        }
+        if !self.pending.is_empty() {
+            return Err(DecisionAdmissionError::EarlierMovesPending);
+        }
+        let cap = registered.policy.max_moves_per_wake;
+        if wake.singles >= u32::from(cap) {
+            return Err(DecisionAdmissionError::BatchOverCap { moves: usize::from(cap) + 1, cap });
+        }
+        if request.citations.len() > MAX_CITATIONS_PER_MOVE {
+            return Err(DecisionAdmissionError::CitationLimitExceeded);
+        }
+        if self.unanswered_before(at, registered.rank, seat) {
+            return Err(DecisionAdmissionError::WakeOutstanding);
+        }
+        let (order, pending, event) = self.admit_move(registered, wake, at, wake.singles, request)?;
+        self.pending.insert(order, pending);
+        let wake = self.seats.get_mut(seat).and_then(|s| s.wake.as_mut())
+            .expect("registered wake checked above");
+        wake.submitted = true;
+        wake.remaining = 1;
+        wake.singles += 1;
+        Ok(event)
+    }
+
+    /// Whether a wake that sorts before (at, rank, seat) has no answer yet.
+    fn unanswered_before(&self, at: SimTimeNs, rank: u32, seat: &SeatId) -> bool {
+        self.seats.iter().any(|(id, other)| other.wake.as_ref().is_some_and(|wake|
+            !wake.submitted && (wake.context.at(), other.rank, id) < (at, rank, seat)
+        ))
+    }
+
+    fn admit_move<A: DecisionAction>(
+        &self, registered: &SeatState, wake: &WakeState, apply_at: SimTimeNs, index: u32,
+        request: DecisionRequest<A>,
+    ) -> Result<(OrderKey, Pending, ScheduledEvent<QueuedDecision<A>>), DecisionAdmissionError> {
+        let seat = &registered.policy.seat;
+        let order = (apply_at, registered.rank, seat.clone(), index);
+        if self.watermark.as_ref().is_some_and(|last| order <= *last)
+            || self.pending.contains_key(&order)
+        {
+            return Err(DecisionAdmissionError::BeforeAppliedOrder);
+        }
+        let mut citations = request.citations;
+        citations.sort_by(|a, b| a.channel.cmp(&b.channel)
+            .then_with(|| a.key.cmp(&b.key)).then_with(|| a.digest.cmp(&b.digest)));
+        citations.dedup();
+        let mut decision = QueuedDecision {
+            identity: MoveIdentity { wake: wake.context.id(), seat: seat.clone(), index },
+            world: self.world.clone(),
+            role: registered.policy.role.clone(),
+            wake_at: wake.context.at(),
+            apply_at,
+            action: request.action,
+            citations,
+            snapshot_digest: wake.context.snapshot.digest(),
+            request_digest: Digest32::of("forl.native-decision.unset.v1", &[]),
+            digest: Digest32::of("forl.native-decision.unset.v1", &[]),
+        };
+        decision.request_digest = decision.recomputed_request_digest();
+        decision.digest = decision.recomputed_digest();
+        let pending = Pending { identity: decision.identity.clone(), digest: decision.digest };
+        let event = ScheduledEvent::new(
+            EventKey { t: apply_at, class: PriorityClass::ApplyMove, id: decision.event_id() },
+            WithinClass::ApplyMove {
+                role: decision.role.clone(), seat: seat.clone(), move_index: index,
+            },
+            decision.digest,
+            decision,
+        );
+        Ok((order, pending, event))
     }
 
     /// Execute one scheduler-selected Class-9 move. A normal refusal is an
@@ -658,12 +725,19 @@ impl DecisionCoordinator {
         if first != &order || pending.identity != decision.identity || pending.digest != decision.digest {
             return Err(DecisionError::OrderViolation);
         }
-        if self.seats.values().any(|s| s.wake.as_ref().is_some_and(|w|
-            !w.submitted && w.context.at() <= key.t
-        )) {
+        let wake = registered.wake.as_ref().ok_or(DecisionError::InvalidEvent)?;
+        // A batch waits for every seat. A single move waits for the seats that
+        // sort before it; one of those can no longer move once it has applied.
+        let outstanding = if wake.singles == 0 {
+            self.seats.values().any(|s| s.wake.as_ref().is_some_and(|w|
+                !w.submitted && w.context.at() <= key.t
+            ))
+        } else {
+            self.unanswered_before(key.t, registered.rank, &decision.identity.seat)
+        };
+        if outstanding {
             return Err(DecisionError::OutstandingWake);
         }
-        let wake = registered.wake.as_ref().ok_or(DecisionError::InvalidEvent)?;
         if !wake.submitted || wake.remaining == 0 || wake.context.id() != decision.identity.wake
             || wake.context.at() != decision.wake_at
             || wake.context.snapshot.digest() != decision.snapshot_digest
@@ -811,6 +885,9 @@ impl DecisionCoordinator {
                     row.field(&wake.context.snapshot.encode());
                     row.field(&[u8::from(wake.submitted)]);
                     row.field(&wake.remaining.to_le_bytes());
+                    if wake.singles > 0 {
+                        row.field(&wake.singles.to_le_bytes());
+                    }
                 }
             }
             seats.field(&row.into_bytes());

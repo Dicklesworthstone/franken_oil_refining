@@ -1,0 +1,803 @@
+//! A made-up month behind the gym contract (RC-09.2).
+//!
+//! `provisional_season run`            plays 30 scripted days and prints one row for each call.
+//! `provisional_season restore [CUTS]` returns to CUTS saved points and plays on; every row must end at the same digest.
+//!
+//! The chemistry is the synthetic toy of `plant_dispatch`: one unit, four tanks, invented numbers. A planner sets the
+//! rate and the mode once a day. A scheduler ships products every twelve hours. The script reaches the world only
+//! through `WorldRunner`; `residual` reads the state as a trusted checker.
+#[allow(dead_code)]
+#[path = "scheduled_dispatch.rs"]
+mod scheduled;
+
+use forl_clock::{
+    ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, PriorityClass, ScheduledEvent, SimDurationNs, StableId,
+    WithinClass,
+};
+use forl_flowsheet::RunError;
+use forl_flowsheet::network::{
+    ComponentIx, Digest32, Encoder, MaterialAmount, ReferenceKind, SimTimeNs, StreamInventory, WorkMeter, WorkUnits,
+};
+use forl_gym_contract::canon::Opaque;
+use forl_gym_contract::observation_types::{
+    AccessClass, ChannelId, ObservationKey, QuadTemporalStamp, Rational, SeatId, TimeAxis, WorldId,
+};
+use forl_gym_contract::policy::{
+    ActionKind, BoundedAction, ChannelDomain, CmpOp, Comparison, EnvelopeRef, Guard, GuardAction, IrCost, OrderScope,
+    PolicyIr, SafeFallbackRef, StandingOrder,
+};
+use forl_gym_contract::{
+    AbstainReason, ActuatorRef, AgentMove, AgentPrincipal, AuthorityClass, AutonomyRank, BranchId, CardId, ChannelRef,
+    DecisionCardLite, DecisionClassId, EffectId, ObsRef, Refusal, ScopeRef, SeasonId, SimPrincipalId, StandingOrderId,
+    TypedArgs, VerbId, WakeTrigger, WorkBudget, WorldRunner,
+};
+use forl_observe::{ChannelDefinition, FreshnessPolicy, ObservationRecord, ObservationTimeline};
+use forl_tankage::DrawFraction;
+use forl_world::commands::CommandScope;
+use forl_world::decisions::{DecisionAction, DecisionAdapter, DecisionRefusal, MoveFailure, ResourceClaim, WakeContext};
+use forl_world::orders::{OrderActionKind, OrderAdapter, ScopeDefinition};
+use forl_world::provisional::{Host, Opening, ProvisionalRunner, SeatPlan, SyntheticPlant};
+use forl_world::scheduling::{EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
+use forl_world::{
+    BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryOperation, OperationalState, PeriodContext,
+    SettlementResult,
+};
+pub use scheduled::{DriverError, HOUR_NS, Materials};
+use scheduled::{Controls, ExampleError, FG_PER_GRAM, H2, HEAVY, StorageLimits, tank};
+use std::collections::BTreeSet;
+
+pub const DAY_NS: i64 = 24 * HOUR_NS;
+pub const END: SimTimeNs = SimTimeNs(30 * DAY_NS);
+/// The rate the season opens with, in µmol of oil an hour. A planner may set anything up to twice this.
+pub const FULL_RATE: u64 = 100_000;
+/// Hydrogen for one µmol of oil.
+const HYDROGEN_NMOL_PER_UMOL: u64 = 3_750;
+/// More than a µmol of oil and its hydrogen weigh.
+const FEED_FG_PER_UMOL: u128 = 350_000_000_000;
+/// Every cargo also carries a few milligrams of sulfur, nitrogen, oxygen and ash, however small it is.
+const SPARE_ROOM_FG: u128 = FG_PER_GRAM;
+const TANKS: [u8; 4] = [1, 2, 3, 4];
+const LIMITS: StorageLimits = StorageLimits {
+    product_capacity_fg: 2000 * FG_PER_GRAM,
+    residue_capacity_fg: 1200 * FG_PER_GRAM,
+    hydrogen_umol: 30_000_000,
+};
+const FEED_CAPACITY_FG: u128 = 4000 * FG_PER_GRAM;
+const HYDROGEN_CAPACITY_FG: u128 = 1000 * FG_PER_GRAM;
+
+pub fn planner() -> SeatId {
+    SeatId::parse("planner-1").unwrap()
+}
+pub fn scheduler() -> SeatId {
+    SeatId::parse("scheduler-1").unwrap()
+}
+pub fn season() -> SeasonId {
+    SeasonId::parse("synthetic-month/W1.Planning.1").unwrap()
+}
+fn channel(number: u8) -> ChannelId {
+    ChannelId::parse(&format!("tank-{number}-mass")).unwrap()
+}
+
+/// Atoms (nmol) of every element, and ash (µg) in the last place.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Elements(Vec<i128>);
+impl Elements {
+    fn none() -> Self {
+        Self(vec![0; 120])
+    }
+    fn add(&mut self, m: &Materials, stock: &StreamInventory) {
+        let counted = stock.elements(&m.layout).expect("a stock of this plant");
+        for (sum, atoms) in self.0.iter_mut().zip(counted.atoms_nmol.iter().chain([&counted.ash_ug])) {
+            *sum += atoms;
+        }
+    }
+    fn digest_into(&self, out: &mut Encoder) {
+        for amount in &self.0 {
+            out.field(&amount.to_le_bytes());
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub enum Action {
+    Rate(u64),
+    Mode { distillate: bool },
+    /// Ship this many quarters of a tank's stock.
+    Ship { tank: u8, quarters: u8 },
+}
+impl DecisionAction for Action {
+    fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        match self {
+            Self::Rate(rate) => {
+                out.field(&[0]);
+                out.field(&rate.to_le_bytes());
+            }
+            Self::Mode { distillate } => out.field(&[1, u8::from(*distillate)]),
+            Self::Ship { tank, quarters } => out.field(&[2, *tank, *quarters]),
+        }
+        Digest32::of("forl.provisional-season.action.v1", &out.into_bytes())
+    }
+}
+
+/// What the seats may change.
+#[derive(Clone)]
+pub struct Control<'a> {
+    m: &'a Materials,
+    controls: Controls,
+    pub rate: u64,
+    shipped: Elements,
+}
+
+impl<'a> Control<'a> {
+    fn driver(&self, rate: u64) -> scheduled::Driver<'a> {
+        let mut driver = scheduled::Driver::with_controls(self.m, self.controls);
+        driver.oil_umol_per_hour = rate;
+        driver.hydrogen_nmol_per_hour = rate * HYDROGEN_NMOL_PER_UMOL;
+        driver
+    }
+    fn identity(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        out.field(self.controls.mode.as_bytes());
+        out.field(&self.rate.to_le_bytes());
+        self.shipped.digest_into(&mut out);
+        Digest32::of("forl.provisional-season.control.v1", &out.into_bytes())
+    }
+    fn set_rate(&mut self, rate: u64) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        if rate > 2 * FULL_RATE {
+            return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+        }
+        self.rate = rate;
+        Ok(OperationalEffect::Observation(self.identity()))
+    }
+    fn ship(
+        &mut self,
+        state: &mut OperationalState<'a>,
+        number: u8,
+        quarters: u8,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        let stock = state.farm().tank(&tank(number)).map(|tank| tank.mass_fg()).unwrap_or_default();
+        if !(3..=4).contains(&number) || !(1..=4).contains(&quarters) || stock == 0 {
+            return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+        }
+        let quarters = u64::from(quarters);
+        let operation = BoundaryOperation {
+            at: state.now(),
+            expected_head: state.head(),
+            receipts: Vec::new(),
+            draws: vec![BoundaryDraw {
+                id: ReferenceKind::parse(&format!("ship-tank-{number}")).unwrap(),
+                source: tank(number),
+                fraction: DrawFraction::new(quarters, 4 - quarters).unwrap(),
+                required_spec: None,
+                destination: BoundaryDestination::Export,
+            }],
+        };
+        let m = self.m;
+        let result = scheduled::with_plant(m, self.controls, |graph, _| {
+            let context = BoundaryContext { graph, layout: &m.layout, weights: &m.weights };
+            Ok(state.settle_boundary(context, operation))
+        })
+        .map_err(|error| MoveFailure::Fatal(DriverError::Process(error)))?
+        .map_err(|error| MoveFailure::Fatal(DriverError::Boundary(error)))?;
+        for contents in result.exports.values() {
+            self.shipped.add(m, contents.inventory());
+        }
+        Ok(OperationalEffect::Logistics(result))
+    }
+}
+
+fn unit_claim() -> ResourceClaim {
+    ResourceClaim::named("unit", "HCU")
+}
+
+impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
+    type Error = DriverError;
+
+    fn digest(&self) -> Digest32 {
+        self.identity()
+    }
+    fn claims(
+        &self,
+        _: &OperationalState<'a>,
+        wake: &WakeContext,
+        action: &Action,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Vec<ResourceClaim>, MoveFailure<DriverError>> {
+        meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
+        let (role, claim) = match action {
+            Action::Rate(_) | Action::Mode { .. } => ("Planner", unit_claim()),
+            Action::Ship { tank, .. } => ("Scheduler", ResourceClaim::named("tank", &tank.to_string())),
+        };
+        if wake.role() != role {
+            return Err(MoveFailure::Refused(DecisionRefusal::AccessDenied));
+        }
+        Ok(vec![claim])
+    }
+    fn apply(
+        &mut self,
+        state: &mut OperationalState<'a>,
+        _: &WakeContext,
+        action: &Action,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        match *action {
+            Action::Rate(rate) => self.set_rate(rate),
+            Action::Ship { tank, quarters } => self.ship(state, tank, quarters),
+            Action::Mode { distillate } => {
+                let change = plain("mode", state.now(), PriorityClass::Commit, scheduled::Action::Mode { distillate });
+                let done = self.driver(self.rate).handle_event(state, &change, meter).map_err(MoveFailure::Fatal)?;
+                self.controls.mode = if distillate { "distillate" } else { "naphtha" };
+                Ok(done.effect)
+            }
+        }
+    }
+}
+
+impl<'a> OrderAdapter<'a> for Control<'a> {
+    type Error = DriverError;
+
+    fn digest(&self) -> Digest32 {
+        self.identity()
+    }
+    fn apply(
+        &mut self,
+        _: &mut OperationalState<'a>,
+        _: &StandingOrder,
+        action: &BoundedAction,
+        _: OrderActionKind,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
+        match action.body.bytes[..].try_into() {
+            Ok(rate) => self.set_rate(u64::from_le_bytes(rate)),
+            Err(_) => Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed)),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub enum Event {
+    /// A ship with oil and hydrogen for three days. What does not fit stays on board.
+    Cargo,
+    /// Read the four tanks, and again six hours later.
+    Gauge(u64),
+}
+
+/// The rate of one hour. The plant sets it when the hour or the plan changes, never in between, so a cut inside an hour
+/// changes nothing.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Running {
+    hour: i64,
+    plan: u64,
+    rate: u64,
+}
+
+#[derive(Clone)]
+pub struct Plant<'a> {
+    m: &'a Materials,
+    running: Option<Running>,
+    received: Elements,
+    exported: Elements,
+}
+
+impl Plant<'_> {
+    /// The planned rate, or what the feed, the hydrogen and the room in the tanks allow for the whole hour.
+    fn running(&self, control: &Control<'_>, state: &OperationalState<'_>) -> Result<Running, DriverError> {
+        let hour = state.now().0.div_euclid(HOUR_NS);
+        match self.running {
+            Some(running) if running.hour == hour && running.plan == control.rate => return Ok(running),
+            _ => {}
+        }
+        let stock = |number: u8| state.farm().tank(&tank(number)).ok_or(DriverError::UnsupportedStock);
+        let amount = |number: u8, component: ComponentIx| -> Result<u64, DriverError> {
+            let quanta = match stock(number)?.inventory().rows().get(&component) {
+                Some(MaterialAmount::Attributed { bulk_umol, .. }) => i128::from(bulk_umol[0]),
+                Some(MaterialAmount::Species { umol, carry_nmol }) => i128::from(*umol) * 1000 + i128::from(*carry_nmol),
+                None => 0,
+            };
+            u64::try_from(quanta).map_err(|_| DriverError::UnsupportedStock)
+        };
+        let room = |number: u8, capacity: u128| -> Result<u64, DriverError> {
+            let free = capacity.saturating_sub(stock(number)?.mass_fg() + SPARE_ROOM_FG) / FEED_FG_PER_UMOL;
+            u64::try_from(free).map_err(|_| DriverError::Overflow)
+        };
+        let rate = control
+            .rate
+            .min(amount(1, HEAVY)? / 24)
+            .min(amount(2, H2)? / HYDROGEN_NMOL_PER_UMOL)
+            .min(room(3, LIMITS.product_capacity_fg)?)
+            .min(room(4, LIMITS.residue_capacity_fg)?);
+        Ok(Running { hour, plan: control.rate, rate })
+    }
+}
+
+fn plain<T: Clone>(name: &str, at: SimTimeNs, class: PriorityClass, payload: T) -> ScheduledEvent<T> {
+    let id = StableId::logical("forl.provisional-season.event.v1", &[name.as_bytes(), &at.0.to_le_bytes()]);
+    ScheduledEvent::new(EventKey { t: at, class, id }, WithinClass::Stable, id.0, payload)
+}
+
+#[allow(dead_code, reason = "the tests use it")]
+pub fn cargo(name: &str, at: i64) -> ScheduledEvent<Event> {
+    plain(name, SimTimeNs(at), PriorityClass::Exogenous, Event::Cargo)
+}
+
+impl<'a> SyntheticPlant<'a> for Plant<'a> {
+    type Event = Event;
+    type Action = Action;
+    type Control = Control<'a>;
+    type Error = DriverError;
+
+    fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        out.field(self.m.layout.digest().as_bytes());
+        out.field(self.m.weights.digest().as_bytes());
+        out.field(&self.m.caloric.identity_bytes());
+        if let Some(running) = self.running {
+            out.field(&running.hour.to_le_bytes());
+            out.field(&running.plan.to_le_bytes());
+            out.field(&running.rate.to_le_bytes());
+        }
+        self.received.digest_into(&mut out);
+        self.exported.digest_into(&mut out);
+        Digest32::of("forl.provisional-season.plant.v1", &out.into_bytes())
+    }
+    fn period_context(&self) -> PeriodContext<'_> {
+        PeriodContext { layout: &self.m.layout, weights: &self.m.weights }
+    }
+    fn action(&self, verb: &VerbId, args: &TypedArgs) -> Option<Action> {
+        if args.0.schema != format!("forl.provisional-season.{}", verb.as_str()) || args.0.version != 1 {
+            return None;
+        }
+        match (verb.as_str(), &args.0.bytes[..]) {
+            ("set-rate", bytes) => Some(Action::Rate(u64::from_le_bytes(bytes.try_into().ok()?))),
+            ("set-mode", &[mode @ 0..=1]) => Some(Action::Mode { distillate: mode == 1 }),
+            ("ship", &[tank, quarters]) => Some(Action::Ship { tank, quarters }),
+            _ => None,
+        }
+    }
+    fn refusal(error: &DriverError) -> Option<(u16, &'static str)> {
+        let code = match error {
+            DriverError::Budget(stop) => RunError::<()>::Stopped(*stop).refusal_code(),
+            DriverError::Process(error) => error.refusal_code_with(ExampleError::refusal_code),
+            _ => None,
+        };
+        code.map(|code| (code, "forl-flowsheet"))
+    }
+    fn next_interval_boundary(
+        &self,
+        control: &Control<'a>,
+        state: &OperationalState<'a>,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Option<SimTimeNs>, DriverError> {
+        control.driver(0).next_interval_boundary(state, meter)
+    }
+    fn settle_interval(
+        &mut self,
+        control: &Control<'a>,
+        state: &mut OperationalState<'a>,
+        end: SimTimeNs,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<SettlementResult, DriverError> {
+        let running = self.running(control, state)?;
+        let result = control.driver(running.rate).settle_interval(state, end, meter)?;
+        self.running = Some(running);
+        for stream in result.exports.values() {
+            self.exported.add(self.m, &stream.inventory);
+        }
+        Ok(result)
+    }
+    fn handle_event(
+        &mut self,
+        control: &Control<'a>,
+        state: &mut OperationalState<'a>,
+        timeline: &mut ObservationTimeline,
+        event: &ScheduledEvent<Event>,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<EventOutcome<Event>, DriverError> {
+        let now = state.now();
+        let mass = |state: &OperationalState<'a>, number| state.farm().tank(&tank(number)).unwrap().mass_fg();
+        match event.payload() {
+            Event::Cargo => {
+                let fits = |capacity: u128, held: u128, lot: i64, fg_per_umol: u128| {
+                    let room = capacity.saturating_sub(held + SPARE_ROOM_FG) / fg_per_umol;
+                    lot.min(i64::try_from(room).unwrap_or(i64::MAX))
+                };
+                let three_days = 3 * 24 * FULL_RATE as i64;
+                let oil_umol = fits(FEED_CAPACITY_FG, mass(state, 1), three_days, FEED_FG_PER_UMOL);
+                // The gas carries a little nitrogen, so hydrogen counts as twice its weight.
+                let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), three_days * 15 / 4, 4_000_000_000);
+                let cargo = scheduled::Action::CargoAndLift { lift: false, oil_umol, hydrogen_umol };
+                let landing = plain("landing", now, PriorityClass::Commit, cargo);
+                let done = control.driver(0).handle_event(state, &landing, meter)?;
+                if oil_umol > 0 {
+                    self.received.add(self.m, &self.m.oil(oil_umol));
+                }
+                if hydrogen_umol > 0 {
+                    self.received.add(self.m, &self.m.gas(hydrogen_umol));
+                }
+                Ok(EventOutcome { effect: done.effect, generated: Vec::new() })
+            }
+            Event::Gauge(sample) => {
+                let axis = TimeAxis::Sim(timeline.world().clone());
+                let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
+                for number in TANKS {
+                    let value = Rational::from_int(i128::try_from(mass(state, number)).unwrap());
+                    let key = ObservationKey { sample: *sample, revision: 0 };
+                    let record = ObservationRecord::new(channel(number), key, stamp.clone(), value, false);
+                    timeline.queue_observation(record).expect("one reading for each time");
+                }
+                let next = SimTimeNs(now.0 + 6 * HOUR_NS);
+                let again = plain("gauge", next, PriorityClass::Collect, Event::Gauge(sample + 1));
+                let generated = if next <= END { vec![again] } else { Vec::new() };
+                Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated })
+            }
+        }
+    }
+}
+
+fn clock(name: &str, hours: i64) -> ClockSchedule {
+    let declared = ClockDecl::fixed(ClockName::parse(name).unwrap(), hours * HOUR_NS, SimDurationNs(0)).unwrap();
+    ClockSchedule::fixed(declared).unwrap()
+}
+
+fn throughput() -> OrderScope {
+    OrderScope(Digest32::of("forl.provisional-season.scope.v1", b"throughput"))
+}
+fn limits() -> EnvelopeRef {
+    EnvelopeRef(Digest32::of("forl.provisional-season.envelope.v1", b"up-to-the-full-rate"))
+}
+fn fallback() -> SafeFallbackRef {
+    SafeFallbackRef(Digest32::of("forl.provisional-season.fallback.v1", b"half-rate"))
+}
+fn set_point(rate: u64) -> BoundedAction {
+    BoundedAction {
+        kind: ActionKind::Setpoint,
+        actuator: ActuatorRef::parse("HCU-rate").unwrap(),
+        body: Opaque { schema: "forl.provisional-season.rate".into(), version: 1, bytes: rate.to_le_bytes().into() },
+    }
+}
+
+/// The season as it opens. The same id gives the same season every time.
+pub fn opening<'a>(m: &'a Materials, id: &SeasonId) -> Option<Opening<'a, Plant<'a>>> {
+    if id != &season() {
+        return None;
+    }
+    let controls = scheduled::scheduled_controls();
+    let state = scheduled::simulation_with_controls(m, LIMITS, controls, Vec::new()).state().clone();
+    let readers = |seats: &[SeatId]| AccessClass::SeatRestricted(seats.iter().cloned().collect::<BTreeSet<_>>());
+    let channels = TANKS.map(|number| ChannelDefinition {
+        channel: channel(number),
+        access: if number < 3 { readers(&[planner()]) } else { readers(&[planner(), scheduler()]) },
+        freshness: FreshnessPolicy::Unlimited,
+    });
+    let seat = |seat, role: &str, max_moves_per_wake, routine, on_request| SeatPlan {
+        seat,
+        role: role.into(),
+        max_moves_per_wake,
+        wakes_per_season: 100,
+        routine,
+        on_request,
+    };
+    let product_level = ChannelDomain {
+        lo: Some(Rational::from_int(0)),
+        hi: Some(Rational::from_int(LIMITS.product_capacity_fg as i128)),
+        integer: true,
+        max_age_ns: DAY_NS as u64,
+    };
+    let mut events = vec![plain("gauge", SimTimeNs(0), PriorityClass::Collect, Event::Gauge(0))];
+    events.extend((1..10).map(|k| plain("cargo", SimTimeNs(3 * k * DAY_NS), PriorityClass::Exogenous, Event::Cargo)));
+    let day = |day: i64| (SimTimeNs(day * DAY_NS), ReferenceKind::parse(&format!("day-{day:02}")).unwrap());
+    Some(Opening {
+        world: WorldId::parse("provisional-season").unwrap(),
+        state,
+        plant: Plant { m, running: None, received: Elements::none(), exported: Elements::none() },
+        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none() },
+        channels: channels.into(),
+        roles: vec!["Planner".into(), "Scheduler".into()],
+        seats: vec![
+            seat(planner(), "Planner", 2, vec![clock("day", 24)], vec![clock("hour", 1)]),
+            seat(scheduler(), "Scheduler", 3, vec![clock("shift", 12)], Vec::new()),
+        ],
+        scopes: vec![CommandScope {
+            definition: ScopeDefinition {
+                scope: throughput(),
+                seats: [planner()].into(),
+                domains: [(channel_ref(), product_level)].into(),
+                actions: vec![set_point(FULL_RATE / 2), set_point(FULL_RATE)],
+                limits: limits(),
+                fallback: fallback(),
+                fallback_action: set_point(FULL_RATE / 2),
+                reference_action: set_point(FULL_RATE),
+                critical: Vec::new(),
+            },
+            claims: vec![unit_claim()],
+        }],
+        clocks: ClockSet::new(vec![clock("ops", 1)]).unwrap(),
+        events,
+        closes: (1..=30).map(day).collect(),
+        end: END,
+    })
+}
+
+fn channel_ref() -> ChannelRef {
+    ChannelRef::parse(channel(3).as_str()).unwrap()
+}
+
+/// "Run at half rate while the product tank holds at least a kilogram", until `expires`.
+#[allow(dead_code, reason = "the tests use it")]
+pub fn half_rate_order(expires: SimTimeNs) -> StandingOrder {
+    let nearly_full = Comparison {
+        terms: vec![(channel_ref(), Rational::from_int(1))],
+        op: CmpOp::Ge,
+        rhs: Rational::from_int(1000 * FG_PER_GRAM as i128),
+    };
+    StandingOrder {
+        id: StandingOrderId::parse("half-rate-1").unwrap(),
+        seat: planner(),
+        scope: throughput(),
+        rule: PolicyIr {
+            inputs: vec![channel_ref()],
+            outputs: vec![ActuatorRef::parse("HCU-rate").unwrap()],
+            rules: vec![GuardAction {
+                guard: Guard { comparisons: vec![nearly_full] },
+                action: set_point(FULL_RATE / 2),
+            }],
+            counters: Vec::new(),
+        },
+        limits: limits(),
+        escalate_when: vec![WakeTrigger::OrderExpiring { order: StandingOrderId::parse("half-rate-1").unwrap() }],
+        critical: Vec::new(),
+        expires,
+        renew_lead_ns: SimDurationNs(12 * HOUR_NS),
+        fallback: fallback(),
+        cost_bound: IrCost(64),
+    }
+}
+
+pub type Simulation<'a> = OperationalSimulation<'a, Host<'a, Plant<'a>>>;
+pub type Runner<'a> = ProvisionalRunner<'a, Plant<'a>>;
+
+pub fn runner(m: &Materials) -> Runner<'_> {
+    ProvisionalRunner::new(move |id| opening(m, id))
+}
+
+/// What is missing or left over, counted by the plant's own list of everything that came in and went out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Residual {
+    /// The largest difference of any element (nmol) or of ash (µg).
+    pub element: i128,
+    pub mass_fg: i128,
+    pub energy_j: i128,
+    /// The sum of the absolute differences of every unit in every settled interval so far.
+    pub every_interval_j: i128,
+}
+
+pub fn residual(world: &Simulation<'_>) -> Residual {
+    let (host, state) = (world.driver(), world.state());
+    let (plant, control) = (host.plant(), host.control());
+    let m = plant.m;
+    let held = |state: &OperationalState<'_>| {
+        let mut held = Elements::none();
+        state.farm().tanks().values().for_each(|tank| held.add(m, tank.inventory()));
+        state.process().holdups.values().flatten().for_each(|holdup| held.add(m, &holdup.inventory));
+        held
+    };
+    let start = scheduled::simulation_with_controls(m, LIMITS, scheduled::scheduled_controls(), Vec::new());
+    let (opened, now) = (held(start.state()), held(state));
+    let missing: Vec<i128> = (0..now.0.len())
+        .map(|k| opened.0[k] + plant.received.0[k] - plant.exported.0[k] - control.shipped.0[k] - now.0[k])
+        .collect();
+    let mut elements = StreamInventory::new(&m.layout, [], []).unwrap().elements(&m.layout).unwrap();
+    elements.atoms_nmol.copy_from_slice(&missing[..119]);
+    elements.ash_ug = missing[119];
+    let energy = &state.process_sequence().totals().energy;
+    Residual {
+        element: missing.iter().copied().max_by_key(|amount| amount.abs()).unwrap(),
+        mass_fg: m.weights.mass_fg(&elements).unwrap(),
+        energy_j: energy.opening_holdup_j + energy.boundary_inlet_j + energy.heat_into_plant_j
+            - energy.shaft_work_by_plant_j
+            - energy.boundary_outlet_j
+            - energy.boundary_sink_j
+            - energy.closing_holdup_j,
+        every_interval_j: energy.cumulative_abs_residual_j,
+    }
+}
+
+/// One call of the contract.
+#[derive(Clone, Debug)]
+pub enum Call {
+    Until(SimTimeNs),
+    /// Ask who is awake, and expect these seats.
+    Wakes(Vec<SeatId>),
+    Move(SeatId, AgentMove),
+}
+impl Call {
+    pub fn name(&self) -> String {
+        match self {
+            Self::Until(_) => "advance".into(),
+            Self::Wakes(seats) => format!("wakes:{}", seats.len()),
+            Self::Move(seat, AgentMove::Decide(card)) => format!("{}:{}", seat.as_str(), card.verb.as_str()),
+            Self::Move(seat, _) => format!("{}:abstain", seat.as_str()),
+        }
+    }
+}
+
+pub const BUDGET: WorkBudget = WorkBudget { units: WorkUnits(1_000_000) };
+
+pub fn perform(runner: &mut dyn WorldRunner, call: &Call) -> Result<(), Box<Refusal>> {
+    match call {
+        Call::Until(at) => runner.advance_until(*at, &BUDGET).map(|step| assert_eq!(step.t, *at)),
+        Call::Wakes(expected) => runner.advance_to_next_wake(&BUDGET).map(|wakes| assert_eq!(&wakes.seats, expected)),
+        Call::Move(seat, mv) => runner.apply_checked(seat, mv.clone()).map(|_| ()),
+    }
+}
+
+pub fn abstain(wake_on: Option<WakeTrigger>) -> AgentMove {
+    AgentMove::Abstain { reason: AbstainReason::parse("nothing-to-change").unwrap(), wake_on }
+}
+
+pub fn card(seat: SeatId, at: SimTimeNs, verb: &str, bytes: Vec<u8>, cites: &[&str]) -> DecisionCardLite {
+    let class = DecisionClassId::parse("DC-01").unwrap();
+    DecisionCardLite {
+        id: CardId::parse(&format!("{}-{}-{verb}", seat.as_str(), at.0)).unwrap(),
+        seat,
+        as_of: at,
+        class: class.clone(),
+        verb: VerbId::parse(verb).unwrap(),
+        args: TypedArgs(Opaque { schema: format!("forl.provisional-season.{verb}"), version: 1, bytes }),
+        alternatives: Vec::new(),
+        slots: Vec::new(),
+        flip_conditions: Vec::new(),
+        authority: AuthorityClass {
+            class,
+            level: AutonomyRank::new(1).unwrap(),
+            actor: AgentPrincipal::parse("scripted-seat").unwrap(),
+            approver: SimPrincipalId::parse("scripted-approver").unwrap(),
+            scope: ScopeRef(Digest32::of("forl.provisional-season.authority.v1", b"month")),
+            effect: EffectId::parse("synthetic-only").unwrap(),
+        },
+        cites: cites.iter().map(|cite| ObsRef::parse(cite).unwrap()).collect(),
+    }
+}
+
+/// The scripted moves of a seat at one of its wakes.
+fn moves(seat: &SeatId, at: SimTimeNs) -> Vec<AgentMove> {
+    let decide =
+        |verb: &str, bytes: Vec<u8>, cites: &[&str]| AgentMove::Decide(card(seat.clone(), at, verb, bytes, cites));
+    let (day, shift) = (at.0 / DAY_NS, at.0 / (12 * HOUR_NS));
+    let mut moves = Vec::new();
+    if seat == &planner() {
+        match day % 5 {
+            2 => moves.push(decide("set-mode", vec![1], &[])),
+            4 => moves.push(decide("set-mode", vec![0], &[])),
+            _ => {}
+        }
+        let rate = match day {
+            6 => Some(FULL_RATE * 3 / 5),
+            13 => Some(FULL_RATE * 6 / 5),
+            20 => Some(FULL_RATE),
+            _ => None,
+        };
+        moves.extend(rate.map(|rate| decide("set-rate", rate.to_le_bytes().into(), &[])));
+    } else if shift > 0 {
+        let reading = format!("{}:{}:0", channel(3).as_str(), at.0 / (6 * HOUR_NS));
+        moves.push(decide("ship", vec![3, 3], &[&reading]));
+        if shift % 2 == 0 {
+            moves.push(decide("ship", vec![4, 3], &[]));
+        }
+    }
+    if moves.is_empty() {
+        moves.push(abstain(None));
+    }
+    moves
+}
+
+/// Thirty days, hour by hour, with stops at `extra` other instants. Every seat abstains unless it is `moving`.
+pub fn script(extra: &[SimTimeNs], moving: bool) -> Vec<Call> {
+    let mut times: BTreeSet<SimTimeNs> = (0..=30 * 24).map(|hour| SimTimeNs(hour * HOUR_NS)).collect();
+    times.extend(extra);
+    let mut calls = Vec::new();
+    for at in times {
+        calls.push(Call::Until(at));
+        let awake: Vec<_> = [(planner(), 24), (scheduler(), 12)]
+            .into_iter()
+            .filter_map(|(seat, hours)| (at.0 % (hours * HOUR_NS) == 0).then_some(seat))
+            .collect();
+        if awake.is_empty() {
+            continue;
+        }
+        calls.push(Call::Wakes(awake.clone()));
+        for seat in awake {
+            let round = if moving { moves(&seat, at) } else { vec![abstain(None)] };
+            calls.extend(round.into_iter().map(|mv| Call::Move(seat.clone(), mv)));
+        }
+    }
+    calls
+}
+
+/// `count` instants inside the month from a fixed seed (SplitMix64), none of them on an hour.
+pub fn instants(seed: u64, count: usize) -> Vec<SimTimeNs> {
+    let mut state = seed;
+    let mut next = || {
+        state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut mixed = state;
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        mixed ^ (mixed >> 31)
+    };
+    let mut found = BTreeSet::new();
+    while found.len() < count {
+        let at = i64::try_from(next() % END.0 as u64).unwrap();
+        if at % HOUR_NS != 0 {
+            found.insert(SimTimeNs(at));
+        }
+    }
+    found.into_iter().collect()
+}
+
+fn play(runner: &mut Runner<'_>, calls: &[Call]) -> Result<(), String> {
+    for call in calls {
+        perform(runner, call).map_err(|refusal| format!("{}: {refusal}", call.name()))?;
+    }
+    Ok(())
+}
+
+fn run(runner: &mut Runner<'_>) -> Result<(), String> {
+    println!("step,event,t_ns,element_residual,mass_residual_fg,energy_residual_j,every_interval_j,state");
+    for (step, call) in script(&[], true).iter().enumerate() {
+        play(runner, std::slice::from_ref(call))?;
+        let world = runner.world().expect("an open season");
+        let (left, state) = (residual(world), world.state());
+        println!(
+            "{step},{},{},{},{},{},{},{}",
+            call.name(),
+            state.now().0,
+            left.element,
+            left.mass_fg,
+            left.energy_j,
+            left.every_interval_j,
+            state.digest()
+        );
+    }
+    Ok(())
+}
+
+fn restore(runner: &mut Runner<'_>, count: usize) -> Result<(), String> {
+    let cuts = instants(9, count);
+    let calls = script(&cuts, true);
+    let mut saved = Vec::new();
+    for (step, call) in calls.iter().enumerate() {
+        play(runner, std::slice::from_ref(call))?;
+        if matches!(call, Call::Until(at) if cuts.contains(at)) {
+            saved.push((step + 1, runner.snapshot()));
+        }
+    }
+    let whole = runner.world().expect("an open season").digest();
+    println!("cut,t_ns,calls_replayed,digest,same");
+    println!("none,0,{},{whole},true", calls.len());
+    let mut different = 0;
+    for (cut, (step, snapshot)) in saved.iter().enumerate() {
+        runner.restore(snapshot);
+        let at = runner.world().expect("an open season").now();
+        play(runner, &calls[*step..])?;
+        let digest = runner.world().expect("an open season").digest();
+        different += u32::from(digest != whole);
+        println!("{cut},{},{},{digest},{}", at.0, calls.len() - step, digest == whole);
+    }
+    if different == 0 { Ok(()) } else { Err(format!("{different} runs ended elsewhere")) }
+}
+
+fn main() -> Result<(), String> {
+    let arguments: Vec<_> = std::env::args().skip(1).collect();
+    let m = Materials::new();
+    let mut runner = runner(&m);
+    runner.open(&season(), BranchId(0)).map_err(|refusal| refusal.to_string())?;
+    println!("# lane={} gate_eligible={}", forl_world::provisional::LANE, forl_world::provisional::GATE_ELIGIBLE);
+    match arguments.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["run"] => run(&mut runner),
+        ["restore"] => restore(&mut runner, 24),
+        ["restore", count] => restore(&mut runner, count.parse().map_err(|_| "CUTS is a number")?),
+        _ => Err("expected run, or restore [CUTS]".into()),
+    }
+}

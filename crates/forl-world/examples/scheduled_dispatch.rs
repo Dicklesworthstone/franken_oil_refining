@@ -38,12 +38,14 @@ use forl_world::{
     ProductDestination, ProductRoute, SettlementContext, SettlementError, SettlementResult,
     TankArrival, TankCharge,
 };
-use plant::{ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
+use plant::{ExampleTransitionError, PRESSURE_PA, id, port};
 #[allow(
     unused_imports,
     reason = "files that include this one by path use the rest"
 )]
-pub use plant::{Controls, ExampleError, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank, with_plant};
+pub use plant::{
+    Controls, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials, StorageLimits, tank, with_plant,
+};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]

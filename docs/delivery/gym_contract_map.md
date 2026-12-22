@@ -140,6 +140,7 @@ assignee.
 | R2 | 510 `lookahead_violation`, subcase `observation` | `forl-observe` | Good: `check_citation` runs there and the world passes the refusal on |
 | R3 | 702, 703, 704, 710 | `forl-world` among others | Good |
 | R4 | 902 `input_schema_unsupported` | `forl-world` among others | Good. It covers every "unavailable" row |
+| R5 | 711 `standing_order_without_trigger_or_expiry` | `forl-gym`, `forl-arena` | Good: the contract's `AdmissionError::refusal` names `forl-gym` as the raiser, and the runner passes it on in that name |
 
 ## Count
 

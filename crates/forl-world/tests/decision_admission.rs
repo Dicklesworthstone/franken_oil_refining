@@ -373,6 +373,85 @@ fn registered_role_rank_controls_conflicts_not_batch_arrival_or_seat_spelling() 
 }
 
 #[test]
+fn a_round_sent_move_by_move_gives_the_outcomes_of_a_batch() {
+    let observations = timeline(world(), AccessClass::Actor, &[]);
+    let materials = native::Materials::new();
+    // Every move claims the one counter, so the first wins and the others lose to it.
+    let play = |one_by_one: bool| {
+        let mut coordinator = coordinator(2);
+        let mut state = physical_at(&materials, 0);
+        let mut adapter = Counter::default();
+        let wakes = [scheduler(), planner()].map(|seat| {
+            let wake = coordinator.issue_wake(&observations, &seat, SimTimeNs(0)).unwrap();
+            (seat, wake.id())
+        });
+        let mut outcomes = Vec::new();
+        if one_by_one {
+            for (seat, wake) in &wakes {
+                for value in [3, 4] {
+                    let event = coordinator.queue_move(seat, *wake, request(value, Vec::new())).unwrap();
+                    outcomes.push(execute(&mut coordinator, &mut state, &observations, &event, &mut adapter).unwrap());
+                }
+            }
+        } else {
+            let mut events = Vec::new();
+            for (seat, wake) in &wakes {
+                let round = vec![request(3, Vec::new()), request(4, Vec::new())];
+                events.extend(coordinator.queue_batch(seat, *wake, SimTimeNs(0), round).unwrap());
+            }
+            for event in &events {
+                outcomes.push(execute(&mut coordinator, &mut state, &observations, event, &mut adapter).unwrap());
+            }
+        }
+        let outcomes: Vec<_> = outcomes.iter().map(|done| done.outcome.digest()).collect();
+        (outcomes, adapter.value, state.digest())
+    };
+    let batch = play(false);
+    assert_eq!((batch.0.len(), batch.1), (4, 3));
+    assert_eq!(play(true), batch);
+}
+
+#[test]
+fn single_moves_keep_the_canonical_order_and_the_cap() {
+    let observations = timeline(world(), AccessClass::Actor, &[]);
+    let materials = native::Materials::new();
+    let mut coordinator = coordinator(1);
+    let mut state = physical_at(&materials, 0);
+    let mut adapter = Counter::default();
+    let first = coordinator.issue_wake(&observations, &scheduler(), SimTimeNs(0)).unwrap().id();
+    let second = coordinator.issue_wake(&observations, &planner(), SimTimeNs(0)).unwrap().id();
+    let one = || request(1, Vec::new());
+    let before = coordinator.evaluator_digest();
+    assert_eq!(
+        admission_error(coordinator.queue_move(&planner(), second, one())),
+        DecisionAdmissionError::WakeOutstanding
+    );
+    assert_eq!(
+        admission_error(coordinator.queue_move(&scheduler(), second, one())),
+        DecisionAdmissionError::InvalidWake
+    );
+    assert_eq!(coordinator.evaluator_digest(), before);
+    let event = coordinator.queue_move(&scheduler(), first, one()).unwrap();
+    assert_eq!(
+        admission_error(coordinator.queue_move(&planner(), second, one())),
+        DecisionAdmissionError::EarlierMovesPending
+    );
+    assert!(execute(&mut coordinator, &mut state, &observations, &event, &mut adapter)
+        .unwrap().outcome.is_applied());
+    let answered = coordinator.evaluator_digest();
+    assert_eq!(
+        admission_error(coordinator.queue_move(&scheduler(), first, one())),
+        DecisionAdmissionError::BatchOverCap { moves: 2, cap: 1 }
+    );
+    assert_eq!(
+        admission_error(coordinator.queue_batch(&scheduler(), first, SimTimeNs(0), vec![one()])),
+        DecisionAdmissionError::WakeAlreadySubmitted
+    );
+    assert_eq!(coordinator.evaluator_digest(), answered);
+    coordinator.queue_move(&planner(), second, one()).unwrap();
+}
+
+#[test]
 fn forged_scheduler_metadata_cannot_change_or_consume_an_admitted_move() {
     let observations = timeline(world(), AccessClass::Actor, &[]);
     let mut coordinator = coordinator(1);

@@ -269,6 +269,17 @@ impl<C> NativeCommandRuntime<C> {
         self.decisions.queue_batch(seat, wake, apply_at, requests)
     }
 
+    /// Admit one more move of an issued wake, for a harness that answers move
+    /// by move in canonical order. See `DecisionCoordinator::queue_move`.
+    pub fn queue_move<A: DecisionAction>(
+        &mut self,
+        seat: &SeatId,
+        wake: Digest32,
+        request: DecisionRequest<NativeCommand<A>>,
+    ) -> Result<ScheduledEvent<QueuedDecision<NativeCommand<A>>>, DecisionAdmissionError> {
+        self.decisions.queue_move(seat, wake, request)
+    }
+
     /// Admit the complete same-time response cohort as one explicit
     /// zero-latency input. The host collects authenticated responses before
     /// calling this; the enclosing scheduler publishes all returned events in

@@ -32,3 +32,5 @@ pub use observations::{
     ObservationPageError, ObservationPageLimits,
 };
 pub use policy::*;
+/// The error of every method of `WorldRunner` and `ActorPort`, so that an implementer needs no second crate for it.
+pub use forl_types::Refusal;
