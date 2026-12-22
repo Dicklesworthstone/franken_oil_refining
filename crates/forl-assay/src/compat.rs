@@ -110,7 +110,7 @@ fn compare_safety(weighted: u128, threshold: u128, safety_milli: u32) -> Orderin
     let tail = (threshold % 1000) * part;
     let floor = (threshold / 1000) * part + tail / 1000;
     match (weighted % threshold).cmp(&floor) {
-        Ordering::Equal if tail % 1000 != 0 => Ordering::Less,
+        Ordering::Equal if !tail.is_multiple_of(1000) => Ordering::Less,
         other => other,
     }
 }
