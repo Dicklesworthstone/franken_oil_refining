@@ -105,6 +105,13 @@ route = "receipt"
 record_check = "docs statement check"
 labels = ["exempt:docs"]
 
+# RC-09.1's named check: docs/delivery/gym_contract_map.md has one row for every public item of the gym contract.
+[[check]]
+name = "contract-map"
+route = "receipt"
+record_check = "contract map check"
+labels = ["log:receipt"]
+
 # A human record: a JSON object with `role` (one of [evidence].roles), `utc` and `artefact_digest`.
 [[check]]
 name = "human-record"

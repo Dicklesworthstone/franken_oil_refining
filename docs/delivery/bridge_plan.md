@@ -626,6 +626,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Soon | Choose the remedy for five refusals whose verb comes later than the refusal (ADR-030, limits of B) | Default | `xtask lint fix-routes` keeps five findings, and BD-196.3 cannot close |
 | Soon | Name the build orchestrator (BD-026) | Default | 506 unfinished tasks stay behind BD-026 |
 | Soon | Confirm the reading of plan §49.3, and rule on errata E-WK0-01 and E-WK0-02 | Default | One RC-01 test and two dependency cells rest on the lead's reading |
+| Soon | Register `forl-world` as a raiser of 903 `work_budget_exhausted` (RC-09.1, `docs/delivery/gym_contract_map.md` R1) | Default | The first world runner passes on the 903 of `forl-flowsheet`, also when the work ran out between two intervals |
 | After an off-site store is named | Allow the first seal on archive data (RC-20.1) | Default | No comparison with real crudes or official statistics |
 
 The options, counts and results are in `docs/owner/wk0_rulings.md`.
