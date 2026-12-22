@@ -2,7 +2,8 @@
 //! Ports are [gas, lean solvent] -> [sweet gas, rich solvent]. The prescribed
 //! state evaluates both actual product inventories on one supplied caloric
 //! reference. Required signed duty is bounded explicitly; solution chemistry,
-//! regenerator steam and heats of chemical absorption are not inferred.
+//! regenerator steam and heats of chemical absorption are not inferred. The columns tested against plants are
+//! [`super::published::amine`].
 
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,

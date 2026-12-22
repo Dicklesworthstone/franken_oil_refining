@@ -1,4 +1,5 @@
-//! Two-inlet HDS with a characterized oil charge and an explicit gas stream.
+//! Two-inlet HDS with a characterized oil charge and an explicit gas stream, at one temperature. The bed tested against a
+//! plant is [`super::published::hydrotreater`].
 //!
 //! The fixed oil fingerprint carries the admitted refractory-sulfur subaccounts
 //! safely through gas-only recycle trials. It does not support changing oil or

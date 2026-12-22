@@ -5,7 +5,8 @@
 //! evaluated as vapor at the physical outlet temperature on the common
 //! enthalpy reference. Heat equals total outlet minus actual inlet enthalpy;
 //! reaction enthalpy is not added a second time. This boundary does not invent
-//! furnace fuel, combustion products, tail-gas firing or steam export.
+//! furnace fuel, combustion products, tail-gas firing or steam export. The tubes tested against a plant are
+//! [`super::published::reactors`].
 
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,

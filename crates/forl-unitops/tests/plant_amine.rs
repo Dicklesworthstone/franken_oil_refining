@@ -881,6 +881,57 @@ fn a_regenerators_data_sheet_closes_within_its_digits() {
 // Refusals
 // ---------------------------------------------------------------------------------------------------------------------------
 
+/// The gas behind a hydrotreater, with ten times the sulfide of the gas plant's. All but some millionths of it is
+/// washed out, and a solver that takes differences between large numbers loses those millionths. In a tall column the gas at the
+/// top is in equilibrium with the lean solvent, which gives the answer without the column.
+#[test]
+fn a_gas_washed_almost_clean_keeps_its_last_millionths() {
+    let Test { circuit, gas, .. } = signalta("a");
+    let gas = SourGas {
+        mol_s: 107.0,
+        h2s: 0.045,
+        co2: 0.0,
+        temperature_k: 311.0,
+        pressure_pa: 5.17e6,
+        ..gas
+    };
+    let lean = LeanSolvent {
+        solvent: mdea(0.362, 0.0272),
+        loading: Loading {
+            h2s: 1.8e-3,
+            co2: 0.0,
+        },
+        temperature_k: 316.0,
+        kg_s: circuit.solvent_kg_s,
+    };
+    let mut before = f64::INFINITY;
+    for count in [4, 7, 14, 28] {
+        let stage = |i| ContactStage {
+            lean_share: if i == 0 { 1.0 } else { 0.0 },
+            liquid_m3: 0.1,
+        };
+        let contactor = Contactor {
+            stages: (0..count).map(stage).collect(),
+            co2_rate_m3_mol_s: 2.26e-4,
+        };
+        let found = contactor.absorb(&gas, &lean).unwrap();
+        let over = lean
+            .solvent
+            .equilibrium(found.gas_out_k, lean.loading)
+            .unwrap()
+            .h2s_pa
+            / gas.pressure_pa;
+        let miss = found.h2s / over - 1.0;
+        println!(
+            "{count} stages: {:.4e}, {miss:.1e} above the limit",
+            found.h2s
+        );
+        assert!(miss > -1e-9 && miss <= before.max(1e-9));
+        before = miss;
+    }
+    assert!(before < 1e-9, "{before}");
+}
+
 #[test]
 fn states_beyond_the_measured_points_are_refused() {
     let some = Loading { h2s: 0.1, co2: 0.2 };

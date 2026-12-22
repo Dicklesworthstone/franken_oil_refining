@@ -1,4 +1,5 @@
-//! L1 reforming of actual naphtha with explicit hydrogen and catalyst coke.
+//! L1 reforming of actual naphtha with explicit hydrogen and catalyst coke. The caller supplies its curves; the reformer
+//! tested against plants is [`super::published::reactors`].
 //!
 //! Inlet 0 is characterized P/N/A naphtha and inlet 1 is declared recycle gas.
 //! Whole-component routing produces reformate, hydrogen-rich gas and LPG.

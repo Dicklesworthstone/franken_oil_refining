@@ -41,16 +41,40 @@ Three rules go with the levels:
 | Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off | A second plant |
 | Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 12 to 128 K hotter than the plant, whose paper does not say how it burned | A plant that prints its flue gas |
 | Catalytic reformer | 3 | Published kinetics (Krane 1959), and SciPy gives the same outlet. Three factors set on one day of an Iranian unit at 27 bar halve the misses at another plant's four beds at 11 bar: 9 K per bed on average instead of 15, and 17 wt% paraffins instead of 24 where the plant has 14. The other way round works too. Benzene stays a third too low. Within one unit "the same make as last time" is the better forecast | A unit that prints its feed by carbon number, and equilibrium in Krane's steps |
-| Reformer in the plant networks | 0 | `ReformerCard` takes its conversions from the caller | Take them from the unit above (RC-33.12) |
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
-| Hydrotreater in the plant networks | 0 | The rate law comes from the caller, and the examples' numbers are invented. The bed keeps one temperature | Take it from the bed above (RC-33.12) |
-| Amine absorber, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test | A refinery absorber |
+| Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
-| Amine units in the plant networks | 0 | `AmineCard` and `AmineRegeneratorCard` still take their equilibrium line and steam demand from the caller | Take them from the two units above (RC-33.12) |
 | Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
 | Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
 | Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.5) |
 | Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures (RC-33.5) |
+
+### One refinery out of five of them
+
+`crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
+reformer's tubes, the hydrotreater's bed, and the MDEA absorber with its regenerator. The two reformers and the
+hydrotreater have the size, feed and settings of the plant they were tested against (the steam reformer with a tenth of the tubes).
+The amine circuit has its plant's solvent and steam, three times over, but its gas comes from the hydrotreater: 4.6% hydrogen
+sulfide at 52 bar, where the plant's three tests had 0.3 to 0.4% at 27 to 30 bar. No plant has checked it there. The reformer's
+and the steam reformer's hydrogen feeds the hydrotreater, whose sulfide goes to the amine unit. Three recycles settle, and
+every element and every joule is accounted for.
+
+| | In the network | The unit's own plant | Is it a test? |
+|---|---|---|---|
+| Steam reformer, outlet | 824 °C | 800 °C | Yes. Nothing was fitted |
+| Steam reformer, methane left in the dry gas | 6.6% | 10.3% | Yes. Nothing was fitted |
+| Hydrotreater, sulfur left | 2,014 ppm | 1,868 ppm | No. The catalyst's activity was set on this run |
+| Hydrotreater, warming of the bed | 18.7 K | 21.1 K | Hardly. The hydrogen taken up for each sulfur was picked by this warming: three moles is the whole number that comes closest, and four would give 25 K |
+
+The other two are missing because nothing here tests them: the reformer's factors were set on this same unit, and the amine
+circuit has no plant with this gas. The evidence for the levels is in the table above, and the network adds none.
+
+- **It is the same model.** `crates/forl-flowsheet/tests/published_units.rs` solves each unit alone and gets what the network got.
+- **It refuses.** A tenth more diesel or sulfur, twice the natural gas, a third of the solvent or a tenth of the naphtha stop the run with
+  that unit's reason. No simpler model takes over.
+- **What is invented.** The plants never stood on one site. The separators part liquid from gas perfectly. The recovery of the
+  pressure-swing unit (87%), the purge (10%) and the temperatures of the coolers are assumed. No heat is recovered between units, no
+  compressor is counted and carbon monoxide is not shifted. The example lists these in its module `joints`.
 
 Every model that carries an author's name was read against a publication that prints it. The table with pages and verdicts is in
 [`crates/forl-unitops/CONTRACT.md`](../crates/forl-unitops/CONTRACT.md), under "Where the named models come from".
@@ -68,6 +92,7 @@ to one revision.
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for steam reforming, shift, the cracker's regenerator and the light gases of the catalytic reformer | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
 | `fs-thermochem::water` | Steam and boiling water in the amine regenerator (IAPWS SR1-86) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
 | `fs-thermochem::transport` | Viscosity, conductivity and diffusion of hot gas in the reforming tubes | Linked through `forl-thermo-bridge` and checked against published fits of measured values, NASA's and those of Marrero and Mason (1972). Steam is its weak point |
+| `fs-thermochem::kinetics::gri30` | The heat of the gases in a network of published units | Linked through `forl-thermo-bridge::records`, which puts them in one form with NASA's own records of hydrogen sulfide, liquid water and liquid oils |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
 | `fs-porous` | Nothing | Read on 2026-12-22. It solves one porous body that dries, reacts and changes shape, as food does. It has no catalyst beds, so FORL carries that part itself, in `smr::pellet` and `smr::tube` |
 | `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes without catalyst, exchangers, and the heating and quenching of coke drums | Next |
@@ -84,7 +109,8 @@ revision. It has not been tried here.
 `figures.tsv` gives each number as printed, with its unit, kind and page. `scripts/plant/check_figures.py` downloads the
 papers and finds every number on its page. A few numbers stand only in pictures; they are marked `image`. Those of the diesel
 hydrotreater are marks in line drawings, and `scripts/plant/read_drawing.py` finds them again. The others were read by eye and no script
-checks them. `naphtha_records.tsv` and `reforming_records.tsv` hold NASA's records for the gases of the two reformers. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
+checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.tsv` hold NASA's records for the gases of the two reformers and for
+the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -113,7 +139,7 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 | Equilibrium constants typed into the reformer tests | Kept there as arithmetic fixtures only. New cards take them from the gas data |
 | The cracker card `card:fcc:l1:four-lump@1.0.0` | Removed on 2026-12-22. Its constants were tuned by hand, its riser had one temperature, and its oil always took 1,350 kJ/kg. At the four plant points it made about 10 wt% too much gasoline |
 | The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum |
-| The amine cards' supplied slopes and steam demands | Still in the plant networks and marked level 0 above. The published law exists beside them since 2026-12-22 |
+| `ReformerCard`, `SmrCard`, the hydrotreater's one-temperature kernel, `AmineCard` and `AmineRegeneratorCard` in a network | Superseded on 2026-12-22 by `network::published`. The older kernels stay, because some 20 tests and examples check the network's bookkeeping with them. Their constants come from the caller and describe no plant (level 0) |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
@@ -122,7 +148,7 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 227 published numbers, 22 fitted and
+tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 229 published numbers, 22 fitted and
 86 invented:
 
 | Where | Invented | What they are |

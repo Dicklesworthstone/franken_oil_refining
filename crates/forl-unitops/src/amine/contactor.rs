@@ -127,7 +127,7 @@ impl Contactor {
         for _ in 0..SWEEPS {
             let mut moved: f64 = 0.0;
             let mut heat = vec![0.0; n];
-            // Liquid loading = `base` + `per_gas` × gas ratio, stage by stage.
+            // Acid gas that the liquid carries off a stage = `kept` × what came with it + `taken` × gas ratio, mol/s.
             let mut law = [vec![(0.0, 0.0); n], vec![(0.0, 0.0); n]];
             for i in 0..n {
                 let loading = Loading {
@@ -137,41 +137,42 @@ impl Contactor {
                 let at = solvent.evaluate(kelvin[i], loading)?;
                 heat[i] = at.heat_j_mol;
                 let pascal = gas.pressure_pa / (1.0 + rising[0][i] + rising[1][i]);
-                law[0][i] = (0.0, pascal * loading.h2s / at.h2s_pa);
+                law[0][i] = (0.0, amine[i] * pascal * loading.h2s / at.h2s_pa);
                 // Rate = conductance × (pressure in the gas − pressure over the liquid).
                 let conductance = self.co2_rate_m3_mol_s
                     * at.free_amine_mol_m3
                     * self.stages[i].liquid_m3
                     * Solvent::henry_co2(kelvin[i]);
-                law[1][i] = (conductance * pascal, conductance * at.co2_pa / loading.co2);
+                let kept = amine[i] / (amine[i] + conductance * at.co2_pa / loading.co2);
+                law[1][i] = (kept, kept * conductance * pascal);
             }
             for g in 0..2 {
-                // March down from the top with a treated gas of zero and of one; the entering gas picks the mixture of the two.
-                let march = |top: f64, with_feed: f64| {
-                    let (mut y, mut from_above) = (top, 0.0);
-                    let mut found = Vec::with_capacity(n);
-                    for i in 0..n {
-                        let coming = from_above + with_feed * feeds[i] * lean_in[g];
-                        let a = if g == 0 {
-                            law[0][i].1 * y
-                        } else {
-                            (coming + law[1][i].0 * y) / (amine[i] + law[1][i].1)
-                        };
-                        found.push((a, y));
-                        from_above = amine[i] * a;
-                        y += (from_above - coming) / carrier;
-                    }
-                    (found, y)
-                };
-                let (clean, clean_in) = march(0.0, 1.0);
-                let (unit, unit_in) = march(1.0, 0.0);
-                let top = (entering[g] - clean_in) / unit_in;
+                // Down from the top: what the liquid carries off is `fixed` + `per_gas` × the gas ratio that comes from
+                // below. Then up from the entering gas. Nothing is ever subtracted, so the traces left in a well-washed gas
+                // keep their digits.
+                let mut stages = Vec::with_capacity(n);
+                // `spare` is the carrier's flow less `per_gas`.
+                let (mut fixed, mut per_gas, mut spare) = (0.0, 0.0, carrier);
                 for i in 0..n {
-                    let a = (clean[i].0 + top * unit[i].0).max(1e-12);
+                    let (kept, taken) = law[g][i];
+                    let coming = fixed + feeds[i] * lean_in[g];
+                    let slope = kept * per_gas + taken;
+                    let whole = taken + kept * carrier + (1.0 - kept) * spare;
+                    stages.push((kept * coming, slope, (1.0 - kept) * coming, whole));
+                    fixed = kept * coming + slope * (1.0 - kept) * coming / whole;
+                    per_gas = slope * carrier / whole;
+                    spare *= carrier / whole;
+                }
+                let mut below = entering[g];
+                for i in (0..n).rev() {
+                    let (stays, slope, leaves, whole) = stages[i];
+                    let y = (carrier * below + leaves) / whole;
+                    let a = ((stays + slope * y) / amine[i]).max(1e-12); // numbers: solver
                     let change = det::ln(a / held[g][i]);
                     moved = moved.max(change.abs());
                     held[g][i] *= det::exp(step * change);
-                    rising[g][i] = (clean[i].1 + top * unit[i].1).clamp(0.0, 1.0);
+                    rising[g][i] = y;
+                    below = y;
                 }
             }
             // Heat: a tridiagonal system in the temperatures, with the solution's heat capacity taken between the lean
@@ -234,9 +235,13 @@ impl Contactor {
                     rich_k: kelvin[n - 1],
                 });
             }
-            if moved > before {
-                step = (0.8 * step).max(0.05); // numbers: solver
-            }
+            // Shorter steps after a pass that went the wrong way, and longer ones again while all goes well. A rough start
+            // must not leave the rest of the way to be crawled.
+            step = if moved > before {
+                (0.8 * step).max(0.05) // numbers: solver
+            } else {
+                (1.1 * step).min(0.5) // numbers: solver
+            };
             before = moved;
         }
         Err(AmineModelError::NoConvergence { residual: before })

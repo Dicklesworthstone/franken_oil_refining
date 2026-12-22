@@ -177,6 +177,11 @@ tests = ["forl-unitops/citations"]
 bead = "RC-33.10"
 tests = ["forl-unitops/plant_furnace"]
 
+# RC-33.12's acceptance is one network in which each unit gives what its model gives alone.
+[[target_override]]
+bead = "RC-33.12"
+tests = ["forl-flowsheet/published_units"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

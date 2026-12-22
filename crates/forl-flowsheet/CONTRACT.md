@@ -334,6 +334,24 @@ routing approximations. It does not qualify reaction heat, predict measured
 product RON, impose industrial H2/HC circulation, or use the kinetics of
 `forl_unitops::reformer::train`. It has no FOPDT octane state, catalyst regeneration or complete BD-115 admission.
 
+## A refinery on published models (RC-33.12)
+
+`examples/published_refinery.rs` connects a catalytic reformer, a steam reformer, a diesel hydrotreater, an amine absorber
+and its regenerator through `forl_unitops::network::published`. Each has the size and settings of a working plant,
+read from `tests/fixtures/plant/figures.tsv`, and none takes a rate, a conversion or an equilibrium line from the caller. The
+amine columns get a gas ten times richer in hydrogen sulfide than their plant's; `docs/twin.md` says what is compared with a
+plant and what is not. The
+units that join them are invented and listed in the example's module `joints`. Three recycles settle in 216 passes.
+
+`tests/published_units.rs` solves each unit once more by calling its model directly, and compares: the reactors agree to
+the micromole, the hydrotreater to a hundred-millionth of its sulfur, the amine columns to a ten-millionth of the sulfide. It also checks that
+every element and every joule is accounted for, that five feeds outside a model's range are refused by that unit, and that the
+amine units treat no carbon dioxide as the limit of little. The older examples, whose units take their constants from the
+caller, test the network's bookkeeping and describe no plant.
+
+    cargo test --locked -p forl-flowsheet --test published_units -- --nocapture
+    scripts/e2e/rc_33_published_refinery.sh OUT
+
 ## Physical hydrogen-to-product campaigns
 
 The `hydrogen_product_campaign` example composes actual hydrogen dispatch,
@@ -582,6 +600,12 @@ norm alone is insufficient. Failure to converge in the declared pass allowance
 returns 107. Initial guesses are numerical warm starts and are not additional
 physical inventory. At convergence the actual outlet equals the inlet used for
 that same pass.
+
+A kernel whose model refuses what lies outside its range can refuse a guess on the way although it accepts the
+answer. `run_interval_stepping_back` then takes the middle between the refused guess and the last one that every unit
+accepted, at most as many times in the run as the caller allows; `run_interval` allows none. The kernel's own refusal is
+returned when it refuses the opening guess, when the allowance is used up, or when nothing lies between the two guesses.
+The answer must still repeat itself exactly, and the receipt counts the steps back.
 
 Opening holdups stay fixed throughout all trial passes. Closing holdups are
 published only after convergence and all audits succeed. The input checkpoint

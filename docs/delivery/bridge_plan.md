@@ -450,13 +450,15 @@ are estimates, not measurements.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
-  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 817 plant figures and 338 laboratory
-  points from 35 sources, all but 5 of them found on their pages by a script. Every model with a published name has been read against
+  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 931 plant figures and 338 laboratory
+  points from 45 sources. A script finds them on their pages, except 40 figures that stand in pictures. Every model with a published name has been read against
   a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
+  Five of these units run in one refinery and give there what they give alone (RC-33.12).
 - **Plan:** `docs/twin.md` is the one description. RC-33.1 compared every named model with its publication. RC-33.2 to .4 do
   the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
   writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
-  statistics, RC-33.10 links more of FrankenSim, and RC-33.11 is the outside check.
+  statistics, RC-33.10 links more of FrankenSim, RC-33.11 is the outside check, and RC-33.12 puts the tested units into the
+  network in place of the cards whose numbers came from the caller.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
   cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
   three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.
@@ -466,6 +468,9 @@ are estimates, not measurements.
 - **What the third taught:** a baseline must know what the model knows. The reformer seemed to beat "the same as last time" on one
   day, because it was told the new recycle gas. Given that gas too, the baseline wins. And a missing detail must be varied, not
   chosen: which of two published laws is better turned on a split that the paper leaves out.
+- **What the fourth taught:** units that were right alone found new faults when connected. The absorber's solver lost its last
+  digits on a sourer gas, a heat record began above the temperature at which it was read, and a recycle guess left a model's range on the
+  way to an answer inside it. The hydrotreater's heat, worked out at 25 °C, was a fifth too small at 345 °C.
 - **Depends on:** nothing, except RC-33.9 (the seal). **Size:** XL. **Serves:** GOAL-02, 09, 12; design rule 3. **Earlier
   beads?** They ask for the unit models, not for a plant to compare them with.
 
@@ -562,7 +567,7 @@ integrate          RC-09.1 map (now) -> RC-09 runner -> RC-10 money loop -> RC-1
                                           \-> RC-19 a year without stopping -> RC-30 rare stops (parked until RC-19 is clean)
 speed              RC-12.1 three sizes -> RC-18.5 streams remember -> RC-18 other steps -> RC-28 second host; RC-12.2 model
 reality            BD-002 stores* -> RC-20.1 seal* -> RC-20.2 compare
-twin (now)         RC-33.2 cracker, RC-33.3 .4 other units -> RC-33.6 slow change -> RC-33.11 outside check
+twin (now)         RC-33.2 cracker, RC-33.3 .4 other units -> RC-33.12 one network -> RC-33.6 slow change -> RC-33.11 outside check
                    RC-33.1 audit names -> RC-33.8 label and retire;  RC-33.7 state for the 3D scene;  RC-33.5 more plants
 visitors           RC-15.1 false statements (now) -> RC-15 documents -> RC-21 first ten minutes
 close              RC-29 everything once, on both architectures, then repeat this check
@@ -612,7 +617,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Ambition 4: the two catalogues | The mathematics of round 3 was written from memory. This round used `alien-graveyard` and `alien-artifact-coding`, with measurements and simulations of FORL's own cases. It added RC-18.4, RC-30 and RC-31, changed 15 others, and turned down ten ideas (end of §5). It also found three errors in the earlier plan. The weekly bet was not valid for overlapping rounds. RC-18.3 planned a new digest format for tanks that already have the right one. The speed interval was to be calibrated on designed points, for which its guarantee does not hold |
 | Ambition 5: test the plan's own assumptions | Four assumptions, four rules fixed beforehand, four failures (§2.5). It added RC-18.5 and RC-32, changed 23 beads, and cut the longest chain from 12 levels to 9 |
 | Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change. Round 9, after ambition 4: the outside reader again, 20 findings, all accepted. The weekly rule mixed EIA and CER questions that resolve weeks apart, a full redraw of hidden fields would have ended the leak test at the first honest measurement, the ceiling ignored that the plant rounds its yields, and RC-30 had a budget too small for its own criteria. RC-30 is now parked. Round 10: own read of every changed bead, 3 faults. Round 11: the outside reader on the corrections, 10 findings, all accepted. An idle actor can never receive a refusal, so the leak test could not find the leak planted in one. RC-18.4 had missed three growing histories. A round with a failed capture must count as a loss, or the 5% limit fails. Round 12, after ambition 5: own read of the new beads, 3 faults. Round 13: the outside reader on the changes, 20 findings, all accepted. The sizes quoted for the exact solver belonged to a simpler model than the one a proof needs, so the right one was measured. The full-size speed had been read with the toy's narrow streams. A commit could have switched off overflow checks in the gate's own build, or listed a slow test and broken it in the next commit. Round 14: own read of the corrected beads, 3 faults. Round 15: the outside reader on the corrections, 8 problems, all accepted. A sentence about cuts could have been read as leaving a delivery out, which would make the ceiling too low, and a red test could have been turned green by deleting it. Round 16: the same reader on those fixes, 4 small points; the rule against vanishing tests had no scope and would have refused nearly every commit. Round 17: own read and all script checks; nothing left to change. |
-| The twin (2026-12-22, at the owner's request) | Added G21 and RC-33 with eleven parts. The first check of named models against their publications found two wrong out of four. The plan had assumed that a card with an author's name carried that author's formula, and no earlier bead tested it. |
+| The twin (2026-12-22, at the owner's request) | Added G21 and RC-33 with eleven parts, and a twelfth on the same day for the tested units in one network. The first check of named models against their publications found two wrong out of four. The plan had assumed that a card with an author's name carried that author's formula, and no earlier bead tested it. |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do

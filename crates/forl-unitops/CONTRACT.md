@@ -789,10 +789,38 @@ stage and carbon dioxide reacts at a finite rate, and closes the circuit with th
   reflux was measured, the share of the steam's heat that never reaches the solvent. Both have one amount of acid that the
   regenerator cannot drive off.
 
-These modules work in SI numbers and are not yet network kernels. `AmineCard` and `AmineRegeneratorCard`, which the plant
-networks use, still take their equilibrium line and steam demand from the caller (RC-33.8).
+The absorber's stages are solved by an elimination that adds and never subtracts, so a gas with 4.5% of hydrogen sulfide
+washed down to one part in a million keeps its last digits. In a tall column that gas ends in equilibrium with the lean solvent, and
+the solver meets that limit within 1e-9.
+
+These modules work in SI numbers; `network::published::amine` puts them in a network. `AmineCard` and
+`AmineRegeneratorCard` are the older ones. They take their equilibrium line and steam demand from the caller.
 
     cargo test --locked -p forl-unitops --test plant_amine -- --nocapture
+
+## Published units in a network (RC-33.12)
+
+`network::published` holds the kernels of the units that were tested against a working plant. A model keeps its own numbers,
+range and refusals; its kernel adds the exact ledger and the heat. When a model refuses, no other one takes over.
+
+| Kernel | Model | Ports |
+|---|---|---|
+| `reactors::ReactorKernel<ReformerTrain>` | `reformer::train` | feed with recycle gas -> outlet of the last bed |
+| `reactors::ReactorKernel<ReformingTubes>` | `smr::tube` | feed gas and steam -> hot gas |
+| `hydrotreater::HydrotreaterBedKernel` | `hydrotreater::bed` | oil, gas -> outlet |
+| `amine::AbsorberKernel` | `amine::contactor` | sour gas, lean solvent -> treated gas, rich solvent |
+| `amine::RegeneratorKernel` | `amine::stripper` | rich solvent -> lean solvent, acid gas |
+
+- **Length of the interval.** Streams carry amounts. Each kernel is built for one length of the accounting interval, turns
+  amounts into flows with it, and refuses another length with 106.
+- **Grain.** A reactor rounds each species to the micromole and lets methane, hydrogen and water follow from the atoms. A model
+  whose own flows of these three differ from that by more than a millionth of its feed is refused (102).
+- **Heat.** Every enthalpy comes from `forl-thermo-bridge::records`. The hydrotreater's bed warms by what its reactions give
+  off on that ledger. The rich solvent takes what the treated gas leaves, and the report states how far its temperature lies
+  from the column's own (0.1 K in the refinery of `forl-flowsheet`).
+- **Range.** 300 to 409 K for the amine units, since the record of hydrogen sulfide starts at 300 K.
+
+`forl-flowsheet/tests/published_units.rs` compares each kernel with its model solved alone.
 
 ## Oxygen-limited molecular oxidation
 
