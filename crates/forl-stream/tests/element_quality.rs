@@ -67,6 +67,10 @@ fn exact_sulfur_boundary_passes_and_one_element_grain_over_it_fails() {
     assert_eq!(failing.checks()[0].element_mass_fg, 64_000_000_000);
 }
 
+#[allow(
+    clippy::assertions_on_constants,
+    reason = "the assertion states the arithmetic that this test relies on"
+)]
 #[test]
 fn blend_quality_uses_actual_mass_instead_of_averaging_input_quality() {
     let f = Fixture::new();

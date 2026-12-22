@@ -40,6 +40,10 @@ impl OriginInflow<'_> {
     /// The material kernel may split at whole µmol or nmol grain. Use its
     /// actual child masses as quotas. An independent fg split using the
     /// original card weights need not agree with these physical masses.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub fn split_stream<A: ExactApportioner>(
         self,
         parent: &StreamInventory,
