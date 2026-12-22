@@ -1,0 +1,14 @@
+# command: cargo test -p forl-qty --test bd_044
+# revision: 8e47fe850d38296cbc0c90c87def51f810be1193; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.25s
+     Running tests/bd_044.rs ($CARGO_TARGET_DIR/debug/build/forl-qty/b71c2eaca64ffa2b/out/bd_044-b71c2eaca64ffa2b)
+
+running 5 tests
+test bundled_default_table_is_refused_and_user_supplied_hook_resolves_custody_grade ... ok
+test ideal_vol_60_is_additive_under_mixing_but_refused_as_conserved_closure ... ok
+test missing_licensed_table_delivers_non_custody_and_custody_request_refuses_209 ... ok
+test standard_volume_blend_reproduces_orc_07_shrinkage_loss ... ok
+test vcf_hook_and_shrinkage_edge_cases_refuse_invalid_domain_and_ideal_custody ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,12 @@
+# command: cargo test -p forl-assay --test d86
+# revision: 8e47fe850d38296cbc0c90c87def51f810be1193; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.24s
+     Running tests/d86.rs ($CARGO_TARGET_DIR/debug/build/forl-assay/922647f91fcbb04a/out/d86-922647f91fcbb04a)
+
+running 3 tests
+test conversion_binds_unrounded_lab_observations_and_reuses_exact_residue_preserving_cut ... ok
+test rejects_invalid_curves_grid_collisions_and_inadmissible_source_evidence ... ok
+test six_distinct_interval_exponents_give_distinct_tbp_gaps_for_uniform_source_gaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

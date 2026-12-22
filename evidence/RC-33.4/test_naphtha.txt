@@ -1,0 +1,13 @@
+# command: cargo test -p forl-thermo-bridge --test naphtha
+# revision: 8e47fe850d38296cbc0c90c87def51f810be1193; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running tests/naphtha.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/14b268674d94a4ae/out/naphtha-14b268674d94a4ae)
+
+running 3 tests
+test a_naphthene_built_from_its_aromatic_is_two_percent_off ... at 800 K: 217.1 kJ/mol from NIST, 222.0 here
+ok
+test a_temperature_outside_the_records_is_refused ... ok
+test heats_are_those_of_nasas_records ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

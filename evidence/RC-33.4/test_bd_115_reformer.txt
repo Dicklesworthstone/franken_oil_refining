@@ -1,0 +1,12 @@
+# command: cargo test -p forl-unitops --test bd_115_reformer
+# revision: 8e47fe850d38296cbc0c90c87def51f810be1193; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running tests/bd_115_reformer.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/fba5169a5114782a/out/bd_115_reformer-fba5169a5114782a)
+
+running 3 tests
+test l1_reformer_closes_exact_elements_monotonic_in_ron_and_n2a ... ok
+test l1_reformer_refuses_110_iow_and_111_capacity ... ok
+test pinned_oracle_o_23_smith_rates ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

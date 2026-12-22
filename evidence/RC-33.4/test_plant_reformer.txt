@@ -1,0 +1,226 @@
+# command: cargo test -p forl-unitops --test plant_reformer
+# revision: 8e47fe850d38296cbc0c90c87def51f810be1193; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.68s
+     Running tests/plant_reformer.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/592ca2f8de8917b2/out/plant_reformer-592ca2f8de8917b2)
+
+running 12 tests
+test a_second_solution_agrees ... largest differences: 0.245 K, 0.0107 mol% of a flow, 0.0035 of a factor
+ok
+test a_train_refuses_what_its_data_do_not_cover ... ok
+test atoms_and_heat_close ... ok
+test factors_set_on_one_unit_help_the_other ... set on arani-day-77: KraneFactors { dehydrogenation: 2.02, cyclization: 1.12, cracking: 1.68 }
+set on pashikanti: KraneFactors { dehydrogenation: 3.10, cyclization: 1.11, cracking: 1.47 }
+
+arani-day-77                    plant          as published         set on day 77     set on pashikanti
+  fall in bed 1, K              65.00                 50.45                 62.22                 69.15
+  fall in bed 2, K              32.00                 35.56                 31.70                 29.64
+  fall in bed 3, K              11.00                 20.29                  6.81                  8.09
+  H2, mol% of the outlet        68.89                 70.32                 69.11                 69.59
+  C1, mol% of the outlet         9.62                  8.83                  9.07                  8.95
+  C2, mol% of the outlet         5.05                  4.78                  5.12                  4.99
+  C3, mol% of the outlet         4.53                  4.24                  4.89                  4.69
+  C4, mol% of the outlet         2.89                  2.54                  3.14                  2.97
+  C5, mol% of the outlet         1.30                  0.83                  1.07                  1.01
+  P6, mol% of the outlet         0.90                  0.71                  0.74                  0.72
+  P7, mol% of the outlet         1.16                  1.34                  1.05                  1.11
+  P8+, mol% of the outlet        0.40                  1.19                  0.59                  0.70
+  N, mol% of the outlet          0.10                  0.20                  0.09                  0.07
+  A6, mol% of the outlet         0.38                  0.31                  0.36                  0.37
+  A7+, mol% of the outlet        4.78                  4.71                  4.78                  4.83
+  misses, root mean square                             1.92                  0.75                  0.98
+
+arani-day-160                   plant          as published         set on day 77     set on pashikanti
+  fall in bed 1, K              69.00                 52.46                 64.60                 71.77
+  fall in bed 2, K              35.00                 37.13                 33.20                 31.07
+  fall in bed 3, K              13.00                 20.22                  5.62                  7.04
+  H2, mol% of the outlet        67.97                 69.54                 68.21                 68.73
+  C1, mol% of the outlet         9.71                  8.83                  9.10                  8.97
+  C2, mol% of the outlet         5.48                  5.07                  5.45                  5.31
+  C3, mol% of the outlet         4.37                  4.11                  4.83                  4.61
+  C4, mol% of the outlet         2.75                  2.65                  3.30                  3.12
+  C5, mol% of the outlet         1.55                  0.99                  1.23                  1.17
+  P6, mol% of the outlet         1.00                  0.77                  0.78                  0.77
+  P7, mol% of the outlet         1.24                  1.40                  1.07                  1.14
+  P8+, mol% of the outlet        0.40                  1.16                  0.55                  0.65
+  N, mol% of the outlet          0.08                  0.21                  0.09                  0.08
+  A6, mol% of the outlet         0.42                  0.33                  0.37                  0.39
+  A7+, mol% of the outlet        5.03                  4.94                  5.01                  5.07
+  misses, root mean square                             2.05                  1.03                  1.17
+
+arani-day-317                   plant          as published         set on day 77     set on pashikanti
+  fall in bed 1, K              63.00                 51.36                 62.39                 68.88
+  fall in bed 2, K              31.00                 34.23                 28.08                 26.20
+  fall in bed 3, K              11.00                 15.85                 -2.83                  0.69
+  H2, mol% of the outlet        66.27                 67.57                 65.70                 66.40
+  C1, mol% of the outlet        10.44                  9.66                 10.09                  9.91
+  C2, mol% of the outlet         6.05                  5.66                  6.21                  6.01
+  C3, mol% of the outlet         5.07                  4.78                  5.76                  5.45
+  C4, mol% of the outlet         3.15                  3.29                  4.12                  3.87
+  C5, mol% of the outlet         1.55                  1.08                  1.27                  1.23
+  P6, mol% of the outlet         0.90                  0.74                  0.67                  0.69
+  P7, mol% of the outlet         1.05                  1.20                  0.77                  0.87
+  P8+, mol% of the outlet        0.26                  0.80                  0.27                  0.36
+  N, mol% of the outlet          0.08                  0.16                  0.07                  0.06
+  A6, mol% of the outlet         0.34                  0.24                  0.27                  0.28
+  A7+, mol% of the outlet        4.84                  4.81                  4.79                  4.86
+  misses, root mean square                             1.66                  1.45                  1.14
+
+pashikanti                      plant          as published         set on day 77     set on pashikanti
+  fall in bed 1, K             110.40                 82.44                100.11                110.66
+  fall in bed 2, K              64.20                 68.51                 74.16                 75.80
+  fall in bed 3, K              36.40                 52.38                 45.39                 41.34
+  fall in bed 4, K              23.10                 35.64                 15.93                 15.84
+  P, wt% of the reformate       14.46                 23.74                 16.54                 16.98
+  N6+, wt% of the reformate      1.72                  2.29                  1.15                  0.99
+  A6, wt% of the reformate       7.92                  4.84                  5.32                  5.47
+  A7, wt% of the reformate      20.72                 21.14                 22.42                 22.45
+  A8, wt% of the reformate      25.91                 27.73                 27.92                 28.00
+  A9, wt% of the reformate      20.62                 20.36                 19.89                 20.44
+  A10, wt% of the reformate      8.75                 10.75                 10.28                 10.86
+  misses, root mean square                             2.60                  1.31                  1.15
+ok
+test heat_of_reaction_from_the_plants_own_analyses ... arani-day-77, [0.6, 0.4, 0.0]: the analyses pay for 99 K, the thermometers show 108 K; 81 kJ per mole of net hydrogen
+arani-day-77, [1.0, 0.0, 0.0]: the analyses pay for 100 K, the thermometers show 108 K; 85 kJ per mole of net hydrogen
+arani-day-77, [0.0, 1.0, 0.0]: the analyses pay for 98 K, the thermometers show 108 K; 76 kJ per mole of net hydrogen
+arani-day-77, [0.0, 0.5, 0.5]: the analyses pay for 97 K, the thermometers show 108 K; 72 kJ per mole of net hydrogen
+arani-day-160, [0.6, 0.4, 0.0]: the analyses pay for 102 K, the thermometers show 117 K; 84 kJ per mole of net hydrogen
+arani-day-160, [1.0, 0.0, 0.0]: the analyses pay for 103 K, the thermometers show 117 K; 88 kJ per mole of net hydrogen
+arani-day-160, [0.0, 1.0, 0.0]: the analyses pay for 101 K, the thermometers show 117 K; 79 kJ per mole of net hydrogen
+arani-day-160, [0.0, 0.5, 0.5]: the analyses pay for 100 K, the thermometers show 117 K; 75 kJ per mole of net hydrogen
+arani-day-317, [0.6, 0.4, 0.0]: the analyses pay for 95 K, the thermometers show 105 K; 83 kJ per mole of net hydrogen
+arani-day-317, [1.0, 0.0, 0.0]: the analyses pay for 96 K, the thermometers show 105 K; 87 kJ per mole of net hydrogen
+arani-day-317, [0.0, 1.0, 0.0]: the analyses pay for 94 K, the thermometers show 105 K; 78 kJ per mole of net hydrogen
+arani-day-317, [0.0, 0.5, 0.5]: the analyses pay for 94 K, the thermometers show 105 K; 74 kJ per mole of net hydrogen
+pashikanti: the analyses pay for 239 K, the thermometers show 234 K; 63 kJ per mole of net hydrogen
+ok
+test krane_is_copied_as_printed ... ok
+test smiths_equilibrium_holds_the_heat_of_dehydrogenation ... naphthene to aromatic at 770 K: 212.7 kJ/mol from Smith's constant, 222.0 from the heats
+ok
+test that_help_does_not_hang_on_the_split_of_the_heavy_end ... misses, root mean square: as published, with factors from the other unit
+  [0.6, 0.4, 0.0] day 77 to pashikanti: 2.60 1.31
+  [0.6, 0.4, 0.0] pashikanti to arani-day-77: 1.92 0.98
+  [0.6, 0.4, 0.0] pashikanti to arani-day-160: 2.05 1.17
+  [0.6, 0.4, 0.0] pashikanti to arani-day-317: 1.66 1.14
+  [1.0, 0.0, 0.0] day 77 to pashikanti: 2.60 1.35
+  [1.0, 0.0, 0.0] pashikanti to arani-day-77: 2.11 1.21
+  [1.0, 0.0, 0.0] pashikanti to arani-day-160: 2.25 1.40
+  [1.0, 0.0, 0.0] pashikanti to arani-day-317: 1.92 1.28
+  [0.0, 1.0, 0.0] day 77 to pashikanti: 2.60 1.26
+  [0.0, 1.0, 0.0] pashikanti to arani-day-77: 1.69 0.75
+  [0.0, 1.0, 0.0] pashikanti to arani-day-160: 1.79 0.93
+  [0.0, 1.0, 0.0] pashikanti to arani-day-317: 1.33 1.15
+  [0.0, 0.5, 0.5] day 77 to pashikanti: 2.60 1.26
+  [0.0, 0.5, 0.5] pashikanti to arani-day-77: 1.40 0.70
+  [0.0, 0.5, 0.5] pashikanti to arani-day-160: 1.48 0.88
+  [0.0, 0.5, 0.5] pashikanti to arani-day-317: 1.06 1.33
+ok
+test the_iranian_oil_has_boiled_away_at_156_degrees ... ok
+test the_labels_of_four_feed_rows_are_one_step_off ... arani-day-77, [0.6, 0.4, 0.0]: totals from H and C 3.5% apart as labelled, 0.3% one step up; of the means: naphthenes 0.14 and 1.03, isoparaffins 0.96
+arani-day-77, [1.0, 0.0, 0.0]: totals from H and C 3.6% apart as labelled, 0.6% one step up; of the means: naphthenes 0.14 and 1.03, isoparaffins 0.96
+arani-day-77, [0.0, 1.0, 0.0]: totals from H and C 3.4% apart as labelled, 0.1% one step up; of the means: naphthenes 0.14 and 1.03, isoparaffins 0.96
+arani-day-77, [0.0, 0.5, 0.5]: totals from H and C 3.2% apart as labelled, 0.4% one step up; of the means: naphthenes 0.14 and 1.03, isoparaffins 0.96
+arani-day-160, [0.6, 0.4, 0.0]: totals from H and C 3.4% apart as labelled, 0.5% one step up; of the means: naphthenes 0.15 and 1.06, isoparaffins 1.02
+arani-day-160, [1.0, 0.0, 0.0]: totals from H and C 3.5% apart as labelled, 0.8% one step up; of the means: naphthenes 0.15 and 1.06, isoparaffins 1.02
+arani-day-160, [0.0, 1.0, 0.0]: totals from H and C 3.3% apart as labelled, 0.1% one step up; of the means: naphthenes 0.15 and 1.06, isoparaffins 1.02
+arani-day-160, [0.0, 0.5, 0.5]: totals from H and C 3.2% apart as labelled, 0.2% one step up; of the means: naphthenes 0.15 and 1.06, isoparaffins 1.02
+arani-day-317, [0.6, 0.4, 0.0]: totals from H and C 3.3% apart as labelled, 0.4% one step up; of the means: naphthenes 0.12 and 1.02, isoparaffins 1.06
+arani-day-317, [1.0, 0.0, 0.0]: totals from H and C 3.4% apart as labelled, 0.7% one step up; of the means: naphthenes 0.12 and 1.02, isoparaffins 1.06
+arani-day-317, [0.0, 1.0, 0.0]: totals from H and C 3.1% apart as labelled, 0.0% one step up; of the means: naphthenes 0.12 and 1.02, isoparaffins 1.06
+arani-day-317, [0.0, 0.5, 0.5]: totals from H and C 3.0% apart as labelled, 0.3% one step up; of the means: naphthenes 0.12 and 1.02, isoparaffins 1.06
+ok
+test the_laws_as_published ... 
+arani-day-77                    plant            Smith 1959            Krane 1959
+  fall in bed 1, K              65.00                 56.85                 50.45
+  fall in bed 2, K              32.00                 22.15                 35.56
+  fall in bed 3, K              11.00                  8.93                 20.29
+  H2, mol% of the outlet        68.89                 68.66                 70.32
+  C1, mol% of the outlet         9.62                  9.62                  8.83
+  C2, mol% of the outlet         5.05                  5.43                  4.78
+  C3, mol% of the outlet         4.53                  4.56                  4.24
+  C4, mol% of the outlet         2.89                  2.82                  2.54
+  C5, mol% of the outlet         1.30                  1.48                  0.83
+  P6, mol% of the outlet         0.90                  0.14                  0.71
+  P7, mol% of the outlet         1.16                  0.79                  1.34
+  P8+, mol% of the outlet        0.40                  1.50                  1.19
+  N, mol% of the outlet          0.10                  0.12                  0.20
+  A6, mol% of the outlet         0.38                  0.47                  0.31
+  A7+, mol% of the outlet        4.78                  4.40                  4.71
+  misses, root mean square                             1.47                  1.92
+
+arani-day-160                   plant            Smith 1959            Krane 1959
+  fall in bed 1, K              69.00                 59.87                 52.46
+  fall in bed 2, K              35.00                 23.49                 37.13
+  fall in bed 3, K              13.00                  9.48                 20.22
+  H2, mol% of the outlet        67.97                 67.81                 69.54
+  C1, mol% of the outlet         9.71                  9.65                  8.83
+  C2, mol% of the outlet         5.48                  5.76                  5.07
+  C3, mol% of the outlet         4.37                  4.44                  4.11
+  C4, mol% of the outlet         2.75                  2.96                  2.65
+  C5, mol% of the outlet         1.55                  1.72                  0.99
+  P6, mol% of the outlet         1.00                  0.16                  0.77
+  P7, mol% of the outlet         1.24                  0.79                  1.40
+  P8+, mol% of the outlet        0.40                  1.41                  1.16
+  N, mol% of the outlet          0.08                  0.12                  0.21
+  A6, mol% of the outlet         0.42                  0.51                  0.33
+  A7+, mol% of the outlet        5.03                  4.67                  4.94
+  misses, root mean square                             1.51                  2.05
+
+arani-day-317                   plant            Smith 1959            Krane 1959
+  fall in bed 1, K              63.00                 58.17                 51.36
+  fall in bed 2, K              31.00                 19.87                 34.23
+  fall in bed 3, K              11.00                  9.80                 15.85
+  H2, mol% of the outlet        66.27                 65.91                 67.57
+  C1, mol% of the outlet        10.44                 10.51                  9.66
+  C2, mol% of the outlet         6.05                  6.37                  5.66
+  C3, mol% of the outlet         5.07                  5.04                  4.78
+  C4, mol% of the outlet         3.15                  3.55                  3.29
+  C5, mol% of the outlet         1.55                  1.91                  1.08
+  P6, mol% of the outlet         0.90                  0.09                  0.74
+  P7, mol% of the outlet         1.05                  0.53                  1.20
+  P8+, mol% of the outlet        0.26                  0.97                  0.80
+  N, mol% of the outlet          0.08                  0.09                  0.16
+  A6, mol% of the outlet         0.34                  0.40                  0.24
+  A7+, mol% of the outlet        4.84                  4.63                  4.81
+  misses, root mean square                             1.37                  1.66
+
+pashikanti                      plant            Smith 1959            Krane 1959
+  fall in bed 1, K             110.40                 90.76                 82.44
+  fall in bed 2, K              64.20                 65.74                 68.51
+  fall in bed 3, K              36.40                 12.10                 52.38
+  fall in bed 4, K              23.10                 -7.35                 35.64
+  P, wt% of the reformate       14.46                  0.39                 23.74
+  N6+, wt% of the reformate      1.72                  0.04                  2.29
+  A6, wt% of the reformate       7.92                  7.71                  4.84
+  A7, wt% of the reformate      20.72                 18.72                 21.14
+  A8, wt% of the reformate      25.91                 22.29                 27.73
+  A9, wt% of the reformate      20.62                 17.44                 20.36
+  A10, wt% of the reformate      8.75                  8.93                 10.75
+  misses, root mean square                             3.48                  2.60
+
+misses, root mean square, by the split of C8 and up: Smith, Krane
+  [0.6, 0.4, 0.0] arani-day-77: 1.47 1.92
+  [0.6, 0.4, 0.0] arani-day-160: 1.51 2.05
+  [0.6, 0.4, 0.0] arani-day-317: 1.37 1.66
+  [1.0, 0.0, 0.0] arani-day-77: 1.44 2.11
+  [1.0, 0.0, 0.0] arani-day-160: 1.48 2.25
+  [1.0, 0.0, 0.0] arani-day-317: 1.29 1.92
+  [0.0, 1.0, 0.0] arani-day-77: 1.57 1.69
+  [0.0, 1.0, 0.0] arani-day-160: 1.63 1.79
+  [0.0, 1.0, 0.0] arani-day-317: 1.57 1.33
+  [0.0, 0.5, 0.5] arani-day-77: 1.71 1.40
+  [0.0, 0.5, 0.5] arani-day-160: 1.78 1.48
+  [0.0, 0.5, 0.5] arani-day-317: 1.80 1.06
+ok
+test within_one_unit_the_last_make_is_the_better_guess ... misses, root mean square: the model set on day 77; day 77's make added; day 77 repeated
+  [0.6, 0.4, 0.0] arani-day-160: 1.03; 0.41; 0.99
+  [0.6, 0.4, 0.0] arani-day-317: 1.45; 0.61; 2.58
+  [1.0, 0.0, 0.0] arani-day-160: 1.19; 0.41; 0.99
+  [1.0, 0.0, 0.0] arani-day-317: 1.59; 0.60; 2.58
+  [0.0, 1.0, 0.0] arani-day-160: 0.87; 0.41; 0.99
+  [0.0, 1.0, 0.0] arani-day-317: 1.29; 0.62; 2.58
+  [0.0, 0.5, 0.5] arani-day-160: 0.78; 0.42; 0.99
+  [0.0, 0.5, 0.5] arani-day-317: 1.04; 0.63; 2.58
+ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.19s
+
