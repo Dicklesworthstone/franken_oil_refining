@@ -81,3 +81,8 @@ proc-macro2 = { version = "=1.0.107", default-features = false, features = ["spa
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Typed refusals carry their exact evidence by value, 128 to 224 bytes in about 60 public error types. A refusal ends its
+# operation, so the size costs nothing that has been measured, and boxing would change every one of those types.
+result_large_err = "allow"
