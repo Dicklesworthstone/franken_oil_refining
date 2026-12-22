@@ -5,7 +5,7 @@ Commit `0ca561ce0d0966a1adeea25215bff513bc97a1ea`, native aarch64 macOS (14 core
 | Criterion | Where it is shown |
 |---|---|
 | Three sizes with median, p95, digest share and refinery-years per core-hour, on a named host and commit | `table.md`, from `times.jsonl` and `counts.jsonl` |
-| All three plants close mass, elements and energy exactly | `test_rc_12_scaling.txt`: the balance is added up again from the stocks and everything that crossed the fence, apart from the world's own audits |
+| All three plants close mass, elements and energy exactly | `test_rc_12_scaling.txt`: atoms, ash and mass are added up again from the stocks and everything that crossed the fence, apart from the world's own audits. Energy is read from the world's own totals |
 | The heading, and what is missing | `table.md` |
 | Two runs agree within 5% | `table.md`, column "Second run": at most 3.5%. Two earlier measurements missed it, see below |
 | Digests, bytes and repeats for each size, and two runs with identical counts | `table.md` and, by schema tag, `tags.txt`. The script stops if two counting runs differ |

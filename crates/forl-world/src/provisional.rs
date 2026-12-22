@@ -6,7 +6,10 @@
 
 mod host;
 
-pub use host::{Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, SeatPlan, SyntheticPlant};
+pub use host::{
+    Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, ScopePlan, SeatPlan, Submitted,
+    SyntheticPlant,
+};
 
 use crate::commands::NativeCommand;
 use crate::decisions::{DecisionAdmissionError, DecisionRequest};
@@ -150,17 +153,17 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
     fn command(
         simulation: &Simulation<'world, P>,
         seat: &SeatId,
-        mv: AgentMove,
+        mv: &AgentMove,
     ) -> Result<Asked<P::Action>, Refused> {
         let plain = |action| DecisionRequest { action, citations: Vec::new() };
         let missing = |kind: &str| Err(unsupported(format!("this world has nothing for the move {kind}")));
         match mv {
             AgentMove::Decide(card) => {
-                let (action, citations) = Self::card(simulation, seat, &card)?;
+                let (action, citations) = Self::card(simulation, seat, card)?;
                 Ok((DecisionRequest { action: NativeCommand::Direct(action), citations }, None))
             }
-            AgentMove::Order(operation) => Ok((plain(NativeCommand::Order(operation)), None)),
-            AgentMove::Abstain { wake_on, .. } => Ok((plain(NativeCommand::Abstain), wake_on)),
+            AgentMove::Order(operation) => Ok((plain(NativeCommand::Order(operation.clone())), None)),
+            AgentMove::Abstain { wake_on, .. } => Ok((plain(NativeCommand::Abstain), wake_on.clone())),
             AgentMove::Purchase(_) => missing("Purchase"),
             AgentMove::Handoff(_) => missing("Handoff"),
             AgentMove::HandoffReply(_) => missing("HandoffReply"),
@@ -198,10 +201,11 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
     }
 
     fn apply(simulation: &mut Simulation<'world, P>, seat: &SeatId, mv: AgentMove) -> Result<MoveReceipt, Refused> {
-        let mut whole = Encoder::new();
-        mv.canon(&mut whole);
-        let submitted = Digest32::of("forl.provisional-runner.submitted.v1", &whole.into_bytes());
-        let (request, wake_on) = Self::command(simulation, seat, mv)?;
+        let mut sent = Encoder::new();
+        sent.field(seat.as_str().as_bytes());
+        mv.canon(&mut sent);
+        let digest = Digest32::of("forl.provisional-runner.submitted.v1", &sent.into_bytes());
+        let (request, wake_on) = Self::command(simulation, seat, &mv)?;
         let wake_on = match wake_on {
             None => None,
             Some(WakeTrigger::Clock(name)) => Some(name),
@@ -209,13 +213,20 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
         };
         let mut meter = Meter { left: MOVE_WORK.0 };
         let too_much = |stop| out_of_work(stop, "the move took more work than one move may");
-        let input = HostInput(SeatMove { seat: seat.clone(), request, wake_on, submitted });
+        let whole = Submitted { seat: seat.clone(), at: simulation.now(), mv };
+        let input = HostInput(SeatMove { seat: seat.clone(), request, wake_on, digest, whole });
         simulation.admit_input(input, &mut meter).map_err(|error| match error {
             InputAdmissionError::WorkStopped(stop) | InputAdmissionError::Driver(MoveError::WorkStopped(stop)) => {
                 too_much(stop)
             }
             InputAdmissionError::Driver(MoveError::Admission(error)) => admission(&error),
             InputAdmissionError::Driver(MoveError::Asleep) => precheck(format!("{} is not awake", seat.as_str())),
+            InputAdmissionError::Driver(MoveError::NoWakesLeft) => {
+                refuse(710, None, "forl-world", format!("{} has used up its wakes", seat.as_str()))
+            }
+            InputAdmissionError::Driver(MoveError::PastEnd) => {
+                precheck("that clock does not tick again before the season ends".into())
+            }
             other => unsupported(format!("the move cannot be queued: {other:?}")),
         })?;
         let now = simulation.now();
@@ -231,7 +242,7 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
             return Err(refuse(refusal.code(), refusal.subcase(), raiser, what));
         }
         let mut receipt = Encoder::new();
-        receipt.field(submitted.as_bytes());
+        receipt.field(digest.as_bytes());
         receipt.field(outcome.digest().as_bytes());
         Ok(MoveReceipt {
             move_id: outcome.identity().index,
@@ -272,9 +283,10 @@ impl<'world, P: SyntheticPlant<'world>> WorldRunner for ProvisionalRunner<'world
         Ok(())
     }
 
-    /// A handle that only this runner can open. It is empty when no season is open.
+    /// A handle that only this runner can open. It is empty, and opens nothing, when no season is open or the last restore
+    /// failed.
     fn snapshot(&self) -> Snapshot {
-        let (Some(season), Some(simulation)) = (&self.season, self.world()) else {
+        let (None, Some(season), Some(simulation)) = (self.failed_restore, &self.season, self.world()) else {
             return Snapshot { bytes: Vec::new() };
         };
         let saved = simulation.snapshot();
@@ -331,14 +343,13 @@ impl<'world, P: SyntheticPlant<'world>> WorldRunner for ProvisionalRunner<'world
         }
         let end = simulation.driver().end();
         let mut meter = Meter { left: budget.units.0 };
-        // A boundary can hold a wake that reaches nobody, because the seat has used up its wakes.
+        // A boundary can hold a wake that reaches nobody, because the seat has used up its wakes. Each round passes one.
         loop {
-            let from = simulation.now();
             let report = simulation.advance_to_wake_boundary(end, NO_LIMIT, &mut meter).advance;
             if let Some(error) = &report.halt {
                 return Err(halt::<P>(error, report.reached));
             }
-            if simulation.driver().unanswered().is_some() || report.reached == end || report.reached == from {
+            if simulation.driver().unanswered().is_some() || report.reached == end {
                 return Ok(simulation.driver().wake_set(report.reached));
             }
         }
@@ -364,9 +375,10 @@ impl<'world, P: SyntheticPlant<'world>> WorldRunner for ProvisionalRunner<'world
         Err(unsupported(format!("period {} has no prices, so it has no cash, marks or telescoped value", period.as_str())))
     }
 
+    /// The accounts of the world, or the same digest of nothing when no season is open or the last restore failed.
     fn balances(&self) -> BalanceReport {
         let mut out = Encoder::new();
-        if let Some(simulation) = self.world() {
+        if let (None, Some(simulation)) = (self.failed_restore, self.world()) {
             let state = simulation.state();
             let energy = &state.process_sequence().totals().energy;
             out.field(state.digest().as_bytes());

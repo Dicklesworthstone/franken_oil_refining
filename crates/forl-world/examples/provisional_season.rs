@@ -29,14 +29,14 @@ use forl_gym_contract::policy::{
 use forl_gym_contract::{
     AbstainReason, ActuatorRef, AgentMove, AgentPrincipal, AuthorityClass, AutonomyRank, BranchId, CardId, ChannelRef,
     DecisionCardLite, DecisionClassId, EffectId, ObsRef, Refusal, ScopeRef, SeasonId, SimPrincipalId, StandingOrderId,
-    TypedArgs, VerbId, WakeTrigger, WorkBudget, WorldRunner,
+    StandingOrderOp, TypedArgs, VerbId, WakeTrigger, WorkBudget, WorldRunner,
 };
 use forl_observe::{ChannelDefinition, FreshnessPolicy, ObservationRecord, ObservationTimeline};
 use forl_tankage::DrawFraction;
 use forl_world::commands::CommandScope;
 use forl_world::decisions::{DecisionAction, DecisionAdapter, DecisionRefusal, MoveFailure, ResourceClaim, WakeContext};
 use forl_world::orders::{OrderActionKind, OrderAdapter, ScopeDefinition};
-use forl_world::provisional::{Host, Opening, ProvisionalRunner, SeatPlan, SyntheticPlant};
+use forl_world::provisional::{Host, Opening, ProvisionalRunner, ScopePlan, SeatPlan, SyntheticPlant};
 use forl_world::scheduling::{EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryOperation, OperationalState, PeriodContext,
@@ -56,6 +56,8 @@ const HYDROGEN_NMOL_PER_UMOL: u64 = 3_750;
 const FEED_FG_PER_UMOL: u128 = 350_000_000_000;
 /// Every cargo also carries a few milligrams of sulfur, nitrogen, oxygen and ash, however small it is.
 const SPARE_ROOM_FG: u128 = FG_PER_GRAM;
+/// The example's standing order runs the plant at half rate from this product level on: 250 g.
+pub const SLOW_DOWN_AT_FG: i128 = 250 * FG_PER_GRAM as i128;
 const TANKS: [u8; 4] = [1, 2, 3, 4];
 const LIMITS: StorageLimits = StorageLimits {
     product_capacity_fg: 2000 * FG_PER_GRAM,
@@ -74,7 +76,7 @@ pub fn scheduler() -> SeatId {
 pub fn season() -> SeasonId {
     SeasonId::parse("synthetic-month/W1.Planning.1").unwrap()
 }
-fn channel(number: u8) -> ChannelId {
+pub fn channel(number: u8) -> ChannelId {
     ChannelId::parse(&format!("tank-{number}-mass")).unwrap()
 }
 
@@ -104,6 +106,8 @@ pub enum Action {
     Mode { distillate: bool },
     /// Ship this many quarters of a tank's stock.
     Ship { tank: u8, quarters: u8 },
+    /// Change the rate and then break down: a move that is admitted and cannot run.
+    Jam,
 }
 impl DecisionAction for Action {
     fn digest(&self) -> Digest32 {
@@ -115,6 +119,7 @@ impl DecisionAction for Action {
             }
             Self::Mode { distillate } => out.field(&[1, u8::from(*distillate)]),
             Self::Ship { tank, quarters } => out.field(&[2, *tank, *quarters]),
+            Self::Jam => out.field(&[3]),
         }
         Digest32::of("forl.provisional-season.action.v1", &out.into_bytes())
     }
@@ -206,7 +211,7 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
     ) -> Result<Vec<ResourceClaim>, MoveFailure<DriverError>> {
         meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
         let (role, claim) = match action {
-            Action::Rate(_) | Action::Mode { .. } => ("Planner", unit_claim()),
+            Action::Rate(_) | Action::Mode { .. } | Action::Jam => ("Planner", unit_claim()),
             Action::Ship { tank, .. } => ("Scheduler", ResourceClaim::named("tank", &tank.to_string())),
         };
         if wake.role() != role {
@@ -223,6 +228,10 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         match *action {
             Action::Rate(rate) => self.set_rate(rate),
+            Action::Jam => {
+                self.set_rate(1)?;
+                Err(MoveFailure::Fatal(DriverError::UnsupportedStock))
+            }
             Action::Ship { tank, quarters } => self.ship(state, tank, quarters),
             Action::Mode { distillate } => {
                 let change = plain("mode", state.now(), PriorityClass::Commit, scheduled::Action::Mode { distillate });
@@ -353,6 +362,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             ("set-rate", bytes) => Some(Action::Rate(u64::from_le_bytes(bytes.try_into().ok()?))),
             ("set-mode", &[mode @ 0..=1]) => Some(Action::Mode { distillate: mode == 1 }),
             ("ship", &[tank, quarters]) => Some(Action::Ship { tank, quarters }),
+            ("jam", []) => Some(Action::Jam),
             _ => None,
         }
     }
@@ -448,7 +458,7 @@ fn limits() -> EnvelopeRef {
     EnvelopeRef(Digest32::of("forl.provisional-season.envelope.v1", b"up-to-the-full-rate"))
 }
 fn fallback() -> SafeFallbackRef {
-    SafeFallbackRef(Digest32::of("forl.provisional-season.fallback.v1", b"half-rate"))
+    SafeFallbackRef(Digest32::of("forl.provisional-season.fallback.v1", b"quarter-rate"))
 }
 fn set_point(rate: u64) -> BoundedAction {
     BoundedAction {
@@ -499,7 +509,7 @@ pub fn opening<'a>(m: &'a Materials, id: &SeasonId) -> Option<Opening<'a, Plant<
             seat(planner(), "Planner", 2, vec![clock("day", 24)], vec![clock("hour", 1)]),
             seat(scheduler(), "Scheduler", 3, vec![clock("shift", 12)], Vec::new()),
         ],
-        scopes: vec![CommandScope {
+        scopes: vec![ScopePlan { clock: clock("hour", 1), scope: CommandScope {
             definition: ScopeDefinition {
                 scope: throughput(),
                 seats: [planner()].into(),
@@ -507,12 +517,12 @@ pub fn opening<'a>(m: &'a Materials, id: &SeasonId) -> Option<Opening<'a, Plant<
                 actions: vec![set_point(FULL_RATE / 2), set_point(FULL_RATE)],
                 limits: limits(),
                 fallback: fallback(),
-                fallback_action: set_point(FULL_RATE / 2),
+                fallback_action: set_point(FULL_RATE / 4),
                 reference_action: set_point(FULL_RATE),
                 critical: Vec::new(),
             },
             claims: vec![unit_claim()],
-        }],
+        } }],
         clocks: ClockSet::new(vec![clock("ops", 1)]).unwrap(),
         events,
         closes: (1..=30).map(day).collect(),
@@ -524,13 +534,12 @@ fn channel_ref() -> ChannelRef {
     ChannelRef::parse(channel(3).as_str()).unwrap()
 }
 
-/// "Run at half rate while the product tank holds at least a kilogram", until `expires`.
-#[allow(dead_code, reason = "the tests use it")]
+/// "Run at half rate while the product tank holds at least 250 g", until `expires`. Below that the scope's fallback runs.
 pub fn half_rate_order(expires: SimTimeNs) -> StandingOrder {
-    let nearly_full = Comparison {
+    let enough = Comparison {
         terms: vec![(channel_ref(), Rational::from_int(1))],
         op: CmpOp::Ge,
-        rhs: Rational::from_int(1000 * FG_PER_GRAM as i128),
+        rhs: Rational::from_int(SLOW_DOWN_AT_FG),
     };
     StandingOrder {
         id: StandingOrderId::parse("half-rate-1").unwrap(),
@@ -540,7 +549,7 @@ pub fn half_rate_order(expires: SimTimeNs) -> StandingOrder {
             inputs: vec![channel_ref()],
             outputs: vec![ActuatorRef::parse("HCU-rate").unwrap()],
             rules: vec![GuardAction {
-                guard: Guard { comparisons: vec![nearly_full] },
+                guard: Guard { comparisons: vec![enough] },
                 action: set_point(FULL_RATE / 2),
             }],
             counters: Vec::new(),
@@ -618,6 +627,7 @@ impl Call {
             Self::Until(_) => "advance".into(),
             Self::Wakes(seats) => format!("wakes:{}", seats.len()),
             Self::Move(seat, AgentMove::Decide(card)) => format!("{}:{}", seat.as_str(), card.verb.as_str()),
+            Self::Move(seat, AgentMove::Order(_)) => format!("{}:order", seat.as_str()),
             Self::Move(seat, _) => format!("{}:abstain", seat.as_str()),
         }
     }
@@ -661,6 +671,9 @@ pub fn card(seat: SeatId, at: SimTimeNs, verb: &str, bytes: Vec<u8>, cites: &[&s
     }
 }
 
+/// When the order that the planner installs on day 21 ends.
+const ORDER_ENDS: SimTimeNs = SimTimeNs(24 * DAY_NS);
+
 /// The scripted moves of a seat at one of its wakes.
 fn moves(seat: &SeatId, at: SimTimeNs) -> Vec<AgentMove> {
     let decide =
@@ -676,10 +689,13 @@ fn moves(seat: &SeatId, at: SimTimeNs) -> Vec<AgentMove> {
         let rate = match day {
             6 => Some(FULL_RATE * 3 / 5),
             13 => Some(FULL_RATE * 6 / 5),
-            20 => Some(FULL_RATE),
+            20 | 25 => Some(FULL_RATE),
             _ => None,
         };
         moves.extend(rate.map(|rate| decide("set-rate", rate.to_le_bytes().into(), &[])));
+        if day == 21 {
+            moves.push(AgentMove::Order(StandingOrderOp::Install(half_rate_order(ORDER_ENDS))));
+        }
     } else if shift > 0 {
         let reading = format!("{}:{}:0", channel(3).as_str(), at.0 / (6 * HOUR_NS));
         moves.push(decide("ship", vec![3, 3], &[&reading]));
@@ -700,9 +716,12 @@ pub fn script(extra: &[SimTimeNs], moving: bool) -> Vec<Call> {
     let mut calls = Vec::new();
     for at in times {
         calls.push(Call::Until(at));
+        // Twelve hours before its order ends, the order asks for the planner.
+        let called = |seat: &SeatId| *seat == planner() && at.0 == ORDER_ENDS.0 - 12 * HOUR_NS;
         let awake: Vec<_> = [(planner(), 24), (scheduler(), 12)]
             .into_iter()
-            .filter_map(|(seat, hours)| (at.0 % (hours * HOUR_NS) == 0).then_some(seat))
+            .filter(|(seat, hours)| at.0 % (hours * HOUR_NS) == 0 || (moving && called(seat)))
+            .map(|(seat, _)| seat)
             .collect();
         if awake.is_empty() {
             continue;
@@ -744,15 +763,16 @@ fn play(runner: &mut Runner<'_>, calls: &[Call]) -> Result<(), String> {
 }
 
 fn run(runner: &mut Runner<'_>) -> Result<(), String> {
-    println!("step,event,t_ns,element_residual,mass_residual_fg,energy_residual_j,every_interval_j,state");
+    println!("step,event,t_ns,rate,element_residual,mass_residual_fg,energy_residual_j,every_interval_j,state");
     for (step, call) in script(&[], true).iter().enumerate() {
         play(runner, std::slice::from_ref(call))?;
         let world = runner.world().expect("an open season");
         let (left, state) = (residual(world), world.state());
         println!(
-            "{step},{},{},{},{},{},{},{}",
+            "{step},{},{},{},{},{},{},{},{}",
             call.name(),
             state.now().0,
+            world.driver().control().rate,
             left.element,
             left.mass_fg,
             left.energy_j,

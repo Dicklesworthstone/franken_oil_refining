@@ -57,7 +57,7 @@ This crate raises none; the registered raisers map its typed errors:
   stale evidence and arithmetic failure. A standing-order interpreter uses those errors to choose checked fallback,
   preventing an undecidable rule from silently falling through to a later action. The existing boolean `eval_guard`
   preserves its false-on-error behavior. Six regression sources exercise exact comparisons, missing evidence,
-  inclusive freshness, overflow and declared short-circuit order; native execution remains pending on RCH/DSR.
+  inclusive freshness, overflow and declared short-circuit order.
 - The M1 manifest writes `L ≡ 0` explicitly; an omitted or non-zero latency fails `validate_m1`.
 - `observation_types` reexports the existing K/S0 time, value and access definitions through the declared
   observation dependency edge. It contains no generation logic, hidden samples or mutable release state.

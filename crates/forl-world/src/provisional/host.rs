@@ -12,7 +12,9 @@ use crate::decisions::{
     DecisionSeat, QueuedDecision, WakeContext,
 };
 use crate::observations::ObservationDriver;
-use crate::orders::{OrderAdapter, OrderAdmissionError, OrderError, OrderEvent, OrderNotice, OrderRuntimeLimits};
+use crate::orders::{
+    OrderAdapter, OrderAdmissionError, OrderError, OrderEvent, OrderNotice, OrderNoticeAttention, OrderRuntimeLimits,
+};
 use crate::scheduling::{
     EventOutcome, OperationalDriver, OperationalEffect, OperationalInput, OperationalSimulation,
 };
@@ -28,13 +30,16 @@ use forl_clock::{
 use forl_flowsheet::network::{ReferenceKind, Stop, WorkMeter, WorkUnits};
 use forl_gym_contract::observation_types::{Digest32, Encoder, ObservationPageLimits, SeatId, SimTimeNs, WorldId};
 use forl_gym_contract::policy::IrCost;
-use forl_gym_contract::{TypedArgs, VerbId, WakeSet};
+use forl_gym_contract::{AgentMove, OrderScope, TypedArgs, VerbId, WakeSet};
 use forl_observe::{AdmissionError, ChannelDefinition, ObservationTimeline};
 use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
+use std::sync::Arc;
 
 /// The cost that one standing order may have.
 const ORDER_COST: IrCost = IrCost(64);
+/// An order can send a notice at every tick, and a seat that has used up its wakes does not read them.
+const ORDER_LIMITS: OrderRuntimeLimits = OrderRuntimeLimits { max_orders: 128, max_receipts: 4096, max_notices: 4096 };
 
 /// A made-up plant that the host can drive. `Control` is everything a move or a standing order may change.
 ///
@@ -89,6 +94,14 @@ pub struct SeatPlan {
     pub on_request: Vec<ClockSchedule>,
 }
 
+/// What a standing order may hold, and the clock that runs its rule. The rule runs at every tick while the order holds the
+/// scope, before any seat wakes at that instant.
+#[derive(Clone)]
+pub struct ScopePlan {
+    pub scope: CommandScope,
+    pub clock: ClockSchedule,
+}
+
 /// Everything a synthetic season starts from.
 pub struct Opening<'world, P: SyntheticPlant<'world>> {
     pub world: WorldId,
@@ -99,7 +112,7 @@ pub struct Opening<'world, P: SyntheticPlant<'world>> {
     /// Roles in the order in which their moves apply at one instant.
     pub roles: Vec<String>,
     pub seats: Vec<SeatPlan>,
-    pub scopes: Vec<CommandScope>,
+    pub scopes: Vec<ScopePlan>,
     /// Clocks that end a settled interval.
     pub clocks: ClockSet,
     pub events: Vec<ScheduledEvent<P::Event>>,
@@ -171,8 +184,18 @@ pub(super) struct SeatMove<A> {
     pub request: DecisionRequest<NativeCommand<A>>,
     /// Wake the seat at this clock's next tick.
     pub wake_on: Option<ClockName>,
-    /// The digest of the whole submitted move, with the parts that the world does not read.
-    pub submitted: Digest32,
+    /// Covers the seat and every field of the move.
+    pub digest: Digest32,
+    pub whole: Submitted,
+}
+
+/// A move as its seat sent it, with the parts that the world does not act on: a card's alternatives, slots, flip conditions
+/// and authority, or the reason of an abstention.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Submitted {
+    pub seat: SeatId,
+    pub at: SimTimeNs,
+    pub mv: AgentMove,
 }
 
 #[derive(Debug)]
@@ -187,6 +210,8 @@ pub enum HostError<E> {
     Publication(AdmissionError),
     Close(PeriodAccountingError),
     Clock(ClockError),
+    /// The next run of a standing order cannot be queued.
+    NextRun(OrderAdmissionError),
     WorkStopped(Stop),
 }
 
@@ -226,10 +251,20 @@ pub enum MoveError {
     Admission(DecisionAdmissionError),
     /// The clock is not one of this seat's.
     UnknownClock,
+    /// The clock does not tick again before the season ends.
+    PastEnd,
+    /// The seat has used up its wakes, so no clock can wake it again.
+    NoWakesLeft,
     Notice(OrderAdmissionError),
+    /// A delivered notice is not in the world's inboxes.
+    UnknownNotice,
     Wake(WakeError),
     Clock(ClockError),
     WorkStopped(Stop),
+}
+
+fn publication<E, A>(at: SimTimeNs) -> ScheduledEvent<HostEvent<E, A>> {
+    plain(at, PriorityClass::Release, "publish", Payload::Publish)
 }
 
 /// The driver of a provisional season.
@@ -241,6 +276,9 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     wakes: NativeWakeRuntime,
     routine: BTreeMap<SeatId, Vec<ClockSchedule>>,
     on_request: BTreeMap<SeatId, Vec<ClockSchedule>>,
+    /// The clock of each scope, and the last tick that was queued for it.
+    rounds: BTreeMap<OrderScope, ClockSchedule>,
+    ticks: BTreeMap<OrderScope, SimTimeNs>,
     configuration: Digest32,
     end: SimTimeNs,
     /// Instants that already have a publication in the queue.
@@ -248,7 +286,9 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     /// In the order in which their moves apply.
     awake: Vec<Awake>,
     submitted: Digest32,
+    moves: Vec<Arc<Submitted>>,
     last: Option<DecisionOutcome>,
+    missed: Vec<(SeatId, SimTimeNs)>,
     closes: Vec<PhysicalPeriodReceipt>,
     world: PhantomData<&'world ()>,
 }
@@ -286,6 +326,21 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     pub fn closes(&self) -> &[PhysicalPeriodReceipt] {
         &self.closes
     }
+    /// Every move that was admitted, in order, also those that were then refused.
+    pub fn moves(&self) -> &[Arc<Submitted>] {
+        &self.moves
+    }
+    /// Clock wakes that a seat did not get, because it had used up its wakes (refusal 710). A seat that is not woken cannot
+    /// be told.
+    pub fn missed_wakes(&self) -> &[(SeatId, SimTimeNs)] {
+        &self.missed
+    }
+    /// Everything the seat's standing orders have told it since it last answered. `WakeSet` has no place for it. Its answer
+    /// to the wake acknowledges these notices.
+    pub fn notices(&self, seat: &SeatId) -> &[OrderNotice] {
+        let awake = self.awake.iter().find(|awake| awake.context.seat() == seat);
+        awake.map_or(&[], |awake| &awake.notices)
+    }
 
     fn require_answers(&self) -> Result<(), HostError<P::Error>> {
         match self.unanswered() {
@@ -319,11 +374,37 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
         Ok(self.queue_wakes(schedule))
     }
 
+    /// Queue the next run of every order that holds a scope. The world runs an order's rule only when its host asks for it.
+    fn tick_orders(
+        &mut self,
+        now: SimTimeNs,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<Vec<ScheduledEvent<Event<'world, P>>>, HostError<P::Error>> {
+        let mut events = Vec::new();
+        for (scope, clock) in &self.rounds {
+            let queued = self.ticks.get(scope).is_some_and(|at| *at > now);
+            if queued || !self.commands.orders().holds(*scope) {
+                continue;
+            }
+            meter.charge(WorkUnits(1)).map_err(HostError::WorkStopped)?;
+            let at = clock.next_after(now).map_err(HostError::Clock)?;
+            if at > self.end {
+                continue;
+            }
+            self.ticks.insert(*scope, at);
+            events.push(wrap(self.commands.execution_event(*scope, at).map_err(HostError::NextRun)?, 3, Payload::Order));
+            if self.publications.insert(at) {
+                events.push(publication(at));
+            }
+        }
+        Ok(events)
+    }
+
     fn queue_wakes(&mut self, schedule: WakeSchedule) -> Vec<ScheduledEvent<Event<'world, P>>> {
         let mut events: Vec<_> = schedule.events.into_iter().map(|event| wrap(event, 1, Payload::Wake)).collect();
         for at in schedule.publication_times {
             if self.timeline.now() != Some(at) && self.publications.insert(at) {
-                events.push(plain(at, PriorityClass::Release, "publish", Payload::Publish));
+                events.push(publication(at));
             }
         }
         events
@@ -339,6 +420,7 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
         let schedule = self.wakes.ingest_notices(source, notices, None, meter).map_err(HostError::Wake)?;
         let mut events = self.queue_wakes(schedule);
         events.extend(generated.into_iter().map(|event| wrap(event, 3, Payload::Order)));
+        events.extend(self.tick_orders(source.t, meter)?);
         Ok(events)
     }
 
@@ -350,6 +432,9 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
         let delivery =
             self.wakes.handle(event.key(), event.within(), event.payload(), meter).map_err(HostError::Wake)?;
         let mut generated = Vec::new();
+        if delivery.refusal_code().is_some() {
+            self.missed.push((delivery.seat().clone(), delivery.at()));
+        }
         if let Some(access) = delivery.access() {
             let (context, delivered) = self
                 .commands
@@ -362,7 +447,9 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
                     meter,
                 )
                 .map_err(HostError::Delivery)?;
-            self.awake.push(Awake { context, delivered, notices: delivery.notices().to_vec(), answered: false });
+            // The orders' own inbox also holds the notices that are not worth a wake of their own.
+            let notices = self.commands.orders().notices(delivery.seat());
+            self.awake.push(Awake { context, delivered, notices, answered: false });
         }
         if !delivery.budget_exhausted() {
             for clock in self.routine.get(delivery.seat()).cloned().unwrap_or_default() {
@@ -381,14 +468,6 @@ enum ArmError {
     Wake(WakeError),
 }
 impl<E> From<ArmError> for HostError<E> {
-    fn from(error: ArmError) -> Self {
-        match error {
-            ArmError::Clock(error) => Self::Clock(error),
-            ArmError::Wake(error) => Self::Wake(error),
-        }
-    }
-}
-impl From<ArmError> for MoveError {
     fn from(error: ArmError) -> Self {
         match error {
             ArmError::Clock(error) => Self::Clock(error),
@@ -420,6 +499,12 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
             times.field(&at.0.to_le_bytes());
         }
         out.field(&times.into_bytes());
+        let mut ticks = Encoder::new();
+        for (scope, at) in &self.ticks {
+            ticks.field(scope.0.as_bytes());
+            ticks.field(&at.0.to_le_bytes());
+        }
+        out.field(&ticks.into_bytes());
         let mut awake = Encoder::new();
         for seat in &self.awake {
             awake.field(seat.context.seat().as_str().as_bytes());
@@ -520,7 +605,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
         input: Self::Input,
         meter: &mut dyn WorkMeter,
     ) -> Result<Vec<ScheduledEvent<Self::Event>>, Self::InputError> {
-        let SeatMove { seat, request, wake_on, submitted } = input.0;
+        let SeatMove { seat, request, wake_on, digest, whole } = input.0;
         meter.charge(WorkUnits(1)).map_err(MoveError::WorkStopped)?;
         let index = self.awake.iter().position(|awake| awake.context.seat() == &seat).ok_or(MoveError::Asleep)?;
         let (wake, at) = (self.awake[index].context.id(), self.awake[index].context.at());
@@ -530,17 +615,29 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
         // The seat has read its notices once it answers the wake that brought them.
         for notice in std::mem::take(&mut self.awake[index].notices) {
             meter.charge(WorkUnits(1)).map_err(MoveError::WorkStopped)?;
-            self.wakes.acknowledge(&seat, notice.digest()).map_err(MoveError::Wake)?;
-            self.commands.acknowledge(&seat, notice.digest()).map_err(MoveError::Notice)?;
+            let woken = self.wakes.acknowledge(&seat, notice.id()).map_err(MoveError::Wake)?;
+            let ordered = self.commands.acknowledge(&seat, notice.id()).map_err(MoveError::Notice)?;
+            if !ordered || (notice.attention() == OrderNoticeAttention::Mandatory && !woken) {
+                return Err(MoveError::UnknownNotice);
+            }
         }
         if let Some(name) = wake_on {
             let clocks = [&self.routine, &self.on_request].into_iter().filter_map(|clocks| clocks.get(&seat)).flatten();
             let clock = clocks.into_iter().find(|clock| clock.declaration().name() == &name).cloned();
-            events.extend(self.arm(&seat, &clock.ok_or(MoveError::UnknownClock)?, at, meter)?);
+            let clock = clock.ok_or(MoveError::UnknownClock)?;
+            if self.wakes.remaining(&seat).map_err(MoveError::Wake)? == 0 {
+                return Err(MoveError::NoWakesLeft);
+            }
+            let next = clock.next_after(at).map_err(MoveError::Clock)?;
+            if next > self.end {
+                return Err(MoveError::PastEnd);
+            }
+            events.extend(self.arm_at(&seat, &clock, next, meter).map_err(MoveError::Wake)?);
         }
         let mut out = Encoder::new();
         out.field(self.submitted.as_bytes());
-        out.field(submitted.as_bytes());
+        out.field(digest.as_bytes());
+        self.moves.push(Arc::new(whole));
         self.submitted = Digest32::of("forl.provisional-host.submitted.v1", &out.into_bytes());
         Ok(events)
     }
@@ -560,6 +657,8 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
         let head = state.head();
         state.begin_physical_accounting(self.plant.period_context(), head).map_err(OpeningError::Accounting)?;
         let priority = PriorityOrder::canonical(self.roles).map_err(OpeningError::Roles)?;
+        let rounds: BTreeMap<_, _> =
+            self.scopes.iter().map(|plan| (plan.scope.definition.scope, plan.clock.clone())).collect();
         let timeline =
             ObservationTimeline::new(self.world.clone(), start, self.channels).map_err(OpeningError::Observations)?;
         let decision_seats = self.seats.iter().map(|plan| DecisionSeat {
@@ -572,8 +671,8 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             start,
             priority.clone(),
             decision_seats.collect(),
-            self.scopes,
-            OrderRuntimeLimits::default(),
+            self.scopes.into_iter().map(|plan| plan.scope).collect(),
+            ORDER_LIMITS,
             ORDER_COST,
             self.control,
         )
@@ -614,6 +713,11 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
                 clocks.iter().for_each(|clock| configuration.field(clock.digest().as_bytes()));
             }
         }
+        for (scope, clock) in &rounds {
+            configuration.field(&[2]);
+            configuration.field(scope.0.as_bytes());
+            configuration.field(clock.digest().as_bytes());
+        }
         let mut host = Host {
             plant: self.plant,
             timeline,
@@ -621,12 +725,16 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             wakes,
             routine: routine.clone(),
             on_request,
+            rounds,
+            ticks: BTreeMap::new(),
             configuration: Digest32::of("forl.provisional-host.configuration.v1", &configuration.into_bytes()),
             end: self.end,
             publications: BTreeSet::new(),
             awake: Vec::new(),
             submitted: Digest32::of("forl.provisional-host.submitted.v1", &[]),
+            moves: Vec::new(),
             last: None,
+            missed: Vec::new(),
             closes: Vec::new(),
             world: PhantomData,
         };

@@ -7,15 +7,16 @@ mod season;
 
 use forl_flowsheet::network::{MaterialAmount, WorkUnits};
 use forl_gym_contract::canon::Opaque;
-use forl_gym_contract::observation_types::{Digest32, SeatId, SimTimeNs};
+use forl_gym_contract::observation_types::{Digest32, KnowledgeState, SeatId, SimTimeNs};
 use forl_gym_contract::{
     AbstainReason, AgentMove, BranchId, CloseKey, HandoffBody, HandoffId, HandoffKind, HandoffReplyKind,
     HandoffResponse, HandoffTarget, InfoPurchase, ObligationId, PeriodId, PlannerModelDelta, Refusal, SeasonId,
     Snapshot, StandingOrderId, StandingOrderOp, TypedHandoff, WakeTrigger, WorkBudget, WorldRunner,
 };
+use forl_world::orders::OrderNoticeKind;
 use forl_world::provisional::{Opening, ProvisionalRunner, physical_state};
 use season::{
-    BUDGET, Call, DAY_NS, END, FULL_RATE, HOUR_NS, Materials, Plant, Residual, Runner, abstain, card, half_rate_order,
+    BUDGET, Call, DAY_NS, END, FULL_RATE, HOUR_NS, SLOW_DOWN_AT_FG, Materials, Plant, Residual, Runner, abstain, card, channel, half_rate_order,
     instants, opening, perform, planner, residual, runner, scheduler, script,
 };
 
@@ -249,6 +250,42 @@ fn clock(name: &str) -> WakeTrigger {
 }
 
 #[test]
+fn a_move_that_breaks_down_is_taken_out_again() {
+    let m = Materials::new();
+    let calls = until(3);
+    let mut whole = opened(&m);
+    play(&mut whole, &calls);
+    let mut runner = opened(&m);
+    for call in &calls {
+        if let Call::Move(seat, _) = call
+            && *seat == planner()
+        {
+            let now = runner.world().unwrap().now();
+            let before = (digest(&runner), runner.balances());
+            let jam = AgentMove::Decide(card(planner(), now, "jam", Vec::new(), &[]));
+            assert_refused(runner.apply_checked(&planner(), jam), 902, "the season stopped");
+            assert_eq!((digest(&runner), runner.balances()), before);
+        }
+        play(&mut runner, std::slice::from_ref(call));
+    }
+    assert_eq!(digest(&runner), digest(&whole), "nothing of it is left, and the seat keeps its moves");
+}
+
+#[test]
+fn every_admitted_move_is_kept_whole() {
+    let m = Materials::new();
+    let mut runner = opened(&m);
+    let calls = until(3);
+    play(&mut runner, &calls);
+    let sent = calls.iter().filter_map(|call| match call {
+        Call::Move(seat, mv) => Some((seat, mv)),
+        _ => None,
+    });
+    let host = runner.world().unwrap().driver();
+    assert!(host.moves().iter().map(|kept| (&kept.seat, &kept.mv)).eq(sent), "with every field of every card");
+}
+
+#[test]
 fn what_the_contract_or_the_world_lacks_refuses_902() {
     let m = Materials::new();
     let mut runner = runner(&m);
@@ -261,10 +298,15 @@ fn what_the_contract_or_the_world_lacks_refuses_902() {
     let key = CloseKey(Digest32::of_content(b"close-1"));
     assert_refused(runner.close_period(&period, &key), 902, "no prices");
 
-    // `restore` cannot fail, so every later call does until the season is opened or restored again.
+    // `restore` cannot report a failure, so every later call does until the season is opened or restored again. The two that
+    // cannot refuse answer as if no season were open, not from the world of before.
+    let nothing = season::runner(&m).balances();
     let good = runner.snapshot();
-    let before = digest(&runner);
+    let (before, balances) = (digest(&runner), runner.balances());
     runner.restore(&Snapshot { bytes: vec![7; 32] });
+    assert!(runner.snapshot().bytes.is_empty());
+    assert_eq!(runner.balances(), nothing);
+    assert_ne!(balances, nothing);
     assert_refused(runner.advance_until(END, &BUDGET), 902, "restore failed");
     assert_refused(runner.advance_to_next_wake(&BUDGET), 902, "restore failed");
     assert_refused(runner.apply_checked(&planner(), abstain(None)), 902, "restore failed");
@@ -359,19 +401,123 @@ fn a_standing_order_runs_ends_and_wakes_its_owner() {
     let install = AgentMove::Order(StandingOrderOp::Install(half_rate_order(ends)));
     runner.apply_checked(&planner(), install).unwrap();
     runner.apply_checked(&scheduler(), abstain(None)).unwrap();
-    let mut woken = Vec::new();
+    let (mut woken, mut told) = (Vec::new(), Vec::new());
     while runner.world().unwrap().now() < SimTimeNs(2 * DAY_NS) {
         let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
         for seat in wakes.seats {
+            let hour = wakes.t.0 / HOUR_NS;
+            told.extend(runner.world().unwrap().driver().notices(&seat).iter().map(|notice| (hour, notice.kind())));
             runner.apply_checked(&seat, abstain(None)).unwrap();
-            woken.push((seat, wakes.t.0 / HOUR_NS));
+            assert!(runner.world().unwrap().driver().notices(&seat).is_empty(), "an answer acknowledges them");
+            woken.push((seat, hour));
         }
         assert_eq!(residual(runner.world().unwrap()), Residual::default());
     }
     // The clocks wake the planner at hours 24 and 48. Every other time it is the order that asks for its owner.
     let extra: Vec<_> = woken.iter().filter(|(seat, hour)| *seat == planner() && hour % 24 != 0).collect();
     assert_eq!(extra, [&(planner(), 19), &(planner(), 31)], "twelve hours before the order ends, and when it ends");
-    assert_eq!(runner.world().unwrap().driver().control().rate, FULL_RATE / 2, "its fallback is half the rate");
+    let hours = |kind| told.iter().filter(|(_, told)| *told == kind).map(|(hour, _)| *hour).collect::<Vec<_>>();
+    assert_eq!((hours(OrderNoticeKind::Expiring), hours(OrderNoticeKind::Expired)), (vec![19], vec![31]), "{told:?}");
+    assert_eq!(runner.world().unwrap().driver().control().rate, FULL_RATE / 4, "its fallback is a quarter of the rate");
+}
+
+#[test]
+fn an_order_runs_its_rule_at_every_tick() {
+    let m = Materials::new();
+    let mut runner = opened(&m);
+    runner.advance_to_next_wake(&BUDGET).unwrap();
+    let install = AgentMove::Order(StandingOrderOp::Install(half_rate_order(SimTimeNs(10 * DAY_NS))));
+    runner.apply_checked(&planner(), install).unwrap();
+    runner.apply_checked(&planner(), abstain(Some(clock("hour")))).unwrap();
+    runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+    assert_eq!(runner.world().unwrap().driver().control().rate, FULL_RATE, "installing it changes nothing yet");
+    let mut rates = Vec::new();
+    for hour in 1..=48 {
+        let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
+        assert_eq!(wakes.t, SimTimeNs(hour * HOUR_NS));
+        let world = runner.world().unwrap();
+        // What the owner sees at this instant is what the rule saw just before.
+        let seen = world.observe_as_of(&planner(), wakes.t).unwrap();
+        let level = seen.channels().iter().find(|(name, _)| name.as_str() == channel(3).as_str()).map(|(_, value)| &value.state);
+        let enough = match level {
+            Some(KnowledgeState::Known { value, .. }) => {
+                assert_eq!(value.den().get(), 1, "a gauge reads whole femtograms");
+                value.num() >= SLOW_DOWN_AT_FG
+            }
+            _ => false,
+        };
+        let rate = world.driver().control().rate;
+        assert_eq!(rate, if enough { FULL_RATE / 2 } else { FULL_RATE / 4 }, "hour {hour}: {level:?}");
+        let fell_back = OrderNoticeKind::FallbackFired { infeasible: false };
+        let told = world.driver().notices(&planner()).iter().any(|notice| notice.kind() == fell_back);
+        assert_eq!(told, !enough, "its owner hears of every fallback");
+        assert_eq!(residual(world), Residual::default());
+        rates.push(rate);
+        for seat in wakes.seats {
+            let next = (seat == planner()).then(|| clock("hour"));
+            runner.apply_checked(&seat, abstain(next)).unwrap();
+        }
+    }
+    assert!(rates.contains(&(FULL_RATE / 4)) && rates.contains(&(FULL_RATE / 2)), "both the rule and its fallback ran");
+}
+
+#[test]
+fn a_seat_without_wakes_is_told_while_it_can_be() {
+    let m = Materials::new();
+    let with_wakes = |planner_wakes, scheduler_wakes| {
+        let m = &m;
+        let mut runner = ProvisionalRunner::new(move |id: &SeasonId| {
+            let mut opening = opening(m, id)?;
+            opening.seats[0].wakes_per_season = planner_wakes;
+            opening.seats[1].wakes_per_season = scheduler_wakes;
+            Some(opening)
+        });
+        runner.open(&season::season(), BranchId(0)).unwrap();
+        runner
+    };
+    // The planner is on its last wake, so no clock can wake it again.
+    let mut runner = with_wakes(1, 100);
+    runner.advance_to_next_wake(&BUDGET).unwrap();
+    let before = digest(&runner);
+    assert_refused(runner.apply_checked(&planner(), abstain(Some(clock("hour")))), 710, "used up its wakes");
+    assert_eq!(digest(&runner), before);
+    runner.apply_checked(&planner(), abstain(None)).unwrap();
+    runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+    while runner.world().unwrap().now() < SimTimeNs(3 * DAY_NS) {
+        let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
+        assert_eq!(wakes.seats, [scheduler()]);
+        runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+    }
+    assert_eq!(runner.world().unwrap().driver().missed_wakes(), [(planner(), SimTimeNs(DAY_NS))], "its daily clock");
+    // Nobody can wake: the first set is empty, and only because the season is over.
+    let mut runner = with_wakes(0, 0);
+    let wakes = runner.advance_to_next_wake(&WorkBudget { units: WorkUnits(100_000_000) }).unwrap();
+    assert_eq!((wakes.t, wakes.seats), (END, Vec::new()));
+}
+
+#[test]
+fn a_clock_past_the_end_is_refused() {
+    let m = Materials::new();
+    let mut runner = ProvisionalRunner::new(|id: &SeasonId| {
+        let mut opening = opening(&m, id)?;
+        opening.end = SimTimeNs(DAY_NS);
+        opening.events.retain(|event| event.key().t <= opening.end);
+        opening.closes.truncate(1);
+        Some(opening)
+    });
+    runner.open(&season::season(), BranchId(0)).unwrap();
+    for awake in [2, 1, 2] {
+        let seats = runner.advance_to_next_wake(&BUDGET).unwrap().seats;
+        assert_eq!(seats.len(), awake);
+        for seat in seats {
+            if runner.world().unwrap().now() == SimTimeNs(DAY_NS) && seat == planner() {
+                assert_refused(runner.apply_checked(&seat, abstain(Some(clock("hour")))), 702, "before the season ends");
+            }
+            runner.apply_checked(&seat, abstain(None)).unwrap();
+        }
+    }
+    assert_eq!(runner.world().unwrap().now(), SimTimeNs(DAY_NS));
+    assert!(runner.advance_to_next_wake(&BUDGET).unwrap().seats.is_empty(), "the season is over");
 }
 
 #[test]
@@ -388,18 +534,22 @@ fn a_cut_inside_an_hour_moves_only_rounding() {
     let (hours, whole) = play_with(&[]);
     let (more, cut) = play_with(&instants(4, 40));
     assert_eq!((hours, more), (720, 760));
-    // The feed drawn is the same to the last unit. The unit rounds its products in every interval it settles, so 40 more
-    // intervals move a few µmol between the products; the balance stays exact.
-    assert_eq!(whole[..2], cut[..2], "oil and hydrogen");
-    for (whole, cut) in whole[2..].iter().zip(&cut[2..]) {
+    // Every interval rounds what it draws and what it makes to whole units. 40 more intervals move at most one unit each in
+    // the feed tanks and four in the products; the balance stays exact.
+    for (tank, (whole, cut)) in whole.iter().zip(&cut).enumerate() {
         assert!(whole.rows().keys().eq(cut.rows().keys()));
+        let mut most = 0;
         for pair in whole.rows().values().zip(cut.rows().values()) {
-            let (MaterialAmount::Attributed { bulk_umol: a, .. }, MaterialAmount::Attributed { bulk_umol: b, .. }) = pair
-            else {
-                panic!("the products are oil cuts");
+            most = match pair {
+                (MaterialAmount::Attributed { bulk_umol: a, .. }, MaterialAmount::Attributed { bulk_umol: b, .. }) => {
+                    a.iter().zip(b).map(|(a, b)| a.abs_diff(*b)).fold(most, u64::max)
+                }
+                (MaterialAmount::Species { umol: a, .. }, MaterialAmount::Species { umol: b, .. }) => most.max(a.abs_diff(*b)),
+                _ => panic!("the same component in two forms"),
             };
-            assert!(a.iter().zip(b).all(|(a, b)| a.abs_diff(*b) <= 4 * 40), "{a:?} {b:?}");
         }
+        println!("tank {}: at most {most} umol of an element or gas", tank + 1);
+        assert!(most <= if tank < 2 { 40 } else { 4 * 40 }, "tank {}: {most} umol", tank + 1);
     }
 }
 

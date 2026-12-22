@@ -18,8 +18,8 @@ Class 9, never applied on arrival", so its receipt can only say the move **was a
 moments already, with a digest for each: `QueuedDecision::request_digest` at admission and `DecisionOutcome::digest` after
 Class 9.
 
-Settled here, without changing a type: the port returns the request digest, the runner returns the outcome digest, and the actor
-reads the outcome in its next delta. The two digests carry different schema tags, so one can never pass for the other. Proposal
+Settled here, without changing a type: the port returns the request digest, the runner returns a digest over the submitted move and
+its outcome, and the actor reads the outcome in its next delta. The two digests carry different schema tags, so one can never pass for the other. Proposal
 P1 makes the difference visible in the type.
 
 ### The runner takes one move, the world takes a round
@@ -60,7 +60,7 @@ admission method that takes a single move and refuses it if it sorts before one 
 | `StepReport::t` | exact | `AdvanceReport::reached` | Copies it |
 | `StepReport::work` | exact | The units taken from the meter | Copies it. Work in a boundary that was rolled back counts too |
 | `WakeSet::t` | exact | `WakeAdvanceStop::Wake { at }` | Copies it |
-| `WakeSet::seats` | convertible | The Class-8 events of the accepted boundary | Keeps the world's order, which is role, then seat |
+| `WakeSet::seats` | convertible | The Class-8 events of the accepted boundary | Keeps the world's order, which is role, then seat. The set does not say why a seat woke; everything its standing orders have told it since its last answer is in `Host::notices` |
 | `MoveReceipt::move_id` | exact | `MoveIdentity::index` | Copies it. With W1 it counts the seat's moves since its wake |
 | `MoveReceipt::receipt` | convertible | `DecisionOutcome::digest`; at the port, `QueuedDecision::request_digest` | See the finding above |
 | `Snapshot::bytes` | conflict | None | See P2 |
@@ -81,24 +81,24 @@ admission method that takes a single move and refuses it if it sorts before one 
 | `ChannelValue::state` | exact | The same type | Nothing to do |
 | `ChannelValue::stamp` | exact | The same type | Nothing to do |
 | `AgentMove::Decide` | convertible | `NativeCommand::Direct(A)` through a `DecisionAdapter` | The runner keeps a short table from `verb` to a native command. A verb that is not in it refuses 902 |
-| `AgentMove::Order` | exact | `NativeCommand::Order(StandingOrderOp)`, the same type | Passes on install, replace and revoke |
+| `AgentMove::Order` | exact | `NativeCommand::Order(StandingOrderOp)`, the same type | Passes on install, replace and revoke. The contract does not say how often a rule runs; the season's opening gives each scope a clock, and the rule runs at its every tick |
 | `AgentMove::Purchase` | unavailable | None: no information market | Refuses 902. BD-339 owns the content |
 | `AgentMove::Handoff` | unavailable | None: no inbox between seats | Refuses 902 |
 | `AgentMove::HandoffReply` | unavailable | None | Refuses 902 |
 | `AgentMove::ModelUpdate` | unavailable | None: no planner model in the world | Refuses 902. BD-147 owns the content |
 | `AgentMove::Abstain` | convertible | `NativeCommand::Abstain` | Applies it as a move that changes nothing |
-| `AgentMove::Abstain.reason` | convertible | None: the native command has no reason | The adapter puts it into the request digest, so the receipt covers it |
-| `AgentMove::Abstain.wake_on` | convertible | `NativeWakeRuntime::request_clock`, for declared clocks | `Clock` is honoured. The other eleven triggers refuse 902 and are not dropped |
-| `DecisionCardLite::id` | convertible | Part of the request digest | The adapter's action holds the whole card |
+| `AgentMove::Abstain.reason` | convertible | None: the native command has no reason | The runner puts it into the submitted move's digest, so the receipt covers it |
+| `AgentMove::Abstain.wake_on` | convertible | `NativeWakeRuntime::request_clock`, for declared clocks | `Clock` is honoured. It refuses 710 when the seat has no wakes left and 702 when the clock does not tick again before the season ends. The other eleven triggers refuse 902 |
+| `DecisionCardLite::id` | convertible | Part of the submitted move's digest | `Host::moves` keeps the whole card. This holds for every "Recorded" below |
 | `DecisionCardLite::seat` | convertible | `MoveIdentity::seat` | Must equal the calling seat, else 703 |
 | `DecisionCardLite::as_of` | convertible | `WakeContext::at` | Must equal the wake's time, else 702 |
-| `DecisionCardLite::class` | convertible | Part of the request digest | Recorded and not judged: the world grants no authority |
+| `DecisionCardLite::class` | convertible | Part of the submitted move's digest | Recorded and not judged: the world grants no authority |
 | `DecisionCardLite::verb` | convertible | The variant of the native command | Looked up in the table |
 | `DecisionCardLite::args` | convertible | The fields of the native command | Decoded for the verb. Bytes that do not decode refuse 902 |
-| `DecisionCardLite::alternatives` | convertible | Part of the request digest | Recorded |
-| `DecisionCardLite::slots` | convertible | Part of the request digest | Recorded. Scoring forecasts is BD-159's work |
-| `DecisionCardLite::flip_conditions` | convertible | Part of the request digest | Recorded and never evaluated |
-| `DecisionCardLite::authority` | convertible | Part of the request digest | Recorded. The world never reads it as a grant |
+| `DecisionCardLite::alternatives` | convertible | Part of the submitted move's digest | Recorded |
+| `DecisionCardLite::slots` | convertible | Part of the submitted move's digest | Recorded. Scoring forecasts is BD-159's work |
+| `DecisionCardLite::flip_conditions` | convertible | Part of the submitted move's digest | Recorded and never evaluated |
+| `DecisionCardLite::authority` | convertible | Part of the submitted move's digest | Recorded. The world never reads it as a grant |
 | `DecisionCardLite::cites` | conflict | `ObservationCitation { channel, key, digest }`, checked again in Class 9 | See P6 |
 | `SeatAgent::wake` | convertible | `ActorWake` | The host calls it. The world never calls an agent |
 | `SeatAgent::wake.seat` | exact | `ActorWake::seat` | Copies it |
@@ -126,9 +126,9 @@ assignee.
 |---|---|---|---|---|
 | P1 | Give the port's method its own return type, `QueueReceipt { move_id, request: Digest32 }`, and rename it `submit` | One type and one signature; the plan's §34.7 names the method | None | Different digests, as above |
 | P2 | Say in the text of `Snapshot` that the bytes may be a handle that only the same runner can open | A comment | None. Real bytes need a durable format for the world, which `OPEN-OWN-18` holds back | The 32-byte digest |
-| P3 | `restore` returns `Result<(), Box<Refusal>>`, like the methods beside it | One signature | None: `SnapshotError` exists | The runner remembers the failure and every later call refuses 902 until a good restore |
-| P4 | The three money fields and `marks` become one field, `valuation: Option<Valuation>` | Four fields move into a struct; BD-159 and the marks beads read it | None | `close_period` refuses 902 and names the missing prices. The physical close still runs, through a method of the runner itself |
-| P5 | Define `CloseKey`: the digest of the head that the caller expects to close on | A comment; the plan has no definition | None: that check exists | The runner reads it so |
+| P3 | `restore` returns `Result<(), Box<Refusal>>`, like the methods beside it | One signature | None: `SnapshotError` exists | The runner remembers the failure. Until a good restore every call that can refuse does so with 902, `snapshot` returns an empty handle and `balances` the digest of nothing |
+| P4 | The three money fields and `marks` become one field, `valuation: Option<Valuation>` | Four fields move into a struct; BD-159 and the marks beads read it | None | `close_period` refuses 902 and names the missing prices. The physical closes run on the season's own calendar and are read through `Host::closes` |
+| P5 | Define `CloseKey`: the digest of the head that the caller expects to close on | A comment; the plan has no definition | None: that check exists | `close_period` refuses before it reads the key |
 | P6 | `observe` returns `ActorSnapshot`, which this crate already has; `cites` becomes `Vec<ObservationCitation>` | One signature and one field. `ObsRef` is a plain token that nothing defines | None | The runner gives each delivered observation the token `<channel>:<sample>:<revision>` and looks it up in the wake's snapshot. An unknown token refuses 510 |
 | P7 | `wake` needs no port that can move: pass `&dyn` of a trait with `observe` only | One small trait | None | `&dyn ActorPort` cannot call `apply_checked`, which needs `&mut`. The type already prevents it, by accident |
 
@@ -137,7 +137,7 @@ assignee.
 | | Code | Raised by | State |
 |---|---|---|---|
 | R1 | 903 `work_budget_exhausted` | `forl-runtime`, `forl-wire`, `forl-warrantd`, `forl-flowsheet` | `forl-world` is not registered. The plan's loop returns it from the runner (§25.3). `forl-flowsheet` raises it for work inside an interval; a stop between two boundaries has no raiser of its own, so the runner passes on `RunError::Stopped`'s code. **Open for the owner**, in `docs/owner/wk0_rulings.md` |
-| R2 | 510 `lookahead_violation`, subcase `observation` | `forl-observe` | Good: `check_citation` runs there and the world passes the refusal on |
+| R2 | 510 `lookahead_violation`, subcase `observation` | `forl-observe`, `forl-world` | Good. The runner refuses a token that was not delivered in its own name; `check_citation` in `forl-observe` checks the others again in Class 9 |
 | R3 | 702, 703, 704, 710 | `forl-world` among others | Good |
 | R4 | 902 `input_schema_unsupported` | `forl-world` among others | Good. It covers every "unavailable" row |
 | R5 | 711 `standing_order_without_trigger_or_expiry` | `forl-gym`, `forl-arena` | Good: the contract's `AdmissionError::refusal` names `forl-gym` as the raiser, and the runner passes it on in that name |

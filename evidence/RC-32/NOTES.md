@@ -8,11 +8,11 @@ a clean clone. x86-64 was not run.
 | All 200 five-day problems solve in both variants and pass the checker; medians under 20 and 50 ms | `windows.txt`: 5.4 ms for the planner, 19.2 ms for the ceiling |
 | Overflows at 5, 7 and 10 days | `windows.txt`: none in 1,200 solves |
 | Two 5-day blocks are never below the single optimum of 10 days, over 200 months with good, random and zero prices | `test_rc_32_horizon.txt`, `blocks_never_below_optimum`: 200 of 200 compared |
-| A 30-day ceiling takes under 2 s, and its distance from the best plan found is printed | `season.txt`: 0.18 s median, 0.31 s at most; 14.5% above the season that was played, 24.8% at most |
+| A 30-day ceiling takes under 2 s, and its distance from the best plan found is printed | `season.txt`: 0.18 s median, 0.31 s at most. The ceiling lies above the season that was played by 14.5% of what that season gained, 24.8% at most. Measured against the final value instead of the gain it is 8.5%, 12.4% at most |
 | The two-day case worked out by hand | `test_rc_32_horizon.txt`, `hand_case` |
 | The same inputs give the same digest and row order | `test_rc_32_horizon.txt`, `same_inputs_same_problem` |
 
-Where the 14.5% comes from: with yields that are known exactly the same ceiling is 3.4% above the played season. The rest is the price of
+Where the 14.5% comes from: with yields that are known to 1/1000 the same ceiling is 3.4% of the gain above the played season. The rest is the price of
 a yield range that the ceiling must cover and the planner cannot use. Tighter yield ranges help more than longer blocks.
 
 What this does not show:

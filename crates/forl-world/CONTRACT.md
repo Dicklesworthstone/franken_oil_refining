@@ -34,9 +34,8 @@ material logistics, not custody/title, sale accounting or shipment authority.
 Regression sources use independent carbon-mass and schedule expectations,
 check refinement by observations and requested stops, reject a drum one gram
 below its full-fill requirement, and compare the complete checkpoint before
-and after a failed receiving boundary. Rust targets have not been compiled or
-executed in this workspace; native validation awaits an authorized RCH/DSR
-host. No full bead, adaptive-approximation or scored-world claim is made.
+and after a failed receiving boundary. No full bead, adaptive-approximation or
+scored-world claim is made.
 
     cargo test --locked -p forl-world --test coker_campaign
     cargo run --locked -p forl-world --example coker_campaign -- 72 2000 300
@@ -85,8 +84,7 @@ that the work meter remains charged. Regression sources also cover delayed
 observation restoration, finite FIFO arrivals and period accounting, consumed
 event identities/frontiers, foreign lineage rejection and invalid cloning.
 
-Native compilation and execution have not been run for this change; the
-following checks require the authorized RCH/DSR host:
+The checks:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
@@ -130,7 +128,7 @@ Regression sources compare segmented and uninterrupted native decision runs,
 including real tank restrictions and same-tick conflicts, receipt identities and
 work charges. They also cover dynamically generated wakes, pending work beyond
 the horizon, same-time replay, cumulative limits and failure after a tentative
-wake. Native compilation/execution remain pending on the authorized runner:
+wake:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test advance_wake
@@ -180,8 +178,7 @@ staged. Source tests compare full physical, source, queue, clock, accounting and
 driver checkpoints at these refusals, as well as actual trace/origin closure,
 partial fronts, replay, same-tank batches and event permutation.
 
-These are source-reviewed development fixtures; native compilation and test
-execution remain pending on an authorized RCH/DSR host:
+These are development fixtures:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-tankage --test linefill
@@ -503,8 +500,7 @@ common sealed batch, with and without an intervening observation and stop.
 The scheduled example's period and anchor are included in the driver identity.
 The original fixed-interval plant example retains its one-step gas buffer.
 
-Formatting and independent source/arithmetic reviews are checked. Native
-Rust compilation and tests remain pending on an authorized RCH/DSR host:
+The tests:
 
     cargo test --locked -p forl-clock
     cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
@@ -555,7 +551,7 @@ The period_dispatch example combines two closes, cargo/lifting, heating derating
 and an operating-mode change. Regression sources exercise independent elemental
 oracles, physical holdups and sinks, attachment after historical intervals,
 excluded recycle guesses, one-versus-two closes, same-time cargo, rollback and
-native scheduler effect validation. Native execution remains pending:
+native scheduler effect validation:
 
     cargo test --locked -p forl-world --test period_accounting --test scheduled_periods
     cargo run --locked -p forl-world --example period_dispatch
@@ -610,8 +606,7 @@ typestate, method-qualified tests, human/gym authority and sealed observations
 remain separate plan work. BD-341.1 and BD-149.2 remain open.
 
 Source regression cases cover production through release and lift, timing,
-stale/spec-mismatched samples, replay, event order and complete rollback. Native
-compilation and execution remain pending on an authorized RCH/DSR host:
+stale/spec-mismatched samples, replay, event order and complete rollback:
 
     cargo test --locked -p forl-world --test boundary
     cargo run --locked -p forl-world --example product_release
@@ -647,7 +642,7 @@ boundary still follows the scheduler's complete rollback policy.
 
 Source regressions exercise utility outage/recovery, feed floors and maxima,
 fixed-rate changes, preserved history, stale decisions and forbidden topology or
-model changes. Native validation remains pending:
+model changes:
 
     cargo test --locked -p forl-flowsheet --test envelope_transition
     cargo test --locked -p forl-world --test envelope_transition
@@ -676,8 +671,7 @@ maintenance authority, inferred repair or tank thermal model.
 
 Source regressions cover native state/quality preservation, replay and chronology,
 all movement directions, actual-zero allocations, late rundown refusal, recovery,
-and simultaneous-event or false-observation rollback. Native execution remains
-pending on authorized RCH/DSR hosts:
+and simultaneous-event or false-observation rollback:
 
     cargo test --locked -p forl-tankage --test availability
     cargo test --locked -p forl-world --test tank_availability --test scheduled_availability
@@ -855,8 +849,7 @@ offtake, exact signed-carry/salt closure, one n-ary fill, permutation invariance
 opening-stock-only cyclic movements, late rollback including coverage, stale
 retry, Product release enforcement, stale generation, inherited segregation,
 tracked-origin mass and the following process interval's real consumption and
-chain continuation. Rust syntax, source/API review and independent integer
-witnesses are checked; native execution remains pending on an authorized worker:
+chain continuation, against independent integer witnesses:
 
     cargo test --locked -p forl-world --test boundary
 
@@ -925,7 +918,7 @@ continues that history. Characterized execution returns native updated profiles.
 This is physical execution of a bounded operational recipe, without issuing
 release coverage, custody/title, money settlement or planner qualification.
 The native tankage coverage and exact quality rules remain authoritative. The
-regression sources are checked statically; native validation remains pending:
+regressions:
 
     cargo test --locked -p forl-world --test blend_search --test blend_settlement
 
@@ -963,8 +956,8 @@ All exported oil in this fixture is explicitly Intermediate service. The
 replenished internal feed is also Intermediate and omits the original
 fixture-only feed coverage requirement after its generation becomes stale.
 No Product release requirement is bypassed, no coverage is minted, and no
-custody, title or commercial sale is claimed. Source/API, Rust syntax and
-independent integer calculations are checked; native execution remains pending:
+custody, title or commercial sale is claimed. The expected values are independent
+integer calculations:
 
     cargo test --locked -p forl-world --test replenished_dispatch
     cargo run --locked -p forl-world --example replenished_dispatch -- lift
@@ -999,10 +992,6 @@ On an authorized RCH worker or DSR build host:
 
     cargo test --locked -p forl-world --test settlement
     cargo run --locked -p forl-world --example plant_dispatch
-
-Source/API review, WASM formatting, Rust syntax parsing and independent arithmetic
-checks were completed. These native tests and the executable fixture require an
-authorized Rust build worker; they have not been compiled or run in this session.
 
 ## External wake, submission and checked application
 
@@ -1042,8 +1031,7 @@ the sealed ActorPort/RPC service, an authority grant, or a scored season.
 
 The regression sources cover the real external wake/apply loop, waiting and
 replay guards, input rollback, partial queue admission, charged work stops and
-snapshot continuation. Independent source/API review was completed. Native
-compilation and execution remain pending on an authorized RCH worker or DSR host:
+snapshot continuation:
 
     cargo test --locked -p forl-world --test interactive_dispatch
     cargo run --locked -p forl-world --example interactive_dispatch -- order
@@ -1087,8 +1075,7 @@ This is an in-memory execution path for BD-159.2 / BD-161. It does not establish
 the sealed ActorPort, authority service, durable obligation queue or qualified
 season runner. Regression sources cover mixed caps, canonical conflicts,
 frozen citations, lifecycle causality and rollback after native mutation.
-Source/API review was completed; native compilation and execution remain
-pending on an authorized RCH worker or DSR host:
+They run with:
 
     cargo test --locked -p forl-world --test command_admission
 
@@ -1143,8 +1130,7 @@ actor snapshots remain separate from mandatory payloads; they are not presented
 as bounded observation deltas. No new layer dependency or durable schema is
 introduced. Source regression coverage includes native notice classification,
 coalescing, budget isolation, replay, owner checks, capacity rollback and exact
-wake permissions. Native compilation and execution remain pending on an
-authorized RCH/DSR host:
+wake permissions:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests
@@ -1183,9 +1169,7 @@ Seven integration regression sources cover clock/notice coalescing, expiry at
 hour1.5 with newly generated publication and771g of native product, infeasible
 fallback delivery after the allowance is spent, immediate Class-9 acknowledgement,
 rollback after tentative delivery or acknowledgement, and snapshot forks/restore
-that preserve exact permissions, pending contexts and retained notices. Native
-compilation and execution have not been run here; these remain pending on the
-authorized runner:
+that preserve exact permissions, pending contexts and retained notices:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
@@ -1226,9 +1210,7 @@ forks. The actor digest includes only the delivered first page and metadata.
 
 Source regression cases cover seat/wake authentication before cursor handling,
 read-only retries, failed issuance rollback, stale cache rejection, continued
-notice-only command restrictions and evaluator identity of delivery limits.
-These cases have not been compiled or executed here: the required RCH/DSR
-runner was unavailable. Required native verification remains pending:
+notice-only command restrictions and evaluator identity of delivery limits:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-gym-contract --test observation_pages
@@ -1259,10 +1241,7 @@ continue through the independent inbox.
 evidence driving physical shutdown, unauthorized/invalid/stopped read inertness,
 frozen pages across Class 9 and later publication, old-wake rejection, independent
 forks and restore, hidden-future release twins, and complete boundary rollback
-when work or page/channel limits prevent issuance. Source and API review and
-whitespace checks completed. Native compilation and execution remain unperformed
-because the required RCH/DSR runner was unavailable; these are pending commands,
-not recorded passes:
+when work or page/channel limits prevent issuance:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test paged_wakes --test interactive_dispatch --test exception_wakes --test scheduled_orders
@@ -1310,8 +1289,7 @@ overlapping nonzero-latency service claim.
 Source cases cover response permutations, full roster coverage, role/seat/move
 order, malformed-last-batch rollback, duplicate and stale response rejection,
 participant bounds, explicit service declarations, metered retries and owned
-clone isolation. Source and whitespace review completed; native compilation
-and test execution remain pending because RCH/DSR was unavailable:
+clone isolation:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib decisions::rounds
@@ -1371,8 +1349,7 @@ the complete bridge or assert a qualification gate.
 Fifteen regression sources cover retry exhaustion, unchanged deliveries,
 deadline races, finality, authentication, independent arrival order, canonical
 identity, partial/complete replay, isolated forks, work-stop atomicity and host
-deadline handling. Source/API review and whitespace checks were completed;
-native compilation and execution remain pending on RCH/DSR:
+deadline handling:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --lib commands::tests::rounds
@@ -1417,8 +1394,7 @@ admission/boundary receipts, queues, clocks, physical inventories and outcomes.
 They also cover role/seat/index precedence, isolated partial collection, invalid
 and repeated responses, every admission work-stop position, duplicate-event and
 callback rollback, release of a claim after a 510 refusal, snapshot/fork/restore,
-and immutable per-seat observation access. Source/API and whitespace review
-completed; execution remains pending on the required RCH/DSR runner:
+and immutable per-seat observation access:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test concurrent_dispatch --test interactive_dispatch --test paged_wakes --test scheduled_observations
@@ -1441,8 +1417,7 @@ an identical retry. Wrapping test drivers forward physical boundary discovery.
 
 The runnable `timeout-hse`, `timeout-planner`, `all-timeouts` and `retry-hse`
 scenarios use injected host events; they are not a live RPC transport or a
-measurement of provider behavior. Source/API and whitespace checks completed;
-the following native checks remain pending on RCH/DSR:
+measurement of provider behavior. The checks:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test recovered_dispatch --test concurrent_dispatch
@@ -1482,8 +1457,7 @@ and expects actual hourly native batch edges, matching physical receipts,
 inventories and energy to the explicitly hourly run. It also covers intermediate
 events and stops, whole-edge rollback, boundary and work exhaustion, and invalid
 driver edges. `tests/scheduled_observations.rs` also exercises the Day-clock
-path through the actual observation adapter. These are regression expectations,
-with Rust compilation and execution pending on an authorized RCH/DSR host:
+path through the actual observation adapter:
 
     RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test --locked -p forl-world --test physical_boundaries --test scheduled_observations --test scheduled_batch_accumulator --test scheduling
 
@@ -1501,15 +1475,24 @@ verb do. `LANE` is `synthetic` and `GATE_ELIGIBLE` is false: nothing from this r
   bounded by the caller's budget; when it runs out the call refuses 903 and what was settled stays settled.
 - `apply_checked` runs one move at the wake's own instant through `DecisionCoordinator::queue_move`. Moves come in canonical order: role,
   seat, index. A refused move leaves the plant as it was. Once admitted it counts toward the seat's cap.
+- A move that is admitted and then cannot run is taken out again, and its seat may move once more.
+- `Host::moves` keeps every admitted move whole. The world acts on a card's verb, arguments and citations; it stores the alternatives,
+  slots, flip conditions and authority and never reads them. `Host::notices` holds everything a seat's standing orders have told it since
+  it last answered, for which `WakeSet` has no place.
+- Each order scope has a clock (`ScopePlan`). While an order holds the scope, its rule runs at every tick, before any seat wakes at that
+  instant. The scope's fallback runs when no rule applies or a reading is missing, and once when the order ends.
+- A clock wake that a seat asks for refuses 710 if the seat has no wakes left, and 702 if the clock does not tick again before the season
+  ends. A routine wake that reaches nobody for the same reason is listed in `Host::missed_wakes`.
 - `snapshot` returns a 32-byte handle that only the same runner can open. `restore` cannot report a failure, so after one every call
-  refuses 902 until a season is opened or restored.
+  that can refuse does so with 902 until a season is opened or restored, `snapshot` returns an empty handle and `balances` the digest
+  of nothing.
 - `close_period` refuses 902, because the world has no prices. So do purchases, handoffs, model updates and wakes on anything but a
-  clock. Nothing is dropped silently.
+  clock.
 - An order without an expiry or an escalation trigger refuses 711 in the name of `forl-gym`, as the contract's `AdmissionError` says.
 
 `tests/rc_09_runner.rs` plays a made-up month of 30 days through the trait alone, with the balance counted again from the stocks and from
-everything that crossed the fence. Unit rounding depends on where an interval is cut: 40 extra stops inside hours leave the feed drawn
-unchanged and move the products by up to 160 µmol.
+everything that crossed the fence (energy is read from the world's own totals). Unit rounding depends on where an interval is cut: 40
+extra stops inside hours move the feed tanks by 1 µmol and the products by less than 100 µmol of any element.
 
 ## Module Charter (L-9)
 

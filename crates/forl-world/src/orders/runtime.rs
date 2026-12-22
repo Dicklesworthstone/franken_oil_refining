@@ -568,6 +568,11 @@ impl NativeOrderRuntime {
         self.scopes.get(&scope).is_none_or(|state| state.blocked)
     }
 
+    /// Whether an order, or the fallback of one that has ended, still has something to run in this scope.
+    pub fn holds(&self, scope: OrderScope) -> bool {
+        self.scopes.get(&scope).is_some_and(|state| state.active.is_some() || state.pending_fallback.is_some())
+    }
+
     pub fn notices(&self, seat: &SeatId) -> Vec<OrderNotice> {
         let mut notices: Vec<_> = self.notices.values()
             .filter(|notice| &notice.seat == seat).cloned().collect();

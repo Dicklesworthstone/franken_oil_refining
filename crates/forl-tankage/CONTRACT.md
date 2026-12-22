@@ -143,8 +143,7 @@ does not close BD-341.1 or G-TANK-05.
 
 `tests/quality_release.rs` includes independent integer water and sulfur
 witnesses for delay, top-ups, two competing draws, replay, unrelated initial
-stocks, exact-grain failures, chronology and specification changes. Native Rust
-compilation and execution are pending on an authorized RCH/DSR host:
+stocks, exact-grain failures, chronology and specification changes:
 
     cargo test --locked -p forl-tankage --test quality_release --test exact_movements --test blending
     cargo test --locked -p forl-tankage --doc
@@ -214,7 +213,6 @@ an exact 1/10 maximum. Adding the contaminated heel makes the actual fraction
 
     cargo test --locked -p forl-tankage --test blending
 
-Native execution remains pending on an authorized RCH worker or DSR build host.
 This is the exact physical prerequisite of §20.6, not a complete BD-341
 certification implementation or a nonlinear blending optimizer.
 
@@ -290,7 +288,7 @@ itself.
 The source regressions cover true FIFO order, both-neighbor cuts, heterogeneous
 material, actual-child origins, single-grain rounding, integers beyond floating
 point precision, replay, identity exhaustion, late allocator failures and
-atomic rollback. Native execution remains pending on an authorized RCH/DSR host:
+atomic rollback:
 
     cargo test --locked -p forl-tankage --test linefill
 
@@ -380,7 +378,7 @@ declared geometric/mass envelope. Recovery is explicit; advancing time does not
 restore service. Outage calendars, maintenance authority and thermal consequences
 remain separate plan work. The source regressions cover preserved material and
 quality, all movement directions, chronology/replay, exact-zero draws and atomic
-blend refusal. Native validation remains pending on authorized RCH/DSR hosts:
+blend refusal:
 
     cargo test --locked -p forl-tankage --test availability
 

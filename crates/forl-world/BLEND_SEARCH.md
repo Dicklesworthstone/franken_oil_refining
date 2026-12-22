@@ -126,5 +126,4 @@ also cover independent atom closure with nonzero process holdup, exact coverage
 changes, unchanged sequence/energy state, stale head after an operating-mode
 change, intervening cargo, changed specifications and model grades, pinned
 physical contexts, retained profiles and subsequent logistics/process history.
-Native compilation and execution
-remain pending on the repository's authorized RCH/DSR build route.
+They run with the crate's tests.

@@ -1,0 +1,10 @@
+# command: cargo check --workspace --all-targets --locked; cargo test --workspace --exclude xtask --locked --no-fail-fast; cargo test -p xtask --locked --no-fail-fast
+# revision: 106da2bae5bf9f463637d4631d64d0920ffc9fe3; host: aarch64-apple-darwin; a summary of the two test logs
+== check
+   1     Finished `dev` profile [optimized + debuginfo] target(s) in 10.07s
+    Finished `test` profile [optimized + debuginfo] target(s) in 2m 33s
+== crates
+2229 passed 0 failed 0 ignored 321 targets
+== xtask
+365 passed 0 failed 0 ignored 23 targets
+done

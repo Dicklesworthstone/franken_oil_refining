@@ -1,11 +1,16 @@
 # RC-18.5: a stream remembers its own digest
 
 Commit `106da2bae5bf9f463637d4631d64d0920ffc9fe3`, native aarch64 macOS (14 cores, shared with other work), on a clean clone. x86-64 was not run.
+The first measurement ran at `9b8c68c`, an earlier build of the same change that is on no branch. Its code in `forl-stream`,
+`forl-tankage` and `forl-world` is that of `832d755`, the commit that landed.
+
+The bead asks for a script `rc_18_digest_cost.sh`. It was not written: `scripts/e2e/rc_12_speed_curve.sh OUT BEFORE` measures the same
+hour, compares it with an earlier reading and stops if a digest or a final state differs.
 
 | Criterion | Where it is shown |
 |---|---|
 | RC-12.1's digest list is identical at all three sizes | `test_rc_12_scaling.txt`: the 194 rows on record are produced again. `scripts/e2e/rc_12_speed_curve.sh` also compares the final states of all three plants with RC-12.1's and stops at a difference |
-| Every exact output in the workspace is unchanged | The whole suite at this commit: 2,229 tests in the crates and 365 in `xtask`, none failed, and no golden value was edited |
+| Every exact output in the workspace is unchanged | `suite.txt`, the whole suite at this commit: 2,229 tests in the crates and 365 in `xtask`, none failed. No golden value was edited |
 | At most 39 inventory digests an hour at the middle size | `second/table.md`, last column: 22 at every size. Before: 111 small, 727 middle and large |
 | The time before and after, at three sizes | `first/table.md` and `second/table.md`, columns "Before" and "Gain" |
 | 1,000 random runs find no difference | `test_rc_18_random_moves.txt`: 12,000 moves, of which 7,928 taken, 4,072 refused and 1,987 undone. A debug build computes every remembered digest again at each use and stops at a difference |

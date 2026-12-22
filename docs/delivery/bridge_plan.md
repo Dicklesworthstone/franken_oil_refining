@@ -356,7 +356,9 @@ are estimates, not measurements.
   control variate built from an uninformed holder. Prices have no drift, so that holder expects exactly zero. RC-31 proves a
   ceiling that no manager can beat on that seed, and checks every season's flows and money against it. The month is cut into
   blocks of 10 days, and stock carries a price across each cut; whatever the prices, the sum is a valid ceiling. In a test with
-  exact yields it lay 3.2% above the best possible gain on average, and rounding the yield limits adds 0.7 points. RC-27 tries
+  exact yields it lay 3.2% above the best possible gain on average, and rounding the yield limits adds 0.7 points. On RC-32's
+  plant, with blocks of 5 days, it lies 14.5% of the gain above a season that a 5-day planner played, and 3.4% when the yields are
+  known. RC-27 tries
   to cheat before anyone outside the project sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
@@ -364,7 +366,7 @@ are estimates, not measurements.
 - **Now:** RC-12.1 and RC-18.5 have landed. A stream remembers its digest, and no exact output changed. An hour of the full-size
   plant went from 21.3 ms to between 3.7 and 4.0, or from 19 to between 102 and 110 refinery-years per core-hour. With wide idle
   tanks only it went from 18.8 ms to between 1.3 and 1.5. The toy gained nothing. Half of the full-size hour is still hashing:
-  5,280 digests, and 83% of them repeat one from the same hour. `TankFarm::digest` also walks every quality release since the
+  5,280 digests, and 83% of them repeat an earlier one of the same run. `TankFarm::digest` also walks every quality release since the
   season began, so month 12 is 13% to 16% slower than month 1 at full size, and more than twice as slow on the toy.
 - **Target:** an upper bound above 300 at full size, predicted with an interval, and digests no longer the largest cost.
 - **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
