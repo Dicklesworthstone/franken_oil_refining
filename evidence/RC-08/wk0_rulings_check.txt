@@ -1,0 +1,18 @@
+{"kind": "self_test", "case": "honest", "findings": 0}
+{"kind": "self_test", "case": "plan table drifts", "findings": 1}
+{"kind": "self_test", "case": "state without a ruling", "findings": 2}
+{"kind": "self_test", "case": "letter that the ADR lacks", "findings": 1}
+{"kind": "self_test", "case": "open item recorded as ruled", "findings": 1}
+{"kind": "self_test", "case": "deferred above the count", "findings": 1}
+{"kind": "decision", "by": "Overdue since 2026-12-15", "decision": "Name an off-site store for the archive (BD-002, OPEN-DATA-03)", "state": "Default", "adr_rows": []}
+{"kind": "decision", "by": "2026-12-24", "decision": "Rule on files the publisher cannot serve (WK0 gap rule)", "state": "Ruled: ADR-030 E", "adr_rows": ["E"]}
+{"kind": "decision", "by": "2026-12-31", "decision": "Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`)", "state": "Allowed", "adr_rows": []}
+{"kind": "decision", "by": "2027-01-04", "decision": "Allow the round-1 captures (RC-05)", "state": "Allowed", "adr_rows": []}
+{"kind": "decision", "by": "Now", "decision": "Allow the weekly forecast round, and choose its host (RC-07)", "state": "Ruled: ADR-030 H", "adr_rows": ["H"]}
+{"kind": "decision", "by": "Now", "decision": "Rule A to D (RC-08)", "state": "Ruled: ADR-030 A, B, C, D", "adr_rows": ["A", "B", "C", "D"]}
+{"kind": "decision", "by": "Now", "decision": "Sign `BUDGET-AMEND` (BD-027)", "state": "Ruled: ADR-030 F", "adr_rows": ["F"]}
+{"kind": "decision", "by": "Soon", "decision": "Choose the remedy for five refusals whose verb comes later than the refusal (ADR-030, limits of B)", "state": "Default", "adr_rows": []}
+{"kind": "decision", "by": "Soon", "decision": "Name the build orchestrator (BD-026)", "state": "Default", "adr_rows": []}
+{"kind": "decision", "by": "Soon", "decision": "Confirm the reading of plan §49.3, and rule on errata E-WK0-01 and E-WK0-02", "state": "Default", "adr_rows": []}
+{"kind": "decision", "by": "After an off-site store is named", "decision": "Allow the first seal on archive data (RC-20.1)", "state": "Default", "adr_rows": []}
+{"kind": "summary", "check": "rulings packet consistency check", "decisions": 11, "findings": 0}
