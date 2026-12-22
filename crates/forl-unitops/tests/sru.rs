@@ -157,7 +157,7 @@ fn assert_closed(
         nmol(&run.tail_gas, H2S) + nmol(&run.tail_gas, SO2) + nmol(&run.recovered_sulfur, S)
     );
     assert_eq!(nmol(&run.tail_gas, S), 0);
-    for (&ix, _) in run.recovered_sulfur.rows() {
+    for &ix in run.recovered_sulfur.rows().keys() {
         assert!(ix == S || nmol(&run.recovered_sulfur, ix) == 0);
     }
     for report in &run.stages {

@@ -193,6 +193,10 @@ fn feed(
     })
 }
 
+#[allow(
+    clippy::too_many_arguments,
+    reason = "each argument is a separate declared input of the operation"
+)]
 fn audit(
     unit: &str,
     rung: Rung,

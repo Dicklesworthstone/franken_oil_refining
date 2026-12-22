@@ -1,3 +1,8 @@
+#![allow(
+    clippy::excessive_precision,
+    reason = "the reference values keep every digit of their source"
+)]
+
 use forl_types::{C1Float, Encoder, SimDurationNs};
 use forl_unitops::fouling::{FoulingCard, FoulingConditions, FoulingError, FoulingForm};
 

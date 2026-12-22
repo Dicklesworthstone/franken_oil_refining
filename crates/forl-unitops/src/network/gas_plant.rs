@@ -448,11 +448,11 @@ impl<'a> FractionatorKernel<'a> {
         let mut output = KernelOutput::transfer(vec![
             ProcessStream {
                 inventory: products.distillate,
-                enthalpy: distillate_liquid.enthalpy.clone(),
+                enthalpy: distillate_liquid.enthalpy,
             },
             ProcessStream {
                 inventory: products.bottoms,
-                enthalpy: bottoms_liquid.enthalpy.clone(),
+                enthalpy: bottoms_liquid.enthalpy,
             },
         ]);
         output.heat_into_unit_j = required_heat_j;
@@ -552,7 +552,7 @@ fn encode_molar_basis(
 fn rounded_service(value: f64) -> Result<u64, GasPlantKernelError> {
     let rounded = value.round_ties_even();
     // u64::MAX rounds upward to 2^64 in binary64: the upper endpoint is exclusive.
-    if rounded.is_finite() && rounded >= 0.0 && rounded < 18_446_744_073_709_551_616.0 {
+    if rounded.is_finite() && (0.0..18_446_744_073_709_551_616.0).contains(&rounded) {
         Ok(rounded as u64)
     } else {
         Err(GasPlantKernelError::Overflow)

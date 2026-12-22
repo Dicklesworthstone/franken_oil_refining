@@ -366,11 +366,9 @@ impl AmineRegeneratorCard {
             // The product fits u128: removable and the supplied inventory
             // are independently at most u64::MAX. If steam demand is larger,
             // min(supplied, demand) still has that same bound.
-            let scaled = if steam_required_nmol == 0 {
-                0
-            } else {
-                removable * supplied.min(steam_required_nmol) / steam_required_nmol
-            };
+            let scaled = (removable * supplied.min(steam_required_nmol))
+                .checked_div(steam_required_nmol)
+                .unwrap_or(0);
             let removed_nmol = u64::try_from(scaled / 1000 * 1000).map_err(|_| Overflow)?;
             transfers.insert(component, removed_nmol);
             acids.push(RegeneratedAcid {

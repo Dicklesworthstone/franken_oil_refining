@@ -514,14 +514,13 @@ impl PsaCard {
             route[Draw::AtmosphericResidue as usize] = tail_weight;
             routes.push((FeedAccount::Component(component), route));
         }
-        if let Some(maximum_nmol) = self.maximum_feed_nmol {
-            if feed_total_nmol > maximum_nmol {
+        if let Some(maximum_nmol) = self.maximum_feed_nmol
+            && feed_total_nmol > maximum_nmol {
                 return Err(CapacityExceeded {
                     actual_nmol: feed_total_nmol,
                     maximum_nmol,
                 });
             }
-        }
         let split = CutCard::new(layout, routes)
             .map_err(Route)?
             .run(layout, feed)

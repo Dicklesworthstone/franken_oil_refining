@@ -274,7 +274,7 @@ fn coarse_material_split_refuses_phantom_enthalpy_on_empty_leg() {
     };
     let splitter = ExactSplitter::new(card(r), vec![1, 1]).unwrap();
     let error = splitter
-        .evaluate(&layout, &[input.clone()], &[])
+        .evaluate(&layout, std::slice::from_ref(&input), &[])
         .unwrap_err();
     assert_eq!(error, NetworkKernelError::EnergyOnEmptyOutlet(1));
     assert_eq!(error.refusal_code(), Some(106));
@@ -452,6 +452,6 @@ fn empty_inlet_with_phantom_energy_refuses_in_both_standalone_kernels() {
         inventory: empty,
         enthalpy: total(r, 0),
     };
-    let result = splitter.evaluate(&layout, &[zero.clone()], &[]).unwrap();
+    let result = splitter.evaluate(&layout, std::slice::from_ref(&zero), &[]).unwrap();
     assert_eq!(result.outlets, vec![zero; 2]);
 }

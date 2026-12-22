@@ -62,7 +62,7 @@ fn actual_desalter_and_stripper_outputs_give_the_independent_train_answer() {
     );
     let external = StreamInventory::mix(&value.layout, &value.external_products()).unwrap();
     let atoms = external.elements(&value.layout).unwrap();
-    for atomic_number in 0..119 {
+    for (atomic_number, &actual) in atoms.atoms_nmol.iter().enumerate() {
         let expected = match atomic_number {
             1 => 64_220_128_000,
             6 => 9_540_000_000,
@@ -73,7 +73,7 @@ fn actual_desalter_and_stripper_outputs_give_the_independent_train_answer() {
             _ => 0,
         };
         assert_eq!(
-            atoms.atoms_nmol[atomic_number], expected,
+            actual, expected,
             "atomic number {atomic_number}"
         );
     }

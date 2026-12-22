@@ -26,6 +26,10 @@ use forl_types::{Digest32, Encoder, SimTimeNs, UnitCardId, UnitCardRef, UnitId};
 use forl_unitops::desalter::{DesalterError, DesalterProducts};
 use forl_unitops::sws::{SwsError, SwsProducts};
 use forl_unitops::wastewater::{WastewaterError, WastewaterProducts};
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use material::{BENZENE, H2S, NH3, OIL, WATER};
 
 #[derive(Clone, Copy, Debug)]

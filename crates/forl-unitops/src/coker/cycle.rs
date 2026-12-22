@@ -196,7 +196,7 @@ impl DrumBankCycle {
             .map(|offset| SimDurationNs(offset.0.rem_euclid(period)))
             .collect();
         let fill = i128::from(timing.duration(DrumPhase::Fill).0);
-        for (pair, drums) in offsets.chunks_exact(2).enumerate() {
+        for (pair, drums) in offsets.as_chunks::<2>().0.iter().enumerate() {
             let separation = (i128::from(drums[1].0) - i128::from(drums[0].0))
                 .rem_euclid(i128::from(period));
             if separation < fill || i128::from(period) - separation < fill {

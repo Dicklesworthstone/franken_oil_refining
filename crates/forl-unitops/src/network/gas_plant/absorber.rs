@@ -347,11 +347,11 @@ impl<'a> AbsorberKernel<'a> {
         let mut output = KernelOutput::transfer(vec![
             ProcessStream {
                 inventory: products.residue_gas,
-                enthalpy: residue_caloric.enthalpy.clone(),
+                enthalpy: residue_caloric.enthalpy,
             },
             ProcessStream {
                 inventory: products.rich_liquid,
-                enthalpy: rich_caloric.enthalpy.clone(),
+                enthalpy: rich_caloric.enthalpy,
             },
         ]);
         output.heat_into_unit_j = required_heat_j;

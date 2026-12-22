@@ -314,7 +314,7 @@ fn binary_o17_products_use_real_reboiler_and_condenser_at_zero_net_heat() {
     let kernel = f.kernel(operation());
     let feed = f.feed(1_000_000, 300.0);
     let run = kernel
-        .evaluate_with_report(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     let d = &run.output.outlets[0];
     let b = &run.output.outlets[1];
@@ -349,7 +349,7 @@ fn reflux_consumes_gross_services_without_changing_the_requested_separation() {
     let feed = f.feed(1_000_000, 300.0);
     let low = f
         .kernel(operation())
-        .evaluate_with_utilities(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_utilities(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     let mut op = operation();
     op.column.reflux_ratio = 3.0;
@@ -373,7 +373,7 @@ fn different_product_states_and_actual_inlet_heat_determine_net_duty() {
     let kernel = f.kernel(op);
     let feed = f.feed(1_000_000, 310.0);
     let run = kernel
-        .evaluate_with_report(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     // Cp=2000 J/kg/K. D=0.0447 kg, B=0.0573 kg, feed=0.102 kg.
     assert_eq!(
@@ -404,13 +404,13 @@ fn gross_limits_are_inclusive_and_cannot_be_cancelled_by_the_opposite_service() 
     exact.maximum_reboiler_j = 59_228;
     exact.maximum_condenser_j = 59_228;
     f.kernel(exact)
-        .evaluate_with_utilities(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_utilities(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     let mut heating_short = exact;
     heating_short.maximum_reboiler_j -= 1;
     let err = f
         .kernel(heating_short)
-        .evaluate(&f.layout, &[feed.clone()], &[])
+        .evaluate(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap_err();
     assert!(matches!(
         err,
@@ -458,7 +458,7 @@ fn integrated_actual_molecules_and_rounding_drive_service_totals() {
     .unwrap();
     let feed = f.stream(stock.clone(), 300.0);
     let run = kernel
-        .evaluate_with_report(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     assert_eq!(
         StreamInventory::mix(
@@ -497,7 +497,7 @@ fn attributed_elements_ash_bound_chlorine_and_free_salts_retain_their_accounts()
     let feed = f.stream(stock.clone(), 300.0);
     let kernel = f.kernel(operation());
     let run = kernel
-        .evaluate_with_report(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     let bottoms = &run.output.outlets[1].inventory;
     assert_eq!(bottoms.rows().get(&HEAVY), heavy.rows().get(&HEAVY));
@@ -582,13 +582,13 @@ fn gross_duties_can_exceed_i64_while_net_remains_representable() {
     op.column.reflux_ratio = 500_000.0;
     let kernel = f.kernel(op);
     let run = kernel
-        .evaluate_with_utilities(&f.layout, &[feed.clone()], &[])
+        .evaluate_with_utilities(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
     assert!(run.utilities.heating_j > i64::MAX as u64);
     assert_eq!(run.utilities.heating_j, run.utilities.cooling_j);
     assert_eq!(run.output.heat_into_unit_j, 0);
     run.utilities.check(&run.output).unwrap();
-    f.audit(&kernel, &[feed.clone()], &run.output);
+    f.audit(&kernel, std::slice::from_ref(&feed), &run.output);
     op.column.reflux_ratio = 1_000_000.0;
     assert!(matches!(
         f.kernel(op).evaluate(&f.layout, &[feed], &[]),
@@ -604,7 +604,7 @@ fn unattainable_stages_reflux_and_unmodelled_cooling_refuse_without_outputs() {
     op.column.installed_theoretical_stages = 6.0;
     let err = f
         .kernel(op)
-        .evaluate(&f.layout, &[feed.clone()], &[])
+        .evaluate(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap_err();
     assert!(matches!(
         err,
@@ -614,7 +614,7 @@ fn unattainable_stages_reflux_and_unmodelled_cooling_refuse_without_outputs() {
     op = operation();
     op.column.reflux_ratio = 1.0;
     assert!(matches!(
-        f.kernel(op).evaluate(&f.layout, &[feed.clone()], &[]),
+        f.kernel(op).evaluate(&f.layout, std::slice::from_ref(&feed), &[]),
         Err(GasPlantKernelError::Native(GasPlantError::Fug(
             FugError::InfeasibleReflux
         )))

@@ -603,7 +603,7 @@ fn bound_chlorine_without_a_bulk_row_still_has_material_and_caloric_mass() {
     )
     .unwrap();
     let run = kernel
-        .evaluate_with_report(&f.layout, &[input.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&input), &[])
         .unwrap();
     assert!(
         run.output
@@ -684,7 +684,7 @@ fn signed_species_carry_is_split_before_caloric_rounding_and_receipts_survive() 
     )
     .unwrap();
     let run = kernel
-        .evaluate_with_report(&f.layout, &[input.clone()], &[])
+        .evaluate_with_report(&f.layout, std::slice::from_ref(&input), &[])
         .unwrap();
     assert_eq!(nmol(&run.output.outlets[0], METHANE), 2);
     assert_eq!(nmol(&run.output.outlets[1], METHANE), 1);

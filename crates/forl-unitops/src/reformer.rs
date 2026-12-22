@@ -488,11 +488,10 @@ impl ReformerCard {
             }
         }
         for account in naphtha.traces().keys() {
-            if let TraceAccount::OrganicChlorine(component) = account {
-                if !self.config.feed_classes.contains_key(component) {
+            if let TraceAccount::OrganicChlorine(component) = account
+                && !self.config.feed_classes.contains_key(component) {
                     return Err(UncharacterizedFeed(*component));
                 }
-            }
         }
         if recycle
             .rows()

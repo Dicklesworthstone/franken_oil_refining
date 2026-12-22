@@ -117,7 +117,7 @@ fn signed_carries_and_subquantum_accounts_close_without_negative_children() {
                 [(TraceAccount::Mercury, amount)],
             )
             .unwrap();
-            let result = card.run(&f.layout, &f.weights, &[feed.clone()]).unwrap();
+            let result = card.run(&f.layout, &f.weights, std::slice::from_ref(&feed)).unwrap();
             close(&f, &[feed], &result);
             for stream in [
                 &result.effluent,
@@ -159,7 +159,7 @@ fn a_trace_only_bound_oil_account_keeps_its_recovery() {
     .unwrap();
     let result = WastewaterCard::new(&f.layout, &f.weights, f.specification())
         .unwrap()
-        .run(&f.layout, &f.weights, &[feed.clone()])
+        .run(&f.layout, &f.weights, std::slice::from_ref(&feed))
         .unwrap();
     assert_eq!(
         result.effluent.traces()[&TraceAccount::OrganicChlorine(OIL)],

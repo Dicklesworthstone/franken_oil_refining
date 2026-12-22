@@ -537,14 +537,13 @@ impl CombustionCard {
                 .checked_add(u128::try_from(nmol(feed, component)?).map_err(|_| Overflow)?)
                 .ok_or(Overflow)?;
         }
-        if let Some(maximum_nmol) = self.domain.maximum_feed_nmol {
-            if total_nmol > maximum_nmol {
+        if let Some(maximum_nmol) = self.domain.maximum_feed_nmol
+            && total_nmol > maximum_nmol {
                 return Err(CapacityExceeded {
                     actual_nmol: total_nmol,
                     maximum_nmol,
                 });
             }
-        }
         let oxygen_available_nmol = nmol(feed, self.species.oxygen)?;
         let mut oxygen_remaining_nmol = oxygen_available_nmol;
         let mut oxygen_demand_nmol = 0i128;

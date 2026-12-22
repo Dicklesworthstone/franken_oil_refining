@@ -226,11 +226,13 @@ fn scaling_inventory_and_duration_preserves_the_operating_point() {
 fn spreading_fixed_material_over_twice_the_time_halves_thermal_rates() {
     // A supplied development envelope isolates rate scaling: no fixed heat
     // loss, cooler duty or independently supplied dispersion-steam flow.
-    let mut card = FccL1Card::default();
-    card.regen_heat_loss_kw = 0.0;
-    card.t_rg_min_k = 848.15;
-    card.t_rg_max_k = 1250.0;
-    card.max_cat_to_oil = 100.0;
+    let card = FccL1Card {
+        regen_heat_loss_kw: 0.0,
+        t_rg_min_k: 848.15,
+        t_rg_max_k: 1250.0,
+        max_cat_to_oil: 100.0,
+        ..FccL1Card::default()
+    };
     let weights = atomic_weights();
     let mut input = nominal_input();
     input.steam_kg_s = 0.0;
@@ -302,8 +304,7 @@ fn realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat() 
         RegeneratorMode::FullBurn { co_to_co2_ratio: 0.005, excess_o2_frac: 0.02 },
         RegeneratorMode::PartialBurn { co_to_co2_ratio: 0.25 },
     ] {
-        let mut card = FccL1Card::default();
-        card.mode = mode;
+        let card = FccL1Card { mode, ..FccL1Card::default() };
         let mut input = nominal_input();
         input.residence_s = 4.0;
         let out = card.solve(&input, &weights).unwrap();
@@ -401,8 +402,7 @@ fn invalid_kinetics_and_air_composition_are_rejected_before_solving() {
         }
     }
     for value in [0.0, -0.1, 1.01, f64::NAN, f64::INFINITY] {
-        let mut card = FccL1Card::default();
-        card.air_oxygen_mass_frac = value;
+        let card = FccL1Card { air_oxygen_mass_frac: value, ..FccL1Card::default() };
         assert!(matches!(card.solve(&nominal_input(), &weights),
             Err(FccError::InvalidCard { .. })));
     }
@@ -538,8 +538,7 @@ fn invalid_kinetics_and_kelvin_limits_refuse() {
         card.kinetics.e14_j_mol = bad;
         assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
     }
-    let mut card = FccL1Card::default();
-    card.t_rg_min_k = -1.0;
+    let card = FccL1Card { t_rg_min_k: -1.0, ..FccL1Card::default() };
     assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
     let mut card = FccL1Card::default();
     card.kinetics.k14_0 = f64::MAX;

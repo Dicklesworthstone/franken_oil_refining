@@ -104,6 +104,10 @@ pub struct AbsorberProducts {
 /// Kremser card. The phase flow ratio comes from these inventories on the same interval.
 /// This slice retains the nonvolatile solvent; it does not model solvent evaporation
 /// or desorption from an already loaded lean inlet.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "each argument is a separate declared input of the operation"
+)]
 pub fn absorb_inventory(
     layout: &ComponentLayout,
     weights: &AtomicWeights,

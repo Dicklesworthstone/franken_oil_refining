@@ -252,7 +252,7 @@ impl<'a> CduKernel<'a> {
                 .ok_or(CduKernelError::Overflow)?;
             outlets.push(ProcessStream {
                 inventory,
-                enthalpy: evaluation.enthalpy.clone(),
+                enthalpy: evaluation.enthalpy,
             });
             evaluations.push(evaluation);
         }

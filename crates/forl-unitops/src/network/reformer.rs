@@ -205,8 +205,8 @@ impl<'a> ReformerKernel<'a> {
             return Err(HydrogenNotInGas);
         }
         for (index, coordinate) in reactor.reactions().coordinates().iter().enumerate() {
-            if let ReactionCoordinate::Species(component) = coordinate {
-                if !gases.contains(component)
+            if let ReactionCoordinate::Species(component) = coordinate
+                && !gases.contains(component)
                     && !lpg.contains(component)
                     && reactor
                         .reactions()
@@ -216,7 +216,6 @@ impl<'a> ReformerKernel<'a> {
                 {
                     return Err(MissingProductRoute(*component));
                 }
-            }
         }
         let mut parameters = Encoder::new();
         parameters.field(reactor.reactions().digest().as_bytes());

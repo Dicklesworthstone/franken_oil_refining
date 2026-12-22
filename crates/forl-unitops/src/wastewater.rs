@@ -282,10 +282,8 @@ impl WastewaterCard {
         // retain ownership of zero/overflow denominator refusals.
         for row in specification.recoveries.values_mut() {
             let divisor = gcd(gcd(row[0], row[1]), row[2]);
-            if divisor != 0 {
-                for part in row {
-                    *part /= divisor;
-                }
+            for part in row {
+                *part = part.checked_div(divisor).unwrap_or(*part);
             }
         }
         let route = CutCard::new(

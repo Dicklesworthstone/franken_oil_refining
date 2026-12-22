@@ -349,8 +349,8 @@ impl Solver<'_> {
             ));
         }
         self.check_bracket(&low, &high)?;
-        if let Some((card, lower_p, upper_p)) = pure {
-            if lower_p <= c.pressure_pa && c.pressure_pa <= upper_p {
+        if let Some((card, lower_p, upper_p)) = pure
+            && lower_p <= c.pressure_pa && c.pressure_pa <= upper_p {
                 let (temperature_k, mut receipt) = self.saturation(card, lower_p, upper_p)?;
                 let liquid = self.evaluate(temperature_k, Some(0))?;
                 let vapor = self.evaluate(temperature_k, Some(c.recovery_denominator))?;
@@ -372,7 +372,6 @@ impl Solver<'_> {
                 }
                 return self.fraction_solve(temperature_k, receipt, liquid, vapor);
             }
-        }
         self.temperature_solve(low, high)
     }
 }

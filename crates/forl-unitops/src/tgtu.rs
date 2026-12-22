@@ -530,14 +530,13 @@ impl TgtuCard {
             let amount = u128::try_from(nmol(feed, component)?).map_err(|_| Overflow)?;
             total_nmol = total_nmol.checked_add(amount).ok_or(Overflow)?;
         }
-        if let Some(maximum_nmol) = self.domain.maximum_feed_nmol {
-            if total_nmol > maximum_nmol {
+        if let Some(maximum_nmol) = self.domain.maximum_feed_nmol
+            && total_nmol > maximum_nmol {
                 return Err(CapacityExceeded {
                     actual_nmol: total_nmol,
                     maximum_nmol,
                 });
             }
-        }
         let hydrogen_available_nmol = nmol(feed, self.species.hydrogen)?;
         let water_available_nmol = nmol(feed, self.species.water)?;
         let mut hydrogen_remaining = hydrogen_available_nmol;

@@ -115,7 +115,7 @@ fn ordered(range: [f64; 2]) -> bool {
 }
 
 fn floor_joules(value: f64) -> Result<u64, CoolingWaterError> {
-    if value.is_finite() && value >= 0.0 && value < 9_223_372_036_854_775_808.0 {
+    if value.is_finite() && (0.0..9_223_372_036_854_775_808.0).contains(&value) {
         Ok(value.trunc() as u64)
     } else {
         Err(CoolingWaterError::Overflow)

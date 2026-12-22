@@ -757,8 +757,8 @@ impl FccL1Card {
                                 bracket = Some((temperature, temperature, residual, residual));
                                 break;
                             }
-                            if let Some((last_temperature, last_residual)) = previous {
-                                if last_residual.is_sign_positive() != residual.is_sign_positive() {
+                            if let Some((last_temperature, last_residual)) = previous
+                                && last_residual.is_sign_positive() != residual.is_sign_positive() {
                                     bracket = Some((
                                         last_temperature,
                                         temperature,
@@ -767,7 +767,6 @@ impl FccL1Card {
                                     ));
                                     break;
                                 }
-                            }
                             previous = Some((temperature, residual));
                         }
                         Err(FccError::MaterialInfeasible { .. }) => previous = None,

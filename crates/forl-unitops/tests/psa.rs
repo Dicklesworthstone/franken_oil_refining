@@ -210,6 +210,10 @@ fn hydrogen_recovery_is_conservative_at_coarse_grain() {
     assert_eq!(result.product_purity(), Some(1.0));
 }
 
+#[allow(
+    clippy::assertions_on_constants,
+    reason = "the assertion states the arithmetic that this test relies on"
+)]
 #[test]
 fn post_split_purity_rejects_a_coarse_product_that_continuous_recovery_would_pass() {
     let layout = layout();
