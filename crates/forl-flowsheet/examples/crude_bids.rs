@@ -1,6 +1,8 @@
 //! Two competing spot cargo offers valued against forward product netbacks.
 //! A light commitment runs in period one. The candidate can wait in its
 //! own tank until period two, when the coker is down. All data are synthetic.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "crude_slate.rs"]
 pub mod slate;

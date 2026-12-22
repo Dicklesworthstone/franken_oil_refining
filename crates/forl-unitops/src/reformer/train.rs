@@ -31,24 +31,25 @@ pub const fn index(lump: Lump) -> usize {
     }
 }
 
-/// Kilograms per kilomole.
+/// Kilograms per kilomole. numbers: exact (atomic masses)
 pub fn molar_mass(lump: Lump) -> f64 {
     let [carbon, hydrogen] = lump.atoms();
     12.011 * f64::from(carbon) + 1.008 * f64::from(hydrogen)
 }
 
-/// The pilot and refinery runs behind the laws span these inlet temperatures and pressures.
+/// Where the laws may be used. The two plants of `tests/plant_reformer.rs` ran at 774 to 789 K and 1,037 to 2,857 kPa, and
+/// Ancheyta and Aguilar's pilot runs at 500 psig (3,549 kPa). numbers: invented (a little wider than these)
 pub const INLET_RANGE_K: [f64; 2] = [750.0, 800.0];
-pub const PRESSURE_RANGE_KPA: [f64; 2] = [1000.0, 3600.0];
+pub const PRESSURE_RANGE_KPA: [f64; 2] = [1000.0, 3600.0]; // numbers: invented (as above)
 /// Cracking makes heat. A bed that passes this temperature is running away from the range of the data.
-pub const HOTTEST_K: f64 = 815.0;
+pub const HOTTEST_K: f64 = 815.0; // numbers: invented (between the hottest bed of the data and a runaway)
 
 /// Where the printed rates hold.
-pub const BASE_K: f64 = 766.0;
+pub const BASE_K: f64 = 766.0; // numbers: published (Ancheyta and Aguilar 1994)
 /// 300 psig.
-pub const BASE_KPA: f64 = 2169.75;
-const GAS_CONSTANT_CAL: f64 = 1.987_204_259;
-const KPA_PER_ATM: f64 = 101.325;
+pub const BASE_KPA: f64 = 2169.75; // numbers: exact
+const GAS_CONSTANT_CAL: f64 = 1.987_204_259; // numbers: exact
+const KPA_PER_ATM: f64 = 101.325; // numbers: exact
 const STEPS_PER_BED: usize = 200;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,7 +65,7 @@ pub enum StepClass {
 }
 
 impl StepClass {
-    /// Kilocalories per mole.
+    /// Kilocalories per mole. numbers: published (Processes 2019, 7, 192, Table 3)
     pub const fn activation(self) -> f64 {
         match self {
             Self::Dehydrogenation | Self::Hydrogenation => 30.0,
@@ -74,6 +75,7 @@ impl StepClass {
         }
     }
 
+    // numbers: published (Processes 2019, 7, 192, Table 3)
     pub const fn pressure_exponent(self) -> f64 {
         match self {
             Self::Cyclization => -0.7,
@@ -104,7 +106,7 @@ impl KraneStep {
     }
 }
 
-/// The steps whose printed rate is not zero.
+/// The steps whose printed rate is not zero. numbers: published (Processes 2019, 7, 192, Table 2, after Krane 1959)
 pub fn krane_steps() -> Vec<KraneStep> {
     use Lump::{Aromatic as A, Naphthene as N, Paraffin as P};
     use StepClass::*;
@@ -198,7 +200,7 @@ pub struct SmithRates {
 }
 
 impl SmithRates {
-    /// Smith's temperatures are in degrees Rankine.
+    /// Smith's temperatures are in degrees Rankine. numbers: published (Smith 1959, in Varela 1971, pp. 17-18)
     pub fn at_rankine(t: f64) -> Self {
         Self {
             dehydrogenation: det::exp(23.21 - 34_750.0 / t),
@@ -295,6 +297,7 @@ impl Kinetics {
                     made[0] += step.hydrogen() * extent;
                 }
             }
+            // numbers: exact (degrees Rankine, atoms)
             Self::Smith { atm } => {
                 let k = SmithRates::at_rankine(1.8 * kelvin);
                 let share = flows.map(|f| f.max(0.0));
@@ -405,7 +408,7 @@ pub fn run_train(
         let mut kelvin = bed.inlet_k;
         let mut slope = |at: &Flows| {
             kelvin = temperature(gas, at, heat, kelvin)?;
-            within("bed temperature (K)", kelvin, [300.0, HOTTEST_K])?;
+            within("bed temperature (K)", kelvin, [300.0, HOTTEST_K])?; // numbers: exact (the gas data begin here)
             Ok::<_, ReformerError>(kinetics.made(kelvin, at))
         };
         for _ in 0..STEPS_PER_BED {
@@ -413,7 +416,7 @@ pub fn run_train(
             let b = slope(&moved(&flows, step / 2.0, &a))?;
             let c = slope(&moved(&flows, step / 2.0, &b))?;
             let d = slope(&moved(&flows, step, &c))?;
-            let mean = std::array::from_fn(|i| (a[i] + 2.0 * (b[i] + c[i]) + d[i]) / 6.0);
+            let mean = std::array::from_fn(|i| (a[i] + 2.0 * (b[i] + c[i]) + d[i]) / 6.0); // numbers: solver
             flows = moved(&flows, step, &mean);
         }
         outlets.push(BedOutlet {

@@ -119,10 +119,10 @@ changed but nonbinding constraint or interval changes evidence identity even
 when the physical output is unchanged. A refusal publishes no physical state
 or successful receipt, and attempted kernel work remains charged.
 
-The regression source covers exact subdivisions, extreme/negative times,
-shared overload, rate feed bounds, missing/invalid intervals, zero-demand
-evidence, builder composition and sequence pinning. Native compilation and
-test execution remain pending on an authorized RCH/DSR host:
+The regression source covers exact subdivisions, extreme/negative times, shared
+overload, rate feed bounds, missing/invalid intervals, zero-demand evidence,
+builder composition and sequence pinning. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph rates
     cargo test --locked -p forl-flowsheet --test bd_120_sequence
@@ -156,8 +156,8 @@ idempotent, and an empty set removes only the floors from identity; any shared
 utility capacities remain bound.
 Underlying kernel and reaction-card identities are not rebound.
 
-Seven regression cases are source-reviewed and Rust syntax-checked. Compile
-and execution evidence remains pending on an authorized RCH/DSR host:
+Seven regression cases are source-reviewed and Rust syntax-checked. They run in
+the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph envelopes
 
@@ -210,12 +210,11 @@ replacing or clearing one constraint set preserves the other. Capacity, kind,
 passport and complete membership are bound into the graph and receipt digests;
 underlying kernel and reaction-card identities are unchanged.
 
-Ten regression cases cover shared overload, exact boundaries, separate
-heat/work directions, i64 extrema and i128 totals, outages, numerical recycle
-warmup, invalid configurations, canonical identities, receipt binding and
-validated external-port projections. Independent integer arithmetic and
-source/API review are complete. Native compilation and execution remain
-pending on an authorized RCH worker or DSR build host:
+Ten regression cases cover shared overload, exact boundaries, separate heat/work
+directions, i64 extrema and i128 totals, outages, numerical recycle warmup,
+invalid configurations, canonical identities, receipt binding and validated
+external-port projections. Independent integer arithmetic and source/API review
+are complete. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph utilities
 
@@ -242,10 +241,11 @@ reduces generated water to 4.110384 mol, while the oxygen-shortage case gives
 
 Eight regressions independently project all H/C/N/O/S atoms at the external
 boundary and test actual fuel, oxygen, water and nameplate limits, priority
-competition, independent SWS heating capacity and deterministic receipts.
-Cold standby at absent fuel or oxygen is an explicitly supplied fixture state,
-not an inferred flame or transient shutdown model. Source/API, syntax and
-integer/caloric witnesses are checked; native execution remains pending:
+competition, independent SWS heating capacity and deterministic receipts. Cold
+standby at absent fuel or oxygen is an explicitly supplied fixture state, not an
+inferred flame or transient shutdown model. Source/API, syntax and
+integer/caloric witnesses are checked. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test network_boiler_stripping
     cargo run --locked -p forl-flowsheet --example boiler_stripping
@@ -279,9 +279,9 @@ Nine integration regressions cover those operating consequences, independent
 external H2O/H2S/NH3 closure, exact heat and energy witnesses, shared-heat limits,
 outages, finite-grain feed amounts and repeatability. All source, temperature,
 phase-routing and recovery data are synthetic. No IF97 evaluation, water phase
-qualification, boiler fuel generation, turbine model or hydraulic pressure
-solve is supplied. Source/API and numerical witness checks are complete; native
-execution remains pending on an authorized RCH worker or DSR build host:
+qualification, boiler fuel generation, turbine model or hydraulic pressure solve
+is supplied. Source/API and numerical witness checks are complete. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test network_steam_stripping
     cargo run --locked -p forl-flowsheet --example steam_stripping
@@ -373,8 +373,8 @@ accepted or prospective quality result, and complete tank state.
 This is a pure synthetic physical composer. It does not implement the world
 event queue, infer rates, solve general tank thermal dynamics, issue a product
 certificate or grant release authority. Source/API, Rust syntax and independent
-integer witnesses are checked; native execution remains pending on an
-authorized RCH worker or DSR build host:
+integer witnesses are checked. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test network_hydrogen_product_campaign
     cargo run --locked -p forl-flowsheet --example hydrogen_product_campaign -- 15000
@@ -408,9 +408,8 @@ calibrated refinery; pressure propagation, compression and optimized header
 allocation remain outside its scope. Header allocation policy is documented in
 the unitops contract.
 
-Source/API review, independent physical calculations and Rust syntax checks
-are complete. Native execution remains pending on an authorized RCH worker or
-DSR build host:
+Source/API review, independent physical calculations and Rust syntax checks are
+complete. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test network_hydrogen_dispatch
     cargo run --locked -p forl-flowsheet --example hydrogen_dispatch
@@ -449,8 +448,8 @@ and repeatability. Nominal derived expectations are
 These synthetic expectations do not qualify emission factors, legal methods,
 biogenic splits, CEMS observations or compliance.
 
-Rust formatting/parsing and source/API review are complete. Execution is
-pending on an authorized RCH/DSR host:
+Rust formatting/parsing and source/API review are complete. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-emissions --test bd_121
     cargo test --locked -p forl-flowsheet --test network_emissions
@@ -551,11 +550,11 @@ this operation.
 Fourteen focused regression cases cover unequal intervals and holdup telescoping,
 chronology, atomic failures, cumulative error cancellation, real recycle trials,
 explicit sinks, totals beyond i64 and genuine i128 overflow, repeatable receipt
-chains, context changes, invalid initial checkpoints, preserved holdup through
-an explicit change, lifetime-budget spending across changes, same-boundary
-replay, and incompatible control changes. Source/API, Rust syntax
-and independent integer witnesses are checked. Native compilation/execution
-remain pending on an authorized RCH worker or DSR host:
+chains, context changes, invalid initial checkpoints, preserved holdup through an
+explicit change, lifetime-budget spending across changes, same-boundary replay,
+and incompatible control changes. Source/API, Rust syntax and independent integer
+witnesses are checked. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test bd_120_sequence
 
@@ -703,13 +702,13 @@ gas/liquid caloric outputs determine bounded signed duty; direct calls reject
 wrong enthalpy references and energy on empty material. The whole-micromole
 transfer grain preserves existing signed nanomole carries.
 
-Native and graph fixtures encode independent absorption/desorption balances,
-the shared capacity and its relief, operation identity, exact references and
-planted missing-rich-solvent acid. Their synthetic latent-energy witness is
-50 mol H2S transferring between phases at a 100 kJ/kg offset, yielding opposite
-170 kJ duties for absorption and stripping. This is characterized accounting,
-not an inferred heat of chemical absorption or a regenerator model. Test
-execution remains pending on a configured RCH worker or DSR build host.
+Native and graph fixtures encode independent absorption/desorption balances, the
+shared capacity and its relief, operation identity, exact references and planted
+missing-rich-solvent acid. Their synthetic latent-energy witness is 50 mol H2S
+transferring between phases at a 100 kJ/kg offset, yielding opposite 170 kJ
+duties for absorption and stripping. This is characterized accounting, not an
+inferred heat of chemical absorption or a regenerator model. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`).
 
 ## Reacting hydrogen integration fixture
 
@@ -786,13 +785,13 @@ temperature changes the coupled equilibrium, hydrogen supply and absorbed duty.
 Zero methane produces zero hydrogen and leaves the oil sulfur unchanged without
 evaluating HDS kinetics at an invalid zero partial pressure.
 
-Six integration regressions replay the molecular identities and independently
-sum external C/H/O/S boundaries, check zero plant energy residual, exercise those
+Six integration regressions replay the molecular identities and independently sum
+external C/H/O/S boundaries, check zero plant energy residual, exercise those
 controls and zero feed, and compare complete repeated receipts. The data remain
 synthetic: the fixture does not qualify equilibrium constants, PSA recovery,
 reaction heats, nonideal phase behavior, furnace efficiency, steam-generation
-costs or emissions. Source review is complete; native execution remains pending
-on an authorized RCH worker or DSR build host:
+costs or emissions. Source review is complete. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test smr --test network_smr --test psa --test network_psa
     cargo test --locked -p forl-flowsheet --test network_hydrogen_production
@@ -1007,8 +1006,7 @@ steam-generation costs, NOx chemistry or permit compliance. Its stderr reports
 lane=synthetic and gate_eligible=false.
 
 Source/API review, independent arithmetic and Rust formatting/parsing are
-complete. Native compilation and execution remain pending on an authorized
-RCH worker or DSR build host:
+complete. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test tgtu --test network_sulfur --test bd_117_sws --test amine_regenerator --test network_stripping
     cargo test --locked -p forl-flowsheet --test network_sulfur_treatment
@@ -1031,9 +1029,10 @@ The external boundary carries 50,000 J in and out. This demonstrates component
 selectivity and coupled material/energy recycle accounting; it does not
 establish real formation enthalpies, phase changes or caloric accuracy.
 
-Three integration tests use that same runnable fixture: its independently
-known fixed point, refusal 107 for an insufficient pass allowance, and complete
-receipt repeatability. Native compilation and execution remain pending.
+Three integration tests use that same runnable fixture: its independently known
+fixed point, refusal 107 for an insufficient pass allowance, and complete
+receipt repeatability. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`).
 
 On an authorized RCH worker or DSR build host:
 
@@ -1059,7 +1058,7 @@ authority and changes no kernel physics.
 
 Source regressions exercise utility outage/recovery, changed static feed maxima
 and floors, fixed-anchor rates, stale decisions and context/structure refusal.
-Native compilation and tests remain pending on an authorized RCH/DSR host:
+They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test envelope_transition
 
@@ -1122,7 +1121,7 @@ event-zoom qualification.
 
 Regression sources cover multiple units, complete pin validation, rejected
 partial minima, exhaustion, `MapError`, shifted cycles and the full signed time
-domain. Execution is pending on the required RCH/DSR runner:
+domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-flowsheet --test interval_boundaries
 

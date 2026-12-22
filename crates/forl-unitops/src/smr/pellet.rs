@@ -95,7 +95,7 @@ impl PelletSolver {
                 .map(|j| moles[j] / pairs[i][j])
                 .sum();
             let molecular = (total - moles[i]) / others;
-            let knudsen = 4.0 / 3.0
+            let knudsen = 4.0 / 3.0 // numbers: exact
                 * self.pellet.pore_radius_m
                 * det::sqrt(2.0 * GAS_CONSTANT * kelvin / (PI * masses[i]));
             self.pellet.porosity / self.pellet.tortuosity / (1.0 / molecular + 1.0 / knudsen)
@@ -207,8 +207,9 @@ impl PelletSolver {
             for (passed, step) in self.passed.iter().zip(&tails) {
                 let now = inside(*passed)[HYDROGEN];
                 let change = inside([passed[0] + step[0], passed[1] + step[1]])[HYDROGEN] - now;
+                // numbers: solver
                 if change < -0.8 * now {
-                    damping = damping.min(-0.8 * now / change);
+                    damping = damping.min(-0.8 * now / change); // numbers: solver
                 }
             }
             let mut largest = 0.0_f64;

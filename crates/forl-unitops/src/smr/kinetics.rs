@@ -12,17 +12,19 @@ use forl_qty::det;
 use forl_thermo_bridge::gas::{GasError, REFERENCE_PRESSURE_PA};
 use forl_thermo_bridge::reforming::{PerGas, ReformingGas};
 
-pub(super) const GAS_CONSTANT: f64 = 8.314_462_618;
+pub(super) const GAS_CONSTANT: f64 = 8.314_462_618; // numbers: exact
 pub(super) const BAR: f64 = 1.0e5;
 
 /// CH4 + H2O = CO + 3 H2, CO + H2O = CO2 + H2, CH4 + 2 H2O = CO2 + 4 H2: in mol bar^½/(kg s), mol/(kg s bar) and
 /// mol bar^½/(kg s); then J/mol.
+// numbers: published (Xu and Froment 1989, in Maqbool et al. 2021, Table 3)
 const RATES: [[f64; 2]; 3] = [
     [1.17e15, 240_100.0],
     [5.43e5, 67_130.0],
     [2.83e14, 243_900.0],
 ];
 /// Of methane, carbon monoxide and hydrogen in 1/bar, and of steam without a unit; then J/mol.
+// numbers: published (Xu and Froment 1989, in Maqbool et al. 2021, Table 4)
 const ADSORPTION: [[f64; 2]; 4] = [
     [6.65e-4, -38_280.0],
     [8.23e-5, -70_650.0],
@@ -32,6 +34,7 @@ const ADSORPTION: [[f64; 2]; 4] = [
 
 /// What one mole of methane consumed (first row) or of carbon dioxide made (second) does to each gas. Every mixture of the
 /// three reactions is a sum of these two.
+// numbers: exact
 pub const CHANGES: [PerGas; 2] = [
     [-1.0, 1.0, 0.0, 3.0, -1.0, 0.0],
     [0.0, -1.0, 1.0, 1.0, -1.0, 0.0],

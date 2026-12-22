@@ -17,6 +17,8 @@
 //! PSA recovery, fuel composition, conversion, calorics and heat recovery are
 //! synthetic characterization. No compressor work, ignition, flame temperature,
 //! burner stability, steam/IF97, boiler or emissions-compliance verdict is inferred.
+//!
+//! numbers: invented
 
 #[path = "fuel_utilities/material.rs"]
 mod material;

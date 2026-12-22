@@ -12,6 +12,8 @@
 //! the adapters report bounded signed duties on one caloric reference. This
 //! example does not model TGTU recycle, SWS, amine regeneration, combustion
 //! kinetics, NOx chemistry, adiabatic flame temperature or permit compliance.
+//!
+//! numbers: invented
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::caloric::{

@@ -1,6 +1,8 @@
 //! Native FCC with finite air, actual steam and final-stack emissions.
 //! Synthetic one-second charges; the hydrocarbon output is an unresolved pool.
 //! Supplied calorics require explicitly budgeted additional heat service.
+//!
+//! numbers: invented
 #[path = "fcc_regenerator/material.rs"]
 pub mod material;
 

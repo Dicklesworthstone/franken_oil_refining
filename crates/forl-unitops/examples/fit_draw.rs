@@ -1,4 +1,6 @@
 //! Fit a CDU recovery card from component rates and pre-evaluated odds on stdin.
+//!
+//! numbers: none (they come from standard input)
 use forl_stream::ComponentIx;
 use forl_unitops::cdu::{Draw, FeedAccount};
 use forl_unitops::draw::{DrawFeed, fit_draw};

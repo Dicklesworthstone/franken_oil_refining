@@ -5,6 +5,8 @@
 //! optional product blend is refused. That refusal preserves all tank stocks.
 //! Supplied sulfur limits and phase routes are synthetic physical constraints,
 //! not a product certificate, an ASTM method or an authorization to release.
+//!
+//! numbers: invented
 
 #[allow(
     dead_code,

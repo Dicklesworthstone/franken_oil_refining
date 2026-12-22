@@ -1,4 +1,6 @@
 //! Distill a measured synthetic assay at sample size or a declared cargo mass.
+//!
+//! numbers: invented
 use forl_assay::{
     AsOf, AssayAmounts, AssayBook, AssayEvidence, AssayKnot, AssayRevision, AssayRights,
     DependencyRef, Digest32, EvidenceLane, GradeToken, QuadTemporalStamp, ReferenceKind, SimTimeNs,

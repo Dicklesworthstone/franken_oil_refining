@@ -98,7 +98,7 @@ fn coupled_fcc_solve_closes_heat_and_exact_integer_elements() {
     assert!((y_sum - 1.0).abs() < 1e-12, "yield sum {y_sum} != 1.0");
     assert!(out.yields.gasoline > 0.30 && out.yields.coke > 0.02 && out.yields.coke < 0.12);
 
-    // 2. Physical magnitudes within RR6 §4.1 operating ranges.
+    // 2. Physical magnitudes near the operating ranges the plan gives (§17.3).
     assert!(
         (933.15..=1033.15).contains(&out.regen_temp_k),
         "T_rg {} K out of expected band",

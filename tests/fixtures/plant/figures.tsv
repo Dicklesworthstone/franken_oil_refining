@@ -494,6 +494,14 @@ reformer/mohaddecy	feed_boils_up_to	156	degC	measured	mohaddecy-2014	3
 reformer/mohaddecy	catalyst_1	8 648	kg	measured	mohaddecy-2014	3
 reformer/mohaddecy	catalyst_2	14 223	kg	measured	mohaddecy-2014	3
 reformer/mohaddecy	catalyst_3	22 452	kg	measured	mohaddecy-2014	3
+reformer/smith	dehydrogenation_offset	23.21	ln mol/(h lb atm)	correlation	varela-1971	77
+reformer/smith	dehydrogenation_slope	34750	degR	correlation	varela-1971	77
+reformer/smith	aromatic_equilibrium_offset	46.15	ln atm3	correlation	varela-1971	77
+reformer/smith	aromatic_equilibrium_slope	46045	degR	correlation	varela-1971	77
+reformer/smith	ring_opening_offset	35.98	ln mol/(h lb atm) as printed	correlation	varela-1971	77
+reformer/smith	ring_opening_slope	59600	degR	correlation	varela-1971	77
+reformer/smith	cracking_slope	62300	degR	correlation	varela-1971	77
+reformer/smith	dehydrogenation_heat	91500	Btu/lbmol	correlation	varela-1971	28
 reformer/arani-day-77	day	77	d	measured	arani-2009	7
 reformer/arani-day-77	feed_h2	4173.8	kmol/h	measured	arani-2009	7
 reformer/arani-day-77	feed_c1	579.25	kmol/h	measured	arani-2009	7
@@ -887,6 +895,9 @@ oil/watson-nelson	slope	0.815	1e-3 Btu/(lb F2)	correlation	rodgers-1986	image 8
 oil/watson-nelson	slope_gravity	0.306	1e-3 Btu/(lb F2)	correlation	rodgers-1986	image 8
 oil/watson-nelson	off_fuel_oil_2	1.3	%	derived by the authors	rodgers-1986	image 24
 oil/watson-nelson	off_gas_oil	0.3	%	derived by the authors	rodgers-1986	image 24
+reformer/smith	cracking_offset	42.97	ln mol/(h lb)	correlation	varela-1971	image 29
+reformer/smith	paraffin_equilibrium_slope	8000	degR	correlation	varela-1971	image 29
+reformer/smith	paraffin_equilibrium_offset	7.12	ln 1/atm	correlation	varela-1971	image 29
 hydrotreater/bandar-abbas	sulfur_start	3.932	1e-5 mol/cm3 as printed	entered by the authors in a simulator	daneshvar-2011	image 5
 hydrotreater/bandar-abbas	sulfur_end	0.548	1e-5 mol/cm3 as printed	measured	daneshvar-2011	image 5
 hydrotreater/bandar-abbas	temperature_end	366.1	degC	measured	daneshvar-2011	image 5

@@ -19,6 +19,8 @@
 //! the real-air incinerator. Regenerator steam leaves with recovered acid gas.
 //! No electrolyte, pressure-drop, boiler, condenser, indirect-reboiler,
 //! adiabatic-flame or permit-compliance performance is inferred.
+//!
+//! numbers: invented
 
 #[path = "sulfur_treatment/material.rs"]
 mod material;

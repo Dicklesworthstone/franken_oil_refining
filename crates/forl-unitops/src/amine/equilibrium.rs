@@ -21,19 +21,20 @@ use forl_thermo_bridge::gas::GasError;
 use forl_thermo_bridge::water::Saturation;
 use std::fmt;
 
-pub(super) const R_GAS_J_MOL_K: f64 = 8.314_462_618;
-pub(super) const WATER_KG_MOL: f64 = 0.018_015;
+pub(super) const R_GAS_J_MOL_K: f64 = 8.314_462_618; // numbers: exact
+pub(super) const WATER_KG_MOL: f64 = 0.018_015; // numbers: exact
 /// Loaded DEA of 24 to 36 wt% measured 1031 to 1047 kg/m³ in the refinery of `plant_amine`. One value is used throughout.
-pub const SOLUTION_KG_M3: f64 = 1_030.0;
+pub const SOLUTION_KG_M3: f64 = 1_030.0; // numbers: fitted (the refinery of `plant_amine`)
 /// The fits' centre.
-const REFERENCE_K: f64 = 350.0;
+const REFERENCE_K: f64 = 350.0; // numbers: exact
 /// The fitted points span 298.15 to 393.2 K; points of another laboratory check them up to 408 K.
-const TEMPERATURE_K: [f64; 2] = [298.0, 409.0];
+const TEMPERATURE_K: [f64; 2] = [298.0, 409.0]; // numbers: published (the solubility points in tests/fixtures/plant/amine_solubility.tsv)
 /// Moles of both gases per mole of amine. Above it physical solution takes over and the fits stop.
-const LOADING: [f64; 2] = [0.0, 0.8];
+const LOADING: [f64; 2] = [0.0, 0.8]; // numbers: invented (inside the range of the points)
 /// Henry's constants at 298.15 K, mol/(m³ Pa), and their temperature dependence, K.
-const HENRY: [[f64; 2]; 2] = [[1.0e-3, 2_100.0], [3.3e-4, 2_400.0]];
+const HENRY: [[f64; 2]; 2] = [[1.0e-3, 2_100.0], [3.3e-4, 2_400.0]]; // numbers: published (Sander 2015)
 /// log₁₀ K = a₀ + a₁T + a₂/T + a₃ log₁₀T + a₄/T²: CO₃²⁻ + H⁺ ⇌ HCO₃⁻, then CO₃²⁻ + 2 H⁺ ⇌ CO₂ + H₂O, then HS⁻ + H⁺ ⇌ H₂S.
+// numbers: published (USGS, PHREEQC)
 const PROTONATION: [[f64; 5]; 3] = [
     [107.8871, 0.032_528_49, -5_151.79, -38.925_61, 563_713.9],
     [464.1965, 0.093_448_13, -26_986.16, -165.759_51, 2_248_628.9],
@@ -125,10 +126,11 @@ struct Law {
 }
 
 impl Amine {
+    // numbers: fitted (tests/fixtures/plant/amine_solubility.tsv)
     fn law(self) -> Law {
         match self {
             Self::Diethanolamine => Law {
-                kg_mol: 0.105_14,
+                kg_mol: 0.105_14, // numbers: exact
                 sulfide: [3.554_1, 3_339.4],
                 carbamate: Some([4.424_3, 7_261.4]),
                 bicarbonate: Bicarbonate::Fitted([4.394_3, 5_641.7]),
@@ -137,7 +139,7 @@ impl Amine {
                 mass_fraction: [0.05, 0.52],
             },
             Self::Methyldiethanolamine => Law {
-                kg_mol: 0.119_16,
+                kg_mol: 0.119_16, // numbers: exact
                 sulfide: [2.971_8, 2_851.7],
                 carbamate: None,
                 bicarbonate: Bicarbonate::FromAcidStrength(-0.715),
@@ -219,7 +221,7 @@ fn within(variable: &'static str, value: f64, supported: [f64; 2]) -> Result<(),
 /// Protonated amine at a given free amine: the root h of h = bound + Σ nᵢ qᵢ / (h + qᵢ). Each term alone gives a lower bound,
 /// and from below Newton's method cannot overshoot, because the right side is convex.
 fn protonated(bound: f64, acids: [[f64; 2]; 2]) -> f64 {
-    let alone = |[n, q]: [f64; 2]| 0.5 * ((q * q + 4.0 * q * n).sqrt() - q);
+    let alone = |[n, q]: [f64; 2]| 0.5 * ((q * q + 4.0 * q * n).sqrt() - q); // numbers: exact
     let mut h = bound.max(alone(acids[0])).max(alone(acids[1]));
     for _ in 0..40 {
         let (mut excess, mut slope) = (h - bound, 1.0);
@@ -262,7 +264,7 @@ impl Solvent {
             self.mass_fraction,
             self.amine.law().mass_fraction,
         )?;
-        within("bound_acid", self.bound_acid, [0.0, 0.2])
+        within("bound_acid", self.bound_acid, [0.0, 0.2]) // numbers: invented (inside the range of the points)
     }
 
     /// Refuses a state that the fitted points do not reach.
@@ -276,7 +278,7 @@ impl Solvent {
     /// Sensible enthalpy of the unloaded solution, J/kg. Zero is an arbitrary point, the same for every temperature.
     pub fn enthalpy_j_kg(&self, kelvin: f64) -> Result<f64, AmineModelError> {
         let [c, rise] = self.amine.law().heat_capacity;
-        let above = kelvin - 303.2;
+        let above = kelvin - 303.2; // numbers: exact
         Ok(
             (1.0 - self.mass_fraction) * Saturation::at_temperature(kelvin)?.liquid_j_kg
                 + self.amine_mol_kg() * above * (c + 0.5 * rise * above),
@@ -297,7 +299,7 @@ impl Solvent {
     ) -> Result<Equilibrium, AmineModelError> {
         let law = self.amine.law();
         let amine = SOLUTION_KG_M3 * self.amine_mol_kg() / 1_000.0; // kmol/m³
-        let crowding = law.crowding[0] * (at.h2s + at.co2) + law.crowding[1] * (amine - 3.0);
+        let crowding = law.crowding[0] * (at.h2s + at.co2) + law.crowding[1] * (amine - 3.0); // numbers: exact
         let constants = law.constants(kelvin);
         let [sulfide, carbamate, bicarbonate] =
             constants.map(|found| found.map_or(0.0, |[ln_k, _]| det::exp(ln_k + crowding)));
@@ -342,7 +344,7 @@ impl Solvent {
         }
         let (q, h, as_carbamate, _) = state(free);
         let pressure = |total: f64, q: f64, [k, warmth]: [f64; 2]| {
-            let henry = k * det::exp(warmth * (1.0 / kelvin - 1.0 / 298.15));
+            let henry = k * det::exp(warmth * (1.0 / kelvin - 1.0 / 298.15)); // numbers: exact
             1_000.0 * total * h / (h + q) / henry
         };
         let extents = [
@@ -366,7 +368,7 @@ impl Solvent {
 
     /// Physical solubility of CO₂, mol/(m³ Pa).
     pub(super) fn henry_co2(kelvin: f64) -> f64 {
-        HENRY[1][0] * det::exp(HENRY[1][1] * (1.0 / kelvin - 1.0 / 298.15))
+        HENRY[1][0] * det::exp(HENRY[1][1] * (1.0 / kelvin - 1.0 / 298.15)) // numbers: exact
     }
 
     /// Slope of ln(pressure) with temperature, per kelvin, from the heats at zero loading. Used to steer Newton steps only.

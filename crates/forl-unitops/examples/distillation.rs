@@ -1,4 +1,6 @@
 //! Synthetic two-component distillation train for exercising the operating controls.
+//!
+//! numbers: invented
 use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, MaterialAmount, StreamInventory,
 };

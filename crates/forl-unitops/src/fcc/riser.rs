@@ -16,16 +16,17 @@ use std::f64::consts::PI;
 const STEPS: usize = 20;
 /// The most gas oil, as a share of the feed, that may crack in the first step at the rate of the inlet. Up to here 20 steps
 /// come within 4e-4 of the feed of 600 steps, at any circulation and activity tried. Beyond it the error grows fast.
-const FIRST_STEP: f64 = 0.8;
-const GRAVITY_M_S2: f64 = 9.806_65;
+const FIRST_STEP: f64 = 0.8; // numbers: solver
+const GRAVITY_M_S2: f64 = 9.806_65; // numbers: exact
 /// Gas oil, gasoline and gas, kg/kmol. Coke is not in the gas.
-const MOLAR_MASS: [f64; 3] = [333.0, 106.7, 40.0];
-const STEAM_MOLAR_MASS: f64 = 18.0;
+const MOLAR_MASS: [f64; 3] = [333.0, 106.7, 40.0]; // numbers: published (Ali and Rohani 2010, p. 3)
+const STEAM_MOLAR_MASS: f64 = 18.0; // numbers: published (Ali and Rohani 2010, p. 3)
 /// Stokes settling of a 70 µm catalyst particle of 1410 kg/m³ in gas of 1.4e-5 Pa·s.
+/// numbers: published (John et al. 2018, p. 50, for the particle; Ali and Rohani 2010, p. 3, for the gas)
 const SETTLING_M_S: f64 = GRAVITY_M_S2 * 7.0e-5 * 7.0e-5 * 1_410.0 / (18.0 * 1.4e-5);
 
 /// Slip = 1 + a / Fr + b · Fr_settling^c (Patience et al., as Selalame et al. 2023 print it, eq. 21).
-const SLIP: [f64; 3] = [5.6, 0.47, 0.41];
+const SLIP: [f64; 3] = [5.6, 0.47, 0.41]; // numbers: published (Selalame et al. 2023, eq. 21)
 
 /// Rates of gas oil to gasoline, to gas and to coke (second order), then of gasoline to gas and to coke (first order).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -42,13 +43,14 @@ pub struct FourLumpKinetics {
 
 impl Default for FourLumpKinetics {
     /// The two factors are the least-squares fit to all four operating points of Ali and Rohani's unit (`plant_cracker`).
+    /// numbers: published (Bradford John et al. 2018, p. 51)
     fn default() -> Self {
         Self {
             frequency_per_s: [1_457.50, 127.59, 1.98, 256.81, 6.29e-4],
             activation_j_mol: [57_359.0, 52_754.0, 31_820.0, 65_733.0, 66_570.0],
             heat_kj_kg: [195.0, 670.0, 745.0, 530.0, 690.0],
-            activity: 0.130,
-            coke: 2.17,
+            activity: 0.130, // numbers: fitted (Ali and Rohani's four operating points)
+            coke: 2.17,      // numbers: fitted (Ali and Rohani's four operating points)
         }
     }
 }
@@ -173,7 +175,7 @@ impl FccL1Card {
                     (0..3).map(|i| y[i] / MOLAR_MASS[i]).sum::<f64>() + steam / STEAM_MOLAR_MASS;
                 let gas_m_s = feed.oil_kg_s * kmol * 1_000.0 * R_GAS_J_MOL_K * y[4]
                     / pressure_pa
-                    / (PI * diameter_m * diameter_m / 4.0);
+                    / (PI * diameter_m * diameter_m / 4.0); // numbers: exact
                 let froude_of_1_m_s = 1.0 / (GRAVITY_M_S2 * diameter_m).sqrt();
                 let slip = 1.0
                     + SLIP[0] / (gas_m_s * froude_of_1_m_s)
@@ -211,7 +213,7 @@ impl FccL1Card {
             let b = slope(&along(&y, 0.5 * h, &a));
             let c = slope(&along(&y, 0.5 * h, &b));
             let d = slope(&along(&y, h, &c));
-            y = std::array::from_fn(|i| y[i] + h / 6.0 * (a[i] + 2.0 * b[i] + 2.0 * c[i] + d[i]));
+            y = std::array::from_fn(|i| y[i] + h / 6.0 * (a[i] + 2.0 * b[i] + 2.0 * c[i] + d[i])); // numbers: solver
         }
         let yields = FourLumpYields {
             unconverted_vgo: y[0],

@@ -431,6 +431,7 @@ impl ExchangerCard {
         }
         // The symmetric i64 domain permits applying both signs without
         // either a saturating cast or an unrepresentable opposite transfer.
+        // numbers: exact
         if !predicted_heat_to_cold_j.is_finite()
             || predicted_heat_to_cold_j.abs() >= 9_223_372_036_854_775_808.0
         {

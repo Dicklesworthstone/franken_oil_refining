@@ -5,6 +5,8 @@
 //! uses explicit characterized phase routes, not a supercritical-H2 VLE claim.
 //! All kinetic/caloric numbers below are fixture inputs, not refinery data.
 //! No compressor is inferred: the loop and makeup share the declared pressure.
+//!
+//! numbers: invented
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::amine::{AmineKernel, AmineKernelError, AmineOperation};

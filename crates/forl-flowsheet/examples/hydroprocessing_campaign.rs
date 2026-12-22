@@ -7,6 +7,8 @@
 //! The synthetic activity law is accelerated to show a cycle in hours. The
 //! product limits exercise exact mass ratios on a high-sulfur test charge.
 //! They are neither release specifications nor service-life predictions.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "hydroprocessing.rs"]
 pub mod train;

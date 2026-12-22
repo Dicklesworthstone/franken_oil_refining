@@ -1,6 +1,8 @@
 //! A measured synthetic crude charge, actual firing fuel, and caloric CDU cuts.
 //! Supplied fixed recoveries and caloric coefficients are an L0 development case,
 //! not a qualified fractionation, furnace-design, or plant-performance model.
+//!
+//! numbers: invented
 #![forbid(unsafe_code)]
 
 #[path = "assay_distillation.rs"]

@@ -7,6 +7,8 @@
 //! The existing CDU material kernel supplies the component-specific recoveries.
 //! Residue recycles through a mixing header until every C0 account and joule
 //! agrees exactly. No tear mismatch is discharged as product or holdup.
+//!
+//! numbers: invented
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::*;

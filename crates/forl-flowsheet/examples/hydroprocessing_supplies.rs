@@ -4,6 +4,8 @@
 //! with a hydrogen-conserving draw, then a water-conserving draw, then a
 //! compromise. Only the first feasible draw reaches the plant ledger.
 //! Unused material leaves the boundary splitters with its own enthalpy.
+//!
+//! numbers: invented
 
 #[allow(dead_code)]
 #[path = "hydroprocessing_campaign.rs"]

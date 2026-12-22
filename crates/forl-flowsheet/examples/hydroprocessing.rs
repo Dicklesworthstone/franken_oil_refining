@@ -13,6 +13,8 @@
 //! Arguments in order are H2 µmol, HDS temperature K, wash H2O µmol, steam µmol.
 //! Compare `1600000 600` with `1600000 640` to move H2 between the two beds.
 //! Compare `2500000 600 30000000 0` with the default to lose stripping steam.
+//!
+//! numbers: invented
 #[path = "hydroprocessing/material.rs"]
 mod material;
 pub use material::{CHARGE_UMOL, H2, H2S, NH3, OIL, WATER};

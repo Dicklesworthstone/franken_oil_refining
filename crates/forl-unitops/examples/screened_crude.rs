@@ -1,4 +1,6 @@
 //! Synthetic whole-oil receiving decisions for the §20.3 order-of-addition witness.
+//!
+//! numbers: invented
 use forl_assay::compat::{
     CompatError, CompatVerdict, FillAssessment, WieheCard, WieheMethod, WieheScreen,
 };

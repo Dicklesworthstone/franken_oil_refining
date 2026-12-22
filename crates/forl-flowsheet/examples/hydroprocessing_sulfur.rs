@@ -13,6 +13,8 @@
 //! phase routes and omits amine regeneration, TGTU recycle, NOx and permitting.
 //! Arguments are H2 µmol, steam µmol, available O2 µmol, sulfur trim percent
 //! and Claus sulfur capacity nmol. Try `2500000 4500000 0` for loss of air.
+//!
+//! numbers: invented
 #[path = "hydroprocessing_sulfur/amine.rs"]
 mod amine;
 #[allow(dead_code)]

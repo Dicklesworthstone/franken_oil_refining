@@ -5,6 +5,8 @@
 //! The declared 330 K naphtha is saturated liquid for this synthetic q=1
 //! characterization; neither the caloric law nor this example predicts VLE.
 //! Reflux changes the condenser/reboiler loads even when net column heat is zero.
+//!
+//! numbers: invented
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::*;

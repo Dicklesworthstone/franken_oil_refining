@@ -9,6 +9,8 @@
 //!
 //! This example makes no energy, biological destruction or permit-compliance
 //! claim. All constants and recoveries are supplied synthetic development data.
+//!
+//! numbers: invented
 
 #[path = "water_treatment/material.rs"]
 mod material;

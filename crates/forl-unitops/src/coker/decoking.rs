@@ -9,21 +9,21 @@
 use super::CokerError;
 
 /// Bulk density of the coke bed, t/ft³ (Y-18a).
-pub const COKE_BED_T_PER_FT3: f64 = 0.0191;
+pub const COKE_BED_T_PER_FT3: f64 = 0.0191; // numbers: published (81 FR 89261)
 /// Methane carried out by the steam, kg/t, where the unit has no measurement of its own (Y-18f).
-pub const METHANE_KG_PER_T_STEAM: f64 = 7.9;
+pub const METHANE_KG_PER_T_STEAM: f64 = 7.9; // numbers: published (81 FR 89261)
 
-const COKE_PARTICLE_T_PER_FT3: f64 = 0.0382;
-const WATER_T_PER_FT3: f64 = 0.0270;
-const WATER_BTU_PER_T_F: f64 = 2205.0;
-const COKE_BTU_PER_T_F: f64 = 584.0;
-const VAPORIZATION_BTU_PER_T: f64 = 2_116_000.0;
-const LOST_THROUGH_WALL: f64 = 0.10;
-const BOILING_F: f64 = 212.0;
+const COKE_PARTICLE_T_PER_FT3: f64 = 0.0382; // numbers: published (81 FR 89261)
+const WATER_T_PER_FT3: f64 = 0.0270; // numbers: published (81 FR 89261)
+const WATER_BTU_PER_T_F: f64 = 2205.0; // numbers: published (81 FR 89261)
+const COKE_BTU_PER_T_F: f64 = 584.0; // numbers: published (81 FR 89261)
+const VAPORIZATION_BTU_PER_T: f64 = 2_116_000.0; // numbers: published (81 FR 89261)
+const LOST_THROUGH_WALL: f64 = 0.10; // numbers: published (81 FR 89261)
+const BOILING_F: f64 = 212.0; // numbers: published (81 FR 89261)
 /// The rule reads a cooler overhead line as 216 °F and a cooler bed as 212 °F.
-const OVERHEAD_FLOOR_F: f64 = 216.0;
+const OVERHEAD_FLOOR_F: f64 = 216.0; // numbers: published (81 FR 89261)
 /// Y-18d: T(°F) = a·P² + b·P + c, with P in psig. It stops rising at 40.1 psig.
-const FROM_PRESSURE: [f64; 3] = [-0.039, 3.13, 220.0];
+const FROM_PRESSURE: [f64; 3] = [-0.039, 3.13, 220.0]; // numbers: published (81 FR 89261)
 
 /// What the operator knows of the drum's temperature just before it is vented to the atmosphere.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,6 +73,7 @@ impl DrumOpening {
             });
         }
         let opening_f = self.reading.fahrenheit()?;
+        // numbers: exact
         let area_ft2 = std::f64::consts::PI * self.diameter_ft * self.diameter_ft / 4.0;
         let coke_t = COKE_BED_T_PER_FT3 * bed_ft * area_ft2;
         let covered = (self.water_height_ft / bed_ft).min(1.0);

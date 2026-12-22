@@ -1,6 +1,8 @@
 //! Synthetic cooling service: actual water, weather, fouling and unmet duty.
 //! Run on an authorized RCH worker or DSR build host. This sensible-segment
 //! example does not calculate IF97 states or condenser phase equilibrium.
+//!
+//! numbers: invented
 use forl_balance::closure::StepMaterials;
 use forl_balance::energy::EnergyStep;
 use forl_balance::guard::ScheduledStep;

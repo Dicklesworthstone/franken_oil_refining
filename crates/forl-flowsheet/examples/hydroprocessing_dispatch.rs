@@ -4,6 +4,8 @@
 //! no air and full steam with half the available air. The same oil, wash and
 //! hydrogen feed each alternative. Only accepted stack emissions accumulate.
 //! The accelerated catalyst aging and all operating limits are illustrative.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "hydroprocessing_sulfur.rs"]
 pub mod train;

@@ -93,8 +93,8 @@ impl Stripper {
                     kelvin: Saturation::at_pressure(pascal)?.temperature_k,
                     pascal,
                     loading: Loading {
-                        h2s: feed.h2s * (0.1 + 0.9 * up),
-                        co2: feed.co2 * (0.1 + 0.9 * up),
+                        h2s: feed.h2s * (0.1 + 0.9 * up), // numbers: solver
+                        co2: feed.co2 * (0.1 + 0.9 * up), // numbers: solver
                     },
                     steam: 0.1 * water,
                 })
@@ -122,9 +122,9 @@ impl Stripper {
                 let [h2s, co2] = wet.steepness(here.kelvin);
                 let miss = of_water + at.h2s_pa + at.co2_pa - here.pascal;
                 let slope = of_water * per_kelvin + at.h2s_pa * h2s + at.co2_pa * co2;
-                let warmer = (-miss / slope).clamp(-5.0, 5.0);
+                let warmer = (-miss / slope).clamp(-5.0, 5.0); // numbers: solver
                 moved = moved.max(warmer.abs() / here.kelvin);
-                here.kelvin += 0.7 * warmer;
+                here.kelvin += 0.7 * warmer; // numbers: solver
                 // Far from the solution the gases may claim more than the whole pressure.
                 let left = (here.pascal - at.h2s_pa - at.co2_pa).max(0.1 * here.pascal);
                 let carried = here.steam / (left * amine);
@@ -177,7 +177,7 @@ impl Stripper {
                 return self.finish(&stages, solvent);
             }
             if moved > before {
-                step = (0.8 * step).max(0.05);
+                step = (0.8 * step).max(0.05); // numbers: solver
             }
             before = moved;
         }
@@ -188,6 +188,7 @@ impl Stripper {
         let water = solvent.water_mol_kg();
         for stage in stages {
             solvent.check_state(stage.kelvin, stage.loading)?;
+            // numbers: solver
             if stage.steam <= 1.001e-3 * water {
                 return Err(AmineModelError::NoSteam);
             }

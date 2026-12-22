@@ -3,7 +3,7 @@ use forl_qty::det;
 use forl_types::{C1Float, DecodeError, Decoder, Digest32, Encoder, SimDurationNs};
 
 const SCHEMA: &str = "forl.fouling-card.provisional.v1";
-const GAS_CONSTANT_J_PER_MOL_K: f64 = 8.314_462_618_153_24;
+const GAS_CONSTANT_J_PER_MOL_K: f64 = 8.314_462_618_153_24; // numbers: exact
 
 /// Exponents are card data. The form chooses the temperature and removal law. The film is taken at 0.55 of the way from the
 /// bulk to the wall (Chambon et al., "Fouling in the crude oil distillation preheat train", Heat Exchanger Fouling and Cleaning
@@ -222,6 +222,7 @@ impl FoulingCard {
 
     /// Ebert and Panchal's constants for one crude in furnace tubes, with film temperatures of 360 to 420 °C: Chambon et al.
     /// (2015), p. 75. Wilson, Ishiyama and Polley (2017, Fig. 2) print the same set per kWh.
+    /// numbers: published (Chambon et al. 2015, p. 75)
     pub fn ebert_panchal_1995() -> Result<Self, FoulingError> {
         let form = FoulingForm::EbertPanchal1997 { beta: -0.88 };
         Self::new(form, 8.39, 68_000.0, 4.03e-11, 0.0, 0.0)?.within([633.15, 693.15])
@@ -230,6 +231,7 @@ impl FoulingCard {
     /// Panchal and Ebert's constants for three crudes in five rigs: Chambon et al. (2015), p. 75, and data set 6 of Wilson,
     /// Ishiyama and Polley (2017, Table 1). The rigs ran at 477 to 636 K in the bulk and 505 to 740 K at the surface
     /// (Processes 2023, 11, 1036, Table 2), so at 492 to 693 K in the film.
+    /// numbers: published (Chambon et al. 2015, p. 75)
     pub fn panchal_1999() -> Result<Self, FoulingError> {
         let form = FoulingForm::Panchal1999 {
             re_exp: -0.66,
@@ -309,6 +311,7 @@ impl FoulingCard {
         }
         let temperature = match self.form {
             FoulingForm::Polley2002 { .. } => c.wall_temperature_k,
+            // numbers: published (Chambon et al. 2015, p. 75, eq. 3)
             _ => 0.55_f64.mul_add(
                 c.wall_temperature_k - c.bulk_temperature_k,
                 c.bulk_temperature_k,

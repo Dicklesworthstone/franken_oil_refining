@@ -20,9 +20,9 @@ use forl_thermo_bridge::reforming::{PerGas, ReformingGas, TEMPERATURE_RANGE_K};
 use std::f64::consts::PI;
 
 pub const REYNOLDS_RANGE: [f64; 2] = [100.0, 10_000.0];
-pub const DIAMETER_RATIO_RANGE: [f64; 2] = [0.0, 0.35];
+pub const DIAMETER_RATIO_RANGE: [f64; 2] = [0.0, 0.35]; // numbers: published (UCRL-15521 vol. 2, Table 2.1-2)
 /// Moles per second in one kmol/h.
-const PER_HOUR: f64 = 1.0 / 3.6;
+const PER_HOUR: f64 = 1.0 / 3.6; // numbers: exact
 const ITERATIONS: usize = 30;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -161,6 +161,7 @@ impl<W: Fn(f64) -> f64> Furnace<'_, W> {
         let bore = self.tubes.inner_m;
         let reynolds = ring * self.mass_flux / property.viscosity;
         check("Reynolds number", reynolds, REYNOLDS_RANGE)?;
+        // numbers: published (Leva and Grummer, in UCRL-15521 vol. 2, Table 2.1-2)
         let film = 0.813 * property.conductivity / bore
             * det::exp(0.9 * det::ln(reynolds) - 6.0 * ring / bore);
         let metal = bore / 2.0 / self.tubes.metal * det::ln(self.tubes.outer_m / bore);
@@ -172,12 +173,12 @@ impl<W: Fn(f64) -> f64> Furnace<'_, W> {
 
         let kilograms_mol = dot(&kmol_h, &self.gas.molar_mass()) / kmol_h.iter().sum::<f64>();
         let density = pascal * kilograms_mol / (GAS_CONSTANT * kelvin);
-        let size = 6.0 * self.packing.pellet.depth_m;
+        let size = 6.0 * self.packing.pellet.depth_m; // numbers: exact
         let void = self.packing.void;
         let solid = 1.0 - void;
-        let viscous = 150.0 * solid * property.viscosity / size;
+        let viscous = 150.0 * solid * property.viscosity / size; // numbers: published (Ergun, in Aguirre 2017, eq. 3.8)
         let falls = solid / (void * void * void) * self.mass_flux / density / size
-            * (viscous + 1.75 * self.mass_flux);
+            * (viscous + 1.75 * self.mass_flux); // numbers: published (Ergun, in Aguirre 2017, eq. 3.8)
 
         let change = [
             pellet.made[0] * self.catalyst_kg_m / PER_HOUR,
@@ -275,7 +276,7 @@ pub fn run_tubes(
     steps: usize,
 ) -> Result<Vec<Station>, GasError> {
     /// 1 - 1/√2: two implicit stages of this weight are second-order and damp what is fast.
-    const WEIGHT: f64 = 0.292_893_218_813_452_5;
+    const WEIGHT: f64 = 0.292_893_218_813_452_5; // numbers: exact
     let pellet = packing.pellet;
     for (variable, value, high) in [
         ("tube count", tubes.count, 1e6),
@@ -283,9 +284,9 @@ pub fn run_tubes(
         ("tube outer diameter (m)", tubes.outer_m, 1.0),
         ("tube inner diameter (m)", tubes.inner_m, tubes.outer_m),
         ("metal conductivity", tubes.metal, 1e3),
-        ("void between pellets", packing.void, 0.99),
+        ("void between pellets", packing.void, 0.99), // numbers: solver
         ("pellet depth (m)", pellet.depth_m, packing.outer_m),
-        ("pellet density (kg/m3)", pellet.density_kg_m3, 2e4),
+        ("pellet density (kg/m3)", pellet.density_kg_m3, 2e4), // numbers: solver
         ("pellet porosity", pellet.porosity, 1.0),
         ("pellet tortuosity", pellet.tortuosity, 100.0),
         ("pore radius (m)", pellet.pore_radius_m, 1e-3),
@@ -303,7 +304,7 @@ pub fn run_tubes(
     let ratio = packing.outer_m / tubes.inner_m;
     check("ring over tube diameter", ratio, DIAMETER_RATIO_RANGE)?;
 
-    let area = PI / 4.0 * tubes.inner_m * tubes.inner_m * tubes.count;
+    let area = PI / 4.0 * tubes.inner_m * tubes.inner_m * tubes.count; // numbers: exact
     let methane = feed.kmol_h[0];
     let mut furnace = Furnace {
         gas,
@@ -311,7 +312,7 @@ pub fn run_tubes(
         packing,
         feed,
         wall_k,
-        // About the heat that turns the methane, 200 kJ/mol.
+        // About the heat that turns the methane, 200 kJ/mol. numbers: solver
         scales: [methane, methane, methane * 2e5 * PER_HOUR, feed.pascal],
         feed_w: dot(&feed.kmol_h, &gas.caloric(feed.kelvin)?.enthalpy_j) * PER_HOUR,
         mass_flux: dot(&feed.kmol_h, &gas.molar_mass()) * PER_HOUR / area,

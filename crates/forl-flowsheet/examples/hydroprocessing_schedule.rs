@@ -6,6 +6,8 @@
 //! the alternative first draw and see why the full schedule is rejected.
 //! The water wash is diagnostic. Both product limits apply in every hour.
 //! Unused stocks carry their actual enthalpy without storage heat losses.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "hydroprocessing_supplies.rs"]
 pub mod supplies;

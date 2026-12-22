@@ -31,13 +31,13 @@ use std::sync::LazyLock;
 pub const FCC_L1_CARD_ID: &str = "card:fcc:l1:four-lump@2.0.0";
 
 /// Universal gas constant (J / (mol · K)).
-const R_GAS_J_MOL_K: f64 = 8.314_462_618;
+const R_GAS_J_MOL_K: f64 = 8.314_462_618; // numbers: exact
 
-/// Standard combustion heats (MJ / kg element, LHV basis; RR6 §4.1, BD-113):
-/// C -> CO2 = 32.76 MJ/kg C, C -> CO = 9.20 MJ/kg C, H -> H2O = 119.9 MJ/kg H.
-pub const DH_C_TO_CO2_MJ_KG: f64 = 32.76;
-pub const DH_C_TO_CO_MJ_KG: f64 = 9.20;
-pub const DH_H_TO_H2O_MJ_KG: f64 = 119.9;
+/// Heats of combustion to CO2, CO and water vapour, MJ per kg of carbon or hydrogen: the heats of formation at 298.15 K in
+/// GRI-Mech 3.0 (393.51, 110.53 and 241.82 kJ/mol) over the atomic masses. That gives 119.95 for hydrogen.
+pub const DH_C_TO_CO2_MJ_KG: f64 = 32.76; // numbers: published (GRI-Mech 3.0)
+pub const DH_C_TO_CO_MJ_KG: f64 = 9.20; // numbers: published (GRI-Mech 3.0)
+pub const DH_H_TO_H2O_MJ_KG: f64 = 119.9; // numbers: published (GRI-Mech 3.0)
 
 /// Regenerator combustion regime (R1-agy_1-02: never substitute Arthur's surface ratio for full burn).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -83,6 +83,7 @@ impl RegeneratorMode {
         }
     }
 
+    // numbers: invented
     pub fn validate(self) -> Result<(), FccError> {
         match self {
             Self::FullBurn {
@@ -148,7 +149,7 @@ pub struct FccL1Card {
 
 impl Default for FccL1Card {
     /// Ali and Rohani's unit, whose heat capacities and boiling point their readers print (`tests/fixtures/plant`). The rest,
-    /// from the regenerator mode down to the limits, is typical and not that unit's.
+    /// from the regenerator mode down to the limits, is typical and not that unit's. numbers: invented
     fn default() -> Self {
         Self {
             kinetics: FourLumpKinetics::default(),
@@ -156,14 +157,14 @@ impl Default for FccL1Card {
                 co_to_co2_ratio: 0.005,
                 excess_o2_frac: 0.02,
             },
-            cp_cat_kj_kg_k: 1.15,
-            cp_coke_kj_kg_k: 1.087,
-            air_oxygen_mass_frac: 0.232,
-            cp_steam_kj_kg_k: 1.90,
-            cp_oil_liquid_kj_kg_k: 2.67,
-            cp_oil_vapor_kj_kg_k: 3.30,
-            oil_vaporization_k: 698.0,
-            oil_vaporization_kj_kg: 190.0,
+            cp_cat_kj_kg_k: 1.15,   // numbers: published (Sharma 2011, p. 34)
+            cp_coke_kj_kg_k: 1.087, // numbers: published (Ali and Rohani 2010, p. 3)
+            air_oxygen_mass_frac: 0.232, // numbers: exact (oxygen in dry air, rounded)
+            cp_steam_kj_kg_k: 1.90, // numbers: published (Ali and Rohani 2010, p. 3)
+            cp_oil_liquid_kj_kg_k: 2.67, // numbers: published (Sharma 2011, p. 34)
+            cp_oil_vapor_kj_kg_k: 3.30, // numbers: published (Ali and Rohani 2010, p. 3)
+            oil_vaporization_k: 698.0, // numbers: published (Ali and Rohani 2010, p. 3)
+            oil_vaporization_kj_kg: 190.0, // numbers: published (Ali and Rohani 2010, p. 3)
             coke_h_mass_frac: 0.07,
             regen_heat_loss_kw: 1_500.0,
             rot_min_k: 773.15,   // 500 °C
@@ -295,8 +296,8 @@ impl std::error::Error for FccError {}
 static GAS: LazyLock<Result<GasData, GasError>> = LazyLock::new(GasData::gri30);
 
 /// Where the gas data begin and where this model takes the heats of combustion.
-const BASE_K: f64 = 300.0;
-const N2_KG_MOL: f64 = 0.028_014;
+const BASE_K: f64 = 300.0; // numbers: exact (the gas data begin here)
+const N2_KG_MOL: f64 = 0.028_014; // numbers: exact
 
 /// Heat that `gas` (species, mol/s) takes up between [`BASE_K`] and `kelvin`, in kW.
 fn warming_kw(kelvin: f64, gas: &[(&str, f64)]) -> Result<f64, FccError> {
@@ -608,8 +609,8 @@ impl FccL1Card {
         // Bracket beyond the IOW so excursions are reported, never clamped.
         // If an endpoint is materially infeasible, retain the bounded search
         // for an adjacent pair of feasible trials from the original solver.
-        let mut lo = input.rot_k + 50.0;
-        let mut hi = 1_250.0;
+        let mut lo = input.rot_k + 50.0; // numbers: solver
+        let mut hi = 1_250.0; // numbers: solver
         if lo >= hi {
             return Err(FccError::HeatBalanceUnconverged);
         }
@@ -634,7 +635,7 @@ impl FccL1Card {
                 let mut bracket = None;
                 let mut saw_feasible = false;
                 for sample in 0..=64 {
-                    let temperature = lo + (hi - lo) * f64::from(sample) / 64.0;
+                    let temperature = lo + (hi - lo) * f64::from(sample) / 64.0; // numbers: solver
                     match residual_at(temperature) {
                         Ok(residual) => {
                             saw_feasible = true;
@@ -767,6 +768,7 @@ fn validate_yields(yields: FourLumpYields) -> Result<(), FccError> {
         yields.gas,
         yields.coke,
     ];
+    // numbers: solver
     if fractions
         .iter()
         .any(|fraction| !fraction.is_finite() || !(0.0..=1.0).contains(fraction))
@@ -790,7 +792,7 @@ pub fn delta_base_yield(base: f64, deltas_and_activities: &[(f64, f64)]) -> f64 
 }
 
 /// Oracle O-27 (§19.6, EPA Subpart Y Eq Y-8): reported-lane FCC regenerator CO2 (metric tonnes).
-/// `CO2_t = q_bbl * cbf_kg_per_bbl * 0.001 * carbon_fraction * (44.0 / 12.0)`.
+/// `CO2_t = q_bbl * cbf_kg_per_bbl * 0.001 * carbon_fraction * (44.0 / 12.0)`. numbers: published (40 CFR 98.253(c))
 #[must_use]
 pub fn subpart_y_eq_y8_co2_tonnes(q_bbl: f64, cbf_kg_per_bbl: f64, carbon_fraction: f64) -> f64 {
     q_bbl * cbf_kg_per_bbl * 0.001 * carbon_fraction * (44.0 / 12.0)

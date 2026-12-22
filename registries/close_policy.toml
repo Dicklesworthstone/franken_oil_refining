@@ -112,6 +112,13 @@ route = "receipt"
 record_check = "contract map check"
 labels = ["log:receipt"]
 
+# RC-33.8's named check: every number built into a unit model says where it comes from.
+[[check]]
+name = "number-labels"
+route = "receipt"
+record_check = "number label check"
+labels = ["log:gate"]
+
 # A human record: a JSON object with `role` (one of [evidence].roles), `utc` and `artefact_digest`.
 [[check]]
 name = "human-record"

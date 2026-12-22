@@ -1,5 +1,7 @@
 //! Receive two synthetic assay-derived cargoes in chronological order, then
 //! run the tank's admitted inventory through a measured CDU draw card.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "assay_distillation.rs"]
 mod sample;

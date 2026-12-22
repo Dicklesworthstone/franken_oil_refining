@@ -10,7 +10,7 @@ use super::{HdsKineticError, HdsKinetics, HydrotreaterConditions};
 use forl_qty::det;
 use forl_types::{SimDurationNs, TimeRefusal};
 
-const NS_PER_HOUR: f64 = 3_600_000_000_000.0;
+const NS_PER_HOUR: f64 = 3_600_000_000_000.0; // numbers: exact
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BedTemperature {
@@ -75,7 +75,7 @@ pub fn weighted_bed_temperature(beds: &[BedTemperature]) -> Result<f64, Catalyst
     if weight == 0 {
         return Err(CatalystError::InvalidBeds);
     }
-    let wabt = sum / (3.0 * weight as f64);
+    let wabt = sum / (3.0 * weight as f64); // numbers: exact
     positive(wabt)
         .then_some(wabt)
         .ok_or(CatalystError::NumericalRange)

@@ -6,6 +6,8 @@
 //! All chemistry, response surfaces, kinetics and calorics are synthetic.
 //! This fixture has an explicit empty recycle-gas inlet; it does not impose an
 //! industrial H2/hydrocarbon circulation requirement or model regeneration.
+//!
+//! numbers: invented
 #[path = "reformer_hydrogen/material.rs"]
 pub mod material;
 

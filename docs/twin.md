@@ -41,12 +41,12 @@ Three rules go with the levels:
 | Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off | A second plant |
 | Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 12 to 128 K hotter than the plant, whose paper does not say how it burned | A plant that prints its flue gas |
 | Catalytic reformer | 3 | Published kinetics (Krane 1959), and SciPy gives the same outlet. Three factors set on one day of an Iranian unit at 27 bar halve the misses at another plant's four beds at 11 bar: 9 K per bed on average instead of 15, and 17 wt% paraffins instead of 24 where the plant has 14. The other way round works too. Benzene stays a third too low. Within one unit "the same make as last time" is the better forecast | A unit that prints its feed by carbon number, and equilibrium in Krane's steps |
-| Reformer in the plant networks | 0 | `ReformerCard` takes its conversions from the caller | Take them from the unit above (RC-33.8) |
+| Reformer in the plant networks | 0 | `ReformerCard` takes its conversions from the caller | Take them from the unit above (RC-33.12) |
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
-| Hydrotreater in the plant networks | 0 | The rate law comes from the caller, and the examples' numbers are invented. The bed keeps one temperature | Take it from the bed above (RC-33.8) |
+| Hydrotreater in the plant networks | 0 | The rate law comes from the caller, and the examples' numbers are invented. The bed keeps one temperature | Take it from the bed above (RC-33.12) |
 | Amine absorber, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
-| Amine units in the plant networks | 0 | `AmineCard` and `AmineRegeneratorCard` still take their equilibrium line and steam demand from the caller | Take them from the two units above (RC-33.8) |
+| Amine units in the plant networks | 0 | `AmineCard` and `AmineRegeneratorCard` still take their equilibrium line and steam demand from the caller | Take them from the two units above (RC-33.12) |
 | Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
 | Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
 | Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.5) |
@@ -115,7 +115,25 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 | The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum |
 | The amine cards' supplied slopes and steam demands | Still in the plant networks and marked level 0 above. The published law exists beside them since 2026-12-22 |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
-| Examples and contract text whose numbers carry no label | RC-33.8 labels each one published, fitted or invented |
+| Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
+| "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
+
+### Which numbers are still invented
+
+`python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
+`published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
+tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 227 published numbers, 22 fitted and
+86 invented:
+
+| Where | Invented | What they are |
+|---|---|---|
+| `reformer/severity.rs` | 48 | Nearly the whole severity card: how octane, hydrogen, coke and light gas follow the target. `reformer::train` is the published model beside it |
+| `coker.rs` | 19 | The carbon and hydrogen in each product, how the gas splits, the drums' availability, and the cards' limits. The yields themselves are published |
+| `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
+| `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs` | 7 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
+
+The label says where a number came from. It does not say that the number was copied without error: for figures from papers
+`check_figures.py` looks at the page, and the tests compare the code with those figures.
 
 ## 8. Work items
 

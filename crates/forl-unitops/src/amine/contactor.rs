@@ -118,9 +118,9 @@ impl Contactor {
             })
             .collect();
 
-        let mut kelvin = vec![0.5 * (lean.temperature_k + gas.temperature_k) + 5.0; n];
+        let mut kelvin = vec![0.5 * (lean.temperature_k + gas.temperature_k) + 5.0; n]; // numbers: solver
         let mut held: [Vec<f64>; 2] =
-            lean_in.map(|a| (0..n).map(|i| a + 0.02 * (i + 1) as f64).collect());
+            lean_in.map(|a| (0..n).map(|i| a + 0.02 * (i + 1) as f64).collect()); // numbers: solver
         // Moles of each gas per mole of carrier in the gas that leaves a stage.
         let mut rising = entering.map(|y| vec![y; n]);
         let (mut step, mut before) = (0.5, f64::INFINITY);
@@ -235,7 +235,7 @@ impl Contactor {
                 });
             }
             if moved > before {
-                step = (0.8 * step).max(0.05);
+                step = (0.8 * step).max(0.05); // numbers: solver
             }
             before = moved;
         }

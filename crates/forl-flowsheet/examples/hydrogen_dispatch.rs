@@ -3,6 +3,8 @@
 //! All feed, kinetic and caloric inputs are synthetic development fixtures.
 //! Supplies are physical gas streams, not predictions of PSA/SMR production.
 //! The header models neither compression nor pressure-dependent enthalpy.
+//!
+//! numbers: invented
 #[allow(
     dead_code,
     reason = "each file that includes this module uses its own part of it"

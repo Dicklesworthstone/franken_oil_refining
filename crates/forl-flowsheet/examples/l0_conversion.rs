@@ -6,6 +6,8 @@
 //! All stoichiometric proxies, response coefficients, recoveries and caloric
 //! data are synthetic. This is a decision-only L0 development composition,
 //! not calibrated hydrocracking, equilibrium separation or rung admission.
+//!
+//! numbers: invented
 #[path = "l0_conversion/material.rs"]
 mod material;
 

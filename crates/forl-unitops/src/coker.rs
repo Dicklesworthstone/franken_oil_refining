@@ -112,6 +112,8 @@ pub struct CokerYieldsWtPct {
 /// - `gas = 7.8 + 0.144 * 20 = 10.68 wt%`
 /// - `naphtha = 11.29 + 0.343 * 20 = 18.15 wt%`
 /// - `gas_oil = 100 - 32.0 - 10.68 - 18.15 = 39.17 wt%`
+///
+/// numbers: published (Fahim et al. 2010, p. 141); the limits of 5 and 40 wt% are invented
 pub fn gary_handwerk_yields(ccr_wt_pct: f64) -> Result<CokerYieldsWtPct, CokerError> {
     if !ccr_wt_pct.is_finite() || !(5.0..=40.0).contains(&ccr_wt_pct) {
         return Err(CokerError::OutsideEnvelopeOrIow {
@@ -137,7 +139,7 @@ pub fn gary_handwerk_yields(ccr_wt_pct: f64) -> Result<CokerYieldsWtPct, CokerEr
 
 /// Ramsbottom Carbon Residue (RCR) from Conradson Carbon Residue (CCR) (§17.5):
 /// `RCR = exp(-0.236 + 0.883 * ln(CCR) + 0.0657 * (ln(CCR))^2)`, as J. Jechura's course notes print it (Colorado School of
-/// Mines, CBEN 409, 2019, p. 142). They give no range.
+/// Mines, CBEN 409, 2019, p. 142). They give no range. numbers: published (Mines, p. 142)
 pub fn rcr_from_ccr(ccr_wt_pct: f64) -> Result<f64, CokerError> {
     if !ccr_wt_pct.is_finite() || ccr_wt_pct <= 0.0 {
         return Err(CokerError::InvalidCard {
@@ -150,17 +152,18 @@ pub fn rcr_from_ccr(ccr_wt_pct: f64) -> Result<f64, CokerError> {
 
 /// Micro-carbon residue, heater outlet and drum pressure over which [`volk_2002_yields`] holds: 16 to 29 wt%, 900 to
 /// 950 °F and 6 to 40 psig (Volk et al. 2002, pp. 116 and 121). Micro-carbon and Conradson residue are the same scale.
+/// numbers: published (Volk et al. 2002)
 pub const VOLK_2002_CCR_WT_PCT: [f64; 2] = [16.0, 29.0];
-pub const VOLK_2002_OUTLET_K: [f64; 2] = [(900.0 - 32.0) / 1.8 + 273.15, 783.15];
-pub const VOLK_2002_DRUM_BARG: [f64; 2] = [6.0 * BAR_PER_PSI, 40.0 * BAR_PER_PSI];
+pub const VOLK_2002_OUTLET_K: [f64; 2] = [(900.0 - 32.0) / 1.8 + 273.15, 783.15]; // numbers: published (Volk et al. 2002)
+pub const VOLK_2002_DRUM_BARG: [f64; 2] = [6.0 * BAR_PER_PSI, 40.0 * BAR_PER_PSI]; // numbers: published (Volk et al. 2002)
 
-const BAR_PER_PSI: f64 = 0.068_947_572_931_683_6;
+const BAR_PER_PSI: f64 = 0.068_947_572_931_683_6; // numbers: exact
 
 /// Table 30, p. 116: wt% of feed = a·MCR + b·T(°F) + c·P(psig) + d·LSV(1/min) + e.
-const VOLK_2002_COKE: [f64; 5] = [0.9407, -0.0609, 0.1529, -319.759, 65.075];
-const VOLK_2002_GAS: [f64; 5] = [0.1729, 0.0191, 0.136_46, -786.319, -6.762];
-const VOLK_2002_LIQUID: [f64; 5] = [-1.1139, 0.0419, -0.2897, 1103.08, 41.59];
-const VOLK_2002_GASOLINE: [f64; 5] = [-0.3086, 0.0137, 0.1571, -819.63, 16.461];
+const VOLK_2002_COKE: [f64; 5] = [0.9407, -0.0609, 0.1529, -319.759, 65.075]; // numbers: published (Volk et al. 2002)
+const VOLK_2002_GAS: [f64; 5] = [0.1729, 0.0191, 0.136_46, -786.319, -6.762]; // numbers: published (Volk et al. 2002)
+const VOLK_2002_LIQUID: [f64; 5] = [-1.1139, 0.0419, -0.2897, 1103.08, 41.59]; // numbers: published (Volk et al. 2002)
+const VOLK_2002_GASOLINE: [f64; 5] = [-0.3086, 0.0137, 0.1571, -819.63, 16.461]; // numbers: published (Volk et al. 2002)
 
 /// Product yields of an industrial delayed coker, from micro-carbon residue, heater outlet temperature and drum
 /// pressure: the general correlation of M. Volk, K. Wisecarver and C. Sheppard, "Fundamentals of Delayed Coking Joint
@@ -173,6 +176,8 @@ const VOLK_2002_GASOLINE: [f64; 5] = [-0.3086, 0.0137, 0.1571, -819.63, 16.461];
 ///
 /// The correlation has no recycle term. The report saw more coke and less liquid with 20% recycle and printed no
 /// coefficient, so recycle does not change these yields. The 2023 refit stays out (OPEN-PS-08).
+///
+/// numbers: published (Volk et al. 2002, pp. 119-121)
 pub fn volk_2002_yields(
     ccr_wt_pct: f64,
     outlet_k: f64,
@@ -227,6 +232,7 @@ pub struct CokeCompositionCard {
     pub metals_and_ash_wt_frac: f64,
 }
 
+// numbers: invented (each inside the typical range that its field names)
 impl Default for CokeCompositionCard {
     fn default() -> Self {
         Self {
@@ -386,6 +392,7 @@ pub struct DelayedCokerL1Card {
     pub furnace_duty_kj_per_kg: f64,
 }
 
+// numbers: invented
 impl Default for DelayedCokerL1Card {
     fn default() -> Self {
         Self {
@@ -493,6 +500,7 @@ impl DelayedCokerL1Card {
         }
         let schedule = DrumCycleSchedule::new(input.drum_pairs, input.fill_hours)?;
         let yields = volk_2002_yields(input.ccr_wt_pct, input.fot_k, input.drum_pressure_barg)?;
+        // numbers: invented
         if !(0.0..=0.25).contains(&input.recycle_frac) {
             return Err(CokerError::OutsideEnvelopeOrIow {
                 detail: format!(
@@ -528,11 +536,12 @@ impl DelayedCokerL1Card {
 
         // Step 5 (§13.3): exact integer carbon apportionment across coke, gas, naphtha, gas oil.
         // Coke is carbon-rich (~92 wt% C vs ~85 wt% C average feed), so weight carbon accordingly.
+        // The four shares of carbon are chosen, not measured.
         let scale = 1_000_000_000u64;
-        let raw_c_coke = yields.coke * 0.92;
-        let raw_c_gas = yields.gas * 0.78;
-        let raw_c_naph = yields.naphtha * 0.84;
-        let raw_c_go = yields.gas_oil * 0.86;
+        let raw_c_coke = yields.coke * 0.92; // numbers: invented
+        let raw_c_gas = yields.gas * 0.78; // numbers: invented
+        let raw_c_naph = yields.naphtha * 0.84; // numbers: invented
+        let raw_c_go = yields.gas_oil * 0.86; // numbers: invented
         let raw_c_sum = raw_c_coke + raw_c_gas + raw_c_naph + raw_c_go;
         let w = |x: f64| -> u64 { ((x / raw_c_sum) * (scale as f64)).round().max(1.0) as u64 };
         let apportioner = IntegerApportioner;
@@ -575,11 +584,11 @@ impl DelayedCokerL1Card {
         // remaining H apportioned across gas (H/C ~ 3.0), naphtha (H/C ~ 2.0), gas oil (H/C ~ 1.65).
         let coke_h = ((coke_c as f64) * self.coke_composition.atomic_h_to_c)
             .round()
-            .min((input.feed_h_umol as f64) * 0.45) as i128;
+            .min((input.feed_h_umol as f64) * 0.45) as i128; // numbers: invented
         let rem_h = input.feed_h_umol - coke_h;
-        let h_gas_raw = (gas_c as f64) * 3.0;
+        let h_gas_raw = (gas_c as f64) * 3.0; // numbers: invented
         let h_naph_raw = (naph_c as f64) * 2.0;
-        let h_go_raw = (go_c as f64) * 1.65;
+        let h_go_raw = (go_c as f64) * 1.65; // numbers: invented
         let h_sum = h_gas_raw + h_naph_raw + h_go_raw;
         let wh = |x: f64| -> u64 {
             if h_sum > 0.0 {
@@ -625,9 +634,9 @@ impl DelayedCokerL1Card {
                 }
                 let rem = 1.0 - coke_frac;
                 let w0 = (coke_frac * (scale as f64)).round() as u64;
-                let w1 = ((rem * 0.25 * (scale as f64)).round() as u64).max(1);
-                let w2 = ((rem * 0.15 * (scale as f64)).round() as u64).max(1);
-                let w3 = ((rem * 0.60 * (scale as f64)).round() as u64).max(1);
+                let w1 = ((rem * 0.25 * (scale as f64)).round() as u64).max(1); // numbers: invented
+                let w2 = ((rem * 0.15 * (scale as f64)).round() as u64).max(1); // numbers: invented
+                let w3 = ((rem * 0.60 * (scale as f64)).round() as u64).max(1); // numbers: invented
                 let col = Digest32::of(tag, COKER_L1_VOLK_CARD_ID.as_bytes());
                 if w0 == 0 {
                     let s = apportioner
@@ -691,9 +700,9 @@ impl DelayedCokerL1Card {
 
         let cycle_average = CokerCycleAverageEnvelope {
             drum_switch_clock: schedule.fill_clock.clone(),
-            switches_per_day_per_pair: 24.0 / (input.fill_hours as f64),
+            switches_per_day_per_pair: 24.0 / (input.fill_hours as f64), // numbers: exact
             max_inventory_surge_frac: 1.0 / (f64::from(input.drum_pairs) * 2.0),
-            availability_frac: 0.96,
+            availability_frac: 0.96, // numbers: invented
             furnace_duty_kw,
         };
 

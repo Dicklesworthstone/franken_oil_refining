@@ -1,5 +1,7 @@
 //! Real fuel and oxygen fund steam delivered through two headers into SWS.
 //! This fixture supplies caloric states and recovery curves; it is not IF97.
+//!
+//! numbers: invented
 #[path = "boiler_stripping/material.rs"]
 mod material;
 pub use material::{

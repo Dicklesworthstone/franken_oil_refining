@@ -6,6 +6,8 @@
 //! transaction commits only after all product tanks accept their run-downs and
 //! independent molecular/elemental audits close. No energy, custody, product
 //! release, compatibility or qualified column-performance claim is made.
+//!
+//! numbers: invented
 
 #[path = "tank_dispatch/material.rs"]
 mod material;

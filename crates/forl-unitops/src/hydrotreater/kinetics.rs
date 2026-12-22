@@ -98,11 +98,12 @@ impl HdsKinetics {
     ///
     /// The range is that of the runs. The paper prints the total pressure and no hydrogen purity, and the runs show no effect of
     /// pressure, so the pressure order is zero and the pressure range is the total pressure's.
+    /// numbers: published (Shokri et al. 2010)
     pub fn pilot_gas_oil() -> Self {
         Self {
             coefficients: HdsCoefficients {
                 order: 1.4,
-                rate_at_reference: 0.7123,
+                rate_at_reference: 0.7123, // numbers: fitted (the 18 runs)
                 activation_temperature_k: 11_144.4,
                 reference_temperature_k: 624.15,
                 reference_hydrogen_pressure_pa: 5.0e6,

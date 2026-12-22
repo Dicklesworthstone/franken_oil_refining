@@ -7,6 +7,8 @@
 //! Knockout routing is prescribed, not high-pressure phase-equilibrium evidence.
 //! The reformer reports absorbed heat; no furnace, fuel consumption, compressor
 //! work, steam-generation efficiency or emissions qualification is inferred.
+//!
+//! numbers: invented
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::caloric::{

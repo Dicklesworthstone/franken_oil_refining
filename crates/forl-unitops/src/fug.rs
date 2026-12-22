@@ -237,7 +237,7 @@ fn gilliland_fractions(minimum_reflux: f64, reflux_ratio: f64) -> Result<(f64, f
         return Err(FugError::InfeasibleReflux);
     }
     let x = (reflux_ratio - minimum_reflux) / (reflux_ratio + 1.0);
-    let exponent = ((1.0 + 54.4 * x) / (11.0 + 117.2 * x)) * (x - 1.0) / sqrt(x);
+    let exponent = ((1.0 + 54.4 * x) / (11.0 + 117.2 * x)) * (x - 1.0) / sqrt(x); // numbers: published (Molokanov, in NPTEL Mass Transfer Operation 1, module 5, lecture 8)
     // Keep 1-Y separately to retain precision near minimum reflux.
     let one_minus_y = exp(exponent);
     let y = -expm1(exponent);

@@ -174,8 +174,8 @@ temperatures, decoking methane, cutting hydraulics, reliability and calibrated
 coke composition require their own physical models. BD-116 remains open.
 Regression sources cover phase counts over 30 days, exact material/energy
 closure, trace ownership, refinement, availability, capacities, impossible
-opening stocks, model pins and zero-net/nonzero-gross utilities. Rust
-compilation and execution are pending on an authorized RCH/DSR host.
+opening stocks, model pins and zero-net/nonzero-gross utilities. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`).
 
     cargo test --locked -p forl-unitops --test coker_cycle
     cargo test --locked -p forl-flowsheet --test coker_drum_bank
@@ -337,10 +337,10 @@ case where the continuous allowance is 1 J but actual endpoint totals allow 0.
 The native capacity prediction validates both real references before using
 private zero-offset thermal trial states; uncapped hypothetical transfer cannot
 overflow a real inlet offset before the smaller admitted transfer is selected.
-Zero and reverse temperature head bypass without an unused reverse transfer.
-The runnable `cooling_service` example audits its result before reporting it.
-Rust parsing/formatting, source review and independent arithmetic checks passed;
-native Cargo execution remains pending on an authorized RCH/DSR host:
+Zero and reverse temperature head bypass without an unused reverse transfer. The
+runnable `cooling_service` example audits its result before reporting it. Rust
+parsing/formatting, source review and independent arithmetic checks passed. They
+run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_water
     cargo run --locked -p forl-unitops --example cooling_service -- 295 100 0 300000
@@ -372,12 +372,12 @@ accounts, inconsistent reference states, an operating point outside the native
 characterization, phantom input energy and duty outside its allowance refuse.
 Native refusal ownership is preserved across the adapter.
 
-Ten native and eight adapter regressions cover exact known product masses,
-42 signed-carry/grain combinations, trace-only carriers, dry feeds, both exact
+Ten native and eight adapter regressions cover exact known product masses, 42
+signed-carry/grain combinations, trace-only carriers, dry feeds, both exact
 capacity boundaries, identity, missing data, overflow, caloric duty and
 independent rejection of forged material/energy. Source/API review, Rust
-parsing/formatting and independent arithmetic checks passed. Cargo execution
-remains pending on an authorized RCH/DSR host:
+parsing/formatting and independent arithmetic checks passed. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test wastewater --test network_wastewater
 
@@ -520,7 +520,8 @@ cover independent energy/material answers, supply and oxygen shortages, signed
 carries, fraction-grid resolution, overflow, exact duty limits, identities,
 empty inventories, actual process temperature, and rejection of forged products
 or heat. Source/API and independent arithmetic review and Rust parsing/format
-checks are complete. Cargo execution remains pending on an authorized host:
+checks are complete. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test fuel_gas --test network_utilities --test network_fired_heater
 
@@ -554,12 +555,12 @@ not a measured combustion-efficiency law. Per-fuel targets, capacity and
 temperature domain are supplied characterization; no adiabatic flame,
 partial-oxidation CO generation, NOx or heat is inferred by the native model.
 
-Thirteen native regressions cover those answers, C3/C4/olefin reactions,
-sulfur slip, oxygen priorities, a signed-carry/resource grid, wide integers,
-overflow, capacity, roster rejection, stable identities and independent
-rejection of atom-balanced but molecularly incorrect products. Source review
-and Rust parsing/format checks are complete; Cargo execution remains pending
-on an authorized RCH worker or DSR host:
+Thirteen native regressions cover those answers, C3/C4/olefin reactions, sulfur
+slip, oxygen priorities, a signed-carry/resource grid, wide integers, overflow,
+capacity, roster rejection, stable identities and independent rejection of
+atom-balanced but molecularly incorrect products. Source review and Rust
+parsing/format checks are complete. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test combustion
 
@@ -643,8 +644,8 @@ compression work, adsorption heat cycle or equipment pressure dynamics.
 
 The regression sources cover exact purity boundaries, recovery/severity and
 pressure response, nanomole carries, coarse-grain refusal, empty feed, capacity,
-independent molecular and energy audits, and card identity. Native execution
-remains pending on an authorized RCH worker or DSR build host:
+independent molecular and energy audits, and card identity. They run in the
+whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test psa --test network_psa
 
@@ -821,8 +822,8 @@ residence-time kinetics, an inferred air supply or a qualified destruction
 efficiency. No heat or external emissions inventory is inferred from a material
 card alone. Thirteen native regressions cover independently known products,
 furnace air trim, priorities, NH3 temperature, carries, exact rational targets,
-capacity, overflow and independent molecular audits. Native execution of this
-new suite remains pending on an authorized RCH worker or DSR build host:
+capacity, overflow and independent molecular audits. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test oxidation
 
@@ -856,8 +857,8 @@ the declared margin. Those card points and complete sulfur draws are supplied
 characterization, not inferred equilibrium, kinetics or calibrated condenser
 performance. Native regressions cover the plan's ratio-upset witnesses, absent
 reactants, staged recovery, carries, sulfur capacity, representation limits and
-independent molecular replay. Native execution remains pending on an authorized
-RCH worker or DSR build host:
+independent molecular replay. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test sru
 
@@ -878,16 +879,16 @@ TotalEnthalpy minus actual inlet TotalEnthalpy is the required duty; reaction
 heat is never added separately. Claus duty covers the entire declared stage/
 condenser boundary, with sulfur evaluated in its declared liquid product phase.
 
-Standalone calls reject wrong inlet energy references, nonzero enthalpy on
-empty material, and incompatible port/holdup shapes. A required duty outside
-the utility limit refuses; the model never changes heat to erase a residual.
-These are fixed-outlet-state adapters, not adiabatic flame or sulfur-dew-point
+Standalone calls reject wrong inlet energy references, nonzero enthalpy on empty
+material, and incompatible port/holdup shapes. A required duty outside the
+utility limit refuses; the model never changes heat to erase a residual. These
+are fixed-outlet-state adapters, not adiabatic flame or sulfur-dew-point
 solvers. Six network regressions check separately calculated synthetic duties,
 physical inlet references, inclusive limits, derived identities and independent
 audits with planted sulfur loss, incorrect extents and forged heat. The
 forl-flowsheet sulfur_recovery example composes them into a complete external
-sulfur and energy boundary. New native execution remains pending on an
-authorized RCH worker or DSR build host:
+sulfur and energy boundary. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test network_sulfur
 
@@ -935,8 +936,7 @@ common reference; no additional reaction-heat term is charged.
 The native and adapter regression sources cover independently expected
 stoichiometry, competing reagent demands, reaction ordering, carries, material
 and energy audits, forged extents/heat, utility bounds and card identity.
-Execution is pending on an authorized RCH worker or DSR build host; the local
-execution environment became unavailable before compilation or test execution:
+They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test tgtu --test network_sulfur
 
@@ -988,8 +988,8 @@ Native regression sources cover independently calculated removal, real steam
 sensitivity, zero steam, exact inventories and domains, signed carries, capacity
 limits, invalid feeds, replay and absorber/regenerator feedback. Adapter tests
 cover independently derived duties, boundary refusals, phantom energy and
-planted material/heat defects. Rustfmt parsing and source review have run;
-Cargo execution remains pending on an authorized RCH worker or DSR build host:
+planted material/heat defects. Rustfmt parsing and source review have run. They
+run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test bd_117_sws --test amine_regenerator --test network_stripping
 
@@ -1025,14 +1025,14 @@ sources retain their own inlet enthalpy. Actual requests also bind the operation
 card. This is a pressure-aware routing model with declared pressure metadata,
 not a compressor, equilibrium flash or pressure-dependent caloric model.
 
-Seventeen synthetic regression sources cover actual mixing, shortage and
-priority, pressure, exact purity, nanomole and coarse-grid decisions, signed carries,
-source and request capacities, duplicate hydrogen coordinates, card identity,
-and independent material and energy accounting. A hand-calculated fixture
-mixes 170 micromoles H2 in 200 micromoles gas, delivers 85 and 34 micromoles H2,
-and retains 51; its -100 J total enthalpy partitions as -50, -20 and -30 J.
-Rust syntax parsing and source/API review have run. Native execution remains
-pending on an authorized RCH worker or DSR build host:
+Seventeen synthetic regression sources cover actual mixing, shortage and priority,
+pressure, exact purity, nanomole and coarse-grid decisions, signed carries, source
+and request capacities, duplicate hydrogen coordinates, card identity, and
+independent material and energy accounting. A hand-calculated fixture mixes 170
+micromoles H2 in 200 micromoles gas, delivers 85 and 34 micromoles H2, and retains
+51; its -100 J total enthalpy partitions as -50, -20 and -30 J. Rust syntax parsing
+and source/API review have run. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test hydrogen_header
 
@@ -1076,11 +1076,11 @@ Seventeen synthetic regression cases cover independent water and energy
 witnesses, source pressure screening, consumer pressure requirements, high/low
 pressure cascades, shortage and priority, exact quality boundaries, missing
 quality, finite grains, signed carries, reference mismatches, source capacities,
-and configuration identity. The nominal witness mixes two 1 mol H2O supplies
-at 54,000 J each, delivers 1 and 0.5 mol at 54,000 and 27,000 J, and retains
-0.5 mol at 27,000 J. Unit-step audits independently check material, molecular
-and energy closure. Native compilation and execution remain pending on an
-authorized RCH worker or DSR build host:
+and configuration identity. The nominal witness mixes two 1 mol H2O supplies at
+54,000 J each, delivers 1 and 0.5 mol at 54,000 and 27,000 J, and retains 0.5
+mol at 27,000 J. Unit-step audits independently check material, molecular and
+energy closure. They run in the whole suite
+(`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test steam_header
 
@@ -1134,7 +1134,7 @@ Seventeen regressions cover these independent witnesses, heat and material
 limits, requests on coarse grids, incomplete combustion, supplied-state and
 reference rejection, complete receipt identity and planted audit defects.
 Source/API review, Rust syntax parsing and independent integer arithmetic are
-complete; native execution remains pending on an authorized RCH/DSR host:
+complete. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test network_fired_boiler
 
@@ -1184,8 +1184,8 @@ Per-channel monotonicity alone does not assert universal monotonic net H2 yield.
 Synthetic regression sources independently project atoms, mass and reaction
 extents; exercise feed/severity response, sulfur and H/C limits, real coke
 accumulation, shortages, shared-driver overdraw, signed carries and large exact
-ties; and reject invalid surface, role, layout and weight admission. Native
-compilation and execution remain pending on an authorized RCH/DSR worker:
+ties; and reject invalid surface, role, layout and weight admission. They run in
+the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 
     cargo test --locked -p forl-unitops --test reformer
 
@@ -1201,7 +1201,8 @@ one at which the gas holds the enthalpy it came in with. The heats come from `fo
 
 - **`RateLaw::Krane`**: 50 first-order steps of Krane et al. (1959), with the activation energies and pressure exponents that
   Processes 2019, 7, 192 prints. `KraneFactors` scales three groups of steps to a catalyst. This is the working model.
-- **`RateLaw::Smith`**: the four reactions of Smith (1959), the rung that plan §17.8 names, for each carbon number.
+- **`RateLaw::Smith`**: the four reactions of Smith (1959), the rung that plan §17.8 names, for each carbon number. A thesis of
+  1971 prints its constants. Two later papers print others under the same author's name.
 - **Range.** Inlets of 750 to 800 K and 1,000 to 3,600 kPa; a bed hotter than 815 K is refused. Refusal 110.
 - **Not included.** Isomers, five-membered rings, coke, ageing, heat losses and octane. Krane's steps run one way, so nothing
   stops them at equilibrium.
@@ -1373,7 +1374,8 @@ Petroleum Refining* (2010).
 | 40 CFR 98 subpart Y, Y-18 | `coker::decoking` | 81 FR 89261, 89 FR 31930 | Pressure tables end at 40.1 psig. Refused beyond | **Was wrong, replaced.** The code held the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. With its default values it gave an eighteenth of today's methane for a 26 by 90 ft drum |
 | Delta-base yields | `fcc`, `l0` | Mines, "Product Blending & Optimization", p. 16 | None | Matches |
 | Four-lump cracking, slip in the riser | `fcc::riser` | `tests/fixtures/plant/figures.tsv` lists each constant with its page | Refused outside | The older card named the wrong authors. Replaced (RC-33.2) |
-| Smith 1959, Krane 1959 | `reformer` | The same file | Refused outside | Match. The older use of Smith's heats was wrong (RC-33.4) |
+| Krane 1959 | `reformer` | Processes 2019, 7, 192, Tables 2 and 3; the same file | Refused outside | Matches |
+| Smith 1959 | `reformer` | Varela Villegas, thesis ER 1404, Colorado School of Mines 1971, pp. 17, 18 and its program on p. 66; the same file | Refused outside | Matches. This table first said so without a print behind it: the constants had come from the plan. The thesis was read on 2026-12-22, after the label check asked for the source. The older use of Smith's heats was wrong (RC-33.4) |
 | Xu and Froment 1989 | `smr::kinetics` | Maqbool et al. 2021, Tables 3 and 4. Two other prints agree, but for a shift constant a hundred times off in one | Measured at 773 to 848 K and 3 to 15 bar (Liu 2006, Fig. 9). **Used beyond that**, up to 1,100 K and 30 bar; the tests show what that can change | Matches |
 | Leva and Grummer, gases heated in packed tubes | `smr::tube` | UCRL-15521 vol. 2, Table 2.1-2 | Reynolds 100 to 10,000, particle under 0.35 of the tube. Refused outside | Matches |
 | Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |

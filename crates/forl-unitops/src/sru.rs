@@ -524,7 +524,7 @@ fn evaluate_stage(
         point.maximum_conversion - penalty
     };
     let acid = h2s + so2;
-    let ceiling = (3.0 * (h2s as f64 / 2.0).min(so2 as f64) / acid as f64).min(1.0);
+    let ceiling = (3.0 * (h2s as f64 / 2.0).min(so2 as f64) / acid as f64).min(1.0); // numbers: exact
     let target = kinetic.min(ceiling);
     // Reactions consume complete micromoles. Dividing actual nanomoles before
     // quantization prevents a negative carry from being consumed as a full unit.

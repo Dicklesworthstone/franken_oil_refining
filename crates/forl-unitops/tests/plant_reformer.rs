@@ -627,6 +627,34 @@ fn heat_of_reaction_from_the_plants_own_analyses() {
     assert!((60.0..68.0).contains(&per_hydrogen), "{per_hydrogen}");
 }
 
+/// Smith's constants, as a thesis of 1971 prints them from the paper of 1959: ln k = offset - slope / T(°R).
+#[test]
+fn smiths_constants_are_the_printed_ones() {
+    let smith = |quantity: &str| plant("reformer/smith", quantity);
+    let printed = |step: &str, rankine: f64| {
+        smith(&format!("{step}_offset")) - smith(&format!("{step}_slope")) / rankine
+    };
+    for rankine in [1_300.0, 1_400.0, 1_460.0] {
+        let law = SmithRates::at_rankine(rankine);
+        for (ours, theirs) in [
+            (law.dehydrogenation, printed("dehydrogenation", rankine)),
+            (
+                law.aromatic_equilibrium,
+                printed("aromatic_equilibrium", rankine),
+            ),
+            (law.ring_opening, printed("ring_opening", rankine)),
+            (law.cracking, printed("cracking", rankine)),
+            // The one that rises as it cools: slope / T - offset.
+            (
+                law.paraffin_equilibrium,
+                -printed("paraffin_equilibrium", rankine),
+            ),
+        ] {
+            assert!((ours.ln() - theirs).abs() < 1e-9, "{} {theirs}", ours.ln());
+        }
+    }
+}
+
 /// The slope of Smith's equilibrium constant holds a heat of reaction. It is NASA's, and three times the severity card's figure.
 #[test]
 fn smiths_equilibrium_holds_the_heat_of_dehydrogenation() {
@@ -642,8 +670,11 @@ fn smiths_equilibrium_holds_the_heat_of_dehydrogenation() {
     println!(
         "naphthene to aromatic at 770 K: {slope:.1} kJ/mol from Smith's constant, {nasa:.1} from the heats"
     );
+    // The same heat as Smith printed it, in Btu per pound-mole.
+    let printed = plant("reformer/smith", "dehydrogenation_heat") * 1.055_055_852 / 453.592_37;
     assert!((slope / nasa - 1.0).abs() < 0.05);
-    assert!((slope / 3.0 - REACTION_HEAT_KJ_PER_MOL_H2).abs() < 0.5);
+    assert!((slope / printed - 1.0).abs() < 0.005, "{slope} {printed}");
+    assert!((printed / 3.0 - REACTION_HEAT_KJ_PER_MOL_H2).abs() < 0.1);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------

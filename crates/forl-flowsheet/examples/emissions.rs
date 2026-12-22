@@ -3,6 +3,8 @@
 //! verdict. Internal PSA and fuel-header flows never become second emissions.
 //! This case supplies already-integrated quantities for one declared hour;
 //! the complete-period result binds that interval to the converged plant receipt.
+//!
+//! numbers: invented
 
 #[allow(
     dead_code,

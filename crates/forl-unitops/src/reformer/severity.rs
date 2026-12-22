@@ -21,7 +21,7 @@ pub const REFORMER_REGEN_SOURCE_CLASS: &str = "SourceClass::ReformerRegen";
 /// Heat taken up per mole of hydrogen made by dehydrogenation: the slope of Smith's equilibrium constant gives 213 kJ per mole
 /// of naphthene, and three moles of hydrogen come from it. Cracking gives heat back and uses hydrogen up, so the figure per
 /// mole that leaves a unit varies. Two plants' own analyses give 64 at 11 bar and 72 to 88 at 27 bar
-/// (`tests/plant_reformer.rs`).
+/// (`tests/plant_reformer.rs`). numbers: published (Smith 1959, in Varela 1971, p. 17: 91,500 Btu/lb-mol over three)
 pub const REACTION_HEAT_KJ_PER_MOL_H2: f64 = 71.0;
 
 /// Reformer regeneration mode (§17.8).
@@ -126,7 +126,7 @@ impl PnaComposition {
         Ok(())
     }
 
-    /// Standard reforming feed index `N + 2A` (RR6 §4.4).
+    /// Standard reforming feed index `N + 2A`.
     #[must_use]
     pub fn n_plus_2a(self) -> f64 {
         self.naphthenes + 2.0 * self.aromatics
@@ -153,6 +153,7 @@ pub struct ReformerL1Card {
     pub max_coke_regen_umol_c_s: i128,
 }
 
+// numbers: invented
 impl Default for ReformerL1Card {
     fn default() -> Self {
         Self {
@@ -250,6 +251,7 @@ impl ReformerL1Card {
                 detail: "reformer card bounds must be finite and ordered",
             });
         }
+        // numbers: invented
         if !input.feed_bbl_per_day.is_finite()
             || !input.step_seconds.is_finite()
             || !input.feed_sulfur_ppmw.is_finite()
@@ -303,11 +305,11 @@ impl ReformerL1Card {
             });
         }
 
-        // Severity index s in [0, 1] for RON 95..=104; feed quality q = N + 2A.
+        // Severity index s in [0, 1] for RON 95..=104; feed quality q = N + 2A. numbers: invented
         let s = (input.ron_target - 95.0) / 9.0;
         let n2a = input.feed_pna.n_plus_2a();
 
-        // WAIT rises monotonically with severity and with catalyst deactivation.
+        // WAIT rises monotonically with severity and with catalyst deactivation. numbers: invented
         let wait_k =
             763.15 + 24.0 * s + 30.0 * (1.0 - input.catalyst_activity) - 4.0 * (n2a - 0.55);
         if !(self.wait_min_k..=self.wait_max_k).contains(&wait_k) {
@@ -319,16 +321,17 @@ impl ReformerL1Card {
             });
         }
 
-        // Pressure penalty: lower pressure favours aromatics & H2, higher pressure increases hydrocracking.
+        // Pressure penalty: lower pressure favours aromatics & H2, higher pressure increases hydrocracking. numbers: invented
         let p_norm = ((input.pressure_bar - 5.0) / 30.0).clamp(0.0, 1.0);
-        // Monotone L1 curves calibrated to RR6 §4.4 (H2 800-1700 scf/bbl, C5+ 78-89 wt%).
+        // Monotone curves, chosen to stay inside H2 800-1700 scf/bbl and C5+ 78-89 wt%. numbers: invented
         let h2_scf_per_bbl =
             (900.0 + 480.0 * s + 340.0 * (n2a - 0.35) - 140.0 * p_norm).clamp(800.0, 1_700.0);
-        let coke_mass_frac = (0.00025 + 0.00075 * s) * (1.0 + 0.25 * (1.0 - p_norm));
+        let coke_mass_frac = (0.00025 + 0.00075 * s) * (1.0 + 0.25 * (1.0 - p_norm)); // numbers: invented
+        // numbers: invented
         let lpg_gas_mass_frac =
             (0.075 + 0.075 * s + 0.035 * p_norm - 0.04 * (n2a - 0.55)).clamp(0.04, 0.22);
-        let h2_mass_frac = (h2_scf_per_bbl / 1_200.0 * 0.025).clamp(0.015, 0.042);
-        let c5_plus_mass_frac = (1.0 - lpg_gas_mass_frac - h2_mass_frac - coke_mass_frac).max(0.65);
+        let h2_mass_frac = (h2_scf_per_bbl / 1_200.0 * 0.025).clamp(0.015, 0.042); // numbers: invented
+        let c5_plus_mass_frac = (1.0 - lpg_gas_mass_frac - h2_mass_frac - coke_mass_frac).max(0.65); // numbers: invented
 
         // Exact integer carbon apportionment across reformate, LPG/gas, and catalyst coke holdup (INV-PS-05).
         let scale = 1_000_000_000u64;
@@ -381,9 +384,9 @@ impl ReformerL1Card {
         // - H2 make is exact whole µmol H2 (2 H atoms each) proportional to h2_scf_per_bbl
         // - Reformate receives exact remaining H atoms (aromatic-rich H/C ~ 1.3-1.6).
         let coke_h = (coke_c / 2).min(input.feed_h_umol / 20);
-        let target_lpg_h = ((lpg_c as f64) * 2.65).round() as i128;
+        let target_lpg_h = ((lpg_c as f64) * 2.65).round() as i128; // numbers: invented
         // Target H2 make in µmol H atoms (~12-26% of feed H atoms liberated as molecular H2).
-        let h2_frac_of_h = (0.12 + 0.11 * s + 0.05 * (n2a - 0.55)).clamp(0.08, 0.30);
+        let h2_frac_of_h = (0.12 + 0.11 * s + 0.05 * (n2a - 0.55)).clamp(0.08, 0.30); // numbers: invented
         let raw_h2_atoms = ((input.feed_h_umol as f64) * h2_frac_of_h).round() as i128;
         let h2_make_umol_h2 = (raw_h2_atoms / 2).max(1);
         let h2_atoms = 2 * h2_make_umol_h2;

@@ -290,7 +290,7 @@ impl DesalterCard {
         if !raw.is_finite() {
             return Err(DesalterError::NumericalRange);
         }
-        let efficiency = raw.min(0.99);
+        let efficiency = raw.min(0.99); // numbers: invented
         let rounded = quantize_fraction(efficiency, self.denominator);
         // Keep the cap exact even for u64::MAX and denominators not divisible
         // by 100; rounding 0.99 to an integer weight must not produce 1.0.
@@ -299,7 +299,7 @@ impl DesalterCard {
             wash_mass_ratio,
             raw_salt_efficiency: raw,
             salt_efficiency: efficiency,
-            efficiency_clipped: raw > 0.99,
+            efficiency_clipped: raw > 0.99, // numbers: invented
             recovery_cap_applied: rounded > cap,
             salt_to_brine_parts: rounded.min(cap),
             water_to_crude_parts: quantize_fraction(c.water_carryover, self.denominator),

@@ -2,6 +2,8 @@
 //! One light lot is committed now. One heavy offer is available next period.
 //! Independent receipts stay in separate tanks until their final blend.
 //! All inputs are illustrative. The LP is a reference bound on fixed modes.
+//!
+//! numbers: invented
 #[allow(dead_code)]
 #[path = "crude_bids.rs"]
 mod bids;

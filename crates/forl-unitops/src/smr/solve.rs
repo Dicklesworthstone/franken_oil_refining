@@ -38,6 +38,7 @@ fn residual(
         return Err(SmrError::NumericalResolution);
     }
     let ln = amounts.map(det::ln);
+    // numbers: exact
     let result = [
         ln[2] + 3.0 * ln[4] - ln[0] - ln[1] - 2.0 * det::ln(ntotal) + 2.0 * log_pressure - log_k[0],
         ln[3] + ln[4] - ln[2] - ln[1] - log_k[1],
@@ -55,7 +56,7 @@ fn state(feed: [f64; 5], x: f64, y: f64) -> [f64; 5] {
         feed[1] - x - y,
         feed[2] + x - y,
         feed[3] + y,
-        feed[4] + 3.0 * x + y,
+        feed[4] + 3.0 * x + y, // numbers: exact
     ]
 }
 
@@ -64,6 +65,7 @@ fn next_point(lo: f64, hi: f64, point: f64, value: f64, derivative: f64) -> Resu
     let newton = point - value / derivative;
     // An accepted Newton step still removes at least 1/16 of the live
     // bracket. Unreliable or nearly cancelling curvature falls back to bisect.
+    // numbers: solver
     let candidate = if derivative.is_finite()
         && derivative > 0.0
         && newton.is_finite()
@@ -106,7 +108,7 @@ impl SolveState {
     }
 
     fn shift(&mut self, x: f64) -> Result<(f64, [f64; 5], [f64; 2]), SmrError> {
-        let mut lo = (-self.feed[3]).max(-self.feed[4] - 3.0 * x);
+        let mut lo = (-self.feed[3]).max(-self.feed[4] - 3.0 * x); // numbers: exact
         let mut hi = (self.feed[1] - x).min(self.feed[2] + x);
         let mut y = lo + (hi - lo) / 2.0;
         if lo >= hi || y <= lo || y >= hi {
@@ -114,6 +116,7 @@ impl SolveState {
         }
         loop {
             let (n, r) = self.evaluate(x, y)?;
+            // numbers: solver
             if r[1].abs() <= self.settings.log_equilibrium_tolerance / 8.0 {
                 return Ok((y, n, r));
             }
@@ -151,8 +154,8 @@ pub(super) fn equilibrate(
         return Err(SmrError::NumericalResolution);
     }
     let scale = ntotal as f64;
-    let mut lo = lower_four as f64 / (4.0 * scale);
-    let mut hi = upper_four as f64 / (4.0 * scale);
+    let mut lo = lower_four as f64 / (4.0 * scale); // numbers: exact
+    let mut hi = upper_four as f64 / (4.0 * scale); // numbers: exact
     let mut x = lo + (hi - lo) / 2.0;
     if lo >= hi || x <= lo || x >= hi {
         return Err(SmrError::NumericalResolution);
@@ -186,8 +189,8 @@ pub(super) fn equilibrate(
             hi = x;
         }
         let ntotal = n.into_iter().sum::<f64>() + solver.inert;
-        let h11 = 1.0 / n[0] + 1.0 / n[1] + 1.0 / n[2] + 9.0 / n[4] - 4.0 / ntotal;
-        let h12 = 1.0 / n[1] - 1.0 / n[2] + 3.0 / n[4];
+        let h11 = 1.0 / n[0] + 1.0 / n[1] + 1.0 / n[2] + 9.0 / n[4] - 4.0 / ntotal; // numbers: exact
+        let h12 = 1.0 / n[1] - 1.0 / n[2] + 3.0 / n[4]; // numbers: exact
         let h22 = 1.0 / n[1] + 1.0 / n[2] + 1.0 / n[3] + 1.0 / n[4];
         x = next_point(lo, hi, x, r[0], h11 - h12 * (h12 / h22))?;
     }

@@ -1,6 +1,8 @@
 //! Two identical lots of one crude per period. Each lot supplies both
 //! pools. The plant chooses one treatment and one residue outlet per lot.
 //! All operating cards, prices and capacity vectors here are synthetic.
+//!
+//! numbers: invented
 #[path = "crude_slate/assays.rs"]
 pub mod assays;
 #[path = "crude_slate/relaxation.rs"]

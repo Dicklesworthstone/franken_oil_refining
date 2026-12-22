@@ -1,5 +1,7 @@
 //! Actual HP steam surplus supplies an LP header and real sour-water stripping.
 //! Supplied synthetic caloric states and recovery curves, not IF97 evaluation.
+//!
+//! numbers: invented
 #[path = "steam_stripping/material.rs"]
 mod material;
 pub use material::{
