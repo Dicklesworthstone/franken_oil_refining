@@ -155,7 +155,7 @@ No bet has been decided. Two have early readings.
 | Bet | State | Deciding beads |
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
-| BET-02 at least 300 refinery-years per core-hour | **Early reading: far below target.** At most 23 at full size, 289 in a prototype with RC-18.5, 1,400 on the toy | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
+| BET-02 at least 300 refinery-years per core-hour | **Early reading: a third of the target.** With RC-18.5 landed at most 87 to 110 at full size, 217 to 318 when only the idle tanks are wide, about 1,400 on the toy. Before it: 19 and 22 | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested | BD-175 (41), first unscored reading RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested | BD-157 (32), first unscored gap RC-10.2 |
@@ -244,10 +244,10 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G1 `main` does not stay true | Regression | Critical | none | RC-01, 02, 03 |
 | G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
-| G4 The gym contract has no implementation | Integration | Critical | 29 deep | RC-09 |
+| G4 The gym contract has a runner and no actor port | Integration | Critical | 29 deep | RC-09 |
 | G5 Planner, plant and money are not joined | Integration | Critical | 41 deep | RC-10, 32 |
 | G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27, 31 |
-| G7 Speed at full size is a thirteenth of the target; digests dominate | Performance | Critical | 8 deep, digests none | RC-12, 18 |
+| G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
 | G9 Tracker and code disagree | Process | Major | none | RC-13 |
 | G10 Goals cannot be traced | Vision | Major | none | RC-14 |
@@ -323,14 +323,16 @@ are estimates, not measurements.
 - **Depends on:** the owner. **Size:** S, then waiting. **Serves:** every goal. **Earlier beads?** No: they were stuck behind
   it.
 
-### G4 The gym contract has no implementation
-- **Now:** `WorldRunner` (8 methods), `ActorPort` and `SeatAgent` have no implementing type. The native world has its own loop,
-  commands and wakes.
+### G4 The gym contract has a runner and no actor port
+- **Now:** `forl_world::provisional::ProvisionalRunner` implements `WorldRunner` (RC-09.2). A made-up month of 30 days runs through
+  the trait alone with no residual, and 20 restores end on the digest of the uninterrupted run. `ActorPort` and `SeatAgent` have
+  no implementing type yet, so nothing proves that an actor cannot see hidden state.
 - **Target:** one real type runs 30 days through the contract, and an actor cannot see hidden state.
 - **Success:** zero residuals; restore equals an uninterrupted run from 20 random cuts; 300 twin worlds send identical bytes, to
   an idle actor and to one that moves, in three arrangements: measurements off, unmeasured fields redrawn, and measured fields
   redrawn behind unchanged readings.
-- **Plan:** RC-09.1 compares contract and world on paper first. RC-09.2 writes the runner, RC-09.3 the port.
+- **Plan:** RC-09.3 writes the port. RC-09.1's comparison (`docs/delivery/gym_contract_map.md`) holds seven proposals for the
+  contract, open with BD-140.
 - **Depends on:** G1. **Size:** L. **Serves:** GOAL-03, 04, 07; NS-04. **Earlier beads?** BD-149.2 would, 29 beads later, when
   changes to a frozen crate cost most.
 
@@ -339,7 +341,7 @@ are estimates, not measurements.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
   nothing; hidden changes never move the plan in 300 twins.
-- **Plan:** RC-32 builds one small model of the plant that the exact solver can handle: 5 days ahead, renewed daily. On a
+- **Plan:** RC-32 has built one small model of the plant that the exact solver can handle: 5 days ahead in 5 ms, renewed daily. On a
   synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 fills it from observations only and
   applies only checked plans. RC-10.2 settles deliveries and opening and closing stock at frozen synthetic prices, and prints
   each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
@@ -358,20 +360,19 @@ are estimates, not measurements.
   to cheat before anyone outside the project sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
-### G7 Speed at full size is a thirteenth of the target, and digests dominate
-- **Now:** 1,400 refinery-years per core-hour on a toy, and at most 23 with 60 tanks and 180 components, because each tank's
-  stock is hashed again at every one of nine farm digests per step. 97% of that time makes digests. `TankFarm::digest` also
-  walks every quality release since the season began, so long seasons slow down.
+### G7 Speed at full size is a third of the target, and digests are half of it
+- **Now:** RC-12.1 and RC-18.5 have landed. A stream remembers its digest, and no exact output changed. An hour of the full-size
+  plant went from 21.3 ms to between 3.7 and 4.0, or from 19 to between 102 and 110 refinery-years per core-hour. With wide idle
+  tanks only it went from 18.8 ms to between 1.3 and 1.5. The toy gained nothing. Half of the full-size hour is still hashing:
+  5,280 digests, and 83% of them repeat one from the same hour. `TankFarm::digest` also walks every quality release since the
+  season began, so month 12 is 13% to 16% slower than month 1 at full size, and more than twice as slow on the toy.
 - **Target:** an upper bound above 300 at full size, predicted with an interval, and digests no longer the largest cost.
 - **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
   unchanged; month 12 costs the same as month 1 within 5%.
-- **Plan:** RC-12.1 puts the scratch benchmark into the repository, with a list of every distinct digest as the reference.
-  RC-18.5 then lets a stream remember its digest: 13 times faster at that size in a prototype. That still leaves 244 with a year
-  of releases, and about 170 once the moving streams are as wide as the target's, so the other steps of RC-18 are needed too:
-  constants once, unchanged tanks keep their digests, buffers stop growing, histories are not read again. Only the last one
-  changes a digest format. Counts of digests and hashed bytes are exact, so they guard the gain without a tolerance. RC-12.2
-  fits the cost model after RC-18.5. **The fallback BD-095 should not be chosen on today's reading**, which one missing field
-  explains.
+- **Plan:** the other steps of RC-18: constants once, unchanged tanks keep their digests (RC-18.3, the largest one left), buffers
+  stop growing, histories are not read again. Only the last one changes a digest format. Counts of digests and hashed bytes are
+  exact, so they guard the gain without a tolerance. RC-12.2 can fit the cost model now. **The fallback BD-095 should not be
+  chosen on today's reading**, while four fifths of the digests are repeats.
 - **Depends on:** G1; RC-17 as safety net. **Size:** L. **Serves:** BET-02, GOAL-04, 13. **Earlier beads?** BD-094 measures it
   at depth 8. None addressed digests.
 
@@ -483,8 +484,8 @@ are estimates, not measurements.
 ### G19 Budgets · G20 Missing crates
 - G19 needs one `BUDGET-AMEND` from the owner (BD-027). It also holds a root of the critical chain, so it matters more than its
   size suggests.
-- G20 is ordinary unbuilt scope with good beads. The advice is about order: do not add M1 unit models before RC-18.5 has landed
-  and RC-12.1 has read the full-size speed again.
+- G20 is ordinary unbuilt scope with good beads. The advice was about order, and its condition is met: RC-18.5 has landed and
+  RC-12.1's benchmark has read the full-size speed again.
 
 ### Methods taken from the two catalogues
 

@@ -1,0 +1,18 @@
+# command: cargo test -p forl-world --test decision_admission
+# revision: ad0ff1bb86826f8a91ac9bc6d1bec1982be1e74b; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running tests/decision_admission.rs ($CARGO_TARGET_DIR/debug/build/forl-world/e5dc4a115f86a7fb/out/decision_admission-e5dc4a115f86a7fb)
+
+running 9 tests
+test a_new_wake_rejects_an_old_ticket_and_an_eligible_but_unissued_revision ... ok
+test a_round_sent_move_by_move_gives_the_outcomes_of_a_batch ... ok
+test acknowledgments_bind_the_command_without_hashing_uncited_private_observations ... ok
+test citations_are_pinned_to_wake_time_for_both_availability_and_recording ... ok
+test conflict_receipt_cannot_disclose_a_winners_seat_restricted_observation_hash ... ok
+test forged_scheduler_metadata_cannot_change_or_consume_an_admitted_move ... ok
+test forged_wake_seat_world_and_batch_preflight_cannot_consume_the_context ... ok
+test registered_role_rank_controls_conflicts_not_batch_arrival_or_seat_spelling ... ok
+test single_moves_keep_the_canonical_order_and_the_cap ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

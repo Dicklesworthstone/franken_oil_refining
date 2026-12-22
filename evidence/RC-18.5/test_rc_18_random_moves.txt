@@ -1,0 +1,16 @@
+# command: cargo test -p forl-tankage --test rc_18_random_moves
+# revision: 106da2bae5bf9f463637d4631d64d0920ffc9fe3; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.82s
+     Running tests/rc_18_random_moves.rs ($CARGO_TARGET_DIR/debug/build/forl-tankage/0c50ff279554e881/out/rc_18_random_moves-0c50ff279554e881)
+
+running 1 test
+test a_thousand_random_runs_never_find_a_stale_digest ... taken 7928, refused 4072, undone 1987
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+

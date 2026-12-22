@@ -1,0 +1,290 @@
+{
+ "check": "contract map check",
+ "commit": "ad0ff1bb86826f8a91ac9bc6d1bec1982be1e74b",
+ "exit": 0,
+ "problems": [],
+ "counts": {
+  "exact": 19,
+  "convertible": 32,
+  "unavailable": 9,
+  "conflict": 9
+ },
+ "rows": [
+  {
+   "item": "WorldRunner::open",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::open.season",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "WorldRunner::open.branch",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::snapshot",
+   "verdict": "conflict"
+  },
+  {
+   "item": "WorldRunner::restore",
+   "verdict": "conflict"
+  },
+  {
+   "item": "WorldRunner::restore.s",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::advance_until",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::advance_until.t",
+   "verdict": "exact"
+  },
+  {
+   "item": "WorldRunner::advance_until.budget",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::advance_to_next_wake",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::advance_to_next_wake.budget",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::apply_checked",
+   "verdict": "conflict"
+  },
+  {
+   "item": "WorldRunner::apply_checked.seat",
+   "verdict": "exact"
+  },
+  {
+   "item": "WorldRunner::apply_checked.mv",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::close_period",
+   "verdict": "conflict"
+  },
+  {
+   "item": "WorldRunner::close_period.period",
+   "verdict": "convertible"
+  },
+  {
+   "item": "WorldRunner::close_period.key",
+   "verdict": "conflict"
+  },
+  {
+   "item": "WorldRunner::balances",
+   "verdict": "convertible"
+  },
+  {
+   "item": "BalanceReport::receipt",
+   "verdict": "convertible"
+  },
+  {
+   "item": "StepReport::t",
+   "verdict": "exact"
+  },
+  {
+   "item": "StepReport::work",
+   "verdict": "exact"
+  },
+  {
+   "item": "WakeSet::t",
+   "verdict": "exact"
+  },
+  {
+   "item": "WakeSet::seats",
+   "verdict": "convertible"
+  },
+  {
+   "item": "MoveReceipt::move_id",
+   "verdict": "exact"
+  },
+  {
+   "item": "MoveReceipt::receipt",
+   "verdict": "convertible"
+  },
+  {
+   "item": "Snapshot::bytes",
+   "verdict": "conflict"
+  },
+  {
+   "item": "PeriodClose::period",
+   "verdict": "exact"
+  },
+  {
+   "item": "PeriodClose::t",
+   "verdict": "exact"
+  },
+  {
+   "item": "PeriodClose::cash_pv",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "PeriodClose::mark_pv",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "PeriodClose::telescoped",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "PeriodClose::marks",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "PeriodClose::witness",
+   "verdict": "convertible"
+  },
+  {
+   "item": "PeriodClose::receipt",
+   "verdict": "exact"
+  },
+  {
+   "item": "ActorPort::observe",
+   "verdict": "conflict"
+  },
+  {
+   "item": "ActorPort::observe.seat",
+   "verdict": "exact"
+  },
+  {
+   "item": "ActorPort::observe.at",
+   "verdict": "exact"
+  },
+  {
+   "item": "ActorPort::apply_checked",
+   "verdict": "convertible"
+  },
+  {
+   "item": "ActorPort::apply_checked.seat",
+   "verdict": "exact"
+  },
+  {
+   "item": "ActorPort::apply_checked.mv",
+   "verdict": "convertible"
+  },
+  {
+   "item": "ChannelValue::state",
+   "verdict": "exact"
+  },
+  {
+   "item": "ChannelValue::stamp",
+   "verdict": "exact"
+  },
+  {
+   "item": "AgentMove::Decide",
+   "verdict": "convertible"
+  },
+  {
+   "item": "AgentMove::Order",
+   "verdict": "exact"
+  },
+  {
+   "item": "AgentMove::Purchase",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "AgentMove::Handoff",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "AgentMove::HandoffReply",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "AgentMove::ModelUpdate",
+   "verdict": "unavailable"
+  },
+  {
+   "item": "AgentMove::Abstain",
+   "verdict": "convertible"
+  },
+  {
+   "item": "AgentMove::Abstain.reason",
+   "verdict": "convertible"
+  },
+  {
+   "item": "AgentMove::Abstain.wake_on",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::id",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::seat",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::as_of",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::class",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::verb",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::args",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::alternatives",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::slots",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::flip_conditions",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::authority",
+   "verdict": "convertible"
+  },
+  {
+   "item": "DecisionCardLite::cites",
+   "verdict": "conflict"
+  },
+  {
+   "item": "SeatAgent::wake",
+   "verdict": "convertible"
+  },
+  {
+   "item": "SeatAgent::wake.seat",
+   "verdict": "exact"
+  },
+  {
+   "item": "SeatAgent::wake.delta",
+   "verdict": "exact"
+  },
+  {
+   "item": "SeatAgent::wake.port",
+   "verdict": "conflict"
+  },
+  {
+   "item": "MoveBatch::new",
+   "verdict": "exact"
+  },
+  {
+   "item": "MoveBatch::moves",
+   "verdict": "exact"
+  },
+  {
+   "item": "MoveBatch::wake_on",
+   "verdict": "convertible"
+  }
+ ]
+}

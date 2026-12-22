@@ -1,0 +1,13 @@
+# command: cargo test -p forl-stream --test rc_18_stream
+# revision: 106da2bae5bf9f463637d4631d64d0920ffc9fe3; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.37s
+     Running tests/rc_18_stream.rs ($CARGO_TARGET_DIR/debug/build/forl-stream/807f4777d96de70c/out/rc_18_stream-807f4777d96de70c)
+
+running 4 tests
+test children_of_a_split_are_fresh ... ok
+test clone_keeps_digest ... ok
+test equality_ignores_memory ... ok
+test remembered_equals_recomputed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

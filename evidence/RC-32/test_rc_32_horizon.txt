@@ -1,0 +1,29 @@
+# command: cargo test -p forl-opt --test rc_32_horizon
+# revision: 106da2bae5bf9f463637d4631d64d0920ffc9fe3; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized + debuginfo] target(s) in 14.17s
+     Running tests/rc_32_horizon.rs ($CARGO_TARGET_DIR/debug/build/forl-opt/3c7b8adce95f3096/out/rc_32_horizon-3c7b8adce95f3096)
+
+running 13 tests
+test a_ceiling_covers_a_played_season ... ok
+test a_cut_that_forgets_the_closing_stock_falls_below_the_optimum ... ok
+test absurd_prices_still_bound ... ok
+test an_order_may_cross_a_cut ... ok
+test blocks_never_below_optimum ... compared 200 of 200 seasons
+ok
+test five_days_solve ... ok
+test hand_case ... ok
+test malformed_plants_are_refused ... ok
+test outward_never_below_exact_yields ... ok
+test overflow_shortens_the_window ... ok
+test overflow_splits_the_block ... ok
+test same_inputs_same_problem ... ok
+test size_refused_before_solving ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.73s
+

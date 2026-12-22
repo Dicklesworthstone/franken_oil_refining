@@ -1,0 +1,17 @@
+# command: cargo test -p forl-world --test rc_12_scaling
+# revision: 106da2bae5bf9f463637d4631d64d0920ffc9fe3; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.30s
+     Running tests/rc_12_scaling.rs ($CARGO_TARGET_DIR/debug/build/forl-world/07851bbf21dbf5e1/out/rc_12_scaling-07851bbf21dbf5e1)
+
+running 4 tests
+test a_probe_ends_with_the_work_it_watched ... 
+thread 'a_probe_ends_with_the_work_it_watched' (219930674) panicked at crates/forl-world/tests/rc_12_scaling.rs:129:13:
+work failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test large_plant_closes_and_makes_the_digests_on_record ... ok
+test middle_plant_closes_and_makes_the_digests_on_record ... ok
+test small_plant_closes_and_makes_the_digests_on_record ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+
