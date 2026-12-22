@@ -697,6 +697,26 @@ This provisional BD-117.1 slice accepts supplied characterization. No calibrated
 SMR performance, furnace efficiency, cross-ISA qualification or bead closure is
 claimed by the implementation.
 
+### Reforming tubes from published kinetics
+
+`smr::tube::run_tubes` sends the gas down through heated, catalyst-filled tubes and says how much heat it takes up and what it
+becomes. The temperature of the tube wall is an input. Flames, flue gas and the sharing of heat among tubes are not modeled.
+
+- **Gas.** `forl-thermo-bridge::reforming` supplies heats, equilibrium, viscosity, conductivity and diffusion from FrankenSim.
+- **Rates.** `smr::kinetics::RateLaw`, Xu and Froment (1989), for a nickel catalyst.
+- **Inside the catalyst.** `smr::pellet::PelletSolver` solves diffusion against reaction in a slab as deep as the ring's
+  volume over its surface. Below the first decimeter 2 to 5% of the catalyst is at work.
+- **Wall.** Leva and Grummer's film, then the metal. **Pressure.** Ergun.
+- **Closure.** Atoms close to 1e-12 and heat to 1e-7 at every depth, because temperature is solved from the enthalpy.
+- **Refusal 106.** Reynolds numbers outside 100 to 10,000, rings wider than 0.35 of the tube, gas outside 500 to 1400 K or 1 to
+  50 bar, and a feed without methane or hydrogen.
+- **Independent solution.** `scripts/plant/furnace_reference.py` solves the same tube with SciPy and NASA's heats and writes
+  `furnace_reference.tsv`; `--check` compares. Temperature, heat and flows agree within 0.3%, single pellets within 0.6%.
+
+A run of 100 steps takes about 16 ms on one core, too long for a plant's time step. `SmrCard` stays the network's model.
+
+    cargo test --locked -p forl-unitops --test plant_furnace
+
 ## Loaded-solvent amine contact
 
 amine::AmineCard provides a provisional BD-117.2 molecular H2S/CO2 absorber.
@@ -1350,13 +1370,16 @@ Petroleum Refining* (2010).
 | Delta-base yields | `fcc`, `l0` | Mines, "Product Blending & Optimization", p. 16 | None | Matches |
 | Four-lump cracking, slip in the riser | `fcc::riser` | `tests/fixtures/plant/figures.tsv` lists each constant with its page | Refused outside | The older card named the wrong authors. Replaced (RC-33.2) |
 | Smith 1959, Krane 1959 | `reformer` | The same file | Refused outside | Match. The older use of Smith's heats was wrong (RC-33.4) |
+| Xu and Froment 1989 | `smr::kinetics` | Maqbool et al. 2021, Tables 3 and 4. Two other prints agree, but for a shift constant a hundred times off in one | Measured at 773 to 848 K and 3 to 15 bar (Liu 2006, Fig. 9). **Used beyond that**, up to 1,100 K and 30 bar; the tests show what that can change | Matches |
+| Leva and Grummer, gases heated in packed tubes | `smr::tube` | UCRL-15521 vol. 2, Table 2.1-2 | Reynolds 100 to 10,000, particle under 0.35 of the tube. Refused outside | Matches |
+| Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
 
 Places tried for Polley's paper: the conference archive (refuses automated readers), the Cambridge, Leeds and Brunel
 repositories, and five articles that cite it.
 
-Units without a named model (desalter, sour water stripper, Claus reactors, tail gas unit, pressure-swing unit, furnaces, cooling
-tower) take their curves from the caller. No publication stands behind the numbers in their examples.
+Units without a named model (desalter, sour water stripper, Claus reactors, tail gas unit, pressure-swing unit, fired heaters,
+cooling tower) take their curves from the caller. No publication stands behind the numbers in their examples.
 
     cargo test --locked -p forl-unitops --test citations -- --nocapture
 
@@ -1376,6 +1399,7 @@ this repository.
 |---|---|---|---|
 | Delayed coker | Three refineries of the University of Tulsa project (2002) | `volk_2002_yields` | Mean error 1.1 wt% liquid, 1.2 coke, 1.4 gas. The older rule, `gary_handwerk_yields`, misses by 10.0, 7.8 and 2.2 |
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
+| Steam reformer tubes | The same plant: 520 tubes of 10 m, walls at 840 °C | `smr::tube`, nothing fitted | The tubes take up 94 MW and the plant's 82. The gas leaves at 824 °C instead of 800, with 6.6% methane instead of 10.3. When the plant ran its walls 20 K cooler its outlet fell by 19.5 K, the model's by 19.6. Pressure falls by 1.33 bar, the plant's by 1.58 |
 | Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
 | Catalytic reformer | Three beds of an Iranian refinery at 27 bar on three days (Arani et al. 2009); four beds of a petrochemical complex in the Asia Pacific at 11 bar (Pashikanti 2011) | `reformer::train` with Krane's law | The temperature falls in the four beds, 110, 64, 36 and 23 K, come out as 82, 69, 52 and 36 with the law as published, and as 100, 74, 45 and 16 with three factors set on one day of the Iranian unit. Paraffins in the reformate, 14 wt%: 24 and 17. The root mean square of all misses halves, from 2.6 to 1.3, where one miss is 5 K or 2 wt%. Factors set on the four beds help the three Iranian days as well |
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
@@ -1401,7 +1425,27 @@ The limits:
   test uses 40.
 - The reformer paper's own outlet percentages add up to 102.35, so no comparison with them can be closer than about two
   points.
+  The atoms point to hydrogen: they allow 69.5%, the paper prints 72.23, and with 69.5 the analysis adds up to 100. The heat
+  that the plant's tubes take up is therefore counted from the three carbon gases.
 - FORL's steam reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
+- The reformer tubes:
+  - They come out 22 to 24 K too hot at all three of the plant's states. The rate law cannot explain that much. At a tenth of
+    its rate the outlet falls by 7 K. At a thousand times its rate it drops out, everything left is in range, and the tubes
+    take up 96 MW.
+  - Two things that the paper does not print could. Metal of 12 W/(m K) instead of 29.58 takes 19 K off, and a wall 40 K hotter
+    at the top than at the bottom, with the same mean, 10 K. Both stand in the tests as what-ifs. Neither is used.
+  - The plant's thermometer sits downstream, and the paper itself speaks of heat lost on the way there.
+  - The paper changed its steam ratio together with the wall temperature and does not say by how much. In the model that moves
+    the outlet by 0.01 K.
+  - The outlet before and after was read off a picture, the paper's Figure 14, which carries lines at known temperatures.
+  - The paper prints one porosity. It is used both for the pellets and for the space between them.
+  - It prints the catalyst's characteristic length as 0.001948 cm, which is read as meters. Its rings, 19 by 12 and 19 by 16 mm
+    with 12 holes of a size it does not print, would have a volume over surface of 2.9 mm without the holes; holes lower it, but
+    not to a fiftieth of a millimeter. Anything from 1.2 to 2.9 mm moves the outlet by 2 K at most. The pressure drop does hang
+    on it: 0.9 to 2.2 bar. So the 1.33 bar above is no strong test.
+  - Its Table 3 gives the pressure as 30.5 bar at the inlet and 30.0 at the outlet, and its text a measured drop of 1.58 bar.
+  - FrankenSim's kinetic theory makes steam 12 to 17% too viscous and 22 to 35% too conductive. With NASA's fits of measured
+    values the outlet is 1 K hotter.
 - The catalytic reformers:
   - The Iranian feed table carries the labels of four rows one step off: read as printed, its carbon and hydrogen give outlet
     flows 3 to 4% apart, and one step up within 1%. The tests read it one step up.
@@ -1427,7 +1471,7 @@ compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0
 for refusing 107 keeps the difference below 4e-4 of the feed.
 
     cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker \
-      --test plant_amine --test plant_hydrotreater --test plant_reformer -- --nocapture
+      --test plant_amine --test plant_hydrotreater --test plant_reformer --test plant_furnace -- --nocapture
 
 ## Module Charter (L-9)
 

@@ -66,7 +66,7 @@ impl fmt::Display for GasError {
 
 impl std::error::Error for GasError {}
 
-fn refused(error: impl fmt::Display) -> GasError {
+pub(crate) fn refused(error: impl fmt::Display) -> GasError {
     GasError::Refused(error.to_string())
 }
 
@@ -84,7 +84,11 @@ impl From<CompositionEquilibriumErrorV1> for GasError {
     }
 }
 
-fn within(variable: &'static str, value: f64, supported: [f64; 2]) -> Result<f64, GasError> {
+pub(crate) fn within(
+    variable: &'static str,
+    value: f64,
+    supported: [f64; 2],
+) -> Result<f64, GasError> {
     if (supported[0]..=supported[1]).contains(&value) {
         Ok(value)
     } else {
@@ -136,6 +140,10 @@ impl GasData {
         cantera_gri30(Gri30Calorics::ContinuousAt300K)
             .map(|mechanism| Self(mechanism.thermodynamics().clone()))
             .map_err(refused)
+    }
+
+    pub(crate) fn bank(&self) -> &IdealGasEquilibriumV1 {
+        &self.0
     }
 
     /// The gas of least Gibbs energy that `feed` (species, mol) can become at this temperature and pressure.

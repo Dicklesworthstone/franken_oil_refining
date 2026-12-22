@@ -811,8 +811,49 @@ naphtha/nist	toluene_heat_capacity_500_K	170.8	J/(mol K)	correlation	nist-toluen
 naphtha/nist	toluene_heat_capacity_600_K	196.2	J/(mol K)	correlation	nist-toluene	-
 naphtha/nist	toluene_heat_capacity_700_K	217.0	J/(mol K)	correlation	nist-toluene	-
 naphtha/nist	toluene_heat_capacity_800_K	234.3	J/(mol K)	correlation	nist-toluene	-
+smr/petrokemija	ring_outside_diameter	19 × 12 mm	mm	design	petrokemija-2020	10
+smr/petrokemija	catalyst_bulk_density	800	kg/m3	design	petrokemija-2020	10
+smr/petrokemija	catalyst_porosity	0.51963	1	design	petrokemija-2020	10
+smr/petrokemija	catalyst_tortuosity	2.74	1	design	petrokemija-2020	10
+smr/petrokemija	catalyst_pore_radius	80 Å	angstrom	design	petrokemija-2020	10
+smr/petrokemija	catalyst_characteristic_length	0.001948	cm as printed	design	petrokemija-2020	10
+smr/petrokemija	skin_temperature	840	degC	design	petrokemija-2020	10
+smr/petrokemija	pressure_drop	1.58	bar	measured	petrokemija-2020	14
+smr/petrokemija	ergun_pressure_drop	1.21	bar	predicted by the authors	petrokemija-2020	14
+smr/petrokemija	effectiveness	0.001	1	entered by the authors in a simulator	petrokemija-2020	11
+smr/petrokemija	wall_low_before	840	degC	measured	petrokemija-2020	16
+smr/petrokemija	wall_high_before	860	degC	measured	petrokemija-2020	16
+smr/petrokemija	wall_low_after	820	degC	measured	petrokemija-2020	16
+smr/petrokemija	wall_high_after	840	degC	measured	petrokemija-2020	16
+furnace/xu-froment	reforming_factor	1.17	1e15 mol bar^0.5/(kg s)	correlation	maqbool-2021	10
+furnace/xu-froment	shift_factor	5.43	1e5 mol/(kg s bar)	correlation	maqbool-2021	10
+furnace/xu-froment	total_reforming_factor	2.83	1e14 mol bar^0.5/(kg s)	correlation	maqbool-2021	10
+furnace/xu-froment	reforming_energy	240,100	J/mol	correlation	maqbool-2021	10
+furnace/xu-froment	shift_energy	67,130	J/mol	correlation	maqbool-2021	10
+furnace/xu-froment	total_reforming_energy	243,900	J/mol	correlation	maqbool-2021	10
+furnace/xu-froment	methane_factor	6.65	1e-4 1/bar	correlation	maqbool-2021	12
+furnace/xu-froment	monoxide_factor	8.23	1e-5 1/bar	correlation	maqbool-2021	12
+furnace/xu-froment	hydrogen_factor	6.12	1e-9 1/bar	correlation	maqbool-2021	12
+furnace/xu-froment	steam_factor	1.77	1e5	correlation	maqbool-2021	12
+furnace/xu-froment	methane_heat	-38,280	J/mol	correlation	maqbool-2021	12
+furnace/xu-froment	monoxide_heat	-70,650	J/mol	correlation	maqbool-2021	12
+furnace/xu-froment	hydrogen_heat	-82,900	J/mol	correlation	maqbool-2021	12
+furnace/xu-froment	steam_heat	88,680	J/mol	correlation	maqbool-2021	12
+furnace/aguirre	tube_metal_conductivity	29.58	W/(m K)	entered by the authors in a simulator	aguirre-2017	36
+furnace/leva-grummer	reynolds_high	10,000	1	correlation	ucrl-15521	77
+furnace/leva-grummer	reynolds_low	100	1	correlation	ucrl-15521	77
+furnace/leva-grummer	diameter_ratio_high	0.35	1	correlation	ucrl-15521	77
 reformer/pashikanti	hydrogen_to_oil	3.407	mol/mol	entered by the authors in a simulator	pashikanti-2011	image 298
 reformer/pashikanti	pressure_1	1240	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
 reformer/pashikanti	pressure_2	1124	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
 reformer/pashikanti	pressure_3	1066	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
 reformer/pashikanti	pressure_4	1037	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
+furnace/leva-grummer	coefficient	0.813	1	correlation	ucrl-15521	image 77
+furnace/leva-grummer	diameter_ratio_exponent	6	1	correlation	ucrl-15521	image 77
+furnace/leva-grummer	reynolds_exponent	0.9	1	correlation	ucrl-15521	image 77
+furnace/xu-froment	reforming_low	773	K	measured	liu-2006	image 25
+furnace/xu-froment	reforming_high	848	K	measured	liu-2006	image 25
+furnace/xu-froment	reforming_pressure_low	3.0	bar	measured	liu-2006	image 25
+furnace/xu-froment	reforming_pressure_high	15.0	bar	measured	liu-2006	image 25
+smr/petrokemija	outlet_before	811.6	degC	measured	petrokemija-2020	image 16
+smr/petrokemija	outlet_after	792.1	degC	measured	petrokemija-2020	image 16

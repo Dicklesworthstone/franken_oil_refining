@@ -37,6 +37,7 @@ Three rules go with the levels:
 |---|---|---|---|
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors | A coker that the authors did not use |
 | Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
+| Steam reformer, tubes | 3 | Published kinetics, film and pressure drop, FrankenSim's gas properties, and diffusion inside the catalyst solved. SciPy gives the same outlet. Nothing is fitted. At the same ammonia plant the tubes take up 94 MW where the plant's took 82, and the gas leaves 24 K too hot. When the plant cooled its walls by 20 K its outlet fell by 19.5 K, the model's by 19.6. The rate law is used above the temperatures and pressures it was measured at | A plant that prints the wall temperature along the tube |
 | Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off | A second plant |
 | Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 12 to 128 K hotter than the plant, whose paper does not say how it burned | A plant that prints its flue gas |
 | Catalytic reformer | 3 | Published kinetics (Krane 1959), and SciPy gives the same outlet. Three factors set on one day of an Iranian unit at 27 bar halve the misses at another plant's four beds at 11 bar: 9 K per bed on average instead of 15, and 17 wt% paraffins instead of 24 where the plant has 14. The other way round works too. Benzene stays a third too low. Within one unit "the same make as last time" is the better forecast | A unit that prints its feed by carbon number, and equilibrium in Krane's steps |
@@ -48,7 +49,7 @@ Three rules go with the levels:
 | Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
 | Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
 | Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.5) |
-| Heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim (RC-33.10) |
+| Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures (RC-33.5) |
 
 Every model that carries an author's name was read against a publication that prints it. The table with pages and verdicts is in
 [`crates/forl-unitops/CONTRACT.md`](../crates/forl-unitops/CONTRACT.md), under "Where the named models come from".
@@ -65,9 +66,10 @@ to one revision.
 |---|---|---|
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for steam reforming, shift, the cracker's regenerator and the light gases of the catalytic reformer | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
 | `fs-thermochem::water` | Steam and boiling water in the amine regenerator (IAPWS SR1-86) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
+| `fs-thermochem::transport` | Viscosity, conductivity and diffusion of hot gas in the reforming tubes | Linked through `forl-thermo-bridge` and checked against published fits of measured values, NASA's and those of Marrero and Mason (1972). Steam is its weak point |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
-| `fs-porous` | Pressure drop and diffusion in the catalyst beds of the hydrotreater and reformer | Next |
-| `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes, exchangers, and the heating and quenching of coke drums | Next |
+| `fs-porous` | Nothing | Read on 2026-12-22. It solves one porous body that dries, reacts and changes shape, as food does. It has no catalyst beds, so FORL carries that part itself, in `smr::pellet` and `smr::tube` |
+| `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes without catalyst, exchangers, and the heating and quenching of coke drums | Next |
 | `fs-multiphase` | Condensers and reboilers | Next |
 | `fs-airflow`, `fs-gas` | Blowers, air coolers, compressors and relief lines | Next |
 | `fs-assimilate`, `fs-uq` | Fitting a unit to plant records, with uncertainty | Next |
@@ -80,7 +82,7 @@ revision. It has not been tried here.
 `tests/fixtures/plant/` holds the figures: `sources.tsv` names each paper with its licence, address and SHA-256, and
 `figures.tsv` gives each number as printed, with its unit, kind and page. `scripts/plant/check_figures.py` downloads the
 papers and finds every number on its page. A few numbers stand only in pictures; they are marked `image`, were read by eye and
-no script checks them. `naphtha_records.tsv` holds NASA's records for the reformer's hydrocarbons. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
+no script checks them. `naphtha_records.tsv` and `reforming_records.tsv` hold NASA's records for the gases of the two reformers. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

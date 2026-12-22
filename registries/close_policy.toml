@@ -159,6 +159,10 @@ tests = ["forl-unitops/plant_reformer"]
 bead = "RC-33.1"
 tests = ["forl-unitops/citations"]
 
+[[target_override]]
+bead = "RC-33.10"
+tests = ["forl-unitops/plant_furnace"]
+
 # RC-12.1's acceptance names its target.
 [[target_override]]
 bead = "RC-12.1"

@@ -206,6 +206,8 @@ pub mod gas;
 
 pub mod naphtha;
 
+pub mod reforming;
+
 pub mod water;
 
 pub mod caloric;

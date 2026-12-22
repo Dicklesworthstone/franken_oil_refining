@@ -13,7 +13,10 @@
 //! separately staged shift train require other models. This is OneHost model
 //! generation followed by exact molecular accounting, not qualification.
 
+pub mod kinetics;
+pub mod pellet;
 mod solve;
+pub mod tube;
 
 use forl_balance::closure::StreamReactionError;
 use forl_balance::{ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
