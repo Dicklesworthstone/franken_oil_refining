@@ -1,0 +1,953 @@
+{
+ "publisher": "US Department of Energy, Strategic Petroleum Reserve",
+ "page": "https://www.spr.doe.gov/reports/Crude_Oil_Assays.html",
+ "read": "2026-12-22",
+ "upper_f": [
+  null,
+  175,
+  250,
+  375,
+  530,
+  650,
+  850,
+  1050
+ ],
+ "crudes": [
+  {
+   "id": "bc-sweet",
+   "site": "Bayou Choctaw",
+   "kind": "sweet",
+   "reported": "2026-08-30",
+   "api": "39.4",
+   "density": "0.8281",
+   "sulfur": "0.431",
+   "cuts": [
+    {
+     "mass": "2.91",
+     "volume": "4.12",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "6.73",
+     "volume": "8.26",
+     "density": "0.6679",
+     "sulfur": "0.0046",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "9.26",
+     "volume": "10.37",
+     "density": "0.7325",
+     "sulfur": "0.0031",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.76",
+     "volume": "13.57",
+     "density": "0.7714",
+     "sulfur": "0.016",
+     "hydrogen": "14.04",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "15.25",
+     "volume": "15.42",
+     "density": "0.8186",
+     "sulfur": "0.0711",
+     "hydrogen": "13.57",
+     "nitrogen": "0.00047",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "11.97",
+     "volume": "11.63",
+     "density": "0.8525",
+     "sulfur": "0.272",
+     "hydrogen": "13.13",
+     "nitrogen": "0.007",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "16.31",
+     "volume": "15.13",
+     "density": "0.8922",
+     "sulfur": "0.512",
+     "hydrogen": "12.72",
+     "nitrogen": "0.047",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.7",
+     "volume": "11.42",
+     "density": "0.9207",
+     "sulfur": "0.719",
+     "hydrogen": "12.33",
+     "nitrogen": "0.1",
+     "nickel": "0.19",
+     "vanadium": "0.11"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "12.11",
+    "volume": "10.08",
+    "density": "0.9959",
+    "sulfur": "1.66",
+    "hydrogen": "10.94",
+    "nitrogen": "0.37",
+    "nickel": "35.3",
+    "vanadium": "44"
+   },
+   "atmospheric_residue": {
+    "mass": "41.12",
+    "volume": "36.63",
+    "density": "0.9296",
+    "sulfur": "0.895",
+    "hydrogen": "12.08",
+    "nitrogen": "0.16",
+    "nickel": "10.3",
+    "vanadium": "12.7",
+    "cst_130f": "121.05",
+    "cst_180f": "33.855"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.56",
+    "cst_130f": "3.67"
+   }
+  },
+  {
+   "id": "wh-sweet",
+   "site": "West Hackberry",
+   "kind": "sweet",
+   "reported": "2021-09-24",
+   "api": "36.8",
+   "density": "0.8408",
+   "sulfur": "0.343",
+   "cuts": [
+    {
+     "mass": "1.93",
+     "volume": "2.85",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.68",
+     "volume": "7.08",
+     "density": "0.6725",
+     "sulfur": "0.0019",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "8.15",
+     "volume": "9.21",
+     "density": "0.7416",
+     "sulfur": "0.0024",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.58",
+     "volume": "13.52",
+     "density": "0.7792",
+     "sulfur": "0.0119",
+     "hydrogen": "14.53",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "16.74",
+     "volume": "16.93",
+     "density": "0.8285",
+     "sulfur": "0.0673",
+     "hydrogen": "13.96",
+     "nitrogen": "0.0007",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.16",
+     "volume": "12.85",
+     "density": "0.8583",
+     "sulfur": "0.2505",
+     "hydrogen": "13.64",
+     "nitrogen": "0.0094",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "18.26",
+     "volume": "17.01",
+     "density": "0.8992",
+     "sulfur": "0.458",
+     "hydrogen": "13.04",
+     "nitrogen": "0.0715",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.85",
+     "volume": "11.61",
+     "density": "0.9278",
+     "sulfur": "0.663",
+     "hydrogen": "12.85",
+     "nitrogen": "0.192",
+     "nickel": "0.091",
+     "vanadium": "0.071"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "10.65",
+    "volume": "8.94",
+    "density": "0.9982",
+    "sulfur": "1.2",
+    "hydrogen": "10.87",
+    "nitrogen": "0.506",
+    "nickel": "34.85",
+    "vanadium": "36.87"
+   },
+   "atmospheric_residue": {
+    "mass": "41.76",
+    "volume": "37.56",
+    "density": "0.9316",
+    "sulfur": "0.7104",
+    "hydrogen": "12.43",
+    "nitrogen": "0.2196",
+    "nickel": "8.92",
+    "vanadium": "9.43",
+    "cst_130f": "100.86",
+    "cst_180f": "29.54"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.306",
+    "cst_130f": "3.581"
+   }
+  },
+  {
+   "id": "bm-sweet",
+   "site": "Bryan Mound",
+   "kind": "sweet",
+   "reported": "2021-09-24",
+   "api": "36.5",
+   "density": "0.842",
+   "sulfur": "0.377",
+   "cuts": [
+    {
+     "mass": "1.77",
+     "volume": "2.59",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.51",
+     "volume": "6.87",
+     "density": "0.6735",
+     "sulfur": "0.0012",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "7.77",
+     "volume": "8.82",
+     "density": "0.7407",
+     "sulfur": "0.0017",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.02",
+     "volume": "12.99",
+     "density": "0.778",
+     "sulfur": "0.014",
+     "hydrogen": "14.16",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "16.15",
+     "volume": "16.42",
+     "density": "0.827",
+     "sulfur": "0.0755",
+     "hydrogen": "13.7",
+     "nitrogen": "0.0002",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.14",
+     "volume": "12.89",
+     "density": "0.8572",
+     "sulfur": "0.266",
+     "hydrogen": "13.39",
+     "nitrogen": "0.0067",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "18.53",
+     "volume": "17.36",
+     "density": "0.8978",
+     "sulfur": "0.482",
+     "hydrogen": "12.75",
+     "nitrogen": "0.0727",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.29",
+     "volume": "12.09",
+     "density": "0.9241",
+     "sulfur": "0.669",
+     "hydrogen": "12.4",
+     "nitrogen": "0.182",
+     "nickel": "0.071",
+     "vanadium": "0.077"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "11.823",
+    "volume": "9.965",
+    "density": "0.9977",
+    "sulfur": "1.265",
+    "hydrogen": "11.02",
+    "nitrogen": "0.406",
+    "nickel": "29.345",
+    "vanadium": "42.569"
+   },
+   "atmospheric_residue": {
+    "mass": "43.64",
+    "volume": "39.42",
+    "density": "0.9312",
+    "sulfur": "0.751",
+    "hydrogen": "12.18",
+    "nitrogen": "0.196",
+    "nickel": "7.97",
+    "vanadium": "11.56",
+    "cst_130f": "99.96",
+    "cst_180f": "30.299"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.176",
+    "cst_130f": "3.535"
+   }
+  },
+  {
+   "id": "bh-sweet",
+   "site": "Big Hill",
+   "kind": "sweet",
+   "reported": "2021-09-24",
+   "api": "35.6",
+   "density": "0.8468",
+   "sulfur": "0.409",
+   "cuts": [
+    {
+     "mass": "1.7",
+     "volume": "2.52",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.22",
+     "volume": "6.55",
+     "density": "0.6731",
+     "sulfur": "0.0008",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "8.32",
+     "volume": "9.45",
+     "density": "0.7432",
+     "sulfur": "0.0026",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.55",
+     "volume": "13.56",
+     "density": "0.7817",
+     "sulfur": "0.019",
+     "hydrogen": "14.36",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "16.19",
+     "volume": "16.48",
+     "density": "0.8297",
+     "sulfur": "0.096",
+     "hydrogen": "13.76",
+     "nitrogen": "0.0018",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.18",
+     "volume": "12.94",
+     "density": "0.8604",
+     "sulfur": "0.313",
+     "hydrogen": "13.55",
+     "nitrogen": "0.0186",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "18.44",
+     "volume": "17.23",
+     "density": "0.9039",
+     "sulfur": "0.534",
+     "hydrogen": "12.95",
+     "nitrogen": "0.102",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.84",
+     "volume": "11.61",
+     "density": "0.9336",
+     "sulfur": "0.752",
+     "hydrogen": "12.21",
+     "nitrogen": "0.234",
+     "nickel": "0.238",
+     "vanadium": "0.108"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "11.56",
+    "volume": "9.66",
+    "density": "1.0089",
+    "sulfur": "1.334",
+    "hydrogen": "10.77",
+    "nitrogen": "0.501",
+    "nickel": "70.69",
+    "vanadium": "65.56"
+   },
+   "atmospheric_residue": {
+    "mass": "42.84",
+    "volume": "38.5",
+    "density": "0.9392",
+    "sulfur": "0.815",
+    "hydrogen": "12.14",
+    "nitrogen": "0.249",
+    "nickel": "19.15",
+    "vanadium": "17.73",
+    "cst_130f": "142.19",
+    "cst_180f": "38.04"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.361",
+    "cst_130f": "3.609"
+   }
+  },
+  {
+   "id": "bm-sour",
+   "site": "Bryan Mound",
+   "kind": "sour",
+   "reported": "2026-03-12",
+   "api": "33.3",
+   "density": "0.8587",
+   "sulfur": "1.44",
+   "cuts": [
+    {
+     "mass": "1.29",
+     "volume": "1.94",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "4.63",
+     "volume": "5.99",
+     "density": "0.6623",
+     "sulfur": "0.0074",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "6.29",
+     "volume": "7.41",
+     "density": "0.7267",
+     "sulfur": "0.0111",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.18",
+     "volume": "13.52",
+     "density": "0.7709",
+     "sulfur": "0.0511",
+     "hydrogen": "14.02",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "15.478",
+     "volume": "16.18",
+     "density": "0.8196",
+     "sulfur": "0.362",
+     "hydrogen": "13.63",
+     "nitrogen": "0.0006",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.34",
+     "volume": "12.26",
+     "density": "0.8621",
+     "sulfur": "1.13",
+     "hydrogen": "12.84",
+     "nitrogen": "0.0189",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "17.56",
+     "volume": "16.5",
+     "density": "0.9107",
+     "sulfur": "1.73",
+     "hydrogen": "13.64",
+     "nitrogen": "0.087",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "14.07",
+     "volume": "12.75",
+     "density": "0.945",
+     "sulfur": "2.189",
+     "hydrogen": "13.4",
+     "nitrogen": "0.182",
+     "nickel": "1.12",
+     "vanadium": "0.55"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "16.16",
+    "volume": "13.45",
+    "density": "1.0304",
+    "sulfur": "3.58",
+    "hydrogen": "11.44",
+    "nitrogen": "0.457",
+    "nickel": "71.0",
+    "vanadium": "301"
+   },
+   "atmospheric_residue": {
+    "mass": "47.79",
+    "volume": "42.7",
+    "density": "0.9586",
+    "sulfur": "2.49",
+    "hydrogen": "12.83",
+    "nitrogen": "0.24",
+    "nickel": "21.37",
+    "vanadium": "90.6",
+    "cst_130f": "261.2",
+    "cst_180f": "59.78"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.163",
+    "cst_130f": "3.506"
+   }
+  },
+  {
+   "id": "wh-sour",
+   "site": "West Hackberry",
+   "kind": "sour",
+   "reported": "2021-09-24",
+   "api": "33",
+   "density": "0.86",
+   "sulfur": "1.486",
+   "cuts": [
+    {
+     "mass": "1.41",
+     "volume": "2.14",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "4.894",
+     "volume": "6.303",
+     "density": "0.6653",
+     "sulfur": "0.0131",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "6.24",
+     "volume": "7.35",
+     "density": "0.7275",
+     "sulfur": "0.016",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "11.99",
+     "volume": "13.31",
+     "density": "0.7722",
+     "sulfur": "0.067",
+     "hydrogen": "14.42",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "14.77",
+     "volume": "15.44",
+     "density": "0.8199",
+     "sulfur": "0.378",
+     "hydrogen": "13.96",
+     "nitrogen": "0.0005",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.23",
+     "volume": "12.14",
+     "density": "0.8636",
+     "sulfur": "1.15",
+     "hydrogen": "13.18",
+     "nitrogen": "0.0151",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "17.66",
+     "volume": "16.62",
+     "density": "0.9111",
+     "sulfur": "1.823",
+     "hydrogen": "12.48",
+     "nitrogen": "0.0785",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.99",
+     "volume": "12.7",
+     "density": "0.9447",
+     "sulfur": "2.344",
+     "hydrogen": "12.02",
+     "nitrogen": "0.176",
+     "nickel": "0.119",
+     "vanadium": "0.343"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "16.82",
+    "volume": "14",
+    "density": "1.0296",
+    "sulfur": "3.735",
+    "hydrogen": "10.3",
+    "nitrogen": "0.453",
+    "nickel": "55.09",
+    "vanadium": "203.3"
+   },
+   "atmospheric_residue": {
+    "mass": "48.47",
+    "volume": "43.32",
+    "density": "0.9593",
+    "sulfur": "2.637",
+    "hydrogen": "11.59",
+    "nitrogen": "0.236",
+    "nickel": "19.15",
+    "vanadium": "70.65",
+    "cst_130f": "257.52",
+    "cst_180f": "59.271"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.076",
+    "cst_130f": "3.442"
+   }
+  },
+  {
+   "id": "bc-sour",
+   "site": "Bayou Choctaw",
+   "kind": "sour",
+   "reported": "2026-04-29",
+   "api": "30.4",
+   "density": "0.874",
+   "sulfur": "1.745",
+   "cuts": [
+    {
+     "mass": "1.659",
+     "volume": "2.574",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "4.444",
+     "volume": "5.808",
+     "density": "0.6656",
+     "sulfur": "0.008",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.745",
+     "volume": "6.856",
+     "density": "0.7289",
+     "sulfur": "0.043",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "10.109",
+     "volume": "11.392",
+     "density": "0.7719",
+     "sulfur": "0.057",
+     "hydrogen": "14.07",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.357",
+     "volume": "14.128",
+     "density": "0.8226",
+     "sulfur": "0.386",
+     "hydrogen": "13.48",
+     "nitrogen": "0.004",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "11.232",
+     "volume": "11.28",
+     "density": "0.8664",
+     "sulfur": "1.137",
+     "hydrogen": "12.8",
+     "nitrogen": "0.012",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "18.183",
+     "volume": "17.272",
+     "density": "0.9161",
+     "sulfur": "1.816",
+     "hydrogen": "12.16",
+     "nitrogen": "0.074",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "14.5",
+     "volume": "13.281",
+     "density": "0.9503",
+     "sulfur": "2.404",
+     "hydrogen": "11.64",
+     "nitrogen": "0.182",
+     "nickel": "0.153",
+     "vanadium": "0.521"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "20.768",
+    "volume": "17.41",
+    "density": "1.0382",
+    "sulfur": "4.219",
+    "hydrogen": "9.9",
+    "nitrogen": "0.482",
+    "nickel": "78.922",
+    "vanadium": "253.606"
+   },
+   "atmospheric_residue": {
+    "mass": "53.455",
+    "volume": "47.963",
+    "density": "0.9699",
+    "sulfur": "2.909",
+    "hydrogen": "11.14",
+    "nitrogen": "0.262",
+    "nickel": "30.704",
+    "vanadium": "98.671",
+    "cst_130f": "568.5",
+    "cst_180f": "109.4"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.259",
+    "cst_130f": "3.563"
+   }
+  },
+  {
+   "id": "bh-sour",
+   "site": "Big Hill",
+   "kind": "sour",
+   "reported": "2026-04-29",
+   "api": "31",
+   "density": "0.871",
+   "sulfur": "1.84",
+   "cuts": [
+    {
+     "mass": "1.83",
+     "volume": "2.82",
+     "density": null,
+     "sulfur": null,
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.77",
+     "volume": "7.497",
+     "density": "0.6685",
+     "sulfur": "0.004",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "5.894",
+     "volume": "6.992",
+     "density": "0.7321",
+     "sulfur": "0.003",
+     "hydrogen": null,
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "9.428",
+     "volume": "10.642",
+     "density": "0.7695",
+     "sulfur": "0.086",
+     "hydrogen": "14.33",
+     "nitrogen": null,
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "12.586",
+     "volume": "13.359",
+     "density": "0.8185",
+     "sulfur": "0.503",
+     "hydrogen": "13.74",
+     "nitrogen": "0.0003",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "10.127",
+     "volume": "10.243",
+     "density": "0.8589",
+     "sulfur": "1.2",
+     "hydrogen": "13.14",
+     "nitrogen": "0.008",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "16.747",
+     "volume": "16.025",
+     "density": "0.9079",
+     "sulfur": "1.879",
+     "hydrogen": "12.45",
+     "nitrogen": "0.059",
+     "nickel": null,
+     "vanadium": null
+    },
+    {
+     "mass": "13.753",
+     "volume": "12.641",
+     "density": "0.9452",
+     "sulfur": "2.68",
+     "hydrogen": "11.8",
+     "nitrogen": "0.155",
+     "nickel": "0.312",
+     "vanadium": "1.03"
+    }
+   ],
+   "vacuum_residue": {
+    "mass": "23.866",
+    "volume": "19.781",
+    "density": "1.0482",
+    "sulfur": "5.109",
+    "hydrogen": "9.8",
+    "nitrogen": "0.55",
+    "nickel": "120.2",
+    "vanadium": "454.2"
+   },
+   "atmospheric_residue": {
+    "mass": "54.365",
+    "volume": "48.446",
+    "density": "0.9749",
+    "sulfur": "3.499",
+    "hydrogen": "11.12",
+    "nitrogen": "0.299",
+    "nickel": "52.85",
+    "vanadium": "199.6",
+    "cst_130f": "1333.9",
+    "cst_180f": "215.8"
+   },
+   "diesel_cst": {
+    "cst_100f": "5.243",
+    "cst_130f": "3.552"
+   }
+  }
+ ]
+}

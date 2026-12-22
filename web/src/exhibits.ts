@@ -1,0 +1,117 @@
+/** The five machines that stand open on the page: what each is, what it reads out, and where to look at it from. */
+import type { V3 } from "./plant3d/kit";
+
+export interface View {
+  name: string;
+  /** Where the eye looks [m], from which side and height [rad], and from how far [m]. */
+  at: V3;
+  yaw: number;
+  pitch: number;
+  far: number;
+}
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur";
+export interface Exhibit {
+  id: Name;
+  tag: string;
+  name: string;
+  heading: string;
+  says: string;
+  /** What the slider under it changes, and where it starts. */
+  load: { label: string; low: string; high: string; at: number };
+  reads: [label: string, unit: string][];
+  /** How the page's clock runs for it. */
+  pace: string;
+  views: View[];
+  /** Part names, and where they hang in the first view. */
+  parts: [string, V3][];
+  /** What is solved, in one line, and where the code is. */
+  solved: string;
+}
+
+export const exhibits: Exhibit[] = [
+  {
+    id: "compressor",
+    tag: "K-101",
+    name: "Hydrogen compressor",
+    heading: "Two pistons, 20 bar in, 60 bar out",
+    says: "Hydrogen strips sulfur out of oil only under pressure, and this is where the pressure comes from. The motor turns the crank, the crank drives two pistons into the gas, and each valve plate lifts when the pressure under it wins.",
+    load: { label: "Hydrogen the plant asks for", low: "Idle", high: "Full", at: 0.7 },
+    reads: [["Crankshaft", "rpm"], ["Delivered", "kg/h"], ["Shaft power", "kW"], ["Peak load on a rod", "kN"]],
+    pace: "Slowed 8 times",
+    views: [
+      { name: "Whole machine", at: [0.04, -0.15, 0.05], yaw: 0.34, pitch: 0.27, far: 6.0 },
+      { name: "Valves", at: [1.47, 0.03, 0.1], yaw: 0.2, pitch: 0.1, far: 1.75 },
+      { name: "Crank", at: [0.12, 0.0, 0.08], yaw: 0.36, pitch: 0.62, far: 1.9 },
+    ],
+    parts: [["Suction valve", [1.62, 0.32, 0.2]], ["Discharge valve", [1.62, -0.34, 0.2]], ["Crosshead", [0.62, 0.17, 0.22]], ["Flywheel", [0, 0.42, -0.6]], ["Pulsation bottle", [-1.5, 0.88, -0.1]]],
+    solved: "Jointed-body dynamics for crank, rods and crossheads, with the first law of thermodynamics in all four cylinder ends",
+  },
+  {
+    id: "blower",
+    tag: "K-201",
+    name: "Air blower",
+    heading: "One tooth pushes the next, 4,200 times a second",
+    says: "The sulfur furnace needs a steady draught of air. A 71-tooth wheel drives a 23-tooth pinion, and the pinion spins an impeller whose rim outruns a jet airliner. The teeth are cut in two slants, so their side thrusts cancel, and every flank is a true involute, so they roll on each other and never cut in.",
+    load: { label: "Air the furnace asks for", low: "Vanes shut", high: "Vanes open", at: 0.6 },
+    reads: [["Motor", "rpm"], ["Impeller", "rpm"], ["Air", "m³/h"], ["Force on the teeth", "N"]],
+    pace: "Slowed 60 times",
+    views: [
+      { name: "Whole machine", at: [0.06, -0.14, 0.1], yaw: 0.52, pitch: 0.28, far: 4.1 },
+      { name: "Gear teeth", at: [0.0, 0.01, 0.125], yaw: -0.92, pitch: 0.42, far: 0.5 },
+      { name: "Impeller", at: [0.52, 0.0, 0.17], yaw: 0.86, pitch: 0.2, far: 1.7 },
+    ],
+    parts: [["71-tooth wheel", [0, 0.14, 0]], ["Impeller", [0.46, 0.27, 0.16]], ["Guide vanes", [0.74, 0.19, 0.16]], ["Motor", [-1.1, 0.33, 0]], ["To the furnace", [0.47, 0.6, -0.2]]],
+    solved: "Two shafts joined by the bending stiffness of real gear teeth, with eleven guide vanes setting the impeller’s head against the furnace’s back pressure",
+  },
+  {
+    id: "flame",
+    tag: "F-201",
+    name: "Sulfur furnace",
+    heading: "A flame solved cell by cell",
+    says: "Burn a third of the gas that comes off the oil, and the rest can turn into solid sulfur. Too much air or too little spoils it. The flame is a real flow of gas, and its colour is the light a body at that temperature gives off.",
+    load: { label: "Air to the burner", low: "Low fire", high: "High fire", at: 0.6 },
+    reads: [["Hottest gas", "°C"], ["At the tube sheet", "°C"], ["Cells of gas", ""], ["Specks of soot", ""]],
+    pace: "Slowed 25 times",
+    views: [
+      { name: "Whole machine", at: [-0.36, -0.2, 0], yaw: 0.1, pitch: 0.12, far: 10.4 },
+      { name: "Burner", at: [-2.2, 0.0, -0.2], yaw: 0.42, pitch: 0.1, far: 4.0 },
+      { name: "Tube sheet", at: [2.3, 0, -0.35], yaw: -0.62, pitch: 0.06, far: 4.2 },
+    ],
+    parts: [["Acid gas", [-3.9, 0.2, 0]], ["Air, round it", [-3.5, 0.5, 0]], ["Choke ring", [1.14, 0.83, 0]], ["Tubes to the boiler", [3.08, 0.86, -0.1]], ["Thermocouple", [0.3, 1.58, -0.06]]],
+    solved: "Turbulent flow and mixing in three dimensions, with fast combustion chemistry in every cell and Planck’s law for the glow",
+  },
+  {
+    id: "cooler",
+    tag: "E-101",
+    name: "Air cooler",
+    heading: "Five blades, 160 tubes, no cooling water",
+    says: "The gas off the reactors is condensed by moving air. The fan drives it up through finned tubes, and each blade meets the air at the angle its own twist gives it. A toothed belt gears the motor down four to one.",
+    load: { label: "Cooling the plant asks for", low: "Mild day", high: "Hot day", at: 0.75 },
+    reads: [["Fan", "rpm"], ["Air through the tubes", "m/s"], ["Thrust", "N"], ["Shaft power", "kW"]],
+    pace: "Slowed 8 times",
+    views: [
+      { name: "Whole machine", at: [0.12, 0.12, -0.5], yaw: 0.2, pitch: -0.17, far: 10.2 },
+      { name: "Belt and blades", at: [0.45, -0.16, 0], yaw: 0.22, pitch: 0.13, far: 3.0 },
+      { name: "Fins", at: [-1.55, 1.12, 0.4], yaw: -0.42, pitch: 0.12, far: 1.2 },
+    ],
+    parts: [["Finned tubes", [-1.2, 1.26, 0.45]], ["Fan ring", [-1.8, 0.05, 0.2]], ["Toothed belt", [0.55, -0.1, 0.2]], ["Motor", [1.0, -0.72, 0.2]], ["Header", [2.24, 1.3, 0.4]]],
+    solved: "Lift and drag on ten sections of every blade push the air through a 3D flow of 60,800 cells. Smoke shows where it goes",
+  },
+  {
+    id: "sulfur",
+    tag: "V-301",
+    name: "Sulfur stockpile",
+    heading: "Every lump finds its own place",
+    says: "This is where the sulfur ends up: out of the fuel, out of the air, and sold to make fertilizer. Each lump rides the belt, falls, spins, knocks into its neighbours and rolls until friction stops it. That is why the heap keeps its slope.",
+    load: { label: "Sulfur the plant recovers", low: "A trickle", high: "Nearly all", at: 0.75 },
+    reads: [["Belt", "m/s"], ["Heap", "m high"], ["Lumps in motion", ""], ["In the heap", "tonnes"]],
+    pace: "Real time",
+    views: [
+      { name: "Whole machine", at: [-0.9, 2.35, 0], yaw: 0.3, pitch: 0.1, far: 21 },
+      { name: "Belt head", at: [0.1, 5.3, 0], yaw: 0.62, pitch: 0.16, far: 5.2 },
+      { name: "Heap", at: [1.4, 2.2, 1.6], yaw: 0.36, pitch: 0.2, far: 8.2 },
+    ],
+    parts: [["Head pulley", [0, 6.0, 0.4]], ["Troughed belt", [-4.6, 5.0, 0.3]], ["Loose lumps", [1.4, 3.6, 1.0]]],
+    solved: "Contact, friction and spin for up to 460 lumps in motion, against the 9,700 that already lie there",
+  },
+];

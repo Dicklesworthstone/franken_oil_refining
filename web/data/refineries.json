@@ -1,0 +1,679 @@
+{
+ "source": "US Energy Information Administration, Refinery Capacity Report, Form EIA-820, January 1, 2026",
+ "url": "https://www.eia.gov/petroleum/refinerycapacity/refcap26.xlsx",
+ "sha256": "5b3c06f37b2924a6924e7643cc7ad529ebdb85fd6049e780f5883f88dfb17eb4",
+ "units": {
+  "sulfur": "short tons a day",
+  "hydrogen": "million cubic feet a day",
+  "crude": "barrels a calendar day"
+ },
+ "median_sulfur": 224.0,
+ "refineries": [
+  {
+   "company": "ALON USA ENERGY INC",
+   "site": "BIG SPRING",
+   "state": "Texas",
+   "sulfur": 100.0,
+   "crude": 73000.0
+  },
+  {
+   "company": "BIG WEST OIL CO",
+   "site": "NORTH SALT LAKE",
+   "state": "Utah",
+   "sulfur": 3.0,
+   "crude": 31664.0
+  },
+  {
+   "company": "BP PRODUCTS NORTH AMERICA INC",
+   "site": "FERNDALE",
+   "state": "Washington",
+   "hydrogen": 188.0,
+   "sulfur": 328.0,
+   "crude": 238500.0
+  },
+  {
+   "company": "BP PRODUCTS NORTH AMERICA INC",
+   "site": "WHITING",
+   "state": "Indiana",
+   "sulfur": 1904.0,
+   "crude": 435000.0
+  },
+  {
+   "company": "CALUMET PRINCETON REFINING LLC",
+   "site": "PRINCETON",
+   "state": "Louisiana",
+   "hydrogen": 4.0,
+   "sulfur": 3.0,
+   "crude": 8300.0
+  },
+  {
+   "company": "CALUMET SHREVEPORT REFINING LLC",
+   "site": "SHREVEPORT",
+   "state": "Louisiana",
+   "hydrogen": 12.0,
+   "sulfur": 40.0,
+   "crude": 57000.0
+  },
+  {
+   "company": "CENEX HARVEST STATES COOP",
+   "site": "LAUREL",
+   "state": "Montana",
+   "hydrogen": 70.0,
+   "sulfur": 243.0,
+   "crude": 62500.0
+  },
+  {
+   "company": "CHALMETTE REFINING LLC",
+   "site": "CHALMETTE",
+   "state": "Louisiana",
+   "sulfur": 920.0,
+   "crude": 190000.0
+  },
+  {
+   "company": "CHEVRON USA INC",
+   "site": "EL SEGUNDO",
+   "state": "California",
+   "hydrogen": 74.0,
+   "sulfur": 628.0,
+   "crude": 285000.0
+  },
+  {
+   "company": "CHEVRON USA INC",
+   "site": "PASCAGOULA",
+   "state": "Mississippi",
+   "hydrogen": 229.0,
+   "sulfur": 1264.0,
+   "crude": 356440.0
+  },
+  {
+   "company": "CHEVRON USA INC",
+   "site": "RICHMOND",
+   "state": "California",
+   "hydrogen": 330.0,
+   "sulfur": 1008.0,
+   "crude": 245271.0
+  },
+  {
+   "company": "CHEVRON USA INC",
+   "site": "SALT LAKE CITY",
+   "state": "Utah",
+   "sulfur": 63.0,
+   "crude": 54720.0
+  },
+  {
+   "company": "CHS MCPHERSON REFINERY INC",
+   "site": "MCPHERSON",
+   "state": "Kansas",
+   "hydrogen": 78.0,
+   "sulfur": 333.0,
+   "crude": 119000.0
+  },
+  {
+   "company": "CITGO PETROLEUM CORP",
+   "site": "LAKE CHARLES",
+   "state": "Louisiana",
+   "sulfur": 717.0,
+   "crude": 471200.0
+  },
+  {
+   "company": "CITGO REFINING & CHEMICAL INC",
+   "site": "CORPUS CHRISTI",
+   "state": "Texas",
+   "sulfur": 366.0,
+   "crude": 165000.0
+  },
+  {
+   "company": "COUNTRYMARK REFINING & LOGISTICS LLC",
+   "site": "MOUNT VERNON",
+   "state": "Indiana",
+   "sulfur": 9.0,
+   "crude": 36700.0
+  },
+  {
+   "company": "CVR REFINING CVL LLC",
+   "site": "COFFEYVILLE",
+   "state": "Kansas",
+   "hydrogen": 22.0,
+   "sulfur": 138.0,
+   "crude": 132000.0
+  },
+  {
+   "company": "DEER PARK REFINING LP",
+   "site": "DEER PARK",
+   "state": "Texas",
+   "sulfur": 1220.0,
+   "crude": 312500.0
+  },
+  {
+   "company": "DELAWARE CITY REFINING CO LLC",
+   "site": "DELAWARE CITY",
+   "state": "Delaware",
+   "hydrogen": 65.0,
+   "sulfur": 596.0,
+   "crude": 171000.0
+  },
+  {
+   "company": "DELEK REFINING LTD",
+   "site": "TYLER",
+   "state": "Texas",
+   "sulfur": 39.0,
+   "crude": 74000.0
+  },
+  {
+   "company": "DIAMOND SHAMROCK REFINING CO LP",
+   "site": "SUNRAY",
+   "state": "Texas",
+   "hydrogen": 30.0,
+   "sulfur": 75.0,
+   "crude": 195000.0
+  },
+  {
+   "company": "DIAMOND SHAMROCK REFINING CO LP",
+   "site": "THREE RIVERS",
+   "state": "Texas",
+   "sulfur": 200.0,
+   "crude": 89000.0
+  },
+  {
+   "company": "ERGON WEST VIRGINIA INC",
+   "site": "NEWELL",
+   "state": "West Virginia",
+   "hydrogen": 3.0,
+   "sulfur": 1.0,
+   "crude": 22300.0
+  },
+  {
+   "company": "EXCEL PARALUBES",
+   "site": "WESTLAKE",
+   "state": "Louisiana",
+   "sulfur": 185.0
+  },
+  {
+   "company": "EXXONMOBIL REFINING & SUPPLY CO",
+   "site": "BATON ROUGE",
+   "state": "Louisiana",
+   "sulfur": 944.0,
+   "crude": 523500.0
+  },
+  {
+   "company": "EXXONMOBIL REFINING & SUPPLY CO",
+   "site": "BAYTOWN",
+   "state": "Texas",
+   "sulfur": 1828.0,
+   "crude": 564500.0
+  },
+  {
+   "company": "EXXONMOBIL REFINING & SUPPLY CO",
+   "site": "BEAUMONT",
+   "state": "Texas",
+   "sulfur": 661.0,
+   "crude": 612000.0
+  },
+  {
+   "company": "EXXONMOBIL REFINING & SUPPLY CO",
+   "site": "JOLIET",
+   "state": "Illinois",
+   "sulfur": 683.0,
+   "crude": 267000.0
+  },
+  {
+   "company": "FLINT HILLS RESOURCES LP",
+   "site": "CORPUS CHRISTI EAST",
+   "state": "Texas",
+   "sulfur": 67.0,
+   "crude": 87500.0
+  },
+  {
+   "company": "FLINT HILLS RESOURCES LP",
+   "site": "CORPUS CHRISTI WEST",
+   "state": "Texas",
+   "sulfur": 160.0,
+   "crude": 290000.0
+  },
+  {
+   "company": "FLINT HILLS RESOURCES LP",
+   "site": "SAINT PAUL",
+   "state": "Minnesota",
+   "hydrogen": 199.0,
+   "sulfur": 1300.0,
+   "crude": 335000.0
+  },
+  {
+   "company": "HF SINCLAIR CASPER REFINING COMPANY",
+   "site": "EVANSVILLE",
+   "state": "Wyoming",
+   "sulfur": 10.0,
+   "crude": 31000.0
+  },
+  {
+   "company": "HF SINCLAIR EL DORADO REFINING LLC",
+   "site": "EL DORADO",
+   "state": "Kansas",
+   "hydrogen": 56.0,
+   "sulfur": 315.0,
+   "crude": 162000.0
+  },
+  {
+   "company": "HF SINCLAIR NAVAJO REFINING LLC",
+   "site": "ARTESIA",
+   "state": "New Mexico",
+   "hydrogen": 38.0,
+   "sulfur": 224.0,
+   "crude": 110000.0
+  },
+  {
+   "company": "HF SINCLAIR PUGET SOUND REFG LLC",
+   "site": "ANACORTES",
+   "state": "Washington",
+   "sulfur": 350.0,
+   "crude": 145000.0
+  },
+  {
+   "company": "HF SINCLAIR TULSA REFINING LLC",
+   "site": "TULSA EAST",
+   "state": "Oklahoma",
+   "sulfur": 75.0,
+   "crude": 70300.0
+  },
+  {
+   "company": "HF SINCLAIR WOODS CROSS REFINING LLC",
+   "site": "WOODS CROSS",
+   "state": "Utah",
+   "sulfur": 10.0,
+   "crude": 41705.0
+  },
+  {
+   "company": "HF SINCLAIR WYOMING REFINING CO",
+   "site": "SINCLAIR",
+   "state": "Wyoming",
+   "hydrogen": 52.0,
+   "sulfur": 203.0,
+   "crude": 75000.0
+  },
+  {
+   "company": "HUNT REFINING CO",
+   "site": "TUSCALOOSA",
+   "state": "Alabama",
+   "hydrogen": 45.0,
+   "sulfur": 205.0,
+   "crude": 50000.0
+  },
+  {
+   "company": "KERN OIL & REFINING CO",
+   "site": "BAKERSFIELD",
+   "state": "California",
+   "sulfur": 11.0,
+   "crude": 26000.0
+  },
+  {
+   "company": "LIMA REFINING COMPANY",
+   "site": "LIMA",
+   "state": "Ohio",
+   "sulfur": 269.0,
+   "crude": 183000.0
+  },
+  {
+   "company": "LION OIL CO",
+   "site": "EL DORADO",
+   "state": "Arkansas",
+   "hydrogen": 10.0,
+   "sulfur": 90.0,
+   "crude": 83000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "CANTON",
+   "state": "Ohio",
+   "sulfur": 104.0,
+   "crude": 100000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "CATLETTSBURG",
+   "state": "Kentucky",
+   "sulfur": 438.0,
+   "crude": 307000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "DETROIT",
+   "state": "Michigan",
+   "sulfur": 435.0,
+   "crude": 146000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "GALVESTON BAY",
+   "state": "Texas",
+   "sulfur": 1332.0,
+   "crude": 631000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "GARYVILLE",
+   "state": "Louisiana",
+   "sulfur": 1402.0,
+   "crude": 617000.0
+  },
+  {
+   "company": "MARATHON PETROLEUM CO LP",
+   "site": "ROBINSON",
+   "state": "Illinois",
+   "sulfur": 192.0,
+   "crude": 253000.0
+  },
+  {
+   "company": "MARTINEZ REFINING CO LLC",
+   "site": "MARTINEZ",
+   "state": "California",
+   "hydrogen": 179.0,
+   "sulfur": 413.0,
+   "crude": 156400.0
+  },
+  {
+   "company": "MONROE ENERGY LLC",
+   "site": "TRAINER",
+   "state": "Pennsylvania",
+   "sulfur": 90.0,
+   "crude": 190000.0
+  },
+  {
+   "company": "MOTIVA ENTERPRISES LLC",
+   "site": "PORT ARTHUR",
+   "state": "Texas",
+   "sulfur": 3203.0,
+   "crude": 656400.0
+  },
+  {
+   "company": "OHIO REFINING COMPANY LLC",
+   "site": "TOLEDO",
+   "state": "Ohio",
+   "sulfur": 462.0,
+   "crude": 150800.0
+  },
+  {
+   "company": "PAR HAWAII REFINING LLC",
+   "site": "KAPOLEI",
+   "state": "Hawaii",
+   "hydrogen": 18.0,
+   "sulfur": 38.0,
+   "crude": 93500.0
+  },
+  {
+   "company": "PAULSBORO REFINING CO LLC",
+   "site": "PAULSBORO",
+   "state": "New Jersey",
+   "hydrogen": 9.0,
+   "sulfur": 320.0,
+   "crude": 160000.0
+  },
+  {
+   "company": "PDV MIDWEST REFINING LLC",
+   "site": "LEMONT",
+   "state": "Illinois",
+   "hydrogen": 12.0,
+   "sulfur": 487.0,
+   "crude": 188023.0
+  },
+  {
+   "company": "PHILLIPS 66 COMPANY",
+   "site": "BILLINGS",
+   "state": "Montana",
+   "hydrogen": 50.0,
+   "sulfur": 325.0,
+   "crude": 71000.0
+  },
+  {
+   "company": "PHILLIPS 66 COMPANY",
+   "site": "FERNDALE",
+   "state": "Washington",
+   "sulfur": 106.0,
+   "crude": 105000.0
+  },
+  {
+   "company": "PHILLIPS 66 COMPANY",
+   "site": "PONCA CITY",
+   "state": "Oklahoma",
+   "hydrogen": 35.0,
+   "sulfur": 146.0,
+   "crude": 228000.0
+  },
+  {
+   "company": "PHILLIPS 66 COMPANY",
+   "site": "SWEENY",
+   "state": "Texas",
+   "sulfur": 842.0,
+   "crude": 277000.0
+  },
+  {
+   "company": "PHILLIPS 66 COMPANY",
+   "site": "WESTLAKE",
+   "state": "Louisiana",
+   "sulfur": 341.0,
+   "crude": 263700.0
+  },
+  {
+   "company": "PLACID REFINING CO",
+   "site": "PORT ALLEN",
+   "state": "Louisiana",
+   "sulfur": 55.0,
+   "crude": 75000.0
+  },
+  {
+   "company": "PREMCOR REFINING GROUP INC",
+   "site": "PORT ARTHUR",
+   "state": "Texas",
+   "sulfur": 2178.0,
+   "crude": 385000.0
+  },
+  {
+   "company": "SAN JOAQUIN REFINING CO INC",
+   "site": "BAKERSFIELD",
+   "state": "California",
+   "hydrogen": 4.0,
+   "sulfur": 6.0,
+   "crude": 15000.0
+  },
+  {
+   "company": "SHELL OIL PRODUCTS US",
+   "site": "NORCO",
+   "state": "Louisiana",
+   "sulfur": 209.0,
+   "crude": 231153.0
+  },
+  {
+   "company": "ST PAUL PARK REFINING CO LLC",
+   "site": "SAINT PAUL",
+   "state": "Minnesota",
+   "hydrogen": 10.0,
+   "sulfur": 110.0,
+   "crude": 105000.0
+  },
+  {
+   "company": "SUNCOR ENERGY (USA) INC",
+   "site": "COMMERCE CITY EAST",
+   "state": "Colorado",
+   "sulfur": 2.0,
+   "crude": 36000.0
+  },
+  {
+   "company": "SUNCOR ENERGY (USA) INC",
+   "site": "COMMERCE CITY WEST",
+   "state": "Colorado",
+   "hydrogen": 22.0,
+   "sulfur": 114.0,
+   "crude": 67000.0
+  },
+  {
+   "company": "SUPERIOR REFINING COMPANY LLC",
+   "site": "SUPERIOR",
+   "state": "Wisconsin",
+   "sulfur": 37.0,
+   "crude": 49547.0
+  },
+  {
+   "company": "TESORO ALASKA COMPANY LLC",
+   "site": "KENAI",
+   "state": "Alaska",
+   "hydrogen": 13.0,
+   "sulfur": 25.0,
+   "crude": 68000.0
+  },
+  {
+   "company": "TESORO REFINING & MARKETING CO",
+   "site": "ANACORTES",
+   "state": "Washington",
+   "sulfur": 48.0,
+   "crude": 119000.0
+  },
+  {
+   "company": "TESORO REFINING & MARKETING CO",
+   "site": "CARSON",
+   "state": "California",
+   "hydrogen": 122.0,
+   "sulfur": 749.0,
+   "crude": 365000.0
+  },
+  {
+   "company": "TESORO REFINING & MARKETING CO",
+   "site": "MANDAN",
+   "state": "North Dakota",
+   "sulfur": 15.0,
+   "crude": 72000.0
+  },
+  {
+   "company": "TESORO REFINING & MARKETING CO",
+   "site": "SALT LAKE CITY",
+   "state": "Utah",
+   "sulfur": 16.0,
+   "crude": 70000.0
+  },
+  {
+   "company": "TOLEDO REFINING CO LLC",
+   "site": "TOLEDO",
+   "state": "Ohio",
+   "sulfur": 116.0,
+   "crude": 172800.0
+  },
+  {
+   "company": "TORRANCE REFINING CO LLC",
+   "site": "TORRANCE",
+   "state": "California",
+   "sulfur": 400.0,
+   "crude": 160000.0
+  },
+  {
+   "company": "TOTALENERGIES PETROCHEM & REFG USA",
+   "site": "PORT ARTHUR",
+   "state": "Texas",
+   "sulfur": 806.0,
+   "crude": 238000.0
+  },
+  {
+   "company": "ULTRAMAR INC",
+   "site": "WILMINGTON REFINERY",
+   "state": "California",
+   "sulfur": 280.0,
+   "crude": 85000.0
+  },
+  {
+   "company": "UNITED REFINING CO",
+   "site": "WARREN",
+   "state": "Pennsylvania",
+   "hydrogen": 10.0,
+   "sulfur": 67.0,
+   "crude": 67000.0
+  },
+  {
+   "company": "US OIL & REFINING CO",
+   "site": "TACOMA",
+   "state": "Washington",
+   "sulfur": 11.0,
+   "crude": 40700.0
+  },
+  {
+   "company": "VALERO REF COMPANY TENNESSEE LLC",
+   "site": "MEMPHIS",
+   "state": "Tennessee",
+   "hydrogen": 30.0,
+   "sulfur": 116.0,
+   "crude": 180000.0
+  },
+  {
+   "company": "VALERO REFINING - MERAUX LLC",
+   "site": "MERAUX",
+   "state": "Louisiana",
+   "sulfur": 224.0,
+   "crude": 125000.0
+  },
+  {
+   "company": "VALERO REFINING CO CALIFORNIA",
+   "site": "BENICIA",
+   "state": "California",
+   "hydrogen": 135.0,
+   "sulfur": 303.0,
+   "crude": 145000.0
+  },
+  {
+   "company": "VALERO REFINING CO OKLAHOMA",
+   "site": "ARDMORE",
+   "state": "Oklahoma",
+   "hydrogen": 27.0,
+   "sulfur": 200.0,
+   "crude": 86000.0
+  },
+  {
+   "company": "VALERO REFINING CO TEXAS LP",
+   "site": "CORPUS CHRISTI",
+   "state": "Texas",
+   "hydrogen": 160.0,
+   "sulfur": 1142.0,
+   "crude": 290000.0
+  },
+  {
+   "company": "VALERO REFINING CO TEXAS LP",
+   "site": "HOUSTON",
+   "state": "Texas",
+   "sulfur": 336.0,
+   "crude": 205000.0
+  },
+  {
+   "company": "VALERO REFINING CO TEXAS LP",
+   "site": "TEXAS CITY",
+   "state": "Texas",
+   "sulfur": 680.0,
+   "crude": 225000.0
+  },
+  {
+   "company": "VALERO REFINING NEW ORLEANS LLC",
+   "site": "NORCO",
+   "state": "Louisiana",
+   "hydrogen": 100.0,
+   "sulfur": 840.0,
+   "crude": 215000.0
+  },
+  {
+   "company": "VERTEX REFINING ALABAMA LLC",
+   "site": "SARALAND",
+   "state": "Alabama",
+   "sulfur": 33.0,
+   "crude": 88000.0
+  },
+  {
+   "company": "WRB REFINING LP",
+   "site": "BORGER",
+   "state": "Texas",
+   "hydrogen": 80.0,
+   "sulfur": 411.0,
+   "crude": 149000.0
+  },
+  {
+   "company": "WRB REFINING LP",
+   "site": "WOOD RIVER",
+   "state": "Illinois",
+   "hydrogen": 168.0,
+   "sulfur": 1063.0,
+   "crude": 345000.0
+  }
+ ]
+}

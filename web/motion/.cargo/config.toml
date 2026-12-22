@@ -1,0 +1,11 @@
+# FrankenSim's GEMM build identity asks every build outside its own workspace to say which class it belongs to.
+# This is the class of its own development builds, and of its other web apps.
+[env]
+FRANKENSIM_DEPGRAPH_SALT = "frankensim-workspace-dev-v1"
+
+[build]
+rustflags = ["--cap-lints=warn"]
+
+# Four numbers at a time, for the furnace's lattice. Every browser that can draw the plant has had it since 2023.
+[target.wasm32-unknown-unknown]
+rustflags = ["--cap-lints=warn", "-Ctarget-feature=+simd128"]

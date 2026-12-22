@@ -1,0 +1,351 @@
+# The sulfur plant on the website: what it computes, from what, and how far it can be trusted
+
+This is the only description of the 3D plant on franken-refining.com. It covers the sulfur complex, the machines in it, and
+the air, light and weather round it. The refinery's other process units are described in
+[`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
+
+The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
+are those a working plant published, and it stands under the recorded weather of one airport for one year. The physics is a
+Rust crate, `web/motion`, built on FrankenSim. It is compiled to WebAssembly and runs in the visitor's browser.
+
+`bun run twin` writes the results in sections 1 and 2 and the inputs in section 7 from that same module. A test fails if one
+of them is out of date.
+
+## 1. Held up against the real thing
+
+The models run at the conditions that each source describes.
+
+<!-- table:checks -->
+
+| Quantity | Computed | Measured or published | Unit | Apart | Whose number it is |
+| --- | ---: | ---: | --- | ---: | --- |
+| Sulfur in the published feeds, at the plant's own recovery | 12436 | 12430 | kg/h | +0.05% | Reported by the running plant. [Ibrahim, Ashour, Gadalla and Abdelhaleem, Performance assessment and process optimization of a sulfur recovery unit: a real starting up plant, Environmental Monitoring and Assessment 195:358 (2023), CC BY 4.0](https://doi.org/10.1007/s10661-023-10955-x) |
+| Sulfur that forms in the flame itself | 0.693 | 0.691 | of the feed | +0.3% | Simulated by the paper's authors. [Ibrahim, Ashour, Gadalla and Abdelhaleem, Performance assessment and process optimization of a sulfur recovery unit: a real starting up plant, Environmental Monitoring and Assessment 195:358 (2023), CC BY 4.0](https://doi.org/10.1007/s10661-023-10955-x) |
+| Gas leaving the furnace | 1293 | 1353 | °C | −60 °C | Reported by the running plant. [Ibrahim, Ashour, Gadalla and Abdelhaleem, Performance assessment and process optimization of a sulfur recovery unit: a real starting up plant, Environmental Monitoring and Assessment 195:358 (2023), CC BY 4.0](https://doi.org/10.1007/s10661-023-10955-x) |
+| Size of a tower that cools water from 100 to 85 °F | 1.241 | 1.235 | transfer units | +0.5% | Worked example in the handbook. [ASHRAE Handbook, HVAC Systems and Equipment (2016), Chapter 40, Cooling Towers](https://handbook.ashrae.org/Handbooks/S16/IP/S16_Ch40/s16_ch40_ip.aspx) |
+| Daylight with the sun 10° up | 13272 | 11080 | lux | +19.8% | Computed by the Observatory from measurements. [Janiczek and DeYoung, Computer Programs for Sun and Moon Illuminance, US Naval Observatory Circular 171 (1987)](https://archive.org/details/DTIC_ADA182110) |
+| Daylight with the sun 40° up | 71383 | 70947 | lux | +0.6% | Computed by the Observatory from measurements. [Janiczek and DeYoung, Computer Programs for Sun and Moon Illuminance, US Naval Observatory Circular 171 (1987)](https://archive.org/details/DTIC_ADA182110) |
+| Daylight with the sun 80° up | 115100 | 120973 | lux | −4.9% | Computed by the Observatory from measurements. [Janiczek and DeYoung, Computer Programs for Sun and Moon Illuminance, US Naval Observatory Circular 171 (1987)](https://archive.org/details/DTIC_ADA182110) |
+
+<!-- end:checks -->
+
+How to read it:
+
+- **Sulfur.** The furnace model keeps every atom of the published feeds. The share recovered, 0.999, is the plant's own
+  report. So this row shows that the feeds, the recovery and the product agree, and it isn't a prediction of recovery.
+- **Furnace outlet.** This is a prediction. No constant was adjusted to reach it, and it comes out 60 °C too cold. The model
+  lets the gas reach full equilibrium and loses no heat through the wall. A loss would make it colder still, so the gap has
+  another cause. Chemistry that stops short of equilibrium, the plant's thermometer and the feeds as printed are all
+  possible, and we don't know which it is.
+- **Daylight.** With the sun well up, the sky is within 5% of the Naval Observatory's. It is about a fifth too bright with
+  the sun 5 to 10 degrees up, and twice as bright in twilight. The Observatory averaged real dusks, with cloud and dust
+  beyond the horizon. This sky has none there.
+
+The tests in `motion/src` hold the models to more than the page shows:
+
+| What | Against | Result |
+|---|---|---|
+| Lattice collision, eight cells at a time | FrankenSim's own `fs-lbm` | The same to single precision |
+| Flow between two walls | Poiseuille's exact solution | Passes |
+| The sun's height and bearing | The Astronomical Almanac | Within 0.01 degrees |
+| Haze over the plant | NASA's sun photometer in Liberty, Texas | Within 0.002 of its January depth |
+| Air through a cooler bay in three dimensions | What blade-element theory gives for the same blades | Within a quarter |
+| Gear teeth, all the way round | Their own outlines | They touch and never overlap |
+| Hydrogen for the yard's two reactors | What the compressor can deliver | They need about 70% of it |
+| Rain in the hourly record | The airport's own 24-hour totals | 957 of 999 mm over 361 days |
+| All of the physics, in WebKit, Firefox and Chromium | Itself | The same to the last bit (`bun run same`) |
+
+On the five levels of `docs/twin.md`, the furnace's chemistry and the cooling tower stand at level 2: each returns its
+source's own result. The furnace temperature is a prediction, but at one operating point only. The machines obey published
+laws, but their dimensions were chosen for this plant, so their duties are at level 0.
+
+## 2. The plant at full size in six real hours
+
+One balance feeds every machine. The furnace burns the acid gas of the hour, the blower draws in the air that it needs, the
+boiler and the cooling tower take the heat away, and each works in the air that the station reported.
+
+<!-- table:hours -->
+
+| Hour | Local time | Weather | Furnace, °C | Air drawn in, m³/h | Boiler, MW | Cold water, °C | Evaporated, t/h |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| New Year's dawn | Jan 1, 2026, 6:53 am | 37 °F (3 °C), calm, clear, mist | 1,293 | 14,654 | 10.5 | 23.8 | 17.1 |
+| Sunrise | Jan 1, 2026, 7:53 am | 40 °F (4 °C), calm, clear | 1,293 | 14,750 | 10.5 | 24.4 | 17.4 |
+| Hottest hour | Jul 22, 2026, 3:53 pm | 102 °F (39 °C), 19 mph north wind, clear | 1,279 | 17,261 | 10.5 | 35.4 | 24.3 |
+| Hardest rain | Sep 5, 2026, 2:53 pm | 78 °F (26 °C), 6 mph west wind, heavy rain | 1,280 | 16,385 | 10.5 | 33.2 | 21.1 |
+| Strongest wind | Feb 14, 2026, 8:53 pm | 66 °F (19 °C), 45 mph west wind, overcast, mist | 1,286 | 15,891 | 10.5 | 29.8 | 20.2 |
+| Coldest hour | Jan 27, 2026, 6:53 am | 21 °F (−6 °C), calm, clear | 1,295 | 13,904 | 10.5 | 20.8 | 15.2 |
+
+<!-- end:hours -->
+
+The page opens at a smaller load. Its three levers set hydrogen, steam and air as shares of full supply. FORL's own engine
+works out where the sulfur goes, and the machines follow.
+
+## 3. What does the computing
+
+| Part of the scene | Model | FrankenSim crates | File in `motion/src` |
+|---|---|---|---|
+| Furnace chemistry | Least Gibbs energy over 25 gases, with NASA's thermodynamic tables. Air is whatever leaves two parts of hydrogen sulfide to one of sulfur dioxide | `fs-thermochem` | `claus.rs` |
+| Flame in F-201 | Lattice Boltzmann flow in three dimensions, swirl from the vanes, mixing carried by the flow, temperature from the chemistry at each mixture | `fs-lbm` | `gas.rs`, `flame.rs` |
+| Air blower K-201 | Involute gears with their mesh stiffness, two shafts, a centrifugal impeller, vanes moved by a ring and links | `fs-machine`, `fs-ga` | `blower.rs` |
+| Hydrogen compressor K-101 | Multibody crank train, four gas ends under the first law, sprung plate valves | `fs-mbd` | `compressor.rs` |
+| Air cooler E-101 | Blade-element momentum theory for the blades as drawn, then lattice Boltzmann flow through the bay | `fs-airscrew`, `fs-lbm` | `cooler.rs`, `draught.rs` |
+| Cooling tower CT-401 | Merkel's method, moist air | `fs-thermochem` | `tower.rs` |
+| Cloud over the tower | Buoyant puffs that draw in air. What shows is the water that such a mixture can't hold as vapor | `fs-thermochem`, `fs-atmo` | `wind.rs` |
+| Wind, trees and windsock | Log-law wind with turbulence, trees that sway at measured frequencies, a chain of five cones | `fs-atmo`, `fs-mbd` | `wind.rs` |
+| Sulfur heap and belt | Thousands of rigid spheres with contact, friction and rolling resistance | `fs-rand`, `fs-math` | `sulfur.rs` |
+| Sky and daylight | Sunlight followed through a round atmosphere at eight wavelengths, scattered again and again | `fs-render`, `fs-material` | `sky.rs` |
+| Wet concrete | Penman's equation as the FAO writes it, over two days of rain and sun | `fs-thermochem` | `weather.rs` |
+| Falling rain | Marshall and Palmer's drop sizes, and the fall speeds of Atlas, Srivastava and Sekhon | none | `src/client/rain.ts` |
+| Lamplight | Every lamp of the yard, traced ahead of time with 40 rays from each vertex | none | `src/plant3d/bake.ts` |
+
+`motion/pins.sh` names the commit of FrankenSim, and of each library under it, that the crate is built from.
+
+Two facts about the layout matter when you compare it with a real site:
+
+- K-101 serves only the hydrotreater that stands in the yard, 20,000 barrels a day. That unit makes a small part of the acid
+  gas. The rest comes by pipe from units that the page doesn't draw.
+- The stack never carries a white cloud. Its gas leaves at 652 °C, and in none of the 8,525 hours with a full report could it
+  condense before the air had diluted it. The cloud in the picture is the cooling tower's.
+
+## 4. The weather
+
+`data/weather.json` holds 8,760 hours from Lake Charles Regional Airport, Louisiana, from December 1, 2025 (UTC). It comes from
+NOAA's Global Historical Climatology Network, hourly. `data/weather.py` rebuilds it from the published files and records their
+SHA-256.
+
+- **Only the airport's own hourly report counts.** NOAA fills some fields from other reports of the same hour. Those had put a
+  wind of 37 m/s and 323 mm of rain into the year that the airport never reported. They are left out. Where only the rain came
+  from such a report, it is read from the remarks of the airport's own.
+- **Missing hours keep the last value.** The temperature is missing in 234 hours of the 8,760 and the wind speed in 276. Rain
+  that wasn't reported counts as none.
+- **The strongest wind is real.** On February 14, 2026, a squall line brought 20 m/s, gusts of 32 and a visibility of a
+  mile, in the airport's own report.
+- **The page opens at 6:53 am on January 1, 2026**, twenty minutes before sunrise: calm, 2.8 °C, 100% humidity, clear above
+  the mist. A hot plume shows best in such air, and the sky is bright enough to see the plant by.
+
+Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
+plant's size are in `data/refineries.json`. The script beside each file says where it came from.
+
+## 5. What is simplified
+
+Know these before you use a number.
+
+**Machines**
+
+- The machines' dimensions, motor curves, valve areas and the blower's head curve are this plant's own design. The laws they obey
+  are published, but no maker's data confirms these machines.
+- The page slows fast machines down and says by how much.
+- The furnace opens from a saved state that the same solver reached. So does the sulfur heap.
+- The gas in the flame has constant density, with lift added for its heat. Soot follows from mixture and temperature, not from
+  soot chemistry.
+- The brick glows at the temperature where it gives back the heat it receives, as if the furnace were whole. The
+  conductivities of the lining are our choice.
+- Lumps of sulfur touch as spheres, whatever shape is drawn.
+- The cooling tower's fan doesn't turn in the scene. Its cooling water serves one heat load, not separate users.
+
+**Sky and weather**
+
+- One layer of cloud is drawn, at the cover and height that the airport reported. The shapes of the clouds are made up. The
+  airport's instrument sees no cloud above 12,000 feet.
+- There is no moon, no stars, no lightning, no frost and no dew.
+- Only the largest raindrops near the camera are drawn. The rest are in the haze, whose depth the airport measured. No drop
+  splashes.
+- The pressure used is the one reduced to sea level. The airport stands a few metres above it.
+
+**Picture**
+
+- The camera's exposure, its white balance, and the 450 lux at which the lamps go out are our choice.
+- Trees beyond the fence are pictures of the same models, and grass is painted cards.
+
+## 6. When something changes
+
+| Change | Run |
+|---|---|
+| A model or an input in `motion/src` | `bun run motion`, `bash motion/build.sh test`, `bun run twin` |
+| `flame.rs` | `bun motion/warm.ts furnace`, then `bun run motion` again |
+| `sulfur.rs` | `bun motion/warm.ts pile`, then `bun run motion` again |
+| The yard's geometry | `bun run light` |
+| The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
+
+After a change to the physics, `bun run same` checks that every browser still computes the same. Then run `bun run test` and
+`bun run build`.
+
+Decisions, the options that were turned down and the reasons are kept with the `ee` tool in the store `web/.ee`. Give it the
+absolute path of `web`: `ee decide list --workspace <path>` lists them, and `ee pack "<question>" --workspace <path>` finds the
+ones that bear on a question. The store stays on the machine it was made on, because git ignores it.
+
+## 7. Every input
+
+These set the plant's flows, its weather and its light. The physics reads the same entries, in `motion/src/given.rs`.
+
+<!-- table:inputs -->
+
+76 inputs, 64 of them from 17 published sources.
+
+### [Ibrahim, Ashour, Gadalla and Abdelhaleem, Performance assessment and process optimization of a sulfur recovery unit: a real starting up plant, Environmental Monitoring and Assessment 195:358 (2023), CC BY 4.0](https://doi.org/10.1007/s10661-023-10955-x)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Amine acid gas to the furnace | 11975 | kg/h | Table 1 |
+| Amine acid gas, temperature | 55 | °C | Table 1 |
+| Amine acid gas, pressure | 0.75 | kg/cm² gauge | Table 1 |
+| Amine acid gas, hydrogen sulfide | 0.912 | mole fraction | Table 1 |
+| Amine acid gas, water | 0.083 | mole fraction | Table 1 |
+| Amine acid gas, hydrogen | 0.003 | mole fraction | Table 1 |
+| Amine acid gas, methane | 0.001 | mole fraction | Table 1 |
+| Sour water stripper gas to the furnace | 3674 | kg/h | Table 1 |
+| Sour water stripper gas, temperature | 92 | °C | Table 1 |
+| Sour water stripper gas, hydrogen sulfide | 0.334 | mole fraction | Table 1 |
+| Sour water stripper gas, ammonia | 0.327 | mole fraction | Table 1 |
+| Sour water stripper gas, water | 0.339 | mole fraction | Table 1 |
+| Combustion air at the burner, temperature | 227 | °C | Table 4, plant conditions |
+| Stack gas, temperature | 652 | °C | Table 2, industrial |
+| Stack gas, water | 0.116 | mole fraction | Table 2, industrial |
+| Stack gas at the published plant's rate | 41283 | kg/h | Table 2, industrial |
+| Furnace outlet, as the plant reports it | 1353 | °C | Table 3, industrial |
+| Sulfur made, as the plant reports it | 12430 | kg/h | Table 2, industrial |
+| Sulfur recovered, as the plant reports it | 0.999 | fraction | Results |
+| Furnace sulfur conversion, simulated by the authors | 0.6907 | fraction | Table 5 |
+
+### [NOAA NCEI, Global Historical Climatology Network hourly, Lake Charles Regional Airport (USW00003937)](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Latitude of the station | 30.1253 | ° north | web/data/weather.json, station |
+| Longitude of the station | -93.2158 | ° east | web/data/weather.json, station |
+| 6:53 am on January 1, 2026, in Louisiana | 1767271980 | s since 1970, UTC | web/data/weather.json, opening |
+| Air at 6:53 am on January 1, 2026 | 2.8 | °C | web/data/weather.json, opening |
+| Dew point at the same time | 2.8 | °C | web/data/weather.json, opening |
+| Sea level pressure at the same time | 1021.7 | hPa | web/data/weather.json, opening |
+| Relative humidity at the same time | 1 | fraction | web/data/weather.json, opening |
+| Wind ten metres up at the same time | 0 | m/s | web/data/weather.json, opening |
+| Where that wind comes from, had there been any | 0 | ° from north | web/data/weather.json, opening |
+| Air that one hour in a hundred is hotter than | 35 | °C | web/data/weather.json, year, 99th percentile |
+
+### [US Energy Information Administration, The Transition to Ultra-Low-Sulfur Diesel Fuel: Effects on Prices and Supply (2001), Appendix D](https://webarchive.library.unt.edu/eot2008/20090119204323mp_/http:/www.eia.doe.gov/oiaf/servicerpt/ulsd/pdf/appendix_d.pdf)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Share of it that is cracked stock | 0.333 | fraction | Survey by API and NPRA: about one-third of the total |
+| Hydrogen for straight-run diesel, for each percent of sulfur | 120 | ft³/barrel | Hydrogen consumption, straight-run highway required |
+| Hydrogen for straight-run diesel besides that | 140 | ft³/barrel | The same line: 40 + 50 + 50 |
+| Hydrogen for cracked stock, for each percent of sulfur | 150 | ft³/barrel | Hydrogen consumption, LCO and coker distillate highway required |
+| Hydrogen for cracked stock besides that | 840 | ft³/barrel | The same line: 40 + 150 + 650 |
+
+### [Bruneton, Precomputed Atmospheric Scattering: a New Implementation (2017), with the ozone spectra of the University of Bremen](https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Ozone over the plant | 300 | Dobson units | kMaxOzoneNumberDensity, in its layer from 10 to 40 km |
+| Height in which haze thins out by a factor of e | 1200 | m | kMieScaleHeight |
+| How far haze throws light forward | 0.8 | mean cosine | kMiePhaseFunctionG |
+| Light that haze scatters and does not absorb | 0.9 | fraction | kMieSingleScatteringAlbedo |
+| Light that the country round the plant gives back | 0.1 | fraction | kGroundAlbedo |
+
+### [ASHRAE Handbook, HVAC Systems and Equipment (2016), Chapter 40, Cooling Towers](https://handbook.ashrae.org/Handbooks/S16/IP/S16_Ch40/s16_ch40_ip.aspx)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Cooling tower's nominal rating, water in | 95 | °F | Section 2, Design Conditions |
+| Cooling tower's nominal rating, water out | 85 | °F | Section 2, Design Conditions |
+| Cooling tower's nominal rating, wet bulb | 78 | °F | Section 2, Design Conditions |
+| Power of water to air in the tower's characteristic | -0.6 | none | Section 10, Available Coefficients |
+
+### [Kasten and Czeplak, Solar and terrestrial radiation dependent on the amount and type of cloud, Solar Energy 24, 177-189 (1980)](https://doi.org/10.1016/0038-092X(80)90391-6)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Light that a full cover of cloud takes | 0.75 | fraction | G(N)/G(0) = 1 - 0.75 (N/8)^3.4 |
+| How that grows with the share of the sky covered | 3.4 | power | G(N)/G(0) = 1 - 0.75 (N/8)^3.4 |
+| Sun and clear sky on level ground, for each unit of the sine of the sun's height | 910 | W/m² | G(0) = 910 sin h - 30 |
+
+### [NIST Special Publication 811, Guide for the Use of the International System of Units](https://www.nist.gov/pml/special-publication-811)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Short ton | 907.18474 | kg | Appendix B.8 |
+| Kilogram-force per square centimetre | 98066.5 | Pa | Appendix B.8 |
+| Standard atmosphere | 101325 | Pa | Appendix B.8 |
+
+### [Haldor Topsoe, Method for production of sulfur and sulfuric acid, US patent 11,691,877 B2 (2023)](https://patents.google.com/patent/US11691877B2/en)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Shortest time that gas should spend in the furnace | 1 | s | Description: 1-2 seconds |
+| Furnace temperature that destroys ammonia in that time | 1250 | °C | Description: 1,200-1,250 °C |
+
+### [Prsa and others, Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3, The Astronomical Journal 152:41 (2016)](https://doi.org/10.3847/0004-6256/152/2/41)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Sun's surface | 5772 | K | Table 1, nominal effective temperature |
+| Sunlight above the air | 1361 | W/m² | Table 1, nominal total solar irradiance |
+
+### [Bodhaine, Wood, Dutton and Slusser, On Rayleigh optical depth calculations, Journal of Atmospheric and Oceanic Technology 16, 1854-1861 (1999)](https://doi.org/10.1175/1520-0426(1999)016%3C1854:ORODC%3E2.0.CO;2)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Refractivity of dry air at 550 nm, 15 °C and one atmosphere | 0.00027782 | n - 1 | Equation 4, after Peck and Reeder |
+| Depolarization of light that dry air scatters, at 550 nm | 0.0283 | ratio | Equations 5, 6 and 23: a King factor of 1.0488 |
+
+### [NASA AERONET, UH Liberty sun photometer (James Flynn, University of Houston), version 3 level 2.0, 2021 to 2026](https://aeronet.gsfc.nasa.gov/)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Haze over the plant in January, optical depth at 500 nm | 0.052 | none | web/data/haze.txt, which holds every month |
+| How much more of the blue it takes, in January | 1.28 | Ångström exponent | web/data/haze.txt, which holds every month |
+
+### [US Energy Information Administration, Refinery Capacity Report, January 1, 2026](https://www.eia.gov/petroleum/refinerycapacity/)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Sulfur recovery capacity of the median US refinery that has any | 224 | short tons a day | web/data/refineries.json |
+
+### [Andoglu Coskun and others, Using Reduced Kinetic Model for the Multi-Objective Optimization of Thermal Section of the Claus Process, Processes 12, 197 (2024), CC BY 4.0](https://doi.org/10.3390/pr12010197)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Gas behind the waste-heat boiler | 300 | °C | Waste heat boiler model: "to the range of 250-300 °C" |
+
+### [Midwest Research Institute for the Cooling Tower Institute, Drift Test Report (1987), reference 17 of EPA AP-42, section 13.4](https://gaftp.epa.gov/ap42/ch13/s03/s04/reference/bref17_c13s04_ch4.pdf)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Water to air in a tower's cell, measured | 1.23 | kg/kg | Appendix B: 7,386 gal/min of water, 666,444 dry standard ft3/min of air |
+
+### [L. E. Otts, Water Requirements of the Petroleum Refining Industry, Geological Survey Water-Supply Paper 1330-G (1963)](https://pubs.usgs.gov/wsp/1330g/report.pdf)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Warming of a refinery's cooling water | 30 | °F | How water is used, page 290, from R. N. Simonsen (1952) |
+
+### [Allen, Pereira, Raes and Smith, Crop evapotranspiration, FAO Irrigation and Drainage Paper 56 (1998)](https://www.fao.org/4/x0490e/x0490e00.htm)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Resistance of the air over wet ground, times the wind two metres up | 208 | none | Chapter 2, aerodynamic resistance |
+
+### [NOAA, NASA and US Air Force, U.S. Standard Atmosphere, 1976](https://ntrs.nasa.gov/citations/19770009539)
+
+| Input | Value | Unit | Where it stands |
+| --- | ---: | --- | --- |
+| Oxygen in dry air | 0.209476 | mole fraction | Table 3 |
+
+### Chosen for this sample plant
+
+| Input | Value | Unit | Why |
+| --- | ---: | --- | --- |
+| Diesel that the yard's two reactors clean | 20000 | barrels a day | The two hold about 100 cubic metres of catalyst as drawn, so each cubic metre cleans 1.3 an hour |
+| Sulfur in that diesel | 1 | % by weight | A round figure. Half a percent more would take an eighth more hydrogen |
+| Furnace, inside its brick | 2.2 | m | Holds the gas for the time that destroys ammonia, at the length that the yard has room for |
+| Pressure lost in the air heater, duct and burner at full load | 9000 | Pa | What is left for them under the blower's curve on the hottest day |
+| Overhead vapor in the air cooler | 60 | °C | Warm enough that the hottest hour in a hundred still leaves 25 °C to cool with |
+| Cooling tower's fan, diameter | 5.5 | m | One cell, a little smaller than the measured one, whose fan is 7.08 m across |
+| Air in the fan's mouth at full speed | 8 | m/s | Gives 2.3 m/s through a fill 9 m square, inside ASHRAE's 300 to 700 ft/min for counterflow |
+| Cold water below which the fan slows down | 20 | °C | Colder water would do no more for the coolers and costs power |
+| Droplets in the cloud over the cooling tower, radius | 8 | µm | Of the size that droplets in fog have. A smaller one would make the same water look whiter |
+| Compass bearing that the page looks along | 111 | ° from north | The plan of the yard is ours to turn: this way the sunrise and the steam that the wind carries are both in the picture |
+| Rain that the slab holds before it runs off | 1 | mm | What stays in the pores and the shallow hollows of broom-finished concrete that drains |
+| One unit of the traced lamplight | 45 | lux | A lamp pole 9.5 m high then gives about 50 lux at its foot, as area lights of its size do |
+
+<!-- end:inputs -->

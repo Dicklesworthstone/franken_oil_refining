@@ -1,0 +1,55 @@
+/**
+ * Fills in the tables of `TWIN.md`, each between two markers that carry its name, from the same module that the page
+ * runs. Run it with `bun run twin` after `bun run motion`; a test fails while a table is out of date.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { group } from "./format";
+import { hourAt, says, when } from "./hours";
+import { balanceAt, checks, inputs, landmarks, sources, year } from "./twin";
+
+export const path = join(resolve(import.meta.dir, ".."), "TWIN.md");
+const table = (head: string[], rows: string[][], right: number[] = []) =>
+  [head, head.map((_, i) => (right.includes(i) ? "---:" : "---")), ...rows].map((r) => `| ${r.map((c) => c.replaceAll("|", "\\|")).join(" | ")} |`).join("\n");
+const share = (n: number) => `${n < 0 ? "−" : "+"}${(Math.abs(n) * 100).toFixed(Math.abs(n) < 0.001 ? 2 : 1)}%`;
+/** All three supplies at the end of their sliders: the plant at its full size. */
+const FULL = { hydrogen_umol: 5_000_000, steam_umol: 7_500_000, oxygen_umol: 4_000_000 };
+
+const tables: Record<string, () => string> = {
+  checks: () =>
+    table(
+      ["Quantity", "Computed", "Measured or published", "Unit", "Apart", "Whose number it is"],
+      checks.map((c) => [c.what, c.ours, c.theirs, c.unit, c.unit === "°C" ? `${Number(c.ours) - Number(c.theirs)} °C`.replace("-", "−") : share(c.off), `${c.how}. [${c.source}](${c.url})`]),
+      [1, 2, 4],
+    ),
+  hours: () =>
+    table(
+      ["Hour", "Local time", "Weather", "Furnace, °C", "Air drawn in, m³/h", "Boiler, MW", "Cold water, °C", "Evaporated, t/h"],
+      landmarks.map(([name, i]) => {
+        const h = hourAt(year, i);
+        const b = balanceAt(FULL, h);
+        return [name.replace("’", "'"), when(h), says(h), group(Math.round(b[1]!)), group(Math.round(b[3]!)), (b[9]! / 1e6).toFixed(1), b[12]!.toFixed(1), (b[16]! * 3.6).toFixed(1)];
+      }),
+      [3, 4, 5, 6, 7],
+    ),
+  inputs: () =>
+    `${inputs.length} inputs, ${inputs.filter((i) => i.url).length} of them from ${sources.filter(([, url]) => url).length} published sources.\n\n` +
+    sources
+      .map(([source, url, all]) => `### ${url ? `[${source}](${url})` : "Chosen for this sample plant"}\n\n${table(["Input", "Value", "Unit", url ? "Where it stands" : "Why"], all.map((i) => [i.what, i.value, i.unit || "none", i.at]), [1])}`)
+      .join("\n\n"),
+};
+
+/** The document with every table as it is now. */
+export function filled(text: string): string {
+  for (const [name, write] of Object.entries(tables)) {
+    const [open, close] = [`<!-- table:${name} -->`, `<!-- end:${name} -->`];
+    const [from, to] = [text.indexOf(open), text.indexOf(close)];
+    if (from < 0 || to < from) throw Error(`TWIN.md has no place for the table of ${name}`);
+    text = `${text.slice(0, from + open.length)}\n\n${write()}\n\n${text.slice(to)}`;
+  }
+  return text;
+}
+if (import.meta.main) {
+  writeFileSync(path, filled(readFileSync(path, "utf8")));
+  console.log(`${path}: ${Object.keys(tables).length} tables`);
+}

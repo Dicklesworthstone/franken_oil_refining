@@ -1,0 +1,52 @@
+cargo-features = ["trim-paths"]
+
+[package]
+name = "forl-web-motion"
+version = "0.0.0"
+edition = "2024"
+license-file = "../../LICENSE"
+repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
+description = "The physics behind the website's 3D refinery: compressor, gearbox, fans, wind, flame and falling sulfur, computed with FrankenSim. It is not part of the product workspace, its gates or its releases."
+publish = false
+
+# A workspace of its own, like web/engine. FrankenSim is read from the sibling
+# checkout at the commit named in pins.sh.
+[workspace]
+
+[lib]
+name = "forl_web_motion"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fs-airscrew = { path = "../../../frankensim/crates/fs-airscrew" }
+fs-atmo = { path = "../../../frankensim/crates/fs-atmo" }
+fs-blake3 = { path = "../../../frankensim/crates/fs-blake3" }
+fs-evidence = { path = "../../../frankensim/crates/fs-evidence" }
+fs-ga = { path = "../../../frankensim/crates/fs-ga" }
+fs-lbm = { path = "../../../frankensim/crates/fs-lbm" }
+fs-machine = { path = "../../../frankensim/crates/fs-machine" }
+fs-math = { path = "../../../frankensim/crates/fs-math" }
+fs-matdb = { path = "../../../frankensim/crates/fs-matdb" }
+fs-material = { path = "../../../frankensim/crates/fs-material" }
+fs-mbd = { path = "../../../frankensim/crates/fs-mbd" }
+fs-qty = { path = "../../../frankensim/crates/fs-qty" }
+fs-rand = { path = "../../../frankensim/crates/fs-rand" }
+fs-thermochem = { path = "../../../frankensim/crates/fs-thermochem" }
+fs-render = { path = "../../../frankensim/crates/fs-render", default-features = false, features = ["volumes"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.128"
+# Reached through FrankenSim; a browser build has to name its profile.
+asupersync = { path = "../../../asupersync", default-features = false, features = ["wasm-browser-prod"] }
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+trim-paths = "all"

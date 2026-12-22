@@ -1,0 +1,15 @@
+# NASA AERONET, UH_Liberty (30.097 N, 94.763 W), version 3 level 2.0, 1256 days from 2021-08-11 to 2026-04-23
+# Medians of the daily averages. File read: sha256 b5377e0e46e0bd246d41687debc5484737ce9469b46c5b64d16147a71b741b09
+# month, optical depth of the haze at 500 nm, Angstrom exponent from 440 to 870 nm, days
+1 0.052 1.28 83
+2 0.083 1.24 87
+3 0.105 1.06 103
+4 0.142 1.00 88
+5 0.220 1.29 101
+6 0.188 1.20 109
+7 0.185 0.89 101
+8 0.165 1.47 134
+9 0.139 1.70 117
+10 0.090 1.42 130
+11 0.068 1.39 108
+12 0.070 1.25 95

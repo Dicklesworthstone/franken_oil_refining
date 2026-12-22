@@ -1,0 +1,82 @@
+cargo-features = ["trim-paths"]
+
+[package]
+name = "forl-web"
+version = "0.0.0"
+edition = "2024"
+license-file = "../../LICENSE"
+repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
+description = "The website's in-browser engine: FORL's own example programs behind one JSON request on stdin and one JSON reply on stdout. It is not part of the product workspace, its gates or its releases."
+publish = false
+
+# A workspace of its own. The site's engine is not a member of the product
+# workspace and builds only for the browser (wasm32-wasip1).
+[workspace]
+
+[[bin]]
+name = "forl-web"
+path = "src/main.rs"
+
+# Example programs from the README, compiled unchanged. The page's terminal runs
+# them with the same arguments `cargo run --example` takes.
+[[bin]]
+name = "assay_value"
+path = "../../crates/forl-opt/examples/assay_value.rs"
+[[bin]]
+name = "crude_bids"
+path = "../../crates/forl-flowsheet/examples/crude_bids.rs"
+[[bin]]
+name = "refinery_plan"
+path = "../../crates/forl-flowsheet/examples/refinery_plan.rs"
+[[bin]]
+name = "l0_conversion"
+path = "../../crates/forl-flowsheet/examples/l0_conversion.rs"
+[[bin]]
+name = "hydroprocessing_sulfur"
+path = "../../crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs"
+[[bin]]
+name = "decided_dispatch"
+path = "../../crates/forl-world/examples/decided_dispatch.rs"
+[[bin]]
+name = "coker_campaign"
+path = "../../crates/forl-world/examples/coker_campaign.rs"
+[[bin]]
+name = "concurrent_dispatch"
+path = "../../crates/forl-world/examples/concurrent_dispatch.rs"
+[[bin]]
+name = "blend_recipe"
+path = "../../crates/forl-world/examples/blend_recipe.rs"
+[[bin]]
+name = "fcc_regenerator"
+path = "../../crates/forl-flowsheet/examples/fcc_regenerator.rs"
+
+[dependencies]
+forl-assay = { path = "../../crates/forl-assay" }
+forl-balance = { path = "../../crates/forl-balance" }
+forl-basis = { path = "../../crates/forl-basis" }
+forl-clock = { path = "../../crates/forl-clock" }
+forl-emissions = { path = "../../crates/forl-emissions" }
+forl-flowsheet = { path = "../../crates/forl-flowsheet" }
+forl-gym-contract = { path = "../../crates/forl-gym-contract" }
+forl-observe = { path = "../../crates/forl-observe" }
+forl-opt = { path = "../../crates/forl-opt" }
+forl-plan = { path = "../../crates/forl-plan" }
+forl-stream = { path = "../../crates/forl-stream" }
+forl-tankage = { path = "../../crates/forl-tankage" }
+forl-thermo-bridge = { path = "../../crates/forl-thermo-bridge" }
+forl-types = { path = "../../crates/forl-types" }
+forl-unitops = { path = "../../crates/forl-unitops" }
+forl-world = { path = "../../crates/forl-world" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+overflow-checks = true
+# These binaries are public: keep the build machine's paths out of their panic messages.
+trim-paths = "all"
