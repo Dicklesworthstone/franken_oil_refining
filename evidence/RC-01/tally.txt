@@ -1,0 +1,30 @@
+forl-assay                22 passed   0 failed
+forl-balance              84 passed   0 failed
+forl-basis                16 passed   0 failed
+forl-claim                 9 passed   0 failed
+forl-clock                24 passed   0 failed
+forl-emissions            25 passed   0 failed
+forl-flowsheet           337 passed   0 failed
+forl-gym-contract         32 passed   0 failed
+forl-ingest               70 passed   0 failed
+forl-observe              23 passed   0 failed
+forl-opt                 126 passed   0 failed
+forl-plan                 10 passed   0 failed
+forl-qty                  12 passed   0 failed
+forl-registry             36 passed   0 failed
+forl-runtime              45 passed   0 failed
+forl-signer                6 passed   0 failed
+forl-src                  50 passed   0 failed
+forl-store                49 passed   0 failed
+forl-stream               22 passed   0 failed
+forl-tankage              84 passed   0 failed
+forl-thermo-bridge        26 passed   0 failed
+forl-types                86 passed   0 failed
+forl-unitops             583 passed   0 failed
+forl-warrant              16 passed   0 failed
+forl-wire                  3 passed   0 failed
+forl-world               299 passed   0 failed
+workspace                 22 passed   0 failed
+xtask                    359 passed   1 failed
+known: xtask bd_031 live_tree_registration_is_clean
+301 runs, 2476 passed, 1 failed, 0 outside the known list

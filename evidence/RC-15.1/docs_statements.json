@@ -1,0 +1,853 @@
+{
+ "check": "docs statement check",
+ "commit": "87169c6df590bb7037e05f78228bbfc6f8b006e7",
+ "exit": 0,
+ "problems": [],
+ "rows": [
+  {
+   "command": "br show BD-02x (tracker export)",
+   "detail": {
+    "BD-021": "closed",
+    "BD-022": "closed",
+    "BD-023": "closed",
+    "BD-024": "closed",
+    "BD-025": "closed"
+   },
+   "file": "README.md",
+   "statement": "BD-021 to BD-025 are closed",
+   "verdict": "pass"
+  },
+  {
+   "command": "grep -c '[[gate]]' registries/gates.toml",
+   "detail": "252 gates",
+   "file": "README.md",
+   "statement": "registries/gates.toml exists",
+   "verdict": "pass"
+  },
+  {
+   "command": "count the raisers in scripts/e2e/rc_02_raisers_for_ruling.json",
+   "detail": "11 sites; rc_02_workspace_lints.sh holds the list to the lint",
+   "file": "README.md",
+   "statement": "lint refusals: the number of open sites",
+   "verdict": "pass"
+  },
+  {
+   "command": "forecasts/wk0/wpsr_releases.jsonl",
+   "detail": "week ending 2026-12-11",
+   "file": "README.md",
+   "statement": "the first eleven questions have a captured answer",
+   "verdict": "pass"
+  },
+  {
+   "command": "br show BD-032",
+   "detail": {
+    "BD-002": "in_progress",
+    "BD-023": "closed",
+    "BD-031": "in_progress",
+    "BD-032": "open"
+   },
+   "file": "README.md",
+   "statement": "BD-023 no longer blocks BD-032",
+   "verdict": "pass"
+  },
+  {
+   "command": "find evidence/BD-028 -name '*aarch64*'",
+   "detail": [
+    "B-aarch64-apple-darwin-fs-blake3-c65b1550707e609f37b4e58658879e3387c7925eac5acbbe5d13cf4085c840b2.log",
+    "B-aarch64-apple-darwin-fs-casebook-5f479e251f16487c38ac880c57540a2df83a0da1607def306bb0cbae406d0f46.log",
+    "B-aarch64-apple-darwin-fs-detaudit-3cc9301f8b768301d38a1edf59e07fe5ddfee0858177acd2b4eb463e7ab5e802.log",
+    "B-aarch64-apple-darwin-fs-eproc-d46614f572903cd435e18c530fa9e0c4406264da6fbe6dba484bdaf9f1ac912b.log"
+   ],
+   "file": "README.md",
+   "statement": "BD-028 has aarch64 receipts",
+   "verdict": "pass"
+  },
+  {
+   "command": "grep README.md",
+   "detail": "",
+   "file": "README.md",
+   "statement": "says there is no forl command, results are synthetic and nothing is calibrated",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/plan_parts/gen_partXI/gen.py",
+   "detail": "",
+   "file": "AGENTS.md",
+   "statement": "names the generator that exists",
+   "verdict": "pass"
+  },
+  {
+   "command": "grep 'check_beads.py' AGENTS.md",
+   "detail": "",
+   "file": "AGENTS.md",
+   "statement": "runs check_beads.py from the folder it reads",
+   "verdict": "pass"
+  },
+  {
+   "command": "grep 'check_gates.py' AGENTS.md",
+   "detail": "",
+   "file": "AGENTS.md",
+   "statement": "runs check_gates.py from the folder it reads",
+   "verdict": "pass"
+  },
+  {
+   "command": "grep 'gen.py OUT' AGENTS.md",
+   "detail": "",
+   "file": "AGENTS.md",
+   "statement": "gives gen.py the output path it needs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/delivery/bridge_plan.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 24,
+   "statement": "path docs/delivery/bridge_plan.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/deps_allowlist.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 41,
+   "statement": "path registries/deps_allowlist.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/milestones.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 42,
+   "statement": "path registries/milestones.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/refusals.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 44,
+   "statement": "path registries/refusals.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/gates.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 50,
+   "statement": "path registries/gates.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/sources.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 71,
+   "statement": "path registries/sources.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/archive_snapshots.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 74,
+   "statement": "path registries/archive_snapshots.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e scripts/e2e/bd_028_fsleaf.sh",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 87,
+   "statement": "path scripts/e2e/bd_028_fsleaf.sh",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e evidence/BD-028",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 89,
+   "statement": "path evidence/BD-028",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/PLAN_SPINE.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 99,
+   "statement": "path planning/PLAN_SPINE.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/plan_parts",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 100,
+   "statement": "path planning/plan_parts",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e .beads/issues.jsonl",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 101,
+   "statement": "path .beads/issues.jsonl",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/beads_conversion",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 102,
+   "statement": "path planning/beads_conversion",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/reviews",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 103,
+   "statement": "path planning/reviews",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/research",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 104,
+   "statement": "path planning/research",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/idea_wizard",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 107,
+   "statement": "path planning/idea_wizard",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e scripts/env/forl_cargo_env.sh",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 109,
+   "statement": "path scripts/env/forl_cargo_env.sh",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e forecasts/wk0",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 110,
+   "statement": "path forecasts/wk0",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/delivery/wk0_archive.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 112,
+   "statement": "path docs/delivery/wk0_archive.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e .github/workflows",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 113,
+   "statement": "path .github/workflows",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/adr/drafts",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 114,
+   "statement": "path docs/adr/drafts",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/brenner",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 117,
+   "statement": "path planning/brenner",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/hydroprocessing.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 122,
+   "statement": "path crates/forl-flowsheet/examples/hydroprocessing.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/hydroprocessing.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 136,
+   "statement": "path crates/forl-flowsheet/src/hydroprocessing.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/hydroprocessing/supplies.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 145,
+   "statement": "path crates/forl-flowsheet/src/hydroprocessing/supplies.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/hydroprocessing/schedule.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 151,
+   "statement": "path crates/forl-flowsheet/src/hydroprocessing/schedule.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 193,
+   "statement": "path crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/hydroprocessing_dispatch.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 202,
+   "statement": "path crates/forl-flowsheet/examples/hydroprocessing_dispatch.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/crude_slate.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 231,
+   "statement": "path crates/forl-flowsheet/examples/crude_slate.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/slate.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 245,
+   "statement": "path crates/forl-flowsheet/src/slate.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/slate/relief.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 247,
+   "statement": "path crates/forl-flowsheet/src/slate/relief.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/crude_slate/settlement.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 250,
+   "statement": "path crates/forl-flowsheet/examples/crude_slate/settlement.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/examples/landing_policy.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 269,
+   "statement": "path crates/forl-opt/examples/landing_policy.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/bounded_planning.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 295,
+   "statement": "path docs/bounded_planning.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/tests/seeded_displacement.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 318,
+   "statement": "path crates/forl-opt/tests/seeded_displacement.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/bounded_planning.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 322,
+   "statement": "path docs/bounded_planning.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/crude_bids.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 333,
+   "statement": "path crates/forl-flowsheet/examples/crude_bids.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/crude_slate/receiving.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 341,
+   "statement": "path crates/forl-flowsheet/examples/crude_slate/receiving.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/src/slate/procurement.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 347,
+   "statement": "path crates/forl-flowsheet/src/slate/procurement.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/refinery_plan.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 371,
+   "statement": "path crates/forl-flowsheet/examples/refinery_plan.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-plan/src/production.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 378,
+   "statement": "path crates/forl-plan/src/production.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/lattice.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 379,
+   "statement": "path crates/forl-opt/src/lattice.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/displacement.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 381,
+   "statement": "path crates/forl-opt/src/displacement.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-plan/src/landing.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 396,
+   "statement": "path crates/forl-plan/src/landing.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e docs/bounded_planning.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 452,
+   "statement": "path docs/bounded_planning.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/tests/landing_close.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 453,
+   "statement": "path crates/forl-opt/tests/landing_close.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/examples/assay_value.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 464,
+   "statement": "path crates/forl-opt/examples/assay_value.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/policy.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 467,
+   "statement": "path crates/forl-opt/src/policy.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/reference.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 487,
+   "statement": "path crates/forl-opt/src/reference.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/check.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 489,
+   "statement": "path crates/forl-opt/src/check.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/report.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 490,
+   "statement": "path crates/forl-opt/src/report.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-plan/src/terminal.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 493,
+   "statement": "path crates/forl-plan/src/terminal.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-opt/src/pooling.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 494,
+   "statement": "path crates/forl-opt/src/pooling.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/examples/fcc_regenerator.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 517,
+   "statement": "path crates/forl-flowsheet/examples/fcc_regenerator.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 535,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 575,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-world/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 576,
+   "statement": "path crates/forl-world/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 599,
+   "statement": "path crates/forl-flowsheet/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 600,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-ingest/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 607,
+   "statement": "path crates/forl-ingest/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-ingest/examples/archived_observations.rs",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 608,
+   "statement": "path crates/forl-ingest/examples/archived_observations.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-world/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1070,
+   "statement": "path crates/forl-world/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-world/BLEND_SEARCH.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1119,
+   "statement": "path crates/forl-world/BLEND_SEARCH.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-stream/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1150,
+   "statement": "path crates/forl-stream/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-tankage/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1151,
+   "statement": "path crates/forl-tankage/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1554,
+   "statement": "path crates/forl-flowsheet/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1555,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1619,
+   "statement": "path crates/forl-flowsheet/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1620,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1832,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1893,
+   "statement": "path crates/forl-flowsheet/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-flowsheet/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1924,
+   "statement": "path crates/forl-flowsheet/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-unitops/CONTRACT.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1984,
+   "statement": "path crates/forl-unitops/CONTRACT.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e forecasts/wk0/inputs.jsonl",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 1989,
+   "statement": "path forecasts/wk0/inputs.jsonl",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/close_policy.toml",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 2068,
+   "statement": "path registries/close_policy.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e evidence/close_receipts.jsonl",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 2075,
+   "statement": "path evidence/close_receipts.jsonl",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/beads_conversion/OWNER_QUESTIONS.md",
+   "detail": "exists",
+   "file": "README.md",
+   "line": 2108,
+   "statement": "path planning/beads_conversion/OWNER_QUESTIONS.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/beads_conversion/logs/P1_lead_decisions.md",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 20,
+   "statement": "path planning/beads_conversion/logs/P1_lead_decisions.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e planning/plan_parts/LEAD_INTEGRATION_LOG.md",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 20,
+   "statement": "path planning/plan_parts/LEAD_INTEGRATION_LOG.md",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e .github/workflows",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 24,
+   "statement": "path .github/workflows",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/crates.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 34,
+   "statement": "path registries/crates.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/deps_allowlist.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 38,
+   "statement": "path registries/deps_allowlist.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/crates.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 39,
+   "statement": "path registries/crates.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/milestones.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 39,
+   "statement": "path registries/milestones.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/decision_classes.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 40,
+   "statement": "path registries/decision_classes.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/human_acts.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 40,
+   "statement": "path registries/human_acts.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/refusals.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 41,
+   "statement": "path registries/refusals.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/aliases.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 41,
+   "statement": "path registries/aliases.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e crates/forl-types/src/refusal_catalogue_generated.rs",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 41,
+   "statement": "path crates/forl-types/src/refusal_catalogue_generated.rs",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/owner_rulings.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 42,
+   "statement": "path registries/owner_rulings.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/verbs.toml",
+   "detail": "the text says it is not there yet",
+   "file": "AGENTS.md",
+   "line": 52,
+   "statement": "path registries/verbs.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e registries/gates.toml",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 54,
+   "statement": "path registries/gates.toml",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e .beads/issues.jsonl",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 54,
+   "statement": "path .beads/issues.jsonl",
+   "verdict": "pass"
+  },
+  {
+   "command": "test -e scripts/beads/close_receipt.py",
+   "detail": "exists",
+   "file": "AGENTS.md",
+   "line": 62,
+   "statement": "path scripts/beads/close_receipt.py",
+   "verdict": "pass"
+  }
+ ]
+}

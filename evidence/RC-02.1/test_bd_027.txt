@@ -1,0 +1,19 @@
+# command: cargo test -p xtask --test bd_027
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling xtask v0.0.0 ($WORK/rcrun3/main/clone/xtask)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.85s
+     Running tests/bd_027.rs ($WORK/target-opt/debug/build/xtask/484c13722e059ef8/out/bd_027-484c13722e059ef8)
+
+running 5 tests
+test validation_g02_q2_bead_size_fixtures_and_counting_properties ... ok
+test ceremony_cap_15pct_caphits_dedup_ceiling_hits_isolation_and_cadence_required ... ok
+test round4_hardening_char_literals_amend_warn_by_phase_block_scope_path_attr_and_schema_errors ... ok
+test thresholds_79_80_100_ceiling_amendments_and_program_freeze ... ok
+test check_scope_l9_forbid_imports_reexport_unmapped_ambiguous_malformed_and_live_workspace ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+

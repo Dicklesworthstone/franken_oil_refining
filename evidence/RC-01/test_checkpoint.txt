@@ -1,0 +1,35 @@
+# command: cargo test -p forl-world --test checkpoint
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused import: `with_plant`
+  --> crates/forl-world/tests/../examples/scheduled_dispatch.rs:37:95
+   |
+37 | pub use plant::{Controls, ExampleError, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank, with_plant};
+   |                                                                                               ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `FG_PER_GRAM`
+  --> crates/forl-world/tests/../examples/observed_dispatch.rs:14:17
+   |
+14 | pub use plant::{FG_PER_GRAM, HOUR_NS, Materials, Meter, StorageLimits, generous_budget, tank};
+   |                 ^^^^^^^^^^^
+
+warning: `forl-world` (test "checkpoint") generated 2 warnings (run `cargo fix --test "checkpoint" -p forl-world` to apply 2 suggestions)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.25s
+     Running tests/checkpoint.rs ($WORK/target-opt/debug/build/forl-world/4408c1ded8581f95/out/checkpoint-4408c1ded8581f95)
+
+running 9 tests
+test a_digest_changing_driver_clone_cannot_be_restored_or_forked ... ok
+test different_queued_cargo_is_a_foreign_lineage_even_with_identical_physics ... ok
+test restoring_after_a_refused_boundary_preserves_charged_work_and_retries_once ... ok
+test snapshot_restores_private_delayed_readings_and_the_actor_wake_transcript ... ok
+test restoring_retains_consumed_event_ids_and_the_same_time_execution_frontier ... ok
+test independent_forks_change_actual_yield_without_mutating_parent_or_sibling ... ok
+test restoring_an_accepted_checkpoint_replays_real_production_and_receipts ... ok
+test an_owned_snapshot_can_resume_after_the_original_simulator_is_dropped ... ok
+test snapshot_restores_finite_fifo_source_and_physical_period_accounting_together ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
