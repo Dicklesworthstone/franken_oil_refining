@@ -75,7 +75,6 @@ impl Contactor {
             && [
                 gas.mol_s,
                 gas.h2s,
-                gas.co2,
                 gas.pressure_pa,
                 gas.temperature_k,
                 gas.heat_capacity_j_mol_k,
@@ -83,6 +82,7 @@ impl Contactor {
             ]
             .into_iter()
             .all(positive)
+            && gas.co2 >= 0.0
             && gas.h2s + gas.co2 < 0.5
             && lean.loading.h2s >= 0.0
             && lean.loading.co2 >= 0.0;

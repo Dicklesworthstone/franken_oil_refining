@@ -250,6 +250,76 @@ impl HydrotreaterCard {
         conditions: HydrotreaterConditions,
         hydrogen_policy: HydrogenPolicy,
     ) -> Result<HydrotreaterProducts, HydrotreaterError> {
+        self.react(
+            layout,
+            feed,
+            refractory,
+            weights,
+            hydrogen_policy,
+            |sulfur_ppmw, refractory_share, no_hydrogen| {
+                if no_hydrogen {
+                    self.kinetics
+                        .without_hydrogen(sulfur_ppmw, refractory_share, conditions)
+                } else {
+                    self.kinetics
+                        .evaluate(sulfur_ppmw, refractory_share, conditions)
+                }
+            },
+        )
+    }
+
+    /// The same ledger with the sulfur that an adiabatic bed leaves, in place of the law at one temperature. The bed knows no
+    /// refractory sulfur and needs all the hydrogen that its conversion takes.
+    pub fn run_bed(
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+        weights: &AtomicWeights,
+        inlet: HydrotreaterConditions,
+        warming_k: f64,
+        steps: u32,
+    ) -> Result<HydrotreaterProducts, HydrotreaterError> {
+        let oil = self.components.iter();
+        let refractory = RefractorySulfur::new(
+            layout,
+            feed,
+            oil.filter(|(_, role)| **role == HydrotreaterComponent::Oil)
+                .map(|(&ix, _)| (ix, 0)),
+        )?;
+        let bed = bed::AdiabaticBed {
+            kinetics: self.kinetics,
+            warming_k,
+        };
+        self.react(
+            layout,
+            feed,
+            &refractory,
+            weights,
+            HydrogenPolicy::RequireKineticConversion,
+            |inlet_sulfur_ppmw, refractory_share, _| {
+                let stations = bed.run(inlet_sulfur_ppmw, inlet, steps)?;
+                let outlet_sulfur_ppmw = stations[stations.len() - 1].sulfur_ppmw;
+                Ok(HdsKineticEvaluation {
+                    inlet_sulfur_ppmw,
+                    outlet_sulfur_ppmw,
+                    removed_fraction: 1.0 - outlet_sulfur_ppmw / inlet_sulfur_ppmw,
+                    refractory_share,
+                    log_exposure: None,
+                })
+            },
+        )
+    }
+
+    /// `kinetics` is asked with the sulfur on the oil in ppmw, the refractory share of it and whether hydrogen is absent.
+    fn react(
+        &self,
+        layout: &ComponentLayout,
+        feed: &StreamInventory,
+        refractory: &RefractorySulfur,
+        weights: &AtomicWeights,
+        hydrogen_policy: HydrogenPolicy,
+        kinetics: impl FnOnce(f64, f64, bool) -> Result<HdsKineticEvaluation, HdsKineticError>,
+    ) -> Result<HydrotreaterProducts, HydrotreaterError> {
         use HydrotreaterError::*;
         if self.layout != layout.digest() || feed.layout_digest() != self.layout {
             return Err(LayoutMismatch);
@@ -330,14 +400,8 @@ impl HydrotreaterCard {
         let available_hydrogen_nmol = hydrogen::available_nmol(feed, self.stoichiometry.hydrogen)?;
         let no_hydrogen =
             hydrogen_policy == HydrogenPolicy::LimitToAvailable && available_hydrogen_nmol == 0;
-        let kinetics = if no_hydrogen {
-            self.kinetics
-                .without_hydrogen(inlet_sulfur_ppmw, refractory_share, conditions)
-        } else {
-            self.kinetics
-                .evaluate(inlet_sulfur_ppmw, refractory_share, conditions)
-        }
-        .map_err(Kinetics)?;
+        let kinetics =
+            kinetics(inlet_sulfur_ppmw, refractory_share, no_hydrogen).map_err(Kinetics)?;
         let removal_parts = quantize_fraction(kinetics.removed_fraction, self.denominator);
         let recipients = [
             RecipientWeight {

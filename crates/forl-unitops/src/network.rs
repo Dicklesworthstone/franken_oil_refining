@@ -20,6 +20,7 @@ pub mod hydrogen;
 pub mod hydrotreater;
 pub mod l0;
 pub mod psa;
+pub mod published;
 pub mod reformer;
 pub mod smr;
 pub mod steam;

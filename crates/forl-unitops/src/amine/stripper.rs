@@ -63,7 +63,7 @@ impl Stripper {
             && self.reboiler_pa >= self.top_pa
             && positive(heat_j_kg)
             && positive(rich.loading.h2s)
-            && positive(rich.loading.co2);
+            && rich.loading.co2 >= 0.0;
         if !sound {
             return Err(AmineModelError::InvalidSpecification);
         }
@@ -93,8 +93,8 @@ impl Stripper {
                     kelvin: Saturation::at_pressure(pascal)?.temperature_k,
                     pascal,
                     loading: Loading {
-                        h2s: feed.h2s * (0.1 + 0.9 * up), // numbers: solver
-                        co2: feed.co2 * (0.1 + 0.9 * up), // numbers: solver
+                        h2s: feed.h2s * (0.1 + 0.9 * up),              // numbers: solver
+                        co2: (feed.co2 * (0.1 + 0.9 * up)).max(1e-12), // numbers: solver
                     },
                     steam: 0.1 * water,
                 })

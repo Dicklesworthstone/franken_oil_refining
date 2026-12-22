@@ -4,7 +4,7 @@ use forl_balance::ApportionmentReceipt;
 use forl_stream::{ComponentIx, ComponentLayout, MaterialAmount, StreamInventory, TraceAccount};
 use std::collections::BTreeMap;
 
-pub(super) fn physical_nmol(
+pub(crate) fn physical_nmol(
     inventory: &StreamInventory,
     component: ComponentIx,
 ) -> Result<u128, AmineError> {
@@ -18,7 +18,7 @@ pub(super) fn physical_nmol(
     }
 }
 
-pub(super) fn amount_nmol(
+pub(crate) fn amount_nmol(
     inventory: &StreamInventory,
     component: ComponentIx,
 ) -> Result<u64, AmineError> {
@@ -29,7 +29,7 @@ pub(super) fn amount_nmol(
 /// Remove exact whole-micromole amounts through the shared material splitter.
 /// Relative weights use actual nanomoles, so a signed carry is never lost.
 /// A whole-micromole target is representable on both native split grains.
-pub(super) fn partition(
+pub(crate) fn partition(
     layout: &ComponentLayout,
     input: &StreamInventory,
     transfer_nmol: &BTreeMap<ComponentIx, u64>,

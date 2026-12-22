@@ -22,7 +22,7 @@ use forl_thermo_bridge::water::Saturation;
 use std::fmt;
 
 pub(super) const R_GAS_J_MOL_K: f64 = 8.314_462_618; // numbers: exact
-pub(super) const WATER_KG_MOL: f64 = 0.018_015; // numbers: exact
+pub(crate) const WATER_KG_MOL: f64 = 0.018_015; // numbers: exact
 /// Loaded DEA of 24 to 36 wt% measured 1031 to 1047 kg/m³ in the refinery of `plant_amine`. One value is used throughout.
 pub const SOLUTION_KG_M3: f64 = 1_030.0; // numbers: fitted (the refinery of `plant_amine`)
 /// The fits' centre.
@@ -126,6 +126,18 @@ struct Law {
 }
 
 impl Amine {
+    /// Atomic number and count.
+    pub fn atoms(self) -> &'static [(u8, u16)] {
+        match self {
+            Self::Diethanolamine => &[(1, 11), (6, 4), (7, 1), (8, 2)],
+            Self::Methyldiethanolamine => &[(1, 13), (6, 5), (7, 1), (8, 2)],
+        }
+    }
+
+    pub fn kg_mol(self) -> f64 {
+        self.law().kg_mol
+    }
+
     // numbers: fitted (tests/fixtures/plant/amine_solubility.tsv)
     fn law(self) -> Law {
         match self {
