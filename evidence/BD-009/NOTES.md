@@ -42,6 +42,17 @@ budget 0, so video metadata only.
 The site's own filter blocks these links whichever way the name is encoded, so no client can reach them. The mirror
 copies are in `supplementary/wayback-2026-11-30T043301Z/`, kept with their provenance and not counted in WK0-06.
 
+## The gap rule (ADR-030, ruling E), applied 2026-12-22
+
+`gap_rule/second_client.jsonl` has one row per missing file: the capture's own failure, what curl got on 2026-12-22, and
+the Internet Archive copy if there is one. All six fail for
+both clients (five HTTP 404, one HTTP 500), and two have an Internet Archive copy.
+
+- The row in `registries/archive_snapshots.toml` stays `Partial` and still lists every missing file. `gone_record` and
+  `gone_record_blake3` point to the proof, and an edited proof refuses 505.
+- Arm 00a accepts such a row as `gone_files`. It is never counted as archived whole.
+- `scripts/archive/second_client.py` wrote the record. A refusal (HTTP 401, 403, 429) or a timeout never counts as gone.
+
 ## Notes for consumers
 
 - **Rights:** the terms snapshot is CSB's Disclaimers page, which has no copyright or reuse statement. The rights link

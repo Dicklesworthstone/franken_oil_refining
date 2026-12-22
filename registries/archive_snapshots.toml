@@ -2173,6 +2173,8 @@ stores = []
 budget = { cores = 3, mem_gb = 2.0, wall_min = 300.0, video_byte_budget = 0 }
 tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "9f633d50283c8aff0df128fdf2767eecaa618088857a597fc5afe2c55fd16eae", crawler = "scripts/archive/csb_crawl.py", crawler_blake3 = "387b560f93846a3d5cb0a5f4e785ab1bf1b5bc44230768f2c45399dfca703bfa" }
 generated_count = 1
+gone_record = "evidence/BD-009/gap_rule/second_client.jsonl"
+gone_record_blake3 = "blake3:27e45a4aae342649393b0eadbdf53fd0aff86a8c67a174c5547d2a325db60fa5"
 index_kind = "crawl"
 investigation_index = "blake3:2ad065f133912a12436e2e49c7ba067b891cb3e3c8495d78f84a199f7a9712dd"
 investigations = 134
@@ -4061,6 +4063,8 @@ intake = "file:///Users/Shared/forl-archive/intake"
 stores = []
 budget = { cores = 4, mem_gb = 2.0, wall_min = 180.0 }
 tools = { python = "3.15.0", b3sum = "b3sum 1.8.7", tool = "scripts/archive/forl_archive.py", tool_blake3 = "3b0718f28e4fa2b14849a053443923e9d85fb6b6aff768f29715abc676a714e4" }
+gone_record = "evidence/BD-003/gap_rule/second_client.jsonl"
+gone_record_blake3 = "blake3:989a9cb716f7ad9d75d52aa2c63c639c548bbb4b0c9232a955fed4c4b335d733"
 files = [
   { path = "dcms-external.s3.amazonaws.com/DCMS_External_PROD/1590071403736/50140.pdf", byte_len = 103280, blake3 = "a4689e82d9238ef596951c7af7734279f6f15af08d7a0a254e69c2ef111d6e17", part = "FED-25" },
   { path = "www.stb.gov/wp-content/uploads/BNSF_Methodology.pdf", byte_len = 915940, blake3 = "8f203004f7359e09f203844fca8a54b114915587c0e9d527b3ee3263c4cf9c8a", part = "FED-25" },

@@ -6,7 +6,7 @@ build orchestrator, BD-026, sits three levels further on.
 | By | Decision or action | State on 2026-12-22 | If nothing more happens |
 |---|---|---|---|
 | Overdue since 2026-12-15 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Two more copies are made and verified, on an external drive and on the operator's workstation. Both are on the same local network as the original, so neither counts as off-site | One accident could take every copy. BD-002 stays open, and it is a root of the critical chain |
-| 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. To be applied in BD-003 and BD-009 | Both corpora stay `Partial`, and WK0 cannot exit |
+| 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. Applied: a second client confirmed all 26 files gone, and 9 have an Internet Archive copy | Nothing is lost. Four NEI files are gone in the same way, but the ruling did not name them |
 | 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | Allowed. It runs on 30 or 31 December | The final 2026 state of that docket is not recorded |
 | 2027-01-04 | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions may become unresolvable |
 | Now | Allow the weekly forecast round, and choose its host (RC-07) | Ruled: ADR-030 H. It waits for the EIA key | One more round is lost every week |

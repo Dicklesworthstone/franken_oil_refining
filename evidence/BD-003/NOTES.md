@@ -31,13 +31,23 @@ Captured on 2026-11-30 (UTC) by `scripts/e2e/bd_003_ep724.sh`, with a declared b
 - **Escalation:** the owner escalation record with the gap list is `escalation.json`, written early (the plan's date is
   2026-12-24).
 
+## The gap rule (ADR-030, ruling E), applied 2026-12-22
+
+`gap_rule/second_client.jsonl` has one row per missing file: the capture's own failure, what curl got on 2026-12-22, and
+the Internet Archive copy if there is one. All 20 return
+HTTP 404 to both clients, and 7 have an Internet Archive copy with content.
+
+- The row in `registries/archive_snapshots.toml` stays `Partial` and still lists every missing file. `gone_record` and
+  `gone_record_blake3` point to the proof, and an edited proof refuses 505.
+- Arm 00a accepts such a row as `gone_files`. It is never counted as archived whole.
+- `scripts/archive/second_client.py` wrote the record. A refusal (HTTP 401, 403, 429) or a timeout never counts as gone.
+
 ## Still to do before 2026-12-31
 
 - **Supplementary sweep:** Run `scripts/e2e/bd_003_ep724.sh --supplementary` in the last days of December to
   capture the dated consolidated workbooks advertised by STB, along with the current index and terms. Each sweep
   writes a separate receipt and manifest. WK0-10 keeps its original vintage.
-- **Owner decision:** whether 20 publisher-gone files, each with its mirror recorded, are an acceptable gap for arm
-  00a, or whether the corpus stays `Partial`.
+- **Owner decision:** made on 2026-12-22; see the gap rule above.
 
 ## Rights observation (for BD-035 and BD-375)
 
