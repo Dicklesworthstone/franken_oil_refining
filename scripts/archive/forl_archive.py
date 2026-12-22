@@ -39,7 +39,9 @@ object that does not re-hash to the committed entry, which is never overwritten)
 
 Rules kept from the plan: no bytes in git (the repository keeps URL, UTC and BLAKE3 locators only); a scratch path is
 never the intake (DR-X1-18); a dead URL is logged SOURCE_GONE with the mirror tried and nothing is substituted; the row
-is Captured only when every indexed object is present and re-hashes equal; a Captured row is never rewritten.
+is Captured only when every indexed object is present and re-hashes equal; a Captured row is never rewritten. A file
+the publisher no longer serves counts as SourceGone when a second client confirmed it (ADR-030, ruling E;
+`second_client.py`): the row stays Partial and keeps the file in `missing`, and `gone_record` names the proof.
 """
 import argparse
 import concurrent.futures as cf
@@ -601,9 +603,28 @@ def cmd_capture(a):
 
 
 # ── check: the archive manifest evidence check ──────────────────────────────────────────────────────────────────
+def confirmed_gone(r, registry):
+    """({url: an Internet Archive copy is held}, problems) for the row's `missing` files that a second client confirmed
+    gone (ADR-030, ruling E). `gone_record` is second_client.py's output, relative to the repository root, and
+    `gone_record_blake3` its digest. Without them nothing counts as gone."""
+    if not r.get("gone_record"):
+        return {}, []
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(registry))), r["gone_record"])
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return {}, [(5, f"506 input_missing_or_unreadable: gone_record {r['gone_record']}")]
+    if "blake3:" + b3_bytes(data) != r.get("gone_record_blake3"):
+        return {}, [(8, f"505 digest_mismatch: gone_record {r['gone_record']}")]
+    rows = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+    return {x["url"]: bool(x["internet_archive"]["copy"]) for x in rows
+            if x["source_gone"] is True and x["url"] in r.get("missing", [])}, []
+
+
 def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=None, escalate_on=None,
-                     allow_missing_terms=False):
-    problems = []  # (exit_code, text)
+                     allow_missing_terms=False, registry=None):
+    confirmed, problems = confirmed_gone(r, registry) if registry else ({}, [])  # problems: (exit_code, text)
     if duplicate:
         problems.append((5, f"902 registry_load_rejected: a second {r['snapshot_id']} row"))
     files = r.get("files", [])
@@ -752,7 +773,8 @@ def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=N
                 problems.append((5, f"served_type_mismatch: {f['path']}: {why}"))
     # calendar contract
     contents_verified = not problems
-    if r.get("status") in ("Partial", "SourceGone"):
+    explained = r.get("status") == "Partial" and bool(confirmed) and set(confirmed) == set(r["missing"])
+    if r.get("status") in ("Partial", "SourceGone") and not explained:
         problems.append((5, f"status {r.get('status')}: missing {len(r.get('missing', []))} object(s)"))
     today = today or dt.date.today().isoformat()
     esc = os.path.join(os.path.dirname(committed_path) if committed_path else ".", "escalation.json")
@@ -767,6 +789,7 @@ def inspect_snapshot(r, intake, *, duplicate=False, committed_path=None, today=N
            "arm_00a": "pass" if code == 0 or (r.get("status") == "SourceGone" and r.get("mirror")
                                               and code < 8) else "fail",
            "arm_00b_gap": len(r.get("stores", [])) < 2,
+           "source_gone_files": sorted(confirmed), "source_gone_files_with_mirror": sum(confirmed.values()),
            "contents_verified": contents_verified, "problems": [t for _, t in problems], "exit": code}
 
 
@@ -776,7 +799,7 @@ def cmd_check(a):
     if not matches:
         refuse(506, "snapshot_row_missing", 5, snapshot_id=a.snapshot_id)
     out = inspect_snapshot(matches[0], intake, duplicate=len(matches) > 1, committed_path=a.committed,
-                           today=a.today, escalate_on=a.escalate_on)
+                           today=a.today, escalate_on=a.escalate_on, registry=a.registry)
     text = json.dumps(out, sort_keys=True, indent=1) + "\n"
     if a.output:
         write_text_atomic(a.output, text)
@@ -1607,9 +1630,9 @@ def tracked_blake3(root):
     return {h: os.path.relpath(p, root) for p, h in b3_files(paths).items()}
 
 
-def part_verdicts(r, contents_ok):
+def part_verdicts(r, contents_ok, gone=()):
     """Each part's arm-00a result: pass (Captured), source_gone (SourceGone with its mirror's bytes held), lost
-    (SourceGone with no mirror) or partial. A row's top-level mirror stands for a one-part row's part."""
+    (SourceGone with no mirror), gone_files (Partial, and every missing file is confirmed gone; ruling E) or partial. A row's top-level mirror stands for a one-part row's part."""
     out = []
     for p in r.get("parts", []):
         st = p.get("status")
@@ -1624,7 +1647,8 @@ def part_verdicts(r, contents_ok):
             e["arm_00a"] = "source_gone" if e["mirror_bytes_held"] else "lost"
         else:
             e["missing"] = list(p.get("missing", []))
-            e["arm_00a"] = "partial"
+            explained = contents_ok and e["missing"] and set(e["missing"]) <= set(gone)
+            e["arm_00a"] = "gone_files" if explained else "partial"
         out.append(e)
     return out
 
@@ -1665,6 +1689,9 @@ def render_view(rec):
         f"- Archived outside git: {m['archived']['n']}/{m['archived']['of']} ({m['archived']['bytes']} bytes)",
         f"- SOURCE_GONE: {len(m['source_gone'])} part(s); Partial: {len(m['partial'])} row(s); lost: "
         f"{len(m['lost'])} part(s)",
+        f"- Files gone at the publisher, confirmed by a second client: "
+        + (", ".join(f"{x['snapshot_id']} {x['files']} ({x['with_mirror']} with an Internet Archive copy)"
+                     for x in m["source_gone_files"]) or "none"),
         f"- EP 724 deadline: {rec['deadline']['line']}",
         f"- Arm 00b: {rec['arm_00b']['verdict']}",
         "",
@@ -1737,7 +1764,7 @@ def census(a):
                 elif not os.path.isdir(row_intake):
                     steps["rows"].append((5, sid, f"506 input_missing_or_unreadable: the intake {r['intake']} is not "
                                                   "reachable"))
-        res = inspect_snapshot(r, row_intake)
+        res = inspect_snapshot(r, row_intake, registry=reg_path)
         gap = _status_gap_text(r)
         problems = [t for t in res["problems"] if t != gap]
         # conditions 3, 5 and 6 with their registered codes: a count that differs from the index is 505 (exit 8); a
@@ -1759,7 +1786,7 @@ def census(a):
             if t not in ("terms_snapshot missing", "rights link missing"):
                 steps["rows"].append((8 if t.startswith("505") else 5, sid, t))
         contents_ok = not problems
-        parts = part_verdicts(r, contents_ok)
+        parts = part_verdicts(r, contents_ok, res["source_gone_files"])
         for p in parts:
             if p["status"] == "SourceGone" and not p.get("mirror") and p["files"]:
                 steps["rows"].append((5, sid, f"902 registry_load_rejected: archive/source-gone-substitute: part "
@@ -1781,6 +1808,7 @@ def census(a):
                                             f"not list: {', '.join(map(str, uncounted))}"))
         verdicts = {p["arm_00a"] for p in parts} or {"partial"}
         row_00a = ("pass" if verdicts == {"pass"} else "source_gone" if verdicts <= {"pass", "source_gone"}
+                   else "gone_files" if verdicts <= {"pass", "source_gone", "gone_files"}
                    else "lost" if "lost" in verdicts and "partial" not in verdicts else "partial")
         archived = r.get("status") == "Captured" and verdicts == {"pass"} and contents_ok
         corpora.append({"snapshot_id": sid, "source_ids": r.get("source_ids", []), "status": r.get("status"),
@@ -1790,6 +1818,8 @@ def census(a):
                         "terms_snapshot": r.get("terms_snapshot"), "rights_link": r.get("rights_link"),
                         "intake": r.get("intake"), "stores": stores, "counted_stores": counted,
                         "missing": list(r.get("missing", [])), "mirror": r.get("mirror"),
+                        "gone_record": r.get("gone_record"), "source_gone_files": res["source_gone_files"],
+                        "source_gone_files_with_mirror": res["source_gone_files_with_mirror"],
                         "check": {k: res[k] for k in ("files", "bytes", "objects_rehashed", "index_count",
                                                       "index_count_rederived", "contents_verified", "exit")}})
     objects = {f["blake3"]: (c["snapshot_id"], f["path"]) for c in corpora
@@ -1866,6 +1896,9 @@ def cmd_record(a):
         "source_gone": [{"snapshot_id": c["snapshot_id"], "part": p["part"], "mirror": p.get("mirror"),
                          "mirror_bytes_held": p["mirror_bytes_held"]}
                         for c in corpora for p in c["parts"] if p["status"] == "SourceGone"],
+        "source_gone_files": [{"snapshot_id": c["snapshot_id"], "files": len(c["source_gone_files"]),
+                               "with_mirror": c["source_gone_files_with_mirror"], "record": c["gone_record"]}
+                              for c in corpora if c["source_gone_files"]],
         "partial": [{"snapshot_id": c["snapshot_id"],
                      "parts": [{"part": p["part"], "missing": p["missing"]} for p in c["parts"]
                                if p["arm_00a"] == "partial"],
@@ -1905,8 +1938,8 @@ def cmd_record(a):
                **base}
         emit(out, a.output)
         return exit_code
-    passing = all(c["arm_00a"] in ("pass", "source_gone") for c in corpora) and dl["state"] != "end missed"
-    not_passing = [c for c in corpora if c["arm_00a"] not in ("pass", "source_gone")]
+    not_passing = [c for c in corpora if c["arm_00a"] not in ("pass", "source_gone", "gone_files")]
+    passing = not not_passing and dl["state"] != "end missed"
     links = []
     if a.links and os.path.exists(a.links):
         with open(a.links, encoding="utf-8") as fh:
@@ -1918,7 +1951,8 @@ def cmd_record(a):
     rec = {
         **base,
         "verdict": "Pass" if passing else "Fail",
-        "verdict_rule": "every corpus, and every part, Captured or SourceGone with mirror bytes held; EP 724 before "
+        "verdict_rule": "every corpus, and every part, Captured or SourceGone with mirror bytes held; a file that a second "
+                        "client confirmed gone counts as SourceGone and stays listed (ADR-030, E); EP 724 before "
                         f"{EP724_END} (P1 ruling S1 G01-18)" if passing else f"scoped disposition: {DISPOSITION}",
         "disposition": None if passing else {
             "fallback": DISPOSITION,

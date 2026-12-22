@@ -63,6 +63,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return base
 
 
+# The fixture intake lies in the checkout, which may itself be on a scratch disk; the scratch rule has its own tests.
+ENV = {k: v for k, v in os.environ.items() if k not in ("BIG_SCRATCH", "BUILD_SSD")}
+
+
 class Case:
     def __init__(self, name, drop=()):
         self.dir = os.path.join(WORK, name)
@@ -82,8 +86,7 @@ class Case:
                 "--evidence", self.evidence, "--delay", "0", "--attempts", "1", *BUDGET, *extra]
         if video_budget is not None:
             args += ["--video-byte-budget", video_budget]
-        return subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                env={k: v for k, v in os.environ.items() if k not in ("BIG_SCRATCH", "BUILD_SSD")})
+        return subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=ENV)
 
     def crawl(self, *extra, video_budget="0"):
         p = self.start(*extra, video_budget=video_budget)
@@ -105,7 +108,7 @@ class Case:
     def check(self):
         p = subprocess.run([sys.executable, TOOL, "check", "--snapshot-id", "WK0-06", "--intake", self.intake,
                             "--registry", self.registry, "--committed", os.path.join(self.evidence, "manifest.blake3")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=ENV)
         return p.returncode, json.loads(p.stdout)
 
     def row(self):

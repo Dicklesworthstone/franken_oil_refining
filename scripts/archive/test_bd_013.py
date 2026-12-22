@@ -300,6 +300,40 @@ class Honest(unittest.TestCase):
         self.assertEqual(m["partial"][0]["snapshot_id"], "WK0-04")
         self.assertEqual(m["partial"][0]["missing"], [extra])
 
+    def gap(self, name, confirmed=True, listed=True, digest=None):
+        """WK0-04 with one missing file and a second client's record for it (ADR-030, ruling E)."""
+        c = Case(name)
+        r = c.get("WK0-04")
+        extra = "https://example.invalid/wk0-04/epa-17/f9.bin"
+        r["status"], r["missing"] = "Partial", [extra]
+        r["parts"][0]["status"], r["parts"][0]["missing"] = "Partial", [extra]
+        c.seal(r, [f["path"] for f in r["files"]] + [extra[len("https://"):]])
+        line = json.dumps({"url": extra if listed else extra + "x", "source_gone": confirmed,
+                           "internet_archive": {"looked_up": True, "copy": None}}) + "\n"
+        with open(os.path.join(c.dir, "gone.jsonl"), "x", encoding="utf-8") as fh:
+            fh.write(line)
+        r["gone_record"] = "gone.jsonl"
+        r["gone_record_blake3"] = digest or "blake3:" + fa.b3_bytes(line.encode())
+        return c, extra
+
+    def test_a_file_confirmed_gone_passes_00a_and_stays_listed(self):
+        c, extra = self.gap("gone-file")
+        rc, out = c.run()
+        self.assertEqual(rc, 0, json.dumps(out.get("problems", out), indent=1)[:3000])
+        self.assertEqual(out["verdict"], "Pass")
+        m = out["measured"]
+        self.assertEqual((m["accounted_for"]["n"], m["archived"]["n"]), (10, 9), "never counted as archived whole")
+        self.assertEqual(m["source_gone_files"], [{"snapshot_id": "WK0-04", "files": 1, "with_mirror": 0,
+                                                   "record": "gone.jsonl"}])
+        row = next(x for x in out["corpora"] if x["snapshot_id"] == "WK0-04")
+        self.assertEqual((row["status"], row["arm_00a"], row["missing"]), ("Partial", "gone_files", [extra]))
+
+    def test_a_file_the_second_client_did_not_confirm_stays_partial(self):
+        for name, kw in (("gone-served", {"confirmed": False}), ("gone-other-file", {"listed": False})):
+            rc, out = self.gap(name, **kw)[0].run()
+            self.assertEqual((rc, out["verdict"]), (0, "Fail"), name)
+            self.assertEqual(out["measured"]["partial"][0]["snapshot_id"], "WK0-04")
+
     def test_the_deadline_line(self):
         for day, state, verdict in (("2026-12-19", "target met", "Pass"),
                                     ("2026-12-22", "target missed, before end", "Pass"),
@@ -414,6 +448,10 @@ class Planted(unittest.TestCase):
         os.makedirs(scratch)
         c.own_intake("WK0-08", parent=scratch)
         planted(self, c, 5, "506 scratch_store_designated: the intake", BIG_SCRATCH=os.path.realpath(scratch))
+
+    def test_an_edited_gone_record(self):
+        c, _ = Honest.gap(self, "gone-record-edited", digest="blake3:" + "0" * 64)
+        planted(self, c, 8, "505 digest_mismatch: gone_record gone.jsonl")
 
     def test_a_missing_terms_snapshot(self):
         c = Case("no-terms")
