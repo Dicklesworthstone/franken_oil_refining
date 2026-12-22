@@ -17,11 +17,11 @@ impl StreamInventory {
     /// bin-associated organic chlorine. Named inventories and whole-stream
     /// trace and salt accounts pass through at their original grain.
     pub fn restrict_tbp(&self, pair: &TbpBasisPair) -> Result<Self, InventoryError> {
-        if self.layout != pair.fine().digest() {
+        if self.layout_digest() != pair.fine().digest() {
             return Err(InventoryError::LayoutMismatch);
         }
         let mut rows = BTreeMap::new();
-        for (&fine, &row) in &self.rows {
+        for (&fine, &row) in self.rows() {
             let target = coarse_slot(fine);
             if fine.0 >= u32::from(TbpGrid::OneDegree.bins()) {
                 rows.insert(target, row);
@@ -46,7 +46,7 @@ impl StreamInventory {
             *ash = ash.checked_add(ash_ug).ok_or(InventoryError::Overflow)?;
         }
         let mut traces = BTreeMap::<_, i64>::new();
-        for (&account, &amount) in &self.traces {
+        for (&account, &amount) in self.traces() {
             let target = match account {
                 TraceAccount::OrganicChlorine(bin) => {
                     TraceAccount::OrganicChlorine(coarse_slot(bin))
@@ -87,7 +87,7 @@ impl StreamInventory {
     ) -> Result<TbpProjection<A::Receipt>, TbpProjectionError<A::Error>> {
         use crate::transfer::allocate_checked;
         use forl_basis::RecipientWeight;
-        if self.layout != pair.coarse().digest() {
+        if self.layout_digest() != pair.coarse().digest() {
             return Err(TbpProjectionError::LayoutMismatch);
         }
         let mut rows = BTreeMap::new();
@@ -95,10 +95,10 @@ impl StreamInventory {
         let mut receipts = Vec::new();
         let coarse_bins = u32::from(TbpGrid::FiveDegrees.bins());
         let fine_bins = u32::from(TbpGrid::OneDegree.bins());
-        for (&ix, &row) in self.rows.range(ComponentIx(coarse_bins)..) {
+        for (&ix, &row) in self.rows().range(ComponentIx(coarse_bins)..) {
             rows.insert(ComponentIx(fine_bins + (ix.0 - coarse_bins)), row);
         }
-        for (&account, &amount) in &self.traces {
+        for (&account, &amount) in self.traces() {
             if !matches!(account, TraceAccount::OrganicChlorine(_)) {
                 traces.insert(account, amount);
             }
@@ -106,12 +106,12 @@ impl StreamInventory {
         for (parent, weights) in shapes.iter().enumerate() {
             let ix = ComponentIx(parent as u32);
             let trace = TraceAccount::OrganicChlorine(ix);
-            let (bulk, ash) = match self.rows.get(&ix) {
+            let (bulk, ash) = match self.rows().get(&ix) {
                 Some(MaterialAmount::Attributed { bulk_umol, ash_ug }) => (*bulk_umol, *ash_ug),
                 Some(_) => return Err(TbpProjectionError::LayoutMismatch),
                 None => ([0; 7], 0),
             };
-            let chlorine = self.traces.get(&trace).copied().unwrap_or(0);
+            let chlorine = self.traces().get(&trace).copied().unwrap_or(0);
             if ash == 0 && chlorine == 0 && bulk == [0; 7] {
                 continue;
             }
@@ -128,7 +128,7 @@ impl StreamInventory {
                     continue;
                 }
                 let mut key = Encoder::new();
-                key.field(self.layout.as_bytes());
+                key.field(self.layout_digest().as_bytes());
                 key.field(pair.fine().digest().as_bytes());
                 key.field(&ix.0.to_le_bytes());
                 key.field(&[account as u8]);
@@ -159,11 +159,7 @@ impl StreamInventory {
             }
         }
         Ok(TbpProjection {
-            inventory: Self {
-                layout: pair.fine().digest(),
-                rows,
-                traces,
-            },
+            inventory: Self::assembled(pair.fine().digest(), rows, traces),
             receipts,
         })
     }

@@ -1,0 +1,257 @@
+//! The inventory type, and the digest it remembers.
+//!
+//! The material is private to this module and shared by every copy, so nothing can change a row once an inventory exists.
+//! That is what makes it safe to remember the digest.
+
+use super::*;
+use std::sync::{Arc, OnceLock};
+
+const SCHEMA: &str = "forl.stream-inventory.provisional.v1";
+
+/// An exact stock of material. It never changes; a copy shares its rows and its digest.
+#[derive(Clone)]
+pub struct StreamInventory(Arc<Material>);
+
+struct Material {
+    layout: Digest32,
+    rows: BTreeMap<ComponentIx, MaterialAmount>,
+    traces: BTreeMap<TraceAccount, i64>,
+    /// Filled the first time somebody asks. Two threads that race write the same value.
+    digest: OnceLock<Digest32>,
+}
+
+/// Equality and `Debug` look at the material only, never at whether the digest is known yet.
+impl PartialEq for StreamInventory {
+    fn eq(&self, other: &Self) -> bool {
+        let (a, b) = (&self.0, &other.0);
+        Arc::ptr_eq(a, b) || (a.layout == b.layout && a.rows == b.rows && a.traces == b.traces)
+    }
+}
+impl Eq for StreamInventory {}
+
+impl std::fmt::Debug for StreamInventory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StreamInventory")
+            .field("layout", &self.0.layout)
+            .field("rows", &self.0.rows)
+            .field("traces", &self.0.traces)
+            .finish()
+    }
+}
+
+impl StreamInventory {
+    /// Finished rows that the crate has already checked: whole amounts, zero stocks left out.
+    pub(crate) fn assembled(
+        layout: Digest32,
+        rows: BTreeMap<ComponentIx, MaterialAmount>,
+        traces: BTreeMap<TraceAccount, i64>,
+    ) -> Self {
+        Self(Arc::new(Material {
+            layout,
+            rows,
+            traces,
+            digest: OnceLock::new(),
+        }))
+    }
+
+    /// Admit a sparse material inventory. Absent components have zero inventory.
+    pub fn new(
+        layout: &ComponentLayout,
+        rows: impl IntoIterator<Item = (ComponentIx, MaterialAmount)>,
+        traces: impl IntoIterator<Item = (TraceAccount, i64)>,
+    ) -> Result<Self, InventoryError> {
+        let mut admitted = BTreeMap::new();
+        let mut admitted_traces = BTreeMap::new();
+        for (ix, amount) in rows {
+            let kind = slot(layout, ix)?;
+            match (kind, amount) {
+                (
+                    ComponentKind::DefinedSpecies { .. },
+                    MaterialAmount::Species { umol, carry_nmol },
+                ) => {
+                    if umol < 0
+                        || carry_nmol.unsigned_abs() >= 1000
+                        || (umol == 0 && carry_nmol < 0)
+                    {
+                        return Err(InventoryError::InvalidAmount(ix));
+                    }
+                }
+                (ComponentKind::DefinedSpecies { .. }, _) | (_, MaterialAmount::Species { .. }) => {
+                    return Err(InventoryError::ComponentKind(ix));
+                }
+                (_, MaterialAmount::Attributed { bulk_umol, ash_ug }) => {
+                    if ash_ug < 0 || bulk_umol.iter().any(|&x| x < 0) {
+                        return Err(InventoryError::InvalidAmount(ix));
+                    }
+                }
+            }
+            if admitted.insert(ix, amount).is_some() {
+                return Err(InventoryError::DuplicateComponent(ix));
+            }
+        }
+        for (account, amount) in traces {
+            if let TraceAccount::OrganicChlorine(ix) = account
+                && !matches!(slot(layout, ix)?, ComponentKind::Pseudocomponent { .. })
+            {
+                return Err(InventoryError::InvalidTrace(account));
+            }
+            if amount < 0 || admitted_traces.insert(account, amount).is_some() {
+                return Err(InventoryError::InvalidTrace(account));
+            }
+        }
+        admitted_traces.retain(|_, v| *v != 0);
+        admitted.retain(|_, row| match row {
+            MaterialAmount::Species { umol, carry_nmol } => *umol != 0 || *carry_nmol != 0,
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0)
+            }
+        });
+        Ok(Self::assembled(layout.digest(), admitted, admitted_traces))
+    }
+
+    /// The digest is computed once and remembered. Builds with debug assertions, every test among them, hash the rows again
+    /// at each call and stop on a difference. A release build does the same with
+    /// `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true`.
+    pub fn digest(&self) -> Digest32 {
+        let digest = *self
+            .0
+            .digest
+            .get_or_init(|| Digest32::of(SCHEMA, &self.canonical_bytes()));
+        if cfg!(debug_assertions)
+            && let Err(stale) = digest.verify(SCHEMA, &self.canonical_bytes())
+        {
+            panic!("a remembered digest no longer matches its rows: {stale:?}");
+        }
+        digest
+    }
+
+    fn canonical_bytes(&self) -> Vec<u8> {
+        let mut e = Encoder::new();
+        e.field(self.0.layout.as_bytes());
+        e.field(&(self.0.rows.len() as u64).to_le_bytes());
+        for (&ix, row) in &self.0.rows {
+            e.field(&ix.0.to_le_bytes());
+            match row {
+                MaterialAmount::Species { umol, carry_nmol } => {
+                    e.field(&[0]);
+                    e.field(&umol.to_le_bytes());
+                    e.field(&carry_nmol.to_le_bytes());
+                }
+                MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                    e.field(&[1]);
+                    for n in bulk_umol {
+                        e.field(&n.to_le_bytes());
+                    }
+                    e.field(&ash_ug.to_le_bytes());
+                }
+            }
+        }
+        for (&account, &nmol) in &self.0.traces {
+            let mut trace = account.identity_fields();
+            trace.field(&nmol.to_le_bytes());
+            e.field(&trace.into_bytes());
+        }
+        e.into_bytes()
+    }
+
+    pub fn layout_digest(&self) -> Digest32 {
+        self.0.layout
+    }
+    pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> {
+        &self.0.rows
+    }
+    pub fn traces(&self) -> &BTreeMap<TraceAccount, i64> {
+        &self.0.traces
+    }
+
+    /// Material on each component's cut-rate basis, in femtograms. Include
+    /// the organic chlorine carried by a component even when that trace is its
+    /// only stock. Free salts and whole-stream traces have separate routings.
+    pub fn cut_masses_fg(
+        &self,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+    ) -> Result<BTreeMap<ComponentIx, i128>, InventoryError> {
+        if self.0.layout != layout.digest() {
+            return Err(InventoryError::LayoutMismatch);
+        }
+        let trace_only = self.0.traces.keys().filter_map(|account| match account {
+            TraceAccount::OrganicChlorine(ix) if !self.0.rows.contains_key(ix) => Some(*ix),
+            _ => None,
+        });
+        self.0
+            .rows
+            .keys()
+            .copied()
+            .chain(trace_only)
+            .map(|ix| Ok((ix, self.cut_mass_fg(layout, weights, ix)?)))
+            .collect()
+    }
+
+    /// Mass of one material slot and its bound chlorine at this layout edition.
+    /// A known empty slot contributes zero.
+    pub fn cut_mass_fg(
+        &self,
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+        ix: ComponentIx,
+    ) -> Result<i128, InventoryError> {
+        if self.0.layout != layout.digest() {
+            return Err(InventoryError::LayoutMismatch);
+        }
+        let mut elements = ElementInventory::default();
+        if let Some(&row) = self.0.rows.get(&ix) {
+            elements.add_row(layout, ix, row)?;
+        } else {
+            slot(layout, ix)?;
+        }
+        let trace = TraceAccount::OrganicChlorine(ix);
+        if let Some(&nmol) = self.0.traces.get(&trace) {
+            for &(z, count) in trace.formula() {
+                elements.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);
+            }
+        }
+        weights.mass_fg(&elements)
+    }
+
+    /// Derive atoms independently of a unit kernel's asserted totals.
+    pub fn elements(&self, layout: &ComponentLayout) -> Result<ElementInventory, InventoryError> {
+        if layout.digest() != self.0.layout {
+            return Err(InventoryError::LayoutMismatch);
+        }
+        let mut totals = ElementInventory::default();
+        // There are at most 2^32 distinct component indices. Even summing i64::MAX
+        // µmol × 1000 × u16::MAX over all of them uses fewer than 122 signed bits.
+        for (&ix, &amount) in &self.0.rows {
+            totals.add_row(layout, ix, amount)?;
+        }
+        for (&account, &nmol) in &self.0.traces {
+            for &(z, count) in account.formula() {
+                totals.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);
+            }
+        }
+        Ok(totals)
+    }
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+
+    /// The mistake the check exists for: a child that takes over its parent's digest with rows of its own.
+    #[test]
+    #[should_panic(expected = "no longer matches its rows")]
+    fn a_digest_copied_into_changed_rows_is_caught() {
+        let layout = Digest32::of("test", b"layout");
+        let traces = |nmol| BTreeMap::from([(TraceAccount::Mercury, nmol)]);
+        let parent = StreamInventory::assembled(layout, BTreeMap::new(), traces(2));
+        parent.digest();
+        let child = StreamInventory(Arc::new(Material {
+            layout,
+            rows: BTreeMap::new(),
+            traces: traces(1),
+            digest: parent.0.digest.clone(),
+        }));
+        child.digest();
+    }
+}

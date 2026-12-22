@@ -107,6 +107,6 @@ observations, certificates or lifting authority.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/tbp.rs", "src/transfer.rs"] },
+  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/inventory.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/tbp.rs", "src/transfer.rs"] },
 ]
 ```
