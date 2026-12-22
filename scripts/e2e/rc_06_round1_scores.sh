@@ -4,6 +4,7 @@
 #   rc_06_round1_scores.sh [--verify-only]
 #
 # FORL_FORECAST_INPUTS names the operator's content-addressed store (outside git).
+# FORL_OPENSSL names the pinned OpenSSL build when the one on PATH is another version.
 #   1  the registration chain and every timestamp verify from the archived bytes (a failure stops the run)
 #   2  the scorecard; with --verify-only it is recomputed at the stored cutoff and must equal the stored one byte for byte
 #   3  (not with --verify-only) the scores are appended to the write-once score history
@@ -39,7 +40,9 @@ frozen() {  # one digest over every file that must never change
 BEFORE=$(frozen)
 
 python3 scripts/forecast/forl_forecast.py --ledger "$LEDGER" "${BUDGET[@]}" check > "$LOGS/check.json" 2> "$LOGS/check.err"
-step 1 chain_and_timestamps $? "$(tail -c 200 "$LOGS/check.err" | tr '\n' ' ')"
+CODE=$?
+[ "$CODE" = 0 ] || tail -c 600 "$LOGS/check.json" >> "$LOGS/check.err"
+step 1 chain_and_timestamps "$CODE" "$(tail -c 600 "$LOGS/check.err" | tr '\n' ' ')"
 
 if [ "$VERIFY" = 1 ]; then
   AS_OF=$(python3 -c 'import json; print(json.load(open("evidence/RC-06/scorecard.json"))["as_of"])') || exit 2
