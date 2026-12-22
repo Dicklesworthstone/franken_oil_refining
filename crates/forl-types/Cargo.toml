@@ -11,6 +11,8 @@ repository.workspace = true
 default = ["domain-types"]
 domain-types = ["verify-core"]
 verify-core = []
+# Measurements only: reports every digest to a benchmark or test. Default builds leave it out.
+digest-probe = []
 
 [dependencies]
 # FrankenSim at C, the one revision whose BD-028 leaf closure passes on native aarch64 and x86-64

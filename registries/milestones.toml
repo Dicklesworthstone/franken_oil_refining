@@ -41,7 +41,8 @@ creates = [
     "forl-signer",
 ]
 # matdb is created as a manifest with no assay; its edge to forl-assay is the M1 `assay` feature (FE-02).
-features = ["forl-vv/vv-m0", "forl-warrant/invariants", "forl-signer/custody-proof"]
+# `forl-types/digest-probe` is a measuring aid for benchmarks (RC-12.1), listed here so that the closure check compiles it.
+features = ["forl-vv/vv-m0", "forl-warrant/invariants", "forl-signer/custody-proof", "forl-types/digest-probe"]
 
 [[milestone]]
 id = "M1"

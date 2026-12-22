@@ -38,6 +38,20 @@ pub struct Materials {
 
 impl Materials {
     pub fn new() -> Self {
+        Self::with_extra_cuts(0)
+    }
+
+    /// The same materials with `extra` more oil cuts, which take no part in the
+    /// reactions. A plant of realistic width is made this way (RC-12.1).
+    pub fn with_extra_cuts(extra: u32) -> Self {
+        let extra: Vec<_> = (0..extra)
+            .map(|k| {
+                (
+                    ComponentIx(DISTILLATE.0 + 1 + k),
+                    format!("extra-cut-{k:03}"),
+                )
+            })
+            .collect();
         let revision = DependencyRef {
             kind: ReferenceKind::parse("synthetic").unwrap(),
             digest: Digest32::of("forl.l0-conversion.fixture", b"material-v1"),
@@ -51,17 +65,19 @@ impl Materials {
             cut: ReferenceKind::parse(name).unwrap(),
             characterization: revision.clone(),
         };
-        let layout = ComponentLayout::new(
-            revision.clone(),
-            vec![
-                (H2, molecule("H2", vec![(1, 2)])),
-                (N2, molecule("N2", vec![(7, 2)])),
-                (HEAVY, cut("heavy")),
-                (NAPHTHA, cut("naphtha")),
-                (DISTILLATE, cut("distillate")),
-            ],
-        )
-        .unwrap();
+        let mut slots = vec![
+            (H2, molecule("H2", vec![(1, 2)])),
+            (N2, molecule("N2", vec![(7, 2)])),
+            (HEAVY, cut("heavy")),
+            (NAPHTHA, cut("naphtha")),
+            (DISTILLATE, cut("distillate")),
+        ];
+        slots.extend(extra.iter().map(|(ix, name)| (*ix, cut(name.as_str()))));
+        let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
+        let data: Vec<_> = DATA
+            .into_iter()
+            .chain(extra.iter().map(|&(ix, _)| (ix, 0.0, 2000.0)))
+            .collect();
         let weights = AtomicWeights::new(
             revision.digest,
             &[
@@ -81,7 +97,7 @@ impl Materials {
         let mut identity = Encoder::new();
         identity.field(layout.digest().as_bytes());
         identity.field(weights.digest().as_bytes());
-        for (component, datum, cp) in DATA {
+        for &(component, datum, cp) in &data {
             identity.field(&component.0.to_le_bytes());
             identity.field(&datum.to_bits().to_le_bytes());
             identity.field(&cp.to_bits().to_le_bytes());
@@ -112,7 +128,7 @@ impl Materials {
         let caloric = CaloricPackage::new(
             &layout,
             reference,
-            DATA.into_iter()
+            data.into_iter()
                 .map(|(component, datum, cp)| (component, card(datum, cp)))
                 .collect(),
             BTreeMap::from([
@@ -166,6 +182,30 @@ impl Materials {
             ],
         )
         .unwrap()
+    }
+
+    /// The cuts beyond the reacting ones, if the layout has any.
+    pub fn extra_cuts(&self) -> impl Iterator<Item = ComponentIx> + '_ {
+        let slots = self.layout.slots().iter();
+        slots.map(|&(ix, _)| ix).filter(|&ix| ix > DISTILLATE)
+    }
+
+    /// Oil spread evenly over the heavy cut and every extra cut.
+    pub fn wide_oil(&self, equivalents_umol: i64) -> StreamInventory {
+        let row = MaterialAmount::Attributed {
+            bulk_umol: [
+                24 * equivalents_umol,
+                50 * equivalents_umol,
+                10,
+                20,
+                30,
+                1,
+                1,
+            ],
+            ash_ug: 1,
+        };
+        let cuts = std::iter::once(HEAVY).chain(self.extra_cuts());
+        StreamInventory::new(&self.layout, cuts.map(|ix| (ix, row)), []).unwrap()
     }
 
     pub fn gas(&self, hydrogen_umol: i64) -> StreamInventory {

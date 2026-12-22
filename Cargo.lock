@@ -758,6 +758,7 @@ dependencies = [
  "forl-gym-contract",
  "forl-observe",
  "forl-tankage",
+ "forl-types",
  "forl-unitops",
 ]
 

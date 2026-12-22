@@ -21,6 +21,11 @@ is the tag as one canonical field followed by the canonical body. The text
 parser accepts 64 lowercase hex characters. `Digest32::verify` recomputes
 an asserted identity and returns both digests on mismatch (505).
 
+The `digest-probe` feature reports each hash to a closure that the caller
+installs for its own thread: tag, canonical bytes, digest, and whether the hash
+re-checked a digest already held. Benchmarks and tests use it to count work. It
+is off by default, changes no digest, and no program may depend on it.
+
 `CanonicalRecord` binds a validated record codec to its fixed schema tag.
 `Verified<T>` snapshots canonical bytes and their derived identity. It encodes
 the supplied body once and never retains a mutable alias; `body()` decodes a
@@ -170,7 +175,7 @@ registry/schema ratification are outstanding.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
+  { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/digest_probe.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
   { name = "time", paths = ["src/time.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },

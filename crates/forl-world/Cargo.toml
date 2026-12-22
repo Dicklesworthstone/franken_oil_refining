@@ -17,6 +17,8 @@ forl-tankage.workspace = true
 [dev-dependencies]
 forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
+# `plant_scaling` counts the digests of a settled hour.
+forl-types = { workspace = true, features = ["digest-probe"] }
 
 [lints]
 workspace = true

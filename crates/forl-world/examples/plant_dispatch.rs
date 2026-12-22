@@ -150,9 +150,33 @@ pub fn load_controlled(
     limits: StorageLimits,
     control: Controls,
 ) -> OperationalState<'_> {
+    load_opening(m, limits, control, Opening {
+        feed: m.oil(8_000_000), product_service: TankService::Intermediate, idle: vec![],
+    })
+}
+
+/// What the farm opens with, apart from the four working tanks' own shape.
+pub struct Opening {
+    pub feed: StreamInventory,
+    /// Only a product tank can be sampled and released.
+    pub product_service: TankService,
+    /// Stocks of further tanks, which no process stream touches.
+    pub idle: Vec<StreamInventory>,
+}
+
+pub fn idle_tank(index: usize) -> TankId {
+    TankId::parse(&format!("plant-dispatch/TK-{}", 101 + index)).unwrap()
+}
+
+pub fn load_opening(
+    m: &Materials,
+    limits: StorageLimits,
+    control: Controls,
+    opening: Opening,
+) -> OperationalState<'_> {
     let empty = StreamInventory::new(&m.layout, [], []).unwrap();
     let initial = [
-        m.oil(8_000_000),
+        opening.feed,
         m.gas(limits.hydrogen_umol),
         empty.clone(),
         empty.clone(),
@@ -174,13 +198,13 @@ pub fn load_controlled(
         limits.product_capacity_fg,
         limits.residue_capacity_fg,
     ];
-    let seeds = initial
+    let mut seeds: Vec<_> = initial
         .into_iter()
         .enumerate()
         .map(|(index, inventory)| TankSeed {
             spec: TankSpec {
                 id: tank(index as u8 + 1),
-                service: TankService::Intermediate,
+                service: if index == 2 { opening.product_service } else { TankService::Intermediate },
                 segregation: classes[index].clone(),
                 envelope: MassEnvelope {
                     heel_fg: 0,
@@ -191,6 +215,15 @@ pub fn load_controlled(
             contents: TankContents::plain(inventory),
         })
         .collect();
+    seeds.extend(opening.idle.into_iter().enumerate().map(|(index, inventory)| TankSeed {
+        spec: TankSpec {
+            id: idle_tank(index),
+            service: TankService::Intermediate,
+            segregation: classes[0].clone(),
+            envelope: MassEnvelope { heel_fg: 0, minimum_stock_fg: 0, maximum_fg: capacities[0] },
+        },
+        contents: TankContents::plain(inventory),
+    }));
     let mut farm = TankFarm::new(
         &m.layout,
         &m.weights,
@@ -330,7 +363,7 @@ pub fn with_plant<T>(
     )
     .map_err(|e| failure("HCU", ExampleError::Reactor(e)))?;
     let reactor = MapError::new(reactor, ExampleError::Reactor);
-    let routes = [
+    let mut routes = vec![
         (FeedAccount::Component(H2), Draw::OffGas.exclusive()),
         (FeedAccount::Component(N2), Draw::OffGas.exclusive()),
         (
@@ -348,7 +381,8 @@ pub fn with_plant<T>(
             Draw::AtmosphericResidue.exclusive(),
         ),
     ];
-    let cut = CutCard::new(&m.layout, routes).map_err(|e| failure("CUT", cut_error(e)))?;
+    routes.extend(m.extra_cuts().map(|cut| (FeedAccount::Component(cut), Draw::AtmosphericResidue.exclusive())));
+    let cut = CutCard::new(&m.layout, routes.iter().copied()).map_err(|e| failure("CUT", cut_error(e)))?;
     let mut binding = Encoder::new();
     binding.field(m.layout.digest().as_bytes());
     binding.field(m.weights.digest().as_bytes());

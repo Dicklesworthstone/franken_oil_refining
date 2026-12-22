@@ -4,9 +4,13 @@
 
 mod codec;
 mod digest;
+#[cfg(feature = "digest-probe")]
+mod digest_probe;
 mod envelope;
 pub use codec::*;
 pub use digest::*;
+#[cfg(feature = "digest-probe")]
+pub use digest_probe::*;
 pub use envelope::*;
 
 #[cfg(feature = "domain-types")]

@@ -159,6 +159,11 @@ tests = ["forl-unitops/plant_reformer"]
 bead = "RC-33.1"
 tests = ["forl-unitops/citations"]
 
+# RC-12.1's acceptance names its target.
+[[target_override]]
+bead = "RC-12.1"
+tests = ["forl-world/rc_12_scaling"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

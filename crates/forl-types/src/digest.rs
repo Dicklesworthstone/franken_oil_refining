@@ -16,11 +16,23 @@ impl Digest32 {
     }
 
     pub fn of(tag: &'static str, canonical: &[u8]) -> Self {
+        Self::tagged(tag, canonical, false)
+    }
+
+    fn tagged(tag: &'static str, canonical: &[u8], _verification: bool) -> Self {
         let mut hash = Blake3::new();
         hash.update(length_prefix(tag.len() as u64, &mut [0; 10]));
         hash.update(tag.as_bytes());
         hash.update(canonical);
-        Self(hash.finalize().0)
+        let digest = Self(hash.finalize().0);
+        #[cfg(feature = "digest-probe")]
+        crate::digest_probe::note(crate::HashedRecord {
+            tag: Some(tag),
+            canonical,
+            digest,
+            verification: _verification,
+        });
+        digest
     }
 
     /// Plain BLAKE3-256 of external bytes, with no schema tag: the digest `b3sum` prints. Registries record these as
@@ -29,11 +41,19 @@ impl Digest32 {
     pub fn of_content(bytes: &[u8]) -> Self {
         let mut hash = Blake3::new();
         hash.update(bytes);
-        Self(hash.finalize().0)
+        let digest = Self(hash.finalize().0);
+        #[cfg(feature = "digest-probe")]
+        crate::digest_probe::note(crate::HashedRecord {
+            tag: None,
+            canonical: bytes,
+            digest,
+            verification: false,
+        });
+        digest
     }
 
     pub fn verify(self, tag: &'static str, canonical: &[u8]) -> Result<(), DigestMismatch> {
-        let computed = Self::of(tag, canonical);
+        let computed = Self::tagged(tag, canonical, true);
         if self == computed {
             Ok(())
         } else {
