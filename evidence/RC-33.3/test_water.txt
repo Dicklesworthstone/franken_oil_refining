@@ -1,0 +1,12 @@
+# command: cargo test -p forl-thermo-bridge --test water
+# revision: 81586f6e7b7e1e5e5bc75a782001e6d6c6fc430c; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.27s
+     Running tests/water.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/3cd84909ddc5caee/out/water-3cd84909ddc5caee)
+
+running 3 tests
+test ice_and_the_critical_point_are_refused ... ok
+test saturated_water_has_the_values_its_source_prints ... ok
+test the_boiling_point_inverts_the_vapor_pressure ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
