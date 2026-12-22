@@ -1,0 +1,16 @@
+# command: cargo test -p forl-types --test bd_031_adapters --locked -j 8 -- --nocapture --test-threads 1
+# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.21s
+     Running tests/bd_031_adapters.rs ($CARGO_TARGET_DIR/debug/build/forl-types/464b84f327fd7dcd/out/bd_031_adapters-464b84f327fd7dcd)
+
+running 7 tests
+test an_unregistered_semantic_error_never_acquires_a_guessed_code ... ok
+test codec_failures_keep_schema_field_offset_and_original_raise_site ... ok
+test every_time_refusal_retains_its_registered_subcase ... ok
+test forged_identity_keeps_both_digests_and_domain_through_the_envelope ... ok
+test forged_public_identifier_metadata_is_rejected_without_panicking ... ok
+test malformed_grade_flows_through_an_envelope_without_losing_its_cause ... ok
+test strict_identifiers_keep_the_original_input_and_registered_remedy ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

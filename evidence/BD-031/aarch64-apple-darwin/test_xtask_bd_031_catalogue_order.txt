@@ -1,0 +1,13 @@
+# command: cargo test -p xtask --test bd_031_catalogue_order --locked -j 8 -- --nocapture
+# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.25s
+     Running tests/bd_031_catalogue_order.rs ($CARGO_TARGET_DIR/debug/build/xtask/ce44051eb8d9d679/out/bd_031_catalogue_order-ce44051eb8d9d679)
+
+running 1 test
+{"bead":"BD-031","test":"catalogue_order","seed":1,"lines":2256,"refusal_blocks":267,"alias_blocks":51}
+{"bead":"BD-031","test":"catalogue_order","seed":49,"lines":2256,"refusal_blocks":267,"alias_blocks":51}
+{"bead":"BD-031","test":"catalogue_order","seed":3735928559,"lines":2256,"refusal_blocks":267,"alias_blocks":51}
+test catalogue_is_independent_of_registry_row_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+

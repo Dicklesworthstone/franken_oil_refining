@@ -1,0 +1,275 @@
+# command: xtask lint fix-routes --verbs tests/fixtures/bd_031/routes/verbs.toml
+# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+{"code":101,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":102,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":102,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":"apportionment_domain_exceeded"}
+{"code":102,"kind":"route","phase":"M0","route":"host: FixBasisMap","subcase":"reaction_matrix_not_conserving"}
+{"code":103,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":104,"kind":"route","phase":"M0","route":"host: FixBasisMap","subcase":null}
+{"code":105,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":105,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":"extent_drives_species_negative"}
+{"code":105,"kind":"route","phase":"M0","route":"retry: NarrowClaim attributed_lump","subcase":"molecular_realizability_failed"}
+{"code":106,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":106,"kind":"route","phase":"M1","route":"retry: SupplyInput price","subcase":"credit_price_outside_domain"}
+{"code":107,"kind":"route","phase":"M1","route":"retry: RaiseWorkBudget","subcase":null}
+{"code":108,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":109,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":109,"kind":"route","phase":"WK0","route":"retry: SupplyInput as_of","subcase":"as_of_axis_mismatch"}
+{"code":109,"kind":"route","phase":"WK0","route":"retry: SupplyInput as_of","subcase":"as_of_cross_world"}
+{"code":109,"kind":"route","phase":"WK0","route":"host: DeclareIntegralPeriod","subcase":"non_integral_period"}
+{"code":109,"kind":"route","phase":"WK0","route":"host: DeclareIntegralPeriod","subcase":"non_positive_period"}
+{"code":109,"kind":"route","phase":"WK0","route":"retry: NarrowDomain","subcase":"sim_time_overflow"}
+{"code":110,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":111,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":112,"kind":"route","phase":"M1","route":"retry: SupplyInput assay","subcase":null}
+{"code":112,"kind":"route","phase":"WK0","route":"host: None","subcase":"grade_token_bare_name"}
+{"code":113,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":113,"kind":"route","phase":"M1","route":"retry: NarrowClaim same_test_method","subcase":"method_observable_mismatch"}
+{"code":114,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":115,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":116,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":201,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":201,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":"zero_testable_redundancy"}
+{"code":202,"kind":"route","phase":"M0","route":"retry: SupplyInput lane","subcase":null}
+{"code":203,"kind":"route","phase":"M1","route":"retry: SupplyInput uncertainty","subcase":null}
+{"code":204,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":205,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":205,"kind":"route","phase":"M1","route":"retry: NarrowClaim determined_contrast","subcase":"intervention_model_missing"}
+{"code":206,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":null}
+{"code":206,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"attempt_budget_exhausted"}
+{"code":206,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"calibration_not_positively_qualified"}
+{"code":206,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"reset_without_change_point"}
+{"code":206,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"sampling_model_undeclared"}
+{"code":207,"kind":"route","phase":"M0","route":"retry: AttachAdmissibleClaimOrRemoveDecisiveness","subcase":null}
+{"code":208,"kind":"route","phase":"M0","route":"retry: AttachAdmissibleClaimOrRemoveDecisiveness","subcase":null}
+{"code":208,"kind":"route","phase":"M0","route":"retry: SupplyInput lanes","subcase":"lane_set_empty"}
+{"code":209,"kind":"route","phase":"M0","route":"retry: SupplyInput licensed_table_hook","subcase":null}
+{"code":210,"kind":"route","phase":"M1","route":"verb: investigate_open","subcase":null}
+{"code":211,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":211,"kind":"route","phase":"M1","route":"retry: SupplyInput canonical_feasible_witness","subcase":"canonical_feasible_witness_missing"}
+{"code":211,"kind":"route","phase":"M1","route":"host: None","subcase":"dual_unproved"}
+{"code":211,"kind":"route","phase":"M1","route":"host: None","subcase":"mip_gap_open"}
+{"code":212,"kind":"route","phase":"M0","route":"retry: SupplyInput claim","subcase":null}
+{"code":212,"kind":"route","phase":"M0","route":"retry: SupplyInput assay","subcase":"assay_missing"}
+{"code":212,"kind":"route","phase":"M1","route":"retry: SupplyInput theta_digest","subcase":"class_label_before_threshold_digest"}
+{"code":212,"kind":"route","phase":"M0","route":"retry: SupplyInput independent_holdout","subcase":"holdout_not_independent"}
+{"code":212,"kind":"route","phase":"M0","route":"retry: SupplyInput transition_evidence","subcase":"lifecycle_transition_unevidenced"}
+{"code":212,"kind":"route","phase":"M0","route":"retry: NarrowClaim validation_scope","subcase":"outside_validation_scope"}
+{"code":213,"kind":"route","phase":"M0","route":"retry: SupplyInput calibration","subcase":null}
+{"code":213,"kind":"route","phase":"M0","route":"retry: SupplyInput scoring_contract","subcase":"bias_link_inadmissible"}
+{"code":213,"kind":"route","phase":"M4","route":"retry: SupplyInput truth_coupling","subcase":"hypothesis_coupling_outside_dev"}
+{"code":213,"kind":"route","phase":"M0","route":"retry: SupplyInput scoring_contract","subcase":"predictive_representation_malformed"}
+{"code":213,"kind":"route","phase":"M0","route":"retry: SupplyInput scoring_contract","subcase":"scoring_contract_missing"}
+{"code":214,"kind":"route","phase":"M0","route":"retry: AttachAdmissibleClaimOrRemoveDecisiveness","subcase":null}
+{"code":215,"kind":"route","phase":"M1","route":"retry: ResolveOrAcknowledgeGap","subcase":null}
+{"code":301,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":301,"kind":"route","phase":"M1","route":"act: HA-OWNER-RULING","subcase":"board_not_public"}
+{"code":301,"kind":"route","phase":"M2-PILOT","route":"act: HA-COUNSEL-REVIEW","subcase":"competing_tenant_shared_digest"}
+{"code":301,"kind":"route","phase":"M0","route":"verb: grant sign","subcase":"diagnostic_visibility_denied"}
+{"code":302,"kind":"route","phase":"M0","route":"verb: grant sign","subcase":null}
+{"code":302,"kind":"route","phase":"M0","route":"retry: SupplyInput class","subcase":"class_misdeclared"}
+{"code":302,"kind":"route","phase":"M0","route":"host: None","subcase":"class_served_by_other_verifier"}
+{"code":302,"kind":"route","phase":"M4","route":"host: None","subcase":"no_delegation_act"}
+{"code":303,"kind":"route","phase":"M0","route":"act: HA-TOKEN-PRESENT","subcase":null}
+{"code":303,"kind":"route","phase":"M0","route":"host: None","subcase":"presence_step_missing"}
+{"code":304,"kind":"route","phase":"M0","route":"verb: grant sign","subcase":null}
+{"code":304,"kind":"route","phase":"M0","route":"act: HA-ROW-REATTEST","subcase":"authority_row_not_current"}
+{"code":304,"kind":"route","phase":"M0","route":"act: HA-OWNER-RULING","subcase":"custody_adr_missing"}
+{"code":304,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"epoch_stale"}
+{"code":304,"kind":"route","phase":"WK0","route":"act: HA-OWNER-RULING","subcase":"freeze_without_ruling"}
+{"code":304,"kind":"route","phase":"M0","route":"host: None","subcase":"key_class_not_durable"}
+{"code":305,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":null}
+{"code":306,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":null}
+{"code":306,"kind":"route","phase":"M0","route":"verb: state_query","subcase":"reservation_conflict"}
+{"code":307,"kind":"route","phase":"M0","route":"act: HA-SUSPENSION-RELEASE","subcase":null}
+{"code":308,"kind":"route","phase":"M0","route":"act: HA-SOD-WITNESS","subcase":null}
+{"code":309,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":310,"kind":"route","phase":"M0","route":"verb: grant sign","subcase":null}
+{"code":311,"kind":"route","phase":"M0","route":"act: HA-APPROVER-BUDGET","subcase":null}
+{"code":311,"kind":"route","phase":"M0","route":"act: HA-APPROVER-BUDGET","subcase":"planned_card_rate_over_budget"}
+{"code":312,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":null}
+{"code":312,"kind":"route","phase":"M2","route":"act: HA-POLICY-ACTIVATE","subcase":"policy_not_deployed"}
+{"code":314,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":314,"kind":"route","phase":"M1","route":"host: None","subcase":"planner_fitted_at_truth_theta"}
+{"code":401,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":null}
+{"code":401,"kind":"route","phase":"M0","route":"host: None","subcase":"gym_sis_move"}
+{"code":401,"kind":"route","phase":"M1","route":"host: None","subcase":"probe_effect_to_live_sink"}
+{"code":402,"kind":"route","phase":"M0","route":"act: HA-MOC-APPROVE","subcase":null}
+{"code":403,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":403,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":"coverage_exhausted"}
+{"code":403,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":"stale_quality_generation"}
+{"code":404,"kind":"route","phase":"M1","route":"verb: effect_prepare --class","subcase":null}
+{"code":405,"kind":"route","phase":"M0","route":"retry: SupplyInput feasibility_witness","subcase":null}
+{"code":405,"kind":"route","phase":"M1","route":"verb: plan_solve","subcase":"loss_matrix_unsimulated"}
+{"code":405,"kind":"route","phase":"M1","route":"verb: plan_solve","subcase":"simulate_skipped_with_effect"}
+{"code":407,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":null}
+{"code":408,"kind":"route","phase":"M0","route":"act: HA-REGULATED-SIGN","subcase":null}
+{"code":409,"kind":"route","phase":"M4","route":"act: HA-HOURS-EXCEPTION","subcase":null}
+{"code":410,"kind":"route","phase":"M4","route":"retry: SupplyInput qualified_assignee","subcase":null}
+{"code":411,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":411,"kind":"route","phase":"M0","route":"retry: ResolveEffectFirst","subcase":"obligation_queue_overflow"}
+{"code":501,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":502,"kind":"route","phase":"WK0","route":"retry: Reanchor","subcase":null}
+{"code":502,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":"render_anchor_mismatch"}
+{"code":502,"kind":"route","phase":"M0","route":"retry: SupplyInput migration_record","subcase":"schema_change_without_migration"}
+{"code":505,"kind":"route","phase":"WK0","route":"retry: SupplyInput canonical_body","subcase":null}
+{"code":505,"kind":"route","phase":"WK0","route":"host: None","subcase":"derived_id_mismatch"}
+{"code":505,"kind":"route","phase":"WK0","route":"host: None","subcase":"mid_log_corruption"}
+{"code":506,"kind":"route","phase":"WK0","route":"retry: SupplyInput input","subcase":null}
+{"code":506,"kind":"route","phase":"WK0","route":"retry: SupplyInput store_locator","subcase":"scratch_store_designated"}
+{"code":506,"kind":"route","phase":"WK0","route":"retry: SupplyInput store_locator","subcase":"store_designation_insufficient"}
+{"code":508,"kind":"route","phase":"WK0","route":"host: ObtainRights","subcase":null}
+{"code":508,"kind":"route","phase":"M0","route":"host: ObtainRights","subcase":"check_licence_taint"}
+{"code":508,"kind":"route","phase":"WK0","route":"host: ObtainRights","subcase":"use_action_not_granted"}
+{"code":508,"kind":"route","phase":"WK0","route":"host: ObtainRights","subcase":"use_grant_missing"}
+{"code":509,"kind":"route","phase":"WK0","route":"host: None","subcase":null}
+{"code":509,"kind":"route","phase":"M0","route":"host: None","subcase":"check_licence_no_fit"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":null}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"assay"}
+{"code":510,"kind":"route","phase":"M3","route":"retry: Reanchor","subcase":"exercise_on_unrevealed_info"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"gym_read"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"observation"}
+{"code":510,"kind":"route","phase":"M1","route":"host: None","subcase":"prediction_receipt_late"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"registration"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"rule_edition"}
+{"code":510,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"scored_output_as_input"}
+{"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"threshold_changed_after_fit"}
+{"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"tree_conditioned_on_unavailable_info"}
+{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"vintage_not_observed"}
+{"code":511,"kind":"route","phase":"M0","route":"retry: SupplyInput original_text_cell","subcase":null}
+{"code":511,"kind":"route","phase":"WK0","route":"retry: SupplyInput original_text_cell","subcase":"strict_string_parse"}
+{"code":512,"kind":"route","phase":"M0","route":"host: ObtainRights","subcase":null}
+{"code":512,"kind":"route","phase":"M0","route":"host: ObtainRights","subcase":"check_licence_pack_refused"}
+{"code":513,"kind":"route","phase":"WK0","route":"host: None","subcase":null}
+{"code":514,"kind":"route","phase":"WK0","route":"host: None","subcase":null}
+{"code":601,"kind":"route","phase":"M0","route":"host: RerunOnAdmittedCatalogue","subcase":null}
+{"code":601,"kind":"route","phase":"M0","route":"host: None","subcase":"auditor_not_independent"}
+{"code":601,"kind":"route","phase":"M0","route":"retry: SupplyInput close_reason","subcase":"close_reason_malformed"}
+{"code":601,"kind":"route","phase":"M0","route":"host: RerunOnAdmittedCatalogue","subcase":"gate_run_scope_mismatch"}
+{"code":601,"kind":"route","phase":"M0","route":"host: RerunOnAdmittedCatalogue","subcase":"receipt_transplanted"}
+{"code":601,"kind":"route","phase":"WK0","route":"host: None","subcase":"same_machine_rehash"}
+{"code":602,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":603,"kind":"route","phase":"M0","route":"host: RerunOnAdmittedCatalogue","subcase":null}
+{"code":605,"kind":"route","phase":"M0","route":"retry: NarrowClaim qualified_determinism_class","subcase":null}
+{"code":606,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":606,"kind":"route","phase":"M2","route":"host: None","subcase":"executable_arbitrage_in_world"}
+{"code":607,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":701,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":702,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":702,"kind":"route","phase":"M1","route":"retry: SupplyInput recon_run_receipt","subcase":"model_update_receipt_missing"}
+{"code":702,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":"move_batch_over_cap"}
+{"code":702,"kind":"route","phase":"M1","route":"verb: sitrep","subcase":"same_tick_conflict"}
+{"code":703,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":703,"kind":"route","phase":"M1","route":"host: None","subcase":"admin_verb_not_in_projection"}
+{"code":703,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":"critic_only_in_confirmation"}
+{"code":704,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":704,"kind":"route","phase":"M1","route":"verb: plan_solve","subcase":"avoidability_witness_missing"}
+{"code":704,"kind":"route","phase":"M1","route":"retry: SupplyInput credits","subcase":"credit_vintage_ineligible"}
+{"code":704,"kind":"route","phase":"M1","route":"retry: SupplyInput credits","subcase":"deficit_carry_prohibited"}
+{"code":704,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":"position_limit_exceeded"}
+{"code":705,"kind":"route","phase":"M1","route":"verb: confirm_commit","subcase":null}
+{"code":705,"kind":"route","phase":"M1","route":"retry: SupplyInput lineage","subcase":"lineage_mismatch"}
+{"code":705,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"studydecl_not_frozen"}
+{"code":706,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":707,"kind":"route","phase":"M1","route":"retry: SupplyInput fixed_slot","subcase":null}
+{"code":709,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":710,"kind":"route","phase":"M1","route":"retry: RaiseWorkBudget","subcase":null}
+{"code":711,"kind":"route","phase":"M1","route":"retry: SupplyInput trigger_or_expiry","subcase":null}
+{"code":712,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":713,"kind":"route","phase":"M1","route":"verb: entrant_register --training-cutoff","subcase":null}
+{"code":714,"kind":"route","phase":"M1","route":"retry: NarrowClaim model_conditional","subcase":null}
+{"code":714,"kind":"route","phase":"M1","route":"retry: SupplyInput decision_only","subcase":"lever_rung_unqualified"}
+{"code":715,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":null}
+{"code":715,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"control_mean_population_mismatch"}
+{"code":715,"kind":"route","phase":"M1","route":"host: None","subcase":"foil_out_of_lever_scope"}
+{"code":715,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":"lane_not_served"}
+{"code":715,"kind":"route","phase":"M4","route":"host: None","subcase":"person_ranking_without_intervals"}
+{"code":715,"kind":"route","phase":"M5","route":"verb: study_declare","subcase":"reference_casts_not_equivalent"}
+{"code":715,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"study_parameter_undeclared"}
+{"code":715,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"two_family_tilt"}
+{"code":716,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":717,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":718,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":719,"kind":"route","phase":"M1","route":"host: UseAttestedOsEntropy","subcase":null}
+{"code":719,"kind":"route","phase":"WK0","route":"host: UseAttestedOsEntropy","subcase":"runtime_entropy_mismatch"}
+{"code":801,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":802,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":803,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":803,"kind":"route","phase":"M1","route":"host: FixBasisMap","subcase":"incidence_basis_conflict"}
+{"code":804,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":804,"kind":"route","phase":"M1","route":"retry: SupplyInput interior_slope","subcase":"interior_slope_invalid"}
+{"code":804,"kind":"route","phase":"M1","route":"retry: SupplyInput regime_law","subcase":"regime_law_not_embeddable"}
+{"code":812,"kind":"route","phase":"M1","route":"retry: SupplyInput rule_parameter","subcase":null}
+{"code":813,"kind":"route","phase":"M1","route":"act: HA-SANCTIONS-REVIEW","subcase":null}
+{"code":813,"kind":"route","phase":"M1","route":"act: HA-SANCTIONS-REVIEW","subcase":"sanctions_ownership_unresolved"}
+{"code":821,"kind":"route","phase":"M1","route":"retry: SupplyInput contract_terms","subcase":null}
+{"code":821,"kind":"route","phase":"M1","route":"retry: SupplyInput contract_family","subcase":"contract_family_field_inapplicable"}
+{"code":821,"kind":"route","phase":"M1","route":"retry: SupplyInput customer_qualification","subcase":"customer_qualification_missing"}
+{"code":821,"kind":"route","phase":"M3","route":"retry: SupplyInput exchange_position","subcase":"exchange_id_missing"}
+{"code":821,"kind":"route","phase":"M3","route":"retry: SupplyInput lcm_bounds","subcase":"lcm_bounds_missing"}
+{"code":821,"kind":"route","phase":"M3","route":"host: None","subcase":"rin_eligibility_not_derived"}
+{"code":821,"kind":"route","phase":"M3","route":"retry: SupplyInput lifecycle_cause","subcase":"rin_lifecycle_cause_missing"}
+{"code":821,"kind":"route","phase":"M1","route":"retry: SupplyInput trading_effect_tags","subcase":"trading_effect_tags_missing"}
+{"code":822,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":831,"kind":"route","phase":"M3","route":"host: None","subcase":null}
+{"code":832,"kind":"route","phase":"M3","route":"verb: investigate_open","subcase":null}
+{"code":832,"kind":"route","phase":"M3","route":"verb: investigate_open","subcase":"title_drift_at_close"}
+{"code":841,"kind":"route","phase":"M3","route":"retry: SupplyInput cure_path","subcase":null}
+{"code":841,"kind":"route","phase":"M3","route":"retry: SupplyInput intraday_line","subcase":"intraday_liquidity_breach"}
+{"code":851,"kind":"route","phase":"M1","route":"verb: investigate_open","subcase":null}
+{"code":852,"kind":"route","phase":"M4","route":"host: None","subcase":null}
+{"code":901,"kind":"route","phase":"WK0","route":"host: UseAdmittedPin","subcase":null}
+{"code":902,"kind":"route","phase":"WK0","route":"retry: SupplyInput input","subcase":null}
+{"code":902,"kind":"route","phase":"WK0","route":"host: None","subcase":"canonical_decode_rejected"}
+{"code":902,"kind":"route","phase":"WK0","route":"host: None","subcase":"registry_load_rejected"}
+{"code":902,"kind":"route","phase":"M5","route":"retry: NarrowDomain","subcase":"w2_site_count_out_of_range"}
+{"code":903,"kind":"route","phase":"WK0","route":"retry: RaiseWorkBudget","subcase":null}
+{"code":904,"kind":"route","phase":"WK0","route":"retry: Reanchor","subcase":null}
+{"code":905,"kind":"route","phase":"WK0","route":"retry: ResolveEffectFirst","subcase":null}
+{"code":911,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":912,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":913,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":914,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":915,"kind":"route","phase":"WK0","route":"host: RerunOnAdmittedCatalogue","subcase":null}
+{"code":916,"kind":"route","phase":"M0","route":"retry: SupplyInput species_crosswalk","subcase":null}
+{"code":917,"kind":"route","phase":"M0","route":"retry: NarrowClaim attributed_lump","subcase":null}
+{"code":917,"kind":"route","phase":"M0","route":"host: FixBasisMap","subcase":"isomer_class_kind_mismatch"}
+{"code":917,"kind":"route","phase":"M0","route":"retry: NarrowClaim attributed_lump","subcase":"lump_bound_as_molecule"}
+{"code":918,"kind":"route","phase":"M0","route":"host: None","subcase":null}
+{"code":919,"kind":"route","phase":"WK0","route":"retry: SupplyInput job_budget","subcase":null}
+{"code":921,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":922,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":923,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":924,"kind":"route","phase":"M0","route":"retry: SupplyInput transform","subcase":null}
+{"code":924,"kind":"route","phase":"M0","route":"retry: SupplyInput transform","subcase":"energy_reference_mismatch"}
+{"code":925,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":926,"kind":"route","phase":"M1","route":"retry: NarrowClaim model_conditional","subcase":null}
+{"code":927,"kind":"route","phase":"M1","route":"host: SourceBinaryInteraction","subcase":null}
+{"code":931,"kind":"route","phase":"M1","route":"retry: RaiseWorkBudget","subcase":null}
+{"code":932,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":933,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":933,"kind":"route","phase":"M1","route":"retry: SupplyInput execution_projection","subcase":"execution_projection_missing"}
+{"code":934,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":null}
+{"code":935,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":941,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":942,"kind":"route","phase":"M1","route":"retry: SupplyInput initial_state","subcase":null}
+{"code":943,"kind":"route","phase":"M1","route":"retry: NarrowDomain","subcase":null}
+{"code":944,"kind":"route","phase":"M0","route":"host: DeclarePrecedence","subcase":null}
+{"code":951,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":952,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":953,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":null}
+{"code":954,"kind":"route","phase":"M1","route":"verb: investigate_open","subcase":null}
+{"code":955,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":956,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+{"code":957,"kind":"route","phase":"M1","route":"host: None","subcase":null}
+212.transfer_validation_expired route_unresolved: raised from M0: offers study_declare; `study_declare` is installed only from M1
+{"code":212,"detail":"raised from M0: offers study_declare; `study_declare` is installed only from M1","kind":"finding","rule":"route_unresolved","subcase":"transfer_validation_expired"}
+212.transfer_validation_missing route_unresolved: raised from M0: offers study_declare; `study_declare` is installed only from M1
+{"code":212,"detail":"raised from M0: offers study_declare; `study_declare` is installed only from M1","kind":"finding","rule":"route_unresolved","subcase":"transfer_validation_missing"}
+313 route_unresolved: raised from M0: offers investigate_open; `investigate_open` is installed only from M1
+{"code":313,"detail":"raised from M0: offers investigate_open; `investigate_open` is installed only from M1","kind":"finding","rule":"route_unresolved","subcase":null}
+406 route_unresolved: raised from M0: offers plan_solve | whatif | sandbox_step; `plan_solve` is installed only from M1; `whatif` is installed only from M2; `sandbox_step` is installed only from M2
+{"code":406,"detail":"raised from M0: offers plan_solve | whatif | sandbox_step; `plan_solve` is installed only from M1; `whatif` is installed only from M2; `sandbox_step` is installed only from M2","kind":"finding","rule":"route_unresolved","subcase":null}
+715.operating_characteristic_undeclared route_unresolved: raised from M0: offers study_declare; `study_declare` is installed only from M1
+{"code":715,"detail":"raised from M0: offers study_declare; `study_declare` is installed only from M1","kind":"finding","rule":"route_unresolved","subcase":"operating_characteristic_undeclared"}
+{"acts":"./registries/human_acts.toml","by_rule":{"route_unresolved":5},"findings":5,"kind":"summary","lint":"xtask lint fix-routes","refusals":"./registries/refusals.toml","resolved":262,"verbs":"tests/fixtures/bd_031/routes/verbs.toml"}

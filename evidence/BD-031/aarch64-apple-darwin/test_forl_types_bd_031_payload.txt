@@ -1,0 +1,18 @@
+# command: cargo test -p forl-types --test bd_031_payload --locked -j 8 -- --nocapture --test-threads 1
+# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.20s
+     Running tests/bd_031_payload.rs ($CARGO_TARGET_DIR/debug/build/forl-types/3f6c9fe766bd45bf/out/bd_031_payload-3f6c9fe766bd45bf)
+
+running 9 tests
+test a_supplied_fix_must_carry_out_the_registered_remedy ... ok
+test bd_029_errors_convert_into_payloads_with_their_registered_remedy ... ok
+test json_strings_round_trip_escapes_and_astral_characters ... ok
+test json_text_is_parsed_strictly ... ok
+test malformed_payloads_are_refused_with_their_cause ... ok
+test subcase_and_registry_row_must_agree ... ok
+test the_canonical_form_is_the_compact_rendering_only ... ok
+test the_catalogue_check_accepts_the_four_section_41_8_payloads ... ok
+test the_four_section_41_8_payloads_parse_and_render_as_written ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
