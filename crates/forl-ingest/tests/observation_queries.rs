@@ -446,7 +446,7 @@ fn folded_aliases_need_their_actual_grants_and_never_shed_retained_rights() {
     original.scope.vintages = VintageRange::Listed(BTreeSet::from([vintage("original")]));
     let original = UseGrant::new(original).unwrap();
     let historical = h
-        .read_with(&fixture.query(150, 202), &[original.clone()], &[])
+        .read_with(&fixture.query(150, 202), std::slice::from_ref(&original), &[])
         .unwrap();
     assert_eq!(historical.support().len(), 1);
     assert!(
@@ -465,7 +465,7 @@ fn folded_aliases_need_their_actual_grants_and_never_shed_retained_rights() {
     let before = h.ledger.clone();
     assert_eq!(
         code(
-            &h.read_with(&fixture.query(150, 302), &[original.clone()], &[])
+            &h.read_with(&fixture.query(150, 302), std::slice::from_ref(&original), &[])
                 .unwrap_err()
         ),
         508
