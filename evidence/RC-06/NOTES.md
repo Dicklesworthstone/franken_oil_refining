@@ -19,5 +19,8 @@ The page is `docs/forecast/round_1_results.md`. The scores were appended once to
   `PubliclyAvailableAtTime`, and no first sight is claimed.
 - **Frozen bytes.** One digest over all registrations, receipts, preregistration files and tokens is the same before and
   after the run (step 5).
+- **OpenSSL on the second host.** The timestamp check accepts only OpenSSL 4.1.0. That host has 3.6.5, so the replay used
+  a copy of the first machine's 4.1.0 build, with its config, through `FORL_OPENSSL`. Its first two attempts stopped at
+  step 1 for want of the right version and then of the config file.
 - **Not independent code.** The replay runs the same scripts on a second machine. A second implementation, written from
   the rules alone, is RC-25.
