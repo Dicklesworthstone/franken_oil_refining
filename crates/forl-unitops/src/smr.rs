@@ -7,7 +7,8 @@
 //! inert dilution, participates in the equilibrium calculation. There is no
 //! implicit steam, hydrogen, carbon sink, Gibbs call or furnace-fuel source.
 //!
-//! The fitted log(Kp) laws and their reference pressure are explicit card data.
+//! The log(Kp) laws and their reference pressure are explicit card data;
+//! `LogEquilibriumConstant::from_gas_data` takes them from published data.
 //! Carbon deposition, nonideal fugacity, catalyst kinetics, combustion and a
 //! separately staged shift train require other models. This is OneHost model
 //! generation followed by exact molecular accounting, not qualification.
@@ -18,6 +19,8 @@ use forl_balance::closure::StreamReactionError;
 use forl_balance::{ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
 use forl_qty::det;
 use forl_stream::{ComponentIx, ComponentLayout, InventoryError, MaterialAmount, StreamInventory};
+pub use forl_thermo_bridge::gas::REFERENCE_PRESSURE_PA;
+use forl_thermo_bridge::gas::{GasData, GasError};
 use forl_types::{Digest32, Encoder, HostScope, UnitCardRef};
 use std::collections::BTreeSet;
 
@@ -50,6 +53,32 @@ pub struct LogEquilibriumConstant {
     pub reference_temperature_k: f64,
     pub log_k_at_reference: f64,
     pub inverse_temperature_coefficient_k: f64,
+}
+
+/// CH4 + H2O <=> CO + 3 H2, then CO + H2O <=> CO2 + H2: the order of [`SmrCard`]'s constants.
+pub const REACTIONS: [[(&str, i128); 4]; 2] = [
+    [("CH4", -1), ("H2O", -1), ("CO", 1), ("H2", 3)],
+    [("CO", -1), ("H2O", -1), ("CO2", 1), ("H2", 1)],
+];
+
+impl LogEquilibriumConstant {
+    /// Both constants from published gas data, on the reference pressure [`REFERENCE_PRESSURE_PA`]: for each reaction the
+    /// line in 1/T through ln Kp at the two ends of `temperature_k`. `tests/plant_smr.rs` bounds how far the line strays
+    /// from the data in between.
+    pub fn from_gas_data(gas: &GasData, temperature_k: [f64; 2]) -> Result<[Self; 2], GasError> {
+        let [low, high] = temperature_k;
+        let law = |reaction: &[(&str, i128)]| -> Result<Self, GasError> {
+            let log_k_at_reference = gas.log_k(low, reaction)?;
+            Ok(Self {
+                reference_temperature_k: low,
+                log_k_at_reference,
+                inverse_temperature_coefficient_k: (gas.log_k(high, reaction)?
+                    - log_k_at_reference)
+                    / (1.0 / low - 1.0 / high),
+            })
+        };
+        Ok([law(&REACTIONS[0])?, law(&REACTIONS[1])?])
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

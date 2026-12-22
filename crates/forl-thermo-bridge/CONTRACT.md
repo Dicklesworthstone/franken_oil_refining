@@ -8,7 +8,13 @@ Typed extensive enthalpy terms (`FormationEnthalpy`, `SensibleEnthalpy`, `Residu
 
 ## Current status
 
-Provisional K1 bridge implementing declared-reference extensive enthalpy terms and synthetic property helpers over `forl-qty`, `forl-stream`, and `forl-types`. Upstream `fs-thermochem` integration waits on FrankenSim two-ISA leaf closure (`BD-028` / `BD-039`).
+Provisional K1 bridge: declared-reference extensive enthalpy terms, and property helpers that take their constants from the caller.
+
+`gas` is the first link to FrankenSim's `fs-thermochem`, at the revision whose closure passed on both architectures (`evidence/BD-028`). `GasData::gri30` holds the 53 species of GRI-Mech 3.0 with their published NASA polynomials. It gives the gas of least Gibbs energy at a temperature and pressure, enthalpies with heats of formation, and ln Kp of any balanced reaction. It is an ideal gas: no solid carbon, liquid water or sulfur species. Outside 300 to 3000 K it refuses 106; an equilibrium that does not close refuses 107. Results are one-host (§55.2).
+
+BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
+
+    cargo test --locked -p forl-thermo-bridge --test gas
 
 ## Invariants
 
@@ -25,6 +31,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/solid.rs", "src/vapor_pressure.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/solid.rs", "src/vapor_pressure.rs"] },
 ]
 ```

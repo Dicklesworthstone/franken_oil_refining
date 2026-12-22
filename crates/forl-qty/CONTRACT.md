@@ -17,7 +17,7 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 
 - `#![forbid(unsafe_code)]` at crate root (L-11).
 - S0 no-IO rule (L-2): pure types and deterministic arithmetic only; no filesystem, network, clock, or RNG access.
-- Sole importer of `fs-qty` (`xtask lint deps` L-4; upstream `fs-qty` link waits on BD-028/BD-039 two-ISA leaf closure).
+- Sole importer of `fs-qty` (`xtask lint deps` L-4), linked at the FrankenSim revision whose closure passed on both architectures (`evidence/BD-028`). `fs_boundary` re-exports the three types `forl-thermo-bridge` hands to `fs-thermochem`, and nothing else.
 - FORL dependencies: `forl-types` only (§60.3).
 
 ## Budget
@@ -32,5 +32,6 @@ families = [
   { name = "unit_core", paths = ["src/unit.rs"], forbid_imports = ["volume", "exact"] },
   { name = "volume", paths = ["src/volume.rs"] },
   { name = "exact", paths = ["src/exact.rs"] },
+  { name = "fs_boundary", paths = ["src/fs_boundary.rs"] },
 ]
 ```

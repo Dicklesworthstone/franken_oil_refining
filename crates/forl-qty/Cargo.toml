@@ -12,6 +12,7 @@ forl-types = { workspace = true }
 # FrankenSim at C, the one revision whose BD-028 leaf closure passes on native aarch64 and x86-64
 # (evidence/BD-028/closure-C-3a08c11013; plan §59.2-§59.3: one admitted FS revision for every fs crate).
 fs-math = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "3a08c110133de5a4a1ea29dd11e98ae9df349c22" }
+fs-qty = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "3a08c110133de5a4a1ea29dd11e98ae9df349c22" }
 
 [lints]
 workspace = true

@@ -670,10 +670,14 @@ Seventeen regression sources cover the plan's exact FX-EDR-20 material case,
 an independently constructed equilibrium, reverse reactions, throughput scaling,
 pressure, inert dilution, approach temperature, pressure-reference changes,
 fractional carries, bounded work, grain failures, card identity, energy and
-independent molecular audits. They have not been executed in this session.
-Run them on an authorized RCH worker or DSR build host:
+independent molecular audits:
 
     cargo test --locked -p forl-unitops --test smr --test network_smr
+
+`LogEquilibriumConstant::from_gas_data` takes both constants from published gas
+data through `forl-thermo-bridge::gas`. `tests/plant_smr.rs` compares the card
+with FrankenSim's Gibbs solver and with a working plant. Those regressions use
+invented constants on purpose; new cards should use the gas data.
 
 This provisional BD-117.1 slice accepts supplied characterization. No calibrated
 SMR performance, furnace efficiency, cross-ISA qualification or bead closure is
@@ -1252,6 +1256,33 @@ PV, for stored energy via U = H − PV, and for heat via the first law. Material
 quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
+
+## Checks against operating plants
+
+`tests/fixtures/plant/` holds figures printed in public papers about real units. `sources.tsv` names each paper with its
+address, licence, size and SHA-256. `figures.tsv` gives each number as printed, its unit, its kind and its page. A
+`measured` figure comes from the plant, a `design` figure from its data sheet, and a `simulated` or `predicted` figure
+from the authors' own model. Only measured figures can score a model here.
+
+`python3 scripts/plant/check_figures.py --papers DIR --fetch` downloads the papers, compares their bytes and finds each
+number on its page. The papers are not stored in this repository.
+
+| Unit | Plant | Model | Result |
+|---|---|---|---|
+| Delayed coker | Three refineries of the University of Tulsa project (2002) | `volk_2002_yields` | Mean error 1.1 wt% liquid, 1.2 coke, 1.4 gas. The older rule, `gary_handwerk_yields`, misses by 10.0, 7.8 and 2.2 |
+| Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
+
+The limits:
+
+- The coker's authors set their three industrial factors on these refineries, so the first row shows that FORL carries the
+  correlation, not that it predicts an unseen plant. A fourth refinery at 50 to 55 psig is outside the correlation's range
+  and is refused. Refinery 3's drum pressure is printed as 35 to 50 psig; 40 reproduces the authors' own prediction, so the
+  test uses 40.
+- The reformer paper's own outlet percentages add up to 102.35, so no comparison with them can be closer than about two
+  points.
+- FORL's reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
+
+    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr -- --nocapture
 
 ## Module Charter (L-9)
 

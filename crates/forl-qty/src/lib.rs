@@ -5,6 +5,7 @@
 pub use fs_math::det;
 
 mod exact;
+pub mod fs_boundary;
 mod unit;
 mod volume;
 

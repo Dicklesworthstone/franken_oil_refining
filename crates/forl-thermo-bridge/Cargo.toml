@@ -10,6 +10,8 @@ repository.workspace = true
 [dependencies]
 forl-qty.workspace = true
 forl-stream.workspace = true
+# FrankenSim at C, the revision whose closure passed on both architectures (evidence/BD-028; plan §59.3: one revision).
+fs-thermochem = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "3a08c110133de5a4a1ea29dd11e98ae9df349c22" }
 
 [dev-dependencies]
 forl-balance = { path = "../forl-balance" }
