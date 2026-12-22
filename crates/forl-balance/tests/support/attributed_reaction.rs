@@ -1,3 +1,8 @@
+#![allow(
+    dead_code,
+    reason = "each test that includes this module uses its own part of it"
+)]
+
 use forl_balance::ReactionColumn;
 use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};

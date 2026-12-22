@@ -574,7 +574,7 @@ fn port_adapters_are_sampled_once_for_connections_and_unit_audits() {
     let receipt = audit_plant_energy(PlantEnergyStep {
         step: SimTimeNs(0),
         reference: reference(),
-        expected_units: &[name.clone()],
+        expected_units: std::slice::from_ref(&name),
         units: &units,
         links: &[link("A", "A")],
         boundary: EnergyBoundary::default(),
