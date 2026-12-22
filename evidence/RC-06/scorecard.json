@@ -1,0 +1,1293 @@
+{
+ "as_of": "2026-12-22T13:17:39Z",
+ "by_author": [
+  {
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "by_status": {
+    "DescriptiveFirstRelease": 11,
+    "PendingFirstReleaseEvidence": 3
+   },
+   "registrations_considered": 14
+  }
+ ],
+ "by_status": {
+  "DescriptiveFirstRelease": 11,
+  "PendingFirstReleaseEvidence": 3
+ },
+ "common_question_comparisons": [
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 1,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "2.389333333333333333333333333",
+   "mean_entrant_minus_baseline": "-0.3348333333333333333333333333",
+   "missing": 0,
+   "observed": 1,
+   "offered_questions": 1,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 1",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 1,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "2.694708333333333333333333333",
+   "mean_entrant_minus_baseline": "1.396625",
+   "missing": 0,
+   "observed": 1,
+   "offered_questions": 1,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 2",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 1,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "0.9840416666666666666666666667",
+   "mean_entrant_minus_baseline": "-0.137125",
+   "missing": 0,
+   "observed": 1,
+   "offered_questions": 1,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 3",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 1,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "2.39175",
+   "mean_entrant_minus_baseline": "0.3953333333333333333333333333",
+   "missing": 0,
+   "observed": 1,
+   "offered_questions": 1,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 4",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 1,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "8.482333333333333333333333333",
+   "mean_entrant_minus_baseline": "6.541416666666666666666666667",
+   "missing": 0,
+   "observed": 1,
+   "offered_questions": 1,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 5",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 3,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "1426.469469568304543946705151",
+   "mean_entrant_minus_baseline": "-444.9371286319436111650323708",
+   "missing": 0,
+   "observed": 3,
+   "offered_questions": 3,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 2",
+   "score_version": "1",
+   "unit": "thousand barrels"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 3,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "mean_completed_crps": "3992.031847714585033200792750",
+   "mean_entrant_minus_baseline": "2001.719486936870883498966616",
+   "missing": 0,
+   "observed": 3,
+   "offered_questions": 3,
+   "outcome_basis": "PublisherReleaseWindow",
+   "pending": 0,
+   "primary_baseline": "SeasonalNaive",
+   "region": "PADD 3",
+   "score_version": "1",
+   "unit": "thousand barrels"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 0,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F3",
+   "horizon_weeks": 8,
+   "lead": "Forecast",
+   "mean_completed_crps": null,
+   "mean_entrant_minus_baseline": null,
+   "missing": 0,
+   "observed": 0,
+   "offered_questions": 1,
+   "outcome_basis": "Pending",
+   "pending": 1,
+   "primary_baseline": "Persistence",
+   "region": "Ontario",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 0,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F3",
+   "horizon_weeks": 8,
+   "lead": "Forecast",
+   "mean_completed_crps": null,
+   "mean_entrant_minus_baseline": null,
+   "missing": 0,
+   "observed": 0,
+   "offered_questions": 1,
+   "outcome_basis": "Pending",
+   "pending": 1,
+   "primary_baseline": "Persistence",
+   "region": "Quebec & Eastern Canada",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "abstained": 0,
+   "ambiguous": 0,
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "author_filled": 0,
+   "baseline_filled": 0,
+   "excluded_only": 0,
+   "family": "F3",
+   "horizon_weeks": 8,
+   "lead": "Forecast",
+   "mean_completed_crps": null,
+   "mean_entrant_minus_baseline": null,
+   "missing": 0,
+   "observed": 0,
+   "offered_questions": 1,
+   "outcome_basis": "Pending",
+   "pending": 1,
+   "primary_baseline": "Persistence",
+   "region": "Western Canada",
+   "score_version": "1",
+   "unit": "percent"
+  }
+ ],
+ "comparisons": [
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "baseline": "Persistence",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "matched_questions": 5,
+   "mean_baseline_crps": "1.858296240601503759398496241",
+   "mean_crps": "3.388433333333333333333333333",
+   "mean_entrant_minus_baseline": "1.530137092731829573934837093",
+   "outcome_basis": "PublisherReleaseWindow",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "baseline": "SeasonalNaive",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "matched_questions": 5,
+   "mean_baseline_crps": "1.81615",
+   "mean_crps": "3.388433333333333333333333333",
+   "mean_entrant_minus_baseline": "1.572283333333333333333333333",
+   "outcome_basis": "PublisherReleaseWindow",
+   "score_version": "1",
+   "unit": "percent"
+  },
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "baseline": "Persistence",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "matched_questions": 6,
+   "mean_baseline_crps": "2473.352827563634254613165611",
+   "mean_crps": "2709.250658641444788573748950",
+   "mean_entrant_minus_baseline": "235.8978310778105339605833399",
+   "outcome_basis": "PublisherReleaseWindow",
+   "score_version": "1",
+   "unit": "thousand barrels"
+  },
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "baseline": "SeasonalNaive",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "matched_questions": 6,
+   "mean_baseline_crps": "1930.859479488981152406781828",
+   "mean_crps": "2709.250658641444788573748950",
+   "mean_entrant_minus_baseline": "778.3911791524636361669671227",
+   "outcome_basis": "PublisherReleaseWindow",
+   "score_version": "1",
+   "unit": "thousand barrels"
+  }
+ ],
+ "descriptive_calibration": [
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_hits_by_percent": {
+    "50": 3,
+    "80": 4,
+    "95": 4
+   },
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit_histogram": {
+    "deciles": [
+     1,
+     0,
+     1,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "missing_seed": 0,
+    "n": 5
+   },
+   "score_version": "1",
+   "unique_author_fills": 5,
+   "unit": "percent"
+  },
+  {
+   "ambiguous_questions": [],
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_hits_by_percent": {
+    "50": 3,
+    "80": 6,
+    "95": 6
+   },
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit_histogram": {
+    "deciles": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "missing_seed": 0,
+    "n": 6
+   },
+   "score_version": "1",
+   "unique_author_fills": 6,
+   "unit": "thousand barrels"
+  }
+ ],
+ "official_resolution": "MixedFirstReleaseEvidence",
+ "qualification_asserted": false,
+ "question_sets": [
+  {
+   "bytes": 21481,
+   "digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9"
+  }
+ ],
+ "registrations": [
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "percent",
+    "published_value": "93.8",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "1.300095238095238095238095238",
+     "entrant_minus_baseline": "1.089238095238095238095238095",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921"
+    },
+    {
+     "crps": "2.724166666666666666666666667",
+     "entrant_minus_baseline": "-0.3348333333333333333333333333",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f"
+    }
+   ],
+   "crps": "2.389333333333333333333333333",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5813888888888888888888889",
+   "matched_questions": 1,
+   "observed": "93.8",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 5,
+    "left_cdf": "0.55",
+    "method": "continuous",
+    "right_cdf": "0.55",
+    "value": "0.55"
+   },
+   "qualification_asserted": false,
+   "question": "F1-PADD1-utilization-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:be8d53e53f16373b4ca18a4fd650c5faf836d5b8db533062f9de7acf6098f4f5",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.W_NA_YUP_R10_PER.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "percent"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "percent",
+    "published_value": "98.5",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": false,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "1.133416666666666666666666667",
+     "entrant_minus_baseline": "1.561291666666666666666666667",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592"
+    },
+    {
+     "crps": "1.298083333333333333333333333",
+     "entrant_minus_baseline": "1.396625",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150"
+    }
+   ],
+   "crps": "2.694708333333333333333333333",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5788888888888888888888889",
+   "matched_questions": 1,
+   "observed": "98.5",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 2,
+    "left_cdf": "0.23125",
+    "method": "continuous",
+    "right_cdf": "0.23125",
+    "value": "0.23125"
+   },
+   "qualification_asserted": false,
+   "question": "F1-PADD2-utilization-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:bde56487bfe0e89783d0570a06401c1a6a2dc0a11c6ba12761fd3d738dd2383e",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.W_NA_YUP_R20_PER.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "percent"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "percent",
+    "published_value": "99.4",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "0.6208333333333333333333333333",
+     "entrant_minus_baseline": "0.3632083333333333333333333333",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae"
+    },
+    {
+     "crps": "1.121166666666666666666666667",
+     "entrant_minus_baseline": "-0.137125",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d"
+    }
+   ],
+   "crps": "0.9840416666666666666666666667",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5766666666666666666666667",
+   "matched_questions": 1,
+   "observed": "99.4",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 3,
+    "left_cdf": "0.39375",
+    "method": "continuous",
+    "right_cdf": "0.39375",
+    "value": "0.39375"
+   },
+   "qualification_asserted": false,
+   "question": "F1-PADD3-utilization-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:61cecd04bf21403261e0b85dd422ff0e80616f23a34d371009a843ebdc02824d",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.W_NA_YUP_R30_PER.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "percent"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "percent",
+    "published_value": "92.5",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "1.605916666666666666666666667",
+     "entrant_minus_baseline": "0.7858333333333333333333333333",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305"
+    },
+    {
+     "crps": "1.996416666666666666666666667",
+     "entrant_minus_baseline": "0.3953333333333333333333333333",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e"
+    }
+   ],
+   "crps": "2.39175",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5744444444444444444444444",
+   "matched_questions": 1,
+   "observed": "92.5",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 3,
+    "left_cdf": "0.3833333333333333333333333333",
+    "method": "continuous",
+    "right_cdf": "0.3833333333333333333333333333",
+    "value": "0.3833333333333333333333333333"
+   },
+   "qualification_asserted": false,
+   "question": "F1-PADD4-utilization-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:f02fc1926c93658d07e6f3c15598b9eaef2a124b68947eca61be986f80f4421e",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.W_NA_YUP_R40_PER.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "percent"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "percent",
+    "published_value": "85.8",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": false,
+    "80": false,
+    "95": false
+   },
+   "companions": [
+    {
+     "crps": "4.631219298245614035087719298",
+     "entrant_minus_baseline": "3.851114035087719298245614035",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39"
+    },
+    {
+     "crps": "1.940916666666666666666666667",
+     "entrant_minus_baseline": "6.541416666666666666666666667",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523"
+    }
+   ],
+   "crps": "8.482333333333333333333333333",
+   "family": "F1",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5722222222222222222222222",
+   "matched_questions": 1,
+   "observed": "85.8",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 0,
+    "left_cdf": "0",
+    "method": "continuous",
+    "right_cdf": "0",
+    "value": "0"
+   },
+   "qualification_asserted": false,
+   "question": "F1-PADD5-utilization-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:7f490b855a9222a48734477275cae933256de39ef2995bc1a9fd7d39356b06b5",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.W_NA_YUP_R50_PER.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "percent"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "104030.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": false,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "2001.344713349713349713349713",
+     "entrant_minus_baseline": "1046.760634303076730003213617",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b"
+    },
+    {
+     "crps": "3800.125373831775700934579439",
+     "entrant_minus_baseline": "-752.0200261789856212180161089",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873"
+    }
+   ],
+   "crps": "3048.105347652790079716563330",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5697222222222222222222222",
+   "matched_questions": 1,
+   "observed": "104030.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 1,
+    "left_cdf": "0.1838795394154118689105403012",
+    "method": "continuous",
+    "right_cdf": "0.1838795394154118689105403012",
+    "value": "0.1838795394154118689105403012"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD2-crude-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:87145287cf2ac32bbc6a4ed1764661e099db22a785d0bcc49565cf359c94c6da",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WCESTP21.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "49424.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "2286.507158469945355191256831",
+     "entrant_minus_baseline": "-1628.987653965440850686752326",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8"
+    },
+    {
+     "crps": "909.5158905852417302798982188",
+     "entrant_minus_baseline": "-251.9963860807372257753937143",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3"
+    }
+   ],
+   "crps": "657.5195045045045045045045045",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5675",
+   "matched_questions": 1,
+   "observed": "49424.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 3,
+    "left_cdf": "0.3527027027027027027027027027",
+    "method": "continuous",
+    "right_cdf": "0.3527027027027027027027027027",
+    "value": "0.3527027027027027027027027027"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:02eb491b78a7843b46e7fdc149dbdf33cd69c9a9bf9b31af455e44d467719005",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WGTSTP21.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "26756.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "2485.5725",
+     "entrant_minus_baseline": "-1911.788943452380952380952381",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5"
+    },
+    {
+     "crps": "904.5785301837270341207349081",
+     "entrant_minus_baseline": "-330.7949736361079865016872891",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c"
+    }
+   ],
+   "crps": "573.7835565476190476190476190",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.565",
+   "matched_questions": 1,
+   "observed": "26756.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 6,
+    "left_cdf": "0.6091517857142857142857142857",
+    "method": "continuous",
+    "right_cdf": "0.6091517857142857142857142857",
+    "value": "0.6091517857142857142857142857"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD2-distillate-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:c0962b6be2163e53d3621ddf0eb32b078ac9b469ac952a443c847bd4d8ae2937",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WDISTP21.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "244075.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": false,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "6038.405604982206405693950178",
+     "entrant_minus_baseline": "3267.209021454575203501452121",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab"
+    },
+    {
+     "crps": "3641.592810410697230181470869",
+     "entrant_minus_baseline": "5664.021816026084379013931430",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3"
+    }
+   ],
+   "crps": "9305.614626436781609195402299",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5627777777777777777777778",
+   "matched_questions": 1,
+   "observed": "244075.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 8,
+    "left_cdf": "0.8985057471264367816091954023",
+    "method": "continuous",
+    "right_cdf": "0.8985057471264367816091954023",
+    "value": "0.8985057471264367816091954023"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD3-crude-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:b7ec146d0e740b01ba872c384cc5477e9468f57996c255de4454ff84a649c79a",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WCESTP31.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "87028.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": false,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "1461.255526315789473684210526",
+     "entrant_minus_baseline": "445.1807255526709149555503108",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c"
+    },
+    {
+     "crps": "1077.609617834394904458598726",
+     "entrant_minus_baseline": "828.8266340340654841811621110",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce"
+    }
+   ],
+   "crps": "1906.436251868460388639760837",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5605555555555555555555556",
+   "matched_questions": 1,
+   "observed": "87028.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 2,
+    "left_cdf": "0.2222533632286995515695067265",
+    "method": "continuous",
+    "right_cdf": "0.2222533632286995515695067265",
+    "value": "0.2222533632286995515695067265"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:66133b9eb7d650d89a838bd83cae03023559c645b9d82e6850bd9a8f668b8771",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WGTSTP31.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "archive": {
+    "availability": {
+     "basis": "ReleaseCalendar",
+     "earliest": "2026-12-16T05:00:00.000000Z",
+     "latest": "2026-12-17T05:00:00.000000Z"
+    },
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793,
+    "payload_kind": "ObservedPayload",
+    "provenance": "PublisherReleaseWindow",
+    "published_unit": "thousand barrels",
+    "published_value": "44433.0",
+    "release_date": "2026-12-16",
+    "release_label": "WPSR:2026-12-16",
+    "selection_mode": "PubliclyAvailableAtTime",
+    "source_id": "SRC:EIA-03",
+    "table": "psw02.2@ir.eia.gov",
+    "utc": "2026-12-22T12:31:13.972653Z"
+   },
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "central_interval_contains": {
+    "50": true,
+    "80": true,
+    "95": true
+   },
+   "companions": [
+    {
+     "crps": "567.0314622641509433962264151",
+     "entrant_minus_baseline": "197.0132025743621583709886976",
+     "method": "Persistence",
+     "primary": false,
+     "registration": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584"
+    },
+    {
+     "crps": "1251.734654088050314465408805",
+     "entrant_minus_baseline": "-487.6899892495372126981936923",
+     "method": "SeasonalNaive",
+     "primary": true,
+     "registration": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7"
+    }
+   ],
+   "crps": "764.0446648385131017672151127",
+   "family": "F2",
+   "horizon_weeks": 3,
+   "lead": "Forecast",
+   "lead_hours": "114.5580555555555555555555556",
+   "matched_questions": 1,
+   "observed": "44433.0",
+   "official_resolution": "FirstRelease",
+   "outcome_basis": "PublisherReleaseWindow",
+   "pit": {
+    "decile": 5,
+    "left_cdf": "0.5482632541133455210237659963",
+    "method": "continuous",
+    "right_cdf": "0.5482632541133455210237659963",
+    "value": "0.5482632541133455210237659963"
+   },
+   "qualification_asserted": false,
+   "question": "F2-PADD3-distillate-stocks-2026-12-11",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:7912fceb7f41ed85b4e670c6907666687ea16308db8d7508365c1860ee8c4afd",
+   "release_mode": "PubliclyAvailableAtTime",
+   "score_version": "1",
+   "series": "PET.WDISTP31.W",
+   "status": "DescriptiveFirstRelease",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels"
+  },
+  {
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "family": "F3",
+   "lead": "Forecast",
+   "lead_hours": "210.5566666666666666666666667",
+   "official_resolution": "PendingFirstReleaseEvidence",
+   "qualification_asserted": false,
+   "question": "F3-ontario-utilization-2026-12-15",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:431da61c778fdb0736ab18dd44cc3e1baf6b45ff231a547bec7b0e4887f82b80",
+   "release_mode": "PubliclyAvailableAtTime",
+   "series": "CER crude-runs-weekly.csv; Region=Ontario; Percent Of Capacity",
+   "status": "PendingFirstReleaseEvidence",
+   "target_week": "2026-12-15",
+   "unit": "percent"
+  },
+  {
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "family": "F3",
+   "lead": "Forecast",
+   "lead_hours": "210.555",
+   "official_resolution": "PendingFirstReleaseEvidence",
+   "qualification_asserted": false,
+   "question": "F3-quebec-eastern-utilization-2026-12-15",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:4b799fde8502c7b0ba842f9378a93a3c5d6d2b73afd0ef1eabc2d65e72ed6959",
+   "release_mode": "PubliclyAvailableAtTime",
+   "series": "CER crude-runs-weekly.csv; Region=Quebec & Eastern Canada; Percent Of Capacity",
+   "status": "PendingFirstReleaseEvidence",
+   "target_week": "2026-12-15",
+   "unit": "percent"
+  },
+  {
+   "as_of": "2026-12-22T13:17:39Z",
+   "author": {
+    "id": "forl-wk0-seasonal-rw:v1",
+    "kind": "ModelVersion"
+   },
+   "family": "F3",
+   "lead": "Forecast",
+   "lead_hours": "210.5536111111111111111111111",
+   "official_resolution": "PendingFirstReleaseEvidence",
+   "qualification_asserted": false,
+   "question": "F3-western-utilization-2026-12-15",
+   "questions_digest": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "registration": "blake3:972bd856f3082d3c75bcec0d62e2ac8f6d5fc66955c89fd3d5eb3c9f2e35dfd1",
+   "release_mode": "PubliclyAvailableAtTime",
+   "series": "CER crude-runs-weekly.csv; Region=Western Canada; Percent Of Capacity",
+   "status": "PendingFirstReleaseEvidence",
+   "target_week": "2026-12-15",
+   "unit": "percent"
+  }
+ ],
+ "registrations_considered": 14,
+ "release_mode": "PubliclyAvailableAtTime"
+}
