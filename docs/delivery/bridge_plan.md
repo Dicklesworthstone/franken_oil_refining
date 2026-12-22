@@ -18,7 +18,7 @@ promises, a company run by agents and scored against sealed truth, does not exis
 
 | Question | Answer |
 |---|---|
-| What works? | Exact mass, element and energy accounting; a broad set of synthetic unit models; tanks, linefill and blending; exact planning with an independent checker; an event-driven plant that agents could act on; rights and evidence types; frozen forecasts; half of the archive |
+| What works? | Exact mass, element and energy accounting; a broad set of synthetic unit models; tanks, linefill and blending; exact planning with an independent checker; an event-driven plant that agents could act on; rights and evidence types; frozen forecasts; half of the archive. Since the check: two unit cards rest on published data and were compared with working plants (G21) |
 | What does not? | `main` does not compile as a workspace. There is no `forl` command, gym, sealed truth, money, ledger, crosswalk, market, scoring or release. No result has met a real measurement |
 | What blocks it? | Four owner decisions. Three stand at the root of every chain to the first season: the rulings in RC-08, the archive stores (BD-002) and the line budget (BD-027). The fourth, the build orchestrator (BD-026), sits a little further on. After that, a chain of 32 beads with almost no slack |
 | Would the open beads close the gap? | They cover the features. They did not cover keeping `main` true, scoring the forecasts in time, moving the path, integrating early, or the cost of evidence. The `RC` beads now do |
@@ -236,7 +236,7 @@ All seven non-goals (L1017–1023) are respected: no plant write path, no fork, 
 
 ## 4. Gap analysis
 
-**20 gaps: 8 critical, 9 major, 3 minor.** Before this check five had no bead at all (G1, G9, G10, G11, G18), and neither did
+**21 gaps: 9 critical, 9 major, 3 minor.** Before this check six had no bead at all (G1, G9, G10, G11, G18, G21), and neither did
 the digest half of G7. Most of the others had a bead too deep to act on in time.
 
 | Gap | Kind | Severity | Bead before | Bead now |
@@ -261,6 +261,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G18 Duplicate machinery (scheduler, checkpoints) | Design | Minor | none | RC-13.3 |
 | G19 Line budgets and ceremony share | Process | Minor | BD-027, owner | same |
 | G20 49 of 75 crates do not exist | Implementation | Minor now | all covered | order only |
+| G21 The plant is invented, and some of it wore a published name | Vision | Critical | none | RC-33 |
 
 **Why finishing the earlier beads was not enough.** The features were covered: all bets, domains and scenarios map to beads by
 content. Five things that are not features were not.
@@ -427,13 +428,33 @@ are estimates, not measurements.
 - **Depends on:** G4. **Size:** M. **Serves:** GOAL-02, 04, 13. **Earlier beads?** Partly.
 
 ### G14 No contact with real data
-- **Now:** every crude, card and price is invented.
+- **Now:** every crude and price is invented. Unit cards are a gap of their own (G21).
 - **Target:** one public assay family sealed, read, cut and compared with the laboratory's own numbers.
 - **Success:** the seal is older than the parser; error ranges were predicted first; misses are listed first.
 - **Plan:** RC-20.1 seals a fifth of the US Crude Oil Analysis database (9,076 analyses with measured cuts) under BD-345's
   rules. RC-20.2 parses and compares the rest. The Canadian database has no cut data.
 - **Depends on:** G1, and the archive stores (G8), because sealed data needs custody that authors cannot reach. **Size:** M.
   **Serves:** GOAL-09, 12; design rule 3. **Earlier beads?** Yes, 15 to 24 deep.
+
+### G21 The plant is invented, and some of it wore a published name
+- **Now:** most unit constants were chosen to look right. Of the first four cards that name a publication, two did not carry it.
+  The coker's formula was not in the report it cited, and missed that report's three refineries by 10.7 wt% liquid. The cracker's
+  constants were tuned by hand and credited to the wrong authors; they give about 10 wt% more gasoline than a working unit.
+- **Target:** the owner's request of 2026-12-22: a far more ambitious twin, with physics from FrankenSim, data from real plants,
+  correct 3D scenes and behaviour, all documented, and no older version left to confuse a reader.
+- **Success:** three units predict plant points that did not set them, with the error stated; every other number is labelled
+  published, fitted or invented; an outsider repeats the claims.
+- **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
+  FrankenSim's gas data (a working plant is 20 K from it), and 180 plant figures from 8 papers, each found on its page by a script.
+- **Plan:** `docs/twin.md` is the one description. RC-33.1 compares every named model with its publication. RC-33.2 to .4 do
+  the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
+  writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
+  statistics, RC-33.10 links more of FrankenSim, and RC-33.11 is the outside check.
+- **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
+  cracker by 10 to 16 wt% gasoline too much and by about 20 too little. Fitting two factors on one operating point brought the
+  other three within about 6. So each unit needs a plant to fit and other points to be judged on.
+- **Depends on:** nothing, except RC-33.9 (the seal). **Size:** XL. **Serves:** GOAL-02, 09, 12; design rule 3. **Earlier
+  beads?** They ask for the unit models, not for a plant to compare them with.
 
 ### G15 No `forl` command
 - **Now:** condition 8 cannot be met by anything.
@@ -528,6 +549,8 @@ integrate          RC-09.1 map (now) -> RC-09 runner -> RC-10 money loop -> RC-1
                                           \-> RC-19 a year without stopping -> RC-30 rare stops (parked until RC-19 is clean)
 speed              RC-12.1 three sizes -> RC-18.5 streams remember -> RC-18 other steps -> RC-28 second host; RC-12.2 model
 reality            BD-002 stores* -> RC-20.1 seal* -> RC-20.2 compare
+twin (now)         RC-33.2 cracker, RC-33.3 .4 other units -> RC-33.6 slow change -> RC-33.11 outside check
+                   RC-33.1 audit names -> RC-33.8 label and retire;  RC-33.7 state for the 3D scene;  RC-33.5 more plants
 visitors           RC-15.1 false statements (now) -> RC-15 documents -> RC-21 first ten minutes
 close              RC-29 everything once, on both architectures, then repeat this check
 ```
@@ -576,6 +599,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Ambition 4: the two catalogues | The mathematics of round 3 was written from memory. This round used `alien-graveyard` and `alien-artifact-coding`, with measurements and simulations of FORL's own cases. It added RC-18.4, RC-30 and RC-31, changed 15 others, and turned down ten ideas (end of §5). It also found three errors in the earlier plan. The weekly bet was not valid for overlapping rounds. RC-18.3 planned a new digest format for tanks that already have the right one. The speed interval was to be calibrated on designed points, for which its guarantee does not hold |
 | Ambition 5: test the plan's own assumptions | Four assumptions, four rules fixed beforehand, four failures (§2.5). It added RC-18.5 and RC-32, changed 23 beads, and cut the longest chain from 12 levels to 9 |
 | Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change. Round 9, after ambition 4: the outside reader again, 20 findings, all accepted. The weekly rule mixed EIA and CER questions that resolve weeks apart, a full redraw of hidden fields would have ended the leak test at the first honest measurement, the ceiling ignored that the plant rounds its yields, and RC-30 had a budget too small for its own criteria. RC-30 is now parked. Round 10: own read of every changed bead, 3 faults. Round 11: the outside reader on the corrections, 10 findings, all accepted. An idle actor can never receive a refusal, so the leak test could not find the leak planted in one. RC-18.4 had missed three growing histories. A round with a failed capture must count as a loss, or the 5% limit fails. Round 12, after ambition 5: own read of the new beads, 3 faults. Round 13: the outside reader on the changes, 20 findings, all accepted. The sizes quoted for the exact solver belonged to a simpler model than the one a proof needs, so the right one was measured. The full-size speed had been read with the toy's narrow streams. A commit could have switched off overflow checks in the gate's own build, or listed a slow test and broken it in the next commit. Round 14: own read of the corrected beads, 3 faults. Round 15: the outside reader on the corrections, 8 problems, all accepted. A sentence about cuts could have been read as leaving a delivery out, which would make the ceiling too low, and a red test could have been turned green by deleting it. Round 16: the same reader on those fixes, 4 small points; the rule against vanishing tests had no scope and would have refused nearly every commit. Round 17: own read and all script checks; nothing left to change. |
+| The twin (2026-12-22, at the owner's request) | Added G21 and RC-33 with eleven parts. The first check of named models against their publications found two wrong out of four. The plan had assumed that a card with an author's name carried that author's formula, and no earlier bead tested it. |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do
@@ -592,7 +616,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Soon | Choose the remedy for five refusals whose verb comes later than the refusal (ADR-030, limits of B) | Default | `xtask lint fix-routes` keeps five findings, and BD-196.3 cannot close |
 | Soon | Name the build orchestrator (BD-026) | Default | 506 unfinished tasks stay behind BD-026 |
 | Soon | Confirm the reading of plan §49.3, and rule on errata E-WK0-01 and E-WK0-02 | Default | One RC-01 test and two dependency cells rest on the lead's reading |
-| After an off-site store is named | Allow the first seal on archive data (RC-20.1) | Default | No contact with real data |
+| After an off-site store is named | Allow the first seal on archive data (RC-20.1) | Default | No comparison with real crudes or official statistics |
 
 The options, counts and results are in `docs/owner/wk0_rulings.md`.
 
@@ -604,4 +628,5 @@ The options, counts and results are in `docs/owner/wk0_rulings.md`.
 4. Round 1 is scored in public, and no weekly round has been missed since RC-07 started.
 5. The speed at full plant size is above 300 as an upper bound, and predicted with an interval, before more unit models are
    written.
-6. RC-29 repeats this check and shows every number in §2 beside its new value, including those that got worse.
+6. Three units predict plant points that did not set them, and `docs/twin.md` states the error of each.
+7. RC-29 repeats this check and shows every number in §2 beside its new value, including those that got worse.

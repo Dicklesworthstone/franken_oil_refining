@@ -133,3 +133,49 @@ hydrogen-use/distillate	cracked_per_wt_sulfur	150	scf/bbl	correlation	eia-ulsd-2
 hydrogen-use/distillate	base	40	scf/bbl	correlation	eia-ulsd-2001	8
 hydrogen-use/distillate	straight_run_to_500_ppm	50	scf/bbl	correlation	eia-ulsd-2001	8
 hydrogen-use/distillate	cracked_to_ultra_low	650	scf/bbl	correlation	eia-ulsd-2001	8
+cracker/ali-rohani-1	feed_flow	25.70	kg/s	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	feed_gravity	21.76	degAPI	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	catalyst_to_oil	6.33	kg/kg	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	inlet_pressure	180.00	kPa	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	feed_temperature	494.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	catalyst_temperature	1033.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	steam	5.50	wt% feed	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	steam_temperature	773.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-1	gasoline	46.90	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-1	coke	5.34	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-1	outlet_temperature	808.00	K	measured	ali-rohani-2010	4
+cracker/ali-rohani-2	feed_flow	26.90	kg/s	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	feed_gravity	22.98	degAPI	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	catalyst_to_oil	5.43	kg/kg	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	inlet_pressure	180.00	kPa	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	feed_temperature	494.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	catalyst_temperature	1004.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	steam	5.00	wt% feed	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	steam_temperature	773.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-2	gasoline	42.79	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-2	coke	5.43	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-2	outlet_temperature	805.00	K	measured	ali-rohani-2010	4
+cracker/ali-rohani-3	feed_flow	23.60	kg/s	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	feed_gravity	22.73	degAPI	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	catalyst_to_oil	6.07	kg/kg	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	inlet_pressure	180.00	kPa	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	feed_temperature	494.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	catalyst_temperature	1006.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	steam	5.75	wt% feed	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	steam_temperature	773.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-3	gasoline	41.78	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-3	coke	5.69	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-3	outlet_temperature	806.00	K	measured	ali-rohani-2010	4
+cracker/ali-rohani-4	feed_flow	19.95	kg/s	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	feed_gravity	22.28	degAPI	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	catalyst_to_oil	7.20	kg/kg	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	inlet_pressure	180.00	kPa	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	feed_temperature	494.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	catalyst_temperature	960.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	steam	7.00	wt% feed	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	steam_temperature	773.00	K	measured	ali-rohani-2010	3
+cracker/ali-rohani-4	gasoline	43.88	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-4	coke	5.83	wt% feed	measured	ali-rohani-2010	4
+cracker/ali-rohani-4	outlet_temperature	795.00	K	measured	ali-rohani-2010	4
+cracker/ali-rohani	riser_diameter	0.8	m	design	ali-rohani-2010	3
+cracker/ali-rohani	riser_height	33	m	design	ali-rohani-2010	3

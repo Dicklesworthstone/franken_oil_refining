@@ -1,0 +1,104 @@
+# The refinery twin: what is real, what is not, and what comes next
+
+This is the only document that describes FORL's refinery as a twin of real plants. It covers the process units. The 3D
+scene and the sulfur complex on the website belong to the website and are described there. Where this file and an older
+text disagree, this file is right; section 7 lists what it replaces.
+
+Last changed: 2026-12-22.
+
+## 1. The goal
+
+A refinery model whose numbers come from published physics and public plant records, that says how wrong it is, and that a
+3D scene can show without inventing anything. A reader should be able to follow any number back to a page in a paper, a
+law of physics, or an openly stated assumption.
+
+## 2. Five levels
+
+A unit has the highest level for which every lower one also holds.
+
+| Level | Name | Test |
+|---|---|---|
+| 0 | Invented | The constants were chosen to look right |
+| 1 | Published | Every constant is traced to a page of a paper or table, and a script finds it there |
+| 2 | Reproduced | The model returns the source's own results, or the results of an independent solver |
+| 3 | Predicts | It predicts operating points of a real plant that were not used to set it. The error is stated |
+| 4 | Moves | Its response over time agrees with a record from a real plant |
+
+Three rules go with the levels:
+
+- **Fitted and checked stay apart.** A plant that set a constant cannot also be the proof.
+- **The kind of each figure is recorded.** Plant papers mix measured, design and simulated numbers. Only measured ones score
+  a model.
+- **Outside its range a model refuses.** It does not extrapolate quietly.
+
+## 3. Where each unit stands
+
+| Unit | Level | Evidence | Next step |
+|---|---|---|---|
+| Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors | A coker that the authors did not use |
+| Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
+| Catalytic cracker | 0 | The rate equations are published (Lee, Chen, Huang and Pan 1989), but the constants were tuned by hand. At four operating points of a real unit they give about 10 wt% too much gasoline at 3 s | An adiabatic riser with published constants and two factors for the unit, fitted at some points and scored at the others (RC-33.2) |
+| Catalytic reformer | 1 | The Smith (1959) constants match the publication | Feed, temperatures and yields of a Persian Gulf unit (RC-33.4) |
+| Hydrotreater | 0 | Supplied constants | Eight days of a diesel unit at Petromidia (RC-33.3) |
+| Amine absorber and regenerator | 0 | Supplied equilibrium line and steam demand | A South Pars absorber and a refinery regenerator (RC-33.3) |
+| Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
+| Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
+| Preheat fouling, heaters, cooling water | Not audited | Named after published models. The constants have not been compared with the publications | The citation audit (RC-33.1) |
+
+The balances are a separate matter and were never invented. Every unit conserves each element exactly, in integers, at every
+level.
+
+## 4. Physics from FrankenSim
+
+FORL takes solvers from FrankenSim instead of writing its own. Each link is one crate, imported by one FORL crate and pinned
+to one revision.
+
+| FrankenSim crate | Used for | State |
+|---|---|---|
+| `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for reforming and shift | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
+| `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
+| `fs-porous` | Catalyst beds of the hydrotreater and reformer | Next |
+| `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes, exchangers, and the heating and quenching of coke drums | Next |
+| `fs-multiphase` | Condensers and reboilers | Next |
+| `fs-airflow`, `fs-gas` | Blowers, air coolers, compressors and relief lines | Next |
+| `fs-assimilate`, `fs-uq` | Fitting a unit to plant records, with uncertainty | Next |
+
+The gas data hold no sulfur species, so they do not cover the sulfur plant. "Next" means that the crate exists at the pinned
+revision. It has not been tried here.
+
+## 5. Real data
+
+`tests/fixtures/plant/` holds the figures: `sources.tsv` names each paper with its licence, address and SHA-256, and
+`figures.tsv` gives each number as printed, with its unit, kind and page. `scripts/plant/check_figures.py` downloads the
+papers and finds every number on its page. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
+typed into a test by hand.
+
+A figure has one home. The website reads this folder for the refinery's process units, and this document reads the website's
+files for the sulfur complex.
+
+The archives of official statistics are different. No parser for them may be written before a fifth of the records has been
+sealed away (plan §49.8, RC-20.1). Published papers are not covered by that rule.
+
+## 6. Movement and the 3D scene
+
+Today's units are steady-state. The delayed coker's drum cycle and the setpoint response of the crude column are the two
+exceptions, and neither has been compared with a plant. RC-33.6 adds the slow parts that matter to an operator: catalyst
+ageing, tube fouling, drum heating and quenching, and tank levels.
+
+A scene needs a state to draw. RC-33.7 writes one file per time step with every stream's flow, temperature, pressure and
+composition, and every unit's size, each marked with the level of the model behind it. The scene may draw only what is in
+that file, and it shows the level. A number from level 0 is shown as invented.
+
+## 7. What this replaces
+
+| Older version | What happened |
+|---|---|
+| The coker card `card:coker:l1:volk@1.0.0` | Removed on 2026-12-22. Its formula carried the name of a publication that does not contain it. On that publication's three refineries it missed by 10.7 wt% liquid, 8.0 coke and 2.8 gas on average |
+| Equilibrium constants typed into the reformer tests | Kept there as arithmetic fixtures only. New cards take them from the gas data |
+| The cracker constants in `FourLumpKinetics::default` | Still in use, and wrong. RC-33.2 replaces them |
+| Examples and contract text whose numbers carry no label | RC-33.8 labels each one published, fitted or invented |
+
+## 8. Work items
+
+The beads are under RC-33 in the tracker (`br show` gives each one). `docs/delivery/bridge_plan.md` holds the reasons and
+the order, under gap G21.
