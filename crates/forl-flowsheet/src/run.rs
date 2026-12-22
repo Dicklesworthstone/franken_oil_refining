@@ -1,14 +1,16 @@
 use crate::network::{
-    AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch, FlowEnthalpyPort,
-    HostScope, InventoryError, KernelOutput, PassportId, ProcessHoldup, ProcessStream, SimTimeNs,
-    Stop, StoredEnergyPort, UnitId, UnitKernel, UnitUtilityDemand, UtilityBalanceError, WorkMeter,
-    WorkUnits,
+    AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch,
+    EnthalpyReferenceId, FlowEnthalpyPort, HostScope, InventoryError, KernelOutput, PassportId,
+    ProcessHoldup, ProcessStream, RecipientWeight, SimTimeNs, Stop, StoredEnergyPort,
+    StreamInventory, TotalEnthalpy, UnitId, UnitKernel, UnitUtilityDemand, UtilityBalanceError,
+    WorkMeter, WorkUnits,
 };
 use crate::{
     CapacityRateError, EvaluatedRateEnvelopes, FlowsheetGraph, PhysicalInterval, Port, Source,
     UtilityKind, UtilityUsage, audit,
 };
 use forl_balance::{
+    IntegerApportioner,
     closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
     plant_energy::{
         EnergyBoundary, EnergyLink, EnergyPort, PlantEnergyBudget, PlantEnergyError,
@@ -174,6 +176,8 @@ pub struct FlowsheetReceipt {
     /// Evaluated allowances retain zero-demand rows and the fixed rate pins.
     pub rate_envelopes: Option<EvaluatedRateEnvelopes>,
     pub passes: u32,
+    /// How many of those passes a unit refused, so that the next one stepped back.
+    pub retreats: u32,
     pub units: BTreeMap<UnitId, UnitStepReceipt>,
     pub material: MaterialClosure,
     pub energy: PlantEnergyReceipt,
@@ -197,6 +201,39 @@ pub struct FlowsheetResult {
     /// Includes declared sinks and reaction/apportionment evidence for replay.
     pub units: BTreeMap<UnitId, KernelOutput>,
     pub receipt: FlowsheetReceipt,
+}
+
+/// What one pass over the tear-cut graph computed.
+struct Trial {
+    inputs: BTreeMap<UnitId, Vec<ProcessStream>>,
+    outputs: BTreeMap<UnitId, KernelOutput>,
+    receipts: BTreeMap<UnitId, UnitStepReceipt>,
+    utilities: BTreeMap<UnitId, UnitUtilityDemand>,
+}
+
+/// Half of one recycle guess and half of another, to the grain. A guess is not plant inventory, so nothing has to balance.
+fn between(
+    layout: &ComponentLayout,
+    reference: EnthalpyReferenceId,
+    guesses: [&ProcessStream; 2],
+) -> Option<ProcessStream> {
+    let halves = [0, 1].map(|component| RecipientWeight {
+        component: ComponentIx(component),
+        weight: 1,
+    });
+    let mut materials = Vec::with_capacity(2);
+    let mut enthalpies = Vec::with_capacity(2);
+    for (which, guess) in guesses.into_iter().enumerate() {
+        let split = guess.inventory.split(&IntegerApportioner, &halves).ok()?;
+        materials.push(split.children.into_iter().nth(which)?.1);
+        let joules = guess.enthalpy.flow_enthalpy_on(reference).ok()?;
+        let shares = [joules / 2, joules - joules / 2];
+        enthalpies.push(*guess.enthalpy.partition(&shares).ok()?.get(which)?);
+    }
+    Some(ProcessStream {
+        inventory: StreamInventory::mix(layout, &materials).ok()?,
+        enthalpy: TotalEnthalpy::sum(reference, &enthalpies).ok()?,
+    })
 }
 
 fn count<E>(
@@ -236,7 +273,7 @@ impl FlowsheetGraph {
         if !self.rate_envelopes.is_empty() {
             return Err(RunError::MissingInterval);
         }
-        self.run_scoped(context, state, kernels, None)
+        self.run_scoped(context, state, kernels, None, 0)
     }
 
     /// Run exactly [context.step, end). All physical amounts and kernel duties
@@ -250,6 +287,25 @@ impl FlowsheetGraph {
         state: &FlowsheetState,
         kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
     ) -> Result<FlowsheetResult, RunError<E>> {
+        self.run_interval_stepping_back(end, context, state, kernels, 0)
+    }
+
+    /// `run_interval` for kernels that refuse what their model does not cover. A recycle guess on the way to the answer can
+    /// lie outside such a range although the answer does not. When a unit refuses a pass, the next pass takes the middle
+    /// between the refused guess and the last one that every unit accepted, at most `retreats` times in the whole run.
+    ///
+    /// The unit's own refusal is returned when it refuses the opening guess or the last pass, when the retreats are used
+    /// up, or when there is nothing left between the two guesses. Every other refusal is final, as in `run_interval`, and
+    /// passes that run out are still `Nonconverged`. The opening state never changes, and the answer still has to repeat
+    /// itself exactly.
+    pub fn run_interval_stepping_back<E>(
+        &self,
+        end: SimTimeNs,
+        context: StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+        retreats: u32,
+    ) -> Result<FlowsheetResult, RunError<E>> {
         let start = context.step;
         if end <= start {
             return Err(RunError::InvalidInterval { start, end });
@@ -259,15 +315,17 @@ impl FlowsheetGraph {
             state,
             kernels,
             Some(PhysicalInterval { start, end }),
+            retreats,
         )
     }
 
     fn run_scoped<E>(
         &self,
-        context: StepContext<'_>,
+        mut context: StepContext<'_>,
         state: &FlowsheetState,
         kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
         interval: Option<PhysicalInterval>,
+        max_retreats: u32,
     ) -> Result<FlowsheetResult, RunError<E>> {
         use RunError::*;
         let rate_envelopes = if self.rate_envelopes.is_empty() {
@@ -335,127 +393,46 @@ impl FlowsheetGraph {
             }
         }
         let mut tears = state.tears.clone();
+        let mut accepted: Option<BTreeMap<Port, ProcessStream>> = None;
+        let mut retreats = 0;
         for pass in 1..=context.max_passes {
-            let mut outputs: BTreeMap<UnitId, KernelOutput> = BTreeMap::new();
-            let mut all_inputs = BTreeMap::new();
-            let mut receipts = BTreeMap::new();
-            let mut unit_utilities = BTreeMap::new();
-            for id in &self.order {
-                let node = &self.units[id];
-                let kernel = kernels[id];
-                if kernel.spec() != &node.spec {
-                    return Err(KernelPinMismatch(id.clone()));
-                }
-                let mut inputs = Vec::with_capacity(node.spec.inlet_count);
-                for index in 0..node.spec.inlet_count {
-                    let inlet = Port::new(id.clone(), index);
-                    let stream = match &self.sources[&inlet] {
-                        Source::Feed => &context.feeds[&inlet],
-                        Source::Link { outlet, tear: true } => &tears[outlet],
-                        Source::Link {
-                            outlet,
-                            tear: false,
-                        } => &outputs[&outlet.unit].outlets[outlet.index],
-                    };
-                    inputs.push(stream.clone());
-                }
-                let rate_maximum = rate_envelopes
-                    .as_ref()
-                    .and_then(|rates| rates.feed_capacities.get(id))
-                    .copied();
-                let maximum_fg = match (node.max_feed_mass_fg, rate_maximum) {
-                    (Some(absolute), Some(rate)) => Some(absolute.min(rate)),
-                    (absolute, rate) => absolute.or(rate),
-                };
-                if let Some(maximum_fg) = maximum_fg {
-                    let mut mass_fg = 0i128;
-                    for stream in &inputs {
-                        let elements =
-                            stream
-                                .inventory
-                                .elements(context.layout)
-                                .map_err(|source| Inventory {
-                                    unit: id.clone(),
-                                    source,
-                                })?;
-                        let mass =
-                            context
-                                .weights
-                                .mass_fg(&elements)
-                                .map_err(|source| Inventory {
-                                    unit: id.clone(),
-                                    source,
-                                })?;
-                        mass_fg = mass_fg.checked_add(mass).ok_or(ArithmeticOverflow)?;
+            let trial = self.trial(
+                &mut context,
+                state,
+                kernels,
+                interval,
+                rate_envelopes.as_ref(),
+                &tears,
+            );
+            let Trial {
+                inputs: all_inputs,
+                outputs,
+                receipts,
+                utilities: unit_utilities,
+            } = match (trial, &accepted) {
+                (Ok(trial), _) => trial,
+                (Err(refusal @ Kernel { .. }), Some(good))
+                    if retreats < max_retreats && pass < context.max_passes =>
+                {
+                    let closer: Option<BTreeMap<_, _>> = tears
+                        .iter()
+                        .map(|(port, refused)| {
+                            let guesses = [&good[port], refused];
+                            Some((
+                                port.clone(),
+                                between(context.layout, self.reference, guesses)?,
+                            ))
+                        })
+                        .collect();
+                    match closer {
+                        Some(closer) if closer != *good && closer != tears => tears = closer,
+                        _ => return Err(refusal),
                     }
-                    if mass_fg > maximum_fg {
-                        return Err(Capacity {
-                            unit: id.clone(),
-                            mass_fg,
-                            maximum_fg,
-                        });
-                    }
+                    retreats += 1;
+                    continue;
                 }
-                let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
-                context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
-                let evaluation = match interval {
-                    Some(span) => kernel.evaluate_interval_with_utilities(
-                        span.start,
-                        span.end,
-                        context.layout,
-                        &inputs,
-                        opening,
-                    ),
-                    None => kernel.evaluate_with_utilities(context.layout, &inputs, opening),
-                }
-                .map_err(|source| Kernel {
-                    unit: id.clone(),
-                    source,
-                })?;
-                evaluation
-                    .utilities
-                    .check(&evaluation.output)
-                    .map_err(|source| UtilityBalance {
-                        unit: id.clone(),
-                        source,
-                    })?;
-                let output = evaluation.output;
-                if kernel.spec() != &node.spec {
-                    return Err(KernelPinMismatch(id.clone()));
-                }
-                count(id, "outlet", node.spec.outlet_count, output.outlets.len())?;
-                count(
-                    id,
-                    "closing_holdup",
-                    node.spec.holdup_count,
-                    output.closing_holdup.len(),
-                )?;
-                count(id, "sink", node.spec.sink_count, output.sinks.len())?;
-                for stream in output.outlets.iter().chain(&output.sinks) {
-                    self.check_stream(id, stream, context.layout)?;
-                }
-                for holdup in &output.closing_holdup {
-                    self.check_holdup(id, holdup, context.layout)?;
-                }
-                let receipt = audit::audit(
-                    id,
-                    context.step,
-                    context.layout,
-                    context.weights,
-                    kernel,
-                    &inputs,
-                    opening,
-                    &output,
-                )
-                .map_err(|source| UnitAudit {
-                    unit: id.clone(),
-                    source,
-                })?;
-                receipts.insert(id.clone(), receipt);
-                unit_utilities.insert(id.clone(), evaluation.utilities);
-                all_inputs.insert(id.clone(), inputs);
-                outputs.insert(id.clone(), output);
-            }
+                (Err(refusal), _) => return Err(refusal),
+            };
             let mut next_tears = BTreeMap::new();
             let mut unmatched = Vec::new();
             for port in &self.tears {
@@ -481,6 +458,7 @@ impl FlowsheetGraph {
                     &context,
                     state,
                     pass,
+                    retreats,
                     all_inputs,
                     outputs,
                     receipts,
@@ -496,9 +474,145 @@ impl FlowsheetGraph {
                     unmatched,
                 });
             }
-            tears = next_tears;
+            accepted = Some(std::mem::replace(&mut tears, next_tears));
         }
         unreachable!("positive pass budget either converges or refuses")
+    }
+
+    /// Evaluate every unit once, in canonical order, with these recycle guesses.
+    fn trial<E>(
+        &self,
+        context: &mut StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+        interval: Option<PhysicalInterval>,
+        rate_envelopes: Option<&EvaluatedRateEnvelopes>,
+        tears: &BTreeMap<Port, ProcessStream>,
+    ) -> Result<Trial, RunError<E>> {
+        use RunError::*;
+        let mut outputs: BTreeMap<UnitId, KernelOutput> = BTreeMap::new();
+        let mut all_inputs = BTreeMap::new();
+        let mut receipts = BTreeMap::new();
+        let mut unit_utilities = BTreeMap::new();
+        for id in &self.order {
+            let node = &self.units[id];
+            let kernel = kernels[id];
+            if kernel.spec() != &node.spec {
+                return Err(KernelPinMismatch(id.clone()));
+            }
+            let mut inputs = Vec::with_capacity(node.spec.inlet_count);
+            for index in 0..node.spec.inlet_count {
+                let inlet = Port::new(id.clone(), index);
+                let stream = match &self.sources[&inlet] {
+                    Source::Feed => &context.feeds[&inlet],
+                    Source::Link { outlet, tear: true } => &tears[outlet],
+                    Source::Link {
+                        outlet,
+                        tear: false,
+                    } => &outputs[&outlet.unit].outlets[outlet.index],
+                };
+                inputs.push(stream.clone());
+            }
+            let rate_maximum = rate_envelopes
+                .and_then(|rates| rates.feed_capacities.get(id))
+                .copied();
+            let maximum_fg = match (node.max_feed_mass_fg, rate_maximum) {
+                (Some(absolute), Some(rate)) => Some(absolute.min(rate)),
+                (absolute, rate) => absolute.or(rate),
+            };
+            if let Some(maximum_fg) = maximum_fg {
+                let mut mass_fg = 0i128;
+                for stream in &inputs {
+                    let elements = stream
+                        .inventory
+                        .elements(context.layout)
+                        .map_err(|source| Inventory {
+                            unit: id.clone(),
+                            source,
+                        })?;
+                    let mass = context
+                        .weights
+                        .mass_fg(&elements)
+                        .map_err(|source| Inventory {
+                            unit: id.clone(),
+                            source,
+                        })?;
+                    mass_fg = mass_fg.checked_add(mass).ok_or(ArithmeticOverflow)?;
+                }
+                if mass_fg > maximum_fg {
+                    return Err(Capacity {
+                        unit: id.clone(),
+                        mass_fg,
+                        maximum_fg,
+                    });
+                }
+            }
+            let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
+            context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
+            let evaluation = match interval {
+                Some(span) => kernel.evaluate_interval_with_utilities(
+                    span.start,
+                    span.end,
+                    context.layout,
+                    &inputs,
+                    opening,
+                ),
+                None => kernel.evaluate_with_utilities(context.layout, &inputs, opening),
+            }
+            .map_err(|source| Kernel {
+                unit: id.clone(),
+                source,
+            })?;
+            evaluation
+                .utilities
+                .check(&evaluation.output)
+                .map_err(|source| UtilityBalance {
+                    unit: id.clone(),
+                    source,
+                })?;
+            let output = evaluation.output;
+            if kernel.spec() != &node.spec {
+                return Err(KernelPinMismatch(id.clone()));
+            }
+            count(id, "outlet", node.spec.outlet_count, output.outlets.len())?;
+            count(
+                id,
+                "closing_holdup",
+                node.spec.holdup_count,
+                output.closing_holdup.len(),
+            )?;
+            count(id, "sink", node.spec.sink_count, output.sinks.len())?;
+            for stream in output.outlets.iter().chain(&output.sinks) {
+                self.check_stream(id, stream, context.layout)?;
+            }
+            for holdup in &output.closing_holdup {
+                self.check_holdup(id, holdup, context.layout)?;
+            }
+            let receipt = audit::audit(
+                id,
+                context.step,
+                context.layout,
+                context.weights,
+                kernel,
+                &inputs,
+                opening,
+                &output,
+            )
+            .map_err(|source| UnitAudit {
+                unit: id.clone(),
+                source,
+            })?;
+            receipts.insert(id.clone(), receipt);
+            unit_utilities.insert(id.clone(), evaluation.utilities);
+            all_inputs.insert(id.clone(), inputs);
+            outputs.insert(id.clone(), output);
+        }
+        Ok(Trial {
+            inputs: all_inputs,
+            outputs,
+            receipts,
+            utilities: unit_utilities,
+        })
     }
 
     fn check_stream<E>(
@@ -567,6 +681,7 @@ impl FlowsheetGraph {
         context: &StepContext<'_>,
         opening: &FlowsheetState,
         passes: u32,
+        retreats: u32,
         inputs: BTreeMap<UnitId, Vec<ProcessStream>>,
         outputs: BTreeMap<UnitId, KernelOutput>,
         receipts: BTreeMap<UnitId, UnitStepReceipt>,
@@ -753,6 +868,10 @@ impl FlowsheetGraph {
                 bytes.field(&demand.shaft_work_output_j.to_le_bytes());
             }
         }
+        if retreats != 0 {
+            bytes.field(b"recycle-retreats-v1");
+            bytes.field(&retreats.to_le_bytes());
+        }
         if let Some(interval) = interval {
             bytes.field(b"physical-interval-v1");
             bytes.field(&interval.start.0.to_le_bytes());
@@ -780,6 +899,7 @@ impl FlowsheetGraph {
                 interval,
                 rate_envelopes,
                 passes,
+                retreats,
                 units: receipts,
                 material,
                 energy,
