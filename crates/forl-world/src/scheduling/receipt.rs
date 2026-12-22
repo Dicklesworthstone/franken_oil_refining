@@ -86,6 +86,10 @@ pub struct ScheduledBoundaryReceipt {
 }
 
 impl ScheduledBoundaryReceipt {
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub(super) fn new(
         start: SimTimeNs,
         end: SimTimeNs,

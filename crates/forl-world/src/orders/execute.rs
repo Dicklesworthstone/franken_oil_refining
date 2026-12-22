@@ -24,6 +24,10 @@ impl NativeOrderRuntime {
         timeline.observe(seat, &query)
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub(super) fn run_scope<'world, D: OrderAdapter<'world>>(
         &mut self,
         native: &mut OperationalState<'world>,
@@ -144,8 +148,8 @@ impl NativeOrderRuntime {
 
         self.scopes.get_mut(&scope_id).ok_or(OrderError::CatalogInvariant)?
             .last_tick = Some(event.at);
-        if !fallback && let Some((kind, action)) = selected {
-            if let Some(effect) = attempt(native, adapter, &order, &action, kind, meter)? {
+        if !fallback && let Some((kind, action)) = selected
+            && let Some(effect) = attempt(native, adapter, &order, &action, kind, meter)? {
                 let state = self.scopes.get_mut(&scope_id).ok_or(OrderError::CatalogInvariant)?;
                 state.blocked = false;
                 state.pending_fallback = None;
@@ -154,7 +158,6 @@ impl NativeOrderRuntime {
             }
             // A current envelope/feasibility refusal of a selected rule does not
             // mutate native state. Its checked fallback gets a separate attempt.
-        }
 
         let action = &definition.fallback_action;
         if let Some(effect) = attempt(

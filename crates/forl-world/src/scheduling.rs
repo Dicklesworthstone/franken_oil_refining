@@ -87,6 +87,10 @@ pub trait OperationalDriver<'world>: Clone {
 }
 
 /// Successful native effects retain their complete material/energy evidence.
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 pub enum OperationalEffect {
     Logistics(BoundaryResult),

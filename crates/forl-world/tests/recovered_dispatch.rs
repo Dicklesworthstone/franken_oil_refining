@@ -473,6 +473,7 @@ enum Fault { None, Duplicate, StopAfterAdmission }
 
 struct InjectedInput { round: CompletedWakeRound<Command>, fault: Fault }
 
+#[allow(dead_code, reason = "a failing test prints the field")]
 #[derive(Debug)]
 enum InjectedError { Native(InputError), Stopped(Stop) }
 

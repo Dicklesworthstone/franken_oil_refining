@@ -376,6 +376,7 @@ struct InjectedInput {
     fault: Fault,
 }
 
+#[allow(dead_code, reason = "a failing test prints the field")]
 #[derive(Debug)]
 enum InjectedError {
     Submission(SubmissionError),

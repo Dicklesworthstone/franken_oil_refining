@@ -71,6 +71,12 @@ impl Materials {
     }
 }
 
+impl Default for Materials {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn seed(number: u16, inventory: StreamInventory) -> TankSeed {
     TankSeed {
         spec: TankSpec {

@@ -74,11 +74,11 @@ fn roster_and_reply_permutations_produce_one_canonical_complete_submission() {
     assert_eq!(first.limits().max_seats(), 64);
     assert_eq!(first.pending_seats().iter().map(|seat| seat.as_str()).collect::<Vec<_>>(),
         vec!["z-planner", "a-scheduler", "b-scheduler"]);
-    for index in 0..wakes.len() {
-        first.accept(wakes[index].seat(), wakes[index].id(), reply(index as u8), &mut Meter(100)).unwrap();
+    for (index, wake) in wakes.iter().enumerate() {
+        first.accept(wake.seat(), wake.id(), reply(index as u8), &mut Meter(100)).unwrap();
     }
-    for index in (0..wakes.len()).rev() {
-        second.accept(wakes[index].seat(), wakes[index].id(), reply(index as u8), &mut Meter(100)).unwrap();
+    for (index, wake) in wakes.iter().enumerate().rev() {
+        second.accept(wake.seat(), wake.id(), reply(index as u8), &mut Meter(100)).unwrap();
     }
     assert!(first.is_complete());
     assert!(first.pending_seats().is_empty());

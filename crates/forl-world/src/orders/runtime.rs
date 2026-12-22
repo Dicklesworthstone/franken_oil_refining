@@ -92,6 +92,10 @@ impl NativeOrderRuntime {
     /// Stage one real native effect at most. Keep this runtime, adapter, and
     /// returned generated events in the native driver's candidate transaction.
     /// The supplied allowance bounds rule evaluation; real work stops are fatal.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub fn handle<'world, D: OrderAdapter<'world>>(
         &mut self,
         state: &mut OperationalState<'world>,
@@ -363,6 +367,10 @@ impl NativeOrderRuntime {
         }
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     fn operation<'world, D: OrderAdapter<'world>>(
         &mut self,
         state: &mut OperationalState<'world>,

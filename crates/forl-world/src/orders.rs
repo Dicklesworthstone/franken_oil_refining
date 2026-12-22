@@ -325,6 +325,10 @@ impl OrderNotice {
     }
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Clone)]
 enum EventKind {
     Operation { seat: SeatId, role: String, move_index: u32, op: StandingOrderOp },

@@ -5,6 +5,10 @@
 #[path = "plant_dispatch.rs"]
 mod plant;
 
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use plant::{
     Controls, DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials,
     N2, NAPHTHA, StorageLimits, id, port, tank,
@@ -53,6 +57,10 @@ fn checkpoint(state: &OperationalState<'_>) -> Checkpoint {
         digest: state.digest(), head: state.head() }
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 pub enum NextInterval {
     Accepted(SettlementResult),

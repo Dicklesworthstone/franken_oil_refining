@@ -276,6 +276,11 @@ fn class_nine_notices_can_be_acknowledged_immediately_without_a_retrograde_wake(
     assert!(world.driver().pending_wake().is_none());
 }
 
+#[allow(dead_code, reason = "a failing test prints the field")]
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 enum FaultError {
     Inner(DriverError),

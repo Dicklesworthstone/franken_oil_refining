@@ -7,10 +7,15 @@
 //!
 //! This is a modeled measurement, not an instrument calibration, laboratory
 //! certification, sealed gym or permission to release product.
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[allow(dead_code)]
 #[path = "scheduled_dispatch.rs"]
 mod plant;
 
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use plant::{FG_PER_GRAM, HOUR_NS, Materials, Meter, StorageLimits, generous_budget, tank};
 use forl_clock::{
     EventKey, PriorityClass, PriorityOrder, ScheduledEvent, StableId, WithinClass,
@@ -147,6 +152,10 @@ pub fn events(available: SimTimeNs, announce: bool) -> Vec<ScheduledEvent<Action
     events
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 pub enum DriverError {
     Native(plant::DriverError),

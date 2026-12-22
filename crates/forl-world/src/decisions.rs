@@ -611,6 +611,10 @@ impl DecisionCoordinator {
     /// Observation effect with unchanged native state; an accepted command
     /// carries exactly its real native receipt. The existing scheduler then
     /// validates and publishes that effect with the rest of its boundary.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub fn execute<'world, A, D>(
         &mut self,
         state: &mut OperationalState<'world>,

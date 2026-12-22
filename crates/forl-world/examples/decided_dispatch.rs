@@ -9,6 +9,7 @@
 //!
 //! Synthetic development example: no instrument calibration, production safety
 //! policy, authority grant, full ActorPort or gym qualification is implied.
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[allow(dead_code)]
 #[path = "observed_dispatch.rs"]
 mod observed;
@@ -221,6 +222,10 @@ impl<'world> DecisionAdapter<'world, ControlAction> for NativeControl {
     }
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Clone)]
 pub enum Event {
     Observation(observed::Action),

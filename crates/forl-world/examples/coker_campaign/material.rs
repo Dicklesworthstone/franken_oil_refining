@@ -105,3 +105,9 @@ impl Materials {
             vec![], 1_000_000).unwrap()
     }
 }
+
+impl Default for Materials {
+    fn default() -> Self {
+        Self::new()
+    }
+}

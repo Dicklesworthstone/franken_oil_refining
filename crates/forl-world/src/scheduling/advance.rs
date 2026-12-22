@@ -133,8 +133,8 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
 
         // Due same-time events run first: they may replace a process card or
         // change its phase law. Query only when a positive interval is next.
-        if end > start {
-            if let Some(boundary) = self.driver
+        if end > start
+            && let Some(boundary) = self.driver
                 .next_interval_boundary(&self.state, meter)
                 .map_err(|source| AdvanceError::Driver {
                     at: start,
@@ -150,7 +150,6 @@ impl<'world, D: OperationalDriver<'world>> OperationalSimulation<'world, D> {
                 }
                 end = end.min(boundary);
             }
-        }
         let clocks = clock
             .filter(|boundary| boundary.at == end)
             .map_or_else(Vec::new, |boundary| boundary.clocks);

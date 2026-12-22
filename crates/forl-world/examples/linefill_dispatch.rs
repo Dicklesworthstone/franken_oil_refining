@@ -55,7 +55,7 @@ pub fn batch_contents(materials: &Materials, second: bool) -> TankContents {
     let base = materials.oil(2_000_000);
     let inventory = if second {
         StreamInventory::new(&materials.layout,
-            base.rows().iter().map(|(component, amount)| (*component, amount.clone())),
+            base.rows().iter().map(|(component, amount)| (*component, *amount)),
             base.traces().iter().map(|(account, amount)| (*account,
                 if *account == TraceAccount::SodiumChloride { 37 }
                 else if *account == TraceAccount::Mercury { 29 } else { *amount })),

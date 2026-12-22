@@ -367,6 +367,10 @@ impl OperationalState<'_> {
 
     /// Stage only actual external crossings, before publishing physical state.
     /// Native boundary audits are retained separately and are not replaced.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub(super) fn stage_period_material(
         &self, context: PeriodContext<'_>, opening: &[StreamInventory], closing: &[StreamInventory],
         imports: &[StreamInventory], exports: &[StreamInventory], sinks: &[StreamInventory],

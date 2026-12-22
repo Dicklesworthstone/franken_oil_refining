@@ -173,10 +173,10 @@ fn mandatory_renewal_coalesces_with_an_exhausted_clock_without_losing_owner_payl
     let mut wakes = runtime(0, WakeRuntimeLimits::default());
     let mut meter = Meter(1000);
     let clock_event = wakes.request_clock(notice.seat(), notice.at(), &clock(), &mut meter).unwrap().events.remove(0);
-    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut meter).unwrap();
+    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut meter).unwrap();
     assert!(schedule.events.is_empty());
     let delivery = wakes.handle(clock_event.key(), clock_event.within(), clock_event.payload(), &mut meter).unwrap();
-    assert_eq!(delivery.notices(), &[notice.clone()]);
+    assert_eq!(delivery.notices(), std::slice::from_ref(&notice));
     assert_eq!(delivery.refusal_code(), Some(710));
     let access = delivery.access().unwrap();
     assert!(!access.economic_allowed());
@@ -194,7 +194,7 @@ fn mandatory_only_wake_does_not_spend_available_economic_credit() {
     let notice = renewal();
     let mut wakes = runtime(3, WakeRuntimeLimits::default());
     let mut meter = Meter(1000);
-    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut meter).unwrap();
+    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut meter).unwrap();
     assert_eq!(schedule.publication_times, vec![notice.at()]);
     assert_eq!(schedule.events.len(), 1);
     let event = &schedule.events[0];
@@ -213,17 +213,17 @@ fn class_nine_delivery_is_immediate_inbox_only_and_replay_cannot_resurrect_ackno
     let mut wakes = runtime(0, WakeRuntimeLimits::default());
     let mut meter = Meter(1000);
     let source = source(&notice, PriorityClass::ApplyMove, "revoke");
-    let schedule = wakes.ingest_notices(source, &[notice.clone()], None, &mut meter).unwrap();
+    let schedule = wakes.ingest_notices(source, std::slice::from_ref(&notice), None, &mut meter).unwrap();
     assert!(schedule.events.is_empty());
     assert!(schedule.publication_times.is_empty());
     assert_eq!(wakes.notices(notice.seat()).unwrap(), vec![notice.clone()]);
     assert!(wakes.acknowledge(notice.seat(), notice.id()).unwrap());
     let after_ack = wakes.evaluator_digest();
-    assert!(wakes.ingest_notices(source, &[notice.clone()], None, &mut meter).unwrap().events.is_empty());
+    assert!(wakes.ingest_notices(source, std::slice::from_ref(&notice), None, &mut meter).unwrap().events.is_empty());
     assert_eq!(wakes.evaluator_digest(), after_ack);
     assert!(wakes.notices(notice.seat()).unwrap().is_empty());
     let second_source = EventKey { id: StableId::logical("another-source", &[]), ..source };
-    assert!(wakes.ingest_notices(second_source, &[notice.clone()], None, &mut meter).unwrap().events.is_empty());
+    assert!(wakes.ingest_notices(second_source, std::slice::from_ref(&notice), None, &mut meter).unwrap().events.is_empty());
     assert!(wakes.notices(notice.seat()).unwrap().is_empty());
 }
 
@@ -234,11 +234,11 @@ fn class_nine_followup_requires_an_explicit_strictly_later_instant() {
     let mut meter = Meter(1000);
     let source = source(&notice, PriorityClass::ApplyMove, "revoke");
     let before = wakes.evaluator_digest();
-    assert!(matches!(wakes.ingest_notices(source, &[notice.clone()], Some(notice.at()), &mut meter),
+    assert!(matches!(wakes.ingest_notices(source, std::slice::from_ref(&notice), Some(notice.at()), &mut meter),
         Err(WakeError::InvalidFollowup)));
     assert_eq!(wakes.evaluator_digest(), before);
     let later = SimTimeNs(notice.at().0 + fixture::HOUR_NS);
-    let schedule = wakes.ingest_notices(source, &[notice.clone()], Some(later), &mut meter).unwrap();
+    let schedule = wakes.ingest_notices(source, std::slice::from_ref(&notice), Some(later), &mut meter).unwrap();
     assert_eq!(schedule.publication_times, vec![later]);
     assert_eq!(schedule.events.len(), 1);
     assert_eq!(schedule.events[0].key().t, later);
@@ -256,7 +256,7 @@ fn informational_fallback_does_not_wake_or_fill_mandatory_inbox() {
     assert_eq!(notice.attention(), OrderNoticeAttention::Informational);
     assert!(!notice.ordinary_wake_requested());
     let mut wakes = runtime(0, WakeRuntimeLimits::default());
-    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Execute, "fallback"), &[notice.clone()], None, &mut Meter(1000)).unwrap();
+    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Execute, "fallback"), std::slice::from_ref(&notice), None, &mut Meter(1000)).unwrap();
     assert!(schedule.events.is_empty());
     assert!(wakes.notices(notice.seat()).unwrap().is_empty());
 }
@@ -268,10 +268,10 @@ fn source_world_phase_time_and_payload_replays_are_checked_atomically() {
     let mut meter = Meter(1000);
     let before = wakes.evaluator_digest();
     let wrong_phase = source(&notice, PriorityClass::Release, "wrong-phase");
-    assert!(matches!(wakes.ingest_notices(wrong_phase, &[notice.clone()], None, &mut meter),
+    assert!(matches!(wakes.ingest_notices(wrong_phase, std::slice::from_ref(&notice), None, &mut meter),
         Err(WakeError::InvalidNoticeSource)));
     let wrong_time = EventKey { t: SimTimeNs(notice.at().0 + 1), ..source(&notice, PriorityClass::Expire, "wrong-time") };
-    assert!(matches!(wakes.ingest_notices(wrong_time, &[notice.clone()], None, &mut meter),
+    assert!(matches!(wakes.ingest_notices(wrong_time, std::slice::from_ref(&notice), None, &mut meter),
         Err(WakeError::InvalidNoticeSource)));
     assert_eq!(wakes.evaluator_digest(), before);
     let mut foreign = NativeWakeRuntime::new(
@@ -281,13 +281,13 @@ fn source_world_phase_time_and_payload_replays_are_checked_atomically() {
         WakeRuntimeLimits::default(),
     ).unwrap();
     let foreign_before = foreign.evaluator_digest();
-    assert!(matches!(foreign.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut meter),
+    assert!(matches!(foreign.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut meter),
         Err(WakeError::WrongWorld)));
     assert_eq!(foreign.evaluator_digest(), foreign_before);
     let source = source(&notice, PriorityClass::Expire, "renew");
-    wakes.ingest_notices(source, &[notice.clone()], None, &mut meter).unwrap();
+    wakes.ingest_notices(source, std::slice::from_ref(&notice), None, &mut meter).unwrap();
     let accepted = wakes.evaluator_digest();
-    assert!(matches!(wakes.ingest_notices(source, &[notice.clone()], Some(SimTimeNs(notice.at().0 + 1)), &mut meter),
+    assert!(matches!(wakes.ingest_notices(source, std::slice::from_ref(&notice), Some(SimTimeNs(notice.at().0 + 1)), &mut meter),
         Err(WakeError::ConflictingReceipt)));
     assert_eq!(wakes.evaluator_digest(), accepted);
 }
@@ -298,10 +298,10 @@ fn inbox_receipt_and_work_bounds_do_not_partially_publish_a_notice_or_spend_cred
     let mut wakes = runtime(0, WakeRuntimeLimits { max_notices: 1, ..WakeRuntimeLimits::default() });
     let mut meter = Meter(1000);
     let before = wakes.evaluator_digest();
-    assert!(matches!(wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut Meter(2)),
+    assert!(matches!(wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut Meter(2)),
         Err(WakeError::WorkStopped(Stop::Budget))));
     assert_eq!(wakes.evaluator_digest(), before);
-    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut meter).unwrap();
+    let schedule = wakes.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut meter).unwrap();
     let event = &schedule.events[0];
     wakes.handle(event.key(), event.within(), event.payload(), &mut meter).unwrap();
     let accepted = wakes.evaluator_digest();
@@ -325,7 +325,7 @@ fn clone_preserves_pending_causes_and_acknowledgements_are_isolated() {
     let notice = renewal();
     let mut original = runtime(1, WakeRuntimeLimits::default());
     let mut meter = Meter(1000);
-    let schedule = original.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), &[notice.clone()], None, &mut meter).unwrap();
+    let schedule = original.ingest_notices(source(&notice, PriorityClass::Expire, "renew"), std::slice::from_ref(&notice), None, &mut meter).unwrap();
     let mut restored = original.clone();
     let event = &schedule.events[0];
     let first = original.handle(event.key(), event.within(), event.payload(), &mut meter).unwrap();

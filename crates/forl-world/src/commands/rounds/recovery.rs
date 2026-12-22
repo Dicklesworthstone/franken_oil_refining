@@ -86,6 +86,10 @@ pub enum WakeRecoveryInput<A> {
     HostDeadline,
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WakeRecoveryEffect {
     BatchAccepted,

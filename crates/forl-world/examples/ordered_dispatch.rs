@@ -638,6 +638,10 @@ pub fn simulation_with_wake_budget<'world>(
 
 /// The host fixes the page cap before issuing any wake. Extra fixture channels
 /// sort before the product reading so a real control decision needs continuation.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "each argument is a separate declared input of the operation"
+)]
 pub fn simulation_with_delivery_limits<'world>(
     materials: &'world Materials,
     scenario: Scenario,

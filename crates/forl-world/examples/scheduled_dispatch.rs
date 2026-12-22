@@ -5,6 +5,11 @@
 //! Heating capacity uses actual interval endpoints and a fixed hourly anchor.
 //! The gas accumulator collects and seals on its own physical cycle. Events
 //! inside the cycle leave the sealed gas in its chamber until the next edge.
+#[allow(
+    clippy::duplicate_mod,
+    clippy::module_inception,
+    reason = "examples and tests include each other's files by path"
+)]
 #[allow(dead_code)]
 #[path = "plant_dispatch.rs"]
 mod plant;
@@ -34,6 +39,10 @@ use forl_world::{
     TankArrival, TankCharge,
 };
 use plant::{ExampleTransitionError, H2, HEAVY, PRESSURE_PA, id, port};
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use plant::{Controls, ExampleError, FG_PER_GRAM, HOUR_NS, Materials, StorageLimits, tank, with_plant};
 use std::collections::BTreeMap;
 

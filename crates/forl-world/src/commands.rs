@@ -42,6 +42,10 @@ pub use rounds::recovery::{
 };
 
 /// Actor-authored commands carry no resource claims or authenticated identity.
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Clone)]
 pub enum NativeCommand<A> {
     Direct(A),
@@ -177,6 +181,10 @@ pub struct NativeCommandRuntime<C> {
 }
 
 impl<C> NativeCommandRuntime<C> {
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each argument is a separate declared input of the operation"
+    )]
     pub fn new(
         world: WorldId,
         start: SimTimeNs,

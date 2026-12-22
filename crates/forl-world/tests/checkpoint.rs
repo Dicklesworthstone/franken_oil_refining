@@ -1,5 +1,6 @@
 //! Trusted native checkpoints retain real physical and private driver history.
 //! These are development fixtures, not sealed-gym or durable replay claims.
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[allow(dead_code)]
 #[path = "../examples/scheduled_dispatch.rs"]
 mod scheduled;

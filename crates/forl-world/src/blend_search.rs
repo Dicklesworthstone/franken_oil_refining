@@ -222,6 +222,10 @@ impl BlendSearchReport {
 
 /// The complete native transaction witness. Characterized execution also
 /// returns the destination and remaining-source profiles for the next action.
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 pub enum BlendExecution {
     Elements(BlendOutcome<ApportionmentReceipt>),
@@ -249,6 +253,10 @@ impl BlendExecution {
     }
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 enum CandidateVerdict {
     Accepted(BlendExecution),
     Rejected(BlendCandidateRejection),

@@ -4,6 +4,7 @@
 //! Farm stocks are material-only. Process streams and the gas accumulator carry
 //! explicit energy; no whole-farm thermal, custody, qualification or WorldRunner
 //! admission is claimed.
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[path = "../../forl-flowsheet/examples/l0_conversion/material.rs"]
 mod material;
 
