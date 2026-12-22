@@ -913,3 +913,18 @@ hydrotreater/bandar-abbas	sulfur_end_gas_156	0.419	1e-5 mol/cm3 as printed	measu
 hydrotreater/bandar-abbas	sulfur_start_flow_pair	4.083	1e-5 mol/cm3 as printed	entered by the authors in a simulator	daneshvar-2011	image 6
 hydrotreater/bandar-abbas	sulfur_end_lhsv_2.34	0.333	1e-5 mol/cm3 as printed	measured	daneshvar-2011	image 6
 hydrotreater/bandar-abbas	sulfur_end_lhsv_2.1	0.274	1e-5 mol/cm3 as printed	measured	daneshvar-2011	image 6
+fuel/heating-value	carbon	0.3491	MJ/kg per wt%	correlation	barani-2018	-
+fuel/heating-value	hydrogen	1.1783	MJ/kg per wt%	correlation	barani-2018	-
+fuel/heating-value	sulfur	0.1005	MJ/kg per wt%	correlation	barani-2018	-
+fuel/heating-value	nitrogen_less	0.0151	MJ/kg per wt%	correlation	barani-2018	-
+fuel/heating-value	oxygen_less	0.1034	MJ/kg per wt%	correlation	barani-2018	-
+fuel/heating-value-second-print	carbon	0.3491	MJ/kg per wt%	correlation	marshall-2018	-
+fuel/heating-value-second-print	hydrogen	1.1783	MJ/kg per wt%	correlation	marshall-2018	-
+fuel/heating-value-second-print	sulfur	0.1005	MJ/kg per wt%	correlation	marshall-2018	-
+fuel/heating-value-second-print	nitrogen_less	0.0151	MJ/kg per wt%	correlation	marshall-2018	-
+fuel/heating-value-second-print	oxygen_less	0.1034	MJ/kg per wt%	correlation	marshall-2018	-
+fuel/nasa	carbon_dioxide_formation	-393510.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	sulfur_dioxide_formation	-296810.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	hydrogen_sulfide_formation	-20600.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	liquid_water_formation	-285830.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	liquid_pentane_formation	-173490.000	J/mol	correlation	nasa-cea	-
