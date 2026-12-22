@@ -1,6 +1,6 @@
 # command: cargo test -p forl-world --test decision_admission
-# revision: ad0ff1bb86826f8a91ac9bc6d1bec1982be1e74b; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
-    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+# revision: 171d8060bcd607d29d14e3ded04a4e42d4242cf8; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.24s
      Running tests/decision_admission.rs ($CARGO_TARGET_DIR/debug/build/forl-world/e5dc4a115f86a7fb/out/decision_admission-e5dc4a115f86a7fb)
 
 running 9 tests
