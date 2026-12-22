@@ -5,11 +5,14 @@
 //! independent closure adjustments. Catalyst deactivation raises the required
 //! temperature while the control law holds the requested conversions; reaching
 //! the coke, activity or temperature limit refuses the complete interval.
-//! This partial BD-115 implementation supplies no refinery calibration, Smith
-//! kinetics, FOPDT state, regeneration or qualified truth-rung admission.
+//! This partial BD-115 implementation supplies no refinery calibration, FOPDT
+//! state, regeneration or qualified truth-rung admission. Published kinetics in
+//! adiabatic beds, compared with two plants, are a separate model: [`train`].
 
 mod card;
+pub mod severity;
 mod surface;
+pub mod train;
 
 use crate::recovery::quantize_fraction;
 use forl_balance::attributed_reaction::{

@@ -204,6 +204,8 @@ pub mod flash;
 
 pub mod gas;
 
+pub mod naphtha;
+
 pub mod water;
 
 pub mod caloric;

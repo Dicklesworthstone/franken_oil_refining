@@ -732,7 +732,8 @@ before the `mths-n-v1` maps ship (M2–M3, §14.12), the lumps come from bin sub
     3  paraffin hydrocracking               k_f3 = e^{42.97 − 62300/T}
     4  naphthene hydrocracking              k_f4 = k_f3
 
-Dehydrogenation absorbs about +71,000 Btu/lb-mol, so reactor 1 drops 50–80 °C (RR6 §4.4). **O-23:** K_p1(900 °F) =
+Dehydrogenation absorbs about 71 kJ per mole of hydrogen, 213 per mole of naphthene: the slope of K_p1 says so. (RR6 §4.4 has
+this as 71,000 Btu/lb-mol; the unit was wrong.) Reactor 1 drops 63–69 °C in one plant and 110 °C in another. **O-23:** K_p1(900 °F) =
 exp(46.15 − 46045/1359.67) = 2.1646e5 atm³; k_f1 = 0.095591. The next rung is Ancheyta's C6–C11 kinetics on MTHS;
 RR6 calls it L2 in §4.4 and L3 in §13a; DR-X4-14 settles Smith as L2. Reformer, FCC and HDS are GATE-SP-07's
 basis-sufficiency differential targets against an L3 oracle (BET-SP-1).

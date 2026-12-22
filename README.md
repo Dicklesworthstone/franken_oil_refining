@@ -1800,8 +1800,10 @@ energy, real H2 scarcity, retained catalyst state and atomic refusals. Source/AP
 Rust syntax and independent arithmetic checks are complete; native execution
 remains pending on an authorized worker. The response and caloric data are
 supplied synthetic fixtures. Requested RON is a severity coordinate, not a
-measured product-octane result. Smith kinetics, industrial H2/HC circulation,
-octane FOPDT dynamics, regeneration and truth-rung qualification remain open.
+measured product-octane result. The example does not use the published kinetics
+that [the refinery twin](docs/twin.md) compares with two plants. Industrial H2/HC
+circulation, octane FOPDT dynamics, regeneration and truth-rung qualification
+remain open.
 
 ## Produce hydrogen and treat oil in one audited flowsheet
 

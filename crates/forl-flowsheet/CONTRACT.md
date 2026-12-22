@@ -331,8 +331,8 @@ arithmetic are complete; native execution requires an authorized worker:
 
 This is a supplied L1 development composition, with explicit caloric and phase
 routing approximations. It does not qualify reaction heat, predict measured
-product RON, impose industrial H2/HC circulation, or implement Smith kinetics,
-FOPDT octane state, catalyst regeneration or complete BD-115 admission.
+product RON, impose industrial H2/HC circulation, or use the kinetics of
+`forl_unitops::reformer::train`. It has no FOPDT octane state, catalyst regeneration or complete BD-115 admission.
 
 ## Physical hydrogen-to-product campaigns
 

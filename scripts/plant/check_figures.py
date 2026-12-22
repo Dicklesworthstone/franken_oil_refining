@@ -7,7 +7,8 @@ DIR holds one file per source, named by its id. --fetch downloads the missing on
 not the recorded one, byte for byte, fails, unless the source is marked `varies`: some archives print the time of the
 download into the document. A figure passes when it is printed on the page recorded beside it; for a
 source without pages, when it is printed anywhere. That catches a wrong digit. It cannot tell a right number copied from
-the wrong row. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
+the wrong row. A page recorded as `image 316` means that the number stands in a picture, where only an eye can check it; the
+last line counts those. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
 """
 import argparse
 import csv
@@ -63,8 +64,9 @@ def main():
         else:
             text[name] = pages(path)
     figures = table("figures.tsv")
+    pictured = sum(f["page"].startswith("image ") for f in figures)
     for f in figures:
-        if f["source"] not in text:
+        if f["source"] not in text or f["page"].startswith("image "):
             continue
         there = text[f["source"]]
         page = there[0] if f["page"] == "-" else there[int(f["page"]) - 1]
@@ -86,7 +88,7 @@ def main():
                 wrong.append(f"solubility {p['source']} page {p['page']}: {column} {p[column]} is not there")
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures, {len(points)} solubility points, {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(wrong)} failures")
     return bool(wrong)
 
 

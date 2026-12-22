@@ -479,3 +479,340 @@ amine-solution/dea-little-co2	heat_of_co2_30wt_322.5_K	77	kJ/mol CO2	measured	th
 amine-solution/dea-little-co2	heat_of_co2_15wt_372.9_K	73.9	kJ/mol CO2	measured	thermoml-dea-heat	-
 amine-solution/dea-little-co2	heat_of_co2_30wt_372.9_K	79.1	kJ/mol CO2	measured	thermoml-dea-heat	-
 hydrotreater/petromidia	activation	47.75	kJ/mol	fitted by the authors	petromidia-2025	-
+reformer/arani	catalyst_1	8648	kg	measured	arani-2009	6
+reformer/arani	catalyst_2	14223	kg	measured	arani-2009	6
+reformer/arani	catalyst_3	22452	kg	measured	arani-2009	6
+reformer/arani	average_hydrogen	4161.3	kmol/h	measured	arani-2009	6
+reformer/arani	average_light	1463.7	kmol/h	measured	arani-2009	6
+reformer/arani	average_iso_paraffins	208.93	kmol/h	measured	arani-2009	6
+reformer/arani	average_normal_paraffins	178.18	kmol/h	measured	arani-2009	6
+reformer/arani	average_naphthenes	191.64	kmol/h	measured	arani-2009	6
+reformer/arani	average_aromatics	92.734	kmol/h	measured	arani-2009	6
+reformer/mohaddecy	feed_boils_from	88	degC	measured	mohaddecy-2014	3
+reformer/mohaddecy	feed_half_boiled	113	degC	measured	mohaddecy-2014	3
+reformer/mohaddecy	feed_boils_up_to	156	degC	measured	mohaddecy-2014	3
+reformer/mohaddecy	catalyst_1	8 648	kg	measured	mohaddecy-2014	3
+reformer/mohaddecy	catalyst_2	14 223	kg	measured	mohaddecy-2014	3
+reformer/mohaddecy	catalyst_3	22 452	kg	measured	mohaddecy-2014	3
+reformer/arani-day-77	day	77	d	measured	arani-2009	7
+reformer/arani-day-77	feed_h2	4173.8	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_c1	579.25	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_c2	292.33	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_c3	232.78	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_c4	113.68	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_c5	21.654	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_np6	15.832	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_np7	64.953	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_np8+	91.93	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_ip6	4.5341	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_ip7	52.799	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_ip8+	143.11	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_row_printed_N6-10	27.458	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_row_printed_A6	88.504	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_row_printed_A7	81.019	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	feed_row_printed_A8+	4.5942	kmol/h	measured	arani-2009	7
+reformer/arani-day-77	inlet_1	774	K	measured	arani-2009	7
+reformer/arani-day-77	inlet_2	774	K	measured	arani-2009	7
+reformer/arani-day-77	inlet_3	774	K	measured	arani-2009	7
+reformer/arani-day-77	pressure_1	2857	kPa	measured	arani-2009	7
+reformer/arani-day-77	pressure_2	2761	kPa	measured	arani-2009	7
+reformer/arani-day-77	pressure_3	2682	kPa	measured	arani-2009	7
+reformer/arani-day-77	out_h2	68.89	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_c1	9.62	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_c2	5.05	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_c3	4.53	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_c4	2.89	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_c5	1.3	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_np6	0.27	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_np7	0.26	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_np8+	0.08	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_ip6	0.63	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_ip7	0.9	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_ip8+	0.32	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_n	0.1	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_a6	0.38	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_a7	1.81	mol%	measured	arani-2009	7
+reformer/arani-day-77	out_a8+	2.97	mol%	measured	arani-2009	7
+reformer/arani-day-77	outlet_1	709	K	measured	arani-2009	7
+reformer/arani-day-77	outlet_2	742	K	measured	arani-2009	7
+reformer/arani-day-77	outlet_3	763	K	measured	arani-2009	7
+reformer/arani-day-160	day	160	d	measured	arani-2009	7
+reformer/arani-day-160	feed_h2	3947.2	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_c1	557.26	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_c2	299.27	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_c3	211.55	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_c4	113.52	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_c5	30.959	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_np6	17.737	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_np7	61.057	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_np8+	81.675	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_ip6	5.264	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_ip7	60.201	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_ip8+	147.04	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_row_printed_N6-10	28.325	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_row_printed_A6	96.02	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_row_printed_A7	79.073	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	feed_row_printed_A8+	4.4409	kmol/h	measured	arani-2009	7
+reformer/arani-day-160	inlet_1	776	K	measured	arani-2009	7
+reformer/arani-day-160	inlet_2	776	K	measured	arani-2009	7
+reformer/arani-day-160	inlet_3	775	K	measured	arani-2009	7
+reformer/arani-day-160	pressure_1	2857	kPa	measured	arani-2009	7
+reformer/arani-day-160	pressure_2	2762	kPa	measured	arani-2009	7
+reformer/arani-day-160	pressure_3	2683	kPa	measured	arani-2009	7
+reformer/arani-day-160	out_h2	67.97	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_c1	9.71	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_c2	5.48	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_c3	4.37	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_c4	2.75	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_c5	1.55	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_np6	0.3	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_np7	0.28	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_np8+	0.1	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_ip6	0.7	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_ip7	0.96	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_ip8+	0.3	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_n	0.08	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_a6	0.42	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_a7	2.03	mol%	measured	arani-2009	7
+reformer/arani-day-160	out_a8+	3	mol%	measured	arani-2009	7
+reformer/arani-day-160	outlet_1	707	K	measured	arani-2009	7
+reformer/arani-day-160	outlet_2	741	K	measured	arani-2009	7
+reformer/arani-day-160	outlet_3	762	K	measured	arani-2009	7
+reformer/arani-day-317	day	317	d	measured	arani-2009	7
+reformer/arani-day-317	feed_h2	4142.4	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_c1	647.59	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_c2	351.71	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_c3	256.8	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_c4	150.73	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_c5	33.496	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_np6	14.362	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_np7	67.42	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_np8+	86.518	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_ip6	7.4244	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_ip7	56.213	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_ip8+	157.25	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_row_printed_N6-10	22.953	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_row_printed_A6	94.596	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_row_printed_A7	77.566	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	feed_row_printed_A8+	3.1418	kmol/h	measured	arani-2009	7
+reformer/arani-day-317	inlet_1	781	K	measured	arani-2009	7
+reformer/arani-day-317	inlet_2	781	K	measured	arani-2009	7
+reformer/arani-day-317	inlet_3	781	K	measured	arani-2009	7
+reformer/arani-day-317	pressure_1	2857	kPa	measured	arani-2009	7
+reformer/arani-day-317	pressure_2	2761	kPa	measured	arani-2009	7
+reformer/arani-day-317	pressure_3	2681	kPa	measured	arani-2009	7
+reformer/arani-day-317	out_h2	66.27	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_c1	10.44	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_c2	6.05	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_c3	5.07	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_c4	3.15	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_c5	1.55	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_np6	0.27	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_np7	0.24	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_np8+	0.06	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_ip6	0.63	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_ip7	0.81	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_ip8+	0.2	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_n	0.08	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_a6	0.34	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_a7	1.94	mol%	measured	arani-2009	7
+reformer/arani-day-317	out_a8+	2.9	mol%	measured	arani-2009	7
+reformer/arani-day-317	outlet_1	718	K	measured	arani-2009	7
+reformer/arani-day-317	outlet_2	750	K	measured	arani-2009	7
+reformer/arani-day-317	outlet_3	770	K	measured	arani-2009	7
+reformer/pashikanti	feed_p5	0.78	wt%	measured	pashikanti-2011	279
+reformer/pashikanti	feed_n5	0.18	wt%	measured	pashikanti-2011	279
+reformer/pashikanti	feed_p6	5.4	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_n6	5.01	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a6	0.91	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_p7	10.72	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_n7	12.05	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a7	2.56	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_p8	9.62	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_n8	13.68	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_p9	8.13	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_n9	11.14	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a9	2.61	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_p10	6.42	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_n10	6.74	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a8_1	0.93	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a8_2	0.67	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a8_3	1.74	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	feed_a8_4	0.71	wt%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_h2	86.72	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_c1	2.61	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_c2	2.86	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_c3	3.33	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_propylene	0.01	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_ic4	1.56	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_nc4	1.24	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	recycle_ic5	1.08	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	recycle_nc5	0.59	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	rich_gas_h2	94.06	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_c1	2.40	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_c2	1.78	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_c3	1.10	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_ic4	0.31	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_nc4	0.19	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	rich_gas_ic5	0.11	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	rich_gas_nc5	0.05	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	vapor_h2	36.89	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_c1	5.64	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_c2	18.50	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_c3	22.04	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_ic4	7.82	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_nc4	5.53	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	vapor_ic5	2.56	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	vapor_nc5	0.95	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	vapor_butylene	0.07	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	lpg_h2	0.66	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_c1	0.44	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_c2	8.29	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_c3	28.32	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_propylene	0.12	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_ic4	20.32	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_nc4	18.02	vol%	measured	pashikanti-2011	280
+reformer/pashikanti	lpg_ic5	15.95	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	lpg_nc5	7.62	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	lpg_butylene	0.26	vol%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_paraffins	14.46	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_naphthenes	1.99	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_n5	0.27	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a6	7.925	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a7	20.72	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a8_1	3.4	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a8_2	5.11	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a8_3	11.1	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a8_4	6.3	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a9	20.62	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_a10	8.75	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_paraffin_row_printed_C6	0.2	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_paraffin_row_printed_C7	7.22	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_paraffin_row_printed_C8	5.87	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	reformate_paraffin_row_printed_C9	1.17	wt%	measured	pashikanti-2011	281
+reformer/pashikanti	feed_rate	175.9	t/h	measured	pashikanti-2011	282
+reformer/pashikanti	rich_gas_rate	12.4	t/h	measured	pashikanti-2011	282
+reformer/pashikanti	vapor_rate	3.3	t/h	measured	pashikanti-2011	282
+reformer/pashikanti	lpg_rate	21.7	t/h	measured	pashikanti-2011	282
+reformer/pashikanti	reformate_rate	138.5	t/h	measured	pashikanti-2011	282
+reformer/pashikanti	catalyst_1	1.275e4	kg	measured	pashikanti-2011	282
+reformer/pashikanti	inlet_1	516.0	degC	measured	pashikanti-2011	282
+reformer/pashikanti	drop_1	110.4	K	measured	pashikanti-2011	282
+reformer/pashikanti	catalyst_2	1.913e4	kg	measured	pashikanti-2011	282
+reformer/pashikanti	inlet_2	513.6	degC	measured	pashikanti-2011	282
+reformer/pashikanti	drop_2	64.2	K	measured	pashikanti-2011	282
+reformer/pashikanti	catalyst_3	3.188e4	kg	measured	pashikanti-2011	282
+reformer/pashikanti	inlet_3	513.1	degC	measured	pashikanti-2011	282
+reformer/pashikanti	drop_3	36.4	K	measured	pashikanti-2011	282
+reformer/pashikanti	catalyst_4	6.375e4	kg	measured	pashikanti-2011	282
+reformer/pashikanti	inlet_4	515.0	degC	measured	pashikanti-2011	282
+reformer/pashikanti	drop_4	23.1	K	measured	pashikanti-2011	282
+reformer/pashikanti-month-1	drop_1	109.9	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-1	drop_2	63.1	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-1	drop_3	35.2	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-1	drop_4	23.3	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-2	drop_1	106.0	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-2	drop_2	59.9	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-2	drop_3	33.9	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-2	drop_4	22.3	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-3	drop_1	111.5	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-3	drop_2	64.9	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-3	drop_3	37.0	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-3	drop_4	25.5	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-4	drop_1	107.6	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-4	drop_2	61.9	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-4	drop_3	34.9	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-4	drop_4	23.3	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-5	drop_1	112.8	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-5	drop_2	67.0	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-5	drop_3	37.1	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-5	drop_4	24.2	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-6	drop_1	111.7	K	measured	pashikanti-2011	168
+reformer/pashikanti-month-6	drop_2	66.2	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-6	drop_3	37.0	K	measured	pashikanti-2011	169
+reformer/pashikanti-month-6	drop_4	24.6	K	measured	pashikanti-2011	169
+reformer/krane	P10>N10	2.54	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P9>N9	1.81	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P8>N8	1.33	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P7>N7	0.58	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P10>P9+P1	0.49	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P10>P8+P2	0.63	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P10>P7+P3	1.09	kg oil/(h kg)	correlation	krane-in-processes-2019	5
+reformer/krane	P10>P6+P4	0.89	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P10>P5+P5	1.24	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P9>P8+P1	0.30	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P9>P7+P2	0.39	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P9>P6+P3	0.68	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P9>P5+P4	0.55	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P8>P7+P1	0.19	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P8>P6+P2	0.25	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P8>P5+P3	0.43	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P8>P4+P4	0.35	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P7>P6+P1	0.14	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P7>P5+P2	0.18	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P7>P4+P3	0.32	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P6>P5+P1	0.14	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P6>P4+P2	0.18	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P6>P3+P3	0.27	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P5>P4+P1	0.12	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	P5>P3+P2	0.15	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N10>A10	24.5	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N9>A9	24.5	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N8>A8	21.5	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N7>A7	9.03	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N6>A6	4.02	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N10>P10	0.54	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N9>P9	0.54	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N8>P8	0.47	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N7>P7	0.20	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N6>P6	1.48	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N10>N9+P1	1.84	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N10>N8+P2	1.34	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N10>N7+P3	0.80	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N9>N8+P1	1.27	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N9>N7+P2	1.27	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	N8>N7+P1	0.09	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A10>A9+P1	0.06	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A10>A8+P2	0.06	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A9>A8+P1	0.05	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A9>A7+P2	0.05	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A8>A7+P1	0.01	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A9>P9	0.16	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A8>P8	0.16	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A7>P7	0.16	kg oil/(h kg)	correlation	krane-in-processes-2019	6
+reformer/krane	A6>N6	0.45	kg oil/(h kg)	correlation	krane-in-processes-2019	7
+reformer/krane	activation_cyclization	45.00	kcal/mol	correlation	krane-in-processes-2019	8
+reformer/krane	activation_paraffin_cracking	55.00	kcal/mol	correlation	krane-in-processes-2019	8
+reformer/krane	activation_dehydrogenation	30.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	activation_naphthene_cracking	55.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	activation_ring_opening	45.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	activation_dealkylation	40.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	activation_aromatic_opening	45.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	activation_hydrogenation	30.00	kcal/mol	correlation	krane-in-processes-2019	9
+reformer/krane	pressure_paraffin_cracking	0.433	-	correlation	krane-in-processes-2019	9
+reformer/krane	pressure_dehydrogenation	0.0	-	correlation	krane-in-processes-2019	9
+reformer/krane	pressure_dealkylation	0.5	-	correlation	krane-in-processes-2019	9
+reformer/krane	pressure_cyclization	−0.7	-	correlation	krane-in-processes-2019	9
+reformer/krane	base_pressure	300	psig	correlation	ancheyta-aguilar-1994	-
+reformer/krane	base_temperature	766	K	correlation	ancheyta-aguilar-1994	-
+naphtha/nasa	cyclohexane_formation	-123300.000	J/mol	correlation	nasa-cea	-
+naphtha/nasa	benzene_formation	82880.000	J/mol	correlation	nasa-cea	-
+naphtha/nist	methylcyclohexane_formation	-154.8	kJ/mol	measured	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_298_K	135.8	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_400_K	186.0	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_500_K	229.9	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_600_K	266.8	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_700_K	297.6	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	methylcyclohexane_heat_capacity_800_K	323.5	J/(mol K)	correlation	nist-methylcyclohexane	-
+naphtha/nist	toluene_formation	50.1	kJ/mol	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_298_K	103.7	J/(mol K)	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_400_K	139.9	J/(mol K)	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_500_K	170.8	J/(mol K)	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_600_K	196.2	J/(mol K)	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_700_K	217.0	J/(mol K)	correlation	nist-toluene	-
+naphtha/nist	toluene_heat_capacity_800_K	234.3	J/(mol K)	correlation	nist-toluene	-
+reformer/pashikanti	hydrogen_to_oil	3.407	mol/mol	entered by the authors in a simulator	pashikanti-2011	image 298
+reformer/pashikanti	pressure_1	1240	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
+reformer/pashikanti	pressure_2	1124	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
+reformer/pashikanti	pressure_3	1066	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
+reformer/pashikanti	pressure_4	1037	kPa	entered by the authors in a simulator	pashikanti-2011	image 316

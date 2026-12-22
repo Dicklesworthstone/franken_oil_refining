@@ -1165,8 +1165,28 @@ compilation and execution remain pending on an authorized RCH/DSR worker:
     cargo test --locked -p forl-unitops --test reformer
 
 This is `SuppliedUnqualified` L1 development functionality. It does not close
-BD-115 or provide Smith L2 kinetics, octane FOPDT state, regeneration, refinery
-calibration, or independently verified truth-rung admission.
+BD-115 or provide octane FOPDT state, regeneration, refinery calibration, or
+independently verified truth-rung admission. The kinetics are in the next section.
+
+### Reformer beds from published kinetics
+
+`reformer::train::run_train` solves adiabatic beds in series between heaters, for hydrogen and 20 lumps: paraffins of one to
+ten carbon atoms, naphthenes and aromatics of six to ten. Every step conserves carbon and hydrogen, and the temperature is the
+one at which the gas holds the enthalpy it came in with. The heats come from `forl-thermo-bridge::naphtha`.
+
+- **`RateLaw::Krane`**: 50 first-order steps of Krane et al. (1959), with the activation energies and pressure exponents that
+  Processes 2019, 7, 192 prints. `KraneFactors` scales three groups of steps to a catalyst. This is the working model.
+- **`RateLaw::Smith`**: the four reactions of Smith (1959), the rung that plan §17.8 names, for each carbon number.
+- **Range.** Inlets of 750 to 800 K and 1,000 to 3,600 kPa; a bed hotter than 815 K is refused. Refusal 110.
+- **Not included.** Isomers, five-membered rings, coke, ageing, heat losses and octane. Krane's steps run one way, so nothing
+  stops them at equilibrium.
+- **Independent solution.** `scripts/plant/reformer_reference.py` solves the same beds with SciPy and NASA's heats and writes
+  `reformer_reference.tsv`; `--check` compares. The Rust differs by at most 0.25 K and 0.011 mol% of the outlet. It
+  takes hydrogen and C1 to C3 from FrankenSim, whose heats are within 1.1 kJ/mol of NASA's.
+
+`reformer::severity` is the older L1 card, a set of curves over octane. Nothing published stands behind its coefficients.
+
+    cargo test --locked -p forl-unitops --test plant_reformer --test bd_115_reformer
 
 ### Reformer flowsheet ports and stored energy
 
@@ -1315,7 +1335,7 @@ this repository.
 | Delayed coker | Three refineries of the University of Tulsa project (2002) | `volk_2002_yields` | Mean error 1.1 wt% liquid, 1.2 coke, 1.4 gas. The older rule, `gary_handwerk_yields`, misses by 10.0, 7.8 and 2.2 |
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
 | Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
-
+| Catalytic reformer | Three beds of an Iranian refinery at 27 bar on three days (Arani et al. 2009); four beds of a petrochemical complex in the Asia Pacific at 11 bar (Pashikanti 2011) | `reformer::train` with Krane's law | The temperature falls in the four beds, 110, 64, 36 and 23 K, come out as 82, 69, 52 and 36 with the law as published, and as 100, 74, 45 and 16 with three factors set on one day of the Iranian unit. Paraffins in the reformate, 14 wt%: 24 and 17. The root mean square of all misses halves, from 2.6 to 1.3, where one miss is 5 K or 2 wt%. Factors set on the four beds help the three Iranian days as well |
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
 | Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
 | Hydrotreater | 18 pilot runs (Shokri et al. 2010); eight days of Petromidia's diesel unit (2025) | `HdsKinetics` | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. The refinery days cannot test a rate law |
@@ -1339,7 +1359,20 @@ The limits:
   test uses 40.
 - The reformer paper's own outlet percentages add up to 102.35, so no comparison with them can be closer than about two
   points.
-- FORL's reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
+- FORL's steam reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
+- The catalytic reformers:
+  - The Iranian feed table carries the labels of four rows one step off: read as printed, its carbon and hydrogen give outlet
+    flows 3 to 4% apart, and one step up within 1%. The tests read it one step up.
+  - No paper prints how that feed's C8 and heavier splits. The tests draw each conclusion for four splits. Halving the miss at
+    the four beds holds for all of them. Which published law is better at 27 bar does not: that turns on the split.
+  - Factors from the four beds make one of twelve cases worse, day 317 with a feed heavier than this oil can be.
+  - Within one unit the model is no use as a forecast. The new feed plus what the beds made on day 77 misses days 160 and 317
+    by 0.4 and 0.6, the model by 1.0 and 1.5.
+  - Benzene in the reformate stays a third too low, 5.3 wt% instead of 7.9, whichever unit sets the factors.
+  - The Iranian unit's analyses pay for 85 to 93% of the cooling that its thermometers show. No model can meet both.
+  - Smith's law leaves 0.4 wt% paraffins at the four beds, where the plant has 14.
+  - The four beds' pressures and hydrogen ratio stand only in pictures of a simulator's screens. They were read by eye and are
+    marked `image` in `figures.tsv`.
 - The cracker's four points come from one unit, so they do not show that the two factors carry over to another.
 - The outlet of the cracker's point 1 is about 32 K too hot in the model, whichever points are fitted. The paper's temperatures
   leave 537 kJ per kg of oil for cracking at that point and 152 to 308 at the others, although the yields differ little.
@@ -1352,7 +1385,7 @@ compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0
 for refusing 107 keeps the difference below 4e-4 of the feed.
 
     cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker \
-      --test plant_amine --test plant_hydrotreater -- --nocapture
+      --test plant_amine --test plant_hydrotreater --test plant_reformer -- --nocapture
 
 ## Module Charter (L-9)
 
@@ -1360,6 +1393,6 @@ for refusing 107 keeps the difference below 4e-4 of the feed.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/reformer_smith.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

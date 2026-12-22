@@ -1,29 +1,16 @@
-//! Catalytic reformer L1 severity-indexed truth card (`card:reformer:l1:severity@1.0.0`)
-//! and L2 Smith (1959) four-reaction P/N/A kinetics card (`card:reformer:l2:smith-pna@1.0.0`)
-//! with exact `i128` element closure, catalyst coke holdup (INV-PS-05), and O-23 oracle (§17.8; BD-115).
+//! A reformer as curves over octane and feed quality (`card:reformer:l1:severity@1.0.0`; plan §17.8, BD-115).
 //!
-//! - L1 truth card: monotone C5+ reformate, H₂ make (800–1,700 scf/bbl), LPG/dry-gas, and
-//!   coke-on-catalyst holdup as functions of RON target (95–104) and feed `N + 2A`, with WAIT
-//!   derived from RON target and catalyst activity.
-//! - L2 engineer card (FE-28, DR-X4-14): Smith (1959) four reactions on P/N/A lumps (T in °R):
-//!   1. `N <-> A + 3 H2` (`k_f1 = exp(23.21 - 34750/T)`, `K_p1 = exp(46.15 - 46045/T) atm^3`)
-//!   2. `N + H2 <-> P`   (`k_f2 = exp(35.98 - 59600/T)`, `K_p2 = exp(8000/T - 7.12) atm^-1`)
-//!   3. `P + H2 -> light` (`k_f3 = exp(42.97 - 62300/T)`)
-//!   4. `N + H2 -> light` (`k_f4 = k_f3`)
-//! - Conservation (§13.3, FE-35, INV-PS-05): coke on catalyst is an explicit holdup (never
-//!   carbon slack), burned in CCR or semi-regen (`SourceClass::ReformerRegen`). Exact `i128`
-//!   C and H inventories close identically to zero across reformate + LPG/gas + H₂ make + coke
-//!   via `forl_balance::IntegerApportioner`.
+//! The curves give reformate, light ends, hydrogen, coke and inlet temperature for a target octane of 95 to 104 and a feed
+//! index `N + 2A`. Their coefficients were chosen inside the ranges of `planning/research/R6_refining_methods_sota.md` §4.4.
+//! No plant or publication sets them. Carbon and hydrogen close exactly in whole micromoles, and coke stays on the catalyst as
+//! a holdup. [`super::train`] computes the reactors from published kinetics.
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
-use forl_qty::det;
 use forl_types::Digest32;
 use std::fmt;
 
-/// Canonical L1 and L2 card identifiers (§17.8; BD-115).
 pub const REFORMER_L1_CARD_ID: &str = "card:reformer:l1:severity@1.0.0";
-pub const REFORMER_L2_SMITH_CARD_ID: &str = "card:reformer:l2:smith-pna@1.0.0";
 
 /// Recorded next-rung MTHS target (not built in M1; gated M2–M3 per §13.8, DR-X4-14, BD-115).
 pub const ANCHEYTA_MTHS_TARGET: &str = "card:reformer:l3:ancheyta-c6-c11@gated-m2-m3";
@@ -31,11 +18,11 @@ pub const ANCHEYTA_MTHS_TARGET: &str = "card:reformer:l3:ancheyta-c6-c11@gated-m
 /// Emissions source class for catalyst coke burn during CCR or semi-regen cycle end (§19.6).
 pub const REFORMER_REGEN_SOURCE_CLASS: &str = "SourceClass::ReformerRegen";
 
-/// H₂-based endothermic reaction heat reference (~+105 kJ / mol H₂ net across the train, H-SP-ENTH).
-pub const NOMINAL_REFORMER_DH_KJ_PER_MOL_H2: f64 = 105.0;
-
-/// Dehydrogenation endotherm in reactor 1 (+71,000 Btu / lb-mol naphthene = 165.15 MJ / kmol; RR6 §4.4).
-pub const DEHYDROGENATION_DH_BTU_LBMOL: f64 = 71_000.0;
+/// Heat taken up per mole of hydrogen made by dehydrogenation: the slope of Smith's equilibrium constant gives 213 kJ per mole
+/// of naphthene, and three moles of hydrogen come from it. Cracking gives heat back and uses hydrogen up, so the figure per
+/// mole that leaves a unit varies. Two plants' own analyses give 64 at 11 bar and 72 to 88 at 27 bar
+/// (`tests/plant_reformer.rs`).
+pub const REACTION_HEAT_KJ_PER_MOL_H2: f64 = 71.0;
 
 /// Reformer regeneration mode (§17.8).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,7 +33,7 @@ pub enum ReformerRegenMode {
     SemiRegenerative,
 }
 
-/// Errors raised by reformer L1/L2 cards.
+/// Errors of the severity card and of [`super::train`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReformerError {
     InvalidCard {
@@ -113,58 +100,7 @@ impl ReformerElementsUmol {
     }
 }
 
-/// Smith (1959) four-reaction kinetic rate and equilibrium constants at temperature `temp_rankine` (°R).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SmithRates {
-    /// Reaction 1 (`N <-> A + 3 H2`) forward rate constant.
-    pub k_f1: f64,
-    /// Reaction 1 equilibrium constant (atm³).
-    pub k_p1_atm3: f64,
-    /// Reaction 2 (`N + H2 <-> P`) forward rate constant.
-    pub k_f2: f64,
-    /// Reaction 2 equilibrium constant (atm⁻¹).
-    pub k_p2_inv_atm: f64,
-    /// Reaction 3 (paraffin hydrocracking) rate constant.
-    pub k_f3: f64,
-    /// Reaction 4 (naphthene hydrocracking) rate constant (`k_f4 = k_f3`).
-    pub k_f4: f64,
-}
-
-/// Evaluate Smith (1959) rate & equilibrium constants deterministically using `forl_qty::det::exp` (O-23).
-///
-/// Pinned oracle O-23 at `900 °F = 1359.67 °R`:
-/// - `K_p1 = exp(46.15 - 46045 / 1359.67) = 2.1646e5 atm³`
-/// - `k_f1 = exp(23.21 - 34750 / 1359.67) = 0.095591`
-#[must_use]
-pub fn smith_rates_rankine(temp_rankine: f64) -> SmithRates {
-    let k_f1 = det::exp(23.21 - 34_750.0 / temp_rankine);
-    let k_p1_atm3 = det::exp(46.15 - 46_045.0 / temp_rankine);
-    let k_f2 = det::exp(35.98 - 59_600.0 / temp_rankine);
-    let k_p2_inv_atm = det::exp(8_000.0 / temp_rankine - 7.12);
-    let k_f3 = det::exp(42.97 - 62_300.0 / temp_rankine);
-    SmithRates {
-        k_f1,
-        k_p1_atm3,
-        k_f2,
-        k_p2_inv_atm,
-        k_f3,
-        k_f4: k_f3,
-    }
-}
-
-/// Convert Kelvin to Rankine (`°R = 1.8 * K`).
-#[must_use]
-pub fn kelvin_to_rankine(temp_k: f64) -> f64 {
-    temp_k * 1.8
-}
-
-/// Convert Fahrenheit to Rankine (`°R = °F + 459.67`).
-#[must_use]
-pub fn fahrenheit_to_rankine(temp_f: f64) -> f64 {
-    temp_f + 459.67
-}
-
-/// P/N/A lump mole fractions for L2 Smith kinetics (from bin sub-accounts or fixture PIONA; §17.8).
+/// Mole fractions of paraffins, naphthenes and aromatics.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PnaComposition {
     pub paraffins: f64,
@@ -195,133 +131,6 @@ impl PnaComposition {
     pub fn n_plus_2a(self) -> f64 {
         self.naphthenes + 2.0 * self.aromatics
     }
-}
-
-/// Output of L2 Smith 4-reaction P/N/A kinetic integration.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SmithKineticResult {
-    pub out_p: f64,
-    pub out_n: f64,
-    pub out_a: f64,
-    pub light_cracked_mol_per_mol_feed: f64,
-    pub net_h2_mol_per_mol_feed: f64,
-    pub estimated_ron: f64,
-}
-
-/// Integrate Smith (1959) four-reaction P/N/A kinetics with fixed 40-step deterministic RK4.
-///
-/// Tracks molar amounts `(P, N, A, L_crack, H2)` per 1.0 mol heavy-naphtha feed (mean carbon
-/// number `c_bar`, typical C8 = 8.0) at reactor temperature `temp_k`, total pressure
-/// `pressure_bar`, hydrogen-to-hydrocarbon ratio `h2_hc_ratio`, and dimensionless contact time
-/// `tau` (`W / F` proxy scaled to Smith units).
-pub fn integrate_smith_pna_rk4(
-    feed: PnaComposition,
-    temp_k: f64,
-    pressure_bar: f64,
-    h2_hc_ratio: f64,
-    tau: f64,
-) -> Result<SmithKineticResult, ReformerError> {
-    feed.validate()?;
-    if !temp_k.is_finite()
-        || !pressure_bar.is_finite()
-        || !h2_hc_ratio.is_finite()
-        || !tau.is_finite()
-        || temp_k <= 500.0
-        || pressure_bar <= 0.0
-        || h2_hc_ratio <= 0.0
-        || tau <= 0.0
-    {
-        return Err(ReformerError::InvalidCard {
-            detail: "Smith RK4 requires positive finite T, pressure, H2/HC, and tau",
-        });
-    }
-    let rates = smith_rates_rankine(kelvin_to_rankine(temp_k));
-    let p_atm = pressure_bar / 1.01325;
-    // State: [P, N, A, L_cracked, H2_total] per 1.0 mol HC feed.
-    let mut y = [
-        feed.paraffins,
-        feed.naphthenes,
-        feed.aromatics,
-        0.0,
-        h2_hc_ratio,
-    ];
-    let steps = 40usize;
-    let h = tau / (steps as f64);
-
-    let rhs = |s: [f64; 5]| -> [f64; 5] {
-        let p = s[0].max(0.0);
-        let n = s[1].max(0.0);
-        let a = s[2].max(0.0);
-        let l = s[3].max(0.0);
-        let h2 = s[4].max(1e-9);
-        let total_mol = (p + n + a + l + h2).max(1e-9);
-        let p_p = p_atm * (p / total_mol);
-        let p_n = p_atm * (n / total_mol);
-        let p_a = p_atm * (a / total_mol);
-        let p_h2 = p_atm * (h2 / total_mol);
-
-        // 1: N <-> A + 3 H2
-        let r1 = rates.k_f1 * (p_n - (p_a * p_h2 * p_h2 * p_h2) / rates.k_p1_atm3);
-        // 2: N + H2 <-> P
-        let r2 = rates.k_f2 * (p_n * p_h2 - p_p / rates.k_p2_inv_atm);
-        // 3 & 4: hydrocracking (scaled to pressure_atm^-0.5 mild hydrocracking rate)
-        let r3 = rates.k_f3 * p_p / p_atm;
-        let r4 = rates.k_f4 * p_n / p_atm;
-
-        // Stoichiometry:
-        // dP = +r2 - r3
-        // dN = -r1 - r2 - r4
-        // dA = +r1
-        // dL = +r3 + r4 (1 mol C8 -> light fragments, consuming 1 mol H2 per scission)
-        // dH2 = +3*r1 - r2 - r3 - r4
-        [r2 - r3, -r1 - r2 - r4, r1, r3 + r4, 3.0 * r1 - r2 - r3 - r4]
-    };
-
-    for _ in 0..steps {
-        let k1 = rhs(y);
-        let mut ya = [0.0; 5];
-        for i in 0..5 {
-            ya[i] = y[i] + 0.5 * h * k1[i];
-        }
-        let k2 = rhs(ya);
-        let mut yb = [0.0; 5];
-        for i in 0..5 {
-            yb[i] = y[i] + 0.5 * h * k2[i];
-        }
-        let k3 = rhs(yb);
-        let mut yc = [0.0; 5];
-        for i in 0..5 {
-            yc[i] = y[i] + h * k3[i];
-        }
-        let k4 = rhs(yc);
-        for i in 0..5 {
-            y[i] += (h / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
-        }
-    }
-
-    if !y.iter().all(|v| v.is_finite()) {
-        return Err(ReformerError::InvalidCard {
-            detail: "Smith RK4 integration diverged to non-finite state",
-        });
-    }
-
-    let out_p = y[0].max(0.0);
-    let out_n = y[1].max(0.0);
-    let out_a = y[2].max(0.0);
-    let light = y[3].max(0.0);
-    let net_h2 = y[4] - h2_hc_ratio;
-    let c5_sum = (out_p + out_n + out_a).max(1e-9);
-    // Approximate reformate RON from C5+ P/N/A blend (P~65, N~76, A~112).
-    let estimated_ron = (65.0 * out_p + 76.0 * out_n + 112.0 * out_a) / c5_sum;
-
-    Ok(SmithKineticResult {
-        out_p,
-        out_n,
-        out_a,
-        light_cracked_mol_per_mol_feed: light,
-        net_h2_mol_per_mol_feed: net_h2,
-        estimated_ron,
-    })
 }
 
 /// L1 severity-indexed catalytic reformer card (`card:reformer:l1:severity@1.0.0`; §17.8).
@@ -390,10 +199,8 @@ pub struct ReformerStepOutput {
     pub lpg_gas_mass_frac: f64,
     pub h2_scf_per_bbl: f64,
     pub coke_mass_frac_of_feed: f64,
-    /// Endothermic furnace reaction duty (kW) consistent with H-SP-ENTH (~105 kJ/mol H₂).
+    /// Endothermic furnace reaction duty (kW) from the hydrogen made.
     pub reaction_duty_kw: f64,
-    /// Specific reaction heat per mol H₂ produced (kJ / mol H₂).
-    pub dh_kj_per_mol_h2: f64,
     /// Exact `i128` element accounts closing to `feed_c_umol` and `feed_h_umol`.
     pub reformate: ReformerElementsUmol,
     pub lpg_gas: ReformerElementsUmol,
@@ -589,10 +396,9 @@ impl ReformerL1Card {
             });
         }
 
-        // Endothermic reaction duty from exact H2 make rate (H-SP-ENTH ~105 kJ / mol H2).
+        // Endothermic reaction duty from exact H2 make rate.
         let h2_mol_s = (h2_make_umol_h2 as f64) * 1e-6 / input.step_seconds;
-        let dh_kj_per_mol_h2 = NOMINAL_REFORMER_DH_KJ_PER_MOL_H2 * (1.0 + 0.04 * (s - 0.5));
-        let reaction_duty_kw = h2_mol_s * dh_kj_per_mol_h2;
+        let reaction_duty_kw = h2_mol_s * REACTION_HEAT_KJ_PER_MOL_H2;
         if reaction_duty_kw > self.max_furnace_duty_kw {
             return Err(ReformerError::CapacityExceeded {
                 detail: format!(
@@ -611,7 +417,6 @@ impl ReformerL1Card {
             h2_scf_per_bbl,
             coke_mass_frac_of_feed: coke_mass_frac,
             reaction_duty_kw,
-            dh_kj_per_mol_h2,
             reformate: ReformerElementsUmol { c: ref_c, h: ref_h },
             lpg_gas: ReformerElementsUmol { c: lpg_c, h: lpg_h },
             h2_make_umol_h2,

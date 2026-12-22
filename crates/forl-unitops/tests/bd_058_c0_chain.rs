@@ -9,7 +9,7 @@ use forl_basis::ComponentIx;
 use forl_types::{Digest32, Encoder, SpeciesToken, UnitCardId, UnitCardRef};
 use forl_unitops::coker::{CokerElementsUmol, CokerStepInput, DelayedCokerL1Card};
 use forl_unitops::fcc::{ElementInventoryUmol, FccL1Card, FccStepInput, RiserContact};
-use forl_unitops::reformer_smith::{
+use forl_unitops::reformer::severity::{
     PnaComposition, ReformerElementsUmol, ReformerL1Card, ReformerStepInput,
 };
 

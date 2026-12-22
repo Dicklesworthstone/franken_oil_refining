@@ -9,7 +9,7 @@
 mod plant;
 
 use forl_unitops::hydrotreater::*;
-use plant::plant;
+use plant::{least_squares, plant};
 
 const R_GAS_J_MOL_K: f64 = 8.314_462_618;
 /// 351 °C, the middle of the pilot runs.
@@ -79,11 +79,8 @@ fn implied_rate(order: f64, run: &Run) -> f64 {
     exposure * run.lhsv
 }
 
-/// Least squares in ln(outlet), over the parts of the law marked `free`. Damped Gauss and Newton steps with numerical slopes.
+/// Least squares in ln(outlet), over the parts of the law marked `free`.
 fn fit(start: Law, free: &[usize], runs: &[Run]) -> Law {
-    let cost = |law: Law| runs.iter().map(|r| miss(law, r).powi(2)).sum::<f64>();
-    let floor = [1.0, 0.0, f64::NEG_INFINITY, 0.0];
-    let nudge = [1e-5, 1e-3, 1e-5, 1e-6];
     let mut law = start;
     law[2] = runs
         .iter()
@@ -93,63 +90,20 @@ fn fit(start: Law, free: &[usize], runs: &[Run]) -> Law {
         })
         .sum::<f64>()
         / runs.len() as f64;
-    let (mut here, mut damping) = (cost(law), 1e-3);
-    for _ in 0..200 {
-        let n = free.len();
-        let mut system = vec![vec![0.0; n + 1]; n];
-        for run in runs {
-            let base = miss(law, run);
-            let slope: Vec<f64> = free
-                .iter()
-                .map(|p| {
-                    let mut moved = law;
-                    moved[*p] += nudge[*p];
-                    (miss(moved, run) - base) / nudge[*p]
-                })
-                .collect();
-            for i in 0..n {
-                for j in 0..n {
-                    system[i][j] += slope[i] * slope[j];
-                }
-                system[i][n] -= slope[i] * base;
-            }
+    let part = |of: Law| -> Vec<f64> { free.iter().map(|p| of[*p]).collect() };
+    let whole = |found: &[f64]| {
+        let mut whole = law;
+        for (p, value) in free.iter().zip(found) {
+            whole[*p] = *value;
         }
-        for (i, row) in system.iter_mut().enumerate() {
-            row[i] *= 1.0 + damping;
-        }
-        // Gauss elimination. The damped matrix is positive definite, so no pivoting is needed.
-        for i in 0..n {
-            for k in i + 1..n {
-                let share = system[k][i] / system[i][i];
-                for j in i..=n {
-                    system[k][j] -= share * system[i][j];
-                }
-            }
-        }
-        let mut step = vec![0.0; n];
-        for i in (0..n).rev() {
-            let known: f64 = (i + 1..n).map(|j| system[i][j] * step[j]).sum();
-            step[i] = (system[i][n] - known) / system[i][i];
-        }
-        let mut next = law;
-        for (p, s) in free.iter().zip(&step) {
-            next[*p] = (next[*p] + s).max(floor[*p]);
-        }
-        let there = cost(next);
-        if there < here {
-            let done = here - there < 1e-14;
-            (law, here, damping) = (next, there, damping * 0.3);
-            if done {
-                break;
-            }
-        } else {
-            damping *= 4.0;
-            if damping > 1e12 {
-                break;
-            }
-        }
-    }
-    law
+        whole
+    };
+    whole(&least_squares(
+        &part(law),
+        &part([1e-5, 1e-3, 1e-5, 1e-6]),
+        &part([1.0, 0.0, f64::NEG_INFINITY, 0.0]),
+        |found| runs.iter().map(|r| miss(whole(found), r)).collect(),
+    ))
 }
 
 fn mean_size(misses: &[f64]) -> f64 {

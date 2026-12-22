@@ -1684,3 +1684,11 @@ Sources marked [V] were checked in this session. URLs are given where they were 
 
 **Software**
 - Clarabel (Apache-2.0) [V]: https://github.com/oxfordcontrol/Clarabel.rs ; good_lp backends [V]: https://github.com/rust-or/good_lp ; microlp [V]: https://docs.rs/crate/microlp/latest ; ripsolve 0.4.0 [V]: https://docs.rs/ripsolve/latest/ripsolve/ ; highs-sys (MIT) [V]: https://docs.rs/crate/highs-sys/latest ; russcip [V]: https://docs.rs/crate/russcip ; feos [V]: https://docs.rs/crate/feos/latest ; vle-thermo [V]: https://docs.rs/vle-thermo ; seuif97 [V]: https://zenodo.org/record/8246428 ; rfluids [V]: https://docs.rs/rfluids ; DWSIM (GPL-3.0) [V]: https://github.com/DanWBR/dwsim ; neqsim FoulingModel [V]: https://equinor.github.io/neqsimhome/javadoc/site/apidocs/neqsim/process/mechanicaldesign/heatexchanger/FoulingModel.html
+
+## Corrections
+
+Added 2026-12-22, when the unit models were compared with their publications (`docs/twin.md`). The text above is unchanged.
+
+- §4.4, heats of reaction of the reformer: 71,000, −36,950 and −51,000 to −56,000 are joules per mole of hydrogen, not Btu per
+  pound-mole. The slope of the K_p1 in the same table gives 213 kJ per mole of naphthene, or 71 per mole of hydrogen.
+- §4.4, Krane et al. (1959): the network as printed in Processes 2019, 7, 192 has 50 steps with a rate above zero, between 20 lumps and hydrogen.

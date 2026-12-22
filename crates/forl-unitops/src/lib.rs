@@ -27,7 +27,6 @@ pub mod psa;
 pub mod pumparound;
 mod recovery;
 pub mod reformer;
-pub mod reformer_smith;
 pub mod response;
 pub mod separation;
 pub mod slate;

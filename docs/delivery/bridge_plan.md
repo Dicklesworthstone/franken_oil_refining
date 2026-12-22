@@ -446,8 +446,9 @@ are estimates, not measurements.
   published, fitted or invented; an outsider repeats the claims.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points it was not fitted on (RC-33.2),
-  an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, and
-  480 plant figures and 338 laboratory points from 27 sources, each found on its page by a script.
+  an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
+  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 817 plant figures and 338 laboratory
+  points from 35 sources, all but 5 of them found on their pages by a script.
 - **Plan:** `docs/twin.md` is the one description. RC-33.1 compares every named model with its publication. RC-33.2 to .4 do
   the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
   writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
@@ -458,6 +459,9 @@ are estimates, not measurements.
 - **What the second taught:** a law can fit every pressure and still hold a wrong heat. The first DEA law was 20 to 35 kJ/mol off,
   and a calorimeter showed it, not the plant. And operators who hold a product at one value hide the rate law: eight days of a
   diesel unit could not test the hydrotreater. Designed pilot runs could.
+- **What the third taught:** a baseline must know what the model knows. The reformer seemed to beat "the same as last time" on one
+  day, because it was told the new recycle gas. Given that gas too, the baseline wins. And a missing detail must be varied, not
+  chosen: which of two published laws is better turned on a split that the paper leaves out.
 - **Depends on:** nothing, except RC-33.9 (the seal). **Size:** XL. **Serves:** GOAL-02, 09, 12; design rule 3. **Earlier
   beads?** They ask for the unit models, not for a plant to compare them with.
 

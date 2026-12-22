@@ -4,7 +4,7 @@ mod plant;
 
 use std::collections::BTreeSet;
 
-const KINDS: [&str; 7] = [
+const KINDS: [&str; 8] = [
     "measured",
     "design",
     "correlation",
@@ -12,6 +12,7 @@ const KINDS: [&str; 7] = [
     "derived by the authors",
     "simulated by the authors",
     "fitted by the authors",
+    "entered by the authors in a simulator",
 ];
 
 #[test]
@@ -43,8 +44,10 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         assert!(!f.unit.is_empty(), "{f:?}");
         assert!(KINDS.contains(&f.kind), "{f:?}");
         assert!(ids.contains(f.source), "{f:?}");
+        // "image 316": the number stands in a picture on that page.
+        let page = f.page.strip_prefix("image ").unwrap_or(f.page);
         assert!(
-            f.page == "-" || f.page.parse::<u32>().is_ok_and(|p| p > 0),
+            f.page == "-" || page.parse::<u32>().is_ok_and(|p| p > 0),
             "{f:?}"
         );
         assert!(seen.insert((f.case, f.quantity)), "twice: {f:?}");

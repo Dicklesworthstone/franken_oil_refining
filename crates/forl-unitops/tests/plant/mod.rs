@@ -18,7 +18,8 @@ pub struct Figure {
 }
 
 impl Figure {
-    /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4".
+    /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4",
+    /// -0.7 of "−0.7" with a true minus sign, and 8648 of "8 648".
     /// A comma is a decimal one, as in "0,141" and "47,5", unless exactly three digits follow a number other than zero.
     pub fn value(&self) -> f64 {
         let text = match self.printed.split_once(',') {
@@ -27,6 +28,15 @@ impl Figure {
             }
             _ => self.printed.replace(',', ""),
         };
+        let mut text = text.replace('−', "-");
+        // A space before exactly three digits parts thousands.
+        while let Some((whole, rest)) = text.split_once(' ') {
+            let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+            if digits != 3 || !whole.ends_with(|c: char| c.is_ascii_digit()) {
+                break;
+            }
+            text = format!("{whole}{rest}");
+        }
         (1..=text.len())
             .rev()
             .find_map(|end| text.get(..end)?.parse().ok())
@@ -79,4 +89,73 @@ pub fn plant(case: &str, quantity: &str) -> f64 {
         .unwrap_or_else(|| panic!("no figure {case} {quantity}"));
     assert!(found.next().is_none(), "two figures {case} {quantity}");
     figure.value()
+}
+
+/// The parameters that make the sum of the squared misses least, none below its floor. Damped Gauss and Newton steps, with
+/// slopes taken over `nudge`.
+pub fn least_squares(
+    start: &[f64],
+    nudge: &[f64],
+    floor: &[f64],
+    misses: impl Fn(&[f64]) -> Vec<f64>,
+) -> Vec<f64> {
+    let n = start.len();
+    let cost = |misses: &[f64]| misses.iter().map(|m| m * m).sum::<f64>();
+    let mut at = start.to_vec();
+    let mut base = misses(&at);
+    let mut damping = 1e-3;
+    for _ in 0..200 {
+        let slopes: Vec<Vec<f64>> = (0..n)
+            .map(|p| {
+                let mut moved = at.clone();
+                moved[p] += nudge[p];
+                let there = misses(&moved);
+                there
+                    .iter()
+                    .zip(&base)
+                    .map(|(a, b)| (a - b) / nudge[p])
+                    .collect()
+            })
+            .collect();
+        let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
+        let mut system: Vec<Vec<f64>> = slopes
+            .iter()
+            .map(|a| {
+                let row = slopes.iter().map(|b| dot(a, b));
+                row.chain([-dot(a, &base)]).collect()
+            })
+            .collect();
+        for (i, row) in system.iter_mut().enumerate() {
+            row[i] *= 1.0 + damping;
+        }
+        // Gauss elimination. The damped matrix is positive definite, so no pivoting is needed.
+        for i in 0..n {
+            for k in i + 1..n {
+                let share = system[k][i] / system[i][i];
+                for j in i..=n {
+                    system[k][j] -= share * system[i][j];
+                }
+            }
+        }
+        let mut step = vec![0.0; n];
+        for i in (0..n).rev() {
+            let known: f64 = (i + 1..n).map(|j| system[i][j] * step[j]).sum();
+            step[i] = (system[i][n] - known) / system[i][i];
+        }
+        let next: Vec<f64> = (0..n).map(|p| (at[p] + step[p]).max(floor[p])).collect();
+        let there = misses(&next);
+        let gain = cost(&base) - cost(&there);
+        if gain > 0.0 {
+            (at, base, damping) = (next, there, damping * 0.3);
+            if gain < 1e-14 {
+                break;
+            }
+        } else {
+            damping *= 4.0;
+            if damping > 1e12 {
+                break;
+            }
+        }
+    }
+    at
 }

@@ -1,11 +1,11 @@
-//! BD-115 acceptance tests for catalytic reformer L1 severity-indexed card and
-//! L2 Smith (1959) four-reaction P/N/A kinetics card (§17.8; O-23, H-SP-ENTH, INV-PS-05).
+//! BD-115 acceptance tests for the reformer's severity card (L1) and Smith's constants of 1959 (L2; plan §17.8, O-23,
+//! INV-PS-05). `plant_reformer.rs` runs the L2 law in the beds of two working units.
 
-use forl_unitops::reformer_smith::{
-    ANCHEYTA_MTHS_TARGET, NOMINAL_REFORMER_DH_KJ_PER_MOL_H2, PnaComposition, ReformerElementsUmol,
-    ReformerError, ReformerL1Card, ReformerStepInput, fahrenheit_to_rankine,
-    integrate_smith_pna_rk4, smith_rates_rankine,
+use forl_unitops::reformer::severity::{
+    ANCHEYTA_MTHS_TARGET, PnaComposition, REACTION_HEAT_KJ_PER_MOL_H2, ReformerElementsUmol,
+    ReformerError, ReformerL1Card, ReformerStepInput,
 };
+use forl_unitops::reformer::train::SmithRates;
 
 fn nominal_feed() -> PnaComposition {
     PnaComposition {
@@ -32,32 +32,15 @@ fn nominal_input() -> ReformerStepInput {
 }
 
 #[test]
-fn pinned_oracle_o_23_smith_rates_and_rk4_aromatization() {
+fn pinned_oracle_o_23_smith_rates() {
     // O-23 (§17.8): at 900 °F (1359.67 °R), K_p1 = 2.1646e5 atm³, k_f1 = 0.095591.
-    let t_r = fahrenheit_to_rankine(900.0);
-    assert!((t_r - 1359.67).abs() < 1e-12);
-    let rates = smith_rates_rankine(t_r);
-    assert!(
-        (rates.k_p1_atm3 - 2.1646e5).abs() / 2.1646e5 < 1e-3,
-        "O-23 K_p1 expected ~2.1646e5, got {}",
-        rates.k_p1_atm3
-    );
-    assert!(
-        (rates.k_f1 - 0.095591).abs() / 0.095591 < 1e-3,
-        "O-23 k_f1 expected ~0.095591, got {}",
-        rates.k_f1
-    );
-    assert_eq!(rates.k_f3, rates.k_f4);
-
-    // L2 Smith RK4 dehydrogenates naphthenes into aromatics + H2 and boosts RON.
-    let res = integrate_smith_pna_rk4(nominal_feed(), 783.15, 6.0, 4.0, 15.0).unwrap();
-    assert!(res.out_a > nominal_feed().aromatics);
-    assert!(res.out_n < nominal_feed().naphthenes);
-    assert!(res.net_h2_mol_per_mol_feed > 0.5);
-    assert!(res.estimated_ron > 90.0);
-    // Molar balance across carbon-backbone lumps (P + N + A + L_cracked == 1.0).
-    let lump_sum = res.out_p + res.out_n + res.out_a + res.light_cracked_mol_per_mol_feed;
-    assert!((lump_sum - 1.0).abs() < 1e-9, "lump sum {lump_sum} != 1.0");
+    let rates = SmithRates::at_rankine(1359.67);
+    for (found, pinned) in [
+        (rates.aromatic_equilibrium, 2.1646e5),
+        (rates.dehydrogenation, 0.095591),
+    ] {
+        assert!((found / pinned - 1.0).abs() < 1e-4, "{found} {pinned}");
+    }
 }
 
 #[test]
@@ -76,11 +59,10 @@ fn l1_reformer_closes_exact_elements_monotonic_in_ron_and_n2a() {
     assert!(out.catalyst_coke_holdup.c > 0);
     assert_eq!(out.next_mths_target, ANCHEYTA_MTHS_TARGET);
 
-    // 2. Energy heat within 15% of H-SP-ENTH (+105 kJ/mol H2).
-    let rel_dh = (out.dh_kj_per_mol_h2 - NOMINAL_REFORMER_DH_KJ_PER_MOL_H2).abs()
-        / NOMINAL_REFORMER_DH_KJ_PER_MOL_H2;
-    assert!(rel_dh < 0.15, "H-SP-ENTH relative error {rel_dh} >= 15%");
-    assert!(out.reaction_duty_kw > 0.0);
+    // 2. The duty is the hydrogen made times the heat of making it; the step lasts one second.
+    let mol_h2 = out.h2_make_umol_h2 as f64 * 1e-6;
+    let duty = mol_h2 * REACTION_HEAT_KJ_PER_MOL_H2;
+    assert!((out.reaction_duty_kw / duty - 1.0).abs() < 1e-12);
 
     // 3. Monotonicity with severity (RON 96 -> 102): H2 make & WAIT increase, C5+ decreases.
     let mut low_ron = input.clone();

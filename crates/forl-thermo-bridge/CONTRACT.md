@@ -14,9 +14,11 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `water` gives boiling water and the steam above it: pressure or temperature, liquid density, and both enthalpies, from FrankenSim's IAPWS SR1-86(1992) equations. Its enthalpies are zero for the liquid at the triple point, so they must not be added to the formation enthalpies of `gas`. Outside the triple and critical points it refuses 106. `tests/water.rs` compares it with the values that IAPWS prints.
 
+`naphtha` gives the enthalpies of hydrogen and 20 hydrocarbon lumps up to C10 for the catalytic reformer, from 300 to 1000 K; outside it refuses 106. Hydrogen and C1 to C3 are FrankenSim's. The heavier ones are nine records of NASA's CEA data file, which FrankenSim's gas data lack. C9 and C10 continue the step from C7 to C8, and a naphthene is its aromatic plus the step from benzene to cyclohexane. For methylcyclohexane to toluene that is 2% more than NIST's data give (`tests/naphtha.rs`).
+
 BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
 
-    cargo test --locked -p forl-thermo-bridge --test gas --test water
+    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha
 
 ## Invariants
 
@@ -33,6 +35,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/naphtha.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```
