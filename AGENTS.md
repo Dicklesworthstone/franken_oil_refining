@@ -10,9 +10,9 @@ Project-local agent instructions for `franken_oil_refining`. Machine-level safet
 - **Start from the beads, not guesses:** run `br ready --json`, then `br show <id> --json`. Never run bare interactive `bv` (use `bv --robot-*` flags only).
 - **Modify beads only through `br`**, using optimistic writes (`--if-unchanged <updated_at>`) when editing shared issues and `br sync --flush-only` after updates.
 - **Never edit `COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md` directly.** Edit `planning/plan_parts/*` and run in order:
-  1. `python3 planning/plan_parts/gen_partXI/gen.py`
+  1. For a change to the Part XI bead tables only: `python3 planning/plan_parts/gen_partXI/gen.py OUT` with `OUT` in a scratch folder, then copy your own rows into `14_partXI.md`. Never write its output over that file: 14 of its rows carry review text that the generator lacks (checked 2026-12-22).
   2. `(cd planning/plan_parts && python3 check_beads.py)` (it reads the parts from the current folder)
-  3. `python3 planning/plan_parts/check_gates.py`
+  3. `(cd planning/plan_parts && python3 check_gates.py)` (the same)
   4. `python3 planning/plan_parts/assemble.py`
   5. `python3 planning/beads_conversion/export_beads.py`
   6. `python3 planning/beads_conversion/check_br.py`
