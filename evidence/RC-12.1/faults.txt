@@ -1,0 +1,5 @@
+unchanged: rows moved 0
+availability.rs: out of service encoded as in service: rows moved {'small': 9, 'middle': 9, 'large': 9}
+farm.rs: a draw without a specification encoded as one with: rows moved {'small': 8, 'middle': 8, 'large': 8}
+model.rs: a withdrawal encoded as a receipt: rows moved {'small': 7, 'middle': 7, 'large': 7}
+put back: rows moved 0

@@ -1,0 +1,6 @@
+{"kind":"count","size":"small","releases":0,"hours":20,"digests_per_hour":369.00,"bytes_per_hour":79086,"repeat_digests_pct":74.5,"repeat_bytes_pct":63.5,"rechecks_per_hour":0.00,"stream_inventories_per_hour":111.00}
+{"kind":"count","size":"small","releases":365,"hours":20,"digests_per_hour":378.00,"bytes_per_hour":280947,"repeat_digests_pct":75.1,"repeat_bytes_pct":57.6,"rechecks_per_hour":0.00,"stream_inventories_per_hour":111.00}
+{"kind":"count","size":"middle","releases":0,"hours":20,"digests_per_hour":2497.00,"bytes_per_hour":8961278,"repeat_digests_pct":95.8,"repeat_bytes_pct":99.0,"rechecks_per_hour":0.00,"stream_inventories_per_hour":727.00}
+{"kind":"count","size":"middle","releases":365,"hours":20,"digests_per_hour":2506.00,"bytes_per_hour":9163139,"repeat_digests_pct":95.8,"repeat_bytes_pct":98.1,"rechecks_per_hour":0.00,"stream_inventories_per_hour":727.00}
+{"kind":"count","size":"large","releases":0,"hours":20,"digests_per_hour":5985.00,"bytes_per_hour":9858653,"repeat_digests_pct":84.7,"repeat_bytes_pct":96.7,"rechecks_per_hour":0.00,"stream_inventories_per_hour":727.00}
+{"kind":"count","size":"large","releases":365,"hours":20,"digests_per_hour":5994.00,"bytes_per_hour":10060514,"repeat_digests_pct":84.7,"repeat_bytes_pct":95.9,"rechecks_per_hour":0.00,"stream_inventories_per_hour":727.00}
