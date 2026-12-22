@@ -1,0 +1,15 @@
+# command: cargo test -p forl-unitops --lib fcc::riser
+# revision: bfa6eae95d67fe9e3c23ec42f6344403cf102899; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/60dcd9d71c69c9d0/out/forl_unitops-60dcd9d71c69c9d0)
+
+running 6 tests
+test fcc::riser::tests::the_root_finder_survives_jumps_and_refuses_a_missing_bracket ... ok
+test fcc::riser::tests::a_riser_without_reactions_only_mixes ... ok
+test fcc::riser::tests::one_isothermal_reaction_follows_its_closed_form ... ok
+test fcc::riser::tests::a_reaction_too_fast_for_the_steps_refuses ... ok
+test fcc::riser::tests::a_wider_pipe_holds_the_oil_longer_and_cracks_more ... ok
+test fcc::riser::tests::the_constants_are_the_printed_ones ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

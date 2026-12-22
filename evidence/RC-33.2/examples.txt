@@ -1,0 +1,28 @@
+# command: cargo run -p forl-flowsheet --example fcc_regenerator -- full|partial|air-shortage|strict-heat
+# revision: bfa6eae95d67fe9e3c23ec42f6344403cf102899; host: aarch64-apple-darwin
+== full
+pollutant=CO2 amount_nmol=129122852000 mass_fg=5682567593668000000
+pollutant=CO amount_nmol=645614000 mass_fg=18083648140000000
+pollutant=SO2 amount_nmol=2807250000 mass_fg=179826820500000000
+unused_oxygen_nmol=232376907000 unused_nitrogen_nmol=873737170000
+net_heat_j=-27553822 energy_residual_j=0
+utility=Cooling used_j=27553822
+utility=Heating used_j=0
+lane=synthetic gate_eligible=false aggregate_hydrocarbons=true plant_receipt=e62e64c4a65bc57a21559f2e44771e9b0a3b775446c8152f0c13747e2072b70f emissions_receipt=678ff4a1afacc112983c1c6b408c795ff9303700868c6f4de59528a5ea829857
+exit 0
+== partial
+pollutant=CO2 amount_nmol=116722746000 mass_fg=5136851328714000000
+pollutant=CO amount_nmol=29180686000 mass_fg=817351014860000000
+pollutant=SO2 amount_nmol=2807250000 mass_fg=179826820500000000
+unused_oxygen_nmol=230178427000 unused_nitrogen_nmol=865470886000
+net_heat_j=-28262588 energy_residual_j=0
+utility=Cooling used_j=28262588
+utility=Heating used_j=0
+lane=synthetic gate_eligible=false aggregate_hydrocarbons=true plant_receipt=736f82137e0ff5e6eb1ec903c41adc0b29638e230cba485b1e8a725a2e9a9801 emissions_receipt=b31b081ced35b970cd15f1d357e2b3b8fc593531a540799e390dd2169b5a58a4
+exit 0
+== air-shortage
+Error: "Plant(Run(Kernel { unit: UnitId(\"fcc-native/FCC-1\"), source: OxygenShortage { required_umol: 167623093, available_umol: 1000 } }))"
+exit 1
+== strict-heat
+Error: "Plant(Run(Kernel { unit: UnitId(\"fcc-native/FCC-1\"), source: CaloricCorrectionLimit { correction_j: -26053822, maximum_abs_j: 0 } }))"
+exit 1
