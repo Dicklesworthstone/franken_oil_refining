@@ -1,0 +1,280 @@
+{
+ "absence_means": "No visible verified capture; publisher nonpublication is not established",
+ "archive_frontier": {
+  "blake3": "blake3:80b5bf28bae50cd37be29164ae6aa439442723c66adf67a4804f003046c616e1",
+  "entries": 1,
+  "integrity_scope": "AllCurrentlyRetainedEntries"
+ },
+ "as_of": "2026-12-22T12:50:57Z",
+ "consumers": [
+  {
+   "id": "wk0.forecasts",
+   "stale_releases": [],
+   "uncertain_releases": []
+  }
+ ],
+ "health_basis": "VerifiedArchiveReadiness",
+ "mode": "RecordedBySystem",
+ "monitored_health": "Active",
+ "qualification_asserted": false,
+ "question_coverage": {
+  "document": {
+   "blake3": "blake3:7510144fac7eba57cc573a8f07bb734578844a8b37d54a5ee7c99dac4879e1b9",
+   "bytes": 21481
+  },
+  "matched": [
+   "F1-PADD1-utilization-2026-12-11",
+   "F1-PADD2-utilization-2026-12-11",
+   "F1-PADD3-utilization-2026-12-11",
+   "F1-PADD4-utilization-2026-12-11",
+   "F1-PADD5-utilization-2026-12-11",
+   "F2-PADD2-crude-stocks-2026-12-11",
+   "F2-PADD2-distillate-stocks-2026-12-11",
+   "F2-PADD2-gasoline-stocks-2026-12-11",
+   "F2-PADD3-crude-stocks-2026-12-11",
+   "F2-PADD3-distillate-stocks-2026-12-11",
+   "F2-PADD3-gasoline-stocks-2026-12-11"
+  ],
+  "scope": "SuppliedQuestionDocument",
+  "uncovered": [
+   {
+    "qid": "F3-ontario-utilization-2026-12-15",
+    "reason": "SourceOutsideWatchScope"
+   },
+   {
+    "qid": "F3-quebec-eastern-utilization-2026-12-15",
+    "reason": "SourceOutsideWatchScope"
+   },
+   {
+    "qid": "F3-western-utilization-2026-12-15",
+    "reason": "SourceOutsideWatchScope"
+   }
+  ]
+ },
+ "release_counts": {
+  "AvailabilityUncertain": 0,
+  "AwaitingRelease": 0,
+  "NotYetDue": 0,
+  "ObservedTimingUncertain": 0,
+  "OnTime": 0,
+  "Overdue": 0,
+  "Recovered": 1
+ },
+ "releases": [
+  {
+   "consumers": [
+    "wk0.forecasts"
+   ],
+   "deadline_utc": "2026-12-16T16:30:00Z",
+   "expected_utc": "2026-12-16T15:30:00Z",
+   "grace_seconds": 3600,
+   "status": "Recovered",
+   "tables": [
+    {
+     "affected_questions": [
+      "F1-PADD1-utilization-2026-12-11",
+      "F1-PADD2-utilization-2026-12-11",
+      "F1-PADD3-utilization-2026-12-11",
+      "F1-PADD4-utilization-2026-12-11",
+      "F1-PADD5-utilization-2026-12-11"
+     ],
+     "delay_seconds": {
+      "maximum": "504073.972653",
+      "minimum": "504073.972653"
+     },
+     "evidence": {
+      "availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "bundle": {
+       "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+       "bytes": 6793
+      },
+      "captured_utc": "2026-12-22T12:31:13.972653Z",
+      "publisher_availability": {
+       "basis": "ReleaseCalendar",
+       "earliest": "2026-12-16T05:00:00.000000Z",
+       "latest": "2026-12-17T05:00:00.000000Z"
+      },
+      "release_date": "2026-12-16",
+      "release_label": "WPSR:2026-12-16",
+      "target_week": "2026-12-11"
+     },
+     "publisher_timing": "Indeterminate",
+     "release_evidence": "Observed",
+     "stale": false,
+     "stale_interval": {
+      "after_utc": "2026-12-16T16:30:00Z",
+      "current": false,
+      "recovery_availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "through_utc": null
+     },
+     "status": "Recovered",
+     "table": 2,
+     "timing_uncertain": false
+    },
+    {
+     "affected_questions": [
+      "F2-PADD2-crude-stocks-2026-12-11",
+      "F2-PADD3-crude-stocks-2026-12-11"
+     ],
+     "delay_seconds": {
+      "maximum": "504073.972653",
+      "minimum": "504073.972653"
+     },
+     "evidence": {
+      "availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "bundle": {
+       "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+       "bytes": 6793
+      },
+      "captured_utc": "2026-12-22T12:31:13.972653Z",
+      "publisher_availability": {
+       "basis": "ReleaseCalendar",
+       "earliest": "2026-12-16T05:00:00.000000Z",
+       "latest": "2026-12-17T05:00:00.000000Z"
+      },
+      "release_date": "2026-12-16",
+      "release_label": "WPSR:2026-12-16",
+      "target_week": "2026-12-11"
+     },
+     "publisher_timing": "Indeterminate",
+     "release_evidence": "Observed",
+     "stale": false,
+     "stale_interval": {
+      "after_utc": "2026-12-16T16:30:00Z",
+      "current": false,
+      "recovery_availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "through_utc": null
+     },
+     "status": "Recovered",
+     "table": 4,
+     "timing_uncertain": false
+    },
+    {
+     "affected_questions": [
+      "F2-PADD2-gasoline-stocks-2026-12-11",
+      "F2-PADD3-gasoline-stocks-2026-12-11"
+     ],
+     "delay_seconds": {
+      "maximum": "504073.972653",
+      "minimum": "504073.972653"
+     },
+     "evidence": {
+      "availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "bundle": {
+       "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+       "bytes": 6793
+      },
+      "captured_utc": "2026-12-22T12:31:13.972653Z",
+      "publisher_availability": {
+       "basis": "ReleaseCalendar",
+       "earliest": "2026-12-16T05:00:00.000000Z",
+       "latest": "2026-12-17T05:00:00.000000Z"
+      },
+      "release_date": "2026-12-16",
+      "release_label": "WPSR:2026-12-16",
+      "target_week": "2026-12-11"
+     },
+     "publisher_timing": "Indeterminate",
+     "release_evidence": "Observed",
+     "stale": false,
+     "stale_interval": {
+      "after_utc": "2026-12-16T16:30:00Z",
+      "current": false,
+      "recovery_availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "through_utc": null
+     },
+     "status": "Recovered",
+     "table": 5,
+     "timing_uncertain": false
+    },
+    {
+     "affected_questions": [
+      "F2-PADD2-distillate-stocks-2026-12-11",
+      "F2-PADD3-distillate-stocks-2026-12-11"
+     ],
+     "delay_seconds": {
+      "maximum": "504073.972653",
+      "minimum": "504073.972653"
+     },
+     "evidence": {
+      "availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "bundle": {
+       "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+       "bytes": 6793
+      },
+      "captured_utc": "2026-12-22T12:31:13.972653Z",
+      "publisher_availability": {
+       "basis": "ReleaseCalendar",
+       "earliest": "2026-12-16T05:00:00.000000Z",
+       "latest": "2026-12-17T05:00:00.000000Z"
+      },
+      "release_date": "2026-12-16",
+      "release_label": "WPSR:2026-12-16",
+      "target_week": "2026-12-11"
+     },
+     "publisher_timing": "Indeterminate",
+     "release_evidence": "Observed",
+     "stale": false,
+     "stale_interval": {
+      "after_utc": "2026-12-16T16:30:00Z",
+      "current": false,
+      "recovery_availability": {
+       "basis": "FirstFetch",
+       "earliest": "2026-12-22T12:31:13.972653Z",
+       "latest": "2026-12-22T12:31:13.972653Z"
+      },
+      "through_utc": null
+     },
+     "status": "Recovered",
+     "table": 6,
+     "timing_uncertain": false
+    }
+   ],
+   "target_week": "2026-12-11"
+  }
+ ],
+ "schedule": {
+  "basis": "OperatorDeclaredPublisherSchedule",
+  "blake3": "blake3:e08267c67db157c711ebf030860397dd4388b789ca7219c99cada57bf8060e45",
+  "bytes": 431,
+  "calendar": {
+   "id": "round-1-interval-from-release-host",
+   "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+  },
+  "publisher_schedule_independently_verified": false,
+  "schema": "forl.wpsr.watch-schedule.v1"
+ },
+ "schema": "forl.wpsr.watchdog.v1",
+ "scope": "DeclaredWpsrSchedule",
+ "source_id": "SRC:EIA-03",
+ "stale_questions": [],
+ "uncertain_questions": []
+}

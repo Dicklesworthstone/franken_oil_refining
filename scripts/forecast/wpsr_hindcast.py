@@ -281,7 +281,8 @@ def response(ledger, store, case, as_of):
         high = max(observations, key=lambda row: Decimal(row["change_from_baseline"]))
         extremes = {key: {"week": row["period"], "change": row["change_from_baseline"]}
                     for key, row in (("minimum_change", low), ("maximum_change", high))}
-    result = {"schema": RESULT_SCHEMA, "source_id": wpsr.SOURCE, "provenance": wpsr.PROVENANCE,
+    result = {"schema": RESULT_SCHEMA, "source_id": wpsr.SOURCE,
+            "provenance": wpsr.provenance_of(row["table"] for row in [baseline, *observations]),
             "information_set": "publisher release interval" if mode == "PubliclyAvailableAtTime" else "recording-order replay",
             "case": case, "case_digest": ff.b3(ff.canonical(case)), "as_of": as_of,
             "unit": baseline["unit"], "region": baseline["region"], "observation_kind": baseline["observation_kind"],

@@ -92,7 +92,7 @@ def history_from_verified(bundles, series, as_of, mode, start=None, end=None, un
         cursor += dt.timedelta(days=7)
     return {"schema": SCHEMA, "source_id": wpsr.SOURCE, "series": series,
             "as_of": as_of, "mode": mode, "payload_kind": "ObservedPayload",
-            "provenance": wpsr.PROVENANCE, "qualification_asserted": False,
+            "provenance": wpsr.provenance_of(row["table"] for row in observations), "qualification_asserted": False,
             "unit": identity[0], "region": identity[1], "observation_kind": identity[2],
             "count": len(observations), "observations": observations,
             "requested_range": {"start": start, "end": end}, "missing_reporting_weeks": missing}

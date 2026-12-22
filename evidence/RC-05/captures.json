@@ -1,0 +1,283 @@
+{
+ "as_of": "2026-12-22T12:50:56.218314Z",
+ "check": "forecast round-1 capture check",
+ "count": {
+  "Captured": 11,
+  "Missing": 0,
+  "Pending": 3
+ },
+ "qualification_asserted": false,
+ "questions": 14,
+ "round": "2026-11-30",
+ "rows": [
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "93.8",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F1-PADD1-utilization-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "percent",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "98.5",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F1-PADD2-utilization-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "percent",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "99.4",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F1-PADD3-utilization-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "percent",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "92.5",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F1-PADD4-utilization-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "percent",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "85.8",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F1-PADD5-utilization-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "percent",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "104030.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD2-crude-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "49424.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD2-gasoline-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "26756.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD2-distillate-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "244075.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD3-crude-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "87028.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD3-gasoline-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "bundle": {
+    "blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54",
+    "bytes": 6793
+   },
+   "captured_utc": "2026-12-22T12:31:13.972653Z",
+   "due_utc": "2026-12-16T15:30:00Z",
+   "evidence_mode": "PubliclyAvailableAtTime",
+   "first_sight_claimed": false,
+   "observed": "44433.0",
+   "provenance": "PublisherReleaseWindow",
+   "publicly_available": {
+    "basis": "ReleaseCalendar",
+    "earliest": "2026-12-16T05:00:00.000000Z",
+    "latest": "2026-12-17T05:00:00.000000Z"
+   },
+   "qid": "F2-PADD3-distillate-stocks-2026-12-11",
+   "source_id": "SRC:EIA-03",
+   "status": "Captured",
+   "unit": "thousand barrels",
+   "week": "2026-12-11"
+  },
+  {
+   "captures_checked": 1,
+   "due_utc": "2027-01-04T05:00:00Z",
+   "latest_week_captured": "2026-11-17",
+   "qid": "F3-ontario-utilization-2026-12-15",
+   "source_id": "SRC:CA-13",
+   "status": "Pending",
+   "week": "2026-12-15"
+  },
+  {
+   "captures_checked": 1,
+   "due_utc": "2027-01-04T05:00:00Z",
+   "latest_week_captured": "2026-11-17",
+   "qid": "F3-quebec-eastern-utilization-2026-12-15",
+   "source_id": "SRC:CA-13",
+   "status": "Pending",
+   "week": "2026-12-15"
+  },
+  {
+   "captures_checked": 1,
+   "due_utc": "2027-01-04T05:00:00Z",
+   "latest_week_captured": "2026-11-17",
+   "qid": "F3-western-utilization-2026-12-15",
+   "source_id": "SRC:CA-13",
+   "status": "Pending",
+   "week": "2026-12-15"
+  }
+ ]
+}

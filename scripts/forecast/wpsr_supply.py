@@ -96,7 +96,8 @@ def supply_from_verified(inventory, store, week, as_of, mode):
         regions[region] = {"reported_rates": rates, "reported_stocks_thousand_barrels": stocks,
                            "commercial_crude_stock_to_runs": ratio}
     return {"schema": "forl.wpsr.regional-supply.v1", "source_id": wpsr.SOURCE,
-            "week": week, "mode": mode, "as_of": as_of, "provenance": wpsr.PROVENANCE,
+            "week": week, "mode": mode, "as_of": as_of,
+            "provenance": wpsr.provenance_of(s["publisher_table"]["url"] for s in sources.values() if s is not None),
             "reported_rate_units": runs.UNITS, "regions": regions, "sources": sources,
             "coverage": "partial" if missing else "complete", "missing_inputs": missing,
             "derived_indicator": "regional commercial crude stock excluding SPR divided by weekly average regional crude inputs",

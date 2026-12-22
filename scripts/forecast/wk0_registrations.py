@@ -73,6 +73,7 @@ import epa_rins as epa  # noqa: E402
 import monthly_rin_models as monthly  # noqa: E402
 import wk0_submissions as submissions  # noqa: E402
 import frozen_questions  # noqa: E402
+import wpsr_release_host as wpsr_host  # noqa: E402
 import wpsr_releases as wpsr  # noqa: E402
 import wpsr_model_inputs as wpsr_inputs  # noqa: E402
 
@@ -1800,7 +1801,7 @@ def first_release(q, ledger, store, as_of, mode, cache=None):
         return None
     if (edition.get("source_id") != q["source_id"] or edition.get("target_week") != q["target_week"]
             or edition.get("payload_kind") != "ObservedPayload"
-            or edition.get("provenance") != "PublisherArchivedCurrentWeek"
+            or edition.get("provenance") not in (wpsr.PROVENANCE, wpsr_host.PROVENANCE)
             or edition.get("binding_verified") is not True):
         raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",
                          detail="WPSR edition does not establish the frozen first-release target")
@@ -1955,7 +1956,7 @@ class ObservedRun:
         if q.get("input_format") == wpsr_inputs.FORMAT:
             report["input_manifest"] = q["input_manifest"]
         if official is not None:
-            report.update(outcome_basis="PublisherArchivedCurrentWeek", archive=official[1])
+            report.update(outcome_basis=official[1]["provenance"], archive=official[1])
         elif observed is not None or unresolved:
             report.update(outcome_basis="FirstObserved", archive=descriptive[1])
         if observed is None and not verify_pending and not os.path.exists(self.ledger.envelope_path(registration)):
@@ -2002,7 +2003,7 @@ class ObservedRun:
             paired.append({"method": method, "registration": rid, "primary": method == body["baseline"]["primary"],
                            "crps": decimal_text(base), "entrant_minus_baseline": decimal_text(loss - base)})
         return (dict(report, status="DescriptiveFirstRelease" if official else "DescriptiveFirstObserved",
-                     outcome_basis="PublisherArchivedCurrentWeek" if official else "FirstObserved",
+                     outcome_basis=official[1]["provenance"] if official else "FirstObserved",
                      observed=str(value), archive=locator,
                      matched_questions=1, crps=decimal_text(loss), companions=paired), losses)
 

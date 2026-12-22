@@ -18,6 +18,10 @@ closed. Last-Modified is retained but never supplies release availability.
 ReleaseCalendar conservatively bounds availability by the entire Eastern release
 day. Public visibility uses its upper bound; pre-release forecast admission must
 use its lower bound. RecordedBySystem uses the completed capture timestamp.
+
+The index can also hold editions that wpsr_release_host.py captured from EIA's release
+host, with provenance PublisherReleaseWindow. That module re-verifies them; selection,
+conflict checks and availability bounds are the same for both.
 """
 import argparse
 import contextlib
@@ -443,6 +447,13 @@ def derived(page_data, page_address, payload_data, notice_data, policy_data, tab
         "rows": sorted(rows, key=lambda row: row["series"]), "revision_check": revision}
 
 
+def provenance_of(origins):
+    """The provenance label for a report built from these payload tables or URLs. Archive-only reports are unchanged."""
+    import wpsr_release_host as host
+    labels = {host.PROVENANCE if host.HOST in origin else PROVENANCE for origin in origins}
+    return "+".join(sorted(labels)) or PROVENANCE
+
+
 def capture(page_address, ledger, store, tables=TABLES):
     page_url(page_address)
     page_data, page_receipt = fetch_bytes(page_address)
@@ -507,14 +518,19 @@ def verify_entries(entries, store):
             unsupported("malformed WPSR bundle JSON")
         if not isinstance(bundle, dict):
             unsupported("WPSR bundle is not an object")
+        for key in ("source_id", "release_date", "release_label", "target_week", "captured_utc"):
+            if entry.get(key) != bundle.get(key):
+                unsupported("WPSR index identity differs from its immutable bundle")
+        import wpsr_release_host as host
+        if bundle.get("provenance") == host.PROVENANCE:
+            host.verify(bundle, store)
+            output.append({**bundle, "bundle": locator})
+            continue
         expected = {"schema": SCHEMA, "parser": PARSER, "source_id": SOURCE, "payload_kind": "ObservedPayload",
                     "provenance": PROVENANCE, "binding_verified": True, "qualification_asserted": False,
                     "policy_basis": POLICY_BASIS}
         if any(bundle.get(key) != value for key, value in expected.items()):
             unsupported("WPSR bundle provenance or installed parser contract differs")
-        for key in ("source_id", "release_date", "release_label", "target_week", "captured_utc"):
-            if entry.get(key) != bundle.get(key):
-                unsupported("WPSR index identity differs from its immutable bundle")
         completed = bundle.get("captured_utc")
         instant(completed)
         evidence = bundle.get("evidence")

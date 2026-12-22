@@ -120,7 +120,8 @@ def complete_urls(bundles, urls, tables):
     selected = set(tables)
     known = {}
     for bundle in bundles:
-        page = bundle["evidence"]["page"]["url"]
+        # An edition from the release host has no dated page; it never stands in for one here.
+        page = bundle["evidence"].get("page", {}).get("url")
         if page not in urls:
             continue
         if selected.issubset(set(bundle["tables"])):

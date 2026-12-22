@@ -24,7 +24,7 @@ SOURCES = ("format.json", "ledger.jsonl", "commit_index.jsonl", "imprint_alg_cha
            "inputs.jsonl", "first_availability.jsonl", "source_terms.jsonl", "use_grants.jsonl", "wpsr_releases.jsonl")
 SOURCE_DIRS = ("registrations", "admissions", "receipts", "tsa", "question_sets")
 CODE = ("wk0_registrations.py", "forl_forecast.py", "tsp_verify.py", "wk0_calibration.py",
-        "eia_vintages.py", "wpsr_releases.py", "wpsr_history.py", "wpsr_model_inputs.py", "wk0_submissions.py",
+        "eia_vintages.py", "wpsr_releases.py", "wpsr_release_host.py", "wpsr_history.py", "wpsr_model_inputs.py", "wk0_submissions.py",
         "frozen_questions.py", "observed_score_history.py", "cer_runs.py", "epa_rins.py", "monthly_rin_models.py",
         "wk0_import_shares.py", "eia_company_imports.py", "eia_workbook_archive.py")
 

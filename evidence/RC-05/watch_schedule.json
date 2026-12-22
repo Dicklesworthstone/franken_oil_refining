@@ -1,0 +1,17 @@
+{
+  "schema": "forl.wpsr.watch-schedule.v1",
+  "source_id": "SRC:EIA-03",
+  "calendar": {
+    "id": "round-1-interval-from-release-host",
+    "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+  },
+  "releases": [
+    {
+      "target_week": "2026-12-11",
+      "expected_utc": "2026-12-16T15:30:00Z",
+      "grace_seconds": 3600,
+      "tables": [2, 4, 5, 6],
+      "consumers": ["wk0.forecasts"]
+    }
+  ]
+}
