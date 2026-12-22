@@ -5,9 +5,11 @@
 #[path = "../examples/provisional_season.rs"]
 mod season;
 
+use forl_clock::{ClockDecl, ClockName, ClockSchedule, SimDurationNs};
 use forl_flowsheet::network::{MaterialAmount, WorkUnits};
 use forl_gym_contract::canon::Opaque;
-use forl_gym_contract::observation_types::{Digest32, KnowledgeState, SeatId, SimTimeNs};
+use forl_gym_contract::observation_types::{Digest32, KnowledgeState, Rational, SeatId, SimTimeNs};
+use forl_gym_contract::policy::{IrCost, StandingOrder};
 use forl_gym_contract::{
     AbstainReason, AgentMove, BranchId, CloseKey, HandoffBody, HandoffId, HandoffKind, HandoffReplyKind,
     HandoffResponse, HandoffTarget, InfoPurchase, ObligationId, PeriodId, PlannerModelDelta, Refusal, SeasonId,
@@ -461,6 +463,88 @@ fn an_order_runs_its_rule_at_every_tick() {
     assert!(rates.contains(&(FULL_RATE / 4)) && rates.contains(&(FULL_RATE / 2)), "both the rule and its fallback ran");
 }
 
+/// The contract allows 64 rules. Here only the last of them applies, and it must be the one that runs.
+#[test]
+fn an_order_of_any_length_runs_as_written() {
+    let m = Materials::new();
+    for never in [0, 20, 21, 63] {
+        let mut runner = opened(&m);
+        runner.advance_to_next_wake(&BUDGET).unwrap();
+        let mut order = half_rate_order(SimTimeNs(10 * DAY_NS));
+        let mut applies = order.rule.rules.pop().unwrap();
+        let mut full = applies.clone();
+        applies.guard.comparisons[0].rhs = Rational::from_int(0);
+        full.guard.comparisons[0].rhs = Rational::from_int(1900 * SLOW_DOWN_AT_FG / 250);
+        order.rule.rules = vec![full; never];
+        order.rule.rules.push(applies);
+        order.cost_bound = order.rule.cost();
+        let too_cheap = IrCost(order.cost_bound.0 - 1);
+        let install = |order| AgentMove::Order(StandingOrderOp::Install(order));
+        let refused = runner.apply_checked(&planner(), install(StandingOrder { cost_bound: too_cheap, ..order.clone() }));
+        assert!(refused.is_err(), "{never}: an order that costs more than it says is not admitted");
+        runner.apply_checked(&planner(), install(order)).unwrap();
+        runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+        runner.advance_until(SimTimeNs(HOUR_NS), &BUDGET).unwrap();
+        assert_eq!(runner.world().unwrap().driver().control().rate, FULL_RATE / 2, "{never} rules before the one that applies");
+    }
+}
+
+/// Every five minutes for 15 days: 4,320 ticks. No count that the host keeps may stop the season.
+#[test]
+fn a_fast_scope_clock_reaches_the_end() {
+    let (m, end) = (Materials::new(), SimTimeNs(15 * DAY_NS));
+    let mut runner = ProvisionalRunner::new(|id: &SeasonId| {
+        let mut opening = opening(&m, id)?;
+        opening.end = end;
+        opening.events.retain(|event| event.key().t <= end);
+        opening.closes.truncate(15);
+        let name = ClockName::parse("five-minutes").unwrap();
+        opening.scopes[0].clock =
+            ClockSchedule::fixed(ClockDecl::fixed(name, HOUR_NS / 12, SimDurationNs(0)).unwrap()).unwrap();
+        Some(opening)
+    });
+    runner.open(&season::season(), BranchId(0)).unwrap();
+    runner.advance_to_next_wake(&BUDGET).unwrap();
+    runner.apply_checked(&planner(), AgentMove::Order(StandingOrderOp::Install(half_rate_order(end)))).unwrap();
+    runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+    loop {
+        let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
+        if wakes.seats.is_empty() {
+            assert_eq!(wakes.t, end);
+            break;
+        }
+        for seat in wakes.seats {
+            runner.apply_checked(&seat, abstain(None)).unwrap();
+        }
+    }
+    assert_eq!(residual(runner.world().unwrap()), Residual::default());
+}
+
+/// The order ends at hour 5 and wakes its owner, who has no other reason to be awake.
+#[test]
+fn a_wake_for_a_notice_takes_only_an_abstention() {
+    let m = Materials::new();
+    let mut runner = opened(&m);
+    runner.advance_to_next_wake(&BUDGET).unwrap();
+    let ends = SimTimeNs(5 * HOUR_NS);
+    let install = |id: &str, expires| {
+        let mut order = half_rate_order(expires);
+        order.id = StandingOrderId::parse(id).unwrap();
+        order.escalate_when = vec![WakeTrigger::OrderExpiring { order: order.id.clone() }];
+        AgentMove::Order(StandingOrderOp::Install(order))
+    };
+    runner.apply_checked(&planner(), install("short-1", ends)).unwrap();
+    runner.apply_checked(&scheduler(), abstain(None)).unwrap();
+    let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
+    assert_eq!((wakes.t, wakes.seats), (ends, vec![planner()]));
+    let kinds = runner.world().unwrap().driver().notices(&planner()).iter().map(|notice| notice.kind());
+    assert!(kinds.collect::<Vec<_>>().contains(&OrderNoticeKind::Expiring), "the warning was due before the order began");
+    assert_refused(runner.apply_checked(&planner(), install("next-1", SimTimeNs(20 * HOUR_NS))), 702, "");
+    runner.apply_checked(&planner(), abstain(Some(clock("hour")))).unwrap();
+    assert_eq!(runner.advance_to_next_wake(&BUDGET).unwrap().t, SimTimeNs(6 * HOUR_NS));
+    runner.apply_checked(&planner(), install("next-2", SimTimeNs(20 * HOUR_NS))).unwrap();
+}
+
 #[test]
 fn a_seat_without_wakes_is_told_while_it_can_be() {
     let m = Materials::new();
@@ -488,7 +572,7 @@ fn a_seat_without_wakes_is_told_while_it_can_be() {
         assert_eq!(wakes.seats, [scheduler()]);
         runner.apply_checked(&scheduler(), abstain(None)).unwrap();
     }
-    assert_eq!(runner.world().unwrap().driver().missed_wakes(), [(planner(), SimTimeNs(DAY_NS))], "its daily clock");
+    assert_eq!(runner.world().unwrap().driver().missed_wakes(), [(planner(), SimTimeNs(DAY_NS))], "its daily clock, once");
     // Nobody can wake: the first set is empty, and only because the season is over.
     let mut runner = with_wakes(0, 0);
     let wakes = runner.advance_to_next_wake(&WorkBudget { units: WorkUnits(100_000_000) }).unwrap();

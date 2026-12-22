@@ -36,10 +36,23 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
 use std::sync::Arc;
 
-/// The cost that one standing order may have.
-const ORDER_COST: IrCost = IrCost(64);
-/// An order can send a notice at every tick, and a seat that has used up its wakes does not read them.
-const ORDER_LIMITS: OrderRuntimeLimits = OrderRuntimeLimits { max_orders: 128, max_receipts: 4096, max_notices: 4096 };
+/// An order may cost what its own `cost_bound` says, which admission checks. A second limit here would accept an order and
+/// then run its fallback in place of its rules.
+const ORDER_COST: IrCost = IrCost(u64::MAX);
+/// The season's own calendar bounds its ticks, wakes and notices, and the harness's budget pays for each. A limit here would
+/// stop a long season halfway.
+const ORDER_LIMITS: OrderRuntimeLimits =
+    OrderRuntimeLimits { max_orders: usize::MAX, max_receipts: usize::MAX, max_notices: usize::MAX };
+
+fn wake_limits() -> WakeRuntimeLimits {
+    WakeRuntimeLimits {
+        max_pending_slots: usize::MAX,
+        max_causes_per_slot: usize::MAX,
+        max_notices: usize::MAX,
+        max_receipts: usize::MAX,
+        ..WakeRuntimeLimits::default()
+    }
+}
 
 /// A made-up plant that the host can drive. `Control` is everything a move or a standing order may change.
 ///
@@ -133,6 +146,8 @@ pub enum OpeningError {
     Accounting(PeriodAccountingError),
     /// The season ends before it starts, or an event lies after its end.
     Calendar,
+    /// More channels than one wake can deliver.
+    TooManyChannels,
 }
 
 #[derive(Clone)]
@@ -330,8 +345,8 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     pub fn moves(&self) -> &[Arc<Submitted>] {
         &self.moves
     }
-    /// Clock wakes that a seat did not get, because it had used up its wakes (refusal 710). A seat that is not woken cannot
-    /// be told.
+    /// The first wake of each routine clock that its seat did not get, because it had used up its wakes (refusal 710). The
+    /// clock is not set again after that. A seat that is not woken cannot be told.
     pub fn missed_wakes(&self) -> &[(SeatId, SimTimeNs)] {
         &self.missed
     }
@@ -654,6 +669,9 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
         if self.end <= start || self.events.iter().any(|event| event.key().t > self.end) {
             return Err(OpeningError::Calendar);
         }
+        if self.channels.len() > ObservationPageLimits::default().max_channels() {
+            return Err(OpeningError::TooManyChannels);
+        }
         let head = state.head();
         state.begin_physical_accounting(self.plant.period_context(), head).map_err(OpeningError::Accounting)?;
         let priority = PriorityOrder::canonical(self.roles).map_err(OpeningError::Roles)?;
@@ -691,7 +709,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             start,
             priority.clone(),
             wake_seats.collect(),
-            WakeRuntimeLimits::default(),
+            wake_limits(),
         )
         .map_err(OpeningError::Wakes)?;
         // By seat and by clock name, so that the order of the lists means nothing.

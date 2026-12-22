@@ -1480,9 +1480,13 @@ verb do. `LANE` is `synthetic` and `GATE_ELIGIBLE` is false: nothing from this r
   slots, flip conditions and authority and never reads them. `Host::notices` holds everything a seat's standing orders have told it since
   it last answered, for which `WakeSet` has no place.
 - Each order scope has a clock (`ScopePlan`). While an order holds the scope, its rule runs at every tick, before any seat wakes at that
-  instant. The scope's fallback runs when no rule applies or a reading is missing, and once when the order ends.
+  instant. The scope's fallback runs when no rule applies or a reading is missing, and once when the order ends. The order's own
+  `cost_bound` is the only limit on its cost.
+- An order's notice wakes its owner when it comes from the calendar. One that comes from a move, such as a warning that is already due at
+  the installation, waits for the seat's next wake. A seat that wakes only for a notice may abstain and ask for a clock; every other
+  move refuses 702, or 710 when its wakes are used up.
 - A clock wake that a seat asks for refuses 710 if the seat has no wakes left, and 702 if the clock does not tick again before the season
-  ends. A routine wake that reaches nobody for the same reason is listed in `Host::missed_wakes`.
+  ends. When a routine clock finds its seat without wakes, `Host::missed_wakes` lists that instant, and the clock is not set again.
 - `snapshot` returns a 32-byte handle that only the same runner can open. `restore` cannot report a failure, so after one every call
   that can refuse does so with 902 until a season is opened or restored, `snapshot` returns an empty handle and `balances` the digest
   of nothing.

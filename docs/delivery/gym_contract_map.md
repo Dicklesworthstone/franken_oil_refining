@@ -81,7 +81,7 @@ admission method that takes a single move and refuses it if it sorts before one 
 | `ChannelValue::state` | exact | The same type | Nothing to do |
 | `ChannelValue::stamp` | exact | The same type | Nothing to do |
 | `AgentMove::Decide` | convertible | `NativeCommand::Direct(A)` through a `DecisionAdapter` | The runner keeps a short table from `verb` to a native command. A verb that is not in it refuses 902 |
-| `AgentMove::Order` | exact | `NativeCommand::Order(StandingOrderOp)`, the same type | Passes on install, replace and revoke. The contract does not say how often a rule runs; the season's opening gives each scope a clock, and the rule runs at its every tick |
+| `AgentMove::Order` | exact | `NativeCommand::Order(StandingOrderOp)`, the same type | Passes on install, replace and revoke. The contract does not say how often a rule runs; the season's opening gives each scope a clock, and the rule runs at its every tick. Cost is limited by the order's own `cost_bound` alone. A seat that wakes only for a notice cannot send one: 702 |
 | `AgentMove::Purchase` | unavailable | None: no information market | Refuses 902. BD-339 owns the content |
 | `AgentMove::Handoff` | unavailable | None: no inbox between seats | Refuses 902 |
 | `AgentMove::HandoffReply` | unavailable | None | Refuses 902 |
