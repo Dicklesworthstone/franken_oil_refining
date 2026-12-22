@@ -484,6 +484,18 @@ impl Repo<'_> {
             .map(str::to_string)
     }
 
+    /// The oldest commit where `path` has one of the BLAKE3 `digests`.
+    pub fn commit_holding(&self, path: &str, digests: &[String]) -> Option<String> {
+        let out = String::from_utf8(self.git(&["log", "--format=%H", "--", path])?).ok()?;
+        out.lines()
+            .rev()
+            .find(|c| {
+                self.show(c, path)
+                    .is_some_and(|b| digests.contains(&blake3_hex(&b)))
+            })
+            .map(str::to_string)
+    }
+
     pub fn show(&self, commit: &str, path: &str) -> Option<Vec<u8>> {
         self.git(&["show", &format!("{commit}:{path}")])
     }
@@ -777,9 +789,11 @@ fn check_post_epoch(
         ),
         _ => {}
     }
-    // the close commit: the commit that added the receipt (else the record)
+    // the close commit: the first one that holds the cited receipt, so a bead that was reopened is judged by its last
+    // close; else the commit that added the receipt, else the record
     let receipt_path = format!("{prefix}{}", p.receipt_file);
-    let commit = match cx.repo.adding_commit(&receipt_path) {
+    let cited = cx.repo.commit_holding(&receipt_path, &r.receipts);
+    let commit = match cited.or_else(|| cx.repo.adding_commit(&receipt_path)) {
         Some(c) => c,
         None => match cx.repo.adding_commit(&record) {
             Some(c) => {

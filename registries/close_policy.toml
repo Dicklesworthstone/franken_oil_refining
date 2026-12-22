@@ -15,7 +15,9 @@
 #   receipt:blake3:<64 hex>         the BLAKE3 of evidence/<BEAD>/close_receipt.json (rule 5)
 #   outcome:refusal | outcome:not-triggered        when the evidence is a typed refusal, or a conditional bead's
 #                                                  trigger did not fire
-# The close commit is the commit that added evidence/<BEAD>/close_receipt.json. Without a receipt, it is the commit that
+# The close commit is the first commit whose evidence/<BEAD>/close_receipt.json is the receipt that the close reason
+# cites, so a bead that was reopened is judged by its last close. If none is, it is the commit that added that file.
+# Without a receipt, it is the commit that
 # added the record.
 schema = "forl.close_policy.v1"
 

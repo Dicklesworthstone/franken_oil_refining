@@ -1022,6 +1022,40 @@ fn report_is_deterministic() {
     assert_eq!(a.stdout, b.stdout);
 }
 
+/// A bead that was closed, reopened and closed again is judged at the commit of the receipt it cites, not at the first
+/// receipt. Without the second commit, the same close reason fails.
+#[test]
+fn a_reopened_bead_is_judged_by_its_last_close() {
+    let c = case("honest_close");
+    let repo = work_dir("reopened").join("repo");
+    copy_tree(&c.dir.join("tree"), &repo);
+    let receipt = repo.join(format!("evidence/{}/close_receipt.json", c.bead));
+    let honest = std::fs::read(&receipt).expect("the honest receipt");
+    std::fs::write(&receipt, "{\"withdrawn\": true}\n").expect("write the withdrawn receipt");
+    let commit = |message: &str, date: &str| {
+        git(&repo, &["add", "-A"], date);
+        git(&repo, &["commit", "-q", "-m", message], date);
+    };
+    git(&repo, &["init", "-q", "-b", "main"], "2026-06-30T12:00:00Z");
+    commit("fixture: withdrawn close", "2026-06-30T12:00:00Z");
+    let export = c.dir.join("issues.jsonl");
+    let first = run_case_with(&c, &repo, &export);
+    std::fs::write(&receipt, honest).expect("write the honest receipt");
+    commit("fixture: last close", "2026-06-30T13:00:00Z");
+    let last = run_case_with(&c, &repo, &export);
+    log(
+        "a_reopened_bead_is_judged_by_its_last_close",
+        "done",
+        Some(last.exit),
+        json!({"first": first.findings(), "last": last.findings()}),
+    );
+    assert_eq!(
+        first.findings(),
+        [("open_blocker".into(), "close_receipt_missing".into())]
+    );
+    assert_eq!((last.exit, last.findings()), (0, Vec::new()));
+}
+
 /// Without `--bead`, every closed issue in the export is checked: the blockers' own closes are findings too.
 #[test]
 fn unscoped_run_checks_every_close() {
