@@ -281,8 +281,8 @@ code = 209
 key = "custody_grade_without_licensed_table"
 class = "Evidence"
 exit = 3
-owner = "forl-qty"
-raised_by = [{ crate = "forl-qty", phase = "M0" }, { crate = "forl-tankage", phase = "M1" }]
+owner = "forl-tankage"
+raised_by = [{ crate = "forl-tankage", phase = "M1" }, { crate = "forl-qty", phase = "M0" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "licensed_table_hook" }
 plan_text = "§60.9: | **209** | **custody_grade_without_licensed_table** (the result is still delivered as `NonCustody`) | Evidence | 3 | forl-tankage, forl-qty | §20; OPEN-OWN-04 |\nImplementation mapping (provisional): Supply a user-owned LicensedTableHook resolving licensed API MPMS 11.1 bytes; no default table is ever substituted."
@@ -740,10 +740,10 @@ key = "publication_guard_refused"
 class = "Rights"
 exit = 7
 owner = "forl-src"
-raised_by = [{ crate = "forl-src", phase = "WK0" }]
+raised_by = [{ crate = "forl-src", phase = "WK0" }, { crate = "forl-public", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "correct the artifact until the §52.5 publication guard passes" }
-plan_text = "§60.9: | 513 | publication_guard_refused (any public artifact failing the §52.5 guard) | Rights | **7** | forl-src (the guard is `RightsOps::publishable_public`, §49.3); raised at publish through forl-public | Part VII; lead-accepted; owner settled in round 1 |\nImplementation mapping (provisional): forl-src raises it when the supplied `GuardCheck` refuses; forl-public joins `raised_by` with its publish call site (BD-073)."
+plan_text = "§60.9: | 513 | publication_guard_refused (any public artifact failing the §52.5 guard) | Rights | **7** | forl-src (the guard is `RightsOps::publishable_public`, §49.3); raised at publish through forl-public | Part VII; lead-accepted; owner settled in round 1 |\nImplementation mapping (provisional): forl-src raises it when the supplied `GuardCheck` refuses, and forl-public at publish (BD-073)."
 exit_exception = "§60.9 explicitly assigns publication_guard_refused exit 7."
 
 [[refusal]]
@@ -796,8 +796,8 @@ code = 605
 key = "determinism_class_unqualified"
 class = "Verification"
 exit = 8
-owner = "forl-vv"
-raised_by = [{ crate = "forl-vv", phase = "M0" }, { crate = "forl-arena", phase = "M1" }]
+owner = "forl-arena"
+raised_by = [{ crate = "forl-arena", phase = "M1" }, { crate = "forl-vv", phase = "M0" }]
 status = "Active"
 fix = { kind = "NarrowClaim", class = "qualified_determinism_class" }
 plan_text = "§60.9: | 605 | determinism_class_unqualified (incl. a host scope wider than the weakest dependency) | Verification | 8 | forl-arena, forl-vv | B3; FE-08 |\nImplementation mapping (provisional): Narrow the claimed determinism class or host scope to at most the weakest dependency (BD-090)."
@@ -2402,8 +2402,8 @@ plan_text = "§60.9 (EDR keys): | `intraday_liquidity_breach` | 841 covenant_bre
 code = 902
 key = "canonical_decode_rejected"
 raised_by = [{ crate = "forl-types", phase = "WK0" }]
-fix = { kind = "None", why = "re-encode with a supported schema version and only declared fields" }
-plan_text = "§60.9: | `canonical_decode_rejected` | 902 input_schema_unsupported | Substrate | 5 | forl-types (WK0) | §62.3: the canonical codec meets an unknown field, an unknown schema version for the domain tag, or trailing bytes after the last declared field; decoding callers (forl-store, forl-qty, forl-wire, forl-registry) relay it (P3R-R1 ruling 9) | `Fix::None { why: \"re-encode with a supported schema version and only declared fields\" }` |"
+fix = { kind = "None", why = "re-encode with a supported schema version and only declared fields; the payload names tag, version, field and offset" }
+plan_text = "§60.9: | `canonical_decode_rejected` | 902 input_schema_unsupported | Substrate | 5 | forl-types (WK0) | §62.3: the canonical codec meets an unknown field, an unknown schema version for the domain tag, or trailing bytes after the last declared field; decoding callers (forl-store, forl-qty, forl-wire, forl-registry) relay it (P3R-R1 ruling 9) | `Fix::None { why: \"re-encode with a supported schema version and only declared fields; the payload names tag, version, field and offset\" }` |"
 
 [[subcase]]
 code = 902

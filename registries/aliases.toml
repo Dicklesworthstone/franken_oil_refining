@@ -80,6 +80,178 @@ target = 304
 subcase = "freeze_without_ruling"
 plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
 
+[[alias]]
+source = "FORL-ACT-201"
+target = 110
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-ACT-202"
+target = 111
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FORL-OBS-302"
+target = 314
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FREF-REF-202"
+target = 202
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FREF-REF-305"
+target = 508
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FREF-REF-306"
+target = 509
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-104"
+target = 205
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FMINE-REF-104"
+target = 205
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-REG-002"
+target = 812
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "PROPERTY_OUTSIDE_VALIDITY"
+target = 106
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "CORPUS_CHANGED"
+target = 915
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "FLASH_WORK_CAP"
+target = 903
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "OPT_DUAL_UNPROVED"
+target = 211
+subcase = "dual_unproved"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "MIP_GAP_OPEN"
+target = 211
+subcase = "mip_gap_open"
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "OPT_NOT_CONVERGED"
+target = 931
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "OPT_TOO_LARGE"
+target = 932
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "OPT_PRIMAL_INVALID"
+target = 933
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "PLAN_STALE"
+target = 934
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-001"
+target = 701
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-003"
+target = 703
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-004"
+target = 704
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-005"
+target = 705
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-006"
+target = 706
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-007"
+target = 707
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-009"
+target = 709
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-010"
+target = 710
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-011"
+target = 711
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-012"
+target = 712
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-013"
+target = 713
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-GYM-014"
+target = 714
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-MKT-001"
+target = 801
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-MKT-002"
+target = 802
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-MKT-003"
+target = 803
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
+[[alias]]
+source = "REF-MKT-004"
+target = 804
+plan_text = "§60.9 exact legacy spelling or absorbed subcase key; read compatibility only, never emitted."
+
 [[tombstone]]
 code = 503
 status = "Unassigned"

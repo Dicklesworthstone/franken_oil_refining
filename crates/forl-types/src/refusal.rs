@@ -468,9 +468,9 @@ fn permanent_nonemittable(code: u16) -> Option<RowStatus> {
     }
 }
 
-/// The explicit exceptions in section 60.9 are kept here, separate from authored
-/// row values, so a mistyped catalogue cannot bless its own exit.
-fn registered_base_exit(code: u16) -> Option<u8> {
+/// A row's exit in section 60.9: its family default or its listed exception. Kept here, separate from authored
+/// row values, so a mistyped catalogue cannot bless its own exit. `xtask lint refusals` reads it too.
+pub fn registered_base_exit(code: u16) -> Option<u8> {
     match code {
         502 => Some(6),
         506 | 511 => Some(5),

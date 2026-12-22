@@ -506,14 +506,18 @@ fn unknown_subcases_wrong_raisers_and_nonemittable_codes_are_rejected() {
 
 #[test]
 fn catalogue_rejects_exit_drift_and_unlisted_subcase_exceptions() {
-    let (mut rows, aliases, tombstones) = catalogue_parts();
-    rows.iter_mut().find(|r| r.code == 511).unwrap().exit = 8;
-    assert_eq!(
-        RefusalCatalogue::new(rows, aliases, tombstones)
-            .unwrap_err()
-            .kind,
-        RegistryErrorKind::InvalidExit
-    );
+    // 511 and the two Rights rows of P1 ruling G02-9, each planted at the 5xx default.
+    for code in [511, 513, 514] {
+        let (mut rows, aliases, tombstones) = catalogue_parts();
+        rows.iter_mut().find(|r| r.code == code).unwrap().exit = 8;
+        assert_eq!(
+            RefusalCatalogue::new(rows, aliases, tombstones)
+                .unwrap_err()
+                .kind,
+            RegistryErrorKind::InvalidExit,
+            "{code}"
+        );
+    }
 
     let (mut rows, aliases, tombstones) = catalogue_parts();
     rows.iter_mut()
@@ -670,6 +674,90 @@ fn catalogue_cannot_reassign_tombstones_or_aliases() {
     );
 }
 
+/// §60.9: the absorbed keys and the pass-local spellings are exact read aliases, never keys of their own. The families
+/// `REF-CON/ACC/FIN/CAP` have no spelling printed in §60.9, so none is registered.
+#[test]
+fn absorbed_keys_and_pass_local_spellings_are_exact_aliases() {
+    let catalogue = refusal_catalogue().unwrap();
+    let mut want: Vec<(String, u16, Option<&str>)> = [
+        (
+            "registry_lock_unratified",
+            304,
+            Some("freeze_without_ruling"),
+        ),
+        ("migration_lock_held", 304, Some("freeze_without_ruling")),
+        (
+            "oc_undeclared",
+            715,
+            Some("operating_characteristic_undeclared"),
+        ),
+        (
+            "study_value_undeclared",
+            715,
+            Some("study_parameter_undeclared"),
+        ),
+        ("FORL-REF-604", 715, None),
+        ("FORL-REF-708", 510, None),
+        ("FORL-REF-811", 510, Some("rule_edition")),
+        ("FORL-CLK-401", 109, None),
+        ("FORL-ACT-201", 110, None),
+        ("FORL-ACT-202", 111, None),
+        ("FORL-OBS-301", 510, None),
+        ("FORL-OBS-302", 314, None),
+        ("FREF-REF-108", 510, None),
+        ("FREF-REF-202", 202, None),
+        ("FREF-REF-305", 508, None),
+        ("FREF-REF-306", 509, None),
+        ("FREF-REF-506", 511, None),
+        ("REF-104", 205, None),
+        ("FMINE-REF-104", 205, None),
+        ("REF-REG-001", 510, Some("rule_edition")),
+        ("REF-REG-002", 812, None),
+        ("PROPERTY_OUTSIDE_VALIDITY", 106, None),
+        ("OPT_DUAL_UNPROVED", 211, Some("dual_unproved")),
+        ("MIP_GAP_OPEN", 211, Some("mip_gap_open")),
+        ("CORPUS_CHANGED", 915, None),
+        ("FLASH_WORK_CAP", 903, None),
+        ("OPT_NOT_CONVERGED", 931, None),
+        ("OPT_TOO_LARGE", 932, None),
+        ("OPT_PRIMAL_INVALID", 933, None),
+        ("PLAN_STALE", 934, None),
+    ]
+    .map(|(s, c, k)| (s.to_owned(), c, k))
+    .into();
+    // 701–714 and 801–804 keep their mining numbers; 708 is an alias of 510.
+    want.extend((1..=14).map(|n| {
+        let code = if n == 8 { 510 } else { 700 + n };
+        (format!("REF-GYM-{n:03}"), code, None)
+    }));
+    want.extend((1..=4).map(|n| (format!("REF-MKT-{n:03}"), 800 + n, None)));
+    for (source, code, subcase) in &want {
+        assert_eq!(
+            catalogue.canonical_alias(source),
+            Some((RefusalCode::new(*code).unwrap(), *subcase)),
+            "{source}"
+        );
+    }
+    assert_eq!(
+        catalogue.aliases().count(),
+        want.len(),
+        "no alias is untested"
+    );
+
+    // An absorbed key registered as a subcase of its own is refused.
+    let (mut rows, aliases, tombstones) = catalogue_parts();
+    let subcases = &mut rows.iter_mut().find(|r| r.code == 506).unwrap().subcases;
+    let mut own = subcases[0].clone();
+    own.key = "registry_lock_unratified";
+    subcases.push(own);
+    assert_eq!(
+        RefusalCatalogue::new(rows, aliases, tombstones)
+            .unwrap_err()
+            .kind,
+        RegistryErrorKind::DuplicateAlias
+    );
+}
+
 #[test]
 fn every_installed_row_and_subcase_round_trips_with_its_effective_metadata() {
     let catalogue = refusal_catalogue().unwrap();
@@ -691,6 +779,18 @@ fn every_installed_row_and_subcase_round_trips_with_its_effective_metadata() {
                 .unwrap();
             let bytes = refusal.encode();
             assert_eq!(Refusal::decode(&bytes).unwrap(), refusal);
+            // The `refusal` log profile: one JSON line per row and subcase (§72.3).
+            println!(
+                r#"{{"log_profile":"refusal","code":{},"key":"{}","subcase":"{}","class":"{:?}","exit":{},"owner":"{}","raiser":"{raiser}","fix":{:?},"input":{:?}}}"#,
+                row.code,
+                row.key,
+                subcase.unwrap_or(""),
+                row.class,
+                refusal.exit().value(),
+                row.owner,
+                format!("{:?}", refusal.fix()),
+                refusal.what(),
+            );
             let verified = Verified::new(refusal.clone());
             assert_eq!(
                 Verified::<Refusal>::from_wire(verified.id(), verified.canonical_bytes())

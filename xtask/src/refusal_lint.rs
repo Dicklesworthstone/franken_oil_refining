@@ -1512,18 +1512,6 @@ fn catalogue(o: &Options, refusals: &[u8], aliases: &[u8], report: &mut Report) 
     report.catalogue = Some((file, fresh));
 }
 
-/// Each family's default exit, by hundreds digit (§60.9; the catalogue generator's `DEFAULT_EXIT`). 9xx has none.
-const DEFAULT_EXIT: [(u16, u8); 8] = [
-    (1, 3),
-    (2, 3),
-    (3, 7),
-    (4, 7),
-    (5, 8),
-    (6, 8),
-    (7, 3),
-    (8, 3),
-];
-
 /// Whether `text` contains the word `clamp`, case ignored, at word boundaries (the generator's `\bclamp\b`).
 fn says_clamp(text: &str) -> bool {
     let lower = text.to_lowercase();
@@ -1544,8 +1532,8 @@ fn clamps(fix: &Fix) -> bool {
             .any(|s| says_clamp(s))
 }
 
-/// The exit rule (§60.9; ADR-005): an exit is 2..=9; a row's is its family's default and a subcase's is its row's,
-/// unless it lists an `exit_exception`. `parent` is the row's exit when checking a subcase.
+/// The exit rule (§60.9; ADR-005): an exit is 2..=9; a row's is the one §60.9 gives its code and a subcase's is its
+/// row's, unless it lists an `exit_exception`. `parent` is the row's exit when checking a subcase.
 fn exit_rule(code: u16, exit: u8, parent: Option<u8>, excepted: bool) -> Option<String> {
     if !(2..=9).contains(&exit) {
         return Some(format!(
@@ -1559,14 +1547,10 @@ fn exit_rule(code: u16, exit: u8, parent: Option<u8>, excepted: bool) -> Option<
         Some(row) => (exit != row).then(|| {
             format!("the subcase's exit {exit} overrides its row's {row} without an exit_exception")
         }),
-        None => DEFAULT_EXIT
-            .iter()
-            .find(|(family, _)| *family == code / 100)
-            .filter(|(_, default)| *default != exit)
-            .map(|(family, default)| {
-                format!(
-                    "exit {exit} is not the {family}xx family default {default}, and the row lists no exit_exception"
-                )
+        None => forl_types::registered_base_exit(code)
+            .filter(|want| *want != exit)
+            .map(|want| {
+                format!("exit {exit} is not §60.9's {want} for {code}, and the row lists no exit_exception")
             }),
     }
 }

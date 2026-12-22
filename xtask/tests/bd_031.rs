@@ -367,7 +367,7 @@ fn registry_rules_are_reported_exactly() {
         code,
         json!({"want": want, "got": got, "rest": rest}),
     );
-    assert_eq!(want.len(), 5, "the fixture's marked findings");
+    assert_eq!(want.len(), 6, "the fixture's marked findings");
     assert_eq!(got, want, "registry findings; stderr {err}");
     assert_eq!(
         rest,
@@ -736,4 +736,206 @@ fn every_section_60_9_code_is_registered() {
         catalogue.rows().count() + tombstones.len() + aliased.len(),
         "every registered row is a §60.9 code"
     );
+}
+
+/// The crates an Owner cell names outside parentheses, in order. A cell shortens some names ("store, matdb"): a word
+/// counts when it, with or without `forl-`, is a crate the catalogue names.
+fn owner_cell(cell: &str, known: &BTreeSet<&str>) -> Vec<String> {
+    let mut depth = 0;
+    let plain: String = cell
+        .chars()
+        .filter(|c| {
+            depth += i32::from(*c == '(') - i32::from(*c == ')');
+            depth == 0
+        })
+        .collect();
+    let mut out: Vec<String> = Vec::new();
+    for word in plain.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_')) {
+        let name = [word.to_owned(), format!("forl-{word}")]
+            .into_iter()
+            .find(|n| known.contains(n.as_str()) || n.starts_with("forl-") && n == word);
+        if let Some(n) = name
+            && !out.contains(&n)
+        {
+            out.push(n);
+        }
+    }
+    out
+}
+
+/// BD-031: "`owner` is the registry owner (the first crate in the §60.9 Owner cell) and `raised_by` the ordered Owner
+/// cell". A row that shares its cell with other codes has an owner the cell names, and every crate the cell names
+/// raises one of them. The listed raisers and the one listed owner are outside the cell for the reason beside them.
+#[test]
+fn every_section_60_9_row_follows_its_owner_cell() {
+    const OUTSIDE: [(u16, &str, &str); 4] = [
+        (
+            505,
+            "xtask",
+            "the archive verifier (§69.7; P3R-R1 ruling 1)",
+        ),
+        (
+            506,
+            "xtask",
+            "the archive verifier (§69.7; P3R-R1 ruling 1)",
+        ),
+        (
+            851,
+            "forl-recon",
+            "§27.7 raises it for a `blame_gap` residual",
+        ),
+        (
+            915,
+            "forl-wire",
+            "§62.7's lock preflight lives in forl-wire (X2-E7)",
+        ),
+    ];
+    // The cell names the family owner first, then says that Market never raises 802 and forl-arena emits it.
+    const OWNER: [(u16, &str); 1] = [(802, "forl-arena")];
+    let catalogue = forl_types::refusal_catalogue().expect("the generated catalogue validates");
+    let known: BTreeSet<&str> = catalogue
+        .rows()
+        .flat_map(|r| {
+            r.raised_by
+                .iter()
+                .chain(r.subcases.iter().filter_map(|s| s.raised_by).flatten())
+        })
+        .copied()
+        .collect();
+    let plan = plan_part_ix();
+    let (mut rows, mut used, mut wrong) = (0, BTreeSet::new(), Vec::new());
+    for line in plan
+        .lines()
+        .skip_while(|l| !l.starts_with("| Code | Key | Class | Exit | Owner |"))
+        .skip(2)
+        .take_while(|l| l.starts_with("| "))
+    {
+        let line = line.replace("\\|", "¦").replace('*', "");
+        let cells: Vec<&str> = line.trim().trim_matches('|').split('|').collect();
+        let mut codes: Vec<u16> = Vec::new();
+        for part in cells[0].trim().split(", ") {
+            let (a, b) = part.split_once('–').unwrap_or((part, part));
+            codes.extend(a.parse::<u16>().unwrap()..=b.parse::<u16>().unwrap());
+        }
+        let here: Vec<_> = codes.iter().filter_map(|c| catalogue.row(*c)).collect();
+        let named = owner_cell(cells[4], &known);
+        let raises = |r: &forl_types::RefusalRow, k: &str| {
+            r.raised_by.contains(&k)
+                || r.subcases
+                    .iter()
+                    .any(|s| s.raised_by.is_some_and(|x| x.contains(&k)))
+        };
+        for r in &here {
+            rows += 1;
+            let shared = here.len() > 1;
+            let owner_ok = OWNER.contains(&(r.code, r.owner))
+                || if shared {
+                    named.iter().any(|n| n == r.owner)
+                } else {
+                    named.first().is_some_and(|n| n == r.owner)
+                };
+            if !owner_ok {
+                wrong.push(format!(
+                    "{}: owner {}, §60.9 names {named:?}",
+                    r.code, r.owner
+                ));
+            }
+            let mut in_cell: Vec<&str> = Vec::new();
+            for k in r.raised_by {
+                if named.iter().any(|n| n == k) {
+                    in_cell.push(k);
+                } else if OUTSIDE.iter().any(|(c, x, _)| (*c, *x) == (r.code, *k)) {
+                    used.insert((r.code, *k));
+                } else {
+                    wrong.push(format!("{}: {k} raises it, §60.9 names {named:?}", r.code));
+                }
+            }
+            let order: Vec<&str> = named
+                .iter()
+                .map(String::as_str)
+                .filter(|n| r.raised_by.contains(n))
+                .collect();
+            if !shared && in_cell != order {
+                wrong.push(format!("{}: order {in_cell:?}, §60.9 {order:?}", r.code));
+            }
+        }
+        for n in &named {
+            if !here.is_empty() && !here.iter().any(|r| raises(r, n)) {
+                wrong.push(format!(
+                    "{}: §60.9 names {n}, which raises none",
+                    cells[0].trim()
+                ));
+            }
+        }
+    }
+    log(
+        "every_section_60_9_row_follows_its_owner_cell",
+        "plan",
+        None,
+        json!({"rows": rows, "outside": OUTSIDE, "owner": OWNER, "wrong": wrong}),
+    );
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert_eq!(
+        rows,
+        catalogue.rows().count(),
+        "every registered row is compared"
+    );
+    assert_eq!(
+        used.len(),
+        OUTSIDE.len(),
+        "an exception that nothing uses is dropped: {used:?}"
+    );
+}
+
+/// The test plan's raiser cases, as a source tree written for this run: the crates §60.9 registers pass, and the ones
+/// that only relay the refusal fail at the line that raises it.
+#[test]
+fn only_registered_crates_raise_the_foundation_codes() {
+    const CASES: [(&str, u16, Option<&str>, bool); 14] = [
+        ("forl-store", 505, None, true),
+        ("forl-matdb", 505, None, true),
+        ("forl-src", 505, None, false),
+        ("forl-types", 511, Some("strict_string_parse"), true),
+        ("forl-claim", 511, Some("strict_string_parse"), false),
+        ("forl-types", 902, Some("canonical_decode_rejected"), true),
+        ("forl-qty", 902, Some("canonical_decode_rejected"), false),
+        ("forl-types", 505, Some("derived_id_mismatch"), true),
+        ("forl-qty", 505, Some("derived_id_mismatch"), false),
+        ("forl-registry", 902, Some("registry_load_rejected"), true),
+        ("forl-src", 902, Some("registry_load_rejected"), false),
+        ("forl-tankage", 209, None, true),
+        ("forl-public", 513, None, true),
+        ("forl-arena", 605, None, true),
+    ];
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bd_031_{}", std::process::id()));
+    let mut want = BTreeSet::new();
+    for krate in CASES.iter().map(|c| c.0).collect::<BTreeSet<_>>() {
+        let mut text = String::from("use forl_types::Refusal;\n");
+        for (_, code, sub, honest) in CASES.iter().filter(|c| c.0 == krate) {
+            let line = text.lines().count() as u64 + 1;
+            text += &format!(
+                "pub fn f{line}() {{ let _ = Refusal::new({code}, {sub:?}, {krate:?}, String::new()); }}\n"
+            );
+            if !honest {
+                let file = format!("crates/{krate}/src/lib.rs");
+                want.insert((file, line, "unregistered_raiser".to_string()));
+            }
+        }
+        let src = dir.join("crates").join(krate).join("src");
+        std::fs::create_dir_all(&src).unwrap();
+        std::fs::write(src.join("lib.rs"), text).unwrap();
+        let manifest =
+            format!("[package]\nname = {krate:?}\nversion = \"0.0.0\"\nedition = \"2024\"\n");
+        std::fs::write(src.with_file_name("Cargo.toml"), manifest).unwrap();
+    }
+    let (code, report, err) = lint(&Inputs::at(dir));
+    log(
+        "only_registered_crates_raise_the_foundation_codes",
+        "lint refusals (planted raisers)",
+        code,
+        json!({"cases": CASES, "findings": report["findings"], "stderr": err}),
+    );
+    assert_eq!(sites(&report["findings"]), want, "stderr {err}");
+    assert_eq!(report["sites"], CASES.len());
+    assert_eq!((want.len(), code), (5, Some(8)));
 }

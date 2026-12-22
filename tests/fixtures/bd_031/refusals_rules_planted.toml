@@ -91,6 +91,18 @@ fix = { kind = "NarrowDomain" }
 plan_text = "BD-031 planted row for xtask lint refusals' registry rules."
 exit_exception = "BD-031 planted: a listed exception."
 
+# FINDING exit_outside_family
+[[refusal]]
+code = 514
+key = "source_terms_changed"
+class = "Rights"
+exit = 8
+owner = "forl-src"
+raised_by = [{ crate = "forl-src", phase = "WK0" }]
+status = "Active"
+fix = { kind = "None", why = "re-classify the source against its changed terms page" }
+plan_text = "BD-031 planted: 514 is a listed Rights exception (exit 7); here it carries the 5xx default."
+
 [[subcase]]
 code = 304
 key = "freeze_without_ruling"

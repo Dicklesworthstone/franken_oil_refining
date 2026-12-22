@@ -5,14 +5,14 @@
 # Steps (bead BD-031, "End-to-end scripts"):
 #   1  the job budget is declared (FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN); absent -> exit 2
 #   2  the registries parse as typed rows (`xtask lint registries` exits 0) and every §60.9 code, EDR key and P1 key is
-#      registered with its key, class, exit, raisers and fix (`bd_031 every_section_60_9`); parse(render(rows)) = rows
-#      for 10^4 generated registries and for the live one (forl-registry `bd_031_roundtrip`)
+#      registered with its key, class, exit, owner, raisers and fix (`bd_031 every_section_60_9`); parse(render(rows))
+#      = rows for 10^4 generated registries and for the live one (forl-registry `bd_031_roundtrip`)
 #   3  `xtask lint refusals` on the workspace exits 0 (INV-OWN-07: every raise site registered for its crate)
 #   4  the planted defects fail with the expected rule and location and the honest controls pass: xtask `bd_031`
 #      (planted source tree, planted registry rules, stale catalogue, unreadable inputs) and `bd_031_routes` (planted
 #      routes); forl-types `bd_031`, `bd_031_payload` and `bd_031_adapters`
-#   5  the catalogue regenerates byte-identically (`generate_refusals.py --check`) and does not depend on row order
-#      (`bd_031_catalogue_order`, three shuffles)
+#   5  the catalogue regenerates byte-identically (`generate_refusals.py --check`), its digest is recorded beside its
+#      inputs', and it does not depend on row order (`bd_031_catalogue_order`, three shuffles)
 #   6  the phase-aware route check on the live registry against the verb table for the current phase exits 0. At WK0
 #      that table is the fixture tests/fixtures/bd_031/routes/verbs.toml (registries/verbs.toml arrives with BD-196)
 # rch workers do not get planning/ (.rchignore): copy planning/plan_parts/12_partIX.md to <dir>/plan_parts/ and set
@@ -85,7 +85,7 @@ if run 2 lint_registries.txt xtask lint registries; then
 else
   fail 2 "xtask lint registries failed (see $OUT/lint_registries.txt)"
 fi
-test_step 2 test_xtask_bd_031_coverage.txt xtask bd_031 every_section_60_9
+test_step 2 test_xtask_bd_031_coverage.txt xtask bd_031 every_section_60_9 -- --nocapture
 test_step 2 test_forl_registry_bd_031_roundtrip.txt forl-registry bd_031_roundtrip -- --nocapture
 
 # 3: INV-OWN-07 on the workspace.
@@ -95,11 +95,11 @@ else
   fail 3 "xtask lint refusals found unregistered raise sites (see $OUT/lint_refusals.txt): $(tail -1 "$OUT/lint_refusals.txt" | cut -c1-300)"
 fi
 
-# 4: planted defects and honest controls.
-test_step 4 test_xtask_bd_031.txt xtask bd_031
-test_step 4 test_xtask_bd_031_routes.txt xtask bd_031_routes
+# 4: planted defects and honest controls. The logs name each planted run's failing rule and each round-tripped row.
+test_step 4 test_xtask_bd_031.txt xtask bd_031 -- --nocapture --test-threads 1
+test_step 4 test_xtask_bd_031_routes.txt xtask bd_031_routes -- --nocapture --test-threads 1
 for t in bd_031 bd_031_payload bd_031_adapters; do
-  test_step 4 "test_forl_types_$t.txt" forl-types "$t"
+  test_step 4 "test_forl_types_$t.txt" forl-types "$t" -- --nocapture --test-threads 1
 done
 
 # 5: the catalogue regenerates byte-identically and independently of row order.
@@ -108,6 +108,8 @@ if run 5 generate_check.txt python3 scripts/registry/generate_refusals.py --chec
 else
   fail 5 "the committed catalogue is stale (see $OUT/generate_check.txt)"
 fi
+run 5 catalogue_digest.txt xtask digest crates/forl-types/src/refusal_catalogue_generated.rs registries/refusals.toml \
+  registries/aliases.toml || fail 5 "the catalogue digest failed (see $OUT/catalogue_digest.txt)"
 test_step 5 test_xtask_bd_031_catalogue_order.txt xtask bd_031_catalogue_order -- --nocapture
 
 # 6: every remedy resolves for its phase, except the ones that ADR-030 leaves to the owner. The test pins that list; the
