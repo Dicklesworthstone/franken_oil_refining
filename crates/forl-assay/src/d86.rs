@@ -1,5 +1,9 @@
 //! API 1994 (Daubert) conversion of D86 volume-recovery temperatures to
 //! atmospheric TBP coordinates, following §15.4's seven-point convention.
+//!
+//! The constants and limits are those of procedure 3A1.1 in the API Technical Data Book (public ballot draft of chapter 3,
+//! PDF pages 11 to 13). It was derived on fractions with a D86 median of up to 480 °F and is said to extrapolate well up to
+//! 600 °F. A higher median, or a gap wider than the procedure allows, is refused.
 use crate::{
     AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, AssayRevisionError,
     DerivedEvidenceError, Digest32, SimTimeNs,
@@ -21,6 +25,8 @@ pub enum D86Error {
     NonfiniteTemperature { point: usize },
     UnorderedTemperature { point: usize },
     NonpositiveMedian,
+    MedianOutsideCalibration,
+    GapOutsideCalibration { lower_point: usize },
     CorrelationDomain { point: usize },
     UnorderedTbp { point: usize },
     OutsideTbpGrid { point: usize },
@@ -86,6 +92,15 @@ impl D86VolumeTemperaturesF {
     pub fn to_tbp(self) -> Result<D86ToTbp, D86Error> {
         // Ascending volume intervals 0–10, 10–30, 30–50, 50–70, 70–90, 90–100.
         // The published Fahrenheit coefficients operate on temperature gaps.
+        const MAX_MEDIAN_F: f64 = 600.0;
+        // The widest gap that the procedure allows in each interval. It gives none for the last.
+        const MAX_GAP_F: [f64; 6] = [100.0, 250.0, 250.0, 150.0, 100.0, f64::INFINITY];
+        if self.0[3] > MAX_MEDIAN_F {
+            return Err(D86Error::MedianOutsideCalibration);
+        }
+        if let Some(lower_point) = (0..6).find(|&i| self.0[i + 1] - self.0[i] > MAX_GAP_F[i]) {
+            return Err(D86Error::GapOutsideCalibration { lower_point });
+        }
         const INTERVALS: [(f64, f64); 6] = [
             (7.4012, 0.60244),
             (4.9004, 0.71644),

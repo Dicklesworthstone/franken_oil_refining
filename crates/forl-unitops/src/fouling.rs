@@ -5,7 +5,9 @@ use forl_types::{C1Float, DecodeError, Decoder, Digest32, Encoder, SimDurationNs
 const SCHEMA: &str = "forl.fouling-card.provisional.v1";
 const GAS_CONSTANT_J_PER_MOL_K: f64 = 8.314_462_618_153_24;
 
-/// Exponents are card data. The form chooses the temperature and removal law.
+/// Exponents are card data. The form chooses the temperature and removal law. The film is taken at 0.55 of the way from the
+/// bulk to the wall (Chambon et al., "Fouling in the crude oil distillation preheat train", Heat Exchanger Fouling and Cleaning
+/// 2015, p. 75, Eq. 3). Polley's law is printed in three ways; this one is that of Processes 2023, 11, 1036 (Table 2).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FoulingForm {
     EbertPanchal1997 {
@@ -87,6 +89,8 @@ pub enum FoulingError {
     InvalidCard,
     UndeclaredForm,
     InvalidConditions,
+    /// The temperature in the exponential lies outside the card's range.
+    OutsideRange,
     InvalidResistance,
     DifferentCard,
     NegativeInterval,
@@ -98,7 +102,7 @@ impl FoulingError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::InvalidCard | Self::UndeclaredForm | Self::Decode(_) => Some(902),
-            Self::InvalidConditions | Self::NumericalRange => Some(106),
+            Self::InvalidConditions | Self::OutsideRange | Self::NumericalRange => Some(106),
             _ => None,
         }
     }
@@ -132,6 +136,7 @@ pub struct FoulingCard {
     gamma: f64,
     clean_reference: f64,
     post_cleaning: f64,
+    range_k: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -198,9 +203,39 @@ impl FoulingCard {
             gamma,
             clean_reference: clean_reference.max(0.0),
             post_cleaning: post_cleaning.max(0.0),
+            range_k: None,
         };
         card.id = Digest32::of(SCHEMA, &card.encode());
         Ok(card)
+    }
+
+    /// Bind the temperatures (K) for which the constants were found: of the film, or of the wall in Polley's form.
+    /// [`Self::rates`] refuses outside them. A card without a range answers everywhere.
+    pub fn within(mut self, range_k: [f64; 2]) -> Result<Self, FoulingError> {
+        if !(range_k[0] > 0.0 && range_k[0] <= range_k[1] && range_k[1].is_finite()) {
+            return Err(FoulingError::InvalidCard);
+        }
+        self.range_k = Some(range_k);
+        self.id = Digest32::of(SCHEMA, &self.encode());
+        Ok(self)
+    }
+
+    /// Ebert and Panchal's constants for one crude in furnace tubes, with film temperatures of 360 to 420 °C: Chambon et al.
+    /// (2015), p. 75. Wilson, Ishiyama and Polley (2017, Fig. 2) print the same set per kWh.
+    pub fn ebert_panchal_1995() -> Result<Self, FoulingError> {
+        let form = FoulingForm::EbertPanchal1997 { beta: -0.88 };
+        Self::new(form, 8.39, 68_000.0, 4.03e-11, 0.0, 0.0)?.within([633.15, 693.15])
+    }
+
+    /// Panchal and Ebert's constants for three crudes in five rigs: Chambon et al. (2015), p. 75, and data set 6 of Wilson,
+    /// Ishiyama and Polley (2017, Table 1). The rigs ran at 477 to 636 K in the bulk and 505 to 740 K at the surface
+    /// (Processes 2023, 11, 1036, Table 2), so at 492 to 693 K in the film.
+    pub fn panchal_1999() -> Result<Self, FoulingError> {
+        let form = FoulingForm::Panchal1999 {
+            re_exp: -0.66,
+            pr_exp: -0.33,
+        };
+        Self::new(form, 1.4e-2, 48_000.0, 4.03e-11, 0.0, 0.0)?.within([492.4, 693.2])
     }
 
     pub fn form(&self) -> FoulingForm {
@@ -219,13 +254,16 @@ impl FoulingCard {
         ] {
             C1Float::new(value).encode(&mut out);
         }
+        for bound in self.range_k.into_iter().flatten() {
+            C1Float::new(bound).encode(&mut out);
+        }
         out.into_bytes()
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Self, FoulingError> {
         let mut input = Decoder::new(SCHEMA, bytes);
         let form = FoulingForm::decode(input.field().map_err(FoulingError::Decode)?)?;
-        let result = Self::new(
+        let mut result = Self::new(
             form,
             scalar(&mut input)?,
             scalar(&mut input)?,
@@ -233,6 +271,9 @@ impl FoulingCard {
             scalar(&mut input)?,
             scalar(&mut input)?,
         )?;
+        if !input.is_empty() {
+            result = result.within([scalar(&mut input)?, scalar(&mut input)?])?;
+        }
         input.finish().map_err(FoulingError::Decode)?;
         Ok(result)
     }
@@ -273,6 +314,12 @@ impl FoulingCard {
                 c.bulk_temperature_k,
             ),
         };
+        if self
+            .range_k
+            .is_some_and(|[low, high]| !(low..=high).contains(&temperature))
+        {
+            return Err(FoulingError::OutsideRange);
+        }
         let (re_exp, pr_exp) = self.form.powers();
         let log_re = det::ln(c.reynolds);
         // Logarithmic products avoid a spurious overflow in alpha*Re^beta

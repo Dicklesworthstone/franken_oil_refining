@@ -62,12 +62,15 @@ paths. Simultaneous parcel order does not affect the result.
 
 In the §20.3 synthetic example, loading the same heavy cargo into a light
 heel first exposes 7.5 volume units, or 82.5 after the light cargo arrives.
+The rule, its volume average and a refinery that met both loading orders are in US patent 5,871,634;
+`forl-unitops` `tests/citations.rs` repeats that case.
 This screen measures incompatible ingress. Deposited mass, residence-time
 kinetics, calibrated real-crude predictions, cracked-residue overrides and
 residual-card threshold reasoning require separate models. Native validation
 requires the authorized RCH/DSR hosts:
 
     cargo test --locked -p forl-assay --test compat
+    cargo test --locked -p forl-unitops --test citations loading_order
     cargo run --locked -p forl-unitops --example screened_crude
 
 ## Atmospheric D86 volume-recovery curves
@@ -80,7 +83,8 @@ the nearest whole-degree Celsius TBP coordinates (ties to even), and the C1
 computation class. Its digest distinguishes different source measurements
 which round to the same grid. Input, correlation and quantized temperatures
 must increase strictly. Cutpoints outside the basis or collapsing to the same
-1 °C boundary refuse. The pinned deterministic logarithm and exponential come
+1 °C boundary refuse. So do a median above 600 °F and gaps wider than 100, 250, 250, 150 and 100 °F
+in the intervals from 0 to 90%, the limits of procedure 3A1.1. The pinned deterministic logarithm and exponential come
 from the existing `forl-qty` S0 math implementation.
 
 `derive_revision` joins these coordinates with separately supplied cumulative

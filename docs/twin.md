@@ -1,7 +1,7 @@
 # The refinery twin: what is real, what is not, and what comes next
 
 This is the only document that describes FORL's refinery as a twin of real plants. It covers the process units. The 3D
-scene and the sulfur complex on the website belong to the website and are described there. Where this file and an older
+scene and the sulfur complex on the website belong to the website and are described in [`web/TWIN.md`](../web/TWIN.md). Where this file and an older
 text disagree, this file is right; section 7 lists what it replaces.
 
 Last changed: 2026-12-22.
@@ -47,7 +47,11 @@ Three rules go with the levels:
 | Amine units in the plant networks | 0 | `AmineCard` and `AmineRegeneratorCard` still take their equilibrium line and steam demand from the caller | Take them from the two units above (RC-33.8) |
 | Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
 | Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
-| Preheat fouling, heaters, cooling water | Not audited | Named after published models. The constants have not been compared with the publications | The citation audit (RC-33.1) |
+| Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.5) |
+| Heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim (RC-33.10) |
+
+Every model that carries an author's name was read against a publication that prints it. The table with pages and verdicts is in
+[`crates/forl-unitops/CONTRACT.md`](../crates/forl-unitops/CONTRACT.md), under "Where the named models come from".
 
 The balances are a separate matter and were never invented. Every unit conserves each element exactly, in integers, at every
 level.
@@ -82,7 +86,7 @@ unit a second time and write them. The tests in `crates/forl-unitops/tests/plant
 typed into a test by hand.
 
 A figure has one home. The website reads this folder for the refinery's process units, and this document reads the website's
-files for the sulfur complex.
+files for the sulfur complex, which [`web/TWIN.md`](../web/TWIN.md) describes.
 
 The archives of official statistics are different. No parser for them may be written before a fifth of the records has been
 sealed away (plan §49.8, RC-20.1). Published papers are not covered by that rule.
@@ -104,6 +108,7 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 | The coker card `card:coker:l1:volk@1.0.0` | Removed on 2026-12-22. Its formula carried the name of a publication that does not contain it. On that publication's three refineries it missed by 10.7 wt% liquid, 8.0 coke and 2.8 gas on average |
 | Equilibrium constants typed into the reformer tests | Kept there as arithmetic fixtures only. New cards take them from the gas data |
 | The cracker card `card:fcc:l1:four-lump@1.0.0` | Removed on 2026-12-22. Its constants were tuned by hand, its riser had one temperature, and its oil always took 1,350 kJ/kg. At the four plant points it made about 10 wt% too much gasoline |
+| The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum |
 | The amine cards' supplied slopes and steam demands | Still in the plant networks and marked level 0 above. The published law exists beside them since 2026-12-22 |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
 | Examples and contract text whose numbers carry no label | RC-33.8 labels each one published, fitted or invented |

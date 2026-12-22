@@ -448,8 +448,9 @@ are estimates, not measurements.
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
   catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 817 plant figures and 338 laboratory
-  points from 35 sources, all but 5 of them found on their pages by a script.
-- **Plan:** `docs/twin.md` is the one description. RC-33.1 compares every named model with its publication. RC-33.2 to .4 do
+  points from 35 sources, all but 5 of them found on their pages by a script. Every model with a published name has been read against
+  a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
+- **Plan:** `docs/twin.md` is the one description. RC-33.1 compared every named model with its publication. RC-33.2 to .4 do
   the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
   writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
   statistics, RC-33.10 links more of FrankenSim, and RC-33.11 is the outside check.

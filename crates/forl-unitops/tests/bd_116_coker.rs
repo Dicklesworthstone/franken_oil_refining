@@ -1,12 +1,11 @@
 //! BD-116 acceptance tests for delayed coker L1 Volk card, L0 G&H worked case (G-PS-06),
 //! RCR-from-CCR transform, exact `i128` element closure, `DrumPhase` / `ClockDecl` timing,
-//! cycle-averaged Planning/Capital envelope, and EPA Subpart Y Eq Y-18 decoking CH₄.
+//! and the cycle-averaged Planning/Capital envelope. Decoking CH₄ is tested in `citations.rs`.
 
 use forl_types::ClockPeriod;
 use forl_unitops::coker::{
-    COKE_BULK_DENSITY_TONNES_PER_FT3, CokerElementsUmol, CokerError, CokerStepInput,
-    DelayedCokerL1Card, DrumCycleSchedule, DrumPhase, NS_PER_HOUR, gary_handwerk_yields,
-    rcr_from_ccr, subpart_y_decoking_ch4_tonnes, volk_2002_yields,
+    CokerElementsUmol, CokerError, CokerStepInput, DelayedCokerL1Card, DrumCycleSchedule,
+    DrumPhase, NS_PER_HOUR, gary_handwerk_yields, rcr_from_ccr, volk_2002_yields,
 };
 
 fn nominal_input() -> CokerStepInput {
@@ -93,14 +92,6 @@ fn l1_coker_closes_exact_elements_and_exposes_integer_clock_decls() {
     assert_eq!(out.cycle_average.drum_switch_clock, out.schedule.fill_clock);
     assert!((out.cycle_average.switches_per_day_per_pair - 1.5).abs() < 1e-12);
     assert!(out.cycle_average.furnace_duty_kw > 30_000.0);
-
-    // 5. EPA Subpart Y Eq Y-18 decoking CH4 uses pinned bulk density 0.0191 t/ft³.
-    assert!((COKE_BULK_DENSITY_TONNES_PER_FT3 - 0.0191).abs() < 1e-12);
-    let ch4_t = subpart_y_decoking_ch4_tonnes(90.0, 26.0, 0.35, 35.0, 900.0, 0.25).unwrap();
-    assert!(
-        ch4_t > 0.01 && ch4_t < 2.0,
-        "unexpected CH4 tonnes/cycle: {ch4_t}"
-    );
 }
 
 #[test]
@@ -127,14 +118,13 @@ fn l1_coker_refuses_110_iow_and_111_capacity() {
     assert_eq!(err.refusal_code(), Some(111));
     assert!(matches!(err, CokerError::CapacityExceeded { .. }));
 
-    // Regression: NaN feed or geometry inputs refuse cleanly; zero sulfur_to_coke puts 0 S in coke.
+    // Regression: a NaN feed refuses cleanly; zero sulfur_to_coke puts 0 S in coke.
     let mut nan_feed = nominal_input();
     nan_feed.feed_kg_s = f64::NAN;
     assert!(matches!(
         card.solve(&nan_feed),
         Err(CokerError::InvalidCard { .. })
     ));
-    assert!(subpart_y_decoking_ch4_tonnes(f64::NAN, 26.0, 0.5, 25.0, 750.0, 0.25).is_err());
 
     let mut zero_s_card = card.clone();
     zero_s_card.coke_composition.sulfur_to_coke_frac = 0.0;

@@ -777,7 +777,8 @@ fn validate_yields(yields: FourLumpYields) -> Result<(), FccError> {
     Ok(())
 }
 
-/// Oracle O-10 (§17.2, Jechura): multi-base delta-base yield evaluation
+/// Oracle O-10 (§17.2): multi-base delta-base yield evaluation, as in J. Jechura, Colorado School of Mines, CBEN 409
+/// "Product Blending & Optimization", 2019, p. 16.
 /// `y = base + sum_i (delta_i * activity_i)`.
 #[must_use]
 pub fn delta_base_yield(base: f64, deltas_and_activities: &[(f64, f64)]) -> f64 {

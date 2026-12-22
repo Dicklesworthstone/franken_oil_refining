@@ -1,9 +1,10 @@
 //! Delayed coker L1 truth card (`card:coker:l1:volk@2.0.0`), L0 planner Gary & Handwerk
 //! correlation (`card:coker:l0:gh-ccr@1.0.0`), coke composition card, exact `i128` element
 //! conservation (INV-PS-05), `DrumPhase` discrete-event state machine with `forl_types::ClockDecl`,
-//! cycle-averaged Planning/Capital view, and EPA Subpart Y Eq Y-18a–e decoking CH₄ (§17.5, §19.6; BD-116).
+//! cycle-averaged Planning/Capital view, and EPA Subpart Y decoking CH₄ in [`decoking`] (§17.5, §19.6; BD-116).
 
 pub mod cycle;
+pub mod decoking;
 pub mod parcel;
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
@@ -15,9 +16,6 @@ use std::fmt;
 /// Canonical card identifiers (§17.5; BD-116).
 pub const COKER_L1_VOLK_CARD_ID: &str = "card:coker:l1:volk@2.0.0";
 pub const COKER_L0_GH_CARD_ID: &str = "card:coker:l0:gh-ccr@1.0.0";
-
-/// EPA Subpart Y Eqs Y-18a–e coke bulk density (tonnes / ft³; §19.6, BD-116).
-pub const COKE_BULK_DENSITY_TONNES_PER_FT3: f64 = 0.0191;
 
 /// Emissions source class for coker decoking CH₄ (§19.6).
 pub const COKER_DECOKING_SOURCE_CLASS: &str = "SourceClass::CokerDecoking";
@@ -138,7 +136,8 @@ pub fn gary_handwerk_yields(ccr_wt_pct: f64) -> Result<CokerYieldsWtPct, CokerEr
 }
 
 /// Ramsbottom Carbon Residue (RCR) from Conradson Carbon Residue (CCR) (§17.5):
-/// `RCR = exp(-0.236 + 0.883 * ln(CCR) + 0.0657 * (ln(CCR))^2)` using `forl_qty::det`.
+/// `RCR = exp(-0.236 + 0.883 * ln(CCR) + 0.0657 * (ln(CCR))^2)`, as J. Jechura's course notes print it (Colorado School of
+/// Mines, CBEN 409, 2019, p. 142). They give no range.
 pub fn rcr_from_ccr(ccr_wt_pct: f64) -> Result<f64, CokerError> {
     if !ccr_wt_pct.is_finite() || ccr_wt_pct <= 0.0 {
         return Err(CokerError::InvalidCard {
@@ -375,46 +374,6 @@ pub struct CokerCycleAverageEnvelope {
     pub max_inventory_surge_frac: f64,
     pub availability_frac: f64,
     pub furnace_duty_kw: f64,
-}
-
-/// EPA Subpart Y Eqs Y-18a–e decoking CH₄ estimate (metric tonnes CH₄ per decoking cycle; §19.6).
-///
-/// Uses pinned `COKE_BULK_DENSITY_TONNES_PER_FT3 = 0.0191` t/ft³ and drum geometry (`height_ft`,
-/// `diameter_ft`, `void_fraction`, `pressure_psia`, `temp_rankine`, `ch4_mol_frac`).
-pub fn subpart_y_decoking_ch4_tonnes(
-    drum_height_ft: f64,
-    drum_diameter_ft: f64,
-    void_fraction: f64,
-    pressure_psia: f64,
-    temp_rankine: f64,
-    ch4_mol_frac: f64,
-) -> Result<f64, CokerError> {
-    if !drum_height_ft.is_finite()
-        || !drum_diameter_ft.is_finite()
-        || !void_fraction.is_finite()
-        || !pressure_psia.is_finite()
-        || !temp_rankine.is_finite()
-        || !ch4_mol_frac.is_finite()
-        || drum_height_ft <= 0.0
-        || drum_diameter_ft <= 0.0
-        || !(0.1..=0.9).contains(&void_fraction)
-        || pressure_psia <= 0.0
-        || temp_rankine <= 400.0
-        || !(0.0..=1.0).contains(&ch4_mol_frac)
-    {
-        return Err(CokerError::InvalidCard {
-            detail: "invalid Subpart Y Eq Y-18 drum geometry or gas state",
-        });
-    }
-    let radius = 0.5 * drum_diameter_ft;
-    let drum_vol_ft3 = std::f64::consts::PI * radius * radius * drum_height_ft;
-    let _coke_mass_t = drum_vol_ft3 * (1.0 - void_fraction) * COKE_BULK_DENSITY_TONNES_PER_FT3;
-    // Ideal-gas void-space moles (R = 10.7316 psia·ft³/(lb-mol·°R)), converted to metric tonnes CH4.
-    let void_vol_ft3 = drum_vol_ft3 * void_fraction;
-    let gas_lbmol = (pressure_psia * void_vol_ft3) / (10.7316 * temp_rankine);
-    let ch4_lbmol = gas_lbmol * ch4_mol_frac;
-    // 16.04 lb/lb-mol * 0.00045359237 t/lb
-    Ok(ch4_lbmol * 16.04 * 0.000_453_592_37)
 }
 
 /// Complete L1 Delayed Coker card (`card:coker:l1:volk@2.0.0`).

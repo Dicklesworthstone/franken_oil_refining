@@ -680,8 +680,8 @@ in event zoom while a scheduling decision class is active; Planning and Capital 
 
 **Slow state:** drum fill and phase; furnace tube coke (TMT rise, decoke or spall interval); drum fatigue cycle count
 (IW-01, M4). **Passports:** minimum cycle time (Physical; cutting crew and drum), furnace TMT (Physical), coke pit and
-handling capacity (Physical), fractionator and WGC (Physical). **Emissions:** decoking CH₄ by Subpart Y Eqs Y-18a–e
-(bulk density 0.0191 t/ft³ [V]; §19.6). **Oracle:** G&H worked case above (G-PS-06). **Sealed:** Volk multipliers θ*,
+handling capacity (Physical), fractionator and WGC (Physical). **Emissions:** decoking CH₄ by Subpart Y Eqs Y-18a–f
+as in force since 2019 (bulk density 0.0191 t/ft³, 7.9 kg CH₄ per t of steam [V]; §19.6). **Oracle:** G&H worked case above (G-PS-06). **Sealed:** Volk multipliers θ*,
 drum outage durations, foam-over hazard. **Credit:** yes. Anode-grade coke is an M2′ specialty archetype.
 
 ### 17.6 Visbreaker
@@ -1215,8 +1215,8 @@ marked):
   Y-7a/b) or Eq Y-8, CO₂ = Q_unit × CBF × 0.001 × CC × 44/12 with CBF 7.3 kg coke/bbl (FCC) or 11 (fluid coking) and
   CC 0.94. **O-27:** 10 MMbbl/yr × 7.3 × 0.001 × 0.94 × 44/12 = 251,606.7 t, so 251,607 t CO₂/yr. Flares Eqs Y-1a/b,
   Y-2, Y-3 (CE 0.98; MVC 849.5 at 68 °F, 836.6 at 60 °F); SRU Eq Y-12 (carbon mole fraction default 0.20);
-  asphalt blowing Eqs Y-14/Y-15 (1,100 t CO₂ and 580 t CH₄ per MMbbl); coker decoking CH₄ Eqs Y-18a–e (0.0191
-  t/ft³); process vents Eq Y-19; storage tanks 0.1 t CH₄ per MMbbl (Eq Y-22) and unstabilized crude CH₄ mole
+  asphalt blowing Eqs Y-14/Y-15 (1,100 t CO₂ and 580 t CH₄ per MMbbl); coker decoking CH₄ Eqs Y-18a–f (0.0191
+  t/ft³, 7.9 kg CH₄ per t of steam; the single Eq Y-18 with a void and a gas fraction ended with 2018); process vents Eq Y-19; storage tanks 0.1 t CH₄ per MMbbl (Eq Y-22) and unstabilized crude CH₄ mole
   fraction 0.27 (Eq Y-23).
 - **Subpart P** hydrogen production; **Subpart MM** CO₂ in products supplied, which FORL computes exactly from product
   carbon (public magnitude: Wood River reported 47.09 Mt for 2023; RR5).

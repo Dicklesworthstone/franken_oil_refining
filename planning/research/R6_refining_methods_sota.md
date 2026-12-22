@@ -1692,3 +1692,9 @@ Added 2026-12-22, when the unit models were compared with their publications (`d
 - §4.4, heats of reaction of the reformer: 71,000, −36,950 and −51,000 to −56,000 are joules per mole of hydrogen, not Btu per
   pound-mole. The slope of the K_p1 in the same table gives 213 kJ per mole of naphthene, or 71 per mole of hydrogen.
 - §4.4, Krane et al. (1959): the network as printed in Processes 2019, 7, 192 has 50 steps with a rate above zero, between 20 lumps and hydrogen.
+- §7.1, Panchal et al. (1999): the exponent of the Reynolds number is −0.66, not −0.8 (Chambon et al. 2015, p. 75; Wilson, Ishiyama
+  and Polley 2017, Table A1).
+- §7.1, Polley et al. (2002): three reviews print two different laws, and the paper could not be opened. Treat it as not confirmed.
+- Coker decoking methane: the equations in force are Y-18a to Y-18f (81 FR 89261, 9 December 2016; Y-18b as amended in 89 FR 31930, 25 April
+  2024). They count the steam made at depressurization and 7.9 kg of methane per tonne of it. The single Eq. Y-18 with a void fraction and a
+  methane fraction ended with 2018.

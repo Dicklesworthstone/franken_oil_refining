@@ -455,7 +455,8 @@ and cold outlets participate in the energy audit. The furnace charges the total 
 enthalpy once and accounts for fuel and rejected heat using an exact rational efficiency.
 
 The fouling module binds the declared Ebert–Panchal, Panchal or Polley form and its exponents to
-a card digest. Timestamp intervals advance resistance at held conditions with projection onto the
+a card digest. `ebert_panchal_1995` and `panchal_1999` hold the published constants with their temperature
+range, outside which `rates` refuses 106; `within` binds a range to any other card. Timestamp intervals advance resistance at held conditions with projection onto the
 clean-reference floor. Cleaning and bundle replacement apply explicit state transitions.
 
 The response module implements a first-order lag with dead time for scalar setpoints on the
@@ -1317,6 +1318,47 @@ PV, for stored energy via U = H − PV, and for heat via the first law. Material
 quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
+
+## Where the named models come from
+
+A model that carries an author's or an agency's name was compared with a publication that prints it (RC-33.1, 2026-12-22).
+`matches` means that every constant was read there. `not confirmed` says what could not be read. "Mines" is J. Jechura's
+course CBEN 409 at the Colorado School of Mines (2019), with the printed slide numbers. "API draft" is the public ballot draft
+of chapter 3 of the API Technical Data Book, with PDF pages. "Fahim" is Fahim, Alsahhaf and Elkilani, *Fundamentals of
+Petroleum Refining* (2010).
+
+| Model | Code | Read in | Range printed, and what the code does | Verdict |
+|---|---|---|---|---|
+| D86 to TBP, API 3A1.1 | `forl-assay` `d86` | API draft pp. 11-15; Mines pp. 95, 101; Fahim p. 61 | Gaps up to 100, 250, 250, 150 and 100 °F; median 480 °F, extrapolates to 600. Refused beyond these since this audit | Matches. Fahim's Table 3.3 misprints one exponent as 0.7750; its own example uses 0.755 |
+| D2887 to TBP, API 3A3.1 | `forl-assay` `simdist` | API draft pp. 18-22; Mines p. 100 | Median 250 to 700 °F and a widest gap per interval. Refused | Matches. The API retired the procedure in 2025 in favour of 3A3.4 |
+| Maxwell-Bonnell | `forl-assay` `vacuum` | Mines pp. 93, 94 | 1.7 to 1817 mmHg for this equation. The card takes 2 to 760 | Matches |
+| Wiehe's compatibility rule | `forl-assay` `compat` | US 5,871,634, columns 5 to 7; US 5,997,723 for the factor 1.4 | None | Matches, and gives the refinery's result for both loading orders of example 1 |
+| Lee-Kesler vapour pressure | `forl-thermo-bridge` `vapor_pressure` | Wikipedia, with a worked value for benzene | None there. The card takes its range from the caller | Matches that print. The 1975 paper was not read |
+| Refutas viscosity blending | `forl-stream` `blend` | Mines p. 138 | None. The card takes its range from the caller | Matches |
+| Shrinkage, API MPMS 12.3 | `forl-qty` `volume` | Mines p. 90, with an example that `bd_044` repeats | None | Matches |
+| Volume correction, API form | `forl-qty` `volume` | Mines p. 89 | The coefficient comes from the caller | Matches |
+| Fenske, Underwood, Gilliland in Molokanov's fit | `fug` | NPTEL, Mass Transfer Operation 1, module 5, lecture 8 | None | Matches, with its worked column |
+| Kremser | `kremser` | An identity of equal stages | None | Agrees with a column solved tray by tray |
+| Ebert-Panchal 1995 | `fouling` | Chambon et al. 2015, p. 75; Wilson, Ishiyama and Polley 2017, Fig. 2 and Table A1 | Film at 360 to 420 °C. `ebert_panchal_1995` refuses outside | Matches, with the film at 0.55 of the way to the wall |
+| Panchal 1999 | `fouling` | The same two, p. 75 and Table 1 | Rigs at 477 to 636 K in the bulk and 505 to 740 K at the wall (Processes 2023, 11, 1036). `panchal_1999` refuses outside | Matches |
+| Polley 2002 | `fouling` | Processes 2023, 11, 1036, Table 2; Energies 2023, 16, 2812, Table 2 | The constants come from the caller | **Not confirmed.** These two print Re^-0.8, the wall temperature and Re^0.8 for removal, as in the code. Wilson, Ishiyama and Polley print Re^-0.66, the film and the velocity. The paper of 2002 could not be opened |
+| Gary and Handwerk's coking rule | `coker` | Fahim p. 141, with an example | None | Matches. It misses three real refineries by 10.0, 7.8 and 2.2 wt% (below) |
+| Ramsbottom from Conradson carbon | `coker` | Mines p. 142 | None | Matches |
+| Volk 2002 coking correlation | `coker` | The report itself | Refused outside | The formula used before 2026-12-22 was not the report's. Replaced |
+| 40 CFR 98 subpart Y, Y-8 | `fcc` | 40 CFR 98.253(c) | None | Matches |
+| 40 CFR 98 subpart Y, Y-18 | `coker::decoking` | 81 FR 89261, 89 FR 31930 | Pressure tables end at 40.1 psig. Refused beyond | **Was wrong, replaced.** The code held the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. With its default values it gave an eighteenth of today's methane for a 26 by 90 ft drum |
+| Delta-base yields | `fcc`, `l0` | Mines, "Product Blending & Optimization", p. 16 | None | Matches |
+| Four-lump cracking, slip in the riser | `fcc::riser` | `tests/fixtures/plant/figures.tsv` lists each constant with its page | Refused outside | The older card named the wrong authors. Replaced (RC-33.2) |
+| Smith 1959, Krane 1959 | `reformer` | The same file | Refused outside | Match. The older use of Smith's heats was wrong (RC-33.4) |
+| Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
+
+Places tried for Polley's paper: the conference archive (refuses automated readers), the Cambridge, Leeds and Brunel
+repositories, and five articles that cite it.
+
+Units without a named model (desalter, sour water stripper, Claus reactors, tail gas unit, pressure-swing unit, furnaces, cooling
+tower) take their curves from the caller. No publication stands behind the numbers in their examples.
+
+    cargo test --locked -p forl-unitops --test citations -- --nocapture
 
 ## Checks against operating plants
 
