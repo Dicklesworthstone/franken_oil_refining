@@ -1,0 +1,25 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-031",
+ "blockers": [
+  {
+   "bead": "BD-020",
+   "issue": "forl-lockadr-jwd",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-08",
+   "issue": "forl-program-11g.1.8",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-029",
+   "issue": "forl-types-id-g8v",
+   "status": "closed"
+  }
+ ],
+ "head": "61f55e7975a803465701f1d5439c41c2148f371a",
+ "issue": "forl-types-ref-dvd",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-22T14:28:38.030822Z"
+}

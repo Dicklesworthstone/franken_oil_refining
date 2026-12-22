@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-009",
+ "blockers": [],
+ "head": "61f55e7975a803465701f1d5439c41c2148f371a",
+ "issue": "forl-a-csb-dkv",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-22T14:29:05.325770Z"
+}
