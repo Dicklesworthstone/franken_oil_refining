@@ -62,10 +62,10 @@ key = "attribute_inconsistency"
 class = "Law"
 exit = 3
 owner = "forl-basis"
-raised_by = [{ crate = "forl-basis", phase = "M0" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-unitops", phase = "M1" }]
+raised_by = [{ crate = "forl-basis", phase = "M0" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-assay", phase = "M1" }]
 status = "Active"
 fix = { kind = "None", why = "fix the synthetic assay or the kernel" }
-plan_text = "§60.9: | 105 | attribute_inconsistency | Law | 3 | forl-basis; also forl-stream and forl-unitops (E-WK0-03) | B1 (DR-I-C2) |\n§13.11: | 105 | attribute_inconsistency | 3 | product H/C, sub-account bounds or acid/O bound violated | fix the synthetic assay or the kernel |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+plan_text = "§60.9: | 105 | attribute_inconsistency | Law | 3 | forl-basis; also forl-stream, forl-unitops and forl-assay (E-WK0-03) | B1 (DR-I-C2) |\n§13.11: | 105 | attribute_inconsistency | 3 | product H/C, sub-account bounds or acid/O bound violated | fix the synthetic assay or the kernel |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 106
@@ -304,10 +304,10 @@ key = "optimality_bound_unproved"
 class = "Evidence"
 exit = 3
 owner = "forl-opt"
-raised_by = [{ crate = "forl-opt", phase = "M1" }]
+raised_by = [{ crate = "forl-opt", phase = "M1" }, { crate = "forl-plan", phase = "M1" }]
 status = "Active"
 fix = { kind = "None", why = "optimality is claimed only with a verified bound; the certificate records why this one is unproved" }
-plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §60.9 and §26.6 name no remedy for the row: the refusal is raised only when a consumer demands the bound, otherwise it is a certificate state. The row's host remedy text paraphrases that; canonical_feasible_witness_missing asks for the witness."
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt; also forl-plan (E-WK0-03) | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §60.9 and §26.6 name no remedy for the row: the refusal is raised only when a consumer demands the bound, otherwise it is a certificate state. The row's host remedy text paraphrases that; canonical_feasible_witness_missing asks for the witness."
 
 [[refusal]]
 code = 212
@@ -318,7 +318,7 @@ owner = "forl-claim"
 raised_by = [{ crate = "forl-claim", phase = "M0" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "claim" }
-plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim | §11.2, §15.10 |\nImplementation mapping (provisional): The row has no fix of its own in §60.9; its subcases are all SupplyInput, so the row asks for an admissible claim for the subject at that support."
+plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim; `assay_missing` also forl-assay (E-WK0-03) | §11.2, §15.10 |\nImplementation mapping (provisional): The row has no fix of its own in §60.9; its subcases are all SupplyInput, so the row asks for an admissible claim for the subject at that support."
 
 [[refusal]]
 code = 213
@@ -991,10 +991,10 @@ key = "mark_dimension_unqualified"
 class = "StudyLaw"
 exit = 3
 owner = "forl-arena"
-raised_by = [{ crate = "forl-arena", phase = "M1" }]
+raised_by = [{ crate = "forl-arena", phase = "M1" }, { crate = "forl-plan", phase = "M1" }]
 status = "Active"
 fix = { kind = "NarrowDomain" }
-plan_text = "§60.9: | 716 | mark_dimension_unqualified | StudyLaw | 3 | forl-arena | §37; lead-accepted |\n**716** `mark_dimension_unqualified` (new). This prevents a Reliability mark from riding into an M1 battery.\nImplementation mapping (provisional): the plan names no remedy; the retry drops the `ClosingMarks` lines whose dimension has no admission record."
+plan_text = "§60.9: | 716 | mark_dimension_unqualified | StudyLaw | 3 | forl-arena; also forl-plan (E-WK0-03) | §37; lead-accepted |\n**716** `mark_dimension_unqualified` (new). This prevents a Reliability mark from riding into an M1 battery.\nImplementation mapping (provisional): the plan names no remedy; the retry drops the `ClosingMarks` lines whose dimension has no admission record."
 
 [[refusal]]
 code = 717
@@ -1719,24 +1719,25 @@ plan_text = "§60.9: | `lane_set_empty` | 208 evidence_class_caller_set | Eviden
 [[subcase]]
 code = 211
 key = "dual_unproved"
-plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt; also forl-plan (E-WK0-03) | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
 
 [[subcase]]
 code = 211
 key = "mip_gap_open"
-plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt; also forl-plan (E-WK0-03) | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |"
 
 [[subcase]]
 code = 211
 key = "canonical_feasible_witness_missing"
 fix = { kind = "SupplyInput", field = "canonical_feasible_witness" }
-plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §26.6: a lower bound comes only from a separately checked, canonical feasible witness; the subcase asks for it."
+plan_text = "§60.9: | **211** | **optimality_bound_unproved**; subcases `dual_unproved`, `mip_gap_open`, `canonical_feasible_witness_missing` (§26.6). Raised only when a consumer demands the bound; otherwise a certificate state | Evidence | 3 | forl-opt; also forl-plan (E-WK0-03) | §26; B3 `OPT_DUAL_UNPROVED`, `MIP_GAP_OPEN` |\nImplementation mapping (provisional): §26.6: a lower bound comes only from a separately checked, canonical feasible witness; the subcase asks for it."
 
 [[subcase]]
 code = 212
 key = "assay_missing"
+raised_by = [{ crate = "forl-claim", phase = "M0" }, { crate = "forl-assay", phase = "M1" }]
 fix = { kind = "SupplyInput", field = "assay" }
-plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim | §11.2, §15.10 |"
+plan_text = "§60.9: | **212** | **no_claim_in_domain** (no admissible claim exists for the subject at that support); subcase `assay_missing` (a CVC or card on a grade with no `AssayRevision` known at `as_of`; fix `SupplyInput{field: assay}` via `effect_prepare --class DC-LAB` or gym `Purchase(Assay)`; a declared `Transferred{aoa}` analogue is admissible only within its area of applicability (§11.2, §15.10)) | Evidence | 3 | forl-claim; `assay_missing` also forl-assay (E-WK0-03) | §11.2, §15.10 |"
 
 [[subcase]]
 code = 212

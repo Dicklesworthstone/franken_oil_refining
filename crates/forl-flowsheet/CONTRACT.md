@@ -1131,6 +1131,8 @@ domain. Execution is pending on the required RCH/DSR runner:
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
+  { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]
 ```

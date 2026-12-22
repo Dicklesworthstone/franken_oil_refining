@@ -53,6 +53,21 @@ impl CokerParcelError {
             Self::CokeCapacityExceeded { .. } => Some(111),
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-unitops",
+        }
+    }
 }
 
 /// Immutable products tied to the assay, cut, operating point, coker

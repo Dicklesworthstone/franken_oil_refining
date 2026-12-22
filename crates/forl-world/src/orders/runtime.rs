@@ -24,7 +24,7 @@ impl OrderEvent {
                     role: role.clone(), seat: seat.clone(), move_index: *move_index,
                 })
             }
-            EventKind::Tick { scope } => {
+            EventKind::Execute { scope } => {
                 occurrence.field(&[1]);
                 scope.canon(&mut occurrence);
                 (PriorityClass::Execute, WithinClass::Stable)
@@ -85,7 +85,7 @@ impl NativeOrderRuntime {
             return Err(OrderAdmissionError::TimeBeforeCursor);
         }
         Ok(OrderEvent {
-            world: self.world.clone(), at, kind: EventKind::Tick { scope },
+            world: self.world.clone(), at, kind: EventKind::Execute { scope },
         }.scheduled())
     }
 
@@ -194,7 +194,7 @@ impl NativeOrderRuntime {
                 }
                 self.operation(state, timeline, event, seat, op, adapter, allowance, meter)
             }
-            EventKind::Tick { scope } => {
+            EventKind::Execute { scope } => {
                 self.run_scope(state, timeline, event, *scope, adapter, allowance, false, meter)
             }
             EventKind::Fallback { scope, seat, order } => {

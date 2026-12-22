@@ -328,7 +328,7 @@ impl OrderNotice {
 #[derive(Clone)]
 enum EventKind {
     Operation { seat: SeatId, role: String, move_index: u32, op: StandingOrderOp },
-    Tick { scope: OrderScope },
+    Execute { scope: OrderScope },
     Renew { scope: OrderScope, seat: SeatId, order: StandingOrderId },
     Expire { scope: OrderScope, seat: SeatId, order: StandingOrderId },
     Fallback { scope: OrderScope, seat: SeatId, order: StandingOrderId },
@@ -356,7 +356,7 @@ impl OrderEvent {
                 move_index.canon(&mut out);
                 op.canon(&mut out);
             }
-            EventKind::Tick { scope } => {
+            EventKind::Execute { scope } => {
                 out.field(&[1]);
                 scope.canon(&mut out);
             }

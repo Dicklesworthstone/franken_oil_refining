@@ -19,30 +19,21 @@ const WK0_CRATES: &[&str] = &[
     "forl-store",
     "forl-src",
 ];
-const MATERIAL_CRATES: &[&str] = &[
-    "forl-qty",
-    "forl-wire",
-    "forl-claim",
-    "forl-clock",
-    "forl-basis",
-    "forl-balance",
-    "forl-stream",
-    "forl-thermo-bridge",
-    "forl-unitops",
-    "forl-flowsheet",
-    "forl-emissions",
-    "forl-tankage",
-    "forl-world",
-    "forl-ingest",
-    "forl-warrant",
-];
-
-fn workspace_members() -> impl Iterator<Item = &'static str> {
-    WK0_CRATES
+/// Every crate `registries/crates.toml` declares whose directory exists, plus xtask. Reading the registry keeps a new
+/// crate from making this list stale. A crate directory that the registry does not declare still fails the comparison
+/// with `cargo metadata`.
+fn workspace_members() -> Vec<String> {
+    let r = root();
+    let text = std::fs::read_to_string(r.join("registries/crates.toml")).unwrap();
+    let doc: toml::Table = toml::from_str(&text).unwrap();
+    doc["crate"]
+        .as_array()
+        .unwrap()
         .iter()
-        .chain(MATERIAL_CRATES)
-        .copied()
-        .chain(["xtask"])
+        .map(|row| row["name"].as_str().unwrap().to_owned())
+        .filter(|name| r.join("crates").join(name).is_dir())
+        .chain(["xtask".to_owned()])
+        .collect()
 }
 
 const ISLANDS: &[&str] = &["surfaces/mcp", "workers", "annex/gymnasium"];
@@ -405,7 +396,7 @@ fn layout_and_forbid_unsafe() {
         .map(|p| p["name"].as_str().unwrap().to_string())
         .collect();
     names.sort();
-    let mut want: Vec<String> = workspace_members().map(str::to_owned).collect();
+    let mut want = workspace_members();
     want.sort();
     log("layout_and_forbid_unsafe", "members", None, json!(names));
     assert_eq!(names, want);
@@ -447,7 +438,7 @@ fn only_runtime_names_asupersync() {
         let dir = if name == "xtask" {
             r.join("xtask")
         } else {
-            r.join("crates").join(name)
+            r.join("crates").join(&name)
         };
         let m = std::fs::read_to_string(dir.join("Cargo.toml")).unwrap();
         let names_it = m.lines().any(|l| l.trim_start().starts_with("asupersync"));
@@ -548,7 +539,7 @@ fn unsafe_lint_variants_planted() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|c| c.as_str() == Some(name)),
+                .any(|c| c.as_str() == Some(name.as_str())),
             "{name} not linted"
         );
     }

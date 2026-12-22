@@ -12,6 +12,7 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire<T>`, derive
 - `state`: `ClaimState<T>` (10 variants), `KnowledgeState<T>` (5 channel variants), `conjoin_states` (NL-5).
 - `transfer`: `TransferValidation`, `TransferRequest`, `TransferCitation`, `RevalidationTrigger`.
 - `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`, `ClaimWire<T>`, `ExactInt` (sealed integer-only trait), `ExactValue<I>`.
+- `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
 - `no_launder`: `EdgeKind`, `DerivedInput`, `derive_epistemic`, `compute_calibration_score` (NL-8).
 
 ## Invariants
@@ -40,5 +41,6 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "claim_core", paths = ["src/claim.rs", "src/evidence.rs", "src/state.rs"] },
   { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
+  { name = "information", paths = ["src/filtration.rs"], forbid_imports = ["claim_core", "guards"] },
 ]
 ```

@@ -1,0 +1,16 @@
+{
+  "about": "Refusal sites in forl-world that wait for the owner's ruling (RC-08, decision D): §60.9 gives these codes to the gym, the arena and the clock. rc_02_workspace_lints.sh fails on any site not listed here, and on any row whose site is gone. Remove a row when it is ruled; never add one to make a run pass.",
+  "raisers": [
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "510/observation"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "702"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "702/same_tick_conflict"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "703"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "704"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionRefusal", "code": "710"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionAdmissionError", "code": "702"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionAdmissionError", "code": "702/move_batch_over_cap"},
+    {"file": "crates/forl-world/src/decisions.rs", "type": "DecisionAdmissionError", "code": "944"},
+    {"file": "crates/forl-world/src/orders.rs", "type": "OrderAdmissionError", "code": "702"},
+    {"file": "crates/forl-world/src/orders.rs", "type": "OrderAdmissionError", "code": "944"}
+  ]
+}

@@ -802,6 +802,11 @@ fn check_scope_l9_forbid_imports_reexport_unmapped_ambiguous_malformed_and_live_
     std::fs::remove_file(opt.join("CONTRACT.md")).unwrap();
     let o_miss = run_xtask(&["check-scope", "--root", w.to_str().unwrap()]);
     assert_eq!(o_miss.status.code(), Some(5));
+    assert!(
+        String::from_utf8_lossy(&o_miss.stderr).contains("crates/forl-opt/CONTRACT.md"),
+        "a crate without a contract is named: {}",
+        String::from_utf8_lossy(&o_miss.stderr)
+    );
     assert_no_forl_ref(&o_miss);
 
     // 7. scope_honest_wk0: live workspace passes `xtask check-scope` cleanly (exit 0)!

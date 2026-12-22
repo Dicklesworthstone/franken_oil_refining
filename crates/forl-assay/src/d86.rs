@@ -40,6 +40,21 @@ impl D86Error {
             _ => None,
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-assay",
+        }
+    }
 }
 
 impl D86VolumeTemperaturesF {

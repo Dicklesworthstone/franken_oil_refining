@@ -42,6 +42,21 @@ impl CatalystError {
             _ => 106,
         }
     }
+
+    pub fn subcase(self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-unitops",
+        }
+    }
 }
 
 /// Sum w_b (T_in + 2 T_out) / (3 sum w_b), in bed order.

@@ -96,8 +96,7 @@ impl FccKernelError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::InvalidOperation | Self::InvalidSpecies(_) | Self::DuplicateBinding(_)
-            | Self::LayoutMismatch => Some(902),
-            Self::MissingInterval | Self::InvalidInterval => Some(109),
+            | Self::LayoutMismatch | Self::MissingInterval | Self::InvalidInterval => Some(902),
             Self::EmptyFeed => Some(108),
             Self::UnexpectedComponent { .. } | Self::TraceInventory(_)
             | Self::UnsupportedFeedAccounts | Self::FractionalOxygen

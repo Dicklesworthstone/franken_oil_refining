@@ -79,6 +79,21 @@ impl DerivedEvidenceError {
             _ => None,
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-assay",
+        }
+    }
 }
 
 impl AssayEvidence {
@@ -245,6 +260,23 @@ impl AssayLookupError {
             Self::Ambiguous { .. } => None,
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            Self::Missing => Some("assay_missing"),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-assay",
+        }
+    }
+
     pub fn missing_fix(&self) -> Option<FixKind> {
         matches!(self, Self::Missing).then_some(FixKind::SupplyInput { field: "assay" })
     }

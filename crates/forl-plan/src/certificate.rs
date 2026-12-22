@@ -125,6 +125,14 @@ impl CertificateError {
             _ => None,
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::MissingProjection => Some("execution_projection_missing"),
+            Self::Scenario(e) => e.subcase(),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

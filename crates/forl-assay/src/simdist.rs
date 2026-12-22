@@ -37,6 +37,20 @@ impl SimDistError {
             _ => None,
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Evidence(error) => error.subcase(),
+            _ => None,
+        }
+    }
+
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Evidence(error) => error.raised_by(),
+            _ => "forl-assay",
+        }
+    }
 }
 
 /// Measured temperatures in °F on the D2887 weight-recovery grid. A run may
