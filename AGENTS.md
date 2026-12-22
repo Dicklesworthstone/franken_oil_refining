@@ -10,8 +10,8 @@ Project-local agent instructions for `franken_oil_refining`. Machine-level safet
 - **Start from the beads, not guesses:** run `br ready --json`, then `br show <id> --json`. Never run bare interactive `bv` (use `bv --robot-*` flags only).
 - **Modify beads only through `br`**, using optimistic writes (`--if-unchanged <updated_at>`) when editing shared issues and `br sync --flush-only` after updates.
 - **Never edit `COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md` directly.** Edit `planning/plan_parts/*` and run in order:
-  1. `python3 planning/plan_parts/gen.py`
-  2. `python3 planning/plan_parts/check_beads.py`
+  1. `python3 planning/plan_parts/gen_partXI/gen.py`
+  2. `(cd planning/plan_parts && python3 check_beads.py)` (it reads the parts from the current folder)
   3. `python3 planning/plan_parts/check_gates.py`
   4. `python3 planning/plan_parts/assemble.py`
   5. `python3 planning/beads_conversion/export_beads.py`

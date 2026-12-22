@@ -17,6 +17,12 @@ Four rules shape the whole design:
 FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChemistry. It consumes them and never
 forks them.
 
+> **What works today (2026-12-22).** The Rust workspace compiles. It simulates small synthetic plants with exact
+> material accounts, and the example programs below run. There is no `forl` command yet, no gym in which an agent
+> can run a company, and no scored season. All plant results are synthetic, and nothing is calibrated against a
+> real refinery. The largest remaining gaps and the order of work are in
+> [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
+>
 > **Status: phase WK0 (week 0).** This repository holds:
 >
 > - the comprehensive design plan, and the generators and checkers that keep it consistent;
@@ -24,10 +30,11 @@ forks them.
 > - the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
 >   the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
 >   forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
->   receipts. None has resolved yet, and no score is published;
+>   receipts. Eleven of them resolve on EIA's weekly report of 2026-12-16, which was captured on 2026-12-22. The
+>   three Canadian ones resolve by 2027-01-04. No score is published yet;
 > - the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the
 >   pilot packet (BD-016);
-> - five workspace checks in `xtask`, each implemented and tested:
+> - workspace checks in `xtask`, among them:
 >   - `lint deps` over the 75-row crate registry (BD-023);
 >   - `lint close-reasons`, the close-reason policy that every bead close must pass (BD-022);
 >   - `check-deps` (BD-025): the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list of
@@ -35,18 +42,17 @@ forks them.
 >   - `lint milestone` (BD-024): per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build;
 >   - `lint refusals` (BD-031, INV-OWN-07): every refusal code, subcase and raiser the crates use, checked against
 >     `registries/refusals.toml`, plus the generated catalogue's freshness and the registry's clamp and exit-family
->     rules. It fails on the live tree: at 93 sites the crates raise or relay codes from crates that §60.9's Owner
->     cells do not list, which waits on a ruling. It is not in G-WS-01.
+>     rules. It fails on the live tree: on 2026-12-22 it reported 25 sites, mostly crates that raise a code
+>     without being registered for it. It is not in G-WS-01.
 >
 >   `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
->   --list`) and writes the G-WS-01 `GateRunRef`. Its predicate digest stays pending until BD-086 creates
->   `registries/gates.toml`. None of these beads is closed yet. Their closes wait on BD-021, which still lacks its
->   aarch64 week-1 receipt, and BD-024 and BD-025 also wait on BD-023;
+>   --list`) and writes the G-WS-01 `GateRunRef`. BD-021 to BD-025 are closed, with receipts for x86-64 and
+>   aarch64. `registries/gates.toml` holds the plan's 252 gates (BD-086, still open). BD-031 is open too;
 > - the registry parsers (BD-032). `forl-registry` reads every `registries/*.toml` from bytes into typed rows, with the
 >   §60.9 id grammar and BD-001's Day-1 owner-ruling check compiled in. A failing row is a 902 `registry_load_rejected`
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
 >   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
->   half of the split (BD-034.2, partial). It is not closed: BD-031, BD-023 and BD-002 block it;
+>   half of the split (BD-034.2, partial). It is not closed: BD-031 and BD-002 block it;
 > - `forl-store`'s source vintages and migration lock (BD-034.2, partial). A vintage is an append-only record over CAS
 >   bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
 >   ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
@@ -79,9 +85,8 @@ forks them.
 >   The unit-operation beads stay open until each is checked against its acceptance criteria;
 > - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
 >   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
->   revision. The verifier is implemented and tested. On x86-64, FrankenSim HEAD fails one arm on an upstream
->   `fs-vvreg` data-ledger gap, and revision `3a08c11013` passes all 13 crates (`evidence/BD-028/`). No aarch64
->   receipt exists yet, so no revision has a two-ISA closure on `nightly-2026-08-31`.
+>   revision. Revision `3a08c11013` passes all 13 crates on x86-64 and on aarch64. The other two candidates each
+>   fail an arm, and their closures name it (`evidence/BD-028/`). The bead closed on 2026-12-03.
 >
 > The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
 > The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.
