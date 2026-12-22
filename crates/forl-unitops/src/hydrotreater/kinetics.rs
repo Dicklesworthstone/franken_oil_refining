@@ -92,6 +92,34 @@ fn log1p_unit(x: f64) -> f64 {
 }
 
 impl HdsKinetics {
+    /// A gas oil of 1.1 wt% sulfur over 100 cm³ of a cobalt and molybdenum catalyst: 18 designed pilot runs by Shokri et al.
+    /// (2010). The order and the activation energy are the authors'. The rate is fitted to the 18 runs in
+    /// `tests/plant_hydrotreater.rs`, which also states how far the law misses a run left out.
+    ///
+    /// The range is that of the runs. The paper prints the total pressure and no hydrogen purity, and the runs show no effect of
+    /// pressure, so the pressure order is zero and the pressure range is the total pressure's.
+    pub fn pilot_gas_oil() -> Self {
+        Self {
+            coefficients: HdsCoefficients {
+                order: 1.4,
+                rate_at_reference: 0.7123,
+                activation_temperature_k: 11_144.4,
+                reference_temperature_k: 624.15,
+                reference_hydrogen_pressure_pa: 5.0e6,
+                hydrogen_pressure_order: 0.0,
+                lhsv_exponent: 1.0,
+                refractory_inhibition: 0.0,
+            },
+            domain: HdsDomain {
+                temperature_k: [608.0, 640.2],
+                hydrogen_partial_pressure_pa: [4.68e6, 5.32e6],
+                lhsv_per_hour: [1.22, 2.25],
+                // 1.1 wt% as printed, to the last digit.
+                inlet_sulfur_ppmw: [10_500.0, 11_500.0],
+            },
+        }
+    }
+
     pub fn new(coefficients: HdsCoefficients, domain: HdsDomain) -> Result<Self, HdsKineticError> {
         let c = coefficients;
         if !c.order.is_finite()

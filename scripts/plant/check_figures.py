@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Look every figure of tests/fixtures/plant up in the document it was copied from.
+"""Look every figure and solubility point of tests/fixtures/plant up in the document it was copied from.
 
     python3 -I scripts/plant/check_figures.py --papers DIR [--fetch]
 
@@ -37,7 +37,10 @@ def pages(path):
     data = path.read_bytes()
     if data.startswith(b"%PDF"):
         return subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
-    return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", data.decode("utf-8")))]
+    text = data.decode("utf-8")
+    if text.lstrip("\ufeff \n").startswith("<"):  # markup; elsewhere a "<" is only a character
+        text = re.sub(r"<[^>]+>", " ", text)
+    return [re.sub(r"\s+", " ", text)]
 
 
 def main():
@@ -67,9 +70,23 @@ def main():
         page = there[0] if f["page"] == "-" else there[int(f["page"]) - 1]
         if not re.search(rf"(?<![\d.]){re.escape(f['printed'])}(?![\d])", page):
             wrong.append(f"{f['case']} {f['quantity']}: {f['printed']!r} is not on page {f['page']} of {f['source']}")
+    # Solubility points are compared as numbers: the scan prints 26.40 where the table here has 26.4.
+    points = table("amine_solubility.tsv")
+    numbers = {}
+    for p in points:
+        if p["source"] not in text:
+            continue
+        there = text[p["source"]]
+        key = p["source"], p["page"]
+        if key not in numbers:
+            page = re.sub(r"(\d) ?\. ?(?=\d)", r"\1.", there[0] if p["page"] == "-" else there[int(p["page"]) - 1])
+            numbers[key] = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", page)}
+        for column in ("temperature_k", "strength", "h2s", "co2", "h2s_pressure", "co2_pressure"):
+            if p[column] != "-" and float(p[column]) not in numbers[key]:
+                wrong.append(f"solubility {p['source']} page {p['page']}: {column} {p[column]} is not there")
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures, {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures, {len(points)} solubility points, {len(wrong)} failures")
     return bool(wrong)
 
 

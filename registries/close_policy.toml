@@ -144,6 +144,11 @@ tests = ["xtask/bd_031", "xtask/bd_031_routes"]
 bead = "RC-33.2"
 tests = ["forl-unitops/plant_cracker"]
 
+# RC-33.3's acceptance names one test per unit.
+[[target_override]]
+bead = "RC-33.3"
+tests = ["forl-unitops/plant_amine", "forl-unitops/plant_hydrotreater"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

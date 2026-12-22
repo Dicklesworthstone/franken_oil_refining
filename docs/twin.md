@@ -40,8 +40,10 @@ Three rules go with the levels:
 | Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off | A second plant |
 | Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 12 to 128 K hotter than the plant, whose paper does not say how it burned | A plant that prints its flue gas |
 | Catalytic reformer | 1 | The Smith (1959) constants match the publication | Feed, temperatures and yields of a Persian Gulf unit (RC-33.4) |
-| Hydrotreater | 0 | Supplied constants | Eight days of a diesel unit at Petromidia (RC-33.3) |
-| Amine absorber and regenerator | 0 | Supplied equilibrium line and steam demand | A South Pars absorber and a refinery regenerator (RC-33.3) |
+| Hydrotreater | 2 | A published pilot study's order and activation energy, one rate fitted to its 18 runs, and the closed form agrees with stepping through the bed. A run left out is missed by a factor of 1.4. A pilot reactor is not a refinery unit, and the eight days that Petromidia prints cannot test a rate law, because its operators held the product at one sulfur | A unit that prints its catalyst volume and a change of temperature or feed at constant flow |
+| Amine absorber, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test | A refinery absorber |
+| Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
+| Amine units in the plant networks | 0 | `AmineCard` and `AmineRegeneratorCard` still take their equilibrium line and steam demand from the caller | Take them from the two units above (RC-33.8) |
 | Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
 | Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
 | Preheat fouling, heaters, cooling water | Not audited | Named after published models. The constants have not been compared with the publications | The citation audit (RC-33.1) |
@@ -57,6 +59,7 @@ to one revision.
 | FrankenSim crate | Used for | State |
 |---|---|---|
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for reforming, shift and the cracker's regenerator | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
+| `fs-thermochem::water` | Steam and boiling water in the amine regenerator (IAPWS SR1-86) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
 | `fs-porous` | Catalyst beds of the hydrotreater and reformer | Next |
 | `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes, exchangers, and the heating and quenching of coke drums | Next |
@@ -71,7 +74,9 @@ revision. It has not been tried here.
 
 `tests/fixtures/plant/` holds the figures: `sources.tsv` names each paper with its licence, address and SHA-256, and
 `figures.tsv` gives each number as printed, with its unit, kind and page. `scripts/plant/check_figures.py` downloads the
-papers and finds every number on its page. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
+papers and finds every number on its page. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
+each marked as fitted or as a check. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
+unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
 
 A figure has one home. The website reads this folder for the refinery's process units, and this document reads the website's
@@ -97,6 +102,7 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 | The coker card `card:coker:l1:volk@1.0.0` | Removed on 2026-12-22. Its formula carried the name of a publication that does not contain it. On that publication's three refineries it missed by 10.7 wt% liquid, 8.0 coke and 2.8 gas on average |
 | Equilibrium constants typed into the reformer tests | Kept there as arithmetic fixtures only. New cards take them from the gas data |
 | The cracker card `card:fcc:l1:four-lump@1.0.0` | Removed on 2026-12-22. Its constants were tuned by hand, its riser had one temperature, and its oil always took 1,350 kJ/kg. At the four plant points it made about 10 wt% too much gasoline |
+| The amine cards' supplied slopes and steam demands | Still in the plant networks and marked level 0 above. The published law exists beside them since 2026-12-22 |
 | Examples and contract text whose numbers carry no label | RC-33.8 labels each one published, fitted or invented |
 
 ## 8. Work items

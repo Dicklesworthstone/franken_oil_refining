@@ -50,5 +50,12 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         assert!(seen.insert((f.case, f.quantity)), "twice: {f:?}");
         used.insert(f.source);
     }
+    for point in plant::solubility() {
+        let [role, .., source, page] = point;
+        assert!(["fit", "check"].contains(&role), "{point:?}");
+        assert!(page == "-" || page.parse::<u32>().is_ok(), "{point:?}");
+        used.insert(source);
+    }
+    // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

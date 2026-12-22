@@ -14,8 +14,14 @@
 //! Transfers settle in whole micromoles; every original nanomole carry remains
 //! accounted for. Float model generation is OneHost, while material accounting
 //! is exact. No external plant calibration or bead qualification is implied.
+//!
+//! The line's slopes are the caller's. [`equilibrium`], [`contactor`] and [`stripper`] hold a second model whose constants are
+//! fitted to published measurements and which is compared with working plants.
 
+pub mod contactor;
+pub mod equilibrium;
 mod material;
+pub mod stripper;
 
 use crate::cdu::CutError;
 use crate::kremser::{KremserError, absorbed_fraction};

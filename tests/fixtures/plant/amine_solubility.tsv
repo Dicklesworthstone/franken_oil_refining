@@ -1,0 +1,339 @@
+role	amine	temperature_k	strength	strength_unit	h2s	co2	loading_unit	h2s_pressure	co2_pressure	pressure_unit	source	page
+fit	DEA	298.15	2	mol/l	0.44	-	mol/mol amine	2.45	-	kPa	iupac-sds32	20
+fit	DEA	298.15	2	mol/l	0.731	-	mol/mol amine	22.1	-	kPa	iupac-sds32	20
+fit	DEA	323.15	2	mol/l	0.331	-	mol/mol amine	5.41	-	kPa	iupac-sds32	20
+fit	DEA	323.15	2	mol/l	0.646	-	mol/mol amine	42.6	-	kPa	iupac-sds32	20
+fit	DEA	298.15	3.5	mol/l	0.201	-	mol/mol amine	0.834	-	kPa	iupac-sds32	21
+fit	DEA	298.15	3.5	mol/l	0.449	-	mol/mol amine	6.76	-	kPa	iupac-sds32	21
+fit	DEA	298.15	3.5	mol/l	0.681	-	mol/mol amine	35.8	-	kPa	iupac-sds32	21
+fit	DEA	323.15	3.5	mol/l	0.064	-	mol/mol amine	0.738	-	kPa	iupac-sds32	21
+fit	DEA	323.15	3.5	mol/l	0.2	-	mol/mol amine	5.07	-	kPa	iupac-sds32	21
+fit	DEA	323.15	3.5	mol/l	0.387	-	mol/mol amine	21.8	-	kPa	iupac-sds32	21
+fit	DEA	323.15	3.5	mol/l	0.616	-	mol/mol amine	66.8	-	kPa	iupac-sds32	21
+fit	DEA	348.15	2	mol/l	0.226	-	mol/mol amine	7.72	-	kPa	iupac-sds32	21
+fit	DEA	348.15	2	mol/l	0.445	-	mol/mol amine	37.2	-	kPa	iupac-sds32	21
+fit	DEA	348.15	2	mol/l	0.639	-	mol/mol amine	128.1	-	kPa	iupac-sds32	21
+fit	DEA	373.15	2	mol/l	0.15	-	mol/mol amine	11	-	kPa	iupac-sds32	21
+fit	DEA	373.15	2	mol/l	0.506	-	mol/mol amine	176.5	-	kPa	iupac-sds32	21
+fit	DEA	373.15	2	mol/l	0.694	-	mol/mol amine	429.2	-	kPa	iupac-sds32	21
+fit	DEA	393.15	2	mol/l	0.162	-	mol/mol amine	25.2	-	kPa	iupac-sds32	21
+fit	DEA	393.15	2	mol/l	0.521	-	mol/mol amine	342	-	kPa	iupac-sds32	21
+fit	DEA	393.15	2	mol/l	0.68	-	mol/mol amine	688.8	-	kPa	iupac-sds32	21
+fit	DEA	348.15	3.5	mol/l	0.072	-	mol/mol amine	2.36	-	kPa	iupac-sds32	22
+fit	DEA	348.15	3.5	mol/l	0.198	-	mol/mol amine	12.8	-	kPa	iupac-sds32	22
+fit	DEA	348.15	3.5	mol/l	0.396	-	mol/mol amine	59.4	-	kPa	iupac-sds32	22
+fit	DEA	348.15	3.5	mol/l	0.614	-	mol/mol amine	166.8	-	kPa	iupac-sds32	22
+fit	DEA	373.15	3.5	mol/l	0.069	-	mol/mol amine	5.47	-	kPa	iupac-sds32	22
+fit	DEA	373.15	3.5	mol/l	0.193	-	mol/mol amine	33.9	-	kPa	iupac-sds32	22
+fit	DEA	373.15	3.5	mol/l	0.391	-	mol/mol amine	139.3	-	kPa	iupac-sds32	22
+fit	DEA	373.15	3.5	mol/l	0.675	-	mol/mol amine	512.3	-	kPa	iupac-sds32	22
+fit	DEA	393.15	3.5	mol/l	0.069	-	mol/mol amine	13.3	-	kPa	iupac-sds32	22
+fit	DEA	393.15	3.5	mol/l	0.187	-	mol/mol amine	78.2	-	kPa	iupac-sds32	22
+fit	DEA	393.15	3.5	mol/l	0.365	-	mol/mol amine	253	-	kPa	iupac-sds32	22
+fit	DEA	393.15	3.5	mol/l	0.625	-	mol/mol amine	750.1	-	kPa	iupac-sds32	22
+fit	DEA	298.15	0.5	mol/l	0.208	-	mol/mol amine	0.119	-	kPa	iupac-sds32	23
+fit	DEA	298.15	0.5	mol/l	0.4028	-	mol/mol amine	1.76	-	kPa	iupac-sds32	23
+fit	DEA	298.15	0.5	mol/l	0.6506	-	mol/mol amine	15.2	-	kPa	iupac-sds32	23
+fit	DEA	323.15	0.5	mol/l	0.0946	-	mol/mol amine	0.0779	-	kPa	iupac-sds32	23
+fit	DEA	323.15	0.5	mol/l	0.208	-	mol/mol amine	0.883	-	kPa	iupac-sds32	23
+fit	DEA	323.15	0.5	mol/l	0.549	-	mol/mol amine	19.2	-	kPa	iupac-sds32	23
+fit	DEA	323.15	0.5	mol/l	0.7242	-	mol/mol amine	70.2	-	kPa	iupac-sds32	23
+fit	DEA	298.15	5	mol/l	0.1156	-	mol/mol amine	0.476	-	kPa	iupac-sds32	24
+fit	DEA	298.15	5	mol/l	0.2028	-	mol/mol amine	1.1	-	kPa	iupac-sds32	24
+fit	DEA	298.15	5	mol/l	0.3172	-	mol/mol amine	2.72	-	kPa	iupac-sds32	24
+fit	DEA	298.15	5	mol/l	0.7166	-	mol/mol amine	42.7	-	kPa	iupac-sds32	24
+fit	DEA	323.15	5	mol/l	0.0852	-	mol/mol amine	0.896	-	kPa	iupac-sds32	24
+fit	DEA	323.15	5	mol/l	0.205	-	mol/mol amine	4.32	-	kPa	iupac-sds32	24
+fit	DEA	323.15	5	mol/l	0.329	-	mol/mol amine	14.9	-	kPa	iupac-sds32	24
+fit	DEA	323.15	5	mol/l	0.6845	-	mol/mol amine	131.3	-	kPa	iupac-sds32	24
+fit	DEA	348.15	0.5	mol/l	0.096	-	mol/mol amine	0.8	-	kPa	iupac-sds32	24
+fit	DEA	348.15	0.5	mol/l	0.1691	-	mol/mol amine	2.46	-	kPa	iupac-sds32	24
+fit	DEA	348.15	0.5	mol/l	0.5094	-	mol/mol amine	33.3	-	kPa	iupac-sds32	24
+fit	DEA	348.15	0.5	mol/l	0.642	-	mol/mol amine	88.2	-	kPa	iupac-sds32	24
+fit	DEA	373.15	0.5	mol/l	0.105	-	mol/mol amine	2.66	-	kPa	iupac-sds32	24
+fit	DEA	373.15	0.5	mol/l	0.202	-	mol/mol amine	9.6	-	kPa	iupac-sds32	24
+fit	DEA	373.15	0.5	mol/l	0.368	-	mol/mol amine	35.6	-	kPa	iupac-sds32	24
+fit	DEA	373.15	0.5	mol/l	0.6858	-	mol/mol amine	191.5	-	kPa	iupac-sds32	24
+fit	DEA	393.15	0.5	mol/l	0.105	-	mol/mol amine	4.96	-	kPa	iupac-sds32	24
+fit	DEA	393.15	0.5	mol/l	0.202	-	mol/mol amine	17.1	-	kPa	iupac-sds32	24
+fit	DEA	393.15	0.5	mol/l	0.2876	-	mol/mol amine	36.9	-	kPa	iupac-sds32	24
+fit	DEA	393.15	0.5	mol/l	0.6252	-	mol/mol amine	206.3	-	kPa	iupac-sds32	24
+fit	DEA	348.15	5	mol/l	0.0223	-	mol/mol amine	0.618	-	kPa	iupac-sds32	25
+fit	DEA	348.15	5	mol/l	0.1226	-	mol/mol amine	8.96	-	kPa	iupac-sds32	25
+fit	DEA	348.15	5	mol/l	0.187	-	mol/mol amine	17.8	-	kPa	iupac-sds32	25
+fit	DEA	348.15	5	mol/l	0.386	-	mol/mol amine	77.2	-	kPa	iupac-sds32	25
+fit	DEA	348.15	5	mol/l	0.661	-	mol/mol amine	274.4	-	kPa	iupac-sds32	25
+fit	DEA	373.15	5	mol/l	0.1869	-	mol/mol amine	48.9	-	kPa	iupac-sds32	25
+fit	DEA	373.15	5	mol/l	0.415	-	mol/mol amine	219.2	-	kPa	iupac-sds32	25
+fit	DEA	373.15	5	mol/l	0.5827	-	mol/mol amine	384.5	-	kPa	iupac-sds32	25
+fit	DEA	393.15	5	mol/l	0.438	-	mol/mol amine	400.2	-	kPa	iupac-sds32	25
+fit	DEA	393.15	5	mol/l	0.6623	-	mol/mol amine	1338.9	-	kPa	iupac-sds32	25
+fit	DEA	323.15	2	mol/l	0.092	0.4	mol/mol amine	4.13	9.37	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.092	0.49	mol/mol amine	7.37	27.09	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.117	0.076	mol/mol amine	0.88	0.21	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.208	0.158	mol/mol amine	4.51	1.39	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.213	0.475	mol/mol amine	34.54	59.36	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.236	0.323	mol/mol amine	21.71	14.89	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.331	0.328	mol/mol amine	39.71	26.4	kPa	iupac-sds32	64
+fit	DEA	323.15	2	mol/l	0.382	0.078	mol/mol amine	10.79	0.85	kPa	iupac-sds32	64
+fit	DEA	323.13	3.5	mol/l	0.2	0.563	mol/mol amine	141.34	293.02	kPa	iupac-sds32	65
+fit	DEA	323.13	3.5	mol/l	0.358	0.419	mol/mol amine	225.45	229.59	kPa	iupac-sds32	65
+fit	DEA	323.13	3.5	mol/l	0.435	0.357	mol/mol amine	259.24	175.12	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.01	0.148	mol/mol amine	0.56	13.61	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.038	0.419	mol/mol amine	11.44	170.98	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.044	0.017	mol/mol amine	3.26	1.29	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.049	0.079	mol/mol amine	4.66	5.87	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.091	0.117	mol/mol amine	10.13	14.96	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.102	0.152	mol/mol amine	14.75	22.4	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.111	0.585	mol/mol amine	75.84	990.76	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.151	0.067	mol/mol amine	19.3	9.03	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.2	0.092	mol/mol amine	35.71	17.99	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.226	0.461	mol/mol amine	153.75	577.08	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.273	0.321	mol/mol amine	128.24	235.79	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.287	0.098	mol/mol amine	81.08	35.43	kPa	iupac-sds32	65
+fit	DEA	373.15	2	mol/l	0.429	0.09	mol/mol amine	170.29	35.16	kPa	iupac-sds32	65
+fit	DEA	323.15	3.5	mol/l	0.021	0.541	mol/mol amine	4.51	60.74	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.053	0.595	mol/mol amine	17.09	128.37	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.072	0.368	mol/mol amine	5.97	11.03	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.085	0.148	mol/mol amine	0.9	0.6	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.106	0.317	mol/mol amine	7.79	8.61	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.159	0.142	mol/mol amine	4.55	0.82	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.2	0.454	mol/mol amine	60.81	87.01	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.308	0.302	mol/mol amine	63.43	33.23	kPa	iupac-sds32	66
+fit	DEA	323.15	3.5	mol/l	0.31	0.14	mol/mol amine	17.99	3.92	kPa	iupac-sds32	66
+fit	DEA	373.15	3.5	mol/l	0.056	0.55	mol/mol amine	52.88	919.75	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.065	0.088	mol/mol amine	9.23	9.28	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.066	0.04	mol/mol amine	6.41	3.61	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.07	0.364	mol/mol amine	30.61	193.74	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.102	0.007	mol/mol amine	11.85	1.44	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.103	0.325	mol/mol amine	49.64	181.33	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.148	0.136	mol/mol amine	37.71	32.12	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.204	0.416	mol/mol amine	203.39	723.94	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.21	0.118	mol/mol amine	61.43	31.23	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.227	0.238	mol/mol amine	117.89	151.68	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.278	0.332	mol/mol amine	320.6	654.99	kPa	iupac-sds32	67
+fit	DEA	373.15	3.5	mol/l	0.386	0.016	mol/mol amine	131.68	5.53	kPa	iupac-sds32	67
+check	DEA	310.93	25	wt%	0.0044	-	mol/mol amine	1.2e-05	-	bar	iupac-sds32	26
+check	DEA	310.93	25	wt%	0.0157	-	mol/mol amine	7.1e-05	-	bar	iupac-sds32	26
+check	DEA	310.93	25	wt%	0.0526	-	mol/mol amine	0.0011	-	bar	iupac-sds32	26
+check	DEA	310.93	25	wt%	0.177	-	mol/mol amine	0.0087	-	bar	iupac-sds32	26
+check	DEA	310.93	25	wt%	0.319	-	mol/mol amine	0.0289	-	bar	iupac-sds32	26
+check	DEA	324.82	25	wt%	0.18	-	mol/mol amine	0.0165	-	bar	iupac-sds32	27
+check	DEA	324.82	25	wt%	0.317	-	mol/mol amine	0.056	-	bar	iupac-sds32	27
+check	DEA	338.71	25	wt%	0.0045	-	mol/mol amine	0.00011	-	bar	iupac-sds32	27
+check	DEA	338.71	25	wt%	0.0151	-	mol/mol amine	0.00028	-	bar	iupac-sds32	27
+check	DEA	338.71	25	wt%	0.0488	-	mol/mol amine	0.00214	-	bar	iupac-sds32	27
+check	DEA	338.71	25	wt%	0.179	-	mol/mol amine	0.0362	-	bar	iupac-sds32	27
+check	DEA	338.71	25	wt%	0.318	-	mol/mol amine	0.113	-	bar	iupac-sds32	27
+check	DEA	352.59	25	wt%	0.18	-	mol/mol amine	0.075	-	bar	iupac-sds32	27
+check	DEA	352.59	25	wt%	0.314	-	mol/mol amine	0.204	-	bar	iupac-sds32	27
+check	DEA	366.48	25	wt%	0.0039	-	mol/mol amine	0.00013	-	bar	iupac-sds32	27
+check	DEA	366.48	25	wt%	0.0153	-	mol/mol amine	0.0015	-	bar	iupac-sds32	27
+check	DEA	366.48	25	wt%	0.178	-	mol/mol amine	0.124	-	bar	iupac-sds32	27
+check	DEA	310.93	50	wt%	0.0111	-	mol/mol amine	0.00012	-	bar	iupac-sds32	28
+check	DEA	310.93	50	wt%	0.0522	-	mol/mol amine	0.0039	-	bar	iupac-sds32	28
+check	DEA	310.93	50	wt%	0.212	-	mol/mol amine	0.032	-	bar	iupac-sds32	28
+check	DEA	333.15	54.5	wt%	0.0053	-	mol/mol amine	9e-05	-	bar	iupac-sds32	28
+check	DEA	333.15	54.5	wt%	0.124	-	mol/mol amine	0.044	-	bar	iupac-sds32	28
+check	DEA	366.48	25	wt%	0.315	-	mol/mol amine	0.366	-	bar	iupac-sds32	28
+check	DEA	366.48	50	wt%	0.011	-	mol/mol amine	0.0045	-	bar	iupac-sds32	28
+check	DEA	366.48	50	wt%	0.055	-	mol/mol amine	0.041	-	bar	iupac-sds32	28
+check	DEA	366.48	50	wt%	0.211	-	mol/mol amine	0.386	-	bar	iupac-sds32	28
+check	DEA	380.37	25	wt%	0.169	-	mol/mol amine	0.222	-	bar	iupac-sds32	28
+check	DEA	380.37	25	wt%	0.306	-	mol/mol amine	0.58	-	bar	iupac-sds32	28
+check	DEA	394.25	25	wt%	0.0151	-	mol/mol amine	0.0041	-	bar	iupac-sds32	28
+check	DEA	394.25	25	wt%	0.169	-	mol/mol amine	0.396	-	bar	iupac-sds32	28
+check	DEA	394.25	25	wt%	0.295	-	mol/mol amine	0.986	-	bar	iupac-sds32	28
+check	DEA	408.15	25	wt%	0.162	-	mol/mol amine	0.613	-	bar	iupac-sds32	28
+check	DEA	310.93	25	wt%	0.237	0.31	mol/mol amine	0.092	0.033	bar	iupac-sds32	71
+check	DEA	338.71	25	wt%	0.0512	0.233	mol/mol amine	0.016	0.04	bar	iupac-sds32	72
+check	DEA	338.71	25	wt%	0.257	0.129	mol/mol amine	0.143	0.0031	bar	iupac-sds32	72
+check	DEA	366.48	25	wt%	0.0113	0.214	mol/mol amine	0.0081	0.229	bar	iupac-sds32	72
+check	DEA	366.48	25	wt%	0.071	0.122	mol/mol amine	0.053	0.085	bar	iupac-sds32	72
+check	DEA	310.93	50	wt%	0.26	0.438	mol/mol amine	0.693	0.6	bar	iupac-sds32	73
+check	DEA	366.48	25	wt%	0.196	0.245	mol/mol amine	0.382	0.52	bar	iupac-sds32	73
+check	DEA	366.48	50	wt%	0.233	0.39	mol/mol amine	2.398	5.595	bar	iupac-sds32	73
+check	DEA	380.37	25	wt%	0.0056	0.185	mol/mol amine	0.0085	0.906	bar	iupac-sds32	73
+check	DEA	394.26	25	wt%	0.0627	0.197	mol/mol amine	0.28	1.223	bar	iupac-sds32	73
+check	DEA	394.26	25	wt%	0.126	0.273	mol/mol amine	0.786	3.144	bar	iupac-sds32	73
+fit	MDEA	298.2	1	mol/l	0.137	-	mol/mol amine	0.17	-	kPa	iupac-sds32	31
+fit	MDEA	298.2	1	mol/l	0.658	-	mol/mol amine	8.37	-	kPa	iupac-sds32	31
+fit	MDEA	313.2	1	mol/l	0.0225	-	mol/mol amine	0.0109	-	kPa	iupac-sds32	31
+fit	MDEA	313.2	1	mol/l	0.604	-	mol/mol amine	10.9	-	kPa	iupac-sds32	31
+fit	MDEA	343.2	1	mol/l	0.0054	-	mol/mol amine	0.0021	-	kPa	iupac-sds32	31
+fit	MDEA	343.2	1	mol/l	0.0183	-	mol/mol amine	0.0232	-	kPa	iupac-sds32	31
+fit	MDEA	298.2	4.28	mol/l	0.0171	-	mol/mol amine	0.018	-	kPa	iupac-sds32	32
+fit	MDEA	298.2	4.28	mol/l	0.0972	-	mol/mol amine	0.464	-	kPa	iupac-sds32	32
+fit	MDEA	313.2	2	mol/l	0.0238	-	mol/mol amine	0.0308	-	kPa	iupac-sds32	32
+fit	MDEA	313.2	2	mol/l	0.0871	-	mol/mol amine	0.37	-	kPa	iupac-sds32	32
+fit	MDEA	313.2	2	mol/l	0.443	-	mol/mol amine	8.98	-	kPa	iupac-sds32	32
+fit	MDEA	343.2	1	mol/l	0.384	-	mol/mol amine	14.3	-	kPa	iupac-sds32	32
+fit	MDEA	373.2	1	mol/l	0.0179	-	mol/mol amine	0.09	-	kPa	iupac-sds32	32
+fit	MDEA	373.2	1	mol/l	0.118	-	mol/mol amine	4.22	-	kPa	iupac-sds32	32
+fit	MDEA	373.2	1	mol/l	0.593	-	mol/mol amine	113	-	kPa	iupac-sds32	32
+fit	MDEA	373.2	2	mol/l	0.474	-	mol/mol amine	146.9	-	kPa	iupac-sds32	32
+fit	MDEA	393.2	1	mol/l	0.495	-	mol/mol amine	129	-	kPa	iupac-sds32	32
+fit	MDEA	313.2	4.28	mol/l	0.00508	-	mol/mol amine	0.00314	-	kPa	iupac-sds32	33
+fit	MDEA	313.2	4.28	mol/l	0.0165	-	mol/mol amine	0.0387	-	kPa	iupac-sds32	33
+fit	MDEA	313.2	4.28	mol/l	0.103	-	mol/mol amine	1.42	-	kPa	iupac-sds32	33
+fit	MDEA	313.2	4.28	mol/l	0.499	-	mol/mol amine	28.5	-	kPa	iupac-sds32	33
+fit	MDEA	343.3	4.28	mol/l	0.00367	-	mol/mol amine	0.00985	-	kPa	iupac-sds32	33
+fit	MDEA	343.3	4.28	mol/l	0.0253	-	mol/mol amine	0.353	-	kPa	iupac-sds32	33
+fit	MDEA	343.3	4.28	mol/l	0.549	-	mol/mol amine	132	-	kPa	iupac-sds32	33
+fit	MDEA	373.2	4.28	mol/l	0.00434	-	mol/mol amine	0.0417	-	kPa	iupac-sds32	33
+fit	MDEA	373.2	4.28	mol/l	0.0142	-	mol/mol amine	0.383	-	kPa	iupac-sds32	33
+fit	MDEA	373.2	4.28	mol/l	0.13	-	mol/mol amine	26.1	-	kPa	iupac-sds32	33
+fit	MDEA	373.2	4.28	mol/l	0.435	-	mol/mol amine	240	-	kPa	iupac-sds32	33
+fit	MDEA	393.2	4.28	mol/l	0.0895	-	mol/mol amine	25.1	-	kPa	iupac-sds32	33
+fit	MDEA	393.2	4.28	mol/l	0.677	-	mol/mol amine	1130	-	kPa	iupac-sds32	33
+check	MDEA	322.98	0.501	mass fraction	0.095	-	mol/mol amine	2.99	-	kPa	thermoml-h2s	-
+check	MDEA	322.98	0.501	mass fraction	0.211	-	mol/mol amine	11.27	-	kPa	thermoml-h2s	-
+check	MDEA	322.98	0.501	mass fraction	0.477	-	mol/mol amine	49.11	-	kPa	thermoml-h2s	-
+check	MDEA	322.98	0.501	mass fraction	0.775	-	mol/mol amine	177.59	-	kPa	thermoml-h2s	-
+check	MDEA	322.98	0.501	mass fraction	0.303	-	mol/mol amine	22.33	-	kPa	thermoml-h2s	-
+check	MDEA	322.98	0.501	mass fraction	0.559	-	mol/mol amine	72.79	-	kPa	thermoml-h2s	-
+fit	MDEA	298.16	0.1	mass fraction	-	0.0134	mole fraction	-	102.8	kPa total	thermoml-co2-bubble	-
+fit	MDEA	303.1	0.1	mass fraction	-	0.013	mole fraction	-	103.01	kPa total	thermoml-co2-bubble	-
+fit	MDEA	323.22	0.1	mass fraction	-	0.0113	mole fraction	-	103.18	kPa total	thermoml-co2-bubble	-
+fit	MDEA	313.19	0.1	mass fraction	-	0.0121	mole fraction	-	103.27	kPa total	thermoml-co2-bubble	-
+fit	MDEA	323.22	0.2	mass fraction	-	0.0218	mole fraction	-	97.94	kPa total	thermoml-co2-bubble	-
+fit	MDEA	298.25	0.2	mass fraction	-	0.03	mole fraction	-	99.5	kPa total	thermoml-co2-bubble	-
+fit	MDEA	303.17	0.2	mass fraction	-	0.0285	mole fraction	-	101.54	kPa total	thermoml-co2-bubble	-
+fit	MDEA	313.14	0.2	mass fraction	-	0.0244	mole fraction	-	101.97	kPa total	thermoml-co2-bubble	-
+fit	MDEA	333.22	0.2	mass fraction	-	0.0165	mole fraction	-	102.35	kPa total	thermoml-co2-bubble	-
+fit	MDEA	313.17	0.49	mass fraction	-	0.0614	mole fraction	-	94.46	kPa total	thermoml-co2-bubble	-
+fit	MDEA	303.17	0.49	mass fraction	-	0.0829	mole fraction	-	98.41	kPa total	thermoml-co2-bubble	-
+fit	MDEA	298.21	0.49	mass fraction	-	0.0922	mole fraction	-	99.98	kPa total	thermoml-co2-bubble	-
+fit	MDEA	323.21	0.49	mass fraction	-	0.0538	mole fraction	-	101.61	kPa total	thermoml-co2-bubble	-
+fit	MDEA	333.22	0.49	mass fraction	-	0.0413	mole fraction	-	101.8	kPa total	thermoml-co2-bubble	-
+check	MDEA	313.1	0.7	mass fraction	-	0.0089	mole fraction	-	4.2	kPa	thermoml-co2	-
+check	MDEA	313.2	0.7	mass fraction	-	0.0416	mole fraction	-	22.3	kPa	thermoml-co2	-
+check	MDEA	313.2	0.7	mass fraction	-	0.0674	mole fraction	-	46.1	kPa	thermoml-co2	-
+check	MDEA	313.1	0.7	mass fraction	-	0.1119	mole fraction	-	111.9	kPa	thermoml-co2	-
+check	MDEA	313.1	0.7	mass fraction	-	0.1373	mole fraction	-	192.7	kPa	thermoml-co2	-
+check	MDEA	343.1	0.7	mass fraction	-	0.0208	mole fraction	-	63.8	kPa	thermoml-co2	-
+check	MDEA	343.1	0.7	mass fraction	-	0.0365	mole fraction	-	140.5	kPa	thermoml-co2	-
+check	MDEA	343.1	0.7	mass fraction	-	0.0491	mole fraction	-	216.5	kPa	thermoml-co2	-
+check	MDEA	343.1	0.7	mass fraction	-	0.0665	mole fraction	-	348.1	kPa	thermoml-co2	-
+check	MDEA	343.2	0.7	mass fraction	-	0.0794	mole fraction	-	476.4	kPa	thermoml-co2	-
+check	DEA	303.15	2	mol/l	-	0.7498	mol/mol amine	-	99.375	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	0.9622	mol/mol amine	-	591.25	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	1.042	mol/mol amine	-	971.88	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	1.091	mol/mol amine	-	1511.3	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	1.1415	mol/mol amine	-	2058.8	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	1.197	mol/mol amine	-	3051.3	kPa	thermoml-co2-high	-
+check	DEA	303.15	2	mol/l	-	1.257	mol/mol amine	-	4057.5	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	0.7114	mol/mol amine	-	115	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	0.854	mol/mol amine	-	560.63	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	0.9868	mol/mol amine	-	1105	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	1.0285	mol/mol amine	-	1471.3	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	1.0787	mol/mol amine	-	2068.1	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	1.1372	mol/mol amine	-	2978.8	kPa	thermoml-co2-high	-
+check	DEA	323.15	2	mol/l	-	1.197	mol/mol amine	-	3962.5	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	0.6521	mol/mol amine	-	111.88	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	0.8055	mol/mol amine	-	531.25	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	0.9217	mol/mol amine	-	1088.8	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	0.9758	mol/mol amine	-	1501.3	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	1.0218	mol/mol amine	-	2068.8	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	1.0865	mol/mol amine	-	2991.8	kPa	thermoml-co2-high	-
+check	DEA	343.15	2	mol/l	-	1.145	mol/mol amine	-	3987.5	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	0.6733	mol/mol amine	-	120	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	0.8248	mol/mol amine	-	516.88	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	0.8841	mol/mol amine	-	1038.8	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	0.9567	mol/mol amine	-	1501.3	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	0.9962	mol/mol amine	-	1960	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	1.0652	mol/mol amine	-	3008.8	kPa	thermoml-co2-high	-
+check	DEA	303.15	4	mol/l	-	1.1242	mol/mol amine	-	4042.5	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.5985	mol/mol amine	-	106.88	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.7141	mol/mol amine	-	528.88	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.7936	mol/mol amine	-	1108.8	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.8527	mol/mol amine	-	1651.3	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.8863	mol/mol amine	-	2038.8	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.9451	mol/mol amine	-	3116.3	kPa	thermoml-co2-high	-
+check	DEA	323.15	4	mol/l	-	0.9845	mol/mol amine	-	3936.3	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.5448	mol/mol amine	-	98.125	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.6411	mol/mol amine	-	441.88	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.7245	mol/mol amine	-	1033.8	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.7617	mol/mol amine	-	1602.5	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.7827	mol/mol amine	-	1918.8	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.8474	mol/mol amine	-	3177.5	kPa	thermoml-co2-high	-
+check	DEA	343.15	4	mol/l	-	0.8824	mol/mol amine	-	4087.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	0.9857	mol/mol amine	-	117.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.0825	mol/mol amine	-	537.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.1661	mol/mol amine	-	1022.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.2165	mol/mol amine	-	1436.8	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.2851	mol/mol amine	-	2077.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.3748	mol/mol amine	-	3078.8	kPa	thermoml-co2-high	-
+check	MDEA	303.15	2	mol/l	-	1.4861	mol/mol amine	-	4113.8	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	0.7851	mol/mol amine	-	142.5	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	0.9211	mol/mol amine	-	481.88	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	1.054	mol/mol amine	-	1132.5	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	1.1156	mol/mol amine	-	1663.8	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	1.1524	mol/mol amine	-	2047.5	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	1.2356	mol/mol amine	-	2983.8	kPa	thermoml-co2-high	-
+check	MDEA	323.15	2	mol/l	-	1.3012	mol/mol amine	-	3936.3	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	0.5358	mol/mol amine	-	87.5	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	0.7252	mol/mol amine	-	493.75	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	0.9045	mol/mol amine	-	1036.3	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	0.9725	mol/mol amine	-	1563.8	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	1.0344	mol/mol amine	-	2015	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	1.0809	mol/mol amine	-	3007.5	kPa	thermoml-co2-high	-
+check	MDEA	343.15	2	mol/l	-	1.1524	mol/mol amine	-	4021.3	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	0.7782	mol/mol amine	-	116.25	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	0.9011	mol/mol amine	-	405	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	0.9599	mol/mol amine	-	1050	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	1.0016	mol/mol amine	-	1532.5	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	1.0272	mol/mol amine	-	2050	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	1.0702	mol/mol amine	-	3071.3	kPa	thermoml-co2-high	-
+check	MDEA	303.15	4	mol/l	-	1.0936	mol/mol amine	-	4086.3	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.5624	mol/mol amine	-	101.25	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.7286	mol/mol amine	-	571.25	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.8135	mol/mol amine	-	1057.5	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.8809	mol/mol amine	-	1563.8	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.9237	mol/mol amine	-	2017.5	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	0.9695	mol/mol amine	-	3151.3	kPa	thermoml-co2-high	-
+check	MDEA	323.15	4	mol/l	-	1.0354	mol/mol amine	-	4027.5	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.3488	mol/mol amine	-	98.125	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.574	mol/mol amine	-	485	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.6528	mol/mol amine	-	988.75	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.7503	mol/mol amine	-	1486.3	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.8261	mol/mol amine	-	2105	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.8727	mol/mol amine	-	3028.8	kPa	thermoml-co2-high	-
+check	MDEA	343.15	4	mol/l	-	0.9539	mol/mol amine	-	4066.3	kPa	thermoml-co2-high	-
+check	DEA	353.15	2	mol/l	-	0.03	mol/mol amine	-	0.056	kPa	thermoml-co2-dea	-
+check	DEA	353.15	2	mol/l	-	0.1	mol/mol amine	-	0.55	kPa	thermoml-co2-dea	-
+check	DEA	353.15	2	mol/l	-	0.24	mol/mol amine	-	5.54	kPa	thermoml-co2-dea	-
+check	DEA	353.15	2	mol/l	-	0.4	mol/mol amine	-	41.45	kPa	thermoml-co2-dea	-
+check	DEA	353.15	2	mol/l	-	0.47	mol/mol amine	-	55.64	kPa	thermoml-co2-dea	-
+check	DEA	333.15	2	mol/l	-	0.07	mol/mol amine	-	0.083	kPa	thermoml-co2-dea	-
+check	DEA	333.15	2	mol/l	-	0.21	mol/mol amine	-	0.83	kPa	thermoml-co2-dea	-
+check	DEA	333.15	2	mol/l	-	0.42	mol/mol amine	-	8.3	kPa	thermoml-co2-dea	-
+check	DEA	333.15	2	mol/l	-	0.58	mol/mol amine	-	41.62	kPa	thermoml-co2-dea	-
+check	DEA	333.15	2	mol/l	-	0.68	mol/mol amine	-	83.4	kPa	thermoml-co2-dea	-
+check	DEA	313.15	2	mol/l	-	0.09	mol/mol amine	-	0.062	kPa	thermoml-co2-dea	-
+check	DEA	313.15	2	mol/l	-	0.35	mol/mol amine	-	0.96	kPa	thermoml-co2-dea	-
+check	DEA	313.15	2	mol/l	-	0.57	mol/mol amine	-	9.59	kPa	thermoml-co2-dea	-
+check	DEA	313.15	2	mol/l	-	0.72	mol/mol amine	-	47.88	kPa	thermoml-co2-dea	-
+check	DEA	313.15	2	mol/l	-	0.8	mol/mol amine	-	95.61	kPa	thermoml-co2-dea	-
+check	DEA	392.1	0.5	mass fraction	-	0.219	mol/mol amine	-	450	kPa total	thermoml-co2-hot	-
+check	DEA	392.1	0.5	mass fraction	-	0.294	mol/mol amine	-	1050	kPa total	thermoml-co2-hot	-
+fit	MDEA	298.15	2.58	mol/kg water	-	0.0428	mass fraction	-	8.1	kPa	thermoml-co2-mdea	-
+fit	MDEA	303.15	2.58	mol/kg water	-	0.0389	mass fraction	-	8.1	kPa	thermoml-co2-mdea	-
+fit	MDEA	308.15	2.58	mol/kg water	-	0.034	mass fraction	-	8.1	kPa	thermoml-co2-mdea	-
+fit	MDEA	313.15	2.58	mol/kg water	-	0.0305	mass fraction	-	8.1	kPa	thermoml-co2-mdea	-
+fit	MDEA	298.15	2.58	mol/kg water	-	0.0487	mass fraction	-	15	kPa	thermoml-co2-mdea	-
+fit	MDEA	303.15	2.58	mol/kg water	-	0.0435	mass fraction	-	15	kPa	thermoml-co2-mdea	-
+fit	MDEA	308.15	2.58	mol/kg water	-	0.0404	mass fraction	-	15	kPa	thermoml-co2-mdea	-
+fit	MDEA	313.15	2.58	mol/kg water	-	0.0366	mass fraction	-	15	kPa	thermoml-co2-mdea	-
+fit	MDEA	298.15	2.58	mol/kg water	-	0.0549	mass fraction	-	20.3	kPa	thermoml-co2-mdea	-
+fit	MDEA	303.15	2.58	mol/kg water	-	0.0504	mass fraction	-	20.3	kPa	thermoml-co2-mdea	-
+fit	MDEA	308.15	2.58	mol/kg water	-	0.0462	mass fraction	-	20.3	kPa	thermoml-co2-mdea	-
+fit	MDEA	313.15	2.58	mol/kg water	-	0.0409	mass fraction	-	20.3	kPa	thermoml-co2-mdea	-
+fit	MDEA	298.15	2.58	mol/kg water	-	0.0593	mass fraction	-	30.4	kPa	thermoml-co2-mdea	-
+fit	MDEA	303.15	2.58	mol/kg water	-	0.0544	mass fraction	-	30.4	kPa	thermoml-co2-mdea	-
+fit	MDEA	308.15	2.58	mol/kg water	-	0.0507	mass fraction	-	30.4	kPa	thermoml-co2-mdea	-
+fit	MDEA	313.15	2.58	mol/kg water	-	0.0478	mass fraction	-	30.4	kPa	thermoml-co2-mdea	-
+fit	MDEA	298.15	2.58	mol/kg water	-	0.0637	mass fraction	-	60.8	kPa	thermoml-co2-mdea	-
+fit	MDEA	303.15	2.58	mol/kg water	-	0.059	mass fraction	-	60.8	kPa	thermoml-co2-mdea	-
+fit	MDEA	308.15	2.58	mol/kg water	-	0.0579	mass fraction	-	60.8	kPa	thermoml-co2-mdea	-
+fit	MDEA	313.15	2.58	mol/kg water	-	0.0545	mass fraction	-	60.8	kPa	thermoml-co2-mdea	-

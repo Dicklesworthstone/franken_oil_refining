@@ -74,6 +74,7 @@ amine-regenerator/refinery-dea	acid_gas	9801.8	kg/h	design	dea-2021	-
 amine-regenerator/refinery-dea	acid_gas_hydrogen_sulfide	0.945	kg/kg	design	dea-2021	-
 amine-regenerator/refinery-dea	acid_gas_water	0.046	kg/kg	design	dea-2021	-
 amine-regenerator/refinery-dea	acid_gas_temperature	54.90	degC	design	dea-2021	-
+amine-regenerator/refinery-dea	acid_gas_pressure	0.80	kg/cm2 gauge	design	dea-2021	-
 amine-regenerator/refinery-dea	reboiler_duty	40157.11	kW	simulated by the authors	dea-2021	-
 amine-regenerator/refinery-dea	condenser_duty	22059.58	kW	simulated by the authors	dea-2021	-
 amine-absorber/south-pars	feed_hydrogen_sulfide	0.5548	mol%	measured	south-pars-2018	-
@@ -223,3 +224,258 @@ cracker/han-chung	particle_density	1410	kg/m3	correlation	john-2018	50
 cracker/slip	inverse_froude	5.6	-	correlation	selalame-2023	18
 cracker/slip	settling_factor	0.47	-	correlation	selalame-2023	18
 cracker/slip	settling_exponent	0.41	-	correlation	selalame-2023	18
+hydrotreater/shokri-run-1	flow	120	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-1	temperature	341	degC	design	shokri-2010	3
+hydrotreater/shokri-run-1	pressure	48	bar	design	shokri-2010	3
+hydrotreater/shokri-run-1	sulfur_out	68	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-2	flow	120	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-2	temperature	341	degC	design	shokri-2010	3
+hydrotreater/shokri-run-2	pressure	52	bar	design	shokri-2010	3
+hydrotreater/shokri-run-2	sulfur_out	81	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-3	flow	180	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-3	temperature	341	degC	design	shokri-2010	3
+hydrotreater/shokri-run-3	pressure	48	bar	design	shokri-2010	3
+hydrotreater/shokri-run-3	sulfur_out	170	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-4	flow	180	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-4	temperature	341	degC	design	shokri-2010	3
+hydrotreater/shokri-run-4	pressure	52	bar	design	shokri-2010	3
+hydrotreater/shokri-run-4	sulfur_out	200	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-5	flow	120	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-5	temperature	361	degC	design	shokri-2010	3
+hydrotreater/shokri-run-5	pressure	48	bar	design	shokri-2010	3
+hydrotreater/shokri-run-5	sulfur_out	38	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-6	flow	120	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-6	temperature	361	degC	design	shokri-2010	3
+hydrotreater/shokri-run-6	pressure	52	bar	design	shokri-2010	3
+hydrotreater/shokri-run-6	sulfur_out	55	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-7	flow	180	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-7	temperature	361	degC	design	shokri-2010	3
+hydrotreater/shokri-run-7	pressure	48	bar	design	shokri-2010	3
+hydrotreater/shokri-run-7	sulfur_out	67	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-8	flow	180	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-8	temperature	361	degC	design	shokri-2010	3
+hydrotreater/shokri-run-8	pressure	52	bar	design	shokri-2010	3
+hydrotreater/shokri-run-8	sulfur_out	62	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-9	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-9	temperature	335	degC	design	shokri-2010	3
+hydrotreater/shokri-run-9	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-9	sulfur_out	180	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-10	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-10	temperature	367	degC	design	shokri-2010	3
+hydrotreater/shokri-run-10	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-10	sulfur_out	39	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-11	flow	106.36	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-11	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-11	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-11	sulfur_out	17	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-12	flow	194	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-12	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-12	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-12	sulfur_out	130	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-13	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-13	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-13	pressure	46.8	bar	design	shokri-2010	3
+hydrotreater/shokri-run-13	sulfur_out	44	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-14	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-14	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-14	pressure	53.2	bar	design	shokri-2010	3
+hydrotreater/shokri-run-14	sulfur_out	55	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-15	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-15	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-15	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-15	sulfur_out	38	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-16	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-16	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-16	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-16	sulfur_out	41	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-17	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-17	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-17	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-17	sulfur_out	47	ppm	measured	shokri-2010	4
+hydrotreater/shokri-run-18	flow	150	g/h	design	shokri-2010	3
+hydrotreater/shokri-run-18	temperature	351	degC	design	shokri-2010	3
+hydrotreater/shokri-run-18	pressure	50	bar	design	shokri-2010	3
+hydrotreater/shokri-run-18	sulfur_out	45	ppm	measured	shokri-2010	4
+hydrotreater/shokri	specific_gravity	0.865	-	measured	shokri-2010	2
+hydrotreater/shokri	sulfur_in	1.1	mass%	measured	shokri-2010	2
+hydrotreater/shokri	catalyst_volume	100	cm3	design	shokri-2010	3
+hydrotreater/shokri	order	1.4	-	fitted by the authors	shokri-2010	4
+hydrotreater/shokri	activation	92.66	kJ/mol	fitted by the authors	shokri-2010	4
+amine-regenerator/st1-run-1	lean_h2s	0,000932	mol/mol amine	measured	st1-2025	51
+amine-regenerator/st1-run-1	lean_co2	0,0127	mol/mol amine	measured	st1-2025	51
+amine-regenerator/st1-run-1	rich_h2s	0,0293	mol/mol amine	measured	st1-2025	51
+amine-regenerator/st1-run-1	rich_co2	0,282	mol/mol amine	measured	st1-2025	51
+amine-regenerator/st1-run-1	amine	24,2	wt%	measured	st1-2025	51
+amine-regenerator/st1-run-2	lean_h2s	0,00065	mol/mol amine	measured	st1-2025	52
+amine-regenerator/st1-run-2	lean_co2	0,0118	mol/mol amine	measured	st1-2025	52
+amine-regenerator/st1-run-2	rich_h2s	0,020	mol/mol amine	measured	st1-2025	52
+amine-regenerator/st1-run-2	rich_co2	0,234	mol/mol amine	measured	st1-2025	52
+amine-regenerator/st1-run-2	amine	35,7	wt%	measured	st1-2025	52
+amine-regenerator/st1-run-3	lean_h2s	0,00246	mol/mol amine	measured	st1-2025	53
+amine-regenerator/st1-run-3	lean_co2	0,0231	mol/mol amine	measured	st1-2025	53
+amine-regenerator/st1-run-3	rich_h2s	0,0220	mol/mol amine	measured	st1-2025	53
+amine-regenerator/st1-run-3	rich_co2	0,257	mol/mol amine	measured	st1-2025	53
+amine-regenerator/st1-run-3	amine	34,2	wt%	measured	st1-2025	53
+amine-regenerator/st1-run-4	lean_h2s	0,00082	mol/mol amine	measured	st1-2025	54
+amine-regenerator/st1-run-4	lean_co2	0,0118	mol/mol amine	measured	st1-2025	54
+amine-regenerator/st1-run-4	rich_h2s	0,018	mol/mol amine	measured	st1-2025	54
+amine-regenerator/st1-run-4	rich_co2	0,214	mol/mol amine	measured	st1-2025	54
+amine-regenerator/st1-run-4	amine	32,54	wt%	measured	st1-2025	54
+amine-regenerator/st1-run-5	lean_h2s	0,00160	mol/mol amine	measured	st1-2025	55
+amine-regenerator/st1-run-5	lean_co2	0,0200	mol/mol amine	measured	st1-2025	55
+amine-regenerator/st1-run-5	rich_h2s	0,0131	mol/mol amine	measured	st1-2025	55
+amine-regenerator/st1-run-5	rich_co2	0,204	mol/mol amine	measured	st1-2025	55
+amine-regenerator/st1-run-5	amine	31,83	wt%	measured	st1-2025	55
+amine-regenerator/st1-run-1	top_temperature	110,4	degC	measured	st1-2025	39
+amine-regenerator/st1-run-2	top_temperature	109,2	degC	measured	st1-2025	39
+amine-regenerator/st1-run-3	top_temperature	101,8	degC	measured	st1-2025	39
+amine-regenerator/st1-run-4	top_temperature	112,0	degC	measured	st1-2025	39
+amine-regenerator/st1-run-5	top_temperature	103,7	degC	measured	st1-2025	39
+amine-regenerator/st1-run-1	condenser_temperature	47,5	degC	measured	st1-2025	39
+amine-regenerator/st1-run-2	condenser_temperature	47,8	degC	measured	st1-2025	39
+amine-regenerator/st1-run-3	condenser_temperature	41,2	degC	measured	st1-2025	39
+amine-regenerator/st1-run-4	condenser_temperature	42,5	degC	measured	st1-2025	39
+amine-regenerator/st1-run-5	condenser_temperature	41,6	degC	measured	st1-2025	39
+amine-regenerator/st1-run-1	reflux	0,0480	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-2	reflux	0,0430	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-3	reflux	0,0213	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-4	reflux	0,0543	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-5	reflux	0,0212	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-1	feed_temperature	99,7	degC	measured	st1-2025	40
+amine-regenerator/st1-run-2	feed_temperature	101,6	degC	measured	st1-2025	40
+amine-regenerator/st1-run-3	feed_temperature	100,9	degC	measured	st1-2025	40
+amine-regenerator/st1-run-4	feed_temperature	99,1	degC	measured	st1-2025	40
+amine-regenerator/st1-run-5	feed_temperature	97,6	degC	measured	st1-2025	40
+amine-regenerator/st1-run-1	steam	0,141	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-2	steam	0,140	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-3	steam	0,109	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-4	steam	0,142	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-5	steam	0,109	kg/kg lean	measured	st1-2025	40
+amine-regenerator/st1-run-1	steam_pressure	2,70	bar gauge	measured	st1-2025	40
+amine-regenerator/st1-run-2	steam_pressure	2,70	bar gauge	measured	st1-2025	40
+amine-regenerator/st1-run-3	steam_pressure	2,9	bar gauge	measured	st1-2025	40
+amine-regenerator/st1-run-4	steam_pressure	3,1	bar gauge	measured	st1-2025	40
+amine-regenerator/st1-run-5	steam_pressure	2,70	bar gauge	measured	st1-2025	40
+amine-regenerator/st1-run-1	reboiler_temperature	124,3	degC	measured	st1-2025	40
+amine-regenerator/st1-run-2	reboiler_temperature	125,1	degC	measured	st1-2025	40
+amine-regenerator/st1-run-3	reboiler_temperature	124,0	degC	measured	st1-2025	40
+amine-regenerator/st1-run-4	reboiler_temperature	124,8	degC	measured	st1-2025	40
+amine-regenerator/st1-run-5	reboiler_temperature	123,3	degC	measured	st1-2025	40
+amine-regenerator/st1	reflux_drum_pressure	0,9	bar gauge	measured	st1-2025	45
+amine-regenerator/st1	stripping_trays	24	count	design	st1-2025	95
+amine-regenerator/st1	lean_density	1031,4	kg/m3	measured	st1-2025	51
+amine-circuit/signalta-a	inlet_co2	2.99	mol%	measured	signalta-1987	7
+amine-circuit/signalta-b	inlet_co2	3.08	mol%	measured	signalta-1987	7
+amine-circuit/signalta-c	inlet_co2	3.02	mol%	measured	signalta-1987	7
+amine-circuit/signalta-a	inlet_h2s	.43	mol%	derived by the authors	signalta-1987	7
+amine-circuit/signalta-b	inlet_h2s	.31	mol%	measured	signalta-1987	7
+amine-circuit/signalta-c	inlet_h2s	.31	mol%	measured	signalta-1987	7
+amine-circuit/signalta-a	outlet_co2	2.05	mol%	measured	signalta-1987	7
+amine-circuit/signalta-b	outlet_co2	1.95	mol%	measured	signalta-1987	7
+amine-circuit/signalta-c	outlet_co2	2.13	mol%	measured	signalta-1987	7
+amine-circuit/signalta-a	outlet_h2s_low	2.8	ppm	measured	signalta-1987	7
+amine-circuit/signalta-b	outlet_h2s_low	.6	ppm	measured	signalta-1987	7
+amine-circuit/signalta-c	outlet_h2s_low	3.2	ppm	measured	signalta-1987	7
+amine-circuit/signalta-a	outlet_h2s_high	2.8	ppm	measured	signalta-1987	7
+amine-circuit/signalta-b	outlet_h2s_high	1.5	ppm	measured	signalta-1987	7
+amine-circuit/signalta-c	outlet_h2s_high	3.7	ppm	measured	signalta-1987	7
+amine-circuit/signalta-a	inlet_flow	22.0	MMSCFD	measured	signalta-1987	7
+amine-circuit/signalta-b	inlet_flow	14.09	MMSCFD	measured	signalta-1987	7
+amine-circuit/signalta-c	inlet_flow	14.16	MMSCFD	measured	signalta-1987	7
+amine-circuit/signalta-a	acid_gas_flow	.32	MMSCFD	derived by the authors	signalta-1987	7
+amine-circuit/signalta-b	acid_gas_flow	.21	MMSCFD	measured	signalta-1987	7
+amine-circuit/signalta-c	acid_gas_flow	.19	MMSCFD	measured	signalta-1987	7
+amine-circuit/signalta-a	acid_gas_co2	66.59	mol%	measured	signalta-1987	7
+amine-circuit/signalta-b	acid_gas_co2	74.72	mol%	measured	signalta-1987	7
+amine-circuit/signalta-c	acid_gas_co2	70.68	mol%	measured	signalta-1987	7
+amine-circuit/signalta-a	acid_gas_h2s	29.33	mol%	measured	signalta-1987	7
+amine-circuit/signalta-b	acid_gas_h2s	20.29	mol%	measured	signalta-1987	7
+amine-circuit/signalta-c	acid_gas_h2s	23.46	mol%	measured	signalta-1987	7
+amine-circuit/signalta-a	gas_in_temperature	59	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	gas_in_temperature	60	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	gas_in_temperature	60	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	gas_out_temperature	85	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	gas_out_temperature	86	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	gas_out_temperature	86.5	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	lean_temperature	74	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	lean_temperature	79	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	lean_temperature	77	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	rich_temperature	80	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	rich_temperature	77	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	rich_temperature	83	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	pressure	432	psia	measured	signalta-1987	8
+amine-circuit/signalta-b	pressure	393	psia	measured	signalta-1987	8
+amine-circuit/signalta-c	pressure	393	psia	measured	signalta-1987	8
+amine-circuit/signalta-a	amine_flow	72	US gal/min	measured	signalta-1987	8
+amine-circuit/signalta-b	amine_flow	70	US gal/min	measured	signalta-1987	8
+amine-circuit/signalta-c	amine_flow	70	US gal/min	measured	signalta-1987	8
+amine-circuit/signalta-a	share_to_tray_1	36	%	measured	signalta-1987	8
+amine-circuit/signalta-b	share_to_tray_1	39	%	measured	signalta-1987	8
+amine-circuit/signalta-c	share_to_tray_1	11	%	measured	signalta-1987	8
+amine-circuit/signalta-a	share_to_tray_7	64	%	measured	signalta-1987	8
+amine-circuit/signalta-b	share_to_tray_7	61	%	measured	signalta-1987	8
+amine-circuit/signalta-c	share_to_tray_7	24	%	measured	signalta-1987	8
+amine-circuit/signalta-a	share_to_tray_13	0	%	measured	signalta-1987	8
+amine-circuit/signalta-b	share_to_tray_13	0	%	measured	signalta-1987	8
+amine-circuit/signalta-c	share_to_tray_13	65	%	measured	signalta-1987	8
+amine-circuit/signalta-a	steam	1.5	lb/US gal	measured	signalta-1987	8
+amine-circuit/signalta-b	steam	1.55	lb/US gal	measured	signalta-1987	8
+amine-circuit/signalta-c	steam	1.55	lb/US gal	measured	signalta-1987	8
+amine-circuit/signalta-a	reboiler_pressure	22	psia	measured	signalta-1987	8
+amine-circuit/signalta-b	reboiler_pressure	23	psia	measured	signalta-1987	8
+amine-circuit/signalta-c	reboiler_pressure	23	psia	measured	signalta-1987	8
+amine-circuit/signalta-a	amine	36.2	wt%	measured	signalta-1987	8
+amine-circuit/signalta-b	amine	32.4	wt%	measured	signalta-1987	8
+amine-circuit/signalta-c	amine	32.25	wt%	measured	signalta-1987	8
+amine-circuit/signalta-a	stripper_feed_temperature	204	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	stripper_feed_temperature	205	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	stripper_feed_temperature	204	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	condenser_temperature	88	degF	measured	signalta-1987	8
+amine-circuit/signalta-b	condenser_temperature	87	degF	measured	signalta-1987	8
+amine-circuit/signalta-c	condenser_temperature	93	degF	measured	signalta-1987	8
+amine-circuit/signalta-a	residence_trays_1_6	6.7	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-b	residence_trays_1_6	6.5	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-c	residence_trays_1_6	20.3	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-a	residence_trays_7_12	2.9	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-b	residence_trays_7_12	2.9	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-c	residence_trays_7_12	7.1	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-a	residence_trays_13_20	2.9	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-b	residence_trays_13_20	2.9	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-c	residence_trays_13_20	2.9	s	derived by the authors	signalta-1987	8
+amine-circuit/signalta-a	authors_outlet_co2	2.14	mol%	simulated by the authors	signalta-1987	9
+amine-circuit/signalta-a	authors_outlet_h2s	3.2	ppm	simulated by the authors	signalta-1987	9
+amine-circuit/signalta-b	authors_outlet_co2	1.92	mol%	simulated by the authors	signalta-1987	9
+amine-circuit/signalta-b	authors_outlet_h2s	1.94	ppm	simulated by the authors	signalta-1987	9
+amine-circuit/signalta-c	authors_outlet_co2	2.01	mol%	simulated by the authors	signalta-1987	9
+amine-circuit/signalta-c	authors_outlet_h2s	4.5	ppm	simulated by the authors	signalta-1987	9
+amine-chemistry/henry	h2s	1.0	1e-3 mol/(m3 Pa)	correlation	sander-2015	18
+amine-chemistry/henry	h2s_temperature	2100	K	correlation	sander-2015	18
+amine-chemistry/henry	co2	3.3	1e-4 mol/(m3 Pa)	correlation	sander-2015	90
+amine-chemistry/henry	co2_temperature	2400	K	correlation	sander-2015	90
+amine-chemistry/bicarbonate	log_k_1	107.8871	-	correlation	phreeqc	-
+amine-chemistry/bicarbonate	log_k_2	0.03252849	-	correlation	phreeqc	-
+amine-chemistry/bicarbonate	log_k_3	-5151.79	-	correlation	phreeqc	-
+amine-chemistry/bicarbonate	log_k_4	-38.92561	-	correlation	phreeqc	-
+amine-chemistry/bicarbonate	log_k_5	563713.9	-	correlation	phreeqc	-
+amine-chemistry/carbonic_acid	log_k_1	464.1965	-	correlation	phreeqc	-
+amine-chemistry/carbonic_acid	log_k_2	0.09344813	-	correlation	phreeqc	-
+amine-chemistry/carbonic_acid	log_k_3	-26986.16	-	correlation	phreeqc	-
+amine-chemistry/carbonic_acid	log_k_4	-165.75951	-	correlation	phreeqc	-
+amine-chemistry/carbonic_acid	log_k_5	2248628.9	-	correlation	phreeqc	-
+amine-chemistry/hydrogen_sulfide	log_k_1	-11.17	-	correlation	phreeqc	-
+amine-chemistry/hydrogen_sulfide	log_k_2	0.02386	-	correlation	phreeqc	-
+amine-chemistry/hydrogen_sulfide	log_k_3	3279	-	correlation	phreeqc	-
+amine-solution/four-fifths-water	mdea_rich_heat_capacity_303.2_K	116	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/four-fifths-water	dea_rich_heat_capacity_303.2_K	114	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/four-fifths-water	mdea_rich_heat_capacity_328.2_K	122	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/four-fifths-water	dea_rich_heat_capacity_328.2_K	120	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/four-fifths-water	mdea_rich_heat_capacity_353.2_K	128	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/four-fifths-water	dea_rich_heat_capacity_353.2_K	125	J/(mol K)	measured	thermoml-heat-capacity	-
+amine-solution/mdea-322.5-K	heat_of_co2_15wt_520kPa	-57.6	kJ/mol CO2	measured	thermoml-heat	-
+amine-solution/mdea-322.5-K	heat_of_co2_15wt_980kPa	-58.1	kJ/mol CO2	measured	thermoml-heat	-
+amine-solution/mdea-322.5-K	heat_of_co2_30wt_520kPa	-59.4	kJ/mol CO2	measured	thermoml-heat	-
+amine-solution/dea-little-co2	heat_of_co2_15wt_322.5_K	73.9	kJ/mol CO2	measured	thermoml-dea-heat	-
+amine-solution/dea-little-co2	heat_of_co2_30wt_322.5_K	77	kJ/mol CO2	measured	thermoml-dea-heat	-
+amine-solution/dea-little-co2	heat_of_co2_15wt_372.9_K	73.9	kJ/mol CO2	measured	thermoml-dea-heat	-
+amine-solution/dea-little-co2	heat_of_co2_30wt_372.9_K	79.1	kJ/mol CO2	measured	thermoml-dea-heat	-
+hydrotreater/petromidia	activation	47.75	kJ/mol	fitted by the authors	petromidia-2025	-

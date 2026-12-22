@@ -12,9 +12,11 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `gas` is the first link to FrankenSim's `fs-thermochem`, at the revision whose closure passed on both architectures (`evidence/BD-028`). `GasData::gri30` holds the 53 species of GRI-Mech 3.0 with their published NASA polynomials. It gives the gas of least Gibbs energy at a temperature and pressure, enthalpies with heats of formation, and ln Kp of any balanced reaction. It is an ideal gas: no solid carbon, liquid water or sulfur species. Outside 300 to 3000 K it refuses 106; an equilibrium that does not close refuses 107. Results are one-host (§55.2).
 
+`water` gives boiling water and the steam above it: pressure or temperature, liquid density, and both enthalpies, from FrankenSim's IAPWS SR1-86(1992) equations. Its enthalpies are zero for the liquid at the triple point, so they must not be added to the formation enthalpies of `gas`. Outside the triple and critical points it refuses 106. `tests/water.rs` compares it with the values that IAPWS prints.
+
 BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
 
-    cargo test --locked -p forl-thermo-bridge --test gas
+    cargo test --locked -p forl-thermo-bridge --test gas --test water
 
 ## Invariants
 
@@ -31,6 +33,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/solid.rs", "src/vapor_pressure.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

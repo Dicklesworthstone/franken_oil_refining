@@ -597,6 +597,10 @@ H2 partial pressure. The output carries actual reaction extents for independent
 molecular replay, and actual caloric outlet energies determine the bounded signed
 utility duty. Empty material cannot carry nonzero inlet energy.
 
+`HdsKinetics::pilot_gas_oil` is the one published set: order 1.4 and 92.66 kJ/mol from Shokri et al. (2010), with one rate
+fitted to their 18 pilot runs. It holds for a gas oil of 1.1 wt% sulfur at 608 to 640 K, 46.8 to 53.2 bar and 1.22 to
+2.25 volumes per hour, and refuses 106 elsewhere. Every other set is the caller's.
+
 The scarcity regressions cover multiple cuts, refractory bounds, signed-carry
 boundaries, deterministic ties, zero hydrogen, strict compatibility, operation
 identity and independent material/energy audits. Source review and Rust syntax
@@ -735,6 +739,34 @@ and syntax-parsed, but have not been compiled or run on an authorized worker.
 This is a fixed-state, nonvolatile-solvent model. Electrolyte speciation, solvent
 degradation, regenerator steam, the SWS/SRU/TGTU chain and qualified chemical
 absorption heats remain outside this slice. Full BD-117.2 remains open.
+
+## Amine absorber and regenerator from published equilibrium
+
+`amine::equilibrium` gives the pressures of hydrogen sulfide and carbon dioxide over loaded DEA or MDEA, and the heat they give
+off, from one set of constants. `amine::stripper` solves a regenerator with a reboiler and equilibrium stages; the water comes
+from `forl-thermo-bridge::water`. `amine::contactor` solves an absorber, in which hydrogen sulfide reaches equilibrium on every
+stage and carbon dioxide reacts at a finite rate, and closes the circuit with the regenerator.
+
+- **Constants.** Six for DEA and five for MDEA. `scripts/plant/amine_reference.py` fits them on the points marked `fit` in
+  `tests/fixtures/plant/amine_solubility.tsv` (338 points from an IUPAC compilation and seven papers in NIST's
+  ThermoML archive). Four
+  calorimeter readings join the DEA fit. The dissociation constants are those of USGS PHREEQC, Henry's constants those of
+  Sander (2015).
+- **Independent solution.** The same script solves two regenerators, an absorber and seven states with SciPy and writes
+  `amine_reference.tsv`; `--check` compares. The Rust agrees within 1e-6.
+- **Misses.** Set beside other laboratories, the law is off by a factor of 1.5 for hydrogen sulfide over DEA, 1.7 for carbon
+  dioxide over DEA, 1.15 and 1.4 over MDEA (the exponential of the mean |ln|). Below a hydrogen sulfide loading of 0.02 it
+  gives about six tenths of the measured pressure over DEA.
+- **Range.** 298 to 409 K, 5 to 52 wt% DEA or 10 to 51 wt% MDEA, and up to 0.8 moles of gas per mole of amine. Outside it
+  refuses 106; a solution that does not close refuses 107; an impossible size refuses 902.
+- **Fitted to a unit.** An absorber has one carbon dioxide rate. A regenerator has one carbon dioxide efficiency and, if its
+  reflux was measured, the share of the steam's heat that never reaches the solvent. Both have one amount of acid that the
+  regenerator cannot drive off.
+
+These modules work in SI numbers and are not yet network kernels. `AmineCard` and `AmineRegeneratorCard`, which the plant
+networks use, still take their equilibrium line and steam demand from the caller (RC-33.8).
+
+    cargo test --locked -p forl-unitops --test plant_amine -- --nocapture
 
 ## Oxygen-limited molecular oxidation
 
@@ -1275,7 +1307,8 @@ address, licence, size and SHA-256. One archive prints the time of the download 
 from the authors' own model. Only measured figures can score a model here.
 
 `python3 scripts/plant/check_figures.py --papers DIR --fetch` downloads the papers, compares their bytes and finds each
-number on its page. The papers are not stored in this repository.
+number on its page. `amine_solubility.tsv` holds laboratory points in the same way, one per line. The papers are not stored in
+this repository.
 
 | Unit | Plant | Model | Result |
 |---|---|---|---|
@@ -1283,8 +1316,23 @@ number on its page. The papers are not stored in this repository.
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
 | Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
 
+| Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
+| Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
+| Hydrotreater | 18 pilot runs (Shokri et al. 2010); eight days of Petromidia's diesel unit (2025) | `HdsKinetics` | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. The refinery days cannot test a rate law |
+
 The limits:
 
+- Factors of misses are the exponential of the mean |ln(model / plant)|.
+- St1's paper prints the drum's pressure but no pressure drop, and Signalta's prints no tray count for its regenerator. The
+  tests state what they assume. In St1's runs 5 to 15% of the steam's heat is missing from the plant's own readings; the model
+  takes that share from the run it is set on.
+- The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test.
+- Petromidia's operators held the product near 10 ppm. Such days make the rate look proportional to the flow, whatever the
+  catalyst does: over a fivefold range of flow the logarithm of sulfur in over sulfur out changes by an eighth. Set on days 1
+  to 4, no law predicts days 47 to 50 as well as "the same as before", and the first four days show no ageing.
+- The South Pars absorber's figures contradict each other. Its solvent takes up half a mole of carbon dioxide per mole of
+  hydrogen sulfide, its gas loses nearly a whole one. A test shows this, and nothing is scored on it.
+- The refinery regenerator of 2021 prints design and simulated figures. They close within their digits and score nothing.
 - The coker's authors set their three industrial factors on these refineries, so the first row shows that FORL carries the
   correlation, not that it predicts an unseen plant. A fourth refinery at 50 to 55 psig is outside the correlation's range
   and is refused. Refinery 3's drum pressure is printed as 35 to 50 psig; 40 reproduces the authors' own prediction, so the
@@ -1303,7 +1351,8 @@ The limits:
 compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0002 K at the card's own factors. The limit
 for refusing 107 keeps the difference below 4e-4 of the feed.
 
-    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker -- --nocapture
+    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker \
+      --test plant_amine --test plant_hydrotreater -- --nocapture
 
 ## Module Charter (L-9)
 
