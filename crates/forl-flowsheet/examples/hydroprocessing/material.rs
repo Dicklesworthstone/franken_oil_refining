@@ -60,6 +60,7 @@ pub struct Materials {
     pub(super) caloric: CaloricPackage,
 }
 
+#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
 enum Train {
     Oil,
     Sulfur,
@@ -90,6 +91,7 @@ impl Materials {
         Self::build(Train::Sulfur, Some(parcel))
     }
 
+    #[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
     pub fn for_polished_parcel(parcel: Digest32) -> Self {
         Self::build(Train::Polished, Some(parcel))
     }

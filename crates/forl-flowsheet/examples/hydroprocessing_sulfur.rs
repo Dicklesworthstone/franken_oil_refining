@@ -21,6 +21,10 @@ mod amine;
 #[path = "hydroprocessing_sulfur/recovery.rs"]
 mod recovery;
 
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use material::{
     CH4, CHARGE_UMOL, CO, CO2, H2, H2S, MEA, N2, NH3, O2, OIL, SO2, SULFUR, WATER, atomic_weights,
 };

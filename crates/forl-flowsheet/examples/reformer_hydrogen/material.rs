@@ -556,3 +556,9 @@ impl Materials {
         .unwrap()
     }
 }
+
+impl Default for Materials {
+    fn default() -> Self {
+        Self::new()
+    }
+}

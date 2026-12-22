@@ -148,6 +148,12 @@ impl Materials {
     }
 }
 
+impl Default for Materials {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn species_nmol(inventory: &StreamInventory, component: ComponentIx) -> i128 {
     match inventory.rows().get(&component) {
         Some(MaterialAmount::Species { umol, carry_nmol }) =>

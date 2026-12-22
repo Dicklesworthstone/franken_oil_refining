@@ -3,6 +3,8 @@
 //! All feed, kinetic and caloric inputs are synthetic development fixtures.
 //! Supplies are physical gas streams, not predictions of PSA/SMR production.
 //! The header models neither compression nor pressure-dependent enthalpy.
+#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[path = "hydrogen_dispatch/material.rs"]
 mod material;
 
@@ -23,6 +25,10 @@ use forl_unitops::hydrogen_header::{
     HydrogenPurity, HydrogenSource,
 };
 use forl_unitops::separation::{FlashBinding, FlashConditions, PhaseOutlet};
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use material::{H2, H2S, N2, OIL, OIL_SULFUR_UMOL, PRESSURE_PA};
 use std::collections::{BTreeMap, BTreeSet};
 

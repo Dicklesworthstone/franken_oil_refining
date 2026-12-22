@@ -64,8 +64,8 @@ fn require(
     formula: &[(u8, u16)],
 ) -> Result<(), OutletError> {
     for (ix, kind) in layout.slots() {
-        if let ComponentKind::DefinedSpecies { species, atoms, .. } = kind {
-            if species.as_str() == name {
+        if let ComponentKind::DefinedSpecies { species, atoms, .. } = kind
+            && species.as_str() == name {
                 // ComponentLayout enforces one formula per token.
                 return if atoms.as_ref() == formula {
                     Ok(())
@@ -73,7 +73,6 @@ fn require(
                     Err(OutletError::WrongFormula(*ix))
                 };
             }
-        }
     }
     Err(OutletError::MissingSpecies(name))
 }

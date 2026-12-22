@@ -40,6 +40,7 @@ impl Mode {
     }
 }
 
+#[allow(dead_code, reason = "a failing test prints the field")]
 #[derive(Debug)]
 enum TestError {
     Failure,

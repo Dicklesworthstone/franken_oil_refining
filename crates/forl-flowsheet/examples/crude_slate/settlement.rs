@@ -127,7 +127,7 @@ pub fn settle(
         return Err(StalePhysics);
     }
     let mut result = Settlement::default();
-    for lot in plan.choices.chunks_exact(2) {
+    for lot in plan.choices.as_chunks::<2>().0 {
         result.feed_s_nmol += 1000 * i128::from(grade.parcel.whole().bulk_umol[2]);
         result.add_treating(grade, lot[0])?;
         match lot[1] {

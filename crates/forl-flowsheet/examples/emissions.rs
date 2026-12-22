@@ -4,6 +4,8 @@
 //! This case supplies already-integrated quantities for one declared hour;
 //! the complete-period result binds that interval to the converged plant receipt.
 
+#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
+#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 #[path = "fuel_utilities/material.rs"]
 mod material;
 #[allow(dead_code)]
@@ -17,6 +19,10 @@ use forl_emissions::{
 use forl_flowsheet::{FlowsheetResult, Port, RunError};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[allow(
+    unused_imports,
+    reason = "files that include this one by path use the rest"
+)]
 pub use plant::{Settings, id, port, species_nmol};
 
 /// Fixture amounts and heat duties cover this complete synthetic hour, not rates.

@@ -97,7 +97,7 @@ pub fn run_case(settings:Settings)->Result<Case,RunError<ExampleError>> {
         settings.supply_pressure_pa,if settings.hot_supply {CaloricPhase::Vapor} else {CaloricPhase::Liquid});
     // Pure diagnostics use the same fixed cards/feeds as the audited graph.
     // They escape only after that graph's own execution succeeds.
-    let hp_run=hp.evaluate_with_report(&m.layout,&[supplied.clone()],&[])
+    let hp_run=hp.evaluate_with_report(&m.layout,std::slice::from_ref(&supplied),&[])
         .map_err(|source|RunError::Kernel {unit:id("HP"),source:ExampleError::Steam(source)})?;
     let lp_run=lp.evaluate_with_report(&m.layout,&[hp_run.output.outlets[1].clone()],&[])
         .map_err(|source|RunError::Kernel {unit:id("LP"),source:ExampleError::Steam(source)})?;

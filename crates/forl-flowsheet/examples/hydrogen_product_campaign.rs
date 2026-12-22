@@ -9,6 +9,7 @@
 #[allow(dead_code)]
 #[path = "hydrogen_dispatch.rs"]
 mod plant;
+#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
 #[path = "hydrogen_dispatch/material.rs"]
 mod material;
 
@@ -59,6 +60,10 @@ pub fn tank(number: u8) -> TankId {
 
 pub fn class() -> SegClassId { SegClassId::parse("synthetic-oil").unwrap() }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 #[derive(Debug)]
 pub enum BlendDecision {
     Accepted(BlendOutcome<ApportionmentReceipt>),

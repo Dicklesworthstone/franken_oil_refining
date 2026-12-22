@@ -139,11 +139,9 @@ fn nominal_chain_closes_atoms_and_independent_formation_sensible_and_latent_ener
 #[test]
 fn actual_furnace_air_moves_the_ratio_and_recovery_in_both_directions() {
     let nominal = run_case(Settings::default()).unwrap();
-    let mut under = Settings::default();
-    under.furnace_oxygen_umol = 1_590_000;
+    let under = Settings { furnace_oxygen_umol: 1_590_000, ..Settings::default() };
     let low = run_case(under).unwrap();
-    let mut over = Settings::default();
-    over.furnace_oxygen_umol = 4_590_000;
+    let over = Settings { furnace_oxygen_umol: 4_590_000, ..Settings::default() };
     let high = run_case(over).unwrap();
     let low_furnace = &low.units[&id("FURNACE")].outlets[0];
     let high_furnace = &high.units[&id("FURNACE")].outlets[0];
