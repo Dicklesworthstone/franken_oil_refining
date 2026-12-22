@@ -878,6 +878,23 @@ fn close_policy_target_overrides_are_typed() {
     let e = err_of("close_policy", bad.as_bytes());
     assert_eq!(e.kind, ErrorKind::BadValue, "{e}");
     assert_eq!(e.row, "BD-040", "{e}");
+    // Only an override may name a reality-check bead: the pre-lint rows keep the plan's own bead ids.
+    let rc = text.replace(
+        row,
+        "[[target_override]]\nbead = \"RC-99.1\"\ntests = [\"xtask/bd_028\"]\n",
+    );
+    assert!(
+        ClosePolicy::parse(rc.as_bytes())
+            .unwrap()
+            .target_overrides
+            .contains_key("RC-99.1")
+    );
+    let first = text.find("\n[[pre_lint]]").expect("a pre-lint row");
+    let (head, rows) = text.split_at(first);
+    let id = rows.find("bead = \"BD-").expect("its bead") + "bead = \"".len();
+    let pre = format!("{head}{}RC-01{}", &rows[..id], &rows[id + "BD-001".len()..]);
+    let e = err_of("close_policy", pre.as_bytes());
+    assert_eq!(e.kind, ErrorKind::BadId, "{e}");
     let dup = text.replace(row, &format!("{row}\n{row}"));
     let e = err_of("close_policy", dup.as_bytes());
     assert_eq!(e.lint_id(), "close_policy/duplicate-target-override", "{e}");

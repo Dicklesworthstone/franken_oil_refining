@@ -785,7 +785,7 @@ impl RegistrySchema for ClosePolicy {
             Vec::new()
         };
         for mut o in overrides {
-            let bead = o.id("bead", IdKind::Bead)?;
+            let bead = o.id("bead", IdKind::ClosableBead)?;
             o.set_row(bead.clone());
             let tests = o.strs("tests")?;
             if tests.is_empty()

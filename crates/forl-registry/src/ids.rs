@@ -12,6 +12,10 @@ pub enum IdKind {
     OpenAlias,
     /// A bead: `BD-<NNN>`, optionally `.<n>`.
     Bead,
+    /// A tracker reference that a close may carry: a bead, or a reality-check bead `RC-<NN>`, optionally `.<n>`.
+    /// RC beads are not plan rows and are outside the §60.9 grammar, so only the close policy's
+    /// `target_override.bead` uses this kind.
+    ClosableBead,
     /// An invariant: `INV-<AREA>-<n>`.
     Invariant,
     /// A gate: `G-<AREA>-<NN|NAME>`.
@@ -30,6 +34,7 @@ impl IdKind {
             IdKind::Open => "OPEN",
             IdKind::OpenAlias => "OPEN alias",
             IdKind::Bead => "BD",
+            IdKind::ClosableBead => "BD or RC",
             IdKind::Invariant => "INV",
             IdKind::Gate => "G",
             IdKind::Refusal => "FORL-REF",
@@ -64,6 +69,15 @@ fn area_tail(s: &str, prefix: &str, ok_tail: impl Fn(&str) -> bool) -> bool {
         .is_some_and(|(a, t)| area(a) && ok_tail(t))
 }
 
+/// `PREFIX` and `width` digits, optionally `.<n>`.
+fn bead(s: &str, prefix: &str, width: usize) -> bool {
+    s.strip_prefix(prefix)
+        .is_some_and(|t| match t.split_once('.') {
+            Some((n, sub)) => digits(n, Some(width)) && digits(sub, None),
+            None => digits(t, Some(width)),
+        })
+}
+
 /// Check `s` against `kind`'s production. `Err` carries the reason.
 pub fn check(kind: IdKind, s: &str) -> Result<(), String> {
     if is_adjudication_citation(s) {
@@ -80,12 +94,8 @@ pub fn check(kind: IdKind, s: &str) -> Result<(), String> {
                     .and_then(|r| r.split_once('-'))
                     .is_some_and(|(a, b)| digits(a, None) && digits(b, None))
         }
-        IdKind::Bead => s
-            .strip_prefix("BD-")
-            .is_some_and(|t| match t.split_once('.') {
-                Some((n, sub)) => digits(n, Some(3)) && digits(sub, None),
-                None => digits(t, Some(3)),
-            }),
+        IdKind::Bead => bead(s, "BD-", 3),
+        IdKind::ClosableBead => bead(s, "BD-", 3) || bead(s, "RC-", 2),
         IdKind::Invariant => area_tail(s, "INV-", |t| digits(t, None)),
         IdKind::Gate => area_tail(s, "G-", |t| {
             digits(t, Some(2))
@@ -127,6 +137,13 @@ mod tests {
         assert!(check(IdKind::OpenAlias, "DR-X3-12").is_ok());
         assert!(check(IdKind::Bead, "BD-133.2").is_ok());
         assert!(check(IdKind::Bead, "BD-33").is_err());
+        assert!(check(IdKind::Bead, "RC-01").is_err());
+        for id in ["BD-040", "RC-01", "RC-15.1"] {
+            assert!(check(IdKind::ClosableBead, id).is_ok(), "{id}");
+        }
+        for id in ["RC-1", "RC-001", "RC-01.", "XX-01"] {
+            assert!(check(IdKind::ClosableBead, id).is_err(), "{id}");
+        }
         assert!(check(IdKind::Invariant, "INV-WAR-1").is_ok());
         assert!(check(IdKind::Invariant, "INV-WAR-01").is_ok());
         assert_ne!(
