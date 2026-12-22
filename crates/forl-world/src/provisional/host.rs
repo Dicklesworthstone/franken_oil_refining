@@ -3,13 +3,14 @@
 //! Until now every example wrote this composition again. The plant owns the physics and its calendar. The host owns the
 //! rest: it publishes observations before a wake, wakes seats on their clocks, admits one move at a time and applies it.
 
+use super::port::{MoveAnswer, WakeMessage};
 use crate::commands::{
-    ActorWake, CommandAdmissionError, CommandError, CommandScope, NativeCommand, NativeCommandRuntime,
+    ActorWake, CommandAccess, CommandAdmissionError, CommandError, CommandScope, NativeCommand, NativeCommandRuntime,
     WakeObservationError,
 };
 use crate::decisions::{
-    DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionError, DecisionOutcome, DecisionRequest,
-    DecisionSeat, QueuedDecision, WakeContext,
+    DecisionAction, DecisionAdapter, DecisionAdmissionError, DecisionError, DecisionOutcome, DecisionRefusal,
+    DecisionRequest, DecisionSeat, QueuedDecision, WakeContext,
 };
 use crate::observations::ObservationDriver;
 use crate::orders::{
@@ -70,6 +71,9 @@ pub trait SyntheticPlant<'world>: Clone {
     fn action(&self, verb: &VerbId, args: &TypedArgs) -> Option<Self::Action>;
     /// The registered code and raiser of a failure, if a crate below has one.
     fn refusal(error: &Self::Error) -> Option<(u16, &'static str)>;
+    /// Why the plant refused this action, in words for the seat that asked. The text leaves the trusted side, so it may name
+    /// a rule or a published limit, and never a stock, a rate or a parameter that the seat has not been told.
+    fn reason(&self, action: &Self::Action, refusal: &DecisionRefusal) -> String;
     fn next_interval_boundary(
         &self,
         control: &Self::Control,
@@ -189,6 +193,7 @@ fn plain<E, A>(at: SimTimeNs, class: PriorityClass, name: &str, payload: Payload
 struct Awake {
     context: WakeContext,
     delivered: ActorWake,
+    access: CommandAccess,
     notices: Vec<OrderNotice>,
     answered: bool,
 }
@@ -289,6 +294,7 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     timeline: ObservationTimeline,
     commands: NativeCommandRuntime<P::Control>,
     wakes: NativeWakeRuntime,
+    caps: BTreeMap<SeatId, u8>,
     routine: BTreeMap<SeatId, Vec<ClockSchedule>>,
     on_request: BTreeMap<SeatId, Vec<ClockSchedule>>,
     /// The clock of each scope, and the last tick that was queued for it.
@@ -300,6 +306,8 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     publications: BTreeSet<SimTimeNs>,
     /// In the order in which their moves apply.
     awake: Vec<Awake>,
+    /// What became of each seat's last moves, until it answers its next wake.
+    answers: BTreeMap<SeatId, Vec<MoveAnswer>>,
     submitted: Digest32,
     moves: Vec<Arc<Submitted>>,
     last: Option<DecisionOutcome>,
@@ -333,6 +341,23 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     }
     pub(super) fn context(&self, seat: &SeatId) -> Option<&WakeContext> {
         self.awake.iter().map(|awake| &awake.context).find(|context| context.seat() == seat)
+    }
+    /// What each seat that has not answered may know, in the order in which their moves apply.
+    pub(super) fn messages(&self) -> Result<Vec<WakeMessage>, WakeError> {
+        let waiting = self.awake.iter().filter(|awake| !awake.answered);
+        let message = |awake: &Awake| {
+            let seat = awake.context.seat();
+            Ok(WakeMessage {
+                wake: awake.delivered.clone(),
+                observations: awake.context.snapshot().clone(),
+                notices: awake.notices.clone(),
+                answers: self.answers.get(seat).cloned().unwrap_or_default(),
+                max_moves: self.caps[seat],
+                wakes_left: self.wakes.remaining(seat)?,
+                access: awake.access.clone(),
+            })
+        };
+        waiting.map(message).collect()
     }
     /// The outcome of the last move that reached Class 9.
     pub(super) fn last(&self) -> Option<&DecisionOutcome> {
@@ -457,14 +482,14 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
                     &self.timeline,
                     delivery.seat(),
                     delivery.at(),
-                    access,
+                    access.clone(),
                     ObservationPageLimits::default(),
                     meter,
                 )
                 .map_err(HostError::Delivery)?;
             // The orders' own inbox also holds the notices that are not worth a wake of their own.
             let notices = self.commands.orders().notices(delivery.seat());
-            self.awake.push(Awake { context, delivered, notices, answered: false });
+            self.awake.push(Awake { context, delivered, access, notices, answered: false });
         }
         if !delivery.budget_exhausted() {
             for clock in self.routine.get(delivery.seat()).cloned().unwrap_or_default() {
@@ -527,6 +552,13 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
             awake.field(&[u8::from(seat.answered)]);
         }
         out.field(&awake.into_bytes());
+        let mut answers = Encoder::new();
+        for (seat, given) in &self.answers {
+            answers.field(seat.as_str().as_bytes());
+            answers.field(&(given.len() as u64).to_le_bytes());
+            given.iter().for_each(|answer| answer.encode(&mut answers));
+        }
+        out.field(&answers.into_bytes());
         let mut closes = Encoder::new();
         for close in &self.closes {
             closes.field(close.digest().as_bytes());
@@ -620,8 +652,14 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
         input: Self::Input,
         meter: &mut dyn WorkMeter,
     ) -> Result<Vec<ScheduledEvent<Self::Event>>, Self::InputError> {
-        let SeatMove { seat, request, wake_on, digest, whole } = input.0;
         meter.charge(WorkUnits(1)).map_err(MoveError::WorkStopped)?;
+        let SeatMove { seat, request, wake_on, digest, whole } = match input.0 {
+            Input::Move(sent) => sent,
+            Input::Answers(seat, answers) => {
+                self.answers.insert(seat, answers);
+                return Ok(Vec::new());
+            }
+        };
         let index = self.awake.iter().position(|awake| awake.context.seat() == &seat).ok_or(MoveError::Asleep)?;
         let (wake, at) = (self.awake[index].context.id(), self.awake[index].context.at());
         let event = self.commands.queue_move(&seat, wake, request).map_err(MoveError::Admission)?;
@@ -659,7 +697,13 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
 }
 
 /// What the runner hands to the simulation. Nobody else can make one.
-pub struct HostInput<A>(pub(super) SeatMove<A>);
+pub struct HostInput<A>(pub(super) Input<A>);
+
+pub(super) enum Input<A> {
+    Move(SeatMove<A>),
+    /// Keep what became of a seat's moves for its next wake.
+    Answers(SeatId, Vec<MoveAnswer>),
+}
 
 impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
     /// Build the simulation. Material accounting starts here, because the world does not account for a period afterwards.
@@ -721,6 +765,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             };
             self.seats.iter().map(|plan| (plan.seat.clone(), sorted(plan))).collect()
         };
+        let caps = self.seats.iter().map(|plan| (plan.seat.clone(), plan.max_moves_per_wake)).collect();
         let (routine, on_request) = (clocks_by_seat(|plan| &plan.routine), clocks_by_seat(|plan| &plan.on_request));
         let mut configuration = Encoder::new();
         configuration.field(&self.end.0.to_le_bytes());
@@ -741,6 +786,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             timeline,
             commands,
             wakes,
+            caps,
             routine: routine.clone(),
             on_request,
             rounds,
@@ -749,6 +795,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             end: self.end,
             publications: BTreeSet::new(),
             awake: Vec::new(),
+            answers: BTreeMap::new(),
             submitted: Digest32::of("forl.provisional-host.submitted.v1", &[]),
             moves: Vec::new(),
             last: None,
