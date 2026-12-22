@@ -1,0 +1,51 @@
+# command: scripts/e2e/rc_33_published_refinery.sh OUT
+# revision: 3732413b4c6715d0afe63a4edd544d105832ba74; host: aarch64-apple-darwin; release profile
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-math v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling smallvec v1.16.6
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-qty v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `release` profile [optimized] target(s) in 24.20s
+REFORMER     hydrogen_to_oil                3.43728
+REFORMER     outlet_c                       497.396
+REFORMER     hydrogen_made_kmol_h           2807.64
+REFORMER     heat_mw                        162.547
+SMR          outlet_c                       824.025
+SMR          methane_dry_percent            6.63852
+SMR          hydrogen_made_kmol_h            389.27
+SMR          heat_mw                        9.40517
+HYDROTREATER lhsv_per_h                         2.3
+HYDROTREATER gas_to_oil_nm3_m3              165.125
+HYDROTREATER outlet_c                       363.659
+HYDROTREATER sulfur_left_ppmw               2013.57
+HYDROTREATER hydrogen_taken_kmol_h          157.747
+HYDROTREATER heat_mw                        35.8351
+ABSORBER     sour_h2s_percent               4.55837
+ABSORBER     treated_h2s_ppm                1.03083
+ABSORBER     rich_h2s_mol_mol              0.344317
+ABSORBER     rich_c                         53.8121
+ABSORBER     rich_gap_k                   -0.109257
+REGENERATOR  lean_h2s_mol_mol            0.00178307
+REGENERATOR  reflux_kg_kg                  0.107932
+REGENERATOR  acid_gas_h2s_kmol_h            52.5821
+REGENERATOR  reboiler_mw                    5.45061
+335.764795 t/h in and out, 0 J left over, 216 passes in 3.68 s, receipt 1c98fd455f90a7e7
+# exit: 0

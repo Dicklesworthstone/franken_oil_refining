@@ -343,11 +343,12 @@ amine columns get a gas ten times richer in hydrogen sulfide than their plant's;
 plant and what is not. The
 units that join them are invented and listed in the example's module `joints`. Three recycles settle in 216 passes.
 
-`tests/published_units.rs` solves each unit once more by calling its model directly, and compares: the reactors agree to
-the micromole, the hydrotreater to a hundred-millionth of its sulfur, the amine columns to a ten-millionth of the sulfide. It also checks that
-every element and every joule is accounted for, that five feeds outside a model's range are refused by that unit, and that the
-amine units treat no carbon dioxide as the limit of little. The older examples, whose units take their constants from the
-caller, test the network's bookkeeping and describe no plant.
+`tests/published_units.rs` solves each unit once more by calling its model directly, and compares: the reactors' species
+agree to the micromole, except methane and hydrogen, which take up the rounding of the others, the hydrotreater to a
+hundred-millionth of its sulfur, the treated gas of the amine columns to less than a micromole of sulfide. It also
+checks that every element and every joule is accounted for, that five feeds outside a model's range are refused by that
+unit, and that the amine units treat no carbon dioxide as the limit of little. The older examples, whose units take
+their constants from the caller, test the network's bookkeeping and describe no plant.
 
     cargo test --locked -p forl-flowsheet --test published_units -- --nocapture
     scripts/e2e/rc_33_published_refinery.sh OUT

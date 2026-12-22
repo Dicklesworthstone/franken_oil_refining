@@ -1,0 +1,112 @@
+# command: cargo test -p forl-unitops --test plant_amine
+# revision: 3732413b4c6715d0afe63a4edd544d105832ba74; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.94s
+     Running tests/plant_amine.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/64cf35075bca583e/out/plant_amine-64cf35075bca583e)
+
+running 12 tests
+test a_circuit_set_on_one_test_predicts_the_other_two ... Signalta's treated gas: H2S in ppm, CO2 in mol%, model (plant)
+  set on a: bound acid 0.0272, rate 2.26e-4 m3/(mol s)
+    a*: H2S 2.8 (2.80), CO2 2.05 (2.05), gas out 84 F (85), rich 80 F (80); lean 0.0015 H2S, 1e-11 CO2
+       taken up per mole of amine: H2S 0.0920 (0.0914), CO2 0.2074 (0.2074)
+    b : H2S 2.2 (1.05), CO2 1.92 (1.95), gas out 86 F (86), rich 84 F (77); lean 0.0014 H2S, 2e-11 CO2
+       taken up per mole of amine: H2S 0.0488 (0.0477), CO2 0.1874 (0.1755)
+    c : H2S 5.5 (3.45), CO2 1.99 (2.13), gas out 89 F (86.5), rich 80 F (83); lean 0.0014 H2S, 2e-11 CO2
+       taken up per mole of amine: H2S 0.0492 (0.0501), CO2 0.1675 (0.1509)
+  set on b: bound acid 0.0342, rate 2.18e-4 m3/(mol s)
+    a : H2S 1.4 (2.80), CO2 2.07 (2.05), gas out 84 F (85), rich 80 F (80); lean 0.0007 H2S, 4e-12 CO2
+       taken up per mole of amine: H2S 0.0920 (0.0914), CO2 0.2021 (0.2074)
+    b*: H2S 1.0 (1.05), CO2 1.95 (1.95), gas out 86 F (86), rich 84 F (77); lean 0.0006 H2S, 5e-12 CO2
+       taken up per mole of amine: H2S 0.0488 (0.0477), CO2 0.1826 (0.1755)
+    c : H2S 2.5 (3.45), CO2 2.02 (2.13), gas out 88 F (86.5), rich 79 F (83); lean 0.0006 H2S, 4e-12 CO2
+       taken up per mole of amine: H2S 0.0493 (0.0501), CO2 0.1632 (0.1509)
+  set on c: bound acid 0.0306, rate 1.80e-4 m3/(mol s)
+    a : H2S 1.8 (2.80), CO2 2.18 (2.05), gas out 83 F (85), rich 79 F (80); lean 0.0011 H2S, 7e-12 CO2
+       taken up per mole of amine: H2S 0.0920 (0.0914), CO2 0.1804 (0.2074)
+    b : H2S 1.4 (1.05), CO2 2.08 (1.95), gas out 85 F (86), rich 83 F (77); lean 0.0010 H2S, 9e-12 CO2
+       taken up per mole of amine: H2S 0.0488 (0.0477), CO2 0.1627 (0.1755)
+    c*: H2S 3.4 (3.45), CO2 2.13 (2.13), gas out 87 F (86.5), rich 79 F (83); lean 0.0010 H2S, 8e-12 CO2
+       taken up per mole of amine: H2S 0.0493 (0.0501), CO2 0.1458 (0.1509)
+  tests not used: H2S mean |ln| 0.50, CO2 mean miss 0.09 mol%; "same as the fitted test" gives 0.79, 0.12
+  rich less lean loading of tests b and c, mean miss: H2S 2.0%, CO2 8.3%
+ok
+test a_gas_washed_almost_clean_keeps_its_last_millionths ... 4 stages: 1.0503e-6, 9.6e-4 above the limit
+7 stages: 1.0409e-6, 2.2e-6 above the limit
+14 stages: 1.0408e-6, 1.5e-10 above the limit
+28 stages: 1.0408e-6, 3.4e-11 above the limit
+ok
+test a_general_root_finder_gives_the_same_columns ... ok
+test a_regenerator_set_on_one_run_predicts_the_other_four ... St1's regenerator, ln(model / plant) of the lean loadings of H2S and CO2
+  nothing set on the plant: [[1.49, -0.45], [1.27, -0.04], [0.18, -0.47], [1.11, -0.11], [0.40, -0.34]]
+  share of the steam's heat that the plant's readings leave over: [0.116, 0.136, 0.124, 0.049, 0.151]
+  set on run 1: 12% of the heat lost, bound acid 0.0098, CO2 efficiency 0.30
+    1*: H2S 0.00093 (0.00093), CO2 0.0127 (0.0127), reflux 0.0458 (0.0480), top 109.5 C (110.4), reboiler 125.7 C (124.3)
+    2 : H2S 0.00045 (0.00065), CO2 0.0163 (0.0118), reflux 0.0432 (0.0430), top 109.6 C (109.2), reboiler 126.8 C (125.1)
+    3 : H2S 0.00091 (0.00246), CO2 0.0239 (0.0231), reflux 0.0181 (0.0213), top 102.3 C (101.8), reboiler 126.5 C (124)
+    4 : H2S 0.00058 (0.00082), CO2 0.0151 (0.0118), reflux 0.0440 (0.0543), top 111.2 C (112), reboiler 126.5 C (124.8)
+    5 : H2S 0.00096 (0.00160), CO2 0.0210 (0.0200), reflux 0.0197 (0.0212), top 108.0 C (103.7), reboiler 126.3 C (123.3)
+  set on run 2: 14% of the heat lost, bound acid 0.0163, CO2 efficiency 0.41
+    1 : H2S 0.00133 (0.00093), CO2 0.0085 (0.0127), reflux 0.0430 (0.0480), top 110.0 C (110.4), reboiler 125.7 C (124.3)
+    2*: H2S 0.00065 (0.00065), CO2 0.0118 (0.0118), reflux 0.0402 (0.0430), top 109.8 C (109.2), reboiler 126.8 C (125.1)
+    3 : H2S 0.00130 (0.00246), CO2 0.0190 (0.0231), reflux 0.0157 (0.0213), top 101.1 C (101.8), reboiler 126.5 C (124)
+    4 : H2S 0.00079 (0.00082), CO2 0.0107 (0.0118), reflux 0.0411 (0.0543), top 111.4 C (112), reboiler 126.5 C (124.8)
+    5 : H2S 0.00122 (0.00160), CO2 0.0161 (0.0200), reflux 0.0173 (0.0212), top 107.0 C (103.7), reboiler 126.3 C (123.3)
+  set on run 3: 12% of the heat lost, bound acid 0.0000, CO2 efficiency 0.48
+    1 : H2S 0.00239 (0.00093), CO2 0.0134 (0.0127), reflux 0.0448 (0.0480), top 111.2 C (110.4), reboiler 125.7 C (124.3)
+    2 : H2S 0.00129 (0.00065), CO2 0.0171 (0.0118), reflux 0.0422 (0.0430), top 110.9 C (109.2), reboiler 126.9 C (125.1)
+    3*: H2S 0.00200 (0.00246), CO2 0.0231 (0.0231), reflux 0.0172 (0.0213), top 102.6 C (101.8), reboiler 126.6 C (124)
+    4 : H2S 0.00149 (0.00082), CO2 0.0160 (0.0118), reflux 0.0430 (0.0543), top 112.4 C (112), reboiler 126.5 C (124.8)
+    5 : H2S 0.00185 (0.00160), CO2 0.0211 (0.0200), reflux 0.0189 (0.0212), top 108.1 C (103.7), reboiler 126.3 C (123.3)
+  set on run 4: 5% of the heat lost, bound acid 0.0094, CO2 efficiency 0.41
+    1 : H2S 0.00137 (0.00093), CO2 0.0097 (0.0127), reflux 0.0536 (0.0480), top 111.5 C (110.4), reboiler 125.7 C (124.3)
+    2 : H2S 0.00068 (0.00065), CO2 0.0128 (0.0118), reflux 0.0507 (0.0430), top 111.4 C (109.2), reboiler 126.9 C (125.1)
+    3 : H2S 0.00111 (0.00246), CO2 0.0179 (0.0231), reflux 0.0235 (0.0213), top 104.7 C (101.8), reboiler 126.6 C (124)
+    4*: H2S 0.00082 (0.00082), CO2 0.0118 (0.0118), reflux 0.0516 (0.0543), top 112.8 C (112), reboiler 126.5 C (124.8)
+    5 : H2S 0.00110 (0.00160), CO2 0.0165 (0.0200), reflux 0.0253 (0.0212), top 109.6 C (103.7), reboiler 126.4 C (123.3)
+  set on run 5: 15% of the heat lost, bound acid 0.0071, CO2 efficiency 0.42
+    1 : H2S 0.00181 (0.00093), CO2 0.0118 (0.0127), reflux 0.0415 (0.0480), top 110.1 C (110.4), reboiler 125.7 C (124.3)
+    2 : H2S 0.00094 (0.00065), CO2 0.0155 (0.0118), reflux 0.0388 (0.0430), top 109.9 C (109.2), reboiler 126.8 C (125.1)
+    3 : H2S 0.00178 (0.00246), CO2 0.0235 (0.0231), reflux 0.0148 (0.0213), top 101.0 C (101.8), reboiler 126.5 C (124)
+    4 : H2S 0.00112 (0.00082), CO2 0.0143 (0.0118), reflux 0.0397 (0.0543), top 111.5 C (112), reboiler 126.5 C (124.8)
+    5*: H2S 0.00160 (0.00160), CO2 0.0200 (0.0200), reflux 0.0164 (0.0212), top 106.9 C (103.7), reboiler 126.3 C (123.3)
+  20 predictions of runs not used, mean |ln|: H2S 0.46, CO2 0.19, reflux 0.16; "as in the run it was set on" gives 0.67, 0.37, 0.54
+ok
+test a_regenerators_data_sheet_closes_within_its_digits ... H2S in 9921 kg/h, out 10237 kg/h, rounding 496 kg/h
+at the simulated reboiler duty of 40.2 MW the condenser takes 25.7 MW, the authors' simulation says 22.1; lean loading 0.0194, data sheet 0.0247
+ok
+test a_second_implementation_gives_the_same_pressures_and_heats ... ok
+test states_beyond_the_measured_points_are_refused ... ok
+test the_heat_of_absorption_agrees_with_calorimeters ... dea-little-co2 heat_of_co2_15wt_322.5_K: 75.6 kJ/mol, measured 73.9
+dea-little-co2 heat_of_co2_30wt_322.5_K: 77.5 kJ/mol, measured 77
+dea-little-co2 heat_of_co2_15wt_372.9_K: 73.4 kJ/mol, measured 73.9
+dea-little-co2 heat_of_co2_30wt_372.9_K: 75.6 kJ/mol, measured 79.1
+mdea-322.5-K heat_of_co2_15wt_520kPa: 58.0 kJ/mol, measured 57.6
+mdea-322.5-K heat_of_co2_15wt_980kPa: 58.0 kJ/mol, measured 58.1
+mdea-322.5-K heat_of_co2_30wt_520kPa: 58.0 kJ/mol, measured 59.4
+ok
+test the_law_misses_other_laboratories_by_as_much_as_stated ... ln(model / measured) of the pressures over loaded amine
+  DEA  H2S fitted            : 114 points, mean -0.02, mean size 0.33
+  DEA  CO2 fitted            :  45 points, mean -0.01, mean size 0.29
+  DEA  H2S other laboratories:  41 points, mean +0.02, mean size 0.40
+  DEA  CO2 other laboratories:  40 points, mean +0.25, mean size 0.54
+  MDEA H2S fitted            :  30 points, mean +0.00, mean size 0.13
+  MDEA CO2 fitted            :  30 points, mean -0.04, mean size 0.31
+  MDEA H2S other laboratories:   6 points, mean -0.13, mean size 0.14
+  MDEA CO2 other laboratories:  10 points, mean +0.21, mean size 0.37
+  DEA below an H2S loading of 0.02: 11 points, mean -0.48
+  refused: 4 fitted points and 74 of other laboratories
+ok
+test the_solutions_heat_capacity_is_the_measured_one ... dea at 303.2 K: 114.0 J/(mol K), measured 114
+dea at 328.2 K: 119.4 J/(mol K), measured 120
+dea at 353.2 K: 124.9 J/(mol K), measured 125
+mdea at 303.2 K: 116.0 J/(mol K), measured 116
+mdea at 328.2 K: 121.9 J/(mol K), measured 122
+mdea at 353.2 K: 127.9 J/(mol K), measured 128
+ok
+test the_south_pars_figures_contradict_each_other ... moles of CO2 per mole of H2S: solvent 0.50, gas 0.93
+ok
+test units_that_cannot_work_are_refused ... forty times the gas: temperature_k 289.4020926889667 outside [298, 409]
+ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+

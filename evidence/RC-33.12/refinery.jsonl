@@ -1,0 +1,35 @@
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"hydrogen_to_oil","value":3.437277946184571}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"outlet_c","value":497.3963864486826}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"hydrogen_made_kmol_h","value":2807.644102681}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"heat_mw","value":162.54709039222223}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"outlet_c","value":824.0247489669447}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"methane_dry_percent","value":6.638521428508127}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"hydrogen_made_kmol_h","value":389.270310666}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"heat_mw","value":9.405173303055555}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"lhsv_per_h","value":2.2999999999999376}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"gas_to_oil_nm3_m3","value":165.1253980189356}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"outlet_c","value":363.65851115331736}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"sulfur_left_ppmw","value":2013.5699003706416}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"hydrogen_taken_kmol_h","value":157.746504903}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"heat_mw","value":35.83509286472222}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"sour_h2s_percent","value":4.558367610075655}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"treated_h2s_ppm","value":1.0308254630833786}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_h2s_mol_mol","value":0.34431741658693554}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_c","value":53.81214623734968}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_gap_k","value":-0.10925686378249111}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"lean_h2s_mol_mol","value":0.0017830731624370606}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"reflux_kg_kg","value":0.10793172897105294}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"acid_gas_h2s_kmol_h","value":52.582054811}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"reboiler_mw","value":5.450606355555556}
+{"unit":"NAPHTHA","feed":"naphtha","t_h":175.89999999998508,"hydrogen_kmol_h":0}
+{"unit":"SMR","feed":"natural gas and steam","t_h":12.0733660017,"hydrogen_kmol_h":2.1879}
+{"unit":"HYDROTREATER","feed":"diesel","t_h":147.79142857142455,"hydrogen_kmol_h":0}
+{"unit":"REFSEP","product":"reformate","t_h":153.27964472880714,"hydrogen_kmol_h":0}
+{"unit":"KNOCKOUT","product":"condensate","t_h":6.60997566676479,"hydrogen_kmol_h":0}
+{"unit":"PSA","product":"tail gas","t_h":22.451141721339404,"hydrogen_kmol_h":415.883300736}
+{"unit":"HEADER","product":"hydrogen","t_h":5.090651636733906,"hydrogen_kmol_h":2515.426028875}
+{"unit":"HEADER","product":"unused source","t_h":0,"hydrogen_kmol_h":0}
+{"unit":"HTSEP","product":"diesel","t_h":146.31765555828412,"hydrogen_kmol_h":0}
+{"unit":"PURGE","product":"purge gas","t_h":0.223712964774604,"hydrogen_kmol_h":110.046478833}
+{"unit":"REGENERATOR","product":"acid gas","t_h":1.7920122964056742,"hydrogen_kmol_h":0}
+{"unit":"SITE","passes":216,"retreats":5,"energy_residual_j":0,"receipt":"1c98fd455f90a7e7d55a7c6ace6ac345074a3ca6c5cb970403d81a4683724154"}
