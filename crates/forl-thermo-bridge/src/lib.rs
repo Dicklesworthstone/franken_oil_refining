@@ -206,6 +206,7 @@ pub mod gas;
 
 pub mod naphtha;
 
+pub mod records;
 pub mod reforming;
 
 pub mod water;

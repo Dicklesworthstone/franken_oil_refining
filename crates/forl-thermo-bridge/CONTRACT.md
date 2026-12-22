@@ -37,6 +37,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/naphtha.rs", "src/reforming.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

@@ -1,15 +1,19 @@
 //! Characterized L1 caloric state functions for liquid and vapor (§16.4, §55.3).
-//! Cards supply a transformed liquid enthalpy datum, two heat capacities and
-//! a latent heat at the same anchor. Evaluation is pressure independent inside
-//! the declared pressure interval. Each material outlet is evaluated after its
+//! A card built by [`CaloricCard::new`] supplies a transformed liquid enthalpy
+//! datum, two heat capacities and a latent heat at the same anchor. One built by
+//! [`CaloricCard::from_records`] carries published records instead, one for each
+//! phase that has any. Evaluation is pressure independent inside the declared
+//! pressure interval. Each material outlet is evaluated after its
 //! exact phase split, so native material quantities determine its enthalpy.
 
+use crate::records::HeatRecord;
 use crate::{
     EnergyReferenceMismatch, EnthalpyError, EnthalpyReferenceId, FormationEnthalpy,
     ResidualEnthalpy, SensibleEnthalpy, TotalEnthalpy,
 };
 use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentLayout, InventoryError, StreamInventory, TraceAccount,
+    AtomicWeights, BULK_ELEMENTS, ComponentIx, ComponentKind, ComponentLayout, InventoryError,
+    MaterialAmount, StreamInventory, TraceAccount,
 };
 use std::collections::BTreeMap;
 
@@ -27,6 +31,24 @@ pub struct CaloricDomain {
     pub maximum_pressure_pa: f64,
 }
 
+impl CaloricDomain {
+    fn check(&self) -> Result<(), CaloricError> {
+        if self.minimum_temperature_k.is_finite()
+            && self.maximum_temperature_k.is_finite()
+            && self.minimum_temperature_k > 0.0
+            && self.minimum_temperature_k <= self.maximum_temperature_k
+            && self.minimum_pressure_pa.is_finite()
+            && self.maximum_pressure_pa.is_finite()
+            && self.minimum_pressure_pa > 0.0
+            && self.minimum_pressure_pa <= self.maximum_pressure_pa
+        {
+            Ok(())
+        } else {
+            Err(CaloricError::InvalidDomain)
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct CaloricCoefficients {
     pub reference_temperature_k: f64,
@@ -38,10 +60,27 @@ pub struct CaloricCoefficients {
     pub vapor_cp_j_per_kg_k: f64,
 }
 
+/// Published enthalpies of one component. A phase without a record is refused.
+#[derive(Clone, Copy, Debug)]
+pub struct CaloricRecords {
+    /// The mass that a record's mole stands for, on the network's atomic weights.
+    pub kg_per_mol: f64,
+    pub liquid: Option<HeatRecord>,
+    pub vapor: Option<HeatRecord>,
+}
+
+// A card is `Copy` and a package holds a few dozen, so the size of the larger law does not matter.
+#[allow(clippy::large_enum_variant)]
+#[derive(Clone, Copy, Debug)]
+enum Law {
+    Affine(CaloricCoefficients),
+    Records(CaloricRecords),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct CaloricCard {
     reference: EnthalpyReferenceId,
-    coefficients: CaloricCoefficients,
+    law: Law,
     domain: CaloricDomain,
 }
 
@@ -60,6 +99,10 @@ pub enum CaloricError {
     UnknownComponent(ComponentIx),
     MissingComponent(ComponentIx),
     MissingTrace(TraceAccount),
+    /// The card has no record of this phase.
+    MissingPhase(CaloricPhase),
+    /// The component holds this element, and nobody said what heat it brings.
+    MissingElement(ComponentIx, u8),
     BoundTraceCard(ComponentIx),
     Reference(EnergyReferenceMismatch),
     Inventory(InventoryError),
@@ -70,7 +113,7 @@ pub enum CaloricError {
 impl CaloricError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::OutsideDomain => Some(106),
+            Self::OutsideDomain | Self::MissingPhase(_) => Some(106),
             Self::Reference(_) => Some(EnergyReferenceMismatch::CODE),
             Self::ArithmeticOverflow | Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
             Self::Enthalpy(EnthalpyError::Reference(_)) => Some(EnergyReferenceMismatch::CODE),
@@ -85,17 +128,7 @@ impl CaloricCard {
         coefficients: CaloricCoefficients,
         domain: CaloricDomain,
     ) -> Result<Self, CaloricError> {
-        if !(domain.minimum_temperature_k.is_finite()
-            && domain.maximum_temperature_k.is_finite()
-            && domain.minimum_temperature_k > 0.0
-            && domain.minimum_temperature_k <= domain.maximum_temperature_k
-            && domain.minimum_pressure_pa.is_finite()
-            && domain.maximum_pressure_pa.is_finite()
-            && domain.minimum_pressure_pa > 0.0
-            && domain.minimum_pressure_pa <= domain.maximum_pressure_pa)
-        {
-            return Err(CaloricError::InvalidDomain);
-        }
+        domain.check()?;
         let c = coefficients;
         if !(c.reference_temperature_k.is_finite()
             && (domain.minimum_temperature_k..=domain.maximum_temperature_k)
@@ -123,7 +156,37 @@ impl CaloricCard {
         }
         Ok(Self {
             reference,
-            coefficients,
+            law: Law::Affine(coefficients),
+            domain,
+        })
+    }
+
+    /// Published records in place of coefficients. Each phase keeps its own
+    /// range of temperature; the card's domain spans them.
+    pub fn from_records(
+        reference: EnthalpyReferenceId,
+        records: CaloricRecords,
+        [minimum_pressure_pa, maximum_pressure_pa]: [f64; 2],
+    ) -> Result<Self, CaloricError> {
+        if !(records.kg_per_mol.is_finite() && records.kg_per_mol > 0.0) {
+            return Err(CaloricError::InvalidCoefficients);
+        }
+        let ranges = || {
+            [records.liquid, records.vapor]
+                .into_iter()
+                .flatten()
+                .map(|r| r.range_k())
+        };
+        let domain = CaloricDomain {
+            minimum_temperature_k: ranges().map(|r| r[0]).fold(f64::INFINITY, f64::min),
+            maximum_temperature_k: ranges().map(|r| r[1]).fold(0.0, f64::max),
+            minimum_pressure_pa,
+            maximum_pressure_pa,
+        };
+        domain.check()?;
+        Ok(Self {
+            reference,
+            law: Law::Records(records),
             domain,
         })
     }
@@ -140,10 +203,31 @@ impl CaloricCard {
     /// References alone do not identify numerical coefficients. The consumer
     /// hashes these bytes in its own card identity; this is not qualification.
     pub fn identity_bytes(&self) -> Vec<u8> {
+        let d = self.domain;
+        let c = match &self.law {
+            Law::Affine(coefficients) => coefficients,
+            Law::Records(records) => {
+                let mut bytes = b"forl.caloric-card.records.v1".to_vec();
+                bytes.extend_from_slice(self.reference.0.as_bytes());
+                for value in [
+                    records.kg_per_mol,
+                    d.minimum_pressure_pa,
+                    d.maximum_pressure_pa,
+                ] {
+                    bytes.extend_from_slice(&value.to_bits().to_le_bytes());
+                }
+                for record in [records.liquid, records.vapor] {
+                    let numbers: Vec<_> = record.iter().flat_map(HeatRecord::numbers).collect();
+                    bytes.extend_from_slice(&(numbers.len() as u64).to_le_bytes());
+                    for number in numbers {
+                        bytes.extend_from_slice(&number.to_bits().to_le_bytes());
+                    }
+                }
+                return bytes;
+            }
+        };
         let mut bytes = b"forl.caloric-card.provisional.v1".to_vec();
         bytes.extend_from_slice(self.reference.0.as_bytes());
-        let c = self.coefficients;
-        let d = self.domain;
         for value in [
             c.reference_temperature_k,
             c.liquid_reference_j_per_kg,
@@ -173,16 +257,34 @@ impl CaloricCard {
         {
             return Err(CaloricError::OutsideDomain);
         }
-        let c = self.coefficients;
-        let (cp, latent) = match phase {
-            CaloricPhase::Liquid => (c.liquid_cp_j_per_kg_k, 0.0),
-            CaloricPhase::Vapor => (c.vapor_cp_j_per_kg_k, c.vaporization_at_reference_j_per_kg),
+        let (terms, cp) = match &self.law {
+            Law::Affine(c) => {
+                let (cp, latent) = match phase {
+                    CaloricPhase::Liquid => (c.liquid_cp_j_per_kg_k, 0.0),
+                    CaloricPhase::Vapor => {
+                        (c.vapor_cp_j_per_kg_k, c.vaporization_at_reference_j_per_kg)
+                    }
+                };
+                let sensible = cp * (temperature_k - c.reference_temperature_k);
+                ([c.liquid_reference_j_per_kg, sensible, latent], cp)
+            }
+            Law::Records(r) => {
+                let record = match phase {
+                    CaloricPhase::Liquid => r.liquid,
+                    CaloricPhase::Vapor => r.vapor,
+                }
+                .ok_or(CaloricError::MissingPhase(phase))?;
+                // As above, the first term belongs to the liquid where there is one and the last is what boiling adds.
+                let formation = record.formation();
+                let base = r.liquid.map_or(formation, |liquid| liquid.formation());
+                let per_kg = |joules: f64| joules / r.kg_per_mol;
+                let sensible = record.enthalpy(temperature_k)? - formation;
+                (
+                    [base, sensible, formation - base].map(per_kg),
+                    per_kg(record.heat_capacity(temperature_k)?),
+                )
+            }
         };
-        let terms = [
-            c.liquid_reference_j_per_kg,
-            cp * (temperature_k - c.reference_temperature_k),
-            latent,
-        ];
         if terms.iter().any(|term| !term.is_finite()) {
             return Err(CaloricError::ArithmeticOverflow);
         }
@@ -265,6 +367,8 @@ pub struct CaloricPackage {
     reference: EnthalpyReferenceId,
     components: BTreeMap<ComponentIx, CaloricCard>,
     free_traces: BTreeMap<TraceAccount, CaloricCard>,
+    /// J per mole of each of [`BULK_ELEMENTS`] that a cut holds.
+    bound: BTreeMap<ComponentIx, [Option<f64>; BULK_ELEMENTS.len()]>,
 }
 
 impl CaloricPackage {
@@ -301,7 +405,41 @@ impl CaloricPackage {
             reference,
             components,
             free_traces,
+            bound: BTreeMap::new(),
         })
+    }
+
+    /// Give a cut its heat of formation by the elements it holds, on top of its
+    /// card. A card is per kilogram, so on its own it would put the heat of a
+    /// reaction that trades sulfur for hydrogen at the ratio of their masses.
+    /// An element that is present and not listed is refused.
+    pub fn with_bound_elements(
+        mut self,
+        layout: &ComponentLayout,
+        component: ComponentIx,
+        joules_per_mol: &[(u8, f64)],
+    ) -> Result<Self, CaloricError> {
+        if *layout.digest().as_bytes() != self.layout {
+            return Err(CaloricError::Inventory(InventoryError::LayoutMismatch));
+        }
+        match layout.slots().iter().find(|slot| slot.0 == component) {
+            None => return Err(CaloricError::UnknownComponent(component)),
+            Some((_, ComponentKind::DefinedSpecies { .. })) => {
+                return Err(CaloricError::Inventory(InventoryError::ComponentKind(
+                    component,
+                )));
+            }
+            Some(_) => {}
+        }
+        let mut row = [None; BULK_ELEMENTS.len()];
+        for &(z, joules) in joules_per_mol {
+            match BULK_ELEMENTS.iter().position(|&e| e == z) {
+                Some(i) if joules.is_finite() && row[i].is_none() => row[i] = Some(joules),
+                _ => return Err(CaloricError::InvalidCoefficients),
+            }
+        }
+        self.bound.insert(component, row);
+        Ok(self)
     }
 
     pub fn reference(&self) -> EnthalpyReferenceId {
@@ -346,6 +484,15 @@ impl CaloricPackage {
             bytes.extend_from_slice(&(identity.len() as u64).to_le_bytes());
             bytes.extend_from_slice(&identity);
         }
+        for (component, row) in &self.bound {
+            bytes.extend_from_slice(b"bound");
+            bytes.extend_from_slice(&component.0.to_le_bytes());
+            for joules in row {
+                // No admitted value is NaN, so it can stand for an element that is not listed.
+                let value = joules.unwrap_or(f64::NAN);
+                bytes.extend_from_slice(&value.to_bits().to_le_bytes());
+            }
+        }
         bytes
     }
 
@@ -361,6 +508,27 @@ impl CaloricPackage {
         pressure_pa: f64,
         phase: CaloricPhase,
     ) -> Result<CaloricEvaluation, CaloricError> {
+        self.evaluate_mixed(
+            layout,
+            inventory,
+            weights,
+            temperature_k,
+            pressure_pa,
+            |_| phase,
+        )
+    }
+
+    /// The same for a stream of liquid and vapor in one pipe, at one temperature.
+    /// `phase` is asked with `None` for the free traces.
+    pub fn evaluate_mixed(
+        &self,
+        layout: &ComponentLayout,
+        inventory: &StreamInventory,
+        weights: &AtomicWeights,
+        temperature_k: f64,
+        pressure_pa: f64,
+        phase: impl Fn(Option<ComponentIx>) -> CaloricPhase,
+    ) -> Result<CaloricEvaluation, CaloricError> {
         if *layout.digest().as_bytes() != self.layout
             || inventory.layout_digest() != layout.digest()
         {
@@ -375,15 +543,16 @@ impl CaloricPackage {
         }
         let mut terms: [Sum; 3] = std::array::from_fn(|_| Sum::default());
         let mut capacity = Sum::default();
-        let mut add = |card: &CaloricCard, mass_fg: i128| -> Result<(), CaloricError> {
-            let mass_kg = mass_fg as f64 / 1_000_000_000_000_000_000.0;
-            let (specific, cp) = card.terms(temperature_k, pressure_pa, phase)?;
-            for (total, h) in terms.iter_mut().zip(specific) {
-                total.add(mass_kg * h);
-            }
-            capacity.add(mass_kg * cp);
-            Ok(())
-        };
+        let mut add =
+            |card: &CaloricCard, mass_fg: i128, phase: CaloricPhase| -> Result<(), CaloricError> {
+                let mass_kg = mass_fg as f64 / 1_000_000_000_000_000_000.0;
+                let (specific, cp) = card.terms(temperature_k, pressure_pa, phase)?;
+                for (total, h) in terms.iter_mut().zip(specific) {
+                    total.add(mass_kg * h);
+                }
+                capacity.add(mass_kg * cp);
+                Ok(())
+            };
         for (component, mass) in inventory
             .cut_masses_fg(layout, weights)
             .map_err(CaloricError::Inventory)?
@@ -392,7 +561,7 @@ impl CaloricPackage {
                 .components
                 .get(&component)
                 .ok_or(CaloricError::MissingComponent(component))?;
-            add(card, mass)?;
+            add(card, mass, phase(Some(component)))?;
         }
         for (&trace, &amount) in inventory.traces() {
             if matches!(trace, TraceAccount::OrganicChlorine(_)) {
@@ -410,7 +579,21 @@ impl CaloricPackage {
                 weights
                     .mass_fg(&elements)
                     .map_err(CaloricError::Inventory)?,
+                phase(None),
             )?;
+        }
+        for (&component, row) in &self.bound {
+            let Some(MaterialAmount::Attributed { bulk_umol, .. }) =
+                inventory.rows().get(&component)
+            else {
+                continue;
+            };
+            for ((&umol, joules), z) in bulk_umol.iter().zip(row).zip(BULK_ELEMENTS) {
+                if umol != 0 {
+                    let joules = joules.ok_or(CaloricError::MissingElement(component, z))?;
+                    terms[0].add(umol as f64 / 1e6 * joules);
+                }
+            }
         }
         let mut total = Sum::default();
         for term in &terms {
@@ -439,5 +622,50 @@ impl CaloricPackage {
             unrounded_j,
             rounding_residual_j: rounded as f64 - unrounded_j,
         })
+    }
+
+    /// The temperature inside `range_k` at which a stream holds this enthalpy.
+    /// Enthalpy rises with temperature, so there is at most one. A stream that
+    /// is hotter or colder than the range is refused.
+    #[allow(clippy::too_many_arguments)]
+    pub fn temperature(
+        &self,
+        layout: &ComponentLayout,
+        inventory: &StreamInventory,
+        weights: &AtomicWeights,
+        enthalpy_j: f64,
+        pressure_pa: f64,
+        range_k: [f64; 2],
+        phase: impl Fn(Option<ComponentIx>) -> CaloricPhase,
+    ) -> Result<f64, CaloricError> {
+        let excess = |kelvin: f64| {
+            self.evaluate_mixed(layout, inventory, weights, kelvin, pressure_pa, &phase)
+                .map(|found| (found.unrounded_j - enthalpy_j, found.heat_capacity_j_per_k))
+        };
+        let [mut low, mut high] = range_k;
+        if !(excess(low)?.0 <= 0.0 && excess(high)?.0 >= 0.0) {
+            return Err(CaloricError::OutsideDomain);
+        }
+        let mut kelvin = 0.5 * (low + high);
+        // Newton's step where it stays between the two bounds, else their middle.
+        for _ in 0..64 {
+            let (over, capacity) = excess(kelvin)?;
+            if over > 0.0 {
+                high = kelvin;
+            } else {
+                low = kelvin;
+            }
+            let newton = kelvin - over / capacity;
+            let next = if newton > low && newton < high {
+                newton
+            } else {
+                0.5 * (low + high)
+            };
+            if (next - kelvin).abs() <= 1e-10 * kelvin {
+                return Ok(next);
+            }
+            kelvin = next;
+        }
+        Ok(kelvin)
     }
 }

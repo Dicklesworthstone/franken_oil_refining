@@ -11,10 +11,8 @@
 //! Every paraffin is the straight one. All are ideal gases, and enthalpies include the heats of formation.
 
 use crate::gas::{GasData, GasError};
-use forl_qty::det;
+use crate::records::{GAS_CONSTANT, HeatRecord, Span, Terms as Record, blend, enthalpy_over_r};
 
-/// Joules per mole and kelvin.
-const GAS_CONSTANT: f64 = 8.314_462_618;
 /// The records and FrankenSim's lower polynomials meet in this range.
 pub const TEMPERATURE_RANGE_K: [f64; 2] = [300.0, 1000.0];
 
@@ -66,9 +64,7 @@ impl Lump {
     }
 }
 
-/// `a1` to `a7` and `b1` of a NASA nine-term record between 300 and 1000 K.
-type Record = [f64; 8];
-
+// Records between 300 and 1000 K.
 const BUTANE: Record = [
     -3.17587254e5,
     6.17633182e3,
@@ -162,10 +158,42 @@ const ETHYLBENZENE: Record = [
 
 /// Joules per mole.
 fn enthalpy(record: &Record, kelvin: f64) -> f64 {
-    let [a1, a2, a3, a4, a5, a6, a7, b1] = *record;
-    let t = kelvin;
-    let series = a3 + t * (a4 / 2.0 + t * (a5 / 3.0 + t * (a6 / 4.0 + t * a7 / 5.0)));
-    GAS_CONSTANT * (a2 * det::ln(t) - a1 / t + t * series + b1)
+    GAS_CONSTANT * enthalpy_over_r(record, kelvin)
+}
+
+/// What a naphthene's record has over that of its aromatic.
+pub(crate) fn ring() -> Record {
+    blend([(1.0, &CYCLOHEXANE), (-1.0, &BENZENE)])
+}
+
+/// One lump as a gas, from the same records as [`NaphthaGas`].
+pub fn vapor(gas: &GasData, lump: Lump) -> Result<HeatRecord, GasError> {
+    let aromatic = |n: u8| match n {
+        6 => BENZENE,
+        _ => {
+            let more = f64::from(n) - 7.0;
+            blend([(1.0 - more, &TOLUENE), (more, &ETHYLBENZENE)])
+        }
+    };
+    let terms = match lump {
+        Lump::Hydrogen => return gas.record("H2"),
+        Lump::Paraffin(n @ 1..=3) => return gas.record(LIGHT[usize::from(n)]),
+        Lump::Paraffin(4) => BUTANE,
+        Lump::Paraffin(5) => PENTANE,
+        Lump::Paraffin(6) => HEXANE,
+        Lump::Paraffin(n @ 7..=10) => {
+            let more = f64::from(n) - 7.0;
+            blend([(1.0 - more, &HEPTANE), (more, &OCTANE)])
+        }
+        Lump::Aromatic(n @ 6..=10) => aromatic(n),
+        Lump::Naphthene(n @ 6..=10) => blend([(1.0, &aromatic(n)), (1.0, &ring())]),
+        _ => return Err(GasError::UnknownSpecies(format!("{lump:?}"))),
+    };
+    let span = Span {
+        range_k: TEMPERATURE_RANGE_K,
+        terms,
+    };
+    HeatRecord::new(span, None).map_err(|_| GasError::Refused(format!("{lump:?} has no record")))
 }
 
 const NODES: [f64; 6] = [300.0, 440.0, 580.0, 720.0, 860.0, 1000.0];
