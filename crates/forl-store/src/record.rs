@@ -33,6 +33,7 @@ pub enum Body {
     Cas(CasRef),
 }
 
+#[allow(clippy::large_enum_variant, reason = "almost every entry is Data, the large variant")]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Entry {
     Data { meta: Metadata, body: Body },

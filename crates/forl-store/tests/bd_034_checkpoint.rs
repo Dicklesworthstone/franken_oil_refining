@@ -70,7 +70,7 @@ fn mmr_inclusion_proofs_hold_across_all_sizes_and_reject_tampering() {
 
         let root = mmr.root();
         // Verify inclusion proof for first, middle, and latest leaf at every size.
-        for &target in &[1u64, (seq + 1) / 2, seq] {
+        for &target in &[1u64, seq.div_ceil(2), seq] {
             let proof = mmr
                 .prove(target, digests[(target - 1) as usize])
                 .expect("valid inclusion proof");

@@ -10,6 +10,10 @@ const HEADER_DOMAIN: &str = "forl.frame-length.v1";
 pub(crate) const MAX_RECORD: usize = 8 * 1024 * 1024;
 const MAGIC: &[u8; 4] = b"FRL1";
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a value lives for one step; boxing would only add an allocation"
+)]
 pub(crate) enum Frame {
     Record(LogRecord, u64),
     Partial,
