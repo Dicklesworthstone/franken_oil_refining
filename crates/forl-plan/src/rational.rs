@@ -77,6 +77,10 @@ impl Wide {
     }
 }
 
+#[allow(
+    clippy::should_implement_trait,
+    reason = "these return a Result: the operator traits cannot refuse an overflow"
+)]
 impl Q {
     pub const ZERO: Self = Self::integer(0);
     pub const ONE: Self = Self::integer(1);
