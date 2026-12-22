@@ -133,7 +133,7 @@ A Property tests: ±292.27-year range; overflow, a non-integral fixed period and
 
 @ types_ref | 0 | types_id lockadr | refusal gate | id=31
 T `RefusalCode` and `registries/refusals.toml` with generated catalogue (§60.9)
-A Rows carry code, key, class, exit, owner, typed `fix`, status. Lint (INV-OWN-07) fails on: an unregistered code in source; reissue of retired 507 or of alias 604, 708, 811; a `fix` that clamps; an exit outside the family rule without a listed exception. Round-trip 702 subcase overrides and preserve the base exit 2; registries enforce listed family exceptions. Prove 214/215/719/927 names resolve, with a typed fix and owner each. Round-trip the 201, 211, 212, 302, 403, 405 (`simulate_skipped_with_effect`, `loss_matrix_unsimulated`) and 106 (`credit_price_outside_domain`) subcases and their typed remedies; each entrant remedy resolves to the installed verb for its phase.
+A Rows carry code, key, class, exit, owner, typed `fix`, status. Lint (INV-OWN-07) fails on: an unregistered code in source; reissue of retired 507 or of alias 604, 708, 811; a `fix` that clamps; an exit outside the family rule without a listed exception. Round-trip 702 subcase overrides and preserve the base exit 2; registries enforce listed family exceptions. Prove 214/215/719/927 names resolve, with a typed fix and owner each. Round-trip the 201, 211, 212, 302, 403, 405 (`simulate_skipped_with_effect`, `loss_matrix_unsimulated`) and 106 (`credit_price_outside_domain`) subcases and their typed remedies.
 
 @ registry | 1 | types_ref own | e2e | id=32
 T `forl-registry`: bytes-in, typed-out registry parsers and compiled owner-ruling lint (FE-02)

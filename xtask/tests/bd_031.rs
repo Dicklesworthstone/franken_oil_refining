@@ -617,22 +617,20 @@ fn subcase_table(plan: &str) -> (Vec<&str>, Vec<&str>) {
 
 /// BD-031: "Every other §60.9 P1 row is registered with its raisers, exit and fix". Reads §60.9's P1 table, from the
 /// `extent_drives_species_negative` row to the table's end, and requires each key under its code with the table's
-/// class and exit, every crate its Raised-by cell names among its raisers, and the remedy its Fix cell names. One row
-/// is not registered: `planner_fitted_at_truth_theta`, whose raiser ("the battery evaluator") names no crate.
+/// class and exit, every crate its Raised-by cell names among its raisers, and the remedy its Fix cell names.
 #[test]
 fn every_section_60_9_p1_row_is_registered() {
-    const UNREGISTERED: [&str; 1] = ["planner_fitted_at_truth_theta"];
     let plan = plan_part_ix();
     let (_, p1) = subcase_table(&plan);
-    let (checked, wrong) = check_subcase_rows(&p1, &UNREGISTERED);
+    let (checked, wrong) = check_subcase_rows(&p1, &[]);
     log(
         "every_section_60_9_p1_row_is_registered",
         "plan",
         None,
-        json!({"checked": checked.len(), "unregistered": UNREGISTERED, "wrong": wrong}),
+        json!({"checked": checked.len(), "wrong": wrong}),
     );
     assert!(wrong.is_empty(), "{wrong:#?}");
-    assert!(checked.len() >= 68, "{checked:?}");
+    assert!(checked.len() >= 69, "{checked:?}");
     assert!(checked.iter().any(|k| k == "601/same_machine_rehash"));
 }
 

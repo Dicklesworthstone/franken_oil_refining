@@ -1,6 +1,4 @@
 {
   "about": "Failures on main that RC-02 owns, as measured on 2026-12-22. rc_01_main_builds.sh fails on any other failure. Remove a row when its test passes; never add one to make a run pass.",
-  "known": [
-    {"crate": "xtask", "target": "bd_031", "test": "live_tree_registration_is_clean", "owner": "RC-08", "why": "11 forl-world refusal sites wait for the owner's ruling"}
-  ]
+  "known": []
 }

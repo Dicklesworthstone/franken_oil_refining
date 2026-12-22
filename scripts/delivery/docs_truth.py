@@ -83,8 +83,10 @@ def statement_rows(root, texts):
     yield row("README.md", "registries/gates.toml exists", "grep -c '[[gate]]' registries/gates.toml",
               gates > 0 and "until BD-086 creates `registries/gates.toml`" not in readme, f"{gates} gates")
     waiting = len(json.loads((root / RAISERS).read_text(encoding="utf-8"))["raisers"])
-    yield row("README.md", "lint refusals: the number of open sites", f"count the raisers in {RAISERS}",
-              f"it reported {waiting} sites" in readme and "at 93 sites" not in readme, f"{waiting} sites; rc_02_workspace_lints.sh holds the list to the lint")
+    said = f"it reported {waiting} sites" if waiting else "It passes on the live tree since the owner's ruling"
+    yield row("README.md", "lint refusals: the open sites", f"count the raisers in {RAISERS}",
+              said in readme and "at 93 sites" not in readme and (waiting or "on the live tree: on" not in readme),
+              f"{waiting} sites; rc_02_workspace_lints.sh holds the list to the lint")
     index = root / "forecasts/wk0/wpsr_releases.jsonl"
     resolved = index.is_file() and any(json.loads(x)["target_week"] == "2026-12-11"
                                        for x in index.read_text(encoding="utf-8").splitlines())

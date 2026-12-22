@@ -62,10 +62,10 @@ class DocsTruth(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_a_wrong_count_of_open_refusal_sites_is_reported(self):
-        self.change("README.md", "it reported 11 sites", "it reported 25 sites")
+        self.change("README.md", "It passes on the live tree since", "It fails on the live tree: on 2026-12-22 it reported 25 sites, before")
         code, out, _ = self.run_check()
         self.assertEqual(code, 8)
-        self.assertIn("the number of open sites", out)
+        self.assertIn("lint refusals: the open sites", out)
 
     def test_a_missing_path_is_reported_with_its_line(self):
         self.change("AGENTS.md", "`registries/gates.toml`", "`registries/no_such_table.toml`")

@@ -616,3 +616,20 @@ ceiling_kloc = 23.0
 by_phase = { WK0 = 14.0, M0 = 6.0 }
 charter = "xtask/CONTRACT.md"
 justification = "Ceremony-capped crate (§60.3 cap); measured WK0 workspace lint suite (~17.7 kLOC) subject to the binding 15% combined vv+xtask workspace cap (G-VV-RGR-09)."
+
+# Owner-approved amendments (§60.8 item 3; ADR-030). The 15% ceremony cap is unchanged.
+[[amendment]]
+id = "BUDGET-AMEND-001"
+crate = "forl-registry"
+new_scope = "typed loaders for every registries/*.toml file and the compiled Day-1 owner-ruling check"
+gate_served = "G-WS-01"
+new_planned_kloc = 11.0
+owner_approval_role = "owner"
+
+[[amendment]]
+id = "BUDGET-AMEND-002"
+crate = "xtask"
+new_scope = "refusal, scope, close-reason and remedy-route lints, archive verification and the push gate (RC-03)"
+gate_served = "G-WS-01"
+new_planned_kloc = 24.0
+owner_approval_role = "owner"
