@@ -2037,6 +2037,7 @@ plan_text = "§60.9: | `check_licence_no_fit` | 509 derived_redistribution_prohi
 [[subcase]]
 code = 510
 key = "assay"
+raised_by = [{ crate = "forl-observe", phase = "M1" }]
 plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
@@ -2049,12 +2050,13 @@ plan_text = "§60.9: | `exercise_on_unrevealed_info` | 510 lookahead_violation |
 [[subcase]]
 code = 510
 key = "gym_read"
+raised_by = [{ crate = "forl-observe", phase = "M1" }]
 plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510
 key = "observation"
-raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }, { crate = "forl-world", phase = "M1" }]
+raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-ingest", phase = "M0" }, { crate = "forl-world", phase = "M1" }]
 plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
@@ -2073,6 +2075,7 @@ plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay
 [[subcase]]
 code = 510
 key = "rule_edition"
+raised_by = [{ crate = "forl-observe", phase = "M1" }]
 plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]

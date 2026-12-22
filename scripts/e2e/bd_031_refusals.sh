@@ -48,12 +48,19 @@ fail() {
 }
 
 # run STEP LOG CMD...: run CMD with its command line, revision and budget first in $OUT/LOG; return its exit code.
+# A whole test target gets the header a close needs (`xtask lint close-reasons`), with its other arguments on the next
+# line. A filtered run keeps its full command, so it can never stand for the whole target.
 run() {
-  local log="$OUT/$2"
+  local log="$OUT/$2" command rest=""
   shift 2
   LOGS+=("$log")
+  command="$*"
+  if [ "$1 $2" = "cargo test" ] && [ "${10:---}" = "--" ]; then
+    command="${*:1:6}" rest="${*:7}"
+  fi
   {
-    echo "# command: $*"
+    echo "# command: $command"
+    [ -z "$rest" ] || echo "# arguments: $rest"
     echo "# revision: $REVISION; host: $TRIPLE; budget: $FORL_JOB_CORES cores, $FORL_JOB_MEM_GB GB, $FORL_JOB_WALL_MIN min"
     "$@" 2>&1
   } | scrub > "$log"

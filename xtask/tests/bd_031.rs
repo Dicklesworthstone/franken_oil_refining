@@ -579,7 +579,7 @@ fn check_subcase_rows(rows: &[&str], unregistered: &[&str]) -> (Vec<String>, Vec
                 .map(|s| s.to_string())
                 .collect();
             let named = key_crates(cells[4], &keys, i);
-            if !named.is_subset(&raisers) {
+            if named != raisers {
                 wrong.push(format!(
                     "{code}/{key}: §60.9 names {named:?}, registered {raisers:?}"
                 ));
@@ -790,6 +790,14 @@ fn every_section_60_9_row_follows_its_owner_cell() {
             "§62.7's lock preflight lives in forl-wire (X2-E7)",
         ),
     ];
+    // A crate that the cell limits to one subcase ("forl-claim (`registration`, …)") raises no other subcase of the
+    // Key cell, except this one.
+    const OUTSIDE_LIMIT: [(u16, &str, &str, &str); 1] = [(
+        510,
+        "observation",
+        "forl-ingest",
+        "a read whose every observed vintage arrives after the cutoff (§49.6; BD-062)",
+    )];
     // The cell names the family owner first, then says that Market never raises 802 and forl-arena emits it.
     const OWNER: [(u16, &str); 1] = [(802, "forl-arena")];
     let catalogue = forl_types::refusal_catalogue().expect("the generated catalogue validates");
@@ -804,6 +812,7 @@ fn every_section_60_9_row_follows_its_owner_cell() {
         .collect();
     let plan = plan_part_ix();
     let (mut rows, mut used, mut wrong) = (0, BTreeSet::new(), Vec::new());
+    let (mut limits, mut used_limit) = (0, BTreeSet::new());
     for line in plan
         .lines()
         .skip_while(|l| !l.starts_with("| Code | Key | Class | Exit | Owner |"))
@@ -825,7 +834,45 @@ fn every_section_60_9_row_follows_its_owner_cell() {
                     .iter()
                     .any(|s| s.raised_by.is_some_and(|x| x.contains(&k)))
         };
+        let limited: Vec<(&str, &str)> = cells[4]
+            .match_indices(" (`")
+            .filter_map(|(at, open)| {
+                let name = cells[4][..at].rsplit([' ', ';', ',']).next()?;
+                let key = cells[4][at + open.len()..].split('`').next()?;
+                known.contains(name).then_some((name, key))
+            })
+            .collect();
         for r in &here {
+            for s in &r.subcases {
+                if !cells[1].contains(&format!("`{}`", s.key)) {
+                    continue;
+                }
+                for k in s.raised_by.unwrap_or(r.raised_by) {
+                    let only: Vec<&str> = limited
+                        .iter()
+                        .filter(|(n, key)| n == k && r.subcases.iter().any(|x| x.key == *key))
+                        .map(|(_, key)| *key)
+                        .collect();
+                    if only.is_empty() {
+                        continue;
+                    }
+                    limits += 1;
+                    if only.contains(&s.key) {
+                        continue;
+                    }
+                    if OUTSIDE_LIMIT
+                        .iter()
+                        .any(|(c, key, x, _)| (*c, *key, *x) == (r.code, s.key, *k))
+                    {
+                        used_limit.insert((r.code, s.key, *k));
+                    } else {
+                        wrong.push(format!(
+                            "{}/{}: {k} raises it, §60.9 limits {k} to {only:?}",
+                            r.code, s.key
+                        ));
+                    }
+                }
+            }
             rows += 1;
             let shared = here.len() > 1;
             let owner_ok = OWNER.contains(&(r.code, r.owner))
@@ -872,7 +919,8 @@ fn every_section_60_9_row_follows_its_owner_cell() {
         "every_section_60_9_row_follows_its_owner_cell",
         "plan",
         None,
-        json!({"rows": rows, "outside": OUTSIDE, "owner": OWNER, "wrong": wrong}),
+        json!({"rows": rows, "limits": limits, "outside": OUTSIDE, "outside_limit": OUTSIDE_LIMIT, "owner": OWNER,
+            "wrong": wrong}),
     );
     assert!(wrong.is_empty(), "{wrong:#?}");
     assert_eq!(
@@ -885,6 +933,12 @@ fn every_section_60_9_row_follows_its_owner_cell() {
         OUTSIDE.len(),
         "an exception that nothing uses is dropped: {used:?}"
     );
+    assert_eq!(
+        used_limit.len(),
+        OUTSIDE_LIMIT.len(),
+        "an exception that nothing uses is dropped: {used_limit:?}"
+    );
+    assert!(limits > 0, "no Owner cell limits a crate to a subcase");
 }
 
 /// The test plan's raiser cases, as a source tree written for this run: the crates §60.9 registers pass, and the ones
