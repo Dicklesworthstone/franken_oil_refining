@@ -14,7 +14,7 @@ Project-local agent instructions for `franken_oil_refining`. Machine-level safet
   2. `(cd planning/plan_parts && python3 check_beads.py)` (it reads the parts from the current folder)
   3. `(cd planning/plan_parts && python3 check_gates.py)` (the same)
   4. `python3 planning/plan_parts/assemble.py`
-  5. `python3 planning/beads_conversion/export_beads.py`
+  5. `python3 -I planning/beads_conversion/export_beads.py planning/plan_parts/gen_partXI planning/beads_conversion/beads_export.json`
   6. `python3 planning/beads_conversion/check_br.py`
 - **Split epics (check G7):** any bead blocking on a split epic must also block on its last child (`BD-nnn.k`).
 - **Binding rulings** live in `planning/beads_conversion/logs/*_rulings_*.md`, `planning/beads_conversion/logs/P1_lead_decisions.md`, and `planning/plan_parts/LEAD_INTEGRATION_LOG.md`. Never forge or silently override `OPEN-OWN-*` / `OPEN-DATA-*` / `OPEN-R1-*` rulings (`Default` stays `Default` until an owner ADR lands).
@@ -49,7 +49,7 @@ Run via `cargo run --locked -p xtask -- ...` on an `rch` worker:
 - `xtask lint --list` — prints the full workspace-lint roster with owner bead status.
 - `xtask lint refusals` — INV-OWN-07 code, subcase, raiser, and generated-catalogue freshness check.
 - `xtask lint registries` — `forl-registry` typed load check plus compiled Day-1 owner-ruling lint.
-- `xtask lint fix-routes --verbs <table>` — every refusal remedy resolves to its §60.9 route for the phase it is raised in (BD-031; `registries/verbs.toml` arrives with BD-196, so pass a table until then).
+- `xtask lint fix-routes --verbs <table>` — every refusal remedy resolves to its §60.9 route for the phase it is raised in (BD-031; human acts come from `registries/human_acts.toml`; `registries/verbs.toml` arrives with BD-196, so pass a table until then). Five findings are open for the owner (ADR-030).
 - `xtask lint close-reasons` — verifies every closed bead's typed reason, evidence triple, close-time receipt, and open-blocker invariant.
 - `xtask lint gates` — L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (`BD-086`).
 - `xtask lint wip` — rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (`BD-037`).

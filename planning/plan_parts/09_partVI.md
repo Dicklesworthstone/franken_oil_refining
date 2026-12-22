@@ -1353,12 +1353,22 @@ Software prepares; a human with the required role performs the act. A row's `del
 | HA-STOP-WORK (new; a right, not a request) | operator shutdown and employee stop-work | 8 CCR 5189.1(q)(5)(A) (C099, C100) | US-CA (site policy elsewhere) | any employee | all; INV-WAR-13 |
 | HA-CAPEX-APPROVE (R3-cc_B-10) | capital appropriation inside a delegated tier | company DoA [U per company] | all | DoA holder for the tier (site_policy) | DC-CAPEX; `StageGate.human_act` |
 | HA-BOARD-RESOLUTION (R3-cc_B-10) | board approval of appropriations above the DoA tier, acquisitions, divestitures, closures and conversions | corporate law and bylaws [U] | all | board of directors (**none**) | DC-CAPEX |
+| HA-OWNER-RULING (ADR-030) | owner ruling | §69.2: an open owner question closes only by a recorded ruling with its ADR | all | project owner | refusal remedies; `FORL-REF-301`, `FORL-REF-304` |
+| HA-COUNSEL-REVIEW (ADR-030) | counsel review | §47.5, §66.9 GRD-CONDUCT-01; OPEN-MKT-10 | all | counsel | refusal remedies; `FORL-REF-301` |
+| HA-TOKEN-PRESENT (ADR-030) | present a valid human token | §63.3: a token or session certificate is a human credential | all | the human the token names | refusal remedies; `FORL-REF-303` |
+| HA-ROW-REATTEST (ADR-030) | re-attest the HA row | §44.7, §44.8: an effect relies only on an act row that is current | all | the row's own role | refusal remedies; `FORL-REF-304` |
+| HA-SUSPENSION-RELEASE (ADR-030) | lift kill or suspension or obtain human release | §45: a killed or suspended class returns only by a human's act; KILL-WAR-E adds an independent review; the plan names no role [U] | all | releasing role [U] | refusal remedies; `FORL-REF-307` |
+| HA-SOD-WITNESS (ADR-030) | present an independent SoD witness | INV-WAR-7; §45.2 step 6 | all | SoD witness, neither preparer nor signer | refusal remedies; `FORL-REF-308` |
+| HA-POLICY-ACTIVATE (ADR-030) | activation | §45.11: activation needs a human acknowledgement from the site; the plan names no role [U] | all | acknowledging role at the site [U] | refusal remedies; `FORL-REF-312` |
+| HA-REGULATED-SIGN (ADR-030) | named human signatory performs the regulated act | §44.2, §44.8: software never attests | all | the signatory that the regulated act's own row names | refusal remedies; `FORL-REF-408` |
+| HA-SANCTIONS-REVIEW (ADR-030) | sanctions review | §29, §30.7; the plan names no role [U] | all | sanctions reviewer [U] | refusal remedies; `FORL-REF-813` |
 
 **Selectors (DESIGN; P1 S2 G03 I24, I25).** Act jurisdictions are typed selectors: `all`; `US` (US-federal and every
 state); `CA` (CA-federal and every province); `US-CA` and `CA-federal` exact; `per carrier` is [U] until the carrier
 row names it, and is read as every jurisdiction its classes apply to. A parenthetical such as "(site policy
 elsewhere)" is a note, not a selector. Class selectors are the closed set {promotions, every E-lane class, every
-P-lane class, every A2 class, all}; any other Classes token must be a registered class id. An out-of-grammar token
+P-lane class, every A2 class, all, refusal remedies}. `refusal remedies` covers no class: the row is the human step that a
+§60.9 remedy names, and the Act cell is that remedy's text (ADR-030); any other Classes token must be a registered class id. An out-of-grammar token
 refuses the row at load (902 `registry_load_rejected`).
 
 - **Certification packs (C087 VER).** An agent-drafted package for any Band B act traces every fact to a Claim with

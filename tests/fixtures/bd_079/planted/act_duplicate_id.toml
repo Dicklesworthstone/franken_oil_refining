@@ -364,6 +364,141 @@ classes = ["DC-CAPEX"]
 classes_text = "DC-CAPEX"
 
 [[act]]
+id = "HA-OWNER-RULING"
+cell = "HA-OWNER-RULING (ADR-030)"
+act = "owner ruling"
+rule = "§69.2: an open owner question closes only by a recorded ruling with its ADR"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "project owner"
+role_text = "project owner"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-301`, `FORL-REF-304`"
+classes_note = "`FORL-REF-301`, `FORL-REF-304`"
+refusals = [301, 304]
+
+[[act]]
+id = "HA-COUNSEL-REVIEW"
+cell = "HA-COUNSEL-REVIEW (ADR-030)"
+act = "counsel review"
+rule = "§47.5, §66.9 GRD-CONDUCT-01; OPEN-MKT-10"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "counsel"
+role_text = "counsel"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-301`"
+classes_note = "`FORL-REF-301`"
+refusals = [301]
+
+[[act]]
+id = "HA-TOKEN-PRESENT"
+cell = "HA-TOKEN-PRESENT (ADR-030)"
+act = "present a valid human token"
+rule = "§63.3: a token or session certificate is a human credential"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "the human the token names"
+role_text = "the human the token names"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-303`"
+classes_note = "`FORL-REF-303`"
+refusals = [303]
+
+[[act]]
+id = "HA-ROW-REATTEST"
+cell = "HA-ROW-REATTEST (ADR-030)"
+act = "re-attest the HA row"
+rule = "§44.7, §44.8: an effect relies only on an act row that is current"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "the row's own role"
+role_text = "the row's own role"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-304`"
+classes_note = "`FORL-REF-304`"
+refusals = [304]
+
+[[act]]
+id = "HA-SUSPENSION-RELEASE"
+cell = "HA-SUSPENSION-RELEASE (ADR-030)"
+act = "lift kill or suspension or obtain human release"
+rule = "§45: a killed or suspended class returns only by a human's act; KILL-WAR-E adds an independent review; the plan names no role [U]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "releasing role [U]"
+role_text = "releasing role [U]"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-307`"
+classes_note = "`FORL-REF-307`"
+refusals = [307]
+
+[[act]]
+id = "HA-SOD-WITNESS"
+cell = "HA-SOD-WITNESS (ADR-030)"
+act = "present an independent SoD witness"
+rule = "INV-WAR-7; §45.2 step 6"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "SoD witness, neither preparer nor signer"
+role_text = "SoD witness, neither preparer nor signer"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-308`"
+classes_note = "`FORL-REF-308`"
+refusals = [308]
+
+[[act]]
+id = "HA-POLICY-ACTIVATE"
+cell = "HA-POLICY-ACTIVATE (ADR-030)"
+act = "activation"
+rule = "§45.11: activation needs a human acknowledgement from the site; the plan names no role [U]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "acknowledging role at the site [U]"
+role_text = "acknowledging role at the site [U]"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-312`"
+classes_note = "`FORL-REF-312`"
+refusals = [312]
+
+[[act]]
+id = "HA-REGULATED-SIGN"
+cell = "HA-REGULATED-SIGN (ADR-030)"
+act = "named human signatory performs the regulated act"
+rule = "§44.2, §44.8: software never attests"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "the signatory that the regulated act's own row names"
+role_text = "the signatory that the regulated act's own row names"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-408`"
+classes_note = "`FORL-REF-408`"
+refusals = [408]
+
+[[act]]
+id = "HA-SANCTIONS-REVIEW"
+cell = "HA-SANCTIONS-REVIEW (ADR-030)"
+act = "sanctions review"
+rule = "§29, §30.7; the plan names no role [U]"
+jurisdiction = ["all"]
+jurisdiction_text = "all"
+role = "sanctions reviewer [U]"
+role_text = "sanctions reviewer [U]"
+delegation = { kind = "none" }
+classes = ["refusal remedies"]
+classes_text = "refusal remedies; `FORL-REF-813`"
+classes_note = "`FORL-REF-813`"
+refusals = [813]
+
+[[act]]
 id = "HA-PSSR"
 cell = "HA-PSSR"
 act = "pre-startup safety review"

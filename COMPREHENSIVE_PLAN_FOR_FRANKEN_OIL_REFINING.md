@@ -15316,12 +15316,22 @@ Software prepares; a human with the required role performs the act. A row's `del
 | HA-STOP-WORK (new; a right, not a request) | operator shutdown and employee stop-work | 8 CCR 5189.1(q)(5)(A) (C099, C100) | US-CA (site policy elsewhere) | any employee | all; INV-WAR-13 |
 | HA-CAPEX-APPROVE (R3-cc_B-10) | capital appropriation inside a delegated tier | company DoA [U per company] | all | DoA holder for the tier (site_policy) | DC-CAPEX; `StageGate.human_act` |
 | HA-BOARD-RESOLUTION (R3-cc_B-10) | board approval of appropriations above the DoA tier, acquisitions, divestitures, closures and conversions | corporate law and bylaws [U] | all | board of directors (**none**) | DC-CAPEX |
+| HA-OWNER-RULING (ADR-030) | owner ruling | §69.2: an open owner question closes only by a recorded ruling with its ADR | all | project owner | refusal remedies; `FORL-REF-301`, `FORL-REF-304` |
+| HA-COUNSEL-REVIEW (ADR-030) | counsel review | §47.5, §66.9 GRD-CONDUCT-01; OPEN-MKT-10 | all | counsel | refusal remedies; `FORL-REF-301` |
+| HA-TOKEN-PRESENT (ADR-030) | present a valid human token | §63.3: a token or session certificate is a human credential | all | the human the token names | refusal remedies; `FORL-REF-303` |
+| HA-ROW-REATTEST (ADR-030) | re-attest the HA row | §44.7, §44.8: an effect relies only on an act row that is current | all | the row's own role | refusal remedies; `FORL-REF-304` |
+| HA-SUSPENSION-RELEASE (ADR-030) | lift kill or suspension or obtain human release | §45: a killed or suspended class returns only by a human's act; KILL-WAR-E adds an independent review; the plan names no role [U] | all | releasing role [U] | refusal remedies; `FORL-REF-307` |
+| HA-SOD-WITNESS (ADR-030) | present an independent SoD witness | INV-WAR-7; §45.2 step 6 | all | SoD witness, neither preparer nor signer | refusal remedies; `FORL-REF-308` |
+| HA-POLICY-ACTIVATE (ADR-030) | activation | §45.11: activation needs a human acknowledgement from the site; the plan names no role [U] | all | acknowledging role at the site [U] | refusal remedies; `FORL-REF-312` |
+| HA-REGULATED-SIGN (ADR-030) | named human signatory performs the regulated act | §44.2, §44.8: software never attests | all | the signatory that the regulated act's own row names | refusal remedies; `FORL-REF-408` |
+| HA-SANCTIONS-REVIEW (ADR-030) | sanctions review | §29, §30.7; the plan names no role [U] | all | sanctions reviewer [U] | refusal remedies; `FORL-REF-813` |
 
 **Selectors (DESIGN; P1 S2 G03 I24, I25).** Act jurisdictions are typed selectors: `all`; `US` (US-federal and every
 state); `CA` (CA-federal and every province); `US-CA` and `CA-federal` exact; `per carrier` is [U] until the carrier
 row names it, and is read as every jurisdiction its classes apply to. A parenthetical such as "(site policy
 elsewhere)" is a note, not a selector. Class selectors are the closed set {promotions, every E-lane class, every
-P-lane class, every A2 class, all}; any other Classes token must be a registered class id. An out-of-grammar token
+P-lane class, every A2 class, all, refusal remedies}. `refusal remedies` covers no class: the row is the human step that a
+§60.9 remedy names, and the Act cell is that remedy's text (ADR-030); any other Classes token must be a registered class id. An out-of-grammar token
 refuses the row at load (902 `registry_load_rejected`).
 
 - **Certification packs (C087 VER).** An agent-drafted package for any Band B act traces every fact to a Claim with
@@ -20821,11 +20831,12 @@ with `forl-policy` (M2); `intraday_liquidity_breach` and `lcm_bounds_missing` wi
   `canonical_decode_rejected`, 505 `derived_id_mismatch` and 112 `grade_token_bare_name` (forl-types); 719
   `runtime_entropy_mismatch` (forl-runtime); 505 `mid_log_corruption` and 304 `freeze_without_ruling` (forl-store);
   506 `scratch_store_designated` and `store_designation_insufficient`, and 601 `same_machine_rehash` (xtask).
-- M0: rows 1xx–2xx, 5xx, 6xx and 9xx for M0 crates, plus 301–314, 401–408 and 411 for G-WAR-01; 917
+- M0: rows 1xx–2xx, 5xx, 6xx and 9xx for M0 crates, plus 301–314, 401, 402, 405–408 and 411 for G-WAR-01; 917
   (`lump_bound_as_molecule`, `isomer_class_kind_mismatch`) raised by forl-basis; the 715 subcase
   `operating_characteristic_undeclared` raised by forl-vv; the 508, 509 and 512 subcases `check_licence_taint`,
   `check_licence_no_fit` and `check_licence_pack_refused` raised by xtask (`check-licence`, BD-092).
-- M1: the 502 subcase `render_anchor_mismatch` (forl-render); 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
+- M1: 206 and its forl-warrant subcases, 403 with its subcases, 404, and the two 405 simulation-skip subcases: their rows
+  are registered at M0, but no M0 command raises them (ADR-030, ruling B); the 502 subcase `render_anchor_mismatch` (forl-render); 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
   801–813, 821 (formula contracts, §29.8), 851 (`decomposition_residual`, raised for a `blame_gap` residual, §27.7)
   and 915–957.
 - M2: 822 on exposure fixtures (FE-10; §29.5).
@@ -24093,7 +24104,7 @@ G-M0-INTEGRITY; registered arms in §70.17. Prerequisite WPs: WP-M0-06, WP-M0-07
 | BD-100 | 1 | G-SUB-PACK on existing or isolated fixture packs (FE-07) | BD-098, BD-099, BD-086 | Reads existing FS ids without a prefix ruling; duplicate ids within one bundle detected; namespace, rights, format and first-consumer acceptance are re-run at production after OPEN-OWN-02 and OPEN-OWN-04 (BD-248). PK-7 parity compares the (pack id, kind, content hash) inventories and pinned query answers, and records the FS seal and the catalogue digest separately (§54.8). Produces G-SUB-PACK:M0 (§66.2 predicate). | gate |
 | BD-101 | 0 | `forl-cli` M0: robot mode, §60.9 exit codes, `forl doctor`, `forl assure public`, `forl ingest run` (Admin verbs with M0 phase and cli_path, INV-SG-1) | BD-032, BD-034, BD-031, BD-018, BD-027, BD-045, BD-062, BD-083, BD-081 | Every refusal prints code, key, typed fix and exit; JSON envelopes stable; doctor warns at 80% LOC and refuses a planned card rate above the applicable role budget (at-budget and over-budget plans both tested). CLI exercises Admin CLI paths from M0 and `doctor --rulings` resolves live defaults and blockers. The authority-only `forl warrant release` CLI verifies public dev keys in process, with no Cargo edge to `forl-signer`. A fixture bound to one effect digest releases once; reused proof refuses 303, and a crash between spending the token and writing the null outbox effect persists neither. Test top-level doctor paths and reachable robot-mode fixes. | e2e refusal authority |
 | BD-325 | 0 | M0 Crosscheck gate records and phase registry | BD-086, BD-089, BD-088, BD-093, BD-091, BD-092, BD-101, BD-296, BD-295, BD-291, BD-292, BD-022, BD-037 | Execute the admitted §64.5 M0 predicates and honest controls: integer closure, domains and authority, source-only where required, ingress unit mapping and cross-ISA replay, training eligibility, all nine RGR and four offline-oracle controls. Prove malformed evidence, absent files, fixture stand-ins, tolerances, phase and licence breaches go red. Record each gate and scope separately; exercises the newly installed CLI vocabulary before any M1 surface is counted. §64.12 sets the M0 subset. A phase arm stays locked if its slice is absent or its advertised evidence fails. Produces G-VV-RG0-01:M0 (§64.5 predicate), G-VV-RG0-03:M0 (§64.5 predicate), G-VV-RG0-07:M0 (§64.5 predicate), G-VV-RG2-01:M0 (§64.5 predicate), G-VV-RG3-01:M0 (§64.5 predicate), G-VV-RG5-01:M0 (§64.5 predicate), G-VV-RG5-02:M0 (§64.5 predicate), G-VV-RGV-03:M0 (§64.5 predicate), G-VV-RGR-01:M0 (§64.5 predicate), G-VV-RGR-02 (§64.5 predicate), G-VV-RGR-03 (§64.5 predicate), G-VV-RGR-04 (§64.5 predicate), G-VV-RGR-05 (§64.5 predicate), G-VV-RGR-06 (§64.5 predicate), G-VV-RGR-07 (§64.5 predicate), G-VV-RGR-08 (§64.5 predicate), G-VV-RGR-09 (§64.5 predicate), G-VV-RGO-01 (§64.5 predicate), G-VV-RGO-02 (§64.5 predicate), G-VV-RGO-03 (§64.5 predicate), G-VV-RGO-04 (§64.5 predicate). | gate refusal |
-| BD-102 | 1 | Refusals that teach (meta P-17; §41.8) | BD-101, BD-086 | Each refusal code with an installed raiser at the phase has a doc test showing the typed fix applied and the call succeeding (M0 includes 401–408 and 411 and the 715 M0 subcase); other codes are recorded as deferred with phase and reason. | refusal |
+| BD-102 | 1 | Refusals that teach (meta P-17; §41.8) | BD-101, BD-086 | Each refusal code with an installed raiser at the phase has a doc test showing the typed fix applied and the call succeeding (M0 includes 401, 402, 405–408 and 411 and the 715 M0 subcase); other codes are recorded as deferred with phase and reason. | refusal |
 | BD-103 | 0 | G-M0-INTEGRITY (alias GATE-M0-INTEGRITY) | BD-074, BD-062, BD-098, BD-092, BD-281, BD-060 | Tamper → 505, missing → 506, Tier-C misuse → 508, wrong catalogue → 915 (exit 6; BD-098), kept distinct from 505 and 506 (FE-06); 100% leaf-perturbation pass; one asupersync id in `Cargo.lock`. Each arm two-directional. Verify BD-062's April preliminary versus June revision fixture for §49.6: May 11 admits the archived April release and refuses the later payload under the April label (510). Produces G-M0-INTEGRITY (§66.3 predicate). | gate refusal |
 
 #### WP-M0-11 · M0 exit (M0; Crosscheck)

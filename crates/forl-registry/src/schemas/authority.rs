@@ -364,6 +364,8 @@ pub enum ClassSelector {
     EveryPLane,
     EveryA2,
     All,
+    /// The act is the human step a §60.9 remedy names, not one a class requires (ADR-030).
+    RefusalRemedies,
 }
 
 const SELECTORS: &[(&str, u8)] = &[
@@ -372,16 +374,17 @@ const SELECTORS: &[(&str, u8)] = &[
     ("every P-lane class", 2),
     ("every A2 class", 3),
     ("all", 4),
+    ("refusal remedies", 5),
 ];
 
 impl ClassSelector {
-    /// Whether the selector names `c`. Promotions are flows, not classes. "Every A2 class" reads as a class whose
+    /// Whether the selector names `c`. Promotions are flows and refusal remedies name no class. "Every A2 class" reads as a class whose
     /// ceiling is a level, range or per-SEV split reaching A2 or above (it prepares effects under per-effect tokens);
     /// drafts, the FA profile and barred classes are not (lead reading).
     pub fn covers(&self, c: &DecisionClass) -> bool {
         match self {
             ClassSelector::Class(id) => *id == c.id,
-            ClassSelector::Promotions => false,
+            ClassSelector::Promotions | ClassSelector::RefusalRemedies => false,
             ClassSelector::EveryELane => c.lane == ClassLane::E,
             ClassSelector::EveryPLane => c.lane == ClassLane::P,
             ClassSelector::EveryA2 => {
@@ -1049,7 +1052,8 @@ fn act_row(mut o: Obj<'_>) -> R<HumanAct> {
                 1 => ClassSelector::EveryELane,
                 2 => ClassSelector::EveryPLane,
                 3 => ClassSelector::EveryA2,
-                _ => ClassSelector::All,
+                4 => ClassSelector::All,
+                _ => ClassSelector::RefusalRemedies,
             }),
             None => {
                 return Err(o.invariant(
@@ -1057,7 +1061,7 @@ fn act_row(mut o: Obj<'_>) -> R<HumanAct> {
                     &format!("classes[{i}]"),
                     format!(
                         "{s:?} is neither a class id nor promotions, every E-lane class, every P-lane class, every \
-                         A2 class or all (P1 S2 G03-I25)"
+                         A2 class, all or refusal remedies (P1 S2 G03-I25; ADR-030)"
                     ),
                 ));
             }

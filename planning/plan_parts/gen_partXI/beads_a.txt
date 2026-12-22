@@ -535,7 +535,7 @@ A Execute the admitted §64.5 M0 predicates and honest controls: integer closure
 
 @ teach | 1 | cli vv | refusal | id=102
 T Refusals that teach (meta P-17; §41.8)
-A Each refusal code with an installed raiser at the phase has a doc test showing the typed fix applied and the call succeeding (M0 includes 401–408 and 411 and the 715 M0 subcase); other codes are recorded as deferred with phase and reason.
+A Each refusal code with an installed raiser at the phase has a doc test showing the typed fix applied and the call succeeding (M0 includes 401, 402, 405–408 and 411 and the 715 M0 subcase); other codes are recorded as deferred with phase and reason.
 
 @ g_integ | 0 | livedep ingest mdbman liclint coresel clock | gate refusal | id=103 gate=G-M0-INTEGRITY
 T G-M0-INTEGRITY (alias GATE-M0-INTEGRITY)

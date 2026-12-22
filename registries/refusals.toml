@@ -249,7 +249,7 @@ key = "promotion_underpowered"
 class = "Evidence"
 exit = 3
 owner = "forl-warrant"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 status = "Active"
 fix = { kind = "RegisterStudy" }
 plan_text = "§60.9: | 206 | promotion_underpowered | Evidence | 3 | forl-warrant | B4; FE-15 |"
@@ -535,7 +535,7 @@ key = "release_without_coa"
 class = "Safety"
 exit = 7
 owner = "forl-warrant"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 status = "Active"
 fix = { kind = "AddMeasurement" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): §60.9: the fix routes to the applicable retest or off-spec remedy; §20.6 names the replacement-sample requirement. AddMeasurement (a retest, routed to `effect_prepare --class DC-LAB`) carries the retest; the off-spec remedy has no FixKind of its own."
@@ -546,7 +546,7 @@ key = "stale_mi_evidence"
 class = "Safety"
 exit = 7
 owner = "forl-warrant"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 status = "Active"
 fix = { kind = "AddMeasurement" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |\nImplementation mapping (provisional): Stale mechanical-integrity evidence requires fresh inspection or measurement."
@@ -1684,14 +1684,14 @@ plan_text = "§60.9 (EDR keys): | `intervention_model_missing` | 205 reconciliat
 [[subcase]]
 code = 206
 key = "sampling_model_undeclared"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "RegisterStudy" }
 plan_text = "§60.9 (EDR keys): | `attempt_budget_exhausted`, `reset_without_change_point`, `sampling_model_undeclared`, `calibration_not_positively_qualified` | 206 promotion_underpowered | Evidence | 3 | forl-warrant (forl-calib for the last) | §45.2, canonical §45.10 (FE-36): `AttemptLedger` (default K_max = 3, owner-adjustable), `ChangePointEvent`, `SamplingModel`; \"no alarm\" is monitoring, not qualification | `RegisterStudy` |"
 
 [[subcase]]
 code = 206
 key = "reset_without_change_point"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "RegisterStudy" }
 plan_text = "§60.9 (EDR keys): | `attempt_budget_exhausted`, `reset_without_change_point`, `sampling_model_undeclared`, `calibration_not_positively_qualified` | 206 promotion_underpowered | Evidence | 3 | forl-warrant (forl-calib for the last) | §45.2, canonical §45.10 (FE-36): `AttemptLedger` (default K_max = 3, owner-adjustable), `ChangePointEvent`, `SamplingModel`; \"no alarm\" is monitoring, not qualification | `RegisterStudy` |"
 
@@ -1705,7 +1705,7 @@ plan_text = "§60.9 (EDR keys): | `attempt_budget_exhausted`, `reset_without_cha
 [[subcase]]
 code = 206
 key = "attempt_budget_exhausted"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "RegisterStudy" }
 plan_text = "§60.9 (EDR keys): | `attempt_budget_exhausted`, `reset_without_change_point`, `sampling_model_undeclared`, `calibration_not_positively_qualified` | 206 promotion_underpowered | Evidence | 3 | forl-warrant (forl-calib for the last) | §45.2, canonical §45.10 (FE-36): `AttemptLedger` (default K_max = 3, owner-adjustable), `ChangePointEvent`, `SamplingModel`; \"no alarm\" is monitoring, not qualification | `RegisterStudy` |"
 
@@ -1948,12 +1948,14 @@ plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_
 [[subcase]]
 code = 405
 key = "simulate_skipped_with_effect"
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "RunSimulation" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
 
 [[subcase]]
 code = 405
 key = "loss_matrix_unsimulated"
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "RunSimulation" }
 plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_write, 402 moc_required, 403 release_without_coa, 404 stale_mi_evidence, 405 feasibility_witness_missing, 406 irreversible_without_dry_run, 407 whatif_outside_validity, 408 regulated_attestation; 403 `release_without_coa` includes `stale_quality_generation` and `coverage_exhausted` (§20.6); fix routes to the applicable retest or off-spec remedy. 405 is Warrant's feasibility-witness refusal. Its simulation-skip guard subcases (§43.4; lead ruling R4-8) are `simulate_skipped_with_effect` (`Skipped(NoExecutionEffect)` on a card that has an execution-effect alternative) and `loss_matrix_unsimulated` (a `Ran` card lacks a backing simulate-stage record or matching `LossMatrix`, or a `Skipped` card carries a matrix). Both use `RunSimulation` and are raised by the pure `forl-warrant` card guard called at `card_draft` and rechecked at `effect_prepare`. G-HELM-7 stays mining's scenario-set guard (§66.7) | Safety | 7 | forl-warrant | B4 |"
 

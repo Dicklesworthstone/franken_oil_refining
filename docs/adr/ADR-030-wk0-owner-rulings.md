@@ -22,9 +22,27 @@ Each row gives the question as it was asked, in short, and the option chosen.
 
 ## Limits of ruling B
 
-The option said that 15 remedies would be marked as raised from M1. That holds only where no M0 command can raise them.
-`forl warrant release` is installed at M0 and runs `check()` in the same process, so some of them can. Those stay
-findings and are listed under RC-08 until the owner rules on them. Marking them M1 would be false.
+The question said that a remedy is marked M1 only after checking that no M0 command raises it. Ten of the 15 pass:
+
+- 206 and its three `forl-warrant` subcases, 403 and its two subcases, and 404. No code raises them, `check()` has no step
+  for them, and the first tasks that do raise them are M1 or later. Their rows stay registered at M0 (BD-080). This
+  narrows P1 ruling S2 G05-I3, which put 403 and 404 at M0; BD-102 is changed to match.
+- 405 `simulate_skipped_with_effect` and `loss_matrix_unsimulated`. The plan already raised them from M1.
+
+Five do not pass. They stay findings of `xtask lint fix-routes`, and a test pins that list:
+
+| Refusal | Who can raise it at M0 | Verb that its remedy needs, from M1 |
+|---|---|---|
+| 212 `transfer_validation_missing`, `transfer_validation_expired` | `forl-claim` | `study_declare` |
+| 313 | `check()`, which `forl warrant release` runs | `investigate_open` |
+| 406 | `check()`, which `forl warrant release` runs | `plan_solve` |
+| 715 `operating_characteristic_undeclared` | `forl-vv` (BD-086) | `study_declare` |
+
+Each needs either its verb at M0 or a remedy that works without one. That is the owner's choice, under RC-08.
+
+Nine acts were missing from §44.7 and are registered. Each keeps the remedy's wording as its act text, admits no delegate
+and covers no decision class. For three of them the plan names no role, so the role is marked [U]: releasing a
+suspension, acknowledging an activation, and reviewing sanctions.
 
 ## Limits of ruling G
 

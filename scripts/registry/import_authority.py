@@ -210,6 +210,25 @@ ACTS: dict[str, dict] = {
     "HA-CAPEX-APPROVE": dict(j=["all"], role="DoA holder for the tier", deleg=("site_policy",),
                              classes=["DC-CAPEX"], classes_note="`StageGate.human_act`"),
     "HA-BOARD-RESOLUTION": dict(j=["all"], role="board of directors", deleg=("none",), classes=["DC-CAPEX"]),
+    # The human steps that §60.9 remedies name (ADR-030, ruling B). They cover no class.
+    "HA-OWNER-RULING": dict(j=["all"], role="project owner", deleg=("none",), classes=["refusal remedies"],
+                            classes_note="`FORL-REF-301`, `FORL-REF-304`", refusals=[301, 304]),
+    "HA-COUNSEL-REVIEW": dict(j=["all"], role="counsel", deleg=("none",), classes=["refusal remedies"],
+                              classes_note="`FORL-REF-301`", refusals=[301]),
+    "HA-TOKEN-PRESENT": dict(j=["all"], role="the human the token names", deleg=("none",), classes=["refusal remedies"],
+                             classes_note="`FORL-REF-303`", refusals=[303]),
+    "HA-ROW-REATTEST": dict(j=["all"], role="the row's own role", deleg=("none",), classes=["refusal remedies"],
+                            classes_note="`FORL-REF-304`", refusals=[304]),
+    "HA-SUSPENSION-RELEASE": dict(j=["all"], role="releasing role [U]", deleg=("none",), classes=["refusal remedies"],
+                                  classes_note="`FORL-REF-307`", refusals=[307]),
+    "HA-SOD-WITNESS": dict(j=["all"], role="SoD witness, neither preparer nor signer", deleg=("none",), classes=["refusal remedies"],
+                           classes_note="`FORL-REF-308`", refusals=[308]),
+    "HA-POLICY-ACTIVATE": dict(j=["all"], role="acknowledging role at the site [U]", deleg=("none",), classes=["refusal remedies"],
+                               classes_note="`FORL-REF-312`", refusals=[312]),
+    "HA-REGULATED-SIGN": dict(j=["all"], role="the signatory that the regulated act's own row names", deleg=("none",), classes=["refusal remedies"],
+                              classes_note="`FORL-REF-408`", refusals=[408]),
+    "HA-SANCTIONS-REVIEW": dict(j=["all"], role="sanctions reviewer [U]", deleg=("none",), classes=["refusal remedies"],
+                                classes_note="`FORL-REF-813`", refusals=[813]),
 }
 
 CA_MOC_PACKAGES = [

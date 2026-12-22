@@ -1224,11 +1224,12 @@ with `forl-policy` (M2); `intraday_liquidity_breach` and `lcm_bounds_missing` wi
   `canonical_decode_rejected`, 505 `derived_id_mismatch` and 112 `grade_token_bare_name` (forl-types); 719
   `runtime_entropy_mismatch` (forl-runtime); 505 `mid_log_corruption` and 304 `freeze_without_ruling` (forl-store);
   506 `scratch_store_designated` and `store_designation_insufficient`, and 601 `same_machine_rehash` (xtask).
-- M0: rows 1xx–2xx, 5xx, 6xx and 9xx for M0 crates, plus 301–314, 401–408 and 411 for G-WAR-01; 917
+- M0: rows 1xx–2xx, 5xx, 6xx and 9xx for M0 crates, plus 301–314, 401, 402, 405–408 and 411 for G-WAR-01; 917
   (`lump_bound_as_molecule`, `isomer_class_kind_mismatch`) raised by forl-basis; the 715 subcase
   `operating_characteristic_undeclared` raised by forl-vv; the 508, 509 and 512 subcases `check_licence_taint`,
   `check_licence_no_fit` and `check_licence_pack_refused` raised by xtask (`check-licence`, BD-092).
-- M1: the 502 subcase `render_anchor_mismatch` (forl-render); 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
+- M1: 206 and its forl-warrant subcases, 403 with its subcases, 404, and the two 405 simulation-skip subcases: their rows
+  are registered at M0, but no M0 command raises them (ADR-030, ruling B); the 502 subcase `render_anchor_mismatch` (forl-render); 7xx (except the 715 M0 subcase above, the 715 M4 subcase below and 719 `runtime_entropy_mismatch`, WK0),
   801–813, 821 (formula contracts, §29.8), 851 (`decomposition_residual`, raised for a `blame_gap` residual, §27.7)
   and 915–957.
 - M2: 822 on exposure fixtures (FE-10; §29.5).

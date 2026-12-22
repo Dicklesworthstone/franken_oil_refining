@@ -95,7 +95,7 @@ const CLASS_IDS: [&str; 27] = [
 
 /// §44.7's role column: the acts with no delegation (the three by rule, and the six P1 S2 G03-I26 binds to `none`)
 /// and the three designee chains. Every other act is `site_policy`.
-const NONE_ACTS: [&str; 9] = [
+const NONE_ACTS: [&str; 18] = [
     "HA-SEC-CERT",
     "HA-NI52109-CERT",
     "HA-BOARD-RESOLUTION",
@@ -105,6 +105,15 @@ const NONE_ACTS: [&str; 9] = [
     "HA-GRANT-SIGN",
     "HA-RATIFY",
     "HA-STOP-WORK",
+    "HA-OWNER-RULING",
+    "HA-COUNSEL-REVIEW",
+    "HA-TOKEN-PRESENT",
+    "HA-ROW-REATTEST",
+    "HA-SUSPENSION-RELEASE",
+    "HA-SOD-WITNESS",
+    "HA-POLICY-ACTIVATE",
+    "HA-REGULATED-SIGN",
+    "HA-SANCTIONS-REVIEW",
 ];
 const DESIGNEE_ACTS: [(&str, &str); 3] = [
     ("HA-TITLEV-ACC", "70.2"),
@@ -417,7 +426,7 @@ fn loads_shipped_decision_classes() {
         assert!(e.refusal().is_none(), "NotInstalled is never a 902");
         assert_eq!(
             forl_registry::load(name, Milestone::M0, b).unwrap(),
-            27,
+            if name == "human_acts" { 36 } else { 27 },
             "{name} at M0"
         );
     }
@@ -426,9 +435,9 @@ fn loads_shipped_decision_classes() {
 #[test]
 fn loads_shipped_human_acts() {
     let rows = HumanActs::parse(ACTS).expect("human_acts.toml parses");
-    assert_eq!(rows.acts.len(), 27);
+    assert_eq!(rows.acts.len(), 36);
     let ids: BTreeSet<&str> = rows.acts.iter().map(|a| a.id.as_str()).collect();
-    assert_eq!(ids.len(), 27, "27 distinct act ids");
+    assert_eq!(ids.len(), 36, "36 distinct act ids");
     for a in &rows.acts {
         if NONE_ACTS.contains(&a.id.as_str()) {
             assert_eq!(a.delegation, Delegation::None, "{}", a.id);

@@ -119,10 +119,3 @@ phase = "M2"
 [[verb]]
 name = "sandbox_step"
 phase = "M2"
-
-# Human acts the fixture rows name. The live act registry is `human_acts.toml` (§40 M0, INV-WAR-12).
-[[act]]
-name = "owner ruling"
-
-[[act]]
-name = "HA-APPROVER-BUDGET"

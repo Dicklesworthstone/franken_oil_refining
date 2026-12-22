@@ -12,9 +12,9 @@
 //!
 //! `registries/verbs.toml` arrives with BD-101/BD-196. Until then the verb table is a phase-tagged fixture
 //! (`tests/fixtures/bd_031/routes/`), as BD-031 directs. The check is re-run against the live verb registry when
-//! BD-196 lands.
+//! BD-196 lands. Human acts are the live `registries/human_acts.toml` (§44.7; ADR-030).
 
-use forl_registry::schemas::{Fix, Raiser, RefusalsRows};
+use forl_registry::schemas::{Fix, HumanActsRows, Raiser, RefusalsRows};
 use forl_types::FixKind;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -137,19 +137,18 @@ struct Verb {
     flags: BTreeSet<String>,
 }
 
-/// A phase-tagged verb table: `[[verb]] name, phase, flags` and `[[act]] name`.
+/// A phase-tagged verb table: `[[verb]] name, phase, flags`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VerbTable {
     verbs: BTreeMap<String, Verb>,
-    acts: BTreeSet<String>,
 }
 
 impl VerbTable {
     pub fn parse(text: &str) -> Result<Self, String> {
         let doc: toml::Table = text.parse().map_err(|e| format!("verb table: {e}"))?;
-        if let Some(k) = doc.keys().find(|k| !["verb", "act"].contains(&k.as_str())) {
+        if let Some(k) = doc.keys().find(|k| *k != "verb") {
             return Err(format!(
-                "unknown key `{k}` (a verb table has [[verb]] and [[act]] rows)"
+                "unknown key `{k}` (a verb table has [[verb]] rows)"
             ));
         }
         let mut table = Self::default();
@@ -207,13 +206,6 @@ impl VerbTable {
                 return Err(format!("verb {name} is listed twice"));
             }
         }
-        for row in rows("act")? {
-            known(&row, &["name"])?;
-            let name = text_of(&row, "name")?;
-            if !table.acts.insert(name.clone()) {
-                return Err(format!("act {name} is listed twice"));
-            }
-        }
         Ok(table)
     }
 
@@ -235,6 +227,40 @@ impl VerbTable {
             return Err(format!("`{name}` has no flag {flag}"));
         }
         Ok(())
+    }
+}
+
+/// The registered human acts by id and by act text.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ActTable(BTreeMap<String, String>);
+
+impl ActTable {
+    /// Refuses two acts with one text: a remedy naming it would have no single owner.
+    pub fn new(rows: &HumanActsRows) -> Result<Self, String> {
+        let mut names = BTreeMap::new();
+        for a in &rows.acts {
+            for name in [&a.id, &a.act] {
+                if let Some(other) = names.insert(name.clone(), a.id.clone()) {
+                    return Err(format!("{other} and {} are both named {name:?}", a.id));
+                }
+            }
+        }
+        Ok(Self(names))
+    }
+
+    /// The id of the act a remedy names: a registered id, or a registered act's text. Open-question ids after the text
+    /// (`owner ruling OPEN-OWN-19`) say which question the act is for.
+    pub fn resolve(&self, named: &str) -> Option<&str> {
+        let mut words: Vec<&str> = named.split_whitespace().collect();
+        while words.len() > 1
+            && words
+                .last()
+                .is_some_and(|w| *w == "/" || w.starts_with("OPEN-"))
+        {
+            words.pop();
+        }
+        let text = words.join(" ");
+        self.0.get(text.trim_end_matches(',')).map(String::as_str)
     }
 }
 
@@ -274,6 +300,7 @@ fn route(
     fix: &Fix,
     preserved: Option<&'static [&'static str]>,
     table: &VerbTable,
+    acts: &ActTable,
     rank: u8,
 ) -> Result<String, (&'static str, String)> {
     let class = match preserved {
@@ -304,13 +331,12 @@ fn route(
         }
         RouteClass::HumanAct => {
             let act = fix.act.as_deref().unwrap_or_default();
-            if table.acts.contains(act) {
-                Ok(format!("act: {act}"))
-            } else {
-                Err((
+            match acts.resolve(act) {
+                Some(id) => Ok(format!("act: {id}")),
+                None => Err((
                     "act_unregistered",
                     format!("human act {act:?} is not registered"),
-                ))
+                )),
             }
         }
         RouteClass::ParameterRetry => {
@@ -341,10 +367,14 @@ fn route(
     }
 }
 
-/// Route every row and subcase of `rows` against `table`. A subcase without its own `fix` takes its row's, preserved
+/// Route every row and subcase of `rows` against `table` and `acts`. A subcase without its own `fix` takes its row's, preserved
 /// route included; a subcase without its own raisers takes its row's. Returns the resolved routes and the findings,
 /// both sorted.
-pub fn check(rows: &RefusalsRows, table: &VerbTable) -> (Vec<Resolved>, Vec<RouteFinding>) {
+pub fn check(
+    rows: &RefusalsRows,
+    table: &VerbTable,
+    acts: &ActTable,
+) -> (Vec<Resolved>, Vec<RouteFinding>) {
     /// (code, subcase, the fix that applies, the raisers that apply, whether the row's preserved route applies).
     type Entry<'r> = (u16, Option<&'r str>, &'r Fix, &'r [Raiser], bool);
     let mut resolved = Vec::new();
@@ -383,7 +413,7 @@ pub fn check(rows: &RefusalsRows, table: &VerbTable) -> (Vec<Resolved>, Vec<Rout
                 rule: "phase_unknown",
                 detail: why,
             }),
-            Ok((rank, phase)) => match route(fix, preserved, table, rank) {
+            Ok((rank, phase)) => match route(fix, preserved, table, acts, rank) {
                 Ok(route) => resolved.push(Resolved {
                     code,
                     subcase,

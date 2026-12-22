@@ -524,7 +524,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     const SHIPPED_CLASSES: &[u8] = include_bytes!("../../../registries/decision_classes.toml");
     const SHIPPED_ACTS: &[u8] = include_bytes!("../../../registries/human_acts.toml");
 
-    // 1. Honest shipped BD-079 registries load cleanly through forl-registry + INV-WAR-12 (27 classes, 27 acts).
+    // 1. Honest shipped BD-079 registries load cleanly through forl-registry + INV-WAR-12 (27 classes, 36 acts).
     let reg1 = WarrantRegistry::load_from_toml(
         SHIPPED_CLASSES,
         SHIPPED_ACTS,
@@ -544,7 +544,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     )
     .unwrap();
     assert_eq!(reg1.len(), 27);
-    assert_eq!(reg1.authority().unwrap().acts.acts.len(), 27);
+    assert_eq!(reg1.authority().unwrap().acts.acts.len(), 36);
     assert!(reg1.classes_epoch().is_some());
     assert!(reg1.acts_epoch().is_some());
     assert_eq!(
@@ -1669,7 +1669,7 @@ fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
     assert_eq!(loser.primary.fix(), &FixKind::ReplanAfter);
     assert_all_no_authority_false(&loser.no_authority);
 
-    // Every §60.9 Warrant row due at M0 (206, 215, 301..=313, 401..=408, 411) resolves cleanly.
+    // Every §60.9 Warrant row registered at M0 (206, 215, 301..=313, 401..=408, 411) resolves cleanly.
     let _cat = refusal_catalogue().expect("catalogue must validate");
     for (code, expected_exit) in [
         (206u16, 3u8),

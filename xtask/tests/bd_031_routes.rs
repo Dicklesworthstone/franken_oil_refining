@@ -11,13 +11,14 @@
 //!   to equal the marked set, so a missing finding and an extra one both fail.
 //! - Each test prints a JSON log line (`bead`, `test`, `step`, `exit`, `detail`).
 
-use forl_registry::schemas::{Fix, Raiser, RefusalRow, RefusalsRows, Subcase};
+use forl_registry::RegistrySchema;
+use forl_registry::schemas::{Fix, HumanActs, Raiser, RefusalRow, Refusals, RefusalsRows, Subcase};
 use forl_types::RefusalClass;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use xtask::fix_routes::{self, ALL, PRESERVED, RouteClass, VerbTable};
+use xtask::fix_routes::{self, ALL, ActTable, PRESERVED, RouteClass, VerbTable};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -346,7 +347,7 @@ fn honest_rows_resolve_every_route_class() {
         ("101", "host: None"),
         ("201", "verb: effect_prepare --class"),
         ("304", "verb: grant sign"),
-        ("304.freeze_without_ruling", "act: owner ruling"),
+        ("304.freeze_without_ruling", "act: HA-OWNER-RULING"),
         ("405", "verb: plan_solve"),
         ("702", "retry: NarrowDomain"),
         ("702.same_tick_conflict", "verb: sitrep"),
@@ -520,10 +521,8 @@ fn verb_table_rejects_malformed_rows() {
             "`--name` string",
         ),
         ("[[verb]]\nphase = \"M0\"\n", "missing or empty `name`"),
-        (
-            "[[act]]\nname = \"x\"\n[[act]]\nname = \"x\"\n",
-            "listed twice",
-        ),
+        // Acts are human_acts.toml's; a verb table cannot add one.
+        ("[[act]]\nname = \"x\"\n", "unknown key `act`"),
         ("verb = 1\n", "array of tables"),
         (
             "[[verbs]]\nname = \"a\"\nphase = \"M0\"\n",
@@ -629,7 +628,7 @@ fn untyped_retries_unexplained_remedies_and_unknown_phases_fail() {
     }
     let table = VerbTable::parse(&std::fs::read_to_string(fixture("verbs.toml")).expect("verbs"))
         .expect("table");
-    let (resolved, findings) = fix_routes::check(&rows, &table);
+    let (resolved, findings) = fix_routes::check(&rows, &table, &ActTable::default());
     let got: BTreeSet<(u16, Option<String>, &str)> = findings
         .iter()
         .map(|f| (f.code, f.subcase.clone(), f.rule))
@@ -670,4 +669,77 @@ fn untyped_retries_unexplained_remedies_and_unknown_phases_fail() {
         .into_iter()
         .collect()
     );
+}
+
+#[test]
+fn a_remedy_act_resolves_by_id_or_text_with_its_question() {
+    let bytes = std::fs::read(root().join("registries/human_acts.toml")).expect("human_acts");
+    let mut rows = HumanActs::parse(&bytes).expect("human_acts parses");
+    let acts = ActTable::new(&rows).expect("no two acts share a text");
+    for (named, id) in [
+        ("HA-MOC-APPROVE", Some("HA-MOC-APPROVE")),
+        ("owner ruling", Some("HA-OWNER-RULING")),
+        ("owner ruling OPEN-OWN-19", Some("HA-OWNER-RULING")),
+        (
+            "owner ruling OPEN-OWN-05 / OPEN-OWN-12",
+            Some("HA-OWNER-RULING"),
+        ),
+        ("counsel review, OPEN-MKT-10", Some("HA-COUNSEL-REVIEW")),
+        // Near misses and a question with no act stay unregistered.
+        ("owner rulng OPEN-OWN-19", None),
+        ("owner ruling soon", None),
+        ("OPEN-OWN-19", None),
+        ("", None),
+    ] {
+        assert_eq!(acts.resolve(named), id, "{named:?}");
+    }
+    let text = rows.acts[0].act.clone();
+    rows.acts[1].act = text;
+    let e = ActTable::new(&rows).expect_err("two acts with one text");
+    assert!(e.contains("are both named"), "{e}");
+}
+
+/// The live registries: every human act resolves, and each refusal whose act is a `refusal remedies` row is listed by
+/// that row. The open routes are exactly the remedies that M0 code can raise before their verb exists; ADR-030 leaves
+/// them to the owner.
+#[test]
+fn live_remedies_resolve_except_the_five_open_ones() {
+    use forl_registry::schemas::ClassSelector;
+    let read = |rel: &str| std::fs::read(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
+    let rows = Refusals::parse(&read("registries/refusals.toml")).expect("refusals parse");
+    let act_rows = HumanActs::parse(&read("registries/human_acts.toml")).expect("human_acts parse");
+    let acts = ActTable::new(&act_rows).expect("act table");
+    let table = VerbTable::parse(&std::fs::read_to_string(fixture("verbs.toml")).expect("verbs"))
+        .expect("verb table");
+    let (resolved, findings) = fix_routes::check(&rows, &table, &acts);
+    let open: Vec<(u16, Option<&str>, &str)> = findings
+        .iter()
+        .map(|f| (f.code, f.subcase.as_deref(), f.rule))
+        .collect();
+    assert_eq!(
+        open,
+        [
+            (212, Some("transfer_validation_expired"), "route_unresolved"),
+            (212, Some("transfer_validation_missing"), "route_unresolved"),
+            (313, None, "route_unresolved"),
+            (406, None, "route_unresolved"),
+            (
+                715,
+                Some("operating_characteristic_undeclared"),
+                "route_unresolved"
+            ),
+        ]
+    );
+    let mut used: BTreeMap<&str, BTreeSet<u16>> = BTreeMap::new();
+    for r in &resolved {
+        if let Some(id) = r.route.strip_prefix("act: ") {
+            used.entry(id).or_default().insert(r.code);
+        }
+    }
+    for a in &act_rows.acts {
+        if a.classes == [ClassSelector::RefusalRemedies] {
+            let listed: BTreeSet<u16> = a.refusals.iter().copied().collect();
+            assert_eq!(used.get(a.id.as_str()), Some(&listed), "{}", a.id);
+        }
+    }
 }

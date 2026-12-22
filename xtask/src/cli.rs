@@ -310,6 +310,9 @@ fn lint_fix_routes(args: &[String]) -> i32 {
     let verbs = opt(args, "--verbs")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("registries/verbs.toml"));
+    let acts = opt(args, "--acts")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("registries/human_acts.toml"));
     let refuse = |exit: i32, why: String| {
         eprintln!("xtask lint fix-routes: {why}");
         print_json(
@@ -318,9 +321,9 @@ fn lint_fix_routes(args: &[String]) -> i32 {
         exit
     };
     let read = |p: &Path| std::fs::read(p).map_err(|e| format!("{}: {e}", p.display()));
-    let (rows, table) = match (read(&refusals), read(&verbs)) {
-        (Err(e), _) | (_, Err(e)) => return refuse(5, e),
-        (Ok(r), Ok(v)) => (r, v),
+    let (rows, table, act_rows) = match (read(&refusals), read(&verbs), read(&acts)) {
+        (Err(e), _, _) | (_, Err(e), _) | (_, _, Err(e)) => return refuse(5, e),
+        (Ok(r), Ok(v), Ok(a)) => (r, v, a),
     };
     let rows = match forl_registry::schemas::Refusals::parse(&rows) {
         Ok(rows) => rows,
@@ -333,7 +336,14 @@ fn lint_fix_routes(args: &[String]) -> i32 {
         Ok(t) => t,
         Err(e) => return refuse(2, format!("{}: {e}", verbs.display())),
     };
-    let (resolved, findings) = fix_routes::check(&rows, &table);
+    let act_table = match forl_registry::schemas::HumanActs::parse(&act_rows)
+        .map_err(|e| e.to_string())
+        .and_then(|a| fix_routes::ActTable::new(&a))
+    {
+        Ok(a) => a,
+        Err(e) => return refuse(2, format!("{}: {e}", acts.display())),
+    };
+    let (resolved, findings) = fix_routes::check(&rows, &table, &act_table);
     for r in &resolved {
         print_json(
             &json!({"kind": "route", "code": r.code, "subcase": r.subcase, "phase": r.phase, "route": r.route}),
@@ -355,7 +365,8 @@ fn lint_fix_routes(args: &[String]) -> i32 {
     }
     print_json(&json!({
         "kind": "summary", "lint": "xtask lint fix-routes", "refusals": refusals.display().to_string(),
-        "verbs": verbs.display().to_string(), "resolved": resolved.len(), "findings": findings.len(),
+        "verbs": verbs.display().to_string(), "acts": acts.display().to_string(), "resolved": resolved.len(),
+        "findings": findings.len(),
         "by_rule": by_rule,
     }));
     if findings.is_empty() { 0 } else { 8 }
