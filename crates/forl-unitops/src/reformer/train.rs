@@ -306,7 +306,8 @@ impl Kinetics {
                         [Lump::Paraffin(n), Lump::Naphthene(n), Lump::Aromatic(n)].map(index);
                     let [paraffin, naphthene, aromatic] = [p, r, a].map(|i| atm * share[i]);
                     let to_aromatic = k.dehydrogenation
-                        * (naphthene - aromatic * hydrogen.powi(3) / k.aromatic_equilibrium);
+                        * (naphthene
+                            - aromatic * (hydrogen * hydrogen * hydrogen) / k.aromatic_equilibrium);
                     let to_paraffin =
                         k.ring_opening * (naphthene * hydrogen - paraffin / k.paraffin_equilibrium);
                     let [cracked_p, cracked_n] = [p, r].map(|i| k.cracking * share[i]);
