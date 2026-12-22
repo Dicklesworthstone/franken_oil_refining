@@ -1,5 +1,5 @@
 # command: xtask digest crates/forl-types/src/refusal_catalogue_generated.rs registries/refusals.toml registries/aliases.toml
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
-0faa703ad44ad33d6026bacaeb27de36021ad990c2f2aca4426835bb24bcb6e0  crates/forl-types/src/refusal_catalogue_generated.rs
-2011091fe9e982eccad58973b6a04a6b6c99215a9bc20da2d8cc827c3e578c41  registries/refusals.toml
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+f9d6ac96d3a754f7553ec67462e2fb00f5c0052128d5cbb68e266941234d7cd2  crates/forl-types/src/refusal_catalogue_generated.rs
+3be511ff8e583a60a752c20e7a911d71f27a989306a02256c83258d268f7adea  registries/refusals.toml
 e0bffc525c6542c5b1f9c5108f40b3b6c5decaf6ce64807628a27681730f5b04  registries/aliases.toml

@@ -1,5 +1,5 @@
 # command: xtask lint fix-routes --verbs tests/fixtures/bd_031/routes/verbs.toml
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
 {"code":101,"kind":"route","phase":"M0","route":"host: None","subcase":null}
 {"code":102,"kind":"route","phase":"M0","route":"host: None","subcase":null}
 {"code":102,"kind":"route","phase":"M0","route":"retry: NarrowDomain","subcase":"apportionment_domain_exceeded"}
@@ -125,13 +125,13 @@
 {"code":509,"kind":"route","phase":"WK0","route":"host: None","subcase":null}
 {"code":509,"kind":"route","phase":"M0","route":"host: None","subcase":"check_licence_no_fit"}
 {"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":null}
-{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"assay"}
+{"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"assay"}
 {"code":510,"kind":"route","phase":"M3","route":"retry: Reanchor","subcase":"exercise_on_unrevealed_info"}
-{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"gym_read"}
+{"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"gym_read"}
 {"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"observation"}
 {"code":510,"kind":"route","phase":"M1","route":"host: None","subcase":"prediction_receipt_late"}
 {"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"registration"}
-{"code":510,"kind":"route","phase":"M0","route":"retry: Reanchor","subcase":"rule_edition"}
+{"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"rule_edition"}
 {"code":510,"kind":"route","phase":"M1","route":"verb: study_declare","subcase":"scored_output_as_input"}
 {"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"threshold_changed_after_fit"}
 {"code":510,"kind":"route","phase":"M1","route":"retry: Reanchor","subcase":"tree_conditioned_on_unavailable_info"}

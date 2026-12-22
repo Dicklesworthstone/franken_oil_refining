@@ -1,3 +1,3 @@
 # command: python3 scripts/registry/generate_refusals.py --check
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
 refusal catalogue: 141 rows, 126 subcases, 48 aliases, 3 tombstones

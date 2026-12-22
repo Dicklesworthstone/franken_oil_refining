@@ -1,5 +1,5 @@
 # command: xtask lint refusals
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
 note: forl-assay crates/forl-assay/src/d86.rs:46 unpaired_arm: D86Error: code 109 is local but its subcase is delegated; not checked
 note: forl-assay crates/forl-assay/src/revision.rs:85 unpaired_arm: DerivedEvidenceError: code 109 is local but its subcase is delegated; not checked
 note: forl-assay crates/forl-assay/src/revision.rs:266 unpaired_arm: AssayLookupError: code 109 is local but its subcase is delegated; not checked

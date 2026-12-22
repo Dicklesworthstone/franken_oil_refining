@@ -1,6 +1,7 @@
 # command: cargo test -p xtask --test bd_031 --locked -j 8 every_section_60_9 -- --nocapture
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
-    Finished `test` profile [optimized + debuginfo] target(s) in 0.24s
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+   Compiling xtask v0.0.0 (./xtask)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.43s
      Running tests/bd_031.rs ($CARGO_TARGET_DIR/debug/build/xtask/388177bc6cfed12d/out/bd_031-388177bc6cfed12d)
 
 running 4 tests
@@ -10,7 +11,7 @@ test every_section_60_9_edr_key_is_registered ... ok
 test every_section_60_9_p1_row_is_registered ... ok
 {"bead":"BD-031","detail":{"codes":147,"rows":141,"wrong":[]},"exit":null,"step":"plan","test":"every_section_60_9_code_is_registered"}
 test every_section_60_9_code_is_registered ... ok
-{"bead":"BD-031","detail":{"outside":[[505,"xtask","the archive verifier (§69.7; P3R-R1 ruling 1)"],[506,"xtask","the archive verifier (§69.7; P3R-R1 ruling 1)"],[851,"forl-recon","§27.7 raises it for a `blame_gap` residual"],[915,"forl-wire","§62.7's lock preflight lives in forl-wire (X2-E7)"]],"owner":[[802,"forl-arena"]],"rows":141,"wrong":[]},"exit":null,"step":"plan","test":"every_section_60_9_row_follows_its_owner_cell"}
+{"bead":"BD-031","detail":{"limits":4,"outside":[[505,"xtask","the archive verifier (§69.7; P3R-R1 ruling 1)"],[506,"xtask","the archive verifier (§69.7; P3R-R1 ruling 1)"],[851,"forl-recon","§27.7 raises it for a `blame_gap` residual"],[915,"forl-wire","§62.7's lock preflight lives in forl-wire (X2-E7)"]],"outside_limit":[[510,"observation","forl-ingest","a read whose every observed vintage arrives after the cutoff (§49.6; BD-062)"]],"owner":[[802,"forl-arena"]],"rows":141,"wrong":[]},"exit":null,"step":"plan","test":"every_section_60_9_row_follows_its_owner_cell"}
 test every_section_60_9_row_follows_its_owner_cell ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s

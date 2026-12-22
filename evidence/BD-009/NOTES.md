@@ -51,6 +51,7 @@ both clients (five HTTP 404, one HTTP 500), and two have an Internet Archive cop
 - The row in `registries/archive_snapshots.toml` stays `Partial` and still lists every missing file. `gone_record` and
   `gone_record_blake3` point to the proof, and an edited proof refuses 505.
 - Arm 00a accepts such a row as `gone_files`. It is never counted as archived whole.
+- `gap_rule/check_output.json` is the named check over the whole intake after that: every object re-hashed, exit 0.
 - `scripts/archive/second_client.py` wrote the record. A refusal (HTTP 401, 403, 429) or a timeout never counts as gone.
 
 ## Notes for consumers

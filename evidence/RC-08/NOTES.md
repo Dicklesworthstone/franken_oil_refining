@@ -7,7 +7,7 @@
 | `test_bd_031.txt`, `test_bd_031_routes.txt` | The two tests that hold rulings B, C and D |
 | `check_br.json` | The task graph after the edits: 0 errors |
 
-The tests ran on the dsr build host, native aarch64 macOS, at commit `b48162e`. x86-64 was not run. The packet check
+The tests ran on the dsr build host, native aarch64 macOS, at commit `ab34add`. x86-64 was not run. The packet check
 was run again on the same day, after the gap rule was applied. The task graph check ran just before; no task has changed since.
 
 - **A:** the criterion "Each entrant remedy resolves to the installed verb for its phase." is on BD-196.3 word for word, and

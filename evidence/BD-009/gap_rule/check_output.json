@@ -1,0 +1,26 @@
+{
+ "arm_00a": "pass",
+ "arm_00b_gap": true,
+ "bytes": 1152190660,
+ "check": "archive manifest evidence check",
+ "contents_verified": true,
+ "exit": 0,
+ "files": 1377,
+ "index_count": 1382,
+ "index_count_rederived": 134,
+ "manifest": "blake3:c8955edac653c1be21434e622c3f6ff954368e70fa8c26d61bf1daa0ab9ef628",
+ "objects_rehashed": 1296,
+ "objects_type_verified": 1377,
+ "problems": [],
+ "row_status": "Partial",
+ "snapshot_id": "WK0-06",
+ "source_gone_files": [
+  "https://www.csb.gov/assets/1/20/2009_American_Communities\u2019_Right_to_Public_Information_Act.pdf?13914",
+  "https://www.csb.gov/assets/recommendation/Status_Change_Summary_Gov_&_Legis_WA_(Tesoro_R7)_O-ARAR1.pdf",
+  "https://www.csb.gov/assets/recommendation/Status_Change_Summary_OSHA_(Hoeganaes_R1&R2)_C-RS_superseded.pdf",
+  "https://www.csb.gov/assets/recommendation/Status_Change_Summary_OSHA_(Hoeganaes_R1&R2)_C-RS_superseded1.pdf",
+  "https://www.csb.gov/assets/recommendation/Status_Change_Summary_WA_L&I_-_DOSH_(Tesoro_R9)_O-ARAR1.pdf",
+  "https://www.csb.gov/recommendations/?F_InvestigationId=36"
+ ],
+ "source_gone_files_with_mirror": 2
+}

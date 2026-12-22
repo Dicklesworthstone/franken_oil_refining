@@ -1,6 +1,6 @@
 # BD-031: refusal registry, catalogue and lints
 
-`scripts/e2e/bd_031_refusals.sh` on commit `b48162e`: all six steps pass. Host: the dsr build host, native aarch64 macOS,
+`scripts/e2e/bd_031_refusals.sh` on commit `ab34add`: all six steps pass. Host: the dsr build host, native aarch64 macOS,
 on a clone of that commit with `CARGO_PROFILE_DEV_OPT_LEVEL=1`. x86-64 was not run.
 
 | File in `aarch64-apple-darwin/` | What it holds |
@@ -30,11 +30,16 @@ A fresh reader compared every criterion with the code at `3e1c90b` and found gap
 - The lint accepted 514 at exit 8, because 8 is the 5xx default.
 - Several raiser cases of the test plan had no test, and the logs named no failing rule.
 
+The same reader checked again after `b48162e` and found one more mismatch: 510's Owner cell limits three crates to one
+subcase each, and the registry let them raise others. `ab34add` corrects it. The new check fails with 11 findings on the
+old catalogue, and the subcase table now rejects an extra raiser as well as a missing one.
+
 ## How two criteria are read
 
-- **Raisers outside the Owner cell.** §60.9 says that such a raiser names itself and the cell stays as printed. There are
-  four, each with its source in the test: xtask for 505 and 506, forl-recon for 851, forl-wire for 915. 802 is owned by
-  forl-arena, because its cell says that forl-market never raises it.
+- **Raisers outside the Owner cell.** The criterion names them, and the test holds each with its source: xtask for 505 and
+  506, forl-recon for 851, forl-wire for 915, and forl-ingest for 510 `observation`. 802 is owned by forl-arena, because
+  its cell says that forl-market never raises it. This is the lead's reading, recorded in the lead log; the cells stay as
+  printed.
 - **511's conversion.** Its remedy retries the refusing verb with a corrected field, and `forl-types` cannot know that verb.
   The caller supplies it; without it the conversion refuses `FixNeedsRoute`. 902, 505 and 112 convert without help.
 

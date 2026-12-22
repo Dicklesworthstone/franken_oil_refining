@@ -1,6 +1,8 @@
-# command: cargo test -p forl-types --test bd_031_payload --locked -j 8 -- --nocapture --test-threads 1
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
-    Finished `test` profile [optimized + debuginfo] target(s) in 0.20s
+# command: cargo test -p forl-types --test bd_031_payload
+# arguments: --locked -j 8 -- --nocapture --test-threads 1
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.34s
      Running tests/bd_031_payload.rs ($CARGO_TARGET_DIR/debug/build/forl-types/3f6c9fe766bd45bf/out/bd_031_payload-3f6c9fe766bd45bf)
 
 running 9 tests

@@ -1,7 +1,7 @@
 # command: xtask lint registries
-# revision: b48162efd84cb69aca03c6857eb23608bd9e4503; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
+# revision: ab34add11620c33b4b630e3d62a7ed68d4de2cf4; host: aarch64-apple-darwin; budget: 8 cores, 16 GB, 20 min
 {"blake3":"blake3:e0bffc525c6542c5b1f9c5108f40b3b6c5decaf6ce64807628a27681730f5b04","file":"./registries/aliases.toml","installed":"WK0","kind":"registry","owner":"BD-031","phase":"WK0","registry":"aliases","rows":51,"verdict":"loaded"}
-{"blake3":"blake3:7d67e81ff1b5c8fcce343059abe6835ae978d20f63971250358bb28cdf96a3c5","file":"./registries/archive_snapshots.toml","installed":"WK0","kind":"registry","owner":"BD-002","phase":"WK0","registry":"archive_snapshots","rows":9,"verdict":"loaded"}
+{"blake3":"blake3:e4e2565af7d57a4bcd897f4c6e83911a53fad71098f0c7b79baecfe8a5deab07","file":"./registries/archive_snapshots.toml","installed":"WK0","kind":"registry","owner":"BD-002","phase":"WK0","registry":"archive_snapshots","rows":9,"verdict":"loaded"}
 {"blake3":"blake3:6140db46c66a3511946776564258e1c7cfca3e7d3684b1dc14b79c90c39bba75","file":"./registries/close_policy.toml","installed":"WK0","kind":"registry","owner":"BD-022","phase":"WK0","registry":"close_policy","rows":19,"verdict":"loaded"}
 {"blake3":"blake3:cd271841f988d606da373a1609140e3b1c069f0d6f5dd347cd865ebcb871cd1a","file":"./registries/crates.toml","installed":"WK0","kind":"registry","owner":"BD-023","phase":"WK0","registry":"crates","rows":75,"verdict":"loaded"}
 {"file":"./registries/decision_classes.toml","installed":"WK0","kind":"registry","owner":"BD-079","phase":"M0","registry":"decision_classes","verdict":"not_installed"}
@@ -15,6 +15,6 @@
 {"blake3":"blake3:173572203e410009cf30b3f37359ca5c68f9da77e08530ef7420102d88c66f7b","file":"./registries/owner_rulings.toml","installed":"WK0","kind":"registry","owner":"BD-001","phase":"WK0","registry":"owner_rulings","rows":27,"verdict":"loaded"}
 {"check":"owner-rulings Day-1 lint (compiled)","exit":0,"kind":"day1","plan_blake3":"blake3:3a04749cf5035973465ab23dc17452fce1e02665e2c5fc434a942240c3970a51","registry":"owner_rulings","rejections":[],"verdict":"accepted"}
 {"blake3":"blake3:2ed1a3fe638a1997ba0d73118f11e9c4d157b0e18cdfa373aff0bc30b27bf415","file":"./registries/premise_attribution.toml","installed":"WK0","kind":"registry","owner":"BD-020","phase":"WK0","registry":"premise_attribution","rows":9,"verdict":"loaded"}
-{"blake3":"blake3:2011091fe9e982eccad58973b6a04a6b6c99215a9bc20da2d8cc827c3e578c41","file":"./registries/refusals.toml","installed":"WK0","kind":"registry","owner":"BD-031","phase":"WK0","registry":"refusals","rows":267,"verdict":"loaded"}
+{"blake3":"blake3:3be511ff8e583a60a752c20e7a911d71f27a989306a02256c83258d268f7adea","file":"./registries/refusals.toml","installed":"WK0","kind":"registry","owner":"BD-031","phase":"WK0","registry":"refusals","rows":267,"verdict":"loaded"}
 {"blake3":"blake3:70dae5a6c4c79ff590d4797a8868a6d904aedc330a773c2514a0b9dabb1da499","file":"./registries/sources.toml","installed":"WK0","kind":"registry","owner":"BD-035","phase":"WK0","registry":"sources","rows":242,"verdict":"loaded"}
 {"file":"./registries/tenants.toml","installed":"WK0","kind":"registry","owner":"BD-331","phase":"M2-PILOT","registry":"tenants","verdict":"not_installed"}
