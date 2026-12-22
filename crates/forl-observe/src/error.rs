@@ -1,5 +1,5 @@
-use std::fmt;
 use forl_gym_contract::observation_types::TimeRefusal;
+use std::fmt;
 
 /// Trusted-ingestion failures carry no hidden value, timestamp, key or row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,9 +92,7 @@ impl ObserveError {
 impl fmt::Display for ObserveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::AccessDenied => {
-                f.write_str("FORL-REF-703 read_outside_access_class")
-            }
+            Self::AccessDenied => f.write_str("FORL-REF-703 read_outside_access_class"),
             Self::WrongWorld => fmt::Display::fmt(&TimeRefusal::AsOfCrossWorld, f),
             Self::ObservationUnavailable => {
                 f.write_str("FORL-REF-510 lookahead_violation: observation")

@@ -41,7 +41,11 @@ pub struct Supplies {
 impl Default for Supplies {
     fn default() -> Self {
         let s = Settings::default();
-        Self { hydrogen_umol: s.hydrogen_umol, wash_umol: s.wash_umol, steam_umol: s.steam_umol }
+        Self {
+            hydrogen_umol: s.hydrogen_umol,
+            wash_umol: s.wash_umol,
+            steam_umol: s.steam_umol,
+        }
     }
 }
 
@@ -66,13 +70,25 @@ pub fn start() -> HydroprocessingCampaign {
         deactivation_per_hour: 0.1,
         deactivation_temperature_k: 4_000.0,
         maximum_wabt_k: 650.0,
-    }.start().unwrap();
+    }
+    .start()
+    .unwrap();
     with_prepared(Settings::default(), |graph, layout, weights, _, _, _| {
         HydroprocessingCampaign::new(
-            graph, id("HDS"), port("SEP", 0), catalyst, layout, weights,
-            SimTimeNs(0), SimDurationNs(HOUR_NS), FlowsheetState::default(), 0,
-        ).unwrap()
-    }).unwrap()
+            graph,
+            id("HDS"),
+            port("SEP", 0),
+            catalyst,
+            layout,
+            weights,
+            SimTimeNs(0),
+            SimDurationNs(HOUR_NS),
+            FlowsheetState::default(),
+            0,
+        )
+        .unwrap()
+    })
+    .unwrap()
 }
 
 /// Deliberately synthetic screening thresholds. Both operate on the actual
@@ -82,12 +98,26 @@ pub fn start_with_wash(critical: bool) -> HydroprocessingCampaign {
     let screen = with_prepared(Settings::default(), |_, layout, _, _, _, _| {
         EffluentWindow::new(
             layout,
-            SwsSpecies { water: WATER, ammonia: NH3, hydrogen_sulfide: H2S },
+            SwsSpecies {
+                water: WATER,
+                ammonia: NH3,
+                hydrogen_sulfide: H2S,
+            },
             [H2, H2S, NH3],
-            WindowLimit { numerator: 1, denominator: 2, critical },
-            Some(WindowLimit { numerator: 1, denominator: 100, critical }),
-        ).unwrap()
-    }).unwrap();
+            WindowLimit {
+                numerator: 1,
+                denominator: 2,
+                critical,
+            },
+            Some(WindowLimit {
+                numerator: 1,
+                denominator: 100,
+                critical,
+            }),
+        )
+        .unwrap()
+    })
+    .unwrap();
     start().with_effluent_window(id("WASH"), screen).unwrap()
 }
 
@@ -116,36 +146,57 @@ pub fn advance_with_policy(
         ..Settings::default()
     };
     let step = campaign.sequence().end();
-    let end = step.checked_add(SimDurationNs(HOUR_NS))
+    let end = step
+        .checked_add(SimDurationNs(HOUR_NS))
         .map_err(|e| CampaignError::Catalyst(CatalystError::Time(e)))?;
     with_prepared(s, |_, layout, weights, feeds, kernels, template| {
         campaign.advance(
             end,
             StepContext {
-                step, layout, weights, feeds, max_passes: 1, meter,
+                step,
+                layout,
+                weights,
+                feeds,
+                max_passes: 1,
+                meter,
                 energy_budget: PlantEnergyBudget {
-                    max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0,
+                    max_abs_residual_j: 0,
+                    max_cumulative_abs_residual_j: 0,
                 },
             },
-            kernels, template, ExampleError::Hds, ExampleError::refusal_code,
-            menu, limits,
+            kernels,
+            template,
+            ExampleError::Hds,
+            ExampleError::refusal_code,
+            menu,
+            limits,
         )
-    }).map_err(|e| CampaignError::Advance(AdvanceError::Run(e)))?
+    })
+    .map_err(|e| CampaignError::Advance(AdvanceError::Run(e)))?
 }
 
 fn display(campaign: &HydroprocessingCampaign, step: &CampaignStep) {
     // Report the actual post-HDN oil on this fixture's integer atomic weights.
     // The controller independently admits exact, unrounded element fractions.
     if let Some(wash) = step.wash {
-        eprintln!("wash_nmoles={} gas_kp_before={:?} gas_kp_after={:?} paired_per_water={:?}",
-            wash.injected_water_nmol, wash.before.kp_mol_percent_squared,
-            wash.after.kp_mol_percent_squared, wash.paired_per_water);
+        eprintln!(
+            "wash_nmoles={} gas_kp_before={:?} gas_kp_after={:?} paired_per_water={:?}",
+            wash.injected_water_nmol,
+            wash.before.kp_mol_percent_squared,
+            wash.after.kp_mol_percent_squared,
+            wash.paired_per_water
+        );
     }
     let [c, h, s, n, ..] = oil_atoms(&step.accepted.result);
     let mass = (12 * c + h + 32 * s + 14 * n) as f64;
-    println!("{},{:.1},{:.6},{:.2},{:.2},{},{}",
-        campaign.sequence().steps(), step.wabt_k, campaign.catalyst().activity(),
-        32.0e6 * s as f64 / mass, 14.0e6 * n as f64 / mass, step.trials.len(),
+    println!(
+        "{},{:.1},{:.6},{:.2},{:.2},{},{}",
+        campaign.sequence().steps(),
+        step.wabt_k,
+        campaign.catalyst().activity(),
+        32.0e6 * s as f64 / mass,
+        14.0e6 * n as f64 / mass,
+        step.trials.len(),
         step.accepted.cumulative.energy.residual_j,
     );
 }
@@ -168,7 +219,11 @@ fn main() -> Result<(), String> {
     }
     println!("lane=synthetic gate_eligible=false");
     println!("hour,wabt_k,closing_activity,sulfur_ppmw,nitrogen_ppmw,trials,residual_j");
-    let mut campaign = if mode == "wash" { start_with_wash(true) } else { start() };
+    let mut campaign = if mode == "wash" {
+        start_with_wash(true)
+    } else {
+        start()
+    };
     for hour in 1..=8 {
         if hour == 2 && mode != "aging" {
             let mut meter = Meter(budget);
@@ -186,7 +241,10 @@ fn main() -> Result<(), String> {
         match advance(&mut campaign, Supplies::default(), &mut Meter(FULL_BUDGET)) {
             Ok(step) => display(&campaign, &step),
             Err(CampaignError::NoFeasible(trials)) => {
-                eprintln!("last_accepted_hour={} rejected={trials:?}", campaign.sequence().steps());
+                eprintln!(
+                    "last_accepted_hour={} rejected={trials:?}",
+                    campaign.sequence().steps()
+                );
                 break;
             }
             Err(e) => return Err(format!("campaign failed {e:?}")),

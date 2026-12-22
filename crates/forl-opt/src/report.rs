@@ -4,11 +4,13 @@
 
 use crate::check::{self, Certificate, CheckError};
 use crate::lattice::{BatchOutcome, Projection, ProjectionError};
-use forl_plan::certificate::{BoundFrame, BoundKind, CertificateError, Evidence, ExecutionProjection,
-    FeasibleSet, FrameMismatch, ObjectiveSense, Uncertainty};
+pub use forl_plan::certificate::{Basis, GapState};
+use forl_plan::certificate::{
+    BoundFrame, BoundKind, CertificateError, Evidence, ExecutionProjection, FeasibleSet,
+    FrameMismatch, ObjectiveSense, Uncertainty,
+};
 use forl_plan::scenario::Tree;
 use forl_plan::{Digest32, Encoder, Problem, Q, WorkMeter};
-pub use forl_plan::certificate::{Basis, GapState};
 
 pub type PlanCertificate = forl_plan::certificate::PlanCertificate<Checked>;
 
@@ -45,27 +47,48 @@ pub struct Checked {
 }
 
 impl Checked {
-    pub fn numerical(&self) -> &Certificate { &self.numerical }
+    pub fn numerical(&self) -> &Certificate {
+        &self.numerical
+    }
 
     /// Bounds on the unavoidable cost of the batch grid. A capped search
     /// cannot attribute all continuous-to-incumbent shortfall to batching.
     pub fn batch_loss_bounds(&self) -> Option<(Q, Q)> {
         self.projection.as_ref().map(|p| {
-            if self.kind == BoundKind::BatchCoverage { (p.loss, p.loss) }
-            else { (Q::ZERO, p.loss) }
+            if self.kind == BoundKind::BatchCoverage {
+                (p.loss, p.loss)
+            } else {
+                (Q::ZERO, p.loss)
+            }
         })
     }
 }
 
 impl Evidence for Checked {
-    fn frame(&self) -> BoundFrame { self.frame }
-    fn linear_problem(&self) -> Digest32 { self.numerical.problem() }
-    fn witness(&self) -> Digest32 { self.witness }
-    fn primal(&self) -> &[Q] { self.numerical.primal() }
-    fn value(&self) -> Q { self.numerical.lower() }
-    fn upper(&self) -> Option<Q> { self.upper }
-    fn bound_kind(&self) -> BoundKind { self.kind }
-    fn execution(&self) -> Option<&ExecutionProjection> { self.projection.as_ref() }
+    fn frame(&self) -> BoundFrame {
+        self.frame
+    }
+    fn linear_problem(&self) -> Digest32 {
+        self.numerical.problem()
+    }
+    fn witness(&self) -> Digest32 {
+        self.witness
+    }
+    fn primal(&self) -> &[Q] {
+        self.numerical.primal()
+    }
+    fn value(&self) -> Q {
+        self.numerical.lower()
+    }
+    fn upper(&self) -> Option<Q> {
+        self.upper
+    }
+    fn bound_kind(&self) -> BoundKind {
+        self.kind
+    }
+    fn execution(&self) -> Option<&ExecutionProjection> {
+        self.projection.as_ref()
+    }
 }
 
 fn frame(p: &Problem, steps: &[(usize, Q)], basis: Basis) -> BoundFrame {
@@ -86,14 +109,20 @@ fn frame(p: &Problem, steps: &[(usize, Q)], basis: Basis) -> BoundFrame {
         Digest32::of("forl.opt.lattice-model.v1", &e.into_bytes())
     };
     BoundFrame {
-        problem, direction: ObjectiveSense::Max, feasible_set: FeasibleSet::Exact,
-        basis, uncertainty: Uncertainty::Deterministic,
+        problem,
+        direction: ObjectiveSense::Max,
+        feasible_set: FeasibleSet::Exact,
+        basis,
+        uncertainty: Uncertainty::Deterministic,
     }
 }
 
 fn assemble(
-    frame: BoundFrame, numerical: Certificate, projection: Option<ExecutionProjection>,
-    upper: Option<Q>, kind: BoundKind,
+    frame: BoundFrame,
+    numerical: Certificate,
+    projection: Option<ExecutionProjection>,
+    upper: Option<Q>,
+    kind: BoundKind,
 ) -> Result<PlanCertificate, ReportError> {
     let mut e = Encoder::new();
     e.field(frame.problem.as_bytes());
@@ -104,9 +133,13 @@ fn assemble(
             e.field(&value.den().to_le_bytes());
         }
     }
-    if let Some(item) = &projection { e.field(item.projection.as_bytes()); }
+    if let Some(item) = &projection {
+        e.field(item.projection.as_bytes());
+    }
     e.field(&[match kind {
-        BoundKind::LinearDual => 0, BoundKind::BatchCoverage => 1, BoundKind::BatchRelaxation => 2,
+        BoundKind::LinearDual => 0,
+        BoundKind::BatchCoverage => 1,
+        BoundKind::BatchRelaxation => 2,
     }]);
     e.field(&[u8::from(upper.is_some())]);
     if let Some(value) = upper {
@@ -114,8 +147,15 @@ fn assemble(
         e.field(&value.den().to_le_bytes());
     }
     let witness = Digest32::of("forl.opt.checked-plan.v2", &e.into_bytes());
-    PlanCertificate::from_verified(Checked { frame, witness, numerical, upper, kind, projection })
-        .map_err(ReportError::Certificate)
+    PlanCertificate::from_verified(Checked {
+        frame,
+        witness,
+        numerical,
+        upper,
+        kind,
+        projection,
+    })
+    .map_err(ReportError::Certificate)
 }
 
 fn stale_problem() -> ReportError {
@@ -124,47 +164,84 @@ fn stale_problem() -> ReportError {
 
 /// An open dual still yields a feasible result, with an explicit open gap.
 pub fn lp(p: &Problem, cert: &Certificate, basis: Basis) -> Result<PlanCertificate, ReportError> {
-    if p.digest() != cert.problem() { return Err(stale_problem()); }
+    if p.digest() != cert.problem() {
+        return Err(stale_problem());
+    }
     let checked = check::check(p, cert.primal(), cert.dual()).map_err(ReportError::Check)?;
-    if checked != *cert { return Err(ReportError::InconsistentWitness); }
+    if checked != *cert {
+        return Err(ReportError::InconsistentWitness);
+    }
     let upper = checked.upper();
-    assemble(frame(p, &[], basis), checked, None, upper, BoundKind::LinearDual)
+    assemble(
+        frame(p, &[], basis),
+        checked,
+        None,
+        upper,
+        BoundKind::LinearDual,
+    )
 }
 
 /// Charge the meter for replaying every branch. A proof for different
 /// batch sizes, even at the same objective, cannot pass this check.
 pub fn batch(
-    p: &Problem, projection: &Projection, steps: &[(usize, Q)], basis: Basis,
+    p: &Problem,
+    projection: &Projection,
+    steps: &[(usize, Q)],
+    basis: Basis,
     meter: &mut dyn WorkMeter,
 ) -> Result<PlanCertificate, ReportError> {
-    if p.digest() != projection.executed().problem() { return Err(stale_problem()); }
-    projection.verify(p, steps, meter).map_err(ReportError::Projection)?;
+    if p.digest() != projection.executed().problem() {
+        return Err(stale_problem());
+    }
+    projection
+        .verify(p, steps, meter)
+        .map_err(ReportError::Projection)?;
     let execution = ExecutionProjection {
-        projection: projection.digest(), continuous: projection.continuous().lower(),
-        loss: projection.loss(), nodes: projection.nodes(),
+        projection: projection.digest(),
+        continuous: projection.continuous().lower(),
+        loss: projection.loss(),
+        nodes: projection.nodes(),
     };
-    assemble(frame(p, steps, basis), projection.executed().clone(), Some(execution),
-        Some(projection.executed().lower()), BoundKind::BatchCoverage)
+    assemble(
+        frame(p, steps, basis),
+        projection.executed().clone(),
+        Some(execution),
+        Some(projection.executed().lower()),
+        BoundKind::BatchCoverage,
+    )
 }
-
 
 /// Report a node-limited executable plan with its checked LP upper bound.
 /// The execution projection does not close the batch optimization gap.
 pub fn batch_bounded(
-    p: &Problem, outcome: &BatchOutcome, steps: &[(usize, Q)], basis: Basis,
+    p: &Problem,
+    outcome: &BatchOutcome,
+    steps: &[(usize, Q)],
+    basis: Basis,
     meter: &mut dyn WorkMeter,
 ) -> Result<PlanCertificate, ReportError> {
     if let BatchOutcome::Optimal(projection) = outcome {
         return batch(p, projection, steps, basis, meter);
     }
-    if p.digest() != outcome.executed().problem() { return Err(stale_problem()); }
-    outcome.verify(p, steps, meter).map_err(ReportError::Projection)?;
+    if p.digest() != outcome.executed().problem() {
+        return Err(stale_problem());
+    }
+    outcome
+        .verify(p, steps, meter)
+        .map_err(ReportError::Projection)?;
     let execution = ExecutionProjection {
-        projection: outcome.digest(), continuous: outcome.continuous().lower(),
-        loss: outcome.shortfall(), nodes: outcome.nodes(),
+        projection: outcome.digest(),
+        continuous: outcome.continuous().lower(),
+        loss: outcome.shortfall(),
+        nodes: outcome.nodes(),
     };
-    assemble(frame(p, steps, basis), outcome.executed().clone(), Some(execution),
-        Some(outcome.upper()), BoundKind::BatchRelaxation)
+    assemble(
+        frame(p, steps, basis),
+        outcome.executed().clone(),
+        Some(execution),
+        Some(outcome.upper()),
+        BoundKind::BatchRelaxation,
+    )
 }
 
 pub fn attach_policy(plan: PlanCertificate, tree: &Tree) -> Result<PlanCertificate, ReportError> {
@@ -173,8 +250,12 @@ pub fn attach_policy(plan: PlanCertificate, tree: &Tree) -> Result<PlanCertifica
 
 /// Recompute identity from current inputs on every stored-plan read.
 pub fn read<'a>(
-    plan: &'a PlanCertificate, current: &Problem, steps: &[(usize, Q)], basis: Basis,
+    plan: &'a PlanCertificate,
+    current: &Problem,
+    steps: &[(usize, Q)],
+    basis: Basis,
 ) -> Result<&'a PlanCertificate, ReportError> {
-    plan.check_current(&frame(current, steps, basis)).map_err(ReportError::Certificate)?;
+    plan.check_current(&frame(current, steps, basis))
+        .map_err(ReportError::Certificate)?;
     Ok(plan)
 }

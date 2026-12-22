@@ -26,7 +26,9 @@ impl ParcelError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::Assay(error) => error.refusal_code(),
-            Self::Inventory(InventoryError::Overflow) | Self::Overflow | Self::Unbalanced => Some(102),
+            Self::Inventory(InventoryError::Overflow) | Self::Overflow | Self::Unbalanced => {
+                Some(102)
+            }
             _ => None,
         }
     }
@@ -55,15 +57,20 @@ fn aggregate(stream: &StreamInventory) -> Result<AssayAmounts, ParcelError> {
         for (total, amount) in sum.bulk_umol.iter_mut().zip(bulk_umol) {
             *total = total.checked_add(amount).ok_or(ParcelError::Overflow)?;
         }
-        sum.ash_ug = sum.ash_ug.checked_add(ash_ug).ok_or(ParcelError::Overflow)?;
+        sum.ash_ug = sum
+            .ash_ug
+            .checked_add(ash_ug)
+            .ok_or(ParcelError::Overflow)?;
     }
     // Bound chlorine may be the only nonzero account in a sparse bin.
     for (&trace, &nmol) in stream.traces() {
         if !matches!(trace, TraceAccount::OrganicChlorine(_)) {
             return Err(ParcelError::UnexpectedTrace(trace));
         }
-        sum.organic_chlorine_nmol = sum.organic_chlorine_nmol
-            .checked_add(nmol).ok_or(ParcelError::Overflow)?;
+        sum.organic_chlorine_nmol = sum
+            .organic_chlorine_nmol
+            .checked_add(nmol)
+            .ok_or(ParcelError::Overflow)?;
     }
     Ok(sum)
 }
@@ -78,9 +85,11 @@ impl CrudeParcel {
         let empty = StreamInventory::new(layout, [], []).map_err(Inventory)?;
         let charge = AssayedCharge::from_cut(cut, &empty).map_err(Assay)?;
         // Collapse the four lighter cuts into the last distillate port.
-        let boundaries = AtmosphericCutpoints::new([-50, -50, -50, -50, cutoff_c]).map_err(Assay)?;
+        let boundaries =
+            AtmosphericCutpoints::new([-50, -50, -50, -50, cutoff_c]).map_err(Assay)?;
         let card = charge.cut_card(boundaries, []).map_err(Assay)?;
-        let products = card.run(layout, charge.inventory())
+        let products = card
+            .run(layout, charge.inventory())
             .map_err(|error| Assay(AssayChargeError::Cut(error)))?;
         let distillate = products.stream(Draw::AtmosphericGasOil);
         let residue = products.stream(Draw::AtmosphericResidue);
@@ -108,12 +117,28 @@ impl CrudeParcel {
         })
     }
 
-    pub fn whole(&self) -> AssayAmounts { self.whole }
-    pub fn overhead(&self) -> AssayAmounts { self.overhead }
-    pub fn bottoms(&self) -> AssayAmounts { self.bottoms }
-    pub fn cutoff_c(&self) -> i16 { self.cutoff_c }
-    pub fn lane(&self) -> EvidenceLane { self.lane }
-    pub fn revision_digest(&self) -> Digest32 { self.revision }
-    pub fn cut_digest(&self) -> Digest32 { self.cut }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn whole(&self) -> AssayAmounts {
+        self.whole
+    }
+    pub fn overhead(&self) -> AssayAmounts {
+        self.overhead
+    }
+    pub fn bottoms(&self) -> AssayAmounts {
+        self.bottoms
+    }
+    pub fn cutoff_c(&self) -> i16 {
+        self.cutoff_c
+    }
+    pub fn lane(&self) -> EvidenceLane {
+        self.lane
+    }
+    pub fn revision_digest(&self) -> Digest32 {
+        self.revision
+    }
+    pub fn cut_digest(&self) -> Digest32 {
+        self.cut
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }

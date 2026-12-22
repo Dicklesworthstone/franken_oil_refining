@@ -45,12 +45,22 @@ impl CapacityRate {
         if period_ns <= 0 {
             return Err(CapacityRateError::NonpositivePeriod);
         }
-        Ok(Self { amount_per_period, period_ns, anchor })
+        Ok(Self {
+            amount_per_period,
+            period_ns,
+            anchor,
+        })
     }
 
-    pub fn amount_per_period(&self) -> i128 { self.amount_per_period }
-    pub fn period_ns(&self) -> i64 { self.period_ns }
-    pub fn anchor(&self) -> SimTimeNs { self.anchor }
+    pub fn amount_per_period(&self) -> i128 {
+        self.amount_per_period
+    }
+    pub fn period_ns(&self) -> i64 {
+        self.period_ns
+    }
+    pub fn anchor(&self) -> SimTimeNs {
+        self.anchor
+    }
 
     /// Integrate across the complete i64 time axis without evaluating either
     /// absolute cumulative product. Only the final allowance must fit i128.
@@ -84,6 +94,9 @@ impl CapacityRate {
         bytes.field(&self.amount_per_period.to_le_bytes());
         bytes.field(&self.period_ns.to_le_bytes());
         bytes.field(&self.anchor.0.to_le_bytes());
-        Digest32::of("forl.flowsheet.capacity-rate.provisional.v1", &bytes.into_bytes())
+        Digest32::of(
+            "forl.flowsheet.capacity-rate.provisional.v1",
+            &bytes.into_bytes(),
+        )
     }
 }

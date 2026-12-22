@@ -614,7 +614,8 @@ fn unattainable_stages_reflux_and_unmodelled_cooling_refuse_without_outputs() {
     op = operation();
     op.column.reflux_ratio = 1.0;
     assert!(matches!(
-        f.kernel(op).evaluate(&f.layout, std::slice::from_ref(&feed), &[]),
+        f.kernel(op)
+            .evaluate(&f.layout, std::slice::from_ref(&feed), &[]),
         Err(GasPlantKernelError::Native(GasPlantError::Fug(
             FugError::InfeasibleReflux
         )))

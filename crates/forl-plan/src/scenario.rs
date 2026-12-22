@@ -5,7 +5,9 @@
 //! branches that have seen the same observations must choose the same
 //! action. A hidden objective coefficient never separates two histories.
 
-use crate::{Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q};
+use crate::{
+    Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q,
+};
 use forl_claim::filtration::partition;
 pub use forl_claim::filtration::{History, InfoFiltrationId, InfoKey, SimTimeNs};
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,8 +27,15 @@ pub struct Decision {
 }
 
 impl Decision {
-    pub fn at(at: SimTimeNs) -> Self { Self { at, reads: BTreeSet::new() } }
-    pub fn time(&self) -> SimTimeNs { self.at }
+    pub fn at(at: SimTimeNs) -> Self {
+        Self {
+            at,
+            reads: BTreeSet::new(),
+        }
+    }
+    pub fn time(&self) -> SimTimeNs {
+        self.at
+    }
 
     /// An explicit condition requires an available release of this key in
     /// every branch. An ordinary decision needs no explicit condition and
@@ -44,8 +53,16 @@ pub enum ScenarioError {
     DuplicateScenario(Digest32),
     InvalidProbability(usize),
     ProbabilitySum(Q),
-    Unavailable { branch: usize, column: usize, key: Digest32 },
-    UnequalActions { first: usize, second: usize, column: usize },
+    Unavailable {
+        branch: usize,
+        column: usize,
+        key: Digest32,
+    },
+    UnequalActions {
+        first: usize,
+        second: usize,
+        column: usize,
+    },
     WrongLength,
     StaleRecord,
     Arithmetic(Arithmetic),
@@ -58,12 +75,15 @@ impl ScenarioError {
     }
 
     pub fn subcase(&self) -> Option<&'static str> {
-        self.refusal_code().map(|_| "tree_conditioned_on_unavailable_info")
+        self.refusal_code()
+            .map(|_| "tree_conditioned_on_unavailable_info")
     }
 }
 
 impl From<Arithmetic> for ScenarioError {
-    fn from(error: Arithmetic) -> Self { Self::Arithmetic(error) }
+    fn from(error: Arithmetic) -> Self {
+        Self::Arithmetic(error)
+    }
 }
 
 /// Branch-major deterministic equivalent. The original histories and
@@ -90,7 +110,9 @@ fn membership(e: &mut Encoder, scenario: &Scenario, time: SimTimeNs, anchor: usi
     e.field(&(anchor as u64).to_le_bytes());
     let releases = scenario.history.released(time);
     e.field(&(releases.len() as u64).to_le_bytes());
-    for key in releases { e.field(key.event().as_bytes()); }
+    for key in releases {
+        e.field(key.event().as_bytes());
+    }
 }
 
 impl Tree {
@@ -106,19 +128,30 @@ impl Tree {
         e.field(InfoFiltrationId::shared().0.as_bytes());
         e.field(&(scenarios.len() as u64).to_le_bytes());
         for (i, s) in scenarios.iter().enumerate() {
-            if !ids.insert(s.id) { return Err(DuplicateScenario(s.id)); }
-            if s.probability <= Q::ZERO { return Err(InvalidProbability(i)); }
+            if !ids.insert(s.id) {
+                return Err(DuplicateScenario(s.id));
+            }
+            if s.probability <= Q::ZERO {
+                return Err(InvalidProbability(i));
+            }
             total = total.add(s.probability)?;
             let columns = s.problem.variables();
-            if columns.len() != width || columns.iter().zip(first.problem.variables())
-                .any(|(a, b)| a.name != b.name)
+            if columns.len() != width
+                || columns
+                    .iter()
+                    .zip(first.problem.variables())
+                    .any(|(a, b)| a.name != b.name)
             {
                 return Err(ColumnMismatch(i));
             }
             for (j, d) in decisions.iter().enumerate() {
                 for &key in &d.reads {
                     if !s.history.visible(key, d.at) {
-                        return Err(Unavailable { branch: i, column: j, key });
+                        return Err(Unavailable {
+                            branch: i,
+                            column: j,
+                            key,
+                        });
                     }
                 }
             }
@@ -127,12 +160,16 @@ impl Tree {
             e.field(s.problem.digest().as_bytes());
             e.field(s.history.digest().as_bytes());
         }
-        if total != Q::ONE { return Err(ProbabilitySum(total)); }
+        if total != Q::ONE {
+            return Err(ProbabilitySum(total));
+        }
         e.field(&(width as u64).to_le_bytes());
         for d in &decisions {
             e.field(&d.at.0.to_le_bytes());
             e.field(&(d.reads.len() as u64).to_le_bytes());
-            for key in &d.reads { e.field(key.as_bytes()); }
+            for key in &d.reads {
+                e.field(key.as_bytes());
+            }
         }
         let context = Digest32::of("forl.plan.scenarios.v1", &e.into_bytes());
         let size = scenarios.len().checked_mul(width).ok_or(WrongLength)?;
@@ -142,14 +179,16 @@ impl Tree {
             for v in s.problem.variables() {
                 variables.push(Variable {
                     name: format!("branch/{i}/{}", v.name),
-                    lower: v.lower, upper: v.upper,
+                    lower: v.lower,
+                    upper: v.upper,
                     profit: s.probability.mul(v.profit)?,
                 });
             }
             for row in s.problem.rows() {
                 rows.push(Row {
                     name: format!("branch/{i}/{}", row.name),
-                    sense: row.sense, rhs: row.rhs,
+                    sense: row.sense,
+                    rhs: row.rhs,
                     terms: row.terms.iter().map(|&(j, a)| (i * width + j, a)).collect(),
                 });
             }
@@ -161,13 +200,19 @@ impl Tree {
             for group in partition(&histories, time) {
                 // A star enforces all pairwise equalities with k-1 rows.
                 let anchor = group[0];
-                for &i in &group { anchors[i] = anchor; }
+                for &i in &group {
+                    anchors[i] = anchor;
+                }
                 for &i in &group[1..] {
                     for &j in &columns {
                         rows.push(Row {
                             name: format!("shared/{j}/{anchor}/{i}"),
-                            sense: Sense::Equal, rhs: Q::ZERO,
-                            terms: vec![(anchor * width + j, Q::ONE), (i * width + j, Q::integer(-1))],
+                            sense: Sense::Equal,
+                            rhs: Q::ZERO,
+                            terms: vec![
+                                (anchor * width + j, Q::ONE),
+                                (i * width + j, Q::integer(-1)),
+                            ],
                         });
                     }
                 }
@@ -178,23 +223,38 @@ impl Tree {
         }
         let partition = Digest32::of("forl.plan.partition.v1", &classes.into_bytes());
         let problem = Problem::new(context, variables, rows).map_err(Model)?;
-        Ok(Self { scenarios, decisions, problem, partition })
+        Ok(Self {
+            scenarios,
+            decisions,
+            problem,
+            partition,
+        })
     }
 
-    pub fn problem(&self) -> &Problem { &self.problem }
-    pub fn partition(&self) -> Digest32 { self.partition }
+    pub fn problem(&self) -> &Problem {
+        &self.problem
+    }
+    pub fn partition(&self) -> Digest32 {
+        self.partition
+    }
     /// Trusted inputs for policy construction. Only the current public
     /// observation prefix should be passed to the action selector.
-    pub fn scenarios(&self) -> &[Scenario] { &self.scenarios }
-    pub fn decisions(&self) -> &[Decision] { &self.decisions }
+    pub fn scenarios(&self) -> &[Scenario] {
+        &self.scenarios
+    }
+    pub fn decisions(&self) -> &[Decision] {
+        &self.decisions
+    }
 
     /// Check whether all actions feasible under the other information law
     /// remain available here. No change of price, plant, weight or decision
     /// clock may masquerade as the value of a better signal.
     pub fn refines(&self, other: &Self) -> bool {
-        if self.decisions != other.decisions || self.scenarios.len() != other.scenarios.len()
+        if self.decisions != other.decisions
+            || self.scenarios.len() != other.scenarios.len()
             || self.scenarios.iter().zip(&other.scenarios).any(|(a, b)| {
-                a.id != b.id || a.probability != b.probability
+                a.id != b.id
+                    || a.probability != b.probability
                     || a.problem.digest() != b.problem.digest()
             })
         {
@@ -216,7 +276,9 @@ impl Tree {
     /// Map a branch-local column to the deterministic equivalent, including
     /// for batch projection of the same control in every branch.
     pub fn index(&self, branch: usize, column: usize) -> Option<usize> {
-        if branch >= self.scenarios.len() || column >= self.decisions.len() { return None; }
+        if branch >= self.scenarios.len() || column >= self.decisions.len() {
+            return None;
+        }
         Some(branch * self.decisions.len() + column)
     }
 
@@ -224,7 +286,9 @@ impl Tree {
     /// equalities. Check exact actions before computing any reported value.
     /// LP feasibility and objective bounds require the numerical checker.
     pub fn replay(&self, primal: &[Q]) -> Result<NonanticipativityCertificate, ScenarioError> {
-        if primal.len() != self.problem.variables().len() { return Err(ScenarioError::WrongLength); }
+        if primal.len() != self.problem.variables().len() {
+            return Err(ScenarioError::WrongLength);
+        }
         let width = self.decisions.len();
         let mut classes = Encoder::new();
         let mut out = Encoder::new();
@@ -244,16 +308,21 @@ impl Tree {
                 // Compare the actual released triples, independently of
                 // the builder's class map and cached prefix digests.
                 let releases = s.history.released(time);
-                let visible: Vec<_> = releases.iter().map(|k| {
-                    (k.available(), k.key(), k.value())
-                }).collect();
+                let visible: Vec<_> = releases
+                    .iter()
+                    .map(|k| (k.available(), k.key(), k.value()))
+                    .collect();
                 let first = *representatives.entry(visible).or_insert(i);
                 membership(&mut classes, s, time, first);
                 let mut actions = Encoder::new();
                 for &j in &columns {
                     let x = primal[i * width + j];
                     if x != primal[first * width + j] {
-                        return Err(ScenarioError::UnequalActions { first, second: i, column: j });
+                        return Err(ScenarioError::UnequalActions {
+                            first,
+                            second: i,
+                            column: j,
+                        });
                     }
                     actions.field(&(j as u64).to_le_bytes());
                     encode_q(&mut actions, x);
@@ -279,10 +348,16 @@ impl Tree {
             expected = expected.add(s.probability.mul(value)?)?;
         }
         let partition = Digest32::of("forl.plan.partition.v1", &classes.into_bytes());
-        if partition != self.partition { return Err(ScenarioError::StaleRecord); }
+        if partition != self.partition {
+            return Err(ScenarioError::StaleRecord);
+        }
         out.field(partition.as_bytes());
         Ok(NonanticipativityCertificate {
-            tree: self.problem.digest(), partition, expected, realized, record: out.into_bytes(),
+            tree: self.problem.digest(),
+            partition,
+            expected,
+            realized,
+            record: out.into_bytes(),
         })
     }
 }
@@ -299,15 +374,29 @@ pub struct NonanticipativityCertificate {
 }
 
 impl NonanticipativityCertificate {
-    pub fn filtration(&self) -> InfoFiltrationId { InfoFiltrationId::shared() }
-    pub fn tree(&self) -> Digest32 { self.tree }
-    pub fn partition(&self) -> Digest32 { self.partition }
-    pub fn expected(&self) -> Q { self.expected }
-    pub fn realized(&self) -> &[Q] { &self.realized }
-    pub fn export(&self) -> &[u8] { &self.record }
+    pub fn filtration(&self) -> InfoFiltrationId {
+        InfoFiltrationId::shared()
+    }
+    pub fn tree(&self) -> Digest32 {
+        self.tree
+    }
+    pub fn partition(&self) -> Digest32 {
+        self.partition
+    }
+    pub fn expected(&self) -> Q {
+        self.expected
+    }
+    pub fn realized(&self) -> &[Q] {
+        &self.realized
+    }
+    pub fn export(&self) -> &[u8] {
+        &self.record
+    }
 
     pub fn verify(&self, admitted: &Tree, primal: &[Q]) -> Result<(), ScenarioError> {
-        if admitted.replay(primal)? != *self { return Err(ScenarioError::StaleRecord); }
+        if admitted.replay(primal)? != *self {
+            return Err(ScenarioError::StaleRecord);
+        }
         Ok(())
     }
 }

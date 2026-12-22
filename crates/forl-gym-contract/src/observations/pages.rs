@@ -190,7 +190,13 @@ impl FrozenObservationPages {
             });
         }
         // Check variable header text before allocating its encoded copy.
-        if snapshot.world.as_str().len().saturating_add(snapshot.seat.as_str().len()) > cap {
+        if snapshot
+            .world
+            .as_str()
+            .len()
+            .saturating_add(snapshot.seat.as_str().len())
+            > cap
+        {
             return Err(ObservationPageError::HeaderTooLarge {
                 max_delta_bytes: limits.max_delta_bytes,
             });
@@ -211,8 +217,8 @@ impl FrozenObservationPages {
         let mut body = Vec::new();
         let mut start = 0;
         for (row, (channel, value)) in snapshot.channels.iter().enumerate() {
-            let citation = snapshot.citations[citation_offsets[row]..citation_offsets[row + 1]]
-                .first();
+            let citation =
+                snapshot.citations[citation_offsets[row]..citation_offsets[row + 1]].first();
             let encoded = encode_row(channel, value, citation);
             if page_len(header_len, encoded.len())? > cap {
                 return Err(ObservationPageError::RowTooLarge {
@@ -368,7 +374,10 @@ fn validate_projection(
             _ => {}
         }
         if text_len > cap {
-            return Err(ObservationPageError::RowTooLarge { row, max_delta_bytes });
+            return Err(ObservationPageError::RowTooLarge {
+                row,
+                max_delta_bytes,
+            });
         }
         let next = snapshot.citations.get(citation);
         if next.is_some_and(|item| &item.channel < channel) {
@@ -470,12 +479,24 @@ fn push_page(
     }
     let start_cursor = u64::try_from(start).map_err(|_| ObservationPageError::SizeOverflow)?;
     let next_cursor = u64::try_from(end).map_err(|_| ObservationPageError::SizeOverflow)?;
-    let mut out = page_header(snapshot, binding, limits, start_cursor, next_cursor, truncated);
+    let mut out = page_header(
+        snapshot,
+        binding,
+        limits,
+        start_cursor,
+        next_cursor,
+        truncated,
+    );
     out.field(body);
-    let delta = ObsDelta::new(out.into_bytes(), truncated, next_cursor, limits.max_delta_bytes)
-        .ok_or(ObservationPageError::PageTooLarge {
-            max_delta_bytes: limits.max_delta_bytes,
-        })?;
+    let delta = ObsDelta::new(
+        out.into_bytes(),
+        truncated,
+        next_cursor,
+        limits.max_delta_bytes,
+    )
+    .ok_or(ObservationPageError::PageTooLarge {
+        max_delta_bytes: limits.max_delta_bytes,
+    })?;
     pages.push(PageSpan {
         start,
         end,

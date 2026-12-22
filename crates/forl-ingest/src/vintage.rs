@@ -645,7 +645,10 @@ impl VintageLedger {
                 },
                 None => Recorded::New,
             };
-            self.sources.entry(source.clone()).or_default().push(vintage);
+            self.sources
+                .entry(source.clone())
+                .or_default()
+                .push(vintage);
             (id.clone(), recorded)
         };
         self.identities

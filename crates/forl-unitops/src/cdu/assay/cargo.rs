@@ -14,7 +14,11 @@ pub enum CargoError {
     EmptyRealization,
     /// Reduced mass ratio exceeds the native allocator's u64 weight domain.
     FractionOutOfRange,
-    OutsideTolerance { requested_fg: i128, realized_fg: i128, tolerance_fg: u128 },
+    OutsideTolerance {
+        requested_fg: i128,
+        realized_fg: i128,
+        tolerance_fg: u128,
+    },
     Inventory(InventoryError),
     Split(SplitError<ApportionmentError>),
 }
@@ -30,13 +34,27 @@ pub struct CargoProjection<'a> {
 }
 
 impl<'a> CargoProjection<'a> {
-    pub fn charge(&self) -> &AssayedCharge<'a> { &self.charge }
-    pub fn into_charge(self) -> AssayedCharge<'a> { self.charge }
-    pub fn sample_mass_fg(&self) -> i128 { self.sample_fg }
-    pub fn requested_mass_fg(&self) -> i128 { self.requested_fg }
-    pub fn realized_mass_fg(&self) -> i128 { self.realized_fg }
-    pub fn tolerance_fg(&self) -> u128 { self.tolerance_fg }
-    pub fn digest(&self) -> Digest32 { self.charge.projection_digest() }
+    pub fn charge(&self) -> &AssayedCharge<'a> {
+        &self.charge
+    }
+    pub fn into_charge(self) -> AssayedCharge<'a> {
+        self.charge
+    }
+    pub fn sample_mass_fg(&self) -> i128 {
+        self.sample_fg
+    }
+    pub fn requested_mass_fg(&self) -> i128 {
+        self.requested_fg
+    }
+    pub fn realized_mass_fg(&self) -> i128 {
+        self.realized_fg
+    }
+    pub fn tolerance_fg(&self) -> u128 {
+        self.tolerance_fg
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.charge.projection_digest()
+    }
 }
 
 impl<'a> AssayedCharge<'a> {
@@ -57,11 +75,14 @@ impl<'a> AssayedCharge<'a> {
             return Err(CargoError::NonpositiveTarget(requested_mass_fg));
         }
         let mass = |inventory: &StreamInventory| -> Result<i128, CargoError> {
-            let elements = inventory.elements(self.layout).map_err(CargoError::Inventory)?;
+            let elements = inventory
+                .elements(self.layout)
+                .map_err(CargoError::Inventory)?;
             weights.mass_fg(&elements).map_err(CargoError::Inventory)
         };
         let sample_fg = mass(&self.inventory)?;
-        let denominator = NonZeroU128::new(sample_fg.unsigned_abs()).ok_or(CargoError::EmptySample)?;
+        let denominator =
+            NonZeroU128::new(sample_fg.unsigned_abs()).ok_or(CargoError::EmptySample)?;
         let mut copies = requested_mass_fg / sample_fg;
         let remainder = requested_mass_fg % sample_fg;
 
@@ -80,17 +101,35 @@ impl<'a> AssayedCharge<'a> {
             StreamInventory::new(self.layout, [], []).map_err(CargoError::Inventory)?
         } else {
             let fraction = Rational::new(remainder, denominator);
-            let total = u64::try_from(fraction.den().get()).map_err(|_| CargoError::FractionOutOfRange)?;
+            let total =
+                u64::try_from(fraction.den().get()).map_err(|_| CargoError::FractionOutOfRange)?;
             let take = u64::try_from(fraction.num()).map_err(|_| CargoError::FractionOutOfRange)?;
-            let allocation = self.inventory.split(&IntegerApportioner, &[
-                RecipientWeight { component: ComponentIx(0), weight: take },
-                RecipientWeight { component: ComponentIx(1), weight: total - take },
-            ]).map_err(CargoError::Split)?;
+            let allocation = self
+                .inventory
+                .split(
+                    &IntegerApportioner,
+                    &[
+                        RecipientWeight {
+                            component: ComponentIx(0),
+                            weight: take,
+                        },
+                        RecipientWeight {
+                            component: ComponentIx(1),
+                            weight: total - take,
+                        },
+                    ],
+                )
+                .map_err(CargoError::Split)?;
             witness.field(&(allocation.receipts.len() as u64).to_le_bytes());
             for receipt in allocation.receipts {
                 witness.field(receipt.digest().as_bytes());
             }
-            allocation.children.into_iter().next().expect("two declared recipients").1
+            allocation
+                .children
+                .into_iter()
+                .next()
+                .expect("two declared recipients")
+                .1
         };
         // Binary doubling keeps the working set bounded even for a tanker cargo.
         let mut block = self.inventory.clone();
@@ -111,17 +150,34 @@ impl<'a> AssayedCharge<'a> {
         }
         if requested_mass_fg.abs_diff(realized_fg) > tolerance_fg {
             return Err(CargoError::OutsideTolerance {
-                requested_fg: requested_mass_fg, realized_fg, tolerance_fg,
+                requested_fg: requested_mass_fg,
+                realized_fg,
+                tolerance_fg,
             });
         }
         witness.field(&realized_fg.to_le_bytes());
         witness.field(inventory.digest().as_bytes());
-        let projection = Digest32::of("forl.unitops.representative-assay-cargo.provisional.v1", &witness.into_bytes());
+        let projection = Digest32::of(
+            "forl.unitops.representative-assay-cargo.provisional.v1",
+            &witness.into_bytes(),
+        );
         let charge = AssayedCharge {
-            layout: self.layout, inventory, revision: self.revision, projection,
-            base_layout: self.base_layout, lane: self.lane, as_of: self.as_of,
-            endpoint_c: self.endpoint_c, residue: self.residue,
+            layout: self.layout,
+            inventory,
+            revision: self.revision,
+            projection,
+            base_layout: self.base_layout,
+            lane: self.lane,
+            as_of: self.as_of,
+            endpoint_c: self.endpoint_c,
+            residue: self.residue,
         };
-        Ok(CargoProjection { charge, sample_fg, requested_fg: requested_mass_fg, realized_fg, tolerance_fg })
+        Ok(CargoProjection {
+            charge,
+            sample_fg,
+            requested_fg: requested_mass_fg,
+            realized_fg,
+            tolerance_fg,
+        })
     }
 }

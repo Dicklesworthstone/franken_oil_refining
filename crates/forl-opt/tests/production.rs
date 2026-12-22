@@ -1,56 +1,103 @@
 //! Compare the expanded feed → production → inventory → sale model against
 //! the collapsed two-variable ORC-14 and a compulsory two-pool conversion.
-use forl_plan::{Arithmetic, Digest32, Q, Solve, orc14};
+use forl_opt::{Budget, Outcome, Reference, check, lattice::project};
 use forl_plan::blend::{Blend, Channel, Component, Period};
 use forl_plan::production::{Campaign, CampaignError, Feed, Mode, Operation, Path};
-use forl_opt::{Budget, Outcome, Reference, check, lattice::project};
+use forl_plan::{Arithmetic, Digest32, Q, Solve, orc14};
 
-fn n(i: i128) -> Q { Q::integer(i) }
-fn q(i: i128, d: i128) -> Q { Q::new(i, d).unwrap() }
-fn pin(i: u8) -> Digest32 { Digest32::of("forl.production.test", &[i]) }
+fn n(i: i128) -> Q {
+    Q::integer(i)
+}
+fn q(i: i128, d: i128) -> Q {
+    Q::new(i, d).unwrap()
+}
+fn pin(i: u8) -> Digest32 {
+    Digest32::of("forl.production.test", &[i])
+}
 
 fn solve(plan: &Campaign) -> check::Certificate {
     let c = plan.compile().unwrap();
-    let Outcome::Optimal(cert) = Reference.solve(c.problem(), &mut Budget::new(2000)).unwrap()
-        else { panic!("expected feasible production") };
+    let Outcome::Optimal(cert) = Reference
+        .solve(c.problem(), &mut Budget::new(2000))
+        .unwrap()
+    else {
+        panic!("expected feasible production")
+    };
     let report = c.account(cert.problem(), cert.primal()).unwrap();
     assert_eq!(report.contribution, cert.lower());
-    assert_eq!(check::check(c.problem(), cert.primal(), cert.dual()).unwrap(), cert);
+    assert_eq!(
+        check::check(c.problem(), cert.primal(), cert.dual()).unwrap(),
+        cert
+    );
     cert
 }
 
 fn refinery() -> Campaign {
-    let products = [("gasoline", 24_000, 108), ("kerosene", 2_000, 72),
-                    ("fuel-oil", 6_000, 63), ("residual", 2_500, 30)];
-    let components = products.map(|(name, _, _)| Component {
-        name: name.into(), opening: Q::ZERO, capacity: n(50_000), quality: vec![], terminal: vec![],
-    }).to_vec();
-    let channels = products.map(|(name, cap, price)| Channel {
-        name: name.into(), capacity: n(cap), minimum: Q::ZERO, netback: n(price), specs: vec![],
-    }).to_vec();
-    let paths = (0..4).map(|i| Path {
-        period: 0, component: i, channel: i, capacity: n(50_000),
-    }).collect();
+    let products = [
+        ("gasoline", 24_000, 108),
+        ("kerosene", 2_000, 72),
+        ("fuel-oil", 6_000, 63),
+        ("residual", 2_500, 30),
+    ];
+    let components = products
+        .map(|(name, _, _)| Component {
+            name: name.into(),
+            opening: Q::ZERO,
+            capacity: n(50_000),
+            quality: vec![],
+            terminal: vec![],
+        })
+        .to_vec();
+    let channels = products
+        .map(|(name, cap, price)| Channel {
+            name: name.into(),
+            capacity: n(cap),
+            minimum: Q::ZERO,
+            netback: n(price),
+            specs: vec![],
+        })
+        .to_vec();
+    let paths = (0..4)
+        .map(|i| Path {
+            period: 0,
+            component: i,
+            channel: i,
+            capacity: n(50_000),
+        })
+        .collect();
     let feed = |id, cap, cost, yields: [i128; 4]| Feed {
-        name: format!("crude-{id}"), source: pin(id),
-        minimum: Q::ZERO, maximum: n(cap), cost,
+        name: format!("crude-{id}"),
+        source: pin(id),
+        minimum: Q::ZERO,
+        maximum: n(cap),
+        cost,
         pools: vec![vec![Mode {
-            name: "distill".into(), physical: pin(id + 10), net: Q::ZERO,
-            loads: vec![Q::ONE], outputs: yields.map(|v| q(v, 100)).to_vec(),
+            name: "distill".into(),
+            physical: pin(id + 10),
+            net: Q::ZERO,
+            loads: vec![Q::ONE],
+            outputs: yields.map(|v| q(v, 100)).to_vec(),
         }]],
     };
     Campaign {
         paths: Some(paths),
         blend: Blend {
-            context: pin(0), qualities: vec![], components,
+            context: pin(0),
+            qualities: vec![],
+            components,
             periods: vec![Period {
-                edition: pin(1), receipts: vec![Q::ZERO; 4], holding_cost: vec![Q::ZERO; 4], channels,
+                edition: pin(1),
+                receipts: vec![Q::ZERO; 4],
+                holding_cost: vec![Q::ZERO; 4],
+                channels,
             }],
         },
         operations: vec![Operation {
             limits: vec![("CDU".into(), n(43_000))],
-            feeds: vec![feed(1, 28_000, q(147, 2), [80, 5, 10, 5]),
-                        feed(2, 15_000, n(48), [44, 10, 36, 10])],
+            feeds: vec![
+                feed(1, 28_000, q(147, 2), [80, 5, 10, 5]),
+                feed(2, 15_000, n(48), [44, 10, 36, 10]),
+            ],
         }],
     }
 }
@@ -60,8 +107,9 @@ fn the_full_product_balance_matches_the_collapsed_refinery_lp_exactly() {
     let campaign = refinery();
     let compiled = campaign.compile().unwrap();
     let full = solve(&campaign);
-    let Outcome::Optimal(small) = Reference.solve(&orc14(), &mut Budget::new(100)).unwrap()
-        else { panic!("expected ORC-14 optimum") };
+    let Outcome::Optimal(small) = Reference.solve(&orc14(), &mut Budget::new(100)).unwrap() else {
+        panic!("expected ORC-14 optimum")
+    };
     assert_eq!(full.lower(), small.lower());
     let r = compiled.account(full.problem(), full.primal()).unwrap();
     assert_eq!(r.contribution, q(24_948_000, 29));
@@ -102,7 +150,10 @@ fn a_matching_problem_digest_cannot_authorize_unbalanced_or_disconnected_flows()
     assert_eq!(c.account(digest, &crossed), invalid);
     campaign.operations[0].limits[0].1 = n(20_000);
     let constrained = campaign.compile().unwrap();
-    assert_eq!(constrained.account(constrained.problem().digest(), x), invalid);
+    assert_eq!(
+        constrained.account(constrained.problem().digest(), x),
+        invalid
+    );
 }
 
 #[test]
@@ -112,8 +163,10 @@ fn a_feasible_run_with_unrepresentable_revenue_reports_arithmetic_overflow() {
     // Only the price changed. The original 24,000 units still fit.
     campaign.blend.periods[0].channels[0].netback = n(i128::MAX);
     let c = campaign.compile().unwrap();
-    assert_eq!(c.account(c.problem().digest(), full.primal()),
-        Err(CampaignError::Arithmetic(Arithmetic::Overflow)));
+    assert_eq!(
+        c.account(c.problem().digest(), full.primal()),
+        Err(CampaignError::Arithmetic(Arithmetic::Overflow))
+    );
 }
 
 #[test]
@@ -131,7 +184,12 @@ fn whole_parcels_reoptimize_the_grade_mix_and_reprice_every_sale() {
     assert_eq!(integer.primal()[feeds[0].rate], n(6_000));
     assert_eq!(integer.primal()[feeds[1].rate], n(14_000));
     assert_eq!(result.loss(), n(8_100));
-    assert_eq!(c.account(integer.problem(), integer.primal()).unwrap().contribution, integer.lower());
+    assert_eq!(
+        c.account(integer.problem(), integer.primal())
+            .unwrap()
+            .contribution,
+        integer.lower()
+    );
     assert_eq!(integer.slack()[c.resources()[0][0]], Q::ZERO);
 }
 
@@ -143,8 +201,11 @@ fn every_compulsory_pool_must_clear_and_every_draw_needs_a_path() {
     // A distinct mandatory offsite treatment consumes the rest of the
     // CDU resource. Its charge applies once per unit of feed.
     f.pools.push(vec![Mode {
-        name: "offsite".into(), physical: pin(99), net: n(-1),
-        loads: vec![n(1)], outputs: vec![Q::ZERO; 4],
+        name: "offsite".into(),
+        physical: pin(99),
+        net: n(-1),
+        loads: vec![n(1)],
+        outputs: vec![Q::ZERO; 4],
     }]);
     let sol = solve(&c);
     assert_eq!(sol.lower(), q(233, 10).mul(n(21_500)).unwrap());
@@ -154,9 +215,12 @@ fn every_compulsory_pool_must_clear_and_every_draw_needs_a_path() {
     assert_eq!(solve(&c).lower(), Q::ZERO);
     c.operations[0].feeds[0].minimum = Q::ONE;
     let compiled = c.compile().unwrap();
-    let Outcome::Infeasible { dual, .. } =
-        Reference.solve(compiled.problem(), &mut Budget::new(1000)).unwrap()
-        else { panic!("unshippable committed residue") };
+    let Outcome::Infeasible { dual, .. } = Reference
+        .solve(compiled.problem(), &mut Budget::new(1000))
+        .unwrap()
+    else {
+        panic!("unshippable committed residue")
+    };
     check::farkas(compiled.problem(), &dual).unwrap();
     c.paths.as_mut().unwrap().extend([last, last]);
     assert!(matches!(c.compile(), Err(CampaignError::InvalidPath(4))));
@@ -168,5 +232,8 @@ fn even_an_idle_mode_must_have_a_complete_load_vector() {
     let f = &mut c.operations[0].feeds[1];
     f.maximum = Q::ZERO;
     f.pools[0][0].loads.clear();
-    assert!(matches!(c.compile(), Err(CampaignError::InvalidMode { feed: 1, .. })));
+    assert!(matches!(
+        c.compile(),
+        Err(CampaignError::InvalidMode { feed: 1, .. })
+    ));
 }

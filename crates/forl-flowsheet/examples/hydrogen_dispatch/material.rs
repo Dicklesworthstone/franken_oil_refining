@@ -46,19 +46,29 @@ impl Materials {
         let layout = ComponentLayout::new(
             revision.clone(),
             vec![
-                (OIL, ComponentKind::Pseudocomponent {
-                    cut: ReferenceKind::parse("diesel").unwrap(),
-                    characterization: revision.clone(),
-                }),
+                (
+                    OIL,
+                    ComponentKind::Pseudocomponent {
+                        cut: ReferenceKind::parse("diesel").unwrap(),
+                        characterization: revision.clone(),
+                    },
+                ),
                 (H2, species("H2", vec![(1, 2)])),
                 (H2S, species("H2S", vec![(1, 2), (16, 1)])),
                 (N2, species("N2", vec![(7, 2)])),
             ],
-        ).unwrap();
+        )
+        .unwrap();
         let weights = AtomicWeights::new(
             revision.digest,
-            &[(1, 1_000_000), (6, 12_000_000), (7, 14_000_000), (16, 32_000_000)],
-        ).unwrap();
+            &[
+                (1, 1_000_000),
+                (6, 12_000_000),
+                (7, 14_000_000),
+                (16, 32_000_000),
+            ],
+        )
+        .unwrap();
         let mut identity = Encoder::new();
         identity.field(layout.digest().as_bytes());
         identity.field(weights.digest().as_bytes());
@@ -69,39 +79,58 @@ impl Materials {
             identity.field(&cp.to_bits().to_le_bytes());
         }
         let reference = EnthalpyReferenceId(Digest32::of(
-            "forl.hydrogen-dispatch.synthetic-reference", &identity.into_bytes(),
+            "forl.hydrogen-dispatch.synthetic-reference",
+            &identity.into_bytes(),
         ));
         let caloric = CaloricPackage::new(
             &layout,
             reference,
-            DATA.into_iter().map(|(component, formation, cp)| {
-                (component, CaloricCard::new(
-                    reference,
-                    CaloricCoefficients {
-                        reference_temperature_k: 300.0,
-                        liquid_reference_j_per_kg: formation,
-                        vaporization_at_reference_j_per_kg: 0.0,
-                        liquid_cp_j_per_kg_k: cp,
-                        vapor_cp_j_per_kg_k: cp,
-                    },
-                    CaloricDomain {
-                        minimum_temperature_k: 250.0,
-                        maximum_temperature_k: 1000.0,
-                        minimum_pressure_pa: 100_000.0,
-                        maximum_pressure_pa: 5_000_000.0,
-                    },
-                ).unwrap())
-            }).collect(),
+            DATA.into_iter()
+                .map(|(component, formation, cp)| {
+                    (
+                        component,
+                        CaloricCard::new(
+                            reference,
+                            CaloricCoefficients {
+                                reference_temperature_k: 300.0,
+                                liquid_reference_j_per_kg: formation,
+                                vaporization_at_reference_j_per_kg: 0.0,
+                                liquid_cp_j_per_kg_k: cp,
+                                vapor_cp_j_per_kg_k: cp,
+                            },
+                            CaloricDomain {
+                                minimum_temperature_k: 250.0,
+                                maximum_temperature_k: 1000.0,
+                                minimum_pressure_pa: 100_000.0,
+                                maximum_pressure_pa: 5_000_000.0,
+                            },
+                        )
+                        .unwrap(),
+                    )
+                })
+                .collect(),
             BTreeMap::new(),
-        ).unwrap();
-        let oil = StreamInventory::new(&layout, [(
-            OIL,
-            MaterialAmount::Attributed {
-                bulk_umol: [100_000_000, 200_000_000, OIL_SULFUR_UMOL, 0, 0, 0, 0],
-                ash_ug: 0,
-            },
-        )], []).unwrap();
-        Self { layout, weights, reference, caloric, oil }
+        )
+        .unwrap();
+        let oil = StreamInventory::new(
+            &layout,
+            [(
+                OIL,
+                MaterialAmount::Attributed {
+                    bulk_umol: [100_000_000, 200_000_000, OIL_SULFUR_UMOL, 0, 0, 0, 0],
+                    ash_ug: 0,
+                },
+            )],
+            [],
+        )
+        .unwrap();
+        Self {
+            layout,
+            weights,
+            reference,
+            caloric,
+            oil,
+        }
     }
 
     pub fn card(&self, name: &str) -> EnergyCard {
@@ -112,23 +141,57 @@ impl Materials {
             },
             self.reference,
             0,
-        ).unwrap()
+        )
+        .unwrap()
     }
 
     pub fn gas(&self, hydrogen_umol: i64, nitrogen_umol: i64) -> StreamInventory {
-        StreamInventory::new(&self.layout, [
-            (H2, MaterialAmount::Species { umol: hydrogen_umol, carry_nmol: 0 }),
-            (N2, MaterialAmount::Species { umol: nitrogen_umol, carry_nmol: 0 }),
-        ], []).unwrap()
+        StreamInventory::new(
+            &self.layout,
+            [
+                (
+                    H2,
+                    MaterialAmount::Species {
+                        umol: hydrogen_umol,
+                        carry_nmol: 0,
+                    },
+                ),
+                (
+                    N2,
+                    MaterialAmount::Species {
+                        umol: nitrogen_umol,
+                        carry_nmol: 0,
+                    },
+                ),
+            ],
+            [],
+        )
+        .unwrap()
     }
 
     pub fn inlet(
-        &self, inventory: StreamInventory, temperature_k: f64, pressure_pa: u64, phase: CaloricPhase,
+        &self,
+        inventory: StreamInventory,
+        temperature_k: f64,
+        pressure_pa: u64,
+        phase: CaloricPhase,
     ) -> ProcessStream {
-        let enthalpy = self.caloric.evaluate(
-            &self.layout, &inventory, &self.weights, temperature_k, pressure_pa as f64, phase,
-        ).unwrap().enthalpy;
-        ProcessStream { inventory, enthalpy }
+        let enthalpy = self
+            .caloric
+            .evaluate(
+                &self.layout,
+                &inventory,
+                &self.weights,
+                temperature_k,
+                pressure_pa as f64,
+                phase,
+            )
+            .unwrap()
+            .enthalpy;
+        ProcessStream {
+            inventory,
+            enthalpy,
+        }
     }
 
     pub fn hydrotreater(&self, name: &str) -> HydrotreaterKernel<'_> {
@@ -136,8 +199,15 @@ impl Materials {
         let reactor = HydrotreaterCard::new(
             energy.unit_card().clone(),
             &self.layout,
-            [(OIL, HydrotreaterComponent::Oil), (N2, HydrotreaterComponent::Unreacted)],
-            HdsStoichiometry { hydrogen: H2, hydrogen_sulfide: H2S, hydrogen_per_sulfur: 2 },
+            [
+                (OIL, HydrotreaterComponent::Oil),
+                (N2, HydrotreaterComponent::Unreacted),
+            ],
+            HdsStoichiometry {
+                hydrogen: H2,
+                hydrogen_sulfide: H2S,
+                hydrogen_per_sulfur: 2,
+            },
             HdsKinetics::new(
                 HdsCoefficients {
                     order: 1.0,
@@ -155,10 +225,12 @@ impl Materials {
                     lhsv_per_hour: [0.5, 2.0],
                     inlet_sulfur_ppmw: [0.0, 1_000_000.0],
                 },
-            ).unwrap(),
+            )
+            .unwrap(),
             [1.0, 3.0],
             1_000_000_000,
-        ).unwrap();
+        )
+        .unwrap();
         HydrotreaterKernel::new(
             &self.layout,
             energy,
@@ -174,6 +246,7 @@ impl Materials {
                 activity: 1.0,
                 heat_duty_j: [-100_000_000, 100_000_000],
             },
-        ).unwrap()
+        )
+        .unwrap()
     }
 }

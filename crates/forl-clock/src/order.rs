@@ -7,7 +7,10 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WithinClass {
     Stable,
-    Wake { role: String, seat: SeatId },
+    Wake {
+        role: String,
+        seat: SeatId,
+    },
     ApplyMove {
         role: String,
         seat: SeatId,
@@ -25,7 +28,11 @@ impl WithinClass {
                 out.field(role.as_bytes());
                 out.field(seat.as_str().as_bytes());
             }
-            Self::ApplyMove { role, seat, move_index } => {
+            Self::ApplyMove {
+                role,
+                seat,
+                move_index,
+            } => {
                 out.field(&[2]);
                 out.field(role.as_bytes());
                 out.field(seat.as_str().as_bytes());
@@ -49,7 +56,9 @@ pub enum PriorityError {
 }
 
 impl PriorityError {
-    pub const fn refusal_code(&self) -> u16 { 944 }
+    pub const fn refusal_code(&self) -> u16 {
+        944
+    }
 }
 
 impl std::fmt::Display for PriorityError {
@@ -73,10 +82,7 @@ impl PriorityOrder {
     /// Admit a fully declared order, including explicitly declared alternative
     /// orders for sensitivity experiments. Duplicate/missing ranks never fall
     /// back to enum, digest or arrival order.
-    pub fn new(
-        classes: Vec<PriorityClass>,
-        roles: Vec<String>,
-    ) -> Result<Self, PriorityError> {
+    pub fn new(classes: Vec<PriorityClass>, roles: Vec<String>) -> Result<Self, PriorityError> {
         if classes.len() != PriorityClass::ALL.len() {
             return Err(PriorityError::IncompleteClassOrder);
         }
@@ -105,7 +111,11 @@ impl PriorityOrder {
             out.field(role.as_bytes());
         }
         let digest = Digest32::of("forl.priority_order.v1", &out.into_bytes());
-        Ok(Self { class_ranks, roles: role_ranks, digest })
+        Ok(Self {
+            class_ranks,
+            roles: role_ranks,
+            digest,
+        })
     }
 
     /// Use §25.4's declared class order. If present, Hse and Reliability must
@@ -122,14 +132,18 @@ impl PriorityOrder {
         Self::new(PriorityClass::ALL.to_vec(), roles)
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     pub fn class_rank(&self, class: PriorityClass) -> u8 {
         self.class_ranks[usize::from(class.tag())]
     }
 
     pub fn role_rank(&self, role: &str) -> Result<u32, PriorityError> {
-        self.roles.get(role).copied()
+        self.roles
+            .get(role)
+            .copied()
             .ok_or_else(|| PriorityError::UnknownRole(role.to_owned()))
     }
 
@@ -139,23 +153,37 @@ impl PriorityOrder {
         within: &WithinClass,
     ) -> Result<OrderedKey, PriorityError> {
         let fine = match (key.class, within) {
-            (PriorityClass::Wake, WithinClass::Wake { role, seat }) =>
-                RankedWithin::Wake(self.role_rank(role)?, seat.clone()),
-            (PriorityClass::ApplyMove, WithinClass::ApplyMove { role, seat, move_index }) =>
-                RankedWithin::ApplyMove(self.role_rank(role)?, seat.clone(), *move_index),
-            (PriorityClass::Wake | PriorityClass::ApplyMove, _) =>
-                return Err(PriorityError::MissingSeatOrder(key.class)),
+            (PriorityClass::Wake, WithinClass::Wake { role, seat }) => {
+                RankedWithin::Wake(self.role_rank(role)?, seat.clone())
+            }
+            (
+                PriorityClass::ApplyMove,
+                WithinClass::ApplyMove {
+                    role,
+                    seat,
+                    move_index,
+                },
+            ) => RankedWithin::ApplyMove(self.role_rank(role)?, seat.clone(), *move_index),
+            (PriorityClass::Wake | PriorityClass::ApplyMove, _) => {
+                return Err(PriorityError::MissingSeatOrder(key.class));
+            }
             (_, WithinClass::Stable) => RankedWithin::Stable(key.id),
             _ => return Err(PriorityError::UnexpectedSeatOrder(key.class)),
         };
-        Ok(OrderedKey { at: key.t, class_rank: self.class_rank(key.class), fine })
+        Ok(OrderedKey {
+            at: key.t,
+            class_rank: self.class_rank(key.class),
+            fine,
+        })
     }
 }
 
 fn valid_role(role: &str) -> bool {
     role.starts_with(|c: char| c.is_ascii_alphanumeric())
         && role.ends_with(|c: char| c.is_ascii_alphanumeric())
-        && role.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
+        && role
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]

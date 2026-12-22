@@ -21,15 +21,15 @@ pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;
 pub use rate::{CapacityRate, CapacityRateError};
 pub use rate_envelopes::{
-    EvaluatedRateEnvelopes, FeedCapacityRate, FeedFloorRate, PhysicalInterval,
-    RateEnvelopeError, RateEnvelopes, UtilityCapacityRate,
+    EvaluatedRateEnvelopes, FeedCapacityRate, FeedFloorRate, PhysicalInterval, RateEnvelopeError,
+    RateEnvelopes, UtilityCapacityRate,
 };
 pub use run::{FlowsheetReceipt, FlowsheetResult, FlowsheetState, RunError, StepContext};
 pub use sequence::{
     AdvanceError, EnvelopeSnapshot, EnvelopeTransition, EnvelopeTransitionError,
-    EnvelopeTransitionReceipt, FlowsheetSequence, KernelChange, KernelTransition, KernelTransitionError,
-    KernelTransitionReceipt, SequenceContextKind, SequenceEnergy, SequenceError,
-    SequenceMaterial, SequenceStep, SequenceTotals,
+    EnvelopeTransitionReceipt, FlowsheetSequence, KernelChange, KernelTransition,
+    KernelTransitionError, KernelTransitionReceipt, SequenceContextKind, SequenceEnergy,
+    SequenceError, SequenceMaterial, SequenceStep, SequenceTotals,
 };
 pub use tears::TearSelection;
 pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
@@ -161,7 +161,9 @@ pub struct FlowsheetGraph {
 
 impl FlowsheetGraph {
     /// Common energy reference for every admitted unit and boundary stream.
-    pub fn reference(&self) -> EnthalpyReferenceId { self.reference }
+    pub fn reference(&self) -> EnthalpyReferenceId {
+        self.reference
+    }
 
     pub fn new(spec: GraphSpec) -> Result<Self, GraphError> {
         if spec.units.is_empty() {

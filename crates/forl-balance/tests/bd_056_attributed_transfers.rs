@@ -94,8 +94,20 @@ impl Fixture {
                 (CUT_B, row([11, 22, 33, 44, 55, 66, 77], 88)),
                 (LUMP_A, row([10, 20, 3, 4, 5, 6, 7], 8)),
                 (LUMP_B, row([1, 2, 3, 4, 5, 6, 7], 9)),
-                (LIQUID, MaterialAmount::Species { umol: 20, carry_nmol: 250 }),
-                (VAPOR, MaterialAmount::Species { umol: 2, carry_nmol: -100 }),
+                (
+                    LIQUID,
+                    MaterialAmount::Species {
+                        umol: 20,
+                        carry_nmol: 250,
+                    },
+                ),
+                (
+                    VAPOR,
+                    MaterialAmount::Species {
+                        umol: 2,
+                        carry_nmol: -100,
+                    },
+                ),
             ],
             [
                 (TraceAccount::OrganicChlorine(CUT_A), 12),
@@ -133,7 +145,12 @@ impl Fixture {
 
     fn global_closes(&self, materials: &StepMaterials<'_>) {
         audit_material_step(
-            &self.unit, SimTimeNs(42), &self.card, &self.layout, &self.weights, materials,
+            &self.unit,
+            SimTimeNs(42),
+            &self.card,
+            &self.layout,
+            &self.weights,
+            materials,
         )
         .unwrap();
     }
@@ -144,7 +161,13 @@ impl Fixture {
         model: MolecularModel<'_>,
     ) -> Result<MolecularClosure, MolecularAuditError> {
         audit_molecular_step(
-            &self.unit, SimTimeNs(42), &self.card, &self.layout, &self.weights, materials, model,
+            &self.unit,
+            SimTimeNs(42),
+            &self.card,
+            &self.layout,
+            &self.weights,
+            materials,
+            model,
         )
     }
 
@@ -153,7 +176,10 @@ impl Fixture {
             self.card.clone(),
             &self.layout,
             &[LIQUID, VAPOR],
-            vec![ReactionColumn { index: 7, coefficients: vec![-1, 1].into() }],
+            vec![ReactionColumn {
+                index: 7,
+                coefficients: vec![-1, 1].into(),
+            }],
         )
         .unwrap()
     }
@@ -176,7 +202,9 @@ fn each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump() {
             assert_eq!(
                 error,
                 MolecularAuditError::AttributedElementResidual {
-                    component: from, atomic_number, umol: -1,
+                    component: from,
+                    atomic_number,
+                    umol: -1,
                 }
             );
             assert_eq!(error.refusal_code(), Some(102));
@@ -191,7 +219,10 @@ fn each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump() {
         let error = f.audit(&materials, MolecularModel::Transfer).unwrap_err();
         assert_eq!(
             error,
-            MolecularAuditError::AttributedAshResidual { component: from, micrograms: -1 }
+            MolecularAuditError::AttributedAshResidual {
+                component: from,
+                micrograms: -1
+            }
         );
         assert_eq!(error.refusal_code(), Some(101));
     }
@@ -202,12 +233,27 @@ fn legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks() {
     let f = Fixture::new();
     let feed = f.feed();
     let recipients = [
-        RecipientWeight { component: ComponentIx(0), weight: 3 },
-        RecipientWeight { component: ComponentIx(1), weight: 1 },
-        RecipientWeight { component: ComponentIx(2), weight: 1 },
+        RecipientWeight {
+            component: ComponentIx(0),
+            weight: 3,
+        },
+        RecipientWeight {
+            component: ComponentIx(1),
+            weight: 1,
+        },
+        RecipientWeight {
+            component: ComponentIx(2),
+            weight: 1,
+        },
     ];
-    let incoming = feed.split(&IntegerApportioner, &recipients[..2]).unwrap().children;
-    let outgoing = feed.split(&IntegerApportioner, &recipients).unwrap().children;
+    let incoming = feed
+        .split(&IntegerApportioner, &recipients[..2])
+        .unwrap()
+        .children;
+    let outgoing = feed
+        .split(&IntegerApportioner, &recipients)
+        .unwrap()
+        .children;
     let inlet = [incoming[0].1.clone()];
     let opening = [incoming[1].1.clone()];
     let outlet = [outgoing[0].1.clone()];
@@ -222,21 +268,30 @@ fn legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks() {
     };
     f.audit(&materials, MolecularModel::Transfer).unwrap();
     let wrong_closing = [f.shift(&closing[0], CUT_A, CUT_B, Some(0))];
-    let changed = StepMaterials { holdup_after: &wrong_closing, ..materials };
+    let changed = StepMaterials {
+        holdup_after: &wrong_closing,
+        ..materials
+    };
     f.global_closes(&changed);
     assert_eq!(
         f.audit(&changed, MolecularModel::Transfer).unwrap_err(),
         MolecularAuditError::AttributedElementResidual {
-            component: CUT_A, atomic_number: 6, umol: -1,
+            component: CUT_A,
+            atomic_number: 6,
+            umol: -1,
         }
     );
     let wrong_sink = [f.shift(&sink[0], LUMP_A, LUMP_B, None)];
-    let changed = StepMaterials { sinks: &wrong_sink, ..materials };
+    let changed = StepMaterials {
+        sinks: &wrong_sink,
+        ..materials
+    };
     f.global_closes(&changed);
     assert_eq!(
         f.audit(&changed, MolecularModel::Transfer).unwrap_err(),
         MolecularAuditError::AttributedAshResidual {
-            component: LUMP_A, micrograms: -1,
+            component: LUMP_A,
+            micrograms: -1,
         }
     );
 }
@@ -251,16 +306,25 @@ fn species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change() {
     for mode in 0..3 {
         let mut product = feed.clone();
         if mode != 1 {
-            product = matrix.apply_to_stream(&f.layout, &product, &extents).unwrap();
+            product = matrix
+                .apply_to_stream(&f.layout, &product, &extents)
+                .unwrap();
         }
         if mode != 0 {
             product = apply_trace_extents(&f.layout, &product, &trace_extents).unwrap();
         }
         let model = || match mode {
-            0 => MolecularModel::Reactions { matrix: &matrix, extents: &extents },
-            1 => MolecularModel::TraceReactions { extents_nmol: &trace_extents },
+            0 => MolecularModel::Reactions {
+                matrix: &matrix,
+                extents: &extents,
+            },
+            1 => MolecularModel::TraceReactions {
+                extents_nmol: &trace_extents,
+            },
             _ => MolecularModel::CoupledReactions {
-                matrix: &matrix, extents: &extents, trace_extents_nmol: &trace_extents,
+                matrix: &matrix,
+                extents: &extents,
+                trace_extents_nmol: &trace_extents,
             },
         };
         let materials = StepMaterials {
@@ -279,10 +343,13 @@ fn species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change() {
             f.global_closes(&changed);
             let expected = match column {
                 Some(_) => MolecularAuditError::AttributedElementResidual {
-                    component: CUT_A, atomic_number: 6, umol: -1,
+                    component: CUT_A,
+                    atomic_number: 6,
+                    umol: -1,
                 },
                 None => MolecularAuditError::AttributedAshResidual {
-                    component: CUT_A, micrograms: -1,
+                    component: CUT_A,
+                    micrograms: -1,
                 },
             };
             assert_eq!(f.audit(&changed, model()).unwrap_err(), expected);
@@ -297,11 +364,18 @@ fn an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates
     let card = AttributedReactionCard::admit_in_layout(
         f.card.clone(),
         &f.layout,
-        [CUT_A, LUMP_A].map(|component| ReactionCoordinate::AttributedElement {
-            component, atomic_number: 6,
-        }).to_vec(),
-        vec![ReactionColumn { index: 9, coefficients: vec![-1, 1].into() }],
-    ).unwrap();
+        [CUT_A, LUMP_A]
+            .map(|component| ReactionCoordinate::AttributedElement {
+                component,
+                atomic_number: 6,
+            })
+            .to_vec(),
+        vec![ReactionColumn {
+            index: 9,
+            coefficients: vec![-1, 1].into(),
+        }],
+    )
+    .unwrap();
     let extents = [(9, ReactionExtent(3))];
     let product = card.apply_to_stream(&f.layout, &feed, &extents).unwrap();
     let materials = StepMaterials {
@@ -311,12 +385,18 @@ fn an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates
     };
     f.audit(
         &materials,
-        MolecularModel::AttributedReactions { card: &card, extents: &extents },
-    ).unwrap();
+        MolecularModel::AttributedReactions {
+            card: &card,
+            extents: &extents,
+        },
+    )
+    .unwrap();
     assert_eq!(
         f.audit(&materials, MolecularModel::Transfer).unwrap_err(),
         MolecularAuditError::AttributedElementResidual {
-            component: CUT_A, atomic_number: 6, umol: -3,
+            component: CUT_A,
+            atomic_number: 6,
+            umol: -3,
         }
     );
 }
@@ -324,7 +404,10 @@ fn an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates
 #[test]
 fn attributed_totals_use_i128_across_multiple_valid_large_ports() {
     let f = Fixture::new();
-    let row = MaterialAmount::Attributed { bulk_umol: [i64::MAX; 7], ash_ug: i64::MAX };
+    let row = MaterialAmount::Attributed {
+        bulk_umol: [i64::MAX; 7],
+        ash_ug: i64::MAX,
+    };
     let large = StreamInventory::new(&f.layout, [(CUT_A, row)], []).unwrap();
     let inputs = [large.clone(), large.clone()];
     let outputs = [large.clone()];
@@ -337,7 +420,10 @@ fn attributed_totals_use_i128_across_multiple_valid_large_ports() {
     };
     f.audit(&materials, MolecularModel::Transfer).unwrap();
     let relabeled = [StreamInventory::new(&f.layout, [(CUT_B, row)], []).unwrap()];
-    let changed = StepMaterials { holdup_after: &relabeled, ..materials };
+    let changed = StepMaterials {
+        holdup_after: &relabeled,
+        ..materials
+    };
     f.global_closes(&changed);
     assert!(matches!(
         f.audit(&changed, MolecularModel::Transfer),

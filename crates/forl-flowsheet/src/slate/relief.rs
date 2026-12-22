@@ -40,7 +40,9 @@ pub enum ReliefError {
 }
 
 impl From<PlanError> for ReliefError {
-    fn from(error: PlanError) -> Self { Self::Plan(error) }
+    fn from(error: PlanError) -> Self {
+        Self::Plan(error)
+    }
 }
 
 /// Site, baseline and both non-overlapping vectors are fixed together.
@@ -96,7 +98,10 @@ impl StudyResult {
 fn raised(limits: &Limits, increment: &Loads) -> Result<Limits, ReliefError> {
     let mut extra = limits.clone();
     for (&row, &delta) in increment {
-        let amount = extra.capacity.get_mut(&row).ok_or(PlanError::MissingCapacity(row))?;
+        let amount = extra
+            .capacity
+            .get_mut(&row)
+            .ok_or(PlanError::MissingCapacity(row))?;
         *amount = amount.checked_add(delta).ok_or(PlanError::Overflow)?;
     }
     Ok(extra)
@@ -114,17 +119,31 @@ fn pair(
     let relieved = book.solve(&extra, meter)?;
     book.check(parcel, &extra, &relieved)?;
     // A zero limit on a resource no route can use cannot be a witness.
-    let binding = increment.keys().copied().filter(|row| {
-        slack[row] == 0 && book.blocks().iter().flatten().any(|route| {
-            route.loads.get(row).is_some_and(|&x| x > 0)
+    let binding = increment
+        .keys()
+        .copied()
+        .filter(|row| {
+            slack[row] == 0
+                && book
+                    .blocks()
+                    .iter()
+                    .flatten()
+                    .any(|route| route.loads.get(row).is_some_and(|&x| x > 0))
         })
-    }).collect();
-    let gain_micro_usd = relieved.value_micro_usd.checked_sub(base.value_micro_usd)
+        .collect();
+    let gain_micro_usd = relieved
+        .value_micro_usd
+        .checked_sub(base.value_micro_usd)
         .ok_or(PlanError::Overflow)?;
     if gain_micro_usd < 0 {
         return Err(ReliefError::NegativeGain);
     }
-    Ok(Pair { base, relieved, binding, gain_micro_usd })
+    Ok(Pair {
+        base,
+        relieved,
+        binding,
+        gain_micro_usd,
+    })
 }
 
 impl ReliefStudy {
@@ -134,7 +153,10 @@ impl ReliefStudy {
         }
         let mut e = Encoder::new();
         e.field(limits.digest().as_bytes());
-        for (group, vector) in [(Group::SulfurChain, &sulfur), (Group::BottomsOutlet, &bottoms)] {
+        for (group, vector) in [
+            (Group::SulfurChain, &sulfur),
+            (Group::BottomsOutlet, &bottoms),
+        ] {
             if vector.is_empty() {
                 return Err(ReliefError::InvalidVector(group));
             }
@@ -142,19 +164,28 @@ impl ReliefStudy {
                 if key.group() != group || delta <= 0 {
                     return Err(ReliefError::InvalidVector(group));
                 }
-                let &current = limits.capacity.get(&key).ok_or(PlanError::MissingCapacity(key))?;
+                let &current = limits
+                    .capacity
+                    .get(&key)
+                    .ok_or(PlanError::MissingCapacity(key))?;
                 current.checked_add(delta).ok_or(PlanError::Overflow)?;
             }
             encode_loads(&mut e, vector);
         }
         Ok(Self {
-            limits, sulfur, bottoms,
+            limits,
+            sulfur,
+            bottoms,
             digest: Digest32::of("forl.slate.relief-study.v1", &e.into_bytes()),
         })
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn limits(&self) -> &Limits { &self.limits }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn limits(&self) -> &Limits {
+        &self.limits
+    }
     /// Reconstruct the exact limits needed to settle a selected relief plan.
     pub fn relieved_limits(&self, group: Group) -> Result<Limits, ReliefError> {
         raised(&self.limits, self.increment(group))
@@ -174,8 +205,12 @@ impl ReliefStudy {
             for book in books {
                 let mut total = 1i128;
                 for block in book.blocks() {
-                    let largest = block.iter().filter_map(|r| r.loads.get(row)).max()
-                        .copied().unwrap_or(0);
+                    let largest = block
+                        .iter()
+                        .filter_map(|r| r.loads.get(row))
+                        .max()
+                        .copied()
+                        .unwrap_or(0);
                     total = total.checked_add(largest).ok_or(PlanError::Overflow)?;
                 }
                 *amount = (*amount).max(total);
@@ -187,16 +222,21 @@ impl ReliefStudy {
     /// Sixteen fresh optimizations. A stop or failed control returns no
     /// partial comparison. The caller declares the order of the two grades.
     pub fn compare(
-        &self, light: Inputs<'_>, heavy: Inputs<'_>, meter: &mut dyn WorkMeter,
+        &self,
+        light: Inputs<'_>,
+        heavy: Inputs<'_>,
+        meter: &mut dyn WorkMeter,
     ) -> Result<StudyResult, ReliefError> {
         for (parcel, book) in [light, heavy] {
             if parcel.digest() != book.parcel() {
                 return Err(PlanError::StaleParcel.into());
             }
         }
-        if light.1.revision() == heavy.1.revision() || light.1.prices() != heavy.1.prices()
+        if light.1.revision() == heavy.1.revision()
+            || light.1.prices() != heavy.1.prices()
             || light.1.blocks().len() != heavy.1.blocks().len()
-            || light.0.lane() != heavy.0.lane() || light.0.cutoff_c() != heavy.0.cutoff_c()
+            || light.0.lane() != heavy.0.lane()
+            || light.0.cutoff_c() != heavy.0.cutoff_c()
         {
             return Err(ReliefError::IncomparableSlates);
         }
@@ -209,7 +249,8 @@ impl ReliefStudy {
                 slack_heavy: pair(heavy, &slack, vector, meter)?,
             };
             for control in [&comparison.slack_light, &comparison.slack_heavy] {
-                if control.gain_micro_usd != 0 || !control.binding.is_empty()
+                if control.gain_micro_usd != 0
+                    || !control.binding.is_empty()
                     || control.base.choices != control.relieved.choices
                 {
                     return Err(ReliefError::SlackControl);
@@ -229,7 +270,11 @@ impl ReliefStudy {
     /// all selections, objective values and binding witnesses. Scaled inputs
     /// stay private so their numbers cannot escape as physical measurements.
     pub fn check_scale(
-        &self, light: Inputs<'_>, heavy: Inputs<'_>, row: Resource, multiplier: i128,
+        &self,
+        light: Inputs<'_>,
+        heavy: Inputs<'_>,
+        row: Resource,
+        multiplier: i128,
         meter: &mut dyn WorkMeter,
     ) -> Result<(), ReliefError> {
         if multiplier <= 1 || !self.limits.capacity.contains_key(&row) {
@@ -256,11 +301,20 @@ impl ReliefStudy {
         multiply(&mut bottoms)?;
         let scaled = Self::new(limits, sulfur, bottoms)?;
         let original = self.compare(light, heavy, meter)?;
-        let changed = scaled.compare((light.0, &convert(light)?), (heavy.0, &convert(heavy)?), meter)?;
-        for (a, b) in [(&original.sulfur, &changed.sulfur), (&original.bottoms, &changed.bottoms)] {
+        let changed = scaled.compare(
+            (light.0, &convert(light)?),
+            (heavy.0, &convert(heavy)?),
+            meter,
+        )?;
+        for (a, b) in [
+            (&original.sulfur, &changed.sulfur),
+            (&original.bottoms, &changed.bottoms),
+        ] {
             for (left, right) in [
-                (&a.light, &b.light), (&a.heavy, &b.heavy),
-                (&a.slack_light, &b.slack_light), (&a.slack_heavy, &b.slack_heavy),
+                (&a.light, &b.light),
+                (&a.heavy, &b.heavy),
+                (&a.slack_light, &b.slack_light),
+                (&a.slack_heavy, &b.slack_heavy),
             ] {
                 if left.gain_micro_usd != right.gain_micro_usd || left.binding != right.binding {
                     return Err(ReliefError::ScaleDependence(row));
@@ -268,7 +322,10 @@ impl ReliefStudy {
                 for (x, y) in [(&left.base, &right.base), (&left.relieved, &right.relieved)] {
                     let mut used = x.used.clone();
                     multiply(&mut used)?;
-                    if x.choices != y.choices || x.value_micro_usd != y.value_micro_usd || used != y.used {
+                    if x.choices != y.choices
+                        || x.value_micro_usd != y.value_micro_usd
+                        || used != y.used
+                    {
                         return Err(ReliefError::ScaleDependence(row));
                     }
                 }

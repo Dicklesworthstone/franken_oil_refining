@@ -25,7 +25,10 @@ pub struct AirTrimSpecies {
 pub enum AirTrimError {
     InvalidTrim,
     WrongSpecies(ComponentIx),
-    UnexpectedComponent { inlet: usize, component: ComponentIx },
+    UnexpectedComponent {
+        inlet: usize,
+        component: ComponentIx,
+    },
     TraceInventory(usize),
     FractionalOxygen,
     LayoutMismatch,
@@ -37,8 +40,9 @@ impl AirTrimError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::InvalidTrim | Self::WrongSpecies(_) | Self::LayoutMismatch => Some(902),
-            Self::UnexpectedComponent { .. } | Self::TraceInventory(_)
-            | Self::FractionalOxygen => Some(106),
+            Self::UnexpectedComponent { .. } | Self::TraceInventory(_) | Self::FractionalOxygen => {
+                Some(106)
+            }
             Self::Overflow => Some(102),
             Self::Network(error) => error.refusal_code(),
         }
@@ -115,8 +119,12 @@ impl AirTrimKernel {
         }
         parameters.field(&sulfur_trim_percent.to_le_bytes());
         let spec = KernelSpec {
-            card: bind_card(&source, "forl.network.claus-air.v1", &parameters.into_bytes())
-                .map_err(Network)?,
+            card: bind_card(
+                &source,
+                "forl.network.claus-air.v1",
+                &parameters.into_bytes(),
+            )
+            .map_err(Network)?,
             rung: Rung::L0,
             inlet_count: 2,
             outlet_count: 2,
@@ -124,7 +132,12 @@ impl AirTrimKernel {
             sink_count: 0,
         };
         spec.validate().map_err(Network)?;
-        Ok(Self { spec, layout: layout.digest(), species, sulfur_trim_percent })
+        Ok(Self {
+            spec,
+            layout: layout.digest(),
+            species,
+            sulfur_trim_percent,
+        })
     }
 
     pub fn evaluate_with_report(
@@ -155,13 +168,12 @@ impl AirTrimKernel {
                 }
             }
         }
-        let nmol = |inlet: usize, ix: ComponentIx| {
-            match inputs[inlet].inventory.rows().get(&ix) {
-                None => Ok(0),
-                Some(MaterialAmount::Species { umol, carry_nmol }) =>
-                    Ok(1000 * i128::from(*umol) + i128::from(*carry_nmol)),
-                _ => Err(WrongSpecies(ix)),
+        let nmol = |inlet: usize, ix: ComponentIx| match inputs[inlet].inventory.rows().get(&ix) {
+            None => Ok(0),
+            Some(MaterialAmount::Species { umol, carry_nmol }) => {
+                Ok(1000 * i128::from(*umol) + i128::from(*carry_nmol))
             }
+            _ => Err(WrongSpecies(ix)),
         };
         // Per whole extent, four NH3 or two H2S require three O2. At nominal
         // trim each six H2S in the feed therefore use one oxidation extent.
@@ -175,7 +187,8 @@ impl AirTrimKernel {
             return Err(FractionalOxygen);
         }
         let supplied_oxygen_umol = oxygen / 1000;
-        let furnace_oxygen_umol = supplied_oxygen_umol.min(ammonia_oxygen_umol + sulfur_oxygen_umol);
+        let furnace_oxygen_umol =
+            supplied_oxygen_umol.min(ammonia_oxygen_umol + sulfur_oxygen_umol);
         // O2 splits at its exact whole-micromole grain. N2 and total enthalpy
         // follow the same weights, including for a limited or zero-air charge.
         let shares = if supplied_oxygen_umol == 0 {
@@ -196,10 +209,15 @@ impl AirTrimKernel {
             .evaluate(layout, &[inputs[0].clone(), furnace_air], &[])
             .map_err(Network)?;
         output.outlets.extend(split.outlets);
-        output.apportionment_receipts.extend(split.apportionment_receipts);
+        output
+            .apportionment_receipts
+            .extend(split.apportionment_receipts);
         Ok(AirTrimRun {
-            output, ammonia_oxygen_umol, sulfur_oxygen_umol,
-            supplied_oxygen_umol, furnace_oxygen_umol,
+            output,
+            ammonia_oxygen_umol,
+            sulfur_oxygen_umol,
+            supplied_oxygen_umol,
+            furnace_oxygen_umol,
         })
     }
 }
@@ -217,6 +235,7 @@ impl UnitKernel for AirTrimKernel {
         inputs: &[ProcessStream],
         opening: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        self.evaluate_with_report(layout, inputs, opening).map(|run| run.output)
+        self.evaluate_with_report(layout, inputs, opening)
+            .map(|run| run.output)
     }
 }

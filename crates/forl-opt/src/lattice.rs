@@ -8,7 +8,9 @@
 
 use crate::check::{self, Certificate, CheckError};
 use crate::{Outcome, Reference, SolveError};
-use forl_plan::{Digest32, Encoder, ModelError, Problem, Q, Solve as _, Stop, WorkMeter, WorkUnits};
+use forl_plan::{
+    Digest32, Encoder, ModelError, Problem, Q, Solve as _, Stop, WorkMeter, WorkUnits,
+};
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
@@ -34,10 +36,14 @@ pub enum ProjectionError {
 use ProjectionError::*;
 
 impl From<forl_plan::Arithmetic> for ProjectionError {
-    fn from(e: forl_plan::Arithmetic) -> Self { Arithmetic(e) }
+    fn from(e: forl_plan::Arithmetic) -> Self {
+        Arithmetic(e)
+    }
 }
 impl From<CheckError> for ProjectionError {
-    fn from(e: CheckError) -> Self { Check(e) }
+    fn from(e: CheckError) -> Self {
+        Check(e)
+    }
 }
 
 type Bounds = Vec<(Q, Q)>;
@@ -54,12 +60,20 @@ impl<'a> Grid<'a> {
         steps.sort_unstable_by_key(|&(column, _)| column);
         let mut initial = Vec::with_capacity(steps.len());
         for (i, &(j, step)) in steps.iter().enumerate() {
-            if i > 0 && steps[i - 1].0 == j { return Err(DuplicateColumn(j)); }
-            if step <= Q::ZERO { return Err(InvalidStep(j)); }
+            if i > 0 && steps[i - 1].0 == j {
+                return Err(DuplicateColumn(j));
+            }
+            if step <= Q::ZERO {
+                return Err(InvalidStep(j));
+            }
             let variable = original.variables().get(j).ok_or(InvalidColumn(j))?;
             initial.push((variable.lower, variable.upper.ok_or(MissingUpper(j))?));
         }
-        Ok(Self { original, steps, initial })
+        Ok(Self {
+            original,
+            steps,
+            initial,
+        })
     }
 
     fn model(&self, bounds: &Bounds) -> Result<Problem, ProjectionError> {
@@ -68,26 +82,42 @@ impl<'a> Grid<'a> {
             variables[j].lower = low;
             variables[j].upper = Some(high);
         }
-        Problem::new(self.original.context(), variables, self.original.rows().to_vec()).map_err(Model)
+        Problem::new(
+            self.original.context(),
+            variables,
+            self.original.rows().to_vec(),
+        )
+        .map_err(Model)
     }
 
     fn fractional(&self, primal: &[Q]) -> Result<Option<(usize, i128)>, ProjectionError> {
         for (i, &(j, step)) in self.steps.iter().enumerate() {
             let count = primal[j].div(step)?;
-            if count.den() != 1 { return Ok(Some((i, count.floor()))); }
+            if count.den() != 1 {
+                return Ok(Some((i, count.floor())));
+            }
         }
         Ok(None)
     }
 
-    fn children(&self, bounds: &Bounds, i: usize, floor: i128) -> Result<Vec<Bounds>, ProjectionError> {
+    fn children(
+        &self,
+        bounds: &Bounds,
+        i: usize,
+        floor: i128,
+    ) -> Result<Vec<Bounds>, ProjectionError> {
         let &(_, step) = self.steps.get(i).ok_or(InvalidProof)?;
         let (low, high) = bounds[i];
         let left = step.mul(Q::integer(floor))?;
         let right = step.mul(Q::integer(floor.checked_add(1).ok_or(InvalidProof)?))?;
-        if left >= high || right <= low { return Err(InvalidProof); }
+        if left >= high || right <= low {
+            return Err(InvalidProof);
+        }
         let mut children = Vec::new();
         for interval in [(low, left), (right, high)] {
-            if interval.0 > interval.1 { continue; }
+            if interval.0 > interval.1 {
+                continue;
+            }
             let mut child = bounds.clone();
             child[i] = interval;
             children.push(child);
@@ -118,7 +148,11 @@ impl<'a> Grid<'a> {
 )]
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Node {
-    Split { slot: usize, floor: i128, first_child: usize },
+    Split {
+        slot: usize,
+        floor: i128,
+        first_child: usize,
+    },
     Empty(Vec<Q>),
     Bound(Certificate),
 }
@@ -135,33 +169,47 @@ pub struct Projection {
 impl Projection {
     /// Identifies the unmodified LP, the sorted physical steps and the
     /// selected flows, independently of search order.
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn continuous(&self) -> &Certificate { &self.continuous }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn continuous(&self) -> &Certificate {
+        &self.continuous
+    }
     /// Rechecked on the original rows. The upper bound here is still the
     /// continuous optimum, so its gap is the cost of executing in batches.
-    pub fn executed(&self) -> &Certificate { &self.executed }
-    pub fn loss(&self) -> Q { self.loss }
-    pub fn nodes(&self) -> u64 { self.proof.len() as u64 }
+    pub fn executed(&self) -> &Certificate {
+        &self.executed
+    }
+    pub fn loss(&self) -> Q {
+        self.loss
+    }
+    pub fn nodes(&self) -> u64 {
+        self.proof.len() as u64
+    }
 
     /// Recheck the original witnesses and the partition covering all
     /// possible integer decisions without calling a numerical solver.
     pub fn verify(
-        &self, problem: &Problem, steps: &[(usize, Q)], meter: &mut dyn WorkMeter,
+        &self,
+        problem: &Problem,
+        steps: &[(usize, Q)],
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), ProjectionError> {
         let grid = Grid::new(problem, steps)?;
         let root = &self.continuous;
         let primal = self.executed.primal();
-        if grid.digest(primal) != self.digest || !root.optimal()
+        if grid.digest(primal) != self.digest
+            || !root.optimal()
             || check::check(problem, root.primal(), root.dual())? != *root
             || check::check(problem, primal, root.dual())? != self.executed
-            || grid.fractional(primal)?.is_some() || self.executed.gap() != Some(self.loss)
+            || grid.fractional(primal)?.is_some()
+            || self.executed.gap() != Some(self.loss)
         {
             return Err(InvalidProof);
         }
         cover(&grid, &self.proof, Some(self.executed.lower()), meter)
     }
 }
-
 
 /// An executable incumbent found or supplied to a node-limited search. Its upper bound is
 /// the independently checked root LP optimum, not an unfinished tree.
@@ -175,24 +223,38 @@ pub struct FeasibleProjection {
 }
 
 impl FeasibleProjection {
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn continuous(&self) -> &Certificate { &self.continuous }
-    pub fn executed(&self) -> &Certificate { &self.executed }
-    pub fn nodes(&self) -> u64 { self.nodes }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn continuous(&self) -> &Certificate {
+        &self.continuous
+    }
+    pub fn executed(&self) -> &Certificate {
+        &self.executed
+    }
+    pub fn nodes(&self) -> u64 {
+        self.nodes
+    }
     /// Continuous-to-incumbent shortfall. This includes unresolved search
     /// loss and is not the proved minimum cost of enforcing batch sizes.
-    pub fn shortfall(&self) -> Q { self.shortfall }
+    pub fn shortfall(&self) -> Q {
+        self.shortfall
+    }
 
     /// Verify the LP bound and the incumbent on the original physical
     /// rows, then check every batch step. No partial tree is trusted.
     /// Work exhaustion during replay remains an error.
     pub fn verify(
-        &self, problem: &Problem, steps: &[(usize, Q)], meter: &mut dyn WorkMeter,
+        &self,
+        problem: &Problem,
+        steps: &[(usize, Q)],
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), ProjectionError> {
         let grid = Grid::new(problem, steps)?;
         meter.charge(WorkUnits(1)).map_err(Stopped)?;
         let root = &self.continuous;
-        if self.nodes == 0 || !root.optimal()
+        if self.nodes == 0
+            || !root.optimal()
             || check::check(problem, root.primal(), root.dual())? != *root
         {
             return Err(InvalidProof);
@@ -221,13 +283,22 @@ pub enum BatchOutcome {
 
 impl BatchOutcome {
     pub fn digest(&self) -> Digest32 {
-        match self { Self::Optimal(p) => p.digest(), Self::Feasible(p) => p.digest() }
+        match self {
+            Self::Optimal(p) => p.digest(),
+            Self::Feasible(p) => p.digest(),
+        }
     }
     pub fn continuous(&self) -> &Certificate {
-        match self { Self::Optimal(p) => p.continuous(), Self::Feasible(p) => p.continuous() }
+        match self {
+            Self::Optimal(p) => p.continuous(),
+            Self::Feasible(p) => p.continuous(),
+        }
     }
     pub fn executed(&self) -> &Certificate {
-        match self { Self::Optimal(p) => p.executed(), Self::Feasible(p) => p.executed() }
+        match self {
+            Self::Optimal(p) => p.executed(),
+            Self::Feasible(p) => p.executed(),
+        }
     }
     /// A global upper bound on the declared batch model, in objective units.
     pub fn upper(&self) -> Q {
@@ -237,13 +308,22 @@ impl BatchOutcome {
         }
     }
     pub fn nodes(&self) -> u64 {
-        match self { Self::Optimal(p) => p.nodes(), Self::Feasible(p) => p.nodes() }
+        match self {
+            Self::Optimal(p) => p.nodes(),
+            Self::Feasible(p) => p.nodes(),
+        }
     }
     pub fn shortfall(&self) -> Q {
-        match self { Self::Optimal(p) => p.loss(), Self::Feasible(p) => p.shortfall() }
+        match self {
+            Self::Optimal(p) => p.loss(),
+            Self::Feasible(p) => p.shortfall(),
+        }
     }
     pub fn verify(
-        &self, problem: &Problem, steps: &[(usize, Q)], meter: &mut dyn WorkMeter,
+        &self,
+        problem: &Problem,
+        steps: &[(usize, Q)],
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), ProjectionError> {
         match self {
             Self::Optimal(p) => p.verify(problem, steps, meter),
@@ -253,7 +333,10 @@ impl BatchOutcome {
 }
 
 fn cover(
-    grid: &Grid<'_>, proof: &[Node], incumbent: Option<Q>, meter: &mut dyn WorkMeter,
+    grid: &Grid<'_>,
+    proof: &[Node],
+    incumbent: Option<Q>,
+    meter: &mut dyn WorkMeter,
 ) -> Result<(), ProjectionError> {
     // Traverse in node number order. Every child must be reached exactly
     // once and both nonempty branches must be accounted for.
@@ -262,20 +345,30 @@ fn cover(
         meter.charge(WorkUnits(1)).map_err(Stopped)?;
         let bounds = pending.remove(&id).ok_or(InvalidProof)?;
         match node {
-            Node::Split { slot, floor, first_child } => {
+            Node::Split {
+                slot,
+                floor,
+                first_child,
+            } => {
                 // Derive both sides from the original batch size. Do not
                 // reuse the solver's box enumeration when checking coverage.
                 let &(_, step) = grid.steps.get(*slot).ok_or(InvalidProof)?;
                 let (low, high) = bounds[*slot];
                 let end = step.mul(Q::integer(*floor))?;
                 let start = end.add(step)?;
-                if end >= high || start <= low { return Err(InvalidProof); }
+                if end >= high || start <= low {
+                    return Err(InvalidProof);
+                }
                 let mut index = *first_child;
                 for interval in [(low, end), (start, high)] {
-                    if interval.0 > interval.1 { continue; }
+                    if interval.0 > interval.1 {
+                        continue;
+                    }
                     let mut child = bounds.clone();
                     child[*slot] = interval;
-                    if index <= id || pending.insert(index, child).is_some() { return Err(InvalidProof); }
+                    if index <= id || pending.insert(index, child).is_some() {
+                        return Err(InvalidProof);
+                    }
                     index = index.checked_add(1).ok_or(InvalidProof)?;
                 }
             }
@@ -284,11 +377,15 @@ fn cover(
                 let lp = grid.model(&bounds)?;
                 let checked = check::check(&lp, leaf.primal(), leaf.dual())?;
                 let upper = checked.upper().ok_or(InvalidProof)?;
-                if upper > incumbent.ok_or(InvalidProof)? { return Err(InvalidProof); }
+                if upper > incumbent.ok_or(InvalidProof)? {
+                    return Err(InvalidProof);
+                }
             }
         }
     }
-    if !pending.is_empty() { return Err(InvalidProof); }
+    if !pending.is_empty() {
+        return Err(InvalidProof);
+    }
     Ok(())
 }
 
@@ -302,10 +399,15 @@ struct Search {
 
 impl Search {
     fn visit(
-        &mut self, grid: &Grid<'_>, bounds: Bounds, meter: &mut dyn WorkMeter,
+        &mut self,
+        grid: &Grid<'_>,
+        bounds: Bounds,
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), ProjectionError> {
         let id = self.proof.len();
-        if (id as u64) >= self.limit { return Err(NodeLimit); }
+        if (id as u64) >= self.limit {
+            return Err(NodeLimit);
+        }
         meter.charge(WorkUnits(1)).map_err(Stopped)?;
         let lp = grid.model(&bounds)?;
         let node = match Reference.solve(&lp, meter).map_err(|e| match e {
@@ -315,10 +417,17 @@ impl Search {
             Outcome::Infeasible { dual, .. } => Node::Empty(dual),
             Outcome::Unbounded { .. } => return Err(UnboundedRelaxation),
             Outcome::Optimal(cert) => {
-                if !cert.optimal() { return Err(InvalidProof); }
-                if self.incumbent.as_ref().is_none_or(|old| cert.lower() > old.lower()) {
+                if !cert.optimal() {
+                    return Err(InvalidProof);
+                }
+                if self
+                    .incumbent
+                    .as_ref()
+                    .is_none_or(|old| cert.lower() > old.lower())
+                {
                     if let Some((slot, floor)) = grid.fractional(cert.primal())? {
-                        self.open.insert((Reverse(cert.lower()), id), (bounds, slot, floor));
+                        self.open
+                            .insert((Reverse(cert.lower()), id), (bounds, slot, floor));
                     } else {
                         self.incumbent = Some(cert.clone());
                     }
@@ -334,7 +443,10 @@ impl Search {
 /// Solve the exact bounded batch problem by best-bound branching. The node
 /// limit includes the root. This strict API still requires a completed proof.
 pub fn project(
-    problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+    problem: &Problem,
+    steps: &[(usize, Q)],
+    node_limit: u64,
+    meter: &mut dyn WorkMeter,
 ) -> Result<Projection, ProjectionError> {
     match search(problem, steps, node_limit, meter, false, None)? {
         BatchOutcome::Optimal(plan) => Ok(plan),
@@ -346,7 +458,10 @@ pub fn project(
 /// incumbent the cap still returns `NodeLimit`. Cancellation, work exhaustion
 /// and failed checks never return a successful partial result.
 pub fn project_bounded(
-    problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+    problem: &Problem,
+    steps: &[(usize, Q)],
+    node_limit: u64,
+    meter: &mut dyn WorkMeter,
 ) -> Result<BatchOutcome, ProjectionError> {
     search(problem, steps, node_limit, meter, true, None)
 }
@@ -366,15 +481,22 @@ pub fn project_bounded(
 /// executable witness, proves optimality. An invalid seed, work exhaustion
 /// or cancellation is an error; none silently falls back to unchecked input.
 pub fn project_bounded_seeded(
-    problem: &Problem, steps: &[(usize, Q)], incumbent: &[Q], node_limit: u64,
+    problem: &Problem,
+    steps: &[(usize, Q)],
+    incumbent: &[Q],
+    node_limit: u64,
     meter: &mut dyn WorkMeter,
 ) -> Result<BatchOutcome, ProjectionError> {
     search(problem, steps, node_limit, meter, true, Some(incumbent))
 }
 
 fn search(
-    problem: &Problem, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
-    allow_partial: bool, seed: Option<&[Q]>,
+    problem: &Problem,
+    steps: &[(usize, Q)],
+    node_limit: u64,
+    meter: &mut dyn WorkMeter,
+    allow_partial: bool,
+    seed: Option<&[Q]>,
 ) -> Result<BatchOutcome, ProjectionError> {
     let grid = Grid::new(problem, steps)?;
     if let Some(primal) = seed {
@@ -388,8 +510,14 @@ fn search(
         }
     }
     let mut search = Search {
-        proof: Vec::new(), open: BTreeMap::new(), incumbent: None,
-        limit: if seed.is_some() { node_limit.max(1) } else { node_limit },
+        proof: Vec::new(),
+        open: BTreeMap::new(),
+        incumbent: None,
+        limit: if seed.is_some() {
+            node_limit.max(1)
+        } else {
+            node_limit
+        },
     };
     search.visit(&grid, grid.initial.clone(), meter)?;
     let continuous = match &search.proof[0] {
@@ -405,14 +533,28 @@ fn search(
         // Reprice on the current objective using the certified root dual.
         // A previously successful plan brings no trusted score or bound.
         let checked = check::check(problem, primal, continuous.dual())?;
-        if search.incumbent.as_ref().is_none_or(|old| checked.lower() > old.lower()) {
+        if search
+            .incumbent
+            .as_ref()
+            .is_none_or(|old| checked.lower() > old.lower())
+        {
             search.incumbent = Some(checked);
         }
     }
     while let Some(((Reverse(bound), id), (bounds, slot, floor))) = search.open.pop_first() {
-        if search.incumbent.as_ref().is_some_and(|old| bound <= old.lower()) { break; }
+        if search
+            .incumbent
+            .as_ref()
+            .is_some_and(|old| bound <= old.lower())
+        {
+            break;
+        }
         let first_child = search.proof.len();
-        search.proof[id] = Node::Split { slot, floor, first_child };
+        search.proof[id] = Node::Split {
+            slot,
+            floor,
+            first_child,
+        };
         for child in grid.children(&bounds, slot, floor)? {
             match search.visit(&grid, child, meter) {
                 Ok(()) => {}
@@ -423,7 +565,9 @@ fn search(
                     let plan = FeasibleProjection {
                         digest: grid.digest(executed.primal()),
                         shortfall: continuous.lower().sub(executed.lower())?,
-                        continuous, executed, nodes: search.proof.len() as u64,
+                        continuous,
+                        executed,
+                        nodes: search.proof.len() as u64,
                     };
                     // This split may have an unvisited sibling. Discard the
                     // partial tree and use only the original root LP bound.
@@ -442,7 +586,9 @@ fn search(
     let projection = Projection {
         digest: grid.digest(executed.primal()),
         loss: continuous.lower().sub(executed.lower())?,
-        continuous, executed, proof: search.proof,
+        continuous,
+        executed,
+        proof: search.proof,
     };
     projection.verify(problem, steps, meter)?;
     Ok(BatchOutcome::Optimal(projection))
@@ -456,12 +602,22 @@ mod tests {
 
     #[test]
     fn a_missing_sibling_or_wrong_leaf_cannot_prove_coverage() {
-        let p = Problem::new(Digest32::of("forl.lattice.test", b"fork"), vec![Variable {
-            name: "lots".into(), lower: Q::ZERO, upper: Some(Q::integer(3)), profit: Q::ONE,
-        }], vec![Row {
-            name: "limit".into(), sense: Sense::AtMost, terms: vec![(0, Q::ONE)],
-            rhs: Q::new(3, 2).unwrap(),
-        }]).unwrap();
+        let p = Problem::new(
+            Digest32::of("forl.lattice.test", b"fork"),
+            vec![Variable {
+                name: "lots".into(),
+                lower: Q::ZERO,
+                upper: Some(Q::integer(3)),
+                profit: Q::ONE,
+            }],
+            vec![Row {
+                name: "limit".into(),
+                sense: Sense::AtMost,
+                terms: vec![(0, Q::ONE)],
+                rhs: Q::new(3, 2).unwrap(),
+            }],
+        )
+        .unwrap();
         let steps = [(0, Q::ONE)];
         let mut budget = Budget::new(1000);
         let mut plan = project(&p, &steps, 3, &mut budget).unwrap();
@@ -473,23 +629,42 @@ mod tests {
     }
     #[test]
     fn partial_replay_rejects_a_fractional_witness_even_with_a_matching_digest() {
-        let p = Problem::new(Digest32::of("forl.lattice.test", b"partial"), vec![Variable {
-            name: "lots".into(), lower: Q::ZERO, upper: Some(Q::integer(3)), profit: Q::ONE,
-        }], vec![Row {
-            name: "limit".into(), sense: Sense::AtMost, terms: vec![(0, Q::ONE)],
-            rhs: Q::new(3, 2).unwrap(),
-        }]).unwrap();
+        let p = Problem::new(
+            Digest32::of("forl.lattice.test", b"partial"),
+            vec![Variable {
+                name: "lots".into(),
+                lower: Q::ZERO,
+                upper: Some(Q::integer(3)),
+                profit: Q::ONE,
+            }],
+            vec![Row {
+                name: "limit".into(),
+                sense: Sense::AtMost,
+                terms: vec![(0, Q::ONE)],
+                rhs: Q::new(3, 2).unwrap(),
+            }],
+        )
+        .unwrap();
         let steps = [(0, Q::ONE)];
         let BatchOutcome::Feasible(mut plan) =
             project_bounded(&p, &steps, 2, &mut Budget::new(1000)).unwrap()
-            else { panic!("expected partial result") };
+        else {
+            panic!("expected partial result")
+        };
         let mut incorrect_loss = plan.clone();
         incorrect_loss.shortfall = Q::ZERO;
-        assert_eq!(incorrect_loss.verify(&p, &steps, &mut Budget::new(100)), Err(InvalidProof));
+        assert_eq!(
+            incorrect_loss.verify(&p, &steps, &mut Budget::new(100)),
+            Err(InvalidProof)
+        );
         plan.executed = plan.continuous.clone();
         plan.shortfall = Q::ZERO;
-        plan.digest = Grid::new(&p, &steps).unwrap().digest(plan.executed.primal());
-        assert_eq!(plan.verify(&p, &steps, &mut Budget::new(100)), Err(InvalidProof));
+        plan.digest = Grid::new(&p, &steps)
+            .unwrap()
+            .digest(plan.executed.primal());
+        assert_eq!(
+            plan.verify(&p, &steps, &mut Budget::new(100)),
+            Err(InvalidProof)
+        );
     }
-
 }

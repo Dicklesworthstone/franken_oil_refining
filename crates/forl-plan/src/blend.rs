@@ -6,7 +6,9 @@
 //! back into its constituents. Nonlinear lab properties, receipt compatibility
 //! and authority to release shipments belong outside this formulation.
 
-use crate::{Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q};
+use crate::{
+    Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q,
+};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug)]
@@ -81,7 +83,9 @@ pub enum BlendError {
 }
 
 impl From<Arithmetic> for BlendError {
-    fn from(value: Arithmetic) -> Self { Self::Arithmetic(value) }
+    fn from(value: Arithmetic) -> Self {
+        Self::Arithmetic(value)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -108,11 +112,14 @@ pub struct PeriodIndex {
 }
 
 fn distinct<'a>(
-    axis: &'static str, names: impl Iterator<Item = &'a str>,
+    axis: &'static str,
+    names: impl Iterator<Item = &'a str>,
 ) -> Result<(), BlendError> {
     let mut unique = BTreeSet::new();
     for name in names {
-        if name.is_empty() || name.trim() != name || name.chars().any(char::is_control)
+        if name.is_empty()
+            || name.trim() != name
+            || name.chars().any(char::is_control)
             || !unique.insert(name)
         {
             return Err(BlendError::InvalidName(axis));
@@ -123,7 +130,12 @@ fn distinct<'a>(
 
 fn add_column(columns: &mut Vec<Variable>, name: String, lower: Q, upper: Q, profit: Q) -> usize {
     let index = columns.len();
-    columns.push(Variable { name, lower, upper: Some(upper), profit });
+    columns.push(Variable {
+        name,
+        lower,
+        upper: Some(upper),
+        profit,
+    });
     index
 }
 
@@ -148,7 +160,10 @@ impl Blend {
         }
         key.field(&(count as u64).to_le_bytes());
         for (i, c) in self.components.iter().enumerate() {
-            if c.quality.len() != self.qualities.len() || c.opening < Q::ZERO || c.capacity < Q::ZERO {
+            if c.quality.len() != self.qualities.len()
+                || c.opening < Q::ZERO
+                || c.capacity < Q::ZERO
+            {
                 return Err(BlendError::InvalidComponent(i));
             }
             if c.terminal.iter().any(|v| v.capacity < Q::ZERO)
@@ -167,8 +182,12 @@ impl Blend {
         let mut periods: Vec<PeriodIndex> = Vec::new();
         let minus = Q::integer(-1);
         for (t, p) in self.periods.iter().enumerate() {
-            if p.receipts.len() != count || p.holding_cost.len() != count
-                || p.receipts.iter().chain(&p.holding_cost).any(|&x| x < Q::ZERO)
+            if p.receipts.len() != count
+                || p.holding_cost.len() != count
+                || p.receipts
+                    .iter()
+                    .chain(&p.holding_cost)
+                    .any(|&x| x < Q::ZERO)
             {
                 return Err(BlendError::InvalidPeriod(t));
             }
@@ -177,8 +196,13 @@ impl Blend {
             key.field(&(p.channels.len() as u64).to_le_bytes());
             let mut index = PeriodIndex::default();
             for (i, c) in self.components.iter().enumerate() {
-                let stock = add_column(&mut variables, format!("stock.{t}.{i}"), Q::ZERO,
-                    c.capacity, p.holding_cost[i].neg()?);
+                let stock = add_column(
+                    &mut variables,
+                    format!("stock.{t}.{i}"),
+                    Q::ZERO,
+                    c.capacity,
+                    p.holding_cost[i].neg()?,
+                );
                 index.stock.push(stock);
                 let (opening, available) = match periods.last() {
                     None => (None, c.opening.add(p.receipts[i])?),
@@ -197,40 +221,64 @@ impl Blend {
                 }
                 index.balance.push(rows.len());
                 rows.push(Row {
-                    name: format!("balance.{t}.{i}"), sense: Sense::Equal, terms, rhs: available,
+                    name: format!("balance.{t}.{i}"),
+                    sense: Sense::Equal,
+                    terms,
+                    rhs: available,
                 });
             }
             for (h, channel) in p.channels.iter().enumerate() {
-                if channel.minimum < Q::ZERO || channel.minimum > channel.capacity
+                if channel.minimum < Q::ZERO
+                    || channel.minimum > channel.capacity
                     || channel.specs.len() != self.qualities.len()
                 {
-                    return Err(BlendError::InvalidChannel { period: t, channel: h });
+                    return Err(BlendError::InvalidChannel {
+                        period: t,
+                        channel: h,
+                    });
                 }
                 key.field(channel.name.as_bytes());
-                let sale = add_column(&mut variables, format!("sale.{t}.{h}"),
-                    channel.minimum, channel.capacity, channel.netback);
+                let sale = add_column(
+                    &mut variables,
+                    format!("sale.{t}.{h}"),
+                    channel.minimum,
+                    channel.capacity,
+                    channel.netback,
+                );
                 index.sales.push(sale);
                 let mut flows = Vec::with_capacity(count);
                 let mut terms = vec![(sale, minus)];
                 for (i, c) in self.components.iter().enumerate() {
-                    let flow = add_column(&mut variables, format!("draw.{t}.{h}.{i}"),
-                        Q::ZERO, channel.capacity.min(c.capacity), Q::ZERO);
+                    let flow = add_column(
+                        &mut variables,
+                        format!("draw.{t}.{h}.{i}"),
+                        Q::ZERO,
+                        channel.capacity.min(c.capacity),
+                        Q::ZERO,
+                    );
                     rows[index.balance[i]].terms.push((flow, Q::ONE));
                     terms.push((flow, Q::ONE));
                     flows.push(flow);
                 }
                 rows.push(Row {
-                    name: format!("blend.{t}.{h}"), sense: Sense::Equal, terms, rhs: Q::ZERO,
+                    name: format!("blend.{t}.{h}"),
+                    sense: Sense::Equal,
+                    terms,
+                    rhs: Q::ZERO,
                 });
                 for (k, &spec) in channel.specs.iter().enumerate() {
                     let (low, high) = match spec {
                         Spec::Any => (None, None),
                         Spec::Min(q) => (Some(q), None),
                         Spec::Max(q) => (None, Some(q)),
-                        Spec::Band { minimum, maximum } if minimum <= maximum =>
-                            (Some(minimum), Some(maximum)),
+                        Spec::Band { minimum, maximum } if minimum <= maximum => {
+                            (Some(minimum), Some(maximum))
+                        }
                         Spec::Band { .. } => {
-                            return Err(BlendError::InvalidChannel { period: t, channel: h });
+                            return Err(BlendError::InvalidChannel {
+                                period: t,
+                                channel: h,
+                            });
                         }
                     };
                     // Multiply through by the nonnegative sale quantity.
@@ -240,14 +288,20 @@ impl Blend {
                         let side = if is_min { "min" } else { "max" };
                         let mut terms = Vec::with_capacity(count);
                         for (&j, c) in flows.iter().zip(&self.components) {
-                            let d = if is_min { q.sub(c.quality[k])? } else { c.quality[k].sub(q)? };
+                            let d = if is_min {
+                                q.sub(c.quality[k])?
+                            } else {
+                                c.quality[k].sub(q)?
+                            };
                             if d != Q::ZERO {
                                 terms.push((j, d));
                             }
                         }
                         rows.push(Row {
                             name: format!("spec.{t}.{h}.{k}.{side}"),
-                            sense: Sense::AtMost, terms, rhs: Q::ZERO,
+                            sense: Sense::AtMost,
+                            terms,
+                            rhs: Q::ZERO,
                         });
                     }
                 }
@@ -265,20 +319,33 @@ impl Blend {
             let mut terms = vec![(last.stock[i], minus)];
             let mut outlets = Vec::new();
             for (k, tier) in c.terminal.iter().enumerate() {
-                let j = add_column(&mut variables, format!("outlet.{i}.{k}"), Q::ZERO,
-                    tier.capacity, tier.netback);
+                let j = add_column(
+                    &mut variables,
+                    format!("outlet.{i}.{k}"),
+                    Q::ZERO,
+                    tier.capacity,
+                    tier.netback,
+                );
                 terms.push((j, Q::ONE));
                 outlets.push(j);
             }
             rows.push(Row {
-                name: format!("terminal.{i}"), sense: Sense::Equal, terms, rhs: Q::ZERO,
+                name: format!("terminal.{i}"),
+                sense: Sense::Equal,
+                terms,
+                rhs: Q::ZERO,
             });
             terminal.push(outlets);
         }
         let context = Digest32::of("forl.plan.segregated-blend.v1", &key.into_bytes());
         let problem = Problem::new(context, variables, rows).map_err(BlendError::Model)?;
         let quality = self.components.iter().map(|c| c.quality.clone()).collect();
-        Ok(Allocation { problem, periods, terminal, quality })
+        Ok(Allocation {
+            problem,
+            periods,
+            terminal,
+            quality,
+        })
     }
 }
 
@@ -351,14 +418,22 @@ impl Allocation {
             terminal_value = terminal_value.add(read(j)?.mul(variables[j].profit)?)?;
         }
         let contribution = revenue.add(terminal_value)?.sub(holding_cost)?;
-        Ok(Summary { sales, revenue, holding_cost, terminal_value, contribution })
+        Ok(Summary {
+            sales,
+            revenue,
+            holding_cost,
+            terminal_value,
+            contribution,
+        })
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn integer(value: i128) -> Q { Q::integer(value) }
+    fn integer(value: i128) -> Q {
+        Q::integer(value)
+    }
 
     fn source(n: u8) -> Digest32 {
         Digest32::of("forl.plan.blend.fixture", &[n])
@@ -366,20 +441,33 @@ mod tests {
 
     fn example() -> Blend {
         let lot = |name: &str, mass, sulfur, nitrogen| Component {
-            name: name.into(), quality: vec![integer(sulfur), integer(nitrogen)],
-            opening: integer(mass), capacity: integer(100), terminal: vec![],
+            name: name.into(),
+            quality: vec![integer(sulfur), integer(nitrogen)],
+            opening: integer(mass),
+            capacity: integer(100),
+            terminal: vec![],
         };
         let channel = |name: &str, price, specs| Channel {
-            name: name.into(), minimum: Q::ZERO, capacity: integer(100),
-            netback: integer(price), specs,
+            name: name.into(),
+            minimum: Q::ZERO,
+            capacity: integer(100),
+            netback: integer(price),
+            specs,
         };
         Blend {
-            context: source(0), qualities: vec!["S-ppm".into(), "N-ppm".into()],
+            context: source(0),
+            qualities: vec!["S-ppm".into(), "N-ppm".into()],
             components: vec![lot("A", 60, 10, 8), lot("B", 40, 60, 3)],
             periods: vec![Period {
-                edition: source(1), receipts: vec![Q::ZERO; 2], holding_cost: vec![Q::ZERO; 2],
+                edition: source(1),
+                receipts: vec![Q::ZERO; 2],
+                holding_cost: vec![Q::ZERO; 2],
                 channels: vec![
-                    channel("domestic", 12, vec![Spec::Max(integer(20)), Spec::Max(integer(7))]),
+                    channel(
+                        "domestic",
+                        12,
+                        vec![Spec::Max(integer(20)), Spec::Max(integer(7))],
+                    ),
                     channel("export", 8, vec![Spec::Max(integer(40)), Spec::Any]),
                     channel("distress", 1, vec![Spec::Any; 2]),
                 ],
@@ -414,16 +502,27 @@ mod tests {
         }
         let report = plan.summarize(&x).unwrap();
         assert_eq!(report.contribution, integer(1000));
-        assert_eq!(report.sales[0][0].quality, Some(vec![integer(20), integer(7)]));
-        assert_eq!(report.sales[0][1].quality, Some(vec![integer(40), integer(5)]));
+        assert_eq!(
+            report.sales[0][0].quality,
+            Some(vec![integer(20), integer(7)])
+        );
+        assert_eq!(
+            report.sales[0][1].quality,
+            Some(vec![integer(40), integer(5)])
+        );
         assert_eq!(report.sales[0][2].quality, None);
         let grain = Q::new(1, 1_000_000).unwrap();
         for (h, a, b) in [(0, 0, 1), (1, 1, 0)] {
             x[p.flows[h][a]] = x[p.flows[h][a]].sub(grain).unwrap();
             x[p.flows[h][b]] = x[p.flows[h][b]].add(grain).unwrap();
         }
-        let bad: Vec<_> = plan.problem.rows().iter().filter(|r| residual(r, &x) > Q::ZERO)
-            .map(|r| r.name.as_str()).collect();
+        let bad: Vec<_> = plan
+            .problem
+            .rows()
+            .iter()
+            .filter(|r| residual(r, &x) > Q::ZERO)
+            .map(|r| r.name.as_str())
+            .collect();
         assert_eq!(bad, ["spec.0.0.0.max"]);
     }
 
@@ -448,7 +547,9 @@ mod tests {
         x[b.flows[1][1]] = integer(40);
         x[b.sales[1]] = integer(41);
         for (i, row) in plan.problem.rows().iter().enumerate() {
-            if i == b.peak[0] { continue; }
+            if i == b.peak[0] {
+                continue;
+            }
             let r = residual(row, &x);
             match row.sense {
                 Sense::Equal => assert_eq!(r, Q::ZERO),
@@ -467,8 +568,14 @@ mod tests {
         c.capacity = integer(150);
         c.opening = integer(150);
         c.terminal = vec![
-            Outlet { capacity: integer(100), netback: integer(5) },
-            Outlet { capacity: integer(50), netback: integer(-2) },
+            Outlet {
+                capacity: integer(100),
+                netback: integer(5),
+            },
+            Outlet {
+                capacity: integer(50),
+                netback: integer(-2),
+            },
         ];
         let p = &mut blend.periods[0];
         p.channels.clear();
@@ -484,7 +591,10 @@ mod tests {
         assert_eq!(residual(close, &x), Q::ZERO);
         assert_eq!(plan.summarize(&x).unwrap().terminal_value, integer(400));
         blend.components[0].terminal.reverse();
-        assert!(matches!(blend.compile(), Err(BlendError::InvalidOutlets(0))));
+        assert!(matches!(
+            blend.compile(),
+            Err(BlendError::InvalidOutlets(0))
+        ));
     }
 
     #[test]
@@ -501,6 +611,9 @@ mod tests {
         assert_eq!(second.rows(), third.rows());
         assert_ne!(second.digest(), third.digest());
         b.periods[0].channels[0].specs.pop();
-        assert!(matches!(b.compile(), Err(BlendError::InvalidChannel { .. })));
+        assert!(matches!(
+            b.compile(),
+            Err(BlendError::InvalidChannel { .. })
+        ));
     }
 }

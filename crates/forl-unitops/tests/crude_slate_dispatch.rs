@@ -23,10 +23,25 @@ fn light_first_refuses_heavy_ingress_while_heavy_first_distills_both_lots() {
     assert!(refused.receipt.is_none());
     assert_eq!(refused.opening_fg, refused.closing_fg);
     assert_eq!(refused.assessment.worst(), CompatVerdict::Incompatible);
-    assert_eq!(refused.assessment.closing().verdict, CompatVerdict::Compatible);
+    assert_eq!(
+        refused.assessment.closing().verdict,
+        CompatVerdict::Compatible
+    );
     let span = refused.assessment.incompatible_span().unwrap();
-    assert_eq!(span.start, Fraction { numerator: 0, denominator: 1 });
-    assert_eq!(span.end, Fraction { numerator: 3, denominator: 56 });
+    assert_eq!(
+        span.start,
+        Fraction {
+            numerator: 0,
+            denominator: 1
+        }
+    );
+    assert_eq!(
+        span.end,
+        Fraction {
+            numerator: 3,
+            denominator: 56
+        }
+    );
     let accepted = &heavy_first.arrivals[1];
     assert_eq!(accepted.grade, "light");
     assert!(accepted.receipt.is_some());
@@ -36,6 +51,12 @@ fn light_first_refuses_heavy_ingress_while_heavy_first_distills_both_lots() {
     assert_eq!(heavy_first.withdrawn_fg, 119_000 * FG_PER_KG);
     // The 250 °C cap retains the heavy lot's 250–300 °C measured oil and
     // both undifferentiated residues. Every quantity below is an exact mass.
-    assert_eq!(light_first.draw_fg, [0, 4_200, 0, 5_250, 6_300, 5_250, 0].map(|kg| kg * FG_PER_KG));
-    assert_eq!(heavy_first.draw_fg, [0, 4_200, 0, 5_250, 25_900, 83_650, 0].map(|kg| kg * FG_PER_KG));
+    assert_eq!(
+        light_first.draw_fg,
+        [0, 4_200, 0, 5_250, 6_300, 5_250, 0].map(|kg| kg * FG_PER_KG)
+    );
+    assert_eq!(
+        heavy_first.draw_fg,
+        [0, 4_200, 0, 5_250, 25_900, 83_650, 0].map(|kg| kg * FG_PER_KG)
+    );
 }

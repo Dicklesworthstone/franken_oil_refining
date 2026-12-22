@@ -84,10 +84,7 @@ fn full_time_axis_and_extreme_anchors_preserve_exact_counts() {
     assert_eq!(integrate(&dense, i64::MAX - 1, i64::MAX), Ok(2));
     assert_eq!(integrate(&dense, i64::MAX - 2, i64::MAX - 1), Ok(3));
     assert_eq!(integrate(&dense, i64::MIN, -1), Ok(u64::MAX));
-    assert_eq!(
-        integrate(&rate(1, i64::MAX, 0), i64::MIN, i64::MAX),
-        Ok(3)
-    );
+    assert_eq!(integrate(&rate(1, i64::MAX, 0), i64::MIN, i64::MAX), Ok(3));
     assert_eq!(
         integrate(&rate(1, i64::MAX, i64::MIN), i64::MIN, i64::MAX),
         Ok(2)
@@ -152,6 +149,9 @@ fn anchor_phase_controls_quantization_and_digest_binds_all_parameters() {
     let shifted = rate(7, 11, 8);
     assert_ne!(sample.digest(), shifted.digest());
     for (start, end) in [(-20, -7), (-7, 0), (0, 1), (1, 11), (-20, 29)] {
-        assert_eq!(integrate(&sample, start, end), integrate(&shifted, start, end));
+        assert_eq!(
+            integrate(&sample, start, end),
+            integrate(&shifted, start, end)
+        );
     }
 }

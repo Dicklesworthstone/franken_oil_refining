@@ -39,7 +39,10 @@ pub enum CokerParcelError {
     Inventory(InventoryError),
     Model(CokerError),
     Unbalanced,
-    CokeCapacityExceeded { actual_fg: i128, maximum_fg: i128 },
+    CokeCapacityExceeded {
+        actual_fg: i128,
+        maximum_fg: i128,
+    },
 }
 
 impl CokerParcelError {
@@ -88,18 +91,42 @@ pub struct CokerParcelRun {
 }
 
 impl CokerParcelRun {
-    pub fn parcel_digest(&self) -> Digest32 { self.parcel }
-    pub fn revision_digest(&self) -> Digest32 { self.revision }
-    pub fn weights_digest(&self) -> Digest32 { self.weights }
-    pub fn operation(&self) -> CokerOperation { self.operation }
-    pub fn output(&self) -> &CokerStepOutput { &self.output }
-    pub fn feed_fg(&self) -> i128 { self.feed_fg }
-    pub fn coke_fg(&self) -> i128 { self.coke_fg }
-    pub fn gas_fg(&self) -> i128 { self.gas_fg }
-    pub fn naphtha_fg(&self) -> i128 { self.naphtha_fg }
-    pub fn gas_oil_fg(&self) -> i128 { self.gas_oil_fg }
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn generation_scope(&self) -> HostScope { HostScope::OneHost }
+    pub fn parcel_digest(&self) -> Digest32 {
+        self.parcel
+    }
+    pub fn revision_digest(&self) -> Digest32 {
+        self.revision
+    }
+    pub fn weights_digest(&self) -> Digest32 {
+        self.weights
+    }
+    pub fn operation(&self) -> CokerOperation {
+        self.operation
+    }
+    pub fn output(&self) -> &CokerStepOutput {
+        &self.output
+    }
+    pub fn feed_fg(&self) -> i128 {
+        self.feed_fg
+    }
+    pub fn coke_fg(&self) -> i128 {
+        self.coke_fg
+    }
+    pub fn gas_fg(&self) -> i128 {
+        self.gas_fg
+    }
+    pub fn naphtha_fg(&self) -> i128 {
+        self.naphtha_fg
+    }
+    pub fn gas_oil_fg(&self) -> i128 {
+        self.gas_oil_fg
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn generation_scope(&self) -> HostScope {
+        HostScope::OneHost
+    }
 }
 
 fn mass_fg(weights: &AtomicWeights, stock: CokerElementsUmol) -> Result<i128, CokerParcelError> {
@@ -108,10 +135,13 @@ fn mass_fg(weights: &AtomicWeights, stock: CokerElementsUmol) -> Result<i128, Co
         if amount < 0 {
             return Err(CokerParcelError::Unbalanced);
         }
-        elements.atoms_nmol[z] = amount.checked_mul(1000)
+        elements.atoms_nmol[z] = amount
+            .checked_mul(1000)
             .ok_or(CokerParcelError::Inventory(InventoryError::Overflow))?;
     }
-    weights.mass_fg(&elements).map_err(CokerParcelError::Inventory)
+    weights
+        .mass_fg(&elements)
+        .map_err(CokerParcelError::Inventory)
 }
 
 // floor(kg/s × ns × 10^9) in fg, capped at the largest representable mass.
@@ -131,7 +161,8 @@ fn handling_limit_fg(rate: f64, duration: SimDurationNs) -> i128 {
     const SCALE: u128 = 1_000_000_000;
     const MASK: u128 = u64::MAX as u128;
     let capacity = if shift <= 0 {
-        1u128.checked_shl((-shift) as u32)
+        1u128
+            .checked_shl((-shift) as u32)
             .and_then(|v| v.checked_mul(product))
             .and_then(|v| v.checked_mul(SCALE))
     } else {
@@ -144,7 +175,9 @@ fn handling_limit_fg(rate: f64, duration: SimDurationNs) -> i128 {
                 .and_then(|v| v.checked_add((low & MASK) >> shift))
         }
     };
-    capacity.and_then(|v| i128::try_from(v).ok()).unwrap_or(i128::MAX)
+    capacity
+        .and_then(|v| i128::try_from(v).ok())
+        .unwrap_or(i128::MAX)
 }
 
 impl DelayedCokerL1Card {
@@ -162,19 +195,30 @@ impl DelayedCokerL1Card {
         }
         let bottoms = parcel.bottoms();
         let [c, h, s, n, oxygen_umol, nickel_umol, vanadium_umol] = bottoms.bulk_umol;
-        if [oxygen_umol, nickel_umol, vanadium_umol, bottoms.ash_ug, bottoms.organic_chlorine_nmol]
-            != [0; 5]
+        if [
+            oxygen_umol,
+            nickel_umol,
+            vanadium_umol,
+            bottoms.ash_ug,
+            bottoms.organic_chlorine_nmol,
+        ] != [0; 5]
         {
             return Err(UnsupportedBottoms {
-                oxygen_umol, nickel_umol, vanadium_umol,
-                ash_ug: bottoms.ash_ug, organic_chlorine_nmol: bottoms.organic_chlorine_nmol,
+                oxygen_umol,
+                nickel_umol,
+                vanadium_umol,
+                ash_ug: bottoms.ash_ug,
+                organic_chlorine_nmol: bottoms.organic_chlorine_nmol,
             });
         }
         if c <= 0 || h <= 0 {
             return Err(MissingHydrocarbon);
         }
         let feed = CokerElementsUmol {
-            c: i128::from(c), h: i128::from(h), s: i128::from(s), n: i128::from(n),
+            c: i128::from(c),
+            h: i128::from(h),
+            s: i128::from(s),
+            n: i128::from(n),
         };
         let feed_fg = mass_fg(weights, feed)?;
         let step_seconds = op.duration.0 as f64 / 1e9;
@@ -193,7 +237,9 @@ impl DelayedCokerL1Card {
             feed_s_umol: feed.s,
             feed_n_umol: feed.n,
         };
-        let mut output = self.project(&input, CokeRateBasis::WeighedParcel).map_err(Model)?;
+        let mut output = self
+            .project(&input, CokeRateBasis::WeighedParcel)
+            .map_err(Model)?;
         if output.total_elements() != feed {
             return Err(Unbalanced);
         }
@@ -207,7 +253,10 @@ impl DelayedCokerL1Card {
         }
         let maximum_fg = handling_limit_fg(self.max_coke_handling_kg_s, op.duration);
         if coke_fg > maximum_fg {
-            return Err(CokeCapacityExceeded { actual_fg: coke_fg, maximum_fg });
+            return Err(CokeCapacityExceeded {
+                actual_fg: coke_fg,
+                maximum_fg,
+            });
         }
         output.coke_kg_s = rate(coke_fg);
 
@@ -220,10 +269,17 @@ impl DelayedCokerL1Card {
         identity.field(&op.fill_hours.to_le_bytes());
         let composition = self.coke_composition;
         for value in [
-            op.ccr_wt_pct, op.fot_k, op.drum_pressure_barg, op.recycle_frac,
-            composition.atomic_h_to_c, composition.sulfur_to_coke_frac,
-            composition.nitrogen_to_coke_frac, composition.metals_and_ash_wt_frac,
-            self.max_coke_handling_kg_s, self.max_furnace_duty_kw, self.furnace_duty_kj_per_kg,
+            op.ccr_wt_pct,
+            op.fot_k,
+            op.drum_pressure_barg,
+            op.recycle_frac,
+            composition.atomic_h_to_c,
+            composition.sulfur_to_coke_frac,
+            composition.nitrogen_to_coke_frac,
+            composition.metals_and_ash_wt_frac,
+            self.max_coke_handling_kg_s,
+            self.max_furnace_duty_kw,
+            self.furnace_duty_kj_per_kg,
         ] {
             identity.field(&value.to_bits().to_le_bytes());
         }
@@ -233,8 +289,16 @@ impl DelayedCokerL1Card {
             }
         }
         Ok(CokerParcelRun {
-            parcel: parcel.digest(), revision: parcel.revision_digest(), weights: weights.digest(),
-            operation: op, output, feed_fg, coke_fg, gas_fg, naphtha_fg, gas_oil_fg,
+            parcel: parcel.digest(),
+            revision: parcel.revision_digest(),
+            weights: weights.digest(),
+            operation: op,
+            output,
+            feed_fg,
+            coke_fg,
+            gas_fg,
+            naphtha_fg,
+            gas_oil_fg,
             digest: Digest32::of("forl.coker.parcel.provisional.v1", &identity.into_bytes()),
         })
     }

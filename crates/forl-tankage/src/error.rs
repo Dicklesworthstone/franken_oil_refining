@@ -1,6 +1,6 @@
 use crate::{
-    CoverageError, CoverageVerdict, ElementQualityReport, InventoryError, OriginError, QualityError, ReferenceKind, SegClassId,
-    SimTimeNs, TankId,
+    CoverageError, CoverageVerdict, ElementQualityReport, InventoryError, OriginError,
+    QualityError, ReferenceKind, SegClassId, SimTimeNs, TankId,
 };
 use forl_stream::SplitError;
 use forl_stream::origin::OriginSplitError;

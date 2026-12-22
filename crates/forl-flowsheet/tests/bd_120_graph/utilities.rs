@@ -1,5 +1,7 @@
 use super::*;
-use forl_flowsheet::{FeedFloor, FeedFloorError, UtilityCapacity, UtilityCapacityError, UtilityKind};
+use forl_flowsheet::{
+    FeedFloor, FeedFloorError, UtilityCapacity, UtilityCapacityError, UtilityKind,
+};
 use std::collections::BTreeSet;
 
 // Supplied synthetic duties isolate shared service accounting from any fitted
@@ -90,7 +92,10 @@ fn individually_balanced_heaters_can_overdraw_one_shared_utility() {
     let graph = base
         .clone()
         .with_utility_capacities(vec![service(
-            "steam", UtilityKind::Heating, &["A", "B"], 100,
+            "steam",
+            UtilityKind::Heating,
+            &["A", "B"],
+            100,
         )])
         .unwrap();
     let state = FlowsheetState::default();
@@ -108,22 +113,36 @@ fn individually_balanced_heaters_can_overdraw_one_shared_utility() {
 
     let graph = base
         .with_utility_capacities(vec![service(
-            "steam", UtilityKind::Heating, &["A", "B"], 110,
+            "steam",
+            UtilityKind::Heating,
+            &["A", "B"],
+            110,
         )])
         .unwrap();
     let result = f
-        .run(&graph, &state, &feeds(&f), &roster(&a, &b), 1, &mut Meter(10))
+        .run(
+            &graph,
+            &state,
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
         .unwrap();
     assert_eq!(result.receipt.utilities[0].used_j, 110);
     assert_eq!(result.receipt.utilities[0].maximum_j, 110);
     assert_eq!(result.receipt.energy.heat_into_plant_j, 110);
     assert_eq!(result.receipt.energy.residual_j, 0);
     assert_eq!(
-        result.products[&port("A", 0)].flow_enthalpy_on(f.reference).unwrap(),
+        result.products[&port("A", 0)]
+            .flow_enthalpy_on(f.reference)
+            .unwrap(),
         40,
     );
     assert_eq!(
-        result.products[&port("B", 0)].flow_enthalpy_on(f.reference).unwrap(),
+        result.products[&port("B", 0)]
+            .flow_enthalpy_on(f.reference)
+            .unwrap(),
         70,
     );
 }
@@ -138,26 +157,46 @@ fn cooling_cannot_satisfy_a_heating_capacity_or_cancel_its_demand() {
         ("steam", UtilityKind::Heating, 119, 120),
         ("cooling-water", UtilityKind::Cooling, 99, 100),
     ] {
-        let graph = base.clone()
+        let graph = base
+            .clone()
             .with_utility_capacities(vec![service(name, kind, &["A", "B"], capacity)])
             .unwrap();
-        let error = f.run(
-            &graph, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-            1, &mut Meter(10),
-        ).unwrap_err();
+        let error = f
+            .run(
+                &graph,
+                &FlowsheetState::default(),
+                &feeds(&f),
+                &roster(&a, &b),
+                1,
+                &mut Meter(10),
+            )
+            .unwrap_err();
         assert!(matches!(error, RunError::UtilityCapacity { used_j, .. } if used_j == demand));
     }
-    let graph = base.with_utility_capacities(vec![
-        service("steam", UtilityKind::Heating, &["A", "B"], 120),
-        service("cooling-water", UtilityKind::Cooling, &["A", "B"], 100),
-    ]).unwrap();
-    let result = f.run(
-        &graph, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap();
+    let graph = base
+        .with_utility_capacities(vec![
+            service("steam", UtilityKind::Heating, &["A", "B"], 120),
+            service("cooling-water", UtilityKind::Cooling, &["A", "B"], 100),
+        ])
+        .unwrap();
+    let result = f
+        .run(
+            &graph,
+            &FlowsheetState::default(),
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap();
     assert_eq!(result.receipt.energy.heat_into_plant_j, 20);
     assert_eq!(
-        result.receipt.utilities.iter().map(|u| u.used_j).collect::<Vec<_>>(),
+        result
+            .receipt
+            .utilities
+            .iter()
+            .map(|u| u.used_j)
+            .collect::<Vec<_>>(),
         [100, 120],
     );
 }
@@ -168,29 +207,53 @@ fn shaft_import_export_are_separate_and_minimum_signed_value_is_safe() {
     let a = Duty::new(&f, "compressor", 0, i64::MIN);
     let b = Duty::new(&f, "turbine", 0, i64::MAX);
     let imported = i128::from(i64::MAX) + 1;
-    let graph = parallel(&f, &a, &b).with_utility_capacities(vec![
-        service("drive", UtilityKind::ShaftWorkInput, &["A", "B"], imported),
-        service("generation", UtilityKind::ShaftWorkOutput, &["A", "B"], i128::from(i64::MAX)),
-    ]).unwrap();
+    let graph = parallel(&f, &a, &b)
+        .with_utility_capacities(vec![
+            service("drive", UtilityKind::ShaftWorkInput, &["A", "B"], imported),
+            service(
+                "generation",
+                UtilityKind::ShaftWorkOutput,
+                &["A", "B"],
+                i128::from(i64::MAX),
+            ),
+        ])
+        .unwrap();
     let feeds = BTreeMap::from([
         (port("A", 0), f.stream(1, -1)),
         (port("B", 0), f.stream(1, i64::MAX)),
     ]);
-    let result = f.run(
-        &graph, &FlowsheetState::default(), &feeds, &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap();
+    let result = f
+        .run(
+            &graph,
+            &FlowsheetState::default(),
+            &feeds,
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap();
     assert_eq!(result.receipt.utilities[0].used_j, imported);
     assert_eq!(result.receipt.utilities[1].used_j, i128::from(i64::MAX));
     assert_eq!(result.receipt.energy.shaft_work_by_plant_j, -1);
     assert_eq!(result.receipt.energy.residual_j, 0);
-    let limited = graph.with_utility_capacities(vec![
-        service("drive", UtilityKind::ShaftWorkInput, &["A", "B"], imported - 1),
-    ]).unwrap();
-    let error = f.run(
-        &limited, &FlowsheetState::default(), &feeds, &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap_err();
+    let limited = graph
+        .with_utility_capacities(vec![service(
+            "drive",
+            UtilityKind::ShaftWorkInput,
+            &["A", "B"],
+            imported - 1,
+        )])
+        .unwrap();
+    let error = f
+        .run(
+            &limited,
+            &FlowsheetState::default(),
+            &feeds,
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap_err();
     assert!(matches!(error, RunError::UtilityCapacity { used_j, .. } if used_j == imported));
 }
 
@@ -200,13 +263,24 @@ fn shared_demands_widen_to_i128_before_summing() {
     let a = Duty::new(&f, "large-a", i64::MAX, 0);
     let b = Duty::new(&f, "large-b", i64::MAX, 0);
     let expected = 2 * i128::from(i64::MAX);
-    let graph = parallel(&f, &a, &b).with_utility_capacities(vec![
-        service("steam", UtilityKind::Heating, &["A", "B"], expected),
-    ]).unwrap();
-    let result = f.run(
-        &graph, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap();
+    let graph = parallel(&f, &a, &b)
+        .with_utility_capacities(vec![service(
+            "steam",
+            UtilityKind::Heating,
+            &["A", "B"],
+            expected,
+        )])
+        .unwrap();
+    let result = f
+        .run(
+            &graph,
+            &FlowsheetState::default(),
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap();
     assert_eq!(result.receipt.utilities[0].used_j, expected);
     assert_eq!(result.receipt.energy.boundary_outlet_j, expected);
     assert_eq!(result.receipt.energy.residual_j, 0);
@@ -218,23 +292,43 @@ fn zero_availability_is_an_outage_and_membership_is_explicit() {
     let a = Duty::new(&f, "cold-a", 0, 0);
     let b = Duty::new(&f, "hot-b", 1, 0);
     let base = parallel(&f, &a, &b);
-    let graph = base.clone().with_utility_capacities(vec![
-        service("a-supply", UtilityKind::Heating, &["A"], 0),
-    ]).unwrap();
-    let result = f.run(
-        &graph, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap();
+    let graph = base
+        .clone()
+        .with_utility_capacities(vec![service("a-supply", UtilityKind::Heating, &["A"], 0)])
+        .unwrap();
+    let result = f
+        .run(
+            &graph,
+            &FlowsheetState::default(),
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap();
     assert_eq!(result.receipt.utilities[0].used_j, 0);
     assert_eq!(result.receipt.energy.heat_into_plant_j, 1);
-    let unavailable = base.with_utility_capacities(vec![
-        service("b-supply", UtilityKind::Heating, &["B"], 0),
-    ]).unwrap();
-    let error = f.run(
-        &unavailable, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-        1, &mut Meter(10),
-    ).unwrap_err();
-    assert!(matches!(error, RunError::UtilityCapacity { used_j: 1, maximum_j: 0, .. }));
+    let unavailable = base
+        .with_utility_capacities(vec![service("b-supply", UtilityKind::Heating, &["B"], 0)])
+        .unwrap();
+    let error = f
+        .run(
+            &unavailable,
+            &FlowsheetState::default(),
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        RunError::UtilityCapacity {
+            used_j: 1,
+            maximum_j: 0,
+            ..
+        }
+    ));
 }
 
 #[test]
@@ -247,12 +341,16 @@ fn numerical_recycle_warmup_is_not_a_physical_utility_overload() {
               inputs: &[ProcessStream],
               _: &[ProcessHoldup]|
               -> Result<_, NetworkKernelError> {
-            let inventory = StreamInventory::mix(layout, &[
-                inputs[0].inventory.clone(), inputs[1].inventory.clone(),
-            ]).map_err(NetworkKernelError::Inventory)?;
+            let inventory = StreamInventory::mix(
+                layout,
+                &[inputs[0].inventory.clone(), inputs[1].inventory.clone()],
+            )
+            .map_err(NetworkKernelError::Inventory)?;
             // Synthetic fixed outlet state for the exactly 20-umol C stream.
-            let inlet_j = inputs.iter()
-                .map(|s| s.flow_enthalpy_on(reference).unwrap()).sum::<i64>();
+            let inlet_j = inputs
+                .iter()
+                .map(|s| s.flow_enthalpy_on(reference).unwrap())
+                .sum::<i64>();
             let mut output = KernelOutput::transfer(vec![ProcessStream {
                 inventory,
                 enthalpy: total(reference, 100),
@@ -260,22 +358,39 @@ fn numerical_recycle_warmup_is_not_a_physical_utility_overload() {
             output.heat_into_unit_j = 100 - inlet_j;
             Ok(output)
         },
-    ).unwrap();
+    )
+    .unwrap();
     let splitter = ExactSplitter::new(f.card("half"), vec![1, 1]).unwrap();
-    let graph = f.graph(
-        vec![node("HEAT", &heater), node("SPLIT", &splitter)],
-        vec![
-            Link { outlet: port("HEAT", 0), inlet: port("SPLIT", 0), tear: false },
-            Link { outlet: port("SPLIT", 1), inlet: port("HEAT", 1), tear: true },
-        ],
-        vec![port("HEAT", 0)],
-        vec![port("SPLIT", 0)],
-    ).unwrap().with_utility_capacities(vec![
-        service("steam", UtilityKind::Heating, &["HEAT"], 50),
-    ]).unwrap();
+    let graph = f
+        .graph(
+            vec![node("HEAT", &heater), node("SPLIT", &splitter)],
+            vec![
+                Link {
+                    outlet: port("HEAT", 0),
+                    inlet: port("SPLIT", 0),
+                    tear: false,
+                },
+                Link {
+                    outlet: port("SPLIT", 1),
+                    inlet: port("HEAT", 1),
+                    tear: true,
+                },
+            ],
+            vec![port("HEAT", 0)],
+            vec![port("SPLIT", 0)],
+        )
+        .unwrap()
+        .with_utility_capacities(vec![service("steam", UtilityKind::Heating, &["HEAT"], 50)])
+        .unwrap();
     let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = NetworkKernelError>> = BTreeMap::from([
-        (id("HEAT"), &heater as &dyn UnitKernel<Error = NetworkKernelError>),
-        (id("SPLIT"), &splitter as &dyn UnitKernel<Error = NetworkKernelError>),
+        (
+            id("HEAT"),
+            &heater as &dyn UnitKernel<Error = NetworkKernelError>,
+        ),
+        (
+            id("SPLIT"),
+            &splitter as &dyn UnitKernel<Error = NetworkKernelError>,
+        ),
     ]);
     let state = FlowsheetState {
         tears: BTreeMap::from([(port("SPLIT", 1), f.stream(10, 0))]),
@@ -285,17 +400,28 @@ fn numerical_recycle_warmup_is_not_a_physical_utility_overload() {
     let feeds = BTreeMap::from([(port("HEAT", 0), f.stream(10, 0))]);
     // The first numerical pass needs 100 J; its actual returned tear carries
     // 50 J. The next pass's physical fixed point needs exactly 50 J.
-    let result = f.run(&graph, &state, &feeds, &kernels, 2, &mut Meter(10)).unwrap();
+    let result = f
+        .run(&graph, &state, &feeds, &kernels, 2, &mut Meter(10))
+        .unwrap();
     assert_eq!(result.receipt.passes, 2);
     assert_eq!(result.receipt.utilities[0].used_j, 50);
     assert_eq!(result.products[&port("SPLIT", 0)], f.stream(10, 50));
     assert_eq!(result.receipt.energy.residual_j, 0);
     assert_eq!(state, before);
-    let too_small = graph.with_utility_capacities(vec![
-        service("steam", UtilityKind::Heating, &["HEAT"], 49),
-    ]).unwrap();
-    let error = f.run(&too_small, &state, &feeds, &kernels, 2, &mut Meter(10)).unwrap_err();
-    assert!(matches!(error, RunError::UtilityCapacity { used_j: 50, maximum_j: 49, .. }));
+    let too_small = graph
+        .with_utility_capacities(vec![service("steam", UtilityKind::Heating, &["HEAT"], 49)])
+        .unwrap();
+    let error = f
+        .run(&too_small, &state, &feeds, &kernels, 2, &mut Meter(10))
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        RunError::UtilityCapacity {
+            used_j: 50,
+            maximum_j: 49,
+            ..
+        }
+    ));
     assert_eq!(state, before);
 }
 
@@ -306,11 +432,18 @@ fn malformed_capacity_rosters_refuse_configuration() {
     let b = Duty::new(&f, "b", 0, 0);
     let graph = parallel(&f, &a, &b);
     assert!(matches!(
-        graph.clone().with_utility_capacities(vec![service("bad", UtilityKind::Heating, &[], 0)]),
+        graph
+            .clone()
+            .with_utility_capacities(vec![service("bad", UtilityKind::Heating, &[], 0)]),
         Err(UtilityCapacityError::EmptyUnits(_)),
     ));
     assert!(matches!(
-        graph.clone().with_utility_capacities(vec![service("bad", UtilityKind::Heating, &["A"], -1)]),
+        graph.clone().with_utility_capacities(vec![service(
+            "bad",
+            UtilityKind::Heating,
+            &["A"],
+            -1
+        )]),
         Err(UtilityCapacityError::NegativeCapacity(_)),
     ));
     assert!(matches!(
@@ -323,19 +456,30 @@ fn malformed_capacity_rosters_refuse_configuration() {
     ));
     let rule = service("same", UtilityKind::Heating, &["A"], 0);
     assert!(matches!(
-        graph.clone().with_utility_capacities(vec![rule.clone(), rule.clone()]),
+        graph
+            .clone()
+            .with_utility_capacities(vec![rule.clone(), rule.clone()]),
         Err(UtilityCapacityError::DuplicatePassport(_)),
     ));
     let floor = FeedFloor {
-        unit: id("A"), passport: rule.passport.clone(), inlets: vec![0], minimum_mass_fg: 1,
+        unit: id("A"),
+        passport: rule.passport.clone(),
+        inlets: vec![0],
+        minimum_mass_fg: 1,
     };
     assert!(matches!(
-        graph.clone().with_feed_floors(vec![floor.clone()]).unwrap()
+        graph
+            .clone()
+            .with_feed_floors(vec![floor.clone()])
+            .unwrap()
             .with_utility_capacities(vec![rule.clone()]),
         Err(UtilityCapacityError::DuplicatePassport(_)),
     ));
     assert!(matches!(
-        graph.with_utility_capacities(vec![rule]).unwrap().with_feed_floors(vec![floor]),
+        graph
+            .with_utility_capacities(vec![rule])
+            .unwrap()
+            .with_feed_floors(vec![floor]),
         Err(FeedFloorError::DuplicatePassport(_)),
     ));
 }
@@ -351,29 +495,55 @@ fn shared_capacity_identity_is_canonical_and_composes_with_feed_floors() {
     let floor = FeedFloor {
         unit: id("A"),
         passport: PassportId::parse("PP-SITE-000001-CDU-1-charge").unwrap(),
-        inlets: vec![0], minimum_mass_fg: 1,
+        inlets: vec![0],
+        minimum_mass_fg: 1,
     };
-    let first = base.clone().with_feed_floors(vec![floor.clone()]).unwrap()
-        .with_utility_capacities(vec![heating.clone(), cooling.clone()]).unwrap();
+    let first = base
+        .clone()
+        .with_feed_floors(vec![floor.clone()])
+        .unwrap()
+        .with_utility_capacities(vec![heating.clone(), cooling.clone()])
+        .unwrap();
     let mut reversed_heating = heating.clone();
     reversed_heating.units.reverse();
-    let second = base.clone()
-        .with_utility_capacities(vec![cooling.clone(), reversed_heating]).unwrap()
-        .with_feed_floors(vec![floor.clone()]).unwrap();
+    let second = base
+        .clone()
+        .with_utility_capacities(vec![cooling.clone(), reversed_heating])
+        .unwrap()
+        .with_feed_floors(vec![floor.clone()])
+        .unwrap();
     assert_eq!(first.digest(), second.digest());
     assert_eq!(first.utility_capacities(), second.utility_capacities());
     assert_eq!(first.kernel_digest(), base.kernel_digest());
-    let repeated = first.clone()
-        .with_utility_capacities(first.utility_capacities().to_vec()).unwrap();
+    let repeated = first
+        .clone()
+        .with_utility_capacities(first.utility_capacities().to_vec())
+        .unwrap();
     assert_eq!(first.digest(), repeated.digest());
     let only_floor = base.clone().with_feed_floors(vec![floor]).unwrap();
     assert_eq!(
-        first.clone().with_utility_capacities(vec![]).unwrap().digest(),
+        first
+            .clone()
+            .with_utility_capacities(vec![])
+            .unwrap()
+            .digest(),
         only_floor.digest(),
     );
-    let only_utilities = base.clone().with_utility_capacities(vec![heating, cooling]).unwrap();
-    assert_eq!(first.with_feed_floors(vec![]).unwrap().digest(), only_utilities.digest());
-    assert_eq!(only_utilities.with_utility_capacities(vec![]).unwrap().digest(), base.digest());
+    let only_utilities = base
+        .clone()
+        .with_utility_capacities(vec![heating, cooling])
+        .unwrap();
+    assert_eq!(
+        first.with_feed_floors(vec![]).unwrap().digest(),
+        only_utilities.digest()
+    );
+    assert_eq!(
+        only_utilities
+            .with_utility_capacities(vec![])
+            .unwrap()
+            .digest(),
+        base.digest()
+    );
 }
 
 #[test]
@@ -385,9 +555,14 @@ fn every_capacity_parameter_is_bound_into_complete_receipts() {
     let run = |rule| {
         let graph = base.clone().with_utility_capacities(vec![rule]).unwrap();
         f.run(
-            &graph, &FlowsheetState::default(), &feeds(&f), &roster(&a, &b),
-            1, &mut Meter(10),
-        ).unwrap()
+            &graph,
+            &FlowsheetState::default(),
+            &feeds(&f),
+            &roster(&a, &b),
+            1,
+            &mut Meter(10),
+        )
+        .unwrap()
     };
     let rule = service("service", UtilityKind::Heating, &["A"], 100);
     let baseline = run(rule.clone());
@@ -413,7 +588,12 @@ fn validated_boundary_projection_excludes_internal_recycles() {
     assert_eq!(c.graph.feed_ports(), &BTreeSet::from([port("MIX", 0)]));
     assert_eq!(c.graph.product_ports(), &BTreeSet::from([port("SPLIT", 0)]));
     assert_eq!(c.graph.links().len(), 2);
-    assert!(c.graph.links().iter().any(|link| link.tear && link.outlet == port("SPLIT", 1)));
+    assert!(
+        c.graph
+            .links()
+            .iter()
+            .any(|link| link.tear && link.outlet == port("SPLIT", 1))
+    );
     for link in c.graph.links() {
         assert!(!c.graph.product_ports().contains(&link.outlet));
         assert!(!c.graph.feed_ports().contains(&link.inlet));

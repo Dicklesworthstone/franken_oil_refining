@@ -32,15 +32,21 @@ pub fn valves(reference: EnthalpyReferenceId) -> [SupplyValve; 3] {
         ("HDS", "H2V", "hydrogen"),
         ("WASH", "WATERV", "water"),
         ("SWS", "STEAMV", "steam"),
-    ].map(|(target, unit, name)| {
+    ]
+    .map(|(target, unit, name)| {
         let card = format!("card:splitter:l0:{name}@0.1.0");
         SupplyValve {
             unit: id(unit),
             inlet: port(target, 1),
-            card: EnergyCard::new(UnitCardRef {
-                id: UnitCardId::parse(&card).unwrap(),
-                digest: Digest32::of("forl.hydroprocessing.card", card.as_bytes()),
-            }, reference, 0).unwrap(),
+            card: EnergyCard::new(
+                UnitCardRef {
+                    id: UnitCardId::parse(&card).unwrap(),
+                    digest: Digest32::of("forl.hydroprocessing.card", card.as_bytes()),
+                },
+                reference,
+                0,
+            )
+            .unwrap(),
         }
     })
 }
@@ -49,9 +55,15 @@ pub fn valves(reference: EnthalpyReferenceId) -> [SupplyValve; 3] {
 /// Opening stocks in valve order are 2.5 mol H2, 30 mol water and 4.5 mol steam.
 pub fn menu() -> [SupplyChoice; 3] {
     [
-        SupplyChoice { shares: vec![[16, 9], [1, 0], [1, 0]] },
-        SupplyChoice { shares: vec![[1, 0], [1, 1], [1, 0]] },
-        SupplyChoice { shares: vec![[24, 1], [9, 1], [9, 1]] },
+        SupplyChoice {
+            shares: vec![[16, 9], [1, 0], [1, 0]],
+        },
+        SupplyChoice {
+            shares: vec![[1, 0], [1, 1], [1, 0]],
+        },
+        SupplyChoice {
+            shares: vec![[24, 1], [9, 1], [9, 1]],
+        },
     ]
 }
 
@@ -64,19 +76,35 @@ pub fn dispatch(
     let step = plant.sequence().end();
     let end = step.checked_add(SimDurationNs(HOUR_NS)).unwrap();
     let valves = valves(plant.sequence().reference());
-    with_prepared(Settings::default(), |_, layout, weights, _, kernels, template| {
-        plant.dispatch_supplies(
-            end,
-            StepContext {
-                step, layout, weights, feeds: stock, max_passes: 1, meter,
-                energy_budget: PlantEnergyBudget {
-                    max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0,
+    with_prepared(
+        Settings::default(),
+        |_, layout, weights, _, kernels, template| {
+            plant.dispatch_supplies(
+                end,
+                StepContext {
+                    step,
+                    layout,
+                    weights,
+                    feeds: stock,
+                    max_passes: 1,
+                    meter,
+                    energy_budget: PlantEnergyBudget {
+                        max_abs_residual_j: 0,
+                        max_cumulative_abs_residual_j: 0,
+                    },
                 },
-            },
-            kernels, template, ExampleError::Hds, ExampleError::refusal_code,
-            &WABTS_K, LIMITS, &valves, choices,
-        )
-    }).unwrap()
+                kernels,
+                template,
+                ExampleError::Hds,
+                ExampleError::refusal_code,
+                &WABTS_K,
+                LIMITS,
+                &valves,
+                choices,
+            )
+        },
+    )
+    .unwrap()
 }
 
 fn main() -> Result<(), String> {
@@ -89,23 +117,39 @@ fn main() -> Result<(), String> {
         .map_err(|e| format!("dispatch failed {e:?}"))?;
     println!("lane=synthetic gate_eligible=false");
     for (index, trials) in result.rejected.iter().enumerate() {
-        let wash = trials.iter().filter(|t| matches!(&t.outcome, TrialOutcome::CriticalWash(_))).count();
-        let quality = trials.iter().filter(|t| matches!(&t.outcome, TrialOutcome::Quality { .. })).count();
-        println!("rejected={index} trials={} oil_failures={quality} wash_failures={wash}", trials.len());
+        let wash = trials
+            .iter()
+            .filter(|t| matches!(&t.outcome, TrialOutcome::CriticalWash(_)))
+            .count();
+        let quality = trials
+            .iter()
+            .filter(|t| matches!(&t.outcome, TrialOutcome::Quality { .. }))
+            .count();
+        println!(
+            "rejected={index} trials={} oil_failures={quality} wash_failures={wash}",
+            trials.len()
+        );
     }
-    println!("selected={} wabt_k={} work_used={} accepted_hours={}",
-        result.selected, result.step.wabt_k, budget - meter.0, plant.sequence().steps());
+    println!(
+        "selected={} wabt_k={} work_used={} accepted_hours={}",
+        result.selected,
+        result.step.wabt_k,
+        budget - meter.0,
+        plant.sequence().steps()
+    );
     println!("supply,opening_nmol,sent_nmol,reserve_nmol,sent_j,reserve_j,split_residual_j");
     let reference = plant.sequence().reference();
     for (delivery, name) in result.deliveries.iter().zip(["hydrogen", "wash", "steam"]) {
         let component = if name == "hydrogen" { H2 } else { WATER };
-        println!("{name},{},{},{},{},{},{}",
+        println!(
+            "{name},{},{},{},{},{},{}",
             species_nmol(&stock[&delivery.inlet], component),
             species_nmol(&delivery.sent, component),
             species_nmol(&delivery.reserve, component),
             delivery.sent.flow_enthalpy_on(reference).unwrap(),
             delivery.reserve.flow_enthalpy_on(reference).unwrap(),
-            delivery.audit.energy().residual_j);
+            delivery.audit.energy().residual_j
+        );
     }
     Ok(())
 }

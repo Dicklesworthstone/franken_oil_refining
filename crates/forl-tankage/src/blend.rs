@@ -58,15 +58,33 @@ pub struct BlendReceipt {
 }
 
 impl BlendReceipt {
-    pub fn at(&self) -> SimTimeNs { self.at }
-    pub fn destination(&self) -> &TankId { &self.destination }
-    pub fn draws(&self) -> &[BlendDraw] { &self.draws }
-    pub fn before_farm_digest(&self) -> Digest32 { self.before_farm }
-    pub fn after_farm_digest(&self) -> Digest32 { self.after_farm }
-    pub fn quality_digest(&self) -> Digest32 { self.quality }
-    pub fn withdrawals(&self) -> &[MovementReceipt] { &self.withdrawals }
-    pub fn destination_receipt(&self) -> &MovementReceipt { &self.receipt }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn at(&self) -> SimTimeNs {
+        self.at
+    }
+    pub fn destination(&self) -> &TankId {
+        &self.destination
+    }
+    pub fn draws(&self) -> &[BlendDraw] {
+        &self.draws
+    }
+    pub fn before_farm_digest(&self) -> Digest32 {
+        self.before_farm
+    }
+    pub fn after_farm_digest(&self) -> Digest32 {
+        self.after_farm
+    }
+    pub fn quality_digest(&self) -> Digest32 {
+        self.quality
+    }
+    pub fn withdrawals(&self) -> &[MovementReceipt] {
+        &self.withdrawals
+    }
+    pub fn destination_receipt(&self) -> &MovementReceipt {
+        &self.receipt
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 #[derive(Debug)]
@@ -168,14 +186,18 @@ impl TankFarm<'_> {
             before_farm,
             after_farm,
             quality: quality.digest(),
-            withdrawals: withdrawals.iter().map(|draw| draw.receipt.clone()).collect(),
+            withdrawals: withdrawals
+                .iter()
+                .map(|draw| draw.receipt.clone())
+                .collect(),
             receipt: received,
-            digest: Digest32::of(
-                "forl.tankage.blend.provisional.v1",
-                &encoded.into_bytes(),
-            ),
+            digest: Digest32::of("forl.tankage.blend.provisional.v1", &encoded.into_bytes()),
         };
         *self = staged;
-        Ok(BlendOutcome { quality, receipt, withdrawals })
+        Ok(BlendOutcome {
+            quality,
+            receipt,
+            withdrawals,
+        })
     }
 }

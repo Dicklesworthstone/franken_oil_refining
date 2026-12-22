@@ -19,8 +19,6 @@ mod model;
 mod quality_release;
 mod segregation;
 
-pub use compatibility::{CrudeScreenError, ScreenedCrudeMovement};
-pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use availability::{
     TankAvailability, TankAvailabilityTransition, TankAvailabilityTransitionError,
     TankAvailabilityTransitionReceipt,
@@ -29,6 +27,8 @@ pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
 pub use characterized::{
     CharacterizedBlendError, CharacterizedBlendOutcome, TankBlendProfile, TankProfileError,
 };
+pub use compatibility::{CrudeScreenError, ScreenedCrudeMovement};
+pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use error::{MovementError, TankError};
 pub use farm::TankFarm;
 pub use model::{
@@ -36,20 +36,20 @@ pub use model::{
     TankContents, TankSeed, TankService, TankSpec, Transfer, Withdrawal,
 };
 pub use quality_release::{
-    CompletedQualitySample, ModeledQualityReleaseReceipt, PendingQualitySample,
-    QualityReleaseError,
+    CompletedQualitySample, ModeledQualityReleaseReceipt, PendingQualitySample, QualityReleaseError,
 };
 pub use segregation::SegregationRegistry;
 
-pub use forl_stream::origin::{
-    OriginBudget, OriginError, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
-};
 pub use forl_stream::blend::{
     BlendGrade, BlendQuality, CharacterizedStock, GradeAssessment, RefutasCard,
+};
+pub use forl_stream::origin::{
+    OriginBudget, OriginError, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
 };
 pub use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementMassFractionCheck,
     ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec, ExactApportioner,
-    InventoryError, MaterialAmount, QualityError, RecipientWeight, SplitError, StreamInventory, TraceAccount,
+    InventoryError, MaterialAmount, QualityError, RecipientWeight, SplitError, StreamInventory,
+    TraceAccount,
 };
 pub use forl_types::{Digest32, ReferenceKind, SegClassId, SimTimeNs, TankId};

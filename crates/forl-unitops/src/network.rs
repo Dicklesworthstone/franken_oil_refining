@@ -27,10 +27,10 @@ pub mod stripping;
 pub mod sulfur;
 pub mod thermal;
 pub mod utilities;
-pub mod wastewater;
 mod utility;
-pub use utility::{KernelEvaluation, UnitUtilityDemand, UtilityBalanceError};
+pub mod wastewater;
 pub use forl_thermo_bridge::caloric;
+pub use utility::{KernelEvaluation, UnitUtilityDemand, UtilityBalanceError};
 
 pub use forl_balance::energy::EnergyCard;
 pub use forl_balance::molecular_balance::MolecularModel;

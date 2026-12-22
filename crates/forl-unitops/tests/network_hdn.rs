@@ -240,7 +240,10 @@ fn mixed_feed_uses_actual_pressure_and_audits_nitrogen_hydrogen_and_heat() {
     let inputs = [f.feed(species(300_000, 0), 280_000)];
     let run = k.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
     assert_eq!(run.hydrogen_partial_pressure_pa, 5_000_000.0);
-    assert_eq!(run.products.hydrogen_status, HydrogenSupplyStatus::Sufficient);
+    assert_eq!(
+        run.products.hydrogen_status,
+        HydrogenSupplyStatus::Sufficient
+    );
     assert_eq!(run.products.ammonia_produced_umol, 50_000);
     assert_eq!(run.products.hydrogen_consumed_umol, 200_000);
     let out = run.output;
@@ -280,7 +283,10 @@ fn signed_carry_limits_execution_and_absent_hydrogen_leaves_oil_untreated() {
     let inputs = [f.feed(species(0, 0), 80_000)];
     let run = k.evaluate_with_report(&f.layout, &inputs, &[]).unwrap();
     assert_eq!(run.hydrogen_partial_pressure_pa, 0.0);
-    assert_eq!(run.products.hydrogen_status, HydrogenSupplyStatus::NoHydrogen);
+    assert_eq!(
+        run.products.hydrogen_status,
+        HydrogenSupplyStatus::NoHydrogen
+    );
     assert_eq!(run.products.effluent, inputs[0].inventory);
     assert_eq!(run.output.heat_into_unit_j, 0);
     f.audit(&k, &inputs[0], &run.output).unwrap();
@@ -330,7 +336,9 @@ fn phantom_heat_and_mismatched_references_fail_before_reaction() {
     let mut inputs = [f.feed(species(300_000, 0), 280_000)];
     inputs[0].inventory = StreamInventory::new(&f.layout, [], []).unwrap();
     assert_eq!(
-        k.evaluate(&f.layout, &inputs, &[]).unwrap_err().refusal_code(),
+        k.evaluate(&f.layout, &inputs, &[])
+            .unwrap_err()
+            .refusal_code(),
         Some(103)
     );
     let other = EnthalpyReferenceId(Digest32::of("network-hdn", b"different-datum"));

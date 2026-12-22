@@ -112,8 +112,7 @@ impl ElementQualitySpec {
             if !(1..=118).contains(&limit.element) {
                 return Err(QualityError::InvalidElement(limit.element));
             }
-            if limit.maximum_denominator == 0
-                || limit.maximum_numerator > limit.maximum_denominator
+            if limit.maximum_denominator == 0 || limit.maximum_numerator > limit.maximum_denominator
             {
                 return Err(QualityError::InvalidFraction(limit.passport.clone()));
             }
@@ -153,9 +152,13 @@ impl ElementQualitySpec {
         weights: &AtomicWeights,
         inventory: &StreamInventory,
     ) -> Result<ElementQualityReport, QualityError> {
-        let elements = inventory.elements(layout).map_err(QualityError::Inventory)?;
+        let elements = inventory
+            .elements(layout)
+            .map_err(QualityError::Inventory)?;
         let total_mass_fg = u128::try_from(
-            weights.mass_fg(&elements).map_err(QualityError::Inventory)?,
+            weights
+                .mass_fg(&elements)
+                .map_err(QualityError::Inventory)?,
         )
         .map_err(|_| QualityError::ArithmeticOverflow)?;
         if total_mass_fg == 0 {
@@ -167,7 +170,9 @@ impl ElementQualitySpec {
             selected.atoms_nmol[usize::from(limit.element)] =
                 elements.atoms_nmol[usize::from(limit.element)];
             let element_mass_fg = u128::try_from(
-                weights.mass_fg(&selected).map_err(QualityError::Inventory)?,
+                weights
+                    .mass_fg(&selected)
+                    .map_err(QualityError::Inventory)?,
             )
             .map_err(|_| QualityError::ArithmeticOverflow)?;
             // Compare the exact mass ratio, never a rounded ppm or a floating

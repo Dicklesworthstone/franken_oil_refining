@@ -4,8 +4,14 @@
 //! This case supplies already-integrated quantities for one declared hour;
 //! the complete-period result binds that interval to the converged plant receipt.
 
-#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
-#[allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
+#[allow(
+    dead_code,
+    reason = "each file that includes this module uses its own part of it"
+)]
+#[allow(
+    clippy::duplicate_mod,
+    reason = "examples and tests include each other's files by path"
+)]
 #[path = "fuel_utilities/material.rs"]
 mod material;
 #[allow(dead_code)]
@@ -137,7 +143,8 @@ pub fn run_case(settings: Settings) -> Result<Case, ExampleError> {
     );
     let interval = EmissionInterval::new(start, end, emissions.clone(), plant.receipt.digest())
         .map_err(ExampleError::Period)?;
-    let period = EmissionPeriod::integrate(start, end, [&interval]).map_err(ExampleError::Period)?;
+    let period =
+        EmissionPeriod::integrate(start, end, [&interval]).map_err(ExampleError::Period)?;
     Ok(Case {
         plant,
         emissions,

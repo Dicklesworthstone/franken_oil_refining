@@ -155,7 +155,8 @@ impl FlowsheetGraph {
             bytes.field(self.digest.as_bytes());
             bytes.field(self.rate_envelopes.digest().as_bytes());
             self.digest = Digest32::of(
-                "forl.flowsheet.rate-constrained-graph.provisional.v1", &bytes.into_bytes(),
+                "forl.flowsheet.rate-constrained-graph.provisional.v1",
+                &bytes.into_bytes(),
             );
         }
     }

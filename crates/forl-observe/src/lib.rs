@@ -47,7 +47,7 @@ pub use timeline::ObservationTimeline;
 // These remain their existing S0/K types. The scheduled E dependency is the
 // gym contract; no alternate channel value, stamp or knowledge type is created.
 pub use forl_gym_contract::observation_types::{
-    AccessClass, ActorSnapshot, AsOf, AxisStamp, ChannelId, ChannelValue, Digest32,
-    Encoder, KnowledgeState, ObservationCitation, ObservationKey, QuadTemporalStamp,
-    Rational, SeatId, SimTimeNs, TimeAxis, WorldId,
+    AccessClass, ActorSnapshot, AsOf, AxisStamp, ChannelId, ChannelValue, Digest32, Encoder,
+    KnowledgeState, ObservationCitation, ObservationKey, QuadTemporalStamp, Rational, SeatId,
+    SimTimeNs, TimeAxis, WorldId,
 };

@@ -17,7 +17,12 @@ fn closed(s: Settings) -> Case {
     assert_eq!(r.receipt.units.len(), 11);
     assert_eq!(r.products.len(), 6);
     assert!(!r.products.contains_key(&port("SWS", 1)));
-    let sum = |ix| r.products.values().map(|p| species_nmol(p, ix)).sum::<i128>();
+    let sum = |ix| {
+        r.products
+            .values()
+            .map(|p| species_nmol(p, ix))
+            .sum::<i128>()
+    };
     let oil = case.oil_atoms().map(|umol| 1000 * i128::from(umol));
     let feed = CHARGE_UMOL.map(|umol| 1000 * i128::from(umol));
     let water = 1000 * i128::from(WASH_UMOL + s.steam_umol);
@@ -35,7 +40,10 @@ fn closed(s: Settings) -> Case {
         feed[4] + water + 2 * oxygen,
     );
     let energy = &r.receipt.energy;
-    assert_eq!(energy.boundary_inlet_j + energy.heat_into_plant_j, energy.boundary_outlet_j);
+    assert_eq!(
+        energy.boundary_inlet_j + energy.heat_into_plant_j,
+        energy.boundary_outlet_j
+    );
     assert_eq!(energy.residual_j, 0);
     assert_eq!(energy.cumulative_abs_residual_j, 0);
 
@@ -46,17 +54,22 @@ fn closed(s: Settings) -> Case {
     assert_eq!(source.class, SourceClass::SruTailGas);
     let total = case.emissions.total();
     for (pollutant, ix, mass_fg_per_nmol) in [
-        (Pollutant::So2, SO2, 64_000_000), (Pollutant::H2s, H2S, 34_000_000),
+        (Pollutant::So2, SO2, 64_000_000),
+        (Pollutant::H2s, H2S, 34_000_000),
     ] {
         let record = total.pollutant(pollutant).unwrap();
         let nmol = case.nmol("INCINERATOR", 0, ix);
         assert_eq!(record.amount_nmol(), nmol);
         assert_eq!(record.mass_fg(), nmol * mass_fg_per_nmol);
     }
-    assert_eq!(total.elements().atoms_nmol[16],
-        case.nmol("INCINERATOR", 0, H2S) + case.nmol("INCINERATOR", 0, SO2));
-    assert_eq!(case.nmol("SWS", 1, H2S),
-        case.nmol("CLAUS", 1, SULFUR) + total.elements().atoms_nmol[16]);
+    assert_eq!(
+        total.elements().atoms_nmol[16],
+        case.nmol("INCINERATOR", 0, H2S) + case.nmol("INCINERATOR", 0, SO2)
+    );
+    assert_eq!(
+        case.nmol("SWS", 1, H2S),
+        case.nmol("CLAUS", 1, SULFUR) + total.elements().atoms_nmol[16]
+    );
     case
 }
 
@@ -74,7 +87,10 @@ fn actual_overhead_controls_both_oxygen_services_and_recovered_sulfur() {
     }
     let demand = 3000 * (ammonia / 4000 + h2s / 6000);
     assert_eq!(c.nmol("AIR", 0, O2), demand);
-    assert_eq!(c.nmol("AIR", 1, O2), 1000 * i128::from(s.oxygen_umol) - demand);
+    assert_eq!(
+        c.nmol("AIR", 1, O2),
+        1000 * i128::from(s.oxygen_umol) - demand
+    );
     let balance = c.nmol("FURNACE", 0, H2S) - 2 * c.nmol("FURNACE", 0, SO2);
     assert!((0..6000).contains(&balance));
     assert!(c.nmol("FURNACE", 0, NH3) < 4000);
@@ -93,15 +109,25 @@ fn actual_overhead_controls_both_oxygen_services_and_recovered_sulfur() {
 fn losing_steam_or_hydrogen_reduces_actual_sulfur_and_furnace_air_demand() {
     let s = Settings::default();
     let base = closed(s);
-    let scarce = closed(Settings { hydrogen_umol: 800_000, ..s });
+    let scarce = closed(Settings {
+        hydrogen_umol: 800_000,
+        ..s
+    });
     assert_eq!(scarce.oil_atoms()[2..4], [600_000, 250_000]);
     assert_eq!(scarce.nmol("SWS", 1, NH3), 0);
     assert!(scarce.nmol("SWS", 1, H2S) < base.nmol("SWS", 1, H2S));
     assert!(scarce.nmol("AIR", 0, O2) < base.nmol("AIR", 0, O2));
     assert!(scarce.nmol("CLAUS", 1, SULFUR) < base.nmol("CLAUS", 1, SULFUR));
-    let cold = closed(Settings { steam_umol: 0, capacity_nmol: 0, ..s });
+    let cold = closed(Settings {
+        steam_umol: 0,
+        capacity_nmol: 0,
+        ..s
+    });
     assert_eq!(cold.oil_atoms(), base.oil_atoms());
-    assert_eq!(cold.nmol("SWS", 0, H2S), base.nmol("SWS", 0, H2S) + base.nmol("SWS", 1, H2S));
+    assert_eq!(
+        cold.nmol("SWS", 0, H2S),
+        base.nmol("SWS", 0, H2S) + base.nmol("SWS", 1, H2S)
+    );
     assert_eq!(cold.nmol("AIR", 0, O2), 0);
     assert_eq!(cold.nmol("CLAUS", 1, SULFUR), 0);
     assert_eq!(cold.emissions.total().elements().atoms_nmol[16], 0);
@@ -112,7 +138,10 @@ fn both_underburn_and_overburn_destroy_the_claus_ratio() {
     let s = Settings::default();
     let base = closed(s);
     for trim in [0, 300] {
-        let off = closed(Settings { sulfur_trim_percent: trim, ..s });
+        let off = closed(Settings {
+            sulfur_trim_percent: trim,
+            ..s
+        });
         assert_eq!(off.nmol("SWS", 1, H2S), base.nmol("SWS", 1, H2S));
         assert_eq!(off.nmol("CLAUS", 1, SULFUR), 0);
         assert!(off.nmol("INCINERATOR", 0, SO2) > base.nmol("INCINERATOR", 0, SO2));
@@ -133,10 +162,19 @@ fn shared_air_exhaustion_first_starves_stack_then_the_furnace() {
     let oxygen_umol = i64::try_from(base.nmol("AIR", 0, O2) / 1000).unwrap();
     let limited = closed(Settings { oxygen_umol, ..s });
     assert_eq!(limited.nmol("AIR", 1, O2), 0);
-    assert_eq!(limited.nmol("CLAUS", 1, SULFUR), base.nmol("CLAUS", 1, SULFUR));
-    assert_eq!(limited.nmol("INCINERATOR", 0, H2S), limited.nmol("CLAUS", 0, H2S));
+    assert_eq!(
+        limited.nmol("CLAUS", 1, SULFUR),
+        base.nmol("CLAUS", 1, SULFUR)
+    );
+    assert_eq!(
+        limited.nmol("INCINERATOR", 0, H2S),
+        limited.nmol("CLAUS", 0, H2S)
+    );
     assert!(limited.nmol("INCINERATOR", 0, H2S) > base.nmol("INCINERATOR", 0, H2S));
-    let outage = closed(Settings { oxygen_umol: 0, ..s });
+    let outage = closed(Settings {
+        oxygen_umol: 0,
+        ..s
+    });
     assert_eq!(outage.nmol("CLAUS", 1, SULFUR), 0);
     assert_eq!(outage.nmol("INCINERATOR", 0, SO2), 0);
     for ix in [H2S, NH3] {
@@ -149,9 +187,18 @@ fn downstream_capacity_is_measured_in_nmol_of_actual_overhead_sulfur() {
     let s = Settings::default();
     let capacity_nmol = closed(s).nmol("SWS", 1, H2S);
     closed(Settings { capacity_nmol, ..s });
-    let error = run_case(Settings { capacity_nmol: capacity_nmol - 1, ..s }).unwrap_err();
-    let CaseError::Plant(error) = error else { panic!("expected plant refusal") };
-    assert_eq!(error.refusal_code_with(ExampleError::refusal_code), Some(111));
+    let error = run_case(Settings {
+        capacity_nmol: capacity_nmol - 1,
+        ..s
+    })
+    .unwrap_err();
+    let CaseError::Plant(error) = error else {
+        panic!("expected plant refusal")
+    };
+    assert_eq!(
+        error.refusal_code_with(ExampleError::refusal_code),
+        Some(111)
+    );
     assert!(matches!(error, RunError::Kernel {
         unit,
         source: ExampleError::Sulfur(SulfurKernelError::Claus(

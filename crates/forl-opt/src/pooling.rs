@@ -28,13 +28,19 @@ pub enum Error {
 }
 
 impl From<PoolError> for Error {
-    fn from(e: PoolError) -> Self { Self::Pool(e) }
+    fn from(e: PoolError) -> Self {
+        Self::Pool(e)
+    }
 }
 impl From<CheckError> for Error {
-    fn from(e: CheckError) -> Self { Self::Check(e) }
+    fn from(e: CheckError) -> Self {
+        Self::Check(e)
+    }
 }
 impl From<Arithmetic> for Error {
-    fn from(e: Arithmetic) -> Self { Self::Arithmetic(e) }
+    fn from(e: Arithmetic) -> Self {
+        Self::Arithmetic(e)
+    }
 }
 
 fn ratio(index: u32, divisions: u32) -> Result<Q, Error> {
@@ -62,7 +68,9 @@ fn witness(p: &Problem, out: &Outcome, meter: &mut dyn WorkMeter) -> Result<Opti
     meter.charge(WorkUnits(1)).map_err(Error::Stopped)?;
     match out {
         Outcome::Optimal(c) if c.optimal() => {
-            if check::check(p, c.primal(), c.dual())? != *c { return Err(Error::InvalidProof); }
+            if check::check(p, c.primal(), c.dual())? != *c {
+                return Err(Error::InvalidProof);
+            }
             Ok(Some(c.lower()))
         }
         Outcome::Infeasible { problem, dual } if *problem == p.digest() => {
@@ -75,22 +83,38 @@ fn witness(p: &Problem, out: &Outcome, meter: &mut dyn WorkMeter) -> Result<Opti
 
 impl Study {
     /// Best usable fixed recipe found on this grid.
-    pub fn lower(&self) -> Q { self.lower }
+    pub fn lower(&self) -> Q {
+        self.lower
+    }
     /// Bound over the entire continuum of homogeneous compositions.
-    pub fn upper(&self) -> Q { self.upper }
+    pub fn upper(&self) -> Q {
+        self.upper
+    }
     /// Allow arbitrary channel-specific ratios at the same pool throughput.
-    pub fn segregated(&self) -> Q { self.segregated }
-    pub fn fraction(&self) -> Q { self.fraction }
-    pub fn primal(&self) -> &[Q] { &self.primal }
+    pub fn segregated(&self) -> Q {
+        self.segregated
+    }
+    pub fn fraction(&self) -> Q {
+        self.fraction
+    }
+    pub fn primal(&self) -> &[Q] {
+        &self.primal
+    }
 
     /// Reconstruct all regions without invoking the solver. Check the
     /// winning mixture again by mass and reconcile its original cash flows.
     pub fn verify(
-        &self, plant: &Compiled, pool: Pool, meter: &mut dyn WorkMeter,
+        &self,
+        plant: &Compiled,
+        pool: Pool,
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), Error> {
         let n = self.divisions;
-        if n == 0 || plant.problem().digest() != self.plant || self.pool != pool
-            || self.best > n || self.fraction != ratio(self.best, n)?
+        if n == 0
+            || plant.problem().digest() != self.plant
+            || self.pool != pool
+            || self.best > n
+            || self.fraction != ratio(self.best, n)?
             || self.regions.len() as u64 != 2 * u64::from(n) + 1
         {
             return Err(Error::InvalidProof);
@@ -106,9 +130,13 @@ impl Study {
             let p = pool.restrict(plant, first, last)?;
             let value = witness(&p, result, meter)?;
             if first == last {
-                if value.is_some_and(|x| x > self.lower) { return Err(Error::InvalidProof); }
+                if value.is_some_and(|x| x > self.lower) {
+                    return Err(Error::InvalidProof);
+                }
                 if first == self.fraction {
-                    let Outcome::Optimal(c) = result else { return Err(Error::InvalidProof) };
+                    let Outcome::Optimal(c) = result else {
+                        return Err(Error::InvalidProof);
+                    };
                     if c.primal() != self.primal.as_slice() || c.lower() != self.lower {
                         return Err(Error::InvalidProof);
                     }
@@ -123,16 +151,25 @@ impl Study {
         pool.throughput(plant, self.fraction, &self.primal)?;
         let zero = vec![Q::ZERO; plant.problem().rows().len()];
         check::inspect(plant.problem(), &self.primal, &zero)?;
-        let cash = plant.account(self.plant, &self.primal).map_err(|_| Error::InvalidProof)?;
-        if cash.contribution != self.lower { return Err(Error::InvalidProof); }
+        let cash = plant
+            .account(self.plant, &self.primal)
+            .map_err(|_| Error::InvalidProof)?;
+        if cash.contribution != self.lower {
+            return Err(Error::InvalidProof);
+        }
         Ok(())
     }
 }
 
 pub fn optimize(
-    plant: &Compiled, pool: Pool, divisions: u32, meter: &mut dyn WorkMeter,
+    plant: &Compiled,
+    pool: Pool,
+    divisions: u32,
+    meter: &mut dyn WorkMeter,
 ) -> Result<Study, Error> {
-    if divisions == 0 { return Err(Error::InvalidGrid); }
+    if divisions == 0 {
+        return Err(Error::InvalidGrid);
+    }
     let solve = |a: Q, b: Q, work: &mut dyn WorkMeter| -> Result<Outcome, Error> {
         let p = pool.restrict(plant, a, b)?;
         Reference.solve(&p, work).map_err(Error::Solve)
@@ -150,21 +187,34 @@ pub fn optimize(
         let f = ratio(i, divisions)?;
         let fixed = solve(f, f, meter)?;
         if let Outcome::Optimal(c) = &fixed
-            && winner.as_ref().is_none_or(|&(value, _, _)| c.lower() > value) {
-                winner = Some((c.lower(), i, c.primal().to_vec()));
-            }
+            && winner
+                .as_ref()
+                .is_none_or(|&(value, _, _)| c.lower() > value)
+        {
+            winner = Some((c.lower(), i, c.primal().to_vec()));
+        }
         regions.push(fixed);
         if i < divisions {
             let relaxed = solve(f, ratio(i + 1, divisions)?, meter)?;
-            if let Outcome::Optimal(c) = &relaxed { upper = upper.max(Some(c.lower())); }
+            if let Outcome::Optimal(c) = &relaxed {
+                upper = upper.max(Some(c.lower()));
+            }
             regions.push(relaxed);
         }
     }
     let (lower, best, primal) = winner.ok_or(Error::NoGridPoint)?;
     let study = Study {
-        plant: plant.problem().digest(), pool, divisions, unrestricted, regions, best,
-        fraction: ratio(best, divisions)?, primal, lower,
-        upper: upper.ok_or(Error::InvalidProof)?, segregated,
+        plant: plant.problem().digest(),
+        pool,
+        divisions,
+        unrestricted,
+        regions,
+        best,
+        fraction: ratio(best, divisions)?,
+        primal,
+        lower,
+        upper: upper.ok_or(Error::InvalidProof)?,
+        segregated,
     };
     study.verify(plant, pool, meter)?;
     Ok(study)

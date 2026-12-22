@@ -66,33 +66,44 @@ fn quote<const N: usize>(
     for (q, p, unit) in terms {
         // Both residual operands have magnitude < 10^18.
         let small = (q % unit) * (p % unit);
-        let line = (q / unit).checked_mul(p)
+        let line = (q / unit)
+            .checked_mul(p)
             .and_then(|v| v.checked_add((q % unit).checked_mul(p / unit)?))
             .and_then(|v| v.checked_add(small / unit))
             .ok_or(Overflow)?;
         whole = whole.checked_add(line).ok_or(Overflow)?;
-        remainder = remainder.checked_add((small % unit) * (FG_PER_KG / unit)).ok_or(Overflow)?;
+        remainder = remainder
+            .checked_add((small % unit) * (FG_PER_KG / unit))
+            .ok_or(Overflow)?;
     }
     whole = whole.checked_add(remainder / FG_PER_KG).ok_or(Overflow)?;
     let tail = remainder % FG_PER_KG;
-    let adjust = if tail.abs() * 2 > FG_PER_KG
-        || (tail.abs() * 2 == FG_PER_KG && whole % 2 != 0)
-    {
+    let adjust = if tail.abs() * 2 > FG_PER_KG || (tail.abs() * 2 == FG_PER_KG && whole % 2 != 0) {
         tail.signum()
     } else {
         0
     };
     route.value_micro_usd = whole.checked_add(adjust).ok_or(Overflow)?;
-    Ok(RouteQuote { route, residual: tail - adjust * FG_PER_KG })
+    Ok(RouteQuote {
+        route,
+        residual: tail - adjust * FG_PER_KG,
+    })
 }
 
 impl PriceDeck {
     pub fn digest(&self) -> Digest32 {
         let mut bytes = Encoder::new();
         for price in [
-            self.treated_oil, self.downgraded_oil, self.hydrogen, self.amine,
-            self.recovered_sulfur, self.untreated_residue, self.coke, self.gas,
-            self.naphtha, self.gas_oil,
+            self.treated_oil,
+            self.downgraded_oil,
+            self.hydrogen,
+            self.amine,
+            self.recovered_sulfur,
+            self.untreated_residue,
+            self.coke,
+            self.gas,
+            self.naphtha,
+            self.gas_oil,
         ] {
             bytes.field(&price.to_le_bytes());
         }
@@ -118,24 +129,37 @@ impl PriceDeck {
             return Err(PlanError::InvalidLimits);
         }
         let oil = point.oil;
-        if point.name.trim().is_empty() || oil.oil_fg <= 0
-            || oil.sulfur_fg < 0 || oil.nitrogen_fg < 0
+        if point.name.trim().is_empty()
+            || oil.oil_fg <= 0
+            || oil.sulfur_fg < 0
+            || oil.nitrogen_fg < 0
             || oil.sulfur_fg > oil.oil_fg - oil.nitrogen_fg
-            || point.hydrogen_nmol < 0 || point.amine_nmol < 0
-            || point.sru_sulfur_nmol < 0 || point.recovered_sulfur_fg < 0
+            || point.hydrogen_nmol < 0
+            || point.amine_nmol < 0
+            || point.sru_sulfur_nmol < 0
+            || point.recovered_sulfur_fg < 0
             || (point.sru_sulfur_nmol == 0 && point.recovered_sulfur_fg > 0)
         {
             return Err(PlanError::InvalidRoutes);
         }
-        let price = if limits.accepts(&oil) { self.treated_oil } else { self.downgraded_oil };
+        let price = if limits.accepts(&oil) {
+            self.treated_oil
+        } else {
+            self.downgraded_oil
+        };
         let mut bytes = Encoder::new();
         bytes.field(point.parcel.as_bytes());
         bytes.field(point.physical.as_bytes());
         bytes.field(&limits.sulfur_ppbw.to_le_bytes());
         bytes.field(&limits.nitrogen_ppbw.to_le_bytes());
         for amount in [
-            oil.oil_fg, oil.sulfur_fg, oil.nitrogen_fg, point.hydrogen_nmol,
-            point.amine_nmol, point.sru_sulfur_nmol, point.recovered_sulfur_fg,
+            oil.oil_fg,
+            oil.sulfur_fg,
+            oil.nitrogen_fg,
+            point.hydrogen_nmol,
+            point.amine_nmol,
+            point.sru_sulfur_nmol,
+            point.recovered_sulfur_fg,
         ] {
             bytes.field(&amount.to_le_bytes());
         }
@@ -150,12 +174,15 @@ impl PriceDeck {
                 (Resource::SulfurNmol, point.sru_sulfur_nmol),
             ]),
         };
-        quote(route, [
-            (oil.oil_fg, price, FG_PER_KG),
-            (point.recovered_sulfur_fg, self.recovered_sulfur, FG_PER_KG),
-            (-point.hydrogen_nmol, self.hydrogen, NMOL_PER_MOL),
-            (-point.amine_nmol, self.amine, NMOL_PER_MOL),
-        ])
+        quote(
+            route,
+            [
+                (oil.oil_fg, price, FG_PER_KG),
+                (point.recovered_sulfur_fg, self.recovered_sulfur, FG_PER_KG),
+                (-point.hydrogen_nmol, self.hydrogen, NMOL_PER_MOL),
+                (-point.amine_nmol, self.amine, NMOL_PER_MOL),
+            ],
+        )
     }
 
     /// One mutually exclusive block, coking first and direct residue sale second.
@@ -164,7 +191,11 @@ impl PriceDeck {
         parcel: &CrudeParcel,
         run: &CokerParcelRun,
     ) -> Result<Vec<Route>, PlanError> {
-        Ok(self.quote_bottoms(parcel, run)?.into_iter().map(|q| q.route).collect())
+        Ok(self
+            .quote_bottoms(parcel, run)?
+            .into_iter()
+            .map(|q| q.route)
+            .collect())
     }
 
     pub fn quote_bottoms(
@@ -172,7 +203,9 @@ impl PriceDeck {
         parcel: &CrudeParcel,
         run: &CokerParcelRun,
     ) -> Result<[RouteQuote; 2], PlanError> {
-        if parcel.digest() != run.parcel_digest() || parcel.revision_digest() != run.revision_digest() {
+        if parcel.digest() != run.parcel_digest()
+            || parcel.revision_digest() != run.revision_digest()
+        {
             return Err(PlanError::StaleParcel);
         }
         let route = |name: &str, physical, row| Route {
@@ -188,15 +221,19 @@ impl PriceDeck {
         sale.field(&run.feed_fg().to_le_bytes());
         let sale = Digest32::of("forl.slate.residue-sale.v1", &sale.into_bytes());
         Ok([
-            quote(route("coker", run.digest(), Resource::CokerFeedFg), [
-                (run.coke_fg(), self.coke, FG_PER_KG),
-                (run.gas_fg(), self.gas, FG_PER_KG),
-                (run.naphtha_fg(), self.naphtha, FG_PER_KG),
-                (run.gas_oil_fg(), self.gas_oil, FG_PER_KG),
-            ])?,
-            quote(route("residue-sale", sale, Resource::FuelOilFg), [
-                (run.feed_fg(), self.untreated_residue, FG_PER_KG),
-            ])?,
+            quote(
+                route("coker", run.digest(), Resource::CokerFeedFg),
+                [
+                    (run.coke_fg(), self.coke, FG_PER_KG),
+                    (run.gas_fg(), self.gas, FG_PER_KG),
+                    (run.naphtha_fg(), self.naphtha, FG_PER_KG),
+                    (run.gas_oil_fg(), self.gas_oil, FG_PER_KG),
+                ],
+            )?,
+            quote(
+                route("residue-sale", sale, Resource::FuelOilFg),
+                [(run.feed_fg(), self.untreated_residue, FG_PER_KG)],
+            )?,
         ])
     }
 }

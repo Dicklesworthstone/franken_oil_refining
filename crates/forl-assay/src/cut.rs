@@ -1,5 +1,11 @@
-use crate::{AsOf, AssayAmounts, AssayRevision, AssayRights, DependencyRef, Digest32, EvidenceLane, ReferenceKind, SimTimeNs};
-use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, LayoutError, RecipientWeight, TbpBasisPair, TbpGrid};
+use crate::{
+    AsOf, AssayAmounts, AssayRevision, AssayRights, DependencyRef, Digest32, EvidenceLane,
+    ReferenceKind, SimTimeNs,
+};
+use forl_basis::{
+    ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, LayoutError, RecipientWeight,
+    TbpBasisPair, TbpGrid,
+};
 use forl_types::{Encoder, TimeRefusal};
 use std::collections::BTreeMap;
 
@@ -20,11 +26,22 @@ pub struct CutAllocation<R> {
 pub enum AssayCutError<E> {
     Time(TimeRefusal),
     Unavailable,
-    OutsideValidity { valid_at: SimTimeNs },
+    OutsideValidity {
+        valid_at: SimTimeNs,
+    },
     ReferenceOnly,
     Layout(LayoutError),
-    Apportionment { lower_c: i16, upper_c: i16, column: usize, source: E },
-    InvalidAllocation { lower_c: i16, upper_c: i16, column: usize },
+    Apportionment {
+        lower_c: i16,
+        upper_c: i16,
+        column: usize,
+        source: E,
+    },
+    InvalidAllocation {
+        lower_c: i16,
+        upper_c: i16,
+        column: usize,
+    },
 }
 
 /// A physical inventory in the supplied TBP coarse basis. A measured residue
@@ -44,35 +61,66 @@ pub struct AssayCut<R> {
 }
 
 impl<R> AssayCut<R> {
-    pub fn layout(&self) -> &ComponentLayout { &self.layout }
+    pub fn layout(&self) -> &ComponentLayout {
+        &self.layout
+    }
     /// Coarse TBP basis before any measured endpoint residue is appended.
-    pub fn base_layout_digest(&self) -> Digest32 { self.base_layout }
-    pub fn lane(&self) -> EvidenceLane { self.lane }
-    pub fn as_of(&self) -> &AsOf<SimTimeNs> { &self.as_of }
-    pub fn rows(&self) -> &BTreeMap<ComponentIx, AssayAmounts> { &self.rows }
-    pub fn residue_slot(&self) -> Option<ComponentIx> { self.residue_slot }
-    pub fn endpoint_c(&self) -> i16 { self.endpoint_c }
-    pub fn revision_digest(&self) -> Digest32 { self.revision }
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn receipts(&self) -> &[CutAllocation<R>] { &self.receipts }
+    pub fn base_layout_digest(&self) -> Digest32 {
+        self.base_layout
+    }
+    pub fn lane(&self) -> EvidenceLane {
+        self.lane
+    }
+    pub fn as_of(&self) -> &AsOf<SimTimeNs> {
+        &self.as_of
+    }
+    pub fn rows(&self) -> &BTreeMap<ComponentIx, AssayAmounts> {
+        &self.rows
+    }
+    pub fn residue_slot(&self) -> Option<ComponentIx> {
+        self.residue_slot
+    }
+    pub fn endpoint_c(&self) -> i16 {
+        self.endpoint_c
+    }
+    pub fn revision_digest(&self) -> Digest32 {
+        self.revision
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn receipts(&self) -> &[CutAllocation<R>] {
+        &self.receipts
+    }
 }
 
-fn residue_layout(base: &ComponentLayout, endpoint: i16) -> Result<(ComponentLayout, ComponentIx), LayoutError> {
+fn residue_layout(
+    base: &ComponentLayout,
+    endpoint: i16,
+) -> Result<(ComponentLayout, ComponentIx), LayoutError> {
     // TbpBasisPair guarantees contiguous slots. The last existing slot may be
     // a named species or lump, so residue cannot take any existing slot.
-    let slot = ComponentIx(u32::try_from(base.slots().len()).map_err(|_| LayoutError::EmptyOrUnordered)?);
+    let slot =
+        ComponentIx(u32::try_from(base.slots().len()).map_err(|_| LayoutError::EmptyOrUnordered)?);
     let mut identity = Encoder::new();
     identity.field(base.digest().as_bytes());
     identity.field(&endpoint.to_le_bytes());
     let revision = DependencyRef {
         kind: ReferenceKind::parse("tbp5c-measured-residue").expect("static reference"),
-        digest: Digest32::of("forl.assay.endpoint-layout.provisional.v1", &identity.into_bytes()),
+        digest: Digest32::of(
+            "forl.assay.endpoint-layout.provisional.v1",
+            &identity.into_bytes(),
+        ),
     };
     let mut slots = base.slots().to_vec();
-    slots.push((slot, ComponentKind::Pseudocomponent {
-        cut: ReferenceKind::parse(&format!("tbp5c.from-{endpoint}c.open")).expect("bounded endpoint token"),
-        characterization: revision.clone(),
-    }));
+    slots.push((
+        slot,
+        ComponentKind::Pseudocomponent {
+            cut: ReferenceKind::parse(&format!("tbp5c.from-{endpoint}c.open"))
+                .expect("bounded endpoint token"),
+            characterization: revision.clone(),
+        },
+    ));
     Ok((ComponentLayout::new(revision, slots)?, slot))
 }
 
@@ -99,7 +147,12 @@ impl AssayRevision {
         pair: &TbpBasisPair,
         apportioner: &A,
     ) -> Result<AssayCut<A::Receipt>, AssayCutError<A::Error>> {
-        if !self.evidence().stamp.visible_as_of(cutoff).map_err(AssayCutError::Time)? {
+        if !self
+            .evidence()
+            .stamp
+            .visible_as_of(cutoff)
+            .map_err(AssayCutError::Time)?
+        {
             return Err(AssayCutError::Unavailable);
         }
         let (start, end) = self.evidence().stamp.valid();
@@ -110,7 +163,8 @@ impl AssayRevision {
             return Err(AssayCutError::ReferenceOnly);
         }
         let (layout, residue_slot) = if self.residue().is_some() {
-            let (layout, slot) = residue_layout(pair.coarse(), self.endpoint_c()).map_err(AssayCutError::Layout)?;
+            let (layout, slot) =
+                residue_layout(pair.coarse(), self.endpoint_c()).map_err(AssayCutError::Layout)?;
             (layout, Some(slot))
         } else {
             (pair.coarse().clone(), None)
@@ -126,16 +180,30 @@ impl AssayRevision {
         let mut receipts = Vec::new();
         for knots in self.knots().windows(2) {
             let (lower_c, upper_c) = (knots[0].temperature_c, knots[1].temperature_c);
-            let recipients: Vec<_> = (lower_c..upper_c).map(|temperature| RecipientWeight {
-                component: TbpGrid::OneDegree.bin_at_c(temperature).expect("validated temperature interval"),
-                weight: 1,
-            }).collect();
-            for (column, (low, high)) in knots[0].cumulative.columns().into_iter()
-                .zip(knots[1].cumulative.columns()).enumerate()
+            let recipients: Vec<_> = (lower_c..upper_c)
+                .map(|temperature| RecipientWeight {
+                    component: TbpGrid::OneDegree
+                        .bin_at_c(temperature)
+                        .expect("validated temperature interval"),
+                    weight: 1,
+                })
+                .collect();
+            for (column, (low, high)) in knots[0]
+                .cumulative
+                .columns()
+                .into_iter()
+                .zip(knots[1].cumulative.columns())
+                .enumerate()
             {
                 let amount = high - low;
-                if amount == 0 { continue; }
-                let invalid = || AssayCutError::InvalidAllocation { lower_c, upper_c, column };
+                if amount == 0 {
+                    continue;
+                }
+                let invalid = || AssayCutError::InvalidAllocation {
+                    lower_c,
+                    upper_c,
+                    column,
+                };
                 let mut key = Encoder::new();
                 key.field(self.digest().as_bytes());
                 key.field(pair.fine().digest().as_bytes());
@@ -143,15 +211,28 @@ impl AssayRevision {
                 key.field(&lower_c.to_le_bytes());
                 key.field(&upper_c.to_le_bytes());
                 key.field(&[column as u8]);
-                let key = Digest32::of("forl.assay.measured-interval-account.provisional.v1", &key.into_bytes());
-                let allocation = apportioner.apportion(key, i128::from(amount), &recipients)
-                    .map_err(|source| AssayCutError::Apportionment { lower_c, upper_c, column, source })?;
-                if allocation.amounts.len() != recipients.len() { return Err(invalid()); }
+                let key = Digest32::of(
+                    "forl.assay.measured-interval-account.provisional.v1",
+                    &key.into_bytes(),
+                );
+                let allocation = apportioner
+                    .apportion(key, i128::from(amount), &recipients)
+                    .map_err(|source| AssayCutError::Apportionment {
+                        lower_c,
+                        upper_c,
+                        column,
+                        source,
+                    })?;
+                if allocation.amounts.len() != recipients.len() {
+                    return Err(invalid());
+                }
                 out.field(key.as_bytes());
                 let mut remaining = amount;
                 for (target, &grain) in recipients.iter().zip(&allocation.amounts) {
                     let grain = i64::try_from(grain).map_err(|_| invalid())?;
-                    if !(0..=remaining).contains(&grain) { return Err(invalid()); }
+                    if !(0..=remaining).contains(&grain) {
+                        return Err(invalid());
+                    }
                     remaining -= grain;
                     out.field(&grain.to_le_bytes());
                     if grain > 0 {
@@ -160,12 +241,21 @@ impl AssayRevision {
                         *entry = entry.checked_add(grain).ok_or_else(invalid)?;
                     }
                 }
-                if remaining != 0 { return Err(invalid()); }
-                receipts.push(CutAllocation { lower_c, upper_c, column, receipt: allocation.receipt });
+                if remaining != 0 {
+                    return Err(invalid());
+                }
+                receipts.push(CutAllocation {
+                    lower_c,
+                    upper_c,
+                    column,
+                    receipt: allocation.receipt,
+                });
             }
         }
-        let mut rows: BTreeMap<_, _> = coarse.into_iter()
-            .map(|(slot, columns)| (slot, AssayAmounts::from_columns(columns))).collect();
+        let mut rows: BTreeMap<_, _> = coarse
+            .into_iter()
+            .map(|(slot, columns)| (slot, AssayAmounts::from_columns(columns)))
+            .collect();
         if let (Some(slot), Some(residue)) = (residue_slot, self.residue())
             && residue != AssayAmounts::default()
         {
@@ -176,8 +266,14 @@ impl AssayRevision {
             amount.encode(&mut out);
         }
         Ok(AssayCut {
-            base_layout: pair.coarse().digest(), lane: self.evidence().lane, as_of: cutoff.clone(),
-            layout, rows, residue_slot, endpoint_c: self.endpoint_c(), revision: self.digest(),
+            base_layout: pair.coarse().digest(),
+            lane: self.evidence().lane,
+            as_of: cutoff.clone(),
+            layout,
+            rows,
+            residue_slot,
+            endpoint_c: self.endpoint_c(),
+            revision: self.digest(),
             digest: Digest32::of("forl.assay.measured-cut.provisional.v1", &out.into_bytes()),
             receipts,
         })

@@ -18,39 +18,69 @@ pub enum CycleError {
         duration: SimDurationNs,
     },
     CycleDurationOverflow,
-    InvalidDrumCount { count: usize },
+    InvalidDrumCount {
+        count: usize,
+    },
     /// The two drums of this zero-based pair would fill simultaneously.
-    OverlappingFill { pair: usize },
-    UnknownDrum { drum: usize },
-    InvalidInterval { start: SimTimeNs, end: SimTimeNs },
+    OverlappingFill {
+        pair: usize,
+    },
+    UnknownDrum {
+        drum: usize,
+    },
+    InvalidInterval {
+        start: SimTimeNs,
+        end: SimTimeNs,
+    },
     /// Integrated feed must be divided by the host at this earlier edge.
-    CrossedBoundary { at: SimTimeNs },
+    CrossedBoundary {
+        at: SimTimeNs,
+    },
     /// All following boundaries lie beyond the representable clock domain.
-    BoundaryOverflow { after: SimTimeNs },
+    BoundaryOverflow {
+        after: SimTimeNs,
+    },
 }
 
 impl std::fmt::Display for CycleError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidPhaseDuration { phase, duration } => {
-                write!(f, "coker {phase:?} duration must be positive, got {} ns", duration.0)
+                write!(
+                    f,
+                    "coker {phase:?} duration must be positive, got {} ns",
+                    duration.0
+                )
             }
-            Self::CycleDurationOverflow => write!(f, "coker cycle duration exceeds i64 nanoseconds"),
+            Self::CycleDurationOverflow => {
+                write!(f, "coker cycle duration exceeds i64 nanoseconds")
+            }
             Self::InvalidDrumCount { count } => {
-                write!(f, "coker bank needs one to three drum pairs, got {count} drums")
+                write!(
+                    f,
+                    "coker bank needs one to three drum pairs, got {count} drums"
+                )
             }
             Self::OverlappingFill { pair } => {
                 write!(f, "coker drum pair {pair} has overlapping Fill intervals")
             }
             Self::UnknownDrum { drum } => write!(f, "coker bank has no drum {drum}"),
             Self::InvalidInterval { start, end } => {
-                write!(f, "coker interval must advance time: {}..{} ns", start.0, end.0)
+                write!(
+                    f,
+                    "coker interval must advance time: {}..{} ns",
+                    start.0, end.0
+                )
             }
             Self::CrossedBoundary { at } => {
                 write!(f, "coker interval crosses phase boundary at {} ns", at.0)
             }
             Self::BoundaryOverflow { after } => {
-                write!(f, "next coker boundary after {} ns is not representable", after.0)
+                write!(
+                    f,
+                    "next coker boundary after {} ns is not representable",
+                    after.0
+                )
             }
         }
     }
@@ -79,9 +109,15 @@ impl DrumTiming {
                 });
             }
             starts[index] = total;
-            total = total.checked_add(duration.0).ok_or(CycleError::CycleDurationOverflow)?;
+            total = total
+                .checked_add(duration.0)
+                .ok_or(CycleError::CycleDurationOverflow)?;
         }
-        Ok(Self { durations, starts, period: SimDurationNs(total) })
+        Ok(Self {
+            durations,
+            starts,
+            period: SimDurationNs(total),
+        })
     }
 
     /// Copy the legacy card's supplied phase durations. Its clock metadata and
@@ -93,8 +129,12 @@ impl DrumTiming {
         }))
     }
 
-    pub fn durations(&self) -> &[SimDurationNs; 9] { &self.durations }
-    pub fn period(&self) -> SimDurationNs { self.period }
+    pub fn durations(&self) -> &[SimDurationNs; 9] {
+        &self.durations
+    }
+    pub fn period(&self) -> SimDurationNs {
+        self.period
+    }
     pub fn duration(&self, phase: DrumPhase) -> SimDurationNs {
         self.durations[phase_index(phase)]
     }
@@ -149,7 +189,9 @@ pub struct DrumInterval {
 }
 
 impl DrumInterval {
-    pub fn is_filling(&self) -> bool { self.during == DrumPhase::Fill }
+    pub fn is_filling(&self) -> bool {
+        self.during == DrumPhase::Fill
+    }
     pub fn finishes_fill(&self) -> bool {
         self.transitioned && self.during == DrumPhase::Fill
     }
@@ -189,49 +231,72 @@ impl DrumBankCycle {
         offsets: Vec<SimDurationNs>,
     ) -> Result<Self, CycleError> {
         if !matches!(offsets.len(), 2 | 4 | 6) {
-            return Err(CycleError::InvalidDrumCount { count: offsets.len() });
+            return Err(CycleError::InvalidDrumCount {
+                count: offsets.len(),
+            });
         }
         let period = timing.period.0;
-        let offsets: Vec<_> = offsets.into_iter()
+        let offsets: Vec<_> = offsets
+            .into_iter()
             .map(|offset| SimDurationNs(offset.0.rem_euclid(period)))
             .collect();
         let fill = i128::from(timing.duration(DrumPhase::Fill).0);
         for (pair, drums) in offsets.as_chunks::<2>().0.iter().enumerate() {
-            let separation = (i128::from(drums[1].0) - i128::from(drums[0].0))
-                .rem_euclid(i128::from(period));
+            let separation =
+                (i128::from(drums[1].0) - i128::from(drums[0].0)).rem_euclid(i128::from(period));
             if separation < fill || i128::from(period) - separation < fill {
                 return Err(CycleError::OverlappingFill { pair });
             }
         }
-        Ok(Self { anchor, timing, offsets })
+        Ok(Self {
+            anchor,
+            timing,
+            offsets,
+        })
     }
 
-    pub fn anchor(&self) -> SimTimeNs { self.anchor }
-    pub fn timing(&self) -> &DrumTiming { &self.timing }
-    pub fn offsets(&self) -> &[SimDurationNs] { &self.offsets }
-    pub fn drum_count(&self) -> usize { self.offsets.len() }
+    pub fn anchor(&self) -> SimTimeNs {
+        self.anchor
+    }
+    pub fn timing(&self) -> &DrumTiming {
+        &self.timing
+    }
+    pub fn offsets(&self) -> &[SimDurationNs] {
+        &self.offsets
+    }
+    pub fn drum_count(&self) -> usize {
+        self.offsets.len()
+    }
 
     fn position_for_offset(&self, offset: SimDurationNs, at: SimTimeNs) -> DrumPosition {
-        self.timing.position(
-            i128::from(at.0) - i128::from(self.anchor.0) - i128::from(offset.0),
-        )
+        self.timing
+            .position(i128::from(at.0) - i128::from(self.anchor.0) - i128::from(offset.0))
     }
 
     pub fn position_at(&self, drum: usize, at: SimTimeNs) -> Result<DrumPosition, CycleError> {
-        let offset = self.offsets.get(drum).ok_or(CycleError::UnknownDrum { drum })?;
+        let offset = self
+            .offsets
+            .get(drum)
+            .ok_or(CycleError::UnknownDrum { drum })?;
         Ok(self.position_for_offset(*offset, at))
     }
 
     pub fn filling_drums_at(&self, at: SimTimeNs) -> Vec<usize> {
-        self.offsets.iter().enumerate().filter_map(|(drum, offset)| {
-            (self.position_for_offset(*offset, at).phase == DrumPhase::Fill).then_some(drum)
-        }).collect()
+        self.offsets
+            .iter()
+            .enumerate()
+            .filter_map(|(drum, offset)| {
+                (self.position_for_offset(*offset, at).phase == DrumPhase::Fill).then_some(drum)
+            })
+            .collect()
     }
 
     fn next_boundary_wide(&self, after: SimTimeNs) -> i128 {
         // A validated bank has at least two drums. Each remaining duration
         // is positive and bounded by the validated period.
-        let remaining = self.offsets.iter()
+        let remaining = self
+            .offsets
+            .iter()
             .map(|offset| self.position_for_offset(*offset, after).remaining.0)
             .min()
             .expect("validated nonempty drum bank");
@@ -250,26 +315,37 @@ impl DrumBankCycle {
     /// with a phase edge. An edge strictly inside the interval refuses before
     /// a caller can assign an indivisible feed to the wrong drum or phase.
     /// The last representable interval is valid even if its next edge is not.
-    pub fn interval(&self, start: SimTimeNs, end: SimTimeNs) -> Result<DrumBankInterval, CycleError> {
+    pub fn interval(
+        &self,
+        start: SimTimeNs,
+        end: SimTimeNs,
+    ) -> Result<DrumBankInterval, CycleError> {
         if end <= start {
             return Err(CycleError::InvalidInterval { start, end });
         }
         let next = self.next_boundary_wide(start);
         if next < i128::from(end.0) {
             // Strictly between two representable endpoints, hence in range.
-            return Err(CycleError::CrossedBoundary { at: SimTimeNs(next as i64) });
+            return Err(CycleError::CrossedBoundary {
+                at: SimTimeNs(next as i64),
+            });
         }
         let duration = i128::from(end.0) - i128::from(start.0);
-        let drums = self.offsets.iter().enumerate().map(|(drum, offset)| {
-            let before = self.position_for_offset(*offset, start);
-            let after = self.position_for_offset(*offset, end);
-            DrumInterval {
-                drum,
-                during: before.phase,
-                after: after.phase,
-                transitioned: duration == i128::from(before.remaining.0),
-            }
-        }).collect();
+        let drums = self
+            .offsets
+            .iter()
+            .enumerate()
+            .map(|(drum, offset)| {
+                let before = self.position_for_offset(*offset, start);
+                let after = self.position_for_offset(*offset, end);
+                DrumInterval {
+                    drum,
+                    during: before.phase,
+                    after: after.phase,
+                    transitioned: duration == i128::from(before.remaining.0),
+                }
+            })
+            .collect();
         Ok(DrumBankInterval { start, end, drums })
     }
 }

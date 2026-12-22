@@ -636,11 +636,7 @@ impl FccL1Card {
         let eval_at_trg = |t_rg: f64| -> Result<CoupledPoint, FccError> {
             let f_cat = q_riser_kw / (self.cp_cat_kj_kg_k * (t_rg - input.rot_k));
             let cat_to_oil = f_cat / oil_feed_kg_s;
-            if !f_cat.is_finite()
-                || f_cat <= 0.0
-                || !cat_to_oil.is_finite()
-                || cat_to_oil <= 0.0
-            {
+            if !f_cat.is_finite() || f_cat <= 0.0 || !cat_to_oil.is_finite() || cat_to_oil <= 0.0 {
                 return Err(FccError::HeatBalanceUnconverged);
             }
             let mut delta_coke = 0.007;
@@ -680,8 +676,8 @@ impl FccL1Card {
                 let loading_coke_rate = f_cat * delta_coke;
                 let coke_coupling_residual_kg_s =
                     (projection.coke_burn_kg_s - loading_coke_rate).abs();
-                let grain_rate = (projection.coke_mass_quantization_bound_fg / 1.0e18)
-                    / input.step_seconds;
+                let grain_rate =
+                    (projection.coke_mass_quantization_bound_fg / 1.0e18) / input.step_seconds;
                 let roundoff_rate = 32.0
                     * f64::EPSILON
                     * projection.coke_burn_kg_s.abs().max(loading_coke_rate.abs());
@@ -758,15 +754,12 @@ impl FccL1Card {
                                 break;
                             }
                             if let Some((last_temperature, last_residual)) = previous
-                                && last_residual.is_sign_positive() != residual.is_sign_positive() {
-                                    bracket = Some((
-                                        last_temperature,
-                                        temperature,
-                                        last_residual,
-                                        residual,
-                                    ));
-                                    break;
-                                }
+                                && last_residual.is_sign_positive() != residual.is_sign_positive()
+                            {
+                                bracket =
+                                    Some((last_temperature, temperature, last_residual, residual));
+                                break;
+                            }
                             previous = Some((temperature, residual));
                         }
                         Err(FccError::MaterialInfeasible { .. }) => previous = None,

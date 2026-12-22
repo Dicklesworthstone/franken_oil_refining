@@ -26,10 +26,12 @@ impl EmissionWindow {
         }
         let mut selected = BTreeMap::new();
         for observation in observations {
-            if start <= observation.at() && observation.at() < end
-                && selected.insert(observation.at(), observation).is_some() {
-                    return Err(EmissionError::DuplicateStep(observation.at()));
-                }
+            if start <= observation.at()
+                && observation.at() < end
+                && selected.insert(observation.at(), observation).is_some()
+            {
+                return Err(EmissionError::DuplicateStep(observation.at()));
+            }
         }
 
         let mut sources: BTreeMap<SourceRef, SourceEmissions> = BTreeMap::new();

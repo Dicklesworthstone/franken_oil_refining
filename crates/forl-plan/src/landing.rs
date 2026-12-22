@@ -11,10 +11,12 @@
 
 use crate::blend::Outlet;
 use crate::production::{Account, Campaign, CampaignError, Compiled};
-use crate::terminal::StockValue;
 use crate::scenario::Decision;
 pub use crate::scenario::SimTimeNs;
-use crate::{Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q};
+use crate::terminal::StockValue;
+use crate::{
+    Arithmetic, Digest32, Encoder, ModelError, Problem, Q, Row, Sense, Variable, encode_q,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug)]
@@ -50,8 +52,10 @@ pub struct Cargo {
 
 impl Cargo {
     fn fits(&self, slot: Slot) -> bool {
-        slot.berth && (!self.high_water || slot.high_water)
-            && self.earliest <= slot.at && slot.at <= self.latest
+        slot.berth
+            && (!self.high_water || slot.high_water)
+            && self.earliest <= slot.at
+            && slot.at <= self.latest
     }
 }
 
@@ -96,7 +100,9 @@ pub enum Error {
 }
 
 impl From<Arithmetic> for Error {
-    fn from(e: Arithmetic) -> Self { Self::Arithmetic(e) }
+    fn from(e: Arithmetic) -> Self {
+        Self::Arithmetic(e)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -159,15 +165,21 @@ impl Supply {
     /// tank. An empty curve requires that tank to close empty. Each finite
     /// tier is an outlet capacity, not a scalar price on unlimited inventory.
     pub fn compile_with_terminal(
-        &self, campaign: &Campaign, continuation: &[Continuation],
+        &self,
+        campaign: &Campaign,
+        continuation: &[Continuation],
     ) -> Result<Schedule, Error> {
         self.compile_inner(campaign, Some(continuation))
     }
 
     fn compile_inner(
-        &self, campaign: &Campaign, continuation: Option<&[Continuation]>,
+        &self,
+        campaign: &Campaign,
+        continuation: Option<&[Continuation]>,
     ) -> Result<Schedule, Error> {
-        if self.slots.is_empty() || self.tanks.is_empty() || self.slots.len() != campaign.operations.len()
+        if self.slots.is_empty()
+            || self.tanks.is_empty()
+            || self.slots.len() != campaign.operations.len()
             || self.slots.windows(2).any(|w| w[0].at >= w[1].at)
         {
             return Err(Error::InvalidCalendar);
@@ -175,12 +187,16 @@ impl Supply {
         if let Some(curves) = continuation {
             if curves.len() != self.tanks.len() {
                 return Err(Error::ContinuationLength {
-                    expected: self.tanks.len(), actual: curves.len(),
+                    expected: self.tanks.len(),
+                    actual: curves.len(),
                 });
             }
             for (i, curve) in curves.iter().enumerate() {
                 if curve.outlets.iter().any(|tier| tier.capacity < Q::ZERO)
-                    || curve.outlets.windows(2).any(|w| w[0].netback < w[1].netback)
+                    || curve
+                        .outlets
+                        .windows(2)
+                        .any(|w| w[0].netback < w[1].netback)
                 {
                     return Err(Error::InvalidContinuation(i));
                 }
@@ -195,8 +211,11 @@ impl Supply {
         context.field(&(self.tanks.len() as u64).to_le_bytes());
         let mut sources = BTreeMap::new();
         for (i, tank) in self.tanks.iter().enumerate() {
-            if tank.opening < Q::ZERO || tank.opening > tank.capacity || tank.step <= Q::ZERO
-                || !whole(tank.opening, tank.step)? || sources.insert(tank.source, i).is_some()
+            if tank.opening < Q::ZERO
+                || tank.opening > tank.capacity
+                || tank.step <= Q::ZERO
+                || !whole(tank.opening, tank.step)?
+                || sources.insert(tank.source, i).is_some()
             {
                 return Err(Error::InvalidTank(i));
             }
@@ -208,7 +227,9 @@ impl Supply {
                 }
             }
             context.field(tank.source.as_bytes());
-            for q in [tank.opening, tank.capacity, tank.step] { encode_q(&mut context, q); }
+            for q in [tank.opening, tank.capacity, tank.step] {
+                encode_q(&mut context, q);
+            }
         }
         context.field(&(self.slots.len() as u64).to_le_bytes());
         let mut events = Vec::new();
@@ -217,22 +238,35 @@ impl Supply {
             context.field(&[u8::from(slot.berth), u8::from(slot.high_water)]);
             let mut runs = vec![Vec::new(); self.tanks.len()];
             for (feed, index) in campaign.operations[t].feeds.iter().zip(&plant.feeds()[t]) {
-                let i = *sources.get(&feed.source).ok_or(Error::UnknownSource(feed.source))?;
-                if feed.cost != Q::ZERO { return Err(Error::DuplicateInvoice(feed.source)); }
+                let i = *sources
+                    .get(&feed.source)
+                    .ok_or(Error::UnknownSource(feed.source))?;
+                if feed.cost != Q::ZERO {
+                    return Err(Error::DuplicateInvoice(feed.source));
+                }
                 let step = self.tanks[i].step;
                 runs[i].push(index.rate);
                 steps.push((index.rate, step));
-                for &j in index.modes.iter().flatten() { steps.push((j, step)); }
+                for &j in index.modes.iter().flatten() {
+                    steps.push((j, step));
+                }
             }
-            events.push(Event { runs, arrivals: vec![], stock: vec![] });
+            events.push(Event {
+                runs,
+                arrivals: vec![],
+                stock: vec![],
+            });
         }
 
         let mut purchases = Vec::new();
         let mut ids = BTreeSet::new();
         for (k, lot) in self.cargoes.iter().enumerate() {
             let tank = self.tanks.get(lot.tank).ok_or(Error::InvalidCargo(k))?;
-            if !ids.insert(lot.id) || lot.earliest > lot.latest || lot.quantity <= Q::ZERO
-                || !whole(lot.quantity, tank.step)? || lot.fees.len() != self.slots.len()
+            if !ids.insert(lot.id)
+                || lot.earliest > lot.latest
+                || lot.quantity <= Q::ZERO
+                || !whole(lot.quantity, tank.step)?
+                || lot.fees.len() != self.slots.len()
                 || lot.fees.iter().any(|&f| f < Q::ZERO)
             {
                 return Err(Error::InvalidCargo(k));
@@ -246,8 +280,10 @@ impl Supply {
             let purchase = columns.len();
             purchases.push(purchase);
             columns.push(Variable {
-                name: format!("purchase.{k}"), lower: if lot.required { Q::ONE } else { Q::ZERO },
-                upper: Some(Q::ONE), profit: lot.invoice.neg()?,
+                name: format!("purchase.{k}"),
+                lower: if lot.required { Q::ONE } else { Q::ZERO },
+                upper: Some(Q::ONE),
+                profit: lot.invoice.neg()?,
             });
             steps.push((purchase, Q::ONE));
             let mut terms = vec![(purchase, Q::integer(-1))];
@@ -255,7 +291,8 @@ impl Supply {
                 encode_q(&mut context, lot.fees[t]);
                 let unload = columns.len();
                 columns.push(Variable {
-                    name: format!("unload.{k}.{t}"), lower: Q::ZERO,
+                    name: format!("unload.{k}.{t}"),
+                    lower: Q::ZERO,
                     // Keep the action vocabulary stable across uncertain
                     // berth, tide and arrival-window scenarios.
                     upper: Some(if lot.fits(slot) { Q::ONE } else { Q::ZERO }),
@@ -267,14 +304,19 @@ impl Supply {
             }
             // A mandatory lot without a legal slot makes the LP infeasible.
             rows.push(Row {
-                name: format!("land_once.{k}"), terms, sense: Sense::Equal, rhs: Q::ZERO,
+                name: format!("land_once.{k}"),
+                terms,
+                sense: Sense::Equal,
+                rhs: Q::ZERO,
             });
         }
 
         let mut previous: Option<Vec<usize>> = None;
         for (t, event) in events.iter_mut().enumerate() {
             rows.push(Row {
-                name: format!("berth.{t}"), sense: Sense::AtMost, rhs: Q::ONE,
+                name: format!("berth.{t}"),
+                sense: Sense::AtMost,
+                rhs: Q::ONE,
                 terms: event.arrivals.iter().map(|&(_, j)| (j, Q::ONE)).collect(),
             });
             for (i, tank) in self.tanks.iter().enumerate() {
@@ -282,30 +324,44 @@ impl Supply {
                 let opening = if let Some(v) = &previous {
                     before.push((v[i], Q::ONE));
                     Q::ZERO
-                } else { tank.opening };
+                } else {
+                    tank.opening
+                };
                 for &(k, j) in &event.arrivals {
                     let lot = &self.cargoes[k];
-                    if lot.tank == i { before.push((j, lot.quantity)); }
+                    if lot.tank == i {
+                        before.push((j, lot.quantity));
+                    }
                 }
                 rows.push(Row {
-                    name: format!("raw_peak.{t}.{i}"), sense: Sense::AtMost,
-                    terms: before.clone(), rhs: tank.capacity.sub(opening)?,
+                    name: format!("raw_peak.{t}.{i}"),
+                    sense: Sense::AtMost,
+                    terms: before.clone(),
+                    rhs: tank.capacity.sub(opening)?,
                 });
                 let stock = columns.len();
                 let ceiling = if t + 1 == self.slots.len() && continuation.is_none() {
                     Q::ZERO
-                } else { tank.capacity };
+                } else {
+                    tank.capacity
+                };
                 columns.push(Variable {
-                    name: format!("raw_stock.{t}.{i}"), lower: Q::ZERO, upper: Some(ceiling),
+                    name: format!("raw_stock.{t}.{i}"),
+                    lower: Q::ZERO,
+                    upper: Some(ceiling),
                     profit: Q::ZERO,
                 });
                 steps.push((stock, tank.step));
                 event.stock.push(stock);
                 before.push((stock, Q::integer(-1)));
-                for &j in &event.runs[i] { before.push((j, Q::integer(-1))); }
+                for &j in &event.runs[i] {
+                    before.push((j, Q::integer(-1)));
+                }
                 rows.push(Row {
-                    name: format!("raw_balance.{t}.{i}"), terms: before,
-                    sense: Sense::Equal, rhs: opening.neg()?,
+                    name: format!("raw_balance.{t}.{i}"),
+                    terms: before,
+                    sense: Sense::Equal,
+                    rhs: opening.neg()?,
                 });
             }
             previous = Some(event.stock.clone());
@@ -323,8 +379,10 @@ impl Supply {
                     encode_q(&mut context, tier.netback);
                     let j = columns.len();
                     columns.push(Variable {
-                        name: format!("raw_outlet.{i}.{k}"), lower: Q::ZERO,
-                        upper: Some(tier.capacity), profit: tier.netback,
+                        name: format!("raw_outlet.{i}.{k}"),
+                        lower: Q::ZERO,
+                        upper: Some(tier.capacity),
+                        profit: tier.netback,
                     });
                     // A continuation cannot subdivide an executable batch
                     // merely to fill the most profitable residual capacity.
@@ -333,28 +391,53 @@ impl Supply {
                     terms.push((j, Q::ONE));
                 }
                 rows.push(Row {
-                    name: format!("raw_terminal.{i}"), terms, sense: Sense::Equal, rhs: Q::ZERO,
+                    name: format!("raw_terminal.{i}"),
+                    terms,
+                    sense: Sense::Equal,
+                    rhs: Q::ZERO,
                 });
             }
         }
-        let tag = if continuation.is_some() { "forl.plan.feed-landing.v2" }
-            else { "forl.plan.feed-landing.v1" };
+        let tag = if continuation.is_some() {
+            "forl.plan.feed-landing.v2"
+        } else {
+            "forl.plan.feed-landing.v1"
+        };
         let context = Digest32::of(tag, &context.into_bytes());
         let problem = Problem::new(context, columns, rows).map_err(Error::Model)?;
         Ok(Schedule {
-            supply: self.clone(), campaign: campaign.clone(), plant, problem, purchases, events, steps,
-            continuation: continuation.map(<[Continuation]>::to_vec), terminal,
+            supply: self.clone(),
+            campaign: campaign.clone(),
+            plant,
+            problem,
+            purchases,
+            events,
+            steps,
+            continuation: continuation.map(<[Continuation]>::to_vec),
+            terminal,
         })
     }
 }
 
 impl Schedule {
-    pub fn problem(&self) -> &Problem { &self.problem }
-    pub fn steps(&self) -> &[(usize, Q)] { &self.steps }
-    pub fn purchases(&self) -> &[usize] { &self.purchases }
-    pub fn plant(&self) -> &Compiled { &self.plant }
-    pub(crate) fn campaign(&self) -> &Campaign { &self.campaign }
-    pub fn tanks(&self) -> &[Tank] { &self.supply.tanks }
+    pub fn problem(&self) -> &Problem {
+        &self.problem
+    }
+    pub fn steps(&self) -> &[(usize, Q)] {
+        &self.steps
+    }
+    pub fn purchases(&self) -> &[usize] {
+        &self.purchases
+    }
+    pub fn plant(&self) -> &Compiled {
+        &self.plant
+    }
+    pub(crate) fn campaign(&self) -> &Campaign {
+        &self.campaign
+    }
+    pub fn tanks(&self) -> &[Tank] {
+        &self.supply.tanks
+    }
 
     /// Clock every column from its physical event, including derived
     /// inventories and terminal dispositions. Cargo commitments use the
@@ -369,7 +452,12 @@ impl Schedule {
         let mut clocks = vec![None; self.problem.variables().len()];
         for (t, slot) in self.supply.slots.iter().enumerate() {
             let blend = &self.plant.blend().periods[t];
-            for &j in blend.stock.iter().chain(&blend.sales).chain(blend.flows.iter().flatten()) {
+            for &j in blend
+                .stock
+                .iter()
+                .chain(&blend.sales)
+                .chain(blend.flows.iter().flatten())
+            {
                 clocks[j] = Some(Decision::at(slot.at));
             }
             for feed in &self.plant.feeds()[t] {
@@ -379,22 +467,41 @@ impl Schedule {
                 }
             }
             let event = &self.events[t];
-            for &(_, j) in &event.arrivals { clocks[j] = Some(Decision::at(slot.at)); }
-            for &j in &event.stock { clocks[j] = Some(Decision::at(slot.at)); }
+            for &(_, j) in &event.arrivals {
+                clocks[j] = Some(Decision::at(slot.at));
+            }
+            for &j in &event.stock {
+                clocks[j] = Some(Decision::at(slot.at));
+            }
         }
         let end = self.closing_at();
-        for &j in self.plant.blend().terminal.iter().chain(&self.terminal).flatten() {
+        for &j in self
+            .plant
+            .blend()
+            .terminal
+            .iter()
+            .chain(&self.terminal)
+            .flatten()
+        {
             clocks[j] = Some(Decision::at(end));
         }
         for (k, (&j, &at)) in self.purchases.iter().zip(purchase_times).enumerate() {
             let lot = &self.supply.cargoes[k];
-            let first_arrival = self.supply.slots.iter()
+            let first_arrival = self
+                .supply
+                .slots
+                .iter()
                 .find(|slot| lot.earliest <= slot.at && slot.at <= lot.latest)
                 .map_or(lot.latest, |slot| slot.at);
-            if at > first_arrival { return Err(Error::PurchaseAfterArrival(k)); }
+            if at > first_arrival {
+                return Err(Error::PurchaseAfterArrival(k));
+            }
             clocks[j] = Some(Decision::at(at));
         }
-        clocks.into_iter().map(|clock| clock.ok_or(Error::InvalidCalendar)).collect()
+        clocks
+            .into_iter()
+            .map(|clock| clock.ok_or(Error::InvalidCalendar))
+            .collect()
     }
     pub fn closing_at(&self) -> SimTimeNs {
         // Construction requires a nonempty, strictly increasing calendar.
@@ -403,7 +510,9 @@ impl Schedule {
 
     /// Original continuation declarations; none retains the empty-close
     /// contract. They do not become evaluator evidence by being solved.
-    pub fn continuation(&self) -> Option<&[Continuation]> { self.continuation.as_deref() }
+    pub fn continuation(&self) -> Option<&[Continuation]> {
+        self.continuation.as_deref()
+    }
 
     /// Rebuild the actual sequence without reading stock from the LP as
     /// authoritative. Confirm the peak before any oil is drawn, the unique
@@ -411,7 +520,9 @@ impl Schedule {
     pub fn replay(&self, x: &[Q]) -> Result<Ledger, Error> {
         let value = self.problem.feasible_value(x).map_err(Error::Model)?;
         for &(j, step) in &self.steps {
-            if !whole(x[j], step)? { return Err(Error::InvalidWitness); }
+            if !whole(x[j], step)? {
+                return Err(Error::InvalidWitness);
+            }
         }
         let mut stock: Vec<Q> = self.supply.tanks.iter().map(|tank| tank.opening).collect();
         let mut landed = BTreeSet::new();
@@ -423,7 +534,9 @@ impl Schedule {
             let opening = stock.clone();
             let mut cargo = None;
             for &(k, j) in &event.arrivals {
-                if x[j] == Q::ZERO { continue; }
+                if x[j] == Q::ZERO {
+                    continue;
+                }
                 let lot = &self.supply.cargoes[k];
                 if cargo.is_some() || !lot.fits(slot) || !landed.insert(k) {
                     return Err(Error::InvalidWitness);
@@ -436,17 +549,30 @@ impl Schedule {
             let peak = stock.clone();
             let mut withdrawn = vec![Q::ZERO; stock.len()];
             for (i, current) in stock.iter_mut().enumerate() {
-                if *current > self.supply.tanks[i].capacity { return Err(Error::InvalidWitness); }
-                for &j in &event.runs[i] { withdrawn[i] = withdrawn[i].add(x[j])?; }
+                if *current > self.supply.tanks[i].capacity {
+                    return Err(Error::InvalidWitness);
+                }
+                for &j in &event.runs[i] {
+                    withdrawn[i] = withdrawn[i].add(x[j])?;
+                }
                 *current = current.sub(withdrawn[i])?;
                 if *current < Q::ZERO || *current != x[event.stock[i]] {
                     return Err(Error::InvalidWitness);
                 }
             }
-            visits.push(Visit { at: slot.at, cargo, opening, peak, withdrawn, closing: stock.clone() });
+            visits.push(Visit {
+                at: slot.at,
+                cargo,
+                opening,
+                peak,
+                withdrawn,
+                closing: stock.clone(),
+            });
         }
         for (k, &j) in self.purchases.iter().enumerate() {
-            if (x[j] == Q::ONE) != landed.contains(&k) { return Err(Error::InvalidWitness); }
+            if (x[j] == Q::ONE) != landed.contains(&k) {
+                return Err(Error::InvalidWitness);
+            }
         }
         let mut raw_terminal = Vec::with_capacity(stock.len());
         let mut raw_terminal_value = Q::ZERO;
@@ -467,15 +593,34 @@ impl Schedule {
             }
             raw_terminal_value = raw_terminal_value.add(planning)?;
             raw_terminal.push(StockValue {
-                stock: format!("raw.{i}"), quantity, planning, close: None, mismatch: None,
+                stock: format!("raw.{i}"),
+                quantity,
+                planning,
+                close: None,
+                mismatch: None,
             });
         }
         let n = self.plant.problem().variables().len();
-        let operating = self.plant.account(self.plant.problem().digest(), &x[..n])
+        let operating = self
+            .plant
+            .account(self.plant.problem().digest(), &x[..n])
             .map_err(Error::Campaign)?;
-        let contribution = operating.contribution.sub(invoices)?.sub(fees)?
+        let contribution = operating
+            .contribution
+            .sub(invoices)?
+            .sub(fees)?
             .add(raw_terminal_value)?;
-        if contribution != value { return Err(Error::InvalidWitness); }
-        Ok(Ledger { visits, invoices, fees, operating, raw_terminal, raw_terminal_value, contribution })
+        if contribution != value {
+            return Err(Error::InvalidWitness);
+        }
+        Ok(Ledger {
+            visits,
+            invoices,
+            fees,
+            operating,
+            raw_terminal,
+            raw_terminal_value,
+            contribution,
+        })
     }
 }

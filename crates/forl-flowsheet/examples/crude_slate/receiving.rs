@@ -28,11 +28,15 @@ pub enum ReceivingError {
 }
 
 impl From<TankError> for ReceivingError {
-    fn from(e: TankError) -> Self { Self::Tank(e) }
+    fn from(e: TankError) -> Self {
+        Self::Tank(e)
+    }
 }
 
 impl From<InventoryError> for ReceivingError {
-    fn from(e: InventoryError) -> Self { Self::Tank(TankError::Inventory(e)) }
+    fn from(e: InventoryError) -> Self {
+        Self::Tank(TankError::Inventory(e))
+    }
 }
 
 impl From<CrudeScreenError<TankError, CompatError>> for ReceivingError {
@@ -57,14 +61,26 @@ pub struct Admission {
 }
 
 impl Admission {
-    pub fn committed_fg(&self) -> i128 { self.mass_fg[0] }
-    pub fn candidate_fg(&self) -> i128 { self.mass_fg[1] }
+    pub fn committed_fg(&self) -> i128 {
+        self.mass_fg[0]
+    }
+    pub fn candidate_fg(&self) -> i128 {
+        self.mass_fg[1]
+    }
     /// Total farm stock after both receipts, before any draws.
-    pub fn closing_fg(&self) -> i128 { self.closing_fg }
-    pub fn assessment(&self) -> &FillAssessment { &self.assessment }
+    pub fn closing_fg(&self) -> i128 {
+        self.closing_fg
+    }
+    pub fn assessment(&self) -> &FillAssessment {
+        &self.assessment
+    }
     /// Separate whole-parcel dispatch is available only under segregation.
-    pub fn dispatch(&self) -> Option<[Digest32; 2]> { self.dispatch }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn dispatch(&self) -> Option<[Digest32; 2]> {
+        self.dispatch
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 // Synthetic whole-oil data are supplied independently of elemental content.
@@ -77,7 +93,11 @@ static SCREEN: LazyLock<WieheScreen> = LazyLock::new(|| {
             revision,
             evidence: Digest32::of("forl.slate.synthetic-wiehe.v1", revision.as_bytes()),
             method: WieheMethod::SyntheticFixture,
-            density_fg_per_ul: if heavy { 940_000_000_000 } else { 810_000_000_000 },
+            density_fg_per_ul: if heavy {
+                940_000_000_000
+            } else {
+                810_000_000_000
+            },
             sbn_milli: if heavy { 95_000 } else { 45_000 },
             in_milli: if heavy { 55_000 } else { 20_000 },
         }
@@ -90,15 +110,29 @@ fn name(value: &str) -> ReferenceKind {
 }
 
 fn stock(
-    layout: &ComponentLayout, weights: &AtomicWeights, ix: ComponentIx, parcel: &CrudeParcel,
+    layout: &ComponentLayout,
+    weights: &AtomicWeights,
+    ix: ComponentIx,
+    parcel: &CrudeParcel,
 ) -> Result<TankContents, ReceivingError> {
     let whole = parcel.whole();
-    let oil = MaterialAmount::Attributed { bulk_umol: whole.bulk_umol, ash_ug: whole.ash_ug };
-    let inventory = StreamInventory::new(layout, [(ix, oil)], [
-        (TraceAccount::OrganicChlorine(ix), whole.organic_chlorine_nmol),
-    ])?;
+    let oil = MaterialAmount::Attributed {
+        bulk_umol: whole.bulk_umol,
+        ash_ug: whole.ash_ug,
+    };
+    let inventory = StreamInventory::new(
+        layout,
+        [(ix, oil)],
+        [(
+            TraceAccount::OrganicChlorine(ix),
+            whole.organic_chlorine_nmol,
+        )],
+    )?;
     let mass = weights.mass_fg(&inventory.elements(layout)?)?;
-    let origin = OriginId { source: parcel.digest(), card: parcel.revision_digest() };
+    let origin = OriginId {
+        source: parcel.digest(),
+        card: parcel.revision_digest(),
+    };
     let origins = OriginVec::single(origin, mass).map_err(TankError::Origin)?;
     Ok(TankContents::tracked(inventory, origins))
 }
@@ -106,7 +140,9 @@ fn stock(
 /// Shared-tank preview. Compatibility must hold throughout the fill even
 /// when the proposed closing composition clears the declared 1.2 margin.
 pub fn receive(
-    committed: &CrudeParcel, candidate: &CrudeParcel, tank_capacity_fg: i128,
+    committed: &CrudeParcel,
+    candidate: &CrudeParcel,
+    tank_capacity_fg: i128,
 ) -> Result<Admission, ReceivingError> {
     admit([committed, candidate], tank_capacity_fg, None)
 }
@@ -114,60 +150,101 @@ pub fn receive(
 /// Two tanks with the stated individual limit. Each full draw must return
 /// the original measured inventory and origins before either can be routed.
 pub fn segregated(
-    committed: &CrudeParcel, candidate: &CrudeParcel, tank_capacity_fg: i128,
+    committed: &CrudeParcel,
+    candidate: &CrudeParcel,
+    tank_capacity_fg: i128,
 ) -> Result<Admission, ReceivingError> {
     segregated_at(committed, candidate, tank_capacity_fg, SimTimeNs(8))
 }
 
 /// Keep the second parcel intact until its proposed processing time.
 pub fn segregated_at(
-    committed: &CrudeParcel, candidate: &CrudeParcel, tank_capacity_fg: i128, draw: SimTimeNs,
+    committed: &CrudeParcel,
+    candidate: &CrudeParcel,
+    tank_capacity_fg: i128,
+    draw: SimTimeNs,
 ) -> Result<Admission, ReceivingError> {
     admit([committed, candidate], tank_capacity_fg, Some(draw))
 }
 
 fn admit(
-    lots: [&CrudeParcel; 2], capacity_fg: i128, candidate_draw: Option<SimTimeNs>,
+    lots: [&CrudeParcel; 2],
+    capacity_fg: i128,
+    candidate_draw: Option<SimTimeNs>,
 ) -> Result<Admission, ReceivingError> {
     let separate = candidate_draw.is_some();
     let maximum_fg = u128::try_from(capacity_fg).map_err(|_| ReceivingError::InvalidCapacity)?;
-    let slots = [0, 1].map(|i| (ComponentIx(i as u32), ComponentKind::Pseudocomponent {
-        cut: name("whole-crude"),
-        characterization: DependencyRef { kind: name("assay-parcel"), digest: lots[i].digest() },
-    }));
-    let layout = ComponentLayout::new(DependencyRef {
-        kind: name("synthetic"),
-        digest: Digest32::of("forl.slate.receiving-layout", b"v1"),
-    }, slots.into()).expect("two ordered whole-oil slots");
+    let slots = [0, 1].map(|i| {
+        (
+            ComponentIx(i as u32),
+            ComponentKind::Pseudocomponent {
+                cut: name("whole-crude"),
+                characterization: DependencyRef {
+                    kind: name("assay-parcel"),
+                    digest: lots[i].digest(),
+                },
+            },
+        )
+    });
+    let layout = ComponentLayout::new(
+        DependencyRef {
+            kind: name("synthetic"),
+            digest: Digest32::of("forl.slate.receiving-layout", b"v1"),
+        },
+        slots.into(),
+    )
+    .expect("two ordered whole-oil slots");
     let weights = train::atomic_weights();
     let stocks = [
         stock(&layout, &weights, ComponentIx(0), lots[0])?,
         stock(&layout, &weights, ComponentIx(1), lots[1])?,
     ];
     let class = SegClassId::parse("whole-crude").unwrap();
-    let tanks = [TankId::parse("slate/TK-1").unwrap(), TankId::parse("slate/TK-2").unwrap()];
+    let tanks = [
+        TankId::parse("slate/TK-1").unwrap(),
+        TankId::parse("slate/TK-2").unwrap(),
+    ];
     let empty = StreamInventory::new(&layout, [], [])?;
-    let seeds = tanks.iter().take(if separate { 2 } else { 1 }).map(|tank| TankSeed {
-        spec: TankSpec {
-            id: tank.clone(), service: TankService::Crude, segregation: class.clone(),
-            envelope: MassEnvelope { heel_fg: 0, minimum_stock_fg: 0, maximum_fg },
-        },
-        contents: TankContents::tracked(empty.clone(), OriginVec::default()),
-    }).collect();
-    let registry = SegregationRegistry::new(vec![class.clone()], vec![(class.clone(), class.clone())])?;
-    let policy = OriginPolicy { retention_numerator: 1, retention_denominator: 100, max_entries: 2 };
+    let seeds = tanks
+        .iter()
+        .take(if separate { 2 } else { 1 })
+        .map(|tank| TankSeed {
+            spec: TankSpec {
+                id: tank.clone(),
+                service: TankService::Crude,
+                segregation: class.clone(),
+                envelope: MassEnvelope {
+                    heel_fg: 0,
+                    minimum_stock_fg: 0,
+                    maximum_fg,
+                },
+            },
+            contents: TankContents::tracked(empty.clone(), OriginVec::default()),
+        })
+        .collect();
+    let registry =
+        SegregationRegistry::new(vec![class.clone()], vec![(class.clone(), class.clone())])?;
+    let policy = OriginPolicy {
+        retention_numerator: 1,
+        retention_denominator: 100,
+        max_entries: 2,
+    };
     let mut farm = TankFarm::new(&layout, &weights, registry, policy, seeds)?;
     let mut evidence = Encoder::new();
     let mut mass_fg = [0; 2];
     let mut fill = |i: usize, at, label| {
         let input = ReceiptInput {
-            id: name(label), segregation: class.clone(), contents: stocks[i].clone(),
+            id: name(label),
+            segregation: class.clone(),
+            contents: stocks[i].clone(),
         };
         let destination = &tanks[if separate { i } else { 0 }];
-        let admitted = farm.receive_screened_crude(destination, at, vec![input],
-            |heel, incoming| SCREEN.admit_fill(heel, incoming))?;
-        mass_fg[i] = i128::try_from(admitted.movement().moved_mass_fg())
-            .map_err(|_| TankError::Overflow)?;
+        let admitted =
+            farm.receive_screened_crude(destination, at, vec![input], |heel, incoming| {
+                SCREEN.admit_fill(heel, incoming)
+            })?;
+        mass_fg[i] =
+            i128::try_from(admitted.movement().moved_mass_fg()).map_err(|_| TankError::Overflow)?;
         evidence.field(admitted.digest().as_bytes());
         Ok::<_, ReceivingError>(admitted.into_parts().1)
     };
@@ -175,16 +252,22 @@ fn admit(
     // candidate may be dropped from a comparison after a capacity refusal.
     fill(0, SimTimeNs(5), "commitment").map_err(|e| ReceivingError::Commitment(Box::new(e)))?;
     let assessment = fill(1, SimTimeNs(6), "candidate")?;
-    let held: Vec<_> = farm.tanks().values().map(|tank| tank.inventory().clone()).collect();
+    let held: Vec<_> = farm
+        .tanks()
+        .values()
+        .map(|tank| tank.inventory().clone())
+        .collect();
     let actual = StreamInventory::mix(&layout, &held)?;
-    let expected = StreamInventory::mix(&layout, &stocks.each_ref().map(|s| s.inventory().clone()))?;
+    let expected =
+        StreamInventory::mix(&layout, &stocks.each_ref().map(|s| s.inventory().clone()))?;
     let closing_fg = weights.mass_fg(&actual.elements(&layout)?)?;
     if actual != expected || mass_fg[0].checked_add(mass_fg[1]) != Some(closing_fg) {
         return Err(ReceivingError::StockMismatch);
     }
     let dispatch = if let Some(candidate_at) = candidate_draw {
         let mut draw = |i: usize, at| {
-            let out = farm.withdraw(&tanks[i], at, DrawFraction::new(1, 0)?, &IntegerApportioner)
+            let out = farm
+                .withdraw(&tanks[i], at, DrawFraction::new(1, 0)?, &IntegerApportioner)
                 .map_err(ReceivingError::Withdrawal)?;
             if out.contents != stocks[i] {
                 return Err(ReceivingError::StockMismatch);
@@ -197,7 +280,10 @@ fn admit(
         None
     };
     Ok(Admission {
-        mass_fg, closing_fg, assessment, dispatch,
+        mass_fg,
+        closing_fg,
+        assessment,
+        dispatch,
         digest: Digest32::of("forl.slate.receiving.v1", &evidence.into_bytes()),
     })
 }
@@ -230,9 +316,11 @@ mod tests {
         assert_eq!(span.start.numerator, 0);
         assert!(span.end.numerator > 0 && span.end.numerator < span.end.denominator);
         let err = receive(&heavy, &light, HEAVY + LIGHT - 1).unwrap_err();
-        assert!(matches!(err, ReceivingError::Tank(TankError::MaximumMassExceeded {
+        assert!(
+            matches!(err, ReceivingError::Tank(TankError::MaximumMassExceeded {
             actual_fg, maximum_fg, ..
-        }) if actual_fg == (HEAVY + LIGHT) as u128 && actual_fg == maximum_fg + 1));
+        }) if actual_fg == (HEAVY + LIGHT) as u128 && actual_fg == maximum_fg + 1)
+        );
     }
 
     #[test]
@@ -246,10 +334,15 @@ mod tests {
         assert_ne!(a, b);
         assert_eq!(received, segregated(&light, &heavy, HEAVY).unwrap());
         let err = segregated(&light, &heavy, HEAVY - 1).unwrap_err();
-        assert!(matches!(err, ReceivingError::Tank(TankError::MaximumMassExceeded {
+        assert!(
+            matches!(err, ReceivingError::Tank(TankError::MaximumMassExceeded {
             actual_fg, maximum_fg, ..
-        }) if actual_fg == HEAVY as u128 && actual_fg == maximum_fg + 1));
-        assert!(matches!(segregated(&light, &heavy, -1), Err(ReceivingError::InvalidCapacity)));
+        }) if actual_fg == HEAVY as u128 && actual_fg == maximum_fg + 1)
+        );
+        assert!(matches!(
+            segregated(&light, &heavy, -1),
+            Err(ReceivingError::InvalidCapacity)
+        ));
     }
 
     #[test]

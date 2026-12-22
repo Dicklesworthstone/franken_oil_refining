@@ -34,9 +34,9 @@ pub struct SupplyChoice {
 impl SupplyChoice {
     pub(super) fn valid_for(&self, valves: &[SupplyValve]) -> bool {
         self.shares.len() == valves.len()
-            && self.shares.iter().all(|[send, reserve]| {
-                matches!(send.checked_add(*reserve), Some(total) if total > 0)
-            })
+            && self.shares.iter().all(
+                |[send, reserve]| matches!(send.checked_add(*reserve), Some(total) if total > 0),
+            )
     }
 }
 
@@ -63,8 +63,14 @@ pub struct SupplyStep {
 pub enum SupplyError<E> {
     InvalidMenu,
     Stopped(Stop),
-    Split { unit: UnitId, error: NetworkKernelError },
-    Audit { unit: UnitId, error: UnitStepError },
+    Split {
+        unit: UnitId,
+        error: NetworkKernelError,
+    },
+    Audit {
+        unit: UnitId,
+        error: UnitStepError,
+    },
     Campaign(CampaignError<E>),
     NoFeasible(Vec<Vec<Trial>>),
 }
@@ -121,15 +127,30 @@ impl HydroprocessingCampaign {
             let mut deliveries = Vec::with_capacity(valves.len());
             for (valve, shares) in valves.iter().zip(&choice.shares) {
                 context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
-                let split_error = |error| Split { unit: valve.unit.clone(), error };
-                let splitter = ExactSplitter::new(valve.card.clone(), shares.to_vec())
-                    .map_err(split_error)?;
+                let split_error = |error| Split {
+                    unit: valve.unit.clone(),
+                    error,
+                };
+                let splitter =
+                    ExactSplitter::new(valve.card.clone(), shares.to_vec()).map_err(split_error)?;
                 let inputs = std::slice::from_ref(&context.feeds[&valve.inlet]);
-                let output = splitter.evaluate(context.layout, inputs, &[]).map_err(split_error)?;
+                let output = splitter
+                    .evaluate(context.layout, inputs, &[])
+                    .map_err(split_error)?;
                 let audit = audit::audit(
-                    &valve.unit, context.step, context.layout, context.weights,
-                    &splitter, inputs, &[], &output,
-                ).map_err(|error| Audit { unit: valve.unit.clone(), error })?;
+                    &valve.unit,
+                    context.step,
+                    context.layout,
+                    context.weights,
+                    &splitter,
+                    inputs,
+                    &[],
+                    &output,
+                )
+                .map_err(|error| Audit {
+                    unit: valve.unit.clone(),
+                    error,
+                })?;
                 let [sent, reserve]: [ProcessStream; 2] =
                     output.outlets.try_into().map_err(|_| InvalidMenu)?;
                 feeds.insert(valve.inlet.clone(), sent.clone());
@@ -152,10 +173,22 @@ impl HydroprocessingCampaign {
                     meter: &mut *context.meter,
                     energy_budget: context.energy_budget,
                 },
-                kernels, template, map_error, kernel_code, wabts_k, limits,
+                kernels,
+                template,
+                map_error,
+                kernel_code,
+                wabts_k,
+                limits,
             );
             match trial {
-                Ok(step) => return Ok(SupplyStep { selected, rejected, step, deliveries }),
+                Ok(step) => {
+                    return Ok(SupplyStep {
+                        selected,
+                        rejected,
+                        step,
+                        deliveries,
+                    });
+                }
                 Err(CampaignError::NoFeasible(trials)) => rejected.push(trials),
                 Err(error) => return Err(Campaign(error)),
             }

@@ -19,9 +19,14 @@ pub struct BatchCycle {
 pub enum CycleError {
     NonpositivePeriod,
     MissingInterval,
-    InvalidInterval { start: SimTimeNs, end: SimTimeNs },
+    InvalidInterval {
+        start: SimTimeNs,
+        end: SimTimeNs,
+    },
     /// The integrated feed cannot be unambiguously divided at this edge.
-    CrossedEdge { edge: SimTimeNs },
+    CrossedEdge {
+        edge: SimTimeNs,
+    },
 }
 
 impl BatchCycle {
@@ -32,8 +37,12 @@ impl BatchCycle {
         Ok(Self { anchor, period })
     }
 
-    pub fn anchor(self) -> SimTimeNs { self.anchor }
-    pub fn period(self) -> SimDurationNs { self.period }
+    pub fn anchor(self) -> SimTimeNs {
+        self.anchor
+    }
+    pub fn period(self) -> SimDurationNs {
+        self.period
+    }
 
     /// The next physical edge, or None when it lies beyond the clock domain.
     /// At an edge, return the following edge: an accepted boundary must not
@@ -56,7 +65,9 @@ impl BatchCycle {
         let next = i128::from(start.0) + period - elapsed.rem_euclid(period);
         if next < i128::from(end.0) {
             // Strictly between two representable endpoints.
-            return Err(CycleError::CrossedEdge { edge: SimTimeNs(next as i64) });
+            return Err(CycleError::CrossedEdge {
+                edge: SimTimeNs(next as i64),
+            });
         }
         Ok(next == i128::from(end.0))
     }
@@ -68,7 +79,9 @@ pub enum BatchError<E> {
     Network(NetworkKernelError),
     Thermal(E),
     /// Opening U must match the admitted fixed-state H and PV.
-    OpeningEnergy { chamber: usize },
+    OpeningEnergy {
+        chamber: usize,
+    },
     /// Empty material cannot carry H, U, or PV.
     EnergyOnEmptyStock,
 }
@@ -96,12 +109,20 @@ pub struct BatchAccumulator<F> {
 }
 
 impl<F> BatchAccumulator<F> {
-    pub fn new(source: EnergyCard, cycle: BatchCycle, thermal: F) -> Result<Self, NetworkKernelError> {
+    pub fn new(
+        source: EnergyCard,
+        cycle: BatchCycle,
+        thermal: F,
+    ) -> Result<Self, NetworkKernelError> {
         let mut parameters = Encoder::new();
         parameters.field(&cycle.anchor.0.to_le_bytes());
         parameters.field(&cycle.period.0.to_le_bytes());
         let spec = KernelSpec {
-            card: bind_card(&source, "forl.network.batch-accumulator.provisional.v1", &parameters.into_bytes())?,
+            card: bind_card(
+                &source,
+                "forl.network.batch-accumulator.provisional.v1",
+                &parameters.into_bytes(),
+            )?,
             rung: Rung::L0,
             inlet_count: 1,
             outlet_count: 1,
@@ -109,7 +130,11 @@ impl<F> BatchAccumulator<F> {
             sink_count: 0,
         };
         spec.validate()?;
-        Ok(Self { spec, cycle, thermal })
+        Ok(Self {
+            spec,
+            cycle,
+            thermal,
+        })
     }
 }
 
@@ -126,14 +151,22 @@ where
 {
     fn energy(&self, inventory: &StreamInventory) -> Result<ChamberEnergy, BatchError<E>> {
         let (enthalpy, pv_j) = (self.thermal)(inventory).map_err(BatchError::Thermal)?;
-        let h_j = enthalpy.flow_enthalpy_on(self.spec.card.reference())
-            .map_err(|e| BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e))))?;
+        let h_j = enthalpy
+            .flow_enthalpy_on(self.spec.card.reference())
+            .map_err(|e| {
+                BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e)))
+            })?;
         if inventory.rows().is_empty() && inventory.traces().is_empty() && (h_j != 0 || pv_j != 0) {
             return Err(BatchError::EnergyOnEmptyStock);
         }
         let internal = StoredInternalEnergy::from_total_enthalpy(enthalpy, pv_j)
             .map_err(|e| BatchError::Network(NetworkKernelError::Enthalpy(e)))?;
-        Ok(ChamberEnergy { enthalpy, internal, h_j, pv_j })
+        Ok(ChamberEnergy {
+            enthalpy,
+            internal,
+            h_j,
+            pv_j,
+        })
     }
 }
 
@@ -143,7 +176,9 @@ where
 {
     type Error = BatchError<E>;
 
-    fn spec(&self) -> &KernelSpec { &self.spec }
+    fn spec(&self) -> &KernelSpec {
+        &self.spec
+    }
 
     fn next_interval_boundary(&self, after: SimTimeNs) -> Option<SimTimeNs> {
         self.cycle.next_boundary(after)
@@ -166,7 +201,10 @@ where
         inputs: &[ProcessStream],
         opening: &[ProcessHoldup],
     ) -> Result<KernelOutput, Self::Error> {
-        let seal = self.cycle.seals_at_end(start, end).map_err(BatchError::Cycle)?;
+        let seal = self
+            .cycle
+            .seals_at_end(start, end)
+            .map_err(BatchError::Cycle)?;
         check_inputs(&self.spec, layout, inputs, opening).map_err(BatchError::Network)?;
         let reference = self.spec.card.reference();
         check_flow_inlets(layout, inputs, reference).map_err(BatchError::Network)?;
@@ -177,24 +215,43 @@ where
                 return Err(BatchError::OpeningEnergy { chamber });
             }
         }
-        let merged = StreamInventory::mix(layout, &[opening[0].inventory.clone(), inputs[0].inventory.clone()])
-            .map_err(|e| BatchError::Network(NetworkKernelError::Inventory(e)))?;
+        let merged = StreamInventory::mix(
+            layout,
+            &[opening[0].inventory.clone(), inputs[0].inventory.clone()],
+        )
+        .map_err(|e| BatchError::Network(NetworkKernelError::Inventory(e)))?;
         let merged_energy = self.energy(&merged)?;
         let empty = StreamInventory::new(layout, [], [])
             .map_err(|e| BatchError::Network(NetworkKernelError::Inventory(e)))?;
         let empty_energy = self.energy(&empty)?;
-        let inlet_j = inputs[0].flow_enthalpy_on(reference)
-            .map_err(|e| BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e))))?;
-        let merged_stock = ProcessHoldup { inventory: merged, energy: merged_energy.internal };
+        let inlet_j = inputs[0].flow_enthalpy_on(reference).map_err(|e| {
+            BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e)))
+        })?;
+        let merged_stock = ProcessHoldup {
+            inventory: merged,
+            energy: merged_energy.internal,
+        };
         let (outlet, closing, release_pv) = if seal {
             (
-                ProcessStream { inventory: opening[1].inventory.clone(), enthalpy: sealed.enthalpy },
-                vec![ProcessHoldup { inventory: empty, energy: empty_energy.internal }, merged_stock],
+                ProcessStream {
+                    inventory: opening[1].inventory.clone(),
+                    enthalpy: sealed.enthalpy,
+                },
+                vec![
+                    ProcessHoldup {
+                        inventory: empty,
+                        energy: empty_energy.internal,
+                    },
+                    merged_stock,
+                ],
                 sealed.pv_j,
             )
         } else {
             (
-                ProcessStream { inventory: empty, enthalpy: empty_energy.enthalpy },
+                ProcessStream {
+                    inventory: empty,
+                    enthalpy: empty_energy.enthalpy,
+                },
                 vec![merged_stock, opening[1].clone()],
                 0,
             )
@@ -202,10 +259,14 @@ where
         // Piston work is the change in total chamber PV. With U=H-PV, the
         // first law then requires Q=H_merged-H_collecting-H_in. Discharging
         // a sealed batch carries away its full H without adding heat.
-        let work = i128::from(merged_energy.pv_j) - i128::from(collecting.pv_j) - i128::from(release_pv);
+        let work =
+            i128::from(merged_energy.pv_j) - i128::from(collecting.pv_j) - i128::from(release_pv);
         let heat = i128::from(merged_energy.h_j) - i128::from(collecting.h_j) - i128::from(inlet_j);
-        let joules = |value: i128| i64::try_from(value)
-            .map_err(|_| BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Overflow)));
+        let joules = |value: i128| {
+            i64::try_from(value).map_err(|_| {
+                BatchError::Network(NetworkKernelError::Enthalpy(EnthalpyError::Overflow))
+            })
+        };
         let mut output = KernelOutput::transfer(vec![outlet]);
         output.closing_holdup = closing;
         output.shaft_work_by_unit_j = joules(work)?;

@@ -17,11 +17,27 @@ pub struct AssayAmounts {
 impl AssayAmounts {
     pub(crate) fn columns(self) -> [i64; 9] {
         let [c, h, s, n, o, ni, v] = self.bulk_umol;
-        [c, h, s, n, o, ni, v, self.ash_ug, self.organic_chlorine_nmol]
+        [
+            c,
+            h,
+            s,
+            n,
+            o,
+            ni,
+            v,
+            self.ash_ug,
+            self.organic_chlorine_nmol,
+        ]
     }
 
-    pub(crate) fn from_columns([c, h, s, n, o, ni, v, ash_ug, organic_chlorine_nmol]: [i64; 9]) -> Self {
-        Self { bulk_umol: [c, h, s, n, o, ni, v], ash_ug, organic_chlorine_nmol }
+    pub(crate) fn from_columns(
+        [c, h, s, n, o, ni, v, ash_ug, organic_chlorine_nmol]: [i64; 9],
+    ) -> Self {
+        Self {
+            bulk_umol: [c, h, s, n, o, ni, v],
+            ash_ug,
+            organic_chlorine_nmol,
+        }
     }
 
     pub(crate) fn encode(self, out: &mut Encoder) {
@@ -98,17 +114,27 @@ impl DerivedEvidenceError {
 
 impl AssayEvidence {
     pub(crate) fn derived_method(
-        mut self, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
-        kind: &'static str, domain: &'static str, conversion: Digest32,
+        mut self,
+        valid_at: SimTimeNs,
+        cutoff: &AsOf<SimTimeNs>,
+        kind: &'static str,
+        domain: &'static str,
+        conversion: Digest32,
     ) -> Result<Self, DerivedEvidenceError> {
-        if !self.stamp.visible_as_of(cutoff).map_err(DerivedEvidenceError::Time)? {
+        if !self
+            .stamp
+            .visible_as_of(cutoff)
+            .map_err(DerivedEvidenceError::Time)?
+        {
             return Err(DerivedEvidenceError::Unavailable);
         }
         let (start, end) = self.stamp.valid();
         if valid_at < start || valid_at >= end {
             return Err(DerivedEvidenceError::OutsideValidity { valid_at });
         }
-        if self.rights == AssayRights::ReferenceOnly { return Err(DerivedEvidenceError::ReferenceOnly); }
+        if self.rights == AssayRights::ReferenceOnly {
+            return Err(DerivedEvidenceError::ReferenceOnly);
+        }
         let mut method = Encoder::new();
         method.field(&self.method.encode());
         method.field(conversion.as_bytes());
@@ -178,7 +204,9 @@ impl AssayRevision {
         if evidence.stamp.valid().0 == evidence.stamp.valid().1 {
             return Err(EmptyValidity);
         }
-        if evidence.rights == AssayRights::Synthetic && evidence.lane != EvidenceLane::SyntheticTruth {
+        if evidence.rights == AssayRights::Synthetic
+            && evidence.lane != EvidenceLane::SyntheticTruth
+        {
             return Err(SyntheticLaneRequired);
         }
         if knots.len() < 2 {
@@ -198,21 +226,34 @@ impl AssayRevision {
             if low.temperature_c == high.temperature_c {
                 return Err(DuplicateTemperature(high.temperature_c));
             }
-            for (column, (start, end)) in low.cumulative.columns().into_iter()
-                .zip(high.cumulative.columns()).enumerate()
+            for (column, (start, end)) in low
+                .cumulative
+                .columns()
+                .into_iter()
+                .zip(high.cumulative.columns())
+                .enumerate()
             {
                 if end < start {
-                    return Err(DecreasingAccount { at_c: high.temperature_c, column });
+                    return Err(DecreasingAccount {
+                        at_c: high.temperature_c,
+                        column,
+                    });
                 }
             }
         }
-        let mut totals = knots.last().expect("at least two knots").cumulative.columns();
+        let mut totals = knots
+            .last()
+            .expect("at least two knots")
+            .cumulative
+            .columns();
         if let Some(measured) = residue {
             for (column, amount) in measured.columns().into_iter().enumerate() {
                 if amount < 0 {
                     return Err(NegativeResidue);
                 }
-                totals[column] = totals[column].checked_add(amount).ok_or(AccountOverflow { column })?;
+                totals[column] = totals[column]
+                    .checked_add(amount)
+                    .ok_or(AccountOverflow { column })?;
             }
         }
         if totals == [0; 9] {
@@ -230,17 +271,35 @@ impl AssayRevision {
             measured.encode(&mut out);
         }
         Ok(Self {
-            evidence, knots: knots.into(), residue, totals: AssayAmounts::from_columns(totals),
-            digest: Digest32::of("forl.assay.measured-tbp-revision.provisional.v1", &out.into_bytes()),
+            evidence,
+            knots: knots.into(),
+            residue,
+            totals: AssayAmounts::from_columns(totals),
+            digest: Digest32::of(
+                "forl.assay.measured-tbp-revision.provisional.v1",
+                &out.into_bytes(),
+            ),
         })
     }
 
-    pub fn evidence(&self) -> &AssayEvidence { &self.evidence }
-    pub fn knots(&self) -> &[AssayKnot] { &self.knots }
-    pub fn residue(&self) -> Option<AssayAmounts> { self.residue }
-    pub fn totals(&self) -> AssayAmounts { self.totals }
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn endpoint_c(&self) -> i16 { self.knots[self.knots.len() - 1].temperature_c }
+    pub fn evidence(&self) -> &AssayEvidence {
+        &self.evidence
+    }
+    pub fn knots(&self) -> &[AssayKnot] {
+        &self.knots
+    }
+    pub fn residue(&self) -> Option<AssayAmounts> {
+        self.residue
+    }
+    pub fn totals(&self) -> AssayAmounts {
+        self.totals
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn endpoint_c(&self) -> i16 {
+        self.knots[self.knots.len() - 1].temperature_c
+    }
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -248,7 +307,10 @@ pub enum AssayLookupError {
     Grade(GradeTokenError),
     Time(TimeRefusal),
     Missing,
-    Ambiguous { available_at: SimTimeNs, recorded_at: SimTimeNs },
+    Ambiguous {
+        available_at: SimTimeNs,
+        recorded_at: SimTimeNs,
+    },
 }
 
 impl AssayLookupError {
@@ -299,23 +361,38 @@ impl AssayBook {
             if e.lane != lane {
                 return Err(e.lane);
             }
-            by_batch.entry((e.grade.clone(), e.batch.clone())).or_default().push(revision);
+            by_batch
+                .entry((e.grade.clone(), e.batch.clone()))
+                .or_default()
+                .push(revision);
         }
         Ok(Self { lane, by_batch })
     }
 
-    pub fn lane(&self) -> EvidenceLane { self.lane }
+    pub fn lane(&self) -> EvidenceLane {
+        self.lane
+    }
 
     pub fn select(
-        &self, grade: &str, batch: &ReferenceKind, valid_at: SimTimeNs, cutoff: &AsOf<SimTimeNs>,
+        &self,
+        grade: &str,
+        batch: &ReferenceKind,
+        valid_at: SimTimeNs,
+        cutoff: &AsOf<SimTimeNs>,
     ) -> Result<&AssayRevision, AssayLookupError> {
-        let key = (GradeToken::parse(grade).map_err(AssayLookupError::Grade)?, batch.clone());
+        let key = (
+            GradeToken::parse(grade).map_err(AssayLookupError::Grade)?,
+            batch.clone(),
+        );
         let revisions = self.by_batch.get(&key).ok_or(AssayLookupError::Missing)?;
         let mut best: Option<&AssayRevision> = None;
         let mut ambiguous = false;
         for revision in revisions {
             let stamp = &revision.evidence.stamp;
-            if !stamp.visible_as_of(cutoff).map_err(AssayLookupError::Time)? {
+            if !stamp
+                .visible_as_of(cutoff)
+                .map_err(AssayLookupError::Time)?
+            {
                 continue;
             }
             let (start, end) = stamp.valid();
@@ -341,7 +418,8 @@ impl AssayBook {
         if ambiguous {
             let stamp = &revision.evidence.stamp;
             return Err(AssayLookupError::Ambiguous {
-                available_at: stamp.available(), recorded_at: stamp.recorded(),
+                available_at: stamp.available(),
+                recorded_at: stamp.recorded(),
             });
         }
         Ok(revision)

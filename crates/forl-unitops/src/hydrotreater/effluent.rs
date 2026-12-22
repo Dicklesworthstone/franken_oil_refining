@@ -80,7 +80,9 @@ impl EffluentError {
             Self::Critical(_) => Some(110),
             Self::Unbalanced { .. } | Self::Overflow => Some(102),
             Self::Binding(error) => error.refusal_code(),
-            Self::InvalidLimit | Self::WrongSpecies(_) | Self::DuplicateSpecies(_)
+            Self::InvalidLimit
+            | Self::WrongSpecies(_)
+            | Self::DuplicateSpecies(_)
             | Self::MissingGas(_) => Some(902),
             _ => Some(106),
         }
@@ -186,7 +188,13 @@ impl EffluentWindow {
                 return Err(MissingGas(ix));
             }
         }
-        Ok(Self { layout: layout.digest(), species, gases, gas_limit, liquid_limit })
+        Ok(Self {
+            layout: layout.digest(),
+            species,
+            gases,
+            gas_limit,
+            liquid_limit,
+        })
     }
 
     pub fn layout_digest(&self) -> Digest32 {
@@ -197,7 +205,9 @@ impl EffluentWindow {
         let mut id = Encoder::new();
         id.field(self.layout.as_bytes());
         for component in [
-            self.species.water, self.species.hydrogen_sulfide, self.species.ammonia,
+            self.species.water,
+            self.species.hydrogen_sulfide,
+            self.species.ammonia,
         ] {
             id.field(&component.0.to_le_bytes());
         }
@@ -205,7 +215,10 @@ impl EffluentWindow {
         for component in &self.gases {
             id.field(&component.0.to_le_bytes());
         }
-        for limit in [Some(self.gas_limit), self.liquid_limit].into_iter().flatten() {
+        for limit in [Some(self.gas_limit), self.liquid_limit]
+            .into_iter()
+            .flatten()
+        {
             id.field(&limit.numerator.to_le_bytes());
             id.field(&limit.denominator.to_le_bytes());
             id.field(&[u8::from(limit.critical)]);
@@ -219,7 +232,9 @@ impl EffluentWindow {
             if !self.gases.contains(&ix) {
                 return Err(EffluentError::UnexpectedComponent(ix));
             }
-            total = total.checked_add(amount(gas, ix)?).ok_or(EffluentError::Overflow)?;
+            total = total
+                .checked_add(amount(gas, ix)?)
+                .ok_or(EffluentError::Overflow)?;
         }
         let nh3 = amount(gas, self.species.ammonia)?;
         let h2s = amount(gas, self.species.hydrogen_sulfide)?;
@@ -228,14 +243,16 @@ impl EffluentWindow {
         let sulfide = percent(h2s);
         // 10,000·D·NH₃ / total > N·total / H₂S. One nmol can change the
         // outcome even when the two displayed values are the same binary64.
-        let exceeded = nh3 > 0 && h2s > 0 && above(
-            10_000 * u128::from(self.gas_limit.denominator) * nh3,
-            total,
-            u128::from(self.gas_limit.numerator)
-                .checked_mul(total)
-                .ok_or(EffluentError::Overflow)?,
-            h2s,
-        );
+        let exceeded = nh3 > 0
+            && h2s > 0
+            && above(
+                10_000 * u128::from(self.gas_limit.denominator) * nh3,
+                total,
+                u128::from(self.gas_limit.numerator)
+                    .checked_mul(total)
+                    .ok_or(EffluentError::Overflow)?,
+                h2s,
+            );
         Ok(GasExposure {
             total_nmol: total,
             ammonia_nmol: nh3,
@@ -279,11 +296,21 @@ impl EffluentWindow {
         }
         let before = self.exposure(before_gas)?;
         let after = self.exposure(after_gas)?;
-        for ix in self.gases.iter().copied().filter(|ix| *ix != water).chain([water]) {
+        for ix in self
+            .gases
+            .iter()
+            .copied()
+            .filter(|ix| *ix != water)
+            .chain([water])
+        {
             let inlet_nmol = amount(before_gas, ix)? + amount(wash_water, ix)?;
             let outlet_nmol = amount(after_gas, ix)? + amount(rich_liquid, ix)?;
             if inlet_nmol != outlet_nmol {
-                return Err(Unbalanced { component: ix, inlet_nmol, outlet_nmol });
+                return Err(Unbalanced {
+                    component: ix,
+                    inlet_nmol,
+                    outlet_nmol,
+                });
             }
         }
         let water_nmol = amount(rich_liquid, water)?;

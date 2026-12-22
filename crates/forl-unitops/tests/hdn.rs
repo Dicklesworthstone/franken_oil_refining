@@ -7,7 +7,8 @@ use forl_stream::{
     TraceAccount,
 };
 use forl_types::{
-    DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId, UnitCardRef, UnitId,
+    DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId, UnitCardRef,
+    UnitId,
 };
 use forl_unitops::hydrodenitrogenation::{HdnCard, HdnError, HdnKinetics, HdnStoichiometry};
 use forl_unitops::hydrotreater::{
@@ -100,7 +101,11 @@ fn card(
             (H2S, HydrotreaterComponent::Unreacted),
             (LIGHT, HydrotreaterComponent::Oil),
         ],
-        HdnStoichiometry { hydrogen: H2, ammonia, hydrogen_per_nitrogen: 4 },
+        HdnStoichiometry {
+            hydrogen: H2,
+            ammonia,
+            hydrogen_per_nitrogen: 4,
+        },
         law,
         [1.0, max_hc],
         1_000_000_000,
@@ -138,12 +143,17 @@ fn nitrogen_removed_is_ammonia_made_with_the_same_extents_driving_hydrogen() {
     let (layout, weights) = context();
     let reactor = card(&layout, NH3, kinetics(), 3.0).unwrap();
     let inlet = feed(&layout, gas(900, -1), [100, 300]);
-    let out = reactor.run(&layout, &inlet, &weights, conditions()).unwrap();
+    let out = reactor
+        .run(&layout, &inlet, &weights, conditions())
+        .unwrap();
     assert_eq!(out.hydrogen_status, HydrogenSupplyStatus::Sufficient);
     assert_eq!(out.requested_nitrogen_removal_umol, Some(200));
     assert_eq!(out.ammonia_produced_umol, 200);
     assert_eq!(out.hydrogen_consumed_umol, 800);
-    assert_eq!(out.oil_mass_in_fg - out.oil_mass_out_fg, 200 * (14 - 5) * 1_000_000_000i128);
+    assert_eq!(
+        out.oil_mass_in_fg - out.oil_mass_out_fg,
+        200 * (14 - 5) * 1_000_000_000i128
+    );
     assert!(out.product_nitrogen_ppmw > out.inlet_nitrogen_ppmw / 2.0);
     assert_eq!(out.effluent.rows()[&H2], gas(100, -1));
     assert_eq!(out.effluent.rows()[&NH3], gas(202, -7));
@@ -158,7 +168,10 @@ fn nitrogen_removed_is_ammonia_made_with_the_same_extents_driving_hydrogen() {
             }
         );
     }
-    assert_eq!(inlet.elements(&layout).unwrap(), out.effluent.elements(&layout).unwrap());
+    assert_eq!(
+        inlet.elements(&layout).unwrap(),
+        out.effluent.elements(&layout).unwrap()
+    );
     let audit = |extents: &[(u32, ReactionExtent)]| {
         audit_molecular_step(
             &UnitId::parse("hdn-test/HT-1").unwrap(),
@@ -171,7 +184,10 @@ fn nitrogen_removed_is_ammonia_made_with_the_same_extents_driving_hydrogen() {
                 outflows: std::slice::from_ref(&out.effluent),
                 ..StepMaterials::default()
             },
-            MolecularModel::AttributedReactions { card: reactor.reactions(), extents },
+            MolecularModel::AttributedReactions {
+                card: reactor.reactions(),
+                extents,
+            },
         )
     };
     audit(&out.reaction_extents).unwrap();
@@ -186,12 +202,17 @@ fn negative_carry_and_one_grain_cut_tie_cannot_overdraw_hydrogen() {
     let reactor = card(&layout, NH3, kinetics(), 3.0).unwrap();
     for (supply, executed) in [(gas(4, -1), 0), (gas(8, -1), 1), (gas(8, 0), 2)] {
         let inlet = feed(&layout, supply, [10, 10]);
-        let out = reactor.run(&layout, &inlet, &weights, conditions()).unwrap();
+        let out = reactor
+            .run(&layout, &inlet, &weights, conditions())
+            .unwrap();
         assert_eq!(out.hydrogen_status, HydrogenSupplyStatus::Limited);
         assert_eq!(out.requested_nitrogen_removal_umol, Some(10));
         assert_eq!(out.ammonia_produced_umol, executed);
         assert_eq!(out.hydrogen_consumed_umol, 4 * executed);
-        assert_eq!(inlet.elements(&layout).unwrap(), out.effluent.elements(&layout).unwrap());
+        assert_eq!(
+            inlet.elements(&layout).unwrap(),
+            out.effluent.elements(&layout).unwrap()
+        );
         if executed == 1 {
             assert_eq!(out.effluent.rows()[&H2], gas(4, -1));
             assert_eq!(
@@ -202,7 +223,9 @@ fn negative_carry_and_one_grain_cut_tie_cannot_overdraw_hydrogen() {
     }
     // Two sub-grain cuts still give one reaction extent when settled together.
     let inlet = feed(&layout, gas(4, 0), [1, 1]);
-    let out = reactor.run(&layout, &inlet, &weights, conditions()).unwrap();
+    let out = reactor
+        .run(&layout, &inlet, &weights, conditions())
+        .unwrap();
     assert_eq!(out.ammonia_produced_umol, 1);
     assert!(!out.effluent.rows().contains_key(&H2));
 }
@@ -213,17 +236,28 @@ fn zero_hydrogen_skips_only_the_pressure_law_and_zero_nitrogen_spends_nothing() 
     let reactor = card(&layout, NH3, kinetics(), 3.0).unwrap();
     let inlet = feed(&layout, gas(0, 0), [50, 50]);
     let mut op = conditions();
-    assert_eq!(reactor.run(&layout, &inlet, &weights, op).unwrap_err(), HdnError::OutsideDomain);
+    assert_eq!(
+        reactor.run(&layout, &inlet, &weights, op).unwrap_err(),
+        HdnError::OutsideDomain
+    );
     op.hydrogen_partial_pressure_pa = 0.0;
     let out = reactor.run(&layout, &inlet, &weights, op).unwrap();
     assert_eq!(out.hydrogen_status, HydrogenSupplyStatus::NoHydrogen);
     assert_eq!(out.requested_nitrogen_removal_umol, None);
     assert_eq!(out.effluent, inlet);
     op.temperature_k = 701.0;
-    assert_eq!(reactor.run(&layout, &inlet, &weights, op).unwrap_err().refusal_code(), Some(106));
+    assert_eq!(
+        reactor
+            .run(&layout, &inlet, &weights, op)
+            .unwrap_err()
+            .refusal_code(),
+        Some(106)
+    );
 
     let clean = feed(&layout, gas(400, -53), [0, 0]);
-    let out = reactor.run(&layout, &clean, &weights, conditions()).unwrap();
+    let out = reactor
+        .run(&layout, &clean, &weights, conditions())
+        .unwrap();
     assert_eq!(out.requested_nitrogen_removal_umol, Some(0));
     assert_eq!(out.product_nitrogen_ppmw, 0.0);
     assert_eq!(out.effluent, clean);
@@ -234,19 +268,59 @@ fn actual_severity_changes_conversion_and_card_domain_and_hc_are_enforced() {
     let (layout, weights) = context();
     let reactor = card(&layout, NH3, kinetics(), 3.0).unwrap();
     let inlet = feed(&layout, gas(1_000, 0), [100, 100]);
-    let production = |op| reactor.run(&layout, &inlet, &weights, op).unwrap().ammonia_produced_umol;
+    let production = |op| {
+        reactor
+            .run(&layout, &inlet, &weights, op)
+            .unwrap()
+            .ammonia_produced_umol
+    };
     let base = production(conditions());
-    assert!(production(HydrotreaterConditions { temperature_k: 630.0, ..conditions() }) > base);
-    assert!(production(HydrotreaterConditions { lhsv_per_hour: 2.0, ..conditions() }) < base);
-    assert!(production(HydrotreaterConditions { hydrogen_partial_pressure_pa: 2_500_000.0, ..conditions() }) < base);
-    assert_eq!(production(HydrotreaterConditions { activity: 0.0, ..conditions() }), 0);
+    assert!(
+        production(HydrotreaterConditions {
+            temperature_k: 630.0,
+            ..conditions()
+        }) > base
+    );
+    assert!(
+        production(HydrotreaterConditions {
+            lhsv_per_hour: 2.0,
+            ..conditions()
+        }) < base
+    );
+    assert!(
+        production(HydrotreaterConditions {
+            hydrogen_partial_pressure_pa: 2_500_000.0,
+            ..conditions()
+        }) < base
+    );
+    assert_eq!(
+        production(HydrotreaterConditions {
+            activity: 0.0,
+            ..conditions()
+        }),
+        0
+    );
 
-    let invalid = HdnKinetics { rate_at_reference: f64::NAN, ..kinetics() };
-    assert_eq!(card(&layout, NH3, invalid, 3.0).unwrap_err(), HdnError::InvalidCard);
-    assert_eq!(card(&layout, H2S, kinetics(), 3.0).unwrap_err(), HdnError::WrongGasSpecies(H2S));
+    let invalid = HdnKinetics {
+        rate_at_reference: f64::NAN,
+        ..kinetics()
+    };
+    assert_eq!(
+        card(&layout, NH3, invalid, 3.0).unwrap_err(),
+        HdnError::InvalidCard
+    );
+    assert_eq!(
+        card(&layout, H2S, kinetics(), 3.0).unwrap_err(),
+        HdnError::WrongGasSpecies(H2S)
+    );
     let narrow = card(&layout, NH3, kinetics(), 1.61).unwrap();
-    assert_ne!(narrow.configuration_digest(), reactor.configuration_digest());
-    let err = narrow.run(&layout, &inlet, &weights, conditions()).unwrap_err();
+    assert_ne!(
+        narrow.configuration_digest(),
+        reactor.configuration_digest()
+    );
+    let err = narrow
+        .run(&layout, &inlet, &weights, conditions())
+        .unwrap_err();
     assert_eq!(err, HdnError::ProductHydrogenCarbon(LIGHT));
     assert_eq!(err.refusal_code(), Some(105));
 }

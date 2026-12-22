@@ -83,7 +83,11 @@ pub struct MolecularClosure {
     pub digest: Digest32,
 }
 
-fn add<K: Ord>(net: &mut BTreeMap<K, i128>, key: K, amount: i128) -> Result<(), MolecularAuditError> {
+fn add<K: Ord>(
+    net: &mut BTreeMap<K, i128>,
+    key: K,
+    amount: i128,
+) -> Result<(), MolecularAuditError> {
     let quantity = net.entry(key).or_default();
     *quantity = quantity
         .checked_add(amount)

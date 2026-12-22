@@ -532,7 +532,8 @@ impl DelayedCokerL1Card {
         let coke_kg_s = input.feed_kg_s * (yields.coke / 100.0);
         // For a measured parcel the actual coke is weighed after the CHNS
         // allocation. Its handling check replaces this provisional estimate.
-        if matches!(basis, CokeRateBasis::YieldEstimate) && coke_kg_s > self.max_coke_handling_kg_s {
+        if matches!(basis, CokeRateBasis::YieldEstimate) && coke_kg_s > self.max_coke_handling_kg_s
+        {
             return Err(CokerError::CapacityExceeded {
                 detail: format!(
                     "coke rate {coke_kg_s:.2} kg/s exceeds pit/handling max {:.2} kg/s",

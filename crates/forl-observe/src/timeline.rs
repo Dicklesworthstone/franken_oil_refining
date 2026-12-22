@@ -1,8 +1,8 @@
 use crate::{
-    AccessClass, ActorSnapshot, AdmissionError, AsOf, AxisStamp, ChannelDefinition,
-    ChannelId, ChannelValue, Digest32, Encoder, FreshnessPolicy, KnowledgeState,
-    ObservationCitation, ObservationKey, ObservationRecord, ObserveError,
-    QuadTemporalStamp, ScheduleNotice, SeatId, SimTimeNs, TimeAxis, WorldId,
+    AccessClass, ActorSnapshot, AdmissionError, AsOf, AxisStamp, ChannelDefinition, ChannelId,
+    ChannelValue, Digest32, Encoder, FreshnessPolicy, KnowledgeState, ObservationCitation,
+    ObservationKey, ObservationRecord, ObserveError, QuadTemporalStamp, ScheduleNotice, SeatId,
+    SimTimeNs, TimeAxis, WorldId,
 };
 use std::collections::BTreeMap;
 
@@ -70,10 +70,7 @@ impl ObservationTimeline {
     /// the same valid interval and collection time; revision order must agree
     /// with nondecreasing availability AND recording times. Validation compares
     /// all admitted siblings, so reverse insertion has the same outcome.
-    pub fn queue_observation(
-        &mut self,
-        record: ObservationRecord,
-    ) -> Result<(), AdmissionError> {
+    pub fn queue_observation(&mut self, record: ObservationRecord) -> Result<(), AdmissionError> {
         if record.stamp.axis() != &TimeAxis::Sim(self.world.clone()) {
             return Err(AdmissionError::WrongWorld);
         }
@@ -349,9 +346,7 @@ impl ObservationTimeline {
                     && notice.published_at <= query.available_through()
                     && notice.recorded_at <= query.recorded_through()
             })
-            .max_by_key(|notice| {
-                (notice.published_at, notice.recorded_at, notice.notice_id)
-            });
+            .max_by_key(|notice| (notice.published_at, notice.recorded_at, notice.notice_id));
         if let Some(notice) = notice {
             let stamp = public_stamp(
                 &self.world,
@@ -413,8 +408,8 @@ fn project_record(
 ) -> ChannelValue {
     // Admission and visible() prove 0 <= this difference <= u64::MAX, even
     // across the full signed i64 simulation axis.
-    let age_ns = (i128::from(query.available_through().0)
-        - i128::from(record.measured_at().0)) as u64;
+    let age_ns =
+        (i128::from(query.available_through().0) - i128::from(record.measured_at().0)) as u64;
     let state = match freshness {
         FreshnessPolicy::MaxAgeNs(maximum) if age_ns > maximum => KnowledgeState::Stale {
             value: record.value,

@@ -1,6 +1,6 @@
 use crate::{
-    AccessClass, AdmissionError, ChannelId, Digest32, Encoder, ObservationKey,
-    QuadTemporalStamp, Rational, SimTimeNs, WorldId,
+    AccessClass, AdmissionError, ChannelId, Digest32, Encoder, ObservationKey, QuadTemporalStamp,
+    Rational, SimTimeNs, WorldId,
 };
 
 /// Freshness is an explicit channel rule, never inferred from a future sample.

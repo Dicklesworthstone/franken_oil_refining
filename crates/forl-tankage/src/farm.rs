@@ -1,9 +1,10 @@
 use crate::{
     AtomicWeights, ComponentIx, ComponentLayout, CoverageVerdict, Digest32, DrawFraction,
     ExactApportioner, InventoryError, MovementError, MovementKind, MovementReceipt, OriginBudget,
-    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReferenceKind, ReleaseCoverage,
-    SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank, TankContents, TankError,
-    TankAvailability, TankId, TankSeed, TankSpec, TauRet, Transfer, Withdrawal,
+    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReferenceKind,
+    ReleaseCoverage, SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank,
+    TankAvailability, TankContents, TankError, TankId, TankSeed, TankSpec, TauRet, Transfer,
+    Withdrawal,
 };
 use forl_stream::SplitError;
 use forl_stream::origin::OriginSplitError;
@@ -392,7 +393,8 @@ impl<'a> TankFarm<'a> {
             tank.mass_fg,
         )
         .map_err(TankError::Coverage)?;
-        let stock = self.tanks
+        let stock = self
+            .tanks
             .get_mut(id)
             .ok_or_else(|| TankError::UnknownTank(id.clone()))?;
         stock.coverage = Some(coverage);
@@ -517,7 +519,8 @@ impl<'a> TankFarm<'a> {
             {
                 // Integer grain allocation can change the child's ratios. A
                 // passing parent sample cannot make an off-spec export valid.
-                let quality = specification.evaluate(self.layout, self.weights, moved.inventory())
+                let quality = specification
+                    .evaluate(self.layout, self.weights, moved.inventory())
                     .map_err(TankError::ModeledQuality)?;
                 if !quality.passed() {
                     return Err(TankError::ModeledOffSpecification(quality).into());

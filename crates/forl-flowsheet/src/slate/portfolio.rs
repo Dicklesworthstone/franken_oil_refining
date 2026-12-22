@@ -27,7 +27,9 @@ pub enum PortfolioError {
 }
 
 impl From<PlanError> for PortfolioError {
-    fn from(e: PlanError) -> Self { Self::Plan(e) }
+    fn from(e: PlanError) -> Self {
+        Self::Plan(e)
+    }
 }
 
 /// A period has one price edition, physical limit vector and ordered list
@@ -73,7 +75,11 @@ impl Period<'_> {
             if lot.book.prices() != self.prices {
                 return Err(PortfolioError::InconsistentPrices);
             }
-            if self.committed.first().is_some_and(|first| first.parcel.lane() != lot.parcel.lane()) {
+            if self
+                .committed
+                .first()
+                .is_some_and(|first| first.parcel.lane() != lot.parcel.lane())
+            {
                 return Err(PortfolioError::MixedEvidence);
             }
             bytes.field(lot.id.as_bytes());
@@ -87,13 +93,17 @@ impl Period<'_> {
     }
 
     pub fn solve(
-        &self, candidate: Option<Lot<'_>>, meter: &mut dyn WorkMeter,
+        &self,
+        candidate: Option<Lot<'_>>,
+        meter: &mut dyn WorkMeter,
     ) -> Result<SlatePlan, PortfolioError> {
         Ok(self.search(candidate)?.solve(&self.limits, meter)?)
     }
 
     pub fn check(
-        &self, candidate: Option<Lot<'_>>, plan: &SlatePlan,
+        &self,
+        candidate: Option<Lot<'_>>,
+        plan: &SlatePlan,
     ) -> Result<Loads, PortfolioError> {
         Ok(self.search(candidate)?.check(&self.limits, plan)?)
     }
@@ -101,7 +111,9 @@ impl Period<'_> {
     /// Offer-by-offer re-optimization. The base must itself be feasible.
     /// A stopped or overflowing search never yields a partial valuation.
     pub fn increment(
-        &self, candidate: Lot<'_>, meter: &mut dyn WorkMeter,
+        &self,
+        candidate: Lot<'_>,
+        meter: &mut dyn WorkMeter,
     ) -> Result<Increment, PortfolioError> {
         let old = self.search(None)?;
         let joint = self.search(Some(candidate))?;
@@ -110,24 +122,46 @@ impl Period<'_> {
         let with = joint.solve(&self.limits, meter)?;
         let slack = joint.check(&self.limits, &with)?;
         let mut candidate_micro_usd = 0i128;
-        for (block, &i) in candidate.book.blocks().iter().zip(&with.choices[old.blocks.len()..]) {
-            candidate_micro_usd = candidate_micro_usd.checked_add(block[i].value_micro_usd)
+        for (block, &i) in candidate
+            .book
+            .blocks()
+            .iter()
+            .zip(&with.choices[old.blocks.len()..])
+        {
+            candidate_micro_usd = candidate_micro_usd
+                .checked_add(block[i].value_micro_usd)
                 .ok_or(PlanError::Overflow)?;
         }
-        let incremental_micro_usd = with.value_micro_usd.checked_sub(base.value_micro_usd)
+        let incremental_micro_usd = with
+            .value_micro_usd
+            .checked_sub(base.value_micro_usd)
             .ok_or(PlanError::Overflow)?;
-        let displaced_micro_usd = candidate_micro_usd.checked_sub(incremental_micro_usd)
+        let displaced_micro_usd = candidate_micro_usd
+            .checked_sub(incremental_micro_usd)
             .ok_or(PlanError::Overflow)?;
         if displaced_micro_usd < 0 {
             return Err(PlanError::StalePlan.into());
         }
-        let binding = slack.into_iter().filter_map(|(row, unused)| {
-            (unused == 0 && joint.blocks.iter().copied().flatten().any(|r| {
-                r.loads.get(&row).is_some_and(|&x| x > 0)
-            })).then_some(row)
-        }).collect();
+        let binding = slack
+            .into_iter()
+            .filter_map(|(row, unused)| {
+                (unused == 0
+                    && joint
+                        .blocks
+                        .iter()
+                        .copied()
+                        .flatten()
+                        .any(|r| r.loads.get(&row).is_some_and(|&x| x > 0)))
+                .then_some(row)
+            })
+            .collect();
         Ok(Increment {
-            base, with, candidate_micro_usd, displaced_micro_usd, incremental_micro_usd, binding,
+            base,
+            with,
+            candidate_micro_usd,
+            displaced_micro_usd,
+            incremental_micro_usd,
+            binding,
         })
     }
 }

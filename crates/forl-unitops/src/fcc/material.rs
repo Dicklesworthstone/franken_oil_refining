@@ -5,8 +5,8 @@
 //! hydrocarbon product. The thermal solve consumes this same projection.
 
 use super::{
-    DH_C_TO_CO_MJ_KG, DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, ElementInventoryUmol,
-    FCC_L1_CARD_ID, FccError, FccL1Card, FccStepInput, FlueGasUmol,
+    DH_C_TO_CO_MJ_KG, DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, ElementInventoryUmol, FCC_L1_CARD_ID,
+    FccError, FccL1Card, FccStepInput, FlueGasUmol,
 };
 use forl_balance::IntegerApportioner;
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
@@ -58,10 +58,8 @@ impl<'a> CokeMaterialBasis<'a> {
         )?;
         let coke_s_mass_fg = element_mass(weights, 16, coke_s_umol)?;
         let coke_n_mass_fg = element_mass(weights, 7, coke_n_umol)?;
-        let grain_bound_fg = checked_add(
-            carbon_umol_mass_fg,
-            checked_mul(hydrogen_umol_mass_fg, 4)?,
-        )?;
+        let grain_bound_fg =
+            checked_add(carbon_umol_mass_fg, checked_mul(hydrogen_umol_mass_fg, 4)?)?;
         Ok(Self {
             weights,
             feed: ElementInventoryUmol {
@@ -169,7 +167,10 @@ impl<'a> CokeMaterialBasis<'a> {
             n: checked_mul(flue_gas.n2_from_coke, 2)?,
             o: checked_add(
                 checked_add(checked_mul(co2, 2)?, co)?,
-                checked_add(h2o, checked_add(checked_mul(so2, 2)?, checked_mul(o2_excess, 2)?)?)?,
+                checked_add(
+                    h2o,
+                    checked_add(checked_mul(so2, 2)?, checked_mul(o2_excess, 2)?)?,
+                )?,
             )?,
         };
         let oxygen_atoms_umol = checked_mul(air_o2_in, 2)?;
@@ -240,13 +241,20 @@ fn checked_mul(a: i128, b: i128) -> Result<i128, FccError> {
         .ok_or(FccError::Inventory(InventoryError::Overflow))
 }
 
-fn element_mass(weights: &AtomicWeights, atomic_number: usize, umol: i128) -> Result<i128, FccError> {
+fn element_mass(
+    weights: &AtomicWeights,
+    atomic_number: usize,
+    umol: i128,
+) -> Result<i128, FccError> {
     let mut elements = ElementInventory::default();
     elements.atoms_nmol[atomic_number] = checked_mul(umol, 1_000)?;
     weights.mass_fg(&elements).map_err(FccError::Inventory)
 }
 
-fn material_mass(weights: &AtomicWeights, material: ElementInventoryUmol) -> Result<i128, FccError> {
+fn material_mass(
+    weights: &AtomicWeights,
+    material: ElementInventoryUmol,
+) -> Result<i128, FccError> {
     material.mass_fg(weights).map_err(FccError::Inventory)
 }
 
@@ -333,8 +341,8 @@ fn floor_fraction(total: i128, fraction: f64) -> Result<i128, FccError> {
     } else {
         (low >> shift) | (high << (128 - shift))
     };
-    let result = i128::try_from(result)
-        .map_err(|_| FccError::Inventory(InventoryError::Overflow))?;
+    let result =
+        i128::try_from(result).map_err(|_| FccError::Inventory(InventoryError::Overflow))?;
     if result > total {
         return Err(FccError::Inventory(InventoryError::Overflow));
     }
@@ -455,7 +463,11 @@ mod tests {
             (i128::MAX, 0x37ff_ffff_ffff_ffff, 0),
             (i128::MAX, 0x373f_ffff_ffff_ffff, 0),
             (i128::MAX, 1, 0),
-            (9_007_199_254_740_995, 0x3fe0_0000_0000_0000, 4_503_599_627_370_497),
+            (
+                9_007_199_254_740_995,
+                0x3fe0_0000_0000_0000,
+                4_503_599_627_370_497,
+            ),
         ];
         for (total, fraction_bits, expected) in cases {
             assert_eq!(

@@ -207,15 +207,15 @@ impl<'a> ReformerKernel<'a> {
         for (index, coordinate) in reactor.reactions().coordinates().iter().enumerate() {
             if let ReactionCoordinate::Species(component) = coordinate
                 && !gases.contains(component)
-                    && !lpg.contains(component)
-                    && reactor
-                        .reactions()
-                        .reactions()
-                        .iter()
-                        .any(|reaction| reaction.coefficients[index] > 0)
-                {
-                    return Err(MissingProductRoute(*component));
-                }
+                && !lpg.contains(component)
+                && reactor
+                    .reactions()
+                    .reactions()
+                    .iter()
+                    .any(|reaction| reaction.coefficients[index] > 0)
+            {
+                return Err(MissingProductRoute(*component));
+            }
         }
         let mut parameters = Encoder::new();
         parameters.field(reactor.reactions().digest().as_bytes());

@@ -32,11 +32,16 @@ pub enum Channel {
     Export,
     NonObligated,
     /// Obligated domestic sale. Includes BOB delivered to another blender.
-    Domestic { rvo: i128 },
+    Domestic {
+        rvo: i128,
+    },
     /// Domestic own-terminal blending. Seller owns the ethanol and retains
     /// the separated RINs. The finished E10 price series excludes those RINs.
     /// Supply the RVO cost on the obligated petroleum fraction only.
-    OwnRackE10Stripped { rvo: i128, rinsep: i128 },
+    OwnRackE10Stripped {
+        rvo: i128,
+        rinsep: i128,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -107,7 +112,13 @@ impl Sale {
         bytes.field(&self.forward.to_le_bytes());
         let mut net = self.forward;
         for charge in [
-            self.linehaul, self.terminal, self.loss, self.quality, self.credit, rvo, self.programs,
+            self.linehaul,
+            self.terminal,
+            self.loss,
+            self.quality,
+            self.credit,
+            rvo,
+            self.programs,
         ] {
             bytes.field(&charge.to_le_bytes());
             net = net.checked_sub(charge).ok_or(Overflow)?;
@@ -167,40 +178,84 @@ impl Netbacks {
         };
         bytes.field(deck.digest().as_bytes());
         let digest = Digest32::of("forl.slate.forward-netbacks.v1", &bytes.into_bytes());
-        Ok(Self { window, curve, editions, sales, deck, digest })
+        Ok(Self {
+            window,
+            curve,
+            editions,
+            sales,
+            deck,
+            digest,
+        })
     }
 
-    pub fn window(&self) -> Window { self.window }
-    pub fn curve(&self) -> Vintage { self.curve }
-    pub fn editions(&self) -> Vintage { self.editions }
-    pub fn sales(&self) -> &Sales { &self.sales }
-    pub fn deck(&self) -> PriceDeck { self.deck }
+    pub fn window(&self) -> Window {
+        self.window
+    }
+    pub fn curve(&self) -> Vintage {
+        self.curve
+    }
+    pub fn editions(&self) -> Vintage {
+        self.editions
+    }
+    pub fn sales(&self) -> &Sales {
+        &self.sales
+    }
+    pub fn deck(&self) -> PriceDeck {
+        self.deck
+    }
 
     /// Use this as the route book's price identity. Equal net unit prices
     /// from different curves, editions or cost components stay distinct.
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn id(label: &[u8]) -> Digest32 { Digest32::of("forl.test.forward", label) }
+    fn id(label: &[u8]) -> Digest32 {
+        Digest32::of("forl.test.forward", label)
+    }
 
     fn fixture() -> (Window, Vintage, Vintage, Sales) {
-        let window = Window { as_of: SimTimeNs(5), start: SimTimeNs(8), end: SimTimeNs(12) };
-        let curve = Vintage {
-            source: id(b"strip"), known_at: window.as_of, start: window.start, end: window.end,
+        let window = Window {
+            as_of: SimTimeNs(5),
+            start: SimTimeNs(8),
+            end: SimTimeNs(12),
         };
-        let rules = Vintage { source: id(b"rules"), start: SimTimeNs(1), ..curve };
+        let curve = Vintage {
+            source: id(b"strip"),
+            known_at: window.as_of,
+            start: window.start,
+            end: window.end,
+        };
+        let rules = Vintage {
+            source: id(b"rules"),
+            start: SimTimeNs(1),
+            ..curve
+        };
         let sale = |forward| Sale {
-            destination: id(b"local"), channel: Channel::NonObligated, forward,
-            linehaul: 11, terminal: 7, loss: 5, quality: -3, credit: 2, programs: 9,
+            destination: id(b"local"),
+            channel: Channel::NonObligated,
+            forward,
+            linehaul: 11,
+            terminal: 7,
+            loss: 5,
+            quality: -3,
+            credit: 2,
+            programs: 9,
         };
         let sales = Sales {
-            treated_oil: Sale { channel: Channel::Domestic { rvo: 80 }, ..sale(1_000) },
+            treated_oil: Sale {
+                channel: Channel::Domestic { rvo: 80 },
+                ..sale(1_000)
+            },
             downgraded_oil: Sale {
-                destination: id(b"foreign"), channel: Channel::Export, ..sale(950)
+                destination: id(b"foreign"),
+                channel: Channel::Export,
+                ..sale(950)
             },
             recovered_sulfur: sale(90),
             untreated_residue: sale(550),
@@ -217,32 +272,57 @@ mod tests {
         let (w, c, e, mut sales) = fixture();
         let net = Netbacks::new(w, c, e, sales, -3, 6).unwrap();
         assert!(sales.treated_oil.forward > sales.downgraded_oil.forward);
-        assert_eq!(net.deck(), PriceDeck {
-            treated_oil: 889, downgraded_oil: 919, recovered_sulfur: 59,
-            untreated_residue: 519, coke: -81, gas: 229, naphtha: 529, gas_oil: 669,
-            hydrogen: -3, amine: 6,
-        });
+        assert_eq!(
+            net.deck(),
+            PriceDeck {
+                treated_oil: 889,
+                downgraded_oil: 919,
+                recovered_sulfur: 59,
+                untreated_residue: 519,
+                coke: -81,
+                gas: 229,
+                naphtha: 529,
+                gas_oil: 669,
+                hydrogen: -3,
+                amine: 6,
+            }
+        );
         sales.treated_oil.destination = id(b"finished-e10-stripped");
-        sales.treated_oil.channel = Channel::OwnRackE10Stripped { rvo: 72, rinsep: 40 };
+        sales.treated_oil.channel = Channel::OwnRackE10Stripped {
+            rvo: 72,
+            rinsep: 40,
+        };
         let own = Netbacks::new(w, c, e, sales, -3, 6).unwrap();
         assert_eq!(own.deck().treated_oil, 937);
         sales.naphtha.channel = Channel::Domestic { rvo: 80 };
-        assert_eq!(Netbacks::new(w, c, e, sales, -3, 6), Err(NetbackError::InvalidChannel));
+        assert_eq!(
+            Netbacks::new(w, c, e, sales, -3, 6),
+            Err(NetbackError::InvalidChannel)
+        );
     }
 
     #[test]
     fn equal_prices_keep_their_curve_edition_and_component_identities() {
         let (w, c, e, mut sales) = fixture();
         let base = Netbacks::new(w, c, e, sales, 0, 0).unwrap();
-        let curve = Vintage { source: id(b"reissued"), ..c };
-        let rules = Vintage { source: id(b"amended"), ..e };
+        let curve = Vintage {
+            source: id(b"reissued"),
+            ..c
+        };
+        let rules = Vintage {
+            source: id(b"amended"),
+            ..e
+        };
         let mut shifted = sales;
         shifted.gas_oil.terminal += 1;
         shifted.gas_oil.linehaul -= 1;
         let original = sales;
         sales.gas.destination = id(b"other");
         for (curve, rules, sales) in [
-            (curve, e, original), (c, rules, original), (c, e, shifted), (c, e, sales),
+            (curve, e, original),
+            (c, rules, original),
+            (c, e, shifted),
+            (c, e, sales),
         ] {
             let next = Netbacks::new(w, curve, rules, sales, 0, 0).unwrap();
             assert_eq!(next.deck(), base.deck());
@@ -256,12 +336,54 @@ mod tests {
         let (w, c, e, mut s) = fixture();
         let later = SimTimeNs(6);
         for (curve, rules, reason) in [
-            (Vintage { known_at: later, ..c }, e, FutureVintage),
-            (c, Vintage { known_at: later, ..e }, FutureVintage),
-            (Vintage { end: SimTimeNs(13), ..c }, e, CurveMismatch),
-            (c, Vintage { start: SimTimeNs(9), ..e }, EditionGap),
-            (c, Vintage { end: SimTimeNs(11), ..e }, EditionGap),
-            (c, Vintage { source: Digest32::from_bytes([0; 32]), ..e }, MissingSource),
+            (
+                Vintage {
+                    known_at: later,
+                    ..c
+                },
+                e,
+                FutureVintage,
+            ),
+            (
+                c,
+                Vintage {
+                    known_at: later,
+                    ..e
+                },
+                FutureVintage,
+            ),
+            (
+                Vintage {
+                    end: SimTimeNs(13),
+                    ..c
+                },
+                e,
+                CurveMismatch,
+            ),
+            (
+                c,
+                Vintage {
+                    start: SimTimeNs(9),
+                    ..e
+                },
+                EditionGap,
+            ),
+            (
+                c,
+                Vintage {
+                    end: SimTimeNs(11),
+                    ..e
+                },
+                EditionGap,
+            ),
+            (
+                c,
+                Vintage {
+                    source: Digest32::from_bytes([0; 32]),
+                    ..e
+                },
+                MissingSource,
+            ),
         ] {
             assert_eq!(Netbacks::new(w, curve, rules, s, 0, 0), Err(reason));
         }

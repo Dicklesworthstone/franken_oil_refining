@@ -28,12 +28,17 @@ fn the_heavy_cargo_displaces_light_residue_and_loses_its_advantage_under_hydroge
     assert_eq!(heavy.change.base.choices, [0, 0]);
     assert_eq!(heavy.change.with.choices, [0, 1, 1, 0]);
     assert_eq!(heavy.change.with.used[&FuelOilFg], 274_040_000_000_000_000);
-    assert_eq!(heavy.change.with.used[&CokerFeedFg], 701_100_000_000_000_000);
+    assert_eq!(
+        heavy.change.with.used[&CokerFeedFg],
+        701_100_000_000_000_000
+    );
     assert!(heavy.change.binding.contains(&CokerFeedFg));
     assert!(heavy.change.binding.contains(&HydrogenNmol));
     assert!(heavy.change.displaced_micro_usd > 0);
-    assert_eq!(normal.base_micro_usd + heavy.change.candidate_micro_usd
-        - heavy.change.displaced_micro_usd, heavy.with_micro_usd);
+    assert_eq!(
+        normal.base_micro_usd + heavy.change.candidate_micro_usd - heavy.change.displaced_micro_usd,
+        heavy.with_micro_usd
+    );
     assert_eq!(scarce.alternatives[1].change.with.choices, [0, 1, 0, 0]);
     assert!(heavy.bid.headroom_bounds()[0].floor() > 0);
     assert!(scarce.alternatives[1].bid.headroom_bounds()[0].floor() < 0);
@@ -47,7 +52,10 @@ fn an_ineligible_tank_path_never_competes_even_at_a_zero_invoice() {
     let feasible = compare(4_000_000_000, exact, [QUOTES[0], 0]).unwrap();
     let blocked = compare(4_000_000_000, exact - 1, [QUOTES[0], 0]).unwrap();
     assert_eq!(feasible.ranking.resolved, Some(Cargo(1)));
-    assert_eq!(blocked.excluded, [(feasible.alternatives[1].id, Exclusion::Receiving)]);
+    assert_eq!(
+        blocked.excluded,
+        [(feasible.alternatives[1].id, Exclusion::Receiving)]
+    );
     assert_eq!(blocked.alternatives.len(), 1);
     assert_eq!(blocked.alternatives[0].bid, feasible.alternatives[0].bid);
     assert_eq!(blocked.ranking.resolved, Some(Cargo(0)));

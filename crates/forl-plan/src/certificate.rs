@@ -2,8 +2,12 @@
 //! the checker. Statistical coverage and forecast calibration are independent
 //! of that proof. A model certificate grants no authority to run a plant.
 
-use crate::scenario::{InfoFiltrationId, NonanticipativityCertificate, ScenarioError, SimTimeNs, Tree};
-use crate::terminal::{BridgeError, CloseMarkRef, LandingTerminalBridge, Policy, StockValue, TerminalBridge};
+use crate::scenario::{
+    InfoFiltrationId, NonanticipativityCertificate, ScenarioError, SimTimeNs, Tree,
+};
+use crate::terminal::{
+    BridgeError, CloseMarkRef, LandingTerminalBridge, Policy, StockValue, TerminalBridge,
+};
 use crate::{Arithmetic, Digest32, Q};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -29,22 +33,37 @@ pub struct Basis {
 }
 
 impl Basis {
-    pub fn new(state: Digest32, as_of: SimTimeNs, scenario_law: Digest32, units: Digest32, scale: Q) -> Self {
+    pub fn new(
+        state: Digest32,
+        as_of: SimTimeNs,
+        scenario_law: Digest32,
+        units: Digest32,
+        scale: Q,
+    ) -> Self {
         Self {
             conditioning: Conditioning {
-                anchor: StateAnchor { state, as_of }, scenario_law,
+                anchor: StateAnchor { state, as_of },
+                scenario_law,
                 filtration: InfoFiltrationId::shared(),
             },
-            units, scale,
+            units,
+            scale,
         }
     }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum ObjectiveSense { Max, Min }
+pub enum ObjectiveSense {
+    Max,
+    Min,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum FeasibleSet { Exact, Relaxed { of: Digest32 }, Toleranced { rows: Digest32 } }
+pub enum FeasibleSet {
+    Exact,
+    Relaxed { of: Digest32 },
+    Toleranced { rows: Digest32 },
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct CoverageLaw {
@@ -55,7 +74,10 @@ pub struct CoverageLaw {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Uncertainty { Deterministic, Statistical(CoverageLaw) }
+pub enum Uncertainty {
+    Deterministic,
+    Statistical(CoverageLaw),
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct BoundFrame {
@@ -68,27 +90,56 @@ pub struct BoundFrame {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FrameMismatch {
-    Problem, Direction, Units, Scale, Anchor, ScenarioLaw, Filtration, FeasibleSet, Uncertainty,
+    Problem,
+    Direction,
+    Units,
+    Scale,
+    Anchor,
+    ScenarioLaw,
+    Filtration,
+    FeasibleSet,
+    Uncertainty,
 }
 
 /// Identify the first changed input even when the numerical values agree.
 pub fn frames_agree(a: &BoundFrame, b: &BoundFrame) -> Result<(), FrameMismatch> {
     use FrameMismatch::*;
-    if a.problem != b.problem { return Err(Problem); }
-    if a.direction != b.direction { return Err(Direction); }
-    if a.basis.units != b.basis.units { return Err(Units); }
-    if a.basis.scale != b.basis.scale { return Err(Scale); }
+    if a.problem != b.problem {
+        return Err(Problem);
+    }
+    if a.direction != b.direction {
+        return Err(Direction);
+    }
+    if a.basis.units != b.basis.units {
+        return Err(Units);
+    }
+    if a.basis.scale != b.basis.scale {
+        return Err(Scale);
+    }
     let (x, y) = (a.basis.conditioning, b.basis.conditioning);
-    if x.anchor != y.anchor { return Err(Anchor); }
-    if x.scenario_law != y.scenario_law { return Err(ScenarioLaw); }
-    if x.filtration != y.filtration { return Err(Filtration); }
-    if a.feasible_set != b.feasible_set { return Err(FeasibleSet); }
-    if a.uncertainty != b.uncertainty { return Err(Uncertainty); }
+    if x.anchor != y.anchor {
+        return Err(Anchor);
+    }
+    if x.scenario_law != y.scenario_law {
+        return Err(ScenarioLaw);
+    }
+    if x.filtration != y.filtration {
+        return Err(Filtration);
+    }
+    if a.feasible_set != b.feasible_set {
+        return Err(FeasibleSet);
+    }
+    if a.uncertainty != b.uncertainty {
+        return Err(Uncertainty);
+    }
     Ok(())
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum OpenReason { UnboundedResidual, Mismatch(FrameMismatch) }
+pub enum OpenReason {
+    UnboundedResidual,
+    Mismatch(FrameMismatch),
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum GapState {
@@ -112,7 +163,9 @@ pub enum CertificateError {
 }
 
 impl From<Arithmetic> for CertificateError {
-    fn from(error: Arithmetic) -> Self { Self::Arithmetic(error) }
+    fn from(error: Arithmetic) -> Self {
+        Self::Arithmetic(error)
+    }
 }
 
 impl CertificateError {
@@ -136,7 +189,11 @@ impl CertificateError {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum BoundKind { LinearDual, BatchCoverage, BatchRelaxation }
+pub enum BoundKind {
+    LinearDual,
+    BatchCoverage,
+    BatchRelaxation,
+}
 
 /// Only a deterministic bound can occupy the optimization field.
 ///
@@ -156,11 +213,21 @@ pub struct CertifiedBound {
 }
 
 impl CertifiedBound {
-    pub fn frame(&self) -> BoundFrame { self.frame }
-    pub fn lower(&self) -> Q { self.lower }
-    pub fn upper(&self) -> Q { self.upper }
-    pub fn kind(&self) -> BoundKind { self.kind }
-    pub fn witness(&self) -> Digest32 { self.witness }
+    pub fn frame(&self) -> BoundFrame {
+        self.frame
+    }
+    pub fn lower(&self) -> Q {
+        self.lower
+    }
+    pub fn upper(&self) -> Q {
+        self.upper
+    }
+    pub fn kind(&self) -> BoundKind {
+        self.kind
+    }
+    pub fn witness(&self) -> Digest32 {
+        self.witness
+    }
 }
 
 /// An externally estimated SAA confidence interval for the population
@@ -174,19 +241,34 @@ pub struct StatisticalBound {
 
 impl StatisticalBound {
     pub fn new(
-        mut target: BoundFrame, lower: Q, upper: Q, law: CoverageLaw,
+        mut target: BoundFrame,
+        lower: Q,
+        upper: Q,
+        law: CoverageLaw,
     ) -> Result<Self, CertificateError> {
-        if lower > upper { return Err(CertificateError::ReversedInterval); }
+        if lower > upper {
+            return Err(CertificateError::ReversedInterval);
+        }
         if law.confidence <= Q::ZERO || law.confidence >= Q::ONE || law.batches < 2 {
             return Err(CertificateError::InvalidCoverage);
         }
         target.uncertainty = Uncertainty::Statistical(law);
-        Ok(Self { frame: target, lower, upper })
+        Ok(Self {
+            frame: target,
+            lower,
+            upper,
+        })
     }
 
-    pub fn frame(&self) -> BoundFrame { self.frame }
-    pub fn lower(&self) -> Q { self.lower }
-    pub fn upper(&self) -> Q { self.upper }
+    pub fn frame(&self) -> BoundFrame {
+        self.frame
+    }
+    pub fn lower(&self) -> Q {
+        self.lower
+    }
+    pub fn upper(&self) -> Q {
+        self.upper
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -216,7 +298,9 @@ pub trait Evidence {
     fn value(&self) -> Q;
     fn upper(&self) -> Option<Q>;
     /// Execution feasibility alone does not establish batch optimality.
-    fn bound_kind(&self) -> BoundKind { BoundKind::LinearDual }
+    fn bound_kind(&self) -> BoundKind {
+        BoundKind::LinearDual
+    }
     fn execution(&self) -> Option<&ExecutionProjection>;
 }
 
@@ -255,7 +339,9 @@ pub struct PlanCertificate<P> {
 /// Compute the relative gap using negative magnitudes. In particular the
 /// denominator can be |i128::MIN| without forming its positive counterpart.
 fn gap(lower: Q, upper: Q, scale: Q) -> Result<GapState, CertificateError> {
-    if upper < lower { return Err(CertificateError::ReversedInterval); }
+    if upper < lower {
+        return Err(CertificateError::ReversedInterval);
+    }
     let absolute = upper.sub(lower)?;
     let negative = |x: Q| if x > Q::ZERO { x.neg() } else { Ok(x) };
     let denominator = negative(lower)?.min(negative(upper)?).min(scale.neg()?);
@@ -266,7 +352,9 @@ fn gap(lower: Q, upper: Q, scale: Q) -> Result<GapState, CertificateError> {
 impl<P: Evidence> PlanCertificate<P> {
     pub fn from_verified(proof: P) -> Result<Self, CertificateError> {
         let frame = proof.frame();
-        if frame.basis.scale <= Q::ZERO { return Err(CertificateError::InvalidScale); }
+        if frame.basis.scale <= Q::ZERO {
+            return Err(CertificateError::InvalidScale);
+        }
         // A toleranced primal cannot produce an exact bound even when
         // labelled with the original model digest.
         let mismatch = if frame.feasible_set != FeasibleSet::Exact {
@@ -277,61 +365,114 @@ impl<P: Evidence> PlanCertificate<P> {
             None
         };
         let (bound, gap) = if let Some(field) = mismatch {
-            (None, GapState::Open { reason: OpenReason::Mismatch(field) })
+            (
+                None,
+                GapState::Open {
+                    reason: OpenReason::Mismatch(field),
+                },
+            )
         } else if let Some(limit) = proof.upper() {
             let (lower, upper) = match frame.direction {
                 ObjectiveSense::Max => (proof.value(), limit),
                 ObjectiveSense::Min => (limit, proof.value()),
             };
             let kind = proof.bound_kind();
-            let bound = CertifiedBound { frame, lower, upper, kind, witness: proof.witness() };
+            let bound = CertifiedBound {
+                frame,
+                lower,
+                upper,
+                kind,
+                witness: proof.witness(),
+            };
             (Some(bound), gap(lower, upper, frame.basis.scale)?)
         } else {
-            (None, GapState::Open { reason: OpenReason::UnboundedResidual })
+            (
+                None,
+                GapState::Open {
+                    reason: OpenReason::UnboundedResidual,
+                },
+            )
         };
         Ok(Self {
-            proof, bound, gap, saa: None, calibration: CalibrationStatus::Uncalibrated,
-            policy: None, terminal: None, landing_terminal: None,
+            proof,
+            bound,
+            gap,
+            saa: None,
+            calibration: CalibrationStatus::Uncalibrated,
+            policy: None,
+            terminal: None,
+            landing_terminal: None,
         })
     }
 
-    pub fn proof(&self) -> &P { &self.proof }
-    pub fn frame(&self) -> BoundFrame { self.proof.frame() }
-    pub fn value(&self) -> Q { self.proof.value() }
-    pub fn bound(&self) -> Option<&CertifiedBound> { self.bound.as_ref() }
-    pub fn opt_gap(&self) -> GapState { self.gap }
-    pub fn saa(&self) -> Option<&StatisticalBound> { self.saa.as_ref() }
-    pub fn calibration(&self) -> CalibrationStatus { self.calibration }
-    pub fn execution(&self) -> Option<&ExecutionProjection> { self.proof.execution() }
-    pub fn nonanticipativity(&self) -> Option<&NonanticipativityCertificate> { self.policy.as_ref() }
+    pub fn proof(&self) -> &P {
+        &self.proof
+    }
+    pub fn frame(&self) -> BoundFrame {
+        self.proof.frame()
+    }
+    pub fn value(&self) -> Q {
+        self.proof.value()
+    }
+    pub fn bound(&self) -> Option<&CertifiedBound> {
+        self.bound.as_ref()
+    }
+    pub fn opt_gap(&self) -> GapState {
+        self.gap
+    }
+    pub fn saa(&self) -> Option<&StatisticalBound> {
+        self.saa.as_ref()
+    }
+    pub fn calibration(&self) -> CalibrationStatus {
+        self.calibration
+    }
+    pub fn execution(&self) -> Option<&ExecutionProjection> {
+        self.proof.execution()
+    }
+    pub fn nonanticipativity(&self) -> Option<&NonanticipativityCertificate> {
+        self.policy.as_ref()
+    }
     /// The product-stock report. A landing plan also has a raw-stock report;
     /// use require_close to qualify the complete scope rather than this view.
     pub fn terminal(&self) -> Option<&TerminalReport> {
-        self.terminal.as_ref()
+        self.terminal
+            .as_ref()
             .or_else(|| self.landing_terminal.as_ref().map(|close| &close.products))
     }
-    pub fn landing_terminal(&self) -> Option<&LandingTerminalReport> { self.landing_terminal.as_ref() }
+    pub fn landing_terminal(&self) -> Option<&LandingTerminalReport> {
+        self.landing_terminal.as_ref()
+    }
 
     /// Qualify the entire attached close. For landing plans this includes
     /// both stock dimensions and their total money discrepancy.
     pub fn require_close(&self) -> Result<&TerminalReport, CertificateError> {
         if let Some(close) = &self.landing_terminal {
-            return close.refusal.is_none().then_some(&close.products)
+            return close
+                .refusal
+                .is_none()
+                .then_some(&close.products)
                 .ok_or(CertificateError::MissingClose);
         }
-        self.terminal.as_ref().filter(|mark| mark.refusal.is_none())
+        self.terminal
+            .as_ref()
+            .filter(|mark| mark.refusal.is_none())
             .ok_or(CertificateError::MissingClose)
     }
 
     pub fn require_landing_close(&self) -> Result<&LandingTerminalReport, CertificateError> {
-        self.landing_terminal.as_ref().filter(|close| close.refusal.is_none())
+        self.landing_terminal
+            .as_ref()
+            .filter(|close| close.refusal.is_none())
             .ok_or(CertificateError::MissingClose)
     }
 
     fn store_close(mut self, bridge: TerminalBridge) -> Self {
         self.terminal = Some(TerminalReport {
-            evaluator: bridge.evaluator(), stocks: bridge.lines().to_vec(),
-            tolerance: bridge.tolerance(), mismatch: bridge.mismatch(), refusal: bridge.refusal_code(),
+            evaluator: bridge.evaluator(),
+            stocks: bridge.lines().to_vec(),
+            tolerance: bridge.tolerance(),
+            mismatch: bridge.mismatch(),
+            refusal: bridge.refusal_code(),
         });
         self.landing_terminal = None;
         self
@@ -342,15 +483,22 @@ impl<P: Evidence> PlanCertificate<P> {
         let raw = bridge.raw();
         self.landing_terminal = Some(LandingTerminalReport {
             products: TerminalReport {
-                evaluator: products.evaluator(), stocks: products.lines().to_vec(),
-                tolerance: products.tolerance(), mismatch: products.mismatch(),
+                evaluator: products.evaluator(),
+                stocks: products.lines().to_vec(),
+                tolerance: products.tolerance(),
+                mismatch: products.mismatch(),
                 refusal: products.refusal_code(),
             },
             raw: TerminalReport {
-                evaluator: raw.evaluator(), stocks: raw.lines().to_vec(),
-                tolerance: raw.tolerance(), mismatch: raw.mismatch(), refusal: raw.refusal_code(),
+                evaluator: raw.evaluator(),
+                stocks: raw.lines().to_vec(),
+                tolerance: raw.tolerance(),
+                mismatch: raw.mismatch(),
+                refusal: raw.refusal_code(),
             },
-            planning: bridge.planning(), mismatch: bridge.mismatch(), refusal: bridge.refusal_code(),
+            planning: bridge.planning(),
+            mismatch: bridge.mismatch(),
+            refusal: bridge.refusal_code(),
         });
         self.terminal = None;
         self
@@ -359,17 +507,35 @@ impl<P: Evidence> PlanCertificate<P> {
     /// Recompute the bridge on this exact witness. Two solutions of the
     /// same model can have equal profit and different closing inventories.
     pub fn close_campaign(
-        self, input: &crate::production::Campaign, policy: Policy, mark: Option<&CloseMarkRef>,
+        self,
+        input: &crate::production::Campaign,
+        policy: Policy,
+        mark: Option<&CloseMarkRef>,
     ) -> Result<Self, CertificateError> {
-        let bridge = policy.campaign(input, self.proof.linear_problem(), self.proof.primal(), mark)
+        let bridge = policy
+            .campaign(
+                input,
+                self.proof.linear_problem(),
+                self.proof.primal(),
+                mark,
+            )
             .map_err(CertificateError::Terminal)?;
         Ok(self.store_close(bridge))
     }
 
     pub fn close_blend(
-        self, input: &crate::blend::Blend, policy: Policy, mark: Option<&CloseMarkRef>,
+        self,
+        input: &crate::blend::Blend,
+        policy: Policy,
+        mark: Option<&CloseMarkRef>,
     ) -> Result<Self, CertificateError> {
-        let bridge = policy.blend(input, self.proof.linear_problem(), self.proof.primal(), mark)
+        let bridge = policy
+            .blend(
+                input,
+                self.proof.linear_problem(),
+                self.proof.primal(),
+                mark,
+            )
             .map_err(CertificateError::Terminal)?;
         Ok(self.store_close(bridge))
     }
@@ -377,12 +543,21 @@ impl<P: Evidence> PlanCertificate<P> {
     /// Bind both terminal stock dimensions to this exact executable landing
     /// witness. Terminal qualification does not change the optimization gap.
     pub fn close_landing(
-        self, input: &crate::landing::Schedule, policy: Policy,
-        products: Option<&CloseMarkRef>, raw: Option<&CloseMarkRef>,
+        self,
+        input: &crate::landing::Schedule,
+        policy: Policy,
+        products: Option<&CloseMarkRef>,
+        raw: Option<&CloseMarkRef>,
     ) -> Result<Self, CertificateError> {
-        let bridge = policy.landing(
-            input, self.proof.linear_problem(), self.proof.primal(), products, raw,
-        ).map_err(CertificateError::Terminal)?;
+        let bridge = policy
+            .landing(
+                input,
+                self.proof.linear_problem(),
+                self.proof.primal(),
+                products,
+                raw,
+            )
+            .map_err(CertificateError::Terminal)?;
         Ok(self.store_landing_close(bridge))
     }
 
@@ -393,14 +568,22 @@ impl<P: Evidence> PlanCertificate<P> {
     pub fn gap_in(&self, requested: &BoundFrame) -> GapState {
         match frames_agree(&self.frame(), requested) {
             Ok(()) => self.gap,
-            Err(field) => GapState::Open { reason: OpenReason::Mismatch(field) },
+            Err(field) => GapState::Open {
+                reason: OpenReason::Mismatch(field),
+            },
         }
     }
 
     /// A finite enclosure can have a nonzero width. Require the declared
     /// tolerance explicitly, even for a checked feasible incumbent.
-    pub fn require_relative(&self, requested: &BoundFrame, tolerance: Q) -> Result<(), CertificateError> {
-        if tolerance < Q::ZERO { return Err(CertificateError::InvalidTolerance); }
+    pub fn require_relative(
+        &self,
+        requested: &BoundFrame,
+        tolerance: Q,
+    ) -> Result<(), CertificateError> {
+        if tolerance < Q::ZERO {
+            return Err(CertificateError::InvalidTolerance);
+        }
         match self.gap_in(requested) {
             GapState::Closed { relative, .. } if relative <= tolerance => Ok(()),
             _ => Err(CertificateError::OptimalityUnproved),
@@ -436,7 +619,9 @@ impl<P: Evidence> PlanCertificate<P> {
         if tree.problem().digest() != self.proof.linear_problem() {
             return Err(CertificateError::StaleAnchor(FrameMismatch::Problem));
         }
-        let policy = tree.replay(self.proof.primal()).map_err(CertificateError::Scenario)?;
+        let policy = tree
+            .replay(self.proof.primal())
+            .map_err(CertificateError::Scenario)?;
         if policy.filtration() != self.frame().basis.conditioning.filtration {
             return Err(CertificateError::StaleAnchor(FrameMismatch::Filtration));
         }

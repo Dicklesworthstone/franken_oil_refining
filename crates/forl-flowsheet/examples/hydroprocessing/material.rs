@@ -60,7 +60,10 @@ pub struct Materials {
     pub(super) caloric: CaloricPackage,
 }
 
-#[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
+#[allow(
+    dead_code,
+    reason = "each file that includes this module uses its own part of it"
+)]
 enum Train {
     Oil,
     Sulfur,
@@ -70,10 +73,17 @@ enum Train {
 /// Shared synthetic weight edition across the hydroprocessing and residue legs.
 /// A new crude revision changes the oil characterization, never these weights.
 pub fn atomic_weights() -> AtomicWeights {
-    AtomicWeights::new(Digest32::of("forl.hydroprocessing.layout", b"v1"), &[
-        (1, 1_000_000), (6, 12_000_000), (7, 14_000_000),
-        (8, 16_000_000), (16, 32_000_000),
-    ]).unwrap()
+    AtomicWeights::new(
+        Digest32::of("forl.hydroprocessing.layout", b"v1"),
+        &[
+            (1, 1_000_000),
+            (6, 12_000_000),
+            (7, 14_000_000),
+            (8, 16_000_000),
+            (16, 32_000_000),
+        ],
+    )
+    .unwrap()
 }
 
 impl Materials {
@@ -91,7 +101,10 @@ impl Materials {
         Self::build(Train::Sulfur, Some(parcel))
     }
 
-    #[allow(dead_code, reason = "each file that includes this module uses its own part of it")]
+    #[allow(
+        dead_code,
+        reason = "each file that includes this module uses its own part of it"
+    )]
     pub fn for_polished_parcel(parcel: Digest32) -> Self {
         Self::build(Train::Polished, Some(parcel))
     }
@@ -111,7 +124,8 @@ impl Materials {
             cut: ReferenceKind::parse("sour-diesel").unwrap(),
             characterization: match parcel {
                 Some(digest) => DependencyRef {
-                    kind: ReferenceKind::parse("assay-overhead").unwrap(), digest,
+                    kind: ReferenceKind::parse("assay-overhead").unwrap(),
+                    digest,
                 },
                 None => revision.clone(),
             },
@@ -167,52 +181,89 @@ impl Materials {
             }
         }
         let reference = EnthalpyReferenceId(Digest32::of(
-            "forl.hydroprocessing.reference", &identity.into_bytes(),
+            "forl.hydroprocessing.reference",
+            &identity.into_bytes(),
         ));
-        let cards = data.into_iter().map(|(ix, datum, latent, liquid, vapor)| {
-            let coefficients = CaloricCoefficients {
-                reference_temperature_k: 300.0,
-                liquid_reference_j_per_kg: datum,
-                vaporization_at_reference_j_per_kg: latent,
-                liquid_cp_j_per_kg_k: liquid,
-                vapor_cp_j_per_kg_k: vapor,
-            };
-            let domain = CaloricDomain {
-                minimum_temperature_k: 280.0,
-                maximum_temperature_k: if sulfur { 1800.0 } else { 700.0 },
-                minimum_pressure_pa: 100_000.0,
-                maximum_pressure_pa: HIGH_PA,
-            };
-            (ix, CaloricCard::new(reference, coefficients, domain).unwrap())
-        }).collect();
+        let cards = data
+            .into_iter()
+            .map(|(ix, datum, latent, liquid, vapor)| {
+                let coefficients = CaloricCoefficients {
+                    reference_temperature_k: 300.0,
+                    liquid_reference_j_per_kg: datum,
+                    vaporization_at_reference_j_per_kg: latent,
+                    liquid_cp_j_per_kg_k: liquid,
+                    vapor_cp_j_per_kg_k: vapor,
+                };
+                let domain = CaloricDomain {
+                    minimum_temperature_k: 280.0,
+                    maximum_temperature_k: if sulfur { 1800.0 } else { 700.0 },
+                    minimum_pressure_pa: 100_000.0,
+                    maximum_pressure_pa: HIGH_PA,
+                };
+                (
+                    ix,
+                    CaloricCard::new(reference, coefficients, domain).unwrap(),
+                )
+            })
+            .collect();
         let caloric = CaloricPackage::new(&layout, reference, cards, BTreeMap::new()).unwrap();
-        Self { layout, weights, reference, caloric }
+        Self {
+            layout,
+            weights,
+            reference,
+            caloric,
+        }
     }
 
     pub fn card(&self, name: &str) -> EnergyCard {
-        EnergyCard::new(UnitCardRef {
-            id: UnitCardId::parse(name).unwrap(),
-            digest: Digest32::of("forl.hydroprocessing.card", name.as_bytes()),
-        }, self.reference, 0).unwrap()
+        EnergyCard::new(
+            UnitCardRef {
+                id: UnitCardId::parse(name).unwrap(),
+                digest: Digest32::of("forl.hydroprocessing.card", name.as_bytes()),
+            },
+            self.reference,
+            0,
+        )
+        .unwrap()
     }
 
     pub fn feed(
-        &self, ix: ComponentIx, amount: MaterialAmount, temperature_k: f64,
-        pressure_pa: f64, phase: CaloricPhase,
+        &self,
+        ix: ComponentIx,
+        amount: MaterialAmount,
+        temperature_k: f64,
+        pressure_pa: f64,
+        phase: CaloricPhase,
     ) -> ProcessStream {
-        self.try_feed(ix, amount, temperature_k, pressure_pa, phase).unwrap()
+        self.try_feed(ix, amount, temperature_k, pressure_pa, phase)
+            .unwrap()
     }
 
     pub fn try_feed(
-        &self, ix: ComponentIx, amount: MaterialAmount, temperature_k: f64,
-        pressure_pa: f64, phase: CaloricPhase,
+        &self,
+        ix: ComponentIx,
+        amount: MaterialAmount,
+        temperature_k: f64,
+        pressure_pa: f64,
+        phase: CaloricPhase,
     ) -> Result<ProcessStream, CaloricError> {
         let inventory = StreamInventory::new(&self.layout, [(ix, amount)], [])
             .map_err(CaloricError::Inventory)?;
-        let enthalpy = self.caloric.evaluate(
-            &self.layout, &inventory, &self.weights, temperature_k, pressure_pa, phase,
-        )?.enthalpy;
-        Ok(ProcessStream { inventory, enthalpy })
+        let enthalpy = self
+            .caloric
+            .evaluate(
+                &self.layout,
+                &inventory,
+                &self.weights,
+                temperature_k,
+                pressure_pa,
+                phase,
+            )?
+            .enthalpy;
+        Ok(ProcessStream {
+            inventory,
+            enthalpy,
+        })
     }
 
     pub fn hds(&self, oil: &StreamInventory, temperature_k: f64) -> HydrotreaterKernel<'_> {
@@ -220,7 +271,9 @@ impl Materials {
     }
 
     pub fn try_hds(
-        &self, oil: &StreamInventory, temperature_k: f64,
+        &self,
+        oil: &StreamInventory,
+        temperature_k: f64,
     ) -> Result<HydrotreaterKernel<'_>, HydrotreaterKernelError> {
         let Some(MaterialAmount::Attributed { bulk_umol, .. }) = oil.rows().get(&OIL) else {
             return Err(HydrotreaterKernelError::InvalidOperation);
@@ -249,18 +302,36 @@ impl Materials {
                 lhsv_per_hour: [0.5, 2.0],
                 inlet_sulfur_ppmw: [0.0, 50_000.0],
             },
-        ).unwrap();
+        )
+        .unwrap();
         let reactor = HydrotreaterCard::new(
-            source.unit_card().clone(), &self.layout, [(OIL, Oil)],
-            HdsStoichiometry { hydrogen: H2, hydrogen_sulfide: H2S, hydrogen_per_sulfur: 2 },
-            kinetics, [1.0, 3.0], 1_000_000_000,
-        ).unwrap();
+            source.unit_card().clone(),
+            &self.layout,
+            [(OIL, Oil)],
+            HdsStoichiometry {
+                hydrogen: H2,
+                hydrogen_sulfide: H2S,
+                hydrogen_per_sulfur: 2,
+            },
+            kinetics,
+            [1.0, 3.0],
+            1_000_000_000,
+        )
+        .unwrap();
         HydrotreaterKernel::new(
-            &self.layout, source, reactor, refractory,
-            &self.weights, &self.caloric, [H2, H2S],
+            &self.layout,
+            source,
+            reactor,
+            refractory,
+            &self.weights,
+            &self.caloric,
+            [H2, H2S],
             HydrotreaterOperation {
-                temperature_k, pressure_pa: HIGH_PA, lhsv_per_hour: 1.0,
-                activity: 1.0, heat_duty_j: DUTY_J,
+                temperature_k,
+                pressure_pa: HIGH_PA,
+                lhsv_per_hour: 1.0,
+                activity: 1.0,
+                heat_duty_j: DUTY_J,
             },
         )
     }
@@ -268,8 +339,14 @@ impl Materials {
     pub fn hdn(&self) -> HdnKernel<'_> {
         let source = self.card("card:ht:l1:series-hdn@0.1.0");
         let reactor = HdnCard::new(
-            source.unit_card().clone(), &self.layout, [(OIL, Oil), (H2S, Unreacted)],
-            HdnStoichiometry { hydrogen: H2, ammonia: NH3, hydrogen_per_nitrogen: 4 },
+            source.unit_card().clone(),
+            &self.layout,
+            [(OIL, Oil), (H2S, Unreacted)],
+            HdnStoichiometry {
+                hydrogen: H2,
+                ammonia: NH3,
+                hydrogen_per_nitrogen: 4,
+            },
             HdnKinetics {
                 rate_at_reference: 2.0,
                 activation_temperature_k: 10_000.0,
@@ -282,61 +359,107 @@ impl Materials {
                 lhsv_per_hour: [0.5, 2.0],
                 inlet_nitrogen_ppmw: [0.0, 10_000.0],
             },
-            [1.0, 3.0], 1_000_000_000,
-        ).unwrap();
+            [1.0, 3.0],
+            1_000_000_000,
+        )
+        .unwrap();
         HdnKernel::new(
-            &self.layout, source, reactor, &self.weights, &self.caloric, [H2, H2S, NH3],
+            &self.layout,
+            source,
+            reactor,
+            &self.weights,
+            &self.caloric,
+            [H2, H2S, NH3],
             HdnOperation {
-                temperature_k: 600.0, pressure_pa: HIGH_PA, lhsv_per_hour: 1.0,
-                activity: 1.0, heat_duty_j: DUTY_J,
+                temperature_k: 600.0,
+                pressure_pa: HIGH_PA,
+                lhsv_per_hour: 1.0,
+                activity: 1.0,
+                heat_duty_j: DUTY_J,
             },
-        ).unwrap()
+        )
+        .unwrap()
     }
 
     /// Supplied phase routes are applied to the actual molecular stocks.
     pub fn separator(
-        &self, name: &str, pressure_pa: f64, vapor: &[ComponentIx],
+        &self,
+        name: &str,
+        pressure_pa: f64,
+        vapor: &[ComponentIx],
     ) -> ThermalFlashKernel<'_> {
-        let bindings = [OIL, H2, H2S, NH3, WATER].into_iter().map(|ix| {
-            let phase = if vapor.contains(&ix) { PhaseOutlet::Vapor } else { PhaseOutlet::Liquid };
-            (ix, FlashBinding::Bypass(phase))
-        }).collect();
+        let bindings = [OIL, H2, H2S, NH3, WATER]
+            .into_iter()
+            .map(|ix| {
+                let phase = if vapor.contains(&ix) {
+                    PhaseOutlet::Vapor
+                } else {
+                    PhaseOutlet::Liquid
+                };
+                (ix, FlashBinding::Bypass(phase))
+            })
+            .collect();
         ThermalFlashKernel::pt(
-            self.card(name), &self.layout,
+            self.card(name),
+            &self.layout,
             ThermalFlashModel {
-                weights: &self.weights, caloric: &self.caloric, bindings,
+                weights: &self.weights,
+                caloric: &self.caloric,
+                bindings,
                 free_traces: BTreeMap::new(),
             },
             PtFlashSettings {
                 conditions: FlashConditions {
-                    temperature_k: 300.0, pressure_pa, beta_tolerance: 1e-12,
-                    iterations: 48, recovery_denominator: 1_000_000,
+                    temperature_k: 300.0,
+                    pressure_pa,
+                    beta_tolerance: 1e-12,
+                    iterations: 48,
+                    recovery_denominator: 1_000_000,
                 },
                 minimum_heat_into_unit_j: DUTY_J[0],
                 maximum_heat_into_unit_j: DUTY_J[1],
             },
-        ).unwrap()
+        )
+        .unwrap()
     }
 
     pub fn wash(&self) -> AbsorberKernel<'_> {
-        let gas_bindings = [(H2, 1500.0), (H2S, 4.0), (NH3, 1.0)].into_iter()
-            .map(|(ix, equilibrium_k)| (ix, AbsorberBinding {
-                molar_basis: MolarBasis::Defined, equilibrium_k,
-            })).collect();
+        let gas_bindings = [(H2, 1500.0), (H2S, 4.0), (NH3, 1.0)]
+            .into_iter()
+            .map(|(ix, equilibrium_k)| {
+                (
+                    ix,
+                    AbsorberBinding {
+                        molar_basis: MolarBasis::Defined,
+                        equilibrium_k,
+                    },
+                )
+            })
+            .collect();
         AbsorberKernel::new(
-            &self.layout, self.card("card:gasplant:l1:series-wash@0.1.0"),
+            &self.layout,
+            self.card("card:gasplant:l1:series-wash@0.1.0"),
             AbsorberModel {
-                weights: &self.weights, caloric: &self.caloric, gas_bindings,
+                weights: &self.weights,
+                caloric: &self.caloric,
+                gas_bindings,
                 lean_bindings: BTreeMap::from([(WATER, MolarBasis::Defined)]),
                 gas_traces: BTreeMap::new(),
             },
             AbsorberOperation {
-                contact: Contact { theoretical_stages: 2, recovery_denominator: 1_000_000 },
-                state: GasPlantState { temperature_k: 300.0, pressure_pa: HIGH_PA },
+                contact: Contact {
+                    theoretical_stages: 2,
+                    recovery_denominator: 1_000_000,
+                },
+                state: GasPlantState {
+                    temperature_k: 300.0,
+                    pressure_pa: HIGH_PA,
+                },
                 heat_duty_j: DUTY_J,
                 maximum_gas_mol_per_second: None,
             },
-        ).unwrap()
+        )
+        .unwrap()
     }
 
     pub fn stripper(&self) -> SwsKernel<'_> {
@@ -345,19 +468,38 @@ impl Materials {
                 steam_to_water_molar_ratio: ratio,
                 hydrogen_sulfide_recovery: sulfur,
                 ammonia_recovery: ammonia,
-            }).into();
-        let card = SwsCard::new(&self.layout, SwsSpecification {
-            species: SwsSpecies { water: WATER, hydrogen_sulfide: H2S, ammonia: NH3 },
-            liquid_inerts: Default::default(),
-            temperature_k: 400.0, pressure_pa: LOW_PA, recovery_points,
-            recovery_denominator: 1_000_000,
-            maximum_sour_feed_nmol: Some(31_000_000_000),
-            maximum_steam_nmol: Some(7_500_000_000),
-        }).unwrap();
+            })
+            .into();
+        let card = SwsCard::new(
+            &self.layout,
+            SwsSpecification {
+                species: SwsSpecies {
+                    water: WATER,
+                    hydrogen_sulfide: H2S,
+                    ammonia: NH3,
+                },
+                liquid_inerts: Default::default(),
+                temperature_k: 400.0,
+                pressure_pa: LOW_PA,
+                recovery_points,
+                recovery_denominator: 1_000_000,
+                maximum_sour_feed_nmol: Some(31_000_000_000),
+                maximum_steam_nmol: Some(7_500_000_000),
+            },
+        )
+        .unwrap();
         SwsKernel::new(
-            &self.layout, self.card("card:sws:l1:series-stripper@0.1.0"),
-            card, &self.weights, &self.caloric,
-            StrippingOperation { temperature_k: 400.0, pressure_pa: LOW_PA, heat_duty_j: DUTY_J },
-        ).unwrap()
+            &self.layout,
+            self.card("card:sws:l1:series-stripper@0.1.0"),
+            card,
+            &self.weights,
+            &self.caloric,
+            StrippingOperation {
+                temperature_k: 400.0,
+                pressure_pa: LOW_PA,
+                heat_duty_j: DUTY_J,
+            },
+        )
+        .unwrap()
     }
 }

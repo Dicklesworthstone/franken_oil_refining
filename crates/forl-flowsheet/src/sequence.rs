@@ -13,12 +13,14 @@ mod transition;
 pub use envelope_transition::{
     EnvelopeSnapshot, EnvelopeTransition, EnvelopeTransitionError, EnvelopeTransitionReceipt,
 };
-pub use transition::{KernelChange, KernelTransition, KernelTransitionError, KernelTransitionReceipt};
+pub use transition::{
+    KernelChange, KernelTransition, KernelTransitionError, KernelTransitionReceipt,
+};
 
 use crate::network::{
-    AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder,
-    EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, InventoryError,
-    SimTimeNs, StoredEnergyPort, StreamInventory, UnitId, UnitKernel,
+    AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder, EnergyReferenceMismatch,
+    EnthalpyReferenceId, FlowEnthalpyPort, InventoryError, SimTimeNs, StoredEnergyPort,
+    StreamInventory, UnitId, UnitKernel,
 };
 use crate::{FlowsheetGraph, FlowsheetResult, FlowsheetState, Port, RunError, StepContext};
 use std::collections::BTreeMap;
@@ -34,21 +36,42 @@ pub enum SequenceContextKind {
 #[derive(Debug, Eq, PartialEq)]
 pub enum SequenceError {
     NegativeCumulativeBudget,
-    InvalidInterval { start: SimTimeNs, end: SimTimeNs },
-    DiscontinuousInterval { expected: SimTimeNs, start: SimTimeNs },
+    InvalidInterval {
+        start: SimTimeNs,
+        end: SimTimeNs,
+    },
+    DiscontinuousInterval {
+        expected: SimTimeNs,
+        start: SimTimeNs,
+    },
     ContextMismatch(SequenceContextKind),
     UnknownHoldupUnit(UnitId),
-    HoldupCount { unit: UnitId, expected: usize, actual: usize },
+    HoldupCount {
+        unit: UnitId,
+        expected: usize,
+        actual: usize,
+    },
     MissingTear(Port),
     UnexpectedTear(Port),
     Inventory(InventoryError),
     Reference(EnergyReferenceMismatch),
     EmptyMaterialEnergy,
     ArithmeticOverflow,
-    MaterialResidual { atomic_number: u8, nmol: i128 },
-    AshResidual { micrograms: i128 },
-    EnergyResidualMismatch { actual_j: i128, reported_j: i128 },
-    CumulativeEnergy { used_j: i128, maximum_j: i128 },
+    MaterialResidual {
+        atomic_number: u8,
+        nmol: i128,
+    },
+    AshResidual {
+        micrograms: i128,
+    },
+    EnergyResidualMismatch {
+        actual_j: i128,
+        reported_j: i128,
+    },
+    CumulativeEnergy {
+        used_j: i128,
+        maximum_j: i128,
+    },
 }
 
 impl SequenceError {
@@ -56,10 +79,12 @@ impl SequenceError {
         match self {
             Self::ContextMismatch(SequenceContextKind::Kernels) => Some(106),
             Self::Reference(_) => Some(924),
-            Self::ArithmeticOverflow | Self::MaterialResidual { .. }
+            Self::ArithmeticOverflow
+            | Self::MaterialResidual { .. }
             | Self::Inventory(InventoryError::Overflow) => Some(102),
             Self::AshResidual { .. } => Some(101),
-            Self::EmptyMaterialEnergy | Self::EnergyResidualMismatch { .. }
+            Self::EmptyMaterialEnergy
+            | Self::EnergyResidualMismatch { .. }
             | Self::CumulativeEnergy { .. } => Some(103),
             _ => None,
         }
@@ -73,7 +98,9 @@ pub enum AdvanceError<E> {
 }
 
 impl<E> From<SequenceError> for AdvanceError<E> {
-    fn from(error: SequenceError) -> Self { Self::Sequence(error) }
+    fn from(error: SequenceError) -> Self {
+        Self::Sequence(error)
+    }
 }
 
 impl<E> AdvanceError<E> {
@@ -159,7 +186,9 @@ pub struct SequenceStep {
 }
 
 fn add(target: &mut i128, value: i128) -> Result<(), SequenceError> {
-    *target = target.checked_add(value).ok_or(SequenceError::ArithmeticOverflow)?;
+    *target = target
+        .checked_add(value)
+        .ok_or(SequenceError::ArithmeticOverflow)?;
     Ok(())
 }
 
@@ -176,7 +205,12 @@ fn sum_material<'a>(
 ) -> Result<ElementInventory, SequenceError> {
     let mut sum = ElementInventory::default();
     for inventory in inventories {
-        accumulate(&mut sum, &inventory.elements(layout).map_err(SequenceError::Inventory)?)?;
+        accumulate(
+            &mut sum,
+            &inventory
+                .elements(layout)
+                .map_err(SequenceError::Inventory)?,
+        )?;
     }
     Ok(sum)
 }
@@ -194,21 +228,36 @@ fn encode_material(bytes: &mut Encoder, material: &ElementInventory) {
 
 fn encode_totals(bytes: &mut Encoder, totals: &SequenceTotals) {
     let material = &totals.material;
-    for group in [&material.inflows, &material.outflows, &material.sinks,
-        &material.opening_holdup, &material.closing_holdup] {
+    for group in [
+        &material.inflows,
+        &material.outflows,
+        &material.sinks,
+        &material.opening_holdup,
+        &material.closing_holdup,
+    ] {
         encode_material(bytes, group);
     }
     bytes.field(&material.feed_mass_fg.to_le_bytes());
     let energy = &totals.energy;
-    for value in [energy.boundary_inlet_j, energy.boundary_outlet_j,
-        energy.boundary_sink_j, energy.opening_holdup_j, energy.closing_holdup_j,
-        energy.heat_into_plant_j, energy.shaft_work_by_plant_j, energy.residual_j,
-        energy.cumulative_abs_residual_j] {
+    for value in [
+        energy.boundary_inlet_j,
+        energy.boundary_outlet_j,
+        energy.boundary_sink_j,
+        energy.opening_holdup_j,
+        energy.closing_holdup_j,
+        energy.heat_into_plant_j,
+        energy.shaft_work_by_plant_j,
+        energy.residual_j,
+        energy.cumulative_abs_residual_j,
+    ] {
         bytes.field(&value.to_le_bytes());
     }
 }
 
-fn state_digest(state: &FlowsheetState, reference: EnthalpyReferenceId) -> Result<Digest32, SequenceError> {
+fn state_digest(
+    state: &FlowsheetState,
+    reference: EnthalpyReferenceId,
+) -> Result<Digest32, SequenceError> {
     let mut bytes = Encoder::new();
     bytes.field(&(state.holdups.len() as u64).to_le_bytes());
     for (unit, holdups) in &state.holdups {
@@ -216,16 +265,29 @@ fn state_digest(state: &FlowsheetState, reference: EnthalpyReferenceId) -> Resul
         bytes.field(&(holdups.len() as u64).to_le_bytes());
         for holdup in holdups {
             bytes.field(holdup.inventory.digest().as_bytes());
-            bytes.field(&holdup.stored_energy_on(reference).map_err(SequenceError::Reference)?.to_le_bytes());
+            bytes.field(
+                &holdup
+                    .stored_energy_on(reference)
+                    .map_err(SequenceError::Reference)?
+                    .to_le_bytes(),
+            );
         }
     }
     bytes.field(&(state.tears.len() as u64).to_le_bytes());
     for (port, stream) in &state.tears {
         port.encode_into(&mut bytes);
         bytes.field(stream.inventory.digest().as_bytes());
-        bytes.field(&stream.flow_enthalpy_on(reference).map_err(SequenceError::Reference)?.to_le_bytes());
+        bytes.field(
+            &stream
+                .flow_enthalpy_on(reference)
+                .map_err(SequenceError::Reference)?
+                .to_le_bytes(),
+        );
     }
-    Ok(Digest32::of("forl.flowsheet.sequence-state.provisional.v1", &bytes.into_bytes()))
+    Ok(Digest32::of(
+        "forl.flowsheet.sequence-state.provisional.v1",
+        &bytes.into_bytes(),
+    ))
 }
 
 impl FlowsheetSequence {
@@ -253,44 +315,76 @@ impl FlowsheetSequence {
             let holdups = initial.holdups.get(unit).map(Vec::as_slice).unwrap_or(&[]);
             if holdups.len() != node.spec.holdup_count {
                 return Err(SequenceError::HoldupCount {
-                    unit: unit.clone(), expected: node.spec.holdup_count, actual: holdups.len(),
+                    unit: unit.clone(),
+                    expected: node.spec.holdup_count,
+                    actual: holdups.len(),
                 });
             }
             for holdup in holdups {
-                let raw = holdup.inventory.elements(layout).map_err(SequenceError::Inventory)?;
+                let raw = holdup
+                    .inventory
+                    .elements(layout)
+                    .map_err(SequenceError::Inventory)?;
                 weights.mass_fg(&raw).map_err(SequenceError::Inventory)?;
-                let joules = holdup.stored_energy_on(graph.reference).map_err(SequenceError::Reference)?;
-                if empty(&raw) && joules != 0 { return Err(SequenceError::EmptyMaterialEnergy); }
+                let joules = holdup
+                    .stored_energy_on(graph.reference)
+                    .map_err(SequenceError::Reference)?;
+                if empty(&raw) && joules != 0 {
+                    return Err(SequenceError::EmptyMaterialEnergy);
+                }
                 accumulate(&mut opening, &raw)?;
                 add(&mut stored_j, i128::from(joules))?;
             }
         }
         for port in initial.tears.keys() {
-            if !graph.tears.contains(port) { return Err(SequenceError::UnexpectedTear(port.clone())); }
+            if !graph.tears.contains(port) {
+                return Err(SequenceError::UnexpectedTear(port.clone()));
+            }
         }
         for port in &graph.tears {
-            let stream = initial.tears.get(port).ok_or_else(|| SequenceError::MissingTear(port.clone()))?;
-            let raw = stream.inventory.elements(layout).map_err(SequenceError::Inventory)?;
+            let stream = initial
+                .tears
+                .get(port)
+                .ok_or_else(|| SequenceError::MissingTear(port.clone()))?;
+            let raw = stream
+                .inventory
+                .elements(layout)
+                .map_err(SequenceError::Inventory)?;
             weights.mass_fg(&raw).map_err(SequenceError::Inventory)?;
-            let joules = stream.flow_enthalpy_on(graph.reference).map_err(SequenceError::Reference)?;
-            if empty(&raw) && joules != 0 { return Err(SequenceError::EmptyMaterialEnergy); }
+            let joules = stream
+                .flow_enthalpy_on(graph.reference)
+                .map_err(SequenceError::Reference)?;
+            if empty(&raw) && joules != 0 {
+                return Err(SequenceError::EmptyMaterialEnergy);
+            }
         }
         let totals = SequenceTotals {
             material: SequenceMaterial {
-                opening_holdup: opening.clone(), closing_holdup: opening,
+                opening_holdup: opening.clone(),
+                closing_holdup: opening,
                 ..SequenceMaterial::default()
             },
             energy: SequenceEnergy {
-                opening_holdup_j: stored_j, closing_holdup_j: stored_j,
+                opening_holdup_j: stored_j,
+                closing_holdup_j: stored_j,
                 ..SequenceEnergy::default()
             },
         };
         let pins = Pins {
-            graph: graph.digest(), kernels: graph.kernel_digest(), layout: layout.digest(),
-            weights: weights.digest(), reference: graph.reference,
+            graph: graph.digest(),
+            kernels: graph.kernel_digest(),
+            layout: layout.digest(),
+            weights: weights.digest(),
+            reference: graph.reference,
         };
         let mut bytes = Encoder::new();
-        for digest in [pins.graph, pins.kernels, pins.layout, pins.weights, pins.reference.0] {
+        for digest in [
+            pins.graph,
+            pins.kernels,
+            pins.layout,
+            pins.weights,
+            pins.reference.0,
+        ] {
             bytes.field(digest.as_bytes());
         }
         bytes.field(&start.0.to_le_bytes());
@@ -298,28 +392,57 @@ impl FlowsheetSequence {
         bytes.field(state_digest(&initial, pins.reference)?.as_bytes());
         encode_totals(&mut bytes, &totals);
         Ok(Self {
-            start, end: start, steps: 0, state: initial, pins,
+            start,
+            end: start,
+            steps: 0,
+            state: initial,
+            pins,
             maximum_cumulative_abs_residual_j: max_cumulative_abs_residual_j,
             totals,
-            digest: Digest32::of("forl.flowsheet.sequence-open.provisional.v1", &bytes.into_bytes()),
+            digest: Digest32::of(
+                "forl.flowsheet.sequence-open.provisional.v1",
+                &bytes.into_bytes(),
+            ),
         })
     }
 
     /// Pinned energy basis for every accepted physical interval.
-    pub fn reference(&self) -> EnthalpyReferenceId { self.pins.reference }
+    pub fn reference(&self) -> EnthalpyReferenceId {
+        self.pins.reference
+    }
     /// Admitted graph and kernel identities for surrounding physical transactions.
-    pub fn graph_digest(&self) -> Digest32 { self.pins.graph }
-    pub fn kernel_digest(&self) -> Digest32 { self.pins.kernels }
+    pub fn graph_digest(&self) -> Digest32 {
+        self.pins.graph
+    }
+    pub fn kernel_digest(&self) -> Digest32 {
+        self.pins.kernels
+    }
     /// Material context shared with storage around this process boundary.
-    pub fn layout_digest(&self) -> Digest32 { self.pins.layout }
-    pub fn weights_digest(&self) -> Digest32 { self.pins.weights }
+    pub fn layout_digest(&self) -> Digest32 {
+        self.pins.layout
+    }
+    pub fn weights_digest(&self) -> Digest32 {
+        self.pins.weights
+    }
 
-    pub fn start(&self) -> SimTimeNs { self.start }
-    pub fn end(&self) -> SimTimeNs { self.end }
-    pub fn steps(&self) -> u64 { self.steps }
-    pub fn state(&self) -> &FlowsheetState { &self.state }
-    pub fn totals(&self) -> &SequenceTotals { &self.totals }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn start(&self) -> SimTimeNs {
+        self.start
+    }
+    pub fn end(&self) -> SimTimeNs {
+        self.end
+    }
+    pub fn steps(&self) -> u64 {
+        self.steps
+    }
+    pub fn state(&self) -> &FlowsheetState {
+        &self.state
+    }
+    pub fn totals(&self) -> &SequenceTotals {
+        &self.totals
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
     pub fn maximum_cumulative_abs_residual_j(&self) -> i128 {
         self.maximum_cumulative_abs_residual_j
     }
@@ -335,48 +458,112 @@ impl FlowsheetSequence {
         kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
     ) -> Result<SequenceStep, AdvanceError<E>> {
         let start = context.step;
-        if start >= end { return Err(SequenceError::InvalidInterval { start, end }.into()); }
+        if start >= end {
+            return Err(SequenceError::InvalidInterval { start, end }.into());
+        }
         if start != self.end {
-            return Err(SequenceError::DiscontinuousInterval { expected: self.end, start }.into());
+            return Err(SequenceError::DiscontinuousInterval {
+                expected: self.end,
+                start,
+            }
+            .into());
         }
         for (kind, expected, actual) in [
             (SequenceContextKind::Graph, self.pins.graph, graph.digest()),
-            (SequenceContextKind::Kernels, self.pins.kernels, graph.kernel_digest()),
-            (SequenceContextKind::Layout, self.pins.layout, context.layout.digest()),
-            (SequenceContextKind::AtomicWeights, self.pins.weights, context.weights.digest()),
+            (
+                SequenceContextKind::Kernels,
+                self.pins.kernels,
+                graph.kernel_digest(),
+            ),
+            (
+                SequenceContextKind::Layout,
+                self.pins.layout,
+                context.layout.digest(),
+            ),
+            (
+                SequenceContextKind::AtomicWeights,
+                self.pins.weights,
+                context.weights.digest(),
+            ),
         ] {
-            if expected != actual { return Err(SequenceError::ContextMismatch(kind).into()); }
+            if expected != actual {
+                return Err(SequenceError::ContextMismatch(kind).into());
+            }
         }
         let layout = context.layout;
         let feeds = context.feeds;
-        let result = graph.run_interval(end, context, &self.state, kernels).map_err(AdvanceError::Run)?;
+        let result = graph
+            .run_interval(end, context, &self.state, kernels)
+            .map_err(AdvanceError::Run)?;
         let mut totals = self.totals.clone();
-        accumulate(&mut totals.material.inflows,
-            &sum_material(layout, feeds.values().map(|stream| &stream.inventory))?)?;
-        accumulate(&mut totals.material.outflows,
-            &sum_material(layout, result.products.values().map(|stream| &stream.inventory))?)?;
-        accumulate(&mut totals.material.sinks,
-            &sum_material(layout, result.units.values().flat_map(|output| &output.sinks).map(|stream| &stream.inventory))?)?;
-        totals.material.closing_holdup = sum_material(layout,
-            result.state.holdups.values().flatten().map(|holdup| &holdup.inventory))?;
-        add(&mut totals.material.feed_mass_fg, result.receipt.material.feed_mass_fg)?;
+        accumulate(
+            &mut totals.material.inflows,
+            &sum_material(layout, feeds.values().map(|stream| &stream.inventory))?,
+        )?;
+        accumulate(
+            &mut totals.material.outflows,
+            &sum_material(
+                layout,
+                result.products.values().map(|stream| &stream.inventory),
+            )?,
+        )?;
+        accumulate(
+            &mut totals.material.sinks,
+            &sum_material(
+                layout,
+                result
+                    .units
+                    .values()
+                    .flat_map(|output| &output.sinks)
+                    .map(|stream| &stream.inventory),
+            )?,
+        )?;
+        totals.material.closing_holdup = sum_material(
+            layout,
+            result
+                .state
+                .holdups
+                .values()
+                .flatten()
+                .map(|holdup| &holdup.inventory),
+        )?;
+        add(
+            &mut totals.material.feed_mass_fg,
+            result.receipt.material.feed_mass_fg,
+        )?;
         let energy = &result.receipt.energy;
         add(&mut totals.energy.boundary_inlet_j, energy.boundary_inlet_j)?;
-        add(&mut totals.energy.boundary_outlet_j, energy.boundary_outlet_j)?;
+        add(
+            &mut totals.energy.boundary_outlet_j,
+            energy.boundary_outlet_j,
+        )?;
         add(&mut totals.energy.boundary_sink_j, energy.boundary_sink_j)?;
-        add(&mut totals.energy.heat_into_plant_j, energy.heat_into_plant_j)?;
-        add(&mut totals.energy.shaft_work_by_plant_j, energy.shaft_work_by_plant_j)?;
+        add(
+            &mut totals.energy.heat_into_plant_j,
+            energy.heat_into_plant_j,
+        )?;
+        add(
+            &mut totals.energy.shaft_work_by_plant_j,
+            energy.shaft_work_by_plant_j,
+        )?;
         add(&mut totals.energy.residual_j, energy.residual_j)?;
-        add(&mut totals.energy.cumulative_abs_residual_j, energy.cumulative_abs_residual_j)?;
+        add(
+            &mut totals.energy.cumulative_abs_residual_j,
+            energy.cumulative_abs_residual_j,
+        )?;
         totals.energy.closing_holdup_j = energy.closing_holdup_j;
         if totals.energy.cumulative_abs_residual_j > self.maximum_cumulative_abs_residual_j {
             return Err(SequenceError::CumulativeEnergy {
                 used_j: totals.energy.cumulative_abs_residual_j,
                 maximum_j: self.maximum_cumulative_abs_residual_j,
-            }.into());
+            }
+            .into());
         }
         check_totals(&totals)?;
-        let steps = self.steps.checked_add(1).ok_or(SequenceError::ArithmeticOverflow)?;
+        let steps = self
+            .steps
+            .checked_add(1)
+            .ok_or(SequenceError::ArithmeticOverflow)?;
         let mut bytes = Encoder::new();
         bytes.field(self.digest.as_bytes());
         bytes.field(&start.0.to_le_bytes());
@@ -386,19 +573,35 @@ impl FlowsheetSequence {
         bytes.field(state_digest(&self.state, self.pins.reference)?.as_bytes());
         bytes.field(state_digest(&result.state, self.pins.reference)?.as_bytes());
         encode_totals(&mut bytes, &totals);
-        let history_digest = Digest32::of("forl.flowsheet.sequence-interval.provisional.v1", &bytes.into_bytes());
+        let history_digest = Digest32::of(
+            "forl.flowsheet.sequence-interval.provisional.v1",
+            &bytes.into_bytes(),
+        );
         // No fallible operation follows publication of the complete checkpoint.
         self.state = result.state.clone();
         self.end = end;
         self.steps = steps;
         self.totals = totals.clone();
         self.digest = history_digest;
-        Ok(SequenceStep { start, end, result, cumulative: totals, history_digest })
+        Ok(SequenceStep {
+            start,
+            end,
+            result,
+            cumulative: totals,
+            history_digest,
+        })
     }
 }
 
-fn balance(inflow: i128, opening: i128, outflow: i128, sink: i128, closing: i128) -> Result<i128, SequenceError> {
-    inflow.checked_add(opening)
+fn balance(
+    inflow: i128,
+    opening: i128,
+    outflow: i128,
+    sink: i128,
+    closing: i128,
+) -> Result<i128, SequenceError> {
+    inflow
+        .checked_add(opening)
         .and_then(|n| n.checked_sub(outflow))
         .and_then(|n| n.checked_sub(sink))
         .and_then(|n| n.checked_sub(closing))
@@ -408,21 +611,46 @@ fn balance(inflow: i128, opening: i128, outflow: i128, sink: i128, closing: i128
 fn check_totals(totals: &SequenceTotals) -> Result<(), SequenceError> {
     let m = &totals.material;
     for z in 0..119 {
-        let nmol = balance(m.inflows.atoms_nmol[z], m.opening_holdup.atoms_nmol[z],
-            m.outflows.atoms_nmol[z], m.sinks.atoms_nmol[z], m.closing_holdup.atoms_nmol[z])?;
-        if nmol != 0 { return Err(SequenceError::MaterialResidual { atomic_number: z as u8, nmol }); }
+        let nmol = balance(
+            m.inflows.atoms_nmol[z],
+            m.opening_holdup.atoms_nmol[z],
+            m.outflows.atoms_nmol[z],
+            m.sinks.atoms_nmol[z],
+            m.closing_holdup.atoms_nmol[z],
+        )?;
+        if nmol != 0 {
+            return Err(SequenceError::MaterialResidual {
+                atomic_number: z as u8,
+                nmol,
+            });
+        }
     }
-    let micrograms = balance(m.inflows.ash_ug, m.opening_holdup.ash_ug,
-        m.outflows.ash_ug, m.sinks.ash_ug, m.closing_holdup.ash_ug)?;
-    if micrograms != 0 { return Err(SequenceError::AshResidual { micrograms }); }
+    let micrograms = balance(
+        m.inflows.ash_ug,
+        m.opening_holdup.ash_ug,
+        m.outflows.ash_ug,
+        m.sinks.ash_ug,
+        m.closing_holdup.ash_ug,
+    )?;
+    if micrograms != 0 {
+        return Err(SequenceError::AshResidual { micrograms });
+    }
     let e = &totals.energy;
-    let actual_j = balance(e.boundary_inlet_j, e.opening_holdup_j,
-        e.boundary_outlet_j, e.boundary_sink_j, e.closing_holdup_j)?
-        .checked_add(e.heat_into_plant_j)
-        .and_then(|n| n.checked_sub(e.shaft_work_by_plant_j))
-        .ok_or(SequenceError::ArithmeticOverflow)?;
+    let actual_j = balance(
+        e.boundary_inlet_j,
+        e.opening_holdup_j,
+        e.boundary_outlet_j,
+        e.boundary_sink_j,
+        e.closing_holdup_j,
+    )?
+    .checked_add(e.heat_into_plant_j)
+    .and_then(|n| n.checked_sub(e.shaft_work_by_plant_j))
+    .ok_or(SequenceError::ArithmeticOverflow)?;
     if actual_j != e.residual_j {
-        return Err(SequenceError::EnergyResidualMismatch { actual_j, reported_j: e.residual_j });
+        return Err(SequenceError::EnergyResidualMismatch {
+            actual_j,
+            reported_j: e.residual_j,
+        });
     }
     Ok(())
 }

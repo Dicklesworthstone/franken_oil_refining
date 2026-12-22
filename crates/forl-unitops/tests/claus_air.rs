@@ -6,7 +6,8 @@ use forl_balance::unit_step::{UnitStep, audit_unit_step};
 use forl_unitops::network::claus_air::{AirTrimError, AirTrimKernel, AirTrimRun, AirTrimSpecies};
 use forl_unitops::network::*;
 use forl_unitops::oxidation::{
-    OxidationCard, OxidationDomain, OxidationError, OxidationFuel, OxidationSpecies, OxidationTarget,
+    OxidationCard, OxidationDomain, OxidationError, OxidationFuel, OxidationSpecies,
+    OxidationTarget,
 };
 
 const H2S: ComponentIx = ComponentIx(0);
@@ -85,14 +86,21 @@ fn furnace(layout: &ComponentLayout) -> OxidationCard {
             ammonia: Some(NH3),
         },
         [],
-        [Ammonia, HydrogenSulfide, Sulfur, Hydrogen, CarbonMonoxide, Methane]
-            .into_iter()
-            .map(|fuel| OxidationTarget {
-                fuel,
-                numerator: 1,
-                denominator: 1,
-            })
-            .collect(),
+        [
+            Ammonia,
+            HydrogenSulfide,
+            Sulfur,
+            Hydrogen,
+            CarbonMonoxide,
+            Methane,
+        ]
+        .into_iter()
+        .map(|fuel| OxidationTarget {
+            fuel,
+            numerator: 1,
+            denominator: 1,
+        })
+        .collect(),
         OxidationDomain {
             temperature_k: [500.0, 2000.0],
             ammonia_destruction_temperature_k: 1523.15,
@@ -102,10 +110,14 @@ fn furnace(layout: &ComponentLayout) -> OxidationCard {
     .unwrap()
 }
 
-fn stream(layout: &ComponentLayout, rows: &[(ComponentIx, i64, i16)], joules: i64) -> ProcessStream {
-    let rows = rows.iter().map(|&(ix, umol, carry_nmol)| {
-        (ix, MaterialAmount::Species { umol, carry_nmol })
-    });
+fn stream(
+    layout: &ComponentLayout,
+    rows: &[(ComponentIx, i64, i16)],
+    joules: i64,
+) -> ProcessStream {
+    let rows = rows
+        .iter()
+        .map(|&(ix, umol, carry_nmol)| (ix, MaterialAmount::Species { umol, carry_nmol }));
     ProcessStream {
         inventory: StreamInventory::new(layout, rows, []).unwrap(),
         enthalpy: TotalEnthalpy::compose(
@@ -130,7 +142,10 @@ fn audited(layout: &ComponentLayout, trim: u16, inputs: [ProcessStream; 2]) -> A
     assert_eq!(output.outlets.len(), 2);
     assert!(output.sinks.is_empty() && output.closing_holdup.is_empty());
     assert!(output.reaction_extents.is_empty() && output.trace_extents_nmol.is_empty());
-    assert_eq!((output.heat_into_unit_j, output.shaft_work_by_unit_j), (0, 0));
+    assert_eq!(
+        (output.heat_into_unit_j, output.shaft_work_by_unit_j),
+        (0, 0)
+    );
     let weights = AtomicWeights::new(
         Digest32::of("claus-air-weights", b"integers"),
         &[
@@ -176,27 +191,42 @@ fn nominal_air_destroys_ammonia_and_leaves_two_h2s_per_so2_at_furnace_capacity()
     let air = stream(&l, &[(O2, 30, 0), (N2, 120, 0)], 80);
     let run = audited(&l, 100, [wet_gas(&l), air.clone()]);
     assert_eq!((run.ammonia_oxygen_umol, run.sulfur_oxygen_umol), (6, 9));
-    assert_eq!((run.supplied_oxygen_umol, run.furnace_oxygen_umol), (30, 15));
+    assert_eq!(
+        (run.supplied_oxygen_umol, run.furnace_oxygen_umol),
+        (30, 15)
+    );
     let mixed = &run.output.outlets[0];
     assert_eq!(mixed.flow_enthalpy_on(reference()), Ok(-260));
-    assert_eq!(run.output.outlets[1], stream(&l, &[(O2, 15, 0), (N2, 60, 0)], 40));
+    assert_eq!(
+        run.output.outlets[1],
+        stream(&l, &[(O2, 15, 0), (N2, 60, 0)], 40)
+    );
     assert_eq!(run.output.apportionment_receipts.len(), 3);
 
     // 8 NH3 consume 6 O2 first. The remaining 9 O2 oxidize exactly 6 of 18 H2S.
     let furnace = furnace(&l);
     let burnt = furnace.run(&l, &mixed.inventory, 1600.0).unwrap();
-    let expected = stream(&l, &[(H2S, 12, 0), (SO2, 6, 0), (WATER, 22, 0), (N2, 64, 0)], 0);
+    let expected = stream(
+        &l,
+        &[(H2S, 12, 0), (SO2, 6, 0), (WATER, 22, 0), (N2, 64, 0)],
+        0,
+    );
     assert_eq!(burnt.effluent, expected.inventory);
     assert_eq!(burnt.report.oxygen_consumed_nmol, 15_000);
 
     // One more nmol of water cannot be hidden in either a dry basis or the bypass.
     let wetter = stream(&l, &[(H2S, 18, 0), (NH3, 8, 0), (WATER, 4, 1)], -300);
     let run = audited(&l, 100, [wetter, air]);
-    let error = furnace.run(&l, &run.output.outlets[0].inventory, 1600.0).unwrap_err();
-    assert_eq!(error, OxidationError::CapacityExceeded {
-        actual_nmol: 105_001,
-        maximum_nmol: 105_000,
-    });
+    let error = furnace
+        .run(&l, &run.output.outlets[0].inventory, 1600.0)
+        .unwrap_err();
+    assert_eq!(
+        error,
+        OxidationError::CapacityExceeded {
+            actual_nmol: 105_001,
+            maximum_nmol: 105_000,
+        }
+    );
     assert_eq!(error.refusal_code(), Some(111));
 }
 
@@ -208,9 +238,15 @@ fn scarce_air_exposes_ammonia_slip_and_cannot_create_sulfur_dioxide() {
     assert_eq!((run.ammonia_oxygen_umol, run.sulfur_oxygen_umol), (6, 9));
     assert_eq!((run.supplied_oxygen_umol, run.furnace_oxygen_umol), (3, 3));
     assert_eq!(run.output.outlets[1], stream(&l, &[], 0));
-    let burnt = furnace(&l).run(&l, &run.output.outlets[0].inventory, 1600.0).unwrap();
+    let burnt = furnace(&l)
+        .run(&l, &run.output.outlets[0].inventory, 1600.0)
+        .unwrap();
     assert!(burnt.report.oxygen_limited);
-    let expected = stream(&l, &[(H2S, 18, 0), (NH3, 4, 0), (WATER, 10, 0), (N2, 14, 0)], 0);
+    let expected = stream(
+        &l,
+        &[(H2S, 18, 0), (NH3, 4, 0), (WATER, 10, 0), (N2, 14, 0)],
+        0,
+    );
     assert_eq!(burnt.effluent, expected.inventory);
 
     for supply in [stream(&l, &[], 0), stream(&l, &[(N2, 12, -7)], -3)] {
@@ -234,7 +270,10 @@ fn sulfur_trim_respects_whole_extents_and_never_scales_the_ammonia_budget() {
     let gas = stream(&l, &[(H2S, 12, -1), (NH3, 8, -1)], -5);
     let run = audited(&l, 100, [gas, air]);
     assert_eq!((run.ammonia_oxygen_umol, run.sulfur_oxygen_umol), (3, 3));
-    assert_eq!(run.output.outlets[1], stream(&l, &[(O2, 34, 0), (N2, 136, 170)], -34));
+    assert_eq!(
+        run.output.outlets[1],
+        stream(&l, &[(O2, 34, 0), (N2, 136, 170)], -34)
+    );
 }
 
 #[test]
@@ -244,7 +283,10 @@ fn invalid_roles_and_stale_layouts_cannot_reinterpret_the_air_budget() {
         AirTrimKernel::new(&l, source(), ROLES, 301).unwrap_err(),
         AirTrimError::InvalidTrim
     );
-    let wrong = AirTrimSpecies { oxygen: SO2, ..ROLES };
+    let wrong = AirTrimSpecies {
+        oxygen: SO2,
+        ..ROLES
+    };
     assert_eq!(
         AirTrimKernel::new(&l, source(), wrong, 100).unwrap_err(),
         AirTrimError::WrongSpecies(SO2)
@@ -270,15 +312,29 @@ fn invalid_feeds_are_refused_before_any_material_can_be_routed() {
         (
             stream(&l, &[(SO2, 1, 0)], 0),
             stream(&l, &[], 0),
-            AirTrimError::UnexpectedComponent { inlet: 0, component: SO2 },
+            AirTrimError::UnexpectedComponent {
+                inlet: 0,
+                component: SO2,
+            },
         ),
         (
             wet_gas(&l),
             stream(&l, &[(O2, 10, 0), (WATER, 1, 0)], 0),
-            AirTrimError::UnexpectedComponent { inlet: 1, component: WATER },
+            AirTrimError::UnexpectedComponent {
+                inlet: 1,
+                component: WATER,
+            },
         ),
-        (contaminated, stream(&l, &[], 0), AirTrimError::TraceInventory(0)),
-        (wet_gas(&l), stream(&l, &[(O2, 15, -1)], 0), AirTrimError::FractionalOxygen),
+        (
+            contaminated,
+            stream(&l, &[], 0),
+            AirTrimError::TraceInventory(0),
+        ),
+        (
+            wet_gas(&l),
+            stream(&l, &[(O2, 15, -1)], 0),
+            AirTrimError::FractionalOxygen,
+        ),
     ] {
         let error = kernel.evaluate(&l, &[gas, air], &[]).unwrap_err();
         assert_eq!(error, expected);
@@ -286,6 +342,8 @@ fn invalid_feeds_are_refused_before_any_material_can_be_routed() {
     }
     assert_eq!(
         kernel.evaluate(&l, &[wet_gas(&l), stream(&l, &[], 1)], &[]),
-        Err(AirTrimError::Network(NetworkKernelError::EnergyOnEmptyInlet(1)))
+        Err(AirTrimError::Network(
+            NetworkKernelError::EnergyOnEmptyInlet(1)
+        ))
     );
 }

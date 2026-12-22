@@ -117,7 +117,9 @@ fn signed_carries_and_subquantum_accounts_close_without_negative_children() {
                 [(TraceAccount::Mercury, amount)],
             )
             .unwrap();
-            let result = card.run(&f.layout, &f.weights, std::slice::from_ref(&feed)).unwrap();
+            let result = card
+                .run(&f.layout, &f.weights, std::slice::from_ref(&feed))
+                .unwrap();
             close(&f, &[feed], &result);
             for stream in [
                 &result.effluent,

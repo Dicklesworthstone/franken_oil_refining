@@ -6,8 +6,8 @@
 //! `product_release_authorized` false. No 403 is constructed in tankage.
 
 use crate::{
-    CoverageError, Digest32, ElementQualityReport, ElementQualitySpec, QualityError,
-    ReferenceKind, ReleaseCoverage, SimTimeNs, TankError, TankFarm, TankId, TankService,
+    CoverageError, Digest32, ElementQualityReport, ElementQualitySpec, QualityError, ReferenceKind,
+    ReleaseCoverage, SimTimeNs, TankError, TankFarm, TankId, TankService,
 };
 use forl_types::Encoder;
 
@@ -15,16 +15,46 @@ use forl_types::Encoder;
 pub enum QualityReleaseError {
     Tank(TankError),
     Quality(QualityError),
-    UnsupportedService { tank: TankId, service: TankService },
-    AvailabilityBeforeSample { sampled_at: SimTimeNs, available_at: SimTimeNs },
-    ResultsPending { at: SimTimeNs, available_at: SimTimeNs },
-    BeforeCompletion { at: SimTimeNs, completed_at: SimTimeNs },
-    ConfigurationMismatch { sampled: Digest32, current: Digest32 },
-    StaleGeneration { tank: TankId, sampled: u64, current: u64 },
-    QualityHistoryMismatch { tank: TankId, sampled: Digest32, current: Digest32 },
-    SpecificationMismatch { sampled: Digest32, effective: Digest32 },
-    OffSpecification { report: ElementQualityReport },
-    CurrentOffSpecification { report: ElementQualityReport },
+    UnsupportedService {
+        tank: TankId,
+        service: TankService,
+    },
+    AvailabilityBeforeSample {
+        sampled_at: SimTimeNs,
+        available_at: SimTimeNs,
+    },
+    ResultsPending {
+        at: SimTimeNs,
+        available_at: SimTimeNs,
+    },
+    BeforeCompletion {
+        at: SimTimeNs,
+        completed_at: SimTimeNs,
+    },
+    ConfigurationMismatch {
+        sampled: Digest32,
+        current: Digest32,
+    },
+    StaleGeneration {
+        tank: TankId,
+        sampled: u64,
+        current: u64,
+    },
+    QualityHistoryMismatch {
+        tank: TankId,
+        sampled: Digest32,
+        current: Digest32,
+    },
+    SpecificationMismatch {
+        sampled: Digest32,
+        effective: Digest32,
+    },
+    OffSpecification {
+        report: ElementQualityReport,
+    },
+    CurrentOffSpecification {
+        report: ElementQualityReport,
+    },
     SampleAlreadyReleased(ReferenceKind),
     ZeroCoverage,
     Coverage(CoverageError),
@@ -85,13 +115,27 @@ impl std::fmt::Debug for PendingQualitySample {
 }
 
 impl PendingQualitySample {
-    pub fn id(&self) -> &ReferenceKind { &self.id }
-    pub fn tank(&self) -> &TankId { &self.tank }
-    pub fn sampled_at(&self) -> SimTimeNs { self.sampled_at }
-    pub fn available_at(&self) -> SimTimeNs { self.available_at }
-    pub fn generation(&self) -> u64 { self.generation }
-    pub fn specification_digest(&self) -> Digest32 { self.report.specification_digest() }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn id(&self) -> &ReferenceKind {
+        &self.id
+    }
+    pub fn tank(&self) -> &TankId {
+        &self.tank
+    }
+    pub fn sampled_at(&self) -> SimTimeNs {
+        self.sampled_at
+    }
+    pub fn available_at(&self) -> SimTimeNs {
+        self.available_at
+    }
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+    pub fn specification_digest(&self) -> Digest32 {
+        self.report.specification_digest()
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     /// Complete the modeled analysis at an explicitly supplied simulation time.
     /// A failed completion does not consume the sample. Off-spec results remain
@@ -127,10 +171,18 @@ pub struct CompletedQualitySample {
 }
 
 impl CompletedQualitySample {
-    pub fn sample(&self) -> &PendingQualitySample { &self.sample }
-    pub fn report(&self) -> &ElementQualityReport { &self.sample.report }
-    pub fn completed_at(&self) -> SimTimeNs { self.completed_at }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn sample(&self) -> &PendingQualitySample {
+        &self.sample
+    }
+    pub fn report(&self) -> &ElementQualityReport {
+        &self.sample.report
+    }
+    pub fn completed_at(&self) -> SimTimeNs {
+        self.completed_at
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 /// Native evidence that modeled coverage was installed atomically. This proves
@@ -151,17 +203,39 @@ pub struct ModeledQualityReleaseReceipt {
 }
 
 impl ModeledQualityReleaseReceipt {
-    pub fn at(&self) -> SimTimeNs { self.at }
-    pub fn tank(&self) -> &TankId { &self.tank }
-    pub fn sample_digest(&self) -> Digest32 { self.sample_digest }
-    pub fn decision(&self) -> Digest32 { self.decision }
-    pub fn specification_digest(&self) -> Digest32 { self.specification_digest }
-    pub fn covered_fg(&self) -> u128 { self.covered_fg }
-    pub fn current_quality(&self) -> &ElementQualityReport { &self.current_quality }
-    pub fn before_farm_digest(&self) -> Digest32 { self.before_farm_digest }
-    pub fn after_farm_digest(&self) -> Digest32 { self.after_farm_digest }
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn product_release_authorized(&self) -> bool { false }
+    pub fn at(&self) -> SimTimeNs {
+        self.at
+    }
+    pub fn tank(&self) -> &TankId {
+        &self.tank
+    }
+    pub fn sample_digest(&self) -> Digest32 {
+        self.sample_digest
+    }
+    pub fn decision(&self) -> Digest32 {
+        self.decision
+    }
+    pub fn specification_digest(&self) -> Digest32 {
+        self.specification_digest
+    }
+    pub fn covered_fg(&self) -> u128 {
+        self.covered_fg
+    }
+    pub fn current_quality(&self) -> &ElementQualityReport {
+        &self.current_quality
+    }
+    pub fn before_farm_digest(&self) -> Digest32 {
+        self.before_farm_digest
+    }
+    pub fn after_farm_digest(&self) -> Digest32 {
+        self.after_farm_digest
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn product_release_authorized(&self) -> bool {
+        false
+    }
 }
 
 impl TankFarm<'_> {
@@ -177,29 +251,38 @@ impl TankFarm<'_> {
         sample_id: ReferenceKind,
         specification: &ElementQualitySpec,
     ) -> Result<PendingQualitySample, QualityReleaseError> {
-        let stock = self.tank(tank)
+        let stock = self
+            .tank(tank)
             .ok_or_else(|| QualityReleaseError::Tank(TankError::UnknownTank(tank.clone())))?;
-        if !matches!(stock.spec().service, TankService::Product | TankService::Blend) {
+        if !matches!(
+            stock.spec().service,
+            TankService::Product | TankService::Blend
+        ) {
             return Err(QualityReleaseError::UnsupportedService {
-                tank: tank.clone(), service: stock.spec().service,
+                tank: tank.clone(),
+                service: stock.spec().service,
             });
         }
         if let Some(previous) = stock.last_changed_at()
             && at < previous
         {
             return Err(QualityReleaseError::Tank(TankError::TimeWentBackwards {
-                tank: tank.clone(), previous, at,
+                tank: tank.clone(),
+                previous,
+                at,
             }));
         }
         if available_at < at {
             return Err(QualityReleaseError::AvailabilityBeforeSample {
-                sampled_at: at, available_at,
+                sampled_at: at,
+                available_at,
             });
         }
         if self.quality_releases.contains_key(&sample_id) {
             return Err(QualityReleaseError::SampleAlreadyReleased(sample_id));
         }
-        let report = specification.evaluate(self.layout, self.weights, stock.inventory())
+        let report = specification
+            .evaluate(self.layout, self.weights, stock.inventory())
             .map_err(QualityReleaseError::Quality)?;
         let mut bytes = Encoder::new();
         bytes.field(sample_id.as_str().as_bytes());
@@ -246,43 +329,56 @@ impl TankFarm<'_> {
         let sample = &completed.sample;
         if at < completed.completed_at {
             return Err(QualityReleaseError::BeforeCompletion {
-                at, completed_at: completed.completed_at,
+                at,
+                completed_at: completed.completed_at,
             });
         }
         if sample.configuration != self.configuration_digest() {
             return Err(QualityReleaseError::ConfigurationMismatch {
-                sampled: sample.configuration, current: self.configuration_digest(),
+                sampled: sample.configuration,
+                current: self.configuration_digest(),
             });
         }
         if self.quality_releases.contains_key(&sample.id) {
-            return Err(QualityReleaseError::SampleAlreadyReleased(sample.id.clone()));
+            return Err(QualityReleaseError::SampleAlreadyReleased(
+                sample.id.clone(),
+            ));
         }
-        let stock = self.tank(&sample.tank)
-            .ok_or_else(|| QualityReleaseError::Tank(TankError::UnknownTank(sample.tank.clone())))?;
+        let stock = self.tank(&sample.tank).ok_or_else(|| {
+            QualityReleaseError::Tank(TankError::UnknownTank(sample.tank.clone()))
+        })?;
         if let Some(previous) = stock.last_changed_at()
             && at < previous
         {
             return Err(QualityReleaseError::Tank(TankError::TimeWentBackwards {
-                tank: sample.tank.clone(), previous, at,
+                tank: sample.tank.clone(),
+                previous,
+                at,
             }));
         }
         if !sample.report.passed() {
-            return Err(QualityReleaseError::OffSpecification { report: sample.report.clone() });
+            return Err(QualityReleaseError::OffSpecification {
+                report: sample.report.clone(),
+            });
         }
         if sample.generation != stock.generation() {
             return Err(QualityReleaseError::StaleGeneration {
-                tank: sample.tank.clone(), sampled: sample.generation, current: stock.generation(),
+                tank: sample.tank.clone(),
+                sampled: sample.generation,
+                current: stock.generation(),
             });
         }
         if sample.quality_history != stock.quality_history_digest() {
             return Err(QualityReleaseError::QualityHistoryMismatch {
-                tank: sample.tank.clone(), sampled: sample.quality_history,
+                tank: sample.tank.clone(),
+                sampled: sample.quality_history,
                 current: stock.quality_history_digest(),
             });
         }
         if sample.specification_digest() != effective_specification.digest() {
             return Err(QualityReleaseError::SpecificationMismatch {
-                sampled: sample.specification_digest(), effective: effective_specification.digest(),
+                sampled: sample.specification_digest(),
+                effective: effective_specification.digest(),
             });
         }
         if covered_fg == 0 {
@@ -295,12 +391,18 @@ impl TankFarm<'_> {
             .evaluate(self.layout, self.weights, stock.inventory())
             .map_err(QualityReleaseError::Quality)?;
         if !current_quality.passed() {
-            return Err(QualityReleaseError::CurrentOffSpecification { report: current_quality });
+            return Err(QualityReleaseError::CurrentOffSpecification {
+                report: current_quality,
+            });
         }
         let coverage = ReleaseCoverage::new(
-            sample.tank.clone(), stock.generation(), effective_specification.digest(),
-            covered_fg, stock.mass_fg(),
-        ).map_err(QualityReleaseError::Coverage)?;
+            sample.tank.clone(),
+            stock.generation(),
+            effective_specification.digest(),
+            covered_fg,
+            stock.mass_fg(),
+        )
+        .map_err(QualityReleaseError::Coverage)?;
         let mut candidate = stock.clone();
         candidate.coverage = Some(coverage);
         candidate.modeled_specification = Some(effective_specification.clone());

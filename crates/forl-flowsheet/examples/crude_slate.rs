@@ -21,7 +21,10 @@ use forl_unitops::coker::DelayedCokerL1Card;
 use forl_unitops::coker::parcel::{CokerOperation, CokerParcelRun};
 use forl_unitops::slate::CrudeParcel;
 
-pub const TARGET: ProductLimits = ProductLimits { sulfur_ppbw: 12_300_000, nitrogen_ppbw: 700_000 };
+pub const TARGET: ProductLimits = ProductLimits {
+    sulfur_ppbw: 12_300_000,
+    nitrogen_ppbw: 700_000,
+};
 // Name, charged hydrogen and fresh active MEA (both in µmol).
 const MODES: [(&str, i64, i64); 2] = [("lean", 1_500_000, 50_000), ("deep", 2_500_000, 100_000)];
 
@@ -49,7 +52,9 @@ pub struct Grade {
 }
 
 impl Grade {
-    pub fn inputs(&self) -> Inputs<'_> { (&self.parcel, &self.book) }
+    pub fn inputs(&self) -> Inputs<'_> {
+        (&self.parcel, &self.book)
+    }
 
     pub fn requote(&self) -> Result<RouteBook, PlanError> {
         offers(&self.parcel, &self.treating, &self.coker, self.prices)
@@ -64,7 +69,10 @@ impl Grade {
 }
 
 fn offers(
-    parcel: &CrudeParcel, cases: &[train::Case; 2], coker: &CokerParcelRun, deck: PriceDeck,
+    parcel: &CrudeParcel,
+    cases: &[train::Case; 2],
+    coker: &CokerParcelRun,
+    deck: PriceDeck,
 ) -> Result<RouteBook, PlanError> {
     let mut treating = Vec::new();
     for (case, (name, hydrogen, _)) in cases.iter().zip(MODES) {
@@ -75,7 +83,9 @@ fn offers(
             name: name.into(),
             parcel: parcel.digest(),
             physical: case.plant.receipt.digest(),
-            oil: case.parcel_oil(parcel, TARGET).map_err(|_| PlanError::StaleParcel)?,
+            oil: case
+                .parcel_oil(parcel, TARGET)
+                .map_err(|_| PlanError::StaleParcel)?,
             limits: TARGET,
             hydrogen_nmol: i128::from(hydrogen) * 1000,
             amine_nmol: case.nmol("AMINE", 1, train::MEA),
@@ -85,9 +95,11 @@ fn offers(
         treating.push(deck.treat(parcel, point)?);
     }
     let bottoms = deck.bottoms(parcel, coker)?;
-    RouteBook::new(parcel, deck.digest(), vec![
-        treating.clone(), bottoms.clone(), treating, bottoms,
-    ])
+    RouteBook::new(
+        parcel,
+        deck.digest(),
+        vec![treating.clone(), bottoms.clone(), treating, bottoms],
+    )
 }
 
 pub fn grade(heavy: bool) -> Grade {
@@ -97,22 +109,35 @@ pub fn grade(heavy: bool) -> Grade {
 pub fn prepare(heavy: bool, revision: u8, prices: PriceDeck) -> Grade {
     let parcel = assays::parcel_at(heavy, revision);
     let treating = MODES.map(|(_, hydrogen_umol, amine)| {
-        let s = train::Settings { hydrogen_umol, ..train::Settings::default() };
+        let s = train::Settings {
+            hydrogen_umol,
+            ..train::Settings::default()
+        };
         train::run_polished(&parcel, s, amine).unwrap()
     });
-    let coker = DelayedCokerL1Card::default().process_bottoms(
-        &parcel, &train::atomic_weights(), CokerOperation {
-            duration: SimDurationNs(3_600_000_000_000),
-            ccr_wt_pct: if heavy { 20.0 } else { 12.0 },
-            fot_k: 769.15,
-            drum_pressure_barg: 1.5,
-            recycle_frac: 0.10,
-            drum_pairs: 2,
-            fill_hours: 16,
-        },
-    ).unwrap();
+    let coker = DelayedCokerL1Card::default()
+        .process_bottoms(
+            &parcel,
+            &train::atomic_weights(),
+            CokerOperation {
+                duration: SimDurationNs(3_600_000_000_000),
+                ccr_wt_pct: if heavy { 20.0 } else { 12.0 },
+                fot_k: 769.15,
+                drum_pressure_barg: 1.5,
+                recycle_frac: 0.10,
+                drum_pairs: 2,
+                fill_hours: 16,
+            },
+        )
+        .unwrap();
     let book = offers(&parcel, &treating, &coker, prices).unwrap();
-    Grade { parcel, treating, coker, book, prices }
+    Grade {
+        parcel,
+        treating,
+        coker,
+        book,
+        prices,
+    }
 }
 
 pub fn study() -> ReliefStudy {
@@ -128,13 +153,26 @@ pub fn study() -> ReliefStudy {
             (FuelOilFg, 2_000_000_000_000_000_000),
         ]),
     };
-    ReliefStudy::new(limits, Loads::from([
-        (HydrogenNmol, 2_000_000_000), (AmineNmol, 100_000_000), (SulfurNmol, 200_000_000),
-    ]), Loads::from([(CokerFeedFg, 701_100_000_000_000_000)])).unwrap()
+    ReliefStudy::new(
+        limits,
+        Loads::from([
+            (HydrogenNmol, 2_000_000_000),
+            (AmineNmol, 100_000_000),
+            (SulfurNmol, 200_000_000),
+        ]),
+        Loads::from([(CokerFeedFg, 701_100_000_000_000_000)]),
+    )
+    .unwrap()
 }
 
 fn names<'a>(grade: &'a Grade, choices: &[usize]) -> Vec<&'a str> {
-    grade.book.blocks().iter().zip(choices).map(|(block, &i)| block[i].name.as_str()).collect()
+    grade
+        .book
+        .blocks()
+        .iter()
+        .zip(choices)
+        .map(|(block, &i)| block[i].name.as_str())
+        .collect()
 }
 
 fn main() {
@@ -142,20 +180,46 @@ fn main() {
     let heavy = grade(true);
     let study = study();
     let mut meter = train::Meter(100_000);
-    let result = study.compare(light.inputs(), heavy.inputs(), &mut meter).unwrap();
+    let result = study
+        .compare(light.inputs(), heavy.inputs(), &mut meter)
+        .unwrap();
     println!("synthetic=true gate_eligible=false two_lots=true");
     for (name, grade, sulfur, bottoms) in [
-        ("light-sweet", &light, &result.sulfur.light, &result.bottoms.light),
-        ("heavy-sour", &heavy, &result.sulfur.heavy, &result.bottoms.heavy),
+        (
+            "light-sweet",
+            &light,
+            &result.sulfur.light,
+            &result.bottoms.light,
+        ),
+        (
+            "heavy-sour",
+            &heavy,
+            &result.sulfur.heavy,
+            &result.bottoms.heavy,
+        ),
     ] {
-        println!("{name} base={:?} contribution_micro_usd={} used={:?}",
-            names(grade, &sulfur.base.choices), sulfur.base.value_micro_usd, sulfur.base.used);
+        println!(
+            "{name} base={:?} contribution_micro_usd={} used={:?}",
+            names(grade, &sulfur.base.choices),
+            sulfur.base.value_micro_usd,
+            sulfur.base.used
+        );
         let base = settlement::settle(grade, study.limits(), &sulfur.base).unwrap();
         let proof = relaxation::certify(
-            &grade.parcel, &grade.book, study.limits(), &sulfur.base, 512, &mut meter,
-        ).unwrap();
-        println!("  whole_lot_loss_micro_usd={}/{} proof_nodes={}",
-            proof.loss().num(), proof.loss().den(), proof.nodes());
+            &grade.parcel,
+            &grade.book,
+            study.limits(),
+            &sulfur.base,
+            512,
+            &mut meter,
+        )
+        .unwrap();
+        println!(
+            "  whole_lot_loss_micro_usd={}/{} proof_nodes={}",
+            proof.loss().num(),
+            proof.loss().den(),
+            proof.nodes()
+        );
         println!("  base products {base:?}");
         for (arm, group, pair) in [
             ("sulfur", Group::SulfurChain, sulfur),
@@ -164,25 +228,55 @@ fn main() {
             let limits = study.relieved_limits(group).unwrap();
             let actual = settlement::settle(grade, &limits, &pair.relieved).unwrap();
             relaxation::certify(
-                &grade.parcel, &grade.book, &limits, &pair.relieved, 512, &mut meter,
-            ).unwrap();
-            println!("  {arm} on_spec_oil_fg={} saleable_s_nmol={} stack_so2_fg={}",
-                actual.on_spec_oil_fg, actual.marketable_s_nmol, actual.stack_so2_fg());
-            println!("  {arm} tight={:?} relieved={:?} gain_micro_usd={}",
-                pair.binding, names(grade, &pair.relieved.choices), pair.gain_micro_usd);
+                &grade.parcel,
+                &grade.book,
+                &limits,
+                &pair.relieved,
+                512,
+                &mut meter,
+            )
+            .unwrap();
+            println!(
+                "  {arm} on_spec_oil_fg={} saleable_s_nmol={} stack_so2_fg={}",
+                actual.on_spec_oil_fg,
+                actual.marketable_s_nmol,
+                actual.stack_so2_fg()
+            );
+            println!(
+                "  {arm} tight={:?} relieved={:?} gain_micro_usd={}",
+                pair.binding,
+                names(grade, &pair.relieved.choices),
+                pair.gain_micro_usd
+            );
         }
     }
-    println!("both_gains_increase_with_binding_evidence={}", result.supports_swap());
+    println!(
+        "both_gains_increase_with_binding_evidence={}",
+        result.supports_swap()
+    );
     // Half of each upgrade has a continuous value but cannot complete
     // either physical operation on a whole charge.
     let mut partial = study.limits().clone();
     partial.capacity.insert(HydrogenNmol, 3_500_000_000);
     partial.capacity.insert(AmineNmol, 125_000_000);
-    partial.capacity.insert(CokerFeedFg, heavy.coker.feed_fg() * 3 / 2);
+    partial
+        .capacity
+        .insert(CokerFeedFg, heavy.coker.feed_fg() * 3 / 2);
     let whole = heavy.book.solve(&partial, &mut meter).unwrap();
     let proof = relaxation::certify(
-        &heavy.parcel, &heavy.book, &partial, &whole, 512, &mut meter,
-    ).unwrap();
-    println!("half_upgrades whole_micro_usd={} unattainable_micro_usd={}/{} proof_nodes={}",
-        whole.value_micro_usd, proof.loss().num(), proof.loss().den(), proof.nodes());
+        &heavy.parcel,
+        &heavy.book,
+        &partial,
+        &whole,
+        512,
+        &mut meter,
+    )
+    .unwrap();
+    println!(
+        "half_upgrades whole_micro_usd={} unattainable_micro_usd={}/{} proof_nodes={}",
+        whole.value_micro_usd,
+        proof.loss().num(),
+        proof.loss().den(),
+        proof.nodes()
+    );
 }

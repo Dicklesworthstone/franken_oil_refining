@@ -9,8 +9,8 @@ use crate::{
     ExactApportioner, RecipientWeight, ReferenceKind, SimTimeNs, TankFarm, TankId,
 };
 use forl_stream::blend::{
-    BlendError as BlendRuleError, BlendGrade, BlendInput, BlendQuality,
-    CharacterizedSplitError, CharacterizedStock, GradeAssessment, RefutasCard,
+    BlendError as BlendRuleError, BlendGrade, BlendInput, BlendQuality, CharacterizedSplitError,
+    CharacterizedStock, GradeAssessment, RefutasCard,
 };
 use forl_types::Encoder;
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,8 +18,15 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug)]
 pub enum TankProfileError {
     UnknownTank(TankId),
-    WrongTank { expected: TankId, actual: TankId },
-    StaleGeneration { tank: TankId, expected: u64, actual: u64 },
+    WrongTank {
+        expected: TankId,
+        actual: TankId,
+    },
+    StaleGeneration {
+        tank: TankId,
+        expected: u64,
+        actual: u64,
+    },
     Stock(BlendRuleError),
 }
 
@@ -49,9 +56,11 @@ impl TankBlendProfile {
         tank: &TankId,
         stock: CharacterizedStock,
     ) -> Result<Self, TankProfileError> {
-        let physical = farm.tank(tank)
+        let physical = farm
+            .tank(tank)
             .ok_or_else(|| TankProfileError::UnknownTank(tank.clone()))?;
-        stock.check_binding(farm.layout, farm.weights, physical.inventory())
+        stock
+            .check_binding(farm.layout, farm.weights, physical.inventory())
             .map_err(TankProfileError::Stock)?;
         let mut bytes = Encoder::new();
         bytes.field(tank.as_str().as_bytes());
@@ -61,29 +70,45 @@ impl TankBlendProfile {
             tank: tank.clone(),
             generation: physical.generation(),
             stock,
-            digest: Digest32::of("forl.tankage.blend-profile.provisional.v1", &bytes.into_bytes()),
+            digest: Digest32::of(
+                "forl.tankage.blend-profile.provisional.v1",
+                &bytes.into_bytes(),
+            ),
         })
     }
 
-    pub fn tank(&self) -> &TankId { &self.tank }
-    pub fn generation(&self) -> u64 { self.generation }
-    pub fn stock(&self) -> &CharacterizedStock { &self.stock }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn tank(&self) -> &TankId {
+        &self.tank
+    }
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+    pub fn stock(&self) -> &CharacterizedStock {
+        &self.stock
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     pub fn check(&self, farm: &TankFarm<'_>, tank: &TankId) -> Result<(), TankProfileError> {
         if &self.tank != tank {
             return Err(TankProfileError::WrongTank {
-                expected: tank.clone(), actual: self.tank.clone(),
+                expected: tank.clone(),
+                actual: self.tank.clone(),
             });
         }
-        let physical = farm.tank(tank)
+        let physical = farm
+            .tank(tank)
             .ok_or_else(|| TankProfileError::UnknownTank(tank.clone()))?;
         if self.generation != physical.generation() {
             return Err(TankProfileError::StaleGeneration {
-                tank: tank.clone(), expected: physical.generation(), actual: self.generation,
+                tank: tank.clone(),
+                expected: physical.generation(),
+                actual: self.generation,
             });
         }
-        self.stock.check_binding(farm.layout, farm.weights, physical.inventory())
+        self.stock
+            .check_binding(farm.layout, farm.weights, physical.inventory())
             .map_err(TankProfileError::Stock)
     }
 }
@@ -100,7 +125,10 @@ pub enum CharacterizedBlendError<E> {
     InvalidProfileAllocation(TankId),
     InvalidInputIdentity,
     Rule(BlendRuleError),
-    OffSpecification { quality: BlendQuality, assessment: GradeAssessment },
+    OffSpecification {
+        quality: BlendQuality,
+        assessment: GradeAssessment,
+    },
 }
 
 impl<E: std::fmt::Debug> std::fmt::Display for CharacterizedBlendError<E> {
@@ -124,7 +152,9 @@ pub struct CharacterizedBlendOutcome<R> {
 }
 
 impl<R> CharacterizedBlendOutcome<R> {
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 impl TankFarm<'_> {
@@ -150,51 +180,82 @@ impl TankFarm<'_> {
     ) -> Result<CharacterizedBlendOutcome<A::Receipt>, CharacterizedBlendError<A::Error>> {
         let required: BTreeSet<_> = draws.iter().map(|draw| draw.source.clone()).collect();
         for source in &required {
-            let profile = source_profiles.get(source)
+            let profile = source_profiles
+                .get(source)
                 .ok_or_else(|| CharacterizedBlendError::MissingSourceProfile(source.clone()))?;
-            profile.check(self, source).map_err(CharacterizedBlendError::Profile)?;
+            profile
+                .check(self, source)
+                .map_err(CharacterizedBlendError::Profile)?;
         }
         for source in source_profiles.keys() {
             if !required.contains(source) {
-                return Err(CharacterizedBlendError::UnexpectedSourceProfile(source.clone()));
+                return Err(CharacterizedBlendError::UnexpectedSourceProfile(
+                    source.clone(),
+                ));
             }
         }
         let destination_tank = self.tank(destination).ok_or_else(|| {
             CharacterizedBlendError::Profile(TankProfileError::UnknownTank(destination.clone()))
         })?;
         match (destination_tank.mass_fg() > 0, heel_profile) {
-            (true, None) => return Err(CharacterizedBlendError::MissingHeelProfile(destination.clone())),
-            (false, Some(_)) => return Err(CharacterizedBlendError::UnexpectedHeelProfile(destination.clone())),
-            (_, Some(profile)) => profile.check(self, destination).map_err(CharacterizedBlendError::Profile)?,
+            (true, None) => {
+                return Err(CharacterizedBlendError::MissingHeelProfile(
+                    destination.clone(),
+                ));
+            }
+            (false, Some(_)) => {
+                return Err(CharacterizedBlendError::UnexpectedHeelProfile(
+                    destination.clone(),
+                ));
+            }
+            (_, Some(profile)) => profile
+                .check(self, destination)
+                .map_err(CharacterizedBlendError::Profile)?,
             (false, None) => {}
         }
 
         let mut staged = self.clone();
-        let physical = staged.blend(destination, at, draws, specification, allocator)
+        let physical = staged
+            .blend(destination, at, draws, specification, allocator)
             .map_err(CharacterizedBlendError::Physical)?;
         let mut moved_profiles = Vec::with_capacity(physical.withdrawals.len());
         let mut remaining_profiles = BTreeMap::new();
         let mut profile_allocation_receipts = BTreeMap::new();
         let mut derivations = Vec::with_capacity(physical.withdrawals.len());
         for (draw, withdrawal) in physical.receipt.draws().iter().zip(&physical.withdrawals) {
-            let profile = source_profiles.get(&draw.source)
-                .ok_or_else(|| CharacterizedBlendError::MissingSourceProfile(draw.source.clone()))?;
+            let profile = source_profiles.get(&draw.source).ok_or_else(|| {
+                CharacterizedBlendError::MissingSourceProfile(draw.source.clone())
+            })?;
             let recipients = [
-                RecipientWeight { component: ComponentIx(0), weight: draw.fraction.retained_weight() },
-                RecipientWeight { component: ComponentIx(1), weight: draw.fraction.withdraw_weight() },
+                RecipientWeight {
+                    component: ComponentIx(0),
+                    weight: draw.fraction.retained_weight(),
+                },
+                RecipientWeight {
+                    component: ComponentIx(1),
+                    weight: draw.fraction.withdraw_weight(),
+                },
             ];
-            let split = profile.stock.split(self.layout, self.weights, allocator, &recipients)
+            let split = profile
+                .stock
+                .split(self.layout, self.weights, allocator, &recipients)
                 .map_err(CharacterizedBlendError::Split)?;
             let split_digest = split.digest;
             let mut children = split.children.into_iter();
-            let (retained_id, retained) = children.next()
-                .ok_or_else(|| CharacterizedBlendError::InvalidProfileAllocation(draw.source.clone()))?;
-            let (moved_id, moved) = children.next()
-                .ok_or_else(|| CharacterizedBlendError::InvalidProfileAllocation(draw.source.clone()))?;
-            if retained_id != ComponentIx(0) || moved_id != ComponentIx(1) || children.next().is_some()
+            let (retained_id, retained) = children.next().ok_or_else(|| {
+                CharacterizedBlendError::InvalidProfileAllocation(draw.source.clone())
+            })?;
+            let (moved_id, moved) = children.next().ok_or_else(|| {
+                CharacterizedBlendError::InvalidProfileAllocation(draw.source.clone())
+            })?;
+            if retained_id != ComponentIx(0)
+                || moved_id != ComponentIx(1)
+                || children.next().is_some()
                 || moved.inventory() != withdrawal.contents.inventory()
             {
-                return Err(CharacterizedBlendError::InvalidProfileAllocation(draw.source.clone()));
+                return Err(CharacterizedBlendError::InvalidProfileAllocation(
+                    draw.source.clone(),
+                ));
             }
             let remaining = TankBlendProfile::new(&staged, &draw.source, retained)
                 .map_err(CharacterizedBlendError::Profile)?;
@@ -203,7 +264,8 @@ impl TankFarm<'_> {
             profile_allocation_receipts.insert(draw.source.clone(), split.receipts);
             moved_profiles.push(moved);
         }
-        let mut inputs = Vec::with_capacity(moved_profiles.len() + usize::from(heel_profile.is_some()));
+        let mut inputs =
+            Vec::with_capacity(moved_profiles.len() + usize::from(heel_profile.is_some()));
         if let Some(heel) = heel_profile {
             inputs.push(BlendInput {
                 id: ReferenceKind::parse("tank-blend-heel")
@@ -218,12 +280,16 @@ impl TankFarm<'_> {
                 stock,
             });
         }
-        let blended = card.blend(self.layout, self.weights, &inputs)
+        let blended = card
+            .blend(self.layout, self.weights, &inputs)
             .map_err(CharacterizedBlendError::Rule)?;
-        let assessment = grade.evaluate(&blended.quality).map_err(CharacterizedBlendError::Rule)?;
+        let assessment = grade
+            .evaluate(&blended.quality)
+            .map_err(CharacterizedBlendError::Rule)?;
         if !assessment.passed() {
             return Err(CharacterizedBlendError::OffSpecification {
-                quality: blended.quality, assessment,
+                quality: blended.quality,
+                assessment,
             });
         }
         let destination_profile = TankBlendProfile::new(&staged, destination, blended.stock)
@@ -237,7 +303,10 @@ impl TankFarm<'_> {
         bytes.field(assessment.digest().as_bytes());
         bytes.field(destination_profile.digest().as_bytes());
         match heel_profile {
-            Some(heel) => { bytes.field(&[1]); bytes.field(heel.digest().as_bytes()); }
+            Some(heel) => {
+                bytes.field(&[1]);
+                bytes.field(heel.digest().as_bytes());
+            }
             None => bytes.field(&[0]),
         }
         bytes.field(&(derivations.len() as u64).to_le_bytes());
@@ -247,12 +316,20 @@ impl TankFarm<'_> {
             bytes.field(split.as_bytes());
             bytes.field(remaining_profiles[&source].digest().as_bytes());
         }
-        let digest = Digest32::of("forl.tankage.characterized-blend.provisional.v1", &bytes.into_bytes());
+        let digest = Digest32::of(
+            "forl.tankage.characterized-blend.provisional.v1",
+            &bytes.into_bytes(),
+        );
         // Publication follows every fallible physical and property operation.
         *self = staged;
         Ok(CharacterizedBlendOutcome {
-            physical, quality: blended.quality, assessment, destination_profile,
-            remaining_profiles, profile_allocation_receipts, digest,
+            physical,
+            quality: blended.quality,
+            assessment,
+            destination_profile,
+            remaining_profiles,
+            profile_allocation_receipts,
+            digest,
         })
     }
 }

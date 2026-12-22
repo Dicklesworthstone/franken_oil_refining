@@ -7,8 +7,9 @@
 //! The two batch proofs price that displacement without selecting a dual.
 
 use crate::check::{self, Certificate, CheckError};
-use crate::lattice::{BatchOutcome, Projection, ProjectionError, project, project_bounded,
-    project_bounded_seeded};
+use crate::lattice::{
+    BatchOutcome, Projection, ProjectionError, project, project_bounded, project_bounded_seeded,
+};
 use forl_plan::landing::{self, Ledger, Schedule};
 use forl_plan::{Arithmetic, Digest32, ModelError, Problem, Q, WorkMeter, WorkUnits};
 
@@ -35,7 +36,10 @@ pub struct Offer {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Arm { Base, With }
+pub enum Arm {
+    Base,
+    With,
+}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Error {
@@ -51,7 +55,9 @@ pub enum Error {
 }
 
 impl From<Arithmetic> for Error {
-    fn from(error: Arithmetic) -> Self { Self::Arithmetic(error) }
+    fn from(error: Arithmetic) -> Self {
+        Self::Arithmetic(error)
+    }
 }
 
 struct Cases {
@@ -65,10 +71,18 @@ struct Cases {
 impl Offer {
     fn cases(self, original: &Problem) -> Result<Cases, Error> {
         let invalid = Error::InvalidPurchase(self.column);
-        let purchase = original.variables().get(self.column).ok_or_else(|| invalid.clone())?;
-        let full = purchase.upper.filter(|&v| v > Q::ZERO && purchase.lower == Q::ZERO)
+        let purchase = original
+            .variables()
+            .get(self.column)
+            .ok_or_else(|| invalid.clone())?;
+        let full = purchase
+            .upper
+            .filter(|&v| v > Q::ZERO && purchase.lower == Q::ZERO)
             .ok_or(invalid)?;
-        let freight = match self.freight { Freight::Delivered => Q::ZERO, Freight::Fob(q) => q };
+        let freight = match self.freight {
+            Freight::Delivered => Q::ZERO,
+            Freight::Fob(q) => q,
+        };
         if self.quantity <= Q::ZERO || self.risk < Q::ZERO || freight < Q::ZERO {
             return Err(Error::InvalidTerms);
         }
@@ -81,7 +95,9 @@ impl Offer {
             Problem::new(original.context(), vars, original.rows().to_vec()).map_err(Error::Model)
         };
         Ok(Cases {
-            base: fix(Q::ZERO)?, with: fix(full)?, full,
+            base: fix(Q::ZERO)?,
+            with: fix(full)?,
+            full,
             invoice: purchase.profit.mul(full)?.neg()?,
             fees: freight.add(self.risk)?,
         })
@@ -111,9 +127,7 @@ pub struct Valuation {
 
 // Reprice each executed plan on the original model, including its invoice.
 // The conditional certificate alone covers a different box and objective.
-fn repriced(
-    original: &Problem, column: usize, quantity: Q, c: &Certificate,
-) -> Result<Q, Error> {
+fn repriced(original: &Problem, column: usize, quantity: Q, c: &Certificate) -> Result<Q, Error> {
     let exact = vec![Q::ZERO; original.rows().len()];
     let slack = check::inspect(original, c.primal(), &exact).map_err(Error::Check)?;
     if slack.as_slice() != c.slack() || c.primal()[column] != quantity {
@@ -128,7 +142,11 @@ fn repriced(
 
 impl Cases {
     fn price(
-        &self, original: &Problem, offer: Offer, base: &Projection, with: &Projection,
+        &self,
+        original: &Problem,
+        offer: Offer,
+        base: &Projection,
+        with: &Projection,
     ) -> Result<Economics, Error> {
         let before = repriced(original, offer.column, Q::ZERO, base.executed())?;
         let after = repriced(original, offer.column, self.full, with.executed())?;
@@ -150,38 +168,73 @@ impl Cases {
         // base arm reduces the lower bound on the incremental value.
         let low = per_unit(b.lower().sub(a.upper().ok_or(Error::InvalidProof)?)?)?;
         let high = per_unit(b.upper().ok_or(Error::InvalidProof)?.sub(a.lower())?)?;
-        if low > p_star || high < p_star { return Err(Error::InvalidProof); }
+        if low > p_star || high < p_star {
+            return Err(Error::InvalidProof);
+        }
         Ok(Economics {
-            incremental, p_star, quote, headroom, net_gain, relaxation_bounds: [low, high],
+            incremental,
+            p_star,
+            quote,
+            headroom,
+            net_gain,
+            relaxation_bounds: [low, high],
         })
     }
 }
 
 impl Valuation {
-    pub fn original(&self) -> Digest32 { self.original }
-    pub fn offer(&self) -> Offer { self.offer }
-    pub fn base(&self) -> &Projection { &self.base }
-    pub fn with(&self) -> &Projection { &self.with }
+    pub fn original(&self) -> Digest32 {
+        self.original
+    }
+    pub fn offer(&self) -> Offer {
+        self.offer
+    }
+    pub fn base(&self) -> &Projection {
+        &self.base
+    }
+    pub fn with(&self) -> &Projection {
+        &self.with
+    }
     /// Whole-parcel change before the invoice and additional fees.
-    pub fn incremental(&self) -> Q { self.economics.incremental }
+    pub fn incremental(&self) -> Q {
+        self.economics.incremental
+    }
     /// Certified whole-lot break-even per delivered pricing unit.
-    pub fn p_star(&self) -> Q { self.economics.p_star }
-    pub fn quote(&self) -> Q { self.economics.quote }
-    pub fn headroom(&self) -> Q { self.economics.headroom }
+    pub fn p_star(&self) -> Q {
+        self.economics.p_star
+    }
+    pub fn quote(&self) -> Q {
+        self.economics.quote
+    }
+    pub fn headroom(&self) -> Q {
+        self.economics.headroom
+    }
     /// Total change at the quoted price, after all fees.
-    pub fn net_gain(&self) -> Q { self.economics.net_gain }
+    pub fn net_gain(&self) -> Q {
+        self.economics.net_gain
+    }
     /// Strict comparison against no purchase alone.
-    pub fn profitable(&self) -> bool { self.headroom() > Q::ZERO }
+    pub fn profitable(&self) -> bool {
+        self.headroom() > Q::ZERO
+    }
     /// Conservative interval using just the feasible plans and LP bounds.
     /// This excludes uncertainty about prices, yields and assay scenarios.
-    pub fn relaxation_bounds(&self) -> [Q; 2] { self.economics.relaxation_bounds }
+    pub fn relaxation_bounds(&self) -> [Q; 2] {
+        self.economics.relaxation_bounds
+    }
 
     /// Highest signed price tick strictly beating no purchase and the
     /// strongest competing per-unit headroom by the requested margin.
     pub fn price_to(&self, rival: Q, margin: Q, tick: Q) -> Result<Q, Error> {
-        if tick <= Q::ZERO || margin < Q::ZERO { return Err(Error::InvalidTerms); }
+        if tick <= Q::ZERO || margin < Q::ZERO {
+            return Err(Error::InvalidTerms);
+        }
         let boundary = self.p_star().sub(rival.max(Q::ZERO))?.sub(margin)?;
-        let count = boundary.div(tick)?.ceil().checked_sub(1).ok_or(Arithmetic::Overflow)?;
+        let count = boundary
+            .div(tick)?
+            .ceil()
+            .checked_sub(1)
+            .ok_or(Arithmetic::Overflow)?;
         Ok(tick.mul(Q::integer(count))?)
     }
 
@@ -189,12 +242,22 @@ impl Valuation {
     /// original identity also binds the price removed from both objectives.
     /// Verification checks the two complete partitions without re-solving.
     pub fn verify(
-        &self, original: &Problem, steps: &[(usize, Q)], offer: Offer, meter: &mut dyn WorkMeter,
+        &self,
+        original: &Problem,
+        steps: &[(usize, Q)],
+        offer: Offer,
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), Error> {
-        if original.digest() != self.original || self.offer != offer { return Err(Error::Stale); }
+        if original.digest() != self.original || self.offer != offer {
+            return Err(Error::Stale);
+        }
         let cases = offer.cases(original)?;
-        self.base.verify(&cases.base, steps, meter).map_err(|e| Error::Projection(Arm::Base, e))?;
-        self.with.verify(&cases.with, steps, meter).map_err(|e| Error::Projection(Arm::With, e))?;
+        self.base
+            .verify(&cases.base, steps, meter)
+            .map_err(|e| Error::Projection(Arm::Base, e))?;
+        self.with
+            .verify(&cases.with, steps, meter)
+            .map_err(|e| Error::Projection(Arm::With, e))?;
         if self.economics != cases.price(original, offer, &self.base, &self.with)? {
             return Err(Error::InvalidProof);
         }
@@ -206,7 +269,10 @@ impl Valuation {
 /// limit per arm. Failure in either arm produces no valuation. An infeasible
 /// commitment set is distinct from a parcel that cannot be landed or run.
 pub fn evaluate(
-    original: &Problem, steps: &[(usize, Q)], offer: Offer, node_limit: u64,
+    original: &Problem,
+    steps: &[(usize, Q)],
+    offer: Offer,
+    node_limit: u64,
     meter: &mut dyn WorkMeter,
 ) -> Result<Valuation, Error> {
     let cases = offer.cases(original)?;
@@ -215,7 +281,13 @@ pub fn evaluate(
     let with = project(&cases.with, steps, node_limit, meter)
         .map_err(|e| Error::Projection(Arm::With, e))?;
     let economics = cases.price(original, offer, &base, &with)?;
-    Ok(Valuation { original: original.digest(), offer, base, with, economics })
+    Ok(Valuation {
+        original: original.digest(),
+        offer,
+        base,
+        with,
+        economics,
+    })
 }
 
 /// A bounded comparison of the best attainable plans, not just the two
@@ -254,15 +326,17 @@ pub struct BoundedValuation {
 
 impl Cases {
     fn price_bounds(
-        &self, original: &Problem, offer: Offer, base: &BatchOutcome, with: &BatchOutcome,
+        &self,
+        original: &Problem,
+        offer: Offer,
+        base: &BatchOutcome,
+        with: &BatchOutcome,
     ) -> Result<BoundedEconomics, Error> {
         let before = repriced(original, offer.column, Q::ZERO, base.executed())?;
         let after = repriced(original, offer.column, self.full, with.executed())?;
         let a = base.executed().lower();
         let b = with.executed().lower();
-        if a != before || b != after.add(self.invoice)?
-            || base.upper() < a || with.upper() < b
-        {
+        if a != before || b != after.add(self.invoice)? || base.upper() < a || with.upper() < b {
             return Err(Error::InvalidProof);
         }
         // The opposite arm's UPPER bound is essential. Subtracting two
@@ -279,38 +353,70 @@ impl Cases {
         let witness_gain = after.sub(before)?.sub(self.fees)?;
         if headroom[0].mul(offer.quantity)? != net_gain[0]
             || headroom[1].mul(offer.quantity)? != net_gain[1]
-            || net_gain[0] > witness_gain || witness_gain > net_gain[1]
+            || net_gain[0] > witness_gain
+            || witness_gain > net_gain[1]
         {
             return Err(Error::InvalidProof);
         }
-        Ok(BoundedEconomics { incremental, p_star, quote, headroom, net_gain, witness_gain })
+        Ok(BoundedEconomics {
+            incremental,
+            p_star,
+            quote,
+            headroom,
+            net_gain,
+            witness_gain,
+        })
     }
 }
 
 impl BoundedValuation {
-    pub fn original(&self) -> Digest32 { self.original }
-    pub fn offer(&self) -> Offer { self.offer }
-    pub fn base(&self) -> &BatchOutcome { &self.base }
-    pub fn with(&self) -> &BatchOutcome { &self.with }
+    pub fn original(&self) -> Digest32 {
+        self.original
+    }
+    pub fn offer(&self) -> Offer {
+        self.offer
+    }
+    pub fn base(&self) -> &BatchOutcome {
+        &self.base
+    }
+    pub fn with(&self) -> &BatchOutcome {
+        &self.with
+    }
     /// Whole-parcel optimal value change before invoice and additional fees.
-    pub fn incremental_bounds(&self) -> [Q; 2] { self.economics.incremental }
-    pub fn p_star_bounds(&self) -> [Q; 2] { self.economics.p_star }
+    pub fn incremental_bounds(&self) -> [Q; 2] {
+        self.economics.incremental
+    }
+    pub fn p_star_bounds(&self) -> [Q; 2] {
+        self.economics.p_star
+    }
     pub fn exact_p_star(&self) -> Option<Q> {
         let [low, high] = self.p_star_bounds();
         (low == high).then_some(low)
     }
-    pub fn quote(&self) -> Q { self.economics.quote }
-    pub fn headroom_bounds(&self) -> [Q; 2] { self.economics.headroom }
-    pub fn net_gain_bounds(&self) -> [Q; 2] { self.economics.net_gain }
+    pub fn quote(&self) -> Q {
+        self.economics.quote
+    }
+    pub fn headroom_bounds(&self) -> [Q; 2] {
+        self.economics.headroom
+    }
+    pub fn net_gain_bounds(&self) -> [Q; 2] {
+        self.economics.net_gain
+    }
     /// Difference between the two returned dispatches after all fees.
     /// This is not a bound on the difference between the two optima.
-    pub fn witness_gain(&self) -> Q { self.economics.witness_gain }
+    pub fn witness_gain(&self) -> Q {
+        self.economics.witness_gain
+    }
 
     pub fn verdict(&self) -> PurchaseVerdict {
         let [low, high] = self.headroom_bounds();
-        if low > Q::ZERO { PurchaseVerdict::Profitable }
-        else if high <= Q::ZERO { PurchaseVerdict::NotProfitable }
-        else { PurchaseVerdict::Unresolved }
+        if low > Q::ZERO {
+            PurchaseVerdict::Profitable
+        } else if high <= Q::ZERO {
+            PurchaseVerdict::NotProfitable
+        } else {
+            PurchaseVerdict::Unresolved
+        }
     }
 
     /// Highest signed tick certified to beat no purchase and the supplied
@@ -318,21 +424,39 @@ impl BoundedValuation {
     /// value or a certified UPPER bound, never an incumbent estimate.
     /// Use the LOWER break-even endpoint even for an unresolved quote.
     pub fn price_to(&self, rival: Q, margin: Q, tick: Q) -> Result<Q, Error> {
-        if tick <= Q::ZERO || margin < Q::ZERO { return Err(Error::InvalidTerms); }
-        let boundary = self.p_star_bounds()[0].sub(rival.max(Q::ZERO))?.sub(margin)?;
-        let count = boundary.div(tick)?.ceil().checked_sub(1).ok_or(Arithmetic::Overflow)?;
+        if tick <= Q::ZERO || margin < Q::ZERO {
+            return Err(Error::InvalidTerms);
+        }
+        let boundary = self.p_star_bounds()[0]
+            .sub(rival.max(Q::ZERO))?
+            .sub(margin)?;
+        let count = boundary
+            .div(tick)?
+            .ceil()
+            .checked_sub(1)
+            .ok_or(Arithmetic::Overflow)?;
         Ok(tick.mul(Q::integer(count))?)
     }
 
     /// Recheck both original-unit witnesses, their batch membership and
     /// the applicable proofs before reconstructing every interval endpoint.
     pub fn verify(
-        &self, original: &Problem, steps: &[(usize, Q)], offer: Offer, meter: &mut dyn WorkMeter,
+        &self,
+        original: &Problem,
+        steps: &[(usize, Q)],
+        offer: Offer,
+        meter: &mut dyn WorkMeter,
     ) -> Result<(), Error> {
-        if original.digest() != self.original || self.offer != offer { return Err(Error::Stale); }
+        if original.digest() != self.original || self.offer != offer {
+            return Err(Error::Stale);
+        }
         let cases = offer.cases(original)?;
-        self.base.verify(&cases.base, steps, meter).map_err(|e| Error::Projection(Arm::Base, e))?;
-        self.with.verify(&cases.with, steps, meter).map_err(|e| Error::Projection(Arm::With, e))?;
+        self.base
+            .verify(&cases.base, steps, meter)
+            .map_err(|e| Error::Projection(Arm::Base, e))?;
+        self.with
+            .verify(&cases.with, steps, meter)
+            .map_err(|e| Error::Projection(Arm::With, e))?;
         if self.economics != cases.price_bounds(original, offer, &self.base, &self.with)? {
             return Err(Error::InvalidProof);
         }
@@ -349,16 +473,21 @@ impl BoundedValuation {
     /// when reconciling their contribution difference to `witness_gain()`.
     /// This verifies execution of the returned plans, not their optimality.
     pub fn replay_landing(
-        &self, schedule: &Schedule, meter: &mut dyn WorkMeter,
+        &self,
+        schedule: &Schedule,
+        meter: &mut dyn WorkMeter,
     ) -> Result<[Ledger; 2], Error> {
         if !schedule.purchases().contains(&self.offer.column) {
             return Err(Error::InvalidPurchase(self.offer.column));
         }
         self.verify(schedule.problem(), schedule.steps(), self.offer, meter)?;
         let replay = |arm, primal: &[Q], meter: &mut dyn WorkMeter| {
-            meter.charge(WorkUnits(1))
+            meter
+                .charge(WorkUnits(1))
                 .map_err(|stop| Error::Projection(arm, ProjectionError::Stopped(stop)))?;
-            schedule.replay(primal).map_err(|error| Error::Landing(arm, error))
+            schedule
+                .replay(primal)
+                .map_err(|error| Error::Landing(arm, error))
         };
         let base = replay(Arm::Base, self.base.executed().primal(), meter)?;
         let with = replay(Arm::With, self.with.executed().primal(), meter)?;
@@ -366,7 +495,10 @@ impl BoundedValuation {
         // Add back only this optional invoice. Committed cargo invoices and
         // any unloading charges remain in both conditional objectives.
         let invoice = self.quote().mul(self.offer.quantity)?;
-        let freight = match self.offer.freight { Freight::Delivered => Q::ZERO, Freight::Fob(q) => q };
+        let freight = match self.offer.freight {
+            Freight::Delivered => Q::ZERO,
+            Freight::Fob(q) => q,
+        };
         let fees = freight.add(self.offer.risk)?;
         if base.contribution != self.base.executed().lower()
             || with.contribution.add(invoice)? != self.with.executed().lower()
@@ -382,7 +514,10 @@ impl BoundedValuation {
 /// cap with an executable incumbent yields a conservative price interval;
 /// an arm without a checked feasible plan still prevents a valuation.
 pub fn evaluate_bounded(
-    original: &Problem, steps: &[(usize, Q)], offer: Offer, node_limit: u64,
+    original: &Problem,
+    steps: &[(usize, Q)],
+    offer: Offer,
+    node_limit: u64,
     meter: &mut dyn WorkMeter,
 ) -> Result<BoundedValuation, Error> {
     let cases = offer.cases(original)?;
@@ -391,7 +526,13 @@ pub fn evaluate_bounded(
     let with = project_bounded(&cases.with, steps, node_limit, meter)
         .map_err(|e| Error::Projection(Arm::With, e))?;
     let economics = cases.price_bounds(original, offer, &base, &with)?;
-    Ok(BoundedValuation { original: original.digest(), offer, base, with, economics })
+    Ok(BoundedValuation {
+        original: original.digest(),
+        offer,
+        base,
+        with,
+        economics,
+    })
 }
 
 /// Revalue a pair of executable dispatches while searching for improvements.
@@ -408,8 +549,12 @@ pub fn evaluate_bounded(
 /// visited node. Cancellation, exhausted work or either invalid incumbent
 /// prevents a valuation, even when the other arm has a usable plan.
 pub fn evaluate_bounded_seeded(
-    original: &Problem, steps: &[(usize, Q)], offer: Offer, incumbents: [&[Q]; 2],
-    node_limit: u64, meter: &mut dyn WorkMeter,
+    original: &Problem,
+    steps: &[(usize, Q)],
+    offer: Offer,
+    incumbents: [&[Q]; 2],
+    node_limit: u64,
+    meter: &mut dyn WorkMeter,
 ) -> Result<BoundedValuation, Error> {
     let cases = offer.cases(original)?;
     let base = project_bounded_seeded(&cases.base, steps, incumbents[0], node_limit, meter)
@@ -417,5 +562,11 @@ pub fn evaluate_bounded_seeded(
     let with = project_bounded_seeded(&cases.with, steps, incumbents[1], node_limit, meter)
         .map_err(|e| Error::Projection(Arm::With, e))?;
     let economics = cases.price_bounds(original, offer, &base, &with)?;
-    Ok(BoundedValuation { original: original.digest(), offer, base, with, economics })
+    Ok(BoundedValuation {
+        original: original.digest(),
+        offer,
+        base,
+        with,
+        economics,
+    })
 }

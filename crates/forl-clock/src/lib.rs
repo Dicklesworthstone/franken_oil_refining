@@ -11,8 +11,8 @@ mod rate;
 mod schedule;
 
 pub use forl_types::{
-    ClockDecl, ClockName, ClockPeriod, Digest32, EventKey, PriorityClass, SeatId,
-    SimDurationNs, SimTimeNs, StableId, TimeRefusal,
+    ClockDecl, ClockName, ClockPeriod, Digest32, EventKey, PriorityClass, SeatId, SimDurationNs,
+    SimTimeNs, StableId, TimeRefusal,
 };
 pub use order::{PriorityError, PriorityOrder, WithinClass};
 pub use queue::{EventQueue, QueueError, ScheduledEvent};

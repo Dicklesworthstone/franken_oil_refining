@@ -4,8 +4,8 @@ mod fixture;
 
 use fixture::train::{H2S, NH3, OIL, Settings, WATER, port, species_nmol, with_prepared};
 use fixture::{
-    FULL_BUDGET, HOUR_NS, LIMITS, Meter, Supplies, WABTS_K,
-    advance, advance_with_policy, start_with_wash,
+    FULL_BUDGET, HOUR_NS, LIMITS, Meter, Supplies, WABTS_K, advance, advance_with_policy,
+    start_with_wash,
 };
 use forl_flowsheet::hydroprocessing::{
     CampaignError, CampaignSetupError, CampaignStep, HydroprocessingCampaign, OutletError,
@@ -20,8 +20,11 @@ const WATER_LIMITS: StrippedWaterLimits = StrippedWaterLimits {
 
 fn controlled(limits: StrippedWaterLimits) -> HydroprocessingCampaign {
     with_prepared(Settings::default(), |_, layout, _, _, _, _| {
-        start_with_wash(true).with_stripped_water_limits(port("SWS", 0), layout, limits).unwrap()
-    }).unwrap()
+        start_with_wash(true)
+            .with_stripped_water_limits(port("SWS", 0), layout, limits)
+            .unwrap()
+    })
+    .unwrap()
 }
 
 // Use independent molecular masses on the fixture's integral atomic weights.
@@ -42,7 +45,10 @@ fn ppbw(mass_fg: i128, solution_fg: i128) -> u32 {
 
 fn reference(wabt_k: f64, steam_umol: i64) -> CampaignStep {
     let mut plant = start_with_wash(true);
-    let supplies = Supplies { steam_umol, ..Supplies::default() };
+    let supplies = Supplies {
+        steam_umol,
+        ..Supplies::default()
+    };
     advance_with_policy(&mut plant, supplies, &mut Meter(6), &[wabt_k], LIMITS).unwrap()
 }
 
@@ -56,18 +62,32 @@ fn inadequate_steam_rejects_on_spec_oil_then_a_full_steam_retry_replays_cleanly(
         let wash = baseline.wash.unwrap();
         assert!(!wash.after.exceeded && !wash.liquid_exceeded);
         let mut meter = Meter(FULL_BUDGET);
-        let supplies = Supplies { steam_umol, ..Supplies::default() };
+        let supplies = Supplies {
+            steam_umol,
+            ..Supplies::default()
+        };
         let error = advance(&mut plant, supplies, &mut meter).unwrap_err();
-        let CampaignError::NoFeasible(trials) = error else { panic!("expected water rejection") };
+        let CampaignError::NoFeasible(trials) = error else {
+            panic!("expected water rejection")
+        };
         assert_eq!(trials.len(), WABTS_K.len());
         let trial = trials.iter().find(|t| t.wabt_k == 600.0).unwrap();
         let TrialOutcome::StrippedWater(sample) = &trial.outcome else {
             panic!("oil and wash both passed at 600 K");
         };
-        assert_eq!((sample.ammonia_fg, sample.hydrogen_sulfide_fg, sample.solution_fg),
-            masses(&baseline));
+        assert_eq!(
+            (
+                sample.ammonia_fg,
+                sample.hydrogen_sulfide_fg,
+                sample.solution_fg
+            ),
+            masses(&baseline)
+        );
         assert!(ppbw(sample.ammonia_fg, sample.solution_fg) > WATER_LIMITS.ammonia_ppbw);
-        assert!(ppbw(sample.hydrogen_sulfide_fg, sample.solution_fg) > WATER_LIMITS.hydrogen_sulfide_ppbw);
+        assert!(
+            ppbw(sample.hydrogen_sulfide_fg, sample.solution_fg)
+                > WATER_LIMITS.hydrogen_sulfide_ppbw
+        );
         assert!(!WATER_LIMITS.accepts(sample));
         assert_eq!(meter.0, 0);
         assert_eq!(plant.sequence(), clean.sequence());
@@ -79,9 +99,19 @@ fn inadequate_steam_rejects_on_spec_oil_then_a_full_steam_retry_replays_cleanly(
     assert_eq!(retry.wabt_k, 600.0);
     assert_eq!(meter.0, 0);
     let sample = retry.water.unwrap();
-    assert_eq!((sample.ammonia_fg, sample.hydrogen_sulfide_fg, sample.solution_fg), masses(&retry));
+    assert_eq!(
+        (
+            sample.ammonia_fg,
+            sample.hydrogen_sulfide_fg,
+            sample.solution_fg
+        ),
+        masses(&retry)
+    );
     assert!(WATER_LIMITS.accepts(&sample));
-    assert_eq!(retry.accepted.result.products, fresh.accepted.result.products);
+    assert_eq!(
+        retry.accepted.result.products,
+        fresh.accepted.result.products
+    );
     assert_eq!(plant.sequence(), clean.sequence());
     assert_eq!(plant.catalyst(), clean.catalyst());
     assert_eq!(plant.sequence().steps(), 1);
@@ -100,13 +130,21 @@ fn each_contaminant_is_decisive_at_a_single_ppbw_of_actual_solution_mass() {
     };
     assert!(exact.ammonia_ppbw > 0 && exact.hydrogen_sulfide_ppbw > 0);
     for tighter in [
-        StrippedWaterLimits { ammonia_ppbw: exact.ammonia_ppbw - 1, ..exact },
-        StrippedWaterLimits { hydrogen_sulfide_ppbw: exact.hydrogen_sulfide_ppbw - 1, ..exact },
+        StrippedWaterLimits {
+            ammonia_ppbw: exact.ammonia_ppbw - 1,
+            ..exact
+        },
+        StrippedWaterLimits {
+            hydrogen_sulfide_ppbw: exact.hydrogen_sulfide_ppbw - 1,
+            ..exact
+        },
     ] {
         let mut plant = controlled(tighter);
-        let error = advance_with_policy(&mut plant, supplies, &mut Meter(6), &[600.0], LIMITS)
-            .unwrap_err();
-        let CampaignError::NoFeasible(trials) = error else { panic!("expected tighter limit") };
+        let error =
+            advance_with_policy(&mut plant, supplies, &mut Meter(6), &[600.0], LIMITS).unwrap_err();
+        let CampaignError::NoFeasible(trials) = error else {
+            panic!("expected tighter limit")
+        };
         let TrialOutcome::StrippedWater(sample) = &trials[0].outcome else {
             panic!("expected measured stripped water");
         };
@@ -115,10 +153,18 @@ fn each_contaminant_is_decisive_at_a_single_ppbw_of_actual_solution_mass() {
         assert_eq!(plant.sequence().steps(), 0);
     }
     let accepted = advance_with_policy(
-        &mut controlled(exact), supplies, &mut Meter(6), &[600.0], LIMITS,
-    ).unwrap();
+        &mut controlled(exact),
+        supplies,
+        &mut Meter(6),
+        &[600.0],
+        LIMITS,
+    )
+    .unwrap();
     assert!(exact.accepts(&accepted.water.unwrap()));
-    assert_eq!(accepted.accepted.result.products, baseline.accepted.result.products);
+    assert_eq!(
+        accepted.accepted.result.products,
+        baseline.accepted.result.products
+    );
 }
 
 #[test]
@@ -127,12 +173,14 @@ fn a_higher_hds_severity_can_reduce_ammonia_load_and_rescue_the_same_hour() {
     // the next WABT still meets both oil limits and sends less NH3 to SWS.
     let supplies = Supplies::default();
     let (ammonia, _, solution) = masses(&reference(605.0, supplies.steam_umol));
-    let limits = StrippedWaterLimits { ammonia_ppbw: ppbw(ammonia, solution), ..WATER_LIMITS };
+    let limits = StrippedWaterLimits {
+        ammonia_ppbw: ppbw(ammonia, solution),
+        ..WATER_LIMITS
+    };
     let mut plant = controlled(limits);
     let mut meter = Meter(12);
-    let step = advance_with_policy(
-        &mut plant, supplies, &mut meter, &[600.0, 605.0], LIMITS,
-    ).unwrap();
+    let step =
+        advance_with_policy(&mut plant, supplies, &mut meter, &[600.0, 605.0], LIMITS).unwrap();
     assert_eq!(step.wabt_k, 605.0);
     let TrialOutcome::StrippedWater(rejected) = &step.trials[0].outcome else {
         panic!("expected ammonia to constrain the first candidate");
@@ -148,21 +196,36 @@ fn a_higher_hds_severity_can_reduce_ammonia_load_and_rescue_the_same_hour() {
 fn signed_grains_contribute_their_actual_mass_and_oil_cannot_dilute_the_sample() {
     with_prepared(Settings::default(), |_, layout, weights, feeds, _, _| {
         let species = |umol, carry_nmol| MaterialAmount::Species { umol, carry_nmol };
-        let liquid = StreamInventory::new(layout, [
-            (WATER, species(1_000_000, 0)), (NH3, species(1, -1)), (H2S, species(0, 501)),
-        ], []).unwrap();
+        let liquid = StreamInventory::new(
+            layout,
+            [
+                (WATER, species(1_000_000, 0)),
+                (NH3, species(1, -1)),
+                (H2S, species(0, 501)),
+            ],
+            [],
+        )
+        .unwrap();
         let sample = WATER_LIMITS.measure(layout, weights, &liquid).unwrap();
         assert_eq!(sample.ammonia_fg, 999 * 17_000_000);
         assert_eq!(sample.hydrogen_sulfide_fg, 501 * 34_000_000);
-        assert_eq!(sample.solution_fg,
-            1_000_000_000_i128 * 18_000_000 + sample.ammonia_fg + sample.hydrogen_sulfide_fg);
+        assert_eq!(
+            sample.solution_fg,
+            1_000_000_000_i128 * 18_000_000 + sample.ammonia_fg + sample.hydrogen_sulfide_fg
+        );
         let oil = feeds[&port("HDS", 0)].inventory.clone();
         let mixed = StreamInventory::mix(layout, &[liquid, oil]).unwrap();
-        assert_eq!(WATER_LIMITS.measure(layout, weights, &mixed),
-            Err(OutletError::UnsupportedComponent(OIL)));
+        assert_eq!(
+            WATER_LIMITS.measure(layout, weights, &mixed),
+            Err(OutletError::UnsupportedComponent(OIL))
+        );
         let dry = StreamInventory::new(layout, [(NH3, species(1, 0))], []).unwrap();
-        assert_eq!(WATER_LIMITS.measure(layout, weights, &dry), Err(OutletError::MissingWater));
-    }).unwrap();
+        assert_eq!(
+            WATER_LIMITS.measure(layout, weights, &dry),
+            Err(OutletError::MissingWater)
+        );
+    })
+    .unwrap();
 }
 
 #[test]
@@ -171,19 +234,34 @@ fn invalid_limits_internal_ports_and_policy_replacement_are_refused() {
         let pin = |plant: HydroprocessingCampaign, outlet, limits| {
             plant.with_stripped_water_limits(outlet, layout, limits)
         };
-        let invalid = StrippedWaterLimits { ammonia_ppbw: 1_000_000_001, ..WATER_LIMITS };
-        assert!(matches!(pin(start_with_wash(true), port("SWS", 0), invalid),
-            Err(CampaignSetupError::Outlet(OutletError::InvalidLimit))));
+        let invalid = StrippedWaterLimits {
+            ammonia_ppbw: 1_000_000_001,
+            ..WATER_LIMITS
+        };
+        assert!(matches!(
+            pin(start_with_wash(true), port("SWS", 0), invalid),
+            Err(CampaignSetupError::Outlet(OutletError::InvalidLimit))
+        ));
         for outlet in [port("FLASH", 0), port("SEP", 0), port("SWS", 1)] {
-            assert!(matches!(pin(start_with_wash(true), outlet, WATER_LIMITS),
-                Err(CampaignSetupError::InvalidOutlet)));
+            assert!(matches!(
+                pin(start_with_wash(true), outlet, WATER_LIMITS),
+                Err(CampaignSetupError::InvalidOutlet)
+            ));
         }
-        let loose = StrippedWaterLimits { ammonia_ppbw: 1_000_000, hydrogen_sulfide_ppbw: 1_000_000 };
-        assert!(matches!(pin(controlled(WATER_LIMITS), port("SWS", 0), loose),
-            Err(CampaignSetupError::InvalidOutlet)));
+        let loose = StrippedWaterLimits {
+            ammonia_ppbw: 1_000_000,
+            hydrogen_sulfide_ppbw: 1_000_000,
+        };
+        assert!(matches!(
+            pin(controlled(WATER_LIMITS), port("SWS", 0), loose),
+            Err(CampaignSetupError::InvalidOutlet)
+        ));
         let mut running = start_with_wash(true);
         advance(&mut running, Supplies::default(), &mut Meter(12)).unwrap();
-        assert!(matches!(pin(running, port("SWS", 0), WATER_LIMITS),
-            Err(CampaignSetupError::InvalidOutlet)));
-    }).unwrap();
+        assert!(matches!(
+            pin(running, port("SWS", 0), WATER_LIMITS),
+            Err(CampaignSetupError::InvalidOutlet)
+        ));
+    })
+    .unwrap();
 }

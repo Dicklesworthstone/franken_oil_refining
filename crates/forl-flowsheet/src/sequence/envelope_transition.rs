@@ -138,9 +138,18 @@ impl EnvelopeTransitionReceipt {
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum EnvelopeTransitionError {
-    BoundaryMismatch { expected: SimTimeNs, actual: SimTimeNs },
-    SequenceMismatch { expected: Digest32, actual: Digest32 },
-    ExpectedGraphMismatch { expected: Digest32, actual: Digest32 },
+    BoundaryMismatch {
+        expected: SimTimeNs,
+        actual: SimTimeNs,
+    },
+    SequenceMismatch {
+        expected: Digest32,
+        actual: Digest32,
+    },
+    ExpectedGraphMismatch {
+        expected: Digest32,
+        actual: Digest32,
+    },
     CurrentContextMismatch(SequenceContextKind),
     Reference(EnergyReferenceMismatch),
     SiteChange,
@@ -201,13 +210,22 @@ impl FlowsheetSequence {
     ) -> Result<EnvelopeTransitionReceipt, EnvelopeTransitionError> {
         use EnvelopeTransitionError::*;
         if operation.at != self.end {
-            return Err(BoundaryMismatch { expected: self.end, actual: operation.at });
+            return Err(BoundaryMismatch {
+                expected: self.end,
+                actual: operation.at,
+            });
         }
         if operation.expected_sequence != self.digest {
-            return Err(SequenceMismatch { expected: self.digest, actual: operation.expected_sequence });
+            return Err(SequenceMismatch {
+                expected: self.digest,
+                actual: operation.expected_sequence,
+            });
         }
         if operation.expected_graph != self.pins.graph {
-            return Err(ExpectedGraphMismatch { expected: self.pins.graph, actual: operation.expected_graph });
+            return Err(ExpectedGraphMismatch {
+                expected: self.pins.graph,
+                actual: operation.expected_graph,
+            });
         }
         for graph in [current, replacement] {
             if graph.reference != self.pins.reference {
@@ -218,8 +236,16 @@ impl FlowsheetSequence {
             }
         }
         for (kind, expected, actual) in [
-            (SequenceContextKind::Graph, self.pins.graph, current.digest()),
-            (SequenceContextKind::Kernels, self.pins.kernels, current.kernel_digest()),
+            (
+                SequenceContextKind::Graph,
+                self.pins.graph,
+                current.digest(),
+            ),
+            (
+                SequenceContextKind::Kernels,
+                self.pins.kernels,
+                current.kernel_digest(),
+            ),
         ] {
             if expected != actual {
                 return Err(CurrentContextMismatch(kind));
@@ -267,7 +293,11 @@ impl FlowsheetSequence {
         bytes.field(&self.start.0.to_le_bytes());
         bytes.field(&self.steps.to_le_bytes());
         bytes.field(&self.maximum_cumulative_abs_residual_j.to_le_bytes());
-        bytes.field(state_digest(&self.state, self.pins.reference).map_err(Sequence)?.as_bytes());
+        bytes.field(
+            state_digest(&self.state, self.pins.reference)
+                .map_err(Sequence)?
+                .as_bytes(),
+        );
         encode_totals(&mut bytes, &self.totals);
         bytes.field(before_envelopes.digest.as_bytes());
         bytes.field(after_envelopes.digest.as_bytes());

@@ -16,7 +16,10 @@ use std::ops::RangeInclusive;
 pub enum AssayChargeError {
     InvalidCutpoints,
     /// An undifferentiated measured residue cannot supply an interior yield.
-    BeyondMeasuredEndpoint { requested_c: i16, endpoint_c: i16 },
+    BeyondMeasuredEndpoint {
+        requested_c: i16,
+        endpoint_c: i16,
+    },
     /// The TBP component or its bound chlorine already belongs to the assay.
     AssayAccountOverride(ComponentIx),
     Inventory(InventoryError),
@@ -42,7 +45,9 @@ pub struct AtmosphericCutpoints([i16; 5]);
 impl AtmosphericCutpoints {
     pub fn new(upper_c: [i16; 5]) -> Result<Self, AssayChargeError> {
         if upper_c.windows(2).any(|pair| pair[0] > pair[1])
-            || upper_c.iter().any(|c| !(-50..=850).contains(c) || c % 5 != 0)
+            || upper_c
+                .iter()
+                .any(|c| !(-50..=850).contains(c) || c % 5 != 0)
         {
             return Err(AssayChargeError::InvalidCutpoints);
         }
@@ -55,9 +60,15 @@ impl AtmosphericCutpoints {
 }
 
 fn named_slot(layout: &ComponentLayout, ix: ComponentIx) -> bool {
-    layout.slots().binary_search_by_key(&ix, |(index, _)| *index)
-        .is_ok_and(|i| matches!(&layout.slots()[i].1,
-            ComponentKind::DefinedSpecies { .. } | ComponentKind::AttributedLump { .. }))
+    layout
+        .slots()
+        .binary_search_by_key(&ix, |(index, _)| *index)
+        .is_ok_and(|i| {
+            matches!(
+                &layout.slots()[i].1,
+                ComponentKind::DefinedSpecies { .. } | ComponentKind::AttributedLump { .. }
+            )
+        })
 }
 
 /// A complete material charge bound to the assay revision and projection that
@@ -97,26 +108,56 @@ impl<'a> AssayedCharge<'a> {
                 return Err(AssayChargeError::AssayAccountOverride(*slot));
             }
         }
-        let rows = cut.rows().iter().map(|(&ix, amount)| (ix, MaterialAmount::Attributed {
-            bulk_umol: amount.bulk_umol, ash_ug: amount.ash_ug,
-        }));
-        let chlorine = cut.rows().iter().filter(|(_, a)| a.organic_chlorine_nmol != 0)
+        let rows = cut.rows().iter().map(|(&ix, amount)| {
+            (
+                ix,
+                MaterialAmount::Attributed {
+                    bulk_umol: amount.bulk_umol,
+                    ash_ug: amount.ash_ug,
+                },
+            )
+        });
+        let chlorine = cut
+            .rows()
+            .iter()
+            .filter(|(_, a)| a.organic_chlorine_nmol != 0)
             .map(|(&ix, a)| (TraceAccount::OrganicChlorine(ix), a.organic_chlorine_nmol));
-        let inventory = StreamInventory::new(layout,
+        let inventory = StreamInventory::new(
+            layout,
             rows.chain(companions.rows().iter().map(|(&ix, &amount)| (ix, amount))),
-            chlorine.chain(companions.traces().iter().map(|(&account, &amount)| (account, amount))),
-        ).map_err(AssayChargeError::Inventory)?;
+            chlorine.chain(
+                companions
+                    .traces()
+                    .iter()
+                    .map(|(&account, &amount)| (account, amount)),
+            ),
+        )
+        .map_err(AssayChargeError::Inventory)?;
         Ok(Self {
-            layout, inventory, revision: cut.revision_digest(), projection: cut.digest(),
-            base_layout: cut.base_layout_digest(), lane: cut.lane(), as_of: cut.as_of(),
-            endpoint_c: cut.endpoint_c(), residue: cut.residue_slot(),
+            layout,
+            inventory,
+            revision: cut.revision_digest(),
+            projection: cut.digest(),
+            base_layout: cut.base_layout_digest(),
+            lane: cut.lane(),
+            as_of: cut.as_of(),
+            endpoint_c: cut.endpoint_c(),
+            residue: cut.residue_slot(),
         })
     }
 
-    pub fn inventory(&self) -> &StreamInventory { &self.inventory }
-    pub fn layout(&self) -> &ComponentLayout { self.layout }
-    pub fn revision_digest(&self) -> Digest32 { self.revision }
-    pub fn projection_digest(&self) -> Digest32 { self.projection }
+    pub fn inventory(&self) -> &StreamInventory {
+        &self.inventory
+    }
+    pub fn layout(&self) -> &ComponentLayout {
+        self.layout
+    }
+    pub fn revision_digest(&self) -> Digest32 {
+        self.revision
+    }
+    pub fn projection_digest(&self) -> Digest32 {
+        self.projection
+    }
 
     /// Construct the same native card used by the operating flowsheet. Any
     /// proportional charge stored or drawn on this layout can reuse the card.
@@ -126,7 +167,13 @@ impl<'a> AssayedCharge<'a> {
         cutpoints: AtmosphericCutpoints,
         companion_recoveries: impl IntoIterator<Item = (FeedAccount, Recoveries)>,
     ) -> Result<CutCard, AssayChargeError> {
-        atmospheric_card(self.layout, self.endpoint_c..=self.endpoint_c, self.residue, cutpoints, companion_recoveries)
+        atmospheric_card(
+            self.layout,
+            self.endpoint_c..=self.endpoint_c,
+            self.residue,
+            cutpoints,
+            companion_recoveries,
+        )
     }
 
     /// Run the full supplied charge once. Named components and free traces
@@ -137,7 +184,8 @@ impl<'a> AssayedCharge<'a> {
         companion_recoveries: impl IntoIterator<Item = (FeedAccount, Recoveries)>,
     ) -> Result<CutProducts, AssayChargeError> {
         self.cut_card(cutpoints, companion_recoveries)?
-            .run(self.layout, &self.inventory).map_err(AssayChargeError::Cut)
+            .run(self.layout, &self.inventory)
+            .map_err(AssayChargeError::Cut)
     }
 }
 
@@ -151,7 +199,8 @@ fn atmospheric_card(
     let shallowest = *measured_endpoints.start();
     if cutpoints.0[4] > shallowest {
         return Err(AssayChargeError::BeyondMeasuredEndpoint {
-            requested_c: cutpoints.0[4], endpoint_c: shallowest,
+            requested_c: cutpoints.0[4],
+            endpoint_c: shallowest,
         });
     }
     let mut rows = Vec::new();
@@ -159,11 +208,17 @@ fn atmospheric_card(
         if let Some((lower_c, _)) = TbpGrid::FiveDegrees.bounds_c(ix)
             && lower_c < *measured_endpoints.end()
         {
-            rows.push((FeedAccount::Component(ix), cutpoints.draw(lower_c).exclusive()));
+            rows.push((
+                FeedAccount::Component(ix),
+                cutpoints.draw(lower_c).exclusive(),
+            ));
         }
     }
     for ix in residues {
-        rows.push((FeedAccount::Component(ix), Draw::AtmosphericResidue.exclusive()));
+        rows.push((
+            FeedAccount::Component(ix),
+            Draw::AtmosphericResidue.exclusive(),
+        ));
     }
     for (account, recovery) in companion_recoveries {
         match account {

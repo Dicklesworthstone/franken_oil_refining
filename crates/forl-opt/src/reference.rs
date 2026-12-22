@@ -15,18 +15,29 @@ pub enum SolveError {
 }
 
 impl From<Arithmetic> for SolveError {
-    fn from(e: Arithmetic) -> Self { Self::Arithmetic(e) }
+    fn from(e: Arithmetic) -> Self {
+        Self::Arithmetic(e)
+    }
 }
 
 impl From<check::CheckError> for SolveError {
-    fn from(e: check::CheckError) -> Self { Self::Check(e) }
+    fn from(e: check::CheckError) -> Self {
+        Self::Check(e)
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Outcome {
     Optimal(check::Certificate),
-    Infeasible { problem: Digest32, dual: Vec<Q> },
-    Unbounded { problem: Digest32, point: Vec<Q>, ray: Vec<Q> },
+    Infeasible {
+        problem: Digest32,
+        dual: Vec<Q>,
+    },
+    Unbounded {
+        problem: Digest32,
+        point: Vec<Q>,
+        ray: Vec<Q>,
+    },
 }
 
 /// Development reference for small fixed planning models (§26.10).
@@ -56,7 +67,10 @@ impl Tableau {
         let height = p.rows().len() + boxed;
         // Bound dense allocation before constructing or expanding any rows.
         let width = n + limits + boxed + p.rows().len() + 1;
-        if width.checked_mul(height + 1).is_none_or(|cells| cells > 2_000_000) {
+        if width
+            .checked_mul(height + 1)
+            .is_none_or(|cells| cells > 2_000_000)
+        {
             return Err(SolveError::SizeLimit);
         }
         let mut slack = n;
@@ -75,7 +89,9 @@ impl Tableau {
             let flip = b < Q::ZERO;
             if flip {
                 b = b.neg()?;
-                for &(j, _) in &row.terms { a[j] = a[j].neg()?; }
+                for &(j, _) in &row.terms {
+                    a[j] = a[j].neg()?;
+                }
             }
             a[rhs] = b;
             let marker = if row.sense == Sense::Equal || flip {
@@ -102,7 +118,13 @@ impl Tableau {
                 slack += 1;
             }
         }
-        Ok(Self { data, basis, markers, artificial, rhs })
+        Ok(Self {
+            data,
+            basis,
+            markers,
+            artificial,
+            rhs,
+        })
     }
 
     /// B⁻¹ pivots apply equally to the original identity columns. Keeping
@@ -110,18 +132,31 @@ impl Tableau {
     fn pivot(&mut self, i: usize, j: usize) -> Result<(), SolveError> {
         let a = &mut self.data[i];
         let divisor = a[j];
-        if divisor == Q::ZERO { return Err(SolveError::InvalidBasis); }
-        for x in a.iter_mut() {
-            if *x != Q::ZERO { *x = x.div(divisor)?; }
+        if divisor == Q::ZERO {
+            return Err(SolveError::InvalidBasis);
         }
-        let active: Vec<_> = a.iter().copied().enumerate().filter(|(_, v)| *v != Q::ZERO).collect();
+        for x in a.iter_mut() {
+            if *x != Q::ZERO {
+                *x = x.div(divisor)?;
+            }
+        }
+        let active: Vec<_> = a
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(_, v)| *v != Q::ZERO)
+            .collect();
         for (k, row) in self.data.iter_mut().enumerate() {
             let factor = row[j];
-            if k == i || factor == Q::ZERO { continue; }
+            if k == i || factor == Q::ZERO {
+                continue;
+            }
             for &(column, v) in &active {
                 row[column] = row[column].sub(v.mul(factor)?)?;
             }
-            if row[self.rhs] < Q::ZERO { return Err(SolveError::InvalidBasis); }
+            if row[self.rhs] < Q::ZERO {
+                return Err(SolveError::InvalidBasis);
+            }
         }
         self.basis[i] = j;
         Ok(())
@@ -138,15 +173,21 @@ impl Tableau {
     }
 
     fn dual(&self, costs: &[Q]) -> Result<Vec<Q>, Arithmetic> {
-        self.markers.iter().map(|&(j, flip)| {
-            let price = self.price(costs, j)?;
-            if flip { price.neg() } else { Ok(price) }
-        }).collect()
+        self.markers
+            .iter()
+            .map(|&(j, flip)| {
+                let price = self.price(costs, j)?;
+                if flip { price.neg() } else { Ok(price) }
+            })
+            .collect()
     }
 
     /// Returns the entering column of an improving ray, if one exists.
     fn maximize(
-        &mut self, costs: &[Q], columns: usize, meter: &mut dyn WorkMeter,
+        &mut self,
+        costs: &[Q],
+        columns: usize,
+        meter: &mut dyn WorkMeter,
     ) -> Result<Option<usize>, SolveError> {
         loop {
             work(meter)?;
@@ -162,10 +203,14 @@ impl Tableau {
             for (i, a) in self.data.iter().enumerate() {
                 if a[j] > Q::ZERO {
                     let candidate = (a[self.rhs].div(a[j])?, self.basis[i], i);
-                    if leaving.is_none_or(|old| candidate < old) { leaving = Some(candidate); }
+                    if leaving.is_none_or(|old| candidate < old) {
+                        leaving = Some(candidate);
+                    }
                 }
             }
-            let Some((_, _, i)) = leaving else { return Ok(Some(j)) };
+            let Some((_, _, i)) = leaving else {
+                return Ok(Some(j));
+            };
             self.pivot(i, j)?;
         }
     }
@@ -173,16 +218,22 @@ impl Tableau {
     fn point(&self, p: &Problem) -> Result<Vec<Q>, Arithmetic> {
         let mut x: Vec<_> = p.variables().iter().map(|v| v.lower).collect();
         for (&j, row) in self.basis.iter().zip(&self.data) {
-            if j < x.len() { x[j] = x[j].add(row[self.rhs])?; }
+            if j < x.len() {
+                x[j] = x[j].add(row[self.rhs])?;
+            }
         }
         Ok(x)
     }
 
     fn ray(&self, n: usize, j: usize) -> Result<Vec<Q>, Arithmetic> {
         let mut d = vec![Q::ZERO; n];
-        if j < n { d[j] = Q::ONE; }
+        if j < n {
+            d[j] = Q::ONE;
+        }
         for (&k, row) in self.basis.iter().zip(&self.data) {
-            if k < n { d[k] = row[j].neg()?; }
+            if k < n {
+                d[k] = row[j].neg()?;
+            }
         }
         Ok(d)
     }
@@ -204,9 +255,11 @@ impl Solve for Reference {
             if t.maximize(&costs, t.rhs, meter)?.is_some() {
                 return Err(SolveError::InvalidBasis);
             }
-            if t.basis.iter().enumerate().any(|(i, &j)| {
-                j >= t.artificial && t.data[i][t.rhs] != Q::ZERO
-            }) {
+            if t.basis
+                .iter()
+                .enumerate()
+                .any(|(i, &j)| j >= t.artificial && t.data[i][t.rhs] != Q::ZERO)
+            {
                 let dual = t.dual(&costs)?;
                 check::farkas(p, &dual)?;
                 return Ok(Outcome::Infeasible { problem, dual });
@@ -214,7 +267,9 @@ impl Solve for Reference {
             // Pivot out artificial basics at zero. A row with no genuine
             // coefficients left is redundant. It stays identically zero.
             for i in 0..t.data.len() {
-                if t.basis[i] < t.artificial { continue; }
+                if t.basis[i] < t.artificial {
+                    continue;
+                }
                 if let Some(j) = (0..t.artificial).find(|&j| t.data[i][j] != Q::ZERO) {
                     work(meter)?;
                     t.pivot(i, j)?;
@@ -222,13 +277,19 @@ impl Solve for Reference {
             }
             costs.fill(Q::ZERO);
         }
-        for (c, v) in costs.iter_mut().zip(p.variables()) { *c = v.profit; }
+        for (c, v) in costs.iter_mut().zip(p.variables()) {
+            *c = v.profit;
+        }
         let entering = t.maximize(&costs, t.artificial, meter)?;
         let point = t.point(p)?;
         if let Some(j) = entering {
             let ray = t.ray(point.len(), j)?;
             check::unbounded(p, &point, &ray)?;
-            return Ok(Outcome::Unbounded { problem, point, ray });
+            return Ok(Outcome::Unbounded {
+                problem,
+                point,
+                ray,
+            });
         }
         let certificate = check::check(p, &point, &t.dual(&costs)?)?;
         certificate.require_gap(Q::ZERO)?;

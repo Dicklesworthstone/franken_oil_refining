@@ -42,8 +42,12 @@ pub struct Dispatch {
 
 impl Dispatch {
     pub fn at(&self, time: SimTimeNs, actual: &History) -> Result<&[Action], PolicyError> {
-        self.table.get(&time).ok_or(PolicyError::UnknownTime)?
-            .get(&actual.at(time)).map(Vec::as_slice).ok_or(PolicyError::UnknownHistory)
+        self.table
+            .get(&time)
+            .ok_or(PolicyError::UnknownTime)?
+            .get(&actual.at(time))
+            .map(Vec::as_slice)
+            .ok_or(PolicyError::UnknownHistory)
     }
 }
 
@@ -60,32 +64,50 @@ fn expand_steps(tree: &Tree, steps: &[(usize, Q)]) -> Result<Vec<(usize, Q)>, Po
 }
 
 fn replay_dispatch(
-    tree: &Tree, primal: &[Q], expected: Q,
+    tree: &Tree,
+    primal: &[Q],
+    expected: Q,
 ) -> Result<(NonanticipativityCertificate, Dispatch), PolicyError> {
     let information = tree.replay(primal).map_err(PolicyError::Scenario)?;
-    if information.expected() != expected { return Err(PolicyError::InconsistentPlan); }
+    if information.expected() != expected {
+        return Err(PolicyError::InconsistentPlan);
+    }
     let mut table = Table::new();
     for (branch, s) in tree.scenarios().iter().enumerate() {
         let mut actions = BTreeMap::<SimTimeNs, Vec<Action>>::new();
         for (j, d) in tree.decisions().iter().enumerate() {
             let index = tree.index(branch, j).ok_or(PolicyError::UnknownColumn(j))?;
             actions.entry(d.time()).or_default().push(Action {
-                column: j, name: s.problem.variables()[j].name.clone(), amount: primal[index],
+                column: j,
+                name: s.problem.variables()[j].name.clone(),
+                amount: primal[index],
             });
         }
         for (time, group) in actions {
             let public = s.history.at(time);
-            let retained = table.entry(time).or_default().entry(public).or_insert_with(|| group.clone());
-            if retained != &group { return Err(PolicyError::InconsistentPlan); }
+            let retained = table
+                .entry(time)
+                .or_default()
+                .entry(public)
+                .or_insert_with(|| group.clone());
+            if retained != &group {
+                return Err(PolicyError::InconsistentPlan);
+            }
         }
     }
     Ok((information, Dispatch { table }))
 }
 
 fn comparable(
-    tree: &Tree, steps: &[(usize, Q)], baseline: &Tree, baseline_steps: &[(usize, Q)], fee: Q,
+    tree: &Tree,
+    steps: &[(usize, Q)],
+    baseline: &Tree,
+    baseline_steps: &[(usize, Q)],
+    fee: Q,
 ) -> Result<(), PolicyError> {
-    if fee < Q::ZERO { return Err(PolicyError::NegativeFee); }
+    if fee < Q::ZERO {
+        return Err(PolicyError::NegativeFee);
+    }
     if steps != baseline_steps || !tree.refines(baseline) {
         return Err(PolicyError::Incomparable);
     }
@@ -104,36 +126,58 @@ impl<'a> Policy<'a> {
     /// Step indices are branch-local. All branches execute the same batch
     /// sizes. A branch's LP relaxation cannot earn executable profit.
     pub fn solve(
-        tree: &'a Tree, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+        tree: &'a Tree,
+        steps: &[(usize, Q)],
+        node_limit: u64,
+        meter: &mut dyn WorkMeter,
     ) -> Result<Self, PolicyError> {
         let expanded = expand_steps(tree, steps)?;
         let projection = project(tree.problem(), &expanded, node_limit, meter)
             .map_err(PolicyError::Projection)?;
-        meter.charge(WorkUnits(1))
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
-            tree, projection.executed().primal(), projection.executed().lower(),
+            tree,
+            projection.executed().primal(),
+            projection.executed().lower(),
         )?;
         Ok(Self {
-            tree, steps: expanded, projection, information, dispatch,
+            tree,
+            steps: expanded,
+            projection,
+            information,
+            dispatch,
         })
     }
 
-    pub fn dispatch(&self) -> &Dispatch { &self.dispatch }
-    pub fn projection(&self) -> &Projection { &self.projection }
-    pub fn information(&self) -> &NonanticipativityCertificate { &self.information }
-    pub fn expanded_steps(&self) -> &[(usize, Q)] { &self.steps }
+    pub fn dispatch(&self) -> &Dispatch {
+        &self.dispatch
+    }
+    pub fn projection(&self) -> &Projection {
+        &self.projection
+    }
+    pub fn information(&self) -> &NonanticipativityCertificate {
+        &self.information
+    }
+    pub fn expanded_steps(&self) -> &[(usize, Q)] {
+        &self.steps
+    }
 
     /// Replay both the complete batch proof and the history-only action
     /// table without re-solving. Physical schedule adapters use this same
     /// check before admitting any branch's landing or production accounts.
     pub fn verify(&self, meter: &mut dyn WorkMeter) -> Result<(), PolicyError> {
-        self.projection.verify(self.tree.problem(), &self.steps, meter)
+        self.projection
+            .verify(self.tree.problem(), &self.steps, meter)
             .map_err(PolicyError::Projection)?;
-        meter.charge(WorkUnits(1))
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
-            self.tree, self.projection.executed().primal(), self.projection.executed().lower(),
+            self.tree,
+            self.projection.executed().primal(),
+            self.projection.executed().lower(),
         )?;
         if information != self.information || dispatch.table != self.dispatch.table {
             return Err(PolicyError::InconsistentPlan);
@@ -145,9 +189,14 @@ impl<'a> Policy<'a> {
     /// same finite law. Charge the quoted, unconditional fee exactly once.
     pub fn advantage(&self, baseline: &Self, fee: Q) -> Result<Q, PolicyError> {
         comparable(self.tree, &self.steps, baseline.tree, &baseline.steps, fee)?;
-        let gain = self.information.expected().sub(baseline.information.expected())
+        let gain = self
+            .information
+            .expected()
+            .sub(baseline.information.expected())
             .map_err(PolicyError::Arithmetic)?;
-        if gain < Q::ZERO { return Err(PolicyError::InconsistentPlan); }
+        if gain < Q::ZERO {
+            return Err(PolicyError::InconsistentPlan);
+        }
         gain.sub(fee).map_err(PolicyError::Arithmetic)
     }
 }
@@ -168,17 +217,29 @@ impl<'a> BoundedPolicy<'a> {
     /// A capped search needs an incumbent. Exhausted work or cancellation,
     /// including during independent replay, still returns an error.
     pub fn solve(
-        tree: &'a Tree, steps: &[(usize, Q)], node_limit: u64, meter: &mut dyn WorkMeter,
+        tree: &'a Tree,
+        steps: &[(usize, Q)],
+        node_limit: u64,
+        meter: &mut dyn WorkMeter,
     ) -> Result<Self, PolicyError> {
         let expanded = expand_steps(tree, steps)?;
         let outcome = project_bounded(tree.problem(), &expanded, node_limit, meter)
             .map_err(PolicyError::Projection)?;
-        meter.charge(WorkUnits(1))
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
-            tree, outcome.executed().primal(), outcome.executed().lower(),
+            tree,
+            outcome.executed().primal(),
+            outcome.executed().lower(),
         )?;
-        Ok(Self { tree, steps: expanded, outcome, information, dispatch })
+        Ok(Self {
+            tree,
+            steps: expanded,
+            outcome,
+            information,
+            dispatch,
+        })
     }
 
     /// Recheck an incumbent under the current tree before any bounded search.
@@ -191,27 +252,49 @@ impl<'a> BoundedPolicy<'a> {
     /// to bound the checked incumbent. Exhausted work and cancellation still
     /// fail, including while replaying the seed or final action table.
     pub fn solve_seeded(
-        tree: &'a Tree, steps: &[(usize, Q)], incumbent: &[Q], node_limit: u64,
+        tree: &'a Tree,
+        steps: &[(usize, Q)],
+        incumbent: &[Q],
+        node_limit: u64,
         meter: &mut dyn WorkMeter,
     ) -> Result<Self, PolicyError> {
         let expanded = expand_steps(tree, steps)?;
-        meter.charge(WorkUnits(1))
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         tree.replay(incumbent).map_err(PolicyError::Scenario)?;
-        let outcome = project_bounded_seeded(tree.problem(), &expanded, incumbent, node_limit, meter)
-            .map_err(PolicyError::Projection)?;
-        meter.charge(WorkUnits(1))
+        let outcome =
+            project_bounded_seeded(tree.problem(), &expanded, incumbent, node_limit, meter)
+                .map_err(PolicyError::Projection)?;
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
-            tree, outcome.executed().primal(), outcome.executed().lower(),
+            tree,
+            outcome.executed().primal(),
+            outcome.executed().lower(),
         )?;
-        Ok(Self { tree, steps: expanded, outcome, information, dispatch })
+        Ok(Self {
+            tree,
+            steps: expanded,
+            outcome,
+            information,
+            dispatch,
+        })
     }
 
-    pub fn dispatch(&self) -> &Dispatch { &self.dispatch }
-    pub fn outcome(&self) -> &BatchOutcome { &self.outcome }
-    pub fn information(&self) -> &NonanticipativityCertificate { &self.information }
-    pub fn expanded_steps(&self) -> &[(usize, Q)] { &self.steps }
+    pub fn dispatch(&self) -> &Dispatch {
+        &self.dispatch
+    }
+    pub fn outcome(&self) -> &BatchOutcome {
+        &self.outcome
+    }
+    pub fn information(&self) -> &NonanticipativityCertificate {
+        &self.information
+    }
+    pub fn expanded_steps(&self) -> &[(usize, Q)] {
+        &self.steps
+    }
 
     /// Bounds on the optimum, not uncertainty about the incumbent's value.
     /// The latter is exactly `information().expected()` under this model.
@@ -221,12 +304,16 @@ impl<'a> BoundedPolicy<'a> {
 
     /// Replay both numerical evidence and the history-only action table.
     pub fn verify(&self, meter: &mut dyn WorkMeter) -> Result<(), PolicyError> {
-        self.outcome.verify(self.tree.problem(), &self.steps, meter)
+        self.outcome
+            .verify(self.tree.problem(), &self.steps, meter)
             .map_err(PolicyError::Projection)?;
-        meter.charge(WorkUnits(1))
+        meter
+            .charge(WorkUnits(1))
             .map_err(|stop| PolicyError::Projection(ProjectionError::Stopped(stop)))?;
         let (information, dispatch) = replay_dispatch(
-            self.tree, self.outcome.executed().primal(), self.outcome.executed().lower(),
+            self.tree,
+            self.outcome.executed().primal(),
+            self.outcome.executed().lower(),
         )?;
         if information != self.information || dispatch.table != self.dispatch.table {
             return Err(PolicyError::InconsistentPlan);
@@ -243,9 +330,13 @@ impl<'a> BoundedPolicy<'a> {
         comparable(self.tree, &self.steps, baseline.tree, &baseline.steps, fee)?;
         let finer = self.expected_bounds();
         let coarser = baseline.expected_bounds();
-        let lower = finer[0].sub(coarser[1]).and_then(|v| v.sub(fee))
+        let lower = finer[0]
+            .sub(coarser[1])
+            .and_then(|v| v.sub(fee))
             .map_err(PolicyError::Arithmetic)?;
-        let upper = finer[1].sub(coarser[0]).and_then(|v| v.sub(fee))
+        let upper = finer[1]
+            .sub(coarser[0])
+            .and_then(|v| v.sub(fee))
             .map_err(PolicyError::Arithmetic)?;
         Ok([lower, upper])
     }

@@ -7,19 +7,36 @@ use forl_plan::{Arithmetic, Digest32, Problem, Q, Sense};
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckError {
     Arithmetic(Arithmetic),
-    WrongLength { vector: &'static str, expected: usize, actual: usize },
+    WrongLength {
+        vector: &'static str,
+        expected: usize,
+        actual: usize,
+    },
     InvalidTolerance,
-    OutsideBox { column: usize },
-    RowViolation { row: usize, slack: Q },
-    Contradiction { lower: Q, upper: Q },
+    OutsideBox {
+        column: usize,
+    },
+    RowViolation {
+        row: usize,
+        slack: Q,
+    },
+    Contradiction {
+        lower: Q,
+        upper: Q,
+    },
     DualUnproved,
-    GapExceeded { actual: Q, maximum: Q },
+    GapExceeded {
+        actual: Q,
+        maximum: Q,
+    },
     InvalidFarkas,
     InvalidRay,
 }
 
 impl From<Arithmetic> for CheckError {
-    fn from(error: Arithmetic) -> Self { Self::Arithmetic(error) }
+    fn from(error: Arithmetic) -> Self {
+        Self::Arithmetic(error)
+    }
 }
 
 impl CheckError {
@@ -48,21 +65,41 @@ pub struct Certificate {
 }
 
 impl Certificate {
-    pub fn problem(&self) -> Digest32 { self.problem }
-    pub fn primal(&self) -> &[Q] { &self.primal }
+    pub fn problem(&self) -> Digest32 {
+        self.problem
+    }
+    pub fn primal(&self) -> &[Q] {
+        &self.primal
+    }
     /// Actual multipliers used, including any inequality sign clamps.
-    pub fn dual(&self) -> &[Q] { &self.dual }
+    pub fn dual(&self) -> &[Q] {
+        &self.dual
+    }
     /// Right-hand side minus row activity in original units.
-    pub fn slack(&self) -> &[Q] { &self.slack }
-    pub fn reduced_costs(&self) -> &[Q] { &self.reduced }
-    pub fn lower(&self) -> Q { self.lower }
-    pub fn upper(&self) -> Option<Q> { self.upper }
-    pub fn gap(&self) -> Option<Q> { self.gap }
-    pub fn optimal(&self) -> bool { self.gap == Some(Q::ZERO) }
+    pub fn slack(&self) -> &[Q] {
+        &self.slack
+    }
+    pub fn reduced_costs(&self) -> &[Q] {
+        &self.reduced
+    }
+    pub fn lower(&self) -> Q {
+        self.lower
+    }
+    pub fn upper(&self) -> Option<Q> {
+        self.upper
+    }
+    pub fn gap(&self) -> Option<Q> {
+        self.gap
+    }
+    pub fn optimal(&self) -> bool {
+        self.gap == Some(Q::ZERO)
+    }
 
     /// For objectives denominated in minor units, round the full sum once.
     /// Display rounding is never used in a bound or gap.
-    pub fn money(&self) -> i128 { self.lower.round_even() }
+    pub fn money(&self) -> i128 {
+        self.lower.round_even()
+    }
 
     /// Demand an absolute gap in the objective's native units.
     pub fn require_gap(&self, maximum: Q) -> Result<(), CheckError> {
@@ -79,7 +116,11 @@ impl Certificate {
 
 fn length(vector: &'static str, expected: usize, actual: usize) -> Result<(), CheckError> {
     if actual != expected {
-        return Err(CheckError::WrongLength { vector, expected, actual });
+        return Err(CheckError::WrongLength {
+            vector,
+            expected,
+            actual,
+        });
     }
     Ok(())
 }
@@ -106,14 +147,18 @@ fn objective(problem: &Problem, values: &[Q]) -> Result<Q, Arithmetic> {
 /// variable bounds are always exact. A diagnostic cannot stand in for a
 /// feasible lower witness, even when all residuals fit the tolerances.
 pub fn inspect(
-    problem: &Problem, primal: &[Q], abs_tolerances: &[Q],
+    problem: &Problem,
+    primal: &[Q],
+    abs_tolerances: &[Q],
 ) -> Result<Vec<Q>, CheckError> {
     length("abs_tolerances", problem.rows().len(), abs_tolerances.len())?;
     check_rows(problem, primal, Some(abs_tolerances))
 }
 
 fn check_rows(
-    problem: &Problem, primal: &[Q], tolerances: Option<&[Q]>,
+    problem: &Problem,
+    primal: &[Q],
+    tolerances: Option<&[Q]>,
 ) -> Result<Vec<Q>, CheckError> {
     length("primal", problem.variables().len(), primal.len())?;
     for (column, (variable, &x)) in problem.variables().iter().zip(primal).enumerate() {
@@ -146,7 +191,9 @@ fn aggregate(problem: &Problem, dual: &[Q]) -> Result<(Q, Vec<Q>), CheckError> {
     let mut rhs = Q::ZERO;
     let mut coefficients = vec![Q::ZERO; problem.variables().len()];
     for (row, &price) in problem.rows().iter().zip(dual) {
-        if price == Q::ZERO { continue; }
+        if price == Q::ZERO {
+            continue;
+        }
         rhs = rhs.add(row.rhs.mul(price)?)?;
         for &(j, value) in &row.terms {
             coefficients[j] = coefficients[j].add(value.mul(price)?)?;
@@ -159,25 +206,36 @@ fn aggregate(problem: &Problem, dual: &[Q]) -> Result<(Q, Vec<Q>), CheckError> {
 /// closes the weak-duality inequality. Exact zero contributes nothing even
 /// on an unbounded column. A positive residual on that column leaves the
 /// optimization gap open, without discarding the verified lower witness.
-pub fn check(
-    problem: &Problem, primal: &[Q], dual: &[Q],
-) -> Result<Certificate, CheckError> {
+pub fn check(problem: &Problem, primal: &[Q], dual: &[Q]) -> Result<Certificate, CheckError> {
     length("dual", problem.rows().len(), dual.len())?;
     let slack = check_rows(problem, primal, None)?;
     let lower = objective(problem, primal)?;
-    let dual: Vec<_> = problem.rows().iter().zip(dual).map(|(row, &price)| {
-        if row.sense == Sense::AtMost { price.max(Q::ZERO) } else { price }
-    }).collect();
+    let dual: Vec<_> = problem
+        .rows()
+        .iter()
+        .zip(dual)
+        .map(|(row, &price)| {
+            if row.sense == Sense::AtMost {
+                price.max(Q::ZERO)
+            } else {
+                price
+            }
+        })
+        .collect();
     let (rhs, mut reduced) = aggregate(problem, &dual)?;
     let mut finite = true;
     for (v, r) in problem.variables().iter().zip(&mut reduced) {
         *r = v.profit.sub(*r)?;
-        if *r > Q::ZERO && v.upper.is_none() { finite = false; }
+        if *r > Q::ZERO && v.upper.is_none() {
+            finite = false;
+        }
     }
     let (upper, gap) = if finite {
         let mut bound = rhs;
         for (v, &r) in problem.variables().iter().zip(&reduced) {
-            if r == Q::ZERO { continue; }
+            if r == Q::ZERO {
+                continue;
+            }
             let extreme = if r > Q::ZERO {
                 v.upper.ok_or(CheckError::DualUnproved)?
             } else {
@@ -186,14 +244,24 @@ pub fn check(
             bound = bound.add(r.mul(extreme)?)?;
         }
         if bound < lower {
-            return Err(CheckError::Contradiction { lower, upper: bound });
+            return Err(CheckError::Contradiction {
+                lower,
+                upper: bound,
+            });
         }
         (Some(bound), Some(bound.sub(lower)?))
     } else {
         (None, None)
     };
     Ok(Certificate {
-        problem: problem.digest(), primal: primal.to_vec(), dual, slack, reduced, lower, upper, gap,
+        problem: problem.digest(),
+        primal: primal.to_vec(),
+        dual,
+        slack,
+        reduced,
+        lower,
+        upper,
+        gap,
     })
 }
 
@@ -201,13 +269,20 @@ pub fn check(
 /// weighted rows and the minimum of the same linear form over the box.
 pub fn farkas(problem: &Problem, dual: &[Q]) -> Result<(), CheckError> {
     length("dual", problem.rows().len(), dual.len())?;
-    if problem.rows().iter().zip(dual).any(|(r, &z)| r.sense == Sense::AtMost && z < Q::ZERO) {
+    if problem
+        .rows()
+        .iter()
+        .zip(dual)
+        .any(|(r, &z)| r.sense == Sense::AtMost && z < Q::ZERO)
+    {
         return Err(CheckError::InvalidFarkas);
     }
     let (rhs, coefficients) = aggregate(problem, dual)?;
     let mut minimum = Q::ZERO;
     for (v, a) in problem.variables().iter().zip(coefficients) {
-        if a == Q::ZERO { continue; }
+        if a == Q::ZERO {
+            continue;
+        }
         let endpoint = if a > Q::ZERO {
             v.lower
         } else {
@@ -215,7 +290,9 @@ pub fn farkas(problem: &Problem, dual: &[Q]) -> Result<(), CheckError> {
         };
         minimum = minimum.add(a.mul(endpoint)?)?;
     }
-    if minimum <= rhs { return Err(CheckError::InvalidFarkas); }
+    if minimum <= rhs {
+        return Err(CheckError::InvalidFarkas);
+    }
     Ok(())
 }
 
@@ -235,6 +312,8 @@ pub fn unbounded(problem: &Problem, point: &[Q], ray: &[Q]) -> Result<(), CheckE
             return Err(CheckError::InvalidRay);
         }
     }
-    if objective(problem, ray)? <= Q::ZERO { return Err(CheckError::InvalidRay); }
+    if objective(problem, ray)? <= Q::ZERO {
+        return Err(CheckError::InvalidRay);
+    }
     Ok(())
 }

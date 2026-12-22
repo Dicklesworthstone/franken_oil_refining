@@ -10,8 +10,6 @@
 #[path = "hydroprocessing_supplies.rs"]
 pub mod supplies;
 
-use supplies::campaign::train::{H2, Settings, WATER, species_nmol, with_prepared};
-use supplies::campaign::{ExampleError, LIMITS, Meter, start_with_wash};
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::hydroprocessing::HydroprocessingCampaign;
 use forl_flowsheet::hydroprocessing::schedule::{ScheduleError, ShiftOption, SupplySchedule};
@@ -21,6 +19,8 @@ use forl_flowsheet::network::{
 };
 use forl_flowsheet::{Port, StepContext};
 use std::collections::BTreeMap;
+use supplies::campaign::train::{H2, Settings, WATER, species_nmol, with_prepared};
+use supplies::campaign::{ExampleError, LIMITS, Meter, start_with_wash};
 
 /// Combine two equal deliveries per supply before the first hour. The
 /// characterized oil is one fixed charge repeated at each accepted hour.
@@ -28,10 +28,15 @@ pub fn opening() -> BTreeMap<Port, ProcessStream> {
     with_prepared(Settings::default(), |graph, layout, _, feeds, _, _| {
         let mut stocks = feeds.clone();
         let name = "card:header:l0:shift-opening@0.1.0";
-        let source = EnergyCard::new(UnitCardRef {
-            id: UnitCardId::parse(name).unwrap(),
-            digest: Digest32::of("forl.hydroprocessing.card", name.as_bytes()),
-        }, graph.reference(), 0).unwrap();
+        let source = EnergyCard::new(
+            UnitCardRef {
+                id: UnitCardId::parse(name).unwrap(),
+                digest: Digest32::of("forl.hydroprocessing.card", name.as_bytes()),
+            },
+            graph.reference(),
+            0,
+        )
+        .unwrap();
         let mixer = Mixer::new(source, 2).unwrap();
         for valve in supplies::valves(graph.reference()) {
             let stream = &feeds[&valve.inlet];
@@ -40,13 +45,17 @@ pub fn opening() -> BTreeMap<Port, ProcessStream> {
             stocks.insert(valve.inlet, combined.outlets.remove(0));
         }
         stocks
-    }).unwrap()
+    })
+    .unwrap()
 }
 
 pub fn menus() -> [Vec<ShiftOption>; 2] {
     // [sent, reserved] weights refer to the stock still present at this
     // boundary. The final draw takes whatever is left, including any carries.
-    let draw = |wabt_k, shares| ShiftOption { wabt_k, draw: SupplyChoice { shares } };
+    let draw = |wabt_k, shares| ShiftOption {
+        wabt_k,
+        draw: SupplyChoice { shares },
+    };
     [
         vec![
             draw(600.0, vec![[17, 8], [1, 1], [1, 1]]),
@@ -64,18 +73,33 @@ pub fn dispatch(
 ) -> Result<SupplySchedule, ScheduleError<ExampleError>> {
     let valves = supplies::valves(plant.sequence().reference());
     let step = plant.sequence().end();
-    with_prepared(Settings::default(), |_, layout, weights, _, kernels, template| {
-        plant.dispatch_schedule(
-            StepContext {
-                step, layout, weights, feeds: stocks, max_passes: 1, meter,
-                energy_budget: PlantEnergyBudget {
-                    max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0,
+    with_prepared(
+        Settings::default(),
+        |_, layout, weights, _, kernels, template| {
+            plant.dispatch_schedule(
+                StepContext {
+                    step,
+                    layout,
+                    weights,
+                    feeds: stocks,
+                    max_passes: 1,
+                    meter,
+                    energy_budget: PlantEnergyBudget {
+                        max_abs_residual_j: 0,
+                        max_cumulative_abs_residual_j: 0,
+                    },
                 },
-            },
-            kernels, template, ExampleError::Hds, ExampleError::refusal_code,
-            LIMITS, &valves, choices,
-        )
-    }).unwrap()
+                kernels,
+                template,
+                ExampleError::Hds,
+                ExampleError::refusal_code,
+                LIMITS,
+                &valves,
+                choices,
+            )
+        },
+    )
+    .unwrap()
 }
 
 fn main() -> Result<(), String> {
@@ -93,28 +117,50 @@ fn main() -> Result<(), String> {
     println!("lane=synthetic gate_eligible=false opening_mol_H2=5 wash=60 steam=9");
     let plan = match dispatch(&mut plant, &stocks, &choices, &mut meter) {
         Ok(plan) => plan,
-        Err(ScheduleError::NoFeasible { attempts, longest_prefix, last_failure }) => {
-            println!("no_feasible_schedule attempts={attempts} longest_prefix={longest_prefix} accepted_hours={}",
-                plant.sequence().steps());
+        Err(ScheduleError::NoFeasible {
+            attempts,
+            longest_prefix,
+            last_failure,
+        }) => {
+            println!(
+                "no_feasible_schedule attempts={attempts} longest_prefix={longest_prefix} accepted_hours={}",
+                plant.sequence().steps()
+            );
             println!("last_failure={last_failure:?}");
             return Ok(());
         }
         Err(error) => return Err(format!("scheduling failed {error:?}")),
     };
-    println!("attempts={} accepted_hours={} work_used={}",
-        plan.attempts, plant.sequence().steps(), budget - meter.0);
+    println!(
+        "attempts={} accepted_hours={} work_used={}",
+        plan.attempts,
+        plant.sequence().steps(),
+        budget - meter.0
+    );
     println!("hour,choice_index,wabt_K,activity,supply,sent_nmol,reserved_nmol,split_residual_J");
     for (index, shift) in plan.shifts.iter().enumerate() {
-        for (delivery, (name, ix)) in shift.deliveries.iter().zip([
-            ("H2", H2), ("wash", WATER), ("steam", WATER),
-        ]) {
-            println!("{},{},{:.1},{:.6},{name},{},{},{}",
-                index + 1, shift.selected, shift.step.wabt_k, shift.step.closing.activity(),
-                species_nmol(&delivery.sent, ix), species_nmol(&delivery.reserve, ix),
-                delivery.audit.energy().residual_j);
+        for (delivery, (name, ix)) in
+            shift
+                .deliveries
+                .iter()
+                .zip([("H2", H2), ("wash", WATER), ("steam", WATER)])
+        {
+            println!(
+                "{},{},{:.1},{:.6},{name},{},{},{}",
+                index + 1,
+                shift.selected,
+                shift.step.wabt_k,
+                shift.step.closing.activity(),
+                species_nmol(&delivery.sent, ix),
+                species_nmol(&delivery.reserve, ix),
+                delivery.audit.energy().residual_j
+            );
         }
     }
-    eprintln!("plant_residual_j={} history={:?}",
-        plant.sequence().totals().energy.residual_j, plant.sequence().digest());
+    eprintln!(
+        "plant_residual_j={} history={:?}",
+        plant.sequence().totals().energy.residual_j,
+        plant.sequence().digest()
+    );
     Ok(())
 }

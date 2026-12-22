@@ -64,8 +64,15 @@ pub enum CampaignError {
     Horizon,
     InvalidPath(usize),
     InvalidLimits(usize),
-    InvalidFeed { period: usize, feed: usize },
-    InvalidMode { period: usize, feed: usize, pool: usize },
+    InvalidFeed {
+        period: usize,
+        feed: usize,
+    },
+    InvalidMode {
+        period: usize,
+        feed: usize,
+        pool: usize,
+    },
     InvalidWitness,
     Arithmetic(Arithmetic),
     Blend(BlendError),
@@ -73,7 +80,9 @@ pub enum CampaignError {
 }
 
 impl From<Arithmetic> for CampaignError {
-    fn from(e: Arithmetic) -> Self { Self::Arithmetic(e) }
+    fn from(e: Arithmetic) -> Self {
+        Self::Arithmetic(e)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -100,32 +109,41 @@ pub struct Account {
 }
 
 fn unique(names: &mut BTreeSet<String>, name: &str) -> bool {
-    !name.is_empty() && name.trim() == name && !name.chars().any(char::is_control)
+    !name.is_empty()
+        && name.trim() == name
+        && !name.chars().any(char::is_control)
         && names.insert(name.to_owned())
 }
 
 impl Campaign {
     pub fn compile(&self) -> Result<Compiled, CampaignError> {
         use CampaignError::*;
-        if self.operations.len() != self.blend.periods.len() { return Err(Horizon); }
+        if self.operations.len() != self.blend.periods.len() {
+            return Err(Horizon);
+        }
         let blend = self.blend.compile().map_err(Blend)?;
         let mut columns = blend.problem.variables().to_vec();
         let mut rows = blend.problem.rows().to_vec();
         if let Some(paths) = &self.paths {
             let mut allowed = BTreeSet::new();
             for (i, path) in paths.iter().enumerate() {
-                let j = *blend.periods.get(path.period)
+                let j = *blend
+                    .periods
+                    .get(path.period)
                     .and_then(|p| p.flows.get(path.channel))
                     .and_then(|c| c.get(path.component))
                     .ok_or(InvalidPath(i))?;
                 if path.capacity < Q::ZERO || !allowed.insert(j) {
                     return Err(InvalidPath(i));
                 }
-                columns[j].upper = Some(columns[j].upper.unwrap_or(path.capacity).min(path.capacity));
+                columns[j].upper =
+                    Some(columns[j].upper.unwrap_or(path.capacity).min(path.capacity));
             }
             for p in &blend.periods {
                 for &j in p.flows.iter().flatten() {
-                    if !allowed.contains(&j) { columns[j].upper = Some(Q::ZERO); }
+                    if !allowed.contains(&j) {
+                        columns[j].upper = Some(Q::ZERO);
+                    }
                 }
             }
         }
@@ -139,34 +157,51 @@ impl Campaign {
             let mut limits = Vec::new();
             for (name, amount) in &op.limits {
                 let rhs = *amount;
-                if rhs < Q::ZERO || !unique(&mut names, name) { return Err(InvalidLimits(t)); }
+                if rhs < Q::ZERO || !unique(&mut names, name) {
+                    return Err(InvalidLimits(t));
+                }
                 limits.push(rows.len());
-                rows.push(Row { name: format!("resource.{t}.{name}"), rhs,
-                    sense: Sense::AtMost, terms: vec![] });
+                rows.push(Row {
+                    name: format!("resource.{t}.{name}"),
+                    rhs,
+                    sense: Sense::AtMost,
+                    terms: vec![],
+                });
             }
             names.clear();
             let mut rates = Vec::new();
             for (f, feed) in op.feeds.iter().enumerate() {
-                if !unique(&mut names, &feed.name) || feed.minimum < Q::ZERO
-                    || feed.maximum < feed.minimum || feed.pools.is_empty()
+                if !unique(&mut names, &feed.name)
+                    || feed.minimum < Q::ZERO
+                    || feed.maximum < feed.minimum
+                    || feed.pools.is_empty()
                 {
                     return Err(InvalidFeed { period: t, feed: f });
                 }
                 let rate = columns.len();
                 pins.field(feed.source.as_bytes());
                 columns.push(Variable {
-                    name: format!("feed.{t}.{}", feed.name), lower: feed.minimum,
-                    upper: Some(feed.maximum), profit: feed.cost.neg()?,
+                    name: format!("feed.{t}.{}", feed.name),
+                    lower: feed.minimum,
+                    upper: Some(feed.maximum),
+                    profit: feed.cost.neg()?,
                 });
                 let mut modes = Vec::new();
                 for (k, pool) in feed.pools.iter().enumerate() {
-                    let error = InvalidMode { period: t, feed: f, pool: k };
-                    if pool.is_empty() { return Err(error); }
+                    let error = InvalidMode {
+                        period: t,
+                        feed: f,
+                        pool: k,
+                    };
+                    if pool.is_empty() {
+                        return Err(error);
+                    }
                     let mut selected = Vec::new();
                     let mut labels = BTreeSet::new();
                     let mut terms = vec![(rate, Q::integer(-1))];
                     for mode in pool {
-                        if !unique(&mut labels, &mode.name) || mode.loads.len() != limits.len()
+                        if !unique(&mut labels, &mode.name)
+                            || mode.loads.len() != limits.len()
                             || mode.outputs.len() != storage.balance.len()
                             || mode.loads.iter().chain(&mode.outputs).any(|&x| x < Q::ZERO)
                         {
@@ -176,21 +211,31 @@ impl Campaign {
                         pins.field(mode.physical.as_bytes());
                         columns.push(Variable {
                             name: format!("run.{t}.{f}.{k}.{}", mode.name),
-                            lower: Q::ZERO, upper: Some(feed.maximum), profit: mode.net,
+                            lower: Q::ZERO,
+                            upper: Some(feed.maximum),
+                            profit: mode.net,
                         });
                         terms.push((j, Q::ONE));
                         selected.push(j);
                         for (&row, &load) in limits.iter().zip(&mode.loads) {
-                            if load != Q::ZERO { rows[row].terms.push((j, load)); }
+                            if load != Q::ZERO {
+                                rows[row].terms.push((j, load));
+                            }
                         }
                         for (i, &output) in mode.outputs.iter().enumerate() {
-                            if output == Q::ZERO { continue; }
+                            if output == Q::ZERO {
+                                continue;
+                            }
                             rows[storage.balance[i]].terms.push((j, output.neg()?));
                             rows[storage.peak[i]].terms.push((j, output));
                         }
                     }
-                    rows.push(Row { name: format!("pool.{t}.{f}.{k}"), terms,
-                        sense: Sense::Equal, rhs: Q::ZERO });
+                    rows.push(Row {
+                        name: format!("pool.{t}.{f}.{k}"),
+                        terms,
+                        sense: Sense::Equal,
+                        rhs: Q::ZERO,
+                    });
                     modes.push(selected);
                 }
                 rates.push(FeedIndex { rate, modes });
@@ -200,20 +245,35 @@ impl Campaign {
         }
         let context = Digest32::of("forl.plan.process-campaign.v1", &pins.into_bytes());
         let problem = Problem::new(context, columns, rows).map_err(Model)?;
-        Ok(Compiled { problem, blend, feeds, resources })
+        Ok(Compiled {
+            problem,
+            blend,
+            feeds,
+            resources,
+        })
     }
 }
 
 impl Compiled {
-    pub fn problem(&self) -> &Problem { &self.problem }
-    pub fn blend(&self) -> &Allocation { &self.blend }
-    pub fn feeds(&self) -> &[Vec<FeedIndex>] { &self.feeds }
-    pub fn resources(&self) -> &[Vec<usize>] { &self.resources }
+    pub fn problem(&self) -> &Problem {
+        &self.problem
+    }
+    pub fn blend(&self) -> &Allocation {
+        &self.blend
+    }
+    pub fn feeds(&self) -> &[Vec<FeedIndex>] {
+        &self.feeds
+    }
+    pub fn resources(&self) -> &[Vec<usize>] {
+        &self.resources
+    }
 
     /// Check physical feasibility and reconcile the separate cash flows
     /// to the original objective. No intermediate stock earns a second credit.
     pub fn account(&self, problem: Digest32, primal: &[Q]) -> Result<Account, CampaignError> {
-        if problem != self.problem.digest() { return Err(CampaignError::InvalidWitness); }
+        if problem != self.problem.digest() {
+            return Err(CampaignError::InvalidWitness);
+        }
         let value = self.problem.feasible_value(primal).map_err(|e| match e {
             ModelError::Arithmetic(error) => CampaignError::Arithmetic(error),
             _ => CampaignError::InvalidWitness,
@@ -229,7 +289,14 @@ impl Compiled {
             }
         }
         let contribution = products.contribution.sub(feed_cost)?.add(mode_net)?;
-        if contribution != value { return Err(CampaignError::InvalidWitness); }
-        Ok(Account { products, feed_cost, mode_net, contribution })
+        if contribution != value {
+            return Err(CampaignError::InvalidWitness);
+        }
+        Ok(Account {
+            products,
+            feed_cost,
+            mode_net,
+            contribution,
+        })
     }
 }

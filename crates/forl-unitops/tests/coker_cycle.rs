@@ -2,8 +2,8 @@
 //! These are source regressions; execute on the repository's RCH/DSR runner.
 
 use forl_types::{SimDurationNs, SimTimeNs};
-use forl_unitops::coker::{DrumCycleSchedule, DrumPhase, NS_PER_HOUR};
 use forl_unitops::coker::cycle::{CycleError, DrumBankCycle, DrumPosition, DrumTiming};
+use forl_unitops::coker::{DrumCycleSchedule, DrumPhase, NS_PER_HOUR};
 
 fn timing() -> DrumTiming {
     // Declared synthetic nanosecond durations, total 32; no unit model values.
@@ -11,7 +11,12 @@ fn timing() -> DrumTiming {
 }
 
 fn bank() -> DrumBankCycle {
-    DrumBankCycle::new(SimTimeNs(0), timing(), vec![SimDurationNs(0), SimDurationNs(16)]).unwrap()
+    DrumBankCycle::new(
+        SimTimeNs(0),
+        timing(),
+        vec![SimDurationNs(0), SimDurationNs(16)],
+    )
+    .unwrap()
 }
 
 #[test]
@@ -21,17 +26,29 @@ fn all_nine_phases_begin_at_the_exact_declared_edges() {
     let durations = [16, 1, 2, 1, 1, 3, 1, 1, 6];
     for (index, phase) in DrumPhase::SEQUENCE.into_iter().enumerate() {
         let at = SimTimeNs(edges[index]);
-        assert_eq!(bank.position_at(0, at).unwrap(), DrumPosition {
-            phase,
-            elapsed: SimDurationNs(0),
-            remaining: SimDurationNs(durations[index]),
-        });
+        assert_eq!(
+            bank.position_at(0, at).unwrap(),
+            DrumPosition {
+                phase,
+                elapsed: SimDurationNs(0),
+                remaining: SimDurationNs(durations[index]),
+            }
+        );
         let last = SimTimeNs(edges[index] + durations[index] - 1);
         assert_eq!(bank.position_at(0, last).unwrap().phase, phase);
-        assert_eq!(bank.position_at(0, last).unwrap().remaining, SimDurationNs(1));
+        assert_eq!(
+            bank.position_at(0, last).unwrap().remaining,
+            SimDurationNs(1)
+        );
     }
-    assert_eq!(bank.position_at(0, SimTimeNs(32)).unwrap().phase, DrumPhase::Fill);
-    assert_eq!(bank.position_at(0, SimTimeNs(32)).unwrap().elapsed, SimDurationNs(0));
+    assert_eq!(
+        bank.position_at(0, SimTimeNs(32)).unwrap().phase,
+        DrumPhase::Fill
+    );
+    assert_eq!(
+        bank.position_at(0, SimTimeNs(32)).unwrap().elapsed,
+        SimDurationNs(0)
+    );
 }
 
 #[test]
@@ -72,12 +89,22 @@ fn next_boundary_is_strict_and_a_crossed_phase_refuses() {
         assert!(interval.drums.iter().any(|drum| drum.transitioned));
         now = next;
     }
-    assert_eq!(bank.interval(SimTimeNs(0), SimTimeNs(2)), Err(CycleError::CrossedBoundary { at: SimTimeNs(1) }));
-    assert_eq!(bank.interval(SimTimeNs(10), SimTimeNs(17)), Err(CycleError::CrossedBoundary { at: SimTimeNs(16) }));
+    assert_eq!(
+        bank.interval(SimTimeNs(0), SimTimeNs(2)),
+        Err(CycleError::CrossedBoundary { at: SimTimeNs(1) })
+    );
+    assert_eq!(
+        bank.interval(SimTimeNs(10), SimTimeNs(17)),
+        Err(CycleError::CrossedBoundary { at: SimTimeNs(16) })
+    );
     for (start, end) in [(5, 5), (5, 4)] {
-        assert_eq!(bank.interval(SimTimeNs(start), SimTimeNs(end)), Err(CycleError::InvalidInterval {
-            start: SimTimeNs(start), end: SimTimeNs(end),
-        }));
+        assert_eq!(
+            bank.interval(SimTimeNs(start), SimTimeNs(end)),
+            Err(CycleError::InvalidInterval {
+                start: SimTimeNs(start),
+                end: SimTimeNs(end),
+            })
+        );
     }
 }
 
@@ -103,13 +130,30 @@ fn intermediate_observations_do_not_reset_or_accelerate_a_drum() {
 #[test]
 fn explicit_pair_offsets_can_leave_a_real_receiving_gap() {
     let timing = DrumTiming::new([4, 1, 1, 1, 1, 1, 1, 1, 1].map(SimDurationNs)).unwrap();
-    let bank = DrumBankCycle::new(SimTimeNs(0), timing.clone(), vec![SimDurationNs(0), SimDurationNs(6)]).unwrap();
-    for time in [0, 3, 12, 15] { assert_eq!(bank.filling_drums_at(SimTimeNs(time)), vec![0]); }
-    for time in [6, 9, 18, 21] { assert_eq!(bank.filling_drums_at(SimTimeNs(time)), vec![1]); }
-    for time in [4, 5, 10, 11, 16, 17] { assert!(bank.filling_drums_at(SimTimeNs(time)).is_empty()); }
+    let bank = DrumBankCycle::new(
+        SimTimeNs(0),
+        timing.clone(),
+        vec![SimDurationNs(0), SimDurationNs(6)],
+    )
+    .unwrap();
+    for time in [0, 3, 12, 15] {
+        assert_eq!(bank.filling_drums_at(SimTimeNs(time)), vec![0]);
+    }
+    for time in [6, 9, 18, 21] {
+        assert_eq!(bank.filling_drums_at(SimTimeNs(time)), vec![1]);
+    }
+    for time in [4, 5, 10, 11, 16, 17] {
+        assert!(bank.filling_drums_at(SimTimeNs(time)).is_empty());
+    }
     for second in [0, 3, 9, 11] {
-        assert_eq!(DrumBankCycle::new(SimTimeNs(0), timing.clone(), vec![SimDurationNs(0), SimDurationNs(second)]),
-            Err(CycleError::OverlappingFill { pair: 0 }));
+        assert_eq!(
+            DrumBankCycle::new(
+                SimTimeNs(0),
+                timing.clone(),
+                vec![SimDurationNs(0), SimDurationNs(second)]
+            ),
+            Err(CycleError::OverlappingFill { pair: 0 })
+        );
     }
 }
 
@@ -119,63 +163,143 @@ fn phases_and_offsets_are_validated_without_saturating_time() {
         for invalid in [0, -1] {
             let mut durations = [SimDurationNs(1); 9];
             durations[index] = SimDurationNs(invalid);
-            assert_eq!(DrumTiming::new(durations), Err(CycleError::InvalidPhaseDuration {
-                phase: DrumPhase::SEQUENCE[index], duration: SimDurationNs(invalid),
-            }));
+            assert_eq!(
+                DrumTiming::new(durations),
+                Err(CycleError::InvalidPhaseDuration {
+                    phase: DrumPhase::SEQUENCE[index],
+                    duration: SimDurationNs(invalid),
+                })
+            );
         }
     }
     let mut durations = [SimDurationNs(1); 9];
     durations[0] = SimDurationNs(i64::MAX);
-    assert_eq!(DrumTiming::new(durations), Err(CycleError::CycleDurationOverflow));
+    assert_eq!(
+        DrumTiming::new(durations),
+        Err(CycleError::CycleDurationOverflow)
+    );
     for count in [0, 1, 3, 5, 7, 8] {
-        assert_eq!(DrumBankCycle::new(SimTimeNs(0), timing(), vec![SimDurationNs(0); count]),
-            Err(CycleError::InvalidDrumCount { count }));
+        assert_eq!(
+            DrumBankCycle::new(SimTimeNs(0), timing(), vec![SimDurationNs(0); count]),
+            Err(CycleError::InvalidDrumCount { count })
+        );
     }
-    assert_eq!(DrumBankCycle::new(SimTimeNs(0), timing(), vec![
-        SimDurationNs(0), SimDurationNs(16), SimDurationNs(8), SimDurationNs(9),
-    ]), Err(CycleError::OverlappingFill { pair: 1 }));
-    assert_eq!(bank().position_at(2, SimTimeNs(0)), Err(CycleError::UnknownDrum { drum: 2 }));
+    assert_eq!(
+        DrumBankCycle::new(
+            SimTimeNs(0),
+            timing(),
+            vec![
+                SimDurationNs(0),
+                SimDurationNs(16),
+                SimDurationNs(8),
+                SimDurationNs(9),
+            ]
+        ),
+        Err(CycleError::OverlappingFill { pair: 1 })
+    );
+    assert_eq!(
+        bank().position_at(2, SimTimeNs(0)),
+        Err(CycleError::UnknownDrum { drum: 2 })
+    );
 }
 
 #[test]
 fn negative_epochs_and_offsets_remain_periodic_and_canonical() {
-    let positive = DrumBankCycle::new(SimTimeNs(-100), timing(), vec![SimDurationNs(0), SimDurationNs(16)]).unwrap();
-    let negative = DrumBankCycle::new(SimTimeNs(-100), timing(), vec![SimDurationNs(-32), SimDurationNs(-16)]).unwrap();
+    let positive = DrumBankCycle::new(
+        SimTimeNs(-100),
+        timing(),
+        vec![SimDurationNs(0), SimDurationNs(16)],
+    )
+    .unwrap();
+    let negative = DrumBankCycle::new(
+        SimTimeNs(-100),
+        timing(),
+        vec![SimDurationNs(-32), SimDurationNs(-16)],
+    )
+    .unwrap();
     assert_eq!(positive, negative);
     assert_eq!(negative.offsets(), &[SimDurationNs(0), SimDurationNs(16)]);
-    assert_eq!(negative.position_at(0, SimTimeNs(-101)).unwrap(), DrumPosition {
-        phase: DrumPhase::WarmUp, elapsed: SimDurationNs(5), remaining: SimDurationNs(1),
-    });
-    assert_eq!(negative.next_boundary_after(SimTimeNs(-101)), Ok(SimTimeNs(-100)));
+    assert_eq!(
+        negative.position_at(0, SimTimeNs(-101)).unwrap(),
+        DrumPosition {
+            phase: DrumPhase::WarmUp,
+            elapsed: SimDurationNs(5),
+            remaining: SimDurationNs(1),
+        }
+    );
+    assert_eq!(
+        negative.next_boundary_after(SimTimeNs(-101)),
+        Ok(SimTimeNs(-100))
+    );
     assert_eq!(negative.filling_drums_at(SimTimeNs(-100)), vec![0]);
     for time in -200..200 {
-        assert_eq!(negative.position_at(0, SimTimeNs(time)), negative.position_at(0, SimTimeNs(time + 32)));
+        assert_eq!(
+            negative.position_at(0, SimTimeNs(time)),
+            negative.position_at(0, SimTimeNs(time + 32))
+        );
         assert_eq!(negative.filling_drums_at(SimTimeNs(time)).len(), 1);
     }
 }
 
 #[test]
 fn the_complete_signed_time_domain_uses_checked_wide_arithmetic() {
-    let bank = DrumBankCycle::new(SimTimeNs(i64::MAX), timing(), vec![
-        SimDurationNs(i64::MIN), SimDurationNs(i64::MIN + 16),
-    ]).unwrap();
+    let bank = DrumBankCycle::new(
+        SimTimeNs(i64::MAX),
+        timing(),
+        vec![SimDurationNs(i64::MIN), SimDurationNs(i64::MIN + 16)],
+    )
+    .unwrap();
     // MIN - MAX = -(2^64 - 1), which is 1 modulo this 32 ns cycle.
-    assert_eq!(bank.position_at(0, SimTimeNs(i64::MIN)).unwrap(), DrumPosition {
-        phase: DrumPhase::Fill, elapsed: SimDurationNs(1), remaining: SimDurationNs(15),
-    });
-    assert_eq!(bank.position_at(1, SimTimeNs(i64::MIN)).unwrap().phase, DrumPhase::Quench);
-    assert_eq!(bank.next_boundary_after(SimTimeNs(i64::MAX)), Err(CycleError::BoundaryOverflow {
-        after: SimTimeNs(i64::MAX),
-    }));
-    assert!(matches!(bank.interval(SimTimeNs(i64::MIN), SimTimeNs(i64::MAX)),
-        Err(CycleError::CrossedBoundary { .. })));
+    assert_eq!(
+        bank.position_at(0, SimTimeNs(i64::MIN)).unwrap(),
+        DrumPosition {
+            phase: DrumPhase::Fill,
+            elapsed: SimDurationNs(1),
+            remaining: SimDurationNs(15),
+        }
+    );
+    assert_eq!(
+        bank.position_at(1, SimTimeNs(i64::MIN)).unwrap().phase,
+        DrumPhase::Quench
+    );
+    assert_eq!(
+        bank.next_boundary_after(SimTimeNs(i64::MAX)),
+        Err(CycleError::BoundaryOverflow {
+            after: SimTimeNs(i64::MAX),
+        })
+    );
+    assert!(matches!(
+        bank.interval(SimTimeNs(i64::MIN), SimTimeNs(i64::MAX)),
+        Err(CycleError::CrossedBoundary { .. })
+    ));
 
-    let edge_at_max = DrumBankCycle::new(SimTimeNs(i64::MAX - 16), timing(), vec![SimDurationNs(0), SimDurationNs(16)]).unwrap();
-    assert_eq!(edge_at_max.next_boundary_after(SimTimeNs(i64::MAX - 1)), Ok(SimTimeNs(i64::MAX)));
-    assert!(edge_at_max.interval(SimTimeNs(i64::MAX - 1), SimTimeNs(i64::MAX)).unwrap().drums[0].finishes_fill());
+    let edge_at_max = DrumBankCycle::new(
+        SimTimeNs(i64::MAX - 16),
+        timing(),
+        vec![SimDurationNs(0), SimDurationNs(16)],
+    )
+    .unwrap();
+    assert_eq!(
+        edge_at_max.next_boundary_after(SimTimeNs(i64::MAX - 1)),
+        Ok(SimTimeNs(i64::MAX))
+    );
+    assert!(
+        edge_at_max
+            .interval(SimTimeNs(i64::MAX - 1), SimTimeNs(i64::MAX))
+            .unwrap()
+            .drums[0]
+            .finishes_fill()
+    );
 
-    let no_edge = DrumBankCycle::new(SimTimeNs(i64::MAX - 6), timing(), vec![SimDurationNs(0), SimDurationNs(16)]).unwrap();
-    let last = no_edge.interval(SimTimeNs(i64::MAX - 1), SimTimeNs(i64::MAX)).unwrap();
+    let no_edge = DrumBankCycle::new(
+        SimTimeNs(i64::MAX - 6),
+        timing(),
+        vec![SimDurationNs(0), SimDurationNs(16)],
+    )
+    .unwrap();
+    let last = no_edge
+        .interval(SimTimeNs(i64::MAX - 1), SimTimeNs(i64::MAX))
+        .unwrap();
     assert!(last.drums.iter().all(|drum| !drum.transitioned));
 }
 
@@ -184,7 +308,14 @@ fn thirty_days_of_two_staggered_pairs_release_only_at_the_cut_edges() {
     let schedule = DrumCycleSchedule::new(2, 16).unwrap();
     let timing = DrumTiming::from_schedule(&schedule).unwrap();
     assert_eq!(timing.period(), SimDurationNs(32 * NS_PER_HOUR));
-    let bank = DrumBankCycle::new(SimTimeNs(0), timing, [0, 16, 8, 24].map(|h| SimDurationNs(h * NS_PER_HOUR)).to_vec()).unwrap();
+    let bank = DrumBankCycle::new(
+        SimTimeNs(0),
+        timing,
+        [0, 16, 8, 24]
+            .map(|h| SimDurationNs(h * NS_PER_HOUR))
+            .to_vec(),
+    )
+    .unwrap();
     let horizon = SimTimeNs(30 * 24 * NS_PER_HOUR);
     let mut now = SimTimeNs(0);
     let mut cuts = [0; 4];
@@ -196,7 +327,9 @@ fn thirty_days_of_two_staggered_pairs_release_only_at_the_cut_edges() {
         for drum in interval.drums {
             cuts[drum.drum] += usize::from(drum.finishes_cut());
             fills[drum.drum] += usize::from(drum.finishes_fill());
-            if drum.finishes_cut() { assert_eq!(drum.after, DrumPhase::Head); }
+            if drum.finishes_cut() {
+                assert_eq!(drum.after, DrumPhase::Head);
+            }
         }
         now = end;
     }

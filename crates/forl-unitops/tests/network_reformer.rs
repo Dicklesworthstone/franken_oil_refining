@@ -140,7 +140,10 @@ impl Fixture {
                 .evaluate(&layout, &inventory, &weights, 600.0, PRESSURE_PA, phase)
                 .unwrap()
                 .enthalpy;
-            ProcessStream { inventory, enthalpy }
+            ProcessStream {
+                inventory,
+                enthalpy,
+            }
         };
         let inputs = vec![
             flow(
@@ -215,23 +218,25 @@ fn audit(
         .map(|s| s.inventory.clone())
         .collect();
     let sink_material: Vec<_> = output.sinks.iter().map(|s| s.inventory.clone()).collect();
-    let in_energy: Vec<&dyn FlowEnthalpyPort> = f.inputs
+    let in_energy: Vec<&dyn FlowEnthalpyPort> = f
+        .inputs
         .iter()
         .map(|s| s as &dyn FlowEnthalpyPort)
         .collect();
-    let out_energy: Vec<&dyn FlowEnthalpyPort> = output.outlets
+    let out_energy: Vec<&dyn FlowEnthalpyPort> = output
+        .outlets
         .iter()
         .map(|s| s as &dyn FlowEnthalpyPort)
         .collect();
-    let before_energy: Vec<&dyn StoredEnergyPort> = opening
+    let before_energy: Vec<&dyn StoredEnergyPort> =
+        opening.iter().map(|s| s as &dyn StoredEnergyPort).collect();
+    let after_energy: Vec<&dyn StoredEnergyPort> = output
+        .closing_holdup
         .iter()
         .map(|s| s as &dyn StoredEnergyPort)
         .collect();
-    let after_energy: Vec<&dyn StoredEnergyPort> = output.closing_holdup
-        .iter()
-        .map(|s| s as &dyn StoredEnergyPort)
-        .collect();
-    let sink_energy: Vec<&dyn FlowEnthalpyPort> = output.sinks
+    let sink_energy: Vec<&dyn FlowEnthalpyPort> = output
+        .sinks
         .iter()
         .map(|s| s as &dyn FlowEnthalpyPort)
         .collect();
@@ -276,10 +281,18 @@ fn real_coke_internal_energy_closes_the_independent_unit_audit() {
     // The other fluid outlets are 7.1 g H2 and 10.2 g LPG. All fluid cp
     // values are 1 kJ/(kg K), anchored at 500 K; round each outlet once.
     assert!((run.products.report.closing_wait_k - 784.4).abs() < 1e-10);
-    assert_eq!(run.products.report.opening_coke_mass_fg, 4_300_000_000_000_000);
-    assert_eq!(run.products.report.closing_coke_mass_fg, 8_600_000_000_000_000);
     assert_eq!(
-        run.output.outlets.iter()
+        run.products.report.opening_coke_mass_fg,
+        4_300_000_000_000_000
+    );
+    assert_eq!(
+        run.products.report.closing_coke_mass_fg,
+        8_600_000_000_000_000
+    );
+    assert_eq!(
+        run.output
+            .outlets
+            .iter()
             .map(|s| s.flow_enthalpy_on(reference()).unwrap())
             .collect::<Vec<_>>(),
         vec![174_219, 2_019, 2_901]
@@ -293,17 +306,24 @@ fn real_coke_internal_energy_closes_the_independent_unit_audit() {
         [700_000, 200_000, 0, 0, 0, 0, 0]
     );
     assert_eq!(
-        run.output.closing_holdup[0].stored_energy_on(reference()).unwrap(),
+        run.output.closing_holdup[0]
+            .stored_energy_on(reference())
+            .unwrap(),
         1_214
     );
     // Q = (174219 + 2019 + 2901) - (70400 + 200) + 1214 - (-344).
     assert_eq!(run.output.heat_into_unit_j, 110_097);
     assert_eq!(run.output.shaft_work_by_unit_j, 0);
     assert!(run.output.sinks.is_empty());
-    assert_eq!(audit(&f, &kernel, &f.opening, &run.output).unwrap().energy().residual_j, 0);
+    assert_eq!(
+        audit(&f, &kernel, &f.opening, &run.output)
+            .unwrap()
+            .energy()
+            .residual_j,
+        0
+    );
 
-    let MolecularModel::AttributedReactions { card, extents } =
-        kernel.molecular_model(&run.output)
+    let MolecularModel::AttributedReactions { card, extents } = kernel.molecular_model(&run.output)
     else {
         panic!("reformer must expose its actual admitted reaction extents");
     };
@@ -331,8 +351,15 @@ fn actual_opening_u_changes_required_heat_without_rewriting_coke_material() {
     let baseline = kernel
         .evaluate_with_report(&f.layout, &f.inputs, &f.opening)
         .unwrap();
-    let actual = f.solid
-        .evaluate(&f.layout, &f.opening[0].inventory, &f.weights, 600.0, PRESSURE_PA)
+    let actual = f
+        .solid
+        .evaluate(
+            &f.layout,
+            &f.opening[0].inventory,
+            &f.weights,
+            600.0,
+            PRESSURE_PA,
+        )
         .unwrap();
     let mut warmer = f.opening.clone();
     warmer[0].energy = StoredInternalEnergy::from_total_enthalpy(
@@ -346,11 +373,26 @@ fn actual_opening_u_changes_required_heat_without_rewriting_coke_material() {
     assert_eq!(warmer[0].inventory, f.opening[0].inventory);
     assert_eq!(warmer[0].stored_energy_on(reference()).unwrap(), -207);
     assert_eq!(changed.output.outlets, baseline.output.outlets);
-    assert_eq!(changed.output.closing_holdup, baseline.output.closing_holdup);
-    assert_eq!(changed.output.reaction_extents, baseline.output.reaction_extents);
+    assert_eq!(
+        changed.output.closing_holdup,
+        baseline.output.closing_holdup
+    );
+    assert_eq!(
+        changed.output.reaction_extents,
+        baseline.output.reaction_extents
+    );
     assert_eq!(changed.output.heat_into_unit_j, 109_960);
-    assert_eq!(changed.output.heat_into_unit_j, baseline.output.heat_into_unit_j - 137);
-    assert_eq!(audit(&f, &kernel, &warmer, &changed.output).unwrap().energy().residual_j, 0);
+    assert_eq!(
+        changed.output.heat_into_unit_j,
+        baseline.output.heat_into_unit_j - 137
+    );
+    assert_eq!(
+        audit(&f, &kernel, &warmer, &changed.output)
+            .unwrap()
+            .energy()
+            .residual_j,
+        0
+    );
     // Using the old heat after the hotter opening state is independently false.
     let mut stale_heat = changed.output.clone();
     stale_heat.heat_into_unit_j = baseline.output.heat_into_unit_j;
@@ -365,10 +407,7 @@ fn foreign_caloric_inlet_and_stored_references_are_not_silently_rebased() {
     let f = Fixture::new();
     let foreign = EnthalpyReferenceId(Digest32::of("network-reformer-reference", b"foreign"));
     let foreign_caloric = caloric(&f.layout, foreign);
-    for (fluid, coke) in [
-        (&foreign_caloric, f.solid),
-        (&f.caloric, solid(foreign)),
-    ] {
+    for (fluid, coke) in [(&foreign_caloric, f.solid), (&f.caloric, solid(foreign))] {
         let error = ReformerKernel::new(
             &f.layout,
             EnergyCard::new(chem::source("v1"), reference(), 0).unwrap(),
@@ -388,13 +427,17 @@ fn foreign_caloric_inlet_and_stored_references_are_not_silently_rebased() {
     let kernel = f.kernel(operation());
     let mut inputs = f.inputs.clone();
     inputs[0].enthalpy = total(foreign, 70_400);
-    let error = kernel.evaluate_with_report(&f.layout, &inputs, &f.opening).unwrap_err();
+    let error = kernel
+        .evaluate_with_report(&f.layout, &inputs, &f.opening)
+        .unwrap_err();
     assert_eq!(error.refusal_code(), Some(924));
     assert_eq!(error.subcase(), Some(EnergyReferenceMismatch::SUBCASE));
 
     let mut opening = f.opening.clone();
     opening[0].energy = stored(foreign, -344);
-    let error = kernel.evaluate_with_report(&f.layout, &f.inputs, &opening).unwrap_err();
+    let error = kernel
+        .evaluate_with_report(&f.layout, &f.inputs, &opening)
+        .unwrap_err();
     assert_eq!(error.refusal_code(), Some(924));
     assert_eq!(error.subcase(), Some(EnergyReferenceMismatch::SUBCASE));
 }
@@ -408,7 +451,9 @@ fn empty_coke_and_empty_recycle_cannot_carry_phantom_energy() {
         energy: stored(reference(), 1),
     }];
     assert_eq!(
-        kernel.evaluate_with_report(&f.layout, &f.inputs, &phantom_coke).unwrap_err(),
+        kernel
+            .evaluate_with_report(&f.layout, &f.inputs, &phantom_coke)
+            .unwrap_err(),
         ReformerKernelError::EmptyCokeEnergy(1)
     );
     let mut phantom_recycle = f.inputs.clone();
@@ -418,7 +463,9 @@ fn empty_coke_and_empty_recycle_cannot_carry_phantom_energy() {
     };
     assert!(matches!(
         kernel.evaluate_with_report(&f.layout, &phantom_recycle, &f.opening),
-        Err(ReformerKernelError::Network(NetworkKernelError::EnergyOnEmptyInlet(1)))
+        Err(ReformerKernelError::Network(
+            NetworkKernelError::EnergyOnEmptyInlet(1)
+        ))
     ));
 }
 
@@ -427,14 +474,17 @@ fn every_generated_light_species_requires_an_explicit_product_route() {
     let f = Fixture::new();
     for missing in [chem::PROPANE, chem::BUTANE] {
         let mut routes = routing();
-        routes.lpg_components.retain(|component| *component != missing);
-        let error = f.admit(
-            chem::card(&f.layout, &f.weights, configuration()),
-            routes,
-            operation(),
-        )
-        .err()
-        .expect("an omitted generated species must not silently become liquid reformate");
+        routes
+            .lpg_components
+            .retain(|component| *component != missing);
+        let error = f
+            .admit(
+                chem::card(&f.layout, &f.weights, configuration()),
+                routes,
+                operation(),
+            )
+            .err()
+            .expect("an omitted generated species must not silently become liquid reformate");
         assert_eq!(error, ReformerKernelError::MissingProductRoute(missing));
     }
 }
@@ -450,38 +500,73 @@ fn conserved_reaction_columns_are_bound_even_when_source_and_configuration_match
     // their source UnitCardRef, feed/severity configuration and port schema match.
     let mut cracking = vec![0; coordinates.len()];
     for (coordinate, coefficient) in [
-        (ReactionCoordinate::AttributedElement { component: chem::P, atomic_number: 6 }, -21),
-        (ReactionCoordinate::AttributedElement { component: chem::P, atomic_number: 1 }, -48),
+        (
+            ReactionCoordinate::AttributedElement {
+                component: chem::P,
+                atomic_number: 6,
+            },
+            -21,
+        ),
+        (
+            ReactionCoordinate::AttributedElement {
+                component: chem::P,
+                atomic_number: 1,
+            },
+            -48,
+        ),
         (ReactionCoordinate::Species(chem::H2), -4),
         (ReactionCoordinate::Species(chem::PROPANE), 7),
     ] {
         cracking[coordinates.binary_search(&coordinate).unwrap()] = coefficient;
     }
-    columns.iter_mut().find(|column| column.index == 2).unwrap().coefficients =
-        cracking.into_boxed_slice();
+    columns
+        .iter_mut()
+        .find(|column| column.index == 2)
+        .unwrap()
+        .coefficients = cracking.into_boxed_slice();
     let alternative = AttributedReactionCard::admit_in_layout(
-        chem::source("v1"), &f.layout, coordinates, columns,
+        chem::source("v1"),
+        &f.layout,
+        coordinates,
+        columns,
     )
     .unwrap();
     assert_eq!(original.card(), alternative.card());
     assert_ne!(original.digest(), alternative.digest());
-    let original = ReformerCard::new(
-        &f.layout, &f.weights, original, configuration(),
-    )
-    .unwrap();
-    let alternative = ReformerCard::new(
-        &f.layout, &f.weights, alternative, configuration(),
-    )
-    .unwrap();
-    assert_eq!(original.configuration_digest(), alternative.configuration_digest());
+    let original = ReformerCard::new(&f.layout, &f.weights, original, configuration()).unwrap();
+    let alternative =
+        ReformerCard::new(&f.layout, &f.weights, alternative, configuration()).unwrap();
+    assert_eq!(
+        original.configuration_digest(),
+        alternative.configuration_digest()
+    );
     let first = f.admit(original, routing(), operation()).unwrap();
     let second = f.admit(alternative, routing(), operation()).unwrap();
-    assert_ne!(first.spec().card.unit_card(), second.spec().card.unit_card());
-    let a = first.evaluate_with_report(&f.layout, &f.inputs, &f.opening).unwrap();
-    let b = second.evaluate_with_report(&f.layout, &f.inputs, &f.opening).unwrap();
+    assert_ne!(
+        first.spec().card.unit_card(),
+        second.spec().card.unit_card()
+    );
+    let a = first
+        .evaluate_with_report(&f.layout, &f.inputs, &f.opening)
+        .unwrap();
+    let b = second
+        .evaluate_with_report(&f.layout, &f.inputs, &f.opening)
+        .unwrap();
     assert_ne!(a.output.outlets[2].inventory, b.output.outlets[2].inventory);
-    assert_eq!(audit(&f, &first, &f.opening, &a.output).unwrap().energy().residual_j, 0);
-    assert_eq!(audit(&f, &second, &f.opening, &b.output).unwrap().energy().residual_j, 0);
+    assert_eq!(
+        audit(&f, &first, &f.opening, &a.output)
+            .unwrap()
+            .energy()
+            .residual_j,
+        0
+    );
+    assert_eq!(
+        audit(&f, &second, &f.opening, &b.output)
+            .unwrap()
+            .energy()
+            .residual_j,
+        0
+    );
 }
 
 #[test]
@@ -493,7 +578,9 @@ fn standalone_heat_and_end_of_run_failures_leave_all_supplied_state_unchanged() 
     limited.heat_duty_j = [-1_000_000, 110_096];
     let kernel = f.kernel(limited);
     assert_eq!(
-        kernel.evaluate_with_report(&f.layout, &f.inputs, &f.opening).unwrap_err(),
+        kernel
+            .evaluate_with_report(&f.layout, &f.inputs, &f.opening)
+            .unwrap_err(),
         ReformerKernelError::DutyOutsideRange {
             required_j: 110_097,
             allowed_j: limited.heat_duty_j,
@@ -501,12 +588,13 @@ fn standalone_heat_and_end_of_run_failures_leave_all_supplied_state_unchanged() 
     );
     let mut exhausted = configuration();
     exhausted.catalyst.maximum_coke_mass_fg = 8_599_999_999_999_999;
-    let kernel = f.admit(
-        chem::card(&f.layout, &f.weights, exhausted),
-        routing(),
-        operation(),
-    )
-    .unwrap();
+    let kernel = f
+        .admit(
+            chem::card(&f.layout, &f.weights, exhausted),
+            routing(),
+            operation(),
+        )
+        .unwrap();
     assert!(matches!(
         kernel.evaluate_with_report(&f.layout, &f.inputs, &f.opening),
         Err(ReformerKernelError::Reformer(ReformerError::EndOfRun {

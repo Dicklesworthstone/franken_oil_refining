@@ -82,23 +82,32 @@ impl HydroprocessingCampaign {
         menus: &[Vec<ShiftOption>],
     ) -> Result<SupplySchedule, ScheduleError<E>> {
         use ScheduleError::*;
-        if menus.is_empty() || valves.is_empty() || menus.iter().any(|menu| {
-            menu.is_empty() || menu.iter().any(|option| {
-                !option.wabt_k.is_finite() || option.wabt_k <= 0.0 || !option.draw.valid_for(valves)
+        if menus.is_empty()
+            || valves.is_empty()
+            || menus.iter().any(|menu| {
+                menu.is_empty()
+                    || menu.iter().any(|option| {
+                        !option.wabt_k.is_finite()
+                            || option.wabt_k <= 0.0
+                            || !option.draw.valid_for(valves)
+                    })
             })
-        }) {
+        {
             return Err(InvalidMenu);
         }
         if context.step != self.sequence.end() {
             let error = SequenceError::DiscontinuousInterval {
-                expected: self.sequence.end(), start: context.step,
+                expected: self.sequence.end(),
+                start: context.step,
             };
             return Err(Dispatch(SupplyError::Campaign(CampaignError::Advance(
                 AdvanceError::Sequence(error),
             ))));
         }
         let mut path = vec![Checkpoint {
-            plant: self.clone(), feeds: context.feeds.clone(), next: 0,
+            plant: self.clone(),
+            feeds: context.feeds.clone(),
+            next: 0,
         }];
         let mut shifts = Vec::new();
         let mut attempts = 0u64;
@@ -117,17 +126,29 @@ impl HydroprocessingCampaign {
             let mut plant = parent.plant.clone();
             let step = plant.sequence.end();
             let end = step.checked_add(plant.charge_period).map_err(|error| {
-                Dispatch(SupplyError::Campaign(CampaignError::Catalyst(CatalystError::Time(error))))
+                Dispatch(SupplyError::Campaign(CampaignError::Catalyst(
+                    CatalystError::Time(error),
+                )))
             })?;
             let dispatch = plant.dispatch_supplies(
                 end,
                 StepContext {
-                    step, layout: context.layout, weights: context.weights,
-                    feeds: &parent.feeds, max_passes: context.max_passes,
-                    meter: &mut *context.meter, energy_budget: context.energy_budget,
+                    step,
+                    layout: context.layout,
+                    weights: context.weights,
+                    feeds: &parent.feeds,
+                    max_passes: context.max_passes,
+                    meter: &mut *context.meter,
+                    energy_budget: context.energy_budget,
                 },
-                kernels, template, map_error, kernel_code, &[option.wabt_k], limits,
-                valves, std::slice::from_ref(&option.draw),
+                kernels,
+                template,
+                map_error,
+                kernel_code,
+                &[option.wabt_k],
+                limits,
+                valves,
+                std::slice::from_ref(&option.draw),
             );
             let admitted = match dispatch {
                 Ok(admitted) => admitted,
@@ -142,15 +163,25 @@ impl HydroprocessingCampaign {
                 feeds.insert(leg.inlet.clone(), leg.reserve.clone());
             }
             shifts.push(ScheduledShift {
-                selected, step: admitted.step, deliveries: admitted.deliveries,
+                selected,
+                step: admitted.step,
+                deliveries: admitted.deliveries,
             });
             if shifts.len() == menus.len() {
                 *self = plant;
                 return Ok(SupplySchedule { shifts, attempts });
             }
             longest_prefix = longest_prefix.max(shifts.len());
-            path.push(Checkpoint { plant, feeds, next: 0 });
+            path.push(Checkpoint {
+                plant,
+                feeds,
+                next: 0,
+            });
         }
-        Err(NoFeasible { attempts, longest_prefix, last_failure })
+        Err(NoFeasible {
+            attempts,
+            longest_prefix,
+            last_failure,
+        })
     }
 }

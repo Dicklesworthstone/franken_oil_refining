@@ -1,6 +1,4 @@
-use forl_types::{
-    ClockDecl, ClockName, ClockPeriod, Digest32, Encoder, SimTimeNs, TimeRefusal,
-};
+use forl_types::{ClockDecl, ClockName, ClockPeriod, Digest32, Encoder, SimTimeNs, TimeRefusal};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -12,9 +10,20 @@ pub enum ClockError {
     UnorderedCalendar,
     CalendarBeforeCoverage,
     DuplicateClock(ClockName),
-    BeforeCalendarCoverage { clock: ClockName, at: SimTimeNs, start: SimTimeNs },
-    CalendarExhausted { clock: ClockName, at: SimTimeNs, last: SimTimeNs },
-    ReversedWindow { now: SimTimeNs, stop: SimTimeNs },
+    BeforeCalendarCoverage {
+        clock: ClockName,
+        at: SimTimeNs,
+        start: SimTimeNs,
+    },
+    CalendarExhausted {
+        clock: ClockName,
+        at: SimTimeNs,
+        last: SimTimeNs,
+    },
+    ReversedWindow {
+        now: SimTimeNs,
+        stop: SimTimeNs,
+    },
     Time(TimeRefusal),
 }
 
@@ -61,7 +70,11 @@ impl ClockSchedule {
             return Err(ClockError::ExpectedFixed);
         }
         let digest = Digest32::of("forl.fixed_clock.v1", &declaration.encode());
-        Ok(Self { declaration, civil: None, digest })
+        Ok(Self {
+            declaration,
+            civil: None,
+            digest,
+        })
     }
 
     /// Supply every effective boundary after coverage_start through the final
@@ -100,13 +113,20 @@ impl ClockSchedule {
         let digest = Digest32::of("forl.civil_clock.v1", &out.into_bytes());
         Ok(Self {
             declaration,
-            civil: Some(CivilBoundaries { coverage_start, boundaries }),
+            civil: Some(CivilBoundaries {
+                coverage_start,
+                boundaries,
+            }),
             digest,
         })
     }
 
-    pub fn declaration(&self) -> &ClockDecl { &self.declaration }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn declaration(&self) -> &ClockDecl {
+        &self.declaration
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     /// Strictly later than now. A fixed recurrence that leaves the representable
     /// time axis refuses 109. Use next_through to stop before that recurrence.
@@ -117,8 +137,13 @@ impl ClockSchedule {
                 .map_err(|_| ClockError::Time(TimeRefusal::SimTimeOverflow)),
             Some(civil) => {
                 self.check_civil_point(civil, now)?;
-                let index = civil.boundaries.partition_point(|boundary| *boundary <= now);
-                civil.boundaries.get(index).copied()
+                let index = civil
+                    .boundaries
+                    .partition_point(|boundary| *boundary <= now);
+                civil
+                    .boundaries
+                    .get(index)
+                    .copied()
                     .ok_or_else(|| self.exhausted(civil, now))
             }
         }
@@ -144,7 +169,9 @@ impl ClockSchedule {
                 if next > i128::from(stop.0) {
                     Ok(None)
                 } else {
-                    i64::try_from(next).map(SimTimeNs).map(Some)
+                    i64::try_from(next)
+                        .map(SimTimeNs)
+                        .map(Some)
                         .map_err(|_| ClockError::Time(TimeRefusal::SimTimeOverflow))
                 }
             }
@@ -164,7 +191,8 @@ impl ClockSchedule {
                     unreachable!("a non-civil schedule has a fixed declaration")
                 };
                 Ok((i128::from(at.0) - i128::from(self.declaration.phase().0))
-                    .rem_euclid(i128::from(period.get())) == 0)
+                    .rem_euclid(i128::from(period.get()))
+                    == 0)
             }
             Some(civil) => {
                 self.check_civil_point(civil, at)?;
@@ -242,7 +270,9 @@ impl ClockSet {
         })
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     pub fn next_after(&self, now: SimTimeNs) -> Result<Option<ClockBoundary>, ClockError> {
         let mut result = None;
@@ -284,6 +314,11 @@ fn include(result: &mut Option<ClockBoundary>, name: &ClockName, at: SimTimeNs) 
     match result {
         Some(current) if current.at < at => {}
         Some(current) if current.at == at => current.clocks.push(name.clone()),
-        _ => *result = Some(ClockBoundary { at, clocks: vec![name.clone()] }),
+        _ => {
+            *result = Some(ClockBoundary {
+                at,
+                clocks: vec![name.clone()],
+            })
+        }
     }
 }

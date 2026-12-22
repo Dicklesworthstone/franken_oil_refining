@@ -76,7 +76,9 @@ pub fn weighted_bed_temperature(beds: &[BedTemperature]) -> Result<f64, Catalyst
         return Err(CatalystError::InvalidBeds);
     }
     let wabt = sum / (3.0 * weight as f64);
-    positive(wabt).then_some(wabt).ok_or(CatalystError::NumericalRange)
+    positive(wabt)
+        .then_some(wabt)
+        .ok_or(CatalystError::NumericalRange)
 }
 
 fn positive(x: f64) -> bool {
@@ -110,8 +112,14 @@ pub struct CatalystCycle {
 /// Actual inventory-limited extents and product ppmw require the material card.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum WabtTarget {
-    Met { wabt_k: f64, sulfur_ppmw: f64 },
-    Unattainable { maximum_wabt_k: f64, sulfur_ppmw: f64 },
+    Met {
+        wabt_k: f64,
+        sulfur_ppmw: f64,
+    },
+    Unattainable {
+        maximum_wabt_k: f64,
+        sulfur_ppmw: f64,
+    },
 }
 
 impl CatalystLaw {
@@ -170,7 +178,9 @@ impl CatalystCycle {
         }
         let exponent = law.deactivation_temperature_k * (1.0 / law.reference_wabt_k - 1.0 / wabt_k);
         let rate = law.deactivation_per_hour * det::exp(exponent);
-        positive(rate).then_some(rate).ok_or(CatalystError::NumericalRange)
+        positive(rate)
+            .then_some(rate)
+            .ok_or(CatalystError::NumericalRange)
     }
 
     /// Tentative closing state, never installed by a recycle trial. Continuing
@@ -181,9 +191,17 @@ impl CatalystCycle {
             return Err(CatalystError::Time(TimeRefusal::NonPositivePeriod));
         }
         let rate = self.rate(wabt_k)?;
-        let elapsed = self.elapsed.checked_add(duration).map_err(CatalystError::Time)?;
+        let elapsed = self
+            .elapsed
+            .checked_add(duration)
+            .map_err(CatalystError::Time)?;
         let (anchor_exposure, held) = if self.last_wabt_k == Some(wabt_k) {
-            (self.anchor_exposure, self.held.checked_add(duration).map_err(CatalystError::Time)?)
+            (
+                self.anchor_exposure,
+                self.held
+                    .checked_add(duration)
+                    .map_err(CatalystError::Time)?,
+            )
         } else {
             (self.exposure, duration)
         };
@@ -251,20 +269,33 @@ impl CatalystCycle {
             return Err(CatalystError::WabtLimit);
         }
         let sulfur = |temperature_k| {
-            kinetics.evaluate(inlet_sulfur_ppmw, refractory_share, HydrotreaterConditions {
-                temperature_k,
-                hydrogen_partial_pressure_pa,
-                lhsv_per_hour,
-                activity: self.activity(),
-            }).map(|e| e.outlet_sulfur_ppmw).map_err(CatalystError::Kinetics)
+            kinetics
+                .evaluate(
+                    inlet_sulfur_ppmw,
+                    refractory_share,
+                    HydrotreaterConditions {
+                        temperature_k,
+                        hydrogen_partial_pressure_pa,
+                        lhsv_per_hour,
+                        activity: self.activity(),
+                    },
+                )
+                .map(|e| e.outlet_sulfur_ppmw)
+                .map_err(CatalystError::Kinetics)
         };
         let at_low = sulfur(low)?;
         if at_low <= target_ppmw {
-            return Ok(WabtTarget::Met { wabt_k: low, sulfur_ppmw: at_low });
+            return Ok(WabtTarget::Met {
+                wabt_k: low,
+                sulfur_ppmw: at_low,
+            });
         }
         let mut best = sulfur(high)?;
         if best > target_ppmw {
-            return Ok(WabtTarget::Unattainable { maximum_wabt_k: high, sulfur_ppmw: best });
+            return Ok(WabtTarget::Unattainable {
+                maximum_wabt_k: high,
+                sulfur_ppmw: best,
+            });
         }
         // Positive finite temperatures have the same order as their unsigned
         // bit patterns. At most 63 trials, with an inclusive, feasible high.
@@ -277,6 +308,9 @@ impl CatalystCycle {
                 low = mid;
             }
         }
-        Ok(WabtTarget::Met { wabt_k: high, sulfur_ppmw: best })
+        Ok(WabtTarget::Met {
+            wabt_k: high,
+            sulfur_ppmw: best,
+        })
     }
 }

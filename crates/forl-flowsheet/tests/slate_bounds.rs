@@ -4,13 +4,13 @@
 #[path = "../examples/crude_slate.rs"]
 mod fixture;
 
+use fixture::relaxation::{BoundError, certify, formulate, steps};
 use fixture::{Grade, grade, study};
 use forl_flowsheet::slate::relief::Group;
 use forl_flowsheet::slate::{Limits, PlanError, Resource::*, SlatePlan};
 use forl_opt::lattice::{Projection, ProjectionError, project};
 use forl_opt::{Budget, Outcome, Reference};
 use forl_plan::{Q, Solve};
-use fixture::relaxation::{BoundError, certify, formulate, steps};
 
 fn compare(g: &Grade, limits: &Limits) -> (SlatePlan, Projection) {
     let mut meter = Budget::new(100_000);
@@ -22,11 +22,25 @@ fn compare(g: &Grade, limits: &Limits) -> (SlatePlan, Projection) {
     assert!(lp.optimal());
     assert!(lp.upper().unwrap() >= Q::integer(discrete.value_micro_usd));
     let proof = certify(&g.parcel, &g.book, limits, &discrete, 512, &mut meter).unwrap();
-    proof.verify(&problem, &steps(&problem), &mut meter).unwrap();
+    proof
+        .verify(&problem, &steps(&problem), &mut meter)
+        .unwrap();
     assert_eq!(&lp, proof.continuous());
-    assert_eq!(proof.executed().lower(), Q::integer(discrete.value_micro_usd));
-    assert_eq!(proof.loss(), lp.lower().sub(proof.executed().lower()).unwrap());
-    assert!(proof.executed().primal().iter().all(|&v| v == Q::ZERO || v == Q::ONE));
+    assert_eq!(
+        proof.executed().lower(),
+        Q::integer(discrete.value_micro_usd)
+    );
+    assert_eq!(
+        proof.loss(),
+        lp.lower().sub(proof.executed().lower()).unwrap()
+    );
+    assert!(
+        proof
+            .executed()
+            .primal()
+            .iter()
+            .all(|&v| v == Q::ZERO || v == Q::ONE)
+    );
     (discrete, proof)
 }
 
@@ -43,8 +57,14 @@ fn both_grades_and_each_complete_relief_vector_close_the_integer_gap() {
             assert_eq!(proof.loss(), Q::ZERO);
             let gain = relieved.value_micro_usd - base.value_micro_usd;
             assert_eq!(gain > 0, heavy);
-            assert_eq!(proof.continuous().lower().sub(initial.continuous().lower()).unwrap(),
-                Q::integer(gain));
+            assert_eq!(
+                proof
+                    .continuous()
+                    .lower()
+                    .sub(initial.continuous().lower())
+                    .unwrap(),
+                Q::integer(gain)
+            );
         }
     }
 }
@@ -86,7 +106,9 @@ fn simultaneous_fractional_upgrades_pay_neither_premium_in_the_executable_plan()
     // half the additional coker capacity required by the second residue.
     limits.capacity.insert(HydrogenNmol, 3_500_000_000);
     limits.capacity.insert(AmineNmol, 125_000_000);
-    limits.capacity.insert(CokerFeedFg, g.coker.feed_fg() * 3 / 2);
+    limits
+        .capacity
+        .insert(CokerFeedFg, g.coker.feed_fg() * 3 / 2);
     let (actual, proof) = compare(&g, &limits);
     let blocks = g.book.blocks();
     let deep = blocks[0][1].value_micro_usd - blocks[0][0].value_micro_usd;
@@ -97,8 +119,17 @@ fn simultaneous_fractional_upgrades_pay_neither_premium_in_the_executable_plan()
     let x = proof.continuous().primal();
     assert_eq!(x[1].add(x[5]).unwrap(), Q::new(1, 2).unwrap());
     assert_eq!(x[2].add(x[6]).unwrap(), Q::new(3, 2).unwrap());
-    assert_eq!(certify(&g.parcel, &g.book, &limits, &actual, 1, &mut Budget::new(10_000)),
-        Err(BoundError::Projection(ProjectionError::NodeLimit)));
+    assert_eq!(
+        certify(
+            &g.parcel,
+            &g.book,
+            &limits,
+            &actual,
+            1,
+            &mut Budget::new(10_000)
+        ),
+        Err(BoundError::Projection(ProjectionError::NodeLimit))
+    );
 }
 
 #[test]
@@ -110,9 +141,18 @@ fn feasible_relaxation_can_hide_two_physically_incompatible_outlet_capacities() 
     limits.capacity.insert(FuelOilFg, feed / 2);
     let mut meter = Budget::new(100_000);
     let lp = formulate(&g.book, &limits).unwrap();
-    assert!(matches!(Reference.solve(&lp, &mut meter), Ok(Outcome::Optimal(_))));
-    assert_eq!(g.book.solve(&limits, &mut meter), Err(PlanError::NoFeasible));
-    assert_eq!(project(&lp, &steps(&lp), 512, &mut meter), Err(ProjectionError::Infeasible));
+    assert!(matches!(
+        Reference.solve(&lp, &mut meter),
+        Ok(Outcome::Optimal(_))
+    ));
+    assert_eq!(
+        g.book.solve(&limits, &mut meter),
+        Err(PlanError::NoFeasible)
+    );
+    assert_eq!(
+        project(&lp, &steps(&lp), 512, &mut meter),
+        Err(ProjectionError::Infeasible)
+    );
 }
 
 #[test]
@@ -124,13 +164,29 @@ fn every_registered_capacity_and_original_assay_must_follow_the_bound() {
     let (plan, proof) = compare(&current, &limits);
     let new_lp = formulate(&newer.book, &limits).unwrap();
     assert_ne!(new_lp.digest(), proof.continuous().problem());
-    assert_eq!(proof.verify(&new_lp, &steps(&new_lp), &mut meter),
-        Err(ProjectionError::InvalidProof));
-    assert_eq!(certify(&newer.parcel, &current.book, &limits, &plan, 512, &mut meter),
-        Err(BoundError::Plan(PlanError::StaleParcel)));
+    assert_eq!(
+        proof.verify(&new_lp, &steps(&new_lp), &mut meter),
+        Err(ProjectionError::InvalidProof)
+    );
+    assert_eq!(
+        certify(
+            &newer.parcel,
+            &current.book,
+            &limits,
+            &plan,
+            512,
+            &mut meter
+        ),
+        Err(BoundError::Plan(PlanError::StaleParcel))
+    );
     limits.capacity.remove(&AmineNmol);
-    assert_eq!(formulate(&current.book, &limits),
-        Err(BoundError::Plan(PlanError::MissingCapacity(AmineNmol))));
+    assert_eq!(
+        formulate(&current.book, &limits),
+        Err(BoundError::Plan(PlanError::MissingCapacity(AmineNmol)))
+    );
     limits.capacity.insert(AmineNmol, -1);
-    assert_eq!(formulate(&current.book, &limits), Err(BoundError::Plan(PlanError::InvalidLimits)));
+    assert_eq!(
+        formulate(&current.book, &limits),
+        Err(BoundError::Plan(PlanError::InvalidLimits))
+    );
 }

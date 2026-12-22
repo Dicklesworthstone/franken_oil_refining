@@ -6,11 +6,11 @@
 //! credits, legal classifications, or any implicit choice of limit.
 
 use super::{BILLION, CampaignSetupError, HydroprocessingCampaign, allowance, downstream};
+use crate::Port;
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, InventoryError,
     StreamInventory,
 };
-use crate::Port;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct StrippedWaterLimits {
@@ -65,14 +65,15 @@ fn require(
 ) -> Result<(), OutletError> {
     for (ix, kind) in layout.slots() {
         if let ComponentKind::DefinedSpecies { species, atoms, .. } = kind
-            && species.as_str() == name {
-                // ComponentLayout enforces one formula per token.
-                return if atoms.as_ref() == formula {
-                    Ok(())
-                } else {
-                    Err(OutletError::WrongFormula(*ix))
-                };
-            }
+            && species.as_str() == name
+        {
+            // ComponentLayout enforces one formula per token.
+            return if atoms.as_ref() == formula {
+                Ok(())
+            } else {
+                Err(OutletError::WrongFormula(*ix))
+            };
+        }
     }
     Err(OutletError::MissingSpecies(name))
 }
@@ -104,7 +105,9 @@ fn measure_outlet(
     // Each sum below is bounded by the checked total. No ppm rounding,
     // and signed carries are included in the molecular masses.
     for &ix in stream.rows().keys() {
-        let row = layout.bind_species(ix).map_err(|_| UnsupportedComponent(ix))?;
+        let row = layout
+            .bind_species(ix)
+            .map_err(|_| UnsupportedComponent(ix))?;
         let mass = stream.cut_mass_fg(layout, weights, ix).map_err(Inventory)?;
         match row.species.as_str() {
             "NH3" => masses.ammonia += mass,
@@ -143,7 +146,9 @@ impl StrippedWaterLimits {
             return Err(OutletError::MissingWater);
         }
         Ok(StrippedWaterSample {
-            solution_fg: m.total, ammonia_fg: m.ammonia, hydrogen_sulfide_fg: m.sulfide,
+            solution_fg: m.total,
+            ammonia_fg: m.ammonia,
+            hydrogen_sulfide_fg: m.sulfide,
         })
     }
 
@@ -154,13 +159,19 @@ impl StrippedWaterLimits {
             && sample.hydrogen_sulfide_fg >= 0
             && sample.ammonia_fg < sample.solution_fg - sample.hydrogen_sulfide_fg
             && sample.ammonia_fg <= allowance(sample.solution_fg, self.ammonia_ppbw)
-            && sample.hydrogen_sulfide_fg <= allowance(sample.solution_fg, self.hydrogen_sulfide_ppbw)
+            && sample.hydrogen_sulfide_fg
+                <= allowance(sample.solution_fg, self.hydrogen_sulfide_ppbw)
     }
 }
 
 impl StackLimits {
     fn validate(self, layout: &ComponentLayout) -> Result<(), OutletError> {
-        if self.ammonia_fg.min(self.hydrogen_sulfide_fg).min(self.sulfur_dioxide_fg) < 0 {
+        if self
+            .ammonia_fg
+            .min(self.hydrogen_sulfide_fg)
+            .min(self.sulfur_dioxide_fg)
+            < 0
+        {
             return Err(OutletError::InvalidLimit);
         }
         require(layout, "NH3", NH3)?;
@@ -179,7 +190,9 @@ impl StackLimits {
         self.validate(layout)?;
         let m = measure_outlet(layout, weights, stream, true)?;
         Ok(StackSample {
-            ammonia_fg: m.ammonia, hydrogen_sulfide_fg: m.sulfide, sulfur_dioxide_fg: m.dioxide,
+            ammonia_fg: m.ammonia,
+            hydrogen_sulfide_fg: m.sulfide,
+            sulfur_dioxide_fg: m.dioxide,
         })
     }
 
@@ -191,8 +204,13 @@ impl StackLimits {
 }
 
 impl HydroprocessingCampaign {
-    fn check_product(&self, port: &Port, layout: &ComponentLayout) -> Result<(), CampaignSetupError> {
-        if self.sequence.steps() != 0 || layout.digest() != self.sequence.layout_digest()
+    fn check_product(
+        &self,
+        port: &Port,
+        layout: &ComponentLayout,
+    ) -> Result<(), CampaignSetupError> {
+        if self.sequence.steps() != 0
+            || layout.digest() != self.sequence.layout_digest()
             || !self.graph.product_ports().contains(port)
             || !downstream(&self.graph, &self.reactor, &port.unit)
             || *port == self.oil
@@ -214,12 +232,20 @@ impl HydroprocessingCampaign {
     ) -> Result<Self, CampaignSetupError> {
         self.check_product(&port, layout)?;
         let spec = &self.graph.units()[&port.unit].spec;
-        if self.water.is_some() || port.index != 0
-            || (spec.inlet_count, spec.outlet_count, spec.holdup_count, spec.sink_count) != (2, 2, 0, 0)
+        if self.water.is_some()
+            || port.index != 0
+            || (
+                spec.inlet_count,
+                spec.outlet_count,
+                spec.holdup_count,
+                spec.sink_count,
+            ) != (2, 2, 0, 0)
         {
             return Err(CampaignSetupError::InvalidOutlet);
         }
-        limits.validate(layout).map_err(CampaignSetupError::Outlet)?;
+        limits
+            .validate(layout)
+            .map_err(CampaignSetupError::Outlet)?;
         self.water = Some((port, limits));
         Ok(self)
     }
@@ -233,12 +259,20 @@ impl HydroprocessingCampaign {
     ) -> Result<Self, CampaignSetupError> {
         self.check_product(&port, layout)?;
         let spec = &self.graph.units()[&port.unit].spec;
-        if self.stack.is_some() || port.index != 0
-            || (spec.inlet_count, spec.outlet_count, spec.holdup_count, spec.sink_count) != (1, 1, 0, 0)
+        if self.stack.is_some()
+            || port.index != 0
+            || (
+                spec.inlet_count,
+                spec.outlet_count,
+                spec.holdup_count,
+                spec.sink_count,
+            ) != (1, 1, 0, 0)
         {
             return Err(CampaignSetupError::InvalidOutlet);
         }
-        limits.validate(layout).map_err(CampaignSetupError::Outlet)?;
+        limits
+            .validate(layout)
+            .map_err(CampaignSetupError::Outlet)?;
         self.stack = Some((port, limits));
         Ok(self)
     }
@@ -253,7 +287,11 @@ impl HydroprocessingCampaign {
         if let Some((port, limits)) = &self.stack {
             decision.field(b"stack-fg");
             port.encode_into(decision);
-            for limit in [limits.ammonia_fg, limits.hydrogen_sulfide_fg, limits.sulfur_dioxide_fg] {
+            for limit in [
+                limits.ammonia_fg,
+                limits.hydrogen_sulfide_fg,
+                limits.sulfur_dioxide_fg,
+            ] {
                 decision.field(&limit.to_le_bytes());
             }
         }
@@ -269,18 +307,44 @@ mod tests {
     fn stack_limits_count_all_slots_and_cannot_be_diluted_by_excess_air() {
         let state = ReferenceKind::parse("synthetic").unwrap();
         let digest = Digest32::of("forl.stack.test", b"v1");
-        let slots = [("NH3", NH3), ("H2S", H2S), ("SO2", SO2), ("H2S", H2S), ("N2", &[(7, 2)][..])]
-            .into_iter().enumerate().map(|(i, (token, formula))| {
-                (ComponentIx(i as u32), ComponentKind::DefinedSpecies {
+        let slots = [
+            ("NH3", NH3),
+            ("H2S", H2S),
+            ("SO2", SO2),
+            ("H2S", H2S),
+            ("N2", &[(7, 2)][..]),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (token, formula))| {
+            (
+                ComponentIx(i as u32),
+                ComponentKind::DefinedSpecies {
                     species: SpeciesToken::parse(token).unwrap(),
                     standard_state: state.clone(),
                     atoms: formula.into(),
-                })
-            }).collect();
-        let layout = ComponentLayout::new(DependencyRef { kind: state, digest }, slots).unwrap();
-        let weights = AtomicWeights::new(digest, &[
-            (1, 1_000_000), (7, 14_000_000), (8, 16_000_000), (16, 32_000_000),
-        ]).unwrap();
+                },
+            )
+        })
+        .collect();
+        let layout = ComponentLayout::new(
+            DependencyRef {
+                kind: state,
+                digest,
+            },
+            slots,
+        )
+        .unwrap();
+        let weights = AtomicWeights::new(
+            digest,
+            &[
+                (1, 1_000_000),
+                (7, 14_000_000),
+                (8, 16_000_000),
+                (16, 32_000_000),
+            ],
+        )
+        .unwrap();
         let exact = StackLimits {
             ammonia_fg: 17_000_000 * 999,
             hydrogen_sulfide_fg: 34_000_000 * 1_501,
@@ -288,21 +352,41 @@ mod tests {
         };
         for nitrogen in [0, 10_000_000_000_i64] {
             let rows = [(1, -1), (1, 0), (1, 0), (0, 501), (nitrogen, 0)]
-                .into_iter().enumerate().map(|(i, (umol, carry_nmol))| {
-                    (ComponentIx(i as u32), MaterialAmount::Species { umol, carry_nmol })
+                .into_iter()
+                .enumerate()
+                .map(|(i, (umol, carry_nmol))| {
+                    (
+                        ComponentIx(i as u32),
+                        MaterialAmount::Species { umol, carry_nmol },
+                    )
                 });
             let gas = StreamInventory::new(&layout, rows, []).unwrap();
             let sample = exact.measure(&layout, &weights, &gas).unwrap();
             assert!(exact.accepts(&sample));
             for tighter in [
-                StackLimits { ammonia_fg: exact.ammonia_fg - 1, ..exact },
-                StackLimits { hydrogen_sulfide_fg: exact.hydrogen_sulfide_fg - 1, ..exact },
-                StackLimits { sulfur_dioxide_fg: exact.sulfur_dioxide_fg - 1, ..exact },
+                StackLimits {
+                    ammonia_fg: exact.ammonia_fg - 1,
+                    ..exact
+                },
+                StackLimits {
+                    hydrogen_sulfide_fg: exact.hydrogen_sulfide_fg - 1,
+                    ..exact
+                },
+                StackLimits {
+                    sulfur_dioxide_fg: exact.sulfur_dioxide_fg - 1,
+                    ..exact
+                },
             ] {
                 assert!(!tighter.accepts(&sample));
             }
-            let invalid = StackLimits { ammonia_fg: -1, ..exact };
-            assert_eq!(invalid.measure(&layout, &weights, &gas), Err(OutletError::InvalidLimit));
+            let invalid = StackLimits {
+                ammonia_fg: -1,
+                ..exact
+            };
+            assert_eq!(
+                invalid.measure(&layout, &weights, &gas),
+                Err(OutletError::InvalidLimit)
+            );
         }
     }
 }

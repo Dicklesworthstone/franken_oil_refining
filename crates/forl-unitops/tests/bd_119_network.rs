@@ -452,6 +452,8 @@ fn empty_inlet_with_phantom_energy_refuses_in_both_standalone_kernels() {
         inventory: empty,
         enthalpy: total(r, 0),
     };
-    let result = splitter.evaluate(&layout, std::slice::from_ref(&zero), &[]).unwrap();
+    let result = splitter
+        .evaluate(&layout, std::slice::from_ref(&zero), &[])
+        .unwrap();
     assert_eq!(result.outlets, vec![zero; 2]);
 }

@@ -17,14 +17,13 @@ mod state;
 mod withdraw;
 
 use crate::{
-    AtomicWeights, ComponentIx, ComponentLayout, Digest32, DrawFraction,
-    ExactApportioner, InventoryError, OriginBudget, OriginError, OriginInflow,
-    OriginPolicy, OriginSplitError, OriginVec, RecipientWeight, ReferenceKind,
-    SegClassId, SegregationRegistry, SimTimeNs, SplitError, StreamInventory,
-    TankContents, TankError, TauRet,
+    AtomicWeights, ComponentIx, ComponentLayout, Digest32, DrawFraction, ExactApportioner,
+    InventoryError, OriginBudget, OriginError, OriginInflow, OriginPolicy, OriginSplitError,
+    OriginVec, RecipientWeight, ReferenceKind, SegClassId, SegregationRegistry, SimTimeNs,
+    SplitError, StreamInventory, TankContents, TankError, TauRet,
 };
-pub use forl_types::GradeToken;
 use forl_types::Encoder;
+pub use forl_types::GradeToken;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Versioned grade identity and its supplied physical admission class. Grade
@@ -79,8 +78,14 @@ pub struct LinefillBatch {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum LotSource {
-    Batch { cycle: ReferenceKind },
-    Interface { left: ReferenceKind, right: ReferenceKind, card: ReferenceKind },
+    Batch {
+        cycle: ReferenceKind,
+    },
+    Interface {
+        left: ReferenceKind,
+        right: ReferenceKind,
+        card: ReferenceKind,
+    },
 }
 
 /// Admitted, immutable-view lot. Partial discharge keeps its original identity.
@@ -95,16 +100,33 @@ pub struct LinefillLot {
 }
 
 impl LinefillLot {
-    pub fn id(&self) -> &ReferenceKind { &self.id }
-    pub fn grade(&self) -> &GradeToken { &self.grade }
-    pub fn segregation(&self) -> &SegClassId { &self.segregation }
-    pub fn contents(&self) -> &TankContents { &self.contents }
-    pub fn eligible_at(&self) -> SimTimeNs { self.eligible_at }
-    pub fn is_transmix(&self) -> bool { matches!(self.source, LotSource::Interface { .. }) }
-    pub fn cycle(&self) -> Option<&ReferenceKind> {
-        match &self.source { LotSource::Batch { cycle } => Some(cycle), _ => None }
+    pub fn id(&self) -> &ReferenceKind {
+        &self.id
     }
-    pub fn digest(&self) -> Digest32 { state::lot_digest(self) }
+    pub fn grade(&self) -> &GradeToken {
+        &self.grade
+    }
+    pub fn segregation(&self) -> &SegClassId {
+        &self.segregation
+    }
+    pub fn contents(&self) -> &TankContents {
+        &self.contents
+    }
+    pub fn eligible_at(&self) -> SimTimeNs {
+        self.eligible_at
+    }
+    pub fn is_transmix(&self) -> bool {
+        matches!(self.source, LotSource::Interface { .. })
+    }
+    pub fn cycle(&self) -> Option<&ReferenceKind> {
+        match &self.source {
+            LotSource::Batch { cycle } => Some(cycle),
+            _ => None,
+        }
+    }
+    pub fn digest(&self) -> Digest32 {
+        state::lot_digest(self)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -129,7 +151,10 @@ impl LinefillParcel {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LinefillOperationKind { Receive, Discharge }
+pub enum LinefillOperationKind {
+    Receive,
+    Discharge,
+}
 
 /// An immutable physical receipt. before/after_position bind the ordered
 /// physical stocks and time; before/after_state additionally bind replay
@@ -155,21 +180,51 @@ pub struct LinefillReceipt {
 }
 
 impl LinefillReceipt {
-    pub fn operation(&self) -> &ReferenceKind { &self.operation }
-    pub fn kind(&self) -> LinefillOperationKind { self.kind }
-    pub fn at(&self) -> SimTimeNs { self.at }
-    pub fn request_digest(&self) -> Digest32 { self.request }
-    pub fn before_state(&self) -> Digest32 { self.before_state }
-    pub fn after_state(&self) -> Digest32 { self.after_state }
-    pub fn before_position(&self) -> Digest32 { self.before_position }
-    pub fn after_position(&self) -> Digest32 { self.after_position }
-    pub fn previous(&self) -> Digest32 { self.previous }
-    pub fn moved_contents_digest(&self) -> Digest32 { self.moved_contents }
-    pub fn moved_mass_fg(&self) -> u128 { self.moved_mass_fg }
-    pub fn interface_digest(&self) -> Option<Digest32> { self.interface }
-    pub fn material_proofs(&self) -> &[Digest32] { &self.material_proofs }
-    pub fn origin_proofs(&self) -> &[Digest32] { &self.origin_proofs }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn operation(&self) -> &ReferenceKind {
+        &self.operation
+    }
+    pub fn kind(&self) -> LinefillOperationKind {
+        self.kind
+    }
+    pub fn at(&self) -> SimTimeNs {
+        self.at
+    }
+    pub fn request_digest(&self) -> Digest32 {
+        self.request
+    }
+    pub fn before_state(&self) -> Digest32 {
+        self.before_state
+    }
+    pub fn after_state(&self) -> Digest32 {
+        self.after_state
+    }
+    pub fn before_position(&self) -> Digest32 {
+        self.before_position
+    }
+    pub fn after_position(&self) -> Digest32 {
+        self.after_position
+    }
+    pub fn previous(&self) -> Digest32 {
+        self.previous
+    }
+    pub fn moved_contents_digest(&self) -> Digest32 {
+        self.moved_contents
+    }
+    pub fn moved_mass_fg(&self) -> u128 {
+        self.moved_mass_fg
+    }
+    pub fn interface_digest(&self) -> Option<Digest32> {
+        self.interface
+    }
+    pub fn material_proofs(&self) -> &[Digest32] {
+        &self.material_proofs
+    }
+    pub fn origin_proofs(&self) -> &[Digest32] {
+        &self.origin_proofs
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 #[derive(Debug)]
@@ -236,7 +291,9 @@ impl LinefillError {
 }
 
 impl std::fmt::Display for LinefillError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{self:?}") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
 }
 impl std::error::Error for LinefillError {}
 
@@ -248,7 +305,9 @@ pub enum LinefillMovementError<E> {
 }
 
 impl<E> From<LinefillError> for LinefillMovementError<E> {
-    fn from(error: LinefillError) -> Self { Self::Linefill(error) }
+    fn from(error: LinefillError) -> Self {
+        Self::Linefill(error)
+    }
 }
 impl<E> LinefillMovementError<E> {
     pub fn refusal_code(&self) -> Option<u16> {
@@ -261,7 +320,9 @@ impl<E> LinefillMovementError<E> {
     }
 }
 impl<E: std::fmt::Debug> std::fmt::Display for LinefillMovementError<E> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{self:?}") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
 }
 impl<E: std::fmt::Debug> std::error::Error for LinefillMovementError<E> {}
 

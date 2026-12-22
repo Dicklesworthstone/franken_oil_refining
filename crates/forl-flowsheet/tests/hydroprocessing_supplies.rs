@@ -24,10 +24,16 @@ fn same_plant(a: &HydroprocessingCampaign, b: &HydroprocessingCampaign) {
 fn dry_bypass_cannot_supply_a_water_sample_or_block_the_next_real_draw() {
     use fixture::campaign::train::{Settings, with_prepared};
     use forl_flowsheet::hydroprocessing::StrippedWaterLimits;
-    let limits = StrippedWaterLimits { ammonia_ppbw: 50_000, hydrogen_sulfide_ppbw: 25_000 };
+    let limits = StrippedWaterLimits {
+        ammonia_ppbw: 50_000,
+        hydrogen_sulfide_ppbw: 25_000,
+    };
     let mut plant = with_prepared(Settings::default(), |_, layout, _, _, _, _| {
-        start_with_wash(false).with_stripped_water_limits(port("SWS", 0), layout, limits).unwrap()
-    }).unwrap();
+        start_with_wash(false)
+            .with_stripped_water_limits(port("SWS", 0), layout, limits)
+            .unwrap()
+    })
+    .unwrap();
     let winner = menu()[2].clone();
     let mut dry = winner.clone();
     dry.shares[1] = [0, 1];
@@ -36,7 +42,11 @@ fn dry_bypass_cannot_supply_a_water_sample_or_block_the_next_real_draw() {
     let result = dispatch(&mut plant, &opening(), &[dry, winner], &mut meter).unwrap();
     assert_eq!(meter.0, 0);
     assert_eq!(result.selected, 1);
-    assert!(result.rejected[0].iter().all(|t| t.outcome == TrialOutcome::NoStrippedWater));
+    assert!(
+        result.rejected[0]
+            .iter()
+            .all(|t| t.outcome == TrialOutcome::NoStrippedWater)
+    );
     assert!(limits.accepts(&result.step.water.unwrap()));
     assert_eq!(plant.sequence().steps(), 1);
 }
@@ -51,8 +61,13 @@ fn only_the_jointly_feasible_draw_enters_the_hour_and_every_reserve_closes() {
     assert_eq!(result.selected, 2);
     assert_eq!(result.rejected.len(), 2);
     assert!(result.rejected.iter().all(|row| row.len() == WABTS_K.len()));
-    assert!(matches!(&result.rejected[0][0].outcome,
-        TrialOutcome::Quality { sulfur_ok: false, .. }));
+    assert!(matches!(
+        &result.rejected[0][0].outcome,
+        TrialOutcome::Quality {
+            sulfur_ok: false,
+            ..
+        }
+    ));
     let TrialOutcome::CriticalWash(dry) = &result.rejected[1][1].outcome else {
         panic!("15 mol wash at 600 K must fail the critical window");
     };
@@ -71,8 +86,11 @@ fn only_the_jointly_feasible_draw_enters_the_hour_and_every_reserve_closes() {
         (WATER, 27_000_000_000, 3_000_000_000, 0, 0),
         (WATER, 4_050_000_000, 450_000_000, 182_250, 20_250),
     ];
-    for ((leg, valve), (species, sent, reserve, sent_j, reserve_j)) in
-        result.deliveries.iter().zip(valves(reference)).zip(expected)
+    for ((leg, valve), (species, sent, reserve, sent_j, reserve_j)) in result
+        .deliveries
+        .iter()
+        .zip(valves(reference))
+        .zip(expected)
     {
         assert_eq!(leg.inlet, valve.inlet);
         let source = &stock[&leg.inlet];
@@ -81,11 +99,17 @@ fn only_the_jointly_feasible_draw_enters_the_hour_and_every_reserve_closes() {
         assert_eq!(species_nmol(&leg.reserve, species), reserve);
         assert_eq!(leg.sent.flow_enthalpy_on(reference).unwrap(), sent_j);
         assert_eq!(leg.reserve.flow_enthalpy_on(reference).unwrap(), reserve_j);
-        assert_eq!(source.flow_enthalpy_on(reference).unwrap(), sent_j + reserve_j);
+        assert_eq!(
+            source.flow_enthalpy_on(reference).unwrap(),
+            sent_j + reserve_j
+        );
         assert_eq!(leg.audit.key().unit, valve.unit);
         assert_eq!(leg.audit.key().step, SimTimeNs(0));
         let mass_per_nmol = if species == H2 { 2_000_000 } else { 18_000_000 };
-        assert_eq!(leg.audit.molecular().material.feed_mass_fg, (sent + reserve) * mass_per_nmol);
+        assert_eq!(
+            leg.audit.molecular().material.feed_mass_fg,
+            (sent + reserve) * mass_per_nmol
+        );
         let energy = leg.audit.energy();
         assert_eq!(energy.inlets.count, 1);
         assert_eq!(energy.outlets.count, 2);
@@ -109,10 +133,20 @@ fn only_the_jointly_feasible_draw_enters_the_hour_and_every_reserve_closes() {
 
     // Compare against a single fresh charge of exactly the admitted quantities.
     let mut direct = start_with_wash(true);
-    let step = advance(&mut direct, Supplies {
-        hydrogen_umol: 2_400_000, wash_umol: 27_000_000, steam_umol: 4_050_000,
-    }, &mut Meter(12)).unwrap();
-    assert_eq!(step.accepted.result.products, result.step.accepted.result.products);
+    let step = advance(
+        &mut direct,
+        Supplies {
+            hydrogen_umol: 2_400_000,
+            wash_umol: 27_000_000,
+            steam_umol: 4_050_000,
+        },
+        &mut Meter(12),
+    )
+    .unwrap();
+    assert_eq!(
+        step.accepted.result.products,
+        result.step.accepted.result.products
+    );
     same_plant(&plant, &direct);
 }
 
@@ -122,12 +156,26 @@ fn scarce_hydrogen_alone_precludes_joint_oil_quality_even_with_diagnostic_wash()
     let prior = plant.clone();
     let mut meter = Meter(REJECT_ONE);
     let error = dispatch(&mut plant, &opening(), &menu()[..1], &mut meter).unwrap_err();
-    let SupplyError::NoFeasible(rows) = error else { panic!("expected conflicting oil limits") };
+    let SupplyError::NoFeasible(rows) = error else {
+        panic!("expected conflicting oil limits")
+    };
     assert_eq!(rows.len(), 1);
-    assert!(rows[0].iter().any(|trial| matches!(&trial.outcome,
-        TrialOutcome::Quality { sulfur_ok: false, nitrogen_ok: true, .. })));
-    assert!(rows[0].iter().any(|trial| matches!(&trial.outcome,
-        TrialOutcome::Quality { sulfur_ok: true, nitrogen_ok: false, .. })));
+    assert!(rows[0].iter().any(|trial| matches!(
+        &trial.outcome,
+        TrialOutcome::Quality {
+            sulfur_ok: false,
+            nitrogen_ok: true,
+            ..
+        }
+    )));
+    assert!(rows[0].iter().any(|trial| matches!(
+        &trial.outcome,
+        TrialOutcome::Quality {
+            sulfur_ok: true,
+            nitrogen_ok: false,
+            ..
+        }
+    )));
     assert_eq!(meter.0, 0);
     same_plant(&plant, &prior);
 }
@@ -140,7 +188,9 @@ fn refusals_and_stops_leave_the_charge_replayable_without_refunding_work() {
     let choices = menu();
     let mut meter = Meter(2 * REJECT_ONE);
     let error = dispatch(&mut plant, &stock, &choices[..2], &mut meter).unwrap_err();
-    let SupplyError::NoFeasible(rejected) = error else { panic!("expected exhausted draws") };
+    let SupplyError::NoFeasible(rejected) = error else {
+        panic!("expected exhausted draws")
+    };
     assert_eq!(meter.0, 0);
     same_plant(&plant, &clean);
 
@@ -152,8 +202,12 @@ fn refusals_and_stops_leave_the_charge_replayable_without_refunding_work() {
 
     let mut meter = Meter(SEARCH - 1);
     let error = dispatch(&mut plant, &stock, &choices, &mut meter).unwrap_err();
-    assert!(matches!(error,
-        SupplyError::Campaign(CampaignError::Advance(AdvanceError::Run(RunError::Stopped(Stop::Budget))))));
+    assert!(matches!(
+        error,
+        SupplyError::Campaign(CampaignError::Advance(AdvanceError::Run(
+            RunError::Stopped(Stop::Budget)
+        )))
+    ));
     assert_eq!(meter.0, 0);
     same_plant(&plant, &clean);
 
@@ -162,7 +216,10 @@ fn refusals_and_stops_leave_the_charge_replayable_without_refunding_work() {
     assert_eq!(retry.rejected, rejected);
     assert_eq!(retry.rejected, replay.rejected);
     assert_eq!(retry.step.trials, replay.step.trials);
-    assert_eq!(retry.step.accepted.result.products, replay.step.accepted.result.products);
+    assert_eq!(
+        retry.step.accepted.result.products,
+        replay.step.accepted.result.products
+    );
     for (a, b) in retry.deliveries.iter().zip(&replay.deliveries) {
         assert_eq!(a.sent, b.sent);
         assert_eq!(a.reserve, b.reserve);
@@ -186,7 +243,10 @@ fn a_negative_wash_enthalpy_remainder_follows_the_weighted_split() {
     assert_eq!(water.audit.energy().inlets.joules, -101);
     assert_eq!(water.audit.energy().residual_j, 0);
     assert_eq!(water.apportionment[1].remainder_units, 1);
-    assert_eq!(plant.sequence().totals().energy.boundary_inlet_j, 182_250 - 91);
+    assert_eq!(
+        plant.sequence().totals().energy.boundary_inlet_j,
+        182_250 - 91
+    );
 }
 
 #[test]

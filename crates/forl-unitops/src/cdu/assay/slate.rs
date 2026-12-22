@@ -46,7 +46,9 @@ impl AssaySlate {
     /// Both availability and ledger cutoffs of every input projection must be
     /// at or before the slate decision. Individual lots may have arrived earlier.
     pub fn new(
-        basis: &TbpBasisPair, as_of: &AsOf<SimTimeNs>, charges: &[&AssayedCharge<'_>],
+        basis: &TbpBasisPair,
+        as_of: &AsOf<SimTimeNs>,
+        charges: &[&AssayedCharge<'_>],
     ) -> Result<Self, SlateError> {
         let first = charges.first().ok_or(SlateError::Empty)?;
         let base = basis.coarse();
@@ -54,9 +56,15 @@ impl AssaySlate {
         let mut shallowest = first.endpoint_c;
         let mut deepest = first.endpoint_c;
         for &charge in charges {
-            if charge.base_layout != base.digest() { return Err(SlateError::DifferentBasis); }
-            if charge.lane != first.lane { return Err(SlateError::DifferentEvidenceLane); }
-            if charge.as_of.axis() != as_of.axis() { return Err(SlateError::DifferentTimeAxis); }
+            if charge.base_layout != base.digest() {
+                return Err(SlateError::DifferentBasis);
+            }
+            if charge.lane != first.lane {
+                return Err(SlateError::DifferentEvidenceLane);
+            }
+            if charge.as_of.axis() != as_of.axis() {
+                return Err(SlateError::DifferentTimeAxis);
+            }
             if charge.as_of.available_through() > as_of.available_through()
                 || charge.as_of.recorded_through() > as_of.recorded_through()
             {
@@ -83,7 +91,11 @@ impl AssaySlate {
                     index
                 }
             };
-            let rows = charge.inventory.rows().iter().map(|(&ix, &amount)| (slot(ix), amount));
+            let rows = charge
+                .inventory
+                .rows()
+                .iter()
+                .map(|(&ix, &amount)| (slot(ix), amount));
             let traces = charge.inventory.traces().iter().map(|(&trace, &amount)| {
                 let account = match trace {
                     TraceAccount::OrganicChlorine(ix) => TraceAccount::OrganicChlorine(slot(ix)),
@@ -91,32 +103,65 @@ impl AssaySlate {
                 };
                 (account, amount)
             });
-            inventories.push(StreamInventory::new(&layout, rows, traces).map_err(SlateError::Inventory)?);
+            inventories
+                .push(StreamInventory::new(&layout, rows, traces).map_err(SlateError::Inventory)?);
         }
 
-        let inventory = StreamInventory::mix(&layout, &inventories).map_err(SlateError::Inventory)?;
+        let inventory =
+            StreamInventory::mix(&layout, &inventories).map_err(SlateError::Inventory)?;
         let mut record = Encoder::new();
         record.field(&as_of.available_through().0.to_le_bytes());
         record.field(&as_of.recorded_through().0.to_le_bytes());
         record.field(layout.digest().as_bytes());
         record.field(inventory.digest().as_bytes());
         record.field(&(sorted.len() as u64).to_le_bytes());
-        let lots = sorted.into_iter().zip(inventories).map(|(source, inventory)| {
-            record.field(source.revision.as_bytes());
-            record.field(source.projection.as_bytes());
-            record.field(inventory.digest().as_bytes());
-            SlateLot { revision: source.revision, projection: source.projection, inventory }
-        }).collect();
-        let digest = Digest32::of("forl.unitops.measured-crude-slate.provisional.v1", &record.into_bytes());
-        Ok(Self { layout, inventory, lots, residue_slots, endpoints: shallowest..=deepest, as_of: as_of.clone(), digest })
+        let lots = sorted
+            .into_iter()
+            .zip(inventories)
+            .map(|(source, inventory)| {
+                record.field(source.revision.as_bytes());
+                record.field(source.projection.as_bytes());
+                record.field(inventory.digest().as_bytes());
+                SlateLot {
+                    revision: source.revision,
+                    projection: source.projection,
+                    inventory,
+                }
+            })
+            .collect();
+        let digest = Digest32::of(
+            "forl.unitops.measured-crude-slate.provisional.v1",
+            &record.into_bytes(),
+        );
+        Ok(Self {
+            layout,
+            inventory,
+            lots,
+            residue_slots,
+            endpoints: shallowest..=deepest,
+            as_of: as_of.clone(),
+            digest,
+        })
     }
 
-    pub fn layout(&self) -> &ComponentLayout { &self.layout }
-    pub fn inventory(&self) -> &StreamInventory { &self.inventory }
-    pub fn as_of(&self) -> &AsOf<SimTimeNs> { &self.as_of }
-    pub fn lots(&self) -> &[SlateLot] { &self.lots }
-    pub fn residue_slots(&self) -> &BTreeMap<i16, ComponentIx> { &self.residue_slots }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn layout(&self) -> &ComponentLayout {
+        &self.layout
+    }
+    pub fn inventory(&self) -> &StreamInventory {
+        &self.inventory
+    }
+    pub fn as_of(&self) -> &AsOf<SimTimeNs> {
+        &self.as_of
+    }
+    pub fn lots(&self) -> &[SlateLot] {
+        &self.lots
+    }
+    pub fn residue_slots(&self) -> &BTreeMap<i16, ComponentIx> {
+        &self.residue_slots
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     /// Usable on the whole slate or a physical tank withdrawal on this layout.
     /// The shallowest supported endpoint limits the operating cut. Deeper
@@ -126,8 +171,13 @@ impl AssaySlate {
         cutpoints: AtmosphericCutpoints,
         companion_recoveries: impl IntoIterator<Item = (FeedAccount, Recoveries)>,
     ) -> Result<CutCard, AssayChargeError> {
-        atmospheric_card(&self.layout, self.endpoints.clone(), self.residue_slots.values().copied(),
-            cutpoints, companion_recoveries)
+        atmospheric_card(
+            &self.layout,
+            self.endpoints.clone(),
+            self.residue_slots.values().copied(),
+            cutpoints,
+            companion_recoveries,
+        )
     }
 }
 
@@ -149,7 +199,8 @@ fn common_layout(
     let mut revision = Encoder::new();
     revision.field(base.digest().as_bytes());
     for (&endpoint, source) in residues {
-        let index = ComponentIx(u32::try_from(slots.len()).map_err(|_| SlateError::TooManyComponents)?);
+        let index =
+            ComponentIx(u32::try_from(slots.len()).map_err(|_| SlateError::TooManyComponents)?);
         let kind: &ComponentKind = &source.slots()[base.slots().len()].1;
         slots.push((index, kind.clone()));
         indices.insert(endpoint, index);
@@ -158,7 +209,13 @@ fn common_layout(
     }
     let revision = DependencyRef {
         kind: ReferenceKind::parse("tbp5c-measured-slate").expect("static reference"),
-        digest: Digest32::of("forl.unitops.slate-layout.provisional.v1", &revision.into_bytes()),
+        digest: Digest32::of(
+            "forl.unitops.slate-layout.provisional.v1",
+            &revision.into_bytes(),
+        ),
     };
-    Ok((ComponentLayout::new(revision, slots).map_err(SlateError::Layout)?, indices))
+    Ok((
+        ComponentLayout::new(revision, slots).map_err(SlateError::Layout)?,
+        indices,
+    ))
 }

@@ -39,11 +39,21 @@ fn unequal_intervals_sum_amounts_once_and_preserve_subgram_mass() {
     assert_eq!(so2.mass_fg(), 640_600_000_000_000);
     assert_eq!(so2.rounded_grams(), 1);
     assert_eq!(
-        a.physical().total().pollutant(Pollutant::So2).unwrap().rounded_grams(),
+        a.physical()
+            .total()
+            .pollutant(Pollutant::So2)
+            .unwrap()
+            .rounded_grams(),
         0
     );
-    assert_eq!(period.total().unreported_elements().atoms_nmol[1], 60_000_000);
-    assert_eq!(period.total().unreported_elements().atoms_nmol[8], 30_000_000);
+    assert_eq!(
+        period.total().unreported_elements().atoms_nmol[1],
+        60_000_000
+    );
+    assert_eq!(
+        period.total().unreported_elements().atoms_nmol[8],
+        30_000_000
+    );
     let owner = f.plan.source_for(&f.flare).unwrap().unwrap();
     assert_eq!(period.sources()[owner], *period.total());
     let ordered = integrate(0, 20, &[&a, &b]).unwrap();
@@ -162,7 +172,8 @@ fn period_boundary_keeps_the_last_interval_once_across_adjacent_closes() {
     assert_eq!(first.interval_digests(), &[a.digest()]);
     assert_eq!(second.interval_digests(), &[b.digest()]);
     assert_eq!(whole.interval_digests(), &[a.digest(), b.digest()]);
-    let mass = |period: &EmissionPeriod| period.total().pollutant(Pollutant::Co2).unwrap().mass_fg();
+    let mass =
+        |period: &EmissionPeriod| period.total().pollutant(Pollutant::Co2).unwrap().mass_fg();
     assert_eq!(mass(&whole), 132_030_000_000_000_000);
     assert_eq!(mass(&whole), mass(&first) + mass(&second));
     // Immediate termination at the closing boundary needs no next-period entry.
@@ -176,7 +187,10 @@ fn interval_admission_rejects_invalid_bounds_and_timestamp_mismatch() {
     for (start, end) in [(0, 0), (1, 0)] {
         assert_eq!(
             EmissionInterval::new(
-                SimTimeNs(start), SimTimeNs(end), physical.clone(), digest("run"),
+                SimTimeNs(start),
+                SimTimeNs(end),
+                physical.clone(),
+                digest("run"),
             ),
             Err(PeriodError::InvalidWindow {
                 start: SimTimeNs(start),
@@ -228,21 +242,26 @@ fn intervals_and_periods_bind_execution_receipts_and_physical_boundaries() {
 fn complete_periods_still_reject_changed_graph_routes_layout_and_weights() {
     let f = Fixture::new();
     let a = interval(&f, 0, 5, &[(CO2, 1_000_000, 0)]);
-    let graph = AttributionPlan::new(digest("new-graph"), [air(f.flare.clone(), SourceClass::Flare)])
-        .unwrap();
+    let graph = AttributionPlan::new(
+        digest("new-graph"),
+        [air(f.flare.clone(), SourceClass::Flare)],
+    )
+    .unwrap();
     let routes = AttributionPlan::new(
-        f.plan.graph_digest(), [air(f.flare.clone(), SourceClass::StationaryCombustion)],
+        f.plan.graph_digest(),
+        [air(f.flare.clone(), SourceClass::StationaryCombustion)],
     )
     .unwrap();
     let layout = ComponentLayout::new(
-        DependencyRef { kind: ReferenceKind::parse("synthetic").unwrap(), digest: digest("new-layout") },
+        DependencyRef {
+            kind: ReferenceKind::parse("synthetic").unwrap(),
+            digest: digest("new-layout"),
+        },
         f.layout.slots().to_vec(),
     )
     .unwrap();
-    let weights = AtomicWeights::new(
-        f.weights.revision, &[(6, 12_011_000), (8, 16_000_000)],
-    )
-    .unwrap();
+    let weights =
+        AtomicWeights::new(f.weights.revision, &[(6, 12_011_000), (8, 16_000_000)]).unwrap();
     for (plan, layout, weights) in [
         (&graph, &f.layout, &f.weights),
         (&routes, &f.layout, &f.weights),
@@ -250,17 +269,32 @@ fn complete_periods_still_reject_changed_graph_routes_layout_and_weights() {
         (&f.plan, &f.layout, &weights),
     ] {
         let inventory = StreamInventory::new(
-            layout, [(CO2, MaterialAmount::Species { umol: 1_000_000, carry_nmol: 0 })], [],
+            layout,
+            [(
+                CO2,
+                MaterialAmount::Species {
+                    umol: 1_000_000,
+                    carry_nmol: 0,
+                },
+            )],
+            [],
         )
         .unwrap();
         let physical = PhysicalEmissions::evaluate(
-            plan, layout, weights, SimTimeNs(5), &BTreeMap::from([(f.flare.clone(), inventory)]),
+            plan,
+            layout,
+            weights,
+            SimTimeNs(5),
+            &BTreeMap::from([(f.flare.clone(), inventory)]),
         )
         .unwrap();
-        let b = EmissionInterval::new(SimTimeNs(5), SimTimeNs(10), physical, digest("run")).unwrap();
+        let b =
+            EmissionInterval::new(SimTimeNs(5), SimTimeNs(10), physical, digest("run")).unwrap();
         assert_eq!(
             integrate(0, 10, &[&a, &b]),
-            Err(PeriodError::Emission(EmissionError::WindowContextMismatch(SimTimeNs(5))))
+            Err(PeriodError::Emission(EmissionError::WindowContextMismatch(
+                SimTimeNs(5)
+            )))
         );
     }
 }
@@ -270,12 +304,16 @@ fn period_overflow_refuses_without_mutating_admitted_intervals() {
     let f = Fixture::new();
     // Each amount is below i128::MAX, while their two-interval sum exceeds it.
     let weights = AtomicWeights::new(
-        digest("overflow-weights"), &[(6, 1_i64 << 52), (8, 1_i64 << 52)],
+        digest("overflow-weights"),
+        &[(6, 1_i64 << 52), (8, 1_i64 << 52)],
     )
     .unwrap();
     let make = |start, end| {
         let physical = PhysicalEmissions::evaluate(
-            &f.plan, &f.layout, &weights, SimTimeNs(start),
+            &f.plan,
+            &f.layout,
+            &weights,
+            SimTimeNs(start),
             &BTreeMap::from([(f.flare.clone(), f.inventory(&[(CO2, i64::MAX, 0)]))]),
         )
         .unwrap();
@@ -291,4 +329,3 @@ fn period_overflow_refuses_without_mutating_admitted_intervals() {
     );
     assert_eq!(before, [a.digest(), b.digest()]);
 }
-

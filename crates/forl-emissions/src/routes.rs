@@ -76,13 +76,14 @@ impl AttributionPlan {
                     }
                     if let Some(stack) = &source.stack
                         && let Some(first) = stacks.insert(stack.clone(), source.clone())
-                            && first != *source {
-                                return Err(EmissionError::StackOwnerConflict {
-                                    stack: stack.clone(),
-                                    first,
-                                    second: source.clone(),
-                                });
-                            }
+                        && first != *source
+                    {
+                        return Err(EmissionError::StackOwnerConflict {
+                            stack: stack.clone(),
+                            first,
+                            second: source.clone(),
+                        });
+                    }
                     air.insert(outlet.clone(), source.clone());
                     encoded.field(b"air");
                     source.encode_into(&mut encoded);

@@ -35,8 +35,14 @@ pub struct TankAvailabilityTransition {
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum TankAvailabilityTransitionError {
-    FarmMismatch { expected: Digest32, actual: Digest32 },
-    AlreadyInState { tank: TankId, availability: TankAvailability },
+    FarmMismatch {
+        expected: Digest32,
+        actual: Digest32,
+    },
+    AlreadyInState {
+        tank: TankId,
+        availability: TankAvailability,
+    },
     Tank(TankError),
 }
 
@@ -73,16 +79,36 @@ pub struct TankAvailabilityTransitionReceipt {
 }
 
 impl TankAvailabilityTransitionReceipt {
-    pub fn tank(&self) -> &TankId { &self.tank }
-    pub fn at(&self) -> SimTimeNs { self.at }
-    pub fn decision(&self) -> Digest32 { self.decision }
-    pub fn before(&self) -> TankAvailability { self.before }
-    pub fn after(&self) -> TankAvailability { self.after }
-    pub fn before_farm_digest(&self) -> Digest32 { self.before_farm }
-    pub fn after_farm_digest(&self) -> Digest32 { self.after_farm }
-    pub fn before_tank_digest(&self) -> Digest32 { self.before_tank }
-    pub fn after_tank_digest(&self) -> Digest32 { self.after_tank }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn tank(&self) -> &TankId {
+        &self.tank
+    }
+    pub fn at(&self) -> SimTimeNs {
+        self.at
+    }
+    pub fn decision(&self) -> Digest32 {
+        self.decision
+    }
+    pub fn before(&self) -> TankAvailability {
+        self.before
+    }
+    pub fn after(&self) -> TankAvailability {
+        self.after
+    }
+    pub fn before_farm_digest(&self) -> Digest32 {
+        self.before_farm
+    }
+    pub fn after_farm_digest(&self) -> Digest32 {
+        self.after_farm
+    }
+    pub fn before_tank_digest(&self) -> Digest32 {
+        self.before_tank
+    }
+    pub fn after_tank_digest(&self) -> Digest32 {
+        self.after_tank
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 impl TankFarm<'_> {
@@ -96,13 +122,20 @@ impl TankFarm<'_> {
         use TankAvailabilityTransitionError::{AlreadyInState, FarmMismatch, Tank};
         let before_farm = self.digest();
         if operation.expected_farm != before_farm {
-            return Err(FarmMismatch { expected: before_farm, actual: operation.expected_farm });
+            return Err(FarmMismatch {
+                expected: before_farm,
+                actual: operation.expected_farm,
+            });
         }
-        let stock = self.tank(&operation.tank)
+        let stock = self
+            .tank(&operation.tank)
             .ok_or_else(|| Tank(TankError::UnknownTank(operation.tank.clone())))?;
         Self::check_time(stock, operation.at).map_err(Tank)?;
         if stock.availability == operation.availability {
-            return Err(AlreadyInState { tank: operation.tank, availability: operation.availability });
+            return Err(AlreadyInState {
+                tank: operation.tank,
+                availability: operation.availability,
+            });
         }
         let before = stock.availability;
         let before_tank = stock.digest();
@@ -117,7 +150,8 @@ impl TankFarm<'_> {
         history.field(&[before.tag(), operation.availability.tag()]);
         history.field(operation.decision.as_bytes());
         candidate.availability_history = Digest32::of(
-            "forl.tankage.availability-history.provisional.v1", &history.into_bytes(),
+            "forl.tankage.availability-history.provisional.v1",
+            &history.into_bytes(),
         );
         let after_tank = candidate.digest();
         let mut staged = self.clone();
@@ -132,10 +166,19 @@ impl TankFarm<'_> {
             bytes.field(digest.as_bytes());
         }
         let receipt = TankAvailabilityTransitionReceipt {
-            tank: operation.tank, at: operation.at, decision: operation.decision,
-            before, after: operation.availability, before_farm, after_farm,
-            before_tank, after_tank,
-            digest: Digest32::of("forl.tankage.availability-transition.provisional.v1", &bytes.into_bytes()),
+            tank: operation.tank,
+            at: operation.at,
+            decision: operation.decision,
+            before,
+            after: operation.availability,
+            before_farm,
+            after_farm,
+            before_tank,
+            after_tank,
+            digest: Digest32::of(
+                "forl.tankage.availability-transition.provisional.v1",
+                &bytes.into_bytes(),
+            ),
         };
         *self = staged;
         Ok(receipt)

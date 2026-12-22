@@ -1025,8 +1025,7 @@ fn cdu_audit_rejects_cut_relabeling_even_when_atoms_and_caloric_energy_are_uncha
     let original = &output.outlets[draw];
     let mut rows = original.inventory.rows().clone();
     for (component, delta) in [(LIGHT, -1), (HEAVY, 1)] {
-        let MaterialAmount::Attributed { bulk_umol, .. } = rows.get_mut(&component).unwrap()
-        else {
+        let MaterialAmount::Attributed { bulk_umol, .. } = rows.get_mut(&component).unwrap() else {
             panic!("attributed CDU product");
         };
         bulk_umol[0] += delta;
@@ -1053,7 +1052,10 @@ fn cdu_audit_rejects_cut_relabeling_even_when_atoms_and_caloric_energy_are_uncha
         .unwrap()
         .enthalpy;
     assert_eq!(enthalpy, original.enthalpy);
-    output.outlets[draw] = ProcessStream { inventory, enthalpy };
+    output.outlets[draw] = ProcessStream {
+        inventory,
+        enthalpy,
+    };
     assert_eq!(
         f.audit(&kernel, &inputs, &output).unwrap_err(),
         UnitStepError::Molecular(MolecularAuditError::AttributedElementResidual {

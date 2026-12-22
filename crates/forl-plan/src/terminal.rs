@@ -43,7 +43,9 @@ pub enum BridgeError {
 }
 
 impl From<Arithmetic> for BridgeError {
-    fn from(value: Arithmetic) -> Self { Self::Arithmetic(value) }
+    fn from(value: Arithmetic) -> Self {
+        Self::Arithmetic(value)
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -100,7 +102,9 @@ pub struct LandingTerminalBridge {
 }
 
 fn checked_value(p: &Problem, digest: Digest32, x: &[Q]) -> Result<Q, BridgeError> {
-    if digest != p.digest() { return Err(BridgeError::WrongProblem); }
+    if digest != p.digest() {
+        return Err(BridgeError::WrongProblem);
+    }
     p.feasible_value(x).map_err(|e| match e {
         ModelError::Arithmetic(error) => BridgeError::Arithmetic(error),
         _ => BridgeError::InvalidPrimal,
@@ -115,14 +119,21 @@ fn within(delta: Q, tolerance: Q) -> bool {
 impl Policy {
     /// Declare absolute money tolerances before solving. Zero is exact.
     pub fn declare(bridge: Option<Q>, horizon: Option<Q>) -> Result<Self, BridgeError> {
-        let (Some(tolerance), Some(horizon)) = (bridge, horizon)
-            else { return Err(BridgeError::UndeclaredTolerance) };
-        if tolerance < Q::ZERO || horizon < Q::ZERO { return Err(BridgeError::NegativeTolerance); }
+        let (Some(tolerance), Some(horizon)) = (bridge, horizon) else {
+            return Err(BridgeError::UndeclaredTolerance);
+        };
+        if tolerance < Q::ZERO || horizon < Q::ZERO {
+            return Err(BridgeError::NegativeTolerance);
+        }
         Ok(Self { tolerance, horizon })
     }
 
     pub fn blend(
-        self, input: &Blend, digest: Digest32, x: &[Q], close: Option<&CloseMarkRef>,
+        self,
+        input: &Blend,
+        digest: Digest32,
+        x: &[Q],
+        close: Option<&CloseMarkRef>,
     ) -> Result<TerminalBridge, BridgeError> {
         let model = input.compile().map_err(BridgeError::Blend)?;
         checked_value(&model.problem, digest, x)?;
@@ -130,7 +141,11 @@ impl Policy {
     }
 
     pub fn campaign(
-        self, input: &Campaign, digest: Digest32, x: &[Q], close: Option<&CloseMarkRef>,
+        self,
+        input: &Campaign,
+        digest: Digest32,
+        x: &[Q],
+        close: Option<&CloseMarkRef>,
     ) -> Result<TerminalBridge, BridgeError> {
         let model = input.compile().map_err(BridgeError::Campaign)?;
         checked_value(model.problem(), digest, x)?;
@@ -142,22 +157,35 @@ impl Policy {
     /// including every empty stock. Invoices, fees and completed sales are
     /// already in the operating ledger and are not terminal stock values.
     pub fn landing(
-        self, input: &Schedule, digest: Digest32, x: &[Q],
-        products: Option<&CloseMarkRef>, raw: Option<&CloseMarkRef>,
+        self,
+        input: &Schedule,
+        digest: Digest32,
+        x: &[Q],
+        products: Option<&CloseMarkRef>,
+        raw: Option<&CloseMarkRef>,
     ) -> Result<LandingTerminalBridge, BridgeError> {
         // This checks the complete physical ledger, batch grid, and raw
         // continuation before product indices from the retained compiler
         // are used. A feasible continuous relaxation is not an execution.
         let raw = self.landing_raw(input, digest, x, raw)?;
         let products = self.reconcile(
-            &input.campaign().blend, input.plant().blend(), digest, x, products,
+            &input.campaign().blend,
+            input.plant().blend(),
+            digest,
+            x,
+            products,
         )?;
         let planning = products.planning().add(raw.planning())?;
         let mismatch = match (products.mismatch(), raw.mismatch()) {
             (Some(product), Some(raw)) => Some(product.add(raw)?),
             _ => None,
         };
-        Ok(LandingTerminalBridge { products, raw, planning, mismatch })
+        Ok(LandingTerminalBridge {
+            products,
+            raw,
+            planning,
+            mismatch,
+        })
     }
 
     /// Independently replay the landing witness before comparing its raw
@@ -165,18 +193,33 @@ impl Policy {
     /// raw tank (`raw.0`, `raw.1`, ...) and exactly the retained quantities.
     /// It qualifies only this raw-inventory dimension, not product stocks.
     pub fn landing_raw(
-        self, input: &Schedule, digest: Digest32, x: &[Q], close: Option<&CloseMarkRef>,
+        self,
+        input: &Schedule,
+        digest: Digest32,
+        x: &[Q],
+        close: Option<&CloseMarkRef>,
     ) -> Result<RawTerminalBridge, BridgeError> {
-        if digest != input.problem().digest() { return Err(BridgeError::WrongProblem); }
+        if digest != input.problem().digest() {
+            return Err(BridgeError::WrongProblem);
+        }
         let replay = input.replay(x).map_err(BridgeError::Landing)?;
         let mut lines = replay.raw_terminal;
         let mut difference = Q::ZERO;
         if let Some(mark) = close {
-            if mark.problem != digest { return Err(BridgeError::WrongProblem); }
-            if mark.stocks.len() != lines.len() { return Err(BridgeError::WrongStocks); }
+            if mark.problem != digest {
+                return Err(BridgeError::WrongProblem);
+            }
+            if mark.stocks.len() != lines.len() {
+                return Err(BridgeError::WrongStocks);
+            }
             for (i, line) in lines.iter_mut().enumerate() {
-                let m = mark.stocks.get(&line.stock).ok_or(BridgeError::WrongStocks)?;
-                if m.quantity != line.quantity { return Err(BridgeError::WrongQuantity(i)); }
+                let m = mark
+                    .stocks
+                    .get(&line.stock)
+                    .ok_or(BridgeError::WrongStocks)?;
+                if m.quantity != line.quantity {
+                    return Err(BridgeError::WrongQuantity(i));
+                }
                 let delta = line.planning.sub(m.value)?;
                 difference = difference.add(delta)?;
                 line.close = Some(m.value);
@@ -184,26 +227,41 @@ impl Policy {
             }
         }
         Ok(RawTerminalBridge {
-            policy: self, problem: digest, evaluator: close.map(|m| m.receipt),
-            planning: replay.raw_terminal_value, mismatch: close.map(|_| difference), lines,
-            tanks: input.tanks().to_vec(), at: input.closing_at(),
+            policy: self,
+            problem: digest,
+            evaluator: close.map(|m| m.receipt),
+            planning: replay.raw_terminal_value,
+            mismatch: close.map(|_| difference),
+            lines,
+            tanks: input.tanks().to_vec(),
+            at: input.closing_at(),
         })
     }
 
     // Only fresh compiler indices reach this function. A public Allocation
     // can be modified by downstream consumers and is never accepted as input.
     fn reconcile(
-        self, input: &Blend, model: &Allocation, problem: Digest32, x: &[Q],
+        self,
+        input: &Blend,
+        model: &Allocation,
+        problem: Digest32,
+        x: &[Q],
         close: Option<&CloseMarkRef>,
     ) -> Result<TerminalBridge, BridgeError> {
         if let Some(mark) = close {
-            if mark.problem != problem { return Err(BridgeError::WrongProblem); }
-            if mark.stocks.len() != input.components.len() { return Err(BridgeError::WrongStocks); }
+            if mark.problem != problem {
+                return Err(BridgeError::WrongProblem);
+            }
+            if mark.stocks.len() != input.components.len() {
+                return Err(BridgeError::WrongStocks);
+            }
         }
         let last = model.periods.last().ok_or(BridgeError::InvalidPrimal)?;
         let mut carry = Blend {
-            context: problem, qualities: input.qualities.clone(),
-            components: input.components.clone(), periods: vec![],
+            context: problem,
+            qualities: input.qualities.clone(),
+            components: input.components.clone(),
+            periods: vec![],
         };
         let mut lines = Vec::with_capacity(carry.components.len());
         let mut total = Q::ZERO;
@@ -224,11 +282,17 @@ impl Policy {
                 return Err(BridgeError::IncorrectContinuation(i));
             }
             let mut line = StockValue {
-                stock: c.name.clone(), quantity, planning, close: None, mismatch: None,
+                stock: c.name.clone(),
+                quantity,
+                planning,
+                close: None,
+                mismatch: None,
             };
             if let Some(mark) = close {
                 let m = mark.stocks.get(&c.name).ok_or(BridgeError::WrongStocks)?;
-                if m.quantity != quantity { return Err(BridgeError::WrongQuantity(i)); }
+                if m.quantity != quantity {
+                    return Err(BridgeError::WrongQuantity(i));
+                }
                 let delta = planning.sub(m.value)?;
                 difference = difference.add(delta)?;
                 line.close = Some(m.value);
@@ -240,20 +304,39 @@ impl Policy {
             c.terminal.clear();
         }
         Ok(TerminalBridge {
-            policy: self, problem, evaluator: close.map(|m| m.receipt),
-            lines, planning: total, mismatch: close.map(|_| difference), carry,
+            policy: self,
+            problem,
+            evaluator: close.map(|m| m.receipt),
+            lines,
+            planning: total,
+            mismatch: close.map(|_| difference),
+            carry,
         })
     }
 }
 
 impl TerminalBridge {
-    pub fn problem(&self) -> Digest32 { self.problem }
-    pub fn evaluator(&self) -> Option<Digest32> { self.evaluator }
-    pub fn tolerance(&self) -> Q { self.policy.tolerance }
-    pub fn horizon_tolerance(&self) -> Q { self.policy.horizon }
-    pub fn lines(&self) -> &[StockValue] { &self.lines }
-    pub fn planning(&self) -> Q { self.planning }
-    pub fn mismatch(&self) -> Option<Q> { self.mismatch }
+    pub fn problem(&self) -> Digest32 {
+        self.problem
+    }
+    pub fn evaluator(&self) -> Option<Digest32> {
+        self.evaluator
+    }
+    pub fn tolerance(&self) -> Q {
+        self.policy.tolerance
+    }
+    pub fn horizon_tolerance(&self) -> Q {
+        self.policy.horizon
+    }
+    pub fn lines(&self) -> &[StockValue] {
+        &self.lines
+    }
+    pub fn planning(&self) -> Q {
+        self.planning
+    }
+    pub fn mismatch(&self) -> Option<Q> {
+        self.mismatch
+    }
 
     /// Missing marks, offsetting outliers and accumulated drift all
     /// withhold qualification. The signed discrepancies remain reportable.
@@ -267,7 +350,9 @@ impl TerminalBridge {
     /// with one period of physical sales. No fresh material or residual
     /// credit can subsidize this comparison. All stocks must run out.
     pub fn extension(&self, period: &Period) -> Result<Problem, BridgeError> {
-        if period.receipts.iter().any(|&v| v != Q::ZERO) { return Err(BridgeError::ExtraReceipts); }
+        if period.receipts.iter().any(|&v| v != Q::ZERO) {
+            return Err(BridgeError::ExtraReceipts);
+        }
         let mut input = self.carry.clone();
         input.periods.push(period.clone());
         Ok(input.compile().map_err(BridgeError::Blend)?.problem)
@@ -276,23 +361,42 @@ impl TerminalBridge {
     /// Compare the value of the supplied feasible continuation. Optimality
     /// of that continuation, when claimed, requires its own LP certificate.
     pub fn check_extension(
-        &self, period: &Period, digest: Digest32, x: &[Q],
+        &self,
+        period: &Period,
+        digest: Digest32,
+        x: &[Q],
     ) -> Result<Q, BridgeError> {
         let value = checked_value(&self.extension(period)?, digest, x)?;
         let drift = value.sub(self.planning)?;
-        if !within(drift, self.policy.horizon) { return Err(BridgeError::HorizonDrift(drift)); }
+        if !within(drift, self.policy.horizon) {
+            return Err(BridgeError::HorizonDrift(drift));
+        }
         Ok(drift)
     }
 }
 
 impl RawTerminalBridge {
-    pub fn problem(&self) -> Digest32 { self.problem }
-    pub fn evaluator(&self) -> Option<Digest32> { self.evaluator }
-    pub fn tolerance(&self) -> Q { self.policy.tolerance }
-    pub fn horizon_tolerance(&self) -> Q { self.policy.horizon }
-    pub fn lines(&self) -> &[StockValue] { &self.lines }
-    pub fn planning(&self) -> Q { self.planning }
-    pub fn mismatch(&self) -> Option<Q> { self.mismatch }
+    pub fn problem(&self) -> Digest32 {
+        self.problem
+    }
+    pub fn evaluator(&self) -> Option<Digest32> {
+        self.evaluator
+    }
+    pub fn tolerance(&self) -> Q {
+        self.policy.tolerance
+    }
+    pub fn horizon_tolerance(&self) -> Q {
+        self.policy.horizon
+    }
+    pub fn lines(&self) -> &[StockValue] {
+        &self.lines
+    }
+    pub fn planning(&self) -> Q {
+        self.planning
+    }
+    pub fn mismatch(&self) -> Option<Q> {
+        self.mismatch
+    }
 
     /// Missing evidence, an individual outlier or aggregate drift withholds
     /// this dimension even when discrepancies in other tanks cancel it.
@@ -307,20 +411,32 @@ impl RawTerminalBridge {
     /// subsidize the horizon comparison. All raw and product tanks run empty.
     pub fn extension(&self, input: &Supply, campaign: &Campaign) -> Result<Schedule, BridgeError> {
         if !input.cargoes.is_empty()
-            || campaign.blend.components.iter().any(|c| c.opening != Q::ZERO || !c.terminal.is_empty())
-            || campaign.blend.periods.iter().any(|p| p.receipts.iter().any(|&q| q != Q::ZERO))
+            || campaign
+                .blend
+                .components
+                .iter()
+                .any(|c| c.opening != Q::ZERO || !c.terminal.is_empty())
+            || campaign
+                .blend
+                .periods
+                .iter()
+                .any(|p| p.receipts.iter().any(|&q| q != Q::ZERO))
         {
             return Err(BridgeError::ExtraReceipts);
         }
         if input.slots.first().is_none_or(|slot| slot.at <= self.at) {
             return Err(BridgeError::InvalidHorizon);
         }
-        if input.tanks.len() != self.tanks.len() { return Err(BridgeError::WrongStocks); }
+        if input.tanks.len() != self.tanks.len() {
+            return Err(BridgeError::WrongStocks);
+        }
         for (i, (next, old)) in input.tanks.iter().zip(&self.tanks).enumerate() {
             if next.source != old.source || next.capacity != old.capacity || next.step != old.step {
                 return Err(BridgeError::WrongStocks);
             }
-            if next.opening != self.lines[i].quantity { return Err(BridgeError::WrongQuantity(i)); }
+            if next.opening != self.lines[i].quantity {
+                return Err(BridgeError::WrongQuantity(i));
+            }
         }
         input.compile(campaign).map_err(BridgeError::Landing)
     }
@@ -328,31 +444,56 @@ impl RawTerminalBridge {
     /// Recheck the complete follow-on physical and cash ledger. Its
     /// optimality, when claimed, needs its own numerical certificate.
     pub fn check_extension(
-        &self, input: &Supply, campaign: &Campaign, digest: Digest32, x: &[Q],
+        &self,
+        input: &Supply,
+        campaign: &Campaign,
+        digest: Digest32,
+        x: &[Q],
     ) -> Result<Q, BridgeError> {
         let schedule = self.extension(input, campaign)?;
-        if digest != schedule.problem().digest() { return Err(BridgeError::WrongProblem); }
+        if digest != schedule.problem().digest() {
+            return Err(BridgeError::WrongProblem);
+        }
         let replay = schedule.replay(x).map_err(BridgeError::Landing)?;
         let drift = replay.contribution.sub(self.planning)?;
-        if !within(drift, self.policy.horizon) { return Err(BridgeError::HorizonDrift(drift)); }
+        if !within(drift, self.policy.horizon) {
+            return Err(BridgeError::HorizonDrift(drift));
+        }
         Ok(drift)
     }
 }
 
 impl LandingTerminalBridge {
-    pub fn problem(&self) -> Digest32 { self.products.problem() }
-    pub fn products(&self) -> &TerminalBridge { &self.products }
-    pub fn raw(&self) -> &RawTerminalBridge { &self.raw }
-    pub fn tolerance(&self) -> Q { self.products.tolerance() }
-    pub fn horizon_tolerance(&self) -> Q { self.products.horizon_tolerance() }
-    pub fn planning(&self) -> Q { self.planning }
-    pub fn mismatch(&self) -> Option<Q> { self.mismatch }
+    pub fn problem(&self) -> Digest32 {
+        self.products.problem()
+    }
+    pub fn products(&self) -> &TerminalBridge {
+        &self.products
+    }
+    pub fn raw(&self) -> &RawTerminalBridge {
+        &self.raw
+    }
+    pub fn tolerance(&self) -> Q {
+        self.products.tolerance()
+    }
+    pub fn horizon_tolerance(&self) -> Q {
+        self.products.horizon_tolerance()
+    }
+    pub fn planning(&self) -> Q {
+        self.planning
+    }
+    pub fn mismatch(&self) -> Option<Q> {
+        self.mismatch
+    }
 
     /// Every stock, each inventory dimension and the total money discrepancy
     /// must pass. Opposite raw and product errors cannot cancel one another.
     pub fn refusal_code(&self) -> Option<u16> {
-        (self.products.refusal_code().is_some() || self.raw.refusal_code().is_some()
-            || !self.mismatch.is_some_and(|delta| within(delta, self.tolerance())))
-            .then_some(716)
+        (self.products.refusal_code().is_some()
+            || self.raw.refusal_code().is_some()
+            || !self
+                .mismatch
+                .is_some_and(|delta| within(delta, self.tolerance())))
+        .then_some(716)
     }
 }

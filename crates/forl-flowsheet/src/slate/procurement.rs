@@ -86,14 +86,18 @@ pub enum ProcurementError {
 }
 
 impl From<PortfolioError> for ProcurementError {
-    fn from(error: PortfolioError) -> Self { Self::Portfolio(error) }
+    fn from(error: PortfolioError) -> Self {
+        Self::Portfolio(error)
+    }
 }
 
 /// Compare every admitted lot with buying nothing. A blocked slot is a
 /// physical result. Other solver failures abort the entire comparison, so
 /// an unfinished competitor can never promote an already evaluated offer.
 pub fn evaluate(
-    slots: &[Slot<'_>], offers: &[Cargo<'_>], meter: &mut dyn WorkMeter,
+    slots: &[Slot<'_>],
+    offers: &[Cargo<'_>],
+    meter: &mut dyn WorkMeter,
 ) -> Result<Decision, ProcurementError> {
     use ProcurementError::*;
     let first = slots.first().ok_or(InvalidWindow)?;
@@ -104,7 +108,10 @@ pub fn evaluate(
     let mut base_micro_usd = 0i128;
     for slot in slots {
         let window = slot.netbacks.window();
-        if slot.limits.site != first.limits.site || window.as_of != decision_time || window.start != next {
+        if slot.limits.site != first.limits.site
+            || window.as_of != decision_time
+            || window.start != next
+        {
             return Err(InvalidWindow);
         }
         next = window.end;
@@ -116,7 +123,9 @@ pub fn evaluate(
         let period = slot.period();
         let plan = period.solve(None, meter)?;
         period.check(None, &plan)?;
-        base_micro_usd = base_micro_usd.checked_add(plan.value_micro_usd).ok_or(Overflow)?;
+        base_micro_usd = base_micro_usd
+            .checked_add(plan.value_micro_usd)
+            .ok_or(Overflow)?;
         base.push(plan);
     }
     let mut alternatives = Vec::new();
@@ -139,7 +148,11 @@ pub fn evaluate(
         let mut blocked = Vec::new();
         for (i, (slot, book)) in slots.iter().zip(&offer.books).enumerate() {
             let Some(book) = *book else { continue };
-            let lot = Lot { id: offer.id, parcel: offer.parcel, book };
+            let lot = Lot {
+                id: offer.id,
+                parcel: offer.parcel,
+                book,
+            };
             let change = match slot.period().increment(lot, meter) {
                 Ok(value) => value,
                 Err(PortfolioError::Plan(PlanError::NoFeasible)) => {
@@ -152,22 +165,43 @@ pub fn evaluate(
             if change.base != base[i] {
                 return Err(Portfolio(PortfolioError::Plan(PlanError::StalePlan)));
             }
-            if best.as_ref().is_none_or(|(_, prior)| {
-                change.incremental_micro_usd > prior.incremental_micro_usd
-            }) {
+            if best
+                .as_ref()
+                .is_none_or(|(_, prior)| change.incremental_micro_usd > prior.incremental_micro_usd)
+            {
                 best = Some((i, change));
             }
         }
         let Some((period, change)) = best else {
-            let reason = if blocked.is_empty() { Exclusion::Unavailable } else { Exclusion::Capacity };
+            let reason = if blocked.is_empty() {
+                Exclusion::Unavailable
+            } else {
+                Exclusion::Capacity
+            };
             excluded.push((offer.id, reason));
             continue;
         };
-        let with_micro_usd = base_micro_usd.checked_add(change.incremental_micro_usd).ok_or(Overflow)?;
+        let with_micro_usd = base_micro_usd
+            .checked_add(change.incremental_micro_usd)
+            .ok_or(Overflow)?;
         let bid = price(base_micro_usd, with_micro_usd, offer.terms).map_err(Bid)?;
-        alternatives.push(Alternative { id: offer.id, admission, period, change, with_micro_usd, bid, blocked });
+        alternatives.push(Alternative {
+            id: offer.id,
+            admission,
+            period,
+            change,
+            with_micro_usd,
+            bid,
+            blocked,
+        });
     }
     let bids: Vec<_> = alternatives.iter().map(|row| row.bid).collect();
     let ranking = rank(&bids).map_err(Bid)?;
-    Ok(Decision { base, base_micro_usd, alternatives, excluded, ranking })
+    Ok(Decision {
+        base,
+        base_micro_usd,
+        alternatives,
+        excluded,
+        ranking,
+    })
 }

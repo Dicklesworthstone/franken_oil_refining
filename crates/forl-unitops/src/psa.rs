@@ -515,12 +515,13 @@ impl PsaCard {
             routes.push((FeedAccount::Component(component), route));
         }
         if let Some(maximum_nmol) = self.maximum_feed_nmol
-            && feed_total_nmol > maximum_nmol {
-                return Err(CapacityExceeded {
-                    actual_nmol: feed_total_nmol,
-                    maximum_nmol,
-                });
-            }
+            && feed_total_nmol > maximum_nmol
+        {
+            return Err(CapacityExceeded {
+                actual_nmol: feed_total_nmol,
+                maximum_nmol,
+            });
+        }
         let split = CutCard::new(layout, routes)
             .map_err(Route)?
             .run(layout, feed)

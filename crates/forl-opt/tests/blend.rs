@@ -3,24 +3,40 @@ use forl_opt::{Budget, Outcome, Reference, check};
 use forl_plan::blend::{Allocation, Blend, Channel, Component, Outlet, Period, Spec, Summary};
 use forl_plan::{Digest32, Q, Solve};
 
-fn n(x: i128) -> Q { Q::integer(x) }
-fn q(x: i128, y: i128) -> Q { Q::new(x, y).unwrap() }
-fn pin(id: u8) -> Digest32 { Digest32::of("forl.blend.solve.test", &[id]) }
+fn n(x: i128) -> Q {
+    Q::integer(x)
+}
+fn q(x: i128, y: i128) -> Q {
+    Q::new(x, y).unwrap()
+}
+fn pin(id: u8) -> Digest32 {
+    Digest32::of("forl.blend.solve.test", &[id])
+}
 
 fn channel(name: &str, price: i128, capacity: i128) -> Channel {
     Channel {
-        name: name.into(), netback: n(price), capacity: n(capacity),
-        minimum: Q::ZERO, specs: Vec::new(),
+        name: name.into(),
+        netback: n(price),
+        capacity: n(capacity),
+        minimum: Q::ZERO,
+        specs: Vec::new(),
     }
 }
 
 fn optimal(blend: &Blend) -> (Allocation, check::Certificate, Summary) {
     let plan = blend.compile().unwrap();
-    let Outcome::Optimal(c) = Reference.solve(&plan.problem, &mut Budget::new(1000)).unwrap()
-        else { panic!("expected a finite blend optimum") };
+    let Outcome::Optimal(c) = Reference
+        .solve(&plan.problem, &mut Budget::new(1000))
+        .unwrap()
+    else {
+        panic!("expected a finite blend optimum")
+    };
     assert!(c.optimal());
     assert_eq!(plan.problem.digest(), c.problem());
-    assert_eq!(check::check(&plan.problem, c.primal(), c.dual()).unwrap(), c);
+    assert_eq!(
+        check::check(&plan.problem, c.primal(), c.dual()).unwrap(),
+        c
+    );
     let report = plan.summarize(c.primal()).unwrap();
     assert_eq!(report.contribution, c.lower());
     (plan, c, report)
@@ -28,27 +44,36 @@ fn optimal(blend: &Blend) -> (Allocation, check::Certificate, Summary) {
 
 fn infeasible(blend: &Blend) {
     let p = blend.compile().unwrap().problem;
-    let Outcome::Infeasible { problem, dual } = Reference.solve(&p, &mut Budget::new(1000)).unwrap()
-        else { panic!("expected a proven physical or commercial conflict") };
+    let Outcome::Infeasible { problem, dual } =
+        Reference.solve(&p, &mut Budget::new(1000)).unwrap()
+    else {
+        panic!("expected a proven physical or commercial conflict")
+    };
     assert_eq!(p.digest(), problem);
     check::farkas(&p, &dual).unwrap();
 }
 
 fn two_streams() -> Blend {
     let stock = |name: &str, mass, sulfur, nitrogen| Component {
-        name: name.into(), opening: n(mass), capacity: n(100),
-        quality: vec![n(sulfur), n(nitrogen)], terminal: vec![],
+        name: name.into(),
+        opening: n(mass),
+        capacity: n(100),
+        quality: vec![n(sulfur), n(nitrogen)],
+        terminal: vec![],
     };
     let mut premium = channel("domestic", 9, 100);
     premium.specs = vec![Spec::Max(n(10)), Spec::Any];
     let mut export = channel("export", 4, 100);
     export.specs = vec![Spec::Any; 2];
     Blend {
-        context: pin(0), qualities: vec!["sulfur-ppm".into(), "nitrogen-ppm".into()],
+        context: pin(0),
+        qualities: vec!["sulfur-ppm".into(), "nitrogen-ppm".into()],
         components: vec![stock("light", 60, 5, 7), stock("heavy", 40, 35, 1)],
         periods: vec![Period {
-            edition: pin(1), receipts: vec![Q::ZERO; 2],
-            holding_cost: vec![Q::ZERO; 2], channels: vec![premium, export],
+            edition: pin(1),
+            receipts: vec![Q::ZERO; 2],
+            holding_cost: vec![Q::ZERO; 2],
+            channels: vec![premium, export],
         }],
     }
 }
@@ -63,7 +88,11 @@ fn premium_volume_follows_the_exact_quality_frontier_across_spec_editions() {
         // The smallest achievable sulfur is 5. Up to the whole-pool
         // average of 17, every premium unit consumes (35 − limit)/30
         // units of light stock. There are only 60 available.
-        let premium = if limit < 5 { Q::ZERO } else { q(60 * 30, 35 - limit).min(n(100)) };
+        let premium = if limit < 5 {
+            Q::ZERO
+        } else {
+            q(60 * 30, 35 - limit).min(n(100))
+        };
         assert_eq!(r.sales[0][0].amount, premium);
         assert_eq!(r.sales[0][1].amount, n(100).sub(premium).unwrap());
         assert_eq!(r.revenue, n(400).add(n(5).mul(premium).unwrap()).unwrap());
@@ -82,7 +111,10 @@ fn simultaneous_limits_can_make_a_previously_feasible_contract_impossible() {
     assert_eq!(initial.sales[0][0].amount, n(72));
     // Subject to this additional band, heavy stock is limited to 10%.
     let minimum = q(32, 5);
-    b.periods[0].channels[0].specs[1] = Spec::Band { minimum, maximum: n(7) };
+    b.periods[0].channels[0].specs[1] = Spec::Band {
+        minimum,
+        maximum: n(7),
+    };
     let (plan, c, report) = optimal(&b);
     let sales = &report.sales[0][0];
     assert_eq!(sales.amount, q(200, 3));
@@ -98,18 +130,26 @@ fn simultaneous_limits_can_make_a_previously_feasible_contract_impossible() {
 
 fn storage() -> Blend {
     Blend {
-        context: pin(2), qualities: vec![],
+        context: pin(2),
+        qualities: vec![],
         components: vec![Component {
-            name: "rundown".into(), quality: vec![], opening: n(80),
-            capacity: n(100), terminal: vec![],
+            name: "rundown".into(),
+            quality: vec![],
+            opening: n(80),
+            capacity: n(100),
+            terminal: vec![],
         }],
         periods: vec![
             Period {
-                edition: pin(3), receipts: vec![Q::ZERO], holding_cost: vec![n(2)],
+                edition: pin(3),
+                receipts: vec![Q::ZERO],
+                holding_cost: vec![n(2)],
                 channels: vec![channel("early", 5, 150)],
             },
             Period {
-                edition: pin(4), receipts: vec![n(50)], holding_cost: vec![Q::ZERO],
+                edition: pin(4),
+                receipts: vec![n(50)],
+                holding_cost: vec![Q::ZERO],
                 channels: vec![channel("late", 10, 150)],
             },
         ],
@@ -163,8 +203,14 @@ fn terminal_value_matches_an_explicit_continuation_with_costly_disposal() {
     b.components[0].capacity = n(150);
     b.components[0].opening = n(150);
     b.components[0].terminal = vec![
-        Outlet { capacity: n(100), netback: n(5) },
-        Outlet { capacity: n(150), netback: n(-2) },
+        Outlet {
+            capacity: n(100),
+            netback: n(5),
+        },
+        Outlet {
+            capacity: n(150),
+            netback: n(-2),
+        },
     ];
     let (p, c, mark) = optimal(&b);
     assert_eq!(mark.terminal_value, n(400));
@@ -173,7 +219,9 @@ fn terminal_value_matches_an_explicit_continuation_with_costly_disposal() {
     b.components[0].terminal.clear();
     infeasible(&b);
     b.periods.push(Period {
-        edition: pin(5), receipts: vec![Q::ZERO], holding_cost: vec![Q::ZERO],
+        edition: pin(5),
+        receipts: vec![Q::ZERO],
+        holding_cost: vec![Q::ZERO],
         channels: vec![channel("lift", 5, 100), channel("disposal", -2, 150)],
     });
     let (_, _, extended) = optimal(&b);

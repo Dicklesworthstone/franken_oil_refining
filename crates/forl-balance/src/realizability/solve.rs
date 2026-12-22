@@ -263,7 +263,9 @@ impl RealizabilityCheck {
                     let mut weights = [0i64; ELEMENTS];
                     weights[z] = sign * i64::from(count);
                     weights[pivot_ix] = -sign * i64::from(atom_count(formula, z as u8));
-                    let elements = weights.into_iter().enumerate()
+                    let elements = weights
+                        .into_iter()
+                        .enumerate()
                         .filter(|(_, n)| *n != 0)
                         .map(|(z, n)| (z as u8, n))
                         .collect();

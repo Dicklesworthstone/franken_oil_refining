@@ -12,7 +12,11 @@ const NH3: ComponentIx = ComponentIx(2);
 const WATER: ComponentIx = ComponentIx(3);
 const ALIAS: ComponentIx = ComponentIx(4);
 const OIL: ComponentIx = ComponentIx(5);
-const SPECIES: SwsSpecies = SwsSpecies { water: WATER, hydrogen_sulfide: H2S, ammonia: NH3 };
+const SPECIES: SwsSpecies = SwsSpecies {
+    water: WATER,
+    hydrogen_sulfide: H2S,
+    ammonia: NH3,
+};
 
 fn layout() -> ComponentLayout {
     let revision = DependencyRef {
@@ -33,10 +37,13 @@ fn layout() -> ComponentLayout {
             (NH3, ammonia.clone()),
             (WATER, gas("H2O", &[(1, 2), (8, 1)])),
             (ALIAS, ammonia),
-            (OIL, ComponentKind::Pseudocomponent {
-                cut: ReferenceKind::parse("oil").unwrap(),
-                characterization: revision,
-            }),
+            (
+                OIL,
+                ComponentKind::Pseudocomponent {
+                    cut: ReferenceKind::parse("oil").unwrap(),
+                    characterization: revision,
+                },
+            ),
         ],
     )
     .unwrap()
@@ -45,27 +52,40 @@ fn layout() -> ComponentLayout {
 fn stream(layout: &ComponentLayout, rows: &[(ComponentIx, i64, i16)]) -> StreamInventory {
     StreamInventory::new(
         layout,
-        rows.iter().map(|&(ix, umol, carry_nmol)| (ix, MaterialAmount::Species { umol, carry_nmol })),
+        rows.iter()
+            .map(|&(ix, umol, carry_nmol)| (ix, MaterialAmount::Species { umol, carry_nmol })),
         [],
     )
     .unwrap()
 }
 
 fn limit(numerator: u32, denominator: u32) -> WindowLimit {
-    WindowLimit { numerator, denominator, critical: true }
+    WindowLimit {
+        numerator,
+        denominator,
+        critical: true,
+    }
 }
 
 #[test]
 fn measured_wash_can_clear_the_gas_window_but_overload_the_rich_water() {
     let l = layout();
     let window = EffluentWindow::new(
-        &l, SPECIES, [H2, NH3, H2S], limit(160, 9), Some(limit(1, 100)),
-    ).unwrap();
+        &l,
+        SPECIES,
+        [H2, NH3, H2S],
+        limit(160, 9),
+        Some(limit(1, 100)),
+    )
+    .unwrap();
     let before = stream(&l, &[(NH3, 10, 0), (H2S, 20, 0), (H2, 70, 0)]);
     let after = stream(&l, &[(NH3, 2, 0), (H2S, 5, 0), (H2, 68, 0)]);
     let wash = |carry| {
         let water = stream(&l, &[(WATER, 800, carry)]);
-        let rich = stream(&l, &[(WATER, 800, carry), (NH3, 8, 0), (H2S, 15, 0), (H2, 2, 0)]);
+        let rich = stream(
+            &l,
+            &[(WATER, 800, carry), (NH3, 8, 0), (H2S, 15, 0), (H2, 2, 0)],
+        );
         window.evaluate(&before, &water, &after, &rich)
     };
     let report = wash(0).unwrap();
@@ -79,7 +99,9 @@ fn measured_wash_can_clear_the_gas_window_but_overload_the_rich_water() {
     assert!(!report.liquid_exceeded);
     let error = wash(-1).unwrap_err();
     assert_eq!(error.refusal_code(), Some(110));
-    let EffluentError::Critical(report) = error else { panic!("expected a critical window") };
+    let EffluentError::Critical(report) = error else {
+        panic!("expected a critical window")
+    };
     assert_eq!(report.water_nmol, 799_999);
     assert!(!report.after.exceeded);
     assert!(report.liquid_exceeded);
@@ -89,15 +111,21 @@ fn measured_wash_can_clear_the_gas_window_but_overload_the_rich_water() {
 fn signed_nanomole_difference_matters_above_binary64_resolution() {
     let l = layout();
     let critical = limit(100, 1);
-    let diagnostic = WindowLimit { critical: false, ..critical };
+    let diagnostic = WindowLimit {
+        critical: false,
+        ..critical
+    };
     let empty = stream(&l, &[]);
     let evaluate = |carry, bound| {
-        let gas = stream(&l, &[
-            (NH3, 1_000_000_000_000_000_000, carry),
-            (H2S, 1_000_000_000_000_000_000, 0),
-            (WATER, 2_000_000_000_000_000_000, 0),
-            (H2, 6_000_000_000_000_000_000, -carry),
-        ]);
+        let gas = stream(
+            &l,
+            &[
+                (NH3, 1_000_000_000_000_000_000, carry),
+                (H2S, 1_000_000_000_000_000_000, 0),
+                (WATER, 2_000_000_000_000_000_000, 0),
+                (H2, 6_000_000_000_000_000_000, -carry),
+            ],
+        );
         EffluentWindow::new(&l, SPECIES, [H2S, H2, WATER, NH3], bound, None)
             .unwrap()
             .evaluate(&gas, &empty, &gas, &empty)
@@ -108,7 +136,10 @@ fn signed_nanomole_difference_matters_above_binary64_resolution() {
     assert!(!evaluate(-1, critical).unwrap().after.exceeded);
     let exceeded = evaluate(1, diagnostic).unwrap();
     assert!(exceeded.after.exceeded);
-    assert_eq!(equal.after.kp_mol_percent_squared, exceeded.after.kp_mol_percent_squared);
+    assert_eq!(
+        equal.after.kp_mol_percent_squared,
+        exceeded.after.kp_mol_percent_squared
+    );
     assert_eq!(evaluate(1, critical).unwrap_err().refusal_code(), Some(110));
 }
 
@@ -122,7 +153,11 @@ fn missing_or_invented_capture_and_uncharacterized_diluents_refuse() {
     let rich = stream(&l, &[(WATER, 100, 0), (NH3, 1, 0), (H2S, 2, -1)]);
     assert_eq!(
         window.evaluate(&inlet, &water, &empty, &rich).unwrap_err(),
-        EffluentError::Unbalanced { component: H2S, inlet_nmol: 2000, outlet_nmol: 1999 }
+        EffluentError::Unbalanced {
+            component: H2S,
+            inlet_nmol: 2000,
+            outlet_nmol: 1999
+        }
     );
     assert_eq!(
         window.evaluate(&inlet, &empty, &empty, &inlet).unwrap_err(),
@@ -130,7 +165,9 @@ fn missing_or_invented_capture_and_uncharacterized_diluents_refuse() {
     );
     let diluted = stream(&l, &[(H2, 10, 0)]);
     assert_eq!(
-        window.evaluate(&diluted, &empty, &diluted, &empty).unwrap_err(),
+        window
+            .evaluate(&diluted, &empty, &diluted, &empty)
+            .unwrap_err(),
         EffluentError::UnexpectedComponent(H2)
     );
     assert_eq!(
@@ -148,8 +185,13 @@ fn missing_or_invented_capture_and_uncharacterized_diluents_refuse() {
 fn absent_gas_is_distinguished_from_zero_exposure_and_wet_gas_condensation() {
     let l = layout();
     let window = EffluentWindow::new(
-        &l, SPECIES, [NH3, WATER, H2S], limit(0, 1), Some(limit(1, 10)),
-    ).unwrap();
+        &l,
+        SPECIES,
+        [NH3, WATER, H2S],
+        limit(0, 1),
+        Some(limit(1, 10)),
+    )
+    .unwrap();
     let empty = stream(&l, &[]);
     let clean = stream(&l, &[(NH3, 1, 0)]);
     let bypass = window.evaluate(&clean, &empty, &clean, &empty).unwrap();
@@ -171,8 +213,14 @@ fn absent_gas_is_distinguished_from_zero_exposure_and_wet_gas_condensation() {
 fn limit_and_species_binding_are_admitted_before_evaluation() {
     let l = layout();
     let screen = |gases: Vec<ComponentIx>, kp| EffluentWindow::new(&l, SPECIES, gases, kp, None);
-    assert_eq!(screen(vec![NH3, H2S], limit(1, 0)).unwrap_err(), EffluentError::InvalidLimit);
-    assert_eq!(screen(vec![NH3, H2S], limit(2501, 1)).unwrap_err(), EffluentError::InvalidLimit);
+    assert_eq!(
+        screen(vec![NH3, H2S], limit(1, 0)).unwrap_err(),
+        EffluentError::InvalidLimit
+    );
+    assert_eq!(
+        screen(vec![NH3, H2S], limit(2501, 1)).unwrap_err(),
+        EffluentError::InvalidLimit
+    );
     assert_eq!(
         screen(vec![H2S], limit(1, 1)).unwrap_err(),
         EffluentError::MissingGas(NH3)

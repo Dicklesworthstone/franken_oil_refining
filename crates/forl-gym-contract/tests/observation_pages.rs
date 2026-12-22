@@ -70,22 +70,38 @@ fn projection(count: usize) -> ActorSnapshot {
                 estimated: true,
             },
             1 => KnowledgeState::Pending { expected_at: None },
-            2 => KnowledgeState::Pending { expected_at: Some(future()) },
+            2 => KnowledgeState::Pending {
+                expected_at: Some(future()),
+            },
             3 => KnowledgeState::Unknown,
             4 => KnowledgeState::Stale {
                 value: Rational::from_int(-(index as i128)),
                 age_ns: u64::MAX,
             },
-            _ => KnowledgeState::Redacted { reason: "unavailable".into() },
+            _ => KnowledgeState::Redacted {
+                reason: "unavailable".into(),
+            },
         };
-        if matches!(&state, KnowledgeState::Known { .. } | KnowledgeState::Stale { .. }) {
+        if matches!(
+            &state,
+            KnowledgeState::Known { .. } | KnowledgeState::Stale { .. }
+        ) {
             citations.push(ObservationCitation {
                 channel: channel.clone(),
-                key: ObservationKey { sample: index as u64, revision: 3 },
+                key: ObservationKey {
+                    sample: index as u64,
+                    revision: 3,
+                },
                 digest: Digest32::of("test.visible-observation", channel.as_str().as_bytes()),
             });
         }
-        channels.push((channel, ChannelValue { state, stamp: stamp() }));
+        channels.push((
+            channel,
+            ChannelValue {
+                state,
+                stamp: stamp(),
+            },
+        ));
     }
     snapshot(channels, citations)
 }
@@ -107,17 +123,32 @@ fn assert_complete_payload(page: &ObservationPage, cap: u32) {
     assert!(page.delta().payload().len() <= cap as usize);
     assert!(cap <= 4096);
     let mut input = Decoder::new("test.page", page.delta().payload());
-    assert_eq!(input.text().unwrap(), "forl.observation-page.provisional.v1");
+    assert_eq!(
+        input.text().unwrap(),
+        "forl.observation-page.provisional.v1"
+    );
     assert_eq!(input.field().unwrap(), page.binding().as_bytes());
     assert_eq!(input.text().unwrap(), page.world().as_str());
     assert_eq!(input.text().unwrap(), page.seat().as_str());
     assert_eq!(input.text().unwrap(), "Sim");
-    assert_eq!(i64::from_le_bytes(input.fixed().unwrap()), page.query().available_through().0);
-    assert_eq!(i64::from_le_bytes(input.fixed().unwrap()), page.query().recorded_through().0);
+    assert_eq!(
+        i64::from_le_bytes(input.fixed().unwrap()),
+        page.query().available_through().0
+    );
+    assert_eq!(
+        i64::from_le_bytes(input.fixed().unwrap()),
+        page.query().recorded_through().0
+    );
     assert_eq!(u32::from_le_bytes(input.fixed().unwrap()), cap);
     assert_eq!(u64::from_le_bytes(input.fixed().unwrap()), page.cursor());
-    assert_eq!(u64::from_le_bytes(input.fixed().unwrap()), page.delta().cursor());
-    assert_eq!(input.field().unwrap(), &[u8::from(page.delta().truncated())]);
+    assert_eq!(
+        u64::from_le_bytes(input.fixed().unwrap()),
+        page.delta().cursor()
+    );
+    assert_eq!(
+        input.field().unwrap(),
+        &[u8::from(page.delta().truncated())]
+    );
     let mut rows = Decoder::new("test.rows", input.field().unwrap());
     input.finish().unwrap();
     let mut citation_count = 0;
@@ -152,12 +183,21 @@ fn assert_complete_payload(page: &ObservationPage, cap: u32) {
             QuadTemporalStamp::<SimTimeNs>::decode(row.field().unwrap()).unwrap(),
             value.stamp,
         );
-        let citation = page.citations().iter().find(|item| &item.channel == channel);
+        let citation = page
+            .citations()
+            .iter()
+            .find(|item| &item.channel == channel);
         assert_eq!(row.field().unwrap(), &[u8::from(citation.is_some())]);
         if let Some(citation) = citation {
             citation_count += 1;
-            assert_eq!(u64::from_le_bytes(row.fixed().unwrap()), citation.key.sample);
-            assert_eq!(u32::from_le_bytes(row.fixed().unwrap()), citation.key.revision);
+            assert_eq!(
+                u64::from_le_bytes(row.fixed().unwrap()),
+                citation.key.sample
+            );
+            assert_eq!(
+                u32::from_le_bytes(row.fixed().unwrap()),
+                citation.key.revision
+            );
             assert_eq!(row.field().unwrap(), citation.digest.as_bytes());
         }
         row.finish().unwrap();
@@ -218,7 +258,10 @@ fn only_exact_page_boundaries_accept_cursors() {
         if boundaries.contains(&cursor) {
             assert!(frozen.page(cursor).is_ok());
         } else {
-            assert_eq!(frozen.page(cursor), Err(ObservationPageError::InvalidCursor { cursor }));
+            assert_eq!(
+                frozen.page(cursor),
+                Err(ObservationPageError::InvalidCursor { cursor })
+            );
         }
     }
 }
@@ -237,11 +280,19 @@ fn empty_projection_and_single_row_fit_exactly_or_fail_explicitly() {
         assert_eq!(page.next_cursor(), None);
         assert_eq!(page.delta().cursor(), count as u64);
         let error = rejection(full, limits(exact - 1));
-        assert_eq!(error, if count == 0 {
-            ObservationPageError::HeaderTooLarge { max_delta_bytes: exact - 1 }
-        } else {
-            ObservationPageError::RowTooLarge { row: 0, max_delta_bytes: exact - 1 }
-        });
+        assert_eq!(
+            error,
+            if count == 0 {
+                ObservationPageError::HeaderTooLarge {
+                    max_delta_bytes: exact - 1,
+                }
+            } else {
+                ObservationPageError::RowTooLarge {
+                    row: 0,
+                    max_delta_bytes: exact - 1,
+                }
+            }
+        );
     }
 }
 
@@ -254,17 +305,32 @@ fn bounds_reject_invalid_limits_excess_channels_citations_and_pages() {
         );
     }
     assert_eq!(
-        rejection(projection(2), ObservationPageLimits::new(4096, 1, 1).unwrap()),
-        ObservationPageError::ChannelLimit { actual: 2, limit: 1 },
+        rejection(
+            projection(2),
+            ObservationPageLimits::new(4096, 1, 1).unwrap()
+        ),
+        ObservationPageError::ChannelLimit {
+            actual: 2,
+            limit: 1
+        },
     );
     let full = projection(1);
-    let excess = snapshot(full.channels().to_vec(), vec![full.citations()[0].clone(); 2]);
-    assert_eq!(
-        rejection(excess, ObservationPageLimits::new(4096, 1, 1).unwrap()),
-        ObservationPageError::CitationLimit { actual: 2, limit: 1 },
+    let excess = snapshot(
+        full.channels().to_vec(),
+        vec![full.citations()[0].clone(); 2],
     );
     assert_eq!(
-        rejection(projection(20), ObservationPageLimits::new(384, 20, 1).unwrap()),
+        rejection(excess, ObservationPageLimits::new(4096, 1, 1).unwrap()),
+        ObservationPageError::CitationLimit {
+            actual: 2,
+            limit: 1
+        },
+    );
+    assert_eq!(
+        rejection(
+            projection(20),
+            ObservationPageLimits::new(384, 20, 1).unwrap()
+        ),
         ObservationPageError::PageLimit { limit: 1 },
     );
     assert_eq!(limits(384).max_delta_bytes(), 384);
@@ -278,20 +344,35 @@ fn malformed_or_detached_citations_cannot_enter_a_page() {
     let known = full.channels()[0].clone();
     let citation = full.citations()[0].clone();
     assert_eq!(
-        rejection(snapshot(vec![known.clone(); 2], vec![citation.clone()]), limits(4096)),
+        rejection(
+            snapshot(vec![known.clone(); 2], vec![citation.clone()]),
+            limits(4096)
+        ),
         ObservationPageError::DuplicateChannel { row: 1 },
     );
     assert_eq!(
-        rejection(snapshot(vec![known.clone()], vec![citation.clone(); 2]), limits(4096)),
+        rejection(
+            snapshot(vec![known.clone()], vec![citation.clone(); 2]),
+            limits(4096)
+        ),
         ObservationPageError::DuplicateCitation { citation: 1 },
     );
     assert_eq!(
         rejection(snapshot(vec![known.clone()], vec![]), limits(4096)),
         ObservationPageError::MissingCitation { row: 0 },
     );
-    let unknown = (known.0.clone(), ChannelValue { state: KnowledgeState::Unknown, stamp: stamp() });
+    let unknown = (
+        known.0.clone(),
+        ChannelValue {
+            state: KnowledgeState::Unknown,
+            stamp: stamp(),
+        },
+    );
     assert_eq!(
-        rejection(snapshot(vec![unknown], vec![citation.clone()]), limits(4096)),
+        rejection(
+            snapshot(vec![unknown], vec![citation.clone()]),
+            limits(4096)
+        ),
         ObservationPageError::UnexpectedCitation { row: 0 },
     );
     assert_eq!(
@@ -317,7 +398,10 @@ fn both_visibility_cutoffs_and_world_are_checked_without_rejecting_future_schedu
         full.channels().to_vec(),
         full.citations().to_vec(),
     );
-    assert_eq!(rejection(wrong_query, limits(4096)), ObservationPageError::ProjectionWorldMismatch);
+    assert_eq!(
+        rejection(wrong_query, limits(4096)),
+        ObservationPageError::ProjectionWorldMismatch
+    );
     for (available, recorded) in [(11, 7), (5, 13)] {
         let changed_stamp = QuadTemporalStamp::new(
             TimeAxis::Sim(world()),
@@ -326,7 +410,8 @@ fn both_visibility_cutoffs_and_world_are_checked_without_rejecting_future_schedu
             SimTimeNs(available),
             SimTimeNs(recorded),
             None,
-        ).unwrap();
+        )
+        .unwrap();
         let mut rows = full.channels().to_vec();
         rows[0].1.stamp = changed_stamp;
         assert_eq!(
@@ -341,7 +426,8 @@ fn both_visibility_cutoffs_and_world_are_checked_without_rejecting_future_schedu
         SimTimeNs(5),
         SimTimeNs(7),
         None,
-    ).unwrap();
+    )
+    .unwrap();
     let mut rows = full.channels().to_vec();
     rows[0].1.stamp = foreign_stamp.clone();
     assert_eq!(
@@ -349,7 +435,9 @@ fn both_visibility_cutoffs_and_world_are_checked_without_rejecting_future_schedu
         ObservationPageError::StampWorldMismatch { row: 0 },
     );
     let mut rows = full.channels().to_vec();
-    rows[2].1.state = KnowledgeState::Pending { expected_at: Some(AxisStamp::Sim(foreign_stamp)) };
+    rows[2].1.state = KnowledgeState::Pending {
+        expected_at: Some(AxisStamp::Sim(foreign_stamp)),
+    };
     assert_eq!(
         rejection(snapshot(rows, full.citations().to_vec()), limits(4096)),
         ObservationPageError::PendingWorldMismatch { row: 2 },
@@ -360,18 +448,29 @@ fn both_visibility_cutoffs_and_world_are_checked_without_rejecting_future_schedu
 fn oversized_text_is_rejected_before_an_encoded_copy_is_needed() {
     let channel = ChannelId::parse("channel-oversize").unwrap();
     let huge_reason = ChannelValue {
-        state: KnowledgeState::Redacted { reason: "x".repeat(1_000_000) },
+        state: KnowledgeState::Redacted {
+            reason: "x".repeat(1_000_000),
+        },
         stamp: stamp(),
     };
     assert_eq!(
         rejection(snapshot(vec![(channel, huge_reason)], vec![]), limits(4096)),
-        ObservationPageError::RowTooLarge { row: 0, max_delta_bytes: 4096 },
+        ObservationPageError::RowTooLarge {
+            row: 0,
+            max_delta_bytes: 4096
+        },
     );
     let huge_channel = ChannelId::parse(&"x".repeat(1_000_000)).unwrap();
-    let value = ChannelValue { state: KnowledgeState::Unknown, stamp: stamp() };
+    let value = ChannelValue {
+        state: KnowledgeState::Unknown,
+        stamp: stamp(),
+    };
     assert_eq!(
         rejection(snapshot(vec![(huge_channel, value)], vec![]), limits(4096)),
-        ObservationPageError::RowTooLarge { row: 0, max_delta_bytes: 4096 },
+        ObservationPageError::RowTooLarge {
+            row: 0,
+            max_delta_bytes: 4096
+        },
     );
 }
 
@@ -383,33 +482,65 @@ fn ordering_is_canonical_and_identity_binds_wake_seat_cutoffs_and_budget() {
     let mut citations = full.citations().to_vec();
     channels.reverse();
     citations.reverse();
-    let reordered = FrozenObservationPages::new(snapshot(channels, citations), binding(), limits(512)).unwrap();
+    let reordered =
+        FrozenObservationPages::new(snapshot(channels, citations), binding(), limits(512)).unwrap();
     assert_eq!(frozen.digest(), reordered.digest());
     assert_eq!(frozen.page(0), reordered.page(0));
     let mut identities = vec![frozen.digest()];
     let other_wake = FrozenObservationPages::new(
-        full.clone(), Digest32::of("test.logical-wake", b"wake-8"), limits(512),
-    ).unwrap();
+        full.clone(),
+        Digest32::of("test.logical-wake", b"wake-8"),
+        limits(512),
+    )
+    .unwrap();
     identities.push(other_wake.digest());
-    assert_ne!(frozen.page(0).unwrap().delta(), other_wake.page(0).unwrap().delta());
-    let other_seat = ActorSnapshot::from_projection(
-        world(), SeatId::parse("Scheduler").unwrap(), full.query().clone(),
-        full.channels().to_vec(), full.citations().to_vec(),
+    assert_ne!(
+        frozen.page(0).unwrap().delta(),
+        other_wake.page(0).unwrap().delta()
     );
-    identities.push(FrozenObservationPages::new(other_seat, binding(), limits(512)).unwrap().digest());
+    let other_seat = ActorSnapshot::from_projection(
+        world(),
+        SeatId::parse("Scheduler").unwrap(),
+        full.query().clone(),
+        full.channels().to_vec(),
+        full.citations().to_vec(),
+    );
+    identities.push(
+        FrozenObservationPages::new(other_seat, binding(), limits(512))
+            .unwrap()
+            .digest(),
+    );
     for query in [
         AsOf::new(TimeAxis::Sim(world()), SimTimeNs(11), SimTimeNs(12)).unwrap(),
         AsOf::new(TimeAxis::Sim(world()), SimTimeNs(10), SimTimeNs(13)).unwrap(),
     ] {
         let changed = ActorSnapshot::from_projection(
-            world(), full.seat().clone(), query, full.channels().to_vec(), full.citations().to_vec(),
+            world(),
+            full.seat().clone(),
+            query,
+            full.channels().to_vec(),
+            full.citations().to_vec(),
         );
-        identities.push(FrozenObservationPages::new(changed, binding(), limits(512)).unwrap().digest());
+        identities.push(
+            FrozenObservationPages::new(changed, binding(), limits(512))
+                .unwrap()
+                .digest(),
+        );
     }
-    identities.push(FrozenObservationPages::new(full.clone(), binding(), limits(513)).unwrap().digest());
-    identities.push(FrozenObservationPages::new(
-        full, binding(), ObservationPageLimits::new(512, 4095, 4096).unwrap(),
-    ).unwrap().digest());
+    identities.push(
+        FrozenObservationPages::new(full.clone(), binding(), limits(513))
+            .unwrap()
+            .digest(),
+    );
+    identities.push(
+        FrozenObservationPages::new(
+            full,
+            binding(),
+            ObservationPageLimits::new(512, 4095, 4096).unwrap(),
+        )
+        .unwrap()
+        .digest(),
+    );
     for (index, left) in identities.iter().enumerate() {
         assert!(identities[index + 1..].iter().all(|right| left != right));
     }

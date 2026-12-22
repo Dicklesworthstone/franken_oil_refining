@@ -174,7 +174,9 @@ impl HdnCard {
         if s.hydrogen_per_nitrogen < 2
             || s.hydrogen == s.ammonia
             || recovery_denominator == 0
-            || !product_hydrogen_to_carbon.into_iter().all(|v| v.is_finite() && v >= 0.0)
+            || !product_hydrogen_to_carbon
+                .into_iter()
+                .all(|v| v.is_finite() && v >= 0.0)
             || product_hydrogen_to_carbon[0] > product_hydrogen_to_carbon[1]
         {
             return Err(InvalidCard);
@@ -209,7 +211,10 @@ impl HdnCard {
                     return Err(MolecularOil(component));
                 }
                 for atomic_number in [1, 7] {
-                    accounts.insert(AttributedElement { component, atomic_number });
+                    accounts.insert(AttributedElement {
+                        component,
+                        atomic_number,
+                    });
                 }
             }
         }
@@ -228,8 +233,14 @@ impl HdnCard {
                     .map(|&coordinate| match coordinate {
                         Species(gas) if gas == s.hydrogen => -h,
                         Species(gas) if gas == s.ammonia => 1,
-                        AttributedElement { component, atomic_number: 7 } if component == ix => -1,
-                        AttributedElement { component, atomic_number: 1 } if component == ix => 2 * h - 3,
+                        AttributedElement {
+                            component,
+                            atomic_number: 7,
+                        } if component == ix => -1,
+                        AttributedElement {
+                            component,
+                            atomic_number: 1,
+                        } if component == ix => 2 * h - 3,
                         _ => 0,
                     })
                     .collect(),
@@ -361,7 +372,9 @@ impl HdnCard {
                 None => 0,
                 _ => return Err(MolecularOil(component)),
             };
-            nitrogen_umol = nitrogen_umol.checked_add(i128::from(amount)).ok_or(Overflow)?;
+            nitrogen_umol = nitrogen_umol
+                .checked_add(i128::from(amount))
+                .ok_or(Overflow)?;
             cuts.push(RecipientWeight {
                 component,
                 weight: u64::try_from(amount).map_err(|_| Overflow)?,
@@ -399,7 +412,8 @@ impl HdnCard {
             }
             None
         } else {
-            let result = self.first_order
+            let result = self
+                .first_order
                 .evaluate(inlet_nitrogen_ppmw, 0.0, conditions)
                 .map_err(|_| OutsideDomain)?;
             Some(result.removed_fraction)
@@ -425,7 +439,10 @@ impl HdnCard {
                             component: ComponentIx(0),
                             weight: self.denominator - parts,
                         },
-                        RecipientWeight { component: ComponentIx(1), weight: parts },
+                        RecipientWeight {
+                            component: ComponentIx(1),
+                            weight: parts,
+                        },
                     ],
                 )
                 .map_err(Apportionment)?;

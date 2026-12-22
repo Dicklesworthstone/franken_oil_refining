@@ -142,8 +142,7 @@ impl RefutasCard {
             .iter()
             .map(|input| input.stock.inventory().clone())
             .collect();
-        let inventory =
-            StreamInventory::mix(layout, &feeds).map_err(BlendError::Inventory)?;
+        let inventory = StreamInventory::mix(layout, &feeds).map_err(BlendError::Inventory)?;
         if physical_mass(layout, weights, &inventory)? != total_mass_fg {
             return Err(BlendError::Overflow);
         }

@@ -6,15 +6,23 @@ use fixture::{Study, campaign, optimize, port};
 use forl_opt::{Budget, Outcome, Reference, check};
 use forl_plan::{Q, Solve};
 
-fn n(value: i128) -> Q { Q::integer(value) }
-fn q(num: i128, den: i128) -> Q { Q::new(num, den).unwrap() }
+fn n(value: i128) -> Q {
+    Q::integer(value)
+}
+fn q(num: i128, den: i128) -> Q {
+    Q::new(num, den).unwrap()
+}
 
 fn plan(h2: Q, cost: i128) -> Study {
     let s = optimize(&campaign(h2, n(cost)));
     let c = s.plan.executed();
     let p = s.model.problem();
-    s.plan.verify(p, &s.steps, &mut Budget::new(100_000)).unwrap();
-    s.bid.verify(p, &s.steps, s.bid.offer(), &mut Budget::new(100_000)).unwrap();
+    s.plan
+        .verify(p, &s.steps, &mut Budget::new(100_000))
+        .unwrap();
+    s.bid
+        .verify(p, &s.steps, s.bid.offer(), &mut Budget::new(100_000))
+        .unwrap();
     assert_eq!(s.bid.quote(), n(1_070_000));
     assert_eq!(s.bid.profitable(), decisions(&s).0 == Q::ONE);
     assert_eq!(check::check(p, c.primal(), c.dual()).unwrap(), *c);
@@ -24,11 +32,17 @@ fn plan(h2: Q, cost: i128) -> Study {
     for (t, period) in blend.periods.iter().enumerate() {
         let f = &s.model.feeds()[t][0];
         for pool in &f.modes {
-            let total = pool.iter().fold(Q::ZERO, |v, &j| v.add(c.primal()[j]).unwrap());
+            let total = pool
+                .iter()
+                .fold(Q::ZERO, |v, &j| v.add(c.primal()[j]).unwrap());
             assert_eq!(total, c.primal()[f.rate]);
         }
-        for &i in &period.peak { assert!(c.slack()[i] >= Q::ZERO); }
-        for &i in &period.balance { assert_eq!(c.slack()[i], Q::ZERO); }
+        for &i in &period.peak {
+            assert!(c.slack()[i] >= Q::ZERO);
+        }
+        for &i in &period.balance {
+            assert_eq!(c.slack()[i], Q::ZERO);
+        }
         if let Some(quality) = &s.cash.products.sales[t][0].quality {
             assert!(quality[0] <= q(123, 10_000));
             assert!(quality[1] <= q(7, 10_000));
@@ -98,7 +112,10 @@ fn a_closed_tide_or_a_waiting_bill_can_remove_the_blending_opportunity() {
     assert_eq!(open.contribution, reference.cash.contribution);
     let charged = port(&input, true, n(10_000));
     assert_eq!(charged.visits[1].cargo, Some(1));
-    assert_eq!(charged.contribution, open.contribution.sub(n(10_000)).unwrap());
+    assert_eq!(
+        charged.contribution,
+        open.contribution.sub(n(10_000)).unwrap()
+    );
     for log in [port(&input, false, n(0)), port(&input, true, n(30_000))] {
         assert_eq!(log.visits[1].cargo, None);
         assert_eq!(log.invoices, n(1_000_000));
@@ -116,6 +133,8 @@ fn an_unreachable_minimum_sale_is_a_physical_conflict() {
     let model = input.compile().unwrap();
     let p = model.problem();
     let Outcome::Infeasible { dual, .. } = Reference.solve(p, &mut Budget::new(10_000)).unwrap()
-        else { panic!("the refinery cannot supply three kilograms") };
+    else {
+        panic!("the refinery cannot supply three kilograms")
+    };
     check::farkas(p, &dual).unwrap();
 }

@@ -315,7 +315,10 @@ fn singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget() 
         atoms: &[(1, 4 * n), (6, n)],
         bounds: &[],
     };
-    assert_eq!(checker.solve(&layout, &exact, 0).unwrap(), Composition(vec![n]));
+    assert_eq!(
+        checker.solve(&layout, &exact, 0).unwrap(),
+        Composition(vec![n])
+    );
 
     // Hydrogen and carbon disagree on that unique amount. A separating
     // hyperplane, not SearchLimit, must prove infeasibility.
@@ -327,7 +330,9 @@ fn singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget() 
         panic!("singleton atom mismatch must have a certificate");
     };
     assert_eq!(
-        checker.verify(&layout, &inconsistent, certificate.witness()).unwrap(),
+        checker
+            .verify(&layout, &inconsistent, certificate.witness())
+            .unwrap(),
         Realizability::NotRealizable
     );
 
@@ -344,7 +349,9 @@ fn singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget() 
         panic!("singleton capacity violation must have a certificate");
     };
     assert_eq!(
-        checker.verify(&layout, &capped, certificate.witness()).unwrap(),
+        checker
+            .verify(&layout, &capped, certificate.witness())
+            .unwrap(),
         Realizability::NotRealizable
     );
 }

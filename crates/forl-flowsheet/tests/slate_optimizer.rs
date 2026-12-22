@@ -45,22 +45,30 @@ fn limits(capacity: [i128; 4]) -> Limits {
 }
 
 fn routes(parcel: &CrudeParcel, offers: &[Vec<Offer>]) -> Vec<Vec<Route>> {
-    offers.iter().enumerate().map(|(i, block)| {
-        block.iter().enumerate().map(|(j, &(value_micro_usd, used))| {
-            let name = format!("route-{i}-{j}");
-            let physical = Digest32::of("forl.slate.oracle", name.as_bytes());
-            Route {
-                name, parcel: parcel.digest(), physical, value_micro_usd,
-                loads: loads(used).into_iter().filter(|(_, n)| *n != 0).collect(),
-            }
-        }).collect()
-    }).collect()
+    offers
+        .iter()
+        .enumerate()
+        .map(|(i, block)| {
+            block
+                .iter()
+                .enumerate()
+                .map(|(j, &(value_micro_usd, used))| {
+                    let name = format!("route-{i}-{j}");
+                    let physical = Digest32::of("forl.slate.oracle", name.as_bytes());
+                    Route {
+                        name,
+                        parcel: parcel.digest(),
+                        physical,
+                        value_micro_usd,
+                        loads: loads(used).into_iter().filter(|(_, n)| *n != 0).collect(),
+                    }
+                })
+                .collect()
+        })
+        .collect()
 }
 
-fn exhaustive(
-    offers: &[Vec<Offer>],
-    capacity: [i128; 4],
-) -> Option<(i128, Vec<usize>, [i128; 4])> {
+fn exhaustive(offers: &[Vec<Offer>], capacity: [i128; 4]) -> Option<(i128, Vec<usize>, [i128; 4])> {
     let count: usize = offers.iter().map(Vec::len).product();
     let mut best: Option<(i128, Vec<usize>, [i128; 4])> = None;
     // Visit in reverse lexicographic order so choosing the first tie fails.
@@ -80,9 +88,10 @@ fn exhaustive(
         if used.iter().zip(capacity).any(|(&n, cap)| n > cap) {
             continue;
         }
-        if best.as_ref().is_none_or(|(score, pick, _)| {
-            value > *score || (value == *score && &choices < pick)
-        }) {
+        if best
+            .as_ref()
+            .is_none_or(|(score, pick, _)| value > *score || (value == *score && &choices < pick))
+        {
             best = Some((value, choices, used));
         }
     }
@@ -113,7 +122,10 @@ fn overlapping_constraints_agree_with_independent_enumeration() {
                         assert_eq!(actual.value_micro_usd, value, "{capacity:?}");
                         assert_eq!(actual.used, loads(used), "{capacity:?}");
                         let slack = std::array::from_fn(|i| capacity[i] - used[i]);
-                        assert_eq!(book.check(&parcel, &limits(capacity), &actual).unwrap(), loads(slack));
+                        assert_eq!(
+                            book.check(&parcel, &limits(capacity), &actual).unwrap(),
+                            loads(slack)
+                        );
                     } else {
                         assert!(matches!(result, Err(PlanError::NoFeasible)), "{capacity:?}");
                     }
@@ -143,9 +155,14 @@ fn one_microdollar_beats_input_order_and_exact_ties_use_full_choice_vectors() {
     let work = 1000 - budget.0;
     assert_eq!(plan.evaluated, work);
     assert!(work > 0 && plan.pruned > 0);
-    assert!(matches!(book.solve(&cap, &mut Budget(work - 1)),
-        Err(PlanError::Stopped(Stop::Budget))));
-    assert_eq!(book.solve(&cap, &mut Budget(work)).unwrap().choices, plan.choices);
+    assert!(matches!(
+        book.solve(&cap, &mut Budget(work - 1)),
+        Err(PlanError::Stopped(Stop::Budget))
+    ));
+    assert_eq!(
+        book.solve(&cap, &mut Budget(work)).unwrap().choices,
+        plan.choices
+    );
 }
 
 #[test]
@@ -155,20 +172,41 @@ fn a_replay_requires_the_same_assay_prices_limits_and_untampered_material_result
     let book = RouteBook::new(&parcel, prices(), routes(&parcel, &offers)).unwrap();
     let cap = limits([2, 1, 0, 0]);
     let plan = book.solve(&cap, &mut Budget(10)).unwrap();
-    assert_eq!(book.check(&parcel, &cap, &plan).unwrap(), loads([1, 0, 0, 0]));
-    assert_eq!(book.check(&assays::parcel_at(false, 2), &cap, &plan), Err(PlanError::StaleParcel));
+    assert_eq!(
+        book.check(&parcel, &cap, &plan).unwrap(),
+        loads([1, 0, 0, 0])
+    );
+    assert_eq!(
+        book.check(&assays::parcel_at(false, 2), &cap, &plan),
+        Err(PlanError::StaleParcel)
+    );
     let repriced = RouteBook::new(
-        &parcel, Digest32::of("forl.slate.oracle", b"new-edition"), routes(&parcel, &offers),
-    ).unwrap();
-    assert_eq!(repriced.check(&parcel, &cap, &plan), Err(PlanError::StalePlan));
-    assert_eq!(book.check(&parcel, &limits([3, 1, 0, 0]), &plan), Err(PlanError::StalePlan));
+        &parcel,
+        Digest32::of("forl.slate.oracle", b"new-edition"),
+        routes(&parcel, &offers),
+    )
+    .unwrap();
+    assert_eq!(
+        repriced.check(&parcel, &cap, &plan),
+        Err(PlanError::StalePlan)
+    );
+    assert_eq!(
+        book.check(&parcel, &limits([3, 1, 0, 0]), &plan),
+        Err(PlanError::StalePlan)
+    );
     let mut altered = plan.clone();
     altered.used.insert(Resource::SulfurNmol, 0);
-    assert_eq!(book.check(&parcel, &cap, &altered), Err(PlanError::StalePlan));
+    assert_eq!(
+        book.check(&parcel, &cap, &altered),
+        Err(PlanError::StalePlan)
+    );
     let mut changed = plan;
     changed.choices[0] = 1;
     changed.value_micro_usd = 11;
-    assert_eq!(book.check(&parcel, &cap, &changed), Err(PlanError::StalePlan));
+    assert_eq!(
+        book.check(&parcel, &cap, &changed),
+        Err(PlanError::StalePlan)
+    );
 }
 
 #[test]
@@ -180,8 +218,12 @@ fn a_one_femtogram_capacity_increment_changes_the_optimum_above_binary64_precisi
         vec![(6, [0, 0, 0, 1])],
     ];
     let book = RouteBook::new(&parcel, prices(), routes(&parcel, &offers)).unwrap();
-    let binding = book.solve(&limits([1, 0, 0, large]), &mut Budget(100)).unwrap();
-    let relieved = book.solve(&limits([1, 0, 0, large + 1]), &mut Budget(100)).unwrap();
+    let binding = book
+        .solve(&limits([1, 0, 0, large]), &mut Budget(100))
+        .unwrap();
+    let relieved = book
+        .solve(&limits([1, 0, 0, large + 1]), &mut Budget(100))
+        .unwrap();
     assert_eq!(binding.choices, vec![1, 0]);
     assert_eq!(relieved.choices, vec![0, 0]);
     assert_eq!(relieved.value_micro_usd - binding.value_micro_usd, 9);
@@ -197,19 +239,32 @@ fn stale_assay_in_a_dominated_route_and_invalid_rows_are_never_ignored() {
     let offers = vec![vec![(8, [1, 1, 0, 0]), (-10, [2, 2, 0, 0])]];
     let mut stale = routes(&parcel, &offers);
     stale[0][1].parcel = reissued.digest();
-    assert!(matches!(RouteBook::new(&parcel, prices(), stale), Err(PlanError::StaleParcel)));
+    assert!(matches!(
+        RouteBook::new(&parcel, prices(), stale),
+        Err(PlanError::StaleParcel)
+    ));
     let mut negative = routes(&parcel, &offers);
     negative[0][1].loads.insert(Resource::SulfurNmol, -1);
-    assert!(matches!(RouteBook::new(&parcel, prices(), negative), Err(PlanError::InvalidRoutes)));
-    assert!(matches!(RouteBook::new(&parcel, prices(), vec![vec![]]), Err(PlanError::InvalidRoutes)));
+    assert!(matches!(
+        RouteBook::new(&parcel, prices(), negative),
+        Err(PlanError::InvalidRoutes)
+    ));
+    assert!(matches!(
+        RouteBook::new(&parcel, prices(), vec![vec![]]),
+        Err(PlanError::InvalidRoutes)
+    ));
 
     let book = RouteBook::new(&parcel, prices(), routes(&parcel, &offers)).unwrap();
     let mut missing = limits([2, 2, 0, 0]);
     missing.capacity.remove(&Resource::SulfurNmol);
-    assert!(matches!(book.solve(&missing, &mut Budget(100)),
-        Err(PlanError::MissingCapacity(Resource::SulfurNmol))));
-    assert!(matches!(book.solve(&limits([-1, 2, 0, 0]), &mut Budget(100)),
-        Err(PlanError::InvalidLimits)));
+    assert!(matches!(
+        book.solve(&missing, &mut Budget(100)),
+        Err(PlanError::MissingCapacity(Resource::SulfurNmol))
+    ));
+    assert!(matches!(
+        book.solve(&limits([-1, 2, 0, 0]), &mut Budget(100)),
+        Err(PlanError::InvalidLimits)
+    ));
 }
 
 #[test]

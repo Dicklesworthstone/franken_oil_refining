@@ -28,7 +28,11 @@ pub struct WieheCard {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
-pub enum CompatVerdict { Compatible, Marginal, Incompatible }
+pub enum CompatVerdict {
+    Compatible,
+    Marginal,
+    Incompatible,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Fraction {
@@ -46,7 +50,10 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
 fn fraction(numerator: u128, denominator: u128) -> Fraction {
     debug_assert!(denominator > 0);
     let divisor = gcd(numerator, denominator);
-    Fraction { numerator: numerator / divisor, denominator: denominator / divisor }
+    Fraction {
+        numerator: numerator / divisor,
+        denominator: denominator / divisor,
+    }
 }
 
 impl std::fmt::Display for Fraction {
@@ -77,14 +84,22 @@ struct Account {
 
 impl Account {
     fn add(&mut self, other: Self) -> Result<(), CompatError> {
-        self.volume_units = self.volume_units.checked_add(other.volume_units).ok_or(CompatError::Overflow)?;
-        self.sbn_v = self.sbn_v.checked_add(other.sbn_v).ok_or(CompatError::Overflow)?;
+        self.volume_units = self
+            .volume_units
+            .checked_add(other.volume_units)
+            .ok_or(CompatError::Overflow)?;
+        self.sbn_v = self
+            .sbn_v
+            .checked_add(other.sbn_v)
+            .ok_or(CompatError::Overflow)?;
         self.max_in = self.max_in.max(other.max_in);
         Ok(())
     }
 
     fn threshold(self, grade_in: u32) -> Result<u128, CompatError> {
-        self.volume_units.checked_mul(u128::from(grade_in)).ok_or(CompatError::Overflow)
+        self.volume_units
+            .checked_mul(u128::from(grade_in))
+            .ok_or(CompatError::Overflow)
     }
 }
 
@@ -102,10 +117,14 @@ pub struct BlendPoint {
 // multiples of 1000. The tail multiplies two remainders below 1000; the
 // recombined floor is less than the original threshold.
 fn compare_safety(weighted: u128, threshold: u128, safety_milli: u32) -> Ordering {
-    if threshold == 0 { return weighted.cmp(&0); }
+    if threshold == 0 {
+        return weighted.cmp(&0);
+    }
     let factor = u128::from(safety_milli);
     let whole = (weighted / threshold).cmp(&(factor / 1000));
-    if whole != Ordering::Equal { return whole; }
+    if whole != Ordering::Equal {
+        return whole;
+    }
     let part = factor % 1000;
     let tail = (threshold % 1000) * part;
     let floor = (threshold / 1000) * part + tail / 1000;
@@ -135,7 +154,9 @@ impl Account {
         Ok(BlendPoint {
             ideal_volume_ul: fraction(self.volume_units, units_per_ul),
             sbn_milli_times_ul: fraction(self.sbn_v, units_per_ul),
-            max_in_milli: self.max_in, margin, verdict,
+            max_in_milli: self.max_in,
+            margin,
+            verdict,
         })
     }
 }
@@ -161,12 +182,24 @@ pub struct FillAssessment {
 }
 
 impl FillAssessment {
-    pub fn opening(&self) -> Option<BlendPoint> { self.opening }
-    pub fn closing(&self) -> BlendPoint { self.closing }
-    pub fn incoming_ul(&self) -> Fraction { self.incoming_ul }
-    pub fn incompatible_span(&self) -> Option<IncompatibleSpan> { self.incompatible_span }
-    pub fn worst(&self) -> CompatVerdict { self.worst }
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn opening(&self) -> Option<BlendPoint> {
+        self.opening
+    }
+    pub fn closing(&self) -> BlendPoint {
+        self.closing
+    }
+    pub fn incoming_ul(&self) -> Fraction {
+        self.incoming_ul
+    }
+    pub fn incompatible_span(&self) -> Option<IncompatibleSpan> {
+        self.incompatible_span
+    }
+    pub fn worst(&self) -> CompatVerdict {
+        self.worst
+    }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -182,7 +215,9 @@ pub enum CompatError {
 }
 
 impl std::fmt::Display for CompatError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{self:?}") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
 }
 impl std::error::Error for CompatError {}
 
@@ -196,11 +231,18 @@ pub struct WieheScreen {
 }
 
 impl WieheScreen {
-    pub fn new(cards: impl IntoIterator<Item = WieheCard>, safety_milli: u32) -> Result<Self, CompatError> {
-        if safety_milli < 1000 { return Err(CompatError::InvalidSafetyMargin); }
+    pub fn new(
+        cards: impl IntoIterator<Item = WieheCard>,
+        safety_milli: u32,
+    ) -> Result<Self, CompatError> {
+        if safety_milli < 1000 {
+            return Err(CompatError::InvalidSafetyMargin);
+        }
         let mut admitted = BTreeMap::new();
         for card in cards {
-            if card.density_fg_per_ul == 0 { return Err(CompatError::InvalidDensity(card.revision)); }
+            if card.density_fg_per_ul == 0 {
+                return Err(CompatError::InvalidDensity(card.revision));
+            }
             if admitted.insert(card.revision, card).is_some() {
                 return Err(CompatError::DuplicateCard(card.revision));
             }
@@ -210,27 +252,44 @@ impl WieheScreen {
         for card in admitted.values() {
             bytes.field(card.revision.as_bytes());
             bytes.field(card.evidence.as_bytes());
-            bytes.field(&[match card.method { WieheMethod::HeptaneDilution => 0,
-                WieheMethod::D7157 => 1, WieheMethod::D7060 => 2, WieheMethod::SyntheticFixture => 3 }]);
+            bytes.field(&[match card.method {
+                WieheMethod::HeptaneDilution => 0,
+                WieheMethod::D7157 => 1,
+                WieheMethod::D7060 => 2,
+                WieheMethod::SyntheticFixture => 3,
+            }]);
             bytes.field(&card.density_fg_per_ul.to_le_bytes());
             bytes.field(&card.sbn_milli.to_le_bytes());
             bytes.field(&card.in_milli.to_le_bytes());
         }
-        let digest = Digest32::of("forl.assay.wiehe-screen.provisional.v2", &bytes.into_bytes());
-        Ok(Self { cards: admitted, safety_milli, digest })
+        let digest = Digest32::of(
+            "forl.assay.wiehe-screen.provisional.v2",
+            &bytes.into_bytes(),
+        );
+        Ok(Self {
+            cards: admitted,
+            safety_milli,
+            digest,
+        })
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     // Reduce each grade's measured mass / declared density before choosing
     // the common volume grain. Distinct grades and the two states can have
     // different densities and sub-microlitre amounts.
-    fn portions(&self, rows: &[(Digest32, i128)], bytes: &mut Encoder)
-        -> Result<Vec<(Fraction, WieheCard)>, CompatError>
-    {
+    fn portions(
+        &self,
+        rows: &[(Digest32, i128)],
+        bytes: &mut Encoder,
+    ) -> Result<Vec<(Fraction, WieheCard)>, CompatError> {
         let mut grades = BTreeMap::<Digest32, i128>::new();
         for &(grade, mass) in rows {
-            if mass < 0 { return Err(CompatError::NegativeMass(grade)); }
+            if mass < 0 {
+                return Err(CompatError::NegativeMass(grade));
+            }
             if mass > 0 {
                 let total = grades.entry(grade).or_default();
                 *total = total.checked_add(mass).ok_or(CompatError::Overflow)?;
@@ -239,7 +298,10 @@ impl WieheScreen {
         bytes.field(&(grades.len() as u64).to_le_bytes());
         let mut portions = Vec::with_capacity(grades.len());
         for (grade, mass) in grades {
-            let card = self.cards.get(&grade).ok_or(CompatError::UnknownCard(grade))?;
+            let card = self
+                .cards
+                .get(&grade)
+                .ok_or(CompatError::UnknownCard(grade))?;
             let volume_ul = fraction(mass as u128, u128::from(card.density_fg_per_ul));
             portions.push((volume_ul, *card));
             bytes.field(grade.as_bytes());
@@ -248,13 +310,24 @@ impl WieheScreen {
         Ok(portions)
     }
 
-    fn account(portions: &[(Fraction, WieheCard)], units_per_ul: u128) -> Result<Account, CompatError> {
+    fn account(
+        portions: &[(Fraction, WieheCard)],
+        units_per_ul: u128,
+    ) -> Result<Account, CompatError> {
         let mut account = Account::default();
         for (volume, card) in portions {
-            let volume_units = volume.numerator.checked_mul(units_per_ul / volume.denominator)
+            let volume_units = volume
+                .numerator
+                .checked_mul(units_per_ul / volume.denominator)
                 .ok_or(CompatError::Overflow)?;
-            let sbn_v = volume_units.checked_mul(u128::from(card.sbn_milli)).ok_or(CompatError::Overflow)?;
-            account.add(Account { volume_units, sbn_v, max_in: card.in_milli })?;
+            let sbn_v = volume_units
+                .checked_mul(u128::from(card.sbn_milli))
+                .ok_or(CompatError::Overflow)?;
+            account.add(Account {
+                volume_units,
+                sbn_v,
+                max_in: card.in_milli,
+            })?;
         }
         Ok(account)
     }
@@ -263,18 +336,23 @@ impl WieheScreen {
     /// measured/derived masses of actual origins, qualified by grade revision.
     /// Call once per distinct chronological fill. A same-time fixed-composition
     /// cofeed forms one incoming group regardless of record order.
-    pub fn assess_fill(&self, heel: &[(Digest32, i128)], incoming: &[(Digest32, i128)])
-        -> Result<FillAssessment, CompatError>
-    {
+    pub fn assess_fill(
+        &self,
+        heel: &[(Digest32, i128)],
+        incoming: &[(Digest32, i128)],
+    ) -> Result<FillAssessment, CompatError> {
         let mut bytes = Encoder::new();
         bytes.field(self.digest.as_bytes());
         let heel = self.portions(heel, &mut bytes)?;
         let inflow = self.portions(incoming, &mut bytes)?;
-        if inflow.is_empty() { return Err(CompatError::EmptyFill); }
+        if inflow.is_empty() {
+            return Err(CompatError::EmptyFill);
+        }
         let mut units_per_ul = 1u128;
         for (volume, _) in heel.iter().chain(&inflow) {
             let divisor = gcd(units_per_ul, volume.denominator);
-            units_per_ul = (units_per_ul / divisor).checked_mul(volume.denominator)
+            units_per_ul = (units_per_ul / divisor)
+                .checked_mul(volume.denominator)
                 .ok_or(CompatError::Overflow)?;
         }
         let opening = Self::account(&heel, units_per_ul)?;
@@ -300,16 +378,26 @@ impl WieheScreen {
             Ok(fraction(opening.sbn_v.abs_diff(threshold0), slope))
         };
         let incompatible_span = match (start, end) {
-            (Ordering::Less | Ordering::Equal, Ordering::Less | Ordering::Equal) =>
-                Some(IncompatibleSpan { start: fraction(0, 1), end: fraction(1, 1) }),
-            (Ordering::Less, Ordering::Greater) =>
-                Some(IncompatibleSpan { start: fraction(0, 1), end: crossing()? }),
-            (Ordering::Greater, Ordering::Less | Ordering::Equal) =>
-                Some(IncompatibleSpan { start: crossing()?, end: fraction(1, 1) }),
+            (Ordering::Less | Ordering::Equal, Ordering::Less | Ordering::Equal) => {
+                Some(IncompatibleSpan {
+                    start: fraction(0, 1),
+                    end: fraction(1, 1),
+                })
+            }
+            (Ordering::Less, Ordering::Greater) => Some(IncompatibleSpan {
+                start: fraction(0, 1),
+                end: crossing()?,
+            }),
+            (Ordering::Greater, Ordering::Less | Ordering::Equal) => Some(IncompatibleSpan {
+                start: crossing()?,
+                end: fraction(1, 1),
+            }),
             _ => None,
         };
         let mut worst = closing.verdict;
-        if let Some(point) = start_point { worst = worst.max(point.verdict); }
+        if let Some(point) = start_point {
+            worst = worst.max(point.verdict);
+        }
         if incompatible_span.is_some() {
             worst = CompatVerdict::Incompatible;
         } else {
@@ -319,15 +407,23 @@ impl WieheScreen {
                 worst = worst.max(CompatVerdict::Marginal);
             }
         }
-        Ok(FillAssessment { opening: start_point, closing, incoming_ul: fraction(added.volume_units, units_per_ul),
-            incompatible_span, worst, digest: Digest32::of("forl.assay.wiehe-fill.provisional.v2", &bytes.into_bytes()) })
+        Ok(FillAssessment {
+            opening: start_point,
+            closing,
+            incoming_ul: fraction(added.volume_units, units_per_ul),
+            incompatible_span,
+            worst,
+            digest: Digest32::of("forl.assay.wiehe-fill.provisional.v2", &bytes.into_bytes()),
+        })
     }
 
     /// Strict admission requires the complete fill to clear the supplied safety
     /// margin. A refusal retains its physical path witness for inspection.
-    pub fn admit_fill(&self, heel: &[(Digest32, i128)], incoming: &[(Digest32, i128)])
-        -> Result<(FillAssessment, Digest32), CompatError>
-    {
+    pub fn admit_fill(
+        &self,
+        heel: &[(Digest32, i128)],
+        incoming: &[(Digest32, i128)],
+    ) -> Result<(FillAssessment, Digest32), CompatError> {
         let result = self.assess_fill(heel, incoming)?;
         if result.worst != CompatVerdict::Compatible {
             return Err(CompatError::PathRefused(Box::new(result)));

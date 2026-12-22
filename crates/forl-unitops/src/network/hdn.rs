@@ -188,7 +188,9 @@ impl<'a> HdnKernel<'a> {
             &parameters.into_bytes(),
         )
         .map_err(Network)?;
-        let reactor = reactor.rebind(layout, card.unit_card().clone()).map_err(Hdn)?;
+        let reactor = reactor
+            .rebind(layout, card.unit_card().clone())
+            .map_err(Hdn)?;
         let spec = KernelSpec {
             card,
             rung: Rung::L1,

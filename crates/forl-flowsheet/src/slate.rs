@@ -111,8 +111,12 @@ impl Limits {
 }
 
 impl SlatePlan {
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn problem(&self) -> Digest32 { self.problem }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn problem(&self) -> Digest32 {
+        self.problem
+    }
 
     fn identity(&self) -> Digest32 {
         let mut e = Encoder::new();
@@ -151,7 +155,8 @@ impl RouteBook {
                 if route.parcel != parcel.digest() {
                     return Err(PlanError::StaleParcel);
                 }
-                if route.name.trim().is_empty() || !names.insert(&route.name)
+                if route.name.trim().is_empty()
+                    || !names.insert(&route.name)
                     || route.loads.values().any(|&x| x < 0)
                 {
                     return Err(PlanError::InvalidRoutes);
@@ -171,20 +176,36 @@ impl RouteBook {
         })
     }
 
-    pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn parcel(&self) -> Digest32 { self.parcel }
-    pub fn revision(&self) -> Digest32 { self.revision }
-    pub fn prices(&self) -> Digest32 { self.prices }
-    pub fn blocks(&self) -> &[Vec<Route>] { &self.blocks }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
+    pub fn parcel(&self) -> Digest32 {
+        self.parcel
+    }
+    pub fn revision(&self) -> Digest32 {
+        self.revision
+    }
+    pub fn prices(&self) -> Digest32 {
+        self.prices
+    }
+    pub fn blocks(&self) -> &[Vec<Route>] {
+        &self.blocks
+    }
 
     fn search(&self) -> Search<'_> {
-        Search { digest: self.digest, blocks: self.blocks.iter().map(Vec::as_slice).collect() }
+        Search {
+            digest: self.digest,
+            blocks: self.blocks.iter().map(Vec::as_slice).collect(),
+        }
     }
 
     /// Reconstruct objective, material usage and slack directly from selected
     /// routes. This checks provenance and primal feasibility, not optimality.
     pub fn check(
-        &self, parcel: &CrudeParcel, limits: &Limits, plan: &SlatePlan,
+        &self,
+        parcel: &CrudeParcel,
+        limits: &Limits,
+        plan: &SlatePlan,
     ) -> Result<Loads, PlanError> {
         if parcel.digest() != self.parcel {
             return Err(PlanError::StaleParcel);
@@ -197,7 +218,11 @@ impl RouteBook {
     /// bound. Ties retain the lexicographically first route index vector.
     /// Charge every route visited, even if it is pruned. A stopped run never
     /// returns the incumbent as a completed optimum.
-    pub fn solve(&self, limits: &Limits, meter: &mut dyn WorkMeter) -> Result<SlatePlan, PlanError> {
+    pub fn solve(
+        &self,
+        limits: &Limits,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<SlatePlan, PlanError> {
         self.search().solve(limits, meter)
     }
 }
@@ -228,7 +253,8 @@ impl Search<'_> {
     }
 
     fn check(&self, limits: &Limits, plan: &SlatePlan) -> Result<Loads, PlanError> {
-        if self.problem(limits)? != plan.problem || plan.identity() != plan.digest
+        if self.problem(limits)? != plan.problem
+            || plan.identity() != plan.digest
             || plan.choices.len() != self.blocks.len()
         {
             return Err(PlanError::StalePlan);
@@ -237,7 +263,9 @@ impl Search<'_> {
         let mut value = 0i128;
         for (block, &i) in self.blocks.iter().zip(&plan.choices) {
             let route = block.get(i).ok_or(PlanError::StalePlan)?;
-            value = value.checked_add(route.value_micro_usd).ok_or(PlanError::Overflow)?;
+            value = value
+                .checked_add(route.value_micro_usd)
+                .ok_or(PlanError::Overflow)?;
             for (row, &amount) in &route.loads {
                 let left = slack.get_mut(row).ok_or(PlanError::MissingCapacity(*row))?;
                 if amount > *left {
@@ -246,8 +274,11 @@ impl Search<'_> {
                 *left -= amount;
             }
         }
-        if value != plan.value_micro_usd || plan.used.len() != slack.len()
-            || slack.iter().any(|(r, &s)| plan.used.get(r).copied() != Some(limits.capacity[r] - s))
+        if value != plan.value_micro_usd
+            || plan.used.len() != slack.len()
+            || slack
+                .iter()
+                .any(|(r, &s)| plan.used.get(r).copied() != Some(limits.capacity[r] - s))
         {
             return Err(PlanError::StalePlan);
         }
@@ -260,7 +291,11 @@ impl Search<'_> {
         let n = self.blocks.len();
         let mut upper = vec![0i128; n + 1];
         for i in (0..n).rev() {
-            let best = self.blocks[i].iter().map(|r| r.value_micro_usd).max().ok_or(InvalidRoutes)?;
+            let best = self.blocks[i]
+                .iter()
+                .map(|r| r.value_micro_usd)
+                .max()
+                .ok_or(InvalidRoutes)?;
             upper[i] = upper[i + 1].checked_add(best).ok_or(Overflow)?;
         }
         let mut used: Loads = limits.capacity.keys().map(|&row| (row, 0)).collect();
@@ -279,7 +314,9 @@ impl Search<'_> {
                 }
                 let Some(index) = choices.pop() else { break };
                 let previous = &self.blocks[choices.len()][index];
-                value = value.checked_sub(previous.value_micro_usd).ok_or(Overflow)?;
+                value = value
+                    .checked_sub(previous.value_micro_usd)
+                    .ok_or(Overflow)?;
                 for (row, &amount) in &previous.loads {
                     *used.get_mut(row).ok_or(MissingCapacity(*row))? -= amount;
                 }
@@ -290,7 +327,11 @@ impl Search<'_> {
             let index = next[depth];
             next[depth] += 1;
             let route = &self.blocks[depth][index];
-            if route.loads.iter().any(|(r, &x)| x > limits.capacity[r] - used[r]) {
+            if route
+                .loads
+                .iter()
+                .any(|(r, &x)| x > limits.capacity[r] - used[r])
+            {
                 pruned += 1;
                 continue;
             }
@@ -308,7 +349,13 @@ impl Search<'_> {
         }
         let (value_micro_usd, choices, used) = winner.ok_or(NoFeasible)?;
         let mut plan = SlatePlan {
-            choices, used, value_micro_usd, evaluated, pruned, problem, digest: problem,
+            choices,
+            used,
+            value_micro_usd,
+            evaluated,
+            pruned,
+            problem,
+            digest: problem,
         };
         plan.digest = plan.identity();
         Ok(plan)

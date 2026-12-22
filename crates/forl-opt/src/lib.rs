@@ -22,8 +22,15 @@ pub struct Budget {
 }
 
 impl Budget {
-    pub fn new(units: u64) -> Self { Self { initial: units, left: units } }
-    pub fn used(&self) -> u64 { self.initial - self.left }
+    pub fn new(units: u64) -> Self {
+        Self {
+            initial: units,
+            left: units,
+        }
+    }
+    pub fn used(&self) -> u64 {
+        self.initial - self.left
+    }
 }
 
 impl WorkMeter for Budget {
@@ -31,5 +38,7 @@ impl WorkMeter for Budget {
         self.left = self.left.checked_sub(units.0).ok_or(Stop::Budget)?;
         Ok(())
     }
-    fn remaining(&self) -> WorkUnits { WorkUnits(self.left) }
+    fn remaining(&self) -> WorkUnits {
+        WorkUnits(self.left)
+    }
 }

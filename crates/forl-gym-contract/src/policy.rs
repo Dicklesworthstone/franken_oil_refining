@@ -600,7 +600,8 @@ pub fn eval_guard_checked(
                 }
                 _ => return Err(GuardEvaluationError::UnavailableInput(ch.clone())),
             };
-            lhs = k.checked_mul(value)
+            lhs = k
+                .checked_mul(value)
                 .and_then(|term| lhs.checked_add(term))
                 .map_err(|_| GuardEvaluationError::Arithmetic)?;
         }

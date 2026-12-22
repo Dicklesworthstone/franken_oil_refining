@@ -72,10 +72,7 @@ fn actual_desalter_and_stripper_outputs_give_the_independent_train_answer() {
             17 => 27_000,
             _ => 0,
         };
-        assert_eq!(
-            actual, expected,
-            "atomic number {atomic_number}"
-        );
+        assert_eq!(actual, expected, "atomic number {atomic_number}");
     }
     assert_eq!(atoms.ash_ug, 0);
     assert_closes(&value);

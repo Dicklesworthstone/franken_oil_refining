@@ -11,12 +11,11 @@ pub struct BlendGrade {
 }
 
 impl BlendGrade {
-    pub fn new(
-        temperature_mk: u32,
-        mut viscosity_bounds: [f64; 2],
-    ) -> Result<Self, BlendError> {
+    pub fn new(temperature_mk: u32, mut viscosity_bounds: [f64; 2]) -> Result<Self, BlendError> {
         if temperature_mk == 0
-            || viscosity_bounds.iter().any(|value| !value.is_finite() || *value < 0.0)
+            || viscosity_bounds
+                .iter()
+                .any(|value| !value.is_finite() || *value < 0.0)
             || viscosity_bounds[0] > viscosity_bounds[1]
         {
             return Err(BlendError::InvalidGrade);
@@ -90,14 +89,8 @@ impl BlendGrade {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum GradeFailure {
-    ViscosityBelow {
-        actual_cst: f64,
-        minimum_cst: f64,
-    },
-    ViscosityAbove {
-        actual_cst: f64,
-        maximum_cst: f64,
-    },
+    ViscosityBelow { actual_cst: f64, minimum_cst: f64 },
+    ViscosityAbove { actual_cst: f64, maximum_cst: f64 },
 }
 
 #[derive(Clone, Debug, PartialEq)]

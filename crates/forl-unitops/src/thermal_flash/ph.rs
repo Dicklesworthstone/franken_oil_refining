@@ -350,28 +350,30 @@ impl Solver<'_> {
         }
         self.check_bracket(&low, &high)?;
         if let Some((card, lower_p, upper_p)) = pure
-            && lower_p <= c.pressure_pa && c.pressure_pa <= upper_p {
-                let (temperature_k, mut receipt) = self.saturation(card, lower_p, upper_p)?;
-                let liquid = self.evaluate(temperature_k, Some(0))?;
-                let vapor = self.evaluate(temperature_k, Some(c.recovery_denominator))?;
-                if liquid.enthalpy_j > vapor.enthalpy_j {
-                    return Err(PhFlashError::NonMonotoneEnthalpy);
-                }
-                if self.close(&liquid) {
-                    return Ok(self.result(liquid, Some(receipt)));
-                }
-                if self.close(&vapor) {
-                    receipt.vapor_weight = c.recovery_denominator;
-                    return Ok(self.result(vapor, Some(receipt)));
-                }
-                if self.target_j < liquid.enthalpy_j {
-                    return self.temperature_solve(low, liquid);
-                }
-                if self.target_j > vapor.enthalpy_j {
-                    return self.temperature_solve(vapor, high);
-                }
-                return self.fraction_solve(temperature_k, receipt, liquid, vapor);
+            && lower_p <= c.pressure_pa
+            && c.pressure_pa <= upper_p
+        {
+            let (temperature_k, mut receipt) = self.saturation(card, lower_p, upper_p)?;
+            let liquid = self.evaluate(temperature_k, Some(0))?;
+            let vapor = self.evaluate(temperature_k, Some(c.recovery_denominator))?;
+            if liquid.enthalpy_j > vapor.enthalpy_j {
+                return Err(PhFlashError::NonMonotoneEnthalpy);
             }
+            if self.close(&liquid) {
+                return Ok(self.result(liquid, Some(receipt)));
+            }
+            if self.close(&vapor) {
+                receipt.vapor_weight = c.recovery_denominator;
+                return Ok(self.result(vapor, Some(receipt)));
+            }
+            if self.target_j < liquid.enthalpy_j {
+                return self.temperature_solve(low, liquid);
+            }
+            if self.target_j > vapor.enthalpy_j {
+                return self.temperature_solve(vapor, high);
+            }
+            return self.fraction_solve(temperature_k, receipt, liquid, vapor);
+        }
         self.temperature_solve(low, high)
     }
 }

@@ -1,6 +1,6 @@
 use crate::{
-    Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage, SegClassId, SimTimeNs,
-    StreamInventory, TankAvailability, TankError, TankId, TauRet,
+    Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage,
+    SegClassId, SimTimeNs, StreamInventory, TankAvailability, TankError, TankId, TauRet,
 };
 use forl_types::Encoder;
 

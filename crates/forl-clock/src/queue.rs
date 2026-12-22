@@ -15,20 +15,30 @@ pub struct ScheduledEvent<T> {
 }
 
 impl<T> ScheduledEvent<T> {
-    pub fn new(
-        key: EventKey,
-        within: WithinClass,
-        payload_digest: Digest32,
-        payload: T,
-    ) -> Self {
-        Self { key, within, payload_digest, payload }
+    pub fn new(key: EventKey, within: WithinClass, payload_digest: Digest32, payload: T) -> Self {
+        Self {
+            key,
+            within,
+            payload_digest,
+            payload,
+        }
     }
 
-    pub fn key(&self) -> EventKey { self.key }
-    pub fn within(&self) -> &WithinClass { &self.within }
-    pub fn payload_digest(&self) -> Digest32 { self.payload_digest }
-    pub fn payload(&self) -> &T { &self.payload }
-    pub fn into_payload(self) -> T { self.payload }
+    pub fn key(&self) -> EventKey {
+        self.key
+    }
+    pub fn within(&self) -> &WithinClass {
+        &self.within
+    }
+    pub fn payload_digest(&self) -> Digest32 {
+        self.payload_digest
+    }
+    pub fn payload(&self) -> &T {
+        &self.payload
+    }
+    pub fn into_payload(self) -> T {
+        self.payload
+    }
 
     /// Binds logical identity, instant, class, explicit role/seat/move fields
     /// and payload identity. The queue additionally binds their admitted ranks.
@@ -44,15 +54,33 @@ impl<T> ScheduledEvent<T> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum QueueError {
     Order(PriorityError),
-    PastEvent { at: SimTimeNs, now: SimTimeNs },
-    PastCursor { requested: SimTimeNs, now: SimTimeNs },
+    PastEvent {
+        at: SimTimeNs,
+        now: SimTimeNs,
+    },
+    PastCursor {
+        requested: SimTimeNs,
+        now: SimTimeNs,
+    },
     DuplicateId(StableId),
-    AmbiguousOrder { existing: EventKey, incoming: EventKey },
+    AmbiguousOrder {
+        existing: EventKey,
+        incoming: EventKey,
+    },
     BeforeAcknowledgedOrder(EventKey),
-    UnhandledEvent { at: SimTimeNs, requested: SimTimeNs },
+    UnhandledEvent {
+        at: SimTimeNs,
+        requested: SimTimeNs,
+    },
     Empty,
-    HeadMismatch { expected: EventKey, actual: EventKey },
-    PayloadMismatch { expected: Digest32, actual: Digest32 },
+    HeadMismatch {
+        expected: EventKey,
+        actual: EventKey,
+    },
+    PayloadMismatch {
+        expected: Digest32,
+        actual: Digest32,
+    },
 }
 
 impl QueueError {
@@ -99,10 +127,18 @@ impl<T: Clone> EventQueue<T> {
         }
     }
 
-    pub fn now(&self) -> SimTimeNs { self.now }
-    pub fn len(&self) -> usize { self.pending.len() }
-    pub fn is_empty(&self) -> bool { self.pending.is_empty() }
-    pub fn priority_order(&self) -> &PriorityOrder { &self.order }
+    pub fn now(&self) -> SimTimeNs {
+        self.now
+    }
+    pub fn len(&self) -> usize {
+        self.pending.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.pending.is_empty()
+    }
+    pub fn priority_order(&self) -> &PriorityOrder {
+        &self.order
+    }
 
     pub fn peek(&self) -> Option<&ScheduledEvent<T>> {
         self.pending.first_key_value().map(|(_, event)| event)
@@ -114,18 +150,26 @@ impl<T: Clone> EventQueue<T> {
 
     pub fn push(&mut self, event: ScheduledEvent<T>) -> Result<(), QueueError> {
         if event.key.t < self.now {
-            return Err(QueueError::PastEvent { at: event.key.t, now: self.now });
+            return Err(QueueError::PastEvent {
+                at: event.key.t,
+                now: self.now,
+            });
         }
         if self.admitted.contains_key(&event.key.id) {
             return Err(QueueError::DuplicateId(event.key.id));
         }
-        let ordered = self.order.ordered_key(event.key, &event.within)
+        let ordered = self
+            .order
+            .ordered_key(event.key, &event.within)
             .map_err(QueueError::Order)?;
         if self.watermark.as_ref().is_some_and(|last| ordered <= *last) {
             return Err(QueueError::BeforeAcknowledgedOrder(event.key));
         }
         if let Some(existing) = self.pending.get(&ordered) {
-            return Err(QueueError::AmbiguousOrder { existing: existing.key, incoming: event.key });
+            return Err(QueueError::AmbiguousOrder {
+                existing: existing.key,
+                incoming: event.key,
+            });
         }
         self.admitted.insert(event.key.id, event.digest());
         self.pending.insert(ordered, event);
@@ -136,7 +180,10 @@ impl<T: Clone> EventQueue<T> {
     /// destination remains pending; an earlier unhandled event cannot be skipped.
     pub fn advance_to(&mut self, requested: SimTimeNs) -> Result<(), QueueError> {
         if requested < self.now {
-            return Err(QueueError::PastCursor { requested, now: self.now });
+            return Err(QueueError::PastCursor {
+                requested,
+                now: self.now,
+            });
         }
         if let Some(at) = self.next_time()
             && at < requested
@@ -160,7 +207,10 @@ impl<T: Clone> EventQueue<T> {
     ) -> Result<ScheduledEvent<T>, QueueError> {
         let event = self.peek().ok_or(QueueError::Empty)?;
         if event.key != expected {
-            return Err(QueueError::HeadMismatch { expected, actual: event.key });
+            return Err(QueueError::HeadMismatch {
+                expected,
+                actual: event.key,
+            });
         }
         if event.payload_digest != expected_payload {
             return Err(QueueError::PayloadMismatch {
@@ -168,7 +218,9 @@ impl<T: Clone> EventQueue<T> {
                 actual: event.payload_digest,
             });
         }
-        let (ordered, event) = self.pending.pop_first()
+        let (ordered, event) = self
+            .pending
+            .pop_first()
             .expect("the checked head is present");
         self.now = event.key.t;
         self.watermark = Some(ordered);

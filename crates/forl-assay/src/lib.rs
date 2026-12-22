@@ -2,18 +2,19 @@
 #![forbid(unsafe_code)]
 
 pub mod compat;
+mod cut;
 pub mod d86;
+mod revision;
 pub mod simdist;
 pub mod vacuum;
-mod cut;
-mod revision;
 
 pub use cut::{AssayCut, AssayCutError, CutAllocation};
+pub use forl_claim::EvidenceLane;
+pub use forl_types::{
+    AsOf, DependencyRef, Digest32, GradeToken, QuadTemporalStamp, ReferenceKind, SimTimeNs,
+    TimeAxis,
+};
 pub use revision::{
     AssayAmounts, AssayBook, AssayEvidence, AssayKnot, AssayLookupError, AssayRevision,
     AssayRevisionError, AssayRights, DerivedEvidenceError,
-};
-pub use forl_claim::EvidenceLane;
-pub use forl_types::{
-    AsOf, DependencyRef, Digest32, GradeToken, QuadTemporalStamp, ReferenceKind, SimTimeNs, TimeAxis,
 };

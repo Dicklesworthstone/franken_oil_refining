@@ -12,23 +12,30 @@ use fcc_support::atomic_weights;
 use forl_stream::{AtomicWeights, ElementInventory, InventoryError};
 use forl_types::Digest32;
 use forl_unitops::fcc::{
-    ElementInventoryUmol, FccError, FccL1Card, FccStepInput, RegeneratorMode, delta_base_yield,
-    integrate_four_lump_rk4, subpart_y_eq_y8_co2_tonnes, DH_C_TO_CO2_MJ_KG,
-    DH_C_TO_CO_MJ_KG, DH_H_TO_H2O_MJ_KG,
+    DH_C_TO_CO_MJ_KG, DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, ElementInventoryUmol, FccError,
+    FccL1Card, FccStepInput, RegeneratorMode, delta_base_yield, integrate_four_lump_rk4,
+    subpart_y_eq_y8_co2_tonnes,
 };
 
 fn exact_mass(elements: ElementInventoryUmol, weights: &AtomicWeights) -> i128 {
     let mut inventory = ElementInventory::default();
-    for (z, amount) in [(6usize, elements.c), (1, elements.h), (16, elements.s),
-                        (7, elements.n), (8, elements.o)] {
+    for (z, amount) in [
+        (6usize, elements.c),
+        (1, elements.h),
+        (16, elements.s),
+        (7, elements.n),
+        (8, elements.o),
+    ] {
         inventory.atoms_nmol[z] = amount.checked_mul(1000).unwrap();
     }
     weights.mass_fg(&inventory).unwrap()
 }
 
 fn within_solve_tolerance(left: f64, right: f64, tolerance: f64) {
-    assert!((left - right).abs() <= tolerance * left.abs().max(right.abs()).max(1.0),
-        "{left} differs from {right} beyond the declared solve tolerance {tolerance}");
+    assert!(
+        (left - right).abs() <= tolerance * left.abs().max(right.abs()).max(1.0),
+        "{left} differs from {right} beyond the declared solve tolerance {tolerance}"
+    );
 }
 
 fn nominal_input() -> FccStepInput {
@@ -55,7 +62,9 @@ fn coupled_fcc_solve_closes_heat_and_exact_integer_elements() {
     let card = FccL1Card::default();
     let input = nominal_input();
     let weights = atomic_weights();
-    let out = card.solve(&input, &weights).expect("nominal FCC point must converge");
+    let out = card
+        .solve(&input, &weights)
+        .expect("nominal FCC point must converge");
 
     // Independently summed CHSN masses: 34,399.504 + 4,800.096 +
     // 600.002900 + 199.991946 grams, for this one-second exact feed.
@@ -129,8 +138,10 @@ fn fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn() {
     partial_card.mode = RegeneratorMode::PartialBurn {
         co_to_co2_ratio: 0.25,
     };
-    assert!(matches!(partial_card.solve(&nominal_input(), &weights),
-        Err(FccError::OutsideEnvelopeOrIow { .. })));
+    assert!(matches!(
+        partial_card.solve(&nominal_input(), &weights),
+        Err(FccError::OutsideEnvelopeOrIow { .. })
+    ));
 
     // Four seconds is an explicit feasible operating choice. At this shared
     // residence time partial burn emits more CO and runs cooler than full burn.
@@ -215,8 +226,10 @@ fn scaling_inventory_and_duration_preserves_the_operating_point() {
     assert_eq!(
         second.hydrocarbon_products.add(second.flue_gas.elements()),
         ElementInventoryUmol {
-            c: twice.feed_c_umol, h: twice.feed_h_umol,
-            s: twice.feed_s_umol, n: twice.feed_n_umol,
+            c: twice.feed_c_umol,
+            h: twice.feed_h_umol,
+            s: twice.feed_s_umol,
+            n: twice.feed_n_umol,
             o: 2 * second.flue_gas.air_o2_in,
         },
     );
@@ -254,9 +267,15 @@ fn weight_provenance_changes_without_relabeling_the_physical_inventory() {
     let weights = atomic_weights();
     let other_edition = AtomicWeights::new(
         Digest32::of("forl.test.fcc.weights.v1", b"different supplied edition"),
-        &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000),
-          (8, 15_999_000), (16, 32_060_000)],
-    ).unwrap();
+        &[
+            (1, 1_008_000),
+            (6, 12_011_000),
+            (7, 14_007_000),
+            (8, 15_999_000),
+            (16, 32_060_000),
+        ],
+    )
+    .unwrap();
     let card = FccL1Card::default();
     let first = card.solve(&nominal_input(), &weights).unwrap();
     let second = card.solve(&nominal_input(), &other_edition).unwrap();
@@ -272,17 +291,28 @@ fn missing_weights_and_both_exact_mass_overflows_refuse() {
     let card = FccL1Card::default();
     let missing_sulfur = AtomicWeights::new(
         Digest32::of("forl.test.fcc.weights.v1", b"missing sulfur"),
-        &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000), (8, 15_999_000)],
-    ).unwrap();
-    assert!(matches!(card.solve(&nominal_input(), &missing_sulfur),
-        Err(FccError::Inventory(InventoryError::MissingWeight(16)))));
+        &[
+            (1, 1_008_000),
+            (6, 12_011_000),
+            (7, 14_007_000),
+            (8, 15_999_000),
+        ],
+    )
+    .unwrap();
+    assert!(matches!(
+        card.solve(&nominal_input(), &missing_sulfur),
+        Err(FccError::Inventory(InventoryError::MissingWeight(16)))
+    ));
     let weights = atomic_weights();
     for carbon in [i128::MAX, i128::MAX / 1000] {
         let mut input = nominal_input();
         input.feed_c_umol = carbon;
         let error = card.solve(&input, &weights).unwrap_err();
         assert_eq!(error.refusal_code(), Some(102));
-        assert!(matches!(error, FccError::Inventory(InventoryError::Overflow)));
+        assert!(matches!(
+            error,
+            FccError::Inventory(InventoryError::Overflow)
+        ));
     }
 }
 
@@ -293,7 +323,10 @@ fn invalid_durations_and_unrepresentable_mass_rates_refuse() {
     for seconds in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::MIN_POSITIVE] {
         let mut input = nominal_input();
         input.step_seconds = seconds;
-        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+        assert!(matches!(
+            card.solve(&input, &weights),
+            Err(FccError::InvalidCard { .. })
+        ));
     }
 }
 
@@ -301,26 +334,47 @@ fn invalid_durations_and_unrepresentable_mass_rates_refuse() {
 fn realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat() {
     let weights = atomic_weights();
     for mode in [
-        RegeneratorMode::FullBurn { co_to_co2_ratio: 0.005, excess_o2_frac: 0.02 },
-        RegeneratorMode::PartialBurn { co_to_co2_ratio: 0.25 },
+        RegeneratorMode::FullBurn {
+            co_to_co2_ratio: 0.005,
+            excess_o2_frac: 0.02,
+        },
+        RegeneratorMode::PartialBurn {
+            co_to_co2_ratio: 0.25,
+        },
     ] {
-        let card = FccL1Card { mode, ..FccL1Card::default() };
+        let card = FccL1Card {
+            mode,
+            ..FccL1Card::default()
+        };
         let mut input = nominal_input();
         input.residence_s = 4.0;
         let out = card.solve(&input, &weights).unwrap();
         let coke_mass = exact_mass(out.burned_coke, &weights);
         assert_eq!(out.coke_mass_fg, coke_mass);
-        assert_eq!(exact_mass(out.hydrocarbon_products, &weights) + coke_mass,
-            out.feed_mass_fg);
-        within_solve_tolerance(out.coke_burn_kg_s,
-            coke_mass as f64 / 1e18 / input.step_seconds, 1e-12);
+        assert_eq!(
+            exact_mass(out.hydrocarbon_products, &weights) + coke_mass,
+            out.feed_mass_fg
+        );
+        within_solve_tolerance(
+            out.coke_burn_kg_s,
+            coke_mass as f64 / 1e18 / input.step_seconds,
+            1e-12,
+        );
 
         // The kinetic target is fixed before atom quantization. Unrepresented
         // mass stays in hydrocarbons and cannot become free heat or carbon.
-        let mass_loss = out.kinetic_coke_target_floor_fg.checked_sub(coke_mass).unwrap();
-        let grain_bound = exact_mass(ElementInventoryUmol {
-            c: 1, h: 4, ..ElementInventoryUmol::default()
-        }, &weights);
+        let mass_loss = out
+            .kinetic_coke_target_floor_fg
+            .checked_sub(coke_mass)
+            .unwrap();
+        let grain_bound = exact_mass(
+            ElementInventoryUmol {
+                c: 1,
+                h: 4,
+                ..ElementInventoryUmol::default()
+            },
+            &weights,
+        );
         assert!(mass_loss >= 0 && mass_loss < grain_bound);
         assert_eq!(out.coke_mass_residual_fg, mass_loss as f64);
         assert!(out.coke_mass_quantization_bound_fg >= grain_bound as f64);
@@ -331,31 +385,61 @@ fn realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat() 
         assert_eq!(out.coke_coupling_residual_kg_s, coupling_error);
         assert!(coupling_error <= coupling_limit);
 
-        let carbon_to_co2 = exact_mass(ElementInventoryUmol {
-            c: out.flue_gas.co2, ..ElementInventoryUmol::default()
-        }, &weights) as f64 / 1e18;
-        let carbon_to_co = exact_mass(ElementInventoryUmol {
-            c: out.flue_gas.co, ..ElementInventoryUmol::default()
-        }, &weights) as f64 / 1e18;
-        let burned_hydrogen = exact_mass(ElementInventoryUmol {
-            h: 2 * out.flue_gas.h2o, ..ElementInventoryUmol::default()
-        }, &weights) as f64 / 1e18;
-        let generated_kw = 1000.0 * (carbon_to_co2 * DH_C_TO_CO2_MJ_KG
-            + carbon_to_co * DH_C_TO_CO_MJ_KG
-            + burned_hydrogen * DH_H_TO_H2O_MJ_KG) / input.step_seconds;
+        let carbon_to_co2 = exact_mass(
+            ElementInventoryUmol {
+                c: out.flue_gas.co2,
+                ..ElementInventoryUmol::default()
+            },
+            &weights,
+        ) as f64
+            / 1e18;
+        let carbon_to_co = exact_mass(
+            ElementInventoryUmol {
+                c: out.flue_gas.co,
+                ..ElementInventoryUmol::default()
+            },
+            &weights,
+        ) as f64
+            / 1e18;
+        let burned_hydrogen = exact_mass(
+            ElementInventoryUmol {
+                h: 2 * out.flue_gas.h2o,
+                ..ElementInventoryUmol::default()
+            },
+            &weights,
+        ) as f64
+            / 1e18;
+        let generated_kw = 1000.0
+            * (carbon_to_co2 * DH_C_TO_CO2_MJ_KG
+                + carbon_to_co * DH_C_TO_CO_MJ_KG
+                + burned_hydrogen * DH_H_TO_H2O_MJ_KG)
+            / input.step_seconds;
         within_solve_tolerance(out.heat_generated_kw, generated_kw, 1e-12);
 
-        let oxygen = exact_mass(ElementInventoryUmol {
-            o: 2 * out.flue_gas.air_o2_in, ..ElementInventoryUmol::default()
-        }, &weights);
+        let oxygen = exact_mass(
+            ElementInventoryUmol {
+                o: 2 * out.flue_gas.air_o2_in,
+                ..ElementInventoryUmol::default()
+            },
+            &weights,
+        );
         assert_eq!(out.air_oxygen_mass_fg, oxygen);
-        within_solve_tolerance(out.air_required_kg_s,
-            oxygen as f64 / 1e18 / input.step_seconds / card.air_oxygen_mass_frac, 1e-12);
+        within_solve_tolerance(
+            out.air_required_kg_s,
+            oxygen as f64 / 1e18 / input.step_seconds / card.air_oxygen_mass_frac,
+            1e-12,
+        );
         assert!(out.heat_residual_rel <= card.heat_balance_tol_rel);
-        assert_eq!(out.hydrocarbon_products.add(out.burned_coke), ElementInventoryUmol {
-            c: input.feed_c_umol, h: input.feed_h_umol,
-            s: input.feed_s_umol, n: input.feed_n_umol, o: 0,
-        });
+        assert_eq!(
+            out.hydrocarbon_products.add(out.burned_coke),
+            ElementInventoryUmol {
+                c: input.feed_c_umol,
+                h: input.feed_h_umol,
+                s: input.feed_s_umol,
+                n: input.feed_n_umol,
+                o: 0,
+            }
+        );
     }
 }
 
@@ -364,19 +448,31 @@ fn oxygen_weights_and_impossible_coke_composition_cannot_be_ignored() {
     let card = FccL1Card::default();
     let without_oxygen = AtomicWeights::new(
         Digest32::of("forl.test.fcc.weights.v1", b"no oxygen"),
-        &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000), (16, 32_060_000)],
-    ).unwrap();
-    assert!(matches!(card.solve(&nominal_input(), &without_oxygen),
-        Err(FccError::Inventory(InventoryError::MissingWeight(8)))));
+        &[
+            (1, 1_008_000),
+            (6, 12_011_000),
+            (7, 14_007_000),
+            (16, 32_060_000),
+        ],
+    )
+    .unwrap();
+    assert!(matches!(
+        card.solve(&nominal_input(), &without_oxygen),
+        Err(FccError::Inventory(InventoryError::MissingWeight(8)))
+    ));
     let weights = atomic_weights();
     let mut starved = nominal_input();
     starved.feed_h_umol = 1;
-    assert!(card.solve(&starved, &weights).is_err(),
-        "the declared coke hydrogen cannot be silently clamped to available feed");
+    assert!(
+        card.solve(&starved, &weights).is_err(),
+        "the declared coke hydrogen cannot be silently clamped to available feed"
+    );
     let mut sulfur_heavy = nominal_input();
     sulfur_heavy.s_to_coke_frac = 1.0;
-    assert!(card.solve(&sulfur_heavy, &weights).is_err(),
-        "sulfur occupies real coke mass and cannot coexist with the old fictitious carbon heat");
+    assert!(
+        card.solve(&sulfur_heavy, &weights).is_err(),
+        "sulfur occupies real coke mass and cannot coexist with the old fictitious carbon heat"
+    );
 }
 
 #[test]
@@ -397,14 +493,21 @@ fn invalid_kinetics_and_air_composition_are_rejected_before_solving() {
                 8 => card.kinetics.e23_j_mol = value,
                 _ => card.kinetics.e24_j_mol = value,
             }
-            assert!(matches!(card.solve(&nominal_input(), &weights),
-                Err(FccError::InvalidCard { .. })));
+            assert!(matches!(
+                card.solve(&nominal_input(), &weights),
+                Err(FccError::InvalidCard { .. })
+            ));
         }
     }
     for value in [0.0, -0.1, 1.01, f64::NAN, f64::INFINITY] {
-        let card = FccL1Card { air_oxygen_mass_frac: value, ..FccL1Card::default() };
-        assert!(matches!(card.solve(&nominal_input(), &weights),
-            Err(FccError::InvalidCard { .. })));
+        let card = FccL1Card {
+            air_oxygen_mass_frac: value,
+            ..FccL1Card::default()
+        };
+        assert!(matches!(
+            card.solve(&nominal_input(), &weights),
+            Err(FccError::InvalidCard { .. })
+        ));
     }
 }
 
@@ -488,7 +591,9 @@ fn infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root() {
         // while the root near 959 K is feasible. At four seconds, even the
         // fixed 0.007 loading guess requires too much H; a kinetic predictor
         // must let the actual-material solve reach the feasible root near 1003 K.
-        let out = card.solve(&input, &weights).expect("search the feasible trial domain");
+        let out = card
+            .solve(&input, &weights)
+            .expect("search the feasible trial domain");
         assert!(expected_temperature.contains(&out.regen_temp_k));
         assert!(out.burned_coke.h <= input.feed_h_umol);
         assert!(out.hydrocarbon_products.h >= 0);
@@ -505,8 +610,12 @@ fn infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root() {
                 o: 2 * out.flue_gas.air_o2_in,
             }
         );
-        let replay = integrate_four_lump_rk4(&card.kinetics, input.rot_k,
-            input.residence_s, out.delta_coke_wt_frac);
+        let replay = integrate_four_lump_rk4(
+            &card.kinetics,
+            input.rot_k,
+            input.residence_s,
+            out.delta_coke_wt_frac,
+        );
         assert_eq!(replay, out.yields);
     }
 }
@@ -533,15 +642,30 @@ fn invalid_kinetics_and_kelvin_limits_refuse() {
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
         let mut card = FccL1Card::default();
         card.kinetics.k14_0 = bad;
-        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+        assert!(matches!(
+            card.solve(&input, &weights),
+            Err(FccError::InvalidCard { .. })
+        ));
         let mut card = FccL1Card::default();
         card.kinetics.e14_j_mol = bad;
-        assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+        assert!(matches!(
+            card.solve(&input, &weights),
+            Err(FccError::InvalidCard { .. })
+        ));
     }
-    let card = FccL1Card { t_rg_min_k: -1.0, ..FccL1Card::default() };
-    assert!(matches!(card.solve(&input, &weights), Err(FccError::InvalidCard { .. })));
+    let card = FccL1Card {
+        t_rg_min_k: -1.0,
+        ..FccL1Card::default()
+    };
+    assert!(matches!(
+        card.solve(&input, &weights),
+        Err(FccError::InvalidCard { .. })
+    ));
     let mut card = FccL1Card::default();
     card.kinetics.k14_0 = f64::MAX;
     card.kinetics.e14_j_mol = 0.0;
-    assert!(matches!(card.solve(&input, &weights), Err(FccError::HeatBalanceUnconverged)));
+    assert!(matches!(
+        card.solve(&input, &weights),
+        Err(FccError::HeatBalanceUnconverged)
+    ));
 }

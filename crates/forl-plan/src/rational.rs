@@ -85,12 +85,20 @@ impl Q {
     pub const ZERO: Self = Self::integer(0);
     pub const ONE: Self = Self::integer(1);
 
-    pub const fn integer(num: i128) -> Self { Self { num, den: 1 } }
-    pub const fn num(self) -> i128 { self.num }
-    pub const fn den(self) -> i128 { self.den }
+    pub const fn integer(num: i128) -> Self {
+        Self { num, den: 1 }
+    }
+    pub const fn num(self) -> i128 {
+        self.num
+    }
+    pub const fn den(self) -> i128 {
+        self.den
+    }
 
     pub fn new(num: i128, den: i128) -> Result<Self, Arithmetic> {
-        if den == 0 { return Err(DivisionByZero); }
+        if den == 0 {
+            return Err(DivisionByZero);
+        }
         let (a, b) = (num.unsigned_abs(), den.unsigned_abs());
         let g = gcd(a, b);
         Self::reduced(a / g, b / g, (num < 0) != (den < 0))
@@ -108,7 +116,10 @@ impl Q {
     }
 
     pub fn neg(self) -> Result<Self, Arithmetic> {
-        Ok(Self { num: self.num.checked_neg().ok_or(Overflow)?, ..self })
+        Ok(Self {
+            num: self.num.checked_neg().ok_or(Overflow)?,
+            ..self
+        })
     }
 
     pub fn add(self, rhs: Self) -> Result<Self, Arithmetic> {
@@ -120,8 +131,12 @@ impl Q {
     }
 
     fn combine(self, rhs: Self, subtract: bool) -> Result<Self, Arithmetic> {
-        if rhs.num == 0 { return Ok(self); }
-        if self.num == 0 { return if subtract { rhs.neg() } else { Ok(rhs) }; }
+        if rhs.num == 0 {
+            return Ok(self);
+        }
+        if self.num == 0 {
+            return if subtract { rhs.neg() } else { Ok(rhs) };
+        }
         if self.den == 1 && rhs.den == 1 {
             let sum = if subtract {
                 self.num.checked_sub(rhs.num)
@@ -148,21 +163,34 @@ impl Q {
         let (q, r) = n.div_rem(g)?;
         let cancel = gcd(r, g);
         // n / cancel = q * (g / cancel) + r / cancel.
-        let mag = q.checked_mul(g / cancel).and_then(|v| v.checked_add(r / cancel)).ok_or(Overflow)?;
+        let mag = q
+            .checked_mul(g / cancel)
+            .and_then(|v| v.checked_add(r / cancel))
+            .ok_or(Overflow)?;
         let den = b.checked_mul(right / cancel).ok_or(Overflow)?;
         Self::reduced(mag, den, negative)
     }
 
     pub fn mul(self, rhs: Self) -> Result<Self, Arithmetic> {
-        if self.num == 0 || rhs.num == 0 { return Ok(Self::ZERO); }
-        if rhs == Self::ONE { return Ok(self); }
-        if self == Self::ONE { return Ok(rhs); }
+        if self.num == 0 || rhs.num == 0 {
+            return Ok(Self::ZERO);
+        }
+        if rhs == Self::ONE {
+            return Ok(self);
+        }
+        if self == Self::ONE {
+            return Ok(rhs);
+        }
         self.product(rhs.num.unsigned_abs(), rhs.den as u128, rhs.num < 0)
     }
 
     pub fn div(self, rhs: Self) -> Result<Self, Arithmetic> {
-        if rhs.num == 0 { return Err(DivisionByZero); }
-        if self.num == 0 || rhs == Self::ONE { return Ok(self); }
+        if rhs.num == 0 {
+            return Err(DivisionByZero);
+        }
+        if self.num == 0 || rhs == Self::ONE {
+            return Ok(self);
+        }
         self.product(rhs.den as u128, rhs.num.unsigned_abs(), rhs.num < 0)
     }
 
@@ -174,7 +202,9 @@ impl Q {
         Self::reduced(num, den, (self.num < 0) != negative)
     }
 
-    pub fn floor(self) -> i128 { self.num.div_euclid(self.den) }
+    pub fn floor(self) -> i128 {
+        self.num.div_euclid(self.den)
+    }
 
     pub fn ceil(self) -> i128 {
         self.floor() + i128::from(self.num % self.den != 0)
@@ -196,12 +226,18 @@ impl Ord for Q {
         }
         let left = Wide::product(self.num.unsigned_abs(), rhs.den as u128);
         let right = Wide::product(rhs.num.unsigned_abs(), self.den as u128);
-        if self.num < 0 { right.cmp(&left) } else { left.cmp(&right) }
+        if self.num < 0 {
+            right.cmp(&left)
+        } else {
+            left.cmp(&right)
+        }
     }
 }
 
 impl PartialOrd for Q {
-    fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> { Some(self.cmp(rhs)) }
+    fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> {
+        Some(self.cmp(rhs))
+    }
 }
 
 #[cfg(test)]
@@ -210,7 +246,9 @@ mod tests {
     const MAX: i128 = i128::MAX;
     const MIN: i128 = i128::MIN;
 
-    fn q(n: i128, d: i128) -> Q { Q::new(n, d).unwrap() }
+    fn q(n: i128, d: i128) -> Q {
+        Q::new(n, d).unwrap()
+    }
 
     #[test]
     fn sign_and_reduction_include_the_asymmetric_endpoint() {
@@ -253,7 +291,16 @@ mod tests {
 
     #[test]
     fn exact_rounding_is_symmetric_and_applied_after_summing() {
-        for (n, expected) in [(-7, -4), (-5, -2), (-3, -2), (-1, 0), (1, 0), (3, 2), (5, 2), (7, 4)] {
+        for (n, expected) in [
+            (-7, -4),
+            (-5, -2),
+            (-3, -2),
+            (-1, 0),
+            (1, 0),
+            (3, 2),
+            (5, 2),
+            (7, 4),
+        ] {
             assert_eq!(q(n, 2).round_even(), expected);
         }
         assert_eq!(q(1, 2).add(q(1, 2)).unwrap().round_even(), 1);
@@ -274,7 +321,9 @@ mod tests {
                 assert_eq!(x.add(y), Ok(q(a * d + b * c, b * d)));
                 assert_eq!(x.sub(y), Ok(q(a * d - b * c, b * d)));
                 assert_eq!(x.mul(y), Ok(q(a * c, b * d)));
-                if c != 0 { assert_eq!(x.div(y), Ok(q(a * d, b * c))); }
+                if c != 0 {
+                    assert_eq!(x.div(y), Ok(q(a * d, b * c)));
+                }
             }
         }
     }

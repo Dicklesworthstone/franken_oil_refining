@@ -55,27 +55,40 @@ impl Materials {
         let layout = ComponentLayout::new(
             revision.clone(),
             vec![
-                (OIL, ComponentKind::AttributedLump {
-                    class: ReferenceKind::parse("unresolved-hydrocarbon-pool").unwrap(),
-                    card: revision.clone(),
-                }),
+                (
+                    OIL,
+                    ComponentKind::AttributedLump {
+                        class: ReferenceKind::parse("unresolved-hydrocarbon-pool").unwrap(),
+                        card: revision.clone(),
+                    },
+                ),
                 (O2, molecule("O2", vec![(8, 2)])),
                 (N2, molecule("N2", vec![(7, 2)])),
                 (CO2, molecule("CO2", vec![(6, 1), (8, 2)])),
                 (CO, molecule("CO", vec![(6, 1), (8, 1)])),
                 (H2O, molecule("H2O", vec![(1, 2), (8, 1)])),
                 (SO2, molecule("SO2", vec![(8, 2), (16, 1)])),
-                (HYDROCARBONS, ComponentKind::AttributedLump {
-                    class: ReferenceKind::parse("unresolved-cracked-hydrocarbons").unwrap(),
-                    card: revision.clone(),
-                }),
+                (
+                    HYDROCARBONS,
+                    ComponentKind::AttributedLump {
+                        class: ReferenceKind::parse("unresolved-cracked-hydrocarbons").unwrap(),
+                        card: revision.clone(),
+                    },
+                ),
             ],
-        ).unwrap();
+        )
+        .unwrap();
         let weights = AtomicWeights::new(
             Digest32::of("forl.fcc-native.weights", b"CHSNO-v1"),
-            &[(1, 1_008_000), (6, 12_011_000), (7, 14_007_000),
-              (8, 15_999_000), (16, 32_060_000)],
-        ).unwrap();
+            &[
+                (1, 1_008_000),
+                (6, 12_011_000),
+                (7, 14_007_000),
+                (8, 15_999_000),
+                (16, 32_060_000),
+            ],
+        )
+        .unwrap();
         let mut identity = Encoder::new();
         identity.field(layout.digest().as_bytes());
         identity.field(weights.digest().as_bytes());
@@ -86,7 +99,8 @@ impl Materials {
             identity.field(&cp.to_bits().to_le_bytes());
         }
         let reference = EnthalpyReferenceId(Digest32::of(
-            "forl.fcc-native.synthetic-reference", &identity.into_bytes(),
+            "forl.fcc-native.synthetic-reference",
+            &identity.into_bytes(),
         ));
         let domain = CaloricDomain {
             minimum_temperature_k: 250.0,
@@ -97,54 +111,128 @@ impl Materials {
         let caloric = CaloricPackage::new(
             &layout,
             reference,
-            CALORIC.into_iter().map(|(component, formation, cp)| (
-                component,
-                CaloricCard::new(reference, CaloricCoefficients {
-                    reference_temperature_k: 300.0,
-                    liquid_reference_j_per_kg: formation,
-                    vaporization_at_reference_j_per_kg: 0.0,
-                    liquid_cp_j_per_kg_k: cp,
-                    vapor_cp_j_per_kg_k: cp,
-                }, domain).unwrap(),
-            )).collect(),
+            CALORIC
+                .into_iter()
+                .map(|(component, formation, cp)| {
+                    (
+                        component,
+                        CaloricCard::new(
+                            reference,
+                            CaloricCoefficients {
+                                reference_temperature_k: 300.0,
+                                liquid_reference_j_per_kg: formation,
+                                vaporization_at_reference_j_per_kg: 0.0,
+                                liquid_cp_j_per_kg_k: cp,
+                                vapor_cp_j_per_kg_k: cp,
+                            },
+                            domain,
+                        )
+                        .unwrap(),
+                    )
+                })
+                .collect(),
             BTreeMap::new(),
-        ).unwrap();
-        Self { layout, weights, reference, caloric }
+        )
+        .unwrap();
+        Self {
+            layout,
+            weights,
+            reference,
+            caloric,
+        }
     }
 
     pub fn energy_card(&self, name: &str) -> EnergyCard {
-        EnergyCard::new(UnitCardRef {
-            id: UnitCardId::parse(name).unwrap(),
-            digest: Digest32::of("forl.fcc-native.card", name.as_bytes()),
-        }, self.reference, 0).unwrap()
+        EnergyCard::new(
+            UnitCardRef {
+                id: UnitCardId::parse(name).unwrap(),
+                digest: Digest32::of("forl.fcc-native.card", name.as_bytes()),
+            },
+            self.reference,
+            0,
+        )
+        .unwrap()
     }
 
     pub fn feed(&self) -> StreamInventory {
-        StreamInventory::new(&self.layout, [(OIL, MaterialAmount::Attributed {
-            bulk_umol: [2_864_000_000, 4_762_000_000, 18_715_000, 14_278_000, 0, 0, 0],
-            ash_ug: 0,
-        })], []).unwrap()
+        StreamInventory::new(
+            &self.layout,
+            [(
+                OIL,
+                MaterialAmount::Attributed {
+                    bulk_umol: [
+                        2_864_000_000,
+                        4_762_000_000,
+                        18_715_000,
+                        14_278_000,
+                        0,
+                        0,
+                        0,
+                    ],
+                    ash_ug: 0,
+                },
+            )],
+            [],
+        )
+        .unwrap()
     }
 
     pub fn air(&self, oxygen_umol: i64, nitrogen_umol: i64) -> StreamInventory {
-        StreamInventory::new(&self.layout, [
-            (O2, MaterialAmount::Species { umol: oxygen_umol, carry_nmol: 0 }),
-            (N2, MaterialAmount::Species { umol: nitrogen_umol, carry_nmol: 0 }),
-        ], []).unwrap()
+        StreamInventory::new(
+            &self.layout,
+            [
+                (
+                    O2,
+                    MaterialAmount::Species {
+                        umol: oxygen_umol,
+                        carry_nmol: 0,
+                    },
+                ),
+                (
+                    N2,
+                    MaterialAmount::Species {
+                        umol: nitrogen_umol,
+                        carry_nmol: 0,
+                    },
+                ),
+            ],
+            [],
+        )
+        .unwrap()
     }
 
     pub fn steam(&self) -> StreamInventory {
-        StreamInventory::new(&self.layout, [(H2O, MaterialAmount::Species {
-            umol: STEAM_UMOL, carry_nmol: 0,
-        })], []).unwrap()
+        StreamInventory::new(
+            &self.layout,
+            [(
+                H2O,
+                MaterialAmount::Species {
+                    umol: STEAM_UMOL,
+                    carry_nmol: 0,
+                },
+            )],
+            [],
+        )
+        .unwrap()
     }
 
     pub fn inlet(&self, inventory: StreamInventory, temperature_k: f64) -> ProcessStream {
-        let enthalpy = self.caloric.evaluate(
-            &self.layout, &inventory, &self.weights, temperature_k, PRESSURE_PA,
-            CaloricPhase::Vapor,
-        ).unwrap().enthalpy;
-        ProcessStream { inventory, enthalpy }
+        let enthalpy = self
+            .caloric
+            .evaluate(
+                &self.layout,
+                &inventory,
+                &self.weights,
+                temperature_k,
+                PRESSURE_PA,
+                CaloricPhase::Vapor,
+            )
+            .unwrap()
+            .enthalpy;
+        ProcessStream {
+            inventory,
+            enthalpy,
+        }
     }
 }
 
@@ -156,8 +244,9 @@ impl Default for Materials {
 
 pub fn species_nmol(inventory: &StreamInventory, component: ComponentIx) -> i128 {
     match inventory.rows().get(&component) {
-        Some(MaterialAmount::Species { umol, carry_nmol }) =>
-            i128::from(*umol) * 1_000 + i128::from(*carry_nmol),
+        Some(MaterialAmount::Species { umol, carry_nmol }) => {
+            i128::from(*umol) * 1_000 + i128::from(*carry_nmol)
+        }
         None => 0,
         _ => panic!("defined fixture species expected"),
     }

@@ -6,7 +6,11 @@ fn id(byte: u8) -> StableId {
 }
 
 fn key(t: i64, class: PriorityClass, byte: u8) -> EventKey {
-    EventKey { t: SimTimeNs(t), class, id: id(byte) }
+    EventKey {
+        t: SimTimeNs(t),
+        class,
+        id: id(byte),
+    }
 }
 
 fn event(t: i64, class: PriorityClass, byte: u8, payload: u64) -> ScheduledEvent<u64> {
@@ -24,13 +28,21 @@ fn queue() -> EventQueue<u64> {
 
 fn acknowledge(queue: &mut EventQueue<u64>) -> ScheduledEvent<u64> {
     let event = queue.peek().unwrap();
-    queue.acknowledge(event.key(), event.payload_digest()).unwrap()
+    queue
+        .acknowledge(event.key(), event.payload_digest())
+        .unwrap()
 }
 
 fn fixed(name: &str, period: i64, phase: i64) -> ClockSchedule {
     ClockSchedule::fixed(
-        ClockDecl::fixed(ClockName::parse(name).unwrap(), period, SimDurationNs(phase)).unwrap(),
-    ).unwrap()
+        ClockDecl::fixed(
+            ClockName::parse(name).unwrap(),
+            period,
+            SimDurationNs(phase),
+        )
+        .unwrap(),
+    )
+    .unwrap()
 }
 
 fn civil(source: u8, boundaries: Vec<i64>) -> ClockSchedule {
@@ -39,11 +51,13 @@ fn civil(source: u8, boundaries: Vec<i64>) -> ClockSchedule {
             ClockName::parse("month").unwrap(),
             ClockPeriod::Civil(CalendarRuleId::parse("site-month").unwrap()),
             SimDurationNs(0),
-        ).unwrap(),
+        )
+        .unwrap(),
         id(source).0,
         SimTimeNs(0),
         boundaries.into_iter().map(SimTimeNs).collect(),
-    ).unwrap()
+    )
+    .unwrap()
 }
 
 #[test]
@@ -79,7 +93,10 @@ fn logical_identity_binds_field_boundaries_kind_and_occurrence() {
         StableId::logical("cargo", &[b"vessel", b"1"]),
         StableId::logical("cargo", &[b"vessel", b"2"]),
     );
-    assert_ne!(StableId::logical("trip", &[b"1"]), StableId::logical("cargo", &[b"1"]));
+    assert_ne!(
+        StableId::logical("trip", &[b"1"]),
+        StableId::logical("cargo", &[b"1"])
+    );
 }
 
 #[test]
@@ -93,17 +110,25 @@ fn insertion_permutations_give_identical_order_and_state_identity() {
     ];
     let expected = [30, 70, 20, 90, 80];
     let mut reference = queue();
-    for item in &events { reference.push(item.clone()).unwrap(); }
+    for item in &events {
+        reference.push(item.clone()).unwrap();
+    }
     let digest = reference.digest();
     for rotation in 0..events.len() {
         for reverse in [false, true] {
             let mut permutation = events.to_vec();
             permutation.rotate_left(rotation);
-            if reverse { permutation.reverse(); }
+            if reverse {
+                permutation.reverse();
+            }
             let mut actual = queue();
-            for item in permutation { actual.push(item).unwrap(); }
+            for item in permutation {
+                actual.push(item).unwrap();
+            }
             assert_eq!(actual.digest(), digest);
-            let values: Vec<_> = (0..events.len()).map(|_| *acknowledge(&mut actual).payload()).collect();
+            let values: Vec<_> = (0..events.len())
+                .map(|_| *acknowledge(&mut actual).payload())
+                .collect();
             assert_eq!(values, expected);
             assert_eq!(actual.now(), SimTimeNs(2));
         }
@@ -118,14 +143,23 @@ fn every_class_uses_declared_priority_not_wire_tag_or_hash() {
     for class in PriorityClass::ALL {
         let within = match class {
             PriorityClass::Wake => WithinClass::Wake {
-                role: "Planner".into(), seat: SeatId::parse("seat-1").unwrap(),
+                role: "Planner".into(),
+                seat: SeatId::parse("seat-1").unwrap(),
             },
             PriorityClass::ApplyMove => WithinClass::ApplyMove {
-                role: "Planner".into(), seat: SeatId::parse("seat-1").unwrap(), move_index: 3,
+                role: "Planner".into(),
+                seat: SeatId::parse("seat-1").unwrap(),
+                move_index: 3,
             },
             _ => WithinClass::Stable,
         };
-        q.push(ScheduledEvent::new(key(1, class, class.tag()), within, id(0).0, 0)).unwrap();
+        q.push(ScheduledEvent::new(
+            key(1, class, class.tag()),
+            within,
+            id(0).0,
+            0,
+        ))
+        .unwrap();
     }
     let actual: Vec<_> = (0..10).map(|_| acknowledge(&mut q).key().class).collect();
     assert_eq!(actual, classes);
@@ -133,7 +167,9 @@ fn every_class_uses_declared_priority_not_wire_tag_or_hash() {
 
 #[test]
 fn safety_roles_then_seats_then_moves_precede_event_hash() {
-    let order = PriorityOrder::canonical(vec!["Hse".into(), "Reliability".into(), "Planner".into()]).unwrap();
+    let order =
+        PriorityOrder::canonical(vec!["Hse".into(), "Reliability".into(), "Planner".into()])
+            .unwrap();
     let mut q = EventQueue::new(SimTimeNs(0), order);
     // The Planner has the smallest event hash, opposed to role precedence.
     // The two seat-a moves also have event hashes opposed to their batch indices.
@@ -146,10 +182,15 @@ fn safety_roles_then_seats_then_moves_precede_event_hash() {
     ] {
         q.push(ScheduledEvent::new(
             key(1, PriorityClass::ApplyMove, hash),
-            WithinClass::ApplyMove { role: role.into(), seat: SeatId::parse(seat).unwrap(), move_index: movement },
+            WithinClass::ApplyMove {
+                role: role.into(),
+                seat: SeatId::parse(seat).unwrap(),
+                move_index: movement,
+            },
             id(hash).0,
             payload,
-        )).unwrap();
+        ))
+        .unwrap();
     }
     let actual: Vec<_> = (0..5).map(|_| *acknowledge(&mut q).payload()).collect();
     assert_eq!(actual, [1, 2, 3, 4, 5]);
@@ -158,43 +199,77 @@ fn safety_roles_then_seats_then_moves_precede_event_hash() {
 #[test]
 fn undeclared_roles_missing_seat_keys_and_semantic_ties_refuse_atomically() {
     let mut q = EventQueue::new(
-        SimTimeNs(0), PriorityOrder::canonical(vec!["Planner".into()]).unwrap(),
+        SimTimeNs(0),
+        PriorityOrder::canonical(vec!["Planner".into()]).unwrap(),
     );
     let digest = q.digest();
     assert!(matches!(
         q.push(event(1, PriorityClass::Wake, 1, 0)),
-        Err(QueueError::Order(PriorityError::MissingSeatOrder(PriorityClass::Wake))),
+        Err(QueueError::Order(PriorityError::MissingSeatOrder(
+            PriorityClass::Wake
+        ))),
     ));
     assert_eq!(q.digest(), digest);
-    let within = WithinClass::Wake { role: "Planner".into(), seat: SeatId::parse("seat-1").unwrap() };
-    q.push(ScheduledEvent::new(key(1, PriorityClass::Wake, 9), within.clone(), id(0).0, 9)).unwrap();
+    let within = WithinClass::Wake {
+        role: "Planner".into(),
+        seat: SeatId::parse("seat-1").unwrap(),
+    };
+    q.push(ScheduledEvent::new(
+        key(1, PriorityClass::Wake, 9),
+        within.clone(),
+        id(0).0,
+        9,
+    ))
+    .unwrap();
     let digest = q.digest();
     assert!(matches!(
-        q.push(ScheduledEvent::new(key(1, PriorityClass::Wake, 1), within.clone(), id(0).0, 1)),
+        q.push(ScheduledEvent::new(
+            key(1, PriorityClass::Wake, 1),
+            within.clone(),
+            id(0).0,
+            1
+        )),
         Err(QueueError::AmbiguousOrder { .. }),
     ));
     assert_eq!(q.digest(), digest);
     assert!(matches!(
         q.push(ScheduledEvent::new(
             key(1, PriorityClass::Wake, 2),
-            WithinClass::Wake { role: "Unknown".into(), seat: SeatId::parse("seat-2").unwrap() },
-            id(0).0, 2,
+            WithinClass::Wake {
+                role: "Unknown".into(),
+                seat: SeatId::parse("seat-2").unwrap()
+            },
+            id(0).0,
+            2,
         )),
         Err(QueueError::Order(PriorityError::UnknownRole(_))),
     ));
     assert!(matches!(
-        q.push(ScheduledEvent::new(key(1, PriorityClass::Commit, 3), within, id(0).0, 3)),
-        Err(QueueError::Order(PriorityError::UnexpectedSeatOrder(PriorityClass::Commit))),
+        q.push(ScheduledEvent::new(
+            key(1, PriorityClass::Commit, 3),
+            within,
+            id(0).0,
+            3
+        )),
+        Err(QueueError::Order(PriorityError::UnexpectedSeatOrder(
+            PriorityClass::Commit
+        ))),
     ));
     assert_eq!(q.digest(), digest);
 }
 
 #[test]
 fn invalid_priority_tables_never_fall_back_to_default_order() {
-    assert!(matches!(PriorityOrder::new(vec![], vec![]), Err(PriorityError::IncompleteClassOrder)));
+    assert!(matches!(
+        PriorityOrder::new(vec![], vec![]),
+        Err(PriorityError::IncompleteClassOrder)
+    ));
     let mut classes = PriorityClass::ALL.to_vec();
     classes[9] = PriorityClass::Wake;
-    assert!(matches!(PriorityOrder::new(classes, vec![]), Err(PriorityError::DuplicateClass(_))));
+    assert!(matches!(
+        PriorityOrder::new(classes, vec![]),
+        Err(PriorityError::DuplicateClass(_))
+    ));
     assert!(matches!(
         PriorityOrder::canonical(vec!["Planner".into(), "Hse".into()]),
         Err(PriorityError::SafetyRoleOrder),
@@ -204,7 +279,10 @@ fn invalid_priority_tables_never_fall_back_to_default_order() {
         Err(PriorityError::SafetyRoleOrder),
     ));
     assert!(matches!(
-        PriorityOrder::new(PriorityClass::ALL.to_vec(), vec!["Planner".into(), "Planner".into()]),
+        PriorityOrder::new(
+            PriorityClass::ALL.to_vec(),
+            vec!["Planner".into(), "Planner".into()]
+        ),
         Err(PriorityError::DuplicateRole(_)),
     ));
     assert!(matches!(
@@ -255,9 +333,18 @@ fn cursor_cannot_skip_events_or_reverse_and_same_tick_order_cannot_rewind() {
     let mut q = queue();
     q.push(event(2, PriorityClass::Collect, 1, 0)).unwrap();
     let digest = q.digest();
-    assert!(matches!(q.advance_to(SimTimeNs(3)), Err(QueueError::UnhandledEvent { .. })));
-    assert!(matches!(q.advance_to(SimTimeNs(-1)), Err(QueueError::PastCursor { .. })));
-    assert!(matches!(q.push(event(-1, PriorityClass::Commit, 2, 0)), Err(QueueError::PastEvent { .. })));
+    assert!(matches!(
+        q.advance_to(SimTimeNs(3)),
+        Err(QueueError::UnhandledEvent { .. })
+    ));
+    assert!(matches!(
+        q.advance_to(SimTimeNs(-1)),
+        Err(QueueError::PastCursor { .. })
+    ));
+    assert!(matches!(
+        q.push(event(-1, PriorityClass::Commit, 2, 0)),
+        Err(QueueError::PastEvent { .. })
+    ));
     assert_eq!(q.digest(), digest);
     q.advance_to(SimTimeNs(2)).unwrap();
     assert_eq!(q.next_time(), Some(SimTimeNs(2)));
@@ -298,15 +385,22 @@ fn payloads_and_consumed_history_remain_bound_after_queue_is_empty() {
 fn release_at_the_wake_and_release_one_nanosecond_later_are_distinct() {
     let run = |release_at| {
         let mut q = EventQueue::new(
-            SimTimeNs(0), PriorityOrder::canonical(vec!["Planner".into()]).unwrap(),
+            SimTimeNs(0),
+            PriorityOrder::canonical(vec!["Planner".into()]).unwrap(),
         );
         q.push(event(6, PriorityClass::Expire, 1, 1)).unwrap();
-        q.push(event(release_at, PriorityClass::Release, 2, 2)).unwrap();
+        q.push(event(release_at, PriorityClass::Release, 2, 2))
+            .unwrap();
         q.push(ScheduledEvent::new(
             key(6, PriorityClass::Wake, 3),
-            WithinClass::Wake { role: "Planner".into(), seat: SeatId::parse("planner-1").unwrap() },
-            id(3).0, 3,
-        )).unwrap();
+            WithinClass::Wake {
+                role: "Planner".into(),
+                seat: SeatId::parse("planner-1").unwrap(),
+            },
+            id(3).0,
+            3,
+        ))
+        .unwrap();
         let mut at_wake = Vec::new();
         while q.next_time().is_some_and(|at| at <= SimTimeNs(6)) {
             at_wake.push(*acknowledge(&mut q).payload());
@@ -324,11 +418,18 @@ fn fixed_clocks_match_an_independent_enumeration_on_both_sides_of_epoch_zero() {
             let clock = fixed("ops", period, phase);
             for now in -55..=55 {
                 let expected = ((now + 1)..=(now + period))
-                    .find(|at| (at - phase) % period == 0).unwrap();
+                    .find(|at| (at - phase) % period == 0)
+                    .unwrap();
                 assert_eq!(clock.next_after(SimTimeNs(now)), Ok(SimTimeNs(expected)));
                 assert!(clock.at(SimTimeNs(expected)).unwrap());
-                assert_eq!(clock.next_through(SimTimeNs(now), SimTimeNs(expected - 1)), Ok(None));
-                assert_eq!(clock.next_through(SimTimeNs(now), SimTimeNs(expected)), Ok(Some(SimTimeNs(expected))));
+                assert_eq!(
+                    clock.next_through(SimTimeNs(now), SimTimeNs(expected - 1)),
+                    Ok(None)
+                );
+                assert_eq!(
+                    clock.next_through(SimTimeNs(now), SimTimeNs(expected)),
+                    Ok(Some(SimTimeNs(expected)))
+                );
             }
         }
     }
@@ -360,10 +461,19 @@ fn explicit_civil_boundaries_have_no_inferred_month_length_or_silent_exhaustion(
     assert_eq!(clock.next_after(SimTimeNs(59)), Ok(SimTimeNs(89)));
     assert_eq!(clock.next_through(SimTimeNs(0), SimTimeNs(27)), Ok(None));
     assert_eq!(clock.next_through(SimTimeNs(89), SimTimeNs(89)), Ok(None));
-    assert!(matches!(clock.next_through(SimTimeNs(89), SimTimeNs(90)), Err(ClockError::CalendarExhausted { .. })));
-    assert!(matches!(clock.next_after(SimTimeNs(-1)), Err(ClockError::BeforeCalendarCoverage { .. })));
+    assert!(matches!(
+        clock.next_through(SimTimeNs(89), SimTimeNs(90)),
+        Err(ClockError::CalendarExhausted { .. })
+    ));
+    assert!(matches!(
+        clock.next_after(SimTimeNs(-1)),
+        Err(ClockError::BeforeCalendarCoverage { .. })
+    ));
     assert!(clock.at(SimTimeNs(89)).unwrap());
-    assert!(matches!(clock.at(SimTimeNs(90)), Err(ClockError::CalendarExhausted { .. })));
+    assert!(matches!(
+        clock.at(SimTimeNs(90)),
+        Err(ClockError::CalendarExhausted { .. })
+    ));
     assert_ne!(clock.digest(), civil(2, vec![28, 59, 89]).digest());
     assert_ne!(clock.digest(), civil(1, vec![28, 60, 89]).digest());
 }
@@ -373,17 +483,32 @@ fn clock_set_ties_are_canonical_and_empty_sets_do_not_fabricate_ticks() {
     let a = ClockSet::new(vec![fixed("ops", 6, 0), fixed("day", 24, 0)]).unwrap();
     let b = ClockSet::new(vec![fixed("day", 24, 0), fixed("ops", 6, 0)]).unwrap();
     assert_eq!(a.digest(), b.digest());
-    assert_eq!(a.next_after(SimTimeNs(18)), Ok(Some(ClockBoundary {
-        at: SimTimeNs(24),
-        clocks: vec![ClockName::parse("day").unwrap(), ClockName::parse("ops").unwrap()],
-    })));
-    assert_eq!(a.at(SimTimeNs(24)).unwrap(), b.next_after(SimTimeNs(18)).unwrap().unwrap().clocks);
+    assert_eq!(
+        a.next_after(SimTimeNs(18)),
+        Ok(Some(ClockBoundary {
+            at: SimTimeNs(24),
+            clocks: vec![
+                ClockName::parse("day").unwrap(),
+                ClockName::parse("ops").unwrap()
+            ],
+        }))
+    );
+    assert_eq!(
+        a.at(SimTimeNs(24)).unwrap(),
+        b.next_after(SimTimeNs(18)).unwrap().unwrap().clocks
+    );
     assert_eq!(a.next_through(SimTimeNs(18), SimTimeNs(23)), Ok(None));
     let empty = ClockSet::new(vec![]).unwrap();
     assert_eq!(empty.next_after(SimTimeNs(i64::MAX)), Ok(None));
-    assert_eq!(empty.next_through(SimTimeNs(i64::MIN), SimTimeNs(i64::MAX)), Ok(None));
+    assert_eq!(
+        empty.next_through(SimTimeNs(i64::MIN), SimTimeNs(i64::MAX)),
+        Ok(None)
+    );
     assert!(empty.at(SimTimeNs(0)).unwrap().is_empty());
-    assert!(matches!(empty.next_through(SimTimeNs(1), SimTimeNs(0)), Err(ClockError::ReversedWindow { .. })));
+    assert!(matches!(
+        empty.next_through(SimTimeNs(1), SimTimeNs(0)),
+        Err(ClockError::ReversedWindow { .. })
+    ));
 }
 
 #[test]
@@ -392,18 +517,32 @@ fn malformed_civil_tables_phase_and_duplicate_clocks_refuse() {
         ClockName::parse("month").unwrap(),
         ClockPeriod::Civil(CalendarRuleId::parse("month-boundaries").unwrap()),
         SimDurationNs(0),
-    ).unwrap();
-    for boundaries in [vec![], vec![SimTimeNs(0)], vec![SimTimeNs(2), SimTimeNs(1)], vec![SimTimeNs(1), SimTimeNs(1)]] {
-        assert!(ClockSchedule::civil(declaration.clone(), id(0).0, SimTimeNs(0), boundaries).is_err());
+    )
+    .unwrap();
+    for boundaries in [
+        vec![],
+        vec![SimTimeNs(0)],
+        vec![SimTimeNs(2), SimTimeNs(1)],
+        vec![SimTimeNs(1), SimTimeNs(1)],
+    ] {
+        assert!(
+            ClockSchedule::civil(declaration.clone(), id(0).0, SimTimeNs(0), boundaries).is_err()
+        );
     }
     let phased = ClockDecl::new(
-        declaration.name().clone(), declaration.period().clone(), SimDurationNs(1),
-    ).unwrap();
+        declaration.name().clone(),
+        declaration.period().clone(),
+        SimDurationNs(1),
+    )
+    .unwrap();
     assert_eq!(
         ClockSchedule::civil(phased, id(0).0, SimTimeNs(0), vec![SimTimeNs(2)]),
         Err(ClockError::CivilPhaseUnsupported),
     );
-    assert_eq!(ClockSchedule::fixed(declaration), Err(ClockError::ExpectedFixed));
+    assert_eq!(
+        ClockSchedule::fixed(declaration),
+        Err(ClockError::ExpectedFixed)
+    );
     assert!(matches!(
         ClockSet::new(vec![fixed("ops", 1, 0), fixed("ops", 2, 0)]),
         Err(ClockError::DuplicateClock(_)),

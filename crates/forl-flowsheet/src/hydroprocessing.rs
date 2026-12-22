@@ -18,7 +18,8 @@ pub use outlets::{
 use crate::network::hydrotreater::{HydrotreaterKernel, HydrotreaterKernelError};
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder, InventoryError,
-    KernelSpec, MapError, MaterialAmount, SimDurationNs, SimTimeNs, StreamInventory, UnitId, UnitKernel,
+    KernelSpec, MapError, MaterialAmount, SimDurationNs, SimTimeNs, StreamInventory, UnitId,
+    UnitKernel,
 };
 use crate::{
     AdvanceError, FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphError, KernelTransition,
@@ -63,8 +64,11 @@ fn allowance(total: i128, limit: u32) -> i128 {
 
 impl ProductLimits {
     fn conformance(self, sample: &OilQuality) -> (bool, bool) {
-        if self.validate().is_err() || sample.oil_fg <= 0 || sample.sulfur_fg < 0
-            || sample.nitrogen_fg < 0 || sample.sulfur_fg > sample.oil_fg - sample.nitrogen_fg
+        if self.validate().is_err()
+            || sample.oil_fg <= 0
+            || sample.sulfur_fg < 0
+            || sample.nitrogen_fg < 0
+            || sample.sulfur_fg > sample.oil_fg - sample.nitrogen_fg
         {
             return (false, false);
         }
@@ -95,7 +99,11 @@ impl ProductLimits {
         oil: &StreamInventory,
     ) -> Result<OilQuality, QualityError> {
         self.validate()?;
-        if oil.rows().values().any(|v| matches!(v, MaterialAmount::Species { .. })) {
+        if oil
+            .rows()
+            .values()
+            .any(|v| matches!(v, MaterialAmount::Species { .. }))
+        {
             return Err(QualityError::MixedPhase);
         }
         let elements = oil.elements(layout).map_err(QualityError::Inventory)?;
@@ -108,7 +116,9 @@ impl ProductLimits {
             weights.mass_fg(&account).map_err(QualityError::Inventory)
         };
         Ok(OilQuality {
-            oil_fg: weights.mass_fg(&elements).map_err(QualityError::Inventory)?,
+            oil_fg: weights
+                .mass_fg(&elements)
+                .map_err(QualityError::Inventory)?,
             sulfur_fg: elemental_mass(16)?,
             nitrogen_fg: elemental_mass(7)?,
         })
@@ -117,9 +127,15 @@ impl ProductLimits {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrialOutcome {
-    Quality { sample: OilQuality, sulfur_ok: bool, nitrogen_ok: bool },
+    Quality {
+        sample: OilQuality,
+        sulfur_ok: bool,
+        nitrogen_ok: bool,
+    },
     Catalyst(CatalystError),
-    Capacity { unit: Option<UnitId> },
+    Capacity {
+        unit: Option<UnitId>,
+    },
     CriticalWash(Box<WashReport>),
     NoStrippedWater,
     StrippedWater(StrippedWaterSample),
@@ -161,7 +177,10 @@ pub enum CampaignSetupError {
 pub enum CampaignError<E> {
     InvalidSetpoints,
     TemplateMismatch,
-    ChargePeriod { expected: SimDurationNs, actual: SimDurationNs },
+    ChargePeriod {
+        expected: SimDurationNs,
+        actual: SimDurationNs,
+    },
     Catalyst(CatalystError),
     Quality(QualityError),
     Effluent(EffluentError),
@@ -223,17 +242,35 @@ impl HydroprocessingCampaign {
         if charge_period.0 <= 0 {
             return Err(CampaignSetupError::InvalidChargePeriod);
         }
-        let template_spec = graph.units().get(&reactor)
-            .ok_or(CampaignSetupError::UnknownReactor)?.spec.clone();
+        let template_spec = graph
+            .units()
+            .get(&reactor)
+            .ok_or(CampaignSetupError::UnknownReactor)?
+            .spec
+            .clone();
         if !graph.product_ports().contains(&oil) || !downstream(&graph, &reactor, &oil.unit) {
             return Err(CampaignSetupError::UnconnectedOilProduct);
         }
         let sequence = FlowsheetSequence::new(
-            &graph, layout, weights, start, initial, max_cumulative_abs_residual_j,
-        ).map_err(CampaignSetupError::Sequence)?;
+            &graph,
+            layout,
+            weights,
+            start,
+            initial,
+            max_cumulative_abs_residual_j,
+        )
+        .map_err(CampaignSetupError::Sequence)?;
         Ok(Self {
-            graph, sequence, reactor, template_spec, charge_period, oil, catalyst,
-            wash: None, water: None, stack: None,
+            graph,
+            sequence,
+            reactor,
+            template_spec,
+            charge_period,
+            oil,
+            catalyst,
+            wash: None,
+            water: None,
+            stack: None,
         })
     }
 
@@ -309,14 +346,21 @@ impl HydroprocessingCampaign {
             return Err(TemplateMismatch);
         }
         if context.step != self.sequence.end() {
-            return Err(Advance(AdvanceError::Sequence(SequenceError::DiscontinuousInterval {
-                expected: self.sequence.end(), start: context.step,
-            })));
+            return Err(Advance(AdvanceError::Sequence(
+                SequenceError::DiscontinuousInterval {
+                    expected: self.sequence.end(),
+                    start: context.step,
+                },
+            )));
         }
-        let duration = end.checked_duration_since(context.step)
+        let duration = end
+            .checked_duration_since(context.step)
             .map_err(|e| Catalyst(CatalystError::Time(e)))?;
         if duration != self.charge_period {
-            return Err(ChargePeriod { expected: self.charge_period, actual: duration });
+            return Err(ChargePeriod {
+                expected: self.charge_period,
+                actual: duration,
+            });
         }
         let opening = self.catalyst;
         let mut trials = Vec::new();
@@ -324,17 +368,24 @@ impl HydroprocessingCampaign {
             let closing = match opening.project(duration, wabt_k) {
                 Ok(cycle) => cycle,
                 Err(reason @ (CatalystError::WabtLimit | CatalystError::ActivityLimit)) => {
-                    trials.push(Trial { wabt_k, outcome: TrialOutcome::Catalyst(reason) });
+                    trials.push(Trial {
+                        wabt_k,
+                        outcome: TrialOutcome::Catalyst(reason),
+                    });
                     continue;
                 }
                 Err(error) => return Err(Catalyst(error)),
             };
             let kernel = MapError::new(
-                template.at_closing_activity(context.layout, &closing).map_err(Reactor)?,
+                template
+                    .at_closing_activity(context.layout, &closing)
+                    .map_err(Reactor)?,
                 map_error,
             );
             let mut candidate = self.graph.clone();
-            candidate.replace_kernel(&self.reactor, kernel.spec().clone()).map_err(Graph)?;
+            candidate
+                .replace_kernel(&self.reactor, kernel.spec().clone())
+                .map_err(Graph)?;
             let mut sequence = self.sequence.clone();
             let transition = if candidate.kernel_digest() != sequence.kernel_digest() {
                 let mut decision = Encoder::new();
@@ -354,31 +405,46 @@ impl HydroprocessingCampaign {
                     expected_kernels: sequence.kernel_digest(),
                     decision: Digest32::of("forl.hds.severity.v1", &decision.into_bytes()),
                 };
-                Some(sequence.transition_kernels(&self.graph, &candidate, operation)
-                    .map_err(Transition)?)
+                Some(
+                    sequence
+                        .transition_kernels(&self.graph, &candidate, operation)
+                        .map_err(Transition)?,
+                )
             } else {
                 None
             };
             let mut trial_kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = E>> =
                 kernels.iter().map(|(id, k)| (id.clone(), *k)).collect();
             trial_kernels.insert(self.reactor.clone(), &kernel);
-            let step = sequence.advance(&candidate, end, StepContext {
-                step: context.step,
-                layout: context.layout,
-                weights: context.weights,
-                feeds: context.feeds,
-                max_passes: context.max_passes,
-                meter: &mut *context.meter,
-                energy_budget: context.energy_budget,
-            }, &trial_kernels);
+            let step = sequence.advance(
+                &candidate,
+                end,
+                StepContext {
+                    step: context.step,
+                    layout: context.layout,
+                    weights: context.weights,
+                    feeds: context.feeds,
+                    max_passes: context.max_passes,
+                    meter: &mut *context.meter,
+                    energy_budget: context.energy_budget,
+                },
+                &trial_kernels,
+            );
             let accepted = match step {
                 Ok(step) => step,
-                Err(AdvanceError::Run(error)) if error.refusal_code_with(kernel_code) == Some(111) => {
+                Err(AdvanceError::Run(error))
+                    if error.refusal_code_with(kernel_code) == Some(111) =>
+                {
                     let unit = match error {
-                        RunError::Capacity { unit, .. } | RunError::Kernel { unit, .. } => Some(unit),
+                        RunError::Capacity { unit, .. } | RunError::Kernel { unit, .. } => {
+                            Some(unit)
+                        }
                         _ => None,
                     };
-                    trials.push(Trial { wabt_k, outcome: TrialOutcome::Capacity { unit } });
+                    trials.push(Trial {
+                        wabt_k,
+                        outcome: TrialOutcome::Capacity { unit },
+                    });
                     continue;
                 }
                 Err(error) => return Err(Advance(error)),
@@ -397,11 +463,17 @@ impl HydroprocessingCampaign {
                 };
                 let products = &result.units[unit].outlets;
                 match window.evaluate(
-                    inlet(0), inlet(1), &products[0].inventory, &products[1].inventory,
+                    inlet(0),
+                    inlet(1),
+                    &products[0].inventory,
+                    &products[1].inventory,
                 ) {
                     Ok(report) => Some(report),
                     Err(EffluentError::Critical(report)) => {
-                        trials.push(Trial { wabt_k, outcome: TrialOutcome::CriticalWash(report) });
+                        trials.push(Trial {
+                            wabt_k,
+                            outcome: TrialOutcome::CriticalWash(report),
+                        });
                         continue;
                     }
                     Err(error) => return Err(Effluent(error)),
@@ -416,12 +488,20 @@ impl HydroprocessingCampaign {
                 let liquid = &accepted.result.products[port].inventory;
                 if liquid.rows().is_empty() && liquid.traces().is_empty() {
                     // A dry draw cannot demonstrate a liquid concentration.
-                    trials.push(Trial { wabt_k, outcome: TrialOutcome::NoStrippedWater });
+                    trials.push(Trial {
+                        wabt_k,
+                        outcome: TrialOutcome::NoStrippedWater,
+                    });
                     continue;
                 }
-                let sample = limits.measure(context.layout, context.weights, liquid).map_err(Outlet)?;
+                let sample = limits
+                    .measure(context.layout, context.weights, liquid)
+                    .map_err(Outlet)?;
                 if !limits.accepts(&sample) {
-                    trials.push(Trial { wabt_k, outcome: TrialOutcome::StrippedWater(sample) });
+                    trials.push(Trial {
+                        wabt_k,
+                        outcome: TrialOutcome::StrippedWater(sample),
+                    });
                     continue;
                 }
                 Some(sample)
@@ -429,30 +509,54 @@ impl HydroprocessingCampaign {
                 None
             };
             let stack = if let Some((port, limits)) = &self.stack {
-                let sample = limits.measure(
-                    context.layout, context.weights, &accepted.result.products[port].inventory,
-                ).map_err(Outlet)?;
+                let sample = limits
+                    .measure(
+                        context.layout,
+                        context.weights,
+                        &accepted.result.products[port].inventory,
+                    )
+                    .map_err(Outlet)?;
                 if !limits.accepts(&sample) {
-                    trials.push(Trial { wabt_k, outcome: TrialOutcome::Stack(sample) });
+                    trials.push(Trial {
+                        wabt_k,
+                        outcome: TrialOutcome::Stack(sample),
+                    });
                     continue;
                 }
                 Some(sample)
             } else {
                 None
             };
-            let sample = limits.measure(
-                context.layout, context.weights, &accepted.result.products[&self.oil].inventory,
-            ).map_err(Quality)?;
+            let sample = limits
+                .measure(
+                    context.layout,
+                    context.weights,
+                    &accepted.result.products[&self.oil].inventory,
+                )
+                .map_err(Quality)?;
             let (sulfur_ok, nitrogen_ok) = limits.conformance(&sample);
             trials.push(Trial {
-                wabt_k, outcome: TrialOutcome::Quality { sample, sulfur_ok, nitrogen_ok },
+                wabt_k,
+                outcome: TrialOutcome::Quality {
+                    sample,
+                    sulfur_ok,
+                    nitrogen_ok,
+                },
             });
             if sulfur_ok && nitrogen_ok {
                 self.graph = candidate;
                 self.sequence = sequence;
                 self.catalyst = closing;
                 return Ok(CampaignStep {
-                    accepted, transition, wabt_k, opening, closing, trials, wash, water, stack,
+                    accepted,
+                    transition,
+                    wabt_k,
+                    opening,
+                    closing,
+                    trials,
+                    wash,
+                    water,
+                    stack,
                 });
             }
         }

@@ -13,8 +13,8 @@ pub use grade::{BlendGrade, GradeAssessment, GradeFailure};
 pub use rule::{BlendInput, BlendQuality, BlendReceipt, BlendResult, RefutasCard};
 
 use crate::{
-    AtomicWeights, ComponentIx, ComponentLayout, ExactApportioner, InventoryError,
-    RecipientWeight, SplitError, StreamInventory,
+    AtomicWeights, ComponentIx, ComponentLayout, ExactApportioner, InventoryError, RecipientWeight,
+    SplitError, StreamInventory,
 };
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind};
 
@@ -191,9 +191,7 @@ impl CharacterizedStock {
         weights: &AtomicWeights,
         actual: &StreamInventory,
     ) -> Result<(), BlendError> {
-        if self.layout_digest() != layout.digest()
-            || actual.layout_digest() != layout.digest()
-        {
+        if self.layout_digest() != layout.digest() || actual.layout_digest() != layout.digest() {
             return Err(BlendError::LayoutMismatch);
         }
         if self.weights != weights.digest() {

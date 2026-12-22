@@ -4,8 +4,8 @@ mod fixture;
 
 use fixture::material::{component_atoms, species_nmol};
 use fixture::{
-    A, BUTANE, COKE, Case, ExampleError, H2, H2S, INTERVAL_NS, N, N2, P, PROPANE,
-    advance_interval, id, oil_sulfur_umol, port, run_case, with_prepared_case,
+    A, BUTANE, COKE, Case, ExampleError, H2, H2S, INTERVAL_NS, N, N2, P, PROPANE, advance_interval,
+    id, oil_sulfur_umol, port, run_case, with_prepared_case,
 };
 use forl_flowsheet::network::reformer::ReformerKernelError;
 use forl_flowsheet::network::{
@@ -399,7 +399,11 @@ fn late_shared_heat_refusal_keeps_products_coke_time_totals_and_history_at_the_f
         ));
         // Each individual duty fits; it is the independently summed shared
         // demand that refuses after all three tentative units have evaluated.
-        assert!([385_621, 799_968].iter().all(|&duty| duty < case.available_heat_j));
+        assert!(
+            [385_621, 799_968]
+                .iter()
+                .all(|&duty| duty < case.available_heat_j)
+        );
         assert_eq!(sequence, accepted);
         assert_eq!(sequence.state(), &first.result.state);
         assert_eq!(sequence.end(), SimTimeNs(INTERVAL_NS));

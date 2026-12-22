@@ -2,7 +2,8 @@
 use forl_stream::energy::EnthalpyReferenceId;
 use forl_stream::{ComponentIx, ComponentKind, ComponentLayout, MaterialAmount, StreamInventory};
 use forl_types::{
-    DependencyRef, Digest32, PassportId, ReferenceKind, SpeciesToken, UnitCardId, UnitCardRef, UnitId,
+    DependencyRef, Digest32, PassportId, ReferenceKind, SpeciesToken, UnitCardId, UnitCardRef,
+    UnitId,
 };
 use forl_unitops::hydrogen_header::*;
 use forl_unitops::network::hydrogen::{HydrogenHeaderKernel, HydrogenHeaderKernelError};
@@ -101,9 +102,8 @@ fn specification() -> HydrogenHeaderSpecification {
 fn gas(layout: &ComponentLayout, rows: &[(ComponentIx, i64, i16)]) -> StreamInventory {
     StreamInventory::new(
         layout,
-        rows.iter().map(|&(ix, umol, carry_nmol)| {
-            (ix, MaterialAmount::Species { umol, carry_nmol })
-        }),
+        rows.iter()
+            .map(|&(ix, umol, carry_nmol)| (ix, MaterialAmount::Species { umol, carry_nmol })),
         [],
     )
     .unwrap()
@@ -200,7 +200,11 @@ fn exact_mixing_routes_real_hydrogen_and_impurities_to_multiple_consumers() {
     assert_eq!(nmol(&run.surplus, H2), 51_000);
     assert_eq!(run.consumers[0].selected_parts, 5);
     assert_eq!(run.consumers[1].selected_parts, 4);
-    assert!(run.consumers.iter().all(|r| r.status == HydrogenDeliveryStatus::Met));
+    assert!(
+        run.consumers
+            .iter()
+            .all(|r| r.status == HydrogenDeliveryStatus::Met)
+    );
     assert!(!run.receipts.is_empty());
     assert_closed(&inputs, &run);
 }
@@ -219,8 +223,15 @@ fn shortage_within_rated_capacity_reduces_real_delivery_without_a_refusal() {
     assert_eq!(nmol(&run.deliveries[1], H2), 0);
     assert_eq!(run.consumers[0].unserved_hydrogen_nmol, 1_000);
     assert_eq!(run.consumers[1].unserved_hydrogen_nmol, 4_000);
-    assert!(run.consumers.iter().all(|r| r.status == HydrogenDeliveryStatus::SupplyLimited));
-    assert_eq!(run.consumers[1].binding_passport, Some(passport("available")));
+    assert!(
+        run.consumers
+            .iter()
+            .all(|r| r.status == HydrogenDeliveryStatus::SupplyLimited)
+    );
+    assert_eq!(
+        run.consumers[1].binding_passport,
+        Some(passport("available"))
+    );
     assert_closed(&inputs, &run);
 }
 
@@ -236,14 +247,20 @@ fn requests_above_nameplates_and_actual_source_overload_refuse_111() {
     assert_eq!(error.refusal_code(), Some(111));
     assert!(matches!(
         error,
-        HydrogenHeaderError::RequestCapacityExceeded { maximum_nmol: 5_000, .. },
+        HydrogenHeaderError::RequestCapacityExceeded {
+            maximum_nmol: 5_000,
+            ..
+        },
     ));
     let inputs = [gas(&layout, &[(H2, 3, 1)]), empty(&layout)];
     let error = header.run(&layout, &inputs, &[0, 0]).unwrap_err();
     assert_eq!(error.refusal_code(), Some(111));
     assert!(matches!(
         error,
-        HydrogenHeaderError::SourceCapacityExceeded { actual_nmol: 3_001, .. },
+        HydrogenHeaderError::SourceCapacityExceeded {
+            actual_nmol: 3_001,
+            ..
+        },
     ));
 }
 
@@ -260,11 +277,20 @@ fn low_source_pressure_cannot_become_compressed_header_supply() {
     ];
     let run = header.run(&layout, &inputs, &[10_000, 5_000]).unwrap();
     assert_eq!(run.unused_sources[0], inputs[0]);
-    assert_eq!(run.sources[0].binding_passport, Some(passport("psa-pressure")));
+    assert_eq!(
+        run.sources[0].binding_passport,
+        Some(passport("psa-pressure"))
+    );
     assert_eq!(nmol(&run.deliveries[0], H2), 10_000);
     assert_eq!(nmol(&run.deliveries[1], H2), 0);
-    assert_eq!(run.consumers[1].status, HydrogenDeliveryStatus::PressureLimited);
-    assert_eq!(run.consumers[1].binding_passport, Some(passport("tgtu-pressure")));
+    assert_eq!(
+        run.consumers[1].status,
+        HydrogenDeliveryStatus::PressureLimited
+    );
+    assert_eq!(
+        run.consumers[1].binding_passport,
+        Some(passport("tgtu-pressure"))
+    );
     assert_eq!(nmol(&run.surplus, H2), 10_000);
     assert_closed(&inputs, &run);
 }
@@ -277,8 +303,14 @@ fn purity_rejection_leaves_gas_for_a_compatible_later_consumer() {
     let header = HydrogenHeaderCard::new(&layout, spec).unwrap();
     let inputs = nominal_inputs(&layout);
     let run = header.run(&layout, &inputs, &[10_000, 85_000]).unwrap();
-    assert_eq!(run.consumers[0].status, HydrogenDeliveryStatus::PurityLimited);
-    assert_eq!(run.consumers[0].binding_passport, Some(passport("ht-purity")));
+    assert_eq!(
+        run.consumers[0].status,
+        HydrogenDeliveryStatus::PurityLimited
+    );
+    assert_eq!(
+        run.consumers[0].binding_passport,
+        Some(passport("ht-purity"))
+    );
     assert_eq!(run.consumers[0].unserved_hydrogen_nmol, 10_000);
     assert_eq!(nmol(&run.deliveries[0], H2), 0);
     assert_eq!(nmol(&run.deliveries[1], H2), 85_000);
@@ -299,12 +331,18 @@ fn finite_grain_draw_is_rechecked_for_actual_purity() {
     // All stocks are at nmol grain. Parent is 10/12 H2; the minimum 6/10 draw
     // is 6 H2 + 1 CH4 + 1 N2, below the first consumer's 80% minimum.
     assert!(run.mixed_composition.meets(purity(4, 5)).unwrap());
-    assert_eq!(run.consumers[0].status, HydrogenDeliveryStatus::PurityLimited);
+    assert_eq!(
+        run.consumers[0].status,
+        HydrogenDeliveryStatus::PurityLimited
+    );
     assert_eq!(run.consumers[0].selected_parts, 0);
     assert_eq!(run.consumers[1].selected_parts, 6);
     assert_eq!(
         run.consumers[1].delivered,
-        HydrogenComposition { hydrogen_nmol: 6, total_nmol: 8 },
+        HydrogenComposition {
+            hydrogen_nmol: 6,
+            total_nmol: 8
+        },
     );
     assert_eq!(nmol(&run.surplus, H2), 4);
     assert_closed(&inputs, &run);
@@ -321,9 +359,15 @@ fn signed_carries_decide_exact_purity_and_capacity_boundaries() {
     let run = header.run(&layout, &inputs, &[999, 999]).unwrap();
     assert_eq!(
         run.mixed_composition,
-        HydrogenComposition { hydrogen_nmol: 999, total_nmol: 2000 },
+        HydrogenComposition {
+            hydrogen_nmol: 999,
+            total_nmol: 2000
+        },
     );
-    assert_eq!(run.consumers[0].status, HydrogenDeliveryStatus::PurityLimited);
+    assert_eq!(
+        run.consumers[0].status,
+        HydrogenDeliveryStatus::PurityLimited
+    );
     assert_eq!(run.consumers[1].status, HydrogenDeliveryStatus::Met);
     assert_eq!(nmol(&run.deliveries[1], H2), 999);
     assert_eq!(nmol(&run.deliveries[1], CH4), 1001);
@@ -342,12 +386,19 @@ fn all_low_pressure_sources_stay_unused_and_zero_requests_do_not_draw() {
     let run = header.run(&layout, &inputs, &[10_000, 0]).unwrap();
     assert_eq!(run.mixed_composition, HydrogenComposition::default());
     assert_eq!(run.unused_sources, inputs.to_vec());
-    assert_eq!(run.consumers[0].status, HydrogenDeliveryStatus::SupplyLimited);
+    assert_eq!(
+        run.consumers[0].status,
+        HydrogenDeliveryStatus::SupplyLimited
+    );
     assert_eq!(run.consumers[1].status, HydrogenDeliveryStatus::NoDemand);
     assert_closed(&inputs, &run);
     let inputs = [empty(&layout), empty(&layout)];
     let run = header.run(&layout, &inputs, &[0, 0]).unwrap();
-    assert!(run.consumers.iter().all(|r| r.status == HydrogenDeliveryStatus::NoDemand));
+    assert!(
+        run.consumers
+            .iter()
+            .all(|r| r.status == HydrogenDeliveryStatus::NoDemand)
+    );
     assert!(!run.mixed_composition.meets(purity(0, 1)).unwrap());
     assert_closed(&inputs, &run);
 }
@@ -388,16 +439,30 @@ fn invalid_configuration_and_wrong_shapes_fail_before_dispatch() {
         Err(HydrogenHeaderError::InvalidSpecification),
     ));
     let header = HydrogenHeaderCard::new(&layout, specification()).unwrap();
-    assert!(matches!(header.validate_requests(&[1]), Err(HydrogenHeaderError::RequestCount { .. })));
-    assert!(matches!(header.run(&layout, &[], &[0, 0]), Err(HydrogenHeaderError::InputCount { .. })));
-    assert_eq!(header.validate_requests(&[u128::MAX, 1]).unwrap_err().refusal_code(), Some(102));
+    assert!(matches!(
+        header.validate_requests(&[1]),
+        Err(HydrogenHeaderError::RequestCount { .. })
+    ));
+    assert!(matches!(
+        header.run(&layout, &[], &[0, 0]),
+        Err(HydrogenHeaderError::InputCount { .. })
+    ));
+    assert_eq!(
+        header
+            .validate_requests(&[u128::MAX, 1])
+            .unwrap_err()
+            .refusal_code(),
+        Some(102)
+    );
 }
 
 #[test]
 fn capacities_pressure_purity_priority_and_passports_bind_identity() {
     let layout = layout();
     let original = specification();
-    let baseline = HydrogenHeaderCard::new(&layout, original.clone()).unwrap().configuration_digest();
+    let baseline = HydrogenHeaderCard::new(&layout, original.clone())
+        .unwrap()
+        .configuration_digest();
     let mut variants = Vec::new();
     let mut v = original.clone();
     v.sources[0].maximum_hydrogen_nmol += 1;
@@ -421,7 +486,12 @@ fn capacities_pressure_purity_priority_and_passports_bind_identity() {
     v.split_denominator = 100;
     variants.push(v);
     for v in variants {
-        assert_ne!(HydrogenHeaderCard::new(&layout, v).unwrap().configuration_digest(), baseline);
+        assert_ne!(
+            HydrogenHeaderCard::new(&layout, v)
+                .unwrap()
+                .configuration_digest(),
+            baseline
+        );
     }
 }
 
@@ -437,8 +507,14 @@ fn varied_grains_priorities_and_pressure_shortages_conserve_every_species() {
             (seed % 100 + 1) as i64
         };
         let inputs = [
-            gas(&layout, &[(H2, next(), -1), (CH4, next(), 1), (N2, next(), 0)]),
-            gas(&layout, &[(H2, next(), 1), (CH4, next(), -1), (N2, next(), 0)]),
+            gas(
+                &layout,
+                &[(H2, next(), -1), (CH4, next(), 1), (N2, next(), 0)],
+            ),
+            gas(
+                &layout,
+                &[(H2, next(), 1), (CH4, next(), -1), (N2, next(), 0)],
+            ),
         ];
         let mut spec = specification();
         spec.split_denominator = [1, 7, 1000, 1_000_000][case as usize % 4];
@@ -467,7 +543,10 @@ fn varied_grains_priorities_and_pressure_shortages_conserve_every_species() {
 }
 
 fn reference() -> EnthalpyReferenceId {
-    EnthalpyReferenceId(Digest32::of("hydrogen-header-fixture", b"synthetic-enthalpy"))
+    EnthalpyReferenceId(Digest32::of(
+        "hydrogen-header-fixture",
+        b"synthetic-enthalpy",
+    ))
 }
 
 fn raw(inventory: StreamInventory, joules: i64, reference: EnthalpyReferenceId) -> ProcessStream {
@@ -512,8 +591,15 @@ fn kernel(
 fn assert_network_closed(inputs: &[ProcessStream], output: &KernelOutput) {
     for component in [H2, CH4, N2, O2, H2_COPY] {
         assert_eq!(
-            inputs.iter().map(|s| nmol(&s.inventory, component)).sum::<i128>(),
-            output.outlets.iter().map(|s| nmol(&s.inventory, component)).sum::<i128>(),
+            inputs
+                .iter()
+                .map(|s| nmol(&s.inventory, component))
+                .sum::<i128>(),
+            output
+                .outlets
+                .iter()
+                .map(|s| nmol(&s.inventory, component))
+                .sum::<i128>(),
         );
     }
     let input_j: i128 = inputs
@@ -571,7 +657,10 @@ fn unused_low_pressure_source_retains_its_own_energy() {
     ];
     let run = header.evaluate_with_report(&layout, &inputs, &[]).unwrap();
     assert_eq!(run.output.outlets[3], inputs[0]);
-    assert_eq!(run.output.outlets[1].flow_enthalpy_on(reference()).unwrap(), 0);
+    assert_eq!(
+        run.output.outlets[1].flow_enthalpy_on(reference()).unwrap(),
+        0
+    );
     assert_network_closed(&inputs, &run.output);
 }
 
@@ -589,8 +678,14 @@ fn coarse_grid_draw_leaves_no_energy_on_empty_remainder() {
     // The fraction grid permits zero or a complete draw: one requested nmol
     // receives all three actual nmol and their existing extensive energy.
     assert_eq!(run.products.consumers[0].excess_hydrogen_nmol, 2);
-    assert_eq!(run.output.outlets[0].flow_enthalpy_on(reference()).unwrap(), -7);
-    assert_eq!(run.output.outlets[2].flow_enthalpy_on(reference()).unwrap(), 0);
+    assert_eq!(
+        run.output.outlets[0].flow_enthalpy_on(reference()).unwrap(),
+        -7
+    );
+    assert_eq!(
+        run.output.outlets[2].flow_enthalpy_on(reference()).unwrap(),
+        0
+    );
     assert_network_closed(&inputs, &run.output);
 }
 
@@ -598,7 +693,10 @@ fn coarse_grid_draw_leaves_no_energy_on_empty_remainder() {
 fn adapter_rejects_mixed_energy_references_and_phantom_input_heat() {
     let layout = layout();
     let header = kernel(&layout, specification(), vec![0, 0]);
-    let bad = [raw(empty(&layout), 1, reference()), raw(empty(&layout), 0, reference())];
+    let bad = [
+        raw(empty(&layout), 1, reference()),
+        raw(empty(&layout), 0, reference()),
+    ];
     let error = header.evaluate(&layout, &bad, &[]).unwrap_err();
     assert!(matches!(error, HydrogenHeaderKernelError::Network(_)));
     assert_eq!(error.refusal_code(), Some(103));
@@ -619,6 +717,12 @@ fn adapter_card_identity_binds_requests_and_pressure_assumptions() {
     let mut spec = specification();
     spec.sources[0].pressure_pa += 1;
     let c = kernel(&layout, spec, vec![85_000, 34_000]);
-    assert_ne!(a.spec().card.unit_card().digest, b.spec().card.unit_card().digest);
-    assert_ne!(a.spec().card.unit_card().digest, c.spec().card.unit_card().digest);
+    assert_ne!(
+        a.spec().card.unit_card().digest,
+        b.spec().card.unit_card().digest
+    );
+    assert_ne!(
+        a.spec().card.unit_card().digest,
+        c.spec().card.unit_card().digest
+    );
 }

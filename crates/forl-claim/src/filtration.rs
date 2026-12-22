@@ -13,7 +13,10 @@ pub struct InfoFiltrationId(pub Digest32);
 impl InfoFiltrationId {
     /// Identifies the observation and tie rules independently of the tree.
     pub fn shared() -> Self {
-        Self(Digest32::of("forl.claim.filtration.v1", b"published-inclusive/by-time-key/all-revisions"))
+        Self(Digest32::of(
+            "forl.claim.filtration.v1",
+            b"published-inclusive/by-time-key/all-revisions",
+        ))
     }
 }
 
@@ -27,7 +30,10 @@ pub enum FiltrationError {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Origin {
     Market,
-    Lab { sampled: SimTimeNs, ordered: Option<SimTimeNs> },
+    Lab {
+        sampled: SimTimeNs,
+        ordered: Option<SimTimeNs>,
+    },
 }
 
 /// The key identifies the observable, and the value is the canonical
@@ -43,27 +49,53 @@ pub struct InfoKey {
 
 impl InfoKey {
     pub fn market(key: Digest32, value: Digest32, published: SimTimeNs) -> Self {
-        Self { key, value, available: published, origin: Some(Origin::Market), source: None }
+        Self {
+            key,
+            value,
+            available: published,
+            origin: Some(Origin::Market),
+            source: None,
+        }
     }
 
     pub fn lab(
-        key: Digest32, value: Digest32, sampled: SimTimeNs, released: SimTimeNs,
+        key: Digest32,
+        value: Digest32,
+        sampled: SimTimeNs,
+        released: SimTimeNs,
     ) -> Result<Self, FiltrationError> {
-        if released < sampled { return Err(FiltrationError::ReleasedBeforeSample); }
+        if released < sampled {
+            return Err(FiltrationError::ReleasedBeforeSample);
+        }
         Ok(Self {
-            key, value, available: released,
-            origin: Some(Origin::Lab { sampled, ordered: None }), source: None,
+            key,
+            value,
+            available: released,
+            origin: Some(Origin::Lab {
+                sampled,
+                ordered: None,
+            }),
+            source: None,
         })
     }
 
     /// Retained samples may predate the order. The result is observable
     /// only at release, which must follow or coincide with both events.
     pub fn purchased(
-        key: Digest32, value: Digest32, ordered: SimTimeNs, sampled: SimTimeNs, released: SimTimeNs,
+        key: Digest32,
+        value: Digest32,
+        ordered: SimTimeNs,
+        sampled: SimTimeNs,
+        released: SimTimeNs,
     ) -> Result<Self, FiltrationError> {
-        if released < ordered { return Err(FiltrationError::ReleasedBeforePurchase); }
+        if released < ordered {
+            return Err(FiltrationError::ReleasedBeforePurchase);
+        }
         let mut event = Self::lab(key, value, sampled, released)?;
-        event.origin = Some(Origin::Lab { sampled, ordered: Some(ordered) });
+        event.origin = Some(Origin::Lab {
+            sampled,
+            ordered: Some(ordered),
+        });
         Ok(event)
     }
 
@@ -74,9 +106,15 @@ impl InfoKey {
         self
     }
 
-    pub fn key(&self) -> Digest32 { self.key }
-    pub fn value(&self) -> Digest32 { self.value }
-    pub fn available(&self) -> SimTimeNs { self.available }
+    pub fn key(&self) -> Digest32 {
+        self.key
+    }
+    pub fn value(&self) -> Digest32 {
+        self.value
+    }
+    pub fn available(&self) -> SimTimeNs {
+        self.available
+    }
 
     /// Canonical public release event, independent of its private origin.
     pub fn event(&self) -> Digest32 {
@@ -94,7 +132,9 @@ impl InfoKey {
             Some(Origin::Lab { sampled, ordered }) => {
                 evidence.field(&[2, u8::from(ordered.is_some())]);
                 evidence.field(&sampled.0.to_le_bytes());
-                if let Some(t) = ordered { evidence.field(&t.0.to_le_bytes()); }
+                if let Some(t) = ordered {
+                    evidence.field(&t.0.to_le_bytes());
+                }
             }
         }
         if let Some(source) = self.source.take() {
@@ -115,7 +155,9 @@ pub struct History {
 }
 
 impl Default for History {
-    fn default() -> Self { Self::new(Vec::new()).expect("empty history has no conflicts") }
+    fn default() -> Self {
+        Self::new(Vec::new()).expect("empty history has no conflicts")
+    }
 }
 
 impl History {
@@ -124,7 +166,10 @@ impl History {
         for pair in keys.windows(2) {
             let a = pair[0];
             if a.available == pair[1].available && a.key == pair[1].key {
-                return Err(FiltrationError::AmbiguousRelease { key: a.key, at: a.available });
+                return Err(FiltrationError::AmbiguousRelease {
+                    key: a.key,
+                    at: a.available,
+                });
             }
         }
         let mut evidence = Encoder::new();
@@ -140,12 +185,18 @@ impl History {
         }
         evidence.field(prefix.as_bytes());
         let digest = Digest32::of("forl.claim.trusted-history.v1", &evidence.into_bytes());
-        Ok(Self { keys, prefixes, digest })
+        Ok(Self {
+            keys,
+            prefixes,
+            digest,
+        })
     }
 
     /// Full provenance including future releases, solely for binding the
     /// trusted replay input. Never use this digest as a decision key.
-    pub fn digest(&self) -> Digest32 { self.digest }
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 
     /// Complete public history through this instant, including every release
     /// at the same tick and no private sampling or purchase metadata.
@@ -182,15 +233,24 @@ pub fn partition(histories: &[&History], at: SimTimeNs) -> Vec<Vec<usize>> {
 mod tests {
     use super::*;
 
-    fn pin(n: u8) -> Digest32 { Digest32::of("forl.claim.reveal.test", &[n]) }
-    fn t(n: i64) -> SimTimeNs { SimTimeNs(n) }
+    fn pin(n: u8) -> Digest32 {
+        Digest32::of("forl.claim.reveal.test", &[n])
+    }
+    fn t(n: i64) -> SimTimeNs {
+        SimTimeNs(n)
+    }
 
     #[test]
     fn paid_tests_split_only_when_their_actual_results_are_released() {
-        let branch = |value, source| History::new(vec![
-            InfoKey::purchased(pin(1), pin(value), t(2), t(4), t(9)).unwrap().with_source(pin(source)),
-            InfoKey::market(pin(2), pin(7), t(3)),
-        ]).unwrap();
+        let branch = |value, source| {
+            History::new(vec![
+                InfoKey::purchased(pin(1), pin(value), t(2), t(4), t(9))
+                    .unwrap()
+                    .with_source(pin(source)),
+                InfoKey::market(pin(2), pin(7), t(3)),
+            ])
+            .unwrap()
+        };
         let low = branch(10, 21);
         let high = branch(11, 22);
         let alternate = branch(10, 23);
@@ -215,11 +275,21 @@ mod tests {
         assert_eq!(History::new(vec![b, a]).unwrap(), history);
         assert_eq!(history.at(t(7)), History::default().at(t(7)));
         assert_eq!(history.released(t(8)).len(), 2);
-        assert_eq!(history.at(t(8)), History::new(history.released(t(8)).to_vec()).unwrap().at(t(8)));
+        assert_eq!(
+            history.at(t(8)),
+            History::new(history.released(t(8)).to_vec())
+                .unwrap()
+                .at(t(8))
+        );
         let collision = InfoKey::market(pin(1), pin(50), t(8));
         for duplicate in [a, collision] {
-            assert_eq!(History::new(vec![a, b, duplicate]),
-                Err(FiltrationError::AmbiguousRelease { key: pin(1), at: t(8) }));
+            assert_eq!(
+                History::new(vec![a, b, duplicate]),
+                Err(FiltrationError::AmbiguousRelease {
+                    key: pin(1),
+                    at: t(8)
+                })
+            );
         }
     }
 
@@ -241,10 +311,14 @@ mod tests {
 
     #[test]
     fn sample_collection_and_order_times_cannot_be_used_as_release_times() {
-        assert_eq!(InfoKey::lab(pin(1), pin(2), t(10), t(9)),
-            Err(FiltrationError::ReleasedBeforeSample));
-        assert_eq!(InfoKey::purchased(pin(1), pin(2), t(12), t(9), t(11)),
-            Err(FiltrationError::ReleasedBeforePurchase));
+        assert_eq!(
+            InfoKey::lab(pin(1), pin(2), t(10), t(9)),
+            Err(FiltrationError::ReleasedBeforeSample)
+        );
+        assert_eq!(
+            InfoKey::purchased(pin(1), pin(2), t(12), t(9), t(11)),
+            Err(FiltrationError::ReleasedBeforePurchase)
+        );
         let retained = InfoKey::purchased(pin(1), pin(2), t(12), t(9), t(13)).unwrap();
         let routine = InfoKey::lab(pin(1), pin(2), t(9), t(13)).unwrap();
         let a = History::new(vec![retained]).unwrap();
