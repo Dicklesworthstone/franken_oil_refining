@@ -1,4 +1,4 @@
-//! BD-113 acceptance tests for `card:fcc:l1:four-lump@1.0.0`:
+//! BD-113 acceptance tests for `card:fcc:l1:four-lump@2.0.0`:
 //! - Coupled reactor–regenerator heat & coke balance convergence;
 //! - Exact integer C, H, S, N, O element closure across riser products + flue gas (FE-35, INV-PS-05);
 //! - IOW refusal (110) and air-blower capacity refusal (111);
@@ -10,11 +10,12 @@ mod fcc_support;
 
 use fcc_support::atomic_weights;
 use forl_stream::{AtomicWeights, ElementInventory, InventoryError};
+use forl_thermo_bridge::gas::GasData;
 use forl_types::Digest32;
 use forl_unitops::fcc::{
     DH_C_TO_CO_MJ_KG, DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, ElementInventoryUmol, FccError,
-    FccL1Card, FccStepInput, RegeneratorMode, delta_base_yield, integrate_four_lump_rk4,
-    subpart_y_eq_y8_co2_tonnes,
+    FccL1Card, FccStepInput, FccStepOutput, RegeneratorMode, RiserContact, RiserFeed,
+    delta_base_yield, subpart_y_eq_y8_co2_tonnes,
 };
 
 fn exact_mass(elements: ElementInventoryUmol, weights: &AtomicWeights) -> i128 {
@@ -43,7 +44,8 @@ fn nominal_input() -> FccStepInput {
         steam_kg_s: 2.0,
         steam_inlet_k: 473.15,
         rot_k: 798.15, // 525 °C
-        residence_s: 3.0,
+        oil_inlet_k: 494.0,
+        contact: RiserContact::Seconds(3.0),
         air_inlet_k: 423.15,
         cat_cooler_kw: 0.0,
         step_seconds: 1.0,
@@ -55,6 +57,25 @@ fn nominal_input() -> FccStepInput {
         s_to_coke_frac: 0.15,
         n_to_coke_frac: 0.35,
     }
+}
+
+fn riser_feed(input: &FccStepInput, out: &FccStepOutput) -> RiserFeed {
+    RiserFeed {
+        oil_kg_s: out.oil_feed_kg_s,
+        oil_k: input.oil_inlet_k,
+        steam_kg_s: input.steam_kg_s,
+        steam_k: input.steam_inlet_k,
+        contact: input.contact,
+    }
+}
+
+/// The riser run again at the solved circulation and regenerator temperature.
+fn replay(card: &FccL1Card, input: &FccStepInput, out: &FccStepOutput) {
+    let riser = card
+        .riser(&riser_feed(input, out), out.cat_to_oil, out.regen_temp_k)
+        .unwrap();
+    assert_eq!(riser.yields, out.yields);
+    assert!((riser.temperature_k - input.rot_k).abs() < 1e-8);
 }
 
 #[test]
@@ -131,30 +152,29 @@ fn fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn() {
     assert_eq!(err.refusal_code(), Some(111));
     assert!(matches!(err, FccError::CapacityExceeded { .. }));
 
-    // At three seconds, honest heteroatom coke mass leaves the partial-burn
-    // point below its temperature limit. It must not be rescued by changing
-    // coke composition after solving the heat balance.
-    let mut partial_card = card.clone();
-    partial_card.mode = RegeneratorMode::PartialBurn {
-        co_to_co2_ratio: 0.25,
-    };
+    // Longer contact cokes more, and full burn then overheats the regenerator.
+    let mut long = nominal_input();
+    long.contact = RiserContact::Seconds(5.0);
     assert!(matches!(
-        partial_card.solve(&nominal_input(), &weights),
+        card.solve(&long, &weights),
         Err(FccError::OutsideEnvelopeOrIow { .. })
     ));
 
-    // Four seconds is an explicit feasible operating choice. At this shared
-    // residence time partial burn emits more CO and runs cooler than full burn.
-    let mut input = nominal_input();
-    input.residence_s = 4.0;
-    let full_out = card.solve(&input, &weights).unwrap();
-    let partial_out = partial_card.solve(&input, &weights).unwrap();
+    // At one operating point partial burn emits more CO and runs cooler than full burn.
+    let partial_card = FccL1Card {
+        mode: RegeneratorMode::PartialBurn {
+            co_to_co2_ratio: 0.25,
+        },
+        ..card.clone()
+    };
+    let full_out = card.solve(&nominal_input(), &weights).unwrap();
+    let partial_out = partial_card.solve(&nominal_input(), &weights).unwrap();
     assert!(partial_out.flue_gas.co > full_out.flue_gas.co * 20);
     assert!(partial_out.regen_temp_k < full_out.regen_temp_k);
 }
 
 #[test]
-fn pinned_oracles_o_10_and_o_27_and_rk4_monotonicity() {
+fn pinned_oracles_o_10_and_o_27_and_severity() {
     // O-10 (Jechura delta-base): base 8.1, d(Kw)=1.0 @ 1.0, d(API)=3.6 @ 0.5 -> 10.9.
     let y = delta_base_yield(8.1, &[(1.0, 1.0), (3.6, 0.5)]);
     assert!((y - 10.9).abs() < 1e-12, "O-10 expected 10.9, got {y}");
@@ -167,15 +187,17 @@ fn pinned_oracles_o_10_and_o_27_and_rk4_monotonicity() {
     );
     assert_eq!(co2_t.round() as u64, 251_607);
 
-    // Higher ROT increases conversion (lower unconverted VGO) at fixed delta coke.
-    let kin = FccL1Card::default().kinetics;
-    let y_low = integrate_four_lump_rk4(&kin, 780.0, 3.0, 0.008);
-    let y_high = integrate_four_lump_rk4(&kin, 810.0, 3.0, 0.008);
-    assert!(y_high.unconverted_vgo < y_low.unconverted_vgo);
-
-    // Regression: NaN inputs never bypass IOW/validation; 100% sulfur-to-coke leaves zero hc_s.
+    // A hotter riser outlet cracks more of the gas oil.
     let card = FccL1Card::default();
     let weights = atomic_weights();
+    let unconverted = |rot_k| {
+        let mut input = nominal_input();
+        input.rot_k = rot_k;
+        card.solve(&input, &weights).unwrap().yields.unconverted_vgo
+    };
+    assert!(unconverted(803.15) < unconverted(788.15));
+
+    // Regression: NaN inputs never bypass IOW/validation; 100% sulfur-to-coke leaves zero hc_s.
     let mut nan_rot = nominal_input();
     nan_rot.rot_k = f64::NAN;
     assert!(matches!(
@@ -346,8 +368,7 @@ fn realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat() 
             mode,
             ..FccL1Card::default()
         };
-        let mut input = nominal_input();
-        input.residence_s = 4.0;
+        let input = nominal_input();
         let out = card.solve(&input, &weights).unwrap();
         let coke_mass = exact_mass(out.burned_coke, &weights);
         assert_eq!(out.coke_mass_fg, coke_mass);
@@ -378,12 +399,11 @@ fn realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat() 
         assert!(mass_loss >= 0 && mass_loss < grain_bound);
         assert_eq!(out.coke_mass_residual_fg, mass_loss as f64);
         assert!(out.coke_mass_quantization_bound_fg >= grain_bound as f64);
-        let loading_coke_rate = out.cat_circulation_kg_s * out.delta_coke_wt_frac;
-        let coupling_error = (out.coke_burn_kg_s - loading_coke_rate).abs();
-        let coupling_limit = out.coke_mass_quantization_bound_fg / 1e18 / input.step_seconds
-            + 32.0 * f64::EPSILON * out.coke_burn_kg_s.abs().max(loading_coke_rate.abs());
-        assert_eq!(out.coke_coupling_residual_kg_s, coupling_error);
-        assert!(coupling_error <= coupling_limit);
+        within_solve_tolerance(
+            out.coke_burn_kg_s,
+            out.cat_circulation_kg_s * out.delta_coke_wt_frac,
+            1e-12,
+        );
 
         let carbon_to_co2 = exact_mass(
             ElementInventoryUmol {
@@ -479,19 +499,15 @@ fn oxygen_weights_and_impossible_coke_composition_cannot_be_ignored() {
 fn invalid_kinetics_and_air_composition_are_rejected_before_solving() {
     let weights = atomic_weights();
     for value in [f64::NAN, f64::INFINITY, -1.0] {
-        for field in 0..10 {
+        for field in 0..17 {
             let mut card = FccL1Card::default();
+            let k = &mut card.kinetics;
             match field {
-                0 => card.kinetics.k12_0 = value,
-                1 => card.kinetics.k13_0 = value,
-                2 => card.kinetics.k14_0 = value,
-                3 => card.kinetics.k23_0 = value,
-                4 => card.kinetics.k24_0 = value,
-                5 => card.kinetics.e12_j_mol = value,
-                6 => card.kinetics.e13_j_mol = value,
-                7 => card.kinetics.e14_j_mol = value,
-                8 => card.kinetics.e23_j_mol = value,
-                _ => card.kinetics.e24_j_mol = value,
+                0..5 => k.frequency_per_s[field] = value,
+                5..10 => k.activation_j_mol[field - 5] = value,
+                10..15 => k.heat_kj_kg[field - 10] = value,
+                15 => k.activity = value,
+                _ => k.coke = value,
             }
             assert!(matches!(
                 card.solve(&nominal_input(), &weights),
@@ -529,11 +545,6 @@ fn material_coke_mass_heat_and_air_are_one_coupled_burn() {
         (mass - out.oil_feed_kg_s * out.yields.coke * input.step_seconds).abs() < 2e-8,
         "kinetic coke and actual element mass diverged"
     );
-    let loading_coke = out.cat_circulation_kg_s * out.delta_coke_wt_frac;
-    let coupling_limit = out.coke_mass_quantization_bound_fg / 1e18 / input.step_seconds
-        + 32.0 * f64::EPSILON * loading_coke.abs().max(out.coke_burn_kg_s.abs());
-    assert!((loading_coke - out.coke_burn_kg_s).abs() <= coupling_limit);
-
     let flue = out.flue_gas;
     let expected_heat = (flue.co2 as f64 * 12.011e-9 * 32_760.0
         + flue.co as f64 * 12.011e-9 * 9_200.0
@@ -545,19 +556,116 @@ fn material_coke_mass_heat_and_air_are_one_coupled_burn() {
     let expected_air = oxygen as f64 * 31.998e-9 / input.step_seconds / 0.232;
     assert!((out.air_required_kg_s - expected_air).abs() < 1e-12);
 
-    let removed = expected_air * card.cp_air_kj_kg_k * (out.regen_temp_k - input.air_inlet_k)
-        + out.oil_feed_kg_s * card.oil_heat_demand_kj_kg
-        + input.steam_kg_s * card.cp_steam_kj_kg_k * (input.rot_k - input.steam_inlet_k)
+    let gas = GasData::gri30().unwrap();
+    let warming = |kelvin: f64, species: &[(&str, f64)]| {
+        (gas.enthalpy_j(kelvin, species).unwrap() - gas.enthalpy_j(300.0, species).unwrap())
+            / 1_000.0
+            / input.step_seconds
+    };
+    let mol = |umol: i128| umol as f64 * 1e-6;
+    let nitrogen = expected_air * input.step_seconds * 0.768 / 0.028_014;
+    let hot = [
+        ("CO2", mol(flue.co2 + flue.so2)),
+        ("CO", mol(flue.co)),
+        ("H2O", mol(flue.h2o)),
+        ("O2", mol(flue.o2_excess)),
+        ("N2", mol(flue.n2_from_coke) + nitrogen),
+    ];
+    let removed = warming(out.regen_temp_k, &hot)
+        - warming(input.air_inlet_k, &[("O2", mol(oxygen)), ("N2", nitrogen)])
+        - out.coke_burn_kg_s * card.cp_coke_kj_kg_k * (input.rot_k - 300.0)
+        + out.cat_circulation_kg_s * card.cp_cat_kj_kg_k * (out.regen_temp_k - input.rot_k)
         + input.cat_cooler_kw
         + card.regen_heat_loss_kw;
     assert!((removed - expected_heat).abs() / expected_heat < card.heat_balance_tol_rel);
-    let yields = integrate_four_lump_rk4(
-        &card.kinetics,
-        input.rot_k,
-        input.residence_s,
-        out.delta_coke_wt_frac,
+    replay(&card, &input, &out);
+}
+
+/// Riser outlet 500 to 540 °C as in plan §17.3, over wide ranges of contact, feed preheat and steam and both ways to burn.
+/// The regenerator and circulation limits are off, so that no failure to converge can hide behind a refusal. One refusal is
+/// right: when half the carbon leaves as CO, a short contact makes too little coke to heat the oil.
+#[test]
+fn the_coupled_solve_converges_over_the_operating_box() {
+    let weights = atomic_weights();
+    let mut solved = 0;
+    let mut inside = 0;
+    let mut cold = 0;
+    for mode in [
+        RegeneratorMode::FullBurn {
+            co_to_co2_ratio: 0.005,
+            excess_o2_frac: 0.02,
+        },
+        RegeneratorMode::PartialBurn {
+            co_to_co2_ratio: 0.25,
+        },
+        RegeneratorMode::PartialBurn {
+            co_to_co2_ratio: 1.0,
+        },
+    ] {
+        let limits = FccL1Card::default();
+        let card = FccL1Card {
+            mode,
+            rot_min_k: 773.15,
+            rot_max_k: 813.15,
+            t_rg_min_k: 800.0,
+            t_rg_max_k: 1_250.0,
+            max_cat_to_oil: 100.0,
+            air_blower_max_kg_s: 1_000.0,
+            ..limits.clone()
+        };
+        for rot_k in [773.15, 783.15, 793.15, 803.15, 813.15] {
+            for seconds in [2.0, 2.5, 3.0, 3.5, 4.0] {
+                for oil_inlet_k in [450.0, 500.0, 550.0, 600.0, 650.0] {
+                    for steam_kg_s in [0.0, 2.0, 4.0] {
+                        let input = FccStepInput {
+                            rot_k,
+                            contact: RiserContact::Seconds(seconds),
+                            oil_inlet_k,
+                            steam_kg_s,
+                            ..nominal_input()
+                        };
+                        let out = match card.solve(&input, &weights) {
+                            Ok(out) => out,
+                            Err(error) => {
+                                let at = format!(
+                                    "{mode:?} {rot_k} K {seconds} s {oil_inlet_k} K {steam_kg_s} kg/s: {error:?}"
+                                );
+                                assert_eq!(mode.co_fraction(), 0.5, "{at}");
+                                assert!(seconds < 2.5, "{at}");
+                                assert!(matches!(error, FccError::HeatInfeasible { .. }), "{at}");
+                                assert_eq!(error.refusal_code(), Some(108));
+                                cold += 1;
+                                continue;
+                            }
+                        };
+                        assert!(out.heat_residual_rel <= card.heat_balance_tol_rel);
+                        assert_eq!(
+                            out.hydrocarbon_products.add(out.flue_gas.elements()),
+                            ElementInventoryUmol {
+                                c: input.feed_c_umol,
+                                h: input.feed_h_umol,
+                                s: input.feed_s_umol,
+                                n: input.feed_n_umol,
+                                o: 2 * out.flue_gas.air_o2_in,
+                            }
+                        );
+                        replay(&card, &input, &out);
+                        solved += 1;
+                        inside += usize::from(
+                            (limits.t_rg_min_k..=limits.t_rg_max_k).contains(&out.regen_temp_k)
+                                && out.cat_to_oil <= limits.max_cat_to_oil,
+                        );
+                    }
+                }
+            }
+        }
+    }
+    println!(
+        "{solved} operating points solved, {inside} of them within the card's own limits; {cold} cannot heat themselves"
     );
-    assert_eq!(yields, out.yields);
+    assert_eq!(solved + cold, 1_125);
+    assert!(cold < 30);
+    assert!(inside > solved / 4);
 }
 
 #[test]
@@ -583,41 +691,38 @@ fn missing_atoms_cannot_supply_phantom_heat() {
 fn infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root() {
     let card = FccL1Card::default();
     let weights = atomic_weights();
-    for (residence_s, expected_temperature) in [(3.0, 950.0..970.0), (4.0, 995.0..1010.0)] {
-        let mut input = nominal_input();
-        input.feed_h_umol = 128_000_000;
-        input.residence_s = residence_s;
-        // At three seconds, the low-temperature endpoint requires too much H,
-        // while the root near 959 K is feasible. At four seconds, even the
-        // fixed 0.007 loading guess requires too much H; a kinetic predictor
-        // must let the actual-material solve reach the feasible root near 1003 K.
-        let out = card
-            .solve(&input, &weights)
-            .expect("search the feasible trial domain");
-        assert!(expected_temperature.contains(&out.regen_temp_k));
-        assert!(out.burned_coke.h <= input.feed_h_umol);
-        assert!(out.hydrocarbon_products.h >= 0);
-        assert!(out.heat_residual_rel <= card.heat_balance_tol_rel);
-        let exact_mass_fg = out.burned_coke.mass_fg(&weights).unwrap();
-        assert!((out.coke_burn_kg_s - exact_mass_fg as f64 / 1e18).abs() < 1e-12);
-        assert_eq!(
-            out.hydrocarbon_products.add(out.flue_gas.elements()),
-            ElementInventoryUmol {
-                c: input.feed_c_umol,
-                h: input.feed_h_umol,
-                s: input.feed_s_umol,
-                n: input.feed_n_umol,
-                o: 2 * out.flue_gas.air_o2_in,
-            }
-        );
-        let replay = integrate_four_lump_rk4(
-            &card.kinetics,
-            input.rot_k,
-            input.residence_s,
-            out.delta_coke_wt_frac,
-        );
-        assert_eq!(replay, out.yields);
-    }
+    let mut input = nominal_input();
+    input.feed_h_umol = 128_000_000;
+    let out = card
+        .solve(&input, &weights)
+        .expect("search the feasible trial domain");
+    // A separate Python solve of the same equations by bisection gives 975.98 K and a catalyst-to-oil ratio of 6.104.
+    assert!((out.regen_temp_k - 975.98).abs() < 0.05, "{out:?}");
+    assert!((out.cat_to_oil - 6.104).abs() < 0.005, "{out:?}");
+    // At the cool end of the search it gives a ratio of 23.8. That much catalyst makes coke with more hydrogen than the
+    // feed holds, so the search must pass over trials that are impossible.
+    let cool = card
+        .riser(&riser_feed(&input, &out), 23.8, input.rot_k + 50.0)
+        .unwrap();
+    assert!((cool.temperature_k - input.rot_k).abs() < 0.5);
+    let feed_hydrogen_kg_s = input.feed_h_umol as f64 * 1.008e-9;
+    let coke_hydrogen_kg_s = cool.yields.coke * out.oil_feed_kg_s * card.coke_h_mass_frac;
+    assert!(coke_hydrogen_kg_s > 1.4 * feed_hydrogen_kg_s);
+    assert!(out.burned_coke.h <= input.feed_h_umol);
+    assert!(out.heat_residual_rel <= card.heat_balance_tol_rel);
+    let exact_mass_fg = out.burned_coke.mass_fg(&weights).unwrap();
+    assert!((out.coke_burn_kg_s - exact_mass_fg as f64 / 1e18).abs() < 1e-12);
+    assert_eq!(
+        out.hydrocarbon_products.add(out.flue_gas.elements()),
+        ElementInventoryUmol {
+            c: input.feed_c_umol,
+            h: input.feed_h_umol,
+            s: input.feed_s_umol,
+            n: input.feed_n_umol,
+            o: 2 * out.flue_gas.air_o2_in,
+        }
+    );
+    replay(&card, &input, &out);
 }
 
 #[test]
@@ -636,23 +741,9 @@ fn air_capacity_uses_the_same_oxygen_that_leaves_in_flue_species() {
 }
 
 #[test]
-fn invalid_kinetics_and_kelvin_limits_refuse() {
+fn impossible_limits_rates_and_inlets_refuse() {
     let input = nominal_input();
     let weights = atomic_weights();
-    for bad in [f64::NAN, f64::INFINITY, -1.0] {
-        let mut card = FccL1Card::default();
-        card.kinetics.k14_0 = bad;
-        assert!(matches!(
-            card.solve(&input, &weights),
-            Err(FccError::InvalidCard { .. })
-        ));
-        let mut card = FccL1Card::default();
-        card.kinetics.e14_j_mol = bad;
-        assert!(matches!(
-            card.solve(&input, &weights),
-            Err(FccError::InvalidCard { .. })
-        ));
-    }
     let card = FccL1Card {
         t_rg_min_k: -1.0,
         ..FccL1Card::default()
@@ -662,10 +753,49 @@ fn invalid_kinetics_and_kelvin_limits_refuse() {
         Err(FccError::InvalidCard { .. })
     ));
     let mut card = FccL1Card::default();
-    card.kinetics.k14_0 = f64::MAX;
-    card.kinetics.e14_j_mol = 0.0;
+    card.kinetics.frequency_per_s[2] = f64::MAX;
+    card.kinetics.activation_j_mol[2] = 0.0;
     assert!(matches!(
         card.solve(&input, &weights),
         Err(FccError::HeatBalanceUnconverged)
     ));
+    let card = FccL1Card::default();
+    let pipe = |diameter_m| RiserContact::Pipe {
+        diameter_m,
+        height_m: 33.0,
+        pressure_pa: 180_000.0,
+    };
+    for (oil_inlet_k, contact) in [
+        // Above its boiling point the feed is no liquid.
+        (card.oil_vaporization_k + 1.0, input.contact),
+        (494.0, RiserContact::Seconds(0.0)),
+        (494.0, pipe(f64::NAN)),
+        (494.0, pipe(-0.8)),
+    ] {
+        let input = FccStepInput {
+            oil_inlet_k,
+            contact,
+            ..input.clone()
+        };
+        assert!(matches!(
+            card.solve(&input, &weights),
+            Err(FccError::InvalidCard { .. })
+        ));
+    }
+
+    // FrankenSim's gas data begin at 300 K, and no regenerator stands 1250 K.
+    let cold_air = FccStepInput {
+        air_inlet_k: 290.0,
+        ..input.clone()
+    };
+    let error = card.solve(&cold_air, &weights).unwrap_err();
+    assert!(matches!(error, FccError::GasData { .. }), "{error}");
+    assert_eq!(error.refusal_code(), Some(106));
+    let too_long = FccStepInput {
+        contact: RiserContact::Seconds(12.0),
+        ..input.clone()
+    };
+    let error = card.solve(&too_long, &weights).unwrap_err();
+    assert!(error.to_string().ends_with("above 1250 K"), "{error}");
+    assert_eq!(error.refusal_code(), Some(110));
 }

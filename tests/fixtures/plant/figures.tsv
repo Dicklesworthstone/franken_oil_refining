@@ -179,3 +179,47 @@ cracker/ali-rohani-4	coke	5.83	wt% feed	measured	ali-rohani-2010	4
 cracker/ali-rohani-4	outlet_temperature	795.00	K	measured	ali-rohani-2010	4
 cracker/ali-rohani	riser_diameter	0.8	m	design	ali-rohani-2010	3
 cracker/ali-rohani	riser_height	33	m	design	ali-rohani-2010	3
+cracker/ali-rohani	gas_oil_molar_mass	333.0	kg/kmol	correlation	ali-rohani-2010	3
+cracker/ali-rohani	gasoline_molar_mass	106.7	kg/kmol	correlation	ali-rohani-2010	3
+cracker/ali-rohani	gas_molar_mass	40.0	kg/kmol	correlation	ali-rohani-2010	3
+cracker/ali-rohani	steam_molar_mass	18.0	kg/kmol	correlation	ali-rohani-2010	3
+cracker/ali-rohani	oil_vapor_heat_capacity	3.300	kJ/kg/K	correlation	ali-rohani-2010	3
+cracker/ali-rohani	steam_heat_capacity	1.900	kJ/kg/K	correlation	ali-rohani-2010	3
+cracker/ali-rohani	coke_heat_capacity	1.087	kJ/kg/K	correlation	ali-rohani-2010	3
+cracker/ali-rohani	vaporization_temperature	698	K	correlation	ali-rohani-2010	3
+cracker/ali-rohani	vaporization_heat	190	kJ/kg	correlation	ali-rohani-2010	3
+cracker/ali-rohani	gas_viscosity	1.4	1e-5 Pa s	correlation	ali-rohani-2010	3
+cracker/ali-rohani	oil_liquid_heat_capacity	2.67	kJ/kg/K	correlation	sharma-2011	34
+cracker/ali-rohani	catalyst_heat_capacity	1.15	kJ/kg/K	correlation	sharma-2011	34
+cracker/ali-rohani-1	authors_gasoline	42.19	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-1	authors_coke	5.31	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-1	authors_outlet_temperature	807.50	K	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-2	authors_gasoline	40.47	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-2	authors_coke	5.71	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-2	authors_outlet_temperature	760.00	K	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-3	authors_gasoline	39.01	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-3	authors_coke	5.95	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-3	authors_outlet_temperature	774.00	K	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-4	authors_gasoline	37.61	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-4	authors_coke	6.55	wt% feed	simulated by the authors	ali-rohani-2010	4
+cracker/ali-rohani-4	authors_outlet_temperature	764.00	K	simulated by the authors	ali-rohani-2010	4
+cracker/han-chung	gas_oil_to_gasoline_frequency	1457.50	1/s	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_gasoline_activation	57,359	J/mol	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_gasoline_heat	195	kJ/kg	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_gas_frequency	127.59	1/s	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_gas_activation	52,754	J/mol	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_gas_heat	670	kJ/kg	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_coke_frequency	1.98	1/s	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_coke_activation	31,820	J/mol	correlation	john-2018	51
+cracker/han-chung	gas_oil_to_coke_heat	745	kJ/kg	correlation	john-2018	51
+cracker/han-chung	gasoline_to_gas_frequency	256.81	1/s	correlation	john-2018	51
+cracker/han-chung	gasoline_to_gas_activation	65,733	J/mol	correlation	john-2018	51
+cracker/han-chung	gasoline_to_gas_heat	530	kJ/kg	correlation	john-2018	51
+cracker/han-chung	gasoline_to_coke_frequency	6.29e-4	1/s	correlation	john-2018	51
+cracker/han-chung	gasoline_to_coke_activation	66,570	J/mol	correlation	john-2018	51
+cracker/han-chung	gasoline_to_coke_heat	690	kJ/kg	correlation	john-2018	51
+cracker/han-chung	particle_diameter	0.00007	m	correlation	john-2018	50
+cracker/han-chung	particle_density	1410	kg/m3	correlation	john-2018	50
+cracker/slip	inverse_froude	5.6	-	correlation	selalame-2023	18
+cracker/slip	settling_factor	0.47	-	correlation	selalame-2023	18
+cracker/slip	settling_exponent	0.41	-	correlation	selalame-2023	18

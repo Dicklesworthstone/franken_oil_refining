@@ -16,7 +16,7 @@
 //! This boundary is not qualification of the reduced C/H heating-value law,
 //! steam phase equilibrium, branch continuity, or catalyst dynamics.
 
-use super::{FccError, FccL1Card, FccStepInput, FccStepOutput, RegeneratorMode};
+use super::{FccError, FccL1Card, FccStepInput, FccStepOutput, RegeneratorMode, RiserContact};
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelEvaluation, KernelOutput, KernelSpec,
@@ -49,7 +49,8 @@ pub struct FccSpecies {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FccOperation {
     pub rot_k: f64,
-    pub residence_s: f64,
+    pub oil_inlet_k: f64,
+    pub contact: RiserContact,
     pub air_inlet_k: f64,
     pub steam_inlet_k: f64,
     pub cat_cooler_kw: f64,
@@ -229,7 +230,7 @@ impl<'a> FccKernel<'a> {
         let op = operation;
         if ![
             op.rot_k,
-            op.residence_s,
+            op.oil_inlet_k,
             op.air_inlet_k,
             op.steam_inlet_k,
             op.product_pressure_pa,
@@ -237,6 +238,7 @@ impl<'a> FccKernel<'a> {
         ]
         .into_iter()
         .all(positive)
+            || !op.contact.valid()
             || !op.cat_cooler_kw.is_finite()
             || op.cat_cooler_kw < 0.0
             || !op.s_to_coke_frac.is_finite()
@@ -304,7 +306,7 @@ impl<'a> FccKernel<'a> {
         encode_model(&model, &mut parameters);
         for value in [
             op.rot_k,
-            op.residence_s,
+            op.oil_inlet_k,
             op.air_inlet_k,
             op.steam_inlet_k,
             op.cat_cooler_kw,
@@ -312,7 +314,10 @@ impl<'a> FccKernel<'a> {
             op.n_to_coke_frac,
             op.product_pressure_pa,
             op.flue_pressure_pa,
-        ] {
+        ]
+        .into_iter()
+        .chain(op.contact.values())
+        {
             parameters.field(&value.to_bits().to_le_bytes());
         }
         for value in op.heat_duty_j {
@@ -418,11 +423,22 @@ impl<'a> FccKernel<'a> {
             .map_err(Inventory)?;
         let steam_kg_s = (steam_mass_fg as f64 / 1.0e18) / seconds;
         let op = self.operation;
-        // Temperature covariates used by the reduced heat balance must agree
-        // with the actual supplied air/steam enthalpies on the same reference.
-        for (inlet, temperature, pressure) in [
-            (1, op.air_inlet_k, op.flue_pressure_pa),
-            (2, op.steam_inlet_k, op.product_pressure_pa),
+        // Temperatures used by the reduced heat balance must agree with the
+        // enthalpies actually supplied, on the same reference.
+        for (inlet, temperature, pressure, phase) in [
+            (
+                0,
+                op.oil_inlet_k,
+                op.product_pressure_pa,
+                CaloricPhase::Liquid,
+            ),
+            (1, op.air_inlet_k, op.flue_pressure_pa, CaloricPhase::Vapor),
+            (
+                2,
+                op.steam_inlet_k,
+                op.product_pressure_pa,
+                CaloricPhase::Vapor,
+            ),
         ] {
             let expected_j = self
                 .caloric
@@ -432,7 +448,7 @@ impl<'a> FccKernel<'a> {
                     self.weights,
                     temperature,
                     pressure,
-                    CaloricPhase::Vapor,
+                    phase,
                 )
                 .map_err(Caloric)?
                 .enthalpy
@@ -459,7 +475,8 @@ impl<'a> FccKernel<'a> {
                     steam_kg_s,
                     steam_inlet_k: op.steam_inlet_k,
                     rot_k: op.rot_k,
-                    residence_s: op.residence_s,
+                    oil_inlet_k: op.oil_inlet_k,
+                    contact: op.contact,
                     air_inlet_k: op.air_inlet_k,
                     cat_cooler_kw: op.cat_cooler_kw,
                     step_seconds: seconds,
@@ -881,23 +898,19 @@ fn reaction_card(
 
 fn encode_model(model: &FccL1Card, out: &mut Encoder) {
     let k = model.kinetics;
+    for value in [k.frequency_per_s, k.activation_j_mol, k.heat_kj_kg].as_flattened() {
+        out.field(&value.to_bits().to_le_bytes());
+    }
     for value in [
-        k.k12_0,
-        k.k13_0,
-        k.k14_0,
-        k.k23_0,
-        k.k24_0,
-        k.e12_j_mol,
-        k.e13_j_mol,
-        k.e14_j_mol,
-        k.e23_j_mol,
-        k.e24_j_mol,
-        k.decay_kc,
         k.activity,
+        k.coke,
         model.cp_cat_kj_kg_k,
-        model.cp_air_kj_kg_k,
+        model.cp_coke_kj_kg_k,
         model.cp_steam_kj_kg_k,
-        model.oil_heat_demand_kj_kg,
+        model.cp_oil_liquid_kj_kg_k,
+        model.cp_oil_vapor_kj_kg_k,
+        model.oil_vaporization_k,
+        model.oil_vaporization_kj_kg,
         model.coke_h_mass_frac,
         model.regen_heat_loss_kw,
         model.rot_min_k,

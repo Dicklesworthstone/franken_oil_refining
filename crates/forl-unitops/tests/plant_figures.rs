@@ -25,11 +25,14 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
             "{id}"
         );
         assert!(address.starts_with("https://"), "{id}: {address}");
-        assert!(bytes.parse::<u64>().is_ok_and(|n| n > 0), "{id}: {bytes}");
-        assert!(
-            sha256.len() == 64 && sha256.bytes().all(|b| b.is_ascii_hexdigit()),
-            "{id}: {sha256}"
-        );
+        // An archive that prints the time of the download into the document never serves the same bytes twice.
+        if [bytes, sha256] != [&"varies", &"varies"] {
+            assert!(bytes.parse::<u64>().is_ok_and(|n| n > 0), "{id}: {bytes}");
+            assert!(
+                sha256.len() == 64 && sha256.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{id}: {sha256}"
+            );
+        }
     }
 
     let figures = plant::figures();

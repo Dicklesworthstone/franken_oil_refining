@@ -37,7 +37,8 @@ Three rules go with the levels:
 |---|---|---|---|
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors | A coker that the authors did not use |
 | Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
-| Catalytic cracker | 0 | The rate equations are published (Lee, Chen, Huang and Pan 1989), but the constants were tuned by hand. At four operating points of a real unit they give about 10 wt% too much gasoline at 3 s | An adiabatic riser with published constants and two factors for the unit, fitted at some points and scored at the others (RC-33.2) |
+| Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off | A second plant |
+| Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 12 to 128 K hotter than the plant, whose paper does not say how it burned | A plant that prints its flue gas |
 | Catalytic reformer | 1 | The Smith (1959) constants match the publication | Feed, temperatures and yields of a Persian Gulf unit (RC-33.4) |
 | Hydrotreater | 0 | Supplied constants | Eight days of a diesel unit at Petromidia (RC-33.3) |
 | Amine absorber and regenerator | 0 | Supplied equilibrium line and steam demand | A South Pars absorber and a refinery regenerator (RC-33.3) |
@@ -55,7 +56,7 @@ to one revision.
 
 | FrankenSim crate | Used for | State |
 |---|---|---|
-| `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for reforming and shift | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
+| `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for reforming, shift and the cracker's regenerator | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
 | `fs-porous` | Catalyst beds of the hydrotreater and reformer | Next |
 | `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes, exchangers, and the heating and quenching of coke drums | Next |
@@ -95,7 +96,7 @@ that file, and it shows the level. A number from level 0 is shown as invented.
 |---|---|
 | The coker card `card:coker:l1:volk@1.0.0` | Removed on 2026-12-22. Its formula carried the name of a publication that does not contain it. On that publication's three refineries it missed by 10.7 wt% liquid, 8.0 coke and 2.8 gas on average |
 | Equilibrium constants typed into the reformer tests | Kept there as arithmetic fixtures only. New cards take them from the gas data |
-| The cracker constants in `FourLumpKinetics::default` | Still in use, and wrong. RC-33.2 replaces them |
+| The cracker card `card:fcc:l1:four-lump@1.0.0` | Removed on 2026-12-22. Its constants were tuned by hand, its riser had one temperature, and its oil always took 1,350 kJ/kg. At the four plant points it made about 10 wt% too much gasoline |
 | Examples and contract text whose numbers carry no label | RC-33.8 labels each one published, fitted or invented |
 
 ## 8. Work items

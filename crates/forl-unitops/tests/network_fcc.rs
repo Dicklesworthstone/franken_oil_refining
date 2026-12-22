@@ -8,7 +8,7 @@ use forl_balance::energy::EnergyStep;
 use forl_balance::guard::ScheduledStep;
 use forl_balance::unit_step::{UnitStep, UnitStepError, UnitStepReceipt, audit_unit_step};
 use forl_unitops::fcc::network::{FccKernel, FccKernelError, FccOperation, FccSpecies};
-use forl_unitops::fcc::{FccL1Card, RegeneratorMode};
+use forl_unitops::fcc::{FccL1Card, RegeneratorMode, RiserContact};
 use forl_unitops::network::*;
 use material::*;
 
@@ -28,7 +28,8 @@ fn species() -> FccSpecies {
 fn operation() -> FccOperation {
     FccOperation {
         rot_k: 798.15,
-        residence_s: 4.0,
+        oil_inlet_k: 494.0,
+        contact: RiserContact::Seconds(3.0),
         air_inlet_k: 423.15,
         steam_inlet_k: 473.15,
         cat_cooler_kw: 0.0,
@@ -56,7 +57,7 @@ fn kernel(m: &Materials, model: FccL1Card, op: FccOperation) -> FccKernel<'_> {
 
 fn inputs(m: &Materials) -> Vec<ProcessStream> {
     vec![
-        m.inlet(m.feed(), 650.0),
+        m.inlet(m.feed(), 494.0),
         m.inlet(m.air(NOMINAL_OXYGEN_UMOL, NOMINAL_NITROGEN_UMOL), 423.15),
         m.inlet(m.steam(), 473.15),
     ]
@@ -342,7 +343,7 @@ fn the_same_rates_over_two_seconds_preserve_the_operating_point() {
     let a = run(&m, &k, &feed).unwrap();
     let doubled: Vec<_> = feed
         .iter()
-        .zip([650.0, 423.15, 473.15])
+        .zip([494.0, 423.15, 473.15])
         .map(|(flow, temperature)| {
             m.inlet(
                 StreamInventory::mix(&m.layout, &[flow.inventory.clone(), flow.inventory.clone()])
@@ -431,7 +432,7 @@ fn air_composition_is_derived_and_model_operation_and_calorics_are_bound() {
     assert!(diluted.air_oxygen_mass_fraction < base.air_oxygen_mass_fraction);
     assert_ne!(diluted.model.regen_temp_k, base.model.regen_temp_k);
     let altered_model = FccL1Card {
-        oil_heat_demand_kj_kg: 1_351.0,
+        oil_vaporization_kj_kg: 191.0,
         ..FccL1Card::default()
     };
     assert_ne!(
@@ -680,7 +681,6 @@ fn interval_subdivision_cannot_erase_a_positive_mandatory_cooling_service() {
         ..FccL1Card::default()
     };
     let mut op = operation();
-    op.residence_s = 3.0;
     op.heat_duty_j = [-1_000_000_000, 1_000_000_000];
     op.caloric_correction_limit_w = 1_000_000_000;
     let k = kernel(&m, model, op);
@@ -709,7 +709,7 @@ fn interval_subdivision_cannot_erase_a_positive_mandatory_cooling_service() {
     }
     let aggregate: Vec<_> = feed
         .iter()
-        .zip([650.0, 423.15, 473.15])
+        .zip([494.0, 423.15, 473.15])
         .map(|(flow, temperature)| {
             m.inlet(
                 StreamInventory::mix(&m.layout, &vec![flow.inventory.clone(); 5]).unwrap(),

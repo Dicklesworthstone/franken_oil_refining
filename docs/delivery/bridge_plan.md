@@ -439,20 +439,21 @@ are estimates, not measurements.
 ### G21 The plant is invented, and some of it wore a published name
 - **Now:** most unit constants were chosen to look right. Of the first four cards that name a publication, two did not carry it.
   The coker's formula was not in the report it cited, and missed that report's three refineries by 10.7 wt% liquid. The cracker's
-  constants were tuned by hand and credited to the wrong authors; they give about 10 wt% more gasoline than a working unit.
+  constants were tuned by hand and credited to the wrong authors; they gave about 10 wt% more gasoline than a working unit.
 - **Target:** the owner's request of 2026-12-22: a far more ambitious twin, with physics from FrankenSim, data from real plants,
   correct 3D scenes and behaviour, all documented, and no older version left to confuse a reader.
 - **Success:** three units predict plant points that did not set them, with the error stated; every other number is labelled
   published, fitted or invented; an outsider repeats the claims.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
-  FrankenSim's gas data (a working plant is 20 K from it), and 180 plant figures from 8 papers, each found on its page by a script.
+  FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points it was not fitted on (RC-33.2),
+  and 224 plant figures from 11 papers, each found on its page by a script.
 - **Plan:** `docs/twin.md` is the one description. RC-33.1 compares every named model with its publication. RC-33.2 to .4 do
   the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
   writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
   statistics, RC-33.10 links more of FrankenSim, and RC-33.11 is the outside check.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
-  cracker by 10 to 16 wt% gasoline too much and by about 20 too little. Fitting two factors on one operating point brought the
-  other three within about 6. So each unit needs a plant to fit and other points to be judged on.
+  cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
+  three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.
 - **Depends on:** nothing, except RC-33.9 (the seal). **Size:** XL. **Serves:** GOAL-02, 09, 12; design rule 3. **Earlier
   beads?** They ask for the unit models, not for a plant to compare them with.
 

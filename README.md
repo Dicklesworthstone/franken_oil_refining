@@ -536,8 +536,10 @@ cargo test --locked -p forl-flowsheet --test network_fcc
 The fixture is synthetic and explicitly budgets the caloric correction.
 The [unit contract](crates/forl-unitops/CONTRACT.md) describes the strict CHSN
 feed boundary, exact reaction accounting and supported air/steam inputs.
-Product-resolved FCC yields, catalyst activity dynamics, branch continuation
-and physical calibration remain open. This integration does not qualify a
+The riser's kinetics are published. Two factors are fitted to one plant, and
+[the refinery twin](docs/twin.md) states how far the result misses that plant.
+Product-resolved FCC yields, catalyst activity dynamics and branch continuation
+remain open. This integration does not qualify a
 production plant or close BD-113.
 
 ## Run a clocked coke campaign against finite feed and pit capacity

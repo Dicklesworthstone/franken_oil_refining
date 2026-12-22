@@ -8,7 +8,7 @@ use forl_balance::{FormulaColumn, ReactionColumn, ReactionError, StoichMatrix};
 use forl_basis::ComponentIx;
 use forl_types::{Digest32, Encoder, SpeciesToken, UnitCardId, UnitCardRef};
 use forl_unitops::coker::{CokerElementsUmol, CokerStepInput, DelayedCokerL1Card};
-use forl_unitops::fcc::{ElementInventoryUmol, FccL1Card, FccStepInput};
+use forl_unitops::fcc::{ElementInventoryUmol, FccL1Card, FccStepInput, RiserContact};
 use forl_unitops::reformer_smith::{
     PnaComposition, ReformerElementsUmol, ReformerL1Card, ReformerStepInput,
 };
@@ -53,7 +53,7 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
         let u2 = rng.unit_f64();
         match step % 3 {
             0 => {
-                // The supplied FCC operating window uses 3.3–3.6 s residence
+                // The supplied FCC operating window uses 2.6–2.9 s contact
                 // and ROT [788.15, 798.15] K. Feed composition and throughput
                 // still vary; every point must be accepted, never skipped.
                 let feed_c = 2_400_000_000i128 + ((rng.next_u64() % 800_000_000) as i128);
@@ -64,7 +64,8 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
                     steam_kg_s: 1.8 + 0.5 * u2,
                     steam_inlet_k: 473.15,
                     rot_k: 788.15 + 10.0 * u2,
-                    residence_s: 3.3 + 0.3 * u1,
+                    oil_inlet_k: 494.0,
+                    contact: RiserContact::Seconds(2.6 + 0.3 * u1),
                     air_inlet_k: 423.15,
                     cat_cooler_kw: 0.0,
                     step_seconds: 1.0,

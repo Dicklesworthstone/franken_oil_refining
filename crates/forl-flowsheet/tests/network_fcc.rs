@@ -93,7 +93,7 @@ fn actual_air_steam_and_hydrocarbon_products_close_every_atom_and_derived_mass()
             .contains_key(&HYDROCARBONS)
     );
     let input_h: i128 = [
-        m.inlet(m.feed(), 650.0),
+        m.inlet(m.feed(), 494.0),
         m.inlet(m.air(settings.oxygen_umol, settings.nitrogen_umol), 423.15),
         m.inlet(m.steam(), 473.15),
     ]

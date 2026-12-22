@@ -12,6 +12,22 @@ edition. `ElementInventoryUmol::mass_fg` exposes the same checked mass
 derivation to callers. A nonpositive or nonfinite duration or derived rate
 refuses.
 
+The riser (`fcc::riser`) cracks four lumps in an adiabatic plug flow. Its rate constants and heats of reaction are Han and
+Chung's, as John, Patel and Mujtaba (2018) print them. The oil enters as a liquid below its boiling point and vaporizes at the
+foot, where gas and catalyst take one temperature. Contact is either given in seconds or follows from a pipe's size, the gas
+law and a published slip factor. Two factors belong to the unit: the catalyst's activity and its extra coke. The card's
+defaults are fitted to all four published operating points of one plant. `FccL1Card::riser` runs the riser alone, at a given
+circulation and catalyst temperature.
+
+The riser's outlet temperature is held. For each trial temperature of the regenerator, the solve finds the circulation that
+gives this outlet, then the coke, then the heat that burning it leaves. Heat to warm air into flue gas comes from FrankenSim's
+gas data (`fs-thermochem`, through `forl-thermo-bridge`), for the actual mixture. The data hold no sulfur, so the little SO2 is
+warmed as CO2. The coke brings its own warmth from the riser.
+
+The solve refuses 108 if the coke cannot heat the oil even with the regenerator 50 K above the riser, 110 if the regenerator
+would pass 1250 K, 107 if the oil cracks too fast for the riser's 20 steps, and 106 if the air is below 300 K, where the data
+begin.
+
 Each temperature trial projects the kinetic total coke mass onto actual CHSN
 material before calculating heat or air demand. The target is the exact floor
 of integer feed mass times the supplied binary64 kinetic fraction, without an
@@ -25,12 +41,7 @@ hydrocarbon product.
 The result reports exact coke and oxygen masses, the floored kinetic target,
 and its nonnegative shortfall from actual coke. That shortfall is strictly less
 than the mass of one carbon micromole plus four hydrogen micromoles; flooring
-the original target contributes less than one additional femtogram. The coke
-loading fixed point must agree with the realized burn rate within this material
-grain per step plus floating-point roundoff. A bounded continuous kinetic
-predictor supplies only the initial loading guess, allowing a feasible root
-when the fixed starting guess would require unavailable hydrogen. Every
-accepted burn still passes exact material admission and coupling convergence.
+the original target contributes less than one additional femtogram.
 The outer temperature solve checks
 the final heat residual even when its temperature bracket becomes narrow.
 Material infeasibility refuses 108, nonconvergence refuses 107, and upstream
@@ -46,15 +57,13 @@ Combustion heat uses the actual carbon sent to CO2 and CO and hydrogen sent to
 water with the card's existing C/H heating values. The actual required oxygen
 mass, including excess O2, determines thermal air demand using the supplied
 `air_oxygen_mass_frac` (default 0.232). These same quantities drive the heat
-balance, catalyst loading, and blower check. Invalid kinetics and invalid
+balance and the blower check. Invalid kinetics and invalid
 kinetic fractions refuse; no normalization manufactures a feasible yield.
 
 Scaling material and duration together preserves throughput, with intensive
 results agreeing within the solve tolerance despite material-grain rounding.
-Changing only duration changes throughput and thermal rates. The partial-burn
-three-second fixture now correctly refuses its temperature limit; the positive
-full/partial comparison uses a supplied four-second residence time. The C0
-chain supplies a 3.3--3.6 second residence window and still requires every
+Changing only duration changes throughput and thermal rates. The C0
+chain supplies 2.6--2.9 seconds of contact and requires every
 generated case to succeed; it does not skip rejected cases.
 
 `network::fcc::FccKernel` wraps this reduced solve in a native interval kernel.
@@ -76,7 +85,7 @@ Unsupported accounts refuse rather than disappearing or acquiring an
 invented disposition.
 
 Caller-supplied caloric cards on one reference determine outlet enthalpies and
-the complete external heat duty. Actual air and steam inlet enthalpies must
+the complete external heat duty. Actual oil, air and steam inlet enthalpies must
 agree with the declared temperatures within the source card's energy band.
 The discrepancy from the reduced model's cooler and ambient heat loss is
 reported and bounded by a supplied correction power times the interval;
@@ -92,24 +101,24 @@ The four kinetic yields remain a reduced-model report, not native gasoline
 and gas compositions or qualified product assays. Supplied calorics and an
 explicit correction do not qualify the reduced C/H heating-value law, missing
 sulfur-oxidation heat in that law, steam phase equilibrium or a complete plant
-physical model. Catalyst activity dynamics and continuation from a previous
-steady-state branch remain open. BD-113 remains open.
+physical model. The coke's hydrogen (7 wt%) and the regenerator's heat loss (1,500 kW) are assumptions. Catalyst activity
+dynamics and continuation from a previous steady-state branch remain open. BD-113 remains open.
 
 Regression sources in `tests/bd_113_fcc.rs` cover exact mass and element closure,
 duration covariance, thermal-rate scaling, independently reconstructed heat and
 oxygen demand, atom-grain loss, weight provenance, missing weights, overflow,
-invalid kinetics, infeasible coke composition, and the feasible-interior-root
-case. Internal material tests retain an independent atom/energy witness and
+invalid kinetics, infeasible coke composition, the feasible-interior-root
+case, and 1,125 operating points from 500 to 540 °C at the riser outlet, of which two rightly refuse.
+Internal material tests retain an independent atom/energy witness and
 known exact rational products at the binary64 and i128 boundaries.
 `tests/network_fcc.rs` adds finite-air refusal, distinct product/flue routing,
 independent material/energy audits and planted ledger violations, actual
 inlet temperatures and carries, correction limits, simultaneous utilities and
-mandatory-cooling subdivision regressions. Native compilation and execution
-remain pending; source review and independent numerical calculations are not
-passing native receipts.
+mandatory-cooling subdivision regressions. `tests/plant_cracker.rs` compares the riser with SciPy and with a plant, and closes
+the first law over the regenerator with absolute enthalpies.
 
     cargo test --locked -p forl-unitops fcc::
-    cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain
+    cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain --test plant_cracker
     cargo test --locked -p forl-unitops --test network_fcc
 
 ## Clocked delayed-coker drum custody (BD-116, native L0 slice)
@@ -1260,7 +1269,8 @@ quantities use the existing exact stream mixing law.
 ## Checks against operating plants
 
 `tests/fixtures/plant/` holds figures printed in public papers about real units. `sources.tsv` names each paper with its
-address, licence, size and SHA-256. `figures.tsv` gives each number as printed, its unit, its kind and its page. A
+address, licence, size and SHA-256. One archive prints the time of the download into the document, so its size and digest read
+`varies`. `figures.tsv` gives each number as printed, its unit, its kind and its page. A
 `measured` figure comes from the plant, a `design` figure from its data sheet, and a `simulated` or `predicted` figure
 from the authors' own model. Only measured figures can score a model here.
 
@@ -1271,6 +1281,7 @@ number on its page. The papers are not stored in this repository.
 |---|---|---|---|
 | Delayed coker | Three refineries of the University of Tulsa project (2002) | `volk_2002_yields` | Mean error 1.1 wt% liquid, 1.2 coke, 1.4 gas. The older rule, `gary_handwerk_yields`, misses by 10.0, 7.8 and 2.2 |
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
+| Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
 
 The limits:
 
@@ -1281,8 +1292,18 @@ The limits:
 - The reformer paper's own outlet percentages add up to 102.35, so no comparison with them can be closer than about two
   points.
 - FORL's reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
+- The cracker's four points come from one unit, so they do not show that the two factors carry over to another.
+- The outlet of the cracker's point 1 is about 32 K too hot in the model, whichever points are fitted. The paper's temperatures
+  leave 537 kJ per kg of oil for cracking at that point and 152 to 308 at the others, although the yields differ little.
+- The paper does not say how the coke burned or what cooled the regenerator. With full burn and no cooler the card's
+  regenerator is 12, 40, 55 and 128 K hotter than the plant's. Given the plant's temperature, the card's catalyst-to-oil
+  ratio misses by 0.65 on average.
 
-    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr -- --nocapture
+`scripts/plant/riser_reference.py` solves the riser with SciPy and writes `tests/fixtures/plant/riser_reference.tsv`; `--check`
+compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0002 K at the card's own factors. The limit
+for refusing 107 keeps the difference below 4e-4 of the feed.
+
+    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker -- --nocapture
 
 ## Module Charter (L-9)
 

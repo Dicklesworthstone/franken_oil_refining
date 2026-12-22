@@ -17,15 +17,13 @@ pub struct Figure {
 }
 
 impl Figure {
-    /// The number at the start of the printed text: "35" of "35-50", "20" of "20 psig".
+    /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4".
     pub fn value(&self) -> f64 {
-        let end = self
-            .printed
-            .find(|c: char| !c.is_ascii_digit() && c != '.')
-            .unwrap_or(self.printed.len());
-        self.printed[..end]
-            .parse()
-            .unwrap_or_else(|_| panic!("{} {}: {:?}", self.case, self.quantity, self.printed))
+        let text = self.printed.replace(',', "");
+        (1..=text.len())
+            .rev()
+            .find_map(|end| text.get(..end)?.parse().ok())
+            .unwrap_or_else(|| panic!("{} {}: {:?}", self.case, self.quantity, self.printed))
     }
 }
 

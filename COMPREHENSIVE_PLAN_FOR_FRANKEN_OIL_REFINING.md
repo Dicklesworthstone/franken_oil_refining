@@ -4597,7 +4597,7 @@ Coker Visb Sda Smr Psa Sru Tgtu Amine Sws Lube AsphaltBlow Tank Header Flare`. A
 `<site_uid>/<KIND>-<n>` (for example `SITE-000227/FCC-1`); `UnitId`, `UnitCardId`, `Rung` and `PassportId` are S0
 types in forl-types (§60.3), and forl-unitops keeps their grammar check (902 on failure) and registry rows. A model
 card is `UnitCardId` = `card:<kind>:<rung>:<name>@<semver>` plus a `Digest32` (for example
-`card:fcc:l1:four-lump@1.0.0`). Services and header types ride as typed tags, not new kinds: `Ht(HtService::{Naphtha,
+`card:fcc:l1:four-lump@2.0.0`). Services and header types ride as typed tags, not new kinds: `Ht(HtService::{Naphtha,
 FccGasoline, Kero, Diesel, Vgo, Resid})`, `Lube(LubeService::{Extraction, SolventDewax, HydroDewax, Hydrofinish})`,
 `Header(HeaderKind::{H2, FuelGas, SteamHp, SteamMp, SteamLp, Bfw, Condensate, CoolingWater, Power, Wastewater})`. In
 flowsheets, `Desalter` and `GasPlant` instances (§16.3, §16.7) still compose structurally with their parent CDU/FCC
@@ -5117,21 +5117,25 @@ catalyst circulation (slide-valve pressure drop), flue-gas emissions, downstream
 reactor plus regenerator CSTR with CO/CO₂ and activity balance. L3: 10-lump Mobil kinetics (Jacob et al. 1976) with a
 Kunii–Levenspiel bubbling-bed regenerator and McFarlane Model IV dynamics (O-30, O-35). RR6 §4.14.
 
-**L1 kernel.** Four lumps (Lee, Chen and Kwong 1989): gas oil y₁, gasoline y₂, gas y₃, coke y₄, with second-order
-gas-oil cracking (Weekman–Nace convention; RR6 §4.1) and Froment decay φ = e^{−k_c C_c}:
+**L1 kernel.** Four lumps (Lee, Chen, Huang and Pan 1989, Can. J. Chem. Eng. 67, 615–619): gas oil y₁, gasoline y₂,
+gas y₃, coke y₄, with second-order gas-oil cracking (Weekman–Nace convention; RR6 §4.1):
 
-    dy₁/dτ = −(k₁₂ + k₁₃ + k₁₄)·y₁²·φ
-    dy₂/dτ = (k₁₂·y₁² − (k₂₃ + k₂₄)·y₂)·φ
-    dy₃/dτ = (k₁₃·y₁² + k₂₃·y₂)·φ,     dy₄/dτ = (k₁₄·y₁² + k₂₄·y₂)·φ,    k_ij = A·k_ij⁰·exp(−E_ij / RT)
+    dy₁/dτ = −(k₁₂ + k₁₃ + k₁₄)·y₁²
+    dy₂/dτ = k₁₂·y₁² − (k₂₃ + k₂₄)·y₂
+    dy₃/dτ = k₁₃·y₁² + k₂₃·y₂,     dy₄/dτ = k₁₄·y₁² + k₂₄·y₂,    k_ij = A·k_ij⁰·exp(−E_ij / RT),  dτ = C/O·dt
+    Σc_p·dT/dτ = −Σ r_ij·ΔH_ij    (adiabatic; one temperature for gas and catalyst)
 
-integrated with fixed-step RK4 in ≤ 20 steps (deterministic, C1). The lumps map onto bins and defined species by card
+integrated with fixed-step RK4 in ≤ 20 steps (deterministic, C1). The k_ij⁰, E_ij and ΔH_ij are Han and Chung's, as John,
+Patel and Mujtaba (2018) print them. A and one more factor on k₁₄ are fitted to the unit; coke deactivation is part of A,
+because the published deactivation constants change nothing at this rung (RC-33.2, `docs/twin.md`). The lumps map onto bins and defined species by card
 distributions (gasoline lump → C5–221 °C bins with an olefin/aromatic split; gas → H₂, C1, C2, C2=, C3, C3=, C4s).
 The heat and coke balances are solved jointly for regenerator temperature T_rg and catalyst circulation F_cat
 (RR6 §4.1; ΔH values [R]):
 
-    riser:   F_cat·c_p,cat·(T_rg − T_ROT) = F_oil·[Δh_vap + Δh_sens + ΔH_crack] + F_stm·c_p,stm·(T_ROT − T_stm)
+    riser:   F_cat·c_p,cat·(T_rg − T_ROT) = F_oil·[Δh_vap + Δh_sens + Σ y_ij·ΔH_ij] + F_stm·c_p,stm·(T_ROT − T_stm)
     regen:   m_coke·[x_H·ΔH_H→H₂O + x_C·(f_CO₂·ΔH_C→CO₂ + f_CO·ΔH_C→CO)]
-             = F_air·c_p,air·(T_rg − T_air) + F_cat·c_p,cat·(T_rg − T_ROT) + Q_cooler + Q_loss
+             = [H_flue(T_rg) − H_air(T_air) − m_coke·c_p,coke·(T_ROT − T_0)] + F_cat·c_p,cat·(T_rg − T_ROT) + Q_cooler + Q_loss
+               H above T_0 = 300 K from FrankenSim's gas data
     coke:    m_coke = F_cat·Δcoke;   f_CO = ρ/(1 + ρ), ρ = flue-gas CO/CO₂ from the regenerator-mode card:
                FullBurn (1–3% excess O₂, CO promoter):  ρ ≈ 0.001–0.02   [U]
                PartialBurn (O₂-limited; CO boiler):     ρ ≈ 0.1–1.5, set by the air-to-coke ratio   [U]
@@ -5145,7 +5149,7 @@ The ΔH values check against standard heats of formation: 393.5/12.011 = 32.76 M
 declared controls are ROT, feed preheat, feed rate and the air rate or regenerator mode; the solved variables are
 T_rg, F_cat (hence C/O = F_cat/F_oil), conversion and the coke yield. The kinetic model is integrated at the C/O the
 solve proposes, and the solve closes when its coke lump equals the heat-balance coke,
-F_oil·y₄(C/O, T_ROT, A) = m_coke = F_cat·Δcoke, together with the riser and regenerator balances above. The gas and
+F_oil·y₄(C/O, T_rg, A) = m_coke = F_cat·Δcoke, together with the riser and regenerator balances above. The gas and
 liquid yields are then the same kinetic solution's lumps; integer apportionment to the element totals (§14.13) changes
 them only at µmol grain, so no normalization order can create liquid or move selectivity. A duty and conversion pair
 with no solution inside the validity box (for example a ROT whose heat demand exceeds what any admissible coke burn
@@ -5176,8 +5180,8 @@ fractionator and unsaturates gas plant (§16.7); flue gas (CO₂, CO, H₂O, N�
 N) to `forl-emissions`; spent-catalyst withdrawal; sour water. **Slow state:** A, metals on catalyst, catalyst
 inventory W; cyclone and slide-valve erosion slots (IW-01, M4). **Passports:** air blower maximum, regenerator
 temperature maximum, WGC maximum, slide-valve ΔP minimum (Physical; UnitEngineer); flue-gas SO₂, NOx, CO, PM and
-opacity limits (Permit; Hse); feed metals maximum (ModelAssumption). **Card:** `card:fcc:l1:four-lump@1.0.0`; params
-k_ij⁰, E_ij, k_c, Δcoke law, c_p,cat, k_d law, lump-to-bin distributions; validity box on feed K_W, CCR, Ni-eq, ROT,
+opacity limits (Permit; Hse); feed metals maximum (ModelAssumption). **Card:** `card:fcc:l1:four-lump@2.0.0`; params
+k_ij⁰, E_ij, ΔH_ij, the two unit factors, riser size or contact time, c_p,cat, k_d law, lump-to-bin distributions; validity box on feed K_W, CCR, Ni-eq, ROT,
 C/O. **Oracles:** O-10, O-27 (Eq Y-8); O-30 and O-35 at L2/L3. **Sealed:** k_ij⁰ (θ*), A_fresh of each catalyst lot,
 k_d, model form (planner delta-base vs truth kinetics). **Credit:** yes.
 

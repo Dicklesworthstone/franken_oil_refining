@@ -4,7 +4,8 @@
     python3 -I scripts/plant/check_figures.py --papers DIR [--fetch]
 
 DIR holds one file per source, named by its id. --fetch downloads the missing ones, each to its own file. A file that is
-not the recorded one, byte for byte, fails. A figure passes when it is printed on the page recorded beside it; for a
+not the recorded one, byte for byte, fails, unless the source is marked `varies`: some archives print the time of the
+download into the document. A figure passes when it is printed on the page recorded beside it; for a
 source without pages, when it is printed anywhere. That catches a wrong digit. It cannot tell a right number copied from
 the wrong row. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
 """
@@ -54,7 +55,7 @@ def main():
         path = asked.papers / name
         if not path.exists():
             wrong.append(f"{name}: no file")
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
+        elif source["sha256"] not in ("varies", hashlib.sha256(path.read_bytes()).hexdigest()):
             wrong.append(f"{name}: not the recorded file")
         else:
             text[name] = pages(path)

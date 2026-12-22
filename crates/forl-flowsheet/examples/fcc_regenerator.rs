@@ -15,7 +15,7 @@ use forl_flowsheet::{
     AdvanceError, FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpec, Port, SequenceStep,
     StepContext, UnitNode, UtilityCapacity, UtilityKind,
 };
-use forl_unitops::fcc::{FccL1Card, RegeneratorMode};
+use forl_unitops::fcc::{FccL1Card, RegeneratorMode, RiserContact};
 use material::*;
 use std::collections::BTreeMap;
 
@@ -134,7 +134,8 @@ pub fn with_prepared_case<R>(
         },
         FccOperation {
             rot_k: 798.15,
-            residence_s: 4.0,
+            oil_inlet_k: 494.0,
+            contact: RiserContact::Seconds(3.0),
             air_inlet_k: 423.15,
             steam_inlet_k: 473.15,
             cat_cooler_kw: 0.0,
@@ -179,7 +180,7 @@ pub fn with_prepared_case<R>(
     ])
     .unwrap();
     let feeds = BTreeMap::from([
-        (port(0), m.inlet(m.feed(), 650.0)),
+        (port(0), m.inlet(m.feed(), 494.0)),
         (
             port(1),
             m.inlet(m.air(settings.oxygen_umol, settings.nitrogen_umol), 423.15),
