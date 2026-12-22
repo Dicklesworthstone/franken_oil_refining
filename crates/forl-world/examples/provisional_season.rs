@@ -14,7 +14,7 @@ use forl_clock::{
     ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, PriorityClass, ScheduledEvent, SimDurationNs, StableId,
     WithinClass,
 };
-use forl_flowsheet::RunError;
+use forl_flowsheet::{CapacityRate, RunError};
 use forl_flowsheet::network::{
     ComponentIx, Digest32, Encoder, MaterialAmount, ReferenceKind, SimTimeNs, StreamInventory, WorkMeter, WorkUnits,
 };
@@ -32,7 +32,7 @@ use forl_gym_contract::{
     StandingOrderOp, TypedArgs, VerbId, WakeTrigger, WorkBudget, WorldRunner,
 };
 use forl_observe::{ChannelDefinition, FreshnessPolicy, ObservationRecord, ObservationTimeline};
-use forl_tankage::DrawFraction;
+use forl_tankage::{DrawFraction, SegClassId, TankContents, TankService};
 use forl_world::commands::CommandScope;
 use forl_world::decisions::{DecisionAction, DecisionAdapter, DecisionRefusal, MoveFailure, ResourceClaim, WakeContext};
 use forl_world::orders::{OrderActionKind, OrderAdapter, ScopeDefinition};
@@ -40,11 +40,13 @@ use forl_world::provisional::{Host, Opening, ProvisionalRunner, ScopePlan, SeatP
 use forl_world::scheduling::{EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryOperation, OperationalState, PeriodContext,
-    SettlementResult,
+    SettlementResult, TankArrival,
 };
 pub use scheduled::{DriverError, HOUR_NS, Materials};
-use scheduled::{Controls, ExampleError, FG_PER_GRAM, H2, HEAVY, StorageLimits, tank};
+pub use scheduled::Controls;
+use scheduled::{DISTILLATE, ExampleError, FG_PER_GRAM, FarmOpening, H2, HEAVY, NAPHTHA, StorageLimits, tank};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub const DAY_NS: i64 = 24 * HOUR_NS;
 pub const END: SimTimeNs = SimTimeNs(30 * DAY_NS);
@@ -98,6 +100,97 @@ impl Elements {
             out.field(&amount.to_le_bytes());
         }
     }
+    /// Everything that the tanks and the units hold.
+    fn held(m: &Materials, state: &OperationalState<'_>) -> Self {
+        let mut held = Self::none();
+        state.farm().tanks().values().for_each(|tank| held.add(m, tank.inventory()));
+        state.process().holdups.values().flatten().for_each(|holdup| held.add(m, &holdup.inventory));
+        held
+    }
+    #[allow(dead_code, reason = "the twin worlds use it")]
+    pub fn digest(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        self.digest_into(&mut out);
+        Digest32::of("forl.provisional-season.elements.v1", &out.into_bytes())
+    }
+}
+
+/// One hidden number of a season.
+pub struct Knob {
+    pub name: String,
+    /// Its value in the usual month.
+    pub usual: i64,
+    /// A twin world draws it from here, both ends included.
+    pub range: (i64, i64),
+    /// A gauge reads something that follows from it.
+    pub gauged: bool,
+}
+
+const CARGOES: i64 = 9;
+const USUAL_OIL: i64 = 3 * 24 * FULL_RATE as i64;
+
+/// Every hidden number: the opening stocks, two of them in tanks without a gauge, the unit's yields and heat, and each cargo.
+/// The ranges keep both product tanks filled, so that a quarter of one can always be shipped.
+pub fn knobs() -> Vec<Knob> {
+    let knob = |name: String, usual, range, gauged| Knob { name, usual, range, gauged };
+    let mut knobs = vec![
+        knob("tank-1/oil-umol".into(), 8_000_000, (6_000_000, 9_500_000), true),
+        knob("tank-1/extra-sulfur-umol".into(), 0, (0, 200_000), true),
+        knob("tank-2/hydrogen-umol".into(), LIMITS.hydrogen_umol, (20_000_000, 40_000_000), true),
+        knob("tank-3/naphtha-umol".into(), 0, (200_000, 1_000_000), true),
+        knob("tank-3/distillate-umol".into(), 0, (200_000, 1_000_000), true),
+        knob("tank-4/residue-umol".into(), 0, (200_000, 800_000), true),
+        knob("tank-101/oil-umol".into(), 0, (1_000_000, 9_000_000), false),
+        knob("tank-102/oil-umol".into(), 0, (1_000_000, 9_000_000), false),
+        knob("unit/severity-per-mille".into(), 0, (0, 1000), true),
+        knob("unit/heat-j-per-hour".into(), 10_000_000, (10_000_000, 40_000_000), false),
+    ];
+    for k in 1..=CARGOES {
+        knobs.push(knob(format!("cargo-{k}/oil-umol"), USUAL_OIL, (5_000_000, USUAL_OIL), true));
+        knobs.push(knob(format!("cargo-{k}/hydrogen-umol"), USUAL_OIL * 15 / 4, (20_000_000, USUAL_OIL * 15 / 4), true));
+        knobs.push(knob(format!("cargo-{k}/delay-minutes"), 0, (0, 600), true));
+    }
+    knobs
+}
+
+/// How the tanks' gauges read.
+#[derive(Clone)]
+pub enum Gauges {
+    True,
+    #[allow(dead_code, reason = "the twin worlds use it")]
+    Off,
+    /// Each reading has an error of its own, which makes it say what this list says: one row for each sample.
+    #[allow(dead_code, reason = "the twin worlds use it")]
+    Taped(Arc<Vec<[i128; 4]>>),
+}
+
+/// A fault planted on purpose, to see that the twin worlds find it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[allow(dead_code, reason = "the twin worlds use it")]
+pub enum Leak {
+    /// The text of a refusal also says what tank 1 holds.
+    RefusalText,
+    /// A laboratory result about tank 1 also carries the true mass.
+    LabResult,
+}
+
+/// What a season keeps from its seats.
+#[derive(Clone)]
+pub struct Secret {
+    /// In the order of `knobs`.
+    pub hidden: Vec<i64>,
+    pub gauges: Gauges,
+    pub leak: Option<Leak>,
+}
+impl Secret {
+    /// The usual month.
+    pub fn usual() -> Self {
+        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None }
+    }
+    fn get(&self, name: &str) -> i64 {
+        let at = knobs().iter().position(|knob| knob.name == name).expect("a knob of this season");
+        self.hidden[at]
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -129,9 +222,9 @@ impl DecisionAction for Action {
 #[derive(Clone)]
 pub struct Control<'a> {
     m: &'a Materials,
-    controls: Controls,
+    pub controls: Controls,
     pub rate: u64,
-    shipped: Elements,
+    pub shipped: Elements,
 }
 
 impl<'a> Control<'a> {
@@ -210,6 +303,10 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
         meter: &mut dyn WorkMeter,
     ) -> Result<Vec<ResourceClaim>, MoveFailure<DriverError>> {
         meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
+        // The planner may send residue away as well, so two seats can ask for tank 4 at one instant.
+        if matches!(action, Action::Ship { tank: 4, .. }) && wake.role() == "Planner" {
+            return Ok(vec![ResourceClaim::named("tank", "4")]);
+        }
         let (role, claim) = match action {
             Action::Rate(_) | Action::Mode { .. } | Action::Jam => ("Planner", unit_claim()),
             Action::Ship { tank, .. } => ("Scheduler", ResourceClaim::named("tank", &tank.to_string())),
@@ -267,16 +364,16 @@ impl<'a> OrderAdapter<'a> for Control<'a> {
 
 #[derive(Clone, Debug)]
 pub enum Event {
-    /// A ship with oil and hydrogen for three days. What does not fit stays on board.
-    Cargo,
+    /// A ship with oil and hydrogen. What does not fit stays on board.
+    Cargo { oil_umol: i64, hydrogen_umol: i64 },
     /// Read the four tanks, and again six hours later.
     Gauge(u64),
 }
 
 /// The rate of one hour. The plant sets it when the hour or the plan changes, never in between, so a cut inside an hour
 /// changes nothing.
-#[derive(Clone, Copy, PartialEq, Eq)]
-struct Running {
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Running {
     hour: i64,
     plan: u64,
     rate: u64,
@@ -285,9 +382,15 @@ struct Running {
 #[derive(Clone)]
 pub struct Plant<'a> {
     m: &'a Materials,
-    running: Option<Running>,
-    received: Elements,
-    exported: Elements,
+    pub running: Option<Running>,
+    /// What the tanks and the units held at the start.
+    pub opened: Arc<Elements>,
+    pub received: Elements,
+    pub exported: Elements,
+    pub gauges: Gauges,
+    leak: Option<Leak>,
+    /// What tank 1 holds, kept for the planted fault only.
+    seen_fg: u128,
 }
 
 impl Plant<'_> {
@@ -328,7 +431,8 @@ fn plain<T: Clone>(name: &str, at: SimTimeNs, class: PriorityClass, payload: T) 
 
 #[allow(dead_code, reason = "the tests use it")]
 pub fn cargo(name: &str, at: i64) -> ScheduledEvent<Event> {
-    plain(name, SimTimeNs(at), PriorityClass::Exogenous, Event::Cargo)
+    let lot = Event::Cargo { oil_umol: USUAL_OIL, hydrogen_umol: USUAL_OIL * 15 / 4 };
+    plain(name, SimTimeNs(at), PriorityClass::Exogenous, lot)
 }
 
 impl<'a> SyntheticPlant<'a> for Plant<'a> {
@@ -374,6 +478,18 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         };
         code.map(|code| (code, "forl-flowsheet"))
     }
+    fn reason(&self, action: &Action, refusal: &DecisionRefusal) -> String {
+        let rule = match (action, refusal) {
+            (_, DecisionRefusal::AccessDenied) => "another role decides this".to_owned(),
+            (Action::Rate(_), _) => format!("the unit runs at {} umol of oil an hour at most", 2 * FULL_RATE),
+            (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4, if it holds anything".to_owned(),
+            _ => "the plant refuses this".to_owned(),
+        };
+        match self.leak {
+            Some(Leak::RefusalText) => format!("{rule}; tank 1 holds {} fg", self.seen_fg),
+            _ => rule,
+        }
+    }
     fn next_interval_boundary(
         &self,
         control: &Control<'a>,
@@ -392,6 +508,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let running = self.running(control, state)?;
         let result = control.driver(running.rate).settle_interval(state, end, meter)?;
         self.running = Some(running);
+        self.seen_fg = state.farm().tank(&tank(1)).map_or(0, |tank| tank.mass_fg());
         for stream in result.exports.values() {
             self.exported.add(self.m, &stream.inventory);
         }
@@ -408,15 +525,14 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let now = state.now();
         let mass = |state: &OperationalState<'a>, number| state.farm().tank(&tank(number)).unwrap().mass_fg();
         match event.payload() {
-            Event::Cargo => {
+            Event::Cargo { oil_umol, hydrogen_umol } => {
                 let fits = |capacity: u128, held: u128, lot: i64, fg_per_umol: u128| {
                     let room = capacity.saturating_sub(held + SPARE_ROOM_FG) / fg_per_umol;
                     lot.min(i64::try_from(room).unwrap_or(i64::MAX))
                 };
-                let three_days = 3 * 24 * FULL_RATE as i64;
-                let oil_umol = fits(FEED_CAPACITY_FG, mass(state, 1), three_days, FEED_FG_PER_UMOL);
+                let oil_umol = fits(FEED_CAPACITY_FG, mass(state, 1), *oil_umol, FEED_FG_PER_UMOL);
                 // The gas carries a little nitrogen, so hydrogen counts as twice its weight.
-                let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), three_days * 15 / 4, 4_000_000_000);
+                let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), *hydrogen_umol, 4_000_000_000);
                 let cargo = scheduled::Action::CargoAndLift { lift: false, oil_umol, hydrogen_umol };
                 let landing = plain("landing", now, PriorityClass::Commit, cargo);
                 let done = control.driver(0).handle_event(state, &landing, meter)?;
@@ -432,10 +548,21 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 let axis = TimeAxis::Sim(timeline.world().clone());
                 let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
                 for number in TANKS {
-                    let value = Rational::from_int(i128::try_from(mass(state, number)).unwrap());
+                    let truth = i128::try_from(mass(state, number)).unwrap();
+                    let error = match &self.gauges {
+                        Gauges::Taped(tape) => tape[*sample as usize][usize::from(number) - 1] - truth,
+                        _ => 0,
+                    };
+                    let value = Rational::from_int(truth + error);
                     let key = ObservationKey { sample: *sample, revision: 0 };
                     let record = ObservationRecord::new(channel(number), key, stamp.clone(), value, false);
                     timeline.queue_observation(record).expect("one reading for each time");
+                }
+                if self.leak == Some(Leak::LabResult) {
+                    let truth = Rational::from_int(i128::try_from(mass(state, 1)).unwrap());
+                    let key = ObservationKey { sample: *sample, revision: 0 };
+                    let record = ObservationRecord::new(lab(), key, stamp.clone(), truth, false);
+                    timeline.queue_observation(record).expect("one result for each time");
                 }
                 let next = SimTimeNs(now.0 + 6 * HOUR_NS);
                 let again = plain("gauge", next, PriorityClass::Collect, Event::Gauge(sample + 1));
@@ -468,19 +595,113 @@ fn set_point(rate: u64) -> BoundedAction {
     }
 }
 
+fn lab() -> ChannelId {
+    ChannelId::parse("tank-1-lab").unwrap()
+}
+
+/// The oil that tank 1 opens with.
+fn feed(m: &Materials, umol: i64, extra_sulfur_umol: i64) -> StreamInventory {
+    let oil = m.oil(umol);
+    let rows = oil.rows().iter().map(|(&component, &amount)| match amount {
+        MaterialAmount::Attributed { mut bulk_umol, ash_ug } => {
+            bulk_umol[2] += extra_sulfur_umol;
+            (component, MaterialAmount::Attributed { bulk_umol, ash_ug })
+        }
+        other => (component, other),
+    });
+    StreamInventory::new(&m.layout, rows, oil.traces().iter().map(|(&trace, &amount)| (trace, amount))).unwrap()
+}
+
+/// The stocks at the start. What the product tanks hold arrives before the first instant of the season.
+fn stocks<'a>(m: &'a Materials, controls: Controls, secret: &Secret) -> OperationalState<'a> {
+    let idle = [secret.get("tank-101/oil-umol"), secret.get("tank-102/oil-umol")];
+    let mut state = scheduled::load_opening(
+        m,
+        StorageLimits { hydrogen_umol: secret.get("tank-2/hydrogen-umol"), ..LIMITS },
+        controls,
+        FarmOpening {
+            feed: feed(m, secret.get("tank-1/oil-umol"), secret.get("tank-1/extra-sulfur-umol")),
+            product_service: TankService::Intermediate,
+            idle: idle.into_iter().filter(|umol| *umol > 0).map(|umol| m.oil(umol)).collect(),
+        },
+    );
+    let cut = |component, umol: i64, carbon: i64| {
+        let bulk_umol = [carbon * umol, (2 * carbon + 2) * umol, 0, 0, 0, 0, 0];
+        (umol > 0).then_some((component, MaterialAmount::Attributed { bulk_umol, ash_ug: 0 }))
+    };
+    let products = [
+        cut(NAPHTHA, secret.get("tank-3/naphtha-umol"), 6),
+        cut(DISTILLATE, secret.get("tank-3/distillate-umol"), 12),
+    ];
+    let products = StreamInventory::new(&m.layout, products.into_iter().flatten(), []).unwrap();
+    let residue = secret.get("tank-4/residue-umol");
+    let mut receipts = Vec::new();
+    if !products.rows().is_empty() {
+        receipts.push((3, "products", products));
+    }
+    if residue > 0 {
+        receipts.push((4, "residue", m.oil(residue)));
+    }
+    if !receipts.is_empty() {
+        let arrival = |(number, class, inventory): (u8, &str, StreamInventory)| TankArrival {
+            id: ReferenceKind::parse(&format!("opening-tank-{number}")).unwrap(),
+            tank: tank(number),
+            segregation: SegClassId::parse(class).unwrap(),
+            contents: TankContents::plain(inventory),
+        };
+        let operation = BoundaryOperation {
+            at: state.now(),
+            expected_head: state.head(),
+            receipts: receipts.into_iter().map(arrival).collect(),
+            draws: Vec::new(),
+        };
+        scheduled::with_plant(m, controls, |graph, _| {
+            let context = BoundaryContext { graph, layout: &m.layout, weights: &m.weights };
+            Ok(state.settle_boundary(context, operation))
+        })
+        .unwrap()
+        .unwrap();
+    }
+    state
+}
+
 /// The season as it opens. The same id gives the same season every time.
 pub fn opening<'a>(m: &'a Materials, id: &SeasonId) -> Option<Opening<'a, Plant<'a>>> {
+    opening_of(m, id, &Secret::usual())
+}
+
+/// The same season with other hidden numbers. Everything that a seat is told in advance stays as it is.
+pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Option<Opening<'a, Plant<'a>>> {
     if id != &season() {
         return None;
     }
-    let controls = scheduled::scheduled_controls();
-    let state = scheduled::simulation_with_controls(m, LIMITS, controls, Vec::new()).state().clone();
+    let heat = i128::from(secret.get("unit/heat-j-per-hour"));
+    let controls = Controls {
+        severity: secret.get("unit/severity-per-mille") as f64 / 1000.0,
+        heating_capacity_rate: Some(CapacityRate::new(heat, HOUR_NS, SimTimeNs(0)).unwrap()),
+        ..scheduled::scheduled_controls()
+    };
+    let state = stocks(m, controls, secret);
+    let plant = Plant {
+        m,
+        running: None,
+        opened: Arc::new(Elements::held(m, &state)),
+        received: Elements::none(),
+        exported: Elements::none(),
+        gauges: secret.gauges.clone(),
+        leak: secret.leak,
+        seen_fg: state.farm().tank(&tank(1)).unwrap().mass_fg(),
+    };
     let readers = |seats: &[SeatId]| AccessClass::SeatRestricted(seats.iter().cloned().collect::<BTreeSet<_>>());
-    let channels = TANKS.map(|number| ChannelDefinition {
+    let mut channels = Vec::from(TANKS.map(|number| ChannelDefinition {
         channel: channel(number),
         access: if number < 3 { readers(&[planner()]) } else { readers(&[planner(), scheduler()]) },
         freshness: FreshnessPolicy::Unlimited,
-    });
+    }));
+    if secret.leak == Some(Leak::LabResult) {
+        let freshness = FreshnessPolicy::Unlimited;
+        channels.push(ChannelDefinition { channel: lab(), access: readers(&[planner()]), freshness });
+    }
     let seat = |seat, role: &str, max_moves_per_wake, routine, on_request| SeatPlan {
         seat,
         role: role.into(),
@@ -495,15 +716,23 @@ pub fn opening<'a>(m: &'a Materials, id: &SeasonId) -> Option<Opening<'a, Plant<
         integer: true,
         max_age_ns: DAY_NS as u64,
     };
-    let mut events = vec![plain("gauge", SimTimeNs(0), PriorityClass::Collect, Event::Gauge(0))];
-    events.extend((1..10).map(|k| plain("cargo", SimTimeNs(3 * k * DAY_NS), PriorityClass::Exogenous, Event::Cargo)));
+    let mut events = Vec::new();
+    if !matches!(secret.gauges, Gauges::Off) {
+        events.push(plain("gauge", SimTimeNs(0), PriorityClass::Collect, Event::Gauge(0)));
+    }
+    events.extend((1..=CARGOES).map(|k| {
+        let of = |what: &str| secret.get(&format!("cargo-{k}/{what}"));
+        let at = SimTimeNs(3 * k * DAY_NS + of("delay-minutes") * 60_000_000_000);
+        let lot = Event::Cargo { oil_umol: of("oil-umol"), hydrogen_umol: of("hydrogen-umol") };
+        plain("cargo", at, PriorityClass::Exogenous, lot)
+    }));
     let day = |day: i64| (SimTimeNs(day * DAY_NS), ReferenceKind::parse(&format!("day-{day:02}")).unwrap());
     Some(Opening {
         world: WorldId::parse("provisional-season").unwrap(),
         state,
-        plant: Plant { m, running: None, received: Elements::none(), exported: Elements::none() },
+        plant,
         control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none() },
-        channels: channels.into(),
+        channels,
         roles: vec!["Planner".into(), "Scheduler".into()],
         seats: vec![
             seat(planner(), "Planner", 2, vec![clock("day", 24)], vec![clock("hour", 1)]),
@@ -571,6 +800,11 @@ pub fn runner(m: &Materials) -> Runner<'_> {
     ProvisionalRunner::new(move |id| opening(m, id))
 }
 
+#[allow(dead_code, reason = "the twin worlds use it")]
+pub fn runner_of(m: &Materials, secret: Secret) -> Runner<'_> {
+    ProvisionalRunner::new(move |id| opening_of(m, id, &secret))
+}
+
 /// What is missing or left over, counted by the plant's own list of everything that came in and went out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Residual {
@@ -586,16 +820,9 @@ pub fn residual(world: &Simulation<'_>) -> Residual {
     let (host, state) = (world.driver(), world.state());
     let (plant, control) = (host.plant(), host.control());
     let m = plant.m;
-    let held = |state: &OperationalState<'_>| {
-        let mut held = Elements::none();
-        state.farm().tanks().values().for_each(|tank| held.add(m, tank.inventory()));
-        state.process().holdups.values().flatten().for_each(|holdup| held.add(m, &holdup.inventory));
-        held
-    };
-    let start = scheduled::simulation_with_controls(m, LIMITS, scheduled::scheduled_controls(), Vec::new());
-    let (opened, now) = (held(start.state()), held(state));
+    let now = Elements::held(m, state);
     let missing: Vec<i128> = (0..now.0.len())
-        .map(|k| opened.0[k] + plant.received.0[k] - plant.exported.0[k] - control.shipped.0[k] - now.0[k])
+        .map(|k| plant.opened.0[k] + plant.received.0[k] - plant.exported.0[k] - control.shipped.0[k] - now.0[k])
         .collect();
     let mut elements = StreamInventory::new(&m.layout, [], []).unwrap().elements(&m.layout).unwrap();
     elements.atoms_nmol.copy_from_slice(&missing[..119]);

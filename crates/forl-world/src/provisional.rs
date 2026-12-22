@@ -3,26 +3,30 @@
 //! `ProvisionalRunner` implements `WorldRunner` over the native simulation. `docs/delivery/gym_contract_map.md` gives the
 //! reason for each conversion. It has no sealed truth, no prices and no scores, so nothing it returns may enter a score or
 //! a gate. BD-149.2 replaces it and inherits its tests.
+//!
+//! A trusted harness drives the runner itself. An actor gets a `SeatPort` for each of its wakes and nothing else (RC-09.3).
 
 mod host;
+mod port;
 
 pub use host::{
     Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, ScopePlan, SeatPlan, Submitted,
     SyntheticPlant,
 };
+pub use port::{MoveAnswer, SeatPort, Verdict, WakeMessage};
 
 use crate::commands::NativeCommand;
-use crate::decisions::{DecisionAdmissionError, DecisionRequest};
+use crate::decisions::{DecisionAdmissionError, DecisionOutcome, DecisionRefusal, DecisionRequest};
 use crate::scheduling::{AdvanceBudget, AdvanceError, InputAdmissionError, OperationalSimulation, OperationalSnapshot};
 use forl_flowsheet::RunError;
 use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
-use forl_gym_contract::canon::Canon;
 use forl_gym_contract::observation_types::{Digest32, Encoder, SeatId, SimTimeNs};
 use forl_gym_contract::{
-    AgentMove, BalanceReport, BranchId, CloseKey, DecisionCardLite, MoveReceipt, ObservationCitation, PeriodClose,
+    AbstainReason, AgentMove, BalanceReport, BranchId, CloseKey, DecisionCardLite, MoveReceipt, ObservationCitation, PeriodClose,
     PeriodId, Refusal, SeasonId, Snapshot, StepReport, WakeSet, WakeTrigger, WorkBudget, WorldRunner,
 };
-use host::SeatMove;
+use host::{Input, SeatMove};
+use port::{check_card, submitted};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
@@ -54,6 +58,21 @@ pub struct ProvisionalRunner<'world, P: SyntheticPlant<'world>> {
     saved: RefCell<BTreeMap<Digest32, Saved<'world, P>>>,
     /// `restore` cannot report a failure, so the next call does.
     failed_restore: Option<&'static str>,
+}
+
+/// Why a move has no outcome.
+enum Unplayed {
+    /// It does not fit the wake. The text is made from the move and from what its seat was told.
+    Unfit(Refused),
+    /// The world broke off. The text is for the trusted side: it may name a stock or a rate.
+    World(Refused),
+}
+impl Unplayed {
+    fn into_refusal(self) -> Refused {
+        match self {
+            Self::Unfit(refusal) | Self::World(refusal) => refusal,
+        }
+    }
 }
 
 /// Counts what a step takes, up to its budget.
@@ -177,77 +196,149 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
         card: &DecisionCardLite,
     ) -> Result<(P::Action, Vec<ObservationCitation>), Refused> {
         let host = simulation.driver();
-        if &card.seat != seat {
-            return Err(refuse(703, None, "forl-world", format!("{} sent a card of another seat", seat.as_str())));
-        }
         let asleep = || precheck(format!("{} is not awake", seat.as_str()));
         let wake = host.context(seat).ok_or_else(asleep)?;
-        if card.as_of != wake.at() {
-            return Err(precheck(format!("the card is dated {} ns and the wake {} ns", card.as_of.0, wake.at().0)));
-        }
+        let cited = check_card(seat, wake.at(), wake.snapshot().citations(), card)?;
         let action = host.plant().action(&card.verb, &card.args);
         let action = action.ok_or_else(|| {
             unsupported(format!("this plant has no verb {} with these arguments", card.verb.as_str()))
         })?;
-        let delivered = wake.snapshot().citations();
-        let cited = card.cites.iter().map(|cite| {
-            let known = delivered.iter().find(|citation| observation_token(citation) == cite.as_str());
-            known.cloned().ok_or_else(|| {
-                let what = format!("{} was not delivered with this wake", cite.as_str());
-                refuse(510, Some("observation"), "forl-world", what)
-            })
-        });
-        Ok((action, cited.collect::<Result<_, _>>()?))
+        Ok((action, cited))
     }
 
-    fn apply(simulation: &mut Simulation<'world, P>, seat: &SeatId, mv: AgentMove) -> Result<MoveReceipt, Refused> {
-        let mut sent = Encoder::new();
-        sent.field(seat.as_str().as_bytes());
-        mv.canon(&mut sent);
-        let digest = Digest32::of("forl.provisional-runner.submitted.v1", &sent.into_bytes());
-        let (request, wake_on) = Self::command(simulation, seat, &mv)?;
+    fn apply(
+        simulation: &mut Simulation<'world, P>,
+        seat: &SeatId,
+        mv: AgentMove,
+    ) -> Result<(Digest32, DecisionOutcome), Unplayed> {
+        let digest = submitted(seat, &mv);
+        let (request, wake_on) = Self::command(simulation, seat, &mv).map_err(Unplayed::Unfit)?;
         let wake_on = match wake_on {
             None => None,
             Some(WakeTrigger::Clock(name)) => Some(name),
-            Some(other) => return Err(unsupported(format!("this world cannot wake a seat on {other:?}"))),
+            Some(other) => {
+                return Err(Unplayed::Unfit(unsupported(format!("this world cannot wake a seat on {other:?}"))));
+            }
         };
         let mut meter = Meter { left: MOVE_WORK.0 };
-        let too_much = |stop| out_of_work(stop, "the move took more work than one move may");
         let whole = Submitted { seat: seat.clone(), at: simulation.now(), mv };
-        let input = HostInput(SeatMove { seat: seat.clone(), request, wake_on, digest, whole });
+        let input = HostInput(Input::Move(SeatMove { seat: seat.clone(), request, wake_on, digest, whole }));
         simulation.admit_input(input, &mut meter).map_err(|error| match error {
             InputAdmissionError::WorkStopped(stop) | InputAdmissionError::Driver(MoveError::WorkStopped(stop)) => {
-                too_much(stop)
+                Unplayed::World(out_of_work(stop, "the move took more work than one move may"))
             }
-            InputAdmissionError::Driver(MoveError::Admission(error)) => admission(&error),
-            InputAdmissionError::Driver(MoveError::Asleep) => precheck(format!("{} is not awake", seat.as_str())),
+            InputAdmissionError::Driver(MoveError::Admission(error)) => Unplayed::Unfit(admission(&error)),
+            InputAdmissionError::Driver(MoveError::Asleep) => {
+                Unplayed::Unfit(precheck(format!("{} is not awake", seat.as_str())))
+            }
+            InputAdmissionError::Driver(MoveError::UnknownClock) => {
+                Unplayed::Unfit(unsupported(format!("{} has no such clock", seat.as_str())))
+            }
             InputAdmissionError::Driver(MoveError::NoWakesLeft) => {
-                refuse(710, None, "forl-world", format!("{} has used up its wakes", seat.as_str()))
+                Unplayed::Unfit(refuse(710, None, "forl-world", format!("{} has used up its wakes", seat.as_str())))
             }
             InputAdmissionError::Driver(MoveError::PastEnd) => {
-                precheck("that clock does not tick again before the season ends".into())
+                Unplayed::Unfit(precheck("that clock does not tick again before the season ends".into()))
             }
-            other => unsupported(format!("the move cannot be queued: {other:?}")),
+            other => Unplayed::World(unsupported(format!("the move cannot be queued: {other:?}"))),
         })?;
         let now = simulation.now();
         let report = simulation.advance_until(now, NO_LIMIT, &mut meter);
         if let Some(error) = &report.halt {
-            return Err(halt::<P>(error, now));
+            return Err(Unplayed::World(halt::<P>(error, now)));
         }
         let outcome = simulation.driver().last().expect("a queued move has an outcome once Class 9 has run");
-        if let Some(refusal) = outcome.refusal() {
-            let what = format!("{} move {}: {refusal:?}", seat.as_str(), outcome.identity().index);
-            // The gym contract's own rule for orders names `forl-gym` as the raiser of 711.
-            let raiser = if refusal.code() == 711 { "forl-gym" } else { "forl-world" };
-            return Err(refuse(refusal.code(), refusal.subcase(), raiser, what));
+        Ok((digest, outcome.clone()))
+    }
+
+    /// Run one move. If it is queued and cannot run, take it out again, so that the plant is as it was.
+    fn play(&mut self, seat: &SeatId, mv: AgentMove) -> Result<(Digest32, DecisionOutcome), Unplayed> {
+        let simulation = self.ready().map_err(Unplayed::World)?;
+        let before = simulation.snapshot();
+        let result = Self::apply(simulation, seat, mv);
+        if result.is_err() && simulation.queue().next_time() == Some(simulation.now()) {
+            simulation.restore(&before).expect("a snapshot of this simulation restores");
         }
-        let mut receipt = Encoder::new();
-        receipt.field(digest.as_bytes());
-        receipt.field(outcome.digest().as_bytes());
-        Ok(MoveReceipt {
-            move_id: outcome.identity().index,
-            receipt: Digest32::of("forl.provisional-runner.move.v1", &receipt.into_bytes()),
-        })
+        result
+    }
+
+    /// One port for each seat that still owes an answer, in the order in which their moves apply. Hand each to its actor, and
+    /// return them all with `answer`.
+    pub fn ports(&mut self) -> Result<Vec<SeatPort>, Refused> {
+        let messages = self.ready()?.driver().messages();
+        let messages = messages.map_err(|error| unsupported(format!("the wake cannot be told: {error:?}")))?;
+        Ok(messages.into_iter().map(SeatPort::new).collect())
+    }
+
+    /// End the round: run every port's moves, by role, seat and place, whatever the order of `ports`. No seat has learned
+    /// anything from the world since it woke, so none can react to another's move of the same instant. What became of the
+    /// moves comes with each seat's next wake. A seat without a move that the world admits abstains.
+    pub fn answer(&mut self, mut ports: Vec<SeatPort>) -> Result<(), Refused> {
+        let mut round = Vec::new();
+        for waiting in self.ports()? {
+            let message = waiting.message();
+            let found = ports.iter().position(|port| port.message() == message);
+            let missing = || precheck(format!("{} is awake and its port has not come back", message.wake.seat().as_str()));
+            round.push(ports.swap_remove(found.ok_or_else(missing)?));
+        }
+        if let Some(stranger) = ports.first() {
+            return Err(precheck(format!("{} does not hold a port of this round", stranger.message().wake.seat().as_str())));
+        }
+        for port in round {
+            let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
+            let mut answers = Vec::new();
+            for (index, mv) in (0..).zip(port.into_moves()) {
+                answers.push(MoveAnswer { index, at, verdict: self.verdict(&seat, mv) });
+            }
+            let silent = self.ready()?.driver().unanswered() == Some(&seat);
+            if silent {
+                let reason = AbstainReason::parse("no-move-was-admitted").expect("a valid reason");
+                self.apply_checked(&seat, AgentMove::Abstain { reason, wake_on: None })?;
+            }
+            let told = HostInput(Input::Answers(seat, answers));
+            let kept = self.ready()?.admit_input(told, &mut Meter { left: MOVE_WORK.0 });
+            kept.map_err(|error| unsupported(format!("the answers cannot be kept: {error:?}")))?;
+        }
+        Ok(())
+    }
+
+    /// Run one move and say what its seat may know of the result.
+    fn verdict(&mut self, seat: &SeatId, mv: AgentMove) -> Verdict {
+        let plant = |runner: &mut Self| runner.ready().ok().map(|simulation| simulation.driver().plant().clone());
+        let action = match &mv {
+            AgentMove::Decide(card) => plant(self).and_then(|plant| plant.action(&card.verb, &card.args)),
+            _ => None,
+        };
+        let told = |refusal: &Refusal, reason: String| Verdict::Refused {
+            code: refusal.code().value(),
+            subcase: refusal.subcase().map(|subcase| subcase.to_string()),
+            reason,
+        };
+        match self.play(seat, mv) {
+            Err(Unplayed::Unfit(refusal)) => told(&refusal, refusal.what().to_owned()),
+            Err(Unplayed::World(refusal)) => told(&refusal, "the world could not run this move".into()),
+            Ok((digest, outcome)) => match outcome.refusal() {
+                None => Verdict::Applied(applied(digest, &outcome).receipt),
+                Some(DecisionRefusal::SameTickConflict { winner, .. }) => Verdict::LostTo(winner.clone()),
+                Some(refusal) => {
+                    let reason = match (action, plant(self)) {
+                        (Some(action), Some(plant)) => plant.reason(&action, refusal),
+                        _ => "the world's own rules refuse this move".into(),
+                    };
+                    Verdict::Refused { code: refusal.code(), subcase: refusal.subcase().map(str::to_owned), reason }
+                }
+            },
+        }
+    }
+}
+
+fn applied(digest: Digest32, outcome: &DecisionOutcome) -> MoveReceipt {
+    let mut receipt = Encoder::new();
+    receipt.field(digest.as_bytes());
+    receipt.field(outcome.digest().as_bytes());
+    MoveReceipt {
+        move_id: outcome.identity().index,
+        receipt: Digest32::of("forl.provisional-runner.move.v1", &receipt.into_bytes()),
     }
 }
 
@@ -358,14 +449,14 @@ impl<'world, P: SyntheticPlant<'world>> WorldRunner for ProvisionalRunner<'world
     /// Queue one move, run Class 9 for it at the same instant, and return the applied move's receipt. The harness calls in
     /// canonical order: role, seat, move. After a refusal the plant is as it was.
     fn apply_checked(&mut self, seat: &SeatId, mv: AgentMove) -> Result<MoveReceipt, Refused> {
-        let simulation = self.ready()?;
-        let before = simulation.snapshot();
-        let result = Self::apply(simulation, seat, mv);
-        if result.is_err() && simulation.queue().next_time() == Some(simulation.now()) {
-            // The move was queued and could not run. Take it out again.
-            simulation.restore(&before).expect("a snapshot of this simulation restores");
-        }
-        result
+        let (digest, outcome) = self.play(seat, mv).map_err(Unplayed::into_refusal)?;
+        let Some(refusal) = outcome.refusal() else {
+            return Ok(applied(digest, &outcome));
+        };
+        let what = format!("{} move {}: {refusal:?}", seat.as_str(), outcome.identity().index);
+        // The gym contract's own rule for orders names `forl-gym` as the raiser of 711.
+        let raiser = if refusal.code() == 711 { "forl-gym" } else { "forl-world" };
+        Err(refuse(refusal.code(), refusal.subcase(), raiser, what))
     }
 
     /// This world has no prices, so it cannot close a period in money and refuses. The physical closes are part of the

@@ -218,7 +218,7 @@ fn refused_move_no_change() {
             "HandoffReply",
         ),
         (planner(), abstain(Some(outage)), 902, "cannot wake a seat on OrderExpiring"),
-        (planner(), abstain(Some(clock("shift"))), 902, "UnknownClock"),
+        (planner(), abstain(Some(clock("shift"))), 902, "planner-1 has no such clock"),
     ];
     for (seat, mv, code, words) in at_the_door {
         let before = (digest(&runner), runner.balances());

@@ -44,7 +44,8 @@ use plant::{ExampleTransitionError, PRESSURE_PA, id, port};
     reason = "files that include this one by path use the rest"
 )]
 pub use plant::{
-    Controls, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials, StorageLimits, tank, with_plant,
+    Controls, DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials, NAPHTHA, Opening as FarmOpening,
+    StorageLimits, load_opening, tank, with_plant,
 };
 use std::collections::BTreeMap;
 
