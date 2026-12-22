@@ -5223,8 +5223,11 @@ pressure test and warm-up. Furnace run length, drum cycle and coke handling are 
 gas oil by difference (wt%). **Worked example:** CCR 20 wt% gives coke 32.0, gas 10.68, naphtha 18.15, gas oil 39.17
 wt% (100 − 32.0 − 10.68 − 18.15).
 
-**L1 (M1 truth).** Volk et al. (2002) yields versus CCR, temperature and pressure [R]; a 2023 refit for industrial
-units multiplies gas, gasoline, gas oil and coke by 0.634, 0.589, 1 and 1.116 [V snippet] (RR6 §4.7; OPEN-PS-08).
+**L1 (M1 truth).** Volk et al. (2002) yields versus CCR, temperature and pressure [V: OSTI 807578, Table 30 and
+pp. 119–121, read 2026-12-22]: CCR 16–29 wt%, heater outlet 900–950 °F, drum 6–40 psig, with the authors' own factors
+from laboratory to industrial units (coke 0.91, gas 0.82, gasoline 0.75). It has no recycle term. Outside that range it
+refuses. A 2023 refit for industrial units multiplies gas, gasoline, gas oil and coke by 0.634, 0.589, 1 and 1.116
+[V snippet] (RR6 §4.7; OPEN-PS-08).
 Ramsbottom from Conradson carbon: RCR = exp[−0.236 + 0.883·ln CCR + 0.0657·(ln CCR)²] [V]. The drum cycle is a
 discrete-event state machine (`DrumPhase::{Fill, SteamOut, Quench, Drain, Unhead, Cut, Head, Test, WarmUp}`) driven
 in event zoom while a scheduling decision class is active; Planning and Capital seasons use the cycle average

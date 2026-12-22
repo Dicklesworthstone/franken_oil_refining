@@ -1,4 +1,4 @@
-//! Delayed coker L1 truth card (`card:coker:l1:volk@1.0.0`), L0 planner Gary & Handwerk
+//! Delayed coker L1 truth card (`card:coker:l1:volk@2.0.0`), L0 planner Gary & Handwerk
 //! correlation (`card:coker:l0:gh-ccr@1.0.0`), coke composition card, exact `i128` element
 //! conservation (INV-PS-05), `DrumPhase` discrete-event state machine with `forl_types::ClockDecl`,
 //! cycle-averaged Planning/Capital view, and EPA Subpart Y Eq Y-18a–e decoking CH₄ (§17.5, §19.6; BD-116).
@@ -13,7 +13,7 @@ use forl_types::{ClockDecl, ClockName, Digest32, SimDurationNs, TimeRefusal};
 use std::fmt;
 
 /// Canonical card identifiers (§17.5; BD-116).
-pub const COKER_L1_VOLK_CARD_ID: &str = "card:coker:l1:volk@1.0.0";
+pub const COKER_L1_VOLK_CARD_ID: &str = "card:coker:l1:volk@2.0.0";
 pub const COKER_L0_GH_CARD_ID: &str = "card:coker:l0:gh-ccr@1.0.0";
 
 /// EPA Subpart Y Eqs Y-18a–e coke bulk density (tonnes / ft³; §19.6, BD-116).
@@ -149,58 +149,69 @@ pub fn rcr_from_ccr(ccr_wt_pct: f64) -> Result<f64, CokerError> {
     Ok(det::exp(-0.236 + 0.883 * ln_c + 0.0657 * ln_c * ln_c))
 }
 
-/// Volk et al. (2002) L1 yield correlation vs CCR, furnace outlet temperature, pressure, and recycle.
+/// Micro-carbon residue, heater outlet and drum pressure over which [`volk_2002_yields`] holds: 16 to 29 wt%, 900 to
+/// 950 °F and 6 to 40 psig (Volk et al. 2002, pp. 116 and 121). Micro-carbon and Conradson residue are the same scale.
+pub const VOLK_2002_CCR_WT_PCT: [f64; 2] = [16.0, 29.0];
+pub const VOLK_2002_OUTLET_K: [f64; 2] = [(900.0 - 32.0) / 1.8 + 273.15, 783.15];
+pub const VOLK_2002_DRUM_BARG: [f64; 2] = [6.0 * BAR_PER_PSI, 40.0 * BAR_PER_PSI];
+
+const BAR_PER_PSI: f64 = 0.068_947_572_931_683_6;
+
+/// Table 30, p. 116: wt% of feed = a·MCR + b·T(°F) + c·P(psig) + d·LSV(1/min) + e.
+const VOLK_2002_COKE: [f64; 5] = [0.9407, -0.0609, 0.1529, -319.759, 65.075];
+const VOLK_2002_GAS: [f64; 5] = [0.1729, 0.0191, 0.136_46, -786.319, -6.762];
+const VOLK_2002_LIQUID: [f64; 5] = [-1.1139, 0.0419, -0.2897, 1103.08, 41.59];
+const VOLK_2002_GASOLINE: [f64; 5] = [-0.3086, 0.0137, 0.1571, -819.63, 16.461];
+
+/// Product yields of an industrial delayed coker, from micro-carbon residue, heater outlet temperature and drum
+/// pressure: the general correlation of M. Volk, K. Wisecarver and C. Sheppard, "Fundamentals of Delayed Coking Joint
+/// Industry Project", University of Tulsa for the US Department of Energy, 2002 (OSTI 807578).
 ///
-/// Uses OPEN-PS-08 default (without the 2023 industrial refit `[0.634, 0.589, 1.0, 1.116]`).
+/// Table 30 fits a laboratory reactor. Section 5 (pp. 119-121) carries it to industrial units: the space velocity is
+/// held at 0.0085 1/min, coke is multiplied by 0.91 and gas by 0.82, liquid is the remainder, and gasoline is rescaled to
+/// that liquid and multiplied by 0.75. `gas_oil` is the rest of the liquid, diesel included. The authors set those
+/// factors with data from three refineries and their pilot plant.
+///
+/// The correlation has no recycle term. The report saw more coke and less liquid with 20% recycle and printed no
+/// coefficient, so recycle does not change these yields. The 2023 refit stays out (OPEN-PS-08).
 pub fn volk_2002_yields(
     ccr_wt_pct: f64,
-    fot_k: f64,
+    outlet_k: f64,
     drum_pressure_barg: f64,
-    recycle_frac: f64,
 ) -> Result<CokerYieldsWtPct, CokerError> {
-    if !ccr_wt_pct.is_finite() || !(10.0..=35.0).contains(&ccr_wt_pct) {
-        return Err(CokerError::OutsideEnvelopeOrIow {
-            detail: format!("CCR {ccr_wt_pct:.2} wt% outside [10.0, 35.0] wt%"),
-        });
+    for (name, value, [low, high], unit) in [
+        ("CCR", ccr_wt_pct, VOLK_2002_CCR_WT_PCT, "wt%"),
+        ("heater outlet", outlet_k, VOLK_2002_OUTLET_K, "K"),
+        (
+            "drum pressure",
+            drum_pressure_barg,
+            VOLK_2002_DRUM_BARG,
+            "barg",
+        ),
+    ] {
+        if !(low..=high).contains(&value) {
+            return Err(CokerError::OutsideEnvelopeOrIow {
+                detail: format!("{name} {value:.2} {unit} outside [{low:.2}, {high:.2}] {unit}"),
+            });
+        }
     }
-    let fot_c = fot_k - 273.15;
-    if !fot_c.is_finite() || !(485.0..=510.0).contains(&fot_c) {
-        return Err(CokerError::OutsideEnvelopeOrIow {
-            detail: format!("furnace outlet temperature {fot_c:.2} °C outside [485, 510] °C"),
-        });
-    }
-    if !drum_pressure_barg.is_finite() || !(1.0..=3.5).contains(&drum_pressure_barg) {
-        return Err(CokerError::OutsideEnvelopeOrIow {
-            detail: format!("drum pressure {drum_pressure_barg:.2} barg outside [1.0, 3.5] barg"),
-        });
-    }
-    if !recycle_frac.is_finite() || !(0.0..=0.25).contains(&recycle_frac) {
-        return Err(CokerError::OutsideEnvelopeOrIow {
-            detail: format!("recycle fraction {recycle_frac:.3} outside [0.0, 0.25]"),
-        });
-    }
-
-    // Reference point: 496 °C, 1.5 barg, 0.10 recycle.
-    let dt = fot_c - 496.0;
-    let dp = drum_pressure_barg - 1.5;
-    let dr = recycle_frac - 0.10;
-
-    // Higher temperature cracks more heavily (less coke, more gas/naphtha);
-    // higher pressure & recycle suppress vapor escape (more coke & gas, less gas oil).
-    let coke = (1.52 * ccr_wt_pct - 0.18 * dt + 1.40 * dp + 18.0 * dr).clamp(12.0, 50.0);
-    let gas = (8.2 + 0.15 * ccr_wt_pct + 0.12 * dt + 0.45 * dp + 6.0 * dr).clamp(5.0, 22.0);
-    let naphtha = (11.8 + 0.31 * ccr_wt_pct + 0.10 * dt + 0.30 * dp + 8.0 * dr).clamp(8.0, 30.0);
-    let gas_oil = 100.0 - coke - gas - naphtha;
-    if gas_oil <= 5.0 {
-        return Err(CokerError::OutsideEnvelopeOrIow {
-            detail: format!("Volk gas_oil yield {gas_oil:.2} wt% below feasible minimum"),
-        });
-    }
+    let at = [
+        ccr_wt_pct,
+        (outlet_k - 273.15) * 1.8 + 32.0,
+        drum_pressure_barg / BAR_PER_PSI,
+        0.0085,
+        1.0,
+    ];
+    let yield_of = |row: [f64; 5]| row.iter().zip(at).map(|(a, x)| a * x).sum::<f64>();
+    let coke = 0.91 * yield_of(VOLK_2002_COKE);
+    let gas = 0.82 * yield_of(VOLK_2002_GAS);
+    let liquid = 100.0 - coke - gas;
+    let naphtha = 0.75 * yield_of(VOLK_2002_GASOLINE) * liquid / yield_of(VOLK_2002_LIQUID);
     Ok(CokerYieldsWtPct {
         coke,
         gas,
         naphtha,
-        gas_oil,
+        gas_oil: liquid - naphtha,
     })
 }
 
@@ -406,7 +417,7 @@ pub fn subpart_y_decoking_ch4_tonnes(
     Ok(ch4_lbmol * 16.04 * 0.000_453_592_37)
 }
 
-/// Complete L1 Delayed Coker card (`card:coker:l1:volk@1.0.0`).
+/// Complete L1 Delayed Coker card (`card:coker:l1:volk@2.0.0`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct DelayedCokerL1Card {
     pub coke_composition: CokeCompositionCard,
@@ -434,6 +445,7 @@ pub struct CokerStepInput {
     pub ccr_wt_pct: f64,
     pub fot_k: f64,
     pub drum_pressure_barg: f64,
+    /// Loads the furnace. The yield correlation has no recycle term.
     pub recycle_frac: f64,
     pub drum_pairs: u8,
     pub fill_hours: i64,
@@ -521,12 +533,15 @@ impl DelayedCokerL1Card {
             });
         }
         let schedule = DrumCycleSchedule::new(input.drum_pairs, input.fill_hours)?;
-        let yields = volk_2002_yields(
-            input.ccr_wt_pct,
-            input.fot_k,
-            input.drum_pressure_barg,
-            input.recycle_frac,
-        )?;
+        let yields = volk_2002_yields(input.ccr_wt_pct, input.fot_k, input.drum_pressure_barg)?;
+        if !(0.0..=0.25).contains(&input.recycle_frac) {
+            return Err(CokerError::OutsideEnvelopeOrIow {
+                detail: format!(
+                    "recycle fraction {:.3} outside [0.0, 0.25]",
+                    input.recycle_frac
+                ),
+            });
+        }
         let rcr_wt_pct = rcr_from_ccr(input.ccr_wt_pct)?;
 
         let coke_kg_s = input.feed_kg_s * (yields.coke / 100.0);

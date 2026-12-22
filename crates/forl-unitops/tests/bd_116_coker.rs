@@ -41,13 +41,11 @@ fn gary_handwerk_worked_case_g_ps_06_and_rcr_transform() {
     let rcr = rcr_from_ccr(20.0).unwrap();
     assert!((rcr - 20.04).abs() < 0.2, "unexpected RCR(20) = {rcr}");
 
-    // Volk sensitivity: higher pressure & recycle increase coke; higher T lowers coke.
-    let base = volk_2002_yields(20.0, 769.15, 1.5, 0.10).unwrap();
-    let high_p = volk_2002_yields(20.0, 769.15, 2.8, 0.10).unwrap();
-    let high_r = volk_2002_yields(20.0, 769.15, 1.5, 0.20).unwrap();
-    let high_t = volk_2002_yields(20.0, 777.15, 1.5, 0.10).unwrap();
+    // Higher pressure makes more coke; a hotter heater makes less (Volk et al. 2002).
+    let base = volk_2002_yields(20.0, 769.15, 1.5).unwrap();
+    let high_p = volk_2002_yields(20.0, 769.15, 2.7).unwrap();
+    let high_t = volk_2002_yields(20.0, 777.15, 1.5).unwrap();
     assert!(high_p.coke > base.coke);
-    assert!(high_r.coke > base.coke);
     assert!(high_t.coke < base.coke);
 }
 

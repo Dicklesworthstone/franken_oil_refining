@@ -344,7 +344,7 @@ fn main() {
     for (label, high, fee) in [
         ("open", true, 0),
         ("low-water", false, 0),
-        ("waiting-cost", true, 30_000),
+        ("waiting-cost", true, 50_000),
     ] {
         let log = port(&input, high, n(fee));
         println!(

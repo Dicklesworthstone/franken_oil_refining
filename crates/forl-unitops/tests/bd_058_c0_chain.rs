@@ -139,16 +139,16 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
                 cum_h_out = cum_h_out.checked_add(actual.h).unwrap();
             }
             _ => {
-                // Delayed Coker step across CCR [15, 28] wt%, FOT [490, 505] °C, P [1.0, 3.0] barg.
+                // Delayed Coker step across CCR [16, 28] wt%, FOT [490, 505] °C, P [0.5, 2.7] barg.
                 let feed_c = 2_000_000_000i128 + ((rng.next_u64() % 900_000_000) as i128);
                 let feed_h = (feed_c * 145) / 100;
                 let feed_s = 20_000_000i128 + ((rng.next_u64() % 30_000_000) as i128);
                 let feed_n = 10_000_000i128 + ((rng.next_u64() % 15_000_000) as i128);
                 let input = CokerStepInput {
                     feed_kg_s: 28.0 + 12.0 * u1,
-                    ccr_wt_pct: 15.0 + 13.0 * u2,
+                    ccr_wt_pct: 16.0 + 12.0 * u2,
                     fot_k: 763.15 + 15.0 * u1,
-                    drum_pressure_barg: 1.0 + 2.0 * u2,
+                    drum_pressure_barg: 0.5 + 2.2 * u2,
                     recycle_frac: 0.02 + 0.16 * u1,
                     drum_pairs: 2,
                     fill_hours: 14 + ((step % 5) as i64) * 2,

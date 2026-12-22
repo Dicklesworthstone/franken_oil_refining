@@ -79,7 +79,7 @@ fn blending_with_earlier_clean_stock_changes_the_purchase_decision() {
     let costly = plan(q(3, 2), 500_000);
     assert_eq!(decisions(&costly), (Q::ZERO, Q::ZERO, Q::ZERO));
     assert_eq!(costly.cash.feed_cost, n(1_000_000));
-    assert!(costly.bid.p_star() < n(850_000));
+    assert!(costly.bid.p_star() < costly.bid.quote());
     assert!(costly.bid.net_gain() < Q::ZERO);
     assert!(costly.cash.contribution < scarce.cash.contribution);
 }
@@ -110,13 +110,15 @@ fn a_closed_tide_or_a_waiting_bill_can_remove_the_blending_opportunity() {
     assert_eq!(open.visits[1].cargo, Some(1));
     assert_eq!(open.operating.products, reference.cash.products);
     assert_eq!(open.contribution, reference.cash.contribution);
-    let charged = port(&input, true, n(10_000));
+    // The heavy cargo is worth its headroom. A waiting bill just under that is paid; just over it, the ship stays away.
+    let worth = reference.bid.headroom();
+    assert!(worth > n(1));
+    let bill = worth.sub(n(1)).unwrap();
+    let charged = port(&input, true, bill);
     assert_eq!(charged.visits[1].cargo, Some(1));
-    assert_eq!(
-        charged.contribution,
-        open.contribution.sub(n(10_000)).unwrap()
-    );
-    for log in [port(&input, false, n(0)), port(&input, true, n(30_000))] {
+    assert_eq!(charged.contribution, open.contribution.sub(bill).unwrap());
+    let too_much = worth.add(n(1)).unwrap();
+    for log in [port(&input, false, n(0)), port(&input, true, too_much)] {
         assert_eq!(log.visits[1].cargo, None);
         assert_eq!(log.invoices, n(1_000_000));
         assert_eq!(log.fees, Q::ZERO);

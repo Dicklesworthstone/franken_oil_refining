@@ -121,7 +121,7 @@ pub fn prepare(heavy: bool, revision: u8, prices: PriceDeck) -> Grade {
             &train::atomic_weights(),
             CokerOperation {
                 duration: SimDurationNs(3_600_000_000_000),
-                ccr_wt_pct: if heavy { 20.0 } else { 12.0 },
+                ccr_wt_pct: if heavy { 20.0 } else { 16.0 },
                 fot_k: 769.15,
                 drum_pressure_barg: 1.5,
                 recycle_frac: 0.10,

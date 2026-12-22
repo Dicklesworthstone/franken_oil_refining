@@ -242,7 +242,7 @@ Rich solvent leaves for off-site treatment. Two operating modes pair 1.5
 or 2.5 mol hydrogen with 0.05 or 0.10 mol active MEA. Oil earns the higher
 price only if it meets both sulfur and nitrogen limits. Each lot's residue
 can go to the delayed coker or leave as a direct sale. The coker uses
-illustrative carbon residue values of 12 and 20 wt% for the two grades.
+illustrative carbon residue values of 16 and 20 wt% for the two grades.
 
 The [optimizer](crates/forl-flowsheet/src/slate.rs) chooses routes jointly
 under period limits. It prices measured products and resource draws in
@@ -398,7 +398,7 @@ follow from the supplied operating modes and forward prices.
 The [port model](crates/forl-plan/src/landing.rs) adds a single unloading
 berth, dedicated raw tanks and tide windows. The light commitment takes the
 first slot. Low water at the second slot excludes the heavy ship. At high
-water a 30,000 microUSD waiting charge exceeds the benefit of buying it in
+water a 50,000 microUSD waiting charge exceeds the benefit of buying it in
 the limited-hydrogen case. Every receipt precedes the corresponding
 withdrawals, so draining a tank later cannot conceal an overfill.
 

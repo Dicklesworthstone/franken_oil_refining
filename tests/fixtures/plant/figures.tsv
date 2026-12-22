@@ -1,0 +1,135 @@
+case	quantity	printed	unit	kind	source	page
+coker/tulsa-refinery-1	liquid	57.2	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-1	coke	32.8	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-1	gas	10.0	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-1	liquid_authors	57.1	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-1	coke_authors	33.1	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-1	gas_authors	9.8	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-1	drum_temperature_100F_below_feed	825	degF	derived by the authors	tulsa-2002	116
+coker/tulsa-refinery-1	coke_gary_handwerk_is_1.6_times_residue	46.4	wt% feed	derived by the authors	tulsa-2002	115
+coker/tulsa-refinery-1	drum_pressure	20 psig	psig	measured	tulsa-2002	115
+coker/tulsa-refinery-2	liquid	55.6	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-2	coke	35.3	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-2	gas	9.1	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-2	liquid_authors	56.9	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-2	coke_authors	32.3	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-2	gas_authors	10.8	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-2	drum_temperature_100F_below_feed	815	degF	derived by the authors	tulsa-2002	116
+coker/tulsa-refinery-2	coke_gary_handwerk_is_1.6_times_residue	40.0	wt% feed	derived by the authors	tulsa-2002	115
+coker/tulsa-refinery-2	drum_pressure	35	psig	measured	tulsa-2002	142
+coker/tulsa-refinery-3	liquid	59.9	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-3	coke	31.2	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-3	gas	8.8	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-3	liquid_authors	58.0	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-3	coke_authors	31.0	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-3	gas_authors	11.0	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-3	drum_temperature_100F_below_feed	815	degF	derived by the authors	tulsa-2002	116
+coker/tulsa-refinery-3	coke_gary_handwerk_is_1.6_times_residue	36.3	wt% feed	derived by the authors	tulsa-2002	115
+coker/tulsa-refinery-3	drum_pressure	35-50	psig	measured	tulsa-2002	142
+coker/tulsa-refinery-5	liquid	61.2	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-5	coke	27.0	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-5	gas	11.8	wt% feed	measured	tulsa-2002	116
+coker/tulsa-refinery-5	liquid_authors	63.9	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-5	coke_authors	24.7	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-5	gas_authors	11.4	wt% feed	predicted by the authors	tulsa-2002	116
+coker/tulsa-refinery-5	drum_temperature_100F_below_feed	843	degF	derived by the authors	tulsa-2002	116
+coker/tulsa-refinery-5	coke_gary_handwerk_is_1.6_times_residue	25.4	wt% feed	derived by the authors	tulsa-2002	115
+coker/tulsa-refinery-5	drum_pressure	50-55	psig	measured	tulsa-2002	142
+smr/petrokemija	tubes	520	count	measured	petrokemija-2020	10
+smr/petrokemija	tube_heated_length	10.00	m	measured	petrokemija-2020	10
+smr/petrokemija	tube_inside_diameter	0.085	m	measured	petrokemija-2020	10
+smr/petrokemija	tube_outside_diameter	0.110	m	measured	petrokemija-2020	10
+smr/petrokemija	feed_flow	1530	kmol/h	measured	petrokemija-2020	10
+smr/petrokemija	feed_hydrogen	1.43	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	feed_carbon_dioxide	0.95	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	feed_nitrogen	0.95	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	feed_argon_helium	0.01	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	steam_to_carbon	3.60	mol/mol	measured	petrokemija-2020	10
+smr/petrokemija	inlet_temperature	773 K	K	measured	petrokemija-2020	10
+smr/petrokemija	inlet_pressure	30.5	bar	measured	petrokemija-2020	10
+smr/petrokemija	outlet_temperature	800	degC	measured	petrokemija-2020	10
+smr/petrokemija	outlet_pressure	30.0	bar	measured	petrokemija-2020	10
+smr/petrokemija	reformer_duty	204.80	MWh	measured	petrokemija-2020	10
+smr/petrokemija	catalyst	32.0	t	measured	petrokemija-2020	10
+smr/petrokemija	fuel_flow	792	kmol/h	measured	petrokemija-2020	10
+smr/petrokemija	fuel_ethane	1.11	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	fuel_hydrogen	1.43	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	fuel_carbon_dioxide	0.95	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	fuel_nitrogen	0.95	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	fuel_argon_helium	0.01	mol% dry	measured	petrokemija-2020	10
+smr/petrokemija	outlet_methane	10.31	mol% dry	measured	petrokemija-2020	12
+smr/petrokemija	outlet_hydrogen	72.23	mol% dry	measured	petrokemija-2020	12
+smr/petrokemija	outlet_carbon_monoxide	9.18	mol% dry	measured	petrokemija-2020	12
+smr/petrokemija	outlet_carbon_dioxide	10.63	mol% dry	measured	petrokemija-2020	12
+amine-regenerator/refinery-dea	rich_amine	496025.8	kg/h	design	dea-2021	-
+amine-regenerator/refinery-dea	rich_temperature	103	degC	design	dea-2021	-
+amine-regenerator/refinery-dea	rich_dea	0.245	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	rich_water	0.734	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	rich_hydrogen_sulfide	0.020	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	lean_amine	487058.6	kg/h	design	dea-2021	-
+amine-regenerator/refinery-dea	lean_dea	0.250	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	lean_water	0.749	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	lean_hydrogen_sulfide	0.002	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	acid_gas	9801.8	kg/h	design	dea-2021	-
+amine-regenerator/refinery-dea	acid_gas_hydrogen_sulfide	0.945	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	acid_gas_water	0.046	kg/kg	design	dea-2021	-
+amine-regenerator/refinery-dea	acid_gas_temperature	54.90	degC	design	dea-2021	-
+amine-regenerator/refinery-dea	reboiler_duty	40157.11	kW	simulated by the authors	dea-2021	-
+amine-regenerator/refinery-dea	condenser_duty	22059.58	kW	simulated by the authors	dea-2021	-
+amine-absorber/south-pars	feed_hydrogen_sulfide	0.5548	mol%	measured	south-pars-2018	-
+amine-absorber/south-pars	feed_carbon_dioxide	1.8303	mol%	measured	south-pars-2018	-
+amine-absorber/south-pars	feed_methane	85.1012	mol%	measured	south-pars-2018	-
+amine-absorber/south-pars	circulation	155	m3/h	measured	south-pars-2018	-
+amine-absorber/south-pars	regenerator_feed_temperature	101.8	degC	measured	south-pars-2018	-
+amine-absorber/south-pars	regenerator_top_temperature	100.6	degC	measured	south-pars-2018	-
+amine-absorber/south-pars	regenerator_bottom_temperature	132.68	degC	measured	south-pars-2018	-
+amine-absorber/south-pars	lean_loading_hydrogen_sulfide	0.0046	mol/mol	measured	south-pars-2018	-
+amine-absorber/south-pars	lean_loading_carbon_dioxide	0.0018	mol/mol	measured	south-pars-2018	-
+amine-absorber/south-pars	rich_loading_hydrogen_sulfide	0.24	mol/mol	measured	south-pars-2018	-
+amine-absorber/south-pars	rich_loading_carbon_dioxide	0.12	mol/mol	measured	south-pars-2018	-
+amine-absorber/south-pars	treated_hydrogen_sulfide	2.02	ppm	measured	south-pars-2018	-
+amine-absorber/south-pars	treated_carbon_dioxide	1.33	mol%	measured	south-pars-2018	-
+hydrotreater/petromidia-day-1	diesel_flow	20.1	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-1	bed_temperature	335	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-1	sulfur_in	0.83	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-1	sulfur_out	1.04	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-2	diesel_flow	65.3	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-2	bed_temperature	348	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-2	sulfur_in	0.83	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-2	sulfur_out	1.11	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-3	diesel_flow	90.9	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-3	bed_temperature	353	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-3	sulfur_in	0.69	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-3	sulfur_out	1.13	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-4	diesel_flow	84.6	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-4	bed_temperature	354	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-4	sulfur_in	0.55	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-4	sulfur_out	0.93	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-47	diesel_flow	101.8	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-47	bed_temperature	355	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-47	sulfur_in	0.98	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-47	sulfur_out	0.78	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-48	diesel_flow	99.6	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-48	bed_temperature	354	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-48	sulfur_in	0.87	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-48	sulfur_out	1.07	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-49	diesel_flow	98.6	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-49	bed_temperature	352	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-49	sulfur_in	0.99	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-49	sulfur_out	0.76	1e-3 wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-50	diesel_flow	84.7	m3/h	measured	petromidia-2025	-
+hydrotreater/petromidia-day-50	bed_temperature	355	degC	measured	petromidia-2025	-
+hydrotreater/petromidia-day-50	sulfur_in	0.96	wt%	measured	petromidia-2025	-
+hydrotreater/petromidia-day-50	sulfur_out	1.44	1e-3 wt%	measured	petromidia-2025	-
+coker/atyrau-21-10-6	primary_feed	103.50	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	secondary_feed	29.60	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	coke	24.85	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	gasoline	10.30	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	light_gas_oil	35.20	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	heavy_gas_oil	30.50	t/h	measured	atyrau-2023	-
+coker/atyrau-21-10-6	secondary_raw_material	29.10	t/h	measured	atyrau-2023	-
+hydrogen-use/distillate	straight_run_per_wt_sulfur	120	scf/bbl	correlation	eia-ulsd-2001	8
+hydrogen-use/distillate	cracked_per_wt_sulfur	150	scf/bbl	correlation	eia-ulsd-2001	8
+hydrogen-use/distillate	base	40	scf/bbl	correlation	eia-ulsd-2001	8
+hydrogen-use/distillate	straight_run_to_500_ppm	50	scf/bbl	correlation	eia-ulsd-2001	8
+hydrogen-use/distillate	cracked_to_ultra_low	650	scf/bbl	correlation	eia-ulsd-2001	8
