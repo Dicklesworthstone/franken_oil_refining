@@ -155,11 +155,11 @@ fn every_limited_interval_contains_the_independently_enumerated_optimum_differen
             let (p, steps, mut offer) = fixture(n(invoice));
             offer.risk = n(fee);
             let mut optima = [n(0); 2];
-            for purchase in 0..=1usize {
+            for (purchase, optimum) in optima.iter_mut().enumerate() {
                 for x in 0..=2i128 {
                     for y in 0..=3i128 {
                         if y - 2 * x - purchase as i128 <= 1 && y + x <= 3 {
-                            optima[purchase] = optima[purchase].max(n(y));
+                            *optimum = (*optimum).max(n(y));
                         }
                     }
                 }

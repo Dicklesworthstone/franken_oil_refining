@@ -149,11 +149,10 @@ pub fn optimize(
     for i in 0..=divisions {
         let f = ratio(i, divisions)?;
         let fixed = solve(f, f, meter)?;
-        if let Outcome::Optimal(c) = &fixed {
-            if winner.as_ref().is_none_or(|&(value, _, _)| c.lower() > value) {
+        if let Outcome::Optimal(c) = &fixed
+            && winner.as_ref().is_none_or(|&(value, _, _)| c.lower() > value) {
                 winner = Some((c.lower(), i, c.primal().to_vec()));
             }
-        }
         regions.push(fixed);
         if i < divisions {
             let relaxed = solve(f, ratio(i + 1, divisions)?, meter)?;

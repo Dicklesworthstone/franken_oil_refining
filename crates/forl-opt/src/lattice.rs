@@ -112,6 +112,10 @@ impl<'a> Grid<'a> {
     }
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "a proof holds few nodes, and most carry a certificate"
+)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Node {
     Split { slot: usize, floor: i128, first_child: usize },
