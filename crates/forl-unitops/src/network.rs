@@ -42,7 +42,7 @@ pub use forl_stream::energy::{
 };
 pub use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, InventoryError,
-    MaterialAmount, StreamInventory, TraceAccount,
+    MaterialAmount, RecipientWeight, StreamInventory, TraceAccount,
 };
 pub use forl_thermo_bridge::{
     FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy, TotalEnthalpy,
@@ -54,7 +54,7 @@ pub use forl_types::{
 
 use forl_balance::energy::EnergyError;
 use forl_balance::{ApportionmentError, IntegerApportioner};
-use forl_basis::{ExactApportioner, RecipientWeight};
+use forl_basis::ExactApportioner;
 use forl_stream::SplitError;
 use forl_thermo_bridge::{EnthalpyError, EnthalpyPartitionError};
 

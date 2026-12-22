@@ -31,10 +31,10 @@ use forl_thermo_bridge::records::{STANDARD_K, liquid_water};
 use forl_thermo_bridge::water::Saturation;
 use std::collections::BTreeMap;
 
-/// Where a solution can be: the range of the equilibrium's fitted points.
-const SOLUTION_K: [f64; 2] = [298.0, 409.0]; // numbers: published (the solubility points in tests/fixtures/plant/amine_solubility.tsv)
-/// Where a sour gas can be.
-const GAS_K: [f64; 2] = [280.0, 409.0]; // numbers: invented (a cooler's outlet to the solution's hottest)
+/// Where a solution and a sour gas can be: from the start of hydrogen sulfide's heat record to the hottest of the
+/// equilibrium's fitted points.
+// numbers: published (forl_thermo_bridge::records; tests/fixtures/plant/amine_solubility.tsv)
+const RANGE_K: [f64; 2] = [300.0, 409.0];
 
 /// The solvent, and the layout's names for it and for the acid gases.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -81,6 +81,7 @@ fn moles(inventory: &StreamInventory, ix: ComponentIx) -> f64 {
 fn transfer(moles: f64, held: f64) -> u64 {
     // numbers: exact
     let whole = |mol: f64| (mol.max(0.0) * 1e6) as u64;
+    // numbers: exact (half a micromole)
     whole(moles + 5e-7).min(whole(held)) * 1000
 }
 
@@ -207,7 +208,7 @@ impl<'a> Circuit<'a> {
         inventory: &StreamInventory,
         joules: f64,
     ) -> Result<f64, ModelError> {
-        let [mut low, mut high] = SOLUTION_K;
+        let [mut low, mut high] = RANGE_K;
         let excess = |kelvin| -> Result<f64, ModelError> {
             Ok(self.joules(layout, inventory, kelvin)? - joules)
         };
@@ -217,7 +218,7 @@ impl<'a> Circuit<'a> {
             return Err(ModelError::OutsideRange {
                 variable: "solution temperature (K), beyond",
                 value: away,
-                supported: SOLUTION_K,
+                supported: RANGE_K,
             });
         }
         // The enthalpy is almost a line, so the chord's root is close, and the Illinois rule keeps both ends moving.
@@ -410,7 +411,7 @@ impl<'a> AbsorberKernel<'a> {
             circuit.weights,
             gas_j as f64,
             o.pressure_pa,
-            GAS_K,
+            RANGE_K,
             |_| CaloricPhase::Vapor,
         )?;
         let vapor = |inventory: &StreamInventory, kelvin| {
