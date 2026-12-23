@@ -1,0 +1,101 @@
+# command: cargo test -p forl-flowsheet --test whole_site
+# revision: e697c9cf242558ec8cfe1fd280b1499fe760d247; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized + debuginfo] target(s) in 19.53s
+     Running tests/whole_site.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/8dafff02ea7f8bee/out/whole_site-8dafff02ea7f8bee)
+
+running 8 tests
+test another_solver_finds_the_same_misfits_and_ranges ... number	largest_difference_between_solvers	0.000000
+ok
+test every_box_balances_exactly_and_every_printed_flow_holds ... number	comes_in	6418.550000
+number	from_nowhere	722.400000
+number	vanishes	749.400000
+ok
+test the_plan_has_the_same_gaps ... number	gaps_above_a_kiloton_2005	30.000000
+number	gaps_above_a_kiloton_plan	33.000000
+ok
+test the_recycle_comes_on_top_of_the_printed_tar ... number	least_misfit_2005_on_top	1471.800000
+number	least_misfit_2005_inside	1642.700000
+number	least_misfit_plan_on_top	1606.734500
+number	least_misfit_plan_inside	1792.284500
+number	recycle_without_its_number_least	177.550000
+number	recycle_without_its_number_most	177.650000
+ok
+test the_state_file_is_complete ... number	lines_printed	116.000000
+number	lines_follows	7.000000
+number	lines_range	20.000000
+number	lines_unexplained	42.000000
+number	rows	839.000000
+ok
+test what_the_chimneys_print ... number	e1_water_percent	11.672046
+number	e1_outlet_speed	5.902935
+number	e1_diameter_over_the_other_file	0.907546
+number	e1_called_mean_over_2003	1.000000
+number	e2_water_percent	13.458742
+number	e2_outlet_speed	5.417446
+number	e2_diameter_over_the_other_file	0.999874
+number	e2_called_mean_over_2003	1.000000
+number	e4_water_percent	14.018535
+number	e4_outlet_speed	2.504401
+number	e4_diameter_over_the_other_file	1.051503
+number	e4_called_mean_over_2003	1.000000
+number	e7_water_percent	14.018535
+number	e7_outlet_speed	12.608126
+number	e7_diameter_over_the_other_file	0.984845
+number	e7_called_mean_over_2003	1.000000
+number	e8_water_percent	14.018535
+number	e8_outlet_speed	5.413888
+number	e8_diameter_over_the_other_file	0.695545
+number	e8_called_mean_over_2003	1.010736
+number	e4_printed_gas_over_that_of_its_fuel	0.419402
+number	e7_printed_gas_over_that_of_its_fuel	2.049088
+number	e8_printed_gas_over_that_of_its_fuel	0.530970
+ok
+test what_the_other_numbers_say_about_each_printed_one ... contradicted by 403.60 kt: sold_high_sulfur_fuel_oil
+contradicted by 403.60 kt: bought_gas_oil_to_hydrotreating
+contradicted by 274.25 kt: sold_fuel_oil_to_power_plant
+contradicted by 274.25 kt: sold_cracker_feed
+contradicted by 230.00 kt: sold_bunker
+contradicted by 165.15 kt: sold_gasoline
+contradicted by 165.15 kt: bought_cracked_gasoline
+contradicted by 164.30 kt: sold_gas_oil
+contradicted by 151.90 kt: sold_others
+contradicted by 92.15 kt: thermal_tar_passed_on
+contradicted by 91.95 kt: sold_low_sulfur_fuel_oil
+contradicted by 83.80 kt: sold_gas_to_power_plant
+contradicted by 76.95 kt: sold_lpg
+contradicted by 76.30 kt: mtbe
+contradicted by 32.35 kt: sold_light_naphtha
+contradicted by 23.10 kt: bought_gas_oil_to_pool
+contradicted by 16.40 kt: bought_naphtha
+contradicted by 5.40 kt: semifinished_gasoline
+contradicted by 3.35 kt: fuel_gas_burned
+contradicted by 2.60 kt: fuel_oil_burned
+contradicted by 0.60 kt: off_gas_burned
+number	left_out_back	14.000000
+number	left_out_range	61.000000
+number	left_out_off_by_half_a_kiloton_at_most	20.000000
+number	left_out_contradicted	21.000000
+ok
+test what_the_units_use_adds_up_to_the_printed_totals ... number	sum_of_electricity_over_the_total	0.999994
+number	sum_of_steam_used_over_the_total	0.999732
+number	sum_of_sea_water_over_the_total	1.000000
+number	sum_of_process_water_over_the_total	1.000000
+number	sum_of_instrument_air_over_the_total	1.000000
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.68s
+

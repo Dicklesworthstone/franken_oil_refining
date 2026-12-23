@@ -1,0 +1,40 @@
+# command: scripts/e2e/rc_33_whole_site.sh OUT
+# revision: e697c9cf242558ec8cfe1fd280b1499fe760d247; host: x86_64-unknown-linux-gnu; the second calculation uses SciPy, without FORL
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `release` profile [optimized] target(s) in 17.70s
+rows           ok      {'rows': 839, 'quantities': 17}
+time           ok      {'hours': 1, 'step_s': 31536000}
+order          ok      {'rows_per_hour': 839, 'empty_values': 0}
+origins        ok      {'model': 565, 'figure': 274}
+levels         ok      {'compared': True, 'found': ['1']}
+figures        ok      {'compared': 274}
+lines          ok      {'printed': 116, 'range': 20, 'follows': 7, 'unexplained': 42}
+boxes          ok      {'boxes': 53, 'largest_gap': 8.745601420881665e-17}
+ranges         ok      {'lines': 185}
+chimneys       ok      {'chimneys': 15, 'burning': 5}
+self-test      ok      {'fault': 'rows', 'found': ['rows']}
+self-test      ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test      ok      {'fault': 'origins', 'found': ['origins', 'levels']}
+self-test      ok      {'fault': 'levels', 'found': ['levels']}
+self-test      ok      {'fault': 'figures', 'found': ['figures']}
+self-test      ok      {'fault': 'lines', 'found': ['lines']}
+self-test      ok      {'fault': 'boxes', 'found': ['boxes']}
+self-test      ok      {'fault': 'ranges', 'found': ['ranges']}
+self-test      ok      {'fault': 'chimneys', 'found': ['chimneys']}
+another solver ok      {'found': '674 ranges, largest difference 1.0e-07 kt'}
+test           ok      {'numbers': 49}
+digest         ok      {'blake3': 'c1c64c4f1650d830030c1ed85f7e477f04122cff38abe061584de6a9b18f277e', 'bytes': 95643}
+# exit: 0

@@ -1,0 +1,35 @@
+# command: scripts/e2e/rc_33_crude_state.sh OUT
+# revision: e697c9cf242558ec8cfe1fd280b1499fe760d247; host: x86_64-unknown-linux-gnu; the second calculation uses SciPy, without FORL
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `release` profile [optimized] target(s) in 1.70s
+rows      ok      {'rows': 45360, 'quantities': 58}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 1890, 'empty_values': 7}
+origins   ok      {'figure': 22, 'model': 1779, 'invented': 82, 'none': 7}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 528}
+measured  ok      {'compared': 18}
+streams   ok      {'streams': 27}
+cuts      ok      {'balances': 1008, 'largest_gap': 3.6705621045428077e-16}
+energy    ok      {'balances': 48, 'largest_gap': 1.280369959586137e-15}
+mass      ok      {'balances': 648, 'largest_gap': 2.710568938739304e-16}
+trays     ok      {'balances': 3456, 'largest_gap': 1.575839950259861e-15}
+density   ok      {'balances': 1464, 'largest_gap': 2.220446049250313e-16}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'cuts', 'found': ['cuts', 'mass']}
+self-test ok      {'fault': 'energy', 'found': ['energy', 'trays']}
+self-test ok      {'fault': 'mass', 'found': ['mass', 'trays']}
+self-test ok      {'fault': 'trays', 'found': ['trays']}
+self-test ok      {'fault': 'density', 'found': ['density']}
+self-test ok      {'fault': 'measured', 'found': ['measured']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+no width  ok      {'found': '203 rows, largest difference 0.0e+00 of the value'}
+digest    ok      {'blake3': '23c97278af2edca8b75f6c29c528e4a3ded722efa721e43dd28a7a345bb757c8', 'bytes': 4443855}
+# exit: 0
