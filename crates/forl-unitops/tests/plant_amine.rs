@@ -42,6 +42,10 @@ fn mdea(mass_fraction: f64, bound_acid: f64) -> Solvent {
     }
 }
 
+fn worst(values: &[f64]) -> f64 {
+    values.iter().copied().fold(0.0, f64::max)
+}
+
 fn mean(values: impl IntoIterator<Item = f64>) -> f64 {
     let (sum, n) = values
         .into_iter()
@@ -608,6 +612,12 @@ fn a_regenerator_set_on_one_run_predicts_the_other_four() {
             assert!((out.reboiler_k - 273.15 - reboiler).abs() < 4.0);
         }
     }
+    let far = ours.each_ref().map(|v| worst(v).exp());
+    println!(
+        "  the worst of the 20, as a factor: H2S {:.1}, CO2 {:.1}, reflux {:.1}",
+        far[0], far[1], far[2]
+    );
+    assert!((far[0] - 2.7).abs() < 0.05 && far[1] < 1.55 && far[2] < 1.45);
     let [ours, same] = [ours, same].map(|v| v.map(mean));
     println!(
         "  20 predictions of runs not used, mean |ln|: H2S {:.2}, CO2 {:.2}, reflux {:.2}; \"as in the run it was set on\" gives {:.2}, {:.2}, {:.2}",
@@ -780,6 +790,12 @@ fn a_circuit_set_on_one_test_predicts_the_other_two() {
             assert!((fahrenheit[1] - test.temperatures[1]).abs() < 10.0);
         }
     }
+    let far = [worst(&ours[0]).exp(), worst(&ours[1])];
+    println!(
+        "  the worst of them: H2S by a factor of {:.1}, CO2 by {:.2} mol%",
+        far[0], far[1]
+    );
+    assert!((far[0] - 2.1).abs() < 0.06 && far[1] < 0.145);
     let [ours, same] = [ours, same].map(|v| v.map(mean));
     println!(
         "  tests not used: H2S mean |ln| {:.2}, CO2 mean miss {:.2} mol%; \"same as the fitted test\" gives {:.2}, {:.2}",

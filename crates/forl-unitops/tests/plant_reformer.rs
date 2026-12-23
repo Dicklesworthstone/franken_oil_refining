@@ -747,6 +747,22 @@ fn factors_set_on_one_unit_help_the_other() {
             ],
         );
     }
+    // The simplest guess for the other plant copies the three falls of day 77 and is 34 K off. The model set on day 77 is 10 K off.
+    let [from, to] = [DAYS[0], CCR].map(|name| &unit(name).readings[..3]);
+    let mean = |falls: Vec<f64>| {
+        falls
+            .iter()
+            .zip(to)
+            .map(|(f, r)| (f - r.plant).abs())
+            .sum::<f64>()
+            / 3.0
+    };
+    let copy = mean(from.iter().map(|r| r.plant).collect());
+    let model = mean(unit(CCR).model(&RateLaw::Krane(iran))[..3].to_vec());
+    println!(
+        "the first three falls at {CCR}: a copy of day 77 is {copy:.1} K off, the model set on it {model:.1}"
+    );
+    assert!((copy - 34.3).abs() < 0.1 && model < 11.0);
     // Both ask for the same cyclization within 5% and the same cracking within a fifth. Dehydrogenation differs by half.
     assert!((iran.cyclization / ccr.cyclization - 1.0).abs() < 0.05);
     assert!((iran.cracking / ccr.cracking - 1.0).abs() < 0.2);

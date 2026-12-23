@@ -427,6 +427,10 @@ fn a_fill_cools_as_the_plant_saw() {
         }
     }
     let better = model.iter().zip(&copy).filter(|(m, c)| m < c).count();
+    let [mean, of_copy] = [&model, &copy].map(|m| m.iter().sum::<f64>() / m.len() as f64);
+    println!("mean over the 30 pairs: {mean:.1} °F, copy {of_copy:.1}");
+    // By the mean and not the middle case, the wall and the copy are practically equal.
+    assert!((mean - of_copy).abs() < 2.5 && (48.0..54.0).contains(&mean));
     let middle = |list: &[f64]| {
         let mut list = list.to_vec();
         list.sort_by(f64::total_cmp);

@@ -49,7 +49,7 @@ smr/petrokemija	inlet_temperature	773 K	K	measured	petrokemija-2020	10
 smr/petrokemija	inlet_pressure	30.5	bar	measured	petrokemija-2020	10
 smr/petrokemija	outlet_temperature	800	degC	measured	petrokemija-2020	10
 smr/petrokemija	outlet_pressure	30.0	bar	measured	petrokemija-2020	10
-smr/petrokemija	reformer_duty	204.80	MWh	measured	petrokemija-2020	10
+smr/petrokemija	reformer_duty	204.80	MWh	derived by the authors	petrokemija-2020	10
 smr/petrokemija	catalyst	32.0	t	measured	petrokemija-2020	10
 smr/petrokemija	fuel_flow	792	kmol/h	measured	petrokemija-2020	10
 smr/petrokemija	fuel_ethane	1.11	mol% dry	measured	petrokemija-2020	10
@@ -887,10 +887,10 @@ reformer/pashikanti	void_fraction	0.6000	1	default of the authors' simulator	pas
 furnace/leva-grummer	coefficient	0.813	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	diameter_ratio_exponent	6	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	reynolds_exponent	0.9	1	correlation	ucrl-15521	image 77
-furnace/xu-froment	reforming_low	773	K	measured	liu-2006	image 25
-furnace/xu-froment	reforming_high	848	K	measured	liu-2006	image 25
-furnace/xu-froment	reforming_pressure_low	3.0	bar	measured	liu-2006	image 25
-furnace/xu-froment	reforming_pressure_high	15.0	bar	measured	liu-2006	image 25
+furnace/xu-froment	reforming_low	773	K	design	liu-2006	image 25
+furnace/xu-froment	reforming_high	848	K	design	liu-2006	image 25
+furnace/xu-froment	reforming_pressure_low	3.0	bar	design	liu-2006	image 25
+furnace/xu-froment	reforming_pressure_high	15.0	bar	design	liu-2006	image 25
 smr/petrokemija	outlet_before	811.6	degC	measured	petrokemija-2020	image 16
 smr/petrokemija	outlet_after	792.1	degC	measured	petrokemija-2020	image 16
 oil/watson-nelson	k_constant	0.35	1	correlation	rodgers-1986	image 8

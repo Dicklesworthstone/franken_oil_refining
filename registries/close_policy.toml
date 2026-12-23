@@ -250,6 +250,11 @@ tests = ["forl-unitops/plant_hydrocracker_runs"]
 bead = "RC-33.24"
 tests = ["forl-unitops/plant_crude_blend"]
 
+# RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
+[[target_override]]
+bead = "RC-33.11"
+tests = ["forl-unitops/plant_cracker"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

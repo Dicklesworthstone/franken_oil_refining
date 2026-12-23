@@ -484,6 +484,8 @@ are estimates, not measurements.
   the year, so no unit is built from it yet.
   RC-33.24 tested the link from crude to feed: the sulfur of a refinery's gas oil, blended from its daily crudes. It misses by 0.19 wt% where 0.157 was allowed, and a simple ratio
   does better. So no unit gets a feed from a crude blend yet.
+  RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
+  point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
   cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
   three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.

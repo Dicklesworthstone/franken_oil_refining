@@ -425,6 +425,31 @@ fn the_towers_of_1972() {
     assert!(close(misses(&without_47, 1), [4.91, 16.37]));
     // With a condenser it is worse than the same share for all.
     assert!(close(misses(&refluxed, 0), [9.24, 4.86]));
+    // Hydrogen sulfide is far worse. At towers 47 and 22B the column leaves practically none, at four others 27 to 130 times too much.
+    assert!(close(misses(&open, 1), [970.0, 15.9]));
+    assert!(close(misses(&refluxed, 1), [2_396.0, 15.7]));
+    // The factors above weigh the large misses, by the root mean square of the logarithm. By its plain mean the open towers' ammonia is off by
+    // as much as with the same share for all, and the rest keeps its order.
+    let plain = |judged: &[&Judged]| -> [f64; 2] {
+        let size = |pairs: Vec<(f64, f64)>| {
+            let sum: f64 = pairs.iter().map(|(a, b)| (a / b).ln().abs()).sum();
+            (sum / pairs.len() as f64).exp()
+        };
+        let of = |left: fn(&Judged) -> f64| {
+            size(judged.iter().map(|&j| (left(j), j.tower.left[0])).collect())
+        };
+        [of(|j| j.computed[0]), of(|j| j.same_share[0])]
+    };
+    let plain = [&open, &without_47, &refluxed].map(|judged| plain(judged));
+    println!(
+        "ammonia by the plain mean, column and same share: open, without 47, refluxed {plain:.2?}"
+    );
+    for (found, stated) in plain
+        .into_iter()
+        .zip([[2.99, 3.02], [1.88, 3.33], [5.14, 4.09]])
+    {
+        assert!(close(found, stated), "{found:?} {stated:?}");
+    }
 
     let (mut computed, mut asked, mut outside) = (Vec::new(), Vec::new(), 0);
     for tower in al_dhafiri() {

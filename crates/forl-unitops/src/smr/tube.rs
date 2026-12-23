@@ -6,7 +6,8 @@
 //!
 //! - Film at the wall: Leva and Grummer for gases heated in packed tubes, h D/k = 0.813 exp(-6 d/D) (d G/μ)^0.9, for
 //!   100 ≤ d G/μ ≤ 10,000 and d/D < 0.35, as UCRL-15521 volume 2 prints it in Table 2.1-2 (OSTI 6231307). Outside, the tube
-//!   refuses 106. A ring counts with its outer diameter.
+//!   refuses 106. A ring counts with its outer diameter. The table has one more factor, f1, which it does not explain and
+//!   which is left out here.
 //! - Pressure: Ergun, with six times the volume over the surface as the diameter.
 //! - Rates: [`super::kinetics`], extrapolated in temperature and pressure.
 //!

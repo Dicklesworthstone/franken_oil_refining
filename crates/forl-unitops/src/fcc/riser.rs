@@ -3,7 +3,8 @@
 //! The reaction scheme is that of Lee, Chen, Huang and Pan (1989). The rate constants and heats of reaction are Han and
 //! Chung's (2001), as John, Patel and Mujtaba (2018, Table A.7) print them. As in Heydari, Ale Ebrahim and Dabir (2010), the
 //! oil vaporizes at the foot and gas and catalyst share one temperature. The gas speeds up as it cracks, and the catalyst
-//! lags behind it by the slip factor of Patience et al.
+//! lags behind it by the slip factor of Patience et al. The gas is taken to fill the whole pipe. Counting the catalyst's own
+//! volume would move a yield by up to 0.75 wt% (`evidence/RC-33.11`).
 //!
 //! Two factors belong to the unit and not to the publications: the catalyst's activity and its extra coke. They are fitted.
 //! Han and Chung's own deactivation by coke is left out because, with the printed constants, it changes no rate by one part

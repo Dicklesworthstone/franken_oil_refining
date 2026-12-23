@@ -1340,7 +1340,8 @@ ten carbon atoms, naphthenes and aromatics of six to ten. Every step conserves c
 one at which the gas holds the enthalpy it came in with. The heats come from `forl-thermo-bridge::naphtha`.
 
 - **`RateLaw::Krane`**: 50 first-order steps of Krane et al. (1959), with the activation energies and pressure exponents that
-  Processes 2019, 7, 192 prints. `KraneFactors` scales three groups of steps to a catalyst. This is the working model.
+  Processes 2019, 7, 192 prints. `KraneFactors` scales three groups of steps to a catalyst. This is the working model. The
+  paper prints the unit of its rates as (kg/h·kg)^-1, read here as kilograms of oil per hour and kilogram of catalyst.
 - **`RateLaw::Smith`**: the four reactions of Smith (1959), the rung that plan §17.8 names, for each carbon number. A thesis of
   1971 prints its constants. Two later papers print others under the same author's name.
 - **Range.** Inlets of 750 to 800 K and 1,000 to 3,600 kPa; a bed hotter than 815 K is refused. Refusal 110.
@@ -1591,7 +1592,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Delayed coker | Three refineries of the University of Tulsa project (2002) | `volk_2002_yields` | Mean error 1.1 wt% liquid, 1.2 coke, 1.4 gas. The older rule, `gary_handwerk_yields`, misses by 10.0, 7.8 and 2.2 |
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
 | Steam reformer tubes | The same plant: 520 tubes of 10 m, walls at 840 °C | `smr::tube`, nothing fitted | The tubes take up 94 MW and the plant's 82. The gas leaves at 824 °C instead of 800, with 6.6% methane instead of 10.3. When the plant ran its walls 20 K cooler its outlet fell by 19.5 K, the model's by 19.6. Pressure falls by 1.33 bar, the plant's by 1.58 |
-| Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
+| Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average. **"Like the point it was fitted on" comes nearer than FORL's**: over the four choices 2.74 wt% gasoline against 3.43, 6.7 K against 13, and 0.29 wt% coke against 0.30 |
 | Catalytic cracker over time | 35 dated runs of the unit in Burgas (Stratiev et al., Processes 2023, 11, 3174, supplement) | `FccL1Card` with two factors set on one run | The other 34 runs: conversion missed by 5.5 wt%, gasoline 9.7, gas 9.6, coke 0.16, bed 271 K. A copy of the run that set it: 2.7, 1.9, 1.6, 0.29, 13 K. The regenerator alone, given the plant's coke, hydrogen, air and catalyst to oil: 2.7 K |
 | Catalytic reformer | Three beds of an Iranian refinery at 27 bar on three days (Arani et al. 2009); four beds of a petrochemical complex in the Asia Pacific at 11 bar (Pashikanti 2011) | `reformer::train` with Krane's law | The temperature falls in the four beds, 110, 64, 36 and 23 K, come out as 82, 69, 52 and 36 with the law as published, and as 100, 74, 45 and 16 with three factors set on one day of the Iranian unit. Paraffins in the reformate, 14 wt%: 24 and 17. The root mean square of all misses halves, from 2.6 to 1.3, where one miss is 5 K or 2 wt%. Factors set on the four beds help the three Iranian days as well |
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
@@ -1606,11 +1607,18 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 
 The limits:
 
-- Factors of misses are the exponential of the mean |ln(model / plant)|.
+- Factors of misses are the exponential of the mean |ln(model / plant)|. Only the sour water strippers' weigh the large misses, as the exponential of the root
+  mean square of the same logarithm. By the plain mean their ammonia is off by 2.99 at the open towers (the same share for all: 3.02), 1.88 without tower 47 (3.33)
+  and 5.14 with a condenser (4.09).
+- The means hide larger single misses. St1's worst are a factor of 2.7 in H2S, 1.5 in CO2 and 1.4 in reflux, Signalta's 2.1 in H2S and 0.14 mol% of CO2.
 - St1's paper prints the drum's pressure but no pressure drop, and Signalta's prints no tray count for its regenerator. The
   tests state what they assume. In St1's runs 5 to 15% of the steam's heat is missing from the plant's own readings; the model
   takes that share from the run it is set on.
-- The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test.
+- The regenerator's stages boil at the liquid's own pressures. With the gases that are really in the vapor, St1's top stage in run 1 would be 113.5 °C instead of 109.5
+  (the plant read 110.4), and 9% more hydrogen sulfide would stay in the solvent.
+- A power law in the steam ratio alone, set on four of St1's runs, misses the fifth by factors of 1.35 in H2S and 1.09 in CO2. It has seen four runs, the model one.
+- The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test. The lean solvent's loading of 1e-11 follows from
+  equilibrium on every stage and is no figure to quote.
 - The vacuum tower:
   - The rule stood on the bead before the first calculation. It asked for one cut above 600 °C, and that made more than half of the miss. The finer cuts came after the result was seen, and miss as well.
   - Its paper prints four points of the crude's curve, whole per cents, and nothing below 788 °F. With a steeper curve there the yield before the rebuild needs 688 °F, just outside the range.
@@ -1630,8 +1638,15 @@ The limits:
   - `crude::tower` has 24 to 28% more vapor between the trays than that simulation (`plant_crude_state.rs`). Nobody measured these flows. More heat of
     vaporization closes part of the gap and leaves the misses as they are, so the plant's record cannot decide between the two.
 - The sour water strippers:
+  - Hydrogen sulfide is missed by typical factors of 970 at the open towers and 2,396 at those with a condenser, where the same share for all gives 16. Towers 47 and 22B make
+    most of that: the column leaves practically none and the plant left 5 and 0.1 ppm. At towers 13B, 14, 22A and 22C it leaves 27 to 130 times too much.
   - Each open tower was judged with the median efficiency of the others, and each tower with a condenser with that of all open ones. The rule was
     fixed before the results were known. What is left falls exponentially with the efficiency, so small errors in it become large ones here.
+  - Two choices of method, computed both ways in `evidence/RC-33.11`. The efficiency counts moles of gas per mole of steam. Counted per kilogram of feed,
+    2 to 11% less of either gas stays in the water at five of six towers, and at tower 47 it makes no difference that matters. The boiling point is that of the
+    liquid. With the gases that are really in the vapor the top tray of tower 63 is 3 K hotter, and what stays moves by less than half a percent.
+  - Wilson's constant for NH3 + H+ gives a pK of 9.7 at 25 °C, the Geological Survey's 9.25. His law for the volatility returns his printed pressures
+    with his own constant, so neither of the two may be exchanged alone.
   - Tower 47 leaves 115 ppm of ammonia. The column leaves half a ppm at the median efficiency and would need 0.06 to agree. Nothing in the print
     explains it.
   - The survey prints no temperature for its pH, no carbon dioxide and no other acid. If its samples were cold, an acid that it does not print
@@ -1645,9 +1660,12 @@ The limits:
 - The slow states:
   - The exchangers' authors worked the deposit out from four temperatures and two flows. Nobody weighed it. They print no tube length: the area,
     610 m², is the one that returns the outlets of the first period.
+  - They print "Parallel flow" for two shells. FORL takes that for shells side by side and lets residue and crude run against each other. If both run the same way,
+    the area becomes 716 m² and the misses 1.01 and 0.54, by the calculation of the outside check (`evidence/RC-33.11`). The verdict stays.
   - The hot crude's viscosity is not printed either. From 0.4 to 1.2 mm²/s, instead of the 0.7 assumed, the two judged periods miss by 0.79 to 1.00 and 0.57 to
     0.61, still a little less than the copy. A first trial with other values for the crude's heat and conductivity missed the first of them
     by 1.56 and lost. So the model and the copy are about equal, and which one wins hangs on details.
+  - The drum's 42 and 50 °F are the middle ones of 30 pairs of fills. The means are 50 for the wall and 52 for the copy, so on average they are about equal.
   - The slide with the drum's six fills contradicts itself: its heading and its legend name different inlets. The steel's 1.25 in is that of the thickest
     course and its properties are assumed. Fills 1 and 4 say nothing about the coke's conduction: the fit ends at its lower limit.
   - Two fills of the same drum differ by up to 170 °F at the same hour, for reasons that the slide does not give. No law of one wall can know them.
@@ -1659,7 +1677,8 @@ The limits:
   - Its measured points stand only as marks in line drawings. `scripts/plant/read_drawing.py` takes them from the drawing's
     coordinates. The paper's Table 3 prints six distances between curves and marks, and the drawing shows the same six.
   - Every second mark is a triangle, whose value may be up to 0.05 lower on the axis than its middle. The ranges above are that.
-  - The axis of sulfur is ten times smaller than the feed table allows. Only ratios are taken from it.
+  - The axis of sulfur is ten times smaller than the feed table allows. Only ratios are taken from it. The 1,868 ppm that the unit left are the ratio of
+    its last mark to its first times the feed's 1.34 wt%. Read off the axis they would be 203 ppm, and the catalyst's activity half of the pilot's instead of a sixth.
   - The paper gives no inlet temperature for the pair of flows. The test takes that of the base run. 20 K less moves the result by
     0.002.
   - Without the bed's own heat the two ratios are 1.30 and 0.84 instead of 1.35 and 0.81, and the second is outside the plant's
@@ -1683,6 +1702,9 @@ The limits:
   that the plant's tubes take up is therefore counted from the three carbon gases.
 - FORL's steam reformer card takes the approach to equilibrium as an input. One plant does not calibrate it.
 - The reformer tubes:
+  - The table that prints the film's law has a factor f1 in it and does not say what it is. FORL leaves it out. Without it the law is the same table's older one, which ends at a Reynolds
+    number of 4,000, and the tubes run at about 5,400.
+  - The paper's 32.0 t of catalyst do not fit its tubes: 520 of them filled at its 800 kg/m³ hold 23.6 t. FORL uses the density.
   - They come out 22 to 24 K too hot at all three of the plant's states. The rate law cannot explain that much. At a tenth of
     its rate the outlet falls by 7 K. At a thousand times its rate it drops out, everything left is in range, and the tubes
     take up 96 MW.

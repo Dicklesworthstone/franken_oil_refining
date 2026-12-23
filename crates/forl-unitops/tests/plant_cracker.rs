@@ -285,6 +285,8 @@ fn factors_fitted_on_some_points_predict_the_others() {
     println!(
         "model minus plant at the points that were not fitted: gasoline wt%, coke wt%, outlet K"
     );
+    // Beside the model its rival: the other points are like the fitted ones, or like their mean.
+    let (mut models, mut copies) = (Vec::new(), Vec::new());
     for first in 0..4 {
         for second in first..4 {
             let trained = |i: usize| i == first || i == second;
@@ -295,24 +297,50 @@ fn factors_fitted_on_some_points_predict_the_others() {
                 .map(|i| (i + 1, miss(k, &points[i])))
                 .collect();
             let mean = mean_size(&held.iter().map(|h| h.1).collect::<Vec<_>>());
+            let like: [f64; 3] = std::array::from_fn(|q| {
+                train.iter().map(|p| p.measured[q]).sum::<f64>() / train.len() as f64
+            });
+            let apart = held
+                .iter()
+                .map(|(i, _)| std::array::from_fn(|q| like[q] - points[i - 1].measured[q]));
+            let copy = mean_size(&apart.collect::<Vec<_>>());
+            if first == second {
+                models.push(mean);
+                copies.push(copy);
+            }
             let on = if first == second {
                 format!("{}  ", first + 1)
             } else {
                 format!("{},{}", first + 1, second + 1)
             };
             println!(
-                "fitted on {on}: activity {:.3}, coke {:.2}; mean {:.1} {:.2} {:.0};{}",
+                "fitted on {on}: activity {:.3}, coke {:.2}; mean {:.1} {:.2} {:.0}, of a copy {:.1} {:.2} {:.0};{}",
                 k.activity,
                 k.coke,
                 mean[0],
                 mean[1],
                 mean[2],
+                copy[0],
+                copy[1],
+                copy[2],
                 show(held)
             );
             // The targets were set before this test was written (RC-33.2).
             assert!(mean[0] <= 5.0 && mean[1] <= 0.7, "{on}: {mean:?}");
         }
     }
+
+    // The model does not beat a copy of the point it was fitted on (RC-33.11), so the riser is at level 2 of docs/twin.md.
+    let nearer = models.iter().zip(&copies).filter(|(m, c)| m[0] < c[0]);
+    let nearer = nearer.count();
+    let [models, copies] = [models, copies].map(|m| mean_size(&m));
+    println!(
+        "fitted on one point, mean of the four: model {models:.2?}, copy {copies:.2?}; gasoline nearer than the copy's for {nearer} of 4"
+    );
+    assert_eq!(nearer, 1);
+    assert!(copies[0] < models[0] && copies[2] < models[2]);
+    let near = |found: f64, stated: f64| (found / stated - 1.0).abs() < 0.03;
+    assert!(near(copies[0], 2.74) && near(copies[1], 0.29) && near(copies[2], 6.7));
 
     // The card's own factors are the fit to all four points, so this line is a description and not a prediction.
     let all = fit(base, &points.iter().collect::<Vec<_>>());
