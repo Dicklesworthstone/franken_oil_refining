@@ -136,6 +136,17 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let doubled: Vec<_> = points.iter().filter(|row| row[2] != "-").collect();
     assert_eq!(doubled.len(), 18);
     assert!(doubled.iter().all(|row| by_name[row[2]] == numbers(row)));
+    // A later campaign of the same tower, from another record: 24 rows, and one of them twice.
+    let later = include_str!("../../../tests/fixtures/plant/cooling_tower_later.tsv");
+    let later: Vec<Vec<_>> = later
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let numbered = |(i, row): (usize, &Vec<&str>)| row.len() == 14 && row[1] == (i + 1).to_string();
+    assert!(later.len() == 24 && later.iter().enumerate().all(numbered));
+    assert_eq!(later[6][2..], later[14][2..]);
+    used.insert("almeria-coolers-2025");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

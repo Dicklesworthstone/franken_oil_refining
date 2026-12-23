@@ -1,4 +1,5 @@
-//! A cooling tower's cold water from the weather, held against 114 measured points that were foretold before they were read (RC-33.34).
+//! A cooling tower's cold water from the weather, held twice against measured points that were foretold before they were read: 114 of the same record as
+//! the fit, where the forecast held (RC-33.34), and 22 of a later campaign, where it failed (RC-33.35).
 //!
 //! The points come from a pilot tower at the Plataforma Solar de Almería (Palenzuela, Roca and Serrano, Zenodo 10806201). Two numbers of its fill are
 //! fitted to sixteen points of the first campaign. The forecast of the other campaigns stood on the bead at 18:39:43 UTC on 2026-12-23, by its
@@ -6,6 +7,11 @@
 //!
 //! The cold water is missed by 0.65 K, where 1.0 K was allowed. The best rival, fitted to the same sixteen points, misses it by 1.95 K, and a constant
 //! approach, which is what `forl_unitops::cooling_water` asks of its caller, by 8.9 K. The consumed water is 5.8% too little in sum.
+//!
+//! The later campaign is of the same tower (the same authors, Zenodo 17312546). With nothing fitted again, the forecast of 19:04:50 misses the cold
+//! water by 1.33 K, where 1.0 K was allowed. The answers were read at 19:05:01. The misses sit where less water comes than the fit had, and there the
+//! fill refuses now.
+//!
 //! `scripts/plant/cooling_tower_reference.py` does the sums a second time. Lines that begin with `number` or `verdict` go into the log of
 //! `scripts/e2e/rc_33_cooling_tower.sh`.
 
@@ -35,6 +41,18 @@ const VARIANTS: [&str; 5] = [
     "sea level",
     "two exponents",
 ];
+/// A law without a range. The forecasts were made before the fill had one.
+const ANYWHERE: Fill = Fill {
+    number: 1.0,
+    exponent: 0.0,
+    water_kg_s: [0.0, f64::INFINITY],
+    dry_air_kg_s: [0.0, f64::INFINITY],
+};
+const LAW: Fill = Fill {
+    number: ALMERIA.number,
+    exponent: ALMERIA.exponent,
+    ..ANYWHERE
+};
 /// K, the largest root mean square miss for level 3.
 const ALLOWED_K: f64 = 1.0;
 
@@ -42,7 +60,7 @@ const ALLOWED_K: f64 = 1.0;
 struct Point {
     campaign: &'static str,
     number: &'static str,
-    /// The same numbers stand in another campaign too.
+    /// The same numbers stand elsewhere too.
     doubled: bool,
     inlet: TowerInlet,
     cold_c: f64,
@@ -50,7 +68,7 @@ struct Point {
 }
 
 impl Point {
-    /// Of the fit, of the judgment, or known before the forecast.
+    /// Of the fit, of the first judgment, known before that forecast, or of the second judgment.
     fn fits(&self) -> bool {
         self.campaign == "Exp1" && !self.doubled
     }
@@ -62,6 +80,10 @@ impl Point {
     fn known(&self) -> bool {
         self.campaign == "Exp3"
     }
+
+    fn later(&self) -> bool {
+        self.campaign == "CC-val" && !self.doubled
+    }
 }
 
 static AIR: LazyLock<MoistAir> = LazyLock::new(|| {
@@ -72,20 +94,19 @@ static AIR: LazyLock<MoistAir> = LazyLock::new(|| {
     MoistAir::new(&GasData::gri30().unwrap(), pascal).unwrap()
 });
 
+/// The points of both records. In one row of the later one the tower is off, and that row is left out.
 static POINTS: LazyLock<Vec<Point>> = LazyLock::new(|| {
     let curve = ["air_constant", "air_linear", "air_square"].map(|q| plant("tower/almeria", q));
-    let rows = include_str!("../../../tests/fixtures/plant/cooling_tower_runs.tsv").lines();
-    let points = rows.skip(1).map(|line| {
-        let cells: Vec<&str> = line.split('\t').collect();
+    let point = |names: [&'static str; 2], doubled: bool, cells: [&str; 7]| {
         let [air_c, humidity, warm_c, flow, fan, cold_c, consumed_l_h] =
-            std::array::from_fn(|i| cells[3 + i].parse::<f64>().unwrap());
+            cells.map(|cell| cell.parse::<f64>().unwrap());
         let warm_k = warm_c + ZERO_C;
         // At 100% the fan runs at 50 Hz.
         let hertz = fan / 2.0;
         Point {
-            campaign: cells[0],
-            number: cells[1],
-            doubled: cells[2] != "-",
+            campaign: names[0],
+            number: names[1],
+            doubled,
             inlet: TowerInlet {
                 warm_k,
                 water_kg_s: flow / 3600.0 * density(warm_k),
@@ -96,29 +117,46 @@ static POINTS: LazyLock<Vec<Point>> = LazyLock::new(|| {
             cold_c,
             consumed_l_h,
         }
+    };
+    let cells = |line: &'static str| line.split('\t').collect::<Vec<_>>();
+    let rows = include_str!("../../../tests/fixtures/plant/cooling_tower_runs.tsv").lines();
+    let first = rows.skip(1).map(cells).map(|c| {
+        let numbers = std::array::from_fn(|i| c[3 + i]);
+        point([c[0], c[1]], c[2] != "-", numbers)
     });
-    points.collect()
+    let rows = include_str!("../../../tests/fixtures/plant/cooling_tower_later.tsv").lines();
+    let runs = rows.skip(1).map(cells).filter(|c| c[6] != "0.0");
+    let later = runs.map(|c| {
+        let numbers = [c[2], c[3], c[4], c[5], c[6], c[12], c[13]];
+        point(["CC-val", c[1]], c[1] == "15", numbers)
+    });
+    first.chain(later).collect()
 });
 
 type Laws = BTreeMap<&'static str, f64>;
 
-/// The posted table: what each law says, by campaign and point.
+/// Both posted tables: what each law says, by campaign and point.
 static POSTED: LazyLock<BTreeMap<(&str, &str), Laws>> = LazyLock::new(|| {
-    let text = include_str!("../../../tests/fixtures/plant/cooling_tower_forecast.tsv");
-    let mut lines = text
-        .lines()
-        .map(|line| line.split('\t').collect::<Vec<_>>());
-    let head = lines.next().unwrap();
-    let rows = lines.map(|cells| {
-        let laws = head.iter().zip(&cells).skip(2);
-        let laws = laws.map(|(law, cell)| (*law, cell.parse().unwrap()));
-        ((cells[0], cells[1]), laws.collect())
-    });
-    rows.collect()
+    let mut posted = BTreeMap::new();
+    for text in [
+        include_str!("../../../tests/fixtures/plant/cooling_tower_forecast.tsv"),
+        include_str!("../../../tests/fixtures/plant/cooling_tower_later_forecast.tsv"),
+    ] {
+        let mut lines = text
+            .lines()
+            .map(|line| line.split('\t').collect::<Vec<_>>());
+        let head = lines.next().unwrap();
+        for cells in lines {
+            let laws = head.iter().zip(&cells).skip(2);
+            let laws = laws.map(|(law, cell)| (*law, cell.parse().unwrap()));
+            posted.insert((cells[0], cells[1]), laws.collect());
+        }
+    }
+    posted
 });
 
 static SOLVED: LazyLock<Vec<TowerOutlet>> =
-    LazyLock::new(|| POINTS.iter().map(|p| run(&ALMERIA, p)).collect());
+    LazyLock::new(|| POINTS.iter().map(|p| run(&LAW, p)).collect());
 
 fn density(kelvin: f64) -> f64 {
     Saturation::at_temperature(kelvin).unwrap().liquid_kg_m3
@@ -161,18 +199,31 @@ fn misses(points: &[(&Point, &TowerOutlet)]) -> Vec<f64> {
     points.iter().map(miss).collect()
 }
 
+/// The root mean square miss of a posted law, K.
+fn missed(points: &[(&Point, &TowerOutlet)], law: &str) -> f64 {
+    let each = points.iter().map(|(p, _)| posted(p, law) - p.cold_c);
+    rms(&each.collect::<Vec<_>>())
+}
+
 fn verdict(name: &str, value: f64) {
     println!("verdict {} {value:.4}", name.replace(' ', "-"));
 }
 
-/// The first file holds all points of the third campaign too, and the second file one of them.
+/// The first file holds all points of the third campaign too, and the second file one of them. The later record says one of its points twice.
 #[test]
-fn the_files_repeat_eighteen_points() {
+fn the_files_repeat_nineteen_points() {
     let count = |keep: fn(&Point) -> bool| POINTS.iter().filter(|p| keep(p)).count();
-    assert_eq!((POINTS.len(), POSTED.len()), (165, 132));
-    assert_eq!(count(|p| p.doubled), 18);
-    let parts = [Point::fits, Point::judged, Point::known].map(count);
-    assert_eq!(parts, [16, 114, 17]);
+    assert_eq!((POINTS.len(), POSTED.len()), (165 + 23, 132 + 23));
+    assert_eq!(count(|p| p.doubled), 18 + 1);
+    let parts = [Point::fits, Point::judged, Point::known, Point::later].map(count);
+    assert_eq!(parts, [16, 114, 17, 22]);
+    let of = |number| {
+        let mut points = POINTS.iter();
+        let same = |p: &&Point| (p.campaign, p.number) == ("CC-val", number);
+        let point = points.find(same).unwrap();
+        (point.inlet, point.cold_c, point.consumed_l_h)
+    };
+    assert_eq!(of("7"), of("15"));
 }
 
 #[test]
@@ -210,13 +261,14 @@ fn the_fill_is_fitted_to_sixteen_points() {
             .map(|(p, _)| run(&fill, p).cold_k - ZERO_C - p.cold_c);
         rms(&each.collect::<Vec<_>>())
     };
-    let best = miss(ALMERIA);
+    let best = miss(LAW);
     verdict("fit", best);
     assert!((best - 0.248).abs() < 0.001, "{best}");
     for (number, exponent) in [(1.01, 1.0), (0.99, 1.0), (1.0, 1.02), (1.0, 0.98)] {
         let other = Fill {
-            number: ALMERIA.number * number,
-            exponent: ALMERIA.exponent * exponent,
+            number: LAW.number * number,
+            exponent: LAW.exponent * exponent,
+            ..ANYWHERE
         };
         assert!(miss(other) > best, "{other:?}");
     }
@@ -232,16 +284,13 @@ fn the_cold_water_of_unseen_points_is_foretold() {
     verdict("tower:mean", mean(&own));
     assert!((law - 0.652).abs() < 0.001 && law <= ALLOWED_K, "{law}");
     assert_eq!(own.iter().filter(|m| m.abs() <= 1.0).count(), 97);
-    let of = |name: &str| {
-        let each = judged.iter().map(|(p, _)| posted(p, name) - p.cold_c);
-        rms(&each.collect::<Vec<_>>())
-    };
     for rival in RIVALS {
-        verdict(rival, of(rival));
-        assert!(of(rival) > 2.9 * law, "{rival} {}", of(rival));
+        let other = missed(&judged, rival);
+        verdict(rival, other);
+        assert!(other > 2.9 * law, "{rival} {other}");
     }
     for variant in VARIANTS {
-        verdict(variant, of(variant));
+        verdict(variant, missed(&judged, variant));
     }
     // One power law of the flow ratio does not follow the fill from the least water to the most.
     let part = |low: f64, high: f64| {
@@ -257,6 +306,64 @@ fn the_cold_water_of_unseen_points_is_foretold() {
     assert_eq!([little.0, middle.0, much.0], [14, 27, 41]);
     assert!(little.1 < -1.0 && middle.1 > 0.6 && much.1.abs() < 0.1);
     verdict("known", rms(&misses(&chosen(Point::known))));
+}
+
+/// The same rule and the same numbers for the later campaign. The miss is larger than allowed, and so the tower is not at level 3.
+#[test]
+fn the_cold_water_of_a_later_campaign_is_missed() {
+    let later = chosen(Point::later);
+    let own = misses(&later);
+    let law = rms(&own);
+    verdict("later:tower", law);
+    verdict("later:tower:mean", mean(&own));
+    assert!((law - 1.334).abs() < 0.002 && law > ALLOWED_K, "{law}");
+    assert_eq!(own.iter().filter(|m| m.abs() <= 1.0).count(), 18);
+    for rival in RIVALS {
+        let other = missed(&later, rival);
+        verdict(&format!("later:{rival}"), other);
+        assert!(other > 1.4 * law, "{rival} {other}");
+    }
+    for variant in VARIANTS {
+        verdict(&format!("later:{variant}"), missed(&later, variant));
+    }
+}
+
+/// Found after both answers were known: from the least water of its fit upwards the law holds in both campaigns, and below it does not. The fill
+/// refuses there, and changes nothing elsewhere.
+#[test]
+fn the_fill_refuses_less_water_than_it_was_fitted_on() {
+    let tower = CoolingTower {
+        air: *AIR,
+        fill: ALMERIA,
+    };
+    let refused = |inlet: &TowerInlet, variable: &str| {
+        let error = tower.run(inlet).unwrap_err();
+        assert!(error.to_string().contains(variable), "{error}");
+        assert_eq!(error.refusal_code(), Some(106));
+    };
+    let first: fn(&Point) -> bool = Point::judged;
+    for (name, keep, counts, holds, fails) in [
+        ("first", first, [100, 14], 0.51, 1.3),
+        ("later", Point::later, [19, 3], 0.52, 3.37),
+    ] {
+        let points = chosen(keep).into_iter();
+        let enough = |p: &Point| p.inlet.water_kg_s >= ALMERIA.water_kg_s[0];
+        let (inside, outside): (Vec<_>, Vec<_>) = points.partition(|(p, _)| enough(p));
+        assert_eq!([inside.len(), outside.len()], counts);
+        for (point, solved) in &inside {
+            assert_eq!(tower.run(&point.inlet).as_ref(), Ok(*solved));
+        }
+        for (point, _) in &outside {
+            refused(&point.inlet, "water_kg_s");
+        }
+        let [held, failed] = [inside, outside].map(|points| rms(&misses(&points)));
+        verdict(&format!("{name}:in-range"), held);
+        verdict(&format!("{name}:below-range"), failed);
+        assert!((held - holds).abs() < 0.01 && (failed - fails).abs() < 0.05);
+    }
+    let mut still = chosen(Point::fits)[0].0.inlet;
+    still.dry_air_kg_s = 0.9;
+    refused(&still, "dry_air_kg_s");
 }
 
 /// Judged by itself: within 10% in sum, and nearer than the rule that all heat evaporates water. Nothing is fitted to it.
@@ -282,6 +389,11 @@ fn the_consumed_water_is_foretold_by_a_small_margin() {
     verdict("consumed", law);
     verdict("consumed:all-heat-evaporates", rule);
     assert!((sum + 5.8).abs() < 0.1 && law < rule, "{sum} {law} {rule}");
+    let [sum, law, rule] = shares(Point::later);
+    verdict("later:consumed:sum", sum);
+    verdict("later:consumed", law);
+    verdict("later:consumed:all-heat-evaporates", rule);
+    assert!((sum + 1.1).abs() < 0.1 && law < rule, "{sum} {law} {rule}");
     // At the points that were known before, the simple rule is nearer.
     let [sum, law, rule] = shares(Point::known);
     verdict("known:consumed:sum", sum);
@@ -334,10 +446,7 @@ fn with(change: impl Fn(&mut TowerInlet)) -> TowerInlet {
 #[test]
 fn the_limits_are_those_of_the_physics() {
     let solve = |number: f64, inlet: TowerInlet| {
-        let fill = Fill {
-            number,
-            exponent: 0.0,
-        };
+        let fill = Fill { number, ..ANYWHERE };
         CoolingTower { air: *AIR, fill }.run(&inlet).unwrap()
     };
     // Without fill nothing happens. With much fill and air the water comes to the wet bulb, or a little below it: the Lewis factor is less than one.
@@ -386,7 +495,7 @@ fn what_the_tower_cannot_do_is_refused() {
     };
     let nothing = Fill {
         number: 0.0,
-        exponent: 0.5,
+        ..ANYWHERE
     };
     for (fill, inlet) in [
         (ALMERIA, with(|i| i.water_kg_s = 0.0)),

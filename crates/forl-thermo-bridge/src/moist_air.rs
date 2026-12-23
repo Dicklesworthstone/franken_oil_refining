@@ -219,15 +219,20 @@ pub fn lewis_factor(at_water: f64, water: f64) -> f64 {
     }
 }
 
-/// How much a tower's fill transfers: `Me = number (water / air)^-exponent`, with both flows in kg/s at their inlets. `Me` counts on the water's flow.
+/// How much a tower's fill transfers: `Me = number (water / air)^-exponent`, with both flows at their inlets. `Me` counts on the water's flow.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fill {
     pub number: f64,
     pub exponent: f64,
+    /// The flows for which the law was held against measurements. Others are refused.
+    pub water_kg_s: [f64; 2],
+    pub dry_air_kg_s: [f64; 2],
 }
 
 impl Fill {
-    pub fn transfer_number(&self, water_per_air: f64) -> f64 {
-        self.number * det::exp(-self.exponent * det::ln(water_per_air))
+    pub fn transfer_number(&self, water_kg_s: f64, dry_air_kg_s: f64) -> Result<f64, GasError> {
+        let water = within("water_kg_s", water_kg_s, self.water_kg_s)?;
+        let air = within("dry_air_kg_s", dry_air_kg_s, self.dry_air_kg_s)?;
+        Ok(self.number * det::exp(-self.exponent * det::ln(water / air)))
     }
 }

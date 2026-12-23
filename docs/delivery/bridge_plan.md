@@ -509,6 +509,8 @@ are estimates, not measurements.
   dioxide fits, and every measured flow is higher than the printed heat input allows. The flue gas of a heater fell back to level 2.
   RC-33.34 gave FORL a cooling tower: Poppe's equations with FrankenSim's water and air, and two numbers of the fill fitted to sixteen points of a pilot tower in Almería. A forecast for 114 other points, posted
   first, misses the cold water by 0.65 K where 1.0 K was allowed. The best simpler rule misses by 1.95 K, and FORL's constant approach by 8.9 K. Consumed water passes with a small margin. No refinery tower with measured points was found.
+  RC-33.35 tried the same numbers on 22 points of a later campaign, foretold too. That forecast failed: 1.33 K where 1.0 K was allowed, with 1.96 K for the best simpler rule. Three points with less water than the
+  fit had are the cause. The fill refuses such flows now, and the cooling tower is at level 2.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""The second calculation of the cooling tower (RC-33.34). It wrote the forecast that was posted before the answers were read, and it never writes again.
+"""The second calculation of the cooling tower (RC-33.34, RC-33.35). It gave both forecasts that were posted before their answers were read. It writes nothing.
 
     python3 scripts/plant/cooling_tower_reference.py [--check] [--fit] [--score]
 
-`--check` calculates every column of tests/fixtures/plant/cooling_tower_forecast.tsv once more from the posted constants. `--fit` finds the constants of the
-tower and its rivals again on the sixteen points of the fit. `--score` compares the posted forecast with the measured points.
+`--check` calculates every column of tests/fixtures/plant/cooling_tower_forecast.tsv and cooling_tower_later_forecast.tsv once more from the posted
+constants. `--fit` finds the constants of the tower and its rivals again on the sixteen points of the fit, and then those that the later campaign would
+have asked for. `--score` compares both posted forecasts with the measured points.
 
 Poppe's equations are integrated along the height of the fill with Runge and Kutta's rule, and Newton's rule finds the cold water and the evaporated water.
 FORL (`crates/forl-flowsheet/src/cooling_tower.rs`) integrates over the water's temperature. Heats are NASA's nine-term records here and FrankenSim's gas data
@@ -223,6 +224,16 @@ def rivals(points):
     return dict(zip(RIVALS, rules))
 
 
+# The later record's own names for the columns.
+LATER = {"air_c": "Tamb", "humidity_pct": "HR", "warm_c": "Twct_in", "water_m3_h": "qwct", "fan_pct": "wwct", "cold_c": "Twct_out", "consumed_l_h": "Cw"}
+
+
+def later_points():
+    """The later campaign in the form of the first record. Row 9 has the tower off, and row 15 repeats row 7."""
+    rows = [r for r in table("cooling_tower_later.tsv") if float(r["wwct"]) > 0]
+    return [{"campaign": "CC-val", "point": r["source_row"], "same_as": "CC-val:7" if r["source_row"] == "15" else "-"} | {k: r[v] for k, v in LATER.items()} for r in rows]
+
+
 def split(rows):
     """The points of the fit and the points that were foretold."""
     return [r for r in rows if r["campaign"] == "Exp1" and r["same_as"] == "-"], [r for r in rows if r["campaign"] != "Exp1"]
@@ -242,12 +253,12 @@ def forecast(rows):
 
 
 def score(rows, posted):
-    """Misses of the posted forecast: the judged points of Exp2, and those of Exp3, which were known before."""
+    """Misses of a posted forecast: the judged points of Exp2, those of Exp3, which were known before, and those of the later campaign."""
     _, new = split(rows)
     out = {}
-    for label, keep in (("judged", lambda r: r["campaign"] == "Exp2" and r["same_as"] == "-"), ("known", lambda r: r["campaign"] == "Exp3")):
-        chosen = [(r, f) for r, f in zip(new, posted) if keep(r)]
-        for name in list(posted[0])[2:]:
+    for label, campaign in (("judged", "Exp2"), ("known", "Exp3"), ("later", "CC-val")):
+        chosen = [(r, f) for r, f in zip(new, posted, strict=True) if r["campaign"] == campaign and r["same_as"] == "-"]
+        for name in list(posted[0])[2:] if chosen else ():
             measured = np.array([float(r["consumed_l_h" if name.endswith(LITRES) else "cold_c"]) for r, _ in chosen])
             miss = np.array([float(f[name]) for _, f in chosen]) - measured
             mape = 100 * float(np.mean(np.abs(miss / measured)))
@@ -262,18 +273,20 @@ def main():
     asked = set(sys.argv[1:]) or {"--check"}
     if not asked <= {"--check", "--fit", "--score"}:
         sys.exit(__doc__)
-    rows, posted, wrong = table("cooling_tower_runs.tsv"), table("cooling_tower_forecast.tsv"), []
+    rows, wrong = table("cooling_tower_runs.tsv"), []
+    own = split(rows)[0]
+    both = (rows, table("cooling_tower_forecast.tsv")), (own + later_points(), table("cooling_tower_later_forecast.tsv"))
     if "--check" in asked:
-        largest = {}
-        for name, found in forecast(rows).items():
-            miss = np.abs(found - np.array([float(f[name]) for f in posted]))
-            unit = LITRES if name.endswith(LITRES) else "K"
-            largest[unit] = max(largest.get(unit, 0), float(miss.max()))
-            if miss.max() > (0.02 if unit == LITRES else 0.001):
-                wrong.append(f"{name}: {miss.max():.5f} at {posted[int(miss.argmax())]['campaign']}:{posted[int(miss.argmax())]['point']}")
-        print(f"check: {len(posted)} points, {len(posted[0]) - 2} columns, largest difference {largest['K']:.5f} K and {largest[LITRES]:.5f} l/h, {len(wrong)} wrong")
+        for points, posted in both:
+            largest = {}
+            for name, found in forecast(points).items():
+                miss = np.abs(found - np.array([float(f[name]) for f in posted]))
+                unit = LITRES if name.endswith(LITRES) else "K"
+                largest[unit] = max(largest.get(unit, 0), float(miss.max()))
+                if miss.max() > (0.02 if unit == LITRES else 0.001):
+                    wrong.append(f"{name}: {miss.max():.5f} at {posted[int(miss.argmax())]['campaign']}:{posted[int(miss.argmax())]['point']}")
+            print(f"check: {len(posted)} points, {len(posted[0]) - 2} columns, largest difference {largest['K']:.5f} K and {largest[LITRES]:.5f} l/h, {len(wrong)} wrong")
     if "--fit" in asked:
-        own = split(rows)[0]
         points = Points(own)
         for law in ("tower", "curve in percent"):
             constants, miss = refit(law, points)
@@ -282,9 +295,14 @@ def main():
                 wrong.append(f"{law}: {constants}")
         for name, rule in rivals(points).items():
             print(f"fit {name}: miss {rms(rule(points) - points.cold):.4f} K")
+        after = Points([r for r in later_points() if r["same_as"] == "-"])
+        for law in ("tower", "two exponents"):
+            constants, miss = refit(law, after)
+            print(f"fit to the later campaign, after its answers were known, {law}: {' '.join(f'{v:.4f}' for v in constants)}, miss {miss:.4f} K")
     if "--score" in asked:
-        for (label, name), numbers in score(rows, posted).items():
-            print(f"score {label} {name}: {' '.join(f'{k} {v:.4f}' for k, v in numbers.items())}")
+        for points, posted in both:
+            for (label, name), numbers in score(points, posted).items():
+                print(f"score {label} {name}: {' '.join(f'{k} {v:.4f}' for k, v in numbers.items())}")
     if wrong:
         sys.exit("\n".join(wrong))
 

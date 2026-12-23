@@ -62,7 +62,7 @@ Three rules go with the levels:
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
 | Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain. **The refinery of this section has such a stack** (RC-33.32): with its own tubes, beds and purifier it misses the 54 numbers of 18 tests there by 9.5%, NETL's stack by 19.9%. That was no forecast, and the flow alone is missed by 12% | A plant whose reports print the feed, the fuel and the steam |
-| Cooling tower | 3 | Poppe's equations, water and air from FrankenSim. Two numbers of the fill are fitted to sixteen points of a pilot tower in Almería. A forecast for 114 other points, posted before the answers were read, misses the cold water by 0.65 K, where 1.0 K was allowed. The best of four simpler rules, fitted to the same points, misses by 1.95 K, and a constant approach, FORL's rule until now, by 8.9 K. Consumed water is 5.8% too little in sum (RC-33.34, below) | A refinery's tower. Until one is found, the fill's two numbers hold for the pilot alone |
+| Cooling tower | 2 | Poppe's equations, water and air from FrankenSim. Two numbers of the fill are fitted to sixteen points of a pilot tower in Almería. Two forecasts were posted before their answers were read. The first, for 114 other points of that record, misses the cold water by 0.65 K, where 1.0 K was allowed. The second, for 22 points of a later campaign, misses it by 1.33 K and fails. The best of four simpler rules misses by 1.95 and 1.96 K, and a constant approach, FORL's rule until now, by 8.9 and 9.7 K. The large misses sit where little water comes, and there the fill now refuses. Consumed water is 5.8 and 1.1% too little in sum (RC-33.34, RC-33.35, below) | A law of the fill that holds with little water, judged on points that were not read before. Then a refinery's tower |
 | Fired heaters, coolers | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and coolers comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -290,13 +290,13 @@ streams within 1.5% (0.35% in the second calculation, with NASA's gas data).
 
 A refinery gives most of its waste heat to cooling water, and the weather decides how cold that water gets. Until now FORL took the wet bulb and added what the caller supplied. RC-33.34 replaces that with the physics of the tower, and tests it
 on a real one: a pilot tower at the Plataforma Solar de Almería in Spain, whose operators published [147 steady points from three campaigns](https://zenodo.org/records/10806201) (Palenzuela, Roca and Serrano, CIEMAT, 2024). No refinery tower with
-measured points was found.
+measured points was found. RC-33.35 then tried the same tower in a [later campaign](https://zenodo.org/records/17312546). The first forecast held and the second failed, so the tower is at level 2.
 
 **The model.** Water falls through a fill and air rises past it. At each height the water loses heat by warming the air and by evaporating into it. The equations are Poppe's, as
 [Giovannini and others](https://cris.unibo.it/retrieve/4c1df305-4a85-4722-957a-f040428dffba/Giovannini_2022_J._Phys.%20_Conf._Ser._2177_012009.pdf) print them: the evaporated water leaves the stream, and air that is fuller than saturated carries mist.
 The ratio of heat to mass transfer is Bosnjakovic's, from [Erens and Dreyer](https://scielo.org.za/pdf/rd/v5/01.pdf). FrankenSim gives the boiling pressure of water and the heats of air and vapor. The fill has two fitted numbers, `Me = 1.290 (water/air)^-0.761`.
 
-**The test.** The rule was on the bead before any calculation. The two numbers were fitted to sixteen points of the first campaign, four water flows by four fan speeds. The forecast for the other campaigns was fixed there by its SHA-256 at 18:39:43 UTC on
+**The first test holds.** The rule was on the bead before any calculation. The two numbers were fitted to sixteen points of the first campaign, four water flows by four fan speeds. The forecast for the other campaigns was fixed there by its SHA-256 at 18:39:43 UTC on
 2026-12-23, and the answers were read at 18:39:54. Level 3 asks for a root mean square miss of at most 1.0 K, and for less than each of four simpler rules, fitted to the same sixteen points.
 
 | Cold water at the 114 points of the second campaign | Root mean square miss | Mean miss |
@@ -319,11 +319,29 @@ The ratio of heat to mass transfer is Bosnjakovic's, from [Erens and Dreyer](htt
 - **The authors do better on their own tower.** Their abstract gives 0.87% for the cold water with Poppe's equations and 3.74% for the consumed water (mean absolute, [Serrano and others 2024](https://dspace.umh.es/handle/11000/35400)). FORL has 1.5 and 8.6% on the second campaign. The abstract does not say which points these
   are.
 
+**The second test fails.** The same authors published 24 more points in 2026, measured from December 2024 to July 2025 on the same plant. One of them stands there twice, and in one the tower is off, so 22 are judged. Nothing was fitted again, and the rule was the
+same. The forecast was posted at 19:04:50 UTC on 2026-12-23, and the answers were read at 19:05:01.
+
+| Cold water at the 22 points of the later campaign | Root mean square miss | Mean miss |
+|---|---|---|
+| **The tower** | **1.33 K** | -0.54 K |
+| Warm water minus a power of the flow ratio times the distance to the wet bulb | 1.96 K | -1.71 K |
+| A straight line in wet bulb, air, warm water and both flows | 4.80 K | -4.30 K |
+| A constant share of the distance to the wet bulb | 6.42 K | -5.28 K |
+| Wet bulb plus a constant, FORL's rule until now | 9.68 K | -7.55 K |
+
+- **It misses the limit of 1.0 K,** and so the tower falls to level 2. It is still nearer than the four simpler rules, and 18 of the 22 points are within 1 K.
+- **Little water does it.** Three points have less water than the fit ever had: 5.9, 6.0 and 7.8 m³/h, where the fit begins at 7.9. They are 5.0, 2.3 and 1.8 K too cold. All three also bring hot water, of 40 to 54 °C, so these points cannot say which of the two is the cause.
+- **The first test had shown it.** 14 of its 114 points had less water than the fit, and they were 1.1 K too cold on average. FORL let the law run on below its fit all the same. Now the fill of this tower carries the range of flows for which it was held against measurements, and the tower
+  refuses outside it. Inside, the law misses by 0.51 K at 100 points of the first test and by 0.52 K at 19 of the second. Those two numbers are no forecast, because the limit was chosen when the answers were known.
+- **New numbers would not help enough.** Fitted to these 22 points themselves, the law still misses by 1.00 K, and with an exponent each for water and air by 0.67 K. So the form of the law is too simple for little water. A better one can only be judged on points that nobody here has read.
+- **Consumed water passes again,** 1.1% too little in sum and 11.0% at a point (root mean square). The rule that all heat evaporates water gives 11.1% too much and 16.8%.
+
 What this does not show: another tower. The two numbers of the fill belong to this one, and a refinery's tower has another fill, far more water, and wind. Drift and blowdown are not in the model. The tower is not yet part of the refinery of this document.
 
 The licence of the dataset contradicts itself. Its record page and its README say CC BY 4.0, and a file `LICENSE.md` in the archive holds the text of CC BY-SA 4.0. FORL uses it under CC BY 4.0, names the authors, and has not changed a number.
 
-`cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling_tower.sh OUT` compares them with the posted forecast and a second calculation, which integrates along the height instead of the temperature.
+`cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling_tower.sh OUT` compares them with both posted forecasts and a second calculation, which integrates along the height instead of the temperature.
 
 ### How dense is each cut of a crude?
 
@@ -712,7 +730,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. The record's columns for the air cooler and the condenser are not in it. Those of the air cooler have not been read, so that they can still judge a model. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -815,7 +833,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | The sour water stripper's supplied removal curve, `SwsCard`, as FORL's only model of that unit | Superseded on 2026-12-22 by `sws::equilibrium` and `sws::column`. The card stays for callers with their own data |
 | The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
 | A vacuum tower as a supplied carryover for each wash rate (`vacuum`, the crate's `WashZoneCard`), as FORL's only model of that unit | Superseded on 2026-12-23 by `crude::tower` for temperatures and compositions. The older kernel stays, because it books salts and traces in whole numbers. Its carryover comes from the caller |
-| Cooling water's supply as wet bulb plus an approach (`cooling_water`), as FORL's only word on how cold the water gets | Superseded on 2026-12-23 by `cooling_tower` in `forl-flowsheet`. At 114 points of a real tower the older rule, fitted, misses by 8.9 K and the new one by 0.65 K. The older kernel stays, because it books the heat of the coolers and the networks run on it. Its approach comes from the caller |
+| Cooling water's supply as wet bulb plus an approach (`cooling_water`), as FORL's only word on how cold the water gets | Superseded on 2026-12-23 by `cooling_tower` in `forl-flowsheet`. At 114 points of a real tower the older rule, fitted, misses by 8.9 K and the new one by 0.65 K, and at 22 points of a later campaign by 9.7 and 1.33 K. The older kernel stays, because it books the heat of the coolers and the networks run on it. Its approach comes from the caller |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 
@@ -823,7 +841,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 368 published numbers, 70 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 368 published numbers, 74 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 88 invented:
 
 | Where | Invented | What they are |

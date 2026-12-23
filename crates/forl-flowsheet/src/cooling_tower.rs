@@ -4,7 +4,8 @@
 //! leaves the falling stream, the Lewis factor is not one, and air that is fuller than saturated carries mist. They are integrated over the water's
 //! temperature. At every height the air has what the water lost, so water and heat balance to rounding.
 //!
-//! The fill is the only fitted part. [`ALMERIA`] belongs to one pilot tower and holds for no other. `tests/cooling_tower.rs` has the blind test.
+//! The fill is the only fitted part. [`ALMERIA`] belongs to one pilot tower and holds for no other. `tests/cooling_tower.rs` has two blind tests: the
+//! first held, and the second, on a later campaign, failed where little water came (RC-33.35).
 //! Drift, blowdown, ice and rain below the fill are not in here.
 
 use forl_unitops::network::gas::GasError;
@@ -21,11 +22,15 @@ const LEAST_K: f64 = 1e-6; // numbers: solver
 /// Room for rounding above the warmest that comes, K. Without it air as warm as the water is taken for too warm.
 const ROOM_K: f64 = 1e-3; // numbers: solver
 
-/// The fill of the pilot tower at the Plataforma Solar de Almería, for flows of 7.9 to 22.2 m³/h and a fan at 25 to 100%.
+/// The fill of the pilot tower at the Plataforma Solar de Almería. The range of the water begins where the fit began. With less water the law gives
+/// cold water that is up to 5 K too cold (RC-33.35). It ends where the measurements end, and so does the range of the air.
 /// numbers: fitted (16 points of the first campaign in Zenodo record 10806201)
 pub const ALMERIA: Fill = Fill {
     number: 1.2898,
     exponent: 0.7607,
+    // numbers: fitted (from the least water of the fit to the most that was measured, and all flows of air that were measured)
+    water_kg_s: [2.16, 6.55],
+    dry_air_kg_s: [0.94, 4.49],
 };
 
 /// What comes to the tower.
@@ -60,7 +65,7 @@ pub enum TowerError {
     InvalidOperation,
     /// This air cannot cool the water by evaporation.
     NothingToCool { warm_k: f64, wet_bulb_k: f64 },
-    /// A temperature, humidity or pressure outside its range, or no solution.
+    /// A temperature, humidity, pressure or flow outside its range, or no solution.
     Gas(GasError),
 }
 
@@ -207,7 +212,7 @@ impl CoolingTower {
         };
         let wanted = self
             .fill
-            .transfer_number(inlet.water_kg_s / inlet.dry_air_kg_s);
+            .transfer_number(inlet.water_kg_s, inlet.dry_air_kg_s)?;
         // The colder the water at the bottom, the more fill it takes, and near the wet bulb there is no end of it. Cooling over transfer number, the
         // mean drive, runs evenly to zero there.
         let mut evaporated = 0.0;

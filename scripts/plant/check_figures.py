@@ -27,6 +27,7 @@ TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
 TOWER = "almeria-tower-2024"  # the source of cooling_tower_runs.tsv
+LATER = "almeria-coolers-2025"  # the source of cooling_tower_later.tsv
 OLDER = "georgiev-2023"  # the source of its rows A
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
@@ -200,6 +201,14 @@ def main():
                     towers += len(own)
                     if struct.pack(f"<{len(own)}f", *(float(row[column]) for row in own)) not in data:
                         wrong.append(f"cooling tower {campaign} {column}: not the archive's numbers")
+    # The later campaign is a table of text. Its columns for the air cooler and the condenser are not in the fixture.
+    if LATER in text:
+        with open(asked.papers / LATER, encoding="utf-8", newline="") as f:
+            printed = list(csv.DictReader(f))
+        later = table("cooling_tower_later.tsv")
+        towers += sum(len(row) - 2 for row in later)
+        if later != [{column: row[column] for column in later[0]} for row in printed]:
+            wrong.append("cooling tower, later campaign: not the source's numbers")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
