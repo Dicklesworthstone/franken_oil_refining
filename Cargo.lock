@@ -757,6 +757,8 @@ dependencies = [
  "forl-flowsheet",
  "forl-gym-contract",
  "forl-observe",
+ "forl-opt",
+ "forl-plan",
  "forl-tankage",
  "forl-types",
  "forl-unitops",
