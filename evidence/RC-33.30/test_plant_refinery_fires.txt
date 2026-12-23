@@ -1,0 +1,39 @@
+# command: cargo test -p forl-unitops --test plant_refinery_fires
+# revision: 9154132ede3996afad21003034600faf0a1e050d; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.76s
+     Running tests/plant_refinery_fires.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/a439b041001b913a/out/plant_refinery_fires-a439b041001b913a)
+
+running 5 tests
+test a_second_calculation_gives_the_same_numbers ... largest difference 5.6e-6, and 4.9e-4 where the fuel gas's heat enters
+ok
+test atoms_close_and_nonsense_is_refused ... ok
+test sulfur_of_another_refinery_comes_near ... verdict sulfur_dioxide_e1 8.15
+verdict sulfur_dioxide_e2 -13.46
+ok
+test the_forecast_fails_its_rule_and_beats_both_rivals ... number taranto-2005 heat_fuel_oil 41303.0 41244.1 40400.0 40400.0 41244.0
+number taranto-2005 heat_fuel_gas 48025.0 46622.9 49500.0 49500.0 46645.4
+number taranto-2005 heat_off_gas 5443.0 7659.7 49500.0 0.0 7659.6
+number taranto-2005 heat_of_the_year 3851290.0 3896989.3 6197525.0 3652400.0 3898285.6
+number taranto-2005 carbon_dioxide_e1 369429.5 353003.1 344709.4 344709.4 353003.1
+number taranto-2005 carbon_dioxide_e2 657537.7 586478.4 878361.1 348037.9 586478.4
+number taranto-2005 flue_gas_e1 131795.0 161589.8 164298.3 164298.3 161589.8
+number taranto-2005 flue_gas_e2 199710.0 225805.4 478065.9 186960.2 225805.4
+verdict law 17.63
+verdict accountant 291.57
+verdict law:seven 10.88
+verdict without_off_gas:seven 20.53
+verdict lost_11.0 16.44
+verdict lost_8.5 15.10
+verdict day_1 17.59
+verdict day_2 17.68
+verdict hexane 17.57
+verdict shifted 16.48
+ok
+test the_refinerys_own_numbers_contradict_each_other ... verdict poorest_off_gas 6404.6
+verdict dioxide_e1 16.30
+verdict dioxide_oil_alone 13.88
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+

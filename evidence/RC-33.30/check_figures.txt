@@ -1,0 +1,4 @@
+# command: python3 -I scripts/plant/check_figures.py --papers PAPERS
+# revision: 9154132ede3996afad21003034600faf0a1e050d
+114 of 114 sources read, 2365 figures (250 in pictures, not checked), 338 solubility points, 42 tank tests, 2530 numbers of crudes, 875 of a cracker's runs, 1322 of a hydrocracker's, 580 of a blend's crudes, 60 strippers and 121 sour waters (in pictures, not checked), 0 failures
+# exit: 0

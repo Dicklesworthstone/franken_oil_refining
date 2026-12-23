@@ -1,0 +1,38 @@
+# command: cargo test -p forl-unitops --test plant_crude_heater
+# revision: 9154132ede3996afad21003034600faf0a1e050d; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.90s
+     Running tests/plant_crude_heater.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/ad537996aebe41d6/out/plant_crude_heater-ad537996aebe41d6)
+
+running 6 tests
+test a_second_calculation_gives_the_same_numbers ... largest difference 3.1e-9, and 1.2e-4 where the gases' heats enter
+ok
+test atoms_and_heat_balance_for_fuels_with_known_heats ... CH4: 890.4 kJ/mol, 0.2511 up the stack
+H2: 285.8 kJ/mol, 0.2785 up the stack
+CO: 283.0 kJ/mol, 0.1449 up the stack
+C3H8: 2219.6 kJ/mol, 0.2304 up the stack
+ok
+test more_oxygen_and_a_hotter_stack_cost_fuel_and_nonsense_is_refused ... ok
+test the_heater_burned_more_than_the_law_foretells ... day 1: measured 12.41 MW (8.47 gas, 3.94 oil), taken up 8.14, efficiency 0.7554, foretold 10.77, habit 10.17, nameplate 11.55
+day 2: measured 11.36 MW (8.07 gas, 3.28 oil), taken up 8.27, efficiency 0.7621, foretold 10.85, habit 10.33, nameplate 11.55
+misses: law [-0.132, -0.045], habit [-0.180, -0.090], nameplate [-0.070, 0.017]
+root mean square: law 0.099, habit 0.143, nameplate 0.051
+day 1: carbon dioxide -0.35, water -4.32 percentage points
+day 2: carbon dioxide +0.32, water -4.03 percentage points
+ok
+test the_sheets_formula_gives_the_flow_that_the_sheet_prints ... ok
+test what_was_not_measured_does_not_save_the_first_day ... foretold                 -13.2%   -4.5%
+foretold_lowest_crude    -19.1%  -11.6%
+foretold_highest_crude    -8.4%   -0.1%
+foretold_crudes_in_range -12.5%   -4.5%
+foretold_walls_1         -14.3%   -5.7%
+foretold_walls_4         -10.8%   -1.9%
+foretold_thermocouple    -12.9%   -3.9%
+foretold_air_75          -12.9%   -4.1%
+foretold_air_102         -13.5%   -4.8%
+foretold_own_shares      -13.0%   -4.4%
+foretold_other_digits    -13.1%   -4.5%
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+

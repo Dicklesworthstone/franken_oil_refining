@@ -1,0 +1,113 @@
+# command: cargo test -p forl-unitops --test plant_hydrogen_stack
+# revision: 9154132ede3996afad21003034600faf0a1e050d; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.38s
+     Running tests/plant_hydrogen_stack.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/9943720fea1243d3/out/plant_hydrogen_stack-9943720fea1243d3)
+
+running 6 tests
+test a_second_calculation_gives_the_same_numbers ... largest difference, without heat or equilibrium: 4.1e-12 at copy 2020-10-07:dry_flow, 1.0e-9 allowed
+largest difference, everything else: 6.0e-3 at chain/as_netl fired_net_kj, 1.0e-2 allowed
+largest difference, share of a gas: 2.5e-3 at bookkeeping off_gas_methane, 3.0e-3 allowed
+largest difference, share of the fire: 9.7e-3 at chain/netl_share rest_share, 1.5e-2 allowed
+largest difference, logarithm of a constant: 3.3e-2 at gas_data log_k_reforming, 5.0e-2 allowed
+ok
+test atoms_close_and_frankensims_solver_finds_the_same_gas ... ok
+test heat_input_and_factor ... verdict heat_input:2014-03-18 1.13
+verdict heat_input:2015-03-17 23.00
+verdict heat_input:2016-03-15 0.91
+verdict heat_input:acid-2014-03-18 -0.46
+verdict heat_input:acid-2015-03-17 8.63
+verdict heat_input:acid-2016-03-15 -0.17
+verdict heat_input:acid-2021-09-08 7.22
+verdict flue_gas_factor 9362
+ok
+test it_misses_by_as_much_as_the_laboratory_repeats_itself ... verdict acid_tests 7.16
+verdict acid_tests:dry_flow 8.96
+verdict acid_tests:water 8.38
+verdict acid_tests:carbon_dioxide 1.85
+verdict laboratory_against_itself 6.09
+verdict laboratory_against_itself:dry_flow 9.14
+verdict laboratory_against_itself:water 5.01
+verdict laboratory_against_itself:carbon_dioxide 1.60
+verdict later_tests:copy 7.15
+verdict later_tests:copy:dry_flow 6.81
+verdict later_tests:copy:water 10.06
+verdict later_tests:copy:carbon_dioxide 2.39
+verdict later_tests:law 7.22
+verdict later_tests:law:dry_flow 6.90
+verdict later_tests:law:water 10.32
+verdict later_tests:law:carbon_dioxide 1.53
+ok
+test the_forecast_holds_and_beats_both_rivals ... number 2014-03-18 dry_flow 104000 100739.365 76324.785 70438.606 100907.283645
+number 2014-03-18 water 15.4 16.408 17.531 15.851 16.4131349069
+number 2014-03-18 carbon_dioxide 17.9 18.247 20.821 9.884 18.2315869623
+number 2015-03-17 dry_flow 85200 84843.325 64281.213 59317.505 84984.7471216
+number 2015-03-17 water 15.3 16.653 17.824 16.045 16.6586742037
+number 2015-03-17 carbon_dioxide 18.9 18.983 21.661 10.284 18.9672570765
+number 2016-03-15 dry_flow 127000 112753.775 85427.456 78838.034 112941.719752
+number 2016-03-15 water 14.8 16.452 17.582 15.890 16.4575362306
+number 2016-03-15 carbon_dioxide 18.2 18.352 20.941 9.941 18.3366826929
+number 2017-03-15 dry_flow 127000 110333.591 83593.812 77147.045 110517.501135
+number 2017-03-15 water 14.7 16.053 17.197 15.451 16.0581791128
+number 2017-03-15 carbon_dioxide 18 18.247 20.821 9.884 18.2315869623
+number 2018-03-07 dry_flow 106000 106230.593 80485.193 74275.833 106407.664866
+number 2018-03-07 water 15.7 16.455 17.594 15.881 16.4605826469
+number 2018-03-07 carbon_dioxide 18.2 18.457 21.061 9.998 18.4417784235
+number 2019-03-06 dry_flow 111000 106158.826 80430.818 74223.378 106335.777518
+number 2019-03-06 water 14.7 16.349 17.512 15.738 16.3544888047
+number 2019-03-06 carbon_dioxide 19 18.668 21.301 10.112 18.6519698847
+number 2019-11-06 dry_flow 113000 113675.253 86125.610 79484.858 113864.733713
+number 2019-11-06 water 15.4 16.170 17.299 15.595 16.1753961487
+number 2019-11-06 carbon_dioxide 17.7 18.142 20.701 9.826 18.1264912317
+number 2020-10-07 dry_flow 107000 109622.315 83054.918 76650.932 109805.040321
+number 2020-10-07 water 15.9 16.542 17.648 16.013 16.5467173901
+number 2020-10-07 carbon_dioxide 18.5 18.142 20.701 9.826 18.1264912317
+number 2021-09-08 dry_flow 116000 111773.663 84684.877 78163.009 111959.97356
+number 2021-09-08 water 15 16.441 17.501 15.967 16.4456712202
+number 2021-09-08 carbon_dioxide 17.7 17.511 19.981 9.484 17.4959168481
+number 2023-07-19 dry_flow 101000 110649.847 83833.423 77370.659 110834.284786
+number 2023-07-19 water 21.1 16.938 18.014 16.470 16.9435975214
+number 2023-07-19 carbon_dioxide 18.3 18.037 20.581 9.769 18.0213955011
+verdict law 6.99
+verdict law:dry_flow 6.62
+verdict law:water 10.01
+verdict law:carbon_dioxide 1.57
+verdict netl 19.54
+verdict netl:dry_flow 26.41
+verdict netl:water 15.43
+verdict netl:carbon_dioxide 14.48
+verdict factors 32.57
+verdict factors:dry_flow 31.99
+verdict factors:water 8.30
+verdict factors:carbon_dioxide 45.72
+verdict equilibrium 7.10
+verdict recovery_85 8.53
+verdict recovery_87 7.62
+verdict recovery_91.5 6.68
+verdict netl_share 20.40
+verdict natural_gas 7.44
+verdict pentane 10.55
+verdict dry_air 6.91
+verdict foot3_70 7.23
+ok
+test with_netls_assumptions_it_gives_netls_streams ... reformed_flow: 19547.75297 for 19519 (+0.15%)
+reformed_methane: 0.04052 for 0.0411 (-1.41%)
+reformed_carbon_monoxide: 0.14362 for 0.1432 (+0.29%)
+reformed_carbon_dioxide: 0.01240 for 0.0124 (-0.00%)
+reformed_hydrogen: 0.46222 for 0.4609 (+0.29%)
+reformed_water: 0.33823 for 0.3393 (-0.32%)
+off_gas_flow: 5704.52198 for 5695 (+0.17%)
+off_gas_methane: 0.13885 for 0.141 (-1.53%)
+off_gas_carbon_monoxide: 0.01378 for 0.0137 (+0.59%)
+off_gas_carbon_dioxide: 0.52085 for 0.5198 (+0.20%)
+off_gas_hydrogen: 0.30930 for 0.3085 (+0.26%)
+stack_flow: 22912.42719 for 23005 (-0.40%)
+stack_carbon_dioxide: 0.18628 for 0.1858 (+0.26%)
+stack_water: 0.19134 for 0.1913 (+0.02%)
+stack_inert: 0.60778 for 0.6083999999999999 (-0.10%)
+stack_oxygen: 0.01460 for 0.0146 (-0.01%)
+verdict netls_streams 1.53
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.11s
+

@@ -1,0 +1,96 @@
+# command: cargo test -p forl-unitops --test citations
+# revision: 9154132ede3996afad21003034600faf0a1e050d; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/citations.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/c13f328b6dd192b3/out/citations-c13f328b6dd192b3)
+
+running 16 tests
+test d86_conversion_refuses_outside_the_api_limits ... ok
+test d86_conversion_reproduces_the_api_example ... API 3A1.1, F: 316.537145 against 316.5
+  measured 321
+API 3A1.1, F: 372.577423 against 372.6
+  measured 371
+API 3A1.1, F: 411.190308 against 411.2
+  measured 409
+API 3A1.1, F: 451.185430 against 451.2
+  measured 447
+API 3A1.1, F: 496.695409 against 496.7
+  measured 491
+ok
+test d86_conversion_reproduces_two_printed_examples ... API 3A1.1, Mines p. 101, F: 14.348970 against 14.3
+API 3A1.1, Mines p. 101, F: 79.519250 against 79.5
+API 3A1.1, Mines p. 101, F: 155.639070 against 155.6
+API 3A1.1, Mines p. 101, F: 218.376316 against 218.4
+API 3A1.1, Mines p. 101, F: 279.866532 against 279.9
+API 3A1.1, Mines p. 101, F: 349.303871 against 349.3
+API 3A1.1, Mines p. 101, F: 538.016715 against 538
+API 3A1.1, Fahim p. 61, gap in F: 59.148584 against 59.14
+API 3A1.1, Fahim p. 61, gap in F: 70.585461 against 70.57
+API 3A1.1, Fahim p. 61, gap in F: 62.851397 against 62.86
+API 3A1.1, Fahim p. 61, gap in F: 65.678532 against 65.67
+API 3A1.1, Fahim p. 61, gap in F: 76.802481 against 76.81
+ok
+test decoking_methane_follows_the_rule_in_force ... Y-18a coke, t: 709.852285 against 709.8522848565746
+Y-18b water, t: 573.403491 against 573.4034911332091
+Y-18d opening, F: 234.675000 against 234.675
+Y-18e steam, t: 16.192024 against 16.19202449539867
+Y-18f methane, t: 0.127917 against 0.1279169935136495
+Y-18b half covered, t: 250.864027 against 250.864027370779
+Y-18f half covered, t: 0.074787 against 0.07478706938673499
+Y-18c floors, F: 214.000000 against 214
+Y-18f floors, t: 0.011283 against 0.01128264551388309
+ok
+test decoking_refuses_what_the_rule_cannot_describe ... ok
+test delta_base_yield_reproduces_the_printed_example ... C5-180 yield: 10.900000 against 10.9
+ok
+test fouling_forms_follow_the_printed_equations ... Panchal: 1.000000 against 1
+Panchal, removed: 1.000000 against 1
+Polley: 1.000000 against 1
+Polley, removed: 1.000000 against 1
+ok
+test gary_and_handwerk_reproduce_the_printed_example ... G&H gas: 9.960000 against 9.96
+G&H naphtha: 16.435000 against 16.44
+G&H coke: 24.000000 against 24
+G&H gas oil: 49.605000 against 49.61
+ok
+test kremser_agrees_with_a_column_solved_tray_by_tray ... Kremser, 1 stages: 0.650000 against 0.65
+Kremser, 1 stages: 0.650000 against 0.65
+Kremser, 6 stages: 0.927716 against 0.9277157645141164
+Kremser, 6 stages: 0.927716 against 0.9277157645141163
+Kremser, 12 stages: 0.571132 against 0.5711315214713207
+Kremser, 12 stages: 0.571132 against 0.5711315214713207
+ok
+test lee_kesler_reproduces_the_printed_benzene_example ... Lee-Kesler benzene, kPa: 99.692252 against 99.69
+ok
+test loading_order_decides_as_it_did_in_the_refinery ... Forties at the onset: 0.671429 against 0.6714285714285714
+ok
+test published_fouling_constants_agree_between_two_sources_and_keep_to_their_range ... Ebert-Panchal, a per kWh: 1.000132 against 1
+Ebert-Panchal, c per kWh: 1.000552 against 1
+Panchal, a per kWh: 0.950943 against 1
+Panchal, c per kWh: 1.000552 against 1
+ok
+test ramsbottom_from_conradson_follows_the_printed_formula ... RCR at CCR 20: 20.062461 against 20.062461
+ok
+test simulated_distillation_reproduces_the_api_example ... API 3A3.1, F: 322.224882 against 322.2
+  measured 321
+API 3A3.1, F: 327.731399 against 327.7
+  measured 322
+API 3A3.1, F: 332.360707 against 332.4
+  measured 326
+API 3A3.1, F: 336.000000 against 336
+  measured 332
+API 3A3.1, F: 339.631361 against 339.6
+  measured 337
+API 3A3.1, F: 350.111441 against 350.1
+  measured 345
+API 3A3.1, F: 357.375807 against 357.4
+  measured 348
+ok
+test the_shortcut_column_reproduces_a_printed_design ... Fenske stages: 22.493217 against 22.5
+Underwood reflux: 2.473764 against 2.47
+Gilliland stages: 48.898274 against 48.89
+ok
+test vacuum_boiling_point_reproduces_the_printed_example ... Maxwell-Bonnell, R: 1094.944381 against 1094.98
+ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

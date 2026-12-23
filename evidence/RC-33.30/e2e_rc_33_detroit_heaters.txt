@@ -1,0 +1,78 @@
+# command: scripts/e2e/rc_33_detroit_heaters.sh OUT
+# revision: 9154132ede3996afad21003034600faf0a1e050d; host: x86_64-unknown-linux-gnu; the second calculation uses SciPy, without FORL
+1 second ok
+    142 numbers, largest difference 3.6e-12
+2 score  ok
+    charge                      printed          law      factors  factors_net      methane      dry_air   heat_input      heptane plant_oxygen
+    charge-1 dry_flow          1.77e+06        -1.1%        +0.6%        -9.2%        -0.8%        -1.1%        -1.6%        -1.0%        +1.6%
+    charge-1 water                14.57        +2.4%        +2.3%        +2.3%        +7.7%       -10.8%        +2.4%        +2.4%        +0.5%
+    charge-1 carbon_dioxide        8.56        -2.1%        -4.8%        -4.8%        -6.6%        -2.1%        -2.1%        -2.1%        -4.7%
+    charge-2 dry_flow          1.82e+06        -2.3%        -0.7%        -9.0%        -2.1%        -2.3%        -1.4%        -2.3%        -0.7%
+    charge-2 water                14.76        +1.0%        +0.8%        +0.8%        +6.1%       -12.6%        +1.0%        +0.9%        -0.3%
+    charge-2 carbon_dioxide        8.59        -3.3%        -6.0%        -6.0%        -7.8%        -3.3%        -3.3%        -3.3%        -5.0%
+    charge-3 dry_flow          1.87e+06        -3.6%        -2.0%        -9.9%        -3.4%        -3.6%        -2.4%        -3.5%        -2.2%
+    charge-3 water                13.93        +2.8%        +2.5%        +2.5%        +8.2%        -8.1%        +2.8%        +2.7%        +1.6%
+    charge-3 carbon_dioxide        8.46        -2.7%        -5.3%        -5.3%        -7.1%        -2.7%        -2.7%        -2.7%        -4.1%
+    rms                                        2.52%        3.39%        6.35%        6.09%        6.52%        2.30%        2.48%        2.87%
+    rms dry_flow                               2.56%        1.26%        9.39%        2.33%        2.56%        1.83%        2.49%        1.62%
+    rms water                                  2.20%        2.01%        2.01%        7.39%       10.65%        2.20%        2.18%        0.99%
+    rms carbon_dioxide                         2.76%        5.37%        5.37%        7.17%        2.76%        2.76%        2.74%        4.60%
+    verdict: 2.52 percent of at most 10, the better rival 3.39; level 3
+    runs 2 and 3 alone: law 2.75%, copy 3.17%, copy_scaled 1.94%
+    inter                       printed          law      factors  factors_net      methane
+    inter-1 dry_flow           1.45e+06       -12.3%       -10.8%       -19.1%       -12.1%
+    inter-1 water                 11.01       +35.1%       +34.9%       +34.9%       +42.3%
+    inter-1 carbon_dioxide         8.82        -2.3%        -5.0%        -5.0%        -6.8%
+    inter-2 dry_flow           1.49e+06       -13.5%       -12.1%       -20.2%       -13.3%
+    inter-2 water                  9.92       +47.6%       +47.3%       +47.3%       +55.5%
+    inter-2 carbon_dioxide         8.75        -1.8%        -4.4%        -4.4%        -6.3%
+    inter-3 dry_flow           1.44e+06       -11.7%       -10.2%       -18.5%       -11.5%
+    inter-3 water                 14.29        +1.7%        +1.5%        +1.5%        +7.2%
+    inter-3 carbon_dioxide         8.79        -2.3%        -4.9%        -4.9%        -6.7%
+    rms                                       21.04%       20.79%       22.70%       24.73%
+    rms dry_flow                              12.52%       11.07%       19.29%       12.30%
+    rms water                                 34.16%       33.93%       33.93%       40.49%
+    rms carbon_dioxide                         2.15%        4.77%        4.77%        6.60%
+3 test   ok
+    running 4 tests
+    test a_second_calculation_gives_the_same_numbers ... largest difference 3.6e-12, and 5.5e-4 where the fuel's heat enters
+    ok
+    verdict law 2.52
+    verdict factors 3.39
+    verdict factors_net 6.35
+    verdict methane 6.09
+    verdict law:dry_flow 2.56
+    verdict factors:dry_flow 1.26
+    verdict law:water 2.20
+    verdict factors:water 2.01
+    verdict law:carbon_dioxide 2.76
+    verdict factors:carbon_dioxide 5.37
+    verdict dry_air 6.52
+    verdict heat_input 2.30
+    verdict heptane 2.48
+    verdict plant_oxygen 2.87
+    verdict later_runs:law 2.75
+    verdict later_runs:copy 3.17
+    verdict later_runs:copy_scaled 1.94
+    ok
+    test the_interheater_would_have_failed_and_contradicts_itself ... verdict inter:law 21.04
+    verdict inter:dry_flow 12.52
+    verdict inter:water 34.16
+    verdict inter:carbon_dioxide 2.15
+    verdict short_of_water:charge-1 0.08
+    verdict short_of_water:charge-2 -0.33
+    verdict short_of_water:charge-3 0.02
+    verdict short_of_water:inter-1 3.55
+    verdict short_of_water:inter-2 4.49
+    verdict short_of_water:inter-3 -0.06
+    verdict inter:more_gas_for_its_heat 12.17
+    ok
+    test the_sheet_agrees_with_itself_and_atoms_close ... verdict taken:charge-1 -2.11
+    verdict taken:charge-2 -3.34
+    verdict taken:charge-3 -2.69
+    verdict taken:inter-1 -2.35
+    verdict taken:inter-2 -1.76
+    verdict taken:inter-3 -2.28
+    ok
+    test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+# exit: 0
