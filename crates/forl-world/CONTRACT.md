@@ -1526,6 +1526,52 @@ The port reports a conflict as a type of its own, without a code. The runner's t
 is listed. Two channels are known and not closed: how long a move takes to run, and the size of a message when its contents differ for an
 honest reason.
 
+## A planner that plays (RC-10.1)
+
+`examples/provisional_planner.rs` closes the loop from readings to a plan to moves, for the made-up month. It is an example because
+this crate may not depend on a solver. `forl-plan` and `forl-opt` are dev-dependencies.
+
+- `Manager` answers for both seats. It is given `SeatPort`s and a `Book`, which is written before the season opens: tank sizes, a yield
+  table, prices and the cargo calendar. It has no other input, so the true state cannot be passed to it.
+- At midnight it compares the four gauges with what its last moves led it to expect, and adds up the differences since the plan was
+  made. If a sum passes half a percent of its tank, or the plan is used up, it builds a problem for the next five days, valued at the
+  prices of the last midnight. A smaller error stays unseen: over five days at most half a percent of a tank.
+- A reading counts only if it was taken at this midnight. If one is missing, nothing is sent on a guess, and the next reading brings a
+  new plan.
+- An order runs one mode. If a plan wants both on one day, the larger one gets the whole day, the day's record shows both amounts, and
+  the next midnight brings a new plan.
+- The solver is a closure and nothing in its answer is trusted. `Plan::checked` compiles the problem itself and asks the checker of
+  `forl_opt` for a gap of zero. If that fails, the last checked plan is played on, and the day's record says why.
+- A new plan replaces the old one's standing order, and the old plan's other moves are never sent. The ids of orders and cards carry the
+  digest of their plan.
+- Without a plan it sends nothing. The last order runs out after two days, and the scope falls back to a quarter of the usual rate. The
+  next plan counts its first hour at that rate.
+- The `Book` knows every price of the month in advance, and its table was read off the plant at severity 0. That is more than a real
+  planner has.
+- A scope of standing orders takes 128 actions, so the rate moves in steps of 5,000 µmol of oil an hour, in two modes. What a step leaves
+  over is carried to the next day.
+- A plan uses on a day only what was there at its midnight (`Horizon::overnight`), because the world runs the hours one after another and
+  the plan does not know them.
+
+Not done here: fitting the table to readings (BD-147). A table that is wrong stays wrong, so the planner plans again and again.
+
+## The month in money (RC-10.2)
+
+`examples/provisional_money.rs` settles the made-up month at every midnight and compares it with a plan that was made before it began.
+
+- The plan is the manager's own planner playing its book against itself, five days at a time. So the comparison asks what the world did
+  differently, not whether another planner would have done better.
+- The month is settled from the plant's delivery notes (`Plant::landed`, `Control::loaded`) and from what the unit did to the tanks
+  (`Plant::ran`), each weighed to the milligram. The closing stock follows from these, and the test compares it with the tanks.
+- Trades count at the price of their day, stock at the price of its own midnight. The unit's off-gas has a price of zero. A stock that
+  has no price, in a tank or in a unit, refuses the season and is named.
+- Product is on grade if naphtha or distillate is 65% of its weight. Otherwise it brings four fifths. The planner is not told.
+- `forl_plan::gap` splits the difference into price, yield, volume, timing and quality. Six worlds show that a planted cause comes out where
+  it was planted: the book is right, its table is wrong, the unit is another one, the market is, a cargo is two days late, and all at once.
+- `provisional_twins managed` lets the planner play the twins of RC-09.3.
+
+The prices, the grade rule and the yields are made up, so the sizes of these gaps say nothing about a real refinery.
+
 ## Module Charter (L-9)
 
 ```charter

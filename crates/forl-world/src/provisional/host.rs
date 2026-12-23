@@ -704,6 +704,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
 /// What the runner hands to the simulation. Nobody else can make one.
 pub struct HostInput<A>(pub(super) Input<A>);
 
+#[allow(clippy::large_enum_variant, reason = "a value lives for one step; boxing would only add an allocation")]
 pub(super) enum Input<A> {
     Move(SeatMove<A>),
     /// Keep what became of a seat's moves for its next wake.

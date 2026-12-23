@@ -4,13 +4,17 @@
 //!                                    abstains and once for one that plays a fixed list of moves, and compares every byte that
 //!                                    the seats were sent with the same bytes of the usual month.
 //! `provisional_twins planted`        does the same with a fault planted on purpose, and finds the hidden number that shows.
+//! `provisional_twins managed [COUNT]` lets the planner of RC-10.1 play the twins of (c), once with a table that describes the usual month
+//!                                    and once with a wrong one, which makes it plan again on most days.
 //!
 //! The arrangements: (a) no gauges, every hidden number drawn again. (b) Gauges as usual, and only numbers drawn again that no
 //! gauge depends on. (c) Every hidden number drawn again, and each gauge errs by as much as it takes to read what it reads in
 //! the usual month.
 #[allow(dead_code)]
-#[path = "provisional_season.rs"]
-pub mod season;
+#[path = "provisional_planner.rs"]
+pub mod desk;
+
+pub use desk::season;
 
 use forl_flowsheet::network::{Digest32, SimTimeNs};
 use forl_gym_contract::observation_types::SeatId;
@@ -51,6 +55,8 @@ pub enum Actor {
     /// One seat plays its part of that list and the other abstains.
     PlannerMoves,
     SchedulerMoves,
+    /// The planner of RC-10.1 answers for both seats. Its yield table books this many parts too much product.
+    Manager { too_high: i128 },
 }
 /// The pairs that the twins are played with. The other two show what one seat learns of the other.
 pub const ACTORS: [Actor; 2] = [Actor::Idle, Actor::Moving];
@@ -163,6 +169,7 @@ fn turn(port: &mut SeatPort, actor: Actor, lines: &mut Vec<Line>, refusals: &mut
     let plays = match actor {
         Actor::Idle => false,
         Actor::Moving => true,
+        Actor::Manager { .. } => return,
         Actor::PlannerMoves => seat == planner(),
         Actor::SchedulerMoves => seat == scheduler(),
     };
@@ -190,7 +197,15 @@ fn turn(port: &mut SeatPort, actor: Actor, lines: &mut Vec<Line>, refusals: &mut
 /// Play the month, hour by hour, or until the seats have been sent `most` lines.
 pub fn month(m: &Materials, secret: &Secret, actor: Actor, most: usize) -> Result<Month, String> {
     let started = Instant::now();
-    let mut runner = runner_of(m, secret.clone());
+    let mut book = desk::Book::month(1);
+    let mut runner = match actor {
+        Actor::Manager { too_high } => {
+            book.book_too_much(too_high);
+            desk::runner(m, secret.clone())
+        }
+        _ => runner_of(m, secret.clone()),
+    };
+    let mut manager = desk::Manager::new(&book, desk::exact());
     let say = |refusal: Box<forl_gym_contract::Refusal>| refusal.to_string();
     runner.open(&season::season(), BranchId(0)).map_err(say)?;
     let (mut lines, mut refusals, mut probed, mut truth) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -208,6 +223,13 @@ pub fn month(m: &Materials, secret: &Secret, actor: Actor, most: usize) -> Resul
         }
         for port in &mut ports {
             turn(port, actor, &mut lines, &mut refusals);
+        }
+        if let Actor::Manager { .. } = actor {
+            manager.turn(&mut ports)?;
+            for port in &ports {
+                let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
+                lines.push(Line { seat, at, what: "moves".into(), text: format!("{:?}", port.moves()) });
+            }
         }
         // Whatever the order in which the seats answer, the world runs their moves in its own.
         ports.reverse();
@@ -382,11 +404,19 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("opened", Hidden),
         ("received", Hidden),
         ("exported", Hidden),
+        ("ran", Hidden),
+        ("landed", Hidden),
         ("gauges", Open(HARNESS)),
         ("leak", Open(HARNESS)),
         ("seen_fg", Open(HARNESS)),
     ]),
-    ("Control", &[("m", Open(RULES)), ("controls", Inner("Controls")), ("rate", Still(MOVES)), ("shipped", Hidden)]),
+    ("Control", &[
+        ("m", Open(RULES)),
+        ("controls", Inner("Controls")),
+        ("rate", Still(MOVES)),
+        ("shipped", Hidden),
+        ("loaded", Hidden),
+    ]),
     ("Controls", &[
         ("mode", Still(MOVES)),
         ("severity", Hidden),
@@ -442,7 +472,10 @@ fn probes(world: &Simulation<'_>) -> BTreeMap<&'static str, Digest32> {
         ("Plant.opened", plant.opened.digest()),
         ("Plant.received", plant.received.digest()),
         ("Plant.exported", plant.exported.digest()),
+        ("Plant.ran", seen(plant.ran)),
+        ("Plant.landed", seen(&plant.landed)),
         ("Control.shipped", control.shipped.digest()),
+        ("Control.loaded", seen(&control.loaded)),
         ("Controls.severity", seen(control.controls.severity)),
         ("Controls.heating_capacity_rate", seen(control.controls.heating_capacity_rate)),
     ])
@@ -662,6 +695,29 @@ fn planted(m: &Materials) -> Result<(), String> {
     Ok(())
 }
 
+/// The planner in the twins of (c), with both tables.
+fn managed(m: &Materials, count: u64) -> Result<(), String> {
+    let mut different = 0;
+    println!("# file twins.csv");
+    println!("table,twins,twin,verdict,seat,at_ns,message,first_differing_byte,messages,bytes,hidden_fields_drawn_again,hidden_fields");
+    for (table, too_high) in [("right", 0), ("wrong", 200)] {
+        let usual = Usual::new(m, Arrangement::Taped, Actor::Manager { too_high }, None)?;
+        let report = compare(m, usual, count, threads())?;
+        let lines = &report.usual.month.lines;
+        let bytes: usize = lines.iter().map(|line| line.text.len()).sum();
+        let drawn = report.redrawn.values().filter(|twins| **twins > 0).count();
+        let rest = format!("{},{bytes},{drawn},{}", lines.len(), report.redrawn.len());
+        for (twin, Difference { seat, at, what, byte, .. }) in &report.different {
+            println!("{table},{count},{twin},differs,{},{},{what},{byte},{rest}", seat.as_str(), at.0);
+        }
+        if report.different.is_empty() {
+            println!("{table},{count},all,same,,,,,{rest}");
+        }
+        different += report.different.len() + report.unbalanced.len();
+    }
+    if different == 0 { Ok(()) } else { Err(format!("{different} twins differ or do not balance")) }
+}
+
 #[allow(dead_code, reason = "the tests include this file")]
 fn main() -> Result<(), String> {
     let arguments: Vec<_> = std::env::args().skip(1).collect();
@@ -670,6 +726,8 @@ fn main() -> Result<(), String> {
         ["twins"] => twins(&m, 300),
         ["twins", count] => twins(&m, count.parse().map_err(|_| "COUNT is a number")?),
         ["planted"] => planted(&m),
-        _ => Err("expected twins [COUNT], or planted".into()),
+        ["managed"] => managed(&m, 300),
+        ["managed", count] => managed(&m, count.parse().map_err(|_| "COUNT is a number")?),
+        _ => Err("expected twins [COUNT], planted, or managed [COUNT]".into()),
     }
 }

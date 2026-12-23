@@ -210,7 +210,7 @@ fn twin_worlds_same_bytes() {
                     let mut expected = hidden_fields();
                     // An idle pair ships nothing in any world, gives no orders, and its abstentions change nothing.
                     if actor == Actor::Idle {
-                        let same = ["Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"];
+                        let same = ["Control.loaded", "Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"];
                         assert!(same.iter().all(|same| expected.remove(*same)));
                     }
                     assert_eq!(redrawn, expected, "every hidden field is drawn again: {arrangement:?} {actor:?}");

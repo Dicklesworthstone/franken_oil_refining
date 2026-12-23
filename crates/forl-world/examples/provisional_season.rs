@@ -126,8 +126,8 @@ pub struct Knob {
     pub gauged: bool,
 }
 
-const CARGOES: i64 = 9;
-const USUAL_OIL: i64 = 3 * 24 * FULL_RATE as i64;
+pub const CARGOES: i64 = 9;
+pub const USUAL_OIL: i64 = 3 * 24 * FULL_RATE as i64;
 
 /// Every hidden number: the opening stocks, two of them in tanks without a gauge, the unit's yields and heat, and each cargo.
 /// The ranges keep both product tanks filled, so that a quarter of one can always be shipped.
@@ -162,6 +162,9 @@ pub enum Gauges {
     /// Each reading has an error of its own, which makes it say what this list says: one row for each sample.
     #[allow(dead_code, reason = "the twin worlds use it")]
     Taped(Arc<Vec<[i128; 4]>>),
+    /// True, but these samples are never taken.
+    #[allow(dead_code, reason = "the planner's tests use it")]
+    Missing(Arc<Vec<u64>>),
 }
 
 /// A fault planted on purpose, to see that the twin worlds find it.
@@ -188,8 +191,15 @@ impl Secret {
         Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None }
     }
     fn get(&self, name: &str) -> i64 {
-        let at = knobs().iter().position(|knob| knob.name == name).expect("a knob of this season");
-        self.hidden[at]
+        self.hidden[Self::place(name)]
+    }
+    fn place(name: &str) -> usize {
+        knobs().iter().position(|knob| knob.name == name).expect("a knob of this season")
+    }
+    #[allow(dead_code, reason = "the planner's tests use it")]
+    pub fn with(mut self, name: &str, value: i64) -> Self {
+        self.hidden[Self::place(name)] = value;
+        self
     }
 }
 
@@ -199,6 +209,8 @@ pub enum Action {
     Mode { distillate: bool },
     /// Ship this many quarters of a tank's stock.
     Ship { tank: u8, quarters: u8 },
+    /// Load this much from a tank, or all that it holds if that is less.
+    Lift { tank: u8, milligrams: u64 },
     /// Change the rate and then break down: a move that is admitted and cannot run.
     Jam,
 }
@@ -213,9 +225,22 @@ impl DecisionAction for Action {
             Self::Mode { distillate } => out.field(&[1, u8::from(*distillate)]),
             Self::Ship { tank, quarters } => out.field(&[2, *tank, *quarters]),
             Self::Jam => out.field(&[3]),
+            Self::Lift { tank, milligrams } => {
+                out.field(&[4, *tank]);
+                out.field(&milligrams.to_le_bytes());
+            }
         }
         Digest32::of("forl.provisional-season.action.v1", &out.into_bytes())
     }
+}
+
+/// The delivery note of one load from tank 3 or 4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Loaded {
+    pub at: SimTimeNs,
+    pub tank: u8,
+    pub mass_fg: u128,
+    pub on_grade: bool,
 }
 
 /// What the seats may change.
@@ -225,6 +250,7 @@ pub struct Control<'a> {
     pub controls: Controls,
     pub rate: u64,
     pub shipped: Elements,
+    pub loaded: Vec<Loaded>,
 }
 
 impl<'a> Control<'a> {
@@ -239,6 +265,11 @@ impl<'a> Control<'a> {
         out.field(self.controls.mode.as_bytes());
         out.field(&self.rate.to_le_bytes());
         self.shipped.digest_into(&mut out);
+        for note in &self.loaded {
+            out.field(&note.at.0.to_le_bytes());
+            out.field(&[note.tank, note.on_grade.into()]);
+            out.field(&note.mass_fg.to_le_bytes());
+        }
         Digest32::of("forl.provisional-season.control.v1", &out.into_bytes())
     }
     fn set_rate(&mut self, rate: u64) -> Result<OperationalEffect, MoveFailure<DriverError>> {
@@ -259,6 +290,32 @@ impl<'a> Control<'a> {
             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
         }
         let quarters = u64::from(quarters);
+        self.load(state, number, DrawFraction::new(quarters, 4 - quarters).unwrap())
+    }
+    /// Whether the tank held as much as was asked is for the gauge to tell, not for the answer.
+    fn lift(
+        &mut self,
+        state: &mut OperationalState<'a>,
+        number: u8,
+        milligrams: u64,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        if !(3..=4).contains(&number) {
+            return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+        }
+        let stock = mass(state, number);
+        let taken = (u128::from(milligrams) * (FG_PER_GRAM / 1000)).min(stock);
+        if taken == 0 {
+            return Ok(OperationalEffect::Observation(self.identity()));
+        }
+        let weight = |fg: u128| u64::try_from(fg).map_err(|_| MoveFailure::Fatal(DriverError::Overflow));
+        self.load(state, number, DrawFraction::new(weight(taken)?, weight(stock - taken)?).unwrap())
+    }
+    fn load(
+        &mut self,
+        state: &mut OperationalState<'a>,
+        number: u8,
+        fraction: DrawFraction,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         let operation = BoundaryOperation {
             at: state.now(),
             expected_head: state.head(),
@@ -266,12 +323,13 @@ impl<'a> Control<'a> {
             draws: vec![BoundaryDraw {
                 id: ReferenceKind::parse(&format!("ship-tank-{number}")).unwrap(),
                 source: tank(number),
-                fraction: DrawFraction::new(quarters, 4 - quarters).unwrap(),
+                fraction,
                 required_spec: None,
                 destination: BoundaryDestination::Export,
             }],
         };
         let m = self.m;
+        let (before, on_grade) = (mass(state, number), number != 3 || on_grade(m, state));
         let result = scheduled::with_plant(m, self.controls, |graph, _| {
             let context = BoundaryContext { graph, layout: &m.layout, weights: &m.weights };
             Ok(state.settle_boundary(context, operation))
@@ -281,7 +339,20 @@ impl<'a> Control<'a> {
         for contents in result.exports.values() {
             self.shipped.add(m, contents.inventory());
         }
+        let mass_fg = before - mass(state, number);
+        self.loaded.push(Loaded { at: state.now(), tank: number, mass_fg, on_grade });
         Ok(OperationalEffect::Logistics(result))
+    }
+    fn set_mode(
+        &mut self,
+        state: &mut OperationalState<'a>,
+        distillate: bool,
+        meter: &mut dyn WorkMeter,
+    ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
+        let change = plain("mode", state.now(), PriorityClass::Commit, scheduled::Action::Mode { distillate });
+        let done = self.driver(self.rate).handle_event(state, &change, meter).map_err(MoveFailure::Fatal)?;
+        self.controls.mode = if distillate { "distillate" } else { "naphtha" };
+        Ok(done.effect)
     }
 }
 
@@ -309,7 +380,9 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
         }
         let (role, claim) = match action {
             Action::Rate(_) | Action::Mode { .. } | Action::Jam => ("Planner", unit_claim()),
-            Action::Ship { tank, .. } => ("Scheduler", ResourceClaim::named("tank", &tank.to_string())),
+            Action::Ship { tank, .. } | Action::Lift { tank, .. } => {
+                ("Scheduler", ResourceClaim::named("tank", &tank.to_string()))
+            }
         };
         if wake.role() != role {
             return Err(MoveFailure::Refused(DecisionRefusal::AccessDenied));
@@ -330,12 +403,8 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
                 Err(MoveFailure::Fatal(DriverError::UnsupportedStock))
             }
             Action::Ship { tank, quarters } => self.ship(state, tank, quarters),
-            Action::Mode { distillate } => {
-                let change = plain("mode", state.now(), PriorityClass::Commit, scheduled::Action::Mode { distillate });
-                let done = self.driver(self.rate).handle_event(state, &change, meter).map_err(MoveFailure::Fatal)?;
-                self.controls.mode = if distillate { "distillate" } else { "naphtha" };
-                Ok(done.effect)
-            }
+            Action::Lift { tank, milligrams } => self.lift(state, tank, milligrams),
+            Action::Mode { distillate } => self.set_mode(state, distillate, meter),
         }
     }
 }
@@ -348,16 +417,25 @@ impl<'a> OrderAdapter<'a> for Control<'a> {
     }
     fn apply(
         &mut self,
-        _: &mut OperationalState<'a>,
+        state: &mut OperationalState<'a>,
         _: &StandingOrder,
         action: &BoundedAction,
         _: OrderActionKind,
         meter: &mut dyn WorkMeter,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
-        match action.body.bytes[..].try_into() {
-            Ok(rate) => self.set_rate(u64::from_le_bytes(rate)),
-            Err(_) => Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed)),
+        // A set point is a rate. A recipe is a mode and a rate.
+        let (mode, rate) = match action.body.bytes[..] {
+            [mode, ref rate @ ..] if rate.len() == 8 => (Some(mode == 1), rate),
+            ref rate => (None, rate),
+        };
+        let Ok(rate) = rate.try_into().map(u64::from_le_bytes) else {
+            return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+        };
+        let set = self.set_rate(rate)?;
+        match mode {
+            Some(distillate) if distillate != (self.controls.mode == "distillate") => self.set_mode(state, distillate, meter),
+            _ => Ok(set),
         }
     }
 }
@@ -387,6 +465,10 @@ pub struct Plant<'a> {
     pub opened: Arc<Elements>,
     pub received: Elements,
     pub exported: Elements,
+    /// By how much the unit has changed tanks 1 to 4 and the gas in its own buffer (fg), as naphtha and as distillate.
+    pub ran: [[i128; 5]; 2],
+    /// When each cargo landed, and the oil and the hydrogen (fg) that fitted.
+    pub landed: Vec<(SimTimeNs, [u128; 2])>,
     pub gauges: Gauges,
     leak: Option<Leak>,
     /// What tank 1 holds, kept for the planted fault only.
@@ -453,6 +535,11 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         }
         self.received.digest_into(&mut out);
         self.exported.digest_into(&mut out);
+        self.ran.iter().flatten().for_each(|change| out.field(&change.to_le_bytes()));
+        for (at, lot) in &self.landed {
+            out.field(&at.0.to_le_bytes());
+            lot.iter().for_each(|mass| out.field(&mass.to_le_bytes()));
+        }
         Digest32::of("forl.provisional-season.plant.v1", &out.into_bytes())
     }
     fn period_context(&self) -> PeriodContext<'_> {
@@ -466,6 +553,9 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             ("set-rate", bytes) => Some(Action::Rate(u64::from_le_bytes(bytes.try_into().ok()?))),
             ("set-mode", &[mode @ 0..=1]) => Some(Action::Mode { distillate: mode == 1 }),
             ("ship", &[tank, quarters]) => Some(Action::Ship { tank, quarters }),
+            ("lift", &[tank, ref mass @ ..]) => {
+                Some(Action::Lift { tank, milligrams: u64::from_le_bytes(mass.try_into().ok()?) })
+            }
             ("jam", []) => Some(Action::Jam),
             _ => None,
         }
@@ -482,6 +572,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let rule = match (action, refusal) {
             (_, DecisionRefusal::AccessDenied) => "another role decides this".to_owned(),
             (Action::Rate(_), _) => format!("the unit runs at {} umol of oil an hour at most", 2 * FULL_RATE),
+            (Action::Lift { .. }, _) => "a lift takes from tank 3 or 4".to_owned(),
             (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4, if it holds anything".to_owned(),
             _ => "the plant refuses this".to_owned(),
         };
@@ -506,7 +597,12 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         meter: &mut dyn WorkMeter,
     ) -> Result<SettlementResult, DriverError> {
         let running = self.running(control, state)?;
+        let before = stocks_fg(self.m, state);
         let result = control.driver(running.rate).settle_interval(state, end, meter)?;
+        let changed = &mut self.ran[usize::from(control.controls.mode == "distillate")];
+        for ((after, before), change) in stocks_fg(self.m, state).into_iter().zip(before).zip(changed) {
+            *change += after - before;
+        }
         self.running = Some(running);
         self.seen_fg = state.farm().tank(&tank(1)).map_or(0, |tank| tank.mass_fg());
         for stream in result.exports.values() {
@@ -534,7 +630,9 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), *hydrogen_umol, 4_000_000_000);
                 let cargo = scheduled::Action::CargoAndLift { lift: false, oil_umol, hydrogen_umol };
                 let landing = plain("landing", now, PriorityClass::Commit, cargo);
+                let before = [1, 2].map(|number| mass(state, number));
                 let done = control.driver(0).handle_event(state, &landing, meter)?;
+                self.landed.push((now, [0, 1].map(|k| mass(state, k as u8 + 1) - before[k])));
                 if oil_umol > 0 {
                     self.received.add(self.m, &self.m.oil(oil_umol));
                 }
@@ -546,7 +644,8 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             Event::Gauge(sample) => {
                 let axis = TimeAxis::Sim(timeline.world().clone());
                 let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
-                for number in TANKS {
+                let missing = matches!(&self.gauges, Gauges::Missing(samples) if samples.contains(sample));
+                for number in TANKS.into_iter().filter(|_| !missing) {
                     let truth = i128::try_from(mass(state, number)).unwrap();
                     let error = match &self.gauges {
                         Gauges::Taped(tape) => tape[*sample as usize][usize::from(number) - 1] - truth,
@@ -577,13 +676,13 @@ fn clock(name: &str, hours: i64) -> ClockSchedule {
     ClockSchedule::fixed(declared).unwrap()
 }
 
-fn throughput() -> OrderScope {
+pub fn throughput() -> OrderScope {
     OrderScope(Digest32::of("forl.provisional-season.scope.v1", b"throughput"))
 }
-fn limits() -> EnvelopeRef {
+pub fn limits() -> EnvelopeRef {
     EnvelopeRef(Digest32::of("forl.provisional-season.envelope.v1", b"up-to-the-full-rate"))
 }
-fn fallback() -> SafeFallbackRef {
+pub fn fallback() -> SafeFallbackRef {
     SafeFallbackRef(Digest32::of("forl.provisional-season.fallback.v1", b"quarter-rate"))
 }
 fn set_point(rate: u64) -> BoundedAction {
@@ -687,6 +786,8 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         opened: Arc::new(Elements::held(m, &state)),
         received: Elements::none(),
         exported: Elements::none(),
+        ran: [[0; 5]; 2],
+        landed: Vec::new(),
         gauges: secret.gauges.clone(),
         leak: secret.leak,
         seen_fg: state.farm().tank(&tank(1)).unwrap().mass_fg(),
@@ -730,7 +831,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         world: WorldId::parse("provisional-season").unwrap(),
         state,
         plant,
-        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none() },
+        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none(), loaded: Vec::new() },
         channels,
         roles: vec!["Planner".into(), "Scheduler".into()],
         seats: vec![
@@ -758,7 +859,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
     })
 }
 
-fn channel_ref() -> ChannelRef {
+pub fn channel_ref() -> ChannelRef {
     ChannelRef::parse(channel(3).as_str()).unwrap()
 }
 
@@ -809,6 +910,38 @@ pub fn mass(state: &OperationalState<'_>, number: u8) -> u128 {
     state.farm().tank(&tank(number)).unwrap().mass_fg()
 }
 
+/// What the tanks 1 to 4 and the unit's gas buffer hold, in femtograms.
+pub fn stocks_fg(m: &Materials, state: &OperationalState<'_>) -> [i128; 5] {
+    let buffers = state.process().holdups.iter().filter(|(unit, _)| is_buffer(unit));
+    let gas = buffers.flat_map(|(_, holdups)| holdups).map(|holdup| weight(m, &holdup.inventory)).sum();
+    let [oil, hydrogen, product, residue] = TANKS.map(|number| mass(state, number) as i128);
+    [oil, hydrogen, product, residue, gas]
+}
+
+/// One of tanks 1 to 4.
+pub fn is_valued(id: &forl_tankage::TankId) -> bool {
+    TANKS.iter().any(|&number| tank(number) == *id)
+}
+
+/// The unit's off-gas waits here until it leaves.
+pub fn is_buffer(unit: &impl std::fmt::Debug) -> bool {
+    format!("{unit:?}").contains("/BUFFER-")
+}
+
+pub fn weight(m: &Materials, stock: &StreamInventory) -> i128 {
+    m.weights.mass_fg(&stock.elements(&m.layout).expect("a stock of this plant")).expect("a small mass")
+}
+
+/// Whether what tank 3 holds can be sold as naphtha or as distillate: one of the two is 65% of its weight. The planner is not told.
+pub fn on_grade(m: &Materials, state: &OperationalState<'_>) -> bool {
+    let held = state.farm().tank(&tank(3)).expect("a tank of this farm").inventory();
+    let cuts = [NAPHTHA, DISTILLATE].map(|component| {
+        let row = held.rows().get(&component).map(|&amount| (component, amount));
+        weight(m, &StreamInventory::new(&m.layout, row, []).expect("a part of a stock"))
+    });
+    cuts.iter().max().is_some_and(|most| most * 100 >= (cuts[0] + cuts[1]) * 65)
+}
+
 /// What is missing or left over, counted by the plant's own list of everything that came in and went out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Residual {
@@ -845,6 +978,7 @@ pub fn residual(world: &Simulation<'_>) -> Residual {
 }
 
 /// One call of the contract.
+#[allow(clippy::large_enum_variant, reason = "a value lives for one step; boxing would only add an allocation")]
 #[derive(Clone, Debug)]
 pub enum Call {
     Until(SimTimeNs),

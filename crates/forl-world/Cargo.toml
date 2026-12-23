@@ -17,6 +17,9 @@ forl-tankage.workspace = true
 [dev-dependencies]
 forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
+# The planner of `provisional_planner` lives outside the library: the world must not know a solver.
+forl-opt.workspace = true
+forl-plan.workspace = true
 # `plant_scaling` counts the digests of a settled hour.
 forl-types = { workspace = true, features = ["digest-probe"] }
 
