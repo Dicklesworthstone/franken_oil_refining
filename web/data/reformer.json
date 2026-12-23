@@ -1,0 +1,239 @@
+{
+ "about": "Written by `bun run state` from FORL's plant state. `measured` is the plant's own, from tests/fixtures/plant/figures.tsv.",
+ "density": 560,
+ "open": 0.6,
+ "beds": [
+  {
+   "catalyst": 12750,
+   "depth": 0.54,
+   "pascal": 1240000,
+   "pipe": 0.55,
+   "heater": 109856826,
+   "measured": 110.4,
+   "places": [
+    {
+     "share": 0,
+     "kelvin": 789.15,
+     "hydrogen": 0.6938,
+     "aromatics": 0.0219,
+     "flow": 11.725,
+     "seconds": 0
+    },
+    {
+     "share": 0.2,
+     "kelvin": 719.11,
+     "hydrogen": 0.7204,
+     "aromatics": 0.0501,
+     "flow": 11.758,
+     "seconds": 0.233
+    },
+    {
+     "share": 0.4,
+     "kelvin": 701.13,
+     "hydrogen": 0.7265,
+     "aromatics": 0.0564,
+     "flow": 11.724,
+     "seconds": 0.465
+    },
+    {
+     "share": 0.6,
+     "kelvin": 690.81,
+     "hydrogen": 0.7298,
+     "aromatics": 0.0598,
+     "flow": 11.697,
+     "seconds": 0.699
+    },
+    {
+     "share": 0.8,
+     "kelvin": 683.66,
+     "hydrogen": 0.7321,
+     "aromatics": 0.0621,
+     "flow": 11.675,
+     "seconds": 0.932
+    },
+    {
+     "share": 1,
+     "kelvin": 678.23,
+     "hydrogen": 0.7338,
+     "aromatics": 0.0638,
+     "flow": 11.657,
+     "seconds": 1.167
+    }
+   ]
+  },
+  {
+   "catalyst": 19130,
+   "depth": 0.691,
+   "pascal": 1124000,
+   "pipe": 0.55,
+   "heater": 24835450,
+   "measured": 64.2,
+   "places": [
+    {
+     "share": 0,
+     "kelvin": 786.75,
+     "hydrogen": 0.7338,
+     "aromatics": 0.0638,
+     "flow": 14.918,
+     "seconds": 0
+    },
+    {
+     "share": 0.2,
+     "kelvin": 739.94,
+     "hydrogen": 0.747,
+     "aromatics": 0.0786,
+     "flow": 14.872,
+     "seconds": 0.275
+    },
+    {
+     "share": 0.4,
+     "kelvin": 726.71,
+     "hydrogen": 0.7505,
+     "aromatics": 0.0823,
+     "flow": 14.835,
+     "seconds": 0.551
+    },
+    {
+     "share": 0.6,
+     "kelvin": 719.26,
+     "hydrogen": 0.7524,
+     "aromatics": 0.0844,
+     "flow": 14.811,
+     "seconds": 0.828
+    },
+    {
+     "share": 0.8,
+     "kelvin": 714.2,
+     "hydrogen": 0.7536,
+     "aromatics": 0.0858,
+     "flow": 14.793,
+     "seconds": 1.105
+    },
+    {
+     "share": 1,
+     "kelvin": 710.43,
+     "hydrogen": 0.7546,
+     "aromatics": 0.0868,
+     "flow": 14.779,
+     "seconds": 1.382
+    }
+   ]
+  },
+  {
+   "catalyst": 31880,
+   "depth": 0.956,
+   "pascal": 1066000,
+   "pipe": 0.55,
+   "heater": 17569210,
+   "measured": 36.4,
+   "places": [
+    {
+     "share": 0,
+     "kelvin": 786.25,
+     "hydrogen": 0.7546,
+     "aromatics": 0.0868,
+     "flow": 17.246,
+     "seconds": 0
+    },
+    {
+     "share": 0.2,
+     "kelvin": 764.76,
+     "hydrogen": 0.7574,
+     "aromatics": 0.0926,
+     "flow": 17.27,
+     "seconds": 0.396
+    },
+    {
+     "share": 0.4,
+     "kelvin": 755.88,
+     "hydrogen": 0.7585,
+     "aromatics": 0.0949,
+     "flow": 17.274,
+     "seconds": 0.791
+    },
+    {
+     "share": 0.6,
+     "kelvin": 750.63,
+     "hydrogen": 0.759,
+     "aromatics": 0.0962,
+     "flow": 17.277,
+     "seconds": 1.187
+    },
+    {
+     "share": 0.8,
+     "kelvin": 747,
+     "hydrogen": 0.7593,
+     "aromatics": 0.097,
+     "flow": 17.28,
+     "seconds": 1.582
+    },
+    {
+     "share": 1,
+     "kelvin": 744.25,
+     "hydrogen": 0.7595,
+     "aromatics": 0.0977,
+     "flow": 17.283,
+     "seconds": 1.977
+    }
+   ]
+  },
+  {
+   "catalyst": 63750,
+   "depth": 1.407,
+   "pascal": 1037000,
+   "pipe": 0.55,
+   "heater": 10285604,
+   "measured": 23.1,
+   "places": [
+    {
+     "share": 0,
+     "kelvin": 788.15,
+     "hydrogen": 0.7595,
+     "aromatics": 0.0977,
+     "flow": 18.814,
+     "seconds": 0
+    },
+    {
+     "share": 0.2,
+     "kelvin": 777.37,
+     "hydrogen": 0.7575,
+     "aromatics": 0.1006,
+     "flow": 18.906,
+     "seconds": 0.724
+    },
+    {
+     "share": 0.4,
+     "kelvin": 772.92,
+     "hydrogen": 0.7559,
+     "aromatics": 0.1019,
+     "flow": 18.954,
+     "seconds": 1.446
+    },
+    {
+     "share": 0.6,
+     "kelvin": 771.01,
+     "hydrogen": 0.7544,
+     "aromatics": 0.1026,
+     "flow": 18.993,
+     "seconds": 2.166
+    },
+    {
+     "share": 0.8,
+     "kelvin": 770.37,
+     "hydrogen": 0.7527,
+     "aromatics": 0.103,
+     "flow": 19.029,
+     "seconds": 2.885
+    },
+    {
+     "share": 1,
+     "kelvin": 770.55,
+     "hydrogen": 0.751,
+     "aromatics": 0.1033,
+     "flow": 19.063,
+     "seconds": 3.602
+    }
+   ]
+  }
+ ]
+}

@@ -11,6 +11,7 @@
     "share": "bun src/share.ts",
     "light": "bun src/plant3d/bake.ts",
     "twin": "bun src/manual.ts",
+    "state": "bun src/state.ts",
     "same": "bun src/same.ts",
     "test": "tsc && bun test src",
     "deploy": "bun run build && wrangler deploy"

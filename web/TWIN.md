@@ -1,14 +1,14 @@
-# The sulfur plant on the website: what it computes, from what, and how far it can be trusted
+# The 3D plant on the website: what it computes, from what, and how far it can be trusted
 
-This is the only description of the 3D plant on franken-refining.com. It covers the sulfur complex, the machines in it, and
-the air, light and weather round it. The refinery's other process units are described in
-[`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
+This is the only description of the 3D scenes on franken-refining.com. It covers the sulfur complex, the machines in it, the
+air, light and weather round it, and the four reforming reactors that stand beside those machines (section 5). The models of
+the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
 
 The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
 are those a working plant published, and it stands under the recorded weather of one airport for one year. The physics is a
 Rust crate, `web/motion`, built on FrankenSim. It is compiled to WebAssembly and runs in the visitor's browser.
 
-`bun run twin` writes the results in sections 1 and 2 and the inputs in section 7 from that same module. A test fails if one
+`bun run twin` writes the results in sections 1 and 2 and the inputs in section 8 from that same module. A test fails if one
 of them is out of date.
 
 ## 1. Held up against the real thing
@@ -126,7 +126,48 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. What is simplified
+## 5. The four reforming reactors
+
+The last tab of the machines section doesn't belong to the sulfur plant, and FrankenSim doesn't solve it. It shows a result of
+FORL's own refinery: the catalytic reformer of `crates/forl-flowsheet/examples/published_refinery.rs`. That model stands at
+level 3 in [`docs/twin.md`](../docs/twin.md). `bun run state FILE` cuts `data/reformer.json` from the state file that the
+example `plant_state` writes, and the page computes no chemistry.
+
+The unit is a continuous reformer in the Asia Pacific, described in [Pashikanti's thesis, Virginia Tech
+2011](https://hdl.handle.net/10919/77181).
+
+<!-- table:reformer -->
+
+| Bed | Catalyst, t | Thickness, m | Height, m | Gas in, °C | Cooled by, computed | Cooled by, measured | Gas takes, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 12.75 | 0.540 | 8.2 | 516.0 | 110.9 °C | 110.4 °C | 1.2 |
+| 2 | 19.13 | 0.691 | 8.8 | 513.6 | 76.3 °C | 64.2 °C | 1.4 |
+| 3 | 31.88 | 0.956 | 9.2 | 513.1 | 42.0 °C | 36.4 °C | 2.0 |
+| 4 | 63.75 | 1.407 | 10.3 | 515.0 | 17.6 °C | 23.1 °C | 3.6 |
+
+<!-- end:reformer -->
+
+- **Three factors of the rate law were set on this same unit**, so the computed column shows how well the model fits this plant
+  and is no prediction. `docs/twin.md` says how it does on a plant that it wasn't set on.
+- **From the thesis:** the catalyst in each bed, the gas's temperature on the way in and how far it cooled. The thickness, the
+  pressures, the density of the catalyst and the room between its grains were entered in the authors' simulator, or are its
+  defaults.
+- **Derived:** the height of each ring, from its catalyst, its thickness and the pipe in its middle. No source prints that
+  pipe's radius, and 0.55 m is our choice. The thesis doesn't say whether its density is that of the bed or of the pellets. If
+  it is the pellets', the beds are 2.5 times as high.
+- **The color** at a place is the temperature that the model gives the gas once it has passed that share of the ring's catalyst.
+  The file has six places in each bed, with straight lines between them.
+- **“Aromatics in it”** counts molecules, and most of the gas is hydrogen. That is why the figure stays near 10%.
+- **The gas moves at its own speed.** In a bed the speed follows from the file's flow, temperature and pressure and the room
+  between the grains, for an ideal gas. In the channels and in the pipe it follows from continuity: every meter of height takes
+  or gives the same share of the flow. The channels' width is our choice. The time in the furnace's coils isn't shown.
+- **Drawn as such reactors are built, and not solved:** shells, wool, channels along the wall, the screened pipe, hoppers, and
+  the pipes that carry the catalyst from one reactor to the next. Patents describe these parts:
+  [channels](https://patents.google.com/patent/US5209908), [screened pipe](https://patents.google.com/patent/US7951341), and
+  [catalyst that comes in at the top and leaves at the foot](https://patents.google.com/patent/US4478793). In the thesis the
+  catalyst circulates too. Here it stands still.
+
+## 6. What is simplified
 
 Know these before you use a number.
 
@@ -159,7 +200,7 @@ Know these before you use a number.
 - The camera's exposure, its white balance, and the 450 lux at which the lamps go out are our choice.
 - Trees beyond the fence are pictures of the same models, and grass is painted cards.
 
-## 6. When something changes
+## 7. When something changes
 
 | Change | Run |
 |---|---|
@@ -167,6 +208,7 @@ Know these before you use a number.
 | `flame.rs` | `bun motion/warm.ts furnace`, then `bun run motion` again |
 | `sulfur.rs` | `bun motion/warm.ts pile`, then `bun run motion` again |
 | The yard's geometry | `bun run light` |
+| The reformer in `crates/forl-flowsheet` | Run its example `plant_state` on a worker, then `bun run state FILE` and `bun run twin` |
 | The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
 
 After a change to the physics, `bun run same` checks that every browser still computes the same. Then run `bun run test` and
@@ -176,7 +218,7 @@ Decisions, the options that were turned down and the reasons are kept with the `
 absolute path of `web`: `ee decide list --workspace <path>` lists them, and `ee pack "<question>" --workspace <path>` finds the
 ones that bear on a question. The store stays on the machine it was made on, because git ignores it.
 
-## 7. Every input
+## 8. Every input
 
 These set the plant's flows, its weather and its light. The physics reads the same entries, in `motion/src/given.rs`.
 

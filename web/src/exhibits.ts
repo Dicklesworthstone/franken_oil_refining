@@ -1,4 +1,6 @@
-/** The five machines that stand open on the page: what each is, what it reads out, and where to look at it from. */
+/** The machines that stand open on the page: what each is, what it reads out, and where to look at it from. */
+import train from "../data/reformer.json";
+import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
 import type { V3 } from "./plant3d/kit";
 
 export interface View {
@@ -9,7 +11,7 @@ export interface View {
   pitch: number;
   far: number;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "reformer";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -21,12 +23,20 @@ export interface Exhibit {
   reads: [label: string, unit: string][];
   /** How the page's clock runs for it. */
   pace: string;
+  /** Width over height of the frame that holds it, where that is less than a wide screen's: a narrow screen then shows it from closer by. */
+  slim?: number;
   views: View[];
   /** Part names, and where they hang in the first view. */
   parts: [string, V3][];
   /** What is solved, in one line, and where the code is. */
   solved: string;
 }
+
+const celsius = train.beds.flatMap((b) => b.places.map((p) => Math.round(p.kelvin - 273.15)));
+const [firstBed, lastBed] = [train.beds[0]!, train.beds.at(-1)!];
+/** A point of reactor `i`: this far from its axis, this high, and at this angle round it. */
+const spot = (i: number, r: number, y: number, a = Math.PI / 2) => [RINGS[i]!.x + Math.cos(a) * r, y, Math.sin(a) * r].map((v) => Number(v.toFixed(2))) as [number, number, number];
+const middle = (i: number) => (RINGS[i]!.bottom + RINGS[i]!.top) / 2;
 
 export const exhibits: Exhibit[] = [
   {
@@ -113,5 +123,28 @@ export const exhibits: Exhibit[] = [
     ],
     parts: [["Head pulley", [0, 6.0, 0.4]], ["Troughed belt", [-4.6, 5.0, 0.3]], ["Loose lumps", [1.4, 3.6, 1.0]]],
     solved: "Contact, friction and spin for up to 460 lumps in motion, against the 9,700 that already lie there",
+  },
+  {
+    id: "reformer",
+    tag: "R-101 to 104",
+    name: "Reforming reactors",
+    heading: "Four beds, and each one chills the gas",
+    says: `On a platinum catalyst, naphtha turns into high-octane aromatics and gives up hydrogen for the rest of the refinery. That takes so much heat that a furnace has to warm the gas again before every bed. In a working plant the first bed cooled the gas by ${Math.round(firstBed.measured)} °C, and the last, with ${(lastBed.catalyst / firstBed.catalyst).toFixed(0).replace("5", "five")} times the catalyst, by only ${Math.round(lastBed.measured)}. Follow the gas and hold FORL’s answer against that plant’s thermometers.`,
+    load: { label: "How far the gas has come", low: "Into the first bed", high: "Out of the last", at: 0.05 },
+    reads: [["Gas", "°C"], ["Aromatics in it", "%"], ["This bed cools it by", "°C"], ["The plant measured", "°C"]],
+    pace: `Gas at real speed. Violet ${Math.min(...celsius)} °C, cream ${Math.max(...celsius)} °C`,
+    slim: 1.3,
+    views: [
+      { name: "All four", at: [0, 9.9, 0], yaw: -0.1, pitch: 0.06, far: 41 },
+      { name: "First bed", at: spot(0, 0, middle(0)), yaw: 0.06, pitch: 0.08, far: 13 },
+      { name: "Last bed", at: spot(3, 0, middle(3) + 0.6), yaw: -0.05, pitch: 0.08, far: 19 },
+    ],
+    parts: [
+      ["Catalyst", spot(0, (RINGS[0]!.inner + RINGS[0]!.outer) / 2, middle(0) + 1.4, OPEN[1])],
+      ["Gas out", spot(1, RINGS[1]!.inner, middle(1) - 1.6)],
+      ["Gas in", spot(2, RINGS[2]!.outer + CHANNEL / 2, middle(2) + 2.4, OPEN[1])],
+      ["Fresh catalyst", spot(0, 0.42, levels(RINGS[0]!).hopper + 0.7)],
+    ],
+    solved: "Published reaction rates for each family of molecules in naphtha, followed through the plant’s own masses of catalyst. Three factors were set on this plant",
   },
 ];

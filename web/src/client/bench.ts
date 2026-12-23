@@ -6,6 +6,7 @@
 import { ACESFilmicToneMapping, CircleGeometry, DirectionalLight, InstancedMesh, Mesh, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, type Object3D } from "three";
 import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
+import { reformer } from "./beds";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
 import { chip } from "./chip";
 import { Fade, frame as nextFrame, linked, loaded, pause, sliced } from "./fade";
@@ -19,12 +20,13 @@ const TRIAL = 2;
 
 /** How each machine is run: which physics, how fast against real time, and which supply its slider sets. */
 const SLOW = { compressor: 1 / 8, blower: 1 / 60, cooler: 1 / 8 };
-const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, number]; flame: number; sets: "hydrogen" | "steam" | "air" | "recovered"; floor: number; dim?: number }> = {
+const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, number]; flame: number; sets?: "hydrogen" | "steam" | "air" | "recovered"; floor: number; dim?: number }> = {
   compressor: { build: compressor, shows: SHOWS.compressor, slow: [SLOW.compressor, 0, 0], flame: 0, sets: "hydrogen", floor: COMP.floor - 0.2 },
   blower: { build: blower, shows: SHOWS.blower, slow: [0, SLOW.blower, 0], flame: 0, sets: "air", floor: BLOW.floor - 0.275 },
   flame: { build: furnace, shows: SHOWS.flame, slow: [0, 0, 0], flame: FLAME_STEPS, sets: "air", floor: -1.89, dim: 0.42 },
   cooler: { build: cooler, shows: SHOWS.cooler, slow: [0, 0, SLOW.cooler], flame: 0, sets: "steam", floor: -2.35 },
   sulfur: { build: sulfur, shows: SHOWS.sulfur, slow: [0, 0, 0], flame: 0, sets: "recovered", floor: 0 },
+  reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
 };
 
 /**
@@ -201,6 +203,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
       spill.intensity = 0;
     }
     now = { is, shown };
+    load(slider);
     latest = undefined;
     fresh = true;
     for (const t of tags) [t.el.hidden, t.wide, t.step] = [t.of !== id, 0, 0];
@@ -237,8 +240,12 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   /* ---------- Load ---------- */
   function load(slider: HTMLInputElement) {
     const at = Number(slider.value) / 100;
-    slider.style.setProperty("--at", `${slider.value}%`);
-    override({ [RUNS[asked.id].sets]: at });
+    // The track starts at 5, so its fill does too.
+    slider.style.setProperty("--at", `${((at - 0.05) / 0.0095).toFixed(1)}%`);
+    const { sets } = RUNS[asked.id];
+    override(sets ? { [sets]: at } : {});
+    // A machine that is still being built hears of it when it comes on.
+    if (now.is === asked) now.shown?.load?.((at - 0.05) / 0.95);
     if (calm) for (let i = 0; i < 6; i++) setTimeout(() => turn(performance.now()), i * 40);
   }
 
@@ -267,7 +274,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
       return;
     }
     // Narrow screens stand further back, so the machine keeps its whole width.
-    const fit = Math.max(1, 1.62 / camera.aspect);
+    const fit = Math.max(1, (now.is.slim ?? 1.62) / camera.aspect);
     const yaw = eye.yaw + Math.sin(sway * 0.24) * 0.17;
     const far = eye.far * fit;
     camera.position.set(eye.at.x + Math.sin(yaw) * Math.cos(eye.pitch) * far, eye.at.y + Math.sin(eye.pitch) * far, eye.at.z + Math.cos(yaw) * Math.cos(eye.pitch) * far);

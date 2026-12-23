@@ -6,6 +6,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { group } from "./format";
 import { hourAt, says, when } from "./hours";
+import reformer from "../data/reformer.json";
+import { RINGS } from "./plant3d/reactor";
 import { balanceAt, checks, inputs, landmarks, sources, year } from "./twin";
 
 export const path = join(resolve(import.meta.dir, ".."), "TWIN.md");
@@ -31,6 +33,15 @@ const tables: Record<string, () => string> = {
         return [name.replace("’", "'"), when(h), says(h), group(Math.round(b[1]!)), group(Math.round(b[3]!)), (b[9]! / 1e6).toFixed(1), b[12]!.toFixed(1), (b[16]! * 3.6).toFixed(1)];
       }),
       [3, 4, 5, 6, 7],
+    ),
+  reformer: () =>
+    table(
+      ["Bed", "Catalyst, t", "Thickness, m", "Height, m", "Gas in, °C", "Cooled by, computed", "Cooled by, measured", "Gas takes, s"],
+      reformer.beds.map((b, i) => {
+        const [first, last] = [b.places[0]!, b.places.at(-1)!];
+        return [String(i + 1), (b.catalyst / 1000).toFixed(2), b.depth.toFixed(3), (RINGS[i]!.top - RINGS[i]!.bottom).toFixed(1), (first.kelvin - 273.15).toFixed(1), `${(first.kelvin - last.kelvin).toFixed(1)} °C`, `${b.measured.toFixed(1)} °C`, last.seconds.toFixed(1)];
+      }),
+      [1, 2, 3, 4, 5, 6, 7],
     ),
   inputs: () =>
     `${inputs.length} inputs, ${inputs.filter((i) => i.url).length} of them from ${sources.filter(([, url]) => url).length} published sources.\n\n` +
