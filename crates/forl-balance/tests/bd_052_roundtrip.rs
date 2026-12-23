@@ -89,6 +89,27 @@ fn refine_then_restrict_reconstructs_the_entire_feed() {
     );
 }
 
+/// A cut of nothing but ash, and one without any, arrive in the fine grid like every other.
+#[test]
+fn a_cut_of_ash_alone_and_one_without_ash_are_refined_whole() {
+    let pair = pair();
+    let cut = |b, carbon, ash_ug| {
+        let bulk_umol = [carbon, 0, 0, 0, 0, 0, 0];
+        (
+            ComponentIx(b),
+            MaterialAmount::Attributed { bulk_umol, ash_ug },
+        )
+    };
+    let feed = StreamInventory::new(pair.coarse(), [cut(10, 0, 40), cut(11, 40, 0)], []).unwrap();
+    let fine = feed
+        .prolong_tbp(&pair, &[[1; 5]; 180], &IntegerApportioner)
+        .unwrap()
+        .inventory;
+    assert_eq!(fine.rows().len(), 10);
+    assert_eq!(fine.elements(pair.fine()), feed.elements(pair.coarse()));
+    assert_eq!(fine.restrict_tbp(&pair).unwrap(), feed);
+}
+
 struct Misroute;
 impl ExactApportioner for Misroute {
     type Receipt = ();

@@ -86,6 +86,33 @@ fn check_history_when_an_origin_might_reenter() {
     );
 }
 
+/// Origins 2 and 3 are below the threshold and together make 9 fg of residual. Their history names both and their true sum.
+#[test]
+fn a_history_that_could_not_have_been_is_refused() {
+    let heel = [single(1, 991), single(2, 5), single(3, 4)];
+    let heel = OriginVec::merge_n_ary(&heel.each_ref(), pct(), BUDGET).unwrap();
+    assert_eq!(heel.residual_fg(), 9);
+    let feed = single(2, 3);
+    let mix = |history: &[(OriginId, i128)]| {
+        let inflow = |origins, residual_history| OriginInflow {
+            origins,
+            residual_history,
+        };
+        let inflows = [inflow(&heel, Some(history)), inflow(&feed, None)];
+        OriginVec::merge_with_history(&inflows, pct(), BUDGET).map(|mixed| mixed.total_fg())
+    };
+    assert_eq!(mix(&[(id(2), 5), (id(3), 4)]), Ok(1003));
+    for history in [
+        &[(id(2), 10), (id(3), -1)][..],
+        &[(id(2), 9), (id(3), 0)],
+        &[(id(2), 5), (id(4), 4)],
+        &[(id(2), 10)],
+        &[(id(2), 5)],
+    ] {
+        assert_eq!(mix(history), Err(OriginError::InvalidResidualHistory));
+    }
+}
+
 #[test]
 fn exact_threshold_and_full_mass_range() {
     for (p, q) in [(0, 100), (1, 0), (2, 100)] {

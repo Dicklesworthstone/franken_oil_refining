@@ -638,6 +638,28 @@ fn zero_children_still_bind_their_actual_empty_inventory_and_preserve_native_rec
     assert!(!split.receipts.is_empty());
 }
 
+/// 990 nmol count as one micromole less ten. The child with the larger part takes the micromole, wherever it stands.
+#[test]
+fn the_larger_remainder_takes_the_whole_micromole() {
+    let (layout, _) = context();
+    let species = |umol, carry_nmol| MaterialAmount::Species { umol, carry_nmol };
+    let water = StreamInventory::new(&layout, [(WATER, species(1, -10))], []).unwrap();
+    let (small, large) = (species(0, 396), species(1, -406));
+    for (weights, expected) in [([4, 6], [small, large]), ([6, 4], [large, small])] {
+        let recipients = [0, 1].map(|k| RecipientWeight {
+            component: ComponentIx(k),
+            weight: weights[k as usize],
+        });
+        let split = water.split(&IntegerApportioner, &recipients).unwrap();
+        let rows: Vec<_> = split
+            .children
+            .iter()
+            .map(|(_, c)| c.rows()[&WATER])
+            .collect();
+        assert_eq!(rows, expected);
+    }
+}
+
 #[test]
 fn allocator_refusals_remain_the_native_error_and_leave_the_characterized_stock_unchanged() {
     let (layout, weights) = context();
@@ -783,22 +805,24 @@ fn grades_have_inclusive_viscosity_bounds_and_refuse_the_adjacent_float() {
     let result = evaluate(&layout, &weights, &stock);
     let exact = BlendGrade::new(T40, [10.0, 10.0]).unwrap();
     assert!(exact.evaluate(&result.quality).unwrap().passed());
-    let below = BlendGrade::new(T40, [1.0, f64::from_bits(10.0f64.to_bits() - 1)]).unwrap();
-    assert!(matches!(
+    let maximum_cst = f64::from_bits(10.0f64.to_bits() - 1);
+    let below = BlendGrade::new(T40, [1.0, maximum_cst]).unwrap();
+    assert_eq!(
         below.evaluate(&result.quality).unwrap().failures(),
         [GradeFailure::ViscosityAbove {
             actual_cst: 10.0,
-            ..
+            maximum_cst,
         }]
-    ));
-    let above = BlendGrade::new(T40, [f64::from_bits(10.0f64.to_bits() + 1), 100.0]).unwrap();
-    assert!(matches!(
+    );
+    let minimum_cst = f64::from_bits(10.0f64.to_bits() + 1);
+    let above = BlendGrade::new(T40, [minimum_cst, 100.0]).unwrap();
+    assert_eq!(
         above.evaluate(&result.quality).unwrap().failures(),
         [GradeFailure::ViscosityBelow {
             actual_cst: 10.0,
-            ..
+            minimum_cst,
         }]
-    ));
+    );
     for bounds in [
         [-1.0, 10.0],
         [10.0, 1.0],
@@ -829,6 +853,8 @@ fn source_revision_model_domain_and_grade_changes_are_bound_into_evidence() {
     assert_ne!(first.stock.digest(), second.stock.digest());
     let wide = RefutasCard::new(source("refutas"), T40, [1.0, 2000.0]).unwrap();
     assert_ne!(wide.digest(), card().digest());
+    let narrow = RefutasCard::new(source("refutas"), T40, [2.0, 1000.0]).unwrap();
+    assert_ne!(narrow.digest(), card().digest());
     let changed = wide
         .blend(
             &layout,

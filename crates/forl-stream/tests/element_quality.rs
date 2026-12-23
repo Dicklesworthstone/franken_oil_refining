@@ -109,6 +109,24 @@ fn exact_sulfur_boundary_passes_and_one_element_grain_over_it_fails() {
     assert_eq!(failing.checks()[0].element_mass_fg, 64_000_000_000);
 }
 
+/// Sulfur is far below its limit, carbon is above its own.
+#[test]
+fn one_limit_out_of_two_is_enough_to_fail() {
+    let f = Fixture::new();
+    let oil = f.oil(100, 200, 1);
+    for (carbon, passes) in [(9, true), (1, false)] {
+        let limits = vec![limit("carbon", 6, carbon, 10), limit("sulfur", 16, 1, 10)];
+        let quality = ElementQualitySpec::new(limits).unwrap();
+        let report = quality.evaluate(&f.layout, &f.weights, &oil).unwrap();
+        let checks = report.checks();
+        assert_eq!(
+            checks.iter().filter(|check| !check.passed).count(),
+            usize::from(!passes)
+        );
+        assert_eq!(report.passed(), passes);
+    }
+}
+
 #[allow(
     clippy::assertions_on_constants,
     reason = "the assertion states the arithmetic that this test relies on"
