@@ -1,1 +1,2 @@
 {"bundle_blake3": "blake3:af698672a2f25f8497c5c70b895a305ff94715bdce4c53185ab0802eb44b4e54", "bytes": 6793, "captured_utc": "2026-12-22T12:31:13.972653Z", "release_date": "2026-12-16", "release_label": "WPSR:2026-12-16", "source_id": "SRC:EIA-03", "target_week": "2026-12-11"}
+{"bundle_blake3": "blake3:0f5e82cef86fd24f9d74ab7dbe5358664ccfa005ba8e2b778c779fd0b0ea8f97", "bytes": 6795, "captured_utc": "2026-12-23T17:03:53.358789Z", "release_date": "2026-12-23", "release_label": "WPSR:2026-12-23", "source_id": "SRC:EIA-03", "target_week": "2026-12-18"}

@@ -1,11 +1,11 @@
 {
  "absence_means": "No visible verified capture; publisher nonpublication is not established",
  "archive_frontier": {
-  "blake3": "blake3:80b5bf28bae50cd37be29164ae6aa439442723c66adf67a4804f003046c616e1",
-  "entries": 1,
+  "blake3": "blake3:13ae3b0a921f1c88a30cbf7eb97e50a919210350547c785e450e5634216199a9",
+  "entries": 2,
   "integrity_scope": "AllCurrentlyRetainedEntries"
  },
- "as_of": "2026-12-22T12:50:57Z",
+ "as_of": "2026-12-23T17:03:55Z",
  "consumers": [
   {
    "id": "wk0.forecasts",
