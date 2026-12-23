@@ -7,7 +7,7 @@ mod endurance;
 
 use endurance::casts::each;
 use endurance::season::{Leak, Materials};
-use endurance::{Case, Ran, Rules, What, Who, bare, judged, play, season_of, shrink, sum};
+use endurance::{Case, Ran, Rules, What, Who, bare, play, season_of, shrink, sum};
 use forl_world::provisional::Caps;
 
 const RUNS: u64 = 1_000;
@@ -19,32 +19,60 @@ fn random(m: &Materials, seed: u64, rules: Rules) -> Ran {
 }
 
 /// A thousand seasons in which both seats do whatever comes to mind, and nothing gives way: the books close to the last grain, no stock is
-/// negative, a refused move changes nothing, every digest can be made again, and each refusal has a known reason.
+/// negative, a refused move changes nothing, every digest can be made again, and each move meets the fate that the rules give it.
 #[test]
 fn a_thousand_random_seasons_break_nothing() {
     let m = Materials::new();
     let seeds: Vec<u64> = (1..=RUNS).collect();
     let runs = each(&seeds, 16, |&seed| {
         let ran = random(&m, seed, Rules::year(DAYS));
+        assert_eq!(ran.stop, None, "seed {seed}:\n{}", ran.case);
         // The record says everything that is needed to play the season again.
         let read: Case = ran.case.to_string().parse().unwrap();
         assert_eq!(read, ran.case);
         let again = (seed % 8 == 0).then(|| play(&m, &read, Who::Record, Rules::year(DAYS)).digest);
+        // Without what was refused the plant comes out the same, also where whole rounds were answered.
+        let less = play(&m, &ran.without_refused(), Who::Record, Rules::year(DAYS));
+        assert_eq!((less.plant, less.tally.moves), (ran.plant, [ran.tally.moves[0], 0]), "seed {seed}:\n{}", ran.case);
         (ran, again)
     });
     let mut moves = [0; 2];
     for (seed, (ran, again)) in seeds.iter().zip(&runs) {
-        assert_eq!(ran.stop, None, "seed {seed}:\n{}", ran.case);
         assert_eq!(ran.tally.hours, 24 * DAYS);
         assert!(again.is_none_or(|digest| digest == ran.digest), "seed {seed} does not come back");
-        for cause in ran.tally.refusals.keys() {
-            assert!(judged(cause).is_some(), "seed {seed}: nobody has judged the refusal {cause}");
-        }
         [0, 1].iter().for_each(|&k| moves[k] += ran.tally.moves[k]);
     }
     // Half of what it tries is illegal, and both kinds of season are played.
     assert!(moves.iter().all(|&count| count > 2 * RUNS), "{moves:?}");
     assert!([true, false].iter().all(|&rounds| runs.iter().filter(|(ran, _)| ran.case.rounds == rounds).count() > 400));
+}
+
+/// Three rules that luck hardly meets in a day: an order's number is used once, a ship takes one to four quarters, and no clock ticks after the
+/// season's end. This season meets them on purpose, move by move and in rounds.
+#[test]
+fn the_rules_that_luck_rarely_meets() {
+    let m = Materials::new();
+    let moves = [
+        "0 planner-1 install 1 0 50000 48 1",
+        "1440 planner-1 revoke 1",
+        "1440 planner-1 install 1 0 50000 24 1",
+        // By now both tanks hold something, so only the quarters can be the reason.
+        "1440 scheduler-1 ship 3 0",
+        "1440 scheduler-1 ship 4 5",
+        "43200 planner-1 wake-me",
+    ];
+    for rounds in ["", "rounds\n"] {
+        let record = format!("days 30\n{rounds}move {}\n", moves.join("\nmove "));
+        let ran = play(&m, &record.parse().unwrap(), Who::Record, Rules::year(30));
+        assert_eq!((ran.stop, ran.tally.moves), (None, [2, 4]), "{:?}", ran.tally.refusals);
+        let met: Vec<(&str, u64)> = ran.tally.refusals.iter().map(|(why, [_, times])| (why.as_str(), *times)).collect();
+        let expected = [
+            ("702: a ship takes one to four quarters", 2),
+            ("702: the order's number was used before", 1),
+            ("702: the season ends before that clock ticks again", 1),
+        ];
+        assert_eq!(met, expected);
+    }
 }
 
 /// The same for the plant alone. An hour that it refuses must still pass.
@@ -61,7 +89,7 @@ fn a_thousand_random_plants_break_nothing() {
         assert_eq!(ran.hours, 24 * DAYS);
         assert_eq!(ran.case.to_string().parse(), Ok(ran.case.clone()));
         for cause in ran.refusals.keys() {
-            assert!(judged(cause).is_some(), "seed {seed}: nobody has judged the refusal {cause}");
+            assert!(bare::judged(cause).is_some(), "seed {seed}: nobody has judged the refusal {cause}");
         }
     }
     let dry = runs.iter().filter(|ran| ran.refusals.keys().any(|cause| cause.ends_with("LessThanOneReaction"))).count();
@@ -88,7 +116,8 @@ fn the_theft_of_one_grain_is_found() {
     };
     let ran = (1..=40).map(stolen).find(|ran| ran.stop.is_some()).expect("a theft within forty plants");
     let cause = ran.stop.unwrap().cause;
-    let (short, _) = bare::shrink(&m, &ran.case, &cause, true, 8);
+    let meets = |ran: &bare::Ran| ran.stop.as_ref().is_some_and(|stop| stop.cause == cause);
+    let (short, _) = bare::shrink(&m, &ran.case, &meets, true, 8);
     assert!(cause.starts_with("closure") && matches!(short.steps[..], [bare::Step::Lift(..)]), "{cause}\n{short}");
     assert_eq!(bare::play(&m, &short, None, 0, false).stop, None);
 }
@@ -123,7 +152,8 @@ fn a_low_cap_is_a_stop_at_that_cap_by_name() {
     assert!(full.tally.moves[1] > free.tally.moves[1], "{:?}", full.tally.moves);
 }
 
-/// Every season and every plant that ever stopped for a wrong reason, cut down to what it takes. None of them stops any more.
+/// Every season and every plant that ever failed a run, by a wrong stop or by a refusal that nobody had judged, cut down to what it takes. None of
+/// them stops any more.
 #[test]
 fn the_stored_cases_do_not_stop() {
     let m = Materials::new();
@@ -133,11 +163,16 @@ fn the_stored_cases_do_not_stop() {
         let path = entry.unwrap().path();
         let text = std::fs::read_to_string(&path).unwrap();
         let name = path.file_stem().unwrap().to_str().unwrap().to_owned();
-        if name == "less_than_one_reaction" {
-            // The hour is refused, for the right reason, and time passes.
+        let refused = match name.as_str() {
+            "less_than_one_reaction" => Some(("LessThanOneReaction", [0, 1])),
+            "less_than_ten_reactions" => Some(("LessThanTenReactions", [46, 1])),
+            _ => None,
+        };
+        if let Some((reason, steps)) = refused {
+            // The last hour is refused, for the right reason, and time passes.
             let ran = bare::play(&m, &text.parse().unwrap(), None, 0, false);
-            assert_eq!((ran.stop, ran.hours, ran.steps), (None, 1, [0, 1]));
-            assert!(ran.refusals.keys().all(|cause| cause.ends_with("LessThanOneReaction")), "{:?}", ran.refusals);
+            assert_eq!((ran.stop, ran.steps, ran.idle), (None, steps, 1), "{name}");
+            assert!(ran.refusals.keys().all(|cause| cause.ends_with(reason) && bare::judged(cause).is_some()), "{:?}", ran.refusals);
         } else {
             let case: Case = text.parse().unwrap();
             let ran = play(&m, &case, Who::Record, Rules::year(case.days));
@@ -147,7 +182,7 @@ fn the_stored_cases_do_not_stop() {
         names.push(name);
     }
     names.sort();
-    assert_eq!(names, ["full_tanks", "less_than_one_reaction", "same_mode"]);
+    assert_eq!(names, ["full_tanks", "less_than_one_reaction", "less_than_ten_reactions", "same_mode"]);
 }
 
 /// The summary does not pass over a stop, a digest that did not come back, or a refusal that nobody has judged.
@@ -155,8 +190,7 @@ fn the_stored_cases_do_not_stop() {
 fn the_summary_fails_when_it_should() {
     let season = "season\trandom\t16\t365\t8760\t10\t2\t1460\tabc\t-1\t\n";
     let known = "refusal\trandom\t16\t1\t2\t703: another role decides this\n";
-    let again = "again\trandom\t16\tsame\n";
-    let good = [season, known, again].concat();
+    let good = [season, known, "again\trandom\t16\tsame\n", "without\trandom\t16\tsame\n"].concat();
     let (words, fine) = sum(&good);
     assert!(fine && words.contains("random: 1 seasons, 1.00 years"), "{words}");
     // One season more, and it meets what the first one met and something of its own. A reason that only comes after a month does not count.
@@ -171,8 +205,9 @@ fn the_summary_fails_when_it_should() {
     assert!(words.contains("2 runs met 0 causes of a stop, 0 of them in one run only: 0/2 = 0.0000"), "{words}");
     for bad in [
         good.replace("\t-1\t\n", "\t600\tclosure: the books do not close\n"),
-        good.replace("another role decides this", "because"),
-        good.replace("same", "DIFFERENT"),
+        good.replace("another role decides this", "because (NOT JUDGED)"),
+        good.replace("again\trandom\t16\tsame", "again\trandom\t16\tDIFFERENT"),
+        good.replace("without\trandom\t16\tsame", "without\trandom\t16\tDIFFERENT"),
     ] {
         assert!(!sum(&bad).1, "{}", sum(&bad).0);
     }

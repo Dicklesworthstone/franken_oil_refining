@@ -1646,18 +1646,25 @@ hundreds of them at once and goes on where it was interrupted.
   holds, one grain more. Its luck is as bad: ships without a load, months without a ship, breakdowns on top of breakdowns. It is not a refiner,
   so how often it is refused says nothing about real operation. A second operator does the same to the bare plant, without seats or orders.
 - After every hour the elements that came in are what is there and what went out, to the last nanomole of atoms, no stock is negative, and no
-  wake was missed. Every sixth hour each stock is built again from its rows and all digests are made again. The process keeps a running chain,
-  which its present state cannot give back, so one random season in sixteen is played a second time from its record.
-- Half of the random seasons send their moves one by one, and there a refused move must leave the plant's digests as they were. The other half
-  answer whole rounds through the seats' ports, where only the world after the round can be checked.
+  wake was missed. The tool counts the elements itself. The energy balance is the process's own total. Every sixth hour each stock is built
+  again from its rows, and the digests of the stocks, the state and the world are made again. The unit's hours, the releases, the tanks'
+  histories and the books' histories are chains, which no present state gives back. So one random and one bare season in sixteen are played a
+  second time from their records.
+- `referee.rs` holds the rules of the season a second time, apart from the code that applies them, with a list of orders of its own. It says of
+  every move beforehand whether it runs, loses to another, or is refused, with which code and for which reason. Any other answer stops the
+  season, also when a move runs that a rule forbids.
+- A refused move must leave the plant as it was. Half of the random seasons send their moves one by one, and there each refusal is compared. The
+  other half answer whole rounds through the seats' ports. A round in which nothing ran is compared as well, and each of these seasons is played
+  again without the moves that did not run: the plant must come out the same.
 - A season that stops is cut down to the shortest list of moves that stops it for the same reason. `replay FILE` plays such a list, and
-  `tests/fixtures/endurance/` keeps one for each failure that was ever found.
-- Every reason for a refusal has a sentence in `JUDGED` that says why it is right. A reason without one fails the run.
+  `tests/fixtures/endurance/` keeps one for each season that ever failed, for a wrong stop or for a reason that nobody had judged.
+- The bare plant has no such rules. Each reason for which it refuses a step has a sentence in `JUDGED` that says why it is right, and a reason
+  without one fails the run. Its operator tries so much that most hours are refused. Such an hour is then run with nothing drawn.
 - `Opening::caps` sets the size of every book that only grows: orders, their receipts and notices, and the wakes' notices and receipts. A year
   needs more than the usual sizes. `Host::filled` says how full they are. A full book ends the season with an error that names it, except the
   book of orders, which refuses the next order.
-- A plant without oil idles. Less oil than one reaction takes is refused with 105 as `LessThanOneReaction`, and time passes. Until RC-19 that
-  charge was called oil of the wrong ratio.
+- A charge that holds less carbon than one reaction takes is refused with 105 as `LessThanOneReaction`. Until RC-19 it was called oil of the
+  wrong ratio. The season never sends such a charge: its unit takes whole reactions only, and idles when there is not even one.
 - Setting the mode that the unit already runs in, and a ship of which nothing fits into the tanks, are legal and change nothing. Until RC-19
   each of them stopped the season.
 - An hour in the twelfth month of a random year takes ten times as long as one in the first, or more. The plant hardly grows, but every

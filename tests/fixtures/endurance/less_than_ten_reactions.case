@@ -1,0 +1,9 @@
+# The refusal that failed the first run of the years, because nobody had judged it: season 216 of the bare plant, cut down to 47 steps. The last
+# charge holds 101 umol of carbon and 214 of hydrogen, good oil for 4.2 reactions. Three of them run, and 29 and 64 are left: 2.207, and the
+# band ends at 2.2. With so few whole reactions that can happen, and the refusal is right. A larger charge may not be refused for this.
+plant 1 83364052 4000 4000 1
+hour 1 0 times 1
+cargo 5 1 times 1
+hour 1 100 times 43
+cargo 1 61369072 times 1
+hour 18446744073709551615 1000000000 times 1

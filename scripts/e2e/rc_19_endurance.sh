@@ -9,8 +9,8 @@
 # in OUT/<triple>/stops/. Then it plants the faults: one grain stolen from each load, and every book too small. Last it says what an hour
 # copies and digests in the first month and in the last one. Writes seasons.tsv (all rows), summary.txt and cost.csv.
 #
-# It passes if no season stops, every refusal has been judged, every digest comes back, the planted faults are found and named, and the
-# stored cases no longer stop.
+# It passes if no season stops, every move of the season met the fate that the rules give it, every refusal of the bare plant has been judged,
+# every season that was played again came back, the planted faults are found and named, and the stored cases no longer stop.
 #
 # Exit 0 if it passes, 8 if not, 9 if it was called wrongly.
 set -euo pipefail
@@ -88,7 +88,7 @@ print("digests an hour and bytes digested an hour, first month and last: " + cos
 checks = {
     "every season is there": sorted((row[1], int(row[2])) for row in seasons) == sorted(jobs),
     "every season went to its end": all(row[4] == str(24 * int(days)) and not row[10] for row in seasons),
-    "every refusal is judged and every digest came back": summary.returncode == 0,
+    "every refusal is judged and every season played again came back": summary.returncode == 0,
     "the planted faults are found and named, and the stored cases do not stop": all(f"test {name} ... ok" in tests for name in named),
 }
 problems = [check for check, holds in checks.items() if not holds]

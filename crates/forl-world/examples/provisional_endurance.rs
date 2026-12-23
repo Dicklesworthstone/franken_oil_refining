@@ -2,20 +2,23 @@
 //!
 //! `provisional_endurance runs WHO FIRST LAST DAYS WORKERS` plays the seasons FIRST to LAST, each DAYS long, and prints the rows of each as it
 //! ends. WHO is `random`, `idle`, `scripted`, `holder` or `planner`, or `bare` for the plant alone.
-//! `provisional_endurance sum FILE...` reads such rows. It fails if a season stopped, or if a move was refused for a reason that nobody has judged.
+//! `provisional_endurance sum FILE...` reads such rows. It fails if a season stopped, if one did not come back the same, or if the bare plant
+//! refused something for a reason that nobody has judged.
 //! `provisional_endurance cost WHO SEED DAYS` says what an hour copies and digests in the first month and in the last one, part by part.
 //! `provisional_endurance shrink WHO SEED DAYS WORKERS` plays one season. If it stops, it prints the shortest list of events and moves that
-//! still stops it in the same way.
+//! still stops it in the same way. `shrink bare SEED DAYS WORKERS WORDS` does it for a refusal whose reason has these words in it.
 //! `provisional_endurance replay FILE` plays such a list.
 //!
 //! The random operator is not a refiner. It makes any move that the world's contract has, sensible or not, and likes the limits: nothing at all,
 //! one grain, exactly what a tank holds, one grain more. Its luck is as bad: ships without a load, months without a ship, breakdowns on top of
-//! breakdowns. After every hour the world is checked. Everything here is made up.
+//! breakdowns. After every hour the world is checked, and `referee.rs` says what must become of each move. Everything here is made up.
 #[path = "provisional_endurance/bare.rs"]
 pub mod bare;
 #[allow(dead_code)]
 #[path = "provisional_casts.rs"]
 pub mod casts;
+#[path = "provisional_endurance/referee.rs"]
+pub mod referee;
 
 use forl_clock::ClockName;
 use forl_gym_contract::canon::Opaque;
@@ -32,7 +35,8 @@ use forl_types::{HashedRecord, probe_digests};
 use forl_world::OperationalState;
 use forl_world::scheduling::OperationalDriver;
 use forl_world::decisions::DecisionAdapter;
-use forl_world::provisional::{Caps, MoveAnswer, Verdict, physical_state};
+use forl_world::provisional::{Caps, Verdict, physical_state};
+use referee::{Fate, Referee};
 use season::{
     BUDGET, CARGOES, DAY_NS, Event, FULL_RATE, HOUR_NS, Leak, Materials, Residual, Secret, Simulation, Span, abstain, card, half_rate_order,
     knobs, mass, planner, residual, scheduler, set_point,
@@ -105,6 +109,10 @@ pub enum What {
     Odd(u8),
 }
 pub const ODD: u8 = 13;
+/// The last three of them are orders: one with foreign limits, one for the other seat, and one without any rule.
+pub fn odd_order(kind: u8) -> Option<Order> {
+    (10..ODD).contains(&kind).then(|| Order { number: 899_990 + u32::from(kind), at_least_fg: 0, rate: FULL_RATE, hours: 24, lead_hours: 1 })
+}
 
 /// "Run at `rate` while the product tank holds at least so much", for so many hours.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -216,19 +224,13 @@ impl What {
             }),
             Self::Odd(8) => abstain(Some(WakeTrigger::Clock(ClockName::parse("never").expect("a clock")))),
             Self::Odd(9) => abstain(Some(WakeTrigger::OrderExpiring { order: id(&1) })),
-            Self::Odd(10) => {
-                let mut order = Order { number: 900_000, at_least_fg: 0, rate: FULL_RATE, hours: 24, lead_hours: 1 }.standing(at);
-                order.limits.0 = Digest32::of_content(b"other limits");
-                AgentMove::Order(StandingOrderOp::Install(order))
-            }
-            Self::Odd(11) => {
-                let mut order = Order { number: 900_001, at_least_fg: 0, rate: FULL_RATE, hours: 24, lead_hours: 1 }.standing(at);
-                order.seat = if *seat == planner() { scheduler() } else { planner() };
-                AgentMove::Order(StandingOrderOp::Install(order))
-            }
-            Self::Odd(_) => {
-                let mut order = Order { number: 900_002, at_least_fg: 0, rate: FULL_RATE, hours: 24, lead_hours: 1 }.standing(at);
-                order.rule.rules.clear();
+            Self::Odd(kind) => {
+                let mut order = odd_order(*kind).expect("an odd order").standing(at);
+                match kind {
+                    10 => order.limits.0 = Digest32::of_content(b"other limits"),
+                    11 => order.seat = if *seat == planner() { scheduler() } else { planner() },
+                    _ => order.rule.rules.clear(),
+                }
                 AgentMove::Order(StandingOrderOp::Install(order))
             }
         }
@@ -543,7 +545,7 @@ pub struct Tally {
     pub hours: i64,
     /// Moves that ran, and that were refused.
     pub moves: [u64; 2],
-    /// Times that every digest was made again from what it stands for.
+    /// Times that the digests of the stocks, of the state and of the world were made again from what they stand for.
     pub remade: u64,
     /// Seconds for the hours, the moves and the checks, month by month.
     pub months: Vec<[f64; 3]>,
@@ -551,9 +553,9 @@ pub struct Tally {
     pub refusals: BTreeMap<String, [u64; 2]>,
 }
 impl Tally {
-    fn refused(&mut self, at: SimTimeNs, code: impl Display, words: &str) {
+    fn refused(&mut self, at: SimTimeNs, cause: String) {
         self.moves[1] += 1;
-        let [early, all] = self.refusals.entry(cause_of(code, words)).or_default();
+        let [early, all] = self.refusals.entry(cause).or_default();
         *early += u64::from(at.0 < FIRST_DAYS * DAY_NS);
         *all += 1;
     }
@@ -564,9 +566,40 @@ pub struct Ran {
     pub tally: Tally,
     /// What was played, as far as it got.
     pub case: Case,
+    /// Which of its moves ran.
+    pub moved: Vec<bool>,
     /// The most that each of the season's books held.
     pub filled: Caps,
     pub digest: Digest32,
+    /// The plant at the end, apart from the list of what was refused.
+    pub plant: Option<Physical>,
+}
+impl Ran {
+    /// The same season without the moves that did not run.
+    pub fn without_refused(&self) -> Case {
+        let mut ran = self.moved.iter();
+        let mut case = self.case.clone();
+        case.moves.retain(|_| ran.next() == Some(&true));
+        case
+    }
+    /// Compare what became of a move with what the rules say of it.
+    fn settle(&mut self, referee: &mut Referee, notice: bool, place: usize, fate: Fate, words: &str) -> Result<(), Stop> {
+        let (minute, seat, what) = &self.case.moves[place];
+        let at = SimTimeNs(minute * MINUTE_NS);
+        let (must, why) = referee.judge(seat, notice, what);
+        if fate != must {
+            let words = format!("{what} of {}: by the rules {must:?} {why}, and in the world {fate:?} {words}", seat.as_str());
+            return Err(Stop::new(at, "rules", words));
+        }
+        self.moved[place] = fate == Fate::Runs;
+        match fate {
+            Fate::Runs => self.tally.moves[0] += 1,
+            Fate::Loses => self.tally.refused(at, format!("lost: {why}")),
+            Fate::Breaks => self.tally.refused(at, format!("broke: {why}")),
+            Fate::Refused(code) => self.tally.refused(at, format!("{code}: {why}")),
+        }
+        Ok(())
+    }
 }
 
 fn fuller(a: Caps, b: Caps) -> Caps {
@@ -595,8 +628,9 @@ fn negative(state: &OperationalState<'_>) -> Option<String> {
     tanks.chain(units).find_map(|(place, stock)| short(stock).map(|what| format!("{place} holds {what}")))
 }
 
-/// Make every digest of the plant again from what it stands for. A stock remembers its digest, so each stock is made again from its rows. The one
-/// digest that cannot be made from the present state is the chain of the unit's hours: only playing the season again gives that.
+/// Make the digests of the stocks and of the state again from what they stand for. A stock remembers its digest, so each stock is made again from
+/// its rows. Three digests are chains, which nothing in the present state gives back: the unit's hours, the releases of product and the tanks'
+/// histories. So are the books' histories in the host. Only playing the season again makes those.
 fn remade(m: &Materials, state: &OperationalState<'_>) -> Result<(), String> {
     let tanks = state.farm().tanks().values().map(|tank| tank.inventory());
     for stock in tanks.chain(state.process().holdups.values().flatten().map(|held| &held.inventory)) {
@@ -615,8 +649,9 @@ fn remade(m: &Materials, state: &OperationalState<'_>) -> Result<(), String> {
     Ok(())
 }
 
-/// What a refused move must leave alone.
-fn physical(world: &Simulation<'_>) -> (Digest32, Digest32, Digest32) {
+/// What a refused move must leave alone: the state with all its chains, the controls, and the season's own plant.
+pub type Physical = (Digest32, Digest32, Digest32);
+fn physical(world: &Simulation<'_>) -> Physical {
     let control = world.driver().control();
     (physical_state(world), DecisionAdapter::digest(control), forl_world::provisional::SyntheticPlant::digest(world.driver().plant()))
 }
@@ -639,136 +674,150 @@ fn check(m: &Materials, world: &Simulation<'_>, remake: bool) -> Result<(), (&'s
     Ok(())
 }
 
-/// Play a season. Every hour is checked, and every sixth hour all digests are made again from what they stand for.
+/// Play a season. Every hour is checked, and every sixth hour the digests are made again from what they stand for.
 pub fn play(m: &Materials, case: &Case, who: Who, rules: Rules) -> Ran {
     play_to(m, case, who, rules, &mut |_| {})
 }
 
 /// The same, and show the world as it is after the last hour.
 fn play_to(m: &Materials, case: &Case, who: Who, rules: Rules, last: &mut dyn FnMut(&Simulation)) -> Ran {
-    let mut played = Case { moves: Vec::new(), ..case.clone() };
-    let mut tally = Tally::default();
-    let mut filled = Caps { orders: 0, order_receipts: 0, order_notices: 0, wakes_ahead: 0, wake_notices: 0, wake_receipts: 0 };
-    let mut digest = Digest32::of_content(b"");
-    let run = catch_unwind(AssertUnwindSafe(|| hours(m, case, who, rules, &mut played, &mut tally, &mut filled, &mut digest, last)));
-    let stop = run.unwrap_or_else(|panic| Err(Stop::panicked(SimTimeNs(tally.hours * HOUR_NS), &*panic)));
-    Ran { stop: stop.err(), tally, case: played, filled, digest }
+    let mut ran = Ran {
+        stop: None,
+        tally: Tally::default(),
+        case: Case { moves: Vec::new(), ..case.clone() },
+        moved: Vec::new(),
+        filled: Caps { orders: 0, order_receipts: 0, order_notices: 0, wakes_ahead: 0, wake_notices: 0, wake_receipts: 0 },
+        digest: Digest32::of_content(b""),
+        plant: None,
+    };
+    let run = catch_unwind(AssertUnwindSafe(|| hours(m, case, who, rules, &mut ran, last)));
+    ran.stop = run.unwrap_or_else(|panic| Err(Stop::panicked(SimTimeNs(ran.tally.hours * HOUR_NS), &*panic))).err();
+    ran
 }
 
-#[allow(clippy::too_many_arguments, reason = "four of them outlive a panic")]
-fn hours(
-    m: &Materials,
-    case: &Case,
-    mut who: Who,
-    rules: Rules,
-    played: &mut Case,
-    tally: &mut Tally,
-    filled: &mut Caps,
-    digest: &mut Digest32,
-    last: &mut dyn FnMut(&Simulation),
-) -> Result<(), Stop> {
+fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, last: &mut dyn FnMut(&Simulation)) -> Result<(), Stop> {
     let mut secret = case.secret(rules.caps);
     secret.leak = rules.leak;
     // The planner's standing orders have a scope of their own.
     let mut runner = if matches!(who, Who::Planner(_)) { desk::runner(m, secret) } else { season::runner_of(m, secret) };
     runner.open(&season::season(), BranchId(0)).map_err(|refusal| Stop::refused(SimTimeNs(0), &refusal))?;
     let mut record = case.moves.iter().peekable();
-    // The moves of a round that must fail, by seat, instant and place.
-    let mut jams = BTreeSet::new();
-    let hear = |answer: &MoveAnswer, seat: &SeatId, jams: &BTreeSet<(SeatId, SimTimeNs, u32)>, tally: &mut Tally| match &answer.verdict {
-        Verdict::Applied(_) => {
-            tally.moves[0] += 1;
-            Ok(())
-        }
-        Verdict::LostTo(_) => {
-            tally.refused(answer.at, "lost", "another move of the same instant came first");
-            Ok(())
-        }
-        Verdict::Refused { code, reason, .. } => {
-            tally.refused(answer.at, code, reason);
-            // The seat learns no more than this, and the world goes on without the move. Only a jam is meant to end so.
-            let broken = reason == "the world could not run this move" && !jams.contains(&(seat.clone(), answer.at, answer.index));
-            if broken { Err(Stop::new(answer.at, code, reason.clone())) } else { Ok(()) }
-        }
-    };
+    let mut referee = Referee::new(case, rules.caps.orders);
     for hour in 0..=case.days.min(rules.days) * 24 {
         let at = SimTimeNs(hour * HOUR_NS);
         if hour % (24 * FIRST_DAYS) == 0 {
-            tally.months.push([0.0; 3]);
+            ran.tally.months.push([0.0; 3]);
         }
         let mut took = [Duration::ZERO; 3];
         let begin = Instant::now();
         let advanced = runner.advance_until(at, &BUDGET);
         took[0] = begin.elapsed();
-        tally.hours = hour;
+        ran.tally.hours = hour;
         let world = runner.world().expect("an open season");
         let now = world.now();
-        *filled = fuller(*filled, world.driver().filled());
-        *digest = world.digest();
+        ran.filled = fuller(ran.filled, world.driver().filled());
+        ran.digest = world.digest();
         advanced.map_err(|refusal| Stop::refused(now, &refusal))?;
         let broken = |(rule, words): (&str, String)| Stop::new(at, rule, words);
         let begin = Instant::now();
         if rules.checked {
             check(m, world, hour % 6 == 0).map_err(broken)?;
-            tally.remade += u64::from(hour % 6 == 0);
+            ran.tally.remade += u64::from(hour % 6 == 0);
         }
         took[2] = begin.elapsed();
         let minute = hour * 60;
-        if case.rounds {
-            let mut ports = runner.ports().map_err(|refusal| Stop::refused(at, &refusal))?;
-            for port in &ports {
-                port.message().answers.iter().try_for_each(|answer| hear(answer, port.message().wake.seat(), &jams, tally))?;
-            }
+        referee.begin(at, [3, 4].map(|tank| mass(world.state(), tank) > 0));
+        let mut ports = runner.ports().map_err(|refusal| Stop::refused(at, &refusal))?;
+        // Who is awake, and whether for a notice only.
+        let awake = ports.iter().map(|port| (port.message().wake.seat().clone(), !port.message().access.economic_allowed()));
+        let awake: Vec<(SeatId, bool)> = awake.collect();
+        if case.rounds && !awake.is_empty() {
+            // The places in the record of the moves that wait at each port.
+            let mut waiting: Vec<Vec<usize>> = Vec::new();
             if let Who::Planner(manager) = &mut who {
                 manager.turn(&mut ports).map_err(|words| Stop::new(at, "planner", words))?;
             } else {
-                for port in &mut ports {
-                    let seat = port.message().wake.seat().clone();
-                    for what in wanted(&mut who, &mut record, &seat, runner.world().expect("an open season"), minute) {
-                        played.moves.push((minute, seat.clone(), what.clone()));
-                        let index = port.moves().len() as u32;
-                        match port.apply_checked(&seat, what.to_move(&seat, at)) {
-                            Err(refusal) => tally.refused(at, refusal.code().value(), refusal.what()),
-                            Ok(_) if what == What::Jam => {
-                                jams.insert((seat.clone(), at, index));
+                for (port, (seat, _)) in ports.iter_mut().zip(&awake) {
+                    let mut line = Vec::new();
+                    for what in wanted(&mut who, &mut record, seat, runner.world().expect("an open season"), minute) {
+                        ran.case.moves.push((minute, seat.clone(), what.clone()));
+                        ran.moved.push(false);
+                        let must = referee.port(seat, line.len(), &what);
+                        let said = port.apply_checked(seat, what.to_move(seat, at)).map_err(|refusal| (refusal.code().value(), refusal.what().to_owned()));
+                        match (must, said) {
+                            (None, Ok(_)) => line.push(ran.case.moves.len() - 1),
+                            (Some((code, why)), Err((said, _))) if said == code => ran.tally.refused(at, format!("{code}: {why}")),
+                            (must, said) => {
+                                let words = format!("{what} of {}: by the rules {must:?}, and at the port {said:?}", seat.as_str());
+                                return Err(Stop::new(at, "rules", words));
                             }
-                            Ok(_) => {}
                         }
                     }
+                    waiting.push(line);
                 }
             }
             let begin = Instant::now();
+            let before = rules.checked.then(|| physical(runner.world().expect("an open season")));
+            took[2] += begin.elapsed();
+            let begin = Instant::now();
             runner.answer(ports).map_err(|refusal| Stop::refused(at, &refusal))?;
             took[1] += begin.elapsed();
+            let begin = Instant::now();
+            let world = runner.world().expect("an open season");
+            let already = ran.tally.moves[0];
+            for (k, (seat, notice)) in awake.iter().enumerate() {
+                let answers = world.driver().answers(seat);
+                if waiting.get(k).is_some_and(|line| line.len() != answers.len()) {
+                    return Err(Stop::new(at, "rules", format!("{} answers for the moves {:?} of {}", answers.len(), waiting[k], seat.as_str())));
+                }
+                for (place, answer) in answers.iter().enumerate() {
+                    let (fate, words) = match &answer.verdict {
+                        Verdict::Applied(_) => (Fate::Runs, String::new()),
+                        Verdict::LostTo(_) => (Fate::Loses, String::new()),
+                        // The seat learns no more than this, and the world goes on without the move.
+                        Verdict::Refused { reason, .. } if reason == "the world could not run this move" => (Fate::Breaks, reason.clone()),
+                        Verdict::Refused { code, reason, .. } => (Fate::Refused(*code), reason.clone()),
+                    };
+                    match waiting.get(k) {
+                        Some(line) => ran.settle(&mut referee, *notice, line[place], fate, &words)?,
+                        // The planner's orders are not those that the referee knows. It has never been refused, and if it is, somebody must look.
+                        None if fate == Fate::Runs => ran.tally.moves[0] += 1,
+                        None => return Err(Stop::new(at, "rules", format!("the planner's move: {fate:?} {words}"))),
+                    }
+                }
+            }
+            // If some of them ran, only the season without the others can show what these did.
+            if ran.tally.moves[0] == already && before.is_some_and(|before| physical(world) != before) {
+                return Err(Stop::new(at, "refused", "a round in which no move ran changed the plant".into()));
+            }
+            took[2] += begin.elapsed();
         }
-        // In a round nobody is awake any more.
-        let awake: Vec<SeatId> = runner.world().expect("an open season").driver().awake().map(|wake| wake.seat().clone()).collect();
-        for seat in awake.into_iter().filter(|_| !case.rounds) {
-            for what in wanted(&mut who, &mut record, &seat, runner.world().expect("an open season"), minute) {
-                played.moves.push((minute, seat.clone(), what.clone()));
+        for (seat, notice) in awake.iter().filter(|_| !case.rounds) {
+            for what in wanted(&mut who, &mut record, seat, runner.world().expect("an open season"), minute) {
+                ran.case.moves.push((minute, seat.clone(), what.clone()));
+                ran.moved.push(false);
                 let begin = Instant::now();
                 let before = rules.checked.then(|| physical(runner.world().expect("an open season")));
                 let checked = begin.elapsed();
                 let begin = Instant::now();
-                let done = runner.apply_checked(&seat, what.to_move(&seat, at));
+                let done = runner.apply_checked(seat, what.to_move(seat, at));
                 took[1] += begin.elapsed();
                 let begin = Instant::now();
-                match &done {
-                    Ok(_) => tally.moves[0] += 1,
-                    Err(refusal) => {
-                        tally.refused(at, refusal.code().value(), refusal.what());
-                        if refusal.what().starts_with("the season stopped") && what != What::Jam {
-                            return Err(Stop::refused(at, refusal));
-                        }
-                        if before.is_some_and(|before| physical(runner.world().expect("an open season")) != before) {
-                            return Err(Stop::new(at, "refused", format!("a refused move changed the plant: {what}: {}", refusal.what())));
-                        }
-                    }
+                let words = done.as_ref().err().map_or("", |refusal| refusal.what());
+                let fate = match &done {
+                    Ok(_) => Fate::Runs,
+                    Err(_) if words.starts_with("the season stopped") => Fate::Breaks,
+                    Err(_) if words.contains(": SameTickConflict {") => Fate::Loses,
+                    Err(refusal) => Fate::Refused(refusal.code().value()),
+                };
+                ran.settle(&mut referee, *notice, ran.moved.len() - 1, fate, words)?;
+                if fate != Fate::Runs && before.is_some_and(|before| physical(runner.world().expect("an open season")) != before) {
+                    return Err(Stop::new(at, "refused", format!("a refused move changed the plant: {what}: {words}")));
                 }
                 took[2] += checked + begin.elapsed();
             }
-            if runner.world().expect("an open season").driver().unanswered() == Some(&seat) {
-                runner.apply_checked(&seat, abstain(None)).map_err(|refusal| Stop::refused(at, &refusal))?;
+            if runner.world().expect("an open season").driver().unanswered() == Some(seat) {
+                runner.apply_checked(seat, abstain(None)).map_err(|refusal| Stop::refused(at, &refusal))?;
             }
         }
         if rules.checked && took[1] > Duration::ZERO {
@@ -776,13 +825,14 @@ fn hours(
             check(m, runner.world().expect("an open season"), false).map_err(broken)?;
             took[2] += begin.elapsed();
         }
-        *filled = fuller(*filled, runner.world().expect("an open season").driver().filled());
-        for (sum, part) in tally.months.last_mut().expect("a month").iter_mut().zip(took) {
+        ran.filled = fuller(ran.filled, runner.world().expect("an open season").driver().filled());
+        for (sum, part) in ran.tally.months.last_mut().expect("a month").iter_mut().zip(took) {
             *sum += part.as_secs_f64();
         }
     }
     let world = runner.world().expect("an open season");
     last(world);
+    ran.plant = Some(physical(world));
     if world.driver().closes().len() as i64 != case.days.min(rules.days) {
         return Err(Stop::new(world.now(), "closes", format!("{} days were closed", world.driver().closes().len())));
     }
@@ -946,16 +996,15 @@ fn digested(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<
     }
 }
 
-/// Every settled instant works on copies of these parts, so that a refusal changes nothing. How long a copy takes after so many days, and how
-/// long the host's digest does: the middle of 101 tries, in microseconds.
-fn copies(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Vec<(&'static str, f64)>, String> {
+/// Every settled instant works on copies of these parts, so that a refusal changes nothing. How long it takes to make a copy and to drop it after
+/// so many days, and how long to make the host's digest: the middle of 101 tries, in microseconds. Then the season's seconds, month by month.
+type Costs = (Vec<(&'static str, f64)>, Vec<[f64; 3]>);
+fn copies(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Costs, String> {
     fn middle<T>(work: impl Fn() -> T) -> f64 {
         let once = |_| {
             let begin = Instant::now();
-            let done = std::hint::black_box(work());
-            let took = begin.elapsed();
-            drop(done);
-            took
+            drop(std::hint::black_box(work()));
+            begin.elapsed()
         };
         let mut tries: Vec<Duration> = (0..101).map(once).collect();
         tries.sort();
@@ -975,16 +1024,20 @@ fn copies(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Ve
     };
     let (case, who) = season_of(who, seed, all)?;
     let ran = play_to(m, &case, who, Rules { checked: false, days, ..Rules::year(all) }, &mut last);
-    ran.stop.map_or(Ok(took), |stop| Err(stop.words))
+    ran.stop.map_or(Ok((took, ran.tally.months)), |stop| Err(stop.words))
 }
 
 /// What an hour costs in the first month and in the last one, part by part.
 fn cost(m: &Materials, seed: u64, who: &str, days: i64) -> Result<(), String> {
     println!("part,microseconds_after_the_first_month,microseconds_at_the_end");
     let [early, late] = [FIRST_DAYS, days].map(|upto| copies(m, seed, who, upto, days));
-    for ((what, early), (_, late)) in early?.into_iter().zip(late?) {
+    let ((early, _), (late, months)) = (early?, late?);
+    for ((what, early), (_, late)) in early.into_iter().zip(late) {
         println!("{what},{early:.1},{late:.1}");
     }
+    println!("\nwhole_hour,milliseconds_first_month,milliseconds_month_{}", days / FIRST_DAYS);
+    let [first, last] = [0, (days / FIRST_DAYS) as usize - 1].map(|month| months[month].map(|seconds| seconds * 1e3 / (24 * FIRST_DAYS) as f64));
+    println!("time passes,{:.2},{:.2}\nthe seats move,{:.2},{:.2}", first[0], last[0], first[1], last[1]);
     let [first, before, all] = std::thread::scope(|scope| {
         let runs = [FIRST_DAYS, days - FIRST_DAYS, days].map(|upto| scope.spawn(move || digested(m, seed, who, upto, days)));
         runs.map(|run| run.join().expect("a season catches its own panics"))
@@ -1024,53 +1077,6 @@ pub fn season_of(who: &str, seed: u64, days: i64) -> Result<(Case, Who), String>
     Ok((case, who))
 }
 
-/// Why each refusal is right. A move or a step that is refused for any other reason has to be looked at.
-const JUDGED: [(&str, &str); 40] = [
-    ("was not delivered with this wake", "a move may cite only what its seat was told"),
-    ("a lift takes from tank", "there is no such tank, or no barge on that day"),
-    ("a ship takes one to four quarters", "there is no such tank or share, or nothing in the tank"),
-    ("the unit runs at", "the unit cannot run that fast"),
-    (": PrecheckFailed", "one of the three above, in the words that a harness gets"),
-    ("BatchOverCap", "the seat has used up the moves of this wake"),
-    ("SameTickConflict", "another move of the same instant took the tank or the unit"),
-    ("another move of the same instant came first", "another move of the same instant took the tank or the unit"),
-    ("711: ", "the order ends before it begins, or nothing in it calls its seat back"),
-    ("StandingOrder(", "the order is not in the book, has a number that was used before, lies outside its scope, or is another seat's"),
-    ("the world's own rules refuse this move", "one of the reasons above, for a move that is not the plant's to explain"),
-    ("this wake brings a notice", "the seat was woken for a notice only"),
-    ("AccessDenied", "another role decides this"),
-    ("another role decides this", "another role decides this"),
-    ("sent a card of another seat", "a seat speaks for itself only"),
-    ("the card is dated", "a card is good for its own wake only"),
-    ("that clock does not tick again", "the season ends before that"),
-    ("has no such clock", "a seat can ask for its own clocks only"),
-    ("this world cannot wake a seat on", "this world has clocks only"),
-    ("this plant has no verb", "the plant has no such move, or not with these arguments"),
-    ("this world has nothing for the move", "the contract has this move, and this world does not"),
-    ("UnsupportedStock", "the planted jam: it is admitted, and then it cannot run"),
-    ("the world could not run this move", "the planted jam, in the words that a seat gets"),
-    ("LessThanOneReaction", "the oil has run out"),
-    ("ProductHydrogenCarbon/LessThanTenReactions", "so little oil is left that whole reactions miss its band"),
-    ("NegativeInventory/Species", "the hydrogen does not last for this share of the oil"),
-    ("InvalidFraction", "no part of no parts is no share"),
-    ("DenominatorOverflow", "the share has more parts than the arithmetic can divide exactly"),
-    ("NoRelease", "nobody has released this product"),
-    ("StaleGeneration", "the product has changed since it was released"),
-    ("OutOfService", "the tank is out of service"),
-    ("MaximumMassExceeded", "the tank would run over"),
-    ("EmptyProduct", "there is nothing to sample"),
-    ("UnsupportedService/Intermediate", "only a product tank is sampled"),
-    ("StaleHead", "the lift was planned for another state of the plant"),
-    ("AlreadyInState", "the tank is open or closed already"),
-    ("NoKernelChanges", "the unit runs that way already"),
-    ("UnknownTank", "there is no such tank"),
-    ("EmptyOperation", "nothing would move"),
-    ("used up its wakes", "the season gives a seat so many wakes and no more"),
-];
-pub fn judged(cause: &str) -> Option<&'static str> {
-    JUDGED.iter().find(|(part, _)| cause.contains(part)).map(|(_, why)| *why)
-}
-
 /// The rows of one season, for `sum`.
 fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
     use std::fmt::Write;
@@ -1086,12 +1092,18 @@ fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
     if who == "bare" {
         let (operator, case) = bare::Operator::new(seed);
         let ran = bare::play(&m, &case, Some(operator), 24 * days, false);
-        write(ran.stop, ran.hours, ran.steps, ran.remade, ran.digest, &ran.refusals);
+        let judged = ran.refusals.into_iter().map(|(cause, times)| (format!("{cause} ({})", bare::judged(&cause).unwrap_or("NOT JUDGED")), times));
+        write(ran.stop, ran.hours, ran.steps, ran.remade, ran.digest, &judged.collect());
+        let _ = writeln!(out, "idle\t{who}\t{seed}\t{}", ran.idle);
+        if seed % 16 == 0 {
+            let again = bare::play(&m, &ran.case, None, 0, false);
+            let _ = writeln!(out, "again\t{who}\t{seed}\t{}", if again.digest == ran.digest { "same" } else { "DIFFERENT" });
+        }
         return Ok(out);
     }
     let (case, seats) = season_of(who, seed, days)?;
     let ran = play(&m, &case, seats, Rules::year(days));
-    write(ran.stop, ran.tally.hours, ran.tally.moves, ran.tally.remade, ran.digest, &ran.tally.refusals);
+    write(ran.stop.clone(), ran.tally.hours, ran.tally.moves, ran.tally.remade, ran.digest, &ran.tally.refusals);
     let (most, room) = (ran.filled, caps(days));
     for (name, most, room) in [
         ("orders", most.orders, room.orders),
@@ -1105,6 +1117,13 @@ fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
     }
     for (month, [hours, moves, checks]) in ran.tally.months.iter().enumerate() {
         let _ = writeln!(out, "month\t{who}\t{seed}\t{}\t{hours:.3}\t{moves:.3}\t{checks:.3}", month + 1);
+    }
+    // Where the seats of an instant move together, no single refusal can be looked at. So the season is played again without the moves that did
+    // not run, and the plant must come out the same.
+    if who == "random" && ran.case.rounds {
+        let again = play(&m, &ran.without_refused(), Who::Record, Rules { checked: false, ..Rules::year(days) });
+        let same = again.plant == ran.plant && again.tally.moves == [ran.tally.moves[0], 0];
+        let _ = writeln!(out, "without\t{who}\t{seed}\t{}", if same { "same" } else { "DIFFERENT" });
     }
     // One random season in sixteen is played again from its own record, and one in five on a calendar. That makes the whole chain of digests again.
     if (who == "random" && seed % 16 == 0) || (who == "scripted" && seed % 5 == 0) {
@@ -1129,7 +1148,7 @@ pub fn sum(text: &str) -> (String, bool) {
         let total = |k: usize| seasons.iter().map(|row| number(row[k])).sum::<f64>();
         let _ = writeln!(
             out,
-            "{who}: {} seasons, {:.2} years, {} hours checked, every digest made again {} times, {} moves ran and {} were refused",
+            "{who}: {} seasons, {:.2} years, {} hours checked, the digests made again {} times, {} moves ran and {} did not",
             seasons.len(),
             total(4) / 8760.0,
             total(4),
@@ -1137,11 +1156,17 @@ pub fn sum(text: &str) -> (String, bool) {
             total(5),
             total(6),
         );
-        let again: Vec<_> = of("again", who).collect();
-        if !again.is_empty() {
-            let same = again.iter().filter(|row| row[3] == "same").count();
-            let _ = writeln!(out, "  played again from their records: {}, with the same last digest: {same}", again.len());
-            fine &= same == again.len();
+        for (kind, how, what) in [("again", "from their records", "digest"), ("without", "without the moves that did not run", "plant")] {
+            let again: Vec<_> = of(kind, who).collect();
+            if !again.is_empty() {
+                let same = again.iter().filter(|row| row[3] == "same").count();
+                let _ = writeln!(out, "  played again {how}: {}, with the same {what} at the end: {same}", again.len());
+                fine &= same == again.len();
+            }
+        }
+        let idle: f64 = of("idle", who).map(|row| number(row[3])).sum();
+        if idle > 0.0 {
+            let _ = writeln!(out, "  hours that were refused and then passed idle: {idle}, {:.1}% of all", 100.0 * idle / total(4));
         }
         let mut stops: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
         seasons.iter().filter(|row| !row[10].is_empty()).for_each(|row| stops.entry(row[10]).or_default().push(row[2]));
@@ -1159,9 +1184,8 @@ pub fn sum(text: &str) -> (String, bool) {
         }
         let _ = writeln!(out, "  refusals, by runs that met them in their first {FIRST_DAYS} days, runs that met them at all, and times:");
         for (cause, [early, runs, times]) in &causes {
-            let why = judged(cause).unwrap_or("NOT JUDGED");
-            fine &= why != "NOT JUDGED";
-            let _ = writeln!(out, "    {early} | {runs} | {times} | {cause} | {why}");
+            fine &= !cause.contains("NOT JUDGED");
+            let _ = writeln!(out, "    {early} | {runs} | {times} | {cause}");
         }
         // How likely the next run is to stop for a cause that none has shown (Good-Turing). It cannot see what comes later than these days.
         let mut met: BTreeMap<&str, usize> = BTreeMap::new();
@@ -1230,17 +1254,20 @@ fn main() -> Result<(), String> {
             let texts: Result<Vec<_>, _> = files.iter().map(std::fs::read_to_string).collect();
             let (table, fine) = sum(&texts.map_err(|error| error.to_string())?.concat());
             print!("{table}");
-            if fine { Ok(()) } else { Err("a season stopped, a digest did not come back, or a refusal has not been judged".into()) }
+            if fine { Ok(()) } else { Err("a season stopped or did not come back the same, or a refusal has not been judged".into()) }
         }
-        ["shrink", "bare", seed, days, workers] => {
+        ["shrink", "bare", seed, days, workers, ref words @ ..] => {
             let (operator, case) = bare::Operator::new(number(seed)? as u64);
             let ran = bare::play(&m, &case, Some(operator), 24 * number(days)?, false);
-            let Some(stop) = ran.stop else {
-                println!("# bare {seed}: no stop in {days} days");
+            let looked_for = words.join(" ");
+            let found = if looked_for.is_empty() { ran.stop.map(|stop| stop.cause) } else { ran.refusals.into_keys().find(|why| why.contains(&looked_for)) };
+            let Some(cause) = found else {
+                println!("# bare {seed}: nothing of the kind in {days} days");
                 return Ok(());
             };
-            let (case, tries) = bare::shrink(&m, &ran.case, &stop.cause, false, number(workers)? as usize);
-            println!("# bare {seed}, shortened in {tries} tries\n# {}\n{case}", stop.words);
+            let meets = |ran: &bare::Ran| ran.stop.as_ref().is_some_and(|stop| stop.cause == cause) || ran.refusals.contains_key(&cause);
+            let (case, tries) = bare::shrink(&m, &ran.case, &meets, false, number(workers)? as usize);
+            println!("# bare {seed}, shortened in {tries} tries\n# {cause}\n{case}");
             Ok(())
         }
         ["shrink", who, seed, days, workers] => {
@@ -1261,6 +1288,7 @@ fn main() -> Result<(), String> {
             let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
             let (stop, refusals) = if text.lines().any(|line| line.starts_with("plant ")) {
                 let ran = bare::play(&m, &text.parse()?, None, 0, false);
+                ran.refusals.keys().filter(|cause| bare::judged(cause).is_none()).for_each(|cause| println!("NOT JUDGED: {cause}"));
                 (ran.stop, ran.refusals)
             } else {
                 let case: Case = text.parse()?;
@@ -1268,7 +1296,7 @@ fn main() -> Result<(), String> {
                 (ran.stop, ran.tally.refusals)
             };
             for (cause, [_, times]) in refusals {
-                println!("refused {times} times: {cause} ({})", judged(&cause).unwrap_or("NOT JUDGED"));
+                println!("{times} times: {cause}");
             }
             match stop {
                 None => println!("no stop"),
@@ -1277,7 +1305,7 @@ fn main() -> Result<(), String> {
             Ok(())
         }
         _ => Err("usage: provisional_endurance runs WHO FIRST LAST DAYS WORKERS | sum FILE... | cost WHO SEED DAYS | shrink WHO SEED DAYS WORKERS | \
-                  replay FILE"
+                  shrink bare SEED DAYS WORKERS WORDS | replay FILE"
             .into()),
     }
 }

@@ -335,10 +335,11 @@ impl L0ConversionCard {
                     let place = self.reactions.coordinates().binary_search(&driver);
                     let channels = self.channels.iter().zip(self.reactions.reactions()).filter(|(channel, _)| channel.driver == driver);
                     let takes = channels.filter_map(|(_, row)| Some(u64::from(row.coefficients[place.ok()?].unsigned_abs())));
-                    return Err(match takes.min() {
-                        Some(needs_umol) if carbon < needs_umol => LessThanOneReaction { component, carbon_umol: carbon, needs_umol },
-                        _ => ProductHydrogenCarbon(component),
-                    });
+                    // The charge decides. What a reaction left over can be as little, and then the oil was wrong.
+                    let Some(needs_umol) = takes.min() else { return Err(ProductHydrogenCarbon(component)) };
+                    let carbon_umol = driver_amount(feed, driver)? as u64;
+                    let short = carbon_umol < needs_umol && carbon_umol == carbon;
+                    return Err(if short { LessThanOneReaction { component, carbon_umol, needs_umol } } else { ProductHydrogenCarbon(component) });
                 }
             }
         }

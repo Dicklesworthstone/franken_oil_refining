@@ -410,6 +410,10 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     pub fn moves(&self) -> &[Arc<Submitted>] {
         &self.moves
     }
+    /// What became of the seat's last moves. The seat hears of it with its next wake, this reader at once.
+    pub fn answers(&self, seat: &SeatId) -> &[MoveAnswer] {
+        self.answers.get(seat).map_or(&[], Vec::as_slice)
+    }
     /// The first wake of each routine clock that its seat did not get, because it had used up its wakes (refusal 710). The
     /// clock is not set again after that. A seat that is not woken cannot be told.
     pub fn missed_wakes(&self) -> &[(SeatId, SimTimeNs)] {

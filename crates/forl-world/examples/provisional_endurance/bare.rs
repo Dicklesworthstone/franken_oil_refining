@@ -174,10 +174,35 @@ fn told(error: &impl Debug) -> String {
     names.join("/")
 }
 
+/// Why each refusal of the bare plant is right, by the names in its error. A step that is refused for any other reason has to be looked at.
+const JUDGED: [(&str, &str); 16] = [
+    ("LessThanOneReaction", "the oil has run out"),
+    ("ProductHydrogenCarbon/LessThanTenReactions", "so little oil is left that whole reactions miss its band"),
+    ("NegativeInventory/Species", "the hydrogen does not last for this share of the oil"),
+    ("InvalidFraction", "no part of no parts is no share"),
+    ("DenominatorOverflow", "the share has more parts than the arithmetic can divide exactly"),
+    ("NoRelease", "nobody has released this product"),
+    ("StaleGeneration", "the product has changed since it was released"),
+    ("AlreadyInState", "the tank is open or closed already"),
+    ("OutOfService", "the tank is out of service"),
+    ("MaximumMassExceeded", "the tank would run over"),
+    ("EmptyProduct", "there is nothing to sample"),
+    ("UnsupportedService/Intermediate", "only a product tank is sampled"),
+    ("StaleHead", "the lift was planned for another state of the plant"),
+    ("NoKernelChanges", "the unit runs that way already"),
+    ("UnknownTank", "there is no such tank"),
+    ("EmptyOperation", "nothing would move"),
+];
+pub fn judged(cause: &str) -> Option<&'static str> {
+    JUDGED.iter().find(|(name, _)| cause.contains(name)).map(|(_, why)| *why)
+}
+
 #[derive(Debug)]
 pub struct Ran {
     pub stop: Option<Stop>,
     pub hours: i64,
+    /// Hours that were refused and then run with nothing drawn.
+    pub idle: i64,
     /// Steps that ran, and that the plant refused.
     pub steps: [u64; 2],
     pub remade: u64,
@@ -187,7 +212,8 @@ pub struct Ran {
     pub digest: Digest32,
 }
 
-/// The plant, and what has crossed its fence. No figure in here comes from the plant's own books.
+/// The plant, and what has crossed its fence. The elements are counted here, apart from the plant's own books. Only the balance of the energy is
+/// the one that the process keeps itself.
 struct Yard<'a> {
     m: &'a Materials,
     state: OperationalState<'a>,
@@ -329,6 +355,7 @@ pub fn play(m: &Materials, case: &Case, mut operator: Option<Operator>, hours: i
     let mut ran = Ran {
         stop: None,
         hours: 0,
+        idle: 0,
         steps: [0; 2],
         remade: 0,
         refusals: BTreeMap::new(),
@@ -374,17 +401,21 @@ fn one(yard: &mut Yard<'_>, step: Step, ran: &mut Ran) -> Result<(), Stop> {
         *all += 1;
         if matches!(step, Step::Hour(..)) {
             yard.run(Step::Hour(0, 1)).map_err(|idle| Stop::new(at, "bare", format!("an idle hour is refused: {idle}")))?;
+            ran.idle += 1;
         }
     }
     ran.hours += i64::from(matches!(step, Step::Hour(..)));
+    if yard.state.now() != SimTimeNs(ran.hours * HOUR_NS) {
+        return Err(Stop::new(at, "clock", format!("the plant's clock stands at {} ns after {} hours", yard.state.now().0, ran.hours)));
+    }
     let remake = ran.hours % 6 == 0;
     ran.remade += u64::from(remake);
     yard.check(remake).map_err(broken)
 }
 
-/// The shortest list that still stops for the same cause, and how many were tried.
-pub fn shrink(m: &Materials, case: &Case, cause: &str, steal: bool, workers: usize) -> (Case, usize) {
-    let stops = |case: &Case| play(m, case, None, 0, steal).stop.is_some_and(|stop| stop.cause == cause);
+/// The shortest list that still meets the same thing, a stop or a refusal, and how many were tried.
+pub fn shrink(m: &Materials, case: &Case, meets: &(dyn Fn(&Ran) -> bool + Sync), steal: bool, workers: usize) -> (Case, usize) {
+    let stops = |case: &Case| meets(&play(m, case, None, 0, steal));
     let mut shrinker = Shrinker::new(&stops, workers);
     let mut best = case.clone();
     loop {
