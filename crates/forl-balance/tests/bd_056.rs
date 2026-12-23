@@ -207,3 +207,43 @@ fn hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes()
         Err(TraceReactionError::WrongBulkSpecies(water))
     );
 }
+
+/// NH3 + HCl = NH4Cl, one of each.
+#[test]
+fn ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride() {
+    use TraceAccount::*;
+    use forl_balance::trace::{TraceReaction::*, TraceReactionError, apply_trace_extents};
+    let ammonia = ComponentIx(2);
+    let name = |s| ReferenceKind::parse(s).unwrap();
+    let layout = ComponentLayout::new(
+        DependencyRef {
+            kind: name("basis"),
+            digest: Digest32::of("test", b"ammonia"),
+        },
+        vec![(
+            ammonia,
+            ComponentKind::DefinedSpecies {
+                species: SpeciesToken::parse("NH3").unwrap(),
+                atoms: vec![(1, 3), (7, 1)].into(),
+                standard_state: name("gas"),
+            },
+        )],
+    )
+    .unwrap();
+    let gas = |umol, carry_nmol| (ammonia, MaterialAmount::Species { umol, carry_nmol });
+    let feed = StreamInventory::new(&layout, [gas(2, 0)], [(HydrogenChloride, 1500)]).unwrap();
+    let form = |extent| {
+        let extents = [(AmmoniumChlorideFormation { ammonia }, extent)];
+        apply_trace_extents(&layout, &feed, &extents)
+    };
+    let salt = form(1500).unwrap();
+    assert_eq!(
+        salt,
+        StreamInventory::new(&layout, [gas(1, -500)], [(AmmoniumChloride, 1500)]).unwrap()
+    );
+    assert_eq!(salt.elements(&layout), feed.elements(&layout));
+    assert_eq!(
+        form(1501),
+        Err(TraceReactionError::InsufficientTrace(HydrogenChloride))
+    );
+}

@@ -5,8 +5,11 @@ use forl_stream::{
     ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, MaterialAmount, RecipientWeight,
     StreamInventory, TraceAccount,
 };
-use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken, probe_digests};
-use std::{cell::Cell, rc::Rc};
+use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken, probe_digests};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 const GASES: u32 = 2;
 const CUTS: u32 = 6;
@@ -187,4 +190,83 @@ fn children_of_a_split_are_fresh() {
         assert_eq!(parent.digest(), digest);
         assert_eq!(whole.digest(), rebuilt(&layout, &whole).digest());
     }
+}
+
+/// Passes everything on to `Shares` and keeps the names and totals it was asked for.
+#[derive(Default)]
+struct Names(RefCell<Vec<(Digest32, i128)>>);
+impl ExactApportioner for Names {
+    type Receipt = ();
+    type Error = ();
+    fn apportion(
+        &self,
+        column: Digest32,
+        total: i128,
+        recipients: &[RecipientWeight],
+    ) -> Result<ColumnSplit<()>, ()> {
+        self.0.borrow_mut().push((column, total));
+        Shares.apportion(column, total, recipients)
+    }
+}
+
+/// An apportioner gets the name of the account with each total: layout, kind, key and column. It goes into the receipt, and nothing else
+/// tells the receipts of two accounts with the same total apart. So every kind of name is written out here (RC-17).
+#[test]
+fn a_split_names_every_account_it_divides() {
+    let layout = layout();
+    let rows = [
+        (
+            0,
+            MaterialAmount::Species {
+                umol: 7,
+                carry_nmol: 0,
+            },
+        ),
+        (
+            1,
+            MaterialAmount::Species {
+                umol: 3,
+                carry_nmol: -250,
+            },
+        ),
+        (
+            4,
+            MaterialAmount::Attributed {
+                bulk_umol: [5, 0, 3, 0, 0, 0, 1],
+                ash_ug: 2,
+            },
+        ),
+    ];
+    let salt = [(TraceAccount::SodiumChloride, 9)];
+    let stock = StreamInventory::new(&layout, rows.map(|(ix, row)| (ComponentIx(ix), row)), salt);
+    let recipients = [0, 1].map(|k| RecipientWeight {
+        component: ComponentIx(k),
+        weight: 1,
+    });
+    let names = Names::default();
+    stock.unwrap().split(&names, &recipients).unwrap();
+
+    let fields = |parts: &[&[u8]]| {
+        let mut out = Encoder::new();
+        parts.iter().for_each(|part| out.field(part));
+        out.into_bytes()
+    };
+    let name = |kind: &[u8], key: &[u8], column: u8| {
+        let record = fields(&[layout.digest().as_bytes(), kind, key, &[column]]);
+        Digest32::of("forl.stream-apportionment.provisional.v1", &record)
+    };
+    let (hydrogen, nitrogen, cut) = (0u32.to_le_bytes(), 1u32.to_le_bytes(), 4u32.to_le_bytes());
+    let grains = fields(&[&nitrogen, &3i64.to_le_bytes(), &(-250i16).to_le_bytes()]);
+    // No component, then one sodium and one chlorine.
+    let salt = fields(&[&[], &[11], &1u16.to_le_bytes(), &[17], &1u16.to_le_bytes()]);
+    let expected = [
+        (name(b"species", &hydrogen, 0), 7),
+        (name(b"species-grains-v2", &grains, 1), 2750),
+        (name(b"attributed", &cut, 0), 5),
+        (name(b"attributed", &cut, 2), 3),
+        (name(b"attributed", &cut, 6), 1),
+        (name(b"attributed", &cut, 7), 2),
+        (name(b"trace", &salt, 0), 9),
+    ];
+    assert_eq!(names.0.take(), expected);
 }

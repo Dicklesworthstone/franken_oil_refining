@@ -240,6 +240,70 @@ fn dependent_formulas_find_a_large_bounded_lattice_solution_without_box_search()
     );
 }
 
+/// A bound that every composition meets exactly is no reason to refuse one.
+#[test]
+fn a_bound_that_is_just_met_excludes_nothing() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let layout = layout_hydrogen(&[2, 4]);
+    let candidates = [ComponentIx(0), ComponentIx(1)];
+    // 2x+4y=20, so x+2y is 10 for all of them.
+    let solve = |maximum, points| {
+        let bounds = [SubaccountBound {
+            coefficients: &[1, 2],
+            maximum,
+        }];
+        let target = MolecularTarget {
+            candidates: &candidates,
+            atoms: &[(1, 20)],
+            bounds: &bounds,
+        };
+        RealizabilityCheck.solve(&layout, &target, points).unwrap()
+    };
+    assert_eq!(solve(10, 0), Composition(vec![0, 5]));
+    assert!(matches!(solve(9, 100), Impossible(_)));
+}
+
+/// Two species and three elements: the third element can contradict the first two. The bound is far away and must
+/// not get into the proof.
+#[test]
+fn a_third_element_excludes_a_mixture_that_two_elements_allow() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let reference = || DependencyRef {
+        kind: ReferenceKind::parse("basis").unwrap(),
+        digest: Digest32::of("test.formula", b"alcohols"),
+    };
+    let alcohol = |token, c, h| ComponentKind::DefinedSpecies {
+        species: SpeciesToken::parse(token).unwrap(),
+        atoms: vec![(1, h), (6, c), (8, 1)].into(),
+        standard_state: ReferenceKind::parse("liquid").unwrap(),
+    };
+    let layout = ComponentLayout::new(
+        reference(),
+        vec![
+            (ComponentIx(1), alcohol("CH4O", 1, 4)),
+            (ComponentIx(3), alcohol("C2H6O", 2, 6)),
+        ],
+    )
+    .unwrap();
+    let bounds = [SubaccountBound {
+        coefficients: &[1, 1],
+        maximum: 1000,
+    }];
+    let solve = |[h, c, o]: [i64; 3]| {
+        let target = MolecularTarget {
+            candidates: CANDIDATES,
+            atoms: &[(1, h), (6, c), (8, o)],
+            bounds: &bounds,
+        };
+        RealizabilityCheck.solve(&layout, &target, 0).unwrap()
+    };
+    assert_eq!(solve([10, 3, 2]), Composition(vec![1, 1]));
+    // Too little and too much oxygen, then too little and too much hydrogen for the carbon.
+    for atoms in [[10, 3, 1], [10, 3, 3], [2, 1, 1], [8, 1, 1]] {
+        assert!(matches!(solve(atoms), Impossible(_)), "{atoms:?}");
+    }
+}
+
 #[test]
 fn bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_records() {
     use forl_balance::realizability::{MolecularCertificate, MolecularSolution::*};
