@@ -1,0 +1,12 @@
+200 months of 30 days, bounded and played by four casts: 15 s
+shares of what idle left to earn: idle 0.0%, scripted 30.5%, planner 75.1%, holder -10.9%
+planted fault, a_yield_limit_too_low_is_caught: ok
+planted fault, objective_equals_booked: ok
+planted fault, one_element_changed_at_equal_mass: ok
+The most that anyone could have earned (unscored, synthetic): +263.49 a month, proved for 8 of 8 months.
+  The best of the four casts stayed 53.85 a month below that.
+  scripted    37% [29%, 43%] of what idle left to earn
+  planner     77% [74%, 80%] of what idle left to earn
+  holder     -12% [-14%, -10%] of what idle left to earn
+  It takes knowing every price, cargo and outage beforehand, so a low share is not bad management.
+problems: none

@@ -1,0 +1,30 @@
+# command: cargo test -p forl-world --test rc_31_ceiling
+# revision: 7a8ca508ca6edc58b94a2626d1e52998781b60e9; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.50s
+     Running tests/rc_31_ceiling.rs ($CARGO_TARGET_DIR/debug/build/forl-world/a402bc024d0e13c2/out/rc_31_ceiling-a402bc024d0e13c2)
+
+running 17 tests
+test a_month_has_its_ceiling_and_four_seasons ... ok
+test a_yield_limit_too_low_is_caught ... ok
+test another_plant_gets_no_ceiling ... ok
+test any_manager_satisfies_rows ... ok
+test early_stop_is_looser_not_lower ... ok
+test hand_case_exact ... two days by hand: ceiling 21.6815 cents, the best real two days 21.5349, 0.1467 apart
+ok
+test limits_follow_from_the_chemistry ... ok
+test objective_equals_booked ... ok
+test one_element_changed_at_equal_mass ... ok
+test one_odd_rate_all_month ... ok
+test orders_cannot_cut_a_day_more_often ... seed 1: orders at 99 wakes, settled [24, 222, 24] times, room for 272
+seed 2: orders at 99 wakes, settled [24, 222, 24] times, room for 272
+seed 3: orders at 99 wakes, settled [24, 222, 24] times, room for 272
+ok
+test same_month_same_ceiling ... ok
+test seasons_satisfy_rows ... ok
+test shares_are_sums_over_sums ... ok
+test the_digest_covers_whole_fractions ... ok
+test the_problem_knows_the_month ... ok
+test unbounded_gives_no_ceiling ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.00s
+

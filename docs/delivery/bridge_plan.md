@@ -113,7 +113,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
 | GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
-| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Four casts play it on the same luck, and an unscored card ranks them (RC-11). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
+| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Four casts play it on the same luck, and an unscored card ranks them (RC-11) and says how much was possible (RC-31). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | NOT_STARTED | Refusals teach and JSON types exist. No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
@@ -246,7 +246,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract runs a made-up month only | Integration | Critical | 29 deep | RC-09 |
 | G5 Planner, plant and money are joined on a made-up month only | Integration | Critical | 41 deep | RC-10, 32 |
-| G6 One made-up month to run and show, unsealed, with no ceiling | Vision | Critical | 32 deep | RC-11, 27, 31 |
+| G6 One made-up month to run and show, with a proved ceiling, unsealed | Vision | Critical | 32 deep | RC-11, 27, 31 |
 | G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
 | G9 Tracker and code disagree | Process | Major | none | RC-13 |
@@ -352,17 +352,18 @@ are estimates, not measurements.
   each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
-### G6 One made-up month to run and show, unsealed, with no ceiling
+### G6 One made-up month to run and show, with a proved ceiling, unsealed
 - **Now:** one command plays 200 made-up months with four casts and prints a card (RC-11.2). It took 31 s on the 14-core build host; no
-  laptop has been timed. Identical casts differ by exactly zero (`evidence/RC-11.1/`). The three readers, the ceiling and the dishonest
-  agents are still to come.
+  laptop has been timed. Identical casts differ by exactly zero (`evidence/RC-11.1/`). Every month has a ceiling with an exact proof,
+  and all 800 seasons satisfy its rows (`evidence/RC-31/`). The planner earns 75% of what the idle cast leaves, so the ceiling is
+  not loose. The three readers and the dishonest agents are still to come.
 - **Target:** one command runs four casts on the same luck and prints a card a stranger can read.
 - **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three readers new to the card name the best cast
   and why; five dishonest agents fail.
 - **Plan:** RC-11.1 addresses random draws by purpose, so casts cannot drift apart. RC-11.2 removes luck by pairing, then by a
   control variate built from an uninformed holder. Prices have no drift, so that holder expects exactly zero. RC-31 proves a
   ceiling that no manager can beat on that seed, and checks every season's flows and money against it. The month is cut into
-  blocks of 10 days, and stock carries a price across each cut; whatever the prices, the sum is a valid ceiling. In a test with
+  blocks of 15 days, and stock carries a price across each cut; whatever the prices, the sum is a valid ceiling. In a test with
   exact yields it lay 3.2% above the best possible gain on average, and rounding the yield limits adds 0.7 points. On RC-32's
   plant, with blocks of 5 days, it lies 14.5% of the gain above a season that a 5-day planner played, and 3.4% when the yields are
   known. RC-27 tries
@@ -548,7 +549,7 @@ The three that matter most, in full:
 | Proof owed | RC-12.1's digest list identical at three sizes; remembered equals recomputed on 1,000 runs | Each of k accounts reaches 20k with probability at most 1/(20k); together at most 5% | Every season fits every row, with the plant's own rounding allowed for, so it is below the bound by arithmetic |
 | Target | Full-size step from 18.3 ms to about 1.4 ms, as in the prototype | 10% better forecast: a claim after a median of 123 weeks, against 186 at today's horizon | The best cast earns at least a third of what the ceiling allows above idling |
 | Main risk, and the answer | A stream changed after it was hashed: private fields, rows finished before construction, and an attack in RC-28 | Outcomes linked in ways nobody modelled: the proof needs no model of them | A rule tightened by mistake: every played season tests it. Mass and money balances are never loosened. Element balances are left out of the solver and checked on every season |
-| Replaces | Recomputing on each call | A half stake against a doubled bound, one account | Nothing; there is no yardstick today |
+| Replaces | Recomputing on each call | A half stake against a doubled bound, one account | Nothing; there was no yardstick before |
 | Way back | Revert one change; no data to migrate | A new preregistration; old rounds keep their rule | Remove a line from the card |
 | Source read? | Catalogue entry §6.1 | Search extracts of Henzi and Ziegel (2022) and of Choe and Ramdas, not the papers; the proof above stands alone | Search extract only; the proof above stands alone |
 
