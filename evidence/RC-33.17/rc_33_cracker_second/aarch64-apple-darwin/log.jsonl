@@ -1,0 +1,27 @@
+{"ts": "2026-12-23T06:30:15+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.9}
+{"ts": "2026-12-23T06:30:16+00:00", "step": 2, "check": "score", "ok": true, "seconds": 0.9}
+{"ts": "2026-12-23T06:30:17+00:00", "step": 3, "check": "test", "ok": true, "seconds": 1.4}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "foretold", "quantity": "bed_k", "measured": 953.15, "foretold": null, "rival": 1000.75, "second": 1408.55, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "foretold", "quantity": "gasoline", "measured": 43.05, "foretold": 52.5, "rival": 43.84, "second": 52.5, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "foretold", "quantity": "gas", "measured": 21.21, "foretold": 13.93, "rival": 24.29, "second": 13.93, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "foretold", "quantity": "coke", "measured": 5.8, "foretold": 7.27, "rival": 5.57, "second": 7.27, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "held", "quantity": "bed_k", "measured": 953.15, "foretold": 953.18, "rival": 1000.75, "second": 953.15, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "held", "quantity": "gasoline", "measured": 43.05, "foretold": 52.18, "rival": 43.84, "second": 52.18, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "held", "quantity": "gas", "measured": 21.21, "foretold": 13.88, "rival": 24.29, "second": 13.88, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "full", "row": "held", "quantity": "coke", "measured": 5.8, "foretold": 7.64, "rival": 5.57, "second": 7.64, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "foretold", "quantity": "bed_k", "measured": 953.15, "foretold": null, "rival": 1000.75, "second": 1183.86, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "foretold", "quantity": "gasoline", "measured": 43.05, "foretold": 52.39, "rival": 43.84, "second": 52.39, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "foretold", "quantity": "gas", "measured": 21.21, "foretold": 13.91, "rival": 24.29, "second": 13.91, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "foretold", "quantity": "coke", "measured": 5.8, "foretold": 7.4, "rival": 5.57, "second": 7.4, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "held", "quantity": "bed_k", "measured": 953.15, "foretold": null, "rival": 1000.75, "second": 953.15, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "held", "quantity": "gasoline", "measured": 43.05, "foretold": 52.18, "rival": 43.84, "second": 52.18, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "held", "quantity": "gas", "measured": 21.21, "foretold": 13.88, "rival": 24.29, "second": 13.88, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried", "row": "held", "quantity": "coke", "measured": 5.8, "foretold": 7.64, "rival": 5.57, "second": 7.64, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "foretold", "quantity": "bed_k", "measured": 953.15, "foretold": null, "rival": 1000.75, "second": 1262.04, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "foretold", "quantity": "gasoline", "measured": 43.05, "foretold": 52.44, "rival": 43.84, "second": 52.44, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "foretold", "quantity": "gas", "measured": 21.21, "foretold": 13.92, "rival": 24.29, "second": 13.92, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "foretold", "quantity": "coke", "measured": 5.8, "foretold": 7.35, "rival": 5.57, "second": 7.35, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "held", "quantity": "bed_k", "measured": 953.15, "foretold": 953.18, "rival": 1000.75, "second": 953.15, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "held", "quantity": "gasoline", "measured": 43.05, "foretold": 52.18, "rival": 43.84, "second": 52.18, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "held", "quantity": "gas", "measured": 21.21, "foretold": 13.88, "rival": 24.29, "second": 13.88, "ok": true}
+{"ts": "2026-12-23T06:30:17+00:00", "burn": "carried-no-oxygen", "row": "held", "quantity": "coke", "measured": 5.8, "foretold": 7.64, "rival": 5.57, "second": 7.64, "ok": true}

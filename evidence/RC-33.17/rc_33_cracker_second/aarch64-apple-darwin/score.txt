@@ -1,0 +1,10 @@
+plant: 73.70 wt% converted; 2096 kg/h of carried flue gas taken out; 97987 kg/h weighed, 9.45 wt% missing
+carried over, kmol/h: N2 55.12, CO 4.16, CO2 9.89; 29.6% of the carbon as CO
+the six other days: gasoline 42.03, at most 2.53 off, coke 5.80, at most 1.00 off
+plant and rival: bed K 953.15, rival +47.60; gasoline 43.05, rival +0.79; gas 21.21, rival +3.09; coke 5.80, rival -0.23
+full              foretold bed K 1408.55 (+455.40); gasoline 52.50 (+9.45); gas 13.93 (-7.28); coke 7.27 (+1.47); catalyst to oil 2.03; coke that closes the heat 7.27, or a cooler of 0.0 MW
+full              held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 5.06, or a cooler of 23.3 MW
+carried           foretold bed K 1183.86 (+230.71); gasoline 52.39 (+9.34); gas 13.91 (-7.29); coke 7.40 (+1.60); catalyst to oil 3.20; coke that closes the heat 7.40, or a cooler of -0.0 MW
+carried           held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 6.18, or a cooler of 10.8 MW
+carried-no-oxygen foretold bed K 1262.04 (+308.89); gasoline 52.44 (+9.39); gas 13.92 (-7.29); coke 7.35 (+1.55); catalyst to oil 2.67; coke that closes the heat 7.35, or a cooler of -0.0 MW
+carried-no-oxygen held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 5.95, or a cooler of 13.0 MW

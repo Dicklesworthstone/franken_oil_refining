@@ -1,0 +1,63 @@
+# command: cargo test -p forl-unitops --test plant_cracker_second
+# revision: 87497259a5107a7073f29793107aaa8542c28b96; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.13s
+     Running tests/plant_cracker_second.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/8fc64da7a9b32fa4/out/plant_cracker_second-8fc64da7a9b32fa4)
+
+running 4 tests
+test an_independent_solver_gives_the_same_cracker ... full: the card says coupled FCC heat-coke balance did not converge
+number full foretold bed_k 953.15 - 1000.75 1408.55
+number full foretold gasoline 43.05 52.50 43.84 52.50
+number full foretold gas 21.21 13.93 24.29 13.93
+number full foretold coke 5.80 7.27 5.57 7.27
+number full held bed_k 953.15 953.18 1000.75 953.15
+number full held gasoline 43.05 52.18 43.84 52.18
+number full held gas 21.21 13.88 24.29 13.88
+number full held coke 5.80 7.64 5.57 7.64
+number carried foretold bed_k 953.15 - 1000.75 1183.86
+number carried foretold gasoline 43.05 52.39 43.84 52.39
+number carried foretold gas 21.21 13.91 24.29 13.91
+number carried foretold coke 5.80 7.40 5.57 7.40
+number carried held bed_k 953.15 - 1000.75 953.15
+number carried held gasoline 43.05 52.18 43.84 52.18
+number carried held gas 21.21 13.88 24.29 13.88
+number carried held coke 5.80 7.64 5.57 7.64
+carried-no-oxygen: the card says coupled FCC heat-coke balance did not converge
+number carried-no-oxygen foretold bed_k 953.15 - 1000.75 1262.04
+number carried-no-oxygen foretold gasoline 43.05 52.44 43.84 52.44
+number carried-no-oxygen foretold gas 21.21 13.92 24.29 13.92
+number carried-no-oxygen foretold coke 5.80 7.35 5.57 7.35
+number carried-no-oxygen held bed_k 953.15 953.18 1000.75 953.15
+number carried-no-oxygen held gasoline 43.05 52.18 43.84 52.18
+number carried-no-oxygen held gas 21.21 13.88 24.29 13.88
+number carried-no-oxygen held coke 5.80 7.64 5.57 7.64
+ok
+test the_fault_is_in_the_riser ... full: the heat asks for 5.06 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+gas in gas and gasoline: 0.210, plant 0.330
+carried: the heat asks for 6.18 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+gas in gas and gasoline: 0.210, plant 0.330
+carried-no-oxygen: the heat asks for 5.95 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+gas in gas and gasoline: 0.210, plant 0.330
+ok
+test the_first_plants_factors_do_not_carry_over ... model minus plant: bed K, gasoline, gas and coke in wt% (coke against the six days)
+the rival: +47.6 [+0.79, +3.09, -0.23]
+allowed: 23.8 K, gasoline 2.53, coke 1.00
+full: +455.4 [+9.45, -7.28, +1.47]
+carried: +230.7 [+9.34, -7.29, +1.60]
+carried-no-oxygen: +308.9 [+9.39, -7.29, +1.55]
+ok
+test the_plants_weights_leave_more_than_its_coke ... converted 73.70 wt%, weighed 90.55 wt%; coke on six other days 5.80, at most 1.00 off
+carried over: 55.1 kmol/h of nitrogen, 4.16 CO, 9.89 CO2; 29.6% of this carbon is CO
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
