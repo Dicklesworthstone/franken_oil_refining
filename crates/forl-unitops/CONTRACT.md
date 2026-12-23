@@ -459,6 +459,14 @@ network order. Fouling changes UA through the plan's thermal-resistance relation
 and cold outlets participate in the energy audit. The furnace charges the total outlet-minus-inlet
 enthalpy once and accounts for fuel and rejected heat using an exact rational efficiency.
 
+`heater::flue` gives the share of a fuel's higher heating value that goes up the stack, from the atoms of
+the fuel, the oxygen in the dry flue gas and the temperatures of stack and air. The fuel burns completely
+and its water leaves as vapor. The gases' heats are FrankenSim's. It refuses oxygen at or above the air's
+share, a stack colder than the air and air below -50 °C (106), and a fuel without carbon and hydrogen
+(902). Walls and tubes are not in it, and the stack's temperature is an input.
+
+    cargo test --locked -p forl-unitops --test plant_crude_heater
+
 The fouling module binds the declared Ebert–Panchal, Panchal or Polley form and its exponents to
 a card digest. `ebert_panchal_1995` and `panchal_1999` hold the published constants with their temperature
 range, outside which `rates` refuses 106; `within` binds a range to any other card. Timestamp intervals advance resistance at held conditions with projection onto the
@@ -1602,8 +1610,9 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Preheat exchangers | Two at the hot end of a refinery's crude preheat, three periods that began clean (Diaz-Bejarano et al. 2017, read off charts) | `fouling::preheat`, one constant set on the first period | Deposits of up to 8 m² K/kW, typical miss in the other two periods 0.90 and 0.58. "It grows as in the first period" gives 1.10 and 0.62. The crude's outlet: 3.1 and 1.1 K, and with the deposits of that copy 1.8 and 1.2 |
 | Coke drum, wall | Six fills of one drum in eight days (Orino and Bedoya 2016, read off a chart) | `coker::wall`, three constants set on one fill | The other fills' outer face from hour 2 to 16: typical miss 42 °F, and 50 if the fill it was set on is copied. Better in 21 of 30 pairs. On its own fill 4 to 15 °F |
 | Hydrotreater, ageing | A diesel unit over a run (Refinery Operations, 18 May 2011) | `hydrotreater::catalyst`, the ageing set on the first 216 days | **Misses.** When the unit went from about 10 ppm to far cleaner diesel, its ageing rose from 1.1 to 5.6 °F a month. The model stays at 1.0. Going back lowered the bed by about 14 °F, in the model by 10.6 |
-| Crude tower | 15,300 t/day on 42 valve trays (Radu, Bumbac and Lavric 2022) | `crude::tower`, nothing fitted | Eight trays and four side products: 9.2 K (root mean square), and 35.2 for a guess without a tower. The 95% points of five products: 14.3 K, and 37.3. Residue 326 t/h, the plant's 332 |
+| Crude tower | 15,300 t/day on 42 valve trays (Radu, Bumbac and Lavric 2022) | `crude::tower`, nothing fitted | Eight trays and four side products: 9.3 K (root mean square), and 35.2 for a guess without a tower. The 95% points of five products: 14.1 K, and 37.3. Residue 326 t/h, the plant's 332 |
 | Vacuum tower | Luján de Cuyo before and after its rebuild (Hanson and Martin 2002) | `crude::tower::flash`, nothing fitted | **Fails.** After the rebuild 42.4 vol% of the crude goes up as gas oil, where the plant got 31, "as before" is 25 and a boiling point without a mixture 29.8. With cuts up to 680 °C, chosen afterwards, 35.5. Before the rebuild the plant's yield needs 691 °F, inside the 690 to 750 that its furnace allows |
+| Crude heater | 11H13 at Bakersfield on 18 and 19 June 1981, 71 t/h of crude (DeRosier and DaRos 1984) | `heater::flue` and `crude::tower::flash`, nothing fitted, 2% lost through the walls | **Fails.** Heat fired 12.41 and 11.36 MW, foretold 10.77 and 10.85. An efficiency of 80% gives 10.17 and 10.33, the nameplate 11.55 on both days |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
@@ -1633,8 +1642,8 @@ The limits:
   - The paper prints no measured heat for the pumparounds and no steam for the strippers. Both come from the authors' simulation, the steam from a blurred
     picture of its flowsheet. A tenth more or less heat changes the misses by 0.1 K. The picture shows no steam at the light diesel, so it leaves as it is drawn.
   - The flows and the tray temperatures were read off charts. Three dots at the foot of the boiling curve run into each other and were left out. With them, as well as
-    they can be read, the misses are 9.4 and 16.8 K. The pressures are taken as above the atmosphere's. As absolute ones they give 7.9 and 19.3 K.
-  - Every tray is taken to reach equilibrium. The plant cannot tell the efficiency: from 1 down to 0.5 one miss grows from 9.2 to 10.4 K and the other falls from 14.3 to 9.6.
+    they can be read, the misses are 9.4 and 16.6 K. The pressures are taken as above the atmosphere's. As absolute ones they give 7.9 and 19.3 K.
+  - Every tray is taken to reach equilibrium. The plant cannot tell the efficiency: from 1 down to 0.5 one miss grows from 9.3 to 10.4 K and the other falls from 14.1 to 9.5.
   - The authors' own simulation comes within 2 K of the products' temperatures. It was given the 95% points, so it does not predict them.
   - `crude::tower` has 24 to 28% more vapor between the trays than that simulation (`plant_crude_state.rs`). Nobody measured these flows. More heat of
     vaporization closes part of the gap and leaves the misses as they are, so the plant's record cannot decide between the two.
@@ -1648,6 +1657,13 @@ The limits:
   - The condenser stands at the top tray's 120 kPa. The plant prints 110 for it, and with that the miss is 10.9 K (computed by the second solver only).
   - Products and pumparounds are printed by volume. `tests/crude_second/mod.rs` repeats the tower until each has its printed volume at 60 °F and each pumparound its
     printed temperature of return.
+- The crude heater (RC-33.26), 11H13 at Bakersfield on two days of 1981, **fails its rule**, and fired heaters stay at level 0:
+  - The heat fired must come within 10% on both days. The law falls 13.2 and 4.5% short. An efficiency of 80% falls 18.0 and 9.0% short, and the nameplate in
+    proportion to the crude misses by 7.0 and 1.7%.
+  - The flue gas held 15.9 and 16.5% water, the law gives 11.6 and 12.4. Its carbon dioxide fits within 0.4 points.
+  - The crude's boiling curve was not measured. Crudes of nearly the same density stand in, and from one to another the first day's miss runs from 8.4 to 19.1%.
+  - `Cuts` refuses one of them, Helm, whose heaviest cuts have gravities of 1.045 and 1.051. The test weighs them itself. Without Helm the first day misses by 12.5%.
+  - The oil had no meter. Its flow follows from the carbon in the stack.
 - The sour water strippers:
   - Hydrogen sulfide is missed by typical factors of 970 at the open towers and 2,396 at those with a condenser, where the same share for all gives 16. Towers 47 and 22B make
     most of that: the column leaves practically none and the plant left 5 and 0.1 ppm. At towers 13B, 14, 22A and 22C it leaves 27 to 130 times too much.
@@ -1796,6 +1812,6 @@ and `scripts/plant/cracker_runs_reference.py` and `cracker_follows_reference.py`
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/heater/**/*.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

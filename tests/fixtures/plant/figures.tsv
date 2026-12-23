@@ -1484,3 +1484,80 @@ cracker/burgas-2022-09	hydrotreated_watson	12.06	1	derived by the authors	strati
 cracker/burgas-2022-09	hydrocracked_watson	11.17	1	derived by the authors	stratiev-2023-rebuild	9
 cracker/burgas-2022-10	hydrotreated_watson	12.15	1	derived by the authors	stratiev-2023-rebuild	8
 cracker/burgas-2022-10	hydrocracked_watson	11.31	1	derived by the authors	stratiev-2023-rebuild	9
+crude-heater/tosco	crude_capacity	16,250	bbl/d	design	derosier-1984	image 11
+crude-heater/tosco	heat_capacity	55	10^6 Btu/h	design	derosier-1984	image 11
+crude-heater/tosco	crude_reading_unit	1847.7	bbl/d	measured	derosier-1984	image 11
+crude-heater/tosco	gas_reading_unit	205,856	scf/d	measured	derosier-1984	image 19
+crude-heater/tosco	gas_meter_factor	0.83	1	measured	derosier-1984	image 19
+crude-heater/tosco	air_lowest	75	°F	measured	derosier-1984	image 46
+crude-heater/tosco	air_highest	102	°F	measured	derosier-1984	image 46
+crude-heater/tosco-1	crude_api	22.5	°API	measured	derosier-1984	image 11
+crude-heater/tosco-1	oxygen_dry	4.0	%	measured	derosier-1984	image 32
+crude-heater/tosco-1	carbon_dioxide_dry	12.1	%	measured	derosier-1984	image 32
+crude-heater/tosco-1	carbon_dioxide_deviation	0.87	%	measured	derosier-1984	image 32
+crude-heater/tosco-1	sulfur_dioxide_wet	151	ppm	measured	derosier-1984	image 32
+crude-heater/tosco-1	oil_carbon	87.37	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-1	oil_hydrogen	10.47	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-1	oil_nitrogen	0.71	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-1	oil_sulfur	0.92	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-1	oil_oxygen	0.31	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-1	oil_heating_value	18,720	Btu/lb	measured	derosier-1984	image 70
+crude-heater/tosco-1	stack_temperature	714.7	°F	measured	derosier-1984	image 82
+crude-heater/tosco-1	stack_speed	28.39	ft/s	measured	derosier-1984	image 82
+crude-heater/tosco-1	stack_water	0.159	1	measured	derosier-1984	image 81
+crude-heater/tosco-1	stack_pressure	29.39	inHg	measured	derosier-1984	image 81
+crude-heater/tosco-1	barometer	29.42	inHg	measured	derosier-1984	image 81
+crude-heater/tosco-1	oil_share_of_heat	37	%	derived by the authors	derosier-1984	image 33
+crude-heater/tosco-1	gas_share_of_heat	63	%	derived by the authors	derosier-1984	image 33
+crude-heater/tosco-1	gas_hydrogen	8.7	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_nitrogen	1.1	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_carbon_monoxide	0.4	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_methane	22.7	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_ethane	16.7	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_ethylene	3.8	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_propane	29.2	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_propylene	3.3	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_isobutane	11.1	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_normal_butane	1.7	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_butenes	0.5	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_isopentane	0.2	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_normal_pentane	0.1	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_hexanes_and_heavier	0.5	vol%	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_heating_value	1892	Btu/scf	measured	derosier-1984	image 72
+crude-heater/tosco-1	gas_specific_gravity	1.1381	1	measured	derosier-1984	image 72
+crude-heater/tosco-1	stack_dry_flow	7458	dscf/min	measured	derosier-1984	image 82
+crude-heater/tosco-2	crude_api	23.0	°API	measured	derosier-1984	image 15
+crude-heater/tosco-2	oxygen_dry	3.3	%	measured	derosier-1984	image 32
+crude-heater/tosco-2	carbon_dioxide_dry	11.7	%	measured	derosier-1984	image 32
+crude-heater/tosco-2	carbon_dioxide_deviation	0.32	%	measured	derosier-1984	image 32
+crude-heater/tosco-2	sulfur_dioxide_wet	148	ppm	measured	derosier-1984	image 32
+crude-heater/tosco-2	oil_carbon	86.66	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-2	oil_hydrogen	10.98	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-2	oil_nitrogen	0.74	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-2	oil_sulfur	0.93	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-2	oil_oxygen	0.55	wt%	measured	derosier-1984	image 70
+crude-heater/tosco-2	oil_heating_value	18,760	Btu/lb	measured	derosier-1984	image 70
+crude-heater/tosco-2	stack_temperature	696.6	°F	measured	derosier-1984	image 84
+crude-heater/tosco-2	stack_speed	26.3	ft/s	measured	derosier-1984	image 84
+crude-heater/tosco-2	stack_water	0.1646	1	measured	derosier-1984	image 83
+crude-heater/tosco-2	stack_pressure	29.38	inHg	measured	derosier-1984	image 83
+crude-heater/tosco-2	barometer	29.40	inHg	measured	derosier-1984	image 83
+crude-heater/tosco-2	oil_share_of_heat	31	%	derived by the authors	derosier-1984	image 30
+crude-heater/tosco-2	gas_share_of_heat	69	%	derived by the authors	derosier-1984	image 30
+crude-heater/tosco-2	gas_hydrogen	9.3	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_nitrogen	0.8	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_carbon_monoxide	0.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_methane	24.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_ethane	16.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_ethylene	4.0	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_propane	28.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_propylene	3.6	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_isobutane	9.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_normal_butane	1.3	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_butenes	0.7	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_isopentane	0.2	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_normal_pentane	0.1	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_hexanes_and_heavier	0.5	vol%	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_heating_value	1842.6	Btu/scf	measured	derosier-1984	image 73
+crude-heater/tosco-2	gas_specific_gravity	1.1041	1	measured	derosier-1984	image 73
+crude-heater/tosco	stack_area	11.79	ft2	measured	derosier-1984	image 82

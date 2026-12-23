@@ -56,7 +56,7 @@ Three rules go with the levels:
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
-| Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures |
+| Fired heaters, cooling water | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer and approach temperatures come from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
 
@@ -125,6 +125,37 @@ the bead before anything was calculated: a flash at equilibrium, nothing fitted,
 
 `cargo test --locked -p forl-unitops --test plant_vacuum_tower -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_vacuum_tower.sh OUT` compares them with SciPy's.
 Droplets carried upwards, cracking, the furnace and the ejectors are not in it.
+
+### The fuel of a crude heater
+
+In June 1981 a contractor of the EPA measured heater 11H13 of a refinery in Bakersfield, California, for two days: flow, temperature and make-up of the gas in the stack, both
+fuels, and every hour the crude's flow, temperatures and pressures (DeRosier and DaRos 1984, handwritten sheets). The law takes from this the oxygen, the stack's
+temperature and the fuels, and gives the share of the fuel's heat that goes up the stack. The rule was written on the bead before the first calculation (RC-33.26): the heat fired, which is
+what the crude takes up divided by the efficiency, must come within 10% on both days.
+
+| | 18 June | 19 June | Root mean square miss |
+|---|---|---|---|
+| Heat fired, measured, MW | 12.41 | 11.36 | |
+| **The law** | 10.77, 13.2% too low. **Fails** | 10.85, 4.5% too low | 9.9% |
+| The habit: 80% of the fuel's heat reaches the crude | 10.17, 18.0% too low | 10.33, 9.0% too low | 14.3% |
+| The nameplate, in proportion to the crude | 11.55, 7.0% too low | 11.55, 1.7% too high | 5.1% |
+| Carbon dioxide in the dry gas, measured and by the law, % | 12.1 and 11.8 | 11.7 and 12.0 | |
+| Water in the gas, measured and by the law, % | 15.9 and 11.6. **Fails**: 2 points were allowed | 16.5 and 12.4. Fails too | |
+
+- **The level stays 0.** The law gives an efficiency of 75.5 and 76.2% of the higher heating value. It comes nearer than the 80% that FORL's example uses, but the heater's own nameplate does better.
+- **What was not measured.** The crude's boiling curve. Every crude of RC-33.20 with nearly its density stood in, six on the first day and five on the second, and the median counts. The one that takes
+  up the most heat brings the first day to 8.4%, inside the rule, the one that takes up the least to 19.1%. Losses of 1 or 4% through the walls, where 2 are assumed, give 14.3 and 10.8%. The
+  air's temperature, the refinery's own stack thermometer, the shares of oil and gas and two digits that can be read in two ways move it by less than one point.
+- **The water does not add up.** These two fuels cannot give 16%. Steam that breaks up the oil in the burners could, but it would have to be 1.7 kg for each kilogram of oil, and nobody printed any. A worked example for another crude heater has 0.35 (Al-Haj Ibrahim and Al-Qassimi 2008).
+- **Between the days** the measured heat fell by 8.5%, while the crude's flow and its temperatures stayed within 0.4% and 1.5 °C. On the second day about a third of the air came in through lances 1.2 m above the fuel. The law
+  has nothing that could follow, and foretells 0.7% more.
+- **The measured heat has its own doubts.** The oil had no meter and comes from the carbon in the stack. From its sulfur instead, the heat is 12.45 and 11.72 MW. Looked at afterwards: the flow of dry gas and its
+  oxygen alone mean 11.90 and 11.61 MW, and the law misses those by 9.5 and 6.5%. The rule had named the carbon, so the verdict stays.
+- **One crude is too heavy for FORL.** The two heaviest cuts of Helm have gravities of 1.045 and 1.051, and FORL's laws end at 1.044. The rule counts Helm, so the test weighs those cuts itself. Without Helm
+  the first day misses by 12.5%.
+
+`cargo test --locked -p forl-unitops --test plant_crude_heater -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_crude_heater.sh OUT` compares them with a second calculation. That one
+takes the gases' heats from NASA's records and FORL from FrankenSim's. They differ by about 1 in 8,000. The stack's temperature is an input: nothing here foretells it.
 
 ### How dense is each cut of a crude?
 
@@ -421,15 +452,15 @@ file twice, checks it, and plants 14 faults.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 367 published numbers, 68 fitted (46 of
-them the shape of the cuts' densities from 37 crudes) and 87 invented:
+tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 368 published numbers, 68 fitted (46 of
+them the shape of the cuts' densities from 37 crudes) and 88 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
 | `reformer/severity.rs` | 48 | Nearly the whole severity card: how octane, hydrogen, coke and light gas follow the target. `reformer::train` is the published model beside it |
 | `coker.rs` | 19 | The carbon and hydrogen in each product, how the gas splits, the drums' availability, and the cards' limits. The yields themselves are published |
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
-| `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs` | 8 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
+| `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs`, `heater/flue.rs` | 9 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers
 `check_figures.py` looks at the page, and the tests compare the code with those figures.

@@ -254,6 +254,10 @@ tests = ["forl-unitops/plant_crude_blend"]
 bead = "RC-33.25"
 tests = ["forl-unitops/plant_crude_second"]
 
+[[target_override]]
+bead = "RC-33.26"
+tests = ["forl-unitops/plant_crude_heater"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

@@ -486,6 +486,8 @@ are estimates, not measurements.
   does better. So no unit gets a feed from a crude blend yet.
   RC-33.25 took the crude tower to a second refinery and changed nothing for it. It misses four trays by 12 K where 15 was allowed; a guess misses by 31 and a copy of the first
   tower by 22.
+  RC-33.26 asked how much fuel a crude heater burns, against two measured days of 1981. The stack's loss follows from fuel, oxygen and temperature, but the law foretold 13% too
+  little on the first day, where 10% was allowed. Fired heaters stay at level 0.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

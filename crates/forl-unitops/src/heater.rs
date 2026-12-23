@@ -4,6 +4,8 @@ use forl_qty::det::expm1;
 use forl_stream::energy::{EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort};
 use forl_thermo_bridge::TotalEnthalpy;
 
+pub mod flue;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HeaterError {
     InvalidTemperature,
