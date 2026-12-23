@@ -48,6 +48,7 @@ Three rules go with the levels:
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm is off by a factor of 1.6 on average and 2.1 at worst, CO2 by 0.09 mol% and 0.14. Repeating the last test gives 2.2 and 0.12 on average, so for CO2 the model is only a little better. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four. On average H2S left in the solvent is off by a factor of 1.6, CO2 by 1.2 and the reflux by 1.2, and at worst by 2.7, 1.5 and 1.4. Repeating the run it was set on gives 2.0, 1.4 and 1.7 on average | A second plant |
 | Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. The plant has a fourth, for the light diesel, but the paper's flowsheet shows no steam in it, so it is left out here. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). The densities of its cuts follow what 37 other crudes have in common (RC-33.20, below). A guess from the crude's boiling curve alone misses them by 35 and 37 K. It is poorest at the three top trays; without them it is 22 K off and the tower 10. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out and the strippers' steam were not measured: they come from the authors' simulation. At a second refinery, whose control room shows the pumparounds, it misses four trays by 12 K; the guess by 31, a copy of the first tower by 22 (RC-33.25, below) | A tower whose crude, products and pumparounds were measured on the same day |
+| From a year's crude to its cuts | 1 | The published cuts of 37 crudes. A forecast for the refinery of Taranto in 2005, posted before its flows were read, misses six shares of the crude by 13.6 points, and "all crudes alike" by 11.7. Against a designer's printed cuts two crudes miss by 1.2 and 1.3 and a third by 2.7 (RC-33.27, below) | A refinery that prints its crude and its cut temperatures |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -68,6 +69,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
 | Residue hydrocracker | Two ebullated beds in Burgas, 69 dated runs from April 2022 to August 2023 (Georgiev 2023, Stratiev 2023) | Both temperatures and their rises, space velocity, conversion, metals removal, and for 40 runs yields and feed | Conversion is calculated from balances, and two tables of one paper differ by up to 9 wt%. The two papers disagree about the metals removal of two runs, 39.4 or 50.0% and 97.9 or 90.0%. No hydrogen flow is printed. A first law did not pass its rule (below) |
+| A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: the crude, and each product of its crude and vacuum towers. The others: crude and the charges of their towers | Yearly sums without temperatures. The files don't say which flows were metered |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
 `sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
@@ -291,6 +293,39 @@ Each unit above was tested with the feed that its plant had measured. A refinery
   not measured, though it doesn't say so, and it is not used.
 
 `cargo test --locked -p forl-unitops --test plant_crude_blend -- --nocapture` prints all 24 days. `scripts/e2e/rc_33_crude_blend.sh OUT` compares them with a second calculation, which prints the variants.
+
+### What a year's crude becomes, at a whole refinery
+
+Every unit above was tested alone. Italy's environment ministry publishes the permit files of the country's refineries, and Taranto's draws the flow into and out of every unit in 2005
+([annex A25](https://va.mite.gov.it/File/Documento/251737)). RC-33.27 asked how much of that crude FORL would have sent to each cut. The rule was written, and the forecast posted on the bead, before the diagram's
+numbers were read: a script had masked every digit.
+
+The forecast knows the year's crude and nothing else of the refinery. 70% was Italian and counts as Val d'Agri, because a pipeline from there ends at the refinery. The rest is split by the origins that
+[another file](https://va.mite.gov.it/File/Documento/3946) prints. The cuts are those of Sarroch's towers, because Taranto prints none.
+
+| wt% of the crude | Plant | Forecast | All 37 crudes alike | A third each |
+|---|---|---|---|---|
+| Gas and naphtha | 23.5 | 25.6 | 18.3 | 33.3 |
+| Kerosene | 8.1 | 15.7 | 13.2 | 11.1 |
+| Gas oil | 20.1 | 20.4 | 19.9 | 22.2 |
+| Residue of the crude tower | 48.4 | 38.4 | 48.6 | 33.3 |
+| Vacuum gas oil | 8.7 | 24.9 | 28.5 | 16.7 |
+| Residue of the vacuum tower | 39.6 | 13.4 | 20.1 | 16.7 |
+| **Root mean square miss, points** | | **13.6** | 11.7 | 12.4 |
+
+- **It fails, and both rivals do better.** Level 2 allowed 5 points. Cuts 10 °C lower or higher and another mix of Soviet crudes give 13.1 to 14.1.
+- **A hint at the cuts, but no proof.** The same refinery planned a new unit, and its designer prints his cuts and yields. There the two CPC blends measured for FORL come within 1.2 and 1.3 points over seven
+  cuts, where all crudes alike miss by 7.9. Urals misses by 2.7, and all crudes alike by only 1.8. A designer's table is no measurement, and his Urals is lighter than FORL's.
+- **The vacuum tower holds the largest misses.** The plant got a third of the vacuum gas oil that the forecast gives. No file says why. The diagram draws both towers as one block, and nobody prints how much
+  the vacuum tower took in or where it cut.
+- **Two inputs were weak.** The printed origins give Italy 7% where the refinery's account has 70%, so they describe other purchases. And one published assay of Val d'Agri stands for all Italian crude.
+- **The other refineries.** At [Falconara](https://va.mite.gov.it/File/Documento/246737) in 2004 the crude tower left 44.3% as residue, worked out from the vacuum tower's electricity. All crudes alike gives 48.6. At [Rome](https://va.mite.gov.it/File/Documento/250637)
+  it lay between 40.9 and 52.6%, too wide to test anything. At [Sarroch](https://va.mite.gov.it/File/Documento/259476) in 2003 it was 47.9%, and a line through the 37 crudes by density gives 44.4, but that answer was known beforehand.
+- **What the diagram is.** A yearly account. The two towers close to the last digit, 4,838.4 kt in and out. Its second page, the plan at full capacity, has the same shares within 0.4 points, so it is the
+  same year scaled up and no second test.
+
+So a refinery's streams may not be computed from its crude alone. Give the towers the plant's own cut temperatures, or its measured streams.
+`cargo test --locked -p forl-unitops --test plant_refinery_year -- --nocapture` prints every number. `scripts/e2e/rc_33_refinery_year.sh OUT` compares them with a second calculation.
 
 ### One refinery out of five of them
 
