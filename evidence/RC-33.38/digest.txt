@@ -1,0 +1,2 @@
+efda897736909376913de3f2dc189089f9cbdc924e0feb5c8538d2d7660edb1d  second_fires_forecast_1.txt
+0de50a9226243a62c2e7cf79efd025feac420dc793f0022515f80f666565fb5b  second_fires_forecast_2.txt

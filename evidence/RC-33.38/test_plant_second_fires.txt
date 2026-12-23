@@ -1,0 +1,67 @@
+# command: cargo test -p forl-unitops --test plant_second_fires
+# revision: a4a7d69772bcebeaab98c514837e19713039940a; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 43.56s
+     Running tests/plant_second_fires.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/d6a0ee6e6ae32e62/out/plant_second_fires-d6a0ee6e6ae32e62)
+
+running 6 tests
+test a_second_calculation_gives_the_same_numbers ... 120 numbers, largest difference 3.4e-6
+ok
+test atoms_close_and_a_gas_meets_its_heat ... ok
+test both_forecasts_are_those_on_the_bead ... ok
+test carbon_dioxide_holds_and_heat_and_chimneys_fail ... number carbon_dioxide_2009 1157246.000 1149387.376 1128891.928 1149389.347
+number carbon_dioxide_2010 1142254.000 1118903.817 1099948.229 1118905.777
+number carbon_dioxide_2011 1114734.000 1117166.404 1096438.625 1117168.269
+number heat_without_coke 6411518.000 5452240.419 5896958.139 5452238.794
+number flue_gas_1 71.188 71.465 71.743 71.465
+number flue_gas_2 46.322 47.011 47.648 47.011
+number flue_gas_3_4 45.240 44.174 44.772 44.174
+number flue_gas_5_13 23.224 31.882 32.314 31.882
+number flue_gas_7 11.583 11.414 11.569 11.414
+number flue_gas_8 12.177 1.029 1.043 1.029
+number flue_gas_9 3.854 6.463 6.551 6.463
+number flue_gas_10 30.933 34.909 35.382 34.909
+number flue_gas_11 26.093 29.668 30.070 29.668
+number flue_gas_12 25.824 29.309 29.706 29.309
+number flue_gas_21 3.864 4.885 4.951 4.885
+number flue_gas_22 1.710 1.703 1.726 1.703
+number flue_gas_24 2.527 7.048 7.144 7.048
+verdict carbon_dioxide:law 1.25
+verdict carbon_dioxide:official 2.73
+verdict carbon_dioxide:laboratory_gas 1.61
+verdict carbon_dioxide:coke_hydrogen_6 1.07
+verdict carbon_dioxide:coke_hydrogen_9 1.75
+verdict carbon_dioxide:coke_with_sulfur 1.53
+verdict heat:law 14.96
+verdict heat:official 8.03
+verdict chimneys:law 60.52
+verdict chimneys:official 61.79
+verdict chimneys:oxygen_2 56.45
+verdict chimneys:oxygen_6 78.32
+verdict chimneys:heat_of_the_year 29.65
+verdict chimneys:design_power 63.71
+verdict gas_of_the_year:law 52.27
+verdict sulfur_dioxide:law 32.35
+ok
+test no_mixture_gives_less_than_no_heat - should panic ... 
+thread 'no_mixture_gives_less_than_no_heat' (1034801) panicked at crates/forl-unitops/tests/plant_second_fires.rs:99:5:
+-0.000000021448702290169536
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test the_study_contradicts_itself ... verdict bitumen_heater_needs 17.7
+verdict gas_over_fuels:2009 2.016
+verdict gas_over_fuels:2010 2.143
+verdict gas_over_fuels:2011 2.128
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.68s
+

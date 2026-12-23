@@ -1,0 +1,93 @@
+# command: scripts/e2e/rc_33_second_fires.sh OUT
+# revision: a4a7d69772bcebeaab98c514837e19713039940a; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok
+    efda897736909376913de3f2dc189089f9cbdc924e0feb5c8538d2d7660edb1d  second_fires_forecast_1.txt
+    0de50a9226243a62c2e7cf79efd025feac420dc793f0022515f80f666565fb5b  second_fires_forecast_2.txt
+2 second ok
+    132 numbers, largest difference 4.4e-12
+3 score  ok
+    carbon_dioxide, percent          printed      forecast     miss  official
+      carbon_dioxide_2009          1157246.0     1149389.3    -0.68     -2.45
+      carbon_dioxide_2010          1142254.0     1118905.8    -2.04     -3.70
+      carbon_dioxide_2011          1114734.0     1117168.3    +0.22     -1.64
+    heat, percent                    printed      forecast     miss  official
+      heat_without_coke            6411518.0     5452238.8   -14.96     -8.03
+    chimneys, percent                printed      forecast     miss  official
+      flue_gas_1                        71.2          71.5    +0.39     +0.78
+      flue_gas_2                        46.3          47.0    +1.49     +2.86
+      flue_gas_3_4                      45.2          44.2    -2.36     -1.03
+      flue_gas_5_13                     23.2          31.9   +37.28    +39.14
+      flue_gas_7                        11.6          11.4    -1.46     -0.12
+      flue_gas_8                        12.2           1.0   -91.55    -91.43
+      flue_gas_9                         3.9           6.5   +67.70    +69.97
+      flue_gas_10                       30.9          34.9   +12.85    +14.38
+      flue_gas_11                       26.1          29.7   +13.70    +15.24
+      flue_gas_12                       25.8          29.3   +13.49    +15.03
+      flue_gas_21                        3.9           4.9   +26.42    +28.13
+      flue_gas_22                        1.7           1.7    -0.43     +0.92
+      flue_gas_24                        2.5           7.0  +178.92   +182.70
+    gas_of_the_year, percent         printed      forecast     miss  official
+      flue_gas_2009                   9265.8        4595.2   -50.41
+      flue_gas_2010                   9625.7        4492.1   -53.33
+      flue_gas_2011                   9480.8        4454.6   -53.01
+    sulfur_dioxide, percent          printed      forecast     miss  official
+      sulfur_dioxide_2009             5288.3        3611.4   -31.71
+      sulfur_dioxide_2010             5466.6        3359.8   -38.54
+      sulfur_dioxide_2011             4798.4        3575.6   -25.48
+    rms carbon_dioxide   law                     1.25 of at most 5
+    rms heat             law                    14.96 of at most 5
+    rms chimneys         law                    60.52 of at most 10
+    rms gas_of_the_year  law                    52.27 of at most 10
+    rms sulfur_dioxide   law                    32.35
+    rms carbon_dioxide   official                2.73
+    rms heat             official                8.03
+    rms chimneys         official               61.79
+    rms carbon_dioxide   laboratory_gas          1.61
+    rms heat             laboratory_gas         12.21
+    rms carbon_dioxide   heats_of_formation      1.27
+    rms heat             heats_of_formation     14.96
+    rms carbon_dioxide   detroit_gas             3.17
+    rms heat             detroit_gas            10.81
+    rms carbon_dioxide   detroit_gas_met         6.06
+    rms heat             detroit_gas_met        14.96
+    rms carbon_dioxide   coke_hydrogen_6         1.07
+    rms heat             coke_hydrogen_6        14.96
+    rms carbon_dioxide   coke_hydrogen_9         1.75
+    rms heat             coke_hydrogen_9        14.96
+    rms carbon_dioxide   coke_with_sulfur        1.53
+    rms heat             coke_with_sulfur       14.96
+    rms chimneys         oxygen_2               56.45
+    rms chimneys         oxygen_6               78.32
+    rms chimneys         heat_of_the_year       29.65
+    rms chimneys         design_power           63.71
+4 test   ok
+    running 6 tests
+    test a_second_calculation_gives_the_same_numbers ... 120 numbers, largest difference 3.4e-6
+    ok
+    test atoms_close_and_a_gas_meets_its_heat ... ok
+    test both_forecasts_are_those_on_the_bead ... ok
+    verdict carbon_dioxide:law 1.25
+    verdict carbon_dioxide:official 2.73
+    verdict carbon_dioxide:laboratory_gas 1.61
+    verdict carbon_dioxide:coke_hydrogen_6 1.07
+    verdict carbon_dioxide:coke_hydrogen_9 1.75
+    verdict carbon_dioxide:coke_with_sulfur 1.53
+    verdict heat:law 14.96
+    verdict heat:official 8.03
+    verdict chimneys:law 60.52
+    verdict chimneys:official 61.79
+    verdict chimneys:oxygen_2 56.45
+    verdict chimneys:oxygen_6 78.32
+    verdict chimneys:heat_of_the_year 29.65
+    verdict chimneys:design_power 63.71
+    verdict gas_of_the_year:law 52.27
+    verdict sulfur_dioxide:law 32.35
+    ok
+    test no_mixture_gives_less_than_no_heat - should panic ... ok
+    test the_study_contradicts_itself ... verdict bitumen_heater_needs 17.7
+    verdict gas_over_fuels:2009 2.016
+    verdict gas_over_fuels:2010 2.143
+    verdict gas_over_fuels:2011 2.128
+    ok
+    test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+# exit: 0

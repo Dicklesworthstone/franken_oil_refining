@@ -1,0 +1,41 @@
+{"ts": "2026-12-23T22:17:16+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-23T22:17:18+00:00", "step": 2, "check": "second", "ok": true, "seconds": 2.1}
+{"ts": "2026-12-23T22:17:18+00:00", "step": 3, "check": "score", "ok": true, "seconds": 0.8}
+{"ts": "2026-12-23T22:17:23+00:00", "step": 4, "check": "test", "ok": true, "seconds": 4.7}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "carbon_dioxide_2009", "printed": 1157246.0, "forecast": 1149387.376, "official": 1128891.928, "second": 1149389.347, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "carbon_dioxide_2010", "printed": 1142254.0, "forecast": 1118903.817, "official": 1099948.229, "second": 1118905.777, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "carbon_dioxide_2011", "printed": 1114734.0, "forecast": 1117166.404, "official": 1096438.625, "second": 1117168.269, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "heat_without_coke", "printed": 6411518.0, "forecast": 5452240.419, "official": 5896958.139, "second": 5452238.794, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_1", "printed": 71.188, "forecast": 71.465, "official": 71.743, "second": 71.465, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_2", "printed": 46.322, "forecast": 47.011, "official": 47.648, "second": 47.011, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_3_4", "printed": 45.24, "forecast": 44.174, "official": 44.772, "second": 44.174, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_5_13", "printed": 23.224, "forecast": 31.882, "official": 32.314, "second": 31.882, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_7", "printed": 11.583, "forecast": 11.414, "official": 11.569, "second": 11.414, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_8", "printed": 12.177, "forecast": 1.029, "official": 1.043, "second": 1.029, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_9", "printed": 3.854, "forecast": 6.463, "official": 6.551, "second": 6.463, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_10", "printed": 30.933, "forecast": 34.909, "official": 35.382, "second": 34.909, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_11", "printed": 26.093, "forecast": 29.668, "official": 30.07, "second": 29.668, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_12", "printed": 25.824, "forecast": 29.309, "official": 29.706, "second": 29.309, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_21", "printed": 3.864, "forecast": 4.885, "official": 4.951, "second": 4.885, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_22", "printed": 1.71, "forecast": 1.703, "official": 1.726, "second": 1.703, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "case": "refinery/trecate", "quantity": "flue_gas_24", "printed": 2.527, "forecast": 7.048, "official": 7.144, "second": 7.048, "ok": true}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:law", "value": 1.25}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:official", "value": 2.73}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:laboratory_gas", "value": 1.61}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:coke_hydrogen_6", "value": 1.07}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:coke_hydrogen_9", "value": 1.75}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "carbon_dioxide:coke_with_sulfur", "value": 1.53}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "heat:law", "value": 14.96}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "heat:official", "value": 8.03}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:law", "value": 60.52}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:official", "value": 61.79}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:oxygen_2", "value": 56.45}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:oxygen_6", "value": 78.32}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:heat_of_the_year", "value": 29.65}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "chimneys:design_power", "value": 63.71}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "gas_of_the_year:law", "value": 52.27}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "sulfur_dioxide:law", "value": 32.35}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "bitumen_heater_needs", "value": 17.7}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "gas_over_fuels:2009", "value": 2.016}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "gas_over_fuels:2010", "value": 2.143}
+{"ts": "2026-12-23T22:17:23+00:00", "verdict": "gas_over_fuels:2011", "value": 2.128}
