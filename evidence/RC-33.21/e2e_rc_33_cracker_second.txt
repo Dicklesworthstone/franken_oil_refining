@@ -1,0 +1,63 @@
+# command: scripts/e2e/rc_33_cracker_second.sh OUT
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+1 second ok
+    6 rows, largest difference 4.6e-10
+2 score  ok
+    plant: 73.70 wt% converted; 2096 kg/h of carried flue gas taken out; 97987 kg/h weighed, 9.45 wt% missing
+    carried over, kmol/h: N2 55.12, CO 4.16, CO2 9.89; 29.6% of the carbon as CO
+    the six other days: gasoline 42.03, at most 2.53 off, coke 5.80, at most 1.00 off
+    plant and rival: bed K 953.15, rival +47.60; gasoline 43.05, rival +0.79; gas 21.21, rival +3.09; coke 5.80, rival -0.23
+    full              foretold bed K 1408.55 (+455.40); gasoline 52.50 (+9.45); gas 13.93 (-7.28); coke 7.27 (+1.47); catalyst to oil 2.03; coke that closes the heat 7.27, or a cooler of 0.0 MW
+    full              held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 5.06, or a cooler of 23.3 MW
+    carried           foretold bed K 1183.86 (+230.71); gasoline 52.39 (+9.34); gas 13.91 (-7.29); coke 7.40 (+1.60); catalyst to oil 3.20; coke that closes the heat 7.40, or a cooler of -0.0 MW
+    carried           held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 6.18, or a cooler of 10.8 MW
+    carried-no-oxygen foretold bed K 1262.04 (+308.89); gasoline 52.44 (+9.39); gas 13.92 (-7.29); coke 7.35 (+1.55); catalyst to oil 2.67; coke that closes the heat 7.35, or a cooler of 0.0 MW
+    carried-no-oxygen held     bed K 953.15 (+0.00); gasoline 52.18 (+9.13); gas 13.88 (-7.33); coke 7.64 (+1.84); catalyst to oil 7.76; coke that closes the heat 5.95, or a cooler of 13.0 MW
+3 test   ok
+    running 4 tests
+    test an_independent_solver_gives_the_same_cracker ... full: the card says coupled FCC heat-coke balance did not converge
+    number full foretold bed_k 953.15 - 1000.75 1408.55
+    number full foretold gasoline 43.05 52.50 43.84 52.50
+    number full foretold gas 21.21 13.93 24.29 13.93
+    number full foretold coke 5.80 7.27 5.57 7.27
+    number full held bed_k 953.15 953.18 1000.75 953.15
+    number full held gasoline 43.05 52.18 43.84 52.18
+    number full held gas 21.21 13.88 24.29 13.88
+    number full held coke 5.80 7.64 5.57 7.64
+    number carried foretold bed_k 953.15 - 1000.75 1183.86
+    number carried foretold gasoline 43.05 52.39 43.84 52.39
+    number carried foretold gas 21.21 13.91 24.29 13.91
+    number carried foretold coke 5.80 7.40 5.57 7.40
+    number carried held bed_k 953.15 - 1000.75 953.15
+    number carried held gasoline 43.05 52.18 43.84 52.18
+    number carried held gas 21.21 13.88 24.29 13.88
+    number carried held coke 5.80 7.64 5.57 7.64
+    carried-no-oxygen: the card says coupled FCC heat-coke balance did not converge
+    number carried-no-oxygen foretold bed_k 953.15 - 1000.75 1262.04
+    number carried-no-oxygen foretold gasoline 43.05 52.44 43.84 52.44
+    number carried-no-oxygen foretold gas 21.21 13.92 24.29 13.92
+    number carried-no-oxygen foretold coke 5.80 7.35 5.57 7.35
+    number carried-no-oxygen held bed_k 953.15 953.18 1000.75 953.15
+    number carried-no-oxygen held gasoline 43.05 52.18 43.84 52.18
+    number carried-no-oxygen held gas 21.21 13.88 24.29 13.88
+    number carried-no-oxygen held coke 5.80 7.64 5.57 7.64
+    ok
+    test the_fault_is_in_the_riser ... full: the heat asks for 5.06 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+    gas in gas and gasoline: 0.210, plant 0.330
+    carried: the heat asks for 6.18 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+    gas in gas and gasoline: 0.210, plant 0.330
+    carried-no-oxygen: the heat asks for 5.95 wt% coke, the riser makes 7.64; other days 5.80, at most 1.00 off
+    gas in gas and gasoline: 0.210, plant 0.330
+    ok
+    test the_first_plants_factors_do_not_carry_over ... model minus plant: bed K, gasoline, gas and coke in wt% (coke against the six days)
+    the rival: +47.6 [+0.79, +3.09, -0.23]
+    allowed: 23.8 K, gasoline 2.53, coke 1.00
+    full: +455.4 [+9.45, -7.28, +1.47]
+    carried: +230.7 [+9.34, -7.29, +1.60]
+    carried-no-oxygen: +308.9 [+9.39, -7.29, +1.55]
+    ok
+    test the_plants_weights_leave_more_than_its_coke ... converted 73.70 wt%, weighed 90.55 wt%; coke on six other days 5.80, at most 1.00 off
+    carried over: 55.1 kmol/h of nitrogen, 4.16 CO, 9.89 CO2; 29.6% of this carbon is CO
+    ok
+    test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+# exit: 0

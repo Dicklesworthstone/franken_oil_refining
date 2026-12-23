@@ -1,0 +1,70 @@
+# command: python3 scripts/plant/cracker_follows_reference.py --score
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu
+part 1: the factors that a run sets, lowest, mean and highest
+   activity   0.146 0.245 0.357
+   gas        2.300 2.622 2.877
+   extra coke 1.809 2.012 2.244
+   heat       1.502 1.768 1.974
+   runs without four factors above zero: []
+parts 2 to 5, judged (1190 pairs, 0 without an answer):
+   conversion    4.851  copy   2.711  copy that knows the feed   2.248  NOT better
+   gasoline      2.673  copy   1.858  copy that knows the feed   1.766  NOT better
+   gas           2.612  copy   1.597  copy that knows the feed   1.291  NOT better
+   coke          0.182  copy   0.286  copy that knows the feed   0.385  better than both
+   bed          23.286  copy  13.062  copy that knows the feed  13.062  NOT better
+part 7: setting runs that beat both rivals on their own pairs, of 35: {'conversion': 0, 'gasoline': 0, 'gas': 0, 'coke': 33, 'bed': 0}
+variant, only the earlier run sets (595 pairs, 0 without an answer):
+   conversion    4.888  copy   2.711  copy that knows the feed   2.235  NOT better
+   gasoline      2.611  copy   1.858  copy that knows the feed   1.755  NOT better
+   gas           2.774  copy   1.597  copy that knows the feed   1.287  NOT better
+   coke          0.183  copy   0.286  copy that knows the feed   0.382  better than both
+   bed          22.869  copy  13.062  copy that knows the feed  13.062  NOT better
+variant, the same catalyst (722 pairs, 0 without an answer):
+   conversion    4.767  copy   2.681  copy that knows the feed   2.346  NOT better
+   gasoline      2.864  copy   1.873  copy that knows the feed   1.883  NOT better
+   gas           2.197  copy   1.507  copy that knows the feed   1.131  NOT better
+   coke          0.180  copy   0.286  copy that knows the feed   0.416  better than both
+   bed          23.840  copy  11.831  copy that knows the feed  11.831  NOT better
+variant, set by the run before (34 pairs, 0 without an answer):
+   conversion    2.897  copy   2.303  copy that knows the feed   1.653  NOT better
+   gasoline      1.900  copy   1.384  copy that knows the feed   1.306  NOT better
+   gas           1.233  copy   1.294  copy that knows the feed   0.891  NOT better
+   coke          0.121  copy   0.159  copy that knows the feed   0.230  better than both
+   bed          18.326  copy   7.384  copy that knows the feed   7.384  NOT better
+variant, without the law for the feed (1190 pairs, 0 without an answer):
+   conversion    5.439  copy   2.711  copy that knows the feed   2.248  NOT better
+   gasoline      2.902  copy   1.858  copy that knows the feed   1.766  NOT better
+   gas           2.917  copy   1.597  copy that knows the feed   1.291  NOT better
+   coke          0.177  copy   0.286  copy that knows the feed   0.385  better than both
+   bed          19.435  copy  13.062  copy that knows the feed  13.062  NOT better
+variant, coke's hydrogen of the day (1190 pairs, 0 without an answer):
+   conversion    6.371  copy   2.711  copy that knows the feed   2.248  NOT better
+   gasoline      3.050  copy   1.858  copy that knows the feed   1.766  NOT better
+   gas           3.730  copy   1.597  copy that knows the feed   1.291  NOT better
+   coke          0.224  copy   0.286  copy that knows the feed   0.385  better than both
+   bed          30.589  copy  13.062  copy that knows the feed  13.062  NOT better
+variant, no factor on gas (1190 pairs, 7 without an answer):
+   conversion    5.295  copy   2.714  copy that knows the feed   2.252  NOT better
+   gasoline      9.642  copy   1.861  copy that knows the feed   1.769  NOT better
+   gas           9.508  copy   1.600  copy that knows the feed   1.293  NOT better
+   coke          0.199  copy   0.285  copy that knows the feed   0.385  better than both
+   bed          23.589  copy  13.054  copy that knows the feed  13.054  NOT better
+variant, no factor on heat (1190 pairs, 1077 without an answer):
+   conversion    5.310  copy   2.442  copy that knows the feed   2.223  NOT better
+   gasoline      3.382  copy   1.849  copy that knows the feed   1.993  NOT better
+   gas           2.128  copy   1.384  copy that knows the feed   0.982  NOT better
+   coke          0.177  copy   0.301  copy that knows the feed   0.386  better than both
+   bed         139.402  copy  12.918  copy that knows the feed  12.918  NOT better
+part 8: 2018-09 from each of the 35 (35 pairs, 0 without an answer):
+   conversion    7.861  copy   2.172  copy that knows the feed   1.785  NOT better
+   gasoline      7.016  copy   2.789  copy that knows the feed   2.889  NOT better
+   gas           1.294  copy   3.581  copy that knows the feed   3.438  better than both
+   coke          0.558  copy   0.906  copy that knows the feed   0.912  better than both
+   bed          17.219  copy  10.187  copy that knows the feed  10.187  NOT better
+part 8: 2022-09 from each of the 35 (35 pairs, 0 without an answer):
+   conversion    3.455  copy   2.223  copy that knows the feed   1.568  NOT better
+   gasoline      2.014  copy   1.347  copy that knows the feed   1.727  NOT better
+   gas           1.840  copy   1.344  copy that knows the feed   0.920  NOT better
+   coke          0.153  copy   0.225  copy that knows the feed   0.265  better than both
+   bed          33.910  copy  10.599  copy that knows the feed  10.599  NOT better
+# exit: 0

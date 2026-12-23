@@ -1,0 +1,66 @@
+# command: scripts/e2e/rc_33_hydrocracker_runs.sh OUT
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+1 second ok
+    72 rows, largest difference 3.6e-06
+2 score  ok
+    part 1: fitted to 39 runs of 2022, typical miss there 1.62, of the line 1.60
+       constants, and how far each can go before the sum of squares grows by a tenth:
+       ln_rate_425            0.3651   -0.853 to 5.744
+       activation_kj_mol    353.0091   207.351 to 1004.817
+       order                  2.3464   1.222 to 6.846
+       line: -378.49 -88.46 LHSV +1.1008 T
+    parts 2 to 4: typical miss over the 28 runs of 2023, and the mean at the five cool ones
+       the law, two tanks                            4.66   at 405 °C 52.02 against 53.72
+       straight line                                 3.81   at 405 °C 56.19 against 53.72
+       copy of the last run of 2022                 12.97   at 405 °C 82.70 against 53.72
+       17 of the 28 runs have a lower space velocity than any of 2022 (0.139), 12 of them are warm
+       by month:
+          2023-01: 2 runs, plant 75.0, law 77.3, line 76.7
+          2023-02: 4 runs, plant 82.5, law 80.4, line 81.4
+          2023-03: 4 runs, plant 85.8, law 81.2, line 82.5
+          2023-04: 5 runs, plant 89.5, law 81.1, line 82.3
+          2023-05: 4 runs, plant 85.9, law 81.9, line 83.4
+          2023-06: 4 runs, plant 85.3, law 82.4, line 84.0
+          2023-07: 4 runs, plant 53.1, law 51.4, line 55.8
+          2023-08: 1 runs, plant 56.2, law 54.3, line 57.6
+    part 6: variants
+       plug flow                                     4.83   at 405 °C 51.32 against 53.72   E 372, n 3.15
+       one tank                                      4.72   at 405 °C 51.89 against 53.72   E 370, n 1.90
+       two tanks, first order                        3.15   at 405 °C 57.52 against 53.72   E 183, n 1.00
+       plug flow, first order                        3.98   at 405 °C 60.17 against 53.72   E 141, n 1.00
+       two tanks, space velocity to two digits       4.63   at 405 °C 52.06 against 53.72   E 351, n 2.33
+       two tanks, both at the mean temperature       4.68   at 405 °C 52.04 against 53.72   E 365, n 2.44
+       the authors' law, fitted to 2023 as well      2.63   at 405 °C 53.56 against 53.72
+       added after the first calculation: the 23 runs after the first paper was sent in. Its own line 3.82, the law 4.95, our line 4.04
+       two tanks fitted to 2023 itself               2.47   at 405 °C 53.72 against 53.72   E 210, n 0.97
+       without a date: plant [54.7 56.1 90.8] law [51.5 54.6 84.5] line [54.2 55.6 86.7]
+    part 7: products as straight lines in the conversion, set on 12 runs of 2022, typical miss of 2023; copy; with the plant's own conversion
+       gas                 1.06   1.48   0.91   at 405 °C 4.5 against 3.8
+       naphtha             0.83   1.98   0.73   at 405 °C 3.0 against 2.2
+       diesel              4.05   8.25   3.31   at 405 °C 19.7 against 20.1
+       vacuum_gas_oil      6.99   5.85   7.77   at 405 °C 21.2 against 29.3
+       vacuum_bottoms      4.35  13.26   5.19   at 405 °C 50.5 against 43.9
+       hydrogen_sulfide    0.40   0.48   0.49   at 405 °C 3.0 against 2.9
+    part 8: metals removal, E 3490 kJ/mol, order 9.96; typical miss in 2022 6.66, of the line 7.12
+       the law                                      19.46   at 405 °C 17.56 against 60.98
+       straight line                                 9.87   at 405 °C 46.79 against 60.98
+       copy                                         18.14   at 405 °C 97.90 against 60.98
+       with the second paper's values for 2 runs: the law 15.22, the line 8.17, copy 13.91
+    part 9: correlation of the law's miss in conversion with the feed, 27 runs of 2023
+       feed_density          -0.44
+       feed_watson           +0.02
+       feed_c5_asphaltenes   -0.41
+       feed_c7_asphaltenes   -0.38
+       feed_sulfur           -0.28
+       recycle               +0.60
+       slurry_oil            -0.03
+3 test   ok
+    running 3 tests
+    verdict year 4.66 3.81 12.97
+    verdict step -1.70 2.47 28.98
+    ok
+    test the_runs_stand_as_the_rule_takes_them ... ok
+    test two_calculations_give_the_same_law ... law [0.3651, 353.0091, 2.3464], line [-378.4910, -88.4625, 1.1008]
+    ok
+    test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+# exit: 0

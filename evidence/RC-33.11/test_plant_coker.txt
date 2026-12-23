@@ -1,0 +1,17 @@
+# command: cargo test -p forl-unitops --test plant_coker
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.21s
+     Running tests/plant_coker.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/44dab9966827c5e1/out/plant_coker-44dab9966827c5e1)
+
+running 4 tests
+test a_refinery_outside_the_fitted_range_is_refused ... ok
+test the_correlation_follows_the_refineries_and_the_planner_rule_does_not ... mean absolute error, wt% of feed (["liquid", "coke", "gas"])
+  volk_2002_yields     [1.12, 1.15, 1.35]
+  gary_handwerk_yields [9.95, 7.80, 2.18]
+ok
+test the_correlation_returns_the_predictions_its_authors_print ... ok
+test the_products_add_up_everywhere_in_range ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

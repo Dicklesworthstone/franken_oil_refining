@@ -1,0 +1,50 @@
+# command: cargo test -p forl-unitops --test plant_furnace
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.56s
+     Running tests/plant_furnace.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/caf29ecf065697ab/out/plant_furnace-caf29ecf065697ab)
+
+running 10 tests
+test a_cooler_wall_cools_the_outlet_as_it_did_in_the_plant ... outlet fell in the plant, K: 19.500
+outlet fell in the model, K: 19.591
+outlet hotter than the plant's, K: 22.272
+outlet hotter than the plant's, K: 22.181
+steam from 3.4 to 3.8 moves it, K: 0.013
+ok
+test a_pellet_has_the_two_limits_of_diffusion ... slow: 1.000
+a hundred times faster: 9.947
+ok
+test a_tube_outside_a_correlation_is_refused ... ["Reynolds number", "ring over tube diameter", "hydrogen fed (kmol/h)", "tube inner diameter (m)", "temperature_k"]
+ok
+test every_station_balances_and_stays_in_range ... cooled at the top, K: 1.954
+heat through the wall over heat taken up: 1.000
+ok
+test measured_viscosities_and_conductivities_would_change_little ... outlet with NASA's fits, K hotter: 1.089
+ok
+test scipy_finds_the_same_pellets_and_tubes ... largest differences: pellet 0.0060, tube 0.0028
+ok
+test the_correlations_are_the_printed_ones ... ok
+test the_metal_and_the_shape_of_the_heating_matter_more_than_the_catalyst ... metal at 12 W/(m K), K: -19.092
+wall 40 K hotter at the top, K: -10.075
+rate times 0.1, K: -6.918
+rate times 10, K: 2.927
+depth 0.0012 m, K: 1.045
+its pressure drop, bar: 2.220
+depth 0.0029 m, K: -1.623
+its pressure drop, bar: 0.877
+ok
+test the_tubes_take_up_a_seventh_more_heat_than_the_plants_did ... hydrogen by the atoms, % dry: 69.506
+plant, MW: 82.442
+tubes over plant: 1.141
+outlet hotter than the plant's, K: 24.025
+methane less than the plant's, % dry: 3.698
+short of equilibrium, K: 4.247
+pressure drop, bar: 1.329
+ok
+test without_the_rate_law_the_tubes_take_up_a_sixth_more ... short of equilibrium, K: 0.095
+most, MW: 96.276
+outlet, °C: 828.297
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.54s
+

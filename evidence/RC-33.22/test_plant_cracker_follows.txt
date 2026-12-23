@@ -1,0 +1,160 @@
+# command: cargo test -p forl-unitops --test plant_cracker_follows
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.42s
+     Running tests/plant_cracker_follows.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/8c027979c69caf8a/out/plant_cracker_follows-8c027979c69caf8a)
+
+running 3 tests
+test a_copy_that_knows_the_feed_is_better ... furthest from the second calculation: [0.0294, 0.0098, 0.0379, 0.0006, 0.3060]
+verdict conversion 4.852 2.711 2.248 0
+verdict gasoline 2.674 1.858 1.766 0
+verdict gas 2.613 1.597 1.291 0
+verdict coke 0.182 0.286 0.385 33
+verdict bed_k 23.276 13.062 13.062 0
+ok
+test a_run_can_set_four_factors ... factor 1 activity 0.237
+factor 1 gas 2.817
+factor 1 coke 1.942
+factor 1 heat 1.889
+factor 2 activity 0.233
+factor 2 gas 2.812
+factor 2 coke 2.055
+factor 2 heat 1.862
+factor 3 activity 0.238
+factor 3 gas 2.845
+factor 3 coke 2.074
+factor 3 heat 1.930
+factor 4 activity 0.253
+factor 4 gas 2.723
+factor 4 coke 1.994
+factor 4 heat 1.899
+factor 5 activity 0.254
+factor 5 gas 2.717
+factor 5 coke 1.997
+factor 5 heat 1.974
+factor 6 activity 0.244
+factor 6 gas 2.672
+factor 6 coke 1.965
+factor 6 heat 1.967
+factor 7 activity 0.239
+factor 7 gas 2.850
+factor 7 coke 2.061
+factor 7 heat 1.965
+factor 8 activity 0.252
+factor 8 gas 2.629
+factor 8 coke 1.970
+factor 8 heat 1.921
+factor 9 activity 0.249
+factor 9 gas 2.624
+factor 9 coke 2.005
+factor 9 heat 1.943
+factor 10 activity 0.246
+factor 10 gas 2.672
+factor 10 coke 2.076
+factor 10 heat 1.740
+factor 11 activity 0.357
+factor 11 gas 2.517
+factor 11 coke 1.809
+factor 11 heat 1.641
+factor 12 activity 0.322
+factor 12 gas 2.389
+factor 12 coke 1.884
+factor 12 heat 1.708
+factor 13 activity 0.328
+factor 13 gas 2.347
+factor 13 coke 1.817
+factor 13 heat 1.640
+factor 14 activity 0.326
+factor 14 gas 2.349
+factor 14 coke 1.868
+factor 14 heat 1.614
+factor 15 activity 0.243
+factor 15 gas 2.630
+factor 15 coke 2.019
+factor 15 heat 1.603
+factor 16 activity 0.240
+factor 16 gas 2.532
+factor 16 coke 2.029
+factor 16 heat 1.550
+factor 17 activity 0.231
+factor 17 gas 2.659
+factor 17 coke 1.991
+factor 17 heat 1.628
+factor 18 activity 0.223
+factor 18 gas 2.752
+factor 18 coke 2.063
+factor 18 heat 1.650
+factor 19 activity 0.232
+factor 19 gas 2.816
+factor 19 coke 2.108
+factor 19 heat 1.502
+factor 20 activity 0.203
+factor 20 gas 2.625
+factor 20 coke 2.019
+factor 20 heat 1.565
+factor 21 activity 0.174
+factor 21 gas 2.877
+factor 21 coke 2.244
+factor 21 heat 1.506
+factor 22 activity 0.167
+factor 22 gas 2.708
+factor 22 coke 2.198
+factor 22 heat 1.748
+factor 23 activity 0.168
+factor 23 gas 2.674
+factor 23 coke 2.068
+factor 23 heat 1.754
+factor 24 activity 0.146
+factor 24 gas 2.648
+factor 24 coke 2.224
+factor 24 heat 1.776
+factor 25 activity 0.250
+factor 25 gas 2.300
+factor 25 coke 1.994
+factor 25 heat 1.715
+factor 26 activity 0.252
+factor 26 gas 2.321
+factor 26 coke 1.889
+factor 26 heat 1.846
+factor 27 activity 0.235
+factor 27 gas 2.502
+factor 27 coke 1.983
+factor 27 heat 1.864
+factor 28 activity 0.203
+factor 28 gas 2.699
+factor 28 coke 2.132
+factor 28 heat 1.768
+factor 29 activity 0.206
+factor 29 gas 2.738
+factor 29 coke 2.180
+factor 29 heat 1.848
+factor 30 activity 0.238
+factor 30 gas 2.560
+factor 30 coke 2.054
+factor 30 heat 1.865
+factor 31 activity 0.259
+factor 31 gas 2.560
+factor 31 coke 1.934
+factor 31 heat 1.852
+factor 32 activity 0.286
+factor 32 gas 2.505
+factor 32 coke 1.881
+factor 32 heat 1.782
+factor 33 activity 0.258
+factor 33 gas 2.616
+factor 33 coke 2.033
+factor 33 heat 1.830
+factor 34 activity 0.286
+factor 34 gas 2.631
+factor 34 coke 2.004
+factor 34 heat 1.753
+factor 35 activity 0.305
+factor 35 gas 2.450
+factor 35 coke 1.846
+factor 35 heat 1.772
+ok
+test the_outlet_moves_the_model_too_much ... a kelvin at the outlet: +0.60 wt% of conversion, +0.24 of catalyst to oil
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.24s
+

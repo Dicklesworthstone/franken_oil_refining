@@ -1,0 +1,28 @@
+# command: cargo test -p forl-unitops --test bd_113_fcc
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.83s
+     Running tests/bd_113_fcc.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/3fd2d1cf25955a07/out/bd_113_fcc-3fd2d1cf25955a07)
+
+running 17 tests
+test air_capacity_uses_the_same_oxygen_that_leaves_in_flue_species ... ok
+test coupled_fcc_solve_closes_heat_and_exact_integer_elements ... ok
+test fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn ... ok
+test impossible_limits_rates_and_inlets_refuse ... ok
+test infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root ... ok
+test invalid_durations_and_unrepresentable_mass_rates_refuse ... ok
+test invalid_kinetics_and_air_composition_are_rejected_before_solving ... ok
+test material_coke_mass_heat_and_air_are_one_coupled_burn ... ok
+test missing_atoms_cannot_supply_phantom_heat ... ok
+test missing_weights_and_both_exact_mass_overflows_refuse ... ok
+test oxygen_weights_and_impossible_coke_composition_cannot_be_ignored ... ok
+test pinned_oracles_o_10_and_o_27_and_severity ... ok
+test realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat ... ok
+test scaling_inventory_and_duration_preserves_the_operating_point ... ok
+test spreading_fixed_material_over_twice_the_time_halves_thermal_rates ... ok
+test the_coupled_solve_converges_over_the_operating_box ... 1123 operating points solved, 588 of them within the card's own limits; 2 cannot heat themselves
+ok
+test weight_provenance_changes_without_relabeling_the_physical_inventory ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+

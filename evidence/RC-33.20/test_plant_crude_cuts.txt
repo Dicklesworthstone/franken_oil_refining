@@ -1,0 +1,194 @@
+# command: cargo test -p forl-unitops --test plant_crude_cuts
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 18.79s
+     Running tests/plant_crude_cuts.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/9acd5320b111787d/out/plant_crude_cuts-9acd5320b111787d)
+
+running 8 tests
+test a_cut_beyond_the_heat_laws_oils_gets_the_heat_of_the_nearest ... ok
+test a_measured_crude_keeps_its_densities ... Urals from its cuts: 0.8761 g/cm³, printed 0.877
+ok
+test a_second_calculation_gives_the_same_densities ... 4199 numbers, largest difference 7.5e-7
+ok
+test a_typical_distribution_foretells_the_sulfur_of_gas_oil_only ... naphtha: off by a factor of 2.95; as much as in the crude: 17.51
+{"part":3,"crude":"naphtha","quantity":"sulfur_error_factor","measured":null,"foretold":2.954601,"rival":17.505548,"ok":false}
+middle distillate: off by a factor of 1.62; as much as in the crude: 3.35
+{"part":3,"crude":"middle distillate","quantity":"sulfur_error_factor","measured":null,"foretold":1.618454,"rival":3.351059,"ok":false}
+gas oil: off by a factor of 1.40; as much as in the crude: 1.50
+{"part":3,"crude":"gas oil","quantity":"sulfur_error_factor","measured":null,"foretold":1.395417,"rival":1.500414,"ok":true}
+ok
+test a_typical_shape_replaces_one_factor_for_all_cuts ... {"part":1,"crude":"Urals","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009991,"rival":0.004610,"ok":false}
+{"part":2,"crude":"Urals","quantity":"density_rms_g_cm3","measured":null,"foretold":0.004148,"rival":0.009991,"ok":true}
+{"part":1,"crude":"Arab M","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008844,"rival":0.006487,"ok":false}
+{"part":2,"crude":"Arab M","quantity":"density_rms_g_cm3","measured":null,"foretold":0.006746,"rival":0.008844,"ok":true}
+{"part":1,"crude":"Arab H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017653,"rival":0.013212,"ok":false}
+{"part":2,"crude":"Arab H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014174,"rival":0.017653,"ok":true}
+{"part":1,"crude":"Val'Dagri","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013309,"rival":0.014051,"ok":true}
+{"part":2,"crude":"Val'Dagri","quantity":"density_rms_g_cm3","measured":null,"foretold":0.016763,"rival":0.013309,"ok":false}
+{"part":1,"crude":"Basrah L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009441,"rival":0.007588,"ok":false}
+{"part":2,"crude":"Basrah L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.007614,"rival":0.009441,"ok":true}
+{"part":1,"crude":"Basrah H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017132,"rival":0.015341,"ok":false}
+{"part":2,"crude":"Basrah H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013906,"rival":0.017132,"ok":true}
+{"part":1,"crude":"Kirkuk","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011347,"rival":0.006467,"ok":false}
+{"part":2,"crude":"Kirkuk","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008036,"rival":0.011347,"ok":true}
+{"part":1,"crude":"Iranian H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008333,"rival":0.004954,"ok":false}
+{"part":2,"crude":"Iranian H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.004393,"rival":0.008333,"ok":true}
+{"part":1,"crude":"KEB","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008858,"rival":0.006135,"ok":false}
+{"part":2,"crude":"KEB","quantity":"density_rms_g_cm3","measured":null,"foretold":0.006025,"rival":0.008858,"ok":true}
+{"part":1,"crude":"El Bouri","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013896,"rival":0.008113,"ok":false}
+{"part":2,"crude":"El Bouri","quantity":"density_rms_g_cm3","measured":null,"foretold":0.007262,"rival":0.013896,"ok":true}
+{"part":1,"crude":"Kazakh1","quantity":"density_rms_g_cm3","measured":null,"foretold":0.016639,"rival":0.012597,"ok":false}
+{"part":2,"crude":"Kazakh1","quantity":"density_rms_g_cm3","measured":null,"foretold":0.010635,"rival":0.016639,"ok":true}
+{"part":1,"crude":"Kazakh2","quantity":"density_rms_g_cm3","measured":null,"foretold":0.016976,"rival":0.018014,"ok":true}
+{"part":2,"crude":"Kazakh2","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011017,"rival":0.016976,"ok":true}
+{"part":1,"crude":"CPC1","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017764,"rival":0.014343,"ok":false}
+{"part":2,"crude":"CPC1","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014359,"rival":0.017764,"ok":true}
+{"part":1,"crude":"CPC2","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014515,"rival":0.013765,"ok":false}
+{"part":2,"crude":"CPC2","quantity":"density_rms_g_cm3","measured":null,"foretold":0.010412,"rival":0.014515,"ok":true}
+{"part":1,"crude":"LSCO","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012202,"rival":0.008012,"ok":false}
+{"part":2,"crude":"LSCO","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009386,"rival":0.012202,"ok":true}
+{"part":1,"crude":"Rhem.","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013022,"rival":0.007162,"ok":false}
+{"part":2,"crude":"Rhem.","quantity":"density_rms_g_cm3","measured":null,"foretold":0.007973,"rival":0.013022,"ok":true}
+{"part":1,"crude":"Prinos","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008555,"rival":0.020346,"ok":true}
+{"part":2,"crude":"Prinos","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011025,"rival":0.008555,"ok":false}
+{"part":1,"crude":"Azeri L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.015146,"rival":0.012484,"ok":false}
+{"part":2,"crude":"Azeri L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012660,"rival":0.015146,"ok":true}
+{"part":1,"crude":"SGC","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009835,"rival":0.010631,"ok":true}
+{"part":2,"crude":"SGC","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008318,"rival":0.009835,"ok":true}
+{"part":1,"crude":"Oryx","quantity":"density_rms_g_cm3","measured":null,"foretold":0.026085,"rival":0.013570,"ok":false}
+{"part":2,"crude":"Oryx","quantity":"density_rms_g_cm3","measured":null,"foretold":0.019936,"rival":0.026085,"ok":true}
+{"part":1,"crude":"Okwuib","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011377,"rival":0.018131,"ok":true}
+{"part":2,"crude":"Okwuib","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009422,"rival":0.011377,"ok":true}
+{"part":1,"crude":"RasGharib","quantity":"density_rms_g_cm3","measured":null,"foretold":0.025997,"rival":0.005362,"ok":false}
+{"part":2,"crude":"RasGharib","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014813,"rival":0.025997,"ok":true}
+{"part":1,"crude":"Varandey","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017613,"rival":0.017143,"ok":false}
+{"part":2,"crude":"Varandey","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012613,"rival":0.017613,"ok":true}
+{"part":1,"crude":"Arab L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008109,"rival":0.010607,"ok":true}
+{"part":2,"crude":"Arab L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.007860,"rival":0.008109,"ok":true}
+{"part":1,"crude":"KBT","quantity":"density_rms_g_cm3","measured":null,"foretold":0.016225,"rival":0.011890,"ok":false}
+{"part":2,"crude":"KBT","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014551,"rival":0.016225,"ok":true}
+{"part":1,"crude":"Tempa Rossa","quantity":"density_rms_g_cm3","measured":null,"foretold":0.039271,"rival":0.032920,"ok":false}
+{"part":2,"crude":"Tempa Rossa","quantity":"density_rms_g_cm3","measured":null,"foretold":0.035183,"rival":0.039271,"ok":true}
+{"part":1,"crude":"Forties","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011174,"rival":0.008313,"ok":false}
+{"part":2,"crude":"Forties","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012061,"rival":0.011174,"ok":false}
+{"part":1,"crude":"Aseng","quantity":"density_rms_g_cm3","measured":null,"foretold":0.025185,"rival":0.019989,"ok":false}
+{"part":2,"crude":"Aseng","quantity":"density_rms_g_cm3","measured":null,"foretold":0.019978,"rival":0.025185,"ok":true}
+{"part":1,"crude":"Kuwait L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009400,"rival":0.015051,"ok":true}
+{"part":2,"crude":"Kuwait L","quantity":"density_rms_g_cm3","measured":null,"foretold":0.010273,"rival":0.009400,"ok":false}
+{"part":1,"crude":"Cheleken","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012829,"rival":0.021271,"ok":true}
+{"part":2,"crude":"Cheleken","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009668,"rival":0.012829,"ok":true}
+{"part":1,"crude":"Caspian H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017802,"rival":0.019858,"ok":true}
+{"part":2,"crude":"Caspian H","quantity":"density_rms_g_cm3","measured":null,"foretold":0.015175,"rival":0.017802,"ok":true}
+{"part":1,"crude":"Kumkol","quantity":"density_rms_g_cm3","measured":null,"foretold":0.018138,"rival":0.032933,"ok":true}
+{"part":2,"crude":"Kumkol","quantity":"density_rms_g_cm3","measured":null,"foretold":0.014670,"rival":0.018138,"ok":true}
+{"part":1,"crude":"Bonga","quantity":"density_rms_g_cm3","measured":null,"foretold":0.009561,"rival":0.024033,"ok":true}
+{"part":2,"crude":"Bonga","quantity":"density_rms_g_cm3","measured":null,"foretold":0.004167,"rival":0.009561,"ok":true}
+{"part":1,"crude":"Forouzan","quantity":"density_rms_g_cm3","measured":null,"foretold":0.017803,"rival":0.005569,"ok":false}
+{"part":2,"crude":"Forouzan","quantity":"density_rms_g_cm3","measured":null,"foretold":0.011549,"rival":0.017803,"ok":true}
+{"part":1,"crude":"Bozachi","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012123,"rival":0.006693,"ok":false}
+{"part":2,"crude":"Bozachi","quantity":"density_rms_g_cm3","measured":null,"foretold":0.006319,"rival":0.012123,"ok":true}
+{"part":1,"crude":"El Sharara","quantity":"density_rms_g_cm3","measured":null,"foretold":0.008875,"rival":0.008107,"ok":false}
+{"part":2,"crude":"El Sharara","quantity":"density_rms_g_cm3","measured":null,"foretold":0.004108,"rival":0.008875,"ok":true}
+{"part":1,"crude":"Helm","quantity":"density_rms_g_cm3","measured":null,"foretold":0.022105,"rival":0.014843,"ok":false}
+{"part":2,"crude":"Helm","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013138,"rival":0.022105,"ok":true}
+accepted: 28 crudes, 584 cuts: one factor 0.0140, typical crude 0.0131, typical shape 0.0108 g/cm³; one factor beats the typical crude in 7, the shape beats one factor in 25
+{"part":1,"crude":"accepted","quantity":"density_rms_g_cm3","measured":null,"foretold":0.013960,"rival":0.013071,"ok":false}
+{"part":2,"crude":"accepted","quantity":"density_rms_g_cm3","measured":null,"foretold":0.010803,"rival":0.013960,"ok":true}
+all: 37 crudes, 765 cuts: one factor 0.0162, typical crude 0.0149, typical shape 0.0127 g/cm³; one factor beats the typical crude in 11, the shape beats one factor in 33
+{"part":1,"crude":"all","quantity":"density_rms_g_cm3","measured":null,"foretold":0.016247,"rival":0.014885,"ok":false}
+{"part":2,"crude":"all","quantity":"density_rms_g_cm3","measured":null,"foretold":0.012678,"rival":0.016247,"ok":true}
+ok
+test the_printed_tables_are_whole ... ok
+test the_tables_add_up_to_the_crudes ... {"part":4,"crude":"Urals","quantity":"density","measured":0.877000,"foretold":0.876106,"rival":null,"ok":true}
+{"part":4,"crude":"Urals","quantity":"sulfur","measured":1.530000,"foretold":1.433556,"rival":null,"ok":true}
+{"part":4,"crude":"Arab M","quantity":"density","measured":0.872000,"foretold":0.871454,"rival":null,"ok":true}
+{"part":4,"crude":"Arab M","quantity":"sulfur","measured":2.480000,"foretold":2.340159,"rival":null,"ok":true}
+{"part":4,"crude":"Arab H","quantity":"density","measured":0.889000,"foretold":0.886205,"rival":null,"ok":true}
+{"part":4,"crude":"Arab H","quantity":"sulfur","measured":2.910000,"foretold":2.872304,"rival":null,"ok":true}
+{"part":4,"crude":"Val'Dagri","quantity":"density","measured":0.832000,"foretold":0.839266,"rival":null,"ok":true}
+{"part":4,"crude":"Val'Dagri","quantity":"sulfur","measured":1.970000,"foretold":2.043605,"rival":null,"ok":true}
+{"part":4,"crude":"Basrah L","quantity":"density","measured":0.878000,"foretold":0.882558,"rival":null,"ok":true}
+{"part":4,"crude":"Basrah L","quantity":"sulfur","measured":2.850000,"foretold":3.143092,"rival":null,"ok":true}
+{"part":4,"crude":"Basrah H","quantity":"density","measured":0.905000,"foretold":0.907899,"rival":null,"ok":true}
+{"part":4,"crude":"Basrah H","quantity":"sulfur","measured":3.860000,"foretold":3.822432,"rival":null,"ok":true}
+{"part":4,"crude":"Kirkuk","quantity":"density","measured":0.873000,"foretold":0.873098,"rival":null,"ok":true}
+{"part":4,"crude":"Kirkuk","quantity":"sulfur","measured":2.650000,"foretold":2.556563,"rival":null,"ok":true}
+{"part":4,"crude":"Iranian H","quantity":"density","measured":0.882000,"foretold":0.885799,"rival":null,"ok":true}
+{"part":4,"crude":"Iranian H","quantity":"sulfur","measured":2.270000,"foretold":2.362254,"rival":null,"ok":true}
+{"part":4,"crude":"KEB","quantity":"density","measured":0.876000,"foretold":0.877391,"rival":null,"ok":true}
+{"part":4,"crude":"KEB","quantity":"sulfur","measured":2.640000,"foretold":2.622379,"rival":null,"ok":true}
+{"part":4,"crude":"El Bouri","quantity":"density","measured":0.891000,"foretold":0.892385,"rival":null,"ok":true}
+{"part":4,"crude":"El Bouri","quantity":"sulfur","measured":1.760000,"foretold":1.765346,"rival":null,"ok":true}
+{"part":4,"crude":"Kazakh1","quantity":"density","measured":0.858000,"foretold":0.849733,"rival":null,"ok":true}
+{"part":4,"crude":"Kazakh1","quantity":"sulfur","measured":0.810000,"foretold":0.378053,"rival":null,"ok":true}
+{"part":4,"crude":"Kazakh2","quantity":"density","measured":0.875400,"foretold":0.867656,"rival":null,"ok":true}
+{"part":4,"crude":"Kazakh2","quantity":"sulfur","measured":0.650000,"foretold":0.881991,"rival":null,"ok":true}
+{"part":4,"crude":"CPC1","quantity":"density","measured":0.795400,"foretold":0.807100,"rival":null,"ok":true}
+{"part":4,"crude":"CPC1","quantity":"sulfur","measured":0.550000,"foretold":0.617833,"rival":null,"ok":true}
+{"part":4,"crude":"CPC2","quantity":"density","measured":0.802000,"foretold":0.809028,"rival":null,"ok":true}
+{"part":4,"crude":"CPC2","quantity":"sulfur","measured":0.600000,"foretold":0.599784,"rival":null,"ok":true}
+{"part":4,"crude":"LSCO","quantity":"density","measured":0.854000,"foretold":0.858896,"rival":null,"ok":true}
+{"part":4,"crude":"LSCO","quantity":"sulfur","measured":0.570000,"foretold":0.609197,"rival":null,"ok":true}
+{"part":4,"crude":"Rhem.","quantity":"density","measured":0.865000,"foretold":0.866612,"rival":null,"ok":true}
+{"part":4,"crude":"Rhem.","quantity":"sulfur","measured":0.750000,"foretold":0.758489,"rival":null,"ok":true}
+{"part":4,"crude":"Prinos","quantity":"density","measured":0.875000,"foretold":0.884216,"rival":null,"ok":true}
+{"part":4,"crude":"Prinos","quantity":"sulfur","measured":3.710000,"foretold":3.528290,"rival":null,"ok":true}
+{"part":4,"crude":"Azeri L","quantity":"density","measured":0.848000,"foretold":0.850378,"rival":null,"ok":true}
+{"part":4,"crude":"Azeri L","quantity":"sulfur","measured":0.200000,"foretold":0.201252,"rival":null,"ok":true}
+{"part":4,"crude":"SGC","quantity":"density","measured":0.883000,"foretold":0.887877,"rival":null,"ok":true}
+{"part":4,"crude":"SGC","quantity":"sulfur","measured":2.260000,"foretold":2.284255,"rival":null,"ok":true}
+{"part":4,"crude":"Oryx","quantity":"density","measured":0.915600,"foretold":0.918422,"rival":null,"ok":true}
+{"part":4,"crude":"Oryx","quantity":"sulfur","measured":4.209000,"foretold":4.242070,"rival":null,"ok":true}
+{"part":4,"crude":"Okwuib","quantity":"density","measured":0.868000,"foretold":0.866131,"rival":null,"ok":true}
+{"part":4,"crude":"Okwuib","quantity":"sulfur","measured":0.200000,"foretold":0.208037,"rival":null,"ok":true}
+{"part":4,"crude":"RasGharib","quantity":"density","measured":0.926000,"foretold":0.921750,"rival":null,"ok":true}
+{"part":4,"crude":"RasGharib","quantity":"sulfur","measured":3.440000,"foretold":3.449096,"rival":null,"ok":true}
+{"part":4,"crude":"Varandey","quantity":"density","measured":0.850000,"foretold":0.849517,"rival":null,"ok":true}
+{"part":4,"crude":"Varandey","quantity":"sulfur","measured":0.630000,"foretold":0.619863,"rival":null,"ok":true}
+{"part":4,"crude":"Arab L","quantity":"density","measured":0.858000,"foretold":0.856703,"rival":null,"ok":true}
+{"part":4,"crude":"Arab L","quantity":"sulfur","measured":1.890000,"foretold":2.035630,"rival":null,"ok":true}
+{"part":4,"crude":"KBT","quantity":"density","measured":0.876000,"foretold":0.871390,"rival":null,"ok":true}
+{"part":4,"crude":"KBT","quantity":"sulfur","measured":2.910000,"foretold":2.716666,"rival":null,"ok":true}
+{"part":4,"crude":"Tempa Rossa","quantity":"density","measured":0.940000,"foretold":0.931979,"rival":null,"ok":true}
+{"part":4,"crude":"Tempa Rossa","quantity":"sulfur","measured":5.350000,"foretold":5.278347,"rival":null,"ok":true}
+{"part":4,"crude":"Forties","quantity":"density","measured":0.817000,"foretold":0.822039,"rival":null,"ok":true}
+{"part":4,"crude":"Forties","quantity":"sulfur","measured":0.680000,"foretold":0.733299,"rival":null,"ok":true}
+{"part":4,"crude":"Aseng","quantity":"density","measured":0.874100,"foretold":0.866140,"rival":null,"ok":true}
+{"part":4,"crude":"Aseng","quantity":"sulfur","measured":0.258000,"foretold":0.297108,"rival":null,"ok":true}
+{"part":4,"crude":"Kuwait L","quantity":"density","measured":0.831300,"foretold":0.827514,"rival":null,"ok":true}
+Kuwait L: no sulfur for the residue
+{"part":4,"crude":"Cheleken","quantity":"density","measured":0.846900,"foretold":0.846532,"rival":null,"ok":true}
+{"part":4,"crude":"Cheleken","quantity":"sulfur","measured":0.400000,"foretold":0.396435,"rival":null,"ok":true}
+{"part":4,"crude":"Caspian H","quantity":"density","measured":0.930400,"foretold":0.948021,"rival":null,"ok":true}
+{"part":4,"crude":"Caspian H","quantity":"sulfur","measured":1.864000,"foretold":1.924597,"rival":null,"ok":true}
+{"part":4,"crude":"Kumkol","quantity":"density","measured":0.820900,"foretold":0.821146,"rival":null,"ok":true}
+{"part":4,"crude":"Kumkol","quantity":"sulfur","measured":0.220000,"foretold":0.229766,"rival":null,"ok":true}
+{"part":4,"crude":"Bonga","quantity":"density","measured":0.875000,"foretold":0.871792,"rival":null,"ok":true}
+{"part":4,"crude":"Bonga","quantity":"sulfur","measured":0.249000,"foretold":0.253640,"rival":null,"ok":true}
+{"part":4,"crude":"Forouzan","quantity":"density","measured":0.876400,"foretold":0.865680,"rival":null,"ok":true}
+{"part":4,"crude":"Forouzan","quantity":"sulfur","measured":2.390000,"foretold":2.234812,"rival":null,"ok":true}
+{"part":4,"crude":"Bozachi","quantity":"density","measured":0.906500,"foretold":0.904376,"rival":null,"ok":true}
+{"part":4,"crude":"Bozachi","quantity":"sulfur","measured":1.570000,"foretold":1.635257,"rival":null,"ok":true}
+{"part":4,"crude":"El Sharara","quantity":"density","measured":0.814000,"foretold":0.812825,"rival":null,"ok":true}
+{"part":4,"crude":"El Sharara","quantity":"sulfur","measured":0.080000,"foretold":0.129276,"rival":null,"ok":true}
+{"part":4,"crude":"Helm","quantity":"density","measured":0.935000,"foretold":0.921255,"rival":null,"ok":true}
+{"part":4,"crude":"Helm","quantity":"sulfur","measured":1.710000,"foretold":1.654612,"rival":null,"ok":true}
+density: cuts over crude from (0.985, "Helm") to (1.019, "Caspian H"), 37 crudes
+sulfur: cuts over crude from (0.467, "Kazakh1") to (1.616, "El Sharara"), 36 crudes
+ok
+test the_twins_shape_is_the_mean_of_these_crudes ... Tempa Rossa: gravity of a cut 1.056835924041106 outside [0.62, 1.044]
+Bonga: gravity of a cut 1.0447397497055557 outside [0.62, 1.044]
+Helm: gravity of a cut 1.0446575805746732 outside [0.62, 1.044]
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

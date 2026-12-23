@@ -1,0 +1,81 @@
+# command: scripts/e2e/rc_33_crude_blend.sh OUT
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+1 second ok
+    76 rows, largest difference 5.0e-07
+2 score  ok
+    measured from 1.190 to 2.820 wt% on 24 days, 6 of them with the residue; judged on the 23 that have one before them; tolerance 0.157
+    parts 1 to 3, typical miss in wt%
+       1: with the laboratory's cuts                             0.189   mean +0.119   before the residue 0.130, with it 0.298
+       2: with the crude's own sulfur, spread as in a typical crude0.188   mean +0.130   before the residue 0.157, with it 0.257
+       rival: copy of the last measurement                       0.191   mean -0.053   before the residue 0.165, with it 0.251
+       rival: the whole blend times the first day's ratio        0.160   mean -0.093   before the residue 0.159, with it 0.163
+    part 4: part 1 fails, part 2 fails
+       day measured  lab  typical  copy  ratio
+         1    1.610  1.896  1.903    nan  1.610
+         4    1.680  1.931  1.952  1.610  1.668
+         6    1.730  1.927  1.950  1.680  1.673
+         8    1.570  1.697  1.691  1.730  1.450
+        11    1.360  1.400  1.383  1.570  1.190
+        13    1.410  1.429  1.429  1.360  1.232
+        15    1.440  1.474  1.497  1.410  1.293
+        18    1.510  1.489  1.525  1.440  1.320
+        20    1.590  1.541  1.583  1.510  1.371
+        22    1.500  1.415  1.461  1.590  1.265
+        25    1.360  1.380  1.426  1.500  1.235
+        27    1.530  1.529  1.573  1.360  1.361
+        29    1.530  1.492  1.536  1.530  1.329
+        32    1.330  1.549  1.592  1.530  1.377
+        34    1.300  1.433  1.501  1.330  1.296
+        36    1.190  1.324  1.430  1.300  1.232
+        43    1.680  1.628  1.658  1.190  1.363
+        46    1.540  1.802  1.859  1.680  1.558
+        48    1.580  1.889  1.909  1.540  1.627
+        50    1.980  2.387  2.297  1.580  2.093
+        53    2.360  2.717  2.656  1.980  2.458
+        55    2.520  2.833  2.764  2.360  2.576
+        57    2.670  2.877  2.810  2.520  2.624
+        60    2.820  2.774  2.683  2.670  2.460
+    part 6: variants of part 1, and of part 2
+       the residue left out                                      0.155   mean +0.093   before the residue 0.130, with it 0.210
+          part 2                                                 0.205   mean +0.148   before the residue 0.157, with it 0.303
+       tables 1 and 11 instead of S8 and S10                     0.204   mean +0.138   before the residue 0.137, with it 0.327
+       the authors' own calculation                              0.174   mean +0.119   before the residue 0.138, with it 0.249
+       one factor set on the first measurement                   0.198   mean -0.156   before the residue 0.190, with it 0.218   factor 0.849
+          part 2                                                 0.203   mean -0.152   before the residue 0.173, with it 0.270   factor 0.846
+       the feed of 1 days before                                 0.160   mean +0.108   before the residue 0.139, with it 0.210
+       the feed of 2 days before                                 0.163   mean +0.089   before the residue 0.166, with it 0.155
+       the feed of 3 days before                                 0.176   mean +0.078   before the residue 0.189, with it 0.131
+       the mean feed of 2 days                                   0.171   mean +0.114   before the residue 0.132, with it 0.250
+       the mean feed of 3 days                                   0.160   mean +0.106   before the residue 0.139, with it 0.209
+       the mean feed of 5 days                                   0.151   mean +0.091   before the residue 0.156, with it 0.137
+       the mean feed of 7 days                                   0.154   mean +0.075   before the residue 0.172, with it 0.079
+       rival: the ratio with the mean feed of 2 days             0.148   mean -0.098   before the residue 0.158, with it 0.117
+       rival: the ratio with the mean feed of 3 days             0.151   mean -0.107   before the residue 0.161, with it 0.116
+       rival: the ratio with the mean feed of 5 days             0.169   mean -0.125   before the residue 0.171, with it 0.164
+       rival: the ratio with the mean feed of 7 days             0.196   mean -0.143   before the residue 0.176, with it 0.243
+       rival: the ratio with the residue left out                0.170   mean -0.117   before the residue 0.159, with it 0.197
+       gas oil from 350 to 540 °C                                0.173   mean +0.098   before the residue 0.120, with it 0.272
+       gas oil from 370 to 540 °C                                0.188   mean +0.119   before the residue 0.130, with it 0.297
+       gas oil from 360 to 520 °C                                0.167   mean +0.083   before the residue 0.113, with it 0.265
+       gas oil from 360 to 550 °C                                0.238   mean +0.161   before the residue 0.140, with it 0.402
+    each feed's gas oil, wt% sulfur: laboratory, typical spread, table 11
+       Urals       1.990  2.028  2.000
+       LSCO        0.789  0.663  0.830
+       KEBCO       2.093  2.125  2.112
+       NSJ         0.934  0.986  0.950
+       CPC         1.023  0.646  1.025
+       BTV         0.789  0.885  0.800
+       BSP         0.402  0.500  0.410
+       Helm        1.506  2.087  1.462
+       Basrah Med  3.646  3.876  3.701
+       Arab Light  2.480  2.241  2.540
+       Es Sider    0.512  0.471  0.520
+       Kirkuk AR   3.088  2.329  3.164
+3 test   ok
+    running 2 tests
+    verdict with_the_cuts 0.1887 0.1599 0.1908
+    verdict with_the_whole 0.1880 0.1599 0.1908
+    ok
+    test the_tables_agree_with_one_another ... ok
+    test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit: 0

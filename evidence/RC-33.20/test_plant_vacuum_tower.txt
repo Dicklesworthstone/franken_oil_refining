@@ -1,0 +1,35 @@
+# command: cargo test -p forl-unitops --test plant_vacuum_tower
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.68s
+     Running tests/plant_vacuum_tower.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/46176258faf9052e/out/plant_vacuum_tower-46176258faf9052e)
+
+running 7 tests
+test a_second_solver_finds_the_same_flash_and_the_same_towers ... flash: 4.2e-9 K, 1.0e-10 of the yield
+after: 4.0e-7 K, 5.8e-7 of a flow
+little-steam: 4.8e-7 K, 2.0e-6 of a flow
+ok
+test a_vacuum_tower_that_cannot_be_is_refused ... ok
+test an_equilibrium_flash_makes_too_much_gas_oil_after_the_rebuild ... plant 31; rivals: as before 25, without a mixture 29.83 (1009 °F)
+by the rule: 42.41 vol% go up after, 691.0 °F are needed before
+Watson's factor 11.8: 42.35 vol% go up after, 691.1 °F are needed before
+Watson's factor 12.2: 42.46 vol% go up after, 690.9 °F are needed before
+a narrower light end: 42.81 vol% go up after, 688.0 °F are needed before
+cuts of 7.5 K: 42.38 vol% go up after, 691.1 °F are needed before
+seen afterwards, cuts up to 680 °C: 35.48 vol% go up after, 693.2 °F are needed before
+ok
+test every_cut_and_all_heat_balance_on_every_stage ... residue of the crude tower 326.1 t/h, Watson's factor 11.87: 66.8% of it goes up
+after the rebuild: left on a stage 6.0e-17 of the feed, 1.0e-15 of its heat
+  light 394 °F, heavy 570 °F, overflash 11.0 wt% of the feed, 80 and 141 Btu for each lb of gas oil
+little steam: left on a stage 4.5e-17 of the feed, 1.1e-15 of its heat
+  light 401 °F, heavy 570 °F, overflash 8.1 wt% of the feed, 73 and 141 Btu for each lb of gas oil
+behind the crude tower: left on a stage 5.6e-17 of the feed, 1.2e-15 of its heat
+  light 348 °F, heavy 531 °F, overflash 18.6 wt% of the feed, 117 and 141 Btu for each lb of gas oil
+ok
+test the_four_printed_cuts_lie_on_one_curve ... ok
+test the_heavy_molar_mass_is_the_printed_one ... ok
+test what_the_flash_makes_too_much_falls_back_as_overflash ... overflash 10.98 wt%, light 95% 837 °F, heavy 5% 803 °F
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+

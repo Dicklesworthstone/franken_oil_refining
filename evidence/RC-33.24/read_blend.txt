@@ -1,0 +1,4 @@
+# command: python3 -I scripts/plant/read_blend.py --papers PAPERS
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954
+535 bars of 76 days, largest shares within 0.056 of table 2, crudes add up to 99.86 to 100.03%; 24 marks, the first 19 within 0.0026 wt% of their days, 5 of the last 5 between the sums without and with the residue; 0 failures
+# exit: 0

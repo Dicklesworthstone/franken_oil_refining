@@ -1,0 +1,32 @@
+# command: python3 scripts/plant/cracker_runs_reference.py --score
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu
+part 1: with full burn the plant's air leaves 1.56 to 4.94% oxygen in the dry flue gas of the 35 runs
+part 2: the regenerator alone, 1.5 MW lost: the bed is missed by 2.7 K, -5.0 to -0.0, mean -2.4
+part 2: the regenerator alone, 0.0 MW lost: the bed is missed by 1.1 K, -2.3 to +2.2, mean +0.0
+part 2: the regenerator alone, 5.0 MW lost: the bed is missed by 8.2 K, -12.4 to -5.3, mean -8.0
+part 3: activity 0.518 to 1.475, extra coke 1.48 to 1.79. The run that set them:
+   bed: foretold minus plant +270.62 on average, +165.80 to +350.30
+   gasoline: foretold minus plant +9.58 on average, +7.94 to +10.66
+   gas: foretold minus plant -9.54 on average, -10.60 to -7.88
+   catalyst to oil 2.06 to 3.14, by the plant 7.3 to 9.8
+parts 4 to 7: typical miss of the model / of a copy of the run that set it; conversion, gasoline, gas and coke in wt%, bed in K
+   judged, all pairs (1190): conversion 5.515 / 2.711, gasoline 9.666 / 1.858, gas 9.632 / 1.597, coke 0.164 / 0.286, bed 270.955 / 13.062
+   the same catalyst (722): conversion 5.644 / 2.681, gasoline 9.587 / 1.873, gas 9.505 / 1.507, coke 0.167 / 0.286, bed 257.163 / 11.831
+   set by the run before (34): conversion 3.103 / 2.303, gasoline 9.675 / 1.384, gas 9.589 / 1.294, coke 0.114 / 0.159, bed 273.306 / 7.384
+   coke's hydrogen of the day (1190): conversion 6.238 / 2.711, gasoline 9.601 / 1.858, gas 9.660 / 1.597, coke 0.174 / 0.286, bed 268.019 / 13.062
+   the feed's quality, judged by itself (1190): conversion 4.875 / 2.711, gasoline 9.631 / 1.858, gas 9.568 / 1.597, coke 0.184 / 0.286, bed 272.046 / 13.062
+part 8: the runs of the other paper, foretold by each of the 35
+   2018-09 (35): conversion 7.259 / 2.172, gasoline 3.932 / 2.789, gas 9.035 / 3.581, coke 0.672 / 0.906, bed 292.074 / 10.187
+   2018-09, the feed's quality (35): conversion 7.205 / 2.172, gasoline 3.677 / 2.789, gas 9.101 / 3.581, coke 0.664 / 0.906, bed 290.578 / 10.187
+   2022-09 (35): conversion 3.801 / 2.223, gasoline 8.980 / 1.347, gas 9.144 / 1.344, coke 0.113 / 0.225, bed 234.306 / 10.599
+   2022-09, the feed's quality (35): conversion 3.353 / 2.223, gasoline 8.568 / 1.347, gas 9.538 / 1.344, coke 0.125 / 0.225, bed 227.059 / 10.599
+seen after the verdict: a riser that agrees with the plant's catalyst and with part 2 takes up as much heat as
+   1.80 to 2.37 times the published heats (mean 2.09), activity 0.181 to 0.434, extra coke 1.49 to 1.80
+   gasoline: +9.58 on average, +7.94 to +10.66
+   gas: -9.54 on average, -10.60 to -7.88
+   heat that cracking takes, the published heats: 246 kJ/kg of oil, 231 to 268; the plant's own balance 531, 451 to 607; they go together by 0.45
+   heat that cracking takes, agreeing with the plant's catalyst: 514 kJ/kg of oil, 423 to 599; the plant's own balance 531, 451 to 607; they go together by 0.96
+   the published heats with the plant's own yields: 289, or 302 if all gas comes from gasoline
+   2018-09: 355 with the bed of part 2 (+8.3 K), 292 with the plant's bed; the plant's own balance 309
+   2022-09: 481 with the bed of part 2 (-5.7 K), 536 with the plant's bed; the plant's own balance 412.2
+# exit: 0

@@ -1,0 +1,54 @@
+# command: scripts/e2e/rc_33_crude_tower.sh OUT
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-math v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling smallvec v1.16.6
+   Compiling fs-qty v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `release` profile [optimized] target(s) in 39.93s
+435 rows, largest difference 0.0e+00 of the value
+tray_1_temperature            plant    130  tower   133.7  guess    83.6
+tray_2_temperature            plant    140  tower   145.0  guess    83.2
+tray_4_temperature            plant    155  tower   155.9  guess    82.5
+tray_12_temperature           plant    199  tower   194.3  guess   179.2
+tray_14_temperature           plant    225  tower   215.0  guess   196.0
+tray_20_temperature           plant    249  tower   246.8  guess   246.5
+tray_25_temperature           plant    280  tower   279.4  guess   278.6
+tray_42_temperature           plant    329  tower   348.8  guess   359.0
+kerosene_temperature          plant    170  tower   158.0  guess   179.2
+light_diesel_temperature      plant    232  tower   246.8  guess   246.5
+diesel_temperature            plant    260  tower   268.7  guess   278.6
+gas_oil_temperature           plant    307  tower   312.8  guess   345.1
+naphtha_d86_95_percent        plant    153  tower   153.5  guess   143.7
+kerosene_d86_95_percent       plant    224  tower   218.1  guess   204.5
+light_diesel_d86_95_percent   plant    268  tower   259.6  guess   234.9
+diesel_d86_95_percent         plant    323  tower   309.5  guess   292.2
+gas_oil_d86_95_percent        plant    378  tower   351.5  guess   311.3
+as printed                  tower  temperatures   9.3 K  95% points  14.1 K
+as printed                  guess  temperatures  35.2 K  95% points  37.3 K
+efficiency 0.7              tower  temperatures   9.4 K  95% points  11.0 K
+efficiency 0.5              tower  temperatures  10.4 K  95% points   9.5 K
+diesel steam 0.8 t/h        tower  temperatures   9.1 K  95% points  14.2 K
+light diesel steam 0.1 t/h  tower  temperatures   8.6 K  95% points  14.1 K
+pressures absolute          tower  temperatures   7.9 K  95% points  19.3 K
+pumparounds +10%            tower  temperatures   9.2 K  95% points  14.0 K
+pumparounds -10%            tower  temperatures   9.4 K  95% points  14.1 K
+cuts of 30 K                tower  temperatures   9.2 K  95% points  13.9 K
+cuts of 7.5 K               tower  temperatures   9.2 K  95% points  14.9 K
+the chart's merged dots     tower  temperatures   9.4 K  95% points  16.6 K
+17 quantities and 61 stages solved twice: within 4.9e-07 K and 1.8e-08 of a flow
+# exit: 0

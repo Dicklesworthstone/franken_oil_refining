@@ -1,0 +1,22 @@
+# command: scripts/e2e/rc_33_vacuum_tower.sh OUT
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `release` profile [optimized] target(s) in 1.40s
+78 rows, largest difference 0.0e+00 of the value
+part 1  by the rule  rule                          42.41 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  by the rule  rule                          691.0 F needed before the rebuild (690 to 750)
+part 1  by the rule  rule, Watson's factor 11.8    42.35 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  by the rule  rule, Watson's factor 11.8    691.1 F needed before the rebuild (690 to 750)
+part 1  by the rule  rule, Watson's factor 12.2    42.46 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  by the rule  rule, Watson's factor 12.2    690.9 F needed before the rebuild (690 to 750)
+part 1  by the rule  rule, narrower light end      42.81 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  by the rule  rule, narrower light end      688.0 F needed before the rebuild (690 to 750)
+part 1  seen afterwards  spread                        35.48 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  seen afterwards  spread                        693.2 F needed before the rebuild (690 to 750)
+part 1  seen afterwards  watson-12.2                   35.52 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  seen afterwards  watson-12.2                   693.1 F needed before the rebuild (690 to 750)
+part 1  seen afterwards  narrow                        35.66 vol% (plant 31, as before 25, without a mixture 29.83)
+part 2  seen afterwards  narrow                        690.2 F needed before the rebuild (690 to 750)
+part 1 fails, part 2 holds
+78 numbers solved twice: within 4.8e-07 K and 2.0e-06 of a flow or yield
+# exit: 0

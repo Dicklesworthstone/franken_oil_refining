@@ -1,0 +1,55 @@
+# command: cargo test -p forl-unitops --test plant_crude_tower
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.91s
+     Running tests/plant_crude_tower.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/83978cf0d8675bd1/out/plant_crude_tower-83978cf0d8675bd1)
+
+running 10 tests
+test a_crude_that_cannot_be_is_refused ... ok
+test a_second_solver_finds_the_same_towers ... as_printed: temperatures within 4.9e-7 K, flows within 1.8e-8
+four_strippers: temperatures within 4.9e-7 K, flows within 1.2e-8
+ok
+test a_tower_that_cannot_be_is_refused ... ok
+test every_cut_and_all_heat_balance_on_every_stage ... left on a stage: 1.4e-16 of the crude, 7.9e-16 of its heat
+left on a stage: 3.7e-16 of the crude, 7.7e-14 of its heat
+ok
+test more_steam_leaves_less_light_oil_in_the_residue ... oil that boils below 350 °C in the residue, kg/h: [23442, 22223, 21379, 20573, 19988]
+ok
+test the_cuts_have_the_crudes_mass_and_volume ... ok
+test the_laws_are_the_printed_ones ... ok
+test the_tower_comes_nearer_to_the_plant_than_a_guess_without_one ... tray_1_temperature: plant 130, tower 133.7 (+3.7), guess 83.6 (-46.4)
+tray_2_temperature: plant 140, tower 145.0 (+5.0), guess 83.2 (-56.8)
+tray_4_temperature: plant 155, tower 155.9 (+0.9), guess 82.5 (-72.5)
+tray_12_temperature: plant 199, tower 194.3 (-4.7), guess 179.2 (-19.8)
+tray_14_temperature: plant 225, tower 215.0 (-10.0), guess 196.0 (-29.0)
+tray_20_temperature: plant 249, tower 246.8 (-2.2), guess 246.5 (-2.5)
+tray_25_temperature: plant 280, tower 279.4 (-0.6), guess 278.6 (-1.4)
+tray_42_temperature: plant 329, tower 348.8 (+19.8), guess 359.0 (+30.0)
+kerosene_temperature: plant 170, tower 158.0 (-12.0), guess 179.2 (+9.2)
+light_diesel_temperature: plant 232, tower 246.8 (+14.8), guess 246.5 (+14.5)
+diesel_temperature: plant 260, tower 268.7 (+8.7), guess 278.6 (+18.6)
+gas_oil_temperature: plant 307, tower 312.8 (+5.8), guess 345.1 (+38.1)
+naphtha_d86_95_percent: plant 153, tower 153.5 (+0.5), guess 143.7 (-9.3)
+kerosene_d86_95_percent: plant 224, tower 218.1 (-5.9), guess 204.5 (-19.5)
+light_diesel_d86_95_percent: plant 268, tower 259.6 (-8.4), guess 234.9 (-33.1)
+diesel_d86_95_percent: plant 323, tower 309.5 (-13.5), guess 292.2 (-30.8)
+gas_oil_d86_95_percent: plant 378, tower 351.5 (-26.5), guess 311.3 (-66.7)
+temperatures: 9.26 K against 35.19 K
+95% points: 14.08 K against 37.32 K
+temperatures from tray 12 down: 10.48 K against 21.68 K
+residue 326.1 t/h (plant 332), gas 42.4 t/h, condenser 121.3 GJ/h
+ok
+test twice_the_crude_in_twice_the_tower_separates_alike ... ok
+test what_the_print_leaves_open_does_not_decide ... efficiency 0.7: temperatures 9.4 K, 95% points 11.0 K
+efficiency 0.5: temperatures 10.4 K, 95% points 9.5 K
+0.8 t/h to the diesel: temperatures 9.1 K, 95% points 14.2 K
+0.1 t/h to the light diesel: temperatures 8.6 K, 95% points 14.1 K
+cuts of 30 K: temperatures 9.2 K, 95% points 13.9 K
+cuts of 7.5 K: temperatures 9.2 K, 95% points 14.9 K
+the chart's merged dots: temperatures 9.4 K, 95% points 16.6 K
+pumparounds times 0.9: temperatures 9.4 K, 95% points 14.1 K
+pumparounds times 1.1: temperatures 9.2 K, 95% points 14.0 K
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.48s
+

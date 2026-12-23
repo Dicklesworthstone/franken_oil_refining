@@ -1,0 +1,164 @@
+# command: cargo test -p forl-unitops --test plant_cracker_runs
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.44s
+     Running tests/plant_cracker_runs.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/3ffba0a4e36de41c/out/plant_cracker_runs-3ffba0a4e36de41c)
+
+running 4 tests
+test the_plants_air_burns_all_its_coke ... oxygen left in the dry flue gas: 1.56 to 4.94%
+ok
+test the_plants_riser_takes_twice_the_published_heat ... heat factor 2.09; gasoline +9.58 wt%, gas -9.54
+cracking takes 514 kJ/kg of oil, by the plant's own balance 531
+ok
+test the_regenerator_alone_finds_the_plants_bed ... number alone 1 bed_k 959.15 958.24 - 958.22
+number alone 2 bed_k 973.15 972.03 - 972.01
+number alone 3 bed_k 968.15 966.11 - 966.09
+number alone 4 bed_k 960.15 958.82 - 958.79
+number alone 5 bed_k 954.15 951.41 - 951.38
+number alone 6 bed_k 958.15 956.86 - 956.83
+number alone 7 bed_k 966.15 964.96 - 964.93
+number alone 8 bed_k 966.15 964.92 - 964.89
+number alone 9 bed_k 969.15 967.69 - 967.67
+number alone 10 bed_k 976.15 973.19 - 973.17
+number alone 11 bed_k 983.15 981.72 - 981.70
+number alone 12 bed_k 986.15 986.12 - 986.11
+number alone 13 bed_k 983.15 981.92 - 981.90
+number alone 14 bed_k 982.15 978.73 - 978.71
+number alone 15 bed_k 984.15 981.86 - 981.84
+number alone 16 bed_k 986.15 982.89 - 982.88
+number alone 17 bed_k 976.15 973.49 - 973.47
+number alone 18 bed_k 976.15 973.09 - 973.07
+number alone 19 bed_k 983.15 978.19 - 978.17
+number alone 20 bed_k 977.15 972.88 - 972.86
+number alone 21 bed_k 990.15 986.13 - 986.12
+number alone 22 bed_k 971.15 966.26 - 966.23
+number alone 23 bed_k 963.15 960.75 - 960.72
+number alone 24 bed_k 973.15 970.28 - 970.26
+number alone 25 bed_k 978.15 973.60 - 973.58
+number alone 26 bed_k 964.15 963.70 - 963.68
+number alone 27 bed_k 970.15 969.16 - 969.14
+number alone 28 bed_k 971.15 968.06 - 968.03
+number alone 29 bed_k 972.15 969.02 - 969.00
+number alone 30 bed_k 967.15 964.50 - 964.48
+number alone 31 bed_k 960.15 958.95 - 958.92
+number alone 32 bed_k 961.15 959.48 - 959.45
+number alone 33 bed_k 970.15 967.28 - 967.25
+number alone 34 bed_k 965.15 962.11 - 962.09
+number alone 35 bed_k 965.15 964.07 - 964.05
+verdict regenerator bed_k 2.65 12.00
+ok
+test the_riser_does_not_follow_the_plant ... number own 1 bed_k 959.15 - - 1284.25
+number own 1 gasoline 45.68 56.31 - 56.31
+number own 1 gas 28.07 17.47 - 17.47
+number own 2 bed_k 973.15 - - 1280.35
+number own 2 gasoline 42.51 52.85 - 52.85
+number own 2 gas 23.77 13.49 - 13.49
+number own 3 bed_k 968.15 - - 1304.92
+number own 3 gasoline 43.14 53.74 - 53.74
+number own 3 gas 24.80 14.21 - 14.21
+number own 4 bed_k 960.15 - - 1289.36
+number own 4 gasoline 44.56 54.68 - 54.68
+number own 4 gas 25.22 15.11 - 15.11
+number own 5 bed_k 954.15 - - 1304.45
+number own 5 gasoline 44.52 54.64 - 54.64
+number own 5 gas 25.15 15.09 - 15.09
+number own 6 bed_k 958.15 - - 1293.47
+number own 6 gasoline 43.78 53.58 - 53.58
+number own 6 gas 23.83 14.06 - 14.06
+number own 7 bed_k 966.15 - - 1313.56
+number own 7 gasoline 43.43 54.09 - 54.09
+number own 7 gas 25.10 14.52 - 14.52
+number own 8 bed_k 966.15 - - 1293.18
+number own 8 gasoline 44.59 54.22 - 54.22
+number own 8 gas 24.21 14.62 - 14.62
+number own 9 bed_k 969.15 - - 1300.70
+number own 9 gasoline 44.46 54.04 - 54.04
+number own 9 gas 24.01 14.48 - 14.48
+number own 10 bed_k 976.15 1243.60 - 1243.61
+number own 10 gasoline 43.35 53.06 - 53.06
+number own 10 gas 23.41 13.71 - 13.71
+number own 11 bed_k 983.15 1221.52 - 1221.54
+number own 11 gasoline 45.69 54.86 - 54.86
+number own 11 gas 24.27 15.18 - 15.18
+number own 12 bed_k 986.15 1241.09 - 1241.10
+number own 12 gasoline 46.15 54.61 - 54.61
+number own 12 gas 23.38 14.99 - 14.99
+number own 13 bed_k 983.15 1218.21 - 1218.22
+number own 13 gasoline 46.45 54.71 - 54.71
+number own 13 gas 23.25 15.04 - 15.04
+number own 14 bed_k 982.15 1209.00 - 1209.02
+number own 14 gasoline 46.48 54.75 - 54.75
+number own 14 gas 23.39 15.15 - 15.15
+number own 15 bed_k 984.15 1201.25 - 1201.28
+number own 15 gasoline 44.11 53.69 - 53.69
+number own 15 gas 23.75 14.20 - 14.20
+number own 16 bed_k 986.15 1179.90 - 1179.93
+number own 16 gasoline 44.25 53.32 - 53.32
+number own 16 gas 22.90 13.91 - 13.91
+number own 17 bed_k 976.15 1211.69 - 1211.71
+number own 17 gasoline 44.51 54.30 - 54.30
+number own 17 gas 24.49 14.73 - 14.73
+number own 18 bed_k 976.15 1214.86 - 1214.88
+number own 18 gasoline 44.57 54.83 - 54.83
+number own 18 gas 25.61 15.38 - 15.38
+number own 19 bed_k 983.15 1174.51 - 1174.54
+number own 19 gasoline 43.48 53.97 - 53.97
+number own 19 gas 24.97 14.51 - 14.51
+number own 20 bed_k 977.15 1179.31 - 1179.34
+number own 20 gasoline 43.66 53.19 - 53.19
+number own 20 gas 23.27 13.80 - 13.80
+number own 21 bed_k 990.15 1155.93 - 1155.95
+number own 21 gasoline 41.66 52.23 - 52.23
+number own 21 gas 23.75 13.21 - 13.21
+number own 22 bed_k 971.15 1208.08 - 1208.10
+number own 22 gasoline 44.34 54.35 - 54.35
+number own 22 gas 25.01 15.03 - 15.03
+number own 23 bed_k 963.15 1214.85 - 1214.88
+number own 23 gasoline 44.98 54.89 - 54.89
+number own 23 gas 25.39 15.50 - 15.50
+number own 24 bed_k 973.15 1221.56 - 1221.57
+number own 24 gasoline 43.14 52.70 - 52.70
+number own 24 gas 23.07 13.55 - 13.55
+number own 25 bed_k 978.15 1212.55 - 1212.57
+number own 25 gasoline 45.51 53.45 - 53.45
+number own 25 gas 21.95 14.07 - 14.07
+number own 26 bed_k 964.15 1245.73 - 1245.74
+number own 26 gasoline 47.35 55.52 - 55.52
+number own 26 gas 24.29 16.20 - 16.20
+number own 27 bed_k 970.15 - - 1262.86
+number own 27 gasoline 45.84 54.91 - 54.91
+number own 27 gas 24.44 15.45 - 15.45
+number own 28 bed_k 971.15 1235.50 - 1235.52
+number own 28 gasoline 44.69 54.70 - 54.70
+number own 28 gas 25.35 15.36 - 15.36
+number own 29 bed_k 972.15 - - 1252.51
+number own 29 gasoline 43.41 53.49 - 53.49
+number own 29 gas 24.19 14.15 - 14.15
+number own 30 bed_k 967.15 - - 1262.46
+number own 30 gasoline 44.93 54.24 - 54.24
+number own 30 gas 24.06 14.77 - 14.77
+number own 31 bed_k 960.15 - - 1261.49
+number own 31 gasoline 45.79 55.18 - 55.18
+number own 31 gas 25.09 15.71 - 15.71
+number own 32 bed_k 961.15 1244.06 - 1244.08
+number own 32 gasoline 46.68 55.82 - 55.82
+number own 32 gas 25.65 16.58 - 16.58
+number own 33 bed_k 970.15 - - 1259.23
+number own 33 gasoline 45.14 54.76 - 54.76
+number own 33 gas 24.82 15.29 - 15.29
+number own 34 bed_k 965.15 1239.51 - 1239.53
+number own 34 gasoline 46.02 55.76 - 55.76
+number own 34 gas 26.39 16.68 - 16.68
+number own 35 bed_k 965.15 1245.99 - 1246.00
+number own 35 gasoline 46.70 55.55 - 55.55
+number own 35 gas 24.87 16.11 - 16.11
+the coupled card finds 728 beds and refuses 497 above 1250 K
+verdict pairs conversion 5.516 2.711
+verdict pairs gasoline 9.666 1.858
+verdict pairs gas 9.632 1.597
+verdict pairs coke 0.164 0.286
+verdict pairs bed_k 270.955 13.062
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.36s
+

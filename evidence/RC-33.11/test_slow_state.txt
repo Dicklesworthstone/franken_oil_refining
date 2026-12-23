@@ -1,0 +1,49 @@
+# command: cargo test -p forl-unitops --test slow_state
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.76s
+     Running tests/slow_state.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/4cb8efaff72e7fbe/out/slow_state-4cb8efaff72e7fbe)
+
+running 9 tests
+test a_fill_cools_as_the_plant_saw ... mean over the 30 pairs: 50.2 °F, copy 51.8
+own fill (3.746601323330316, 9.198738924924296, 15.432009125323278) °F; other fills (12.432162872730576, 42.36257915267183, 106.37246777660901), copy (11.932099563781732, 49.54291069366027, 106.71574391813046), better in 21 of 30
+ok
+test a_second_solver_finds_the_same_outlets_and_deposits ... E05-P1 day 50: 1.4258, daily 1.4264, halved 1.4261
+E05-P1 day 100: 2.7634, daily 2.7659, halved 2.7647
+E05-P1 day 150: 4.1103, daily 4.1138, halved 4.1121
+E05-P1 day 200: 5.0526, daily 5.0566, halved 5.0546
+E05-P1 day 250: 5.8735, daily 5.8778, halved 5.8757
+E05-P1 day 300: 6.8433, daily 6.8478, halved 6.8455
+E05-P3 day 50: 3.2560, daily 3.2592, halved 3.2576
+E05-P3 day 100: 4.5729, daily 4.5771, halved 4.5750
+E05-P3 day 150: 6.0288, daily 6.0337, halved 6.0312
+E05-P3 day 200: 7.2458, daily 7.2511, halved 7.2484
+E05-P3 day 250: 8.2467, daily 8.2523, halved 8.2495
+E05-P3 day 300: 9.8524, daily 9.8586, halved 9.8555
+E02-P2 day 50: 3.0785, daily 3.0804, halved 3.0794
+E02-P2 day 100: 3.8764, daily 3.8786, halved 3.8775
+E02-P2 day 150: 4.5520, daily 4.5545, halved 4.5532
+E02-P2 day 200: 5.5368, daily 5.5398, halved 5.5383
+E02-P2 day 250: 6.2375, daily 6.2407, halved 6.2391
+ok
+test a_slab_follows_the_exact_series ... slab: [0.3367532370103845, 0.17464426994115456, 0.09361336337804005] K
+ok
+test a_wall_outside_what_is_known_is_refused_and_left_as_it_was ... ok
+test an_exchange_outside_what_is_known_is_refused ... ok
+test frankensim_finds_the_same_wall ... ok
+test the_bed_creeps_as_set_and_misses_how_fast_a_severe_run_ages ... creep 1.10 °F a month, then 1.04 (plant 1.1, then 5.6); step 10.6 °F (plant about 14)
+ok
+test the_deposit_grows_as_the_plant_saw_about_as_well_as_a_copy_of_its_last_growth ... E05-P1: deposit model 0.65, copy 0.00, published 4.78; outlet model 2.5, copy 1.3, clean 16.6
+E05-P3: deposit model 0.90, copy 1.10, published 6.13; outlet model 3.1, copy 1.8, clean 22.3
+E02-P2: deposit model 0.58, copy 0.62, published 5.15; outlet model 1.1, copy 1.2, clean 16.5
+ok
+test the_drums_wall_is_the_exact_solution_of_its_equations ... fill 1: largest miss 0.588 K in steps of 600 s, 0.294 K in steps of 300 s
+fill 2: largest miss 1.004 K in steps of 600 s, 0.504 K in steps of 300 s
+fill 3: largest miss 1.159 K in steps of 600 s, 0.581 K in steps of 300 s
+fill 4: largest miss 0.764 K in steps of 600 s, 0.382 K in steps of 300 s
+fill 5: largest miss 1.276 K in steps of 600 s, 0.638 K in steps of 300 s
+fill 6: largest miss 1.281 K in steps of 600 s, 0.639 K in steps of 300 s
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

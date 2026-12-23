@@ -1,0 +1,23 @@
+# command: cargo test -p forl-unitops --test plant_smr
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.34s
+     Running tests/plant_smr.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/7be781e48417d121/out/plant_smr-7be781e48417d121)
+
+running 4 tests
+test the_burners_release_more_heat_than_the_gas_takes_up ... gas takes up 86.8 MW, fuel releases 173.0 MW: 50%
+ok
+test the_card_s_straight_line_follows_the_data ... ok
+test the_plant_leaves_a_little_short_of_equilibrium ... CH4: equilibrium 8.43, plant 10.31
+H2: equilibrium 70.96, plant 72.23
+CO: equilibrium 9.67, plant 9.18
+CO2: equilibrium 10.66, plant 10.63
+approach to equilibrium that gives the plant's methane: 20.5 K
+ok
+test two_solvers_agree_on_the_equilibrium_outlet ... dry mol%          ["CH4", "H2", "CO", "CO2", "N2"]
+  FrankenSim Gibbs [8.437, 70.950, 9.682, 10.658, 0.273]
+  FORL card        [8.428, 70.958, 9.668, 10.663, 0.283]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+

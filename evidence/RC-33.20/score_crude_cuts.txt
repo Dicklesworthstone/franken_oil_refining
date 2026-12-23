@@ -1,0 +1,125 @@
+# command: python3 scripts/plant/crude_cuts_reference.py --score
+# revision: 2d5e0a97c532ba0fa4ce3ccb1525cade3c4f7954; host: x86_64-unknown-linux-gnu
+end 900 °C; left out []; refused before ['Basrah H', 'Prinos', 'Oryx', 'Okwuib', 'RasGharib', 'Tempa Rossa', 'Caspian H', 'Bonga', 'Helm'], now ['Tempa Rossa', 'Bonga', 'Helm']; slips [('Prinos', (240, 260)), ('Prinos', (260, 280))]
+accepted by the twin: 28 crudes, 584 cuts: one factor 0.01396, typical crude 0.01307, typical shape 0.01080 g/cm3
+   one beats typical crude in 7, shape beats one in 25, shape beats typical crude in 16
+all: 37 crudes, 765 cuts: one factor 0.01625, typical crude 0.01488, typical shape 0.01268 g/cm3
+   one beats typical crude in 11, shape beats one in 33, shape beats typical crude in 22
+
+crude, factor, sum of yields, RMS one / typical / shape, light end and residue one factor minus measured
+Urals        11.813   99.00  0.0100 0.0046 0.0041  ['+0.004', '-0.014'] 
+Arab M       11.741   99.00  0.0088 0.0065 0.0067  ['+0.029', '-0.042'] 
+Arab H       11.677   99.00  0.0177 0.0132 0.0142  ['+0.055', '-0.047'] 
+Val'Dagri    11.887   99.00  0.0133 0.0141 0.0168  ['+0.035', '-0.076'] 
+Basrah L     11.749   99.00  0.0094 0.0076 0.0076  ['+0.032', '-0.064'] 
+Basrah H     11.522   99.00  0.0171 0.0153 0.0139  ['+0.040', '-0.063'] refused
+Kirkuk       11.703   99.00  0.0113 0.0065 0.0080  ['+0.036', '-0.062'] 
+Iranian H    11.691   99.00  0.0083 0.0050 0.0044  ['+0.029', '-0.057'] 
+KEB          11.744   99.00  0.0089 0.0061 0.0060  ['+0.031', '-0.048'] 
+El Bouri     11.656   99.00  0.0139 0.0081 0.0073  ['+0.028', '-0.054'] 
+Kazakh1      11.870   99.00  0.0166 0.0126 0.0106  ['+0.020', '-0.012'] 
+Kazakh2      11.921   99.00  0.0170 0.0180 0.0110  ['+0.014', '-0.000'] 
+CPC1         12.146   99.00  0.0178 0.0143 0.0144  ['+0.012', '-0.001'] 
+CPC2         12.048   99.00  0.0145 0.0138 0.0104  ['+0.018', '-0.018'] 
+LSCO         11.922   99.00  0.0122 0.0080 0.0094  ['-0.000', '-0.019'] 
+Rhem.        11.738   99.00  0.0130 0.0072 0.0080  ['-0.001', '-0.051'] 
+Prinos       11.605   99.00  0.0086 0.0203 0.0110  ['+0.039', '-0.108'] refused
+Azeri L      11.902   99.00  0.0151 0.0125 0.0127  ['-0.011', '+0.009'] 
+SGC          11.644   99.00  0.0098 0.0106 0.0083  ['+0.018', '-0.053'] 
+Oryx         11.504  100.00  0.0261 0.0136 0.0199  ['+0.054', '-0.080'] refused
+Okwuib       11.596  100.00  0.0114 0.0181 0.0094  ['+0.038', '+0.025'] refused
+RasGharib    11.487   99.00  0.0260 0.0054 0.0148  ['+0.048', '-0.048'] refused
+Varandey     11.938   99.00  0.0176 0.0171 0.0126  ['+0.021', '-0.018'] 
+Arab L       11.856   99.00  0.0081 0.0106 0.0079  ['+0.047', '-0.050'] 
+KBT          11.645   99.00  0.0162 0.0119 0.0146  ['+0.057', '-0.070'] 
+Tempa Rossa  11.143   99.00  0.0393 0.0329 0.0352  ['+0.084', '-0.078'] refused
+Forties      11.991   99.00  0.0112 0.0083 0.0121  ['+0.033', '-0.022'] 
+Aseng        11.775  100.00  0.0252 0.0200 0.0200  ['+0.022', '+0.001'] 
+Kuwait L     11.956   99.00  0.0094 0.0151 0.0103  ['+0.036', '-0.013'] 
+Cheleken     12.059   99.00  0.0128 0.0213 0.0097  ['+0.006', '-0.012'] 
+Caspian H    11.612  100.00  0.0178 0.0199 0.0152  ['-', '-0.079'] refused
+Kumkol       12.222   99.00  0.0181 0.0329 0.0147  ['+0.019', '-0.012'] 
+Bonga        11.497   99.00  0.0096 0.0240 0.0042  ['+0.055', '+0.008'] refused
+Forouzan     11.654   99.00  0.0178 0.0056 0.0115  ['+0.031', '-0.023'] 
+Bozachi      11.768   99.62  0.0121 0.0067 0.0063  ['+0.017', '-0.020'] 
+El Sharara   11.968   99.00  0.0089 0.0081 0.0041  ['+0.038', '-0.013'] 
+Helm         11.397   99.00  0.0221 0.0148 0.0131  ['+0.014', '-0.000'] refused
+
+by cut: mean and RMS of one factor minus measured, RMS with the shape
+70-100: +0.0131 0.0240 0.0195 (30)
+70-110: +0.0026 0.0209 0.0197 (6)
+100-110: +0.0075 0.0190 0.0164 (30)
+110-130: +0.0054 0.0179 0.0158 (36)
+130-150: +0.0034 0.0164 0.0148 (37)
+150-170: +0.0024 0.0161 0.0146 (37)
+170-180: +0.0019 0.0158 0.0145 (37)
+180-200: -0.0006 0.0155 0.0143 (37)
+200-220: +0.0019 0.0150 0.0138 (37)
+220-240: +0.0028 0.0146 0.0130 (37)
+240-260: -0.0006 0.0130 0.0115 (36)
+260-280: -0.0055 0.0127 0.0099 (36)
+280-300: +0.0014 0.0086 0.0068 (37)
+300-320: +0.0055 0.0108 0.0078 (37)
+320-340: +0.0002 0.0097 0.0081 (37)
+340-360: -0.0015 0.0096 0.0081 (37)
+380-390: +0.0065 0.0121 0.0091 (37)
+390-430: +0.0101 0.0148 0.0101 (37)
+430-470: +0.0126 0.0165 0.0102 (37)
+470-490: +0.0149 0.0192 0.0121 (37)
+490-540: +0.0184 0.0228 0.0135 (37)
+540-550: +0.0211 0.0255 0.0145 (36)
+
+sulfur: factor of the typical error, typical distribution and rival 'as in the crude'
+naphtha: 2.95 against 17.51 (214 cuts)
+middle distillate: 1.62 against 3.35 (333 cuts)
+gas oil: 1.40 against 1.50 (220 cuts)
+
+closure: density and sulfur of the whole crude from its cuts, over the printed ones
+Urals        0.9990 0.937
+Arab M       0.9994 0.944
+Arab H       0.9969 0.987
+Val'Dagri    1.0087 1.037
+Basrah L     1.0052 1.103
+Basrah H     1.0032 0.990
+Kirkuk       1.0001 0.965
+Iranian H    1.0043 1.041
+KEB          1.0016 0.993
+El Bouri     1.0016 1.003
+Kazakh1      0.9904 0.467
+Kazakh2      0.9912 1.357
+CPC1         1.0147 1.123
+CPC2         1.0088 1.000
+LSCO         1.0057 1.069
+Rhem.        1.0019 1.011
+Prinos       1.0105 0.951
+Azeri L      1.0028 1.006
+SGC          1.0055 1.011
+Oryx         1.0031 1.008
+Okwuib       0.9978 1.040
+RasGharib    0.9954 1.003
+Varandey     0.9994 0.984
+Arab L       0.9985 1.077
+KBT          0.9947 0.934
+Tempa Rossa  0.9915 0.987
+Forties      1.0062 1.078
+Aseng        0.9909 1.152
+Kuwait L     0.9954 nan
+Cheleken     0.9996 0.991
+Caspian H    1.0189 1.033
+Kumkol       1.0003 1.044
+Bonga        0.9963 1.019
+Forouzan     0.9878 0.935
+Bozachi      0.9977 1.042
+El Sharara   0.9986 1.616
+Helm         0.9853 0.968
+end 750 °C; left out []; refused before ['Basrah H', 'Prinos', 'Oryx', 'Okwuib', 'RasGharib', 'Tempa Rossa', 'Caspian H', 'Bonga', 'Helm'], now ['Tempa Rossa', 'Bonga', 'Helm']; slips [('Prinos', (240, 260)), ('Prinos', (260, 280))]
+accepted by the twin: 28 crudes, 584 cuts: one factor 0.01402, typical crude 0.01307, typical shape 0.01080 g/cm3
+   one beats typical crude in 7, shape beats one in 25, shape beats typical crude in 16
+all: 37 crudes, 765 cuts: one factor 0.01635, typical crude 0.01488, typical shape 0.01268 g/cm3
+   one beats typical crude in 11, shape beats one in 33, shape beats typical crude in 22
+end 1100 °C; left out []; refused before ['Basrah H', 'Prinos', 'Oryx', 'Okwuib', 'RasGharib', 'Tempa Rossa', 'Caspian H', 'Bonga', 'Helm'], now ['Tempa Rossa', 'Bonga', 'Helm']; slips [('Prinos', (240, 260)), ('Prinos', (260, 280))]
+accepted by the twin: 28 crudes, 584 cuts: one factor 0.01393, typical crude 0.01307, typical shape 0.01080 g/cm3
+   one beats typical crude in 7, shape beats one in 25, shape beats typical crude in 16
+all: 37 crudes, 765 cuts: one factor 0.01620, typical crude 0.01488, typical shape 0.01268 g/cm3
+   one beats typical crude in 11, shape beats one in 33, shape beats typical crude in 22
+# exit: 0
