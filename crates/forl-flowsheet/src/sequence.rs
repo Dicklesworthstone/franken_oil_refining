@@ -18,9 +18,9 @@ pub use transition::{
 };
 
 use crate::network::{
-    AtomicWeights, ComponentLayout, Digest32, ElementInventory, Encoder, EnergyReferenceMismatch,
-    EnthalpyReferenceId, FlowEnthalpyPort, InventoryError, SimTimeNs, StoredEnergyPort,
-    StreamInventory, UnitId, UnitKernel,
+    AtomicWeights, ComponentLayout, Digest32, DigestEncoder, ElementInventory,
+    EnergyReferenceMismatch, EnthalpyReferenceId, Fields, FlowEnthalpyPort, InventoryError,
+    SimTimeNs, StoredEnergyPort, StreamInventory, UnitId, UnitKernel,
 };
 use crate::{FlowsheetGraph, FlowsheetResult, FlowsheetState, Port, RunError, StepContext};
 use std::collections::BTreeMap;
@@ -219,14 +219,14 @@ fn empty(raw: &ElementInventory) -> bool {
     raw.ash_ug == 0 && raw.atoms_nmol.iter().all(|amount| *amount == 0)
 }
 
-fn encode_material(bytes: &mut Encoder, material: &ElementInventory) {
+fn encode_material(bytes: &mut impl Fields, material: &ElementInventory) {
     for value in material.atoms_nmol {
         bytes.field(&value.to_le_bytes());
     }
     bytes.field(&material.ash_ug.to_le_bytes());
 }
 
-fn encode_totals(bytes: &mut Encoder, totals: &SequenceTotals) {
+fn encode_totals(bytes: &mut impl Fields, totals: &SequenceTotals) {
     let material = &totals.material;
     for group in [
         &material.inflows,
@@ -258,7 +258,7 @@ fn state_digest(
     state: &FlowsheetState,
     reference: EnthalpyReferenceId,
 ) -> Result<Digest32, SequenceError> {
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.flowsheet.sequence-state.provisional.v1");
     bytes.field(&(state.holdups.len() as u64).to_le_bytes());
     for (unit, holdups) in &state.holdups {
         bytes.field(unit.as_str().as_bytes());
@@ -284,10 +284,7 @@ fn state_digest(
                 .to_le_bytes(),
         );
     }
-    Ok(Digest32::of(
-        "forl.flowsheet.sequence-state.provisional.v1",
-        &bytes.into_bytes(),
-    ))
+    Ok(bytes.digest())
 }
 
 impl FlowsheetSequence {
@@ -377,7 +374,7 @@ impl FlowsheetSequence {
             weights: weights.digest(),
             reference: graph.reference,
         };
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.flowsheet.sequence-open.provisional.v1");
         for digest in [
             pins.graph,
             pins.kernels,
@@ -399,10 +396,7 @@ impl FlowsheetSequence {
             pins,
             maximum_cumulative_abs_residual_j: max_cumulative_abs_residual_j,
             totals,
-            digest: Digest32::of(
-                "forl.flowsheet.sequence-open.provisional.v1",
-                &bytes.into_bytes(),
-            ),
+            digest: bytes.digest(),
         })
     }
 
@@ -564,7 +558,7 @@ impl FlowsheetSequence {
             .steps
             .checked_add(1)
             .ok_or(SequenceError::ArithmeticOverflow)?;
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.flowsheet.sequence-interval.provisional.v1");
         bytes.field(self.digest.as_bytes());
         bytes.field(&start.0.to_le_bytes());
         bytes.field(&end.0.to_le_bytes());
@@ -573,10 +567,7 @@ impl FlowsheetSequence {
         bytes.field(state_digest(&self.state, self.pins.reference)?.as_bytes());
         bytes.field(state_digest(&result.state, self.pins.reference)?.as_bytes());
         encode_totals(&mut bytes, &totals);
-        let history_digest = Digest32::of(
-            "forl.flowsheet.sequence-interval.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        let history_digest = bytes.digest();
         // No fallible operation follows publication of the complete checkpoint.
         self.state = result.state.clone();
         self.end = end;

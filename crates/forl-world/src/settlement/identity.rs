@@ -3,14 +3,14 @@ use super::{
     SettlementReceipt,
 };
 use forl_flowsheet::network::{
-    Digest32, Encoder, EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort,
+    Digest32, DigestEncoder, EnergyReferenceMismatch, EnthalpyReferenceId, Fields, FlowEnthalpyPort,
     ProcessStream,
 };
 use forl_flowsheet::{FlowsheetSequence, Port};
 use forl_tankage::{ReferenceKind, TankFarm};
 use std::collections::BTreeMap;
 
-pub(super) fn port(bytes: &mut Encoder, port: &Port) {
+pub(super) fn port(bytes: &mut impl Fields, port: &Port) {
     bytes.field(port.unit.as_str().as_bytes());
     bytes.field(&(port.index as u64).to_le_bytes());
 }
@@ -19,13 +19,10 @@ pub(super) fn port(bytes: &mut Encoder, port: &Port) {
 /// totals and accepted history. Reuse that identity instead of reimplementing
 /// stored-energy projection or process checkpoint serialization here.
 pub(super) fn state(farm: &TankFarm<'_>, process: &FlowsheetSequence) -> Digest32 {
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.world.operational-checkpoint.provisional.v1");
     bytes.field(farm.digest().as_bytes());
     bytes.field(process.digest().as_bytes());
-    Digest32::of(
-        "forl.world.operational-checkpoint.provisional.v1",
-        &bytes.into_bytes(),
-    )
+    bytes.digest()
 }
 
 pub(super) fn operation(
@@ -33,7 +30,7 @@ pub(super) fn operation(
     context: &SettlementContext<'_>,
     reference: EnthalpyReferenceId,
 ) -> Result<Digest32, EnergyReferenceMismatch> {
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.world.interval-operation.provisional.v1");
     bytes.field(&operation.start.0.to_le_bytes());
     bytes.field(&operation.end.0.to_le_bytes());
     bytes.field(operation.enthalpy_model.as_bytes());
@@ -80,20 +77,14 @@ pub(super) fn operation(
             }
         }
     }
-    Ok(Digest32::of(
-        "forl.world.interval-operation.provisional.v1",
-        &bytes.into_bytes(),
-    ))
+    Ok(bytes.digest())
 }
 
 pub(super) fn rundown_input(operation: Digest32, product: &Port) -> ReferenceKind {
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.world.rundown-input.provisional.v1");
     bytes.field(operation.as_bytes());
     port(&mut bytes, product);
-    let digest = Digest32::of(
-        "forl.world.rundown-input.provisional.v1",
-        &bytes.into_bytes(),
-    );
+    let digest = bytes.digest();
     // Fixed ASCII prefix plus 64 hexadecimal digits meets the ReferenceKind
     // grammar and its 128-byte limit. No caller-controlled text is interpolated.
     ReferenceKind::parse(&format!("rundown-{digest}"))
@@ -107,7 +98,7 @@ pub(super) fn receipt(
     rundowns: &[RundownReceipt],
     exports: &BTreeMap<Port, ProcessStream>,
 ) -> Result<Digest32, EnergyReferenceMismatch> {
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.world.interval-settlement.provisional.v1");
     bytes.field(&receipt.start.0.to_le_bytes());
     bytes.field(&receipt.end.0.to_le_bytes());
     bytes.field(&receipt.sequence.to_le_bytes());
@@ -155,8 +146,5 @@ pub(super) fn receipt(
         bytes.field(stream.inventory.digest().as_bytes());
         bytes.field(&stream.flow_enthalpy_on(reference)?.to_le_bytes());
     }
-    Ok(Digest32::of(
-        "forl.world.interval-settlement.provisional.v1",
-        &bytes.into_bytes(),
-    ))
+    Ok(bytes.digest())
 }

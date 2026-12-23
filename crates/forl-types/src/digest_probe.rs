@@ -40,6 +40,11 @@ pub fn probe_digests<T>(
     work()
 }
 
+/// Whether anybody looks. Only then does a digest encoder keep the bytes for the report.
+pub(crate) fn watched() -> bool {
+    PROBE.with_borrow(Option::is_some)
+}
+
 pub(crate) fn note(record: HashedRecord<'_>) {
     // The probe is taken out while it runs, so it may make digests of its own.
     if let Some(mut probe) = PROBE.take() {

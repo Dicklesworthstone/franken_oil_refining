@@ -169,12 +169,12 @@ impl StreamInventory {
         let mut children = vec![(BTreeMap::new(), BTreeMap::new()); recipients.len()];
         let mut receipts = Vec::new();
         let mut allocate = |kind: &[u8], key: &[u8], column: u8, total: i128| {
-            let mut e = Encoder::new();
+            let mut e = DigestEncoder::new("forl.stream-apportionment.provisional.v1");
             e.field(self.layout_digest().as_bytes());
             e.field(kind);
             e.field(key);
             e.field(&[column]);
-            let id = Digest32::of("forl.stream-apportionment.provisional.v1", &e.into_bytes());
+            let id = e.digest();
             let split = allocate_checked(kernel, id, total, recipients)?;
             receipts.push(split.receipt);
             Ok(split.amounts)

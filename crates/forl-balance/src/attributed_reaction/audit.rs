@@ -5,7 +5,7 @@ use crate::ReactionExtent;
 use crate::closure::StepMaterials;
 use forl_basis::{ComponentIx, ComponentLayout};
 use forl_stream::{BULK_ELEMENTS, MaterialAmount, StreamInventory, TraceAccount};
-use forl_types::{Digest32, Encoder};
+use forl_types::DigestEncoder;
 use std::collections::BTreeMap;
 
 impl AttributedReactionCard {
@@ -26,7 +26,7 @@ impl AttributedReactionCard {
         let changes = self.changes(extents)?;
         let mut net = BTreeMap::new();
         let mut atoms = [0i128; 119];
-        let mut record = Encoder::new();
+        let mut record = DigestEncoder::new("forl.attributed-reaction-replay.provisional.v1");
         record.field(self.digest.as_bytes());
         for (&coordinate, &change) in self.coordinates.iter().zip(&changes) {
             let grain = if matches!(coordinate, ReactionCoordinate::Species(_)) {
@@ -89,10 +89,7 @@ impl AttributedReactionCard {
             });
         }
         Ok(AttributedReactionReceipt {
-            digest: Digest32::of(
-                "forl.attributed-reaction-replay.provisional.v1",
-                &record.into_bytes(),
-            ),
+            digest: record.digest(),
         })
     }
 }

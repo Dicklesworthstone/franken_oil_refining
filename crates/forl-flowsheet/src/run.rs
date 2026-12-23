@@ -1,5 +1,5 @@
 use crate::network::{
-    AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyReferenceMismatch,
+    AtomicWeights, ComponentIx, ComponentLayout, Digest32, DigestEncoder, EnergyReferenceMismatch,
     EnthalpyReferenceId, FlowEnthalpyPort, HostScope, InventoryError, KernelOutput, PassportId,
     ProcessHoldup, ProcessStream, RecipientWeight, SimTimeNs, Stop, StoredEnergyPort,
     StreamInventory, TotalEnthalpy, UnitId, UnitKernel, UnitUtilityDemand, UtilityBalanceError,
@@ -804,7 +804,7 @@ impl FlowsheetGraph {
         })
         .map_err(RunError::PlantEnergy)?;
         let kernels = self.kernel_digest();
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.flowsheet.step.provisional.v1");
         bytes.field(self.digest().as_bytes());
         bytes.field(kernels.as_bytes());
         bytes.field(&HostScope::OneHost.encode());
@@ -881,7 +881,7 @@ impl FlowsheetGraph {
             bytes.field(b"evaluated-rate-envelopes-v1");
             bytes.field(rates.digest().as_bytes());
         }
-        let digest = Digest32::of("forl.flowsheet.step.provisional.v1", &bytes.into_bytes());
+        let digest = bytes.digest();
         let holdups = outputs
             .iter()
             .filter(|(_, o)| !o.closing_holdup.is_empty())

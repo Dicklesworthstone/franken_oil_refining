@@ -8,7 +8,7 @@ use crate::{
 };
 use forl_stream::SplitError;
 use forl_stream::origin::OriginSplitError;
-use forl_types::Encoder;
+use forl_types::DigestEncoder;
 use std::collections::BTreeMap;
 
 /// Pure in-memory physical state. Cloning stages a larger process transaction;
@@ -86,13 +86,10 @@ impl<'a> TankFarm<'a> {
                 contents = TankContents::tracked(contents.into_inventory(), retained);
             }
             let spec = AdmittedSpec::new(spec);
-            let mut quality = Encoder::new();
+            let mut quality = DigestEncoder::new("forl.tankage.quality-genesis.provisional.v1");
             quality.field(spec.digest().as_bytes());
             quality.field(contents.digest().as_bytes());
-            let quality_history = Digest32::of(
-                "forl.tankage.quality-genesis.provisional.v1",
-                &quality.into_bytes(),
-            );
+            let quality_history = quality.digest();
             let availability_history = Digest32::of(
                 "forl.tankage.availability-genesis.provisional.v1",
                 quality_history.as_bytes(),
@@ -114,7 +111,7 @@ impl<'a> TankFarm<'a> {
                 .seal(),
             );
         }
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.farm-configuration.provisional.v1");
         bytes.field(layout.digest().as_bytes());
         bytes.field(weights.digest().as_bytes());
         bytes.field(farm.segregation.digest().as_bytes());
@@ -123,10 +120,7 @@ impl<'a> TankFarm<'a> {
         for tank in tanks.values() {
             bytes.field(tank.parts().spec.digest().as_bytes());
         }
-        let configuration = Digest32::of(
-            "forl.tankage.farm-configuration.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        let configuration = bytes.digest();
         farm.stock = FarmStock::empty(configuration);
         farm.stock.put(tanks.into_values());
         Ok(farm)
@@ -290,15 +284,12 @@ impl<'a> TankFarm<'a> {
             .checked_add(1)
             .ok_or_else(|| TankError::GenerationOverflow(tank.spec().id.clone()))?;
         result.last_changed_at = Some(at);
-        let mut quality = Encoder::new();
+        let mut quality = DigestEncoder::new("forl.tankage.quality-generation.provisional.v1");
         quality.field(tank.quality_history_digest().as_bytes());
         quality.field(&result.generation.to_le_bytes());
         quality.field(&at.0.to_le_bytes());
         quality.field(result.contents.digest().as_bytes());
-        result.quality_history = Digest32::of(
-            "forl.tankage.quality-generation.provisional.v1",
-            &quality.into_bytes(),
-        );
+        result.quality_history = quality.digest();
         // Keep the old release so callers receive StaleGeneration, not a
         // misleading missing-release diagnosis. A fill never refreshes it.
         Ok(result.seal())
@@ -332,17 +323,14 @@ impl<'a> TankFarm<'a> {
         let received =
             StreamInventory::mix(self.layout, &inventories).map_err(TankError::Inventory)?;
         let moved_mass_fg = self.mass(&received)?;
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.receive-request.provisional.v1");
         bytes.field(id.as_str().as_bytes());
         bytes.field(&at.0.to_le_bytes());
         bytes.field(&(inputs.len() as u64).to_le_bytes());
         for input in &inputs {
             input.encode(&mut bytes);
         }
-        let request_digest = Digest32::of(
-            "forl.tankage.receive-request.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        let request_digest = bytes.digest();
         let before_farm_digest = self.digest();
         self.stock.put([updated]);
         Ok(MovementReceipt {
@@ -566,7 +554,7 @@ impl<'a> TankFarm<'a> {
         let tank = self.get(id)?;
         let input_digests = vec![tank.inventory().digest()];
         let drawn = self.prepare_draw(tank, at, fraction, effective_spec, allocator)?;
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.withdraw-request.provisional.v1");
         bytes.field(id.as_str().as_bytes());
         bytes.field(&at.0.to_le_bytes());
         fraction.encode(&mut bytes);
@@ -577,10 +565,7 @@ impl<'a> TankFarm<'a> {
                 bytes.field(spec.as_bytes());
             }
         }
-        let request_digest = Digest32::of(
-            "forl.tankage.withdraw-request.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        let request_digest = bytes.digest();
         let before_farm_digest = self.digest();
         self.stock.put([drawn.remaining]);
         Ok(Withdrawal {
@@ -630,15 +615,12 @@ impl<'a> TankFarm<'a> {
             &[(&source_tank.spec().segregation, &drawn.moved)],
         )?;
         let input_digests = vec![source_tank.inventory().digest()];
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.transfer-request.provisional.v1");
         bytes.field(source.as_str().as_bytes());
         bytes.field(destination.as_str().as_bytes());
         bytes.field(&at.0.to_le_bytes());
         fraction.encode(&mut bytes);
-        let request_digest = Digest32::of(
-            "forl.tankage.transfer-request.provisional.v1",
-            &bytes.into_bytes(),
-        );
+        let request_digest = bytes.digest();
         let before_farm_digest = self.digest();
         self.stock.put([drawn.remaining, received]);
         Ok(Withdrawal {

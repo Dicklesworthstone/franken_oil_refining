@@ -18,7 +18,7 @@ pub use transfer::{SplitError, StreamSplit};
 pub use forl_basis::{
     ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, RecipientWeight,
 };
-use forl_types::{Digest32, Encoder};
+use forl_types::{Digest32, DigestEncoder, Encoder, Fields};
 use std::collections::BTreeMap;
 
 /// Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in that order.

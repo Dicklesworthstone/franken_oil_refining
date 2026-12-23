@@ -20,7 +20,7 @@ use forl_stream::{
     BULK_ELEMENTS, ComponentIx, ComponentLayout, ExactApportioner, InventoryError, MaterialAmount,
     RecipientWeight, StreamInventory,
 };
-use forl_types::{Digest32, Encoder, Rung};
+use forl_types::{Digest32, DigestEncoder, Fields, Rung};
 use std::collections::BTreeMap;
 
 /// A characterized input to every mode's delta-base law. Bounds are inclusive.
@@ -255,7 +255,7 @@ impl L0ConversionCard {
             return Err(LayoutMismatch);
         }
         let fractions = self.evaluate_mode(mode, inputs)?;
-        let mut request = Encoder::new();
+        let mut request = DigestEncoder::new("forl.l0-conversion.request.provisional.v1");
         request.field(self.reactions.digest().as_bytes());
         request.field(self.configuration_digest().as_bytes());
         request.field(feed.digest().as_bytes());
@@ -265,10 +265,7 @@ impl L0ConversionCard {
             request.field(name.as_bytes());
             request.field(&value.to_bits().to_le_bytes());
         }
-        let request_digest = Digest32::of(
-            "forl.l0-conversion.request.provisional.v1",
-            &request.into_bytes(),
-        );
+        let request_digest = request.digest();
         let mut extents = Vec::with_capacity(self.channels.len());
         let mut evaluations = Vec::with_capacity(self.channels.len());
         let mut receipts = Vec::with_capacity(self.channels.len());
@@ -293,18 +290,11 @@ impl L0ConversionCard {
                     weight: reacted,
                 },
             ];
-            let mut column = Encoder::new();
+            let mut column = DigestEncoder::new("forl.l0-conversion.extent.provisional.v1");
             column.field(request_digest.as_bytes());
             column.field(&channel.reaction.to_le_bytes());
             let split = IntegerApportioner
-                .apportion(
-                    Digest32::of(
-                        "forl.l0-conversion.extent.provisional.v1",
-                        &column.into_bytes(),
-                    ),
-                    i128::from(maximum),
-                    &recipients,
-                )
+                .apportion(column.digest(), i128::from(maximum), &recipients)
                 .map_err(Apportionment)?;
             // The lower-index retained extent wins exact remainder ties.
             let extent = ReactionExtent(i64::try_from(split.amounts[1]).map_err(|_| Overflow)?);

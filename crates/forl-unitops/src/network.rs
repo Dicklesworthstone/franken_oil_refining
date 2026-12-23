@@ -48,8 +48,9 @@ pub use forl_thermo_bridge::{
     FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy, TotalEnthalpy,
 };
 pub use forl_types::{
-    DependencyRef, Digest32, Encoder, HostScope, PassportId, ReferenceKind, Rung, SimDurationNs,
-    SimTimeNs, SpeciesToken, Stop, UnitCardId, UnitCardRef, UnitId, WorkMeter, WorkUnits,
+    DependencyRef, Digest32, DigestEncoder, Encoder, Fields, HostScope, PassportId, ReferenceKind,
+    Rung, SimDurationNs, SimTimeNs, SpeciesToken, Stop, UnitCardId, UnitCardRef, UnitId, WorkMeter,
+    WorkUnits,
 };
 
 use forl_balance::energy::EnergyError;
@@ -562,16 +563,13 @@ impl UnitKernel for ExactSplitter {
             .inventory
             .split(&IntegerApportioner, &self.recipients)
             .map_err(NetworkKernelError::Split)?;
-        let mut energy_column = Encoder::new();
+        let mut energy_column = DigestEncoder::new("forl.network.split-enthalpy.provisional.v1");
         energy_column.field(&self.spec.card.unit_card().encode());
         energy_column.field(feed.inventory.digest().as_bytes());
         energy_column.field(reference.0.as_bytes());
         let energy = IntegerApportioner
             .apportion(
-                Digest32::of(
-                    "forl.network.split-enthalpy.provisional.v1",
-                    &energy_column.into_bytes(),
-                ),
+                energy_column.digest(),
                 i128::from(total_j),
                 &self.recipients,
             )

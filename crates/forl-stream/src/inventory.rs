@@ -113,10 +113,11 @@ impl StreamInventory {
     /// at each call and stop on a difference. A release build does the same with
     /// `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true`.
     pub fn digest(&self) -> Digest32 {
-        let digest = *self
-            .0
-            .digest
-            .get_or_init(|| Digest32::of(SCHEMA, &self.canonical_bytes()));
+        let digest = *self.0.digest.get_or_init(|| {
+            let mut record = DigestEncoder::new(SCHEMA);
+            self.write(&mut record);
+            record.digest()
+        });
         if cfg!(debug_assertions)
             && let Err(stale) = digest.verify(SCHEMA, &self.canonical_bytes())
         {
@@ -126,7 +127,12 @@ impl StreamInventory {
     }
 
     fn canonical_bytes(&self) -> Vec<u8> {
-        let mut e = Encoder::new();
+        let mut bytes = Encoder::new();
+        self.write(&mut bytes);
+        bytes.into_bytes()
+    }
+
+    fn write(&self, e: &mut impl Fields) {
         e.field(self.0.layout.as_bytes());
         e.field(&(self.0.rows.len() as u64).to_le_bytes());
         for (&ix, row) in &self.0.rows {
@@ -151,7 +157,6 @@ impl StreamInventory {
             trace.field(&nmol.to_le_bytes());
             e.field(&trace.into_bytes());
         }
-        e.into_bytes()
     }
 
     pub fn layout_digest(&self) -> Digest32 {

@@ -7,7 +7,7 @@ use crate::molecular_balance::{
 };
 use forl_basis::ComponentLayout;
 use forl_stream::AtomicWeights;
-use forl_types::{Digest32, Encoder, Rung};
+use forl_types::{Digest32, DigestEncoder, Rung};
 
 pub struct UnitStep<'a> {
     pub key: &'a ScheduledStep,
@@ -113,7 +113,7 @@ pub fn audit_unit_step(step: UnitStep<'_>) -> Result<UnitStepReceipt, UnitStepEr
     )
     .map_err(UnitStepError::Molecular)?;
     let energy = audit_energy(step.card, e).map_err(UnitStepError::Energy)?;
-    let mut bytes = Encoder::new();
+    let mut bytes = DigestEncoder::new("forl.unit-closure.provisional.v1");
     let rung = match step.rung {
         Rung::L0 => 0,
         Rung::L1 => 1,
@@ -125,7 +125,7 @@ pub fn audit_unit_step(step: UnitStep<'_>) -> Result<UnitStepReceipt, UnitStepEr
     bytes.field(energy.digest.as_bytes());
     Ok(UnitStepReceipt {
         key: step.key.clone(),
-        digest: Digest32::of("forl.unit-closure.provisional.v1", &bytes.into_bytes()),
+        digest: bytes.digest(),
         molecular,
         energy,
     })

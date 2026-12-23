@@ -12,7 +12,7 @@ use crate::energy::{EnergyCard, EnergyError, EnergyReceipt, EnergyRole, EnergySt
 use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
-use forl_types::{Digest32, Encoder, SimTimeNs, UnitId};
+use forl_types::{Digest32, DigestEncoder, Fields, SimTimeNs, UnitId};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Index within the inlet, outlet or sink list named by its context.
@@ -312,7 +312,7 @@ fn account_port(
     Ok(reading.joules)
 }
 
-fn encode_port(body: &mut Encoder, port: &EnergyPort) {
+fn encode_port(body: &mut impl Fields, port: &EnergyPort) {
     body.field(port.unit.as_str().as_bytes());
     body.field(&(port.index as u64).to_le_bytes());
 }
@@ -366,7 +366,7 @@ pub fn audit_plant_energy(
         units.insert(id, captured);
     }
     let mut used = BTreeSet::new();
-    let mut body = Encoder::new();
+    let mut body = DigestEncoder::new("forl.balance.plant-energy.provisional.v1");
     body.field(&step.step.0.to_le_bytes());
     body.field(step.reference.0.as_bytes());
     body.field(&budget.max_abs_residual_j.to_le_bytes());
@@ -488,9 +488,6 @@ pub fn audit_plant_energy(
         residual_j: residual,
         cumulative_abs_residual_j: absolute,
         budget,
-        digest: Digest32::of(
-            "forl.balance.plant-energy.provisional.v1",
-            &body.into_bytes(),
-        ),
+        digest: body.digest(),
     })
 }

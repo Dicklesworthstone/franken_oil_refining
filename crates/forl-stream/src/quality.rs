@@ -4,7 +4,7 @@
 //! specifications or product-release authority. No volume mixing rule is used.
 
 use crate::{AtomicWeights, ComponentLayout, ElementInventory, InventoryError, StreamInventory};
-use forl_types::{Digest32, Encoder, PassportId};
+use forl_types::{Digest32, DigestEncoder, PassportId};
 use std::collections::BTreeSet;
 
 /// Maximum mass of one represented element divided by complete stream mass.
@@ -121,7 +121,7 @@ impl ElementQualitySpec {
             limit.maximum_denominator /= divisor;
         }
         limits.sort_by(|a, b| a.passport.cmp(&b.passport));
-        let mut encoded = Encoder::new();
+        let mut encoded = DigestEncoder::new("forl.stream.element-quality-spec.provisional.v1");
         encoded.field(&(limits.len() as u64).to_le_bytes());
         for limit in &limits {
             encoded.field(limit.passport.as_str().as_bytes());
@@ -131,10 +131,7 @@ impl ElementQualitySpec {
         }
         Ok(Self {
             limits,
-            digest: Digest32::of(
-                "forl.stream.element-quality-spec.provisional.v1",
-                &encoded.into_bytes(),
-            ),
+            digest: encoded.digest(),
         })
     }
 
@@ -193,7 +190,7 @@ impl ElementQualitySpec {
                 passed: actual <= maximum,
             });
         }
-        let mut encoded = Encoder::new();
+        let mut encoded = DigestEncoder::new("forl.stream.element-quality-report.provisional.v1");
         encoded.field(layout.digest().as_bytes());
         encoded.field(weights.digest().as_bytes());
         encoded.field(inventory.digest().as_bytes());
@@ -211,10 +208,7 @@ impl ElementQualitySpec {
             checks,
             inventory: inventory.digest(),
             specification: self.digest,
-            digest: Digest32::of(
-                "forl.stream.element-quality-report.provisional.v1",
-                &encoded.into_bytes(),
-            ),
+            digest: encoded.digest(),
         })
     }
 }

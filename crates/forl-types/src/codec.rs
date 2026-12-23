@@ -16,6 +16,24 @@ pub(crate) fn length_prefix(mut length: u64, bytes: &mut [u8; 10]) -> &[u8] {
     }
 }
 
+/// The one definition of a field: its length, then its bytes.
+pub(crate) fn write_field(value: &[u8], mut put: impl FnMut(&[u8])) {
+    put(length_prefix(value.len() as u64, &mut [0; 10]));
+    put(value);
+}
+
+/// Takes the fields of a record. An [`Encoder`] keeps their bytes, a [`DigestEncoder`](crate::DigestEncoder) digests them
+/// as they come.
+pub trait Fields {
+    fn field(&mut self, value: &[u8]);
+}
+
+impl Fields for Encoder {
+    fn field(&mut self, value: &[u8]) {
+        Encoder::field(self, value);
+    }
+}
+
 pub struct Encoder {
     bytes: Vec<u8>,
 }
@@ -35,9 +53,7 @@ impl Encoder {
     }
 
     pub fn field(&mut self, value: &[u8]) {
-        self.bytes
-            .extend_from_slice(length_prefix(value.len() as u64, &mut [0; 10]));
-        self.bytes.extend_from_slice(value);
+        write_field(value, |bytes| self.bytes.extend_from_slice(bytes));
     }
 
     pub fn into_bytes(self) -> Vec<u8> {

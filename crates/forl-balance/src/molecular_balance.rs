@@ -5,7 +5,7 @@ use crate::trace::{TraceReaction, TraceReactionError};
 use crate::{ReactionError, ReactionExtent, StoichMatrix};
 use forl_basis::{ComponentIx, ComponentLayout};
 use forl_stream::{AtomicWeights, BULK_ELEMENTS, MaterialAmount, TraceAccount};
-use forl_types::{Digest32, Encoder, SimTimeNs, UnitCardRef, UnitId};
+use forl_types::{Digest32, DigestEncoder, SimTimeNs, UnitCardRef, UnitId};
 use std::collections::BTreeMap;
 
 /// Declare the whole-µmol and trace-nmol extents governing this unit step.
@@ -150,7 +150,7 @@ pub fn audit_molecular_step(
             }
         }
     }
-    let mut receipt = Encoder::new();
+    let mut receipt = DigestEncoder::new("forl.molecular-closure.provisional.v2");
     receipt.field(material.digest.as_bytes());
     let (whole_reactions, trace_extents): (_, &[(TraceReaction, i64)]) = match model {
         MolecularModel::Transfer => (None, &[]),
@@ -168,10 +168,7 @@ pub fn audit_molecular_step(
             receipt.field(replay.digest().as_bytes());
             return Ok(MolecularClosure {
                 material,
-                digest: Digest32::of(
-                    "forl.molecular-closure.provisional.v2",
-                    &receipt.into_bytes(),
-                ),
+                digest: receipt.digest(),
             });
         }
         MolecularModel::Reactions { matrix, extents } => (Some((matrix, extents)), &[]),
@@ -251,9 +248,6 @@ pub fn audit_molecular_step(
     }
     Ok(MolecularClosure {
         material,
-        digest: Digest32::of(
-            "forl.molecular-closure.provisional.v2",
-            &receipt.into_bytes(),
-        ),
+        digest: receipt.digest(),
     })
 }

@@ -6,7 +6,7 @@
 use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
-use forl_types::{Digest32, Encoder, UnitCardRef};
+use forl_types::{Digest32, DigestEncoder, Fields, UnitCardRef};
 
 /// The unit model supplies its numerical tolerance with its versioned card.
 /// There is no default relative accuracy allowance or inferred band.
@@ -135,7 +135,7 @@ fn read_role(
     role: EnergyRole,
     reference: EnthalpyReferenceId,
     readings: impl ExactSizeIterator<Item = Result<i64, EnergyReferenceMismatch>>,
-    body: &mut Encoder,
+    body: &mut impl Fields,
 ) -> Result<EnergyTotal, EnergyError> {
     let count = readings.len();
     body.field(role.tag());
@@ -169,7 +169,7 @@ pub fn audit_energy(
     step: &EnergyStep<'_>,
 ) -> Result<EnergyReceipt, EnergyError> {
     let reference = card.reference;
-    let mut body = Encoder::new();
+    let mut body = DigestEncoder::new("forl.balance.unit-energy.provisional.v1");
     body.field(&card.card.encode());
     body.field(reference.0.as_bytes());
     body.field(&card.max_abs_residual_j.to_le_bytes());
@@ -226,10 +226,7 @@ pub fn audit_energy(
     body.field(&step.heat_into_unit_j.to_le_bytes());
     body.field(&step.shaft_work_by_unit_j.to_le_bytes());
     body.field(&residual_j.to_le_bytes());
-    let digest = Digest32::of(
-        "forl.balance.unit-energy.provisional.v1",
-        &body.into_bytes(),
-    );
+    let digest = body.digest();
     Ok(EnergyReceipt {
         card: card.card.clone(),
         reference,

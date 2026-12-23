@@ -4,7 +4,7 @@ use forl_basis::ComponentLayout;
 use forl_stream::{
     AtomicWeights, ElementInventory, InventoryError, MaterialAmount, StreamInventory,
 };
-use forl_types::{Digest32, Encoder, SimTimeNs, UnitCardRef, UnitId};
+use forl_types::{Digest32, DigestEncoder, SimTimeNs, UnitCardRef, UnitId};
 
 #[derive(Default)]
 pub struct StepMaterials<'a> {
@@ -74,7 +74,7 @@ pub fn audit_material_step(
     let mut net = ElementInventory::default();
     let mut holdup_delta = ElementInventory::default();
     let mut feed_mass_fg = 0i128;
-    let mut record = Encoder::new();
+    let mut record = DigestEncoder::new("forl.material-closure.provisional.v1");
     record.field(unit.as_str().as_bytes());
     record.field(&step.0.to_le_bytes());
     record.field(&card.encode());
@@ -116,7 +116,7 @@ pub fn audit_material_step(
     Ok(MaterialClosure {
         feed_mass_fg,
         holdup_delta,
-        digest: Digest32::of("forl.material-closure.provisional.v1", &record.into_bytes()),
+        digest: record.digest(),
     })
 }
 

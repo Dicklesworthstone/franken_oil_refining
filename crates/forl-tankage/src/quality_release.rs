@@ -9,7 +9,7 @@ use crate::{
     CoverageError, Digest32, ElementQualityReport, ElementQualitySpec, QualityError, ReferenceKind,
     ReleaseCoverage, SimTimeNs, TankError, TankFarm, TankId, TankService,
 };
-use forl_types::Encoder;
+use forl_types::DigestEncoder;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum QualityReleaseError {
@@ -147,16 +147,13 @@ impl PendingQualitySample {
                 available_at: self.available_at,
             });
         }
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.completed-quality-sample.provisional.v1");
         bytes.field(self.digest.as_bytes());
         bytes.field(&at.0.to_le_bytes());
         Ok(CompletedQualitySample {
             sample: self.clone(),
             completed_at: at,
-            digest: Digest32::of(
-                "forl.tankage.completed-quality-sample.provisional.v1",
-                &bytes.into_bytes(),
-            ),
+            digest: bytes.digest(),
         })
     }
 }
@@ -284,7 +281,7 @@ impl TankFarm<'_> {
         let report = specification
             .evaluate(self.layout, self.weights, stock.inventory())
             .map_err(QualityReleaseError::Quality)?;
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.pending-quality-sample.provisional.v1");
         bytes.field(sample_id.as_str().as_bytes());
         bytes.field(tank.as_str().as_bytes());
         bytes.field(&at.0.to_le_bytes());
@@ -302,10 +299,7 @@ impl TankFarm<'_> {
             quality_history: stock.quality_history_digest(),
             configuration: self.configuration_digest(),
             report,
-            digest: Digest32::of(
-                "forl.tankage.pending-quality-sample.provisional.v1",
-                &bytes.into_bytes(),
-            ),
+            digest: bytes.digest(),
         })
     }
 
@@ -409,22 +403,19 @@ impl TankFarm<'_> {
         // Coverage cannot be consumed by a later call backdated before release.
         candidate.last_changed_at = Some(at);
         let before_farm_digest = self.digest();
-        let mut released = Encoder::new();
+        let mut released = DigestEncoder::new("forl.tankage.applied-quality-sample.provisional.v1");
         released.field(completed.digest.as_bytes());
         released.field(decision.as_bytes());
         released.field(&at.0.to_le_bytes());
         released.field(&covered_fg.to_le_bytes());
         released.field(current_quality.digest().as_bytes());
-        let applied = Digest32::of(
-            "forl.tankage.applied-quality-sample.provisional.v1",
-            &released.into_bytes(),
-        );
+        let applied = released.digest();
         // All fallible work precedes publication. Metadata, coverage and the
         // consumed identity enter the same deterministic physical state.
         self.stock
             .put_released(candidate.seal(), sample.id.clone(), applied);
         let after_farm_digest = self.digest();
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.modeled-quality-release.provisional.v1");
         bytes.field(before_farm_digest.as_bytes());
         bytes.field(after_farm_digest.as_bytes());
         bytes.field(applied.as_bytes());
@@ -440,10 +431,7 @@ impl TankFarm<'_> {
             current_quality,
             before_farm_digest,
             after_farm_digest,
-            digest: Digest32::of(
-                "forl.tankage.modeled-quality-release.provisional.v1",
-                &bytes.into_bytes(),
-            ),
+            digest: bytes.digest(),
         })
     }
 }

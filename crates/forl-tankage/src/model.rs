@@ -2,7 +2,7 @@ use crate::{
     Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage,
     SegClassId, SimTimeNs, StreamInventory, TankAvailability, TankError, TankId, TauRet,
 };
-use forl_types::Encoder;
+use forl_types::{DigestEncoder, Encoder, Fields};
 use std::collections::BTreeMap;
 
 /// Only Crude and Slop admit origin attribution. A product certificate is a
@@ -58,17 +58,14 @@ pub struct TankSpec {
 
 impl TankSpec {
     fn digest(&self) -> Digest32 {
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.specification.provisional.v1");
         bytes.field(self.id.as_str().as_bytes());
         bytes.field(&[self.service.tag()]);
         bytes.field(self.segregation.as_str().as_bytes());
         bytes.field(&self.envelope.heel_fg.to_le_bytes());
         bytes.field(&self.envelope.minimum_stock_fg.to_le_bytes());
         bytes.field(&self.envelope.maximum_fg.to_le_bytes());
-        Digest32::of(
-            "forl.tankage.specification.provisional.v1",
-            &bytes.into_bytes(),
-        )
+        bytes.digest()
     }
 }
 
@@ -97,12 +94,21 @@ impl std::ops::Deref for AdmittedSpec {
     }
 }
 
-/// Tests and other builds with debug assertions make every kept digest again at each use and stop at a difference.
-fn check(kept: Digest32, tag: &'static str, bytes: impl FnOnce() -> Vec<u8>) -> Digest32 {
-    if cfg!(debug_assertions)
-        && let Err(stale) = kept.verify(tag, &bytes())
-    {
-        panic!("a kept digest no longer matches its value: {stale:?}");
+fn digest_of(tag: &'static str, write: impl FnOnce(&mut DigestEncoder)) -> Digest32 {
+    let mut record = DigestEncoder::new(tag);
+    write(&mut record);
+    record.digest()
+}
+
+/// Tests and other builds with debug assertions make every kept digest again at each use, from the whole record in memory,
+/// and stop at a difference.
+fn check(kept: Digest32, tag: &'static str, write: impl FnOnce(&mut Encoder)) -> Digest32 {
+    if cfg!(debug_assertions) {
+        let mut bytes = Encoder::new();
+        write(&mut bytes);
+        if let Err(stale) = kept.verify(tag, &bytes.into_bytes()) {
+            panic!("a kept digest no longer matches its value: {stale:?}");
+        }
     }
     kept
 }
@@ -131,7 +137,7 @@ impl TankContents {
     }
 
     fn new(inventory: StreamInventory, origins: Option<OriginVec>) -> Self {
-        let digest = Digest32::of(CONTENTS, &Self::canonical_bytes(&inventory, &origins));
+        let digest = digest_of(CONTENTS, |bytes| Self::write(&inventory, &origins, bytes));
         Self {
             inventory,
             origins,
@@ -154,13 +160,12 @@ impl TankContents {
     }
 
     pub fn digest(&self) -> Digest32 {
-        check(self.digest, CONTENTS, || {
-            Self::canonical_bytes(&self.inventory, &self.origins)
+        check(self.digest, CONTENTS, |bytes| {
+            Self::write(&self.inventory, &self.origins, bytes)
         })
     }
 
-    fn canonical_bytes(inventory: &StreamInventory, origins: &Option<OriginVec>) -> Vec<u8> {
-        let mut bytes = Encoder::new();
+    fn write(inventory: &StreamInventory, origins: &Option<OriginVec>, bytes: &mut impl Fields) {
         bytes.field(inventory.digest().as_bytes());
         match origins {
             None => bytes.field(&[0]),
@@ -169,7 +174,6 @@ impl TankContents {
                 bytes.field(origins.digest().as_bytes());
             }
         }
-        bytes.into_bytes()
     }
 }
 
@@ -211,7 +215,7 @@ impl OriginPolicy {
         ))
     }
 
-    pub(crate) fn encode(self, bytes: &mut Encoder) {
+    pub(crate) fn encode(self, bytes: &mut impl Fields) {
         bytes.field(&self.retention_numerator.to_le_bytes());
         bytes.field(&self.retention_denominator.to_le_bytes());
         bytes.field(&(self.max_entries as u64).to_le_bytes());
@@ -229,7 +233,7 @@ pub struct ReceiptInput {
 }
 
 impl ReceiptInput {
-    pub(crate) fn encode(&self, bytes: &mut Encoder) {
+    pub(crate) fn encode(&self, bytes: &mut impl Fields) {
         bytes.field(self.id.as_str().as_bytes());
         bytes.field(self.segregation.as_str().as_bytes());
         bytes.field(self.contents.digest().as_bytes());
@@ -275,7 +279,7 @@ impl DrawFraction {
         self.retained_weight
     }
 
-    pub(crate) fn encode(self, bytes: &mut Encoder) {
+    pub(crate) fn encode(self, bytes: &mut impl Fields) {
         bytes.field(&self.withdraw_weight.to_le_bytes());
         bytes.field(&self.retained_weight.to_le_bytes());
     }
@@ -358,21 +362,20 @@ impl Tank {
     }
 
     pub fn digest(&self) -> Digest32 {
-        check(self.digest, TANK, || self.parts.canonical_bytes())
+        check(self.digest, TANK, |bytes| self.parts.write(bytes))
     }
 }
 
 impl TankParts {
     pub(crate) fn seal(self) -> Tank {
-        let digest = Digest32::of(TANK, &self.canonical_bytes());
+        let digest = digest_of(TANK, |bytes| self.write(bytes));
         Tank {
             parts: self,
             digest,
         }
     }
 
-    fn canonical_bytes(&self) -> Vec<u8> {
-        let mut bytes = Encoder::new();
+    fn write(&self, bytes: &mut impl Fields) {
         bytes.field(self.spec.digest().as_bytes());
         bytes.field(self.contents.digest().as_bytes());
         bytes.field(&self.mass_fg.to_le_bytes());
@@ -401,7 +404,6 @@ impl TankParts {
                 bytes.field(&at.0.to_le_bytes());
             }
         }
-        bytes.into_bytes()
     }
 }
 
@@ -444,7 +446,7 @@ impl FarmStock {
         for tank in tanks {
             self.tanks.insert(tank.spec().id.clone(), tank);
         }
-        self.digest = Digest32::of(FARM, &self.canonical_bytes());
+        self.digest = digest_of(FARM, |bytes| self.write(bytes));
     }
 
     /// Put a tank back with the release that a sample gave it. The sample is used up.
@@ -454,11 +456,10 @@ impl FarmStock {
     }
 
     pub(crate) fn digest(&self) -> Digest32 {
-        check(self.digest, FARM, || self.canonical_bytes())
+        check(self.digest, FARM, |bytes| self.write(bytes))
     }
 
-    fn canonical_bytes(&self) -> Vec<u8> {
-        let mut bytes = Encoder::new();
+    fn write(&self, bytes: &mut impl Fields) {
         bytes.field(self.configuration.as_bytes());
         bytes.field(&(self.tanks.len() as u64).to_le_bytes());
         for tank in self.tanks.values() {
@@ -469,7 +470,6 @@ impl FarmStock {
             bytes.field(sample.as_str().as_bytes());
             bytes.field(digest.as_bytes());
         }
-        bytes.into_bytes()
     }
 }
 
@@ -536,7 +536,7 @@ impl MovementReceipt {
     }
 
     pub fn digest(&self) -> Digest32 {
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.movement.provisional.v1");
         bytes.field(&[match self.kind {
             MovementKind::Receive => 0,
             MovementKind::Withdraw => 1,
@@ -572,7 +572,7 @@ impl MovementReceipt {
             bytes.field(digest.as_bytes());
         }
         bytes.field(&self.moved_mass_fg.to_le_bytes());
-        Digest32::of("forl.tankage.movement.provisional.v1", &bytes.into_bytes())
+        bytes.digest()
     }
 }
 

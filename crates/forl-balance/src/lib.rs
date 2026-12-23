@@ -14,7 +14,7 @@ pub mod unit_step;
 pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
 
 use forl_basis::{ColumnSplit, ExactApportioner, RecipientWeight};
-use forl_types::{Digest32, Encoder};
+use forl_types::{Digest32, DigestEncoder};
 use std::cmp::Reverse;
 use std::fmt;
 
@@ -60,7 +60,7 @@ pub struct ApportionmentReceipt {
 impl ApportionmentReceipt {
     /// Provisional identity of the inputs and the replay rule.
     pub fn digest(&self) -> Digest32 {
-        let mut body = Encoder::new();
+        let mut body = DigestEncoder::new("forl.balance.exact-card-apportionment.provisional.v1");
         body.field(self.column.as_bytes());
         body.field(&self.total.to_le_bytes());
         body.field(&self.denominator.to_le_bytes());
@@ -69,10 +69,7 @@ impl ApportionmentReceipt {
             body.field(&recipient.component.0.to_le_bytes());
             body.field(&recipient.weight.to_le_bytes());
         }
-        Digest32::of(
-            "forl.balance.exact-card-apportionment.provisional.v1",
-            &body.into_bytes(),
-        )
+        body.digest()
     }
 }
 

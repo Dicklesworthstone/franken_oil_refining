@@ -1,4 +1,4 @@
-use crate::codec::length_prefix;
+use crate::codec::{Fields, write_field};
 use fs_blake3::{Blake3, ContentHash};
 use std::{fmt, str::FromStr};
 
@@ -20,9 +20,7 @@ impl Digest32 {
     }
 
     fn tagged(tag: &'static str, canonical: &[u8], _verification: bool) -> Self {
-        let mut hash = Blake3::new();
-        hash.update(length_prefix(tag.len() as u64, &mut [0; 10]));
-        hash.update(tag.as_bytes());
+        let mut hash = under(tag);
         hash.update(canonical);
         let digest = Self(hash.finalize().0);
         #[cfg(feature = "digest-probe")]
@@ -63,6 +61,61 @@ impl Digest32 {
                 computed,
             })
         }
+    }
+}
+
+/// The tag is a field of its own in front of the record.
+fn under(tag: &'static str) -> Blake3 {
+    let mut hash = Blake3::new();
+    write_field(tag.as_bytes(), |bytes| hash.update(bytes));
+    hash
+}
+
+/// Digests a record field by field and keeps none of its bytes. The digest is that of [`Digest32::of`] over the bytes that
+/// an [`Encoder`](crate::Encoder) would hold.
+pub struct DigestEncoder {
+    hash: Blake3,
+    #[cfg(feature = "digest-probe")]
+    seen: Option<(&'static str, Vec<u8>)>,
+}
+
+impl DigestEncoder {
+    pub fn new(tag: &'static str) -> Self {
+        Self {
+            hash: under(tag),
+            #[cfg(feature = "digest-probe")]
+            seen: crate::digest_probe::watched().then(|| (tag, Vec::new())),
+        }
+    }
+
+    pub fn field(&mut self, value: &[u8]) {
+        write_field(value, |bytes| {
+            self.hash.update(bytes);
+            #[cfg(feature = "digest-probe")]
+            if let Some((_, seen)) = &mut self.seen {
+                seen.extend_from_slice(bytes);
+            }
+        });
+    }
+
+    pub fn digest(self) -> Digest32 {
+        let digest = Digest32(self.hash.finalize().0);
+        #[cfg(feature = "digest-probe")]
+        if let Some((tag, canonical)) = &self.seen {
+            crate::digest_probe::note(crate::HashedRecord {
+                tag: Some(*tag),
+                canonical,
+                digest,
+                verification: false,
+            });
+        }
+        digest
+    }
+}
+
+impl Fields for DigestEncoder {
+    fn field(&mut self, value: &[u8]) {
+        DigestEncoder::field(self, value);
     }
 }
 

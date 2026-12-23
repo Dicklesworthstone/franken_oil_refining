@@ -5,7 +5,7 @@
 //! the caller, and only the world layer knows an accepted process boundary.
 
 use crate::{Digest32, SimTimeNs, TankError, TankFarm, TankId};
-use forl_types::Encoder;
+use forl_types::DigestEncoder;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TankAvailability {
@@ -142,23 +142,20 @@ impl TankFarm<'_> {
         let mut candidate = stock.parts().clone();
         candidate.availability = operation.availability;
         candidate.last_changed_at = Some(operation.at);
-        let mut history = Encoder::new();
+        let mut history = DigestEncoder::new("forl.tankage.availability-history.provisional.v1");
         history.field(before_farm.as_bytes());
         history.field(stock.availability_history_digest().as_bytes());
         history.field(operation.tank.as_str().as_bytes());
         history.field(&operation.at.0.to_le_bytes());
         history.field(&[before.tag(), operation.availability.tag()]);
         history.field(operation.decision.as_bytes());
-        candidate.availability_history = Digest32::of(
-            "forl.tankage.availability-history.provisional.v1",
-            &history.into_bytes(),
-        );
+        candidate.availability_history = history.digest();
         let candidate = candidate.seal();
         let after_tank = candidate.digest();
         let mut staged = self.clone();
         staged.stock.put([candidate]);
         let after_farm = staged.digest();
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.tankage.availability-transition.provisional.v1");
         bytes.field(operation.tank.as_str().as_bytes());
         bytes.field(&operation.at.0.to_le_bytes());
         bytes.field(operation.decision.as_bytes());
@@ -176,10 +173,7 @@ impl TankFarm<'_> {
             after_farm,
             before_tank,
             after_tank,
-            digest: Digest32::of(
-                "forl.tankage.availability-transition.provisional.v1",
-                &bytes.into_bytes(),
-            ),
+            digest: bytes.digest(),
         };
         *self = staged;
         Ok(receipt)

@@ -173,7 +173,7 @@ impl L0ConversionCard {
     /// enclosing network operation can rebind this same law under a derived
     /// card identity without changing the configuration digest.
     pub fn configuration_digest(&self) -> Digest32 {
-        let mut record = Encoder::new();
+        let mut record = DigestEncoder::new("forl.l0-conversion.configuration.provisional.v1");
         record.field(self.reactions.layout_digest().as_bytes());
         record.field(b"L0");
         record.field(b"ReactantConversionFraction");
@@ -224,10 +224,7 @@ impl L0ConversionCard {
                 record.field(&bound.to_bits().to_le_bytes());
             }
         }
-        Digest32::of(
-            "forl.l0-conversion.configuration.provisional.v1",
-            &record.into_bytes(),
-        )
+        record.digest()
     }
 
     pub fn rebind(
@@ -257,7 +254,7 @@ impl L0ConversionCard {
     }
 }
 
-fn encode_coordinate(record: &mut Encoder, coordinate: ReactionCoordinate) {
+fn encode_coordinate(record: &mut impl Fields, coordinate: ReactionCoordinate) {
     match coordinate {
         ReactionCoordinate::Species(component) => {
             record.field(&[0]);

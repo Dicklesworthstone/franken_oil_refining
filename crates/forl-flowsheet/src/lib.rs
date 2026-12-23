@@ -39,7 +39,8 @@ pub use tears::TearSelection;
 pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
 
 use network::{
-    Digest32, Encoder, EnthalpyReferenceId, KernelSpec, NetworkKernelError, UnitCardRef, UnitId,
+    Digest32, DigestEncoder, EnthalpyReferenceId, Fields, KernelSpec, NetworkKernelError,
+    UnitCardRef, UnitId,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -55,7 +56,7 @@ impl Port {
         Self { unit, index }
     }
 
-    pub(crate) fn encode_into(&self, bytes: &mut Encoder) {
+    pub(crate) fn encode_into(&self, bytes: &mut impl Fields) {
         bytes.field(self.unit.as_str().as_bytes());
         bytes.field(&(self.index as u64).to_le_bytes());
     }
@@ -306,7 +307,7 @@ impl FlowsheetGraph {
                     .collect(),
             });
         }
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.flowsheet.graph.provisional.v1");
         bytes.field(spec.site.as_str().as_bytes());
         bytes.field(spec.reference.0.as_bytes());
         bytes.field(&(units.len() as u64).to_le_bytes());
@@ -337,8 +338,7 @@ impl FlowsheetGraph {
                 port.encode_into(&mut bytes);
             }
         }
-        let structure_digest =
-            Digest32::of("forl.flowsheet.graph.provisional.v1", &bytes.into_bytes());
+        let structure_digest = bytes.digest();
         Ok(Self {
             site: spec.site,
             closure_card: spec.closure_card,
@@ -417,7 +417,7 @@ impl FlowsheetGraph {
     }
 
     pub fn kernel_digest(&self) -> Digest32 {
-        let mut bytes = Encoder::new();
+        let mut bytes = DigestEncoder::new("forl.flowsheet.kernels.provisional.v1");
         bytes.field(&self.closure_card.encode());
         for (id, node) in &self.units {
             bytes.field(id.as_str().as_bytes());
@@ -425,6 +425,6 @@ impl FlowsheetGraph {
             bytes.field(&node.spec.rung.encode());
             bytes.field(&node.spec.card.max_abs_residual_j().to_le_bytes());
         }
-        Digest32::of("forl.flowsheet.kernels.provisional.v1", &bytes.into_bytes())
+        bytes.digest()
     }
 }
