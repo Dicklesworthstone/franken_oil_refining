@@ -192,7 +192,7 @@ tests = ["forl-flowsheet/published_units"]
 bead = "RC-33.7"
 tests = ["forl-flowsheet/plant_state"]
 
-# RC-33.13 and RC-33.6 name one test each, which holds the unit against its source, a second solver and real plants.
+# RC-33.13, RC-33.6 and RC-33.14 name one test each, which holds the unit against its source, a second solver and real plants.
 [[target_override]]
 bead = "RC-33.13"
 tests = ["forl-unitops/plant_sour_water"]
@@ -200,6 +200,10 @@ tests = ["forl-unitops/plant_sour_water"]
 [[target_override]]
 bead = "RC-33.6"
 tests = ["forl-unitops/slow_state"]
+
+[[target_override]]
+bead = "RC-33.14"
+tests = ["forl-unitops/plant_crude_tower"]
 
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]

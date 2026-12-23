@@ -8,6 +8,7 @@ pub mod coker;
 pub mod column;
 pub mod combustion;
 pub mod cooling_water;
+pub mod crude;
 pub mod desalter;
 pub mod draw;
 pub mod fcc;

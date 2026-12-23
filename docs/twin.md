@@ -44,8 +44,8 @@ Three rules go with the levels:
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
-| Crude column | 0 | The shortcut laws are published. The oils and splits in the examples are invented | Run it on the plant below |
-| Vacuum column | 0 | The same | Run it on the plant below |
+| Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). A guess from the crude's boiling curve alone misses them by 35 and 37 K. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out was not measured: it comes from the authors' simulation | A second plant, and one that measures its pumparounds |
+| Vacuum column | 0 | The shortcut laws are published. The oils and splits in the examples are invented | The crude column's trays, on the plant below |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
@@ -61,7 +61,6 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 
 | Unit | Plant | What it prints | What is weak |
 |---|---|---|---|
-| Crude column | 15,300 t/day, 42 valve trays (Radu 2022) | Temperatures of the feed, eight trays and five products, the products' cut points, pressures, stripping steam and the crude's boiling curve | The flows and the tray temperatures stand only in charts. Read off the pixels, the bars beside them give the flows that the paper prints elsewhere within 1 t/h |
 | Vacuum column | 48,000 bbl/day, fuels (Golden and Sloley 1992) | Gas oils, residue, wash oil, slop recycle and both pumparounds. The authors found leaking trays from the heat balance | No temperatures or pressures: the figures are not online |
 | Desalter | Two stages in Southeast Asia (Mani 2025), and phenol at a US refinery on five days (EPA 1977) | Temperature, wash water, pressure drops, voltage, salt and water before and after | Ranges, not runs. The maker of its chemicals wrote it |
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
@@ -188,6 +187,7 @@ and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares 
 | `ReformerCard`, `SmrCard`, the hydrotreater's one-temperature kernel, `AmineCard` and `AmineRegeneratorCard` in a network | Superseded on 2026-12-22 by `network::published`. The older kernels stay, because some 20 tests and examples check the network's bookkeeping with them. Their constants come from the caller and describe no plant (level 0) |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
 | The sour water stripper's supplied removal curve, `SwsCard`, as FORL's only model of that unit | Superseded on 2026-12-22 by `sws::equilibrium` and `sws::column`. The card stays for callers with their own data |
+| The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 
@@ -195,7 +195,7 @@ and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares 
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 309 published numbers, 22 fitted and
+tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 352 published numbers, 22 fitted and
 87 invented:
 
 | Where | Invented | What they are |

@@ -978,6 +978,29 @@ This supplies the hydrogenation/hydrolysis material step, not a calibrated
 SCOT process, a quench model, a qualified selective solvent or sulfur-chain
 qualification. BD-117.3 remains open.
 
+## A crude tower, tray by tray (RC-33.14)
+
+`crude::cuts` turns a measured boiling curve into cuts with a gravity, a molar mass, a vapor pressure and a heat content. `crude::tower` separates
+them: a condenser, trays, side products with their strippers, pumparounds and stripping steam. The caller gives the feed, the pressures, the steam,
+the products' flows and the heat of each pumparound. Temperatures and compositions follow. `cdu` above is the older kernel. It splits a crude by
+recoveries that the caller supplies, books salts and traces in whole numbers, and knows no trays.
+
+- **Laws.** All published, each read in a print (the table under "Where the named models come from"). Nothing was fitted. Steam's enthalpy and the water's
+  vapor pressure come from `forl-thermo-bridge`.
+- **Balances.** Every cut, and all heat, on every tray of the tower and of each stripper. The test adds them up from what leaves each stage: at most 1
+  part in 10^15 of the crude and 1 in 10^13 of its heat is left.
+- **Independent solution.** `scripts/plant/crude_tower_reference.py` solves two towers in another way, with every flow as an unknown, in SciPy. Temperatures agree
+  within 0.000001 K and flows within 2 parts in 100 million.
+- **Range.** 0 to 399 °C, and cuts with a gravity of 0.64 to 1.00 and at most 700 kg/kmol. Outside it refuses 106. A tower that cannot be built
+  refuses 902, one that does not settle 107.
+- **Water.** Steam stays steam on every tray, and leaves as water at the condenser. A tower with a tray on which it would condense is refused (106).
+- **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
+  everything turns liquid is not covered, and refuses 107.
+
+What it does at a real tower stands under "Checks against operating plants".
+
+    cargo test --locked -p forl-unitops --test plant_crude_tower -- --nocapture
+
 ## A sour water stripper from published equilibrium (RC-33.13)
 
 `sws::equilibrium` gives the pressures of ammonia, carbon dioxide, hydrogen sulfide and water over sour water, its pH and the heat that
@@ -1449,7 +1472,7 @@ Petroleum Refining* (2010).
 |---|---|---|---|---|
 | D86 to TBP, API 3A1.1 | `forl-assay` `d86` | API draft pp. 11-15; Mines pp. 95, 101; Fahim p. 61 | Gaps up to 100, 250, 250, 150 and 100 °F; median 480 °F, extrapolates to 600. Refused beyond these since this audit | Matches. Fahim's Table 3.3 misprints one exponent as 0.7750; its own example uses 0.755 |
 | D2887 to TBP, API 3A3.1 | `forl-assay` `simdist` | API draft pp. 18-22; Mines p. 100 | Median 250 to 700 °F and a widest gap per interval. Refused | Matches. The API retired the procedure in 2025 in favour of 3A3.4 |
-| Maxwell-Bonnell | `forl-assay` `vacuum` | Mines pp. 93, 94 | 1.7 to 1817 mmHg for this equation. The card takes 2 to 760 | Matches |
+| Maxwell-Bonnell | `forl-assay` `vacuum`: the boiling point of oil from a temperature under vacuum. `crude::cuts`: the vapor pressure of oil, with all three equations | Mines pp. 93, 94 | `vacuum`: 1.7 to 1817 mmHg for its equation, and the card takes 2 to 760. `crude::cuts` leaves out the correction for Watson factors other than 12: 0.6 K for the crude it was tested on, at a thousandth of an atmosphere, and less above | Matches. The two agree with each other |
 | Wiehe's compatibility rule | `forl-assay` `compat` | US 5,871,634, columns 5 to 7; US 5,997,723 for the factor 1.4 | None | Matches, and gives the refinery's result for both loading orders of example 1 |
 | Lee-Kesler vapour pressure | `forl-thermo-bridge` `vapor_pressure` | Wikipedia, with a worked value for benzene | None there. The card takes its range from the caller | Matches that print. The 1975 paper was not read |
 | Refutas viscosity blending | `forl-stream` `blend` | Mines p. 138 | None. The card takes its range from the caller | Matches |
@@ -1477,6 +1500,9 @@ Petroleum Refining* (2010).
 | Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |
 | Watson and Nelson, heat content of oil | `tests/plant_hydrotreater.rs` only | Rodgers et al. 1986, equations 1 and 2, p. 8 | Within 0.3 and 1.3% of measured gas oil and No. 2 fuel oil, p. 24 there | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
+| NBS Miscellaneous Publication 97 (1929), heat of oil and of its vaporization | `crude::cuts` | The print, equations 5 and 6, pp. 26 and 32 | Liquid: 32 to 750 °F, good to 5%. Vaporization: measured from 100 to 600 °F and tabulated to 800, good to 10%. Refused below 32 and above 750 °F | Matches |
+| Riazi and Daubert, molar mass of oil | `crude::cuts` | Stratiev et al. 2023, equation 9 | 300 to 900 K, up to 700 kg/kmol. Heavier is refused. **Used below 300 K** for the two lightest cuts, which boil at 281 and 296 K | Matches |
+| API 1987, test D86 from true boiling points | `crude::cuts` | Jechura, the same slides, p. 97, the row for 95% | None printed | Matches |
 | Wilson 1980, sour water (the report's SWEQ) | `sws::equilibrium` | EPA-600/2-80-067, Tables 1 to 4, pp. 6 to 17 | 20 to 140 °C, 50 psia, 30 wt%. Refused beyond | Matches, with the report's own results (above) |
 
 Places tried for Polley's paper: the conference archive (refuses automated readers), the Cambridge, Leeds and Brunel
@@ -1513,6 +1539,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Preheat exchangers | Two at the hot end of a refinery's crude preheat, three periods that began clean (Diaz-Bejarano et al. 2017, read off charts) | `fouling::preheat`, one constant set on the first period | Deposits of up to 8 m² K/kW, typical miss in the other two periods 0.90 and 0.58. "It grows as in the first period" gives 1.10 and 0.62. The crude's outlet: 3.1 and 1.1 K, and with the deposits of that copy 1.8 and 1.2 |
 | Coke drum, wall | Six fills of one drum in eight days (Orino and Bedoya 2016, read off a chart) | `coker::wall`, three constants set on one fill | The other fills' outer face from hour 2 to 16: typical miss 42 °F, and 50 if the fill it was set on is copied. Better in 21 of 30 pairs. On its own fill 4 to 15 °F |
 | Hydrotreater, ageing | A diesel unit over a run (Refinery Operations, 18 May 2011) | `hydrotreater::catalyst`, the ageing set on the first 216 days | **Misses.** When the unit went from about 10 ppm to far cleaner diesel, its ageing rose from 1.1 to 5.6 °F a month. The model stays at 1.0. Going back lowered the bed by about 14 °F, in the model by 10.6 |
+| Crude tower | 15,300 t/day on 42 valve trays (Radu, Bumbac and Lavric 2022) | `crude::tower`, nothing fitted | Eight trays and four side products: 9.2 K (root mean square), and 35.2 for a guess without a tower. The 95% points of five products: 14.3 K, and 37.3. Residue 326 t/h, the plant's 332 |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
@@ -1522,6 +1549,17 @@ The limits:
   tests state what they assume. In St1's runs 5 to 15% of the steam's heat is missing from the plant's own readings; the model
   takes that share from the run it is set on.
 - The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test.
+- The crude tower:
+  - The rules of the comparison were written on the bead before the tower was scored, but after a first trial with other settings. That trial's score stands there too.
+  - The guess reads each draw's temperature and each product's 95% point off the crude's boiling curve, as if the products did not overlap. It is poorest at the
+    three top trays. Without them it misses by 21.7 K and the tower by 10.5.
+  - The largest misses: tray 42 is 20 K too hot, the light diesel 15 K too hot, the kerosene 12 K too cold, and the gas oil's 95% point is 27 K too low.
+  - The paper prints no measured heat for the pumparounds and no steam for the strippers. Both come from the authors' simulation, the steam from a blurred
+    picture of its flowsheet. A tenth more or less heat changes the misses by 0.1 K. The picture shows no steam at the light diesel, so it leaves as it is drawn.
+  - The flows and the tray temperatures were read off charts. Three dots at the foot of the boiling curve run into each other and were left out. With them, as well as
+    they can be read, the misses are 9.4 and 16.8 K. The pressures are taken as above the atmosphere's. As absolute ones they give 7.9 and 19.3 K.
+  - Every tray is taken to reach equilibrium. The plant cannot tell the efficiency: from 1 down to 0.5 one miss grows from 9.2 to 10.4 K and the other falls from 14.3 to 9.6.
+  - The authors' own simulation comes within 2 K of the products' temperatures. It was given the 95% points, so it does not predict them.
 - The sour water strippers:
   - Each open tower was judged with the median efficiency of the others, and each tower with a condenser with that of all open ones. The rule was
     fixed before the results were known. What is left falls exponentially with the efficiency, so small errors in it become large ones here.
@@ -1626,6 +1664,6 @@ for refusing 107 keeps the difference below 4e-4 of the feed.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

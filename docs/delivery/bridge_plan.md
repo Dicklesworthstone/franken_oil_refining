@@ -450,17 +450,18 @@ are estimates, not measurements.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
-  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,107 plant figures and 338 laboratory
-  points from 59 sources. A script finds them on their pages, except 83 figures that stand in pictures. Every model with a published name has been read against
+  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,146 plant figures and 338 laboratory
+  points from 61 sources. A script finds them on their pages, except 90 figures that stand in pictures. Every model with a published name has been read against
   a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
   Five of these units run in one refinery and give there what they give alone (RC-33.12). A sour water stripper from published equilibrium was
   judged on 20 towers (RC-33.13), and a fouling exchanger, a coke drum's wall and an ageing catalyst on plant records (RC-33.6). All four are
-  correct solutions of published laws, and none foretells its plant much better than a plain guess.
+  correct solutions of published laws, and none foretells its plant much better than a plain guess. A crude tower solved tray by tray does (RC-33.14): with
+  nothing fitted it misses a refinery's temperatures by 9 K and its products' 95% points by 14, where a guess misses by 35 and 37.
 - **Plan:** `docs/twin.md` is the one description. RC-33.1 compared every named model with its publication. RC-33.2 to .4 do
   the cracker, hydrotreater, amine units and reformer. RC-33.5 looks for plants for the rest. RC-33.6 adds slow change, RC-33.7
   writes the state that the website's scene draws, RC-33.8 labels and retires, RC-33.9 compares the whole refinery with public
   statistics, RC-33.10 links more of FrankenSim, RC-33.11 is the outside check, and RC-33.12 puts the tested units into the
-  network in place of the cards whose numbers came from the caller.
+  network in place of the cards whose numbers came from the caller. RC-33.13 and RC-33.14 give the sour water stripper and the crude tower their trays.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
   cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
   three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.

@@ -1106,3 +1106,42 @@ oil/nbs-1929	heat_at_zero_f	0.388	Btu/(lb F)	correlation	nbs-mp97	image 36
 oil/nbs-1929	heat_slope	0.00045	Btu/(lb F2)	correlation	nbs-mp97	image 36
 oil/nbs-1929	conductivity	0.813	Btu in/(h ft2 F)	correlation	nbs-mp97	image 34
 oil/nbs-1929	conductivity_slope	0.0003	1/F	correlation	nbs-mp97	image 34
+crude-column/radu-simulated	naphtha_temperature	83	degC	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	kerosene_temperature	168	degC	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	light_diesel_temperature	231	degC	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	diesel_temperature	258	degC	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	gas_oil_temperature	305	degC	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	steam_temperature	340	degC	simulated by the authors	radu-2022	image 6
+crude-column/radu-simulated	kerosene_steam	3.0	t/h	simulated by the authors	radu-2022	image 6
+crude-column/radu-simulated	diesel_steam	0.6	t/h	simulated by the authors	radu-2022	image 6
+crude-column/radu-simulated	gas_oil_steam	0.23	t/h	simulated by the authors	radu-2022	image 6
+oil/maxwell-bonnell	low_a	3000.538	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	low_b	6.761560	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	low_c	43	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	low_d	0.987672	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	middle_a	2663.129	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	middle_b	5.994296	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	middle_c	95.76	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	middle_d	0.972546	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	high_a	2770.085	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	high_b	6.412631	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	high_c	36	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	high_d	0.989679	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	low_from	0.002184346	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	high_below	0.001201343	1	correlation	jechura-2019	90
+oil/maxwell-bonnell	offset	0.0002867	1/R	correlation	jechura-2019	90
+oil/maxwell-bonnell	scale	748.1	R	correlation	jechura-2019	90
+oil/maxwell-bonnell-example	temperature	437	degF	derived by the authors	jechura-2019	91
+oil/maxwell-bonnell-example	pressure	40	mmHg	derived by the authors	jechura-2019	91
+oil/maxwell-bonnell-example	boiling_point	1094.98	R	derived by the authors	jechura-2019	91
+oil/d86-1987	a_95_percent	0.8008	1	correlation	jechura-2019	94
+oil/d86-1987	b_95_percent	1.0355	1	correlation	jechura-2019	94
+oil/molar-mass	factor	42.965	kg/kmol	correlation	stratiev-2023	3
+oil/molar-mass	boiling	2.097	1e-4/K	correlation	stratiev-2023	3
+oil/molar-mass	gravity	7.78712	1	correlation	stratiev-2023	3
+oil/molar-mass	both	2.08476	1e-3/K	correlation	stratiev-2023	3
+oil/molar-mass	boiling_power	1.26007	1	correlation	stratiev-2023	3
+oil/molar-mass	gravity_power	4.98308	1	correlation	stratiev-2023	3
+oil/nbs-1929	latent_at_zero_f	110.9	Btu/lb	correlation	nbs-mp97	image 42
+oil/nbs-1929	latent_slope	0.09	Btu/(lb F)	correlation	nbs-mp97	image 42
+oil/nbs-1929	water	8.33722	lb/gal	correlation	nbs-mp97	image 13
