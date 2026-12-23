@@ -113,7 +113,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
 | GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
-| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). No score between managers, no sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
+| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Four casts play it on the same luck, and an unscored card ranks them (RC-11). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | NOT_STARTED | Refusals teach and JSON types exist. No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
@@ -156,7 +156,7 @@ No bet has been decided. Two have early readings.
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
 | BET-02 at least 300 refinery-years per core-hour | **Early reading: a third of the target.** With RC-18.5 landed at most 87 to 110 at full size, 217 to 318 when only the idle tanks are wide, about 1,400 on the toy. Before it: 19 and 22 | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
-| BET-03 pairing cuts variance 20 times | Untested | BD-175 (41), first unscored reading RC-11.2 |
+| BET-03 pairing cuts variance 20 times | Untested on a real plant. On 200 made-up months pairing cuts it 63 times (51 to 78) against a manager with a similar plan, 1.1 times against one that never moves, and not at all against one that only holds stock (0.8) | BD-175 (41), unscored reading in RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested. RC-10.2 splits a gap into five causes, on a made-up plant and with a yield error that we chose, so its size says nothing here | BD-157 (32) |
 | BET-06 the cold LP is fast enough | Untested. The exact reference solver is not a candidate: about half of all small months overflow | BD-096 (8), BD-097 (9) |
@@ -246,7 +246,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract runs a made-up month only | Integration | Critical | 29 deep | RC-09 |
 | G5 Planner, plant and money are joined on a made-up month only | Integration | Critical | 41 deep | RC-10, 32 |
-| G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27, 31 |
+| G6 One made-up month to run and show, unsealed, with no ceiling | Vision | Critical | 32 deep | RC-11, 27, 31 |
 | G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
 | G9 Tracker and code disagree | Process | Major | none | RC-13 |
@@ -352,8 +352,10 @@ are estimates, not measurements.
   each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
-### G6 Nothing to run or show
-- **Now:** 71 example files, no season, no comparison between managers.
+### G6 One made-up month to run and show, unsealed, with no ceiling
+- **Now:** one command plays 200 made-up months with four casts and prints a card (RC-11.2). It took 31 s on the 14-core build host; no
+  laptop has been timed. Identical casts differ by exactly zero (`evidence/RC-11.1/`). The three readers, the ceiling and the dishonest
+  agents are still to come.
 - **Target:** one command runs four casts on the same luck and prints a card a stranger can read.
 - **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three readers new to the card name the best cast
   and why; five dishonest agents fail.

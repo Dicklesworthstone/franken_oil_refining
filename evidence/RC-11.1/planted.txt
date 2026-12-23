@@ -1,0 +1,24 @@
+every cast has luck of its own: CAUGHT by common_draws
+all four prices move together: CAUGHT by every_draw_is_its_own
+a price takes the same step every day: CAUGHT by every_draw_is_its_own
+prices rise: CAUGHT by prices_have_no_drift
+every cargo is the smallest: CAUGHT by every_draw_is_its_own
+all cargoes of a month are alike: CAUGHT by every_draw_is_its_own
+an outage comes at the same hour in every month: CAUGHT by every_draw_is_its_own
+an order that a port refused counts as installed: CAUGHT by a_refused_order_is_not_replaced, an_order_that_its_port_refuses_was_never_given
+an outage does not stop the unit: CAUGHT by an_outage_stops_the_unit
+an outage lasts an hour longer: CAUGHT by an_outage_stops_the_unit
+a second outage cuts the first one short: CAUGHT by an_outage_stops_the_unit
+an outage is not written down: CAUGHT by the_digest_misses_nothing, the_record_is_whole
+the digest forgets when: CAUGHT by the_digest_misses_nothing
+the digest forgets the prices: CAUGHT by the_digest_misses_nothing
+the planner is told other prices to come: CAUGHT by the_planner_expects_todays_prices
+the planner does not read the prices: CAUGHT by the_planner_expects_todays_prices
+the planner takes a new price for today's alone: CAUGHT by the_planner_expects_todays_prices
+a price is told a day late: CAUGHT by the_holder_expects_nothing, common_draws, identical_casts_zero, idle_finishes, the_record_is_whole, the_planner_expects_todays_prices
+the holder lets the unit run: CAUGHT by common_draws, the_holder_expects_nothing
+the calendar is empty: CAUGHT by common_draws
+the rows come in the order in which the workers finish: CAUGHT by common_draws, worker_count, identical_casts_zero
+the month is settled at the prices that the book expected: CAUGHT by the_holder_expects_nothing
+the off-grade price is rounded: CAUGHT by prices_have_no_drift, the_holder_expects_nothing
+an outage that begins with a price is lost: CAUGHT by an_outage_stops_the_unit
