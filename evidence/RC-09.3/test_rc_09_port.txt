@@ -1,0 +1,22 @@
+# command: cargo test -p forl-world --test rc_09_port
+# revision: 2a78d30a747eb9e1201842ff41299ac20c5fcb1f; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running tests/rc_09_port.rs ($CARGO_TARGET_DIR/debug/build/forl-world/93503106629dbc16/out/rc_09_port-93503106629dbc16)
+
+running 13 tests
+test a_notice_reaches_the_seat_through_its_port ... ok
+test a_port_borrows_nothing ... ok
+test a_refusal_that_is_not_the_plants_says_so ... ok
+test a_round_needs_every_port_once ... ok
+test a_seat_does_not_learn_what_the_other_reads ... ok
+test a_seat_learns_only_that_it_lost_to_the_other ... ok
+test a_snapshot_keeps_the_answers ... ok
+test a_true_value_beside_a_reading_is_found ... ok
+test every_state_field_is_listed ... ok
+test lookahead_510 ... ok
+test refusal_text_no_leak ... ok
+test same_tick_conflict ... ok
+test twin_worlds_same_bytes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.66s
+

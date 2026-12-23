@@ -1,0 +1,13 @@
+fault,arrangement,actor,first_twin,seat,at_ns,message,first_differing_byte,hidden_numbers,months_to_narrow
+RefusalText,a,Idle,none,,,,,,
+RefusalText,a,Moving,0,planner-1,345600000000000,wake,5504,tank-1/oil-umol,5
+RefusalText,b,Idle,none,,,,,,
+RefusalText,b,Moving,none,,,,,,
+RefusalText,c,Idle,none,,,,,,
+RefusalText,c,Moving,0,planner-1,345600000000000,wake,9164,tank-1/oil-umol,5
+LabResult,a,Idle,none,,,,,,
+LabResult,a,Moving,none,,,,,,
+LabResult,b,Idle,none,,,,,,
+LabResult,b,Moving,none,,,,,,
+LabResult,c,Idle,0,planner-1,0,wake,541,tank-1/oil-umol,5
+LabResult,c,Moving,0,planner-1,0,wake,541,tank-1/oil-umol,5

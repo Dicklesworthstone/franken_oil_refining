@@ -1,0 +1,7 @@
+arrangement,actor,twins,different,messages,bytes,unbalanced,month_ms_shortest,month_ms_middle,month_ms_longest
+a,Idle,300,0,184,409781,0,676,703,1071
+a,Moving,300,0,507,601778,0,871,951,1581
+b,Idle,300,0,184,635092,0,924,1058,1303
+b,Moving,300,0,507,857221,0,985,1016,1387
+c,Idle,300,0,184,635092,0,826,850,917
+c,Moving,300,0,507,857221,0,981,1019,1228

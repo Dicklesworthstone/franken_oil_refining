@@ -113,7 +113,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
 | GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
-| GOAL-04 An honest gym | Core | NOT_STARTED | Contract types only, with no implementation | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
+| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09). No score, no sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | No seat touches money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | NOT_STARTED | Refusals teach and JSON types exist. No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
@@ -205,7 +205,7 @@ No bet has been decided. Two have early readings.
 | 03 A gate that passes on ceremony | PARTIAL. No gate has been attacked; ceremony share is over its cap | BD-087 (5), RC-24 |
 | 04 Late work absorbs effort while M0 is red | **BLIND.** M1 crates grew while M0 stood still, and nothing reported it | BD-037 (1), RC-13, RC-16 |
 | 05 Collusive prices that could be deployed | NOT_STARTED, and nothing needs it yet | BD-270.3 (92), BD-331 (deferred) |
-| 06 Truth leaks to the agents | NOT_STARTED. No truth exists to leak | BD-151 (39), BD-171 (40), RC-09.3 |
+| 06 Truth leaks to the agents | PARTIAL. 1,800 twin months of the made-up season send identical bytes (RC-09.3). No sealed truth exists yet | BD-151 (39), BD-171 (40), RC-09.3 |
 | 07 A gym approval becomes real authority | PARTIAL. Distinct types and single-use tokens are tested | BD-081 (14), BD-082 (14) |
 | 08 Licensed data escapes | PARTIAL. Rights labels and grants work; one rights test disputes them (RC-01) | BD-048 (13), BD-073.2 (19), BD-297 (25) |
 | 09 Requested scope silently dropped | PARTIAL. Every domain has beads; no lint checks it | RC-14, BD-196.1 (17) |
@@ -244,7 +244,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G1 `main` does not stay true | Regression | Critical | none | RC-01, 02, 03 |
 | G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
-| G4 The gym contract has a runner and no actor port | Integration | Critical | 29 deep | RC-09 |
+| G4 The gym contract runs a made-up month only | Integration | Critical | 29 deep | RC-09 |
 | G5 Planner, plant and money are not joined | Integration | Critical | 41 deep | RC-10, 32 |
 | G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27, 31 |
 | G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
@@ -323,16 +323,16 @@ are estimates, not measurements.
 - **Depends on:** the owner. **Size:** S, then waiting. **Serves:** every goal. **Earlier beads?** No: they were stuck behind
   it.
 
-### G4 The gym contract has a runner and no actor port
+### G4 The gym contract runs a made-up month only
 - **Now:** `forl_world::provisional::ProvisionalRunner` implements `WorldRunner` (RC-09.2). A made-up month of 30 days runs through
-  the trait alone with no residual, and 20 restores end on the digest of the uninterrupted run. `ActorPort` and `SeatAgent` have
-  no implementing type yet, so nothing proves that an actor cannot see hidden state.
+  the trait alone with no residual, and 20 restores end on the digest of the uninterrupted run. `SeatPort` implements `ActorPort`
+  (RC-09.3): in 1,800 twin months with other hidden numbers, no byte sent to a seat differs. `SeatAgent` has no implementing type.
 - **Target:** one real type runs 30 days through the contract, and an actor cannot see hidden state.
 - **Success:** zero residuals; restore equals an uninterrupted run from 20 random cuts; 300 twin worlds send identical bytes, to
   an idle actor and to one that moves, in three arrangements: measurements off, unmeasured fields redrawn, and measured fields
   redrawn behind unchanged readings.
-- **Plan:** RC-09.3 writes the port. RC-09.1's comparison (`docs/delivery/gym_contract_map.md`) holds seven proposals for the
-  contract, open with BD-140.
+- **Plan:** the target is met for the made-up month. RC-09.1's comparison (`docs/delivery/gym_contract_map.md`) holds eight proposals
+  for the contract, open with BD-140.
 - **Depends on:** G1. **Size:** L. **Serves:** GOAL-03, 04, 07; NS-04. **Earlier beads?** BD-149.2 would, 29 beads later, when
   changes to a frozen crate cost most.
 
