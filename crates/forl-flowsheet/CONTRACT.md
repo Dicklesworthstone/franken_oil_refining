@@ -380,6 +380,21 @@ the oil that entered the first one.
     cargo test --locked -p forl-flowsheet --test plant_state
     scripts/e2e/rc_33_state.sh OUT
 
+## A whole refinery's year as one network (RC-33.29)
+
+`examples/whole_site.rs` closes the block diagram that Taranto's refinery drew for 2005 and writes it in the same format, with one step that
+lasts a year. The head of the example describes the keys that are new. `examples/whole_site/network.rs` holds the search.
+
+- **Whole numbers.** Flows count half tonnes, so every balance is exact. A line without a printed number carries at least nothing.
+- **The search is not trusted.** It hands a price for every box to `forl_opt::check`, which proves the smallest misfit and each end of each
+  range in exact fractions. The example stops if a proof fails.
+- **Misfits are lines too**, open at one end. No line is added to hide one.
+- **`mass_flow` is a mean of balanced networks**, so it balances itself. Where a line is marked `range` it is one flow of many that fit.
+- **No composition**, and therefore no balance of elements or heat.
+
+    cargo test --locked -p forl-flowsheet --test whole_site -- --nocapture
+    scripts/e2e/rc_33_whole_site.sh OUT
+
 ## Physical hydrogen-to-product campaigns
 
 The `hydrogen_product_campaign` example composes actual hydrogen dispatch,

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --self-test
 
-The format is described in crates/forl-flowsheet/examples/plant_state.rs, and for a file that names cuts of a crude in
-crates/forl-unitops/examples/crude_tower_state.rs. One JSON line per check goes to standard output, with
+The format is described in crates/forl-flowsheet/examples/plant_state.rs, for a file that names cuts of a crude in
+crates/forl-unitops/examples/crude_tower_state.rs, and for a whole site in crates/forl-flowsheet/examples/whole_site.rs. One JSON line per check goes to standard output, with
 ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one fails, 2 if the file cannot be read.
 
 - rows:      seven columns, a known unit, one unit and at most one row per time, object and quantity
@@ -31,6 +31,13 @@ of the crude, or of the heat that the crude brings. In place of elements and pla
 - density:   the vapor's density is that of an ideal gas with the pressure, temperature and amount printed beside it
 - measured:  with --figures, what the header calls measured is what the plant printed
 
+A file of a whole site has no composition and one step of a year. After the figures it has these alone:
+
+- lines:     the header names every line once, with both ends and what stands behind its flow, and its rows are there
+- boxes:     as much leaves a box as comes, within 1 part in 10^9 of what the site takes in
+- ranges:    every flow lies between its least and its greatest, and these are as far apart as the header says
+- chimneys:  every chimney has a place and a height, and the speed at its outlet follows from its gas, temperature and area
+
 The checks after the first three need those three, and are left out when one of them fails.
 
 --self-test puts one fault for each check into a copy of the file and passes only if that check finds it.
@@ -47,7 +54,7 @@ import re
 import sys
 
 COLUMNS = ["time_s", "object", "quantity", "value", "unit", "level", "source"]
-UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3"}
+UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s"}
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # The rows of docs/twin.md that speak for the units with a published model.
 TWIN = {
@@ -69,6 +76,10 @@ ENDS = {
 GAS_J_MOL_K = 8.314462618
 # The largest gap in a file of cuts.
 CLOSE = 1e-9
+# The row of docs/twin.md for a whole site.
+SITE = "A refinery's year as one network"
+YEAR_S = 365 * 86400
+FOLLOWS = 0.5e6 / YEAR_S  # half a kiloton in a year
 SI = {
     "1": lambda x: x,
     "degC": lambda x: x + 273.15,
@@ -86,6 +97,12 @@ SI = {
     "psia": lambda x: 6894.757 * x,
     "kg/m3": lambda x: x,
     "g/cm3": lambda x: 1e3 * x,
+    "°C": lambda x: x + 273.15,
+    "m2": lambda x: x,
+    "kt/yr": lambda x: 1e6 * x / YEAR_S,
+    "MWh/yr": lambda x: 3.6e9 * x / YEAR_S,
+    "1000 Nm3/yr": lambda x: 1e3 * x / YEAR_S,
+    "1000 Nm3/h": lambda x: x / 3.6,
 }
 
 
@@ -146,6 +163,14 @@ def check(lines, levels=None, figures=None):
     yield "origins", not odd, {**kinds, "odd": odd[:3]}
 
     streams = {name: (start, end) for name, start, end in header["connect"]}
+    if header["site"]:
+        found = {row[3] for row in opening if row[4].startswith("model:")}
+        twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels or "", re.M))
+        yield "levels", found == {twin.get(SITE) if levels else "1"}, {"compared": levels is not None, "found": sorted(found)}
+        if figures is not None:
+            yield compare(rows, step, figures)[0]
+        yield from site(header, table[times[0]], streams)
+        return
     places = sorted({end for ends in streams.values() for end in ends} - {"-"})
     at = collections.defaultdict(set)
     for thing, quantity, _, level, _ in opening:
@@ -158,25 +183,8 @@ def check(lines, levels=None, figures=None):
     yield "levels", good, {"compared": levels is not None, "at": {p: "".join(sorted(at[p])) for p in places}}
 
     if figures is not None:
-        printed = {}
-        for line in figures.splitlines()[1:]:
-            case, quantity, value, unit, *_ = line.split("\t")
-            value = value.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", value) else value
-            # A range such as 138-145 or a decimal comma is nothing to compare with.
-            number = re.match(r"[-+]?\d[\d.]*(?:[eE][-+]?\d+)?(?![-,\d.eE])", value)
-            if number and unit in SI:
-                printed[f"{case}/{quantity}"] = SI[unit](float(number[0]))
-        compared, off = 0, []
-        for time, thing, quantity, value, unit, _, source in rows:
-            # A feed's joules and molecules come from its printed flow, but only its mass can be compared with it. The heat of a cooler is
-            # printed itself, as what it takes out in an hour.
-            if source.startswith("figure:") and (quantity == "heat" or unit not in ("J", "mol")):
-                compared += 1
-                known = printed.get(source.removeprefix("figure:"))
-                number = -float(value) / step if quantity == "heat" else float(value)
-                if known is None or not math.isclose(number, known, rel_tol=1e-6):
-                    off.append([time, thing, quantity, value, known])
-        yield "figures", compared > 0 and not off, {"compared": compared, "off": off[:3]}
+        verdict, printed = compare(rows, step, figures)
+        yield verdict
         if header["measured"]:
             off = []
             for thing, quantity, value, unit, source in header["measured"]:
@@ -213,6 +221,80 @@ def check(lines, levels=None, figures=None):
         if not math.isclose(state[stream, "mass_flow"] * usual, flow * float(share), rel_tol=1e-9):
             late.append([time, stream, share])
     yield "changes", len(shares) == len(times) and not late, {"different": len(shares), "off": late[:3]}
+
+
+def compare(rows, step, figures):
+    """The check of every number that a row takes from a figure, and all figures in SI units."""
+    printed = {}
+    for line in figures.splitlines()[1:]:
+        case, quantity, value, unit, *_ = line.split("\t")
+        if re.fullmatch(r"-?(0,\d+|\d+,\d{1,2})", value):
+            value = value.replace(",", ".")
+        value = value.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", value) else value
+        value = value.replace(".", "") if re.fullmatch(r"\d{1,3}(\.\d{3}){2,}", value) else value
+        # A range such as 138-145 is nothing to compare with.
+        number = re.match(r"[-+]?\d[\d.]*(?:[eE][-+]?\d+)?(?![-,\d.eE])", value)
+        if number and unit in SI:
+            printed[f"{case}/{quantity}"] = SI[unit](float(number[0]))
+    compared, off = 0, []
+    for time, thing, quantity, value, unit, _, source in rows:
+        # A feed's joules and molecules come from its printed flow, but only its mass can be compared with it. The heat of a cooler is
+        # printed itself, as what it takes out in an hour.
+        if source.startswith("figure:") and (quantity == "heat" or unit not in ("J", "mol")):
+            compared += 1
+            known = printed.get(source.removeprefix("figure:"))
+            number = -float(value) / step if quantity == "heat" else float(value)
+            if known is None or not math.isclose(number, known, rel_tol=1e-6):
+                off.append([time, thing, quantity, value, known])
+    return ("figures", compared > 0 and not off, {"compared": compared, "off": off[:3]}), printed
+
+
+def site(header, state, lines):
+    """The checks of a whole site: boxes, lines and chimneys."""
+    known = dict(header["known"])
+    kinds = {"printed", "follows", "range", "unexplained"}
+    good = len(lines) == len(header["connect"]) == len(header["known"]) and set(known) == set(lines) and set(known.values()) <= kinds
+    good = good and all(("?" in ends) == (known[name] == "unexplained") for name, ends in lines.items())
+    good = good and {name for name, quantity in state if quantity == "mass_flow"} == set(lines)
+    good = good and all(((name, "mass_flow_printed") in state) == (known[name] == "printed") for name in lines)
+    yield "lines", good, dict(collections.Counter(known.values()))
+    if not good:
+        return
+
+    outside = lambda end: end in ("-", "?") or "/" in end
+    flow = {name: state[name, "mass_flow"] for name in lines}
+    taken = float(sum(flow[name] for name, ends in lines.items() if ends[0] == "-"))
+    gaps = collections.defaultdict(fractions.Fraction)
+    for name, (start, end) in lines.items():
+        gaps[start] -= flow[name]
+        gaps[end] += flow[name]
+    boxes = {box: abs(float(gap)) / taken for box, gap in gaps.items() if not outside(box)}
+    worst = max(boxes, key=boxes.get)
+    yield "boxes", boxes[worst] <= CLOSE, {"boxes": len(boxes), "largest_gap": boxes[worst], "at": worst}
+
+    off = []
+    for name in lines:
+        least, most = (float(state[name, f"mass_flow_{end}"]) for end in ("least", "most"))
+        close = CLOSE * taken
+        fits = least - close <= flow[name] <= most + close
+        if known[name] in ("follows", "range"):
+            fits = fits and (most - least <= FOLLOWS + close) == (known[name] == "follows")
+        elif known[name] == "printed":
+            fits = fits and all(abs(x - float(state[name, "mass_flow_printed"])) <= FOLLOWS + close for x in (least, most))
+        if not fits:
+            off.append([name, least, float(flow[name]), most])
+    yield "ranges", not off, {"lines": len(lines), "off": off[:3]}
+
+    chimneys = sorted({name for name, _ in state if name.startswith("chimney.")})
+    burning = {f"chimney.{name}" for name, *_ in header["chimney"]}
+    off = [name for name in chimneys if not all((name, q) in state for q in ("gauss_boaga_x", "gauss_boaga_y", "height"))]
+    for name in burning:
+        dry, wet, warm, area, speed = (
+            float(state[name, q]) for q in ("flue_gas_dry", "flue_gas_wet", "temperature", "outlet_area", "outlet_speed")
+        )
+        if not (dry < wet and math.isclose(speed, wet * warm / 273.15 / area, rel_tol=1e-9)):
+            off.append(name)
+    yield "chimneys", burning <= set(chimneys) and not off, {"chimneys": len(chimneys), "burning": len(burning), "off": off[:3]}
 
 
 def molecules(header, table, streams, places, step):
@@ -434,10 +516,23 @@ FAULTS_OF_CUTS = {
 }
 
 
+FAULTS_OF_A_SITE = {
+    "rows": ("crude", "mass_flow", 4, lambda _: "Pa"),
+    "time": ("crude", "mass_flow", 0, lambda x: str(int(x) + 1)),
+    "origins": ("crude", "mass_flow", 5, lambda _: "printed"),
+    "levels": ("crude", "mass_flow", 5, lambda _: "2"),
+    "figures": ("reformer", "electricity", 3, lambda x: str(float(x) * 1.0001)),
+    "lines": ("crude", "mass_flow_printed", 1, lambda _: "crud"),
+    "boxes": ("reformate", "mass_flow", 3, lambda x: str(float(x) * 1.000001)),
+    "ranges": ("lpg_to_sale", "mass_flow_most", 3, lambda x: str(float(x) / 2)),
+    "chimneys": ("chimney.e1", "outlet_speed", 3, lambda x: str(float(x) * 1.0001)),
+}
+
+
 def self_test(lines, levels, figures):
     passed = True
-    cuts = any(line.startswith("# cut\t") for line in lines)
-    for name, (thing, quantity, column, change) in (FAULTS_OF_CUTS if cuts else FAULTS).items():
+    cuts, whole = (any(line.startswith(key) for line in lines) for key in ("# cut\t", "# site\t"))
+    for name, (thing, quantity, column, change) in (FAULTS_OF_A_SITE if whole else FAULTS_OF_CUTS if cuts else FAULTS).items():
         places = [i for i, line in enumerate(lines) if line.split("\t")[1:3] == [thing, quantity]]
         spoiled = list(lines)
         for i in places[-1:] if name in ("rows", "time", "order") else places:
@@ -447,6 +542,8 @@ def self_test(lines, levels, figures):
         found = [known for known, ok, _ in check(spoiled, levels, figures) if not ok]
         say("self-test", name in found, fault=name, found=found)
         passed = passed and name in found
+    if whole:
+        return passed
     if cuts:
         spoiled = [re.sub(r"^(# measured\tCDU/tray\.42\ttemperature\t).*?\t", r"\g<1>600.15\t", line) for line in lines]
         found = [known for known, ok, _ in check(spoiled, levels, figures) if not ok]

@@ -1726,3 +1726,373 @@ refinery/taranto-plan	flue_gas_e2	200.405	1000 Nm3/h	design	taranto-2008-plan	52
 refinery/taranto-2005	sulfur_dioxide_of_the_fuel_e2	213,94	t/yr	derived by the authors	taranto-2008-flows	5
 refinery/taranto-2005	flue_meter_range_e1	800000	m3/h	design	taranto-2008-monitoring	100
 refinery/taranto-2005	flue_meter_range_e2	1000000	m3/h	design	taranto-2008-monitoring	100
+refinery/taranto-2005	mtbe	76,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	semifinished_gasoline	5,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	bought_cracked_gasoline	206,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	bought_naphtha	16,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	bought_gas_oil_to_pool	23,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	bought_gas_oil_to_hydrotreating	135,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	bought_residue_to_cracker	992,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrotreated_naphtha_feed	1295,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_hydrogen	1,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_product	1258,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_lpg	38,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	light_naphtha	436,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_feed	821,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_lpg	61,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformate	527	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_light_cut	118	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_gas	102,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_hydrogen	11,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_feed	194,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_hydrogen	1,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_gas	2,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerate	179,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_lpg	12,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_from_crude_and_cracker	110,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_gas	39,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_product	185	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_feed	639,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_hydrogen	3,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_light	17,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_gas_oil	592,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_acid_gas	9,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_gas	10,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_naphtha	12,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_feed	1707,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_hydrogen	10,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_light	47,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_acid_gas	23,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_gas	27,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_naphtha	37,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_gas_oil	1582,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_residue	1169,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_hydrogen	18,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_naphtha	18,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_acid_gas	45,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_gas	26,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_vacuum_gas_oil	524,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_tar	438,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_gas_oil	134,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_residue	784,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_feed	1954,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_recycle	177,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_rhu_vacuum_gas_oil	46,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_gas	78,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_lpg	58,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_naphtha	159,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_gas_oil	975,4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	visbreaker_tar	746,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	thermal_tar	222,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	thermal_tar_passed_on	44,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	visbreaker_tar_to_fuel_oil	432,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_acid_gas	80,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_light_naphtha	297,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_lpg	108,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_gasoline	938,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_jet_fuel	65,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_gas_oil	2168,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_cracker_feed	147,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_bunker	230,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_low_sulfur_fuel_oil	524,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_high_sulfur_fuel_oil	762,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_fuel_oil_to_power_plant	56,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_bitumen	313,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_others	151,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	sold_gas_to_power_plant	83,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	consumption_and_losses	365,7	kt/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-2005	claus_2000_electricity	2571	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2000_steam_used	-30,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2000_sea_water	0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2000_process_water	32,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2000_instrument_air	1644	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2100_electricity	2571	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2100_steam_used	-30,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2100_sea_water	0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2100_process_water	32,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2100_instrument_air	1644	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2700_electricity	11964	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2700_steam_used	-159,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2700_sea_water	26	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2700_process_water	208	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_2700_instrument_air	2441	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_steam_used	321,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_sea_water	10346	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_process_water	264,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_instrument_air	5917	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_electricity	49137	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_electricity	28742	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_steam_used	58,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_sea_water	4466	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_process_water	3,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_instrument_air	4150	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	effluents_electricity	1197	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	effluents_steam_used	3,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	effluents_sea_water	438	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	effluents_process_water	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	effluents_instrument_air	526	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_sea_water	330	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_process_water	34,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_instrument_air	556	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_steam_used	-1,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_electricity	4959,3	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_electricity	14795	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_steam_used	43,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_sea_water	1129	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_process_water	7,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_instrument_air	2030	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_electricity	37442	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_steam_used	409,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_sea_water	747	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_process_water	89,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_instrument_air	2120	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_steam_used	-66,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_sea_water	336	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_process_water	16,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_instrument_air	2383	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_electricity	4684	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_electricity	2640	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_steam_used	-70,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_sea_water	406	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_process_water	14,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_instrument_air	1808	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_electricity	808	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_steam_used	109,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_sea_water	2380	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_process_water	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_instrument_air	1989	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_electricity	8582	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_steam_used	58,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_sea_water	2708	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_process_water	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	lpg_instrument_air	575	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_electricity	12864	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_steam_used	-42,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_sea_water	2968	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_process_water	47,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_instrument_air	1841	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_electricity	9940	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_steam_used	72,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_sea_water	16996	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_process_water	194,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_instrument_air	3559	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_steam_used	438,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_sea_water	7622	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_process_water	82,7	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_instrument_air	4397	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_electricity	65101	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	storage_sea_water	0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	storage_process_water	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	storage_instrument_air	3329	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	storage_steam_used	4,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	storage_electricity	38890	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	utilities_management_electricity	4188	MWh/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	utilities_management_steam_used	1,5	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	utilities_management_sea_water	0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	utilities_management_process_water	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	utilities_management_instrument_air	263	1000 Nm3/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	all_electricity	301.077	GWh/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-2005	all_steam_used	1.121	Mt/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-2005	all_sea_water	50.898	Mt/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-2005	all_process_water	1.029	Mt/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-2005	all_instrument_air	41.172	1e6 Nm3/yr	derived by the authors	taranto-2008-flows	8
+refinery/taranto-chimney-e1	height	100	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e1	outlet_area	11,52	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e1	temperature	175	°C	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e1	gauss_boaga_x	2706029,81	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e1	gauss_boaga_y	4484596,54	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e2	height	120	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e2	outlet_area	19,63	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e2	temperature	180	°C	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e2	gauss_boaga_x	2706226,17	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e2	gauss_boaga_y	4484751,43	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e8	height	95	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e8	outlet_area	2,01	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e8	temperature	195	°C	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e8	gauss_boaga_x	2705967,37	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e8	gauss_boaga_y	4484858,57	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e4	height	54,7	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e4	outlet_area	1,98	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e4	temperature	180	°C	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e4	gauss_boaga_x	2706044,89	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e4	gauss_boaga_y	4484691,22	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e7	height	20,1	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e7	outlet_area	0,11	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e7	temperature	210	°C	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e7	gauss_boaga_x	2706065,98	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e7	gauss_boaga_y	4484746,89	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e5	height	82	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e5	gauss_boaga_x	2705924,64	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e5	gauss_boaga_y	4484914,26	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e6	height	132	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e6	gauss_boaga_x	2706004,97	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-e6	gauss_boaga_y	4485044,07	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s1	height	10	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s1	outlet_area	0,032	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s1	gauss_boaga_x	2706740,99	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s1	gauss_boaga_y	4484640,40	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s2	height	7	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s2	outlet_area	0,018	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s2	gauss_boaga_x	2706151,33	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s2	gauss_boaga_y	4484446,65	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s3	height	7	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s3	outlet_area	0,073	m2	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s3	gauss_boaga_x	2706241,73	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s3	gauss_boaga_y	4484490,33	m	design	taranto-2008-monitoring	44
+refinery/taranto-chimney-s4	height	6,5	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s4	outlet_area	0,099	m2	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s4	gauss_boaga_x	2706150,24	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s4	gauss_boaga_y	4483981,85	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s5	height	6,5	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s5	outlet_area	0,099	m2	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s5	gauss_boaga_x	2706340,62	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s5	gauss_boaga_y	4484589,89	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s6	height	20	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s6	outlet_area	0,099	m2	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s6	gauss_boaga_x	2705824,78	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s6	gauss_boaga_y	4482809,81	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s7	height	16	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s7	outlet_area	0,0374	m2	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s7	gauss_boaga_x	2706036,77	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s7	gauss_boaga_y	4484525,69	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s9	height	2	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s9	outlet_area	0,051	m2	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s9	gauss_boaga_x	2705799,02	m	design	taranto-2008-monitoring	45
+refinery/taranto-chimney-s9	gauss_boaga_y	4482834,11	m	design	taranto-2008-monitoring	45
+refinery/taranto-2005	flue_gas_e4	9.252	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2005	flue_gas_e7	2.427	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2005	flue_gas_e8	19.653	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2005	carbon_dioxide_of_all	1.094.580	t/yr	derived by the authors	taranto-new-unit	36
+refinery/taranto-chimney-e1-project	flue_gas	148.553	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e1-project	temperature	175	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e1-project	height	100	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e1-project	diameter	4,22	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e2-project	flue_gas	230.421	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e2-project	temperature	180	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e2-project	height	120	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e2-project	diameter	5	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e3-project	flue_gas	617.400	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e3-project	temperature	165	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e3-project	height	100	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e3-project	diameter	4,02	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e4-project	flue_gas	7.212	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e4-project	temperature	180	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e4-project	height	54,7	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e4-project	diameter	1,51	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e7-project	flue_gas	1.556	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e7-project	temperature	210	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e7-project	height	20,1	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e7-project	diameter	0,38	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e8-project	flue_gas	25.419	1000 Nm3/h	derived by the authors	taranto-new-unit	37
+refinery/taranto-chimney-e8-project	temperature	195	°C	design	taranto-new-unit	37
+refinery/taranto-chimney-e8-project	height	94	m	design	taranto-new-unit	37
+refinery/taranto-chimney-e8-project	diameter	2,3	m	design	taranto-new-unit	37
+refinery/taranto-2003	flue_gas_e1	148.553	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2003	flue_gas_e2	230.421	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2003	flue_gas_e4	7.212	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2003	flue_gas_e7	1.556	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-2003	flue_gas_e8	25.149	1000 Nm3/h	measured	taranto-new-unit	36
+refinery/taranto-plan	bought_naphtha	17,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_naphtha	20,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_naphtha	13,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_naphtha	41,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_naphtha	173,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrotreated_naphtha_feed	1407,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	naphtha_hydrotreater_hydrogen	1,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	naphtha_hydrotreater_lpg	42,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	naphtha_hydrotreater_product	1366,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	light_naphtha	474,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_feed	892,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerization_feed	210,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_feed	34,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerization_hydrogen	1,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerization_gas	3,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerate	195,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerization_lpg	13,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_lpg	66,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformate	573	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_light_cut	128	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_gas	111,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_hydrogen	12,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_lpg	63,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	lpg_from_crude_and_cracker	101,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	lpg_gas	42,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	lpg_product	201	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	bought_gas_oil_to_hydrotreating	147,0	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_gas_oil	1059,7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_feed	694,7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_hydrogen	3,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_light	19,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_gas_oil	643,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_acid_gas	10,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_gas	11,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_feed	1854,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_hydrogen	11,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_light	51,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_gas_oil	1718,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_acid_gas	25,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_gas	29,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_residue	1270,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_residue	852,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_hydrogen	20,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_acid_gas	48,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_gas	29,0	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_gas_oil	146,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_tar	476,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_vacuum_gas_oil	569,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_rhu_vacuum_gas_oil	50,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	bought_residue_to_cracker	1078,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_feed	2123,7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_recycle	192,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_gas	85,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	visbreaker_tar	810,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	visbreaker_tar_to_fuel_oil	470,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	thermal_tar	241,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	thermal_tar_passed_on	48,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	claus_acid_gas	94,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	mtbe	82,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	semifinished_gasoline	5,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	bought_cracked_gasoline	223,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	bought_gas_oil_to_pool	25,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_light_naphtha	323,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_lpg	117,7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_gasoline	1019,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_jet_fuel	71,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_gas_oil	2355,6	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_cracker_feed	160,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_bunker	249,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_low_sulfur_fuel_oil	569,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_high_sulfur_fuel_oil	828,0	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_fuel_oil_to_power_plant	61,0	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_bitumen	340,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sulfur	86,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_others	165,0	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	sold_gas_to_power_plant	91,1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_steam	58,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_hydrogen	10,2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_off_gas_made	82,3	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_feed	48,8	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_steam	79,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_hydrogen	17,5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_off_gas_made	110,7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	crude_units_fuel_oil	24	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	naphtha_hydrotreater_fuel_oil	7	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_fuel_oil	32	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_fuel_oil	5	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_fuel_oil	11	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	crude_units_fuel_gas	28	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	naphtha_hydrotreater_fuel_gas	4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	reformer_fuel_gas	27	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	isomerization_fuel_gas	0,9	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_1_fuel_gas	1	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hds_2_fuel_gas	12	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	cracker_fuel_gas	70	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	rhu_fuel_gas	28	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	claus_fuel_gas	2	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	est_fuel_gas	3,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hot_oil_fuel_gas	16,4	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_fuel_gas	16	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_fuel_gas	21	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_naphtha_off_gas	82	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	hydrogen_from_gas_off_gas	111	kt/yr	design	taranto-2008-flows	10
+refinery/taranto-plan	est_off_gas	11	kt/yr	design	taranto-2008-flows	10

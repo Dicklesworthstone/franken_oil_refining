@@ -50,6 +50,7 @@ Three rules go with the levels:
 | Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. The plant has a fourth, for the light diesel, but the paper's flowsheet shows no steam in it, so it is left out here. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). The densities of its cuts follow what 37 other crudes have in common (RC-33.20, below). A guess from the crude's boiling curve alone misses them by 35 and 37 K. It is poorest at the three top trays; without them it is 22 K off and the tower 10. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out and the strippers' steam were not measured: they come from the authors' simulation. At a second refinery, whose control room shows the pumparounds, it misses four trays by 12 K; the guess by 31, a copy of the first tower by 22 (RC-33.25, below) | A tower whose crude, products and pumparounds were measured on the same day |
 | From a year's crude to its cuts | 1 | The published cuts of 37 crudes. A forecast for the refinery of Taranto in 2005, posted before its flows were read, misses six shares of the crude by 13.6 points, and "all crudes alike" by 11.7. Against a designer's printed cuts two crudes miss by 1.2 and 1.3 and a third by 2.7 (RC-33.27, below) | A refinery that prints its crude and its cut temperatures |
 | A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
+| A refinery's year as one network | 1 | The flows that Taranto printed for 2005: 116 lines between 53 boxes, and chimneys at their printed coordinates. The drawing does not close: 722 kt come from nowhere and 749 kt vanish, beside 6,419 kt that come in. A certificate proves that no reading of the lines without a number makes the sum of the two smaller. 7 of those follow from the others, 20 have only a range (RC-33.29, below) | A refinery whose drawing closes |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -70,7 +71,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
 | Residue hydrocracker | Two ebullated beds in Burgas, 69 dated runs from April 2022 to August 2023 (Georgiev 2023, Stratiev 2023) | Both temperatures and their rises, space velocity, conversion, metals removal, and for 40 runs yields and feed | Conversion is calculated from balances, and two tables of one paper differ by up to 9 wt%. The two papers disagree about the metals removal of two runs, 39.4 or 50.0% and 97.9 or 90.0%. No hydrogen flow is printed. A first law did not pass its rule (below) |
-| A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: the crude, each product of its crude and vacuum towers, the fuel of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
+| A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
 `sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
@@ -366,6 +367,51 @@ follows from atoms: what went in as feed and steam and did not leave as hydrogen
 A year's heat and carbon dioxide may be shown with these misses beside them. The flue gas may not be computed from the tonnes alone.
 `cargo test --locked -p forl-unitops --test plant_refinery_fires -- --nocapture` prints every number. `scripts/e2e/rc_33_refinery_fires.sh OUT` compares them with a second calculation.
 
+### A whole refinery as one network
+
+`crates/forl-flowsheet/examples/whole_site.rs` joins every unit, header, mixer and pool that Taranto drew for its year 2005 ([block diagram](https://va.mite.gov.it/File/Documento/251737), page 8): 53 boxes and the
+lines between them. It adds what 18 users took in power, steam, water and air, and 15 chimneys, flares and vents at their printed coordinates ([annex E.4](https://va.mite.gov.it/File/Documento/251747)). Nothing in
+it is foretold, so it stands at level 1 (RC-33.29).
+
+**The drawing does not close.** Its lines from outside bring 6,419 kt. Every printed number holds within its rounding, and lines without a number may carry anything. Even so 722 kt come from nowhere
+and 749 kt vanish. `forl_opt::check` proves in exact fractions that the sum of the two, 1,471.8 kt, cannot be smaller. A script with another solver finds the same 674 misfits and ranges.
+
+| Comes from nowhere | kt | Vanishes | kt |
+|---|---|---|---|
+| Heavy fuel oil, bunker, their mixers, or the gas oil and kerosene for the hydrotreaters: the numbers don't say where | 403.6 | Vacuum gas oil of the residue unit, which leads only to sold cracker feed and to the power plant's fuel oil | 274.2 |
+| "Others" that are sold | 151.9 | Gasoline, LPG and light naphtha, at least 55 of it in the gasoline pool | up to 165.1 |
+| Gas for the power plant | 83.8 | Gas oil pool | 164.1 to 164.3 |
+| The refinery's own fuel oil | 71.1 | Low-sulfur fuel oil and thermal tar | 91.9 |
+| Off-gas, acid gas, jet fuel | 12.2 | Fuel gas | 35.7 to 36.2 |
+| | | Naphtha header, hydrogen, reformer and rounding | about 19 |
+
+- **Most of it is probably lines that nobody drew.** Only 27 kt more vanish than appear, 0.4% of what came in. Nothing leads into "others", the power plant's gas or the refinery's own fuel oil at all. Which line is
+  missing where is not known, so none was added. The gaps are streams of their own in the file, named as unexplained.
+- **The drawing contradicts itself by one recycle.** It prints 222.1 kt of thermal tar, which is the cracker's recycle of 177.5 plus the 44.6 that go on. But the cracker balances only if the recycle comes on top: then the
+  smallest misfit is 1,471.8 kt, and 1,642.7 otherwise. The first reading is used. Without its printed number the recycle comes out as 177.6 kt.
+- **What the other numbers say about each printed one.** Leave out one of the 116 printed flows and ask the rest: 14 come back to within half a kiloton, 61 lie inside a wider range, 41 are contradicted. For 20 of these it is half
+  a kiloton at most. The largest contradictions, 404 kt, are the high-sulfur fuel oil that is sold and the gas oil that is bought for hydrotreating.
+- **What was not printed.** 7 lines follow from the others within half a kiloton. 20 have only a range, and some of those are wide: between 0 and 1,379 kt of cracked gas oil go to the second hydrotreater.
+- **The drawing for full capacity** (page 10) has its gaps in the same boxes, 1,607 kt in all, plus 19 kt at the LPG unit and 8 at the sulfur units. It is the same year scaled up and no second test.
+- **Acid gas** is probably counted as the sulfur in it. The drawing makes 79.9 kt of sulfur from 80.3 kt, and hydrogen sulfide is only 94% sulfur.
+- **What the units use** adds up to the printed totals within 0.03%.
+
+The chimneys have contradictions of their own. The [report on a new unit](https://va.mite.gov.it/File/Documento/3946) prints them too (pages 36 and 37):
+
+| Chimney | Height, m | Width from annex E.4, m | Width in the report, m | Dry flue gas of 2005, Nm3/h | What its fuel gas would make | Speed at the outlet, m/s |
+|---|---|---|---|---|---|---|
+| E1, crude units and reformer | 100 | 3.83 | 4.22 | 131,795 | see above | 5.9 |
+| E2, cracker, sulfur, hydrogen | 120 | 5.00 | 5.00 | 199,710 | see above | 5.4 |
+| E4, hot oil | 54.7 | 1.59 | 1.51 | 9,252 | 22,100 | 2.5 |
+| E7, isomerization | 20.1 | 0.37 | 0.38 | 2,427 | 1,180 | 12.6 |
+| E8, residue unit | 95 or 94 | 1.60 | 2.30 | 19,653 | 37,000 | 5.4 |
+
+- **The three small chimneys do not fit their fuel.** They burn gas only. With Tosco's fuel gas and 3% oxygen, the printed flows are 0.42, 2.05 and 0.53 of what the printed tonnes would make.
+- **A table of the "mean year"** in that report is the year 2003, with two digits of E8 swapped (25,419 for 25,149).
+- **The speeds** take the printed area and temperature, and the water in the flue gas from the fuels of RC-33.28: 12 to 14%.
+
+`cargo test --locked -p forl-flowsheet --test whole_site -- --nocapture` prints every number. `scripts/e2e/rc_33_whole_site.sh OUT` writes the file twice, checks it without FORL and runs the second solver.
+
 ### One refinery out of five of them
 
 `crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
@@ -432,7 +478,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -504,6 +550,21 @@ warmer. No scene reads this file yet either.
 `check_state.py` reads this file too. In place of atoms it adds up each cut over the tower, and kilograms and heat over every tray, condenser and
 cooler, from the flows of its neighbours: 5,160 balances, each closed to 1 part in 10^14. `scripts/e2e/rc_33_crude_state.sh OUT` writes the
 file twice, checks it, and plants 14 faults.
+
+### A whole refinery's year
+
+`crates/forl-flowsheet/examples/whole_site.rs` writes the network of Taranto in the same format, with one step that lasts a year: 839 rows. Its header says for each line whether its flow was printed, follows from the
+others, is known only as a range, or is unexplained. No scene reads it yet.
+
+| In the file | Not in it, and why |
+|---|---|
+| 185 lines between 53 boxes. `mass_flow` is a set of flows that balances in every box, beside the least and the greatest that fit, and the printed number | What a stream consists of. The drawing doesn't say, so there is no balance of elements or heat |
+| 42 unexplained lines, open at one end | An explanation |
+| Coordinates, height, outlet area and temperature of 15 chimneys, flares and vents, and the gas of five of them | Where the units and tanks stand |
+| Power, steam, sea water, process water and instrument air of 18 users | Anything that changed within the year |
+
+A line marked `range` carries one flow of many that fit. A scene may draw it, but not label it as known. `check_state.py` reads this file too: every box balances, every flow lies in its range, 274 printed numbers are
+those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 ## 7. What this replaces
 
