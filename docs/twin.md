@@ -50,7 +50,7 @@ Three rules go with the levels:
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four. On average H2S left in the solvent is off by a factor of 1.6, CO2 by 1.2 and the reflux by 1.2, and at worst by 2.7, 1.5 and 1.4. Repeating the run it was set on gives 2.0, 1.4 and 1.7 on average | A second plant |
 | Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. The plant has a fourth, for the light diesel, but the paper's flowsheet shows no steam in it, so it is left out here. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). The densities of its cuts follow what 37 other crudes have in common (RC-33.20, below). A guess from the crude's boiling curve alone misses them by 35 and 37 K. It is poorest at the three top trays; without them it is 22 K off and the tower 10. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out and the strippers' steam were not measured: they come from the authors' simulation. At a second refinery, whose control room shows the pumparounds, it misses four trays by 12 K; the guess by 31, a copy of the first tower by 22 (RC-33.25, below) | A tower whose crude, products and pumparounds were measured on the same day |
 | From a year's crude to its cuts | 1 | The published cuts of 37 crudes. A forecast for the refinery of Taranto in 2005, posted before its flows were read, misses six shares of the crude by 13.6 points, and "all crudes alike" by 11.7. Against a designer's printed cuts two crudes miss by 1.2 and 1.3 and a third by 2.7 (RC-33.27, below) | A refinery that prints its crude and its cut temperatures |
-| A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
+| A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below). At Trecate carbon dioxide of three years holds, 1.25% where 5% was allowed, and heat and chimneys fail (RC-33.38, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
 | A refinery's year as one network | 1 | The flows that Taranto printed for 2005: 116 lines between 53 boxes, and chimneys at their printed coordinates. The drawing does not close: 722 kt come from nowhere and 749 kt vanish, beside 6,419 kt that come in. A certificate proves that no reading of the lines without a number makes the sum of the two smaller. 7 of those follow from the others, 20 have only a range (RC-33.29, below) | A refinery whose drawing closes |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
@@ -619,6 +619,40 @@ follows from atoms: what went in as feed and steam and did not leave as hydrogen
 
 A year's heat and carbon dioxide may be shown with these misses beside them. The flue gas may not be computed from the tonnes alone.
 `cargo test --locked -p forl-unitops --test plant_refinery_fires -- --nocapture` prints every number. `scripts/e2e/rc_33_refinery_fires.sh OUT` compares them with a second calculation.
+
+### The same question at a second refinery
+
+One refinery cannot tell whether the law or its form was wrong. The impact study of the refinery of San Martino di Trecate (June 2012) prints the fuels of three years
+([project chapter](https://va.mite.gov.it/File/Documento/58680)), the heating values of gas and kerosene ([technical report](https://va.mite.gov.it/File/Documento/58677)) and the speed of the gas in every
+chimney ([study of the air](https://va.mite.gov.it/File/Documento/58679)). RC-33.38 wrote its rule with every digit of the three documents masked. Two forecasts were posted on the bead, each before its answers
+were opened.
+
+The fuel oil and the gas are again Tosco's. Trecate prints a lower heating value for its gas, so the forecast thins Tosco's with 3.8% of nitrogen by weight until it fits. The coke is carbon with 7% of hydrogen, as on FORL's
+cracker card.
+
+| Root mean square miss, % | FORL | Official factors | Allowed | |
+|---|---|---|---|---|
+| Carbon dioxide of 2009, 2010 and 2011 | **1.25** | 2.73 | 5 | holds |
+| Heat at full capacity, without the coke | **15.0** | 8.0 | 5 | fails |
+| Gas in 13 groups of chimneys, m3/s | **60.5** | 61.8 | 10 | fails |
+| Dry flue gas of each year, told in advance but not judged | 52.3 | | 10 | fails |
+| Sulfur dioxide of each year, reported | 32.4 | | | |
+
+- **The level stays at 1.** All three judged numbers had to hold for level 2.
+- **Carbon dioxide holds.** It misses by -0.7, -2.0 and +0.2%. The refinery works its own number out from its fuels too, by the rules of the European emissions trading, so this compares two calculations and
+  no measured gas. The choice of the gas matters more than the miss: Detroit's gas gives 3.2%, and 6.1% once it is thinned to Trecate's heating value.
+- **The heat mostly tests the study against itself.** Tonnes and heating values of the gas are the refinery's own, and they give 15% less than its table of heats. That table lets the boilers and the gas
+  turbine run at full power for all 8,760 hours, and gives three heaters more heat than their power allows in a year. The cracker's row holds the heat of its coke, and how the comparison leaves it out was written down before the
+  numbers were opened. With the coke on both sides the miss is 6.7%, which fails too.
+- **Five of the 13 groups lie within 2.4%:** two crude heaters, the reformer, the vacuum heater and the gasoline hydrotreater. For the three boilers the forecast is 13 to 14% too high. Five groups are
+  off by 26 to 179%.
+- **One speed cannot be right.** The bitumen heater's chimney has 36.9 m/s through 0.33 m2 at 578 K. That takes 17.7 MW, and the same study gives the heater 1.5.
+- **The year's flue gas is twice what the fuels give at 3% of oxygen.** Two pollutants, each with its tonnes and its concentration, ask for the same volume within 0.01%. The study does not say at which
+  oxygen its concentrations stand.
+
+A year's carbon dioxide may be shown for a refinery whose fuels are known by tonnes and heating value. Heat and flue gas may be shown only with these misses beside them.
+`cargo test --locked -p forl-unitops --test plant_second_fires -- --nocapture` prints every number. `scripts/e2e/rc_33_second_fires.sh OUT` checks the digests of both posts and compares with a second
+calculation.
 
 ### A whole refinery as one network
 

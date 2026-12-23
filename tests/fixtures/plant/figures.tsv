@@ -2553,3 +2553,172 @@ air_cooler/almeria	air_a_percent	0.30195	kg/s for each % of the fan's speed	fitt
 air_cooler/almeria	air_less	1.02179	kg/s	fitted by the authors	serrano-thesis-2026	101
 air_cooler/handbook	least	600	W/(m2 K)	correlation	process-associates-coefficients	-
 air_cooler/handbook	most	750	W/(m2 K)	correlation	process-associates-coefficients	-
+refinery/trecate-2009	fuel_gas	224.439	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2009	butane	3.078	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2009	kerosene	807	t/yr	measured	trecate-2012-project	39
+refinery/trecate-2009	fuel_oil	47.517	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2009	coke	103.719	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2010	fuel_gas	223.143	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2010	butane	5.988	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2010	kerosene	1.305	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2010	fuel_oil	41.817	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2010	coke	98.140	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2011	fuel_gas	212.491	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2011	butane	4.384	kt/yr	measured	trecate-2012-project	38
+refinery/trecate-2011	kerosene	1.257	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2011	fuel_oil	47.241	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-2011	coke	102.823	kt/yr	measured	trecate-2012-project	39
+refinery/trecate-plan	fuel_gas	356.744	kt/yr	design	trecate-2012-project	38
+refinery/trecate-plan	butane	5.291	kt/yr	design	trecate-2012-project	38
+refinery/trecate-plan	kerosene	893	t/yr	design	trecate-2012-project	38
+refinery/trecate-plan	fuel_oil	81.209	kt/yr	design	trecate-2012-project	38
+refinery/trecate-plan	coke	109.500	kt/yr	design	trecate-2012-project	38
+refinery/trecate-plan	sulfur_of_fuel_gas	0,04	wt%	design	trecate-2012-project	38
+refinery/trecate-plan	sulfur_of_kerosene	0,06	wt%	design	trecate-2012-project	38
+refinery/trecate-plan	sulfur_of_fuel_oil	1,06	wt%	design	trecate-2012-project	38
+refinery/trecate-plan	sulfur_of_coke	1,17	wt%	design	trecate-2012-project	38
+refinery/trecate-plan	net_heat_of_kerosene_1	10320.0	kcal/kg	design	trecate-2012-technical	85
+refinery/trecate-plan	net_heat_of_fuel_gas_1	10718.6	kcal/kg	design	trecate-2012-technical	85
+refinery/trecate-plan	net_heat_of_kerosene_2	10320.0	kcal/kg	design	trecate-2012-technical	85
+refinery/trecate-plan	net_heat_of_fuel_gas_2	10703.5	kcal/kg	design	trecate-2012-technical	85
+oil/nbs-1929	gross_heat_at_zero	12,400	cal/g	correlation	nbs-mp97	image 24
+oil/nbs-1929	gross_heat_slope	2,100	cal/g	correlation	nbs-mp97	image 24
+oil/nbs-1929	steam_of_hydrogen	9	g/g	correlation	nbs-mp97	image 24
+oil/nbs-1929	latent_heat_of_water	585	cal/g	correlation	nbs-mp97	image 24
+oil/nbs-1929	volume_correction	220	cal/g	correlation	nbs-mp97	image 24
+oil/nbs-1929	hydrogen_slope	15	wt%	correlation	nbs-mp97	image 25
+fuel/eu-defaults	liquefied_gas_heat	47,3	TJ/kt	correlation	eu-601-2012	-
+fuel/eu-defaults	liquefied_gas_carbon_dioxide	63,1	t/TJ	correlation	eu-601-2012	-
+fuel/eu-defaults	kerosene_heat	43,8	TJ/kt	correlation	eu-601-2012	-
+fuel/eu-defaults	kerosene_carbon_dioxide	71,9	t/TJ	correlation	eu-601-2012	-
+fuel/eu-defaults	petroleum_coke_heat	32,5	TJ/kt	correlation	eu-601-2012	-
+fuel/eu-defaults	petroleum_coke_carbon_dioxide	97,5	t/TJ	correlation	eu-601-2012	-
+refinery/trecate-heaters	crude_2_power	116.000	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	crude_2_heat	586.203	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	crude_3_power	139.500	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	crude_3_heat	1.191.609	MWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	vacuum_power	21.700	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	vacuum_heat	219.082	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	cracker_power	61.500	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	cracker_heat	1.237.127	MWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	reformer_power	65.800	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	reformer_heat	487.073	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	cyclic_reformer_power	45.800	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	cyclic_reformer_heat	330.088	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	naphtha_hydrotreater_power	13.400	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	naphtha_hydrotreater_heat	46.607	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	gas_oil_hydrotreater_power	8.400	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	gas_oil_hydrotreater_heat	21.045	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	diesel_hydrotreater_power	6.300	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	diesel_hydrotreater_heat	33.378	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	gasoline_hydrotreater_power	3.000	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	gasoline_hydrotreater_heat	29.744	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	bitumen_power	1.500	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	bitumen_heat	28.281	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	sulfur_1_power	2.100	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	sulfur_1_heat	10.764	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	sulfur_2_power	5.800	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	sulfur_2_heat	14.801	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	tail_gas_power	1.000	MW	design	trecate-2012-project	48
+refinery/trecate-heaters	tail_gas_heat	5.202	GWh/yr	design	trecate-2012-project	48
+refinery/trecate-heaters	cogeneration_power	143.000	MW	design	trecate-2012-project	49
+refinery/trecate-heaters	cogeneration_heat	1.252.680	MWh/yr	design	trecate-2012-project	49
+refinery/trecate-heaters	boilers_power	184.500	MW	design	trecate-2012-project	49
+refinery/trecate-heaters	boilers_heat	1.616.220	MWh/yr	design	trecate-2012-project	49
+refinery/trecate-heaters	crude_2_at_capacity_power	68.500	MW	design	trecate-2012-project	49
+refinery/trecate-heaters	boiler_1_power	63500	kW	design	trecate-2012-project	49
+refinery/trecate-heaters	boiler_2_power	60500	kW	design	trecate-2012-project	49
+refinery/trecate-heaters	boiler_3_power	60500	kW	design	trecate-2012-project	49
+refinery/trecate-chimney-1	height	71,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-1	area	9,62	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-1	diameter	3.50	m	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-1	temperature	443	K	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-2	height	49,40	m	design	trecate-2012-project	54
+refinery/trecate-chimney-2	area	10,07	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-2	diameter	3.58	m	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-2	temperature	578	K	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-3	height	59,20	m	design	trecate-2012-project	54
+refinery/trecate-chimney-3	area	2,90	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-3	diameter	1.92	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-3	temperature	573	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-4	height	59,20	m	design	trecate-2012-project	54
+refinery/trecate-chimney-4	area	2,90	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-4	diameter	1.92	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-4	temperature	558	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-5	height	57,25	m	design	trecate-2012-project	54
+refinery/trecate-chimney-5	area	2,63	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-5	diameter	1.83	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-5	temperature	563	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-7	height	53,70	m	design	trecate-2012-project	54
+refinery/trecate-chimney-7	area	1,17	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-7	diameter	1.22	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-7	temperature	443	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-8	height	16,50	m	design	trecate-2012-project	54
+refinery/trecate-chimney-8	area	0,33	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-8	diameter	0.65	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-8	temperature	578	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-9	height	34,15	m	design	trecate-2012-project	54
+refinery/trecate-chimney-9	area	0,82	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-9	diameter	1.02	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-9	temperature	648	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-10	height	45,50	m	design	trecate-2012-project	54
+refinery/trecate-chimney-10	area	4,91	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-10	diameter	2.50	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-10	temperature	463	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-11	height	46,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-11	area	2,69	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-11	diameter	1.85	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-11	temperature	413	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-12	height	46,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-12	area	2,69	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-12	diameter	1.85	m	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-12	temperature	408	K	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-13	height	28,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-13	area	0,45	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-13	diameter	0.76	m	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-13	temperature	773	K	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-21	height	26,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-21	area	0,69	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-21	diameter	0.94	m	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-21	temperature	653	K	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-22	height	40,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-22	area	0,38	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-22	diameter	0.70	m	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-22	temperature	478	K	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-24	height	40,00	m	design	trecate-2012-project	54
+refinery/trecate-chimney-24	area	1,33	m2	design	trecate-2012-project	54
+refinery/trecate-chimney-24	diameter	1.30	m	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-24	temperature	443	K	design	trecate-2012-dispersion	19
+fuel/method-19	oil_wet_flue_gas	10,320	scf/1e6 Btu	correlation	cfr-60-a7	-
+refinery/trecate-2009	carbon_dioxide	1.157.246	t/yr	derived by the authors	trecate-2012-project	62
+refinery/trecate-2009	sulfur_dioxide	5288,26	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2009	sulfur_dioxide_in_the_gas	570,73	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-2009	nitrogen_oxides	2382,05	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2009	nitrogen_oxides_in_the_gas	257,08	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-2010	carbon_dioxide	1.142.254	t/yr	derived by the authors	trecate-2012-project	62
+refinery/trecate-2010	sulfur_dioxide	5466,64	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2010	sulfur_dioxide_in_the_gas	567,92	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-2010	nitrogen_oxides	2429,40	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2010	nitrogen_oxides_in_the_gas	252,39	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-2011	carbon_dioxide	1.114.734	t/yr	derived by the authors	trecate-2012-project	62
+refinery/trecate-2011	sulfur_dioxide	4798,39	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2011	sulfur_dioxide_in_the_gas	506,12	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-2011	nitrogen_oxides	2595,37	t/yr	derived by the authors	trecate-2012-project	60
+refinery/trecate-2011	nitrogen_oxides_in_the_gas	273,75	mg/Nm3	derived by the authors	trecate-2012-project	60
+refinery/trecate-heaters	all_heat	7.109.905	MWh/yr	design	trecate-2012-project	49
+refinery/trecate-chimney-1	speed	7.4	m/s	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-2	speed	4.6	m/s	design	trecate-2012-dispersion	17
+refinery/trecate-chimney-3	speed	7.3	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-4	speed	8.3	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-5	speed	8.3	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-7	speed	9.9	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-8	speed	36.9	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-9	speed	4.7	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-10	speed	6.3	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-11	speed	9.7	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-12	speed	9.6	m/s	design	trecate-2012-dispersion	18
+refinery/trecate-chimney-13	speed	3.1	m/s	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-21	speed	5.6	m/s	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-22	speed	4.5	m/s	design	trecate-2012-dispersion	19
+refinery/trecate-chimney-24	speed	1.9	m/s	design	trecate-2012-dispersion	19
+fuel/nasa	normal_butane_formation	-125790.000	J/mol	correlation	nasa-cea	-

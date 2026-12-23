@@ -516,6 +516,8 @@ are estimates, not measurements.
   condensate in it, and passes half the heat. Condensers stay at level 0.
   RC-33.37 did the plant's air cooler. Two numbers of the fins were fitted to one campaign, and the forecast for two others held: 0.34 K at 22 points and 0.29 K at 14, where 1.0 K was allowed. A rule of thumb with three fitted
   numbers does almost as well, 0.34 and 0.37 K. Flows beyond the fit are refused. The air cooler is at level 3 for this cooler and this range.
+  RC-33.38 asked a second refinery, Trecate, what RC-33.28 had asked Taranto: its carbon dioxide, heat and chimneys from its fuels alone, in two forecasts. Carbon dioxide of three years holds with 1.25% where 5% was allowed.
+  The heat misses by 15.0% and the gas in the chimneys by 60.5%, partly because the study contradicts itself. The level stays at 1.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

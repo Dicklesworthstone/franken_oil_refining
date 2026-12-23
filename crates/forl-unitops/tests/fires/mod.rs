@@ -83,8 +83,12 @@ impl Kilogram {
         self.net + self.atoms[1] / 2.0 * condensing()
     }
 
-    /// FORL's own law for a flue gas.
+    /// FORL's own law for a flue gas, at the oxygen that Italian sheets refer to.
     pub fn flue(&self) -> FlueGas {
+        self.flue_at(OXYGEN)
+    }
+
+    pub fn flue_at(&self, left: f64) -> FlueGas {
         let [carbon, hydrogen, sulfur, oxygen, nitrogen] = self.atoms;
         let fuel = Fuel {
             carbon,
@@ -93,7 +97,7 @@ impl Kilogram {
             oxygen,
             nitrogen,
         };
-        FlueGas::new(&fuel, OXYGEN).expect("a fuel")
+        FlueGas::new(&fuel, left).expect("a fuel")
     }
 }
 
