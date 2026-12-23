@@ -1011,8 +1011,10 @@ describes the four header keys that are new: the cuts, the trays' order, where a
 - **`Fractionated::feed_j_h`** is the heat that the feed brings, so that a reader can close the tower's balance without this crate.
 - **`cuts::hot_density`** is the density of a hot liquid oil. The tower does not use it. Its range is not printed, so it refuses nothing: the caller
   has to say how far it is used.
+- **No width.** The paper prints how much capacity ten trays have left before they flood. `tests/plant_crude_width.rs` asks with a published flooding law whether
+  they give the tower's width, and they do not (RC-33.16). The law stands in that test, because nothing here uses it.
 
-    cargo test --locked -p forl-unitops --test plant_crude_state
+    cargo test --locked -p forl-unitops --test plant_crude_state --test plant_crude_width
     scripts/e2e/rc_33_crude_state.sh OUT
 
 ## A sour water stripper from published equilibrium (RC-33.13)

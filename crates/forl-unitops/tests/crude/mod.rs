@@ -106,6 +106,37 @@ pub fn stripping() -> [f64; 4] {
     [of("kerosene"), 0.0, of("diesel"), of("gas_oil")]
 }
 
+/// A flow in the authors' chart, as a share of the largest one, which they do not give.
+pub fn share(tray: usize, of: &str) -> f64 {
+    plant(SIMULATED, &format!("tray_{tray}_{of}_share"))
+}
+
+/// The largest vapor and the largest liquid of that chart, t/h. Mass balances around the top of the tower give both: what rises less what falls
+/// is what leaves above. Third: the largest gap left in those ten balances.
+pub fn largest_flows_of_the_authors() -> [f64; 3] {
+    let flow = |name: &str| plant(SIMULATED, &format!("{name}_flow"));
+    let steam = plant(CASE, "steam") + stripping().iter().sum::<f64>();
+    let top = flow("naphtha") + flow("light_ends") + steam;
+    // Below the kerosene's draw it is gone too, and its stripper's steam has not come in yet.
+    let below = top + flow("kerosene") - stripping()[0];
+    let known: Vec<_> = (6..=9)
+        .map(|k| (k, top))
+        .chain((14..=19).map(|k| (k, below)))
+        .map(|(k, gone)| (share(k, "vapor"), share(k - 1, "liquid"), gone))
+        .collect();
+    // Least squares for the two.
+    let sum = |f: fn(&(f64, f64, f64)) -> f64| known.iter().map(f).sum::<f64>();
+    let [vv, vl, ll] = [sum(|x| x.0 * x.0), sum(|x| -x.0 * x.1), sum(|x| x.1 * x.1)];
+    let [v, l] = [sum(|x| x.0 * x.2), sum(|x| -x.1 * x.2)];
+    let whole = vv * ll - vl * vl;
+    let (vapor, liquid) = ((v * ll - l * vl) / whole, (l * vv - v * vl) / whole);
+    let worst = known
+        .iter()
+        .map(|x| (x.0 * vapor - x.1 * liquid - x.2).abs())
+        .fold(0.0, f64::max);
+    [vapor, liquid, worst]
+}
+
 /// The seventeen measured numbers, °C, in the same order as [`computed`] and [`guess`].
 pub fn measured() -> Vec<(String, f64)> {
     names()

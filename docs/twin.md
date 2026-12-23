@@ -185,7 +185,7 @@ warmer. No scene reads this file yet either.
 
 | In the file | Not in it, and why |
 |---|---|
-| The condenser, 42 trays and 18 strippers' trays: temperature, the oil and steam that rise, the oil that falls, their heat | A diameter, a height, the distance between two trays. The paper prints none |
+| The condenser, 42 trays and 18 strippers' trays: temperature, the oil and steam that rise, the oil that falls, their heat | A diameter, a height, the distance between two trays. The paper prints none, and its flooding figures give no diameter either (see below) |
 | 27 streams with 41 cuts each, and where each enters and leaves inside the tower. The paper prints the trays of all draws and returns, but not the feed's: 39 is read from a jump in the authors' computed temperatures | A chemical formula. A cut is a slice of the boiling curve, so this file balances kilograms, not atoms |
 | The density of the vapor, as an ideal gas, and of the hot liquid, from a law for light oils (level 1) | The liquid that the vapor carries along, and the liquid that stands on a tray |
 | 17 temperatures and 95% points and the residue's flow as the plant measured them, to draw beside the first hour | A measured flow between two trays. No plant has published one for this tower |
@@ -193,9 +193,15 @@ warmer. No scene reads this file yet either.
 - **How much moves between the trays is the least certain part of it.** This tower has 24 to 28% more vapor than the authors' own simulation on
   the ten trays where their chart can be turned into tonnes. Nobody has measured it. With 30% more heat of vaporization, three times
   the law's stated error, about half of the gap closes and the measured temperatures still miss by 9 K (`crude_tower_reference.py --score`). So the
-  plant's record cannot tell which of the two is right. A diameter goes with the root of the flow, so one worked out from this file may be
-  an eighth too wide for this reason alone. The paper also prints how much capacity ten trays have left before they flood, by the same simulation
-  (`tray_10_capacity_left` and others in `figures.tsv`). No model here uses that yet.
+  plant's record cannot tell which of the two is right.
+- **The tower has no width, although the paper prints ten figures that depend on it** (RC-33.16). They say how much capacity ten trays have left before
+  they flood, by the authors' simulation (`tray_10_capacity_left` and others in `figures.tsv`). A flooding law turns the flows of a tray into the
+  area it needs, and one area should then fit all ten. The test was written down before the law was chosen: foretell each tray from the other
+  nine, and miss by less than half of what the average of those nine misses by, with the flows of both towers. The average misses by 10.1 points of
+  flooding. Fair's chart misses by 8.7 to 11.0 with this tower's flows and by 5.0 to 8.3 with the authors', for trays 150 to 900 mm apart, one or two
+  passes of the liquid, and with or without the surface tension. So the figures do not give a width. The widths that would follow run from 5 to 11 m:
+  use none of them. `crude_width_reference.py --score` prints this. An equation for valve trays with a term of its own for the liquid might do better;
+  no free print of one was found.
 - **The density of the hot liquid** stands 0.2 to 3.4% above a table of 1937, from 38 to 259 °C. Above that there was nothing to compare it with, and
   the hottest tray reaches 353 °C.
 

@@ -210,6 +210,11 @@ tests = ["forl-unitops/plant_crude_tower"]
 bead = "RC-33.15"
 tests = ["forl-unitops/plant_crude_state"]
 
+# RC-33.16 names the test of what the tower's flooding figures say about its width.
+[[target_override]]
+bead = "RC-33.16"
+tests = ["forl-unitops/plant_crude_width"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

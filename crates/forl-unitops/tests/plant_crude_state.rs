@@ -15,8 +15,6 @@ use forl_unitops::crude::cuts::{WATER_KG_M3, hot_density};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-const SIMULATED: &str = "crude-column/radu-simulated";
-
 /// The first and the last hour of the day.
 fn two_hours() -> &'static str {
     static TEXT: OnceLock<String> = OnceLock::new();
@@ -196,27 +194,7 @@ fn the_density_of_hot_oil_against_a_table_of_1937() {
 /// the top of the tower give both: what rises less what falls is what leaves above. No plant has measured these flows.
 #[test]
 fn more_moves_between_the_trays_than_in_the_simulation_of_the_authors() {
-    let share = |k: usize, of: &str| plant(SIMULATED, &format!("tray_{k}_{of}_share"));
-    let flow = |name: &str| plant(SIMULATED, &format!("{name}_flow"));
-    let steam = plant("crude-column/radu", "steam") + stripping().iter().sum::<f64>();
-    let top = flow("naphtha") + flow("light_ends") + steam;
-    // Below the kerosene's draw it is gone too, and its stripper's steam has not come in yet.
-    let below = top + flow("kerosene") - stripping()[0];
-    let known: Vec<_> = (6..=9)
-        .map(|k| (k, top))
-        .chain((14..=19).map(|k| (k, below)))
-        .map(|(k, gone)| (share(k, "vapor"), share(k - 1, "liquid"), gone))
-        .collect();
-    // Least squares for the two largest flows, t/h.
-    let sum = |f: fn(&(f64, f64, f64)) -> f64| known.iter().map(f).sum::<f64>();
-    let [vv, vl, ll] = [sum(|x| x.0 * x.0), sum(|x| -x.0 * x.1), sum(|x| x.1 * x.1)];
-    let [v, l] = [sum(|x| x.0 * x.2), sum(|x| -x.1 * x.2)];
-    let whole = vv * ll - vl * vl;
-    let (vapor, liquid) = ((v * ll - l * vl) / whole, (l * vv - v * vl) / whole);
-    let worst = known
-        .iter()
-        .map(|x| (x.0 * vapor - x.1 * liquid - x.2).abs())
-        .fold(0.0, f64::max);
+    let [vapor, liquid, worst] = crude::largest_flows_of_the_authors();
     println!(
         "largest vapor {vapor:.0} t/h, largest liquid {liquid:.0} t/h, balances within {worst:.1} t/h"
     );
@@ -226,7 +204,7 @@ fn more_moves_between_the_trays_than_in_the_simulation_of_the_authors() {
     let ratio = |k: usize| {
         let tray = format!("CDU/tray.{k}");
         let ours = file[&(&*tray, "vapor_flow")] + file[&(&*tray, "steam_flow")];
-        3.6 * ours / (share(k, "vapor") * vapor)
+        3.6 * ours / (crude::share(k, "vapor") * vapor)
     };
     let ratios: Vec<_> = (6..=9).chain(14..=19).map(ratio).collect();
     println!("our vapor over theirs: {ratios:.2?}");
