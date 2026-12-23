@@ -1,0 +1,4 @@
+# command: python3 -I scripts/plant/check_figures.py --papers PAPERS --fetch
+# revision: 126e117689843abfe108bad5b9a8983480f16eb1; host: aarch64-apple-darwin; PAPERS held all 53 papers; a run just before this one had fetched the eight new ones into it, with the same last line
+53 of 53 sources read, 1085 figures (79 in pictures, not checked), 338 solubility points, 42 tank tests, 60 strippers (in pictures, not checked), 0 failures
+# exit: 0
