@@ -1,10 +1,14 @@
 part,microseconds_after_the_first_month,microseconds_at_the_end
-copy the tanks and units,4.4,25.2
-copy the events,77.4,266.4
-copy the host with all its books,28.3,1569.5
-of that the season's plant,0.4,2.8
-of that the season's controls,0.1,1.0
-make the host's digest,113.6,4882.6
+copy the tanks and units,5.6,32.3
+copy the events,99.4,453.9
+copy the host with all its books,36.7,2186.2
+of that the season's plant,0.5,3.6
+of that the season's controls,0.2,1.3
+make the host's digest,113.9,4865.9
+
+whole_hour,milliseconds_first_month,milliseconds_month_12
+time passes,1.35,15.52
+the seats move,0.38,6.95
 
 tag,digests_an_hour_first_month,digests_an_hour_last_month,bytes_an_hour_first_month,bytes_an_hour_last_month
 (content),0.0,0.0,0,0
@@ -93,11 +97,11 @@ forl.provisional-runner.move.v1,0.2,0.1,10,10
 forl.provisional-runner.submitted.v1,0.4,0.4,143,123
 forl.provisional-season.action.v1,0.5,0.5,4,4
 forl.provisional-season.authority.v1,0.1,0.1,1,1
-forl.provisional-season.control.v1,2.5,4.1,7769,70271
+forl.provisional-season.control.v1,2.5,4.1,7775,70272
 forl.provisional-season.envelope.v1,0.0,0.0,1,0
-forl.provisional-season.exogenous.v1,1.6,1.5,259,5904
+forl.provisional-season.exogenous.v1,1.6,1.5,260,5904
 forl.provisional-season.fallback.v1,0.0,0.0,0,0
-forl.provisional-season.plant.v1,1.6,1.5,9150,15857
+forl.provisional-season.plant.v1,1.6,1.5,9158,15858
 forl.provisional-season.scope.v1,0.0,0.0,0,0
 forl.scheduled-dispatch.charge-at300K.v1,1.0,1.0,1159,1151
 forl.scheduled_event.v1,3.8,7.7,337,656
@@ -136,4 +140,4 @@ forl.world.scheduled-checkpoint.provisional.v1,1.6,1.5,264,255
 forl.world.settlement-genesis.provisional.v1,0.0,0.0,0,0
 forl.world.uncommitted-boundary,0.1,0.1,0,0
 forl.world.uncommitted-settlement,1.0,1.0,0,0
-all,395.0,453.7,172535,2081756
+all,395.1,453.7,172548,2081758

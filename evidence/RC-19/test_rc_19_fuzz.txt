@@ -1,16 +1,17 @@
 # command: cargo test -p forl-world --test rc_19_fuzz
-# revision: 844f46d49a59d1850a35656ace0cb5c97fff713e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
-    Finished `test` profile [optimized] target(s) in 0.53s
+# revision: 90c2260cc235bf664833f3d5a3251572c2f81659; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.55s
      Running tests/rc_19_fuzz.rs ($CARGO_TARGET_DIR/debug/build/forl-world/dce0d01c3d99852f/out/rc_19_fuzz-dce0d01c3d99852f)
 
-running 6 tests
+running 7 tests
 test a_low_cap_is_a_stop_at_that_cap_by_name ... Caps { orders: 2, order_receipts: 32, order_notices: 3, wakes_ahead: 3, wake_notices: 2, wake_receipts: 48 }
 ok
 test a_thousand_random_plants_break_nothing ... ok
 test a_thousand_random_seasons_break_nothing ... ok
+test the_rules_that_luck_rarely_meets ... ok
 test the_stored_cases_do_not_stop ... ok
 test the_summary_fails_when_it_should ... ok
 test the_theft_of_one_grain_is_found ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.95s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.91s
 

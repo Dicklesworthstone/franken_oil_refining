@@ -1,27 +1,36 @@
-# Each fault was planted alone in a clean clone at 193c825, whose sources are those of 844f46d49a59d1850a35656ace0cb5c97fff713e. The tests named here failed.
-too little oil is called wrong oil: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out, the_stored_cases_do_not_stop, a_thousand_random_plants_break_nothing
-one reaction's worth is too little: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out
-the cap of orders is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the cap of order receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the cap of order notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the cap of wakes ahead is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the cap of wake notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the cap of wake receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-two books are mixed up: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the larger of two books is not counted: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
-the same mode stops the season: CAUGHT by the_stored_cases_do_not_stop, a_thousand_random_seasons_break_nothing
-a ship for full tanks stops the season: CAUGHT by the_stored_cases_do_not_stop
-a refused move keeps what it did: CAUGHT by a_thousand_random_seasons_break_nothing
-no grain is stolen: CAUGHT by the_theft_of_one_grain_is_found
-a wake is missed: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
-a boundary keeps the old digest: CAUGHT by the_theft_of_one_grain_is_found, the_stored_cases_do_not_stop, a_thousand_random_seasons_break_nothing, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
-an hour keeps the old tanks in its digest: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
-the season's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found
-the bare plant's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found
-moves are never left out: CAUGHT by the_theft_of_one_grain_is_found
-late reasons count as early: CAUGHT by the_summary_fails_when_it_should
-twice counts as once: CAUGHT by the_summary_fails_when_it_should
-a stop passes: CAUGHT by the_summary_fails_when_it_should
-an unjudged refusal passes: CAUGHT by the_summary_fails_when_it_should
-a digest that does not come back passes: CAUGHT by the_summary_fails_when_it_should
-done
+# Each fault was planted alone in a clean clone at a5259b07ebe0f03a4ddfcecfddec0cb47e9ba45e. The tests named here failed.
+too little oil is called wrong oil: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out, the_stored_cases_do_not_stop, a_thousand_random_plants_break_nothing | assertion `left == right` failed
+what is left decides and not the charge: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out | assertion `left == right` failed
+the cap of order receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | no stop at ["Order", "(ReceiptCapacity)"]
+the cap of wakes ahead is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | no stop at ["Wake", "(PendingCapacity)"]
+the cap of wake receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | no stop at ["Wake", "(ReceiptCapacity)"]
+the larger of two books is not counted: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | left: (Some(Stop { at_minute: 1740, cause: "902: Order(ReceiptCapacity)", words: "the season stopped at 104400000000000 ns: Order(ReceiptCapacity)" }), [8, 4], Caps { ord
+a ship for full tanks stops the season: CAUGHT by the_stored_cases_do_not_stop | left: (Some(Stop { at_minute: 17220, cause: "902: Plant(Boundary(EmptyOperation))", words: "the season stopped at 1033200000000000 ns: Plant(Boundary(EmptyOperation))" })
+a refused move in a round keeps what it did: CAUGHT by a_thousand_random_seasons_break_nothing | left: Some(Stop { at_minute: 0, cause: "refused: a round in which no move ran changed the plant", words: "a round in which no move ran changed the plant" })
+an order's number may come twice: CAUGHT by the_rules_that_luck_rarely_meets | left: (Some(Stop { at_minute: 1440, cause: "rules: install # # # # # of planner-#: by the rules Refused(#) the order's number was used before, and in the world Loses plan
+a ship of nothing is taken: CAUGHT by the_rules_that_luck_rarely_meets | left: (Some(Stop { at_minute: 1440, cause: "rules: ship # # of scheduler-#: by the rules Refused(#) a ship takes one to four quarters, and in the world Runs ", words: "sh
+a barge comes on a closed day: CAUGHT by a_thousand_random_seasons_break_nothing | left: Some(Stop { at_minute: 720, cause: "rules: lift # # of scheduler-#: by the rules Refused(#) there is no barge on that day, and in the world Runs ", words: "lift 3 1
+a refused hour does not pass: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, a_thousand_random_plants_break_nothing | left: (Some(Stop { at_minute: 0, cause: "clock: the plant's clock stands at # ns after # hours", words: "the plant's clock stands at 0 ns after 1 hours" }), [0, 1], 1)
+a wake is missed: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, the_rules_that_luck_rarely_meets, a_thousand_random_seasons_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name | left: (Some(Stop { at_minute: 720, cause: "missed: scheduler-# was not woken at # ns", words: "scheduler-1 was not woken at 43200000000000 ns" }), 12)
+an hour keeps the old tanks in its digest: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, the_rules_that_luck_rarely_meets, a_thousand_random_seasons_break_nothing, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name | left: (Some(Stop { at_minute: 360, cause: "digest: the state's digest is not that of what it holds", words: "the state's digest is not that of what it holds" }), 6)
+the bare plant's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found | a theft within forty plants
+late reasons count as early: CAUGHT by the_summary_fails_when_it_should | random: 2 seasons, 2.00 years, 17520 hours checked, the digests made again 2920 times, 20 moves ran and 4 did not
+a stop passes: CAUGHT by the_summary_fails_when_it_should | random: 1 seasons, 1.00 years, 8760 hours checked, the digests made again 1460 times, 10 moves ran and 2 did not
+a digest that does not come back passes: CAUGHT by the_summary_fails_when_it_should | random: 1 seasons, 1.00 years, 8760 hours checked, the digests made again 1460 times, 10 moves ran and 2 did not
+one reaction's worth is too little: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out | assertion `left == right` failed
+the cap of orders is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | left: (Some(Stop { at_minute: 5760, cause: "rules: install # # # # # of planner-#: by the rules Refused(#) the book of orders is full, and in the world Loses planner-# mo
+the cap of order notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | no stop at ["Order", "(NoticeCapacity)"]
+the cap of wake notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | no stop at ["Wake", "(NoticeCapacity)"]
+two books are mixed up: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name | left: (Some(Stop { at_minute: 0, cause: "902: Wake(ReceiptCapacity)", words: "the season stopped at 0 ns: Wake(ReceiptCapacity)" }), [0, 0], Caps { orders: 0, order_recei
+the same mode stops the season: CAUGHT by the_stored_cases_do_not_stop, a_thousand_random_seasons_break_nothing | left: (Some(Stop { at_minute: 0, cause: "rules: Command(Adapter(Direct(Transition(Transition(Process(NoKernelChanges))))))", words: "mode 0 of planner-1: by the rules Run
+a refused move keeps what it did: CAUGHT by a_thousand_random_seasons_break_nothing | left: Some(Stop { at_minute: 0, cause: "refused: a refused move changed the plant: rate #: planner-# move #: PrecheckFailed", words: "a refused move changed the plant: ra
+a refused move keeps it, and only the season without it is looked at: CAUGHT by a_thousand_random_seasons_break_nothing | assertion `left == right` failed: seed 44:
+an order for another envelope is taken: CAUGHT by a_thousand_random_seasons_break_nothing | left: Some(Stop { at_minute: 0, cause: "rules: odd # of planner-#: by the rules Refused(#) the order has other limits than the unit, and in the world Runs ", words: "odd 
+a clock may tick after the end: CAUGHT by the_rules_that_luck_rarely_meets | left: (Some(Stop { at_minute: 43200, cause: "rules: wake-me of planner-#: by the rules Refused(#) the season ends before that clock ticks again, and in the world Runs ", 
+twice the full rate is too fast: CAUGHT by the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing | left: Some(Stop { at_minute: 0, cause: "rules: rate # of planner-#: by the rules Runs , and in the world Refused(#) the unit runs at # umol of oil an hour at most", words
+no grain is stolen: CAUGHT by the_theft_of_one_grain_is_found | a theft within forty seasons
+a boundary keeps the old digest: CAUGHT by the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing, the_stored_cases_do_not_stop, the_rules_that_luck_rarely_meets, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name | left: Some(Stop { at_minute: 0, cause: "digest: the state's digest is not that of what it holds", words: "the state's digest is not that of what it holds" })
+the season's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found | a theft within forty seasons
+moves are never left out: CAUGHT by the_theft_of_one_grain_is_found | seed 1:
+twice counts as once: CAUGHT by the_summary_fails_when_it_should | random: 2 seasons, 2.00 years, 17520 hours checked, the digests made again 2920 times, 20 moves ran and 4 did not
+an unjudged refusal passes: CAUGHT by the_summary_fails_when_it_should | 1 | 1 | 2 | 703: because (NOT JUDGED)

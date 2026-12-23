@@ -353,10 +353,11 @@ are estimates, not measurements.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
 ### G6 One made-up month to run and show, with a proved ceiling, unsealed
-- **Now:** one command plays 200 made-up months with four casts and prints a card (RC-11.2). It took 31 s on the 14-core build host; no
-  laptop has been timed. Identical casts differ by exactly zero (`evidence/RC-11.1/`). Every month has a ceiling with an exact proof,
-  and all 800 seasons satisfy its rows (`evidence/RC-31/`). The planner earns 75% of what the idle cast leaves, so the ceiling is
-  not loose. The three readers and the dishonest agents are still to come.
+- **Now:** one command plays 20 made-up months with four casts and prints a card, in 55 s on a laptop with four cores
+  (`evidence/RC-11.2/`). Nine readers new to the card, all sessions of an AI model, named the best cast and why, and that it is all made
+  up. Identical casts differ by exactly zero (`evidence/RC-11.1/`). Every month has a ceiling with an exact proof, and all 800 seasons
+  satisfy its rows (`evidence/RC-31/`). The planner earns 75% of what the idle cast leaves, so the ceiling is not loose. The dishonest
+  agents are still to come (RC-27).
 - **Target:** one command runs four casts on the same luck and prints a card a stranger can read.
 - **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three readers new to the card name the best cast
   and why; five dishonest agents fail.
@@ -431,9 +432,10 @@ are estimates, not measurements.
 
 ### G13 No long run
 - **Now:** 320 years of the made-up plant with a random operator, 320 of the bare plant and 40 with the four casts ran without a
-  stop, and every balance closed in every hour (`evidence/RC-19/`). Two defects were found on the way and fixed. The old stop at
-  step 4,337 was a rightful refusal with the wrong words: less oil was left than one reaction takes. An hour in month 12 still takes
-  ten times as long as one in month 1, because every book is copied and digested whole. RC-18.4 is to end that.
+  stop, and every balance closed in every hour (`evidence/RC-19/`). A second statement of the rules foretold the answer to each of
+  the random operator's 610,079 moves. Two defects were found on the way and fixed. The old stop at step 4,337 was a rightful refusal
+  with the wrong words: less oil was left than one reaction takes. An hour in month 12 still takes ten times as long as one in
+  month 1, because every book is copied and digested whole. RC-18.4 is to end that.
 - **Target:** 300 plant-years without an unexplained stop, which bounds the rate below 1 in 100 years at 95%.
 - **Success:** every stop is explained and stored as a minimal case. **Plan:** RC-19, with random legal and illegal moves near
   the limits. Those years are clean now. Once RC-09 is closed, RC-30 goes after rarer stops, by restarting many copies from snapshots

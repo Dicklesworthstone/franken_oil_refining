@@ -1,0 +1,24 @@
+# Each fault was planted alone in a clean clone at 3d4f7f3b922dfb490752334d70b583a14c075dcc. The tests named here failed.
+each half takes its own slope: CAUGHT by split_half_no_bias
+the luck is added and not taken out: CAUGHT by the_factors_measure_luck, the_rows_give_the_card
+intervals are not studentized: CAUGHT by the_factors_measure_luck, intervals_cover_the_truth, the_foil_may_win
+the pairing factor is upside down: CAUGHT by the_factors_measure_luck
+a month with a season that stopped still counts: CAUGHT by books_that_do_not_add_up_are_named, an_incomplete_season_is_left_out, the_ceiling_is_on_the_card, the_rows_give_the_card
+a replay takes another month: CAUGHT by replay_from_card
+the planner is compared with the wrong cast: CAUGHT by the_rows_give_the_card
+the verdict looks at the mean only: CAUGHT by the_foil_may_win
+a line without its warning: CAUGHT by card_has_lane_and_limits
+the card counts a month without a ceiling as proved: CAUGHT by books_that_do_not_add_up_are_named, no_ceiling_and_a_loose_one
+a loose ceiling is not called loose: CAUGHT by no_ceiling_and_a_loose_one
+months without a ceiling are not named: CAUGHT by no_ceiling_and_a_loose_one
+one slope from all months: CAUGHT by the_factors_measure_luck
+intervals of nine in ten: CAUGHT by intervals_cover_the_truth
+an interval keeps its two ends the wrong way round: CAUGHT by intervals_cover_the_truth
+the pairing factor counts one side only: CAUGHT by the_factors_measure_luck
+a season that stopped is not named: CAUGHT by books_that_do_not_add_up_are_named, an_incomplete_season_is_left_out
+a row gives the digest of outside events as the season's: CAUGHT by replay_from_card
+the verdict is the wrong way round: CAUGHT by the_foil_may_win
+the card swaps sales and cargoes: CAUGHT by the_rows_give_the_card
+the card hides a season that breaks a rule: CAUGHT by books_that_do_not_add_up_are_named
+the gap is to the worst cast: CAUGHT by the_ceiling_is_on_the_card
+the interval of a share is upside down: CAUGHT by the_ceiling_is_on_the_card

@@ -1,0 +1,5 @@
+# command: bash scripts/e2e/rc_11_demo_season.sh OUT
+# revision: 90c2260cc235bf664833f3d5a3251572c2f81659; host: x86_64-unknown-linux-gnu
+(the card, as in card.txt)
+200 months of 30 days, four casts: 15 s
+problems: none
