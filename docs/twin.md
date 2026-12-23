@@ -207,6 +207,32 @@ written before the calculation, but after the tables had been read.
 `cargo test --locked -p forl-unitops --test plant_hydrocracker_runs -- --nocapture` fits both and prints each run. `scripts/e2e/rc_33_hydrocracker_runs.sh OUT` compares it with a second fit in Python, which
 prints the variants, the products and the metals.
 
+### From the crude blend to a unit's feed
+
+Each unit above was tested with the feed that its plant had measured. A refinery twin must work that feed out from the crude. The refinery in Burgas ran eleven crudes and an imported residue within
+76 days and measured the sulfur of its hydrotreater's gas oil on 24 of them, from 1.19 to 2.82 wt% (Stratiev et al., Resources 2024, 13, 86, CC BY 4.0). RC-33.24 blended the cuts of each day's crudes from
+360 to 540 °C. The rule was written before a measured value was read. It allowed 0.157 wt%, which is what the hydrotreater could feel by the authors' own equation.
+
+| Typical miss over 23 days, wt% sulfur | |
+|---|---|
+| Blended from each crude's laboratory cuts | 0.189 |
+| Blended from each crude's own sulfur, spread as in a typical crude | 0.188 |
+| Copy of the last measurement | 0.191 |
+| Sulfur of the whole blend times the first day's ratio | **0.160** |
+
+- **Neither way holds.** Both lose to the simple ratio and hardly beat the copy. So no unit of the twin gets its feed from a crude blend yet.
+- **The forecast is too high,** by 0.12 wt% on average, by 0.2 to 0.3 on the first three measured days, and by 0.2 to 0.4 while the crude turned sour from day 48 to 57. The authors' own calculation from the
+  same paper misses by 0.174.
+- **Laboratory cuts gain nothing here** over the crude's total sulfur, 0.189 against 0.188. For single feeds the two differ by up to 0.8 wt%, but in the blend of the 24 days by 0.11 at most.
+- **Variants that would have met the rule, and why they don't count.** Leaving out the imported residue gives 0.155, and the mean blend of the last five or seven days 0.151 and 0.154. They are three of
+  seventeen, chosen after the result was known. The ratio gains from averaging too: 0.148 over two days. So the data give no sign that tanks between the units would make the blend win.
+- **How the numbers were read.** The blend stands only in a drawing. The largest share of each feed agrees with the printed one within 0.06 points, and the crudes of each day add up to 100%. The measurements
+  stand in another drawing without days. The authors' calculated value beside each one gives its day. `scripts/plant/read_blend.py` does both again.
+- **A table that was no test.** The paper's supplement prints a straight-run gas oil for each day. Its saturates equal the blend of the authors' own table within 0.1 on 50 of 61 days. So it was calculated,
+  not measured, though it doesn't say so, and it is not used.
+
+`cargo test --locked -p forl-unitops --test plant_crude_blend -- --nocapture` prints all 24 days. `scripts/e2e/rc_33_crude_blend.sh OUT` compares them with a second calculation, which prints the variants.
+
 ### One refinery out of five of them
 
 `crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
@@ -273,7 +299,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes `cracker_runs.tsv` the 35 runs of a cracker, and `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

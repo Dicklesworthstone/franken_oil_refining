@@ -98,6 +98,14 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let papers = ["A", "B"].map(|p| runs.lines().skip(1).filter(|l| l.starts_with(p)).count());
     assert_eq!(papers, [45, 40]);
     used.insert("georgiev-2023");
+    // The blend of a refinery on 76 days, its crudes and its gas oil, which `plant_crude_blend` reads.
+    let cuts = include_str!("../../../tests/fixtures/plant/crude_blend_cuts.tsv");
+    let days = include_str!("../../../tests/fixtures/plant/crude_blend.tsv");
+    let gas_oil = include_str!("../../../tests/fixtures/plant/gas_oil_sulfur.tsv");
+    let lines = [cuts, days, gas_oil].map(|table| table.lines().count());
+    assert_eq!(lines, [52, 77, 25]);
+    used.insert("stratiev-2024-crudes");
+    used.insert("stratiev-2024-crudes-supplement");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

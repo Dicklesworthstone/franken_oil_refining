@@ -1754,7 +1754,7 @@ plant, and `--score` prints them beside the plant and the copy. `scripts/plant/c
 and `scripts/plant/cracker_runs_reference.py` and `cracker_follows_reference.py` for the 35 runs and all their pairs.
 
     cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker --test plant_cracker_second \
-      --test plant_cracker_runs --test plant_cracker_follows --test plant_hydrocracker_runs \
+      --test plant_cracker_runs --test plant_cracker_follows --test plant_hydrocracker_runs --test plant_crude_blend \
       --test plant_amine --test plant_hydrotreater --test plant_reformer --test plant_furnace -- --nocapture
 
 ## Module Charter (L-9)

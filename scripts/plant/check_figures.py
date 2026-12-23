@@ -26,6 +26,7 @@ TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
 OLDER = "georgiev-2023"  # the source of its rows A
+BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
 
@@ -169,10 +170,27 @@ def main():
                 order, cracked = order + 1, cracked + 5
         if not all(hits):
             wrong.append(f"run {row['row']} of the hydrocracker is not printed like that: {hits}")
+    # The crudes of a blend. The supplement orders its columns otherwise, and leaves the residue's empty where nothing has boiled.
+    blended = 0
+    places = {"yield up to the end": "Table S8", "yield": "Table S8", "sulfur": "Table S10"}
+    order = ("Urals", "LSCO", "BTV", "BSP", "NSJ", "KEBCO", "CPC", "Helm", "Basrah Med", "Arab Light", "Es Sider", "Kirkuk AR")
+    for row in table("crude_blend_cuts.tsv") if BLEND in text and BLEND + "-supplement" in text else []:
+        cells = [row[feed] for feed in order if row[feed] != "-"]
+        if row["cut"] in ("whole", "360-540"):
+            lines, tail = "\n".join(text[BLEND]).splitlines(), cells
+        else:
+            whole = "\n".join(text[BLEND + "-supplement"])
+            at = whole.index(places[row["quantity"]] + ".")
+            lines = whole[at : whole.index("Table S9." if places[row["quantity"]] == "Table S8" else "Table S11.", at)].splitlines()
+            low, high = row["cut"].split("-")
+            tail = [*(["-", high] if low == "0" else [low, "-", high] if high else [">", low]), *cells]
+        blended += len(cells)
+        if not any(" ".join(re.sub(r"(\d)-(\d)", r"\1 - \2", line).replace("°С", " ").split()).endswith(" ".join(tail)) for line in lines):
+            wrong.append(f"crude blend, {row['quantity']} {row['cut']}: {' '.join(tail)} is not the end of a line")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

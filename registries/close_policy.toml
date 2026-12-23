@@ -246,6 +246,10 @@ tests = ["forl-unitops/plant_cracker_follows"]
 bead = "RC-33.23"
 tests = ["forl-unitops/plant_hydrocracker_runs"]
 
+[[target_override]]
+bead = "RC-33.24"
+tests = ["forl-unitops/plant_crude_blend"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"
