@@ -1,0 +1,33 @@
+# command: scripts/e2e/rc_33_state.sh OUT
+# revision: 2c32f5042ec300c7006c8408bc69e6723dd7e1e2; host: aarch64-apple-darwin; release profile
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `release` profile [optimized] target(s) in 4.37s
+rows      ok      {'rows': 38088, 'quantities': 68}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 1587, 'empty_values': 24}
+origins   ok      {'figure': 70, 'invented': 754, 'none': 24, 'model': 739}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 888}
+streams   ok      {'streams': 28}
+elements  ok      {'balances': 1800}
+energy    ok      {'balances': 360}
+mass      ok      {'largest_relative_gap': 3.807909775493463e-16}
+places    ok      {'ends': 120}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'blake3': '9bca56080c55f42042b057fe7da81d59acdf6e8ba5c6f494895313e017582586', 'bytes': 2954884}
+# exit: 0

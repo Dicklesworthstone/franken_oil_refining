@@ -1,0 +1,29 @@
+{"ts": "2026-12-23T05:01:23+00:00", "check": "rows", "ok": true, "rows": 45360, "quantities": 58, "two_units": [], "twice": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "time", "ok": true, "hours": 24, "step_s": 3600}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "order", "ok": true, "rows_per_hour": 1890, "empty_values": 7}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "origins", "ok": true, "figure": 22, "model": 1779, "invented": 82, "none": 7, "odd": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "levels", "ok": true, "compared": true, "at": {"CDU": "3"}}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "figures", "ok": true, "compared": 528, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "measured", "ok": true, "compared": 18, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "streams", "ok": true, "streams": 27}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "cuts", "ok": true, "balances": 1008, "largest_gap": 4.884671108353121e-16, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "energy", "ok": true, "balances": 48, "largest_gap": 1.0849507390363317e-15, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "mass", "ok": true, "balances": 648, "largest_gap": 2.710568938739304e-16, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "trays", "ok": true, "balances": 3456, "largest_gap": 1.7753739366049063e-15, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "density", "ok": true, "balances": 1464, "largest_gap": 3.3306690738754696e-16, "off": []}
+{"ts": "2026-12-23T05:01:23+00:00", "check": "changes", "ok": true, "different": 24, "off": []}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "rows", "found": ["rows"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "time", "found": ["time", "order"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "order", "found": ["order"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "origins", "found": ["origins"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "levels", "found": ["levels"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "figures", "found": ["figures"]}
+{"ts": "2026-12-23T05:01:24+00:00", "check": "self-test", "ok": true, "fault": "streams", "found": ["streams"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "cuts", "found": ["cuts", "mass"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "energy", "found": ["energy", "trays"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "mass", "found": ["mass", "trays"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "trays", "found": ["trays"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "density", "found": ["density"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "measured", "found": ["measured"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "self-test", "ok": true, "fault": "changes", "found": ["changes"]}
+{"ts": "2026-12-23T05:01:25+00:00", "check": "digest", "ok": true, "blake3": "68cfde8de121c95f5215c33ff4843f983440e2f16cb0fea9774d371396866ae1", "bytes": 4442772}
