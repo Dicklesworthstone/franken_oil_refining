@@ -38,7 +38,7 @@ for name, lines in tables.items():
 rows = {name: list(csv.DictReader(lines)) for name, lines in tables.items()}
 problems = []
 # An idle pair ships nothing, gives no orders and changes nothing by abstaining.
-IDLE = {"Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"}
+IDLE = {"Control.loaded", "Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"}
 for row in rows["totals.csv"]:
     who = f"({row['arrangement']}) {row['actor']}"
     print(f"{who}: {row['twins']} twins, {row['different']} differ, {row['unbalanced']} do not balance; {row['messages']} messages, {row['bytes']} bytes")
